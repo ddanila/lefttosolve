@@ -2062,3 +2062,52 @@ so only the one cyclic shift a remains. The proof
 does not extend directly to three unrelated shifts:
 one no longer has the two opposite norms for each
 input which is not cube-one.
+
+## Two shifted cubic equations with arbitrary targets
+
+The target-removal argument admits a sharper translate
+count. Suppose the discarded solution sets lie in k
+right cosets H_i a_i of infinite-index subgroups.
+Choose k+1 elements f_j in different left cosets of
+each individual H_i. This is possible successively:
+the finitely many forbidden left cosets of infinite-index
+subgroups cannot cover a locally finite group, as seen
+by counting in a finite subgroup with all corresponding
+indices greater than the number of forbidden cosets.
+For each fixed i, the right translates by a_i of
+the left cosets f_j H_i are pairwise disjoint.
+Consequently any point lies in at most k of the
+k+1 translates of the discarded union. Every point
+therefore lies in some translate of the part covered
+by the surviving equations. At most k+1 copies of
+those equations suffice.
+
+Now suppose a locally finite 3-group is covered by
+two shifted cubic equations with arbitrary targets.
+At least one target has finite conjugacy class.
+Otherwise both fibers lie in infinite-index cosets
+and cannot cover the group. If both targets have
+finite conjugacy classes, keep both equations. If
+one has infinite conjugacy class, discard its
+equation and keep two translates of the remaining
+equation by the preceding count. In either case
+there are at most two shifted cubic equations and
+all targets have finite conjugacy classes. Factor
+out their finite normal closure. The quotient has
+a two-translate cube-one cover, so the opposite-norm
+proof gives a global positive identity there.
+Lifting and taking a power that annihilates the
+finite kernel gives one on G. This settles the
+two-equation shifted cubic case for locally finite
+3-groups without an assumption about the targets.
+
+With three shifts, opposite norms are not forced
+even in one cyclic shift subgroup. In the finite
+wreath product C3 wr C3, let s generate the permutation
+of the three base entries. The base has exponent
+three, so the three shifts 1,s,s² give a cube-one
+cover. But if x lies outside the base and its base
+entries have nonzero sum, exactly one of x,xs,xs²
+is cube-one. The other two have order nine. This
+excludes simply applying the two-shift reasoning
+to the non-cube-one inputs of a three-shift cover.
