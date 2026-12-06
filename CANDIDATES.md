@@ -9704,3 +9704,216 @@ injectivity for all \(18\) pairs above a defining Sylow
 subgroup in \(\operatorname{PGL}_2(7)\), and all \(54\)
 such pairs in \(\operatorname{PGL}_3(4)\), using the
 derived subgroup as \(T\) in each ambient group.
+
+### The index-\(p\) Sylow deficiency in \(\operatorname{PSL}_3(q)\)
+
+Let \(T=\operatorname{PSL}_3(q)\), where \(q=p^f\).
+Suppose \(L\le T\) has squarefree index divisible by
+\(p\), so its Sylow \(p\)-subgroup \(V\) has index \(p\)
+in some Sylow \(U\) of \(T\). The argument below applies
+when \(f\ge2\), and also over a prime field \(q=p\ge3\)
+if \(V\) projects nontrivially onto both simple-root
+coordinates of \(U/[U,U]\).
+
+First, every proper subgroup containing \(V\) lies in a
+point or line parabolic. For \(f\ge2\), the nonparabolic
+maximal subgroups in the Mitchell–Hartley list have
+defining \(p\)-part at most \(\max(p^{3f/2},p^3)\).
+For the subfield and unitary groups this is the bound
+from a field of size at most \(\sqrt q\); the possible
+diagonal extension has order prime to \(p\).
+The conic stabilizer contributes at most \(p^f\),
+the triangle stabilizers at most \(p\), and the
+exceptional groups have \(p\)-part at most \(p^3\).
+This is strictly below \(p^{3f-1}=|V|\).
+For \(q=p\ge5\), there is no subfield or unitary case,
+and the nonparabolic maximal groups have \(p\)-part at
+most \(p\), again below \(|V|=p^2\).
+For \(q=3\), the same follows from the listed orders:
+the Hessian cases do not occur and the order of the
+ambient group is not divisible by five. At \(q=4\)
+an exact GAP maximal-subgroup check found only the two
+parabolic classes with order divisible by \(32=|V|\).
+[Mitchell–Hartley list, Theorem 3.2.1](https://research.manchester.ac.uk/files/160455933/FULL_TEXT.PDF#page=30)
+
+Conjugate \(U\) to the upper unitriangular group.
+Then \(V\) contains \([U,U]=X_{13}\) and is specified
+by an \(\mathbb F_p\)-hyperplane on the two coordinates
+\(X_{12},X_{23}\). Each projection of the hyperplane
+is nonzero when \(f\ge2\), since a coordinate space
+has dimension only \(f<2f-1\). This is the assumption
+for the prime-field case. Thus \(V\) fixes just the
+standard line and the standard plane: the full
+\(X_{13}\) first forces a fixed vector's third
+coordinate to vanish, and the nonzero \(X_{12}\)
+projection then forces its second to vanish.
+The dual argument uses \(X_{23}\) for the plane.
+A projective fixed line of a \(p\)-group in defining
+characteristic is pointwise fixed by its unipotent
+lift. In particular \(U\) is the unique Sylow
+\(p\)-subgroup of \(T\) containing \(V\). Any such
+Sylow group preserves a complete flag, and that flag
+has to be the one just identified.
+
+Let \(P_1,P_2\) be the stabilizers of that line and
+plane, \(B=P_1\cap P_2=N_T(U)\), and let \(R_i=O_p(P_i)\).
+The group \(V\) can contain at most one \(R_i\) because
+the two radicals generate \(U\). Suppose a proper
+\(D\ge V\) still has deficient \(p\)-part and lies
+in \(P_i\) with \(R_i\not\le V\). Since \(R_i\le U\),
+the intersection \(R_i\cap V\) has index \(p\) in
+\(R_i\). The projection of \(V\) onto the rank-one
+Levi quotient therefore contains a full Sylow
+\(p\)-subgroup, of order \(q\). If the projective
+Levi image of \(D\) is not in the Borel associated to
+that Sylow subgroup, its intersection with
+\(\operatorname{PSL}_2(q)\) is the full
+\(\operatorname{PSL}_2(q)\) by the full-Sylow lemma.
+Indeed a proper such intersection lies in a Borel
+and has a unique common fixed point, which the
+projective Levi image then preserves. For \(q=3\)
+the rank-one claim follows directly in \(A_4\),
+whose only proper subgroups containing a Sylow
+three subgroup are the Sylow three subgroups.
+
+In the full projective Levi case with \(q\ge4\), the
+preimage of this image in \(\operatorname{GL}_2(q)\)
+contains \(\operatorname{SL}_2(q)\): multiplying by
+scalars contains that perfect group, so taking
+commutators already contains it without the scalars.
+Its action on \(R_i\cong\mathbb F_q^2\) is natural
+or dual on the determinant-one group, hence transitive
+on nonzero vectors. Thus the nonzero invariant
+subgroup \(D\cap R_i\) must be all of \(R_i\).
+For \(q=3\) the same conclusion follows from
+transitivity of the projective \(A_4\) on the four
+lines: a proper additive subgroup of
+\(\mathbb F_3^2\) would be one of those lines.
+In either case \(D\) would have a full Sylow
+\(p\)-subgroup, a contradiction. So the deficient
+\(D\) lies in \(B\) if it lies in a \(P_i\) whose
+radical is missing from \(V\).
+
+If \(V\) contains neither radical, every deficient
+\(D\) thus lies in \(B\). If it contains exactly one
+radical, every deficient \(D\) lies in the corresponding
+\(P_i\), whether or not it also lies in \(B\).
+Use \(Q=B\) or that \(P_i\), respectively.
+The normalizer of \(V\) in any extension preserving
+\(T\) normalizes \(Q\): it normalizes the unique
+\(U\) containing \(V\), hence \(B\), and in the
+one-radical case preserves the unique parabolic
+containing \(B\) whose radical is contained in \(V\).
+
+In the squarefree weighted comparison, work in the
+simple ambient group or with \(T\) a normal active
+simple factor. For \(K\ge H\) whose intersection
+\(D=K\cap T\) is deficient, \(V\) is Sylow in \(D\),
+so the Frattini argument gives \(K=D N_K(V)\).
+Thus \(K\le N_G(Q)\), a proper subgroup containing
+\(H\). If \(D\) has a full Sylow subgroup it contains
+one containing \(V\), hence contains \(U\). All
+such groups are above \(H^+=\langle H,U\rangle\).
+The first branch has the smaller-group comparison
+in \(N_G(Q)\), doubled by the cyclic group of the
+missing index. The second branch has the full-Sylow
+comparison already proved, doubled by the cyclic
+group of order \([H^+:H]\). Here \(H^+\le TH\),
+so the latter factor is unmarked and greater than
+one; both multiplications keep the same total
+index and retain the global marks. The larger of
+the two comparison counts therefore meets the
+sum of the two branches. This clears the stated
+index-\(p\) deficiency cases of \(\operatorname{PSL}_3(q)\).
+The next argument treats the prime-field radicals,
+for which \(V\) need not determine a unique flag.
+
+### The prime-field radical in \(\operatorname{PSL}_3(p)\)
+
+Now let \(q=p\) be odd and let \(V\) be an index-\(p\)
+subgroup of \(U\) with one zero simple-root projection.
+Then \(V\) is the unipotent radical of a point or line
+parabolic, say \(P\), taking the dual description if
+needed. In the point case it fixes a unique point \(x\),
+and its invariant planes are just the planes through
+\(x\). The maximal-subgroup \(p\)-part check above
+continues to apply.
+
+Every deficient proper \(D\ge V\) lies in \(P\).
+If it is contained instead in a plane parabolic
+\(P_W\), the plane \(W\) contains \(x\). The radical
+of \(P_W\) is different from \(V\), so the projection
+of \(V\) onto its rank-one Levi has full Sylow
+\(p\)-subgroup. The same Levi argument as above
+places \(D\) in the flag stabilizer of \(x<W\),
+which lies in \(P\). Thus \(L=H\cap T\) lies in \(P\),
+and \(H\le N_G(P)\): Frattini on \(L\) gives
+\(H=L N_H(V)\) and \(P=N_T(V)\). The same holds
+for every \(K\) with deficient intersection \(D\).
+
+Let \(Y\) be the set of planes through \(x\) fixed
+by \(L\). This set has at most two elements. Indeed
+its action factors through the projective Levi
+\(\operatorname{PGL}_2(p)\), and a subgroup fixing
+at least three projective points there is trivial.
+A trivial projective image would force
+\([P:L]\) divisible by \(|\operatorname{PGL}_2(p)|\),
+which is divisible by four for odd \(p\), contrary
+to squarefreeness.
+
+If \(Y\) is nonempty then \(L\) lies in a flag
+stabilizer and \([T:L]\) is even, since
+\([T:B]\) is divisible by \(p+1\). In the
+proper minimal-normal case with \(T\triangleleft G\),
+the subgroup \(TH\) preserves the two parabolic
+types because \(H\) normalizes \(P\). Its index
+in \(G\) is odd, so every element of \(G\) preserves
+the types. If \(Y\) is empty and a proper \(D\)
+is inside \(P\), it has no invariant plane and
+has \(x\) as its sole invariant point, so \(P\)
+is its unique containing maximal parabolic.
+Thus in either case a full-Sylow proper \(D\)
+inside \(P\) gives \(K\le N_G(P)\) as well.
+
+Suppose a proper full-Sylow \(D\) is outside \(P\).
+It lies in a plane parabolic \(P_W\) with \(W\in Y\).
+A Sylow subgroup \(U_W\) of \(D\) containing \(V\)
+determines the flag \(x<W\). Write \(B_W=N_T(U_W)\).
+Its closure \(DB_W\) is \(P_W\): it lies in \(P_W\)
+and is larger than \(B_W\) because \(D\not\le P\).
+In particular \(K\) normalizes \(P_W=N_T(D)\), so
+\(H\) does too, and \(D\) contains the normal
+closure \(C_W\) of \(U_W\) in \(P_W\). Consequently
+\(K\) lies above the subgroup \(H_W=HC_W\).
+Its index over \(H\) is divisible by \(p(p+1)\).
+Indeed \(L\le B_W\), the factor
+\([C_W:C_W\cap B_W]=p+1\) comes from the
+transitive determinant-one Levi action on the
+lines in \(W\), and \(C_W\cap B_W\) contains
+\(U_W\), giving the additional factor \(p\)
+over \(C_W\cap L\).
+
+There is one lower branch in \(N_G(P)\), of cost
+at most \(1/2\) by multiplying the smaller comparison
+by its cyclic missing index. For each of the at most
+two \(W\in Y\) with \(H\) normalizing \(P_W\) there is
+one branch above \(H_W\), of cost at most \(1/4\):
+it has the full-Sylow comparison and its missing
+index \([H_W:H]\) contains at least two distinct
+primes, all unmarked since \(H_W\le TH\).
+If such a branch exists it also includes all
+overgroups containing \(T\). If none exists, add
+just the branch above \(TH\), of cost at most \(1/2\).
+The costs total at most one, so the weighted
+comparison follows as in the normalizer cover.
+This handles the prime-field radicals; together
+with the preceding cases and the isomorphism
+\(\operatorname{PSL}_3(2)\cong\operatorname{PSL}_2(7)\),
+it clears the \(\operatorname{PSL}_3\) family in the
+squarefree reduction.
+
+The [exact GAP check](problems/mo-242299/check_psl3_sylow_deficiency.g)
+verified both branches for all \(114\) overgroup pairs of
+the \(15\) Sylow maximal subgroups at \(q=4\), and the
+prime-field radical argument for \(10\) eligible bottom
+subgroups at \(p=3\) and \(70\) at \(p=5\).
