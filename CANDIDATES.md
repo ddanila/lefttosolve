@@ -1117,6 +1117,13 @@ No remaining row passed. At 312527 the independent recurrence
 matched the square survivors 26691368432 and 66043518164.
 Both failed the cube test.
 
+The 315,001–320,000 extension tested 412 primes and 65,412,623
+exponent classes. Of 197 square survivors, 191 were compatible with
+6263 and 139 passed the middle-index filters. The gcd restriction
+removed 55 rows before cube checks. No remaining row passed.
+At 317557 the independent recurrence matched the square survivor
+4071398294, which failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1134,10 +1141,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 315011. With the cofactor scan through 2·10¹², the numerical
+screen is 320009. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-315011² = 99,231,930,121. The numerical bound for multiples of 6263 is
-6263·315011² = 621,489,578,347,823.
+320009² = 102,405,760,081. The numerical bound for multiples of 6263 is
+6263·320009² = 641,367,275,387,303.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -2069,6 +2076,9 @@ adds five certificates and raises the full-input cutoff to
 The [interval through 518,290,243](problems/a284760/Factor6263PairCertificates518290243.lean)
 adds four certificates and raises the full-input cutoff to
 3,246,051,791,909.
+The [interval through 518,597,081](problems/a284760/Factor6263PairCertificates518597081.lean)
+adds two certificates and raises the full-input cutoff to
+3,247,973,518,303.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
