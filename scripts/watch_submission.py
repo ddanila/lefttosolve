@@ -951,7 +951,11 @@ def main():
         previous = json.loads(status.read_text()) if status.exists() else {}
         midway = previous.get('phase') in UNCERTAIN
         # An error during the upload itself stays marked as uncertain, so a restart cannot submit twice.
-        filing = {key: previous[key] for key in ('branch', 'head', 'pending_pr') if key in previous} if midway else {}
+        filing = {}
+        if midway:
+            for key in ('branch', 'head', 'pending_pr', 'next_retry_utc'):
+                if key in previous:
+                    filing[key] = previous[key]
         watcher.stop('submitting' if midway else 'needs_review', reason=str(exc), **filing)
         raise
 

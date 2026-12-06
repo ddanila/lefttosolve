@@ -519,9 +519,17 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                     if info.get('branch') and info.get('head'):
                         detail += f'. Recorded branch {info["branch"]} at {info["head"]}'
+                    try:
+                        watcher_retry = dt.datetime.fromisoformat(info.get('next_retry_utc', ''))
+                    except (TypeError, ValueError):
+                        watcher_retry = None
+                    if watcher_retry and watcher_retry.tzinfo:
+                        retry_at = max(retry_at or at, watcher_retry.astimezone(dt.timezone.utc))
                     if retry_at and at < retry_at:
                         label = 'FILING DEFERRED'
-                        detail += f'. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. Continue independent work'
+                        precision = 'seconds' if retry_at.second or retry_at.microsecond else 'minutes'
+                        timestamp = retry_at.isoformat(sep=' ', timespec=precision).removesuffix('+00:00')
+                        detail += f'. Next check at {timestamp} UTC. Continue independent work'
                 elif (retry_at and receipt_check and receipt_retry
                       and (receipt_retry_at := dt.datetime.fromisoformat(receipt_retry)) > max(at, retry_at)):
                     label = 'FILING DEFERRED'

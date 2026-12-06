@@ -541,6 +541,14 @@ class Unfiled(unittest.TestCase):
             self.assertIn('14:01 UTC', deferred)
             due, = status.unfiled_actions(scheduled, at=NOON + dt.timedelta(minutes=1))
             self.assertEqual(due, action)
+            (state/'status.json').write_text(json.dumps({
+                'phase': 'submitting', 'next_retry_utc': '2026-12-02T14:02:30+00:00',
+            }))
+            deferred, = status.unfiled_actions(scheduled, at=NOON + dt.timedelta(minutes=1))
+            self.assertTrue(deferred.startswith('FILING DEFERRED sample'))
+            self.assertIn('14:02:30 UTC', deferred)
+            due, = status.unfiled_actions(scheduled, at=NOON + dt.timedelta(minutes=2, seconds=30))
+            self.assertEqual(due, action)
 
 
 class SiteReceipts(unittest.TestCase):
