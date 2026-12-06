@@ -655,6 +655,50 @@ so this family contributes at most sixteen core
 points. The construction of many lines needs a
 different way of sharing core points across copies.
 
+### Shallow interior lines for a convex core
+
+Let B consist of b points in strictly convex position.
+Count core-disjoint lines containing at least two outside
+points inside the core hull, and suppose the smaller side
+of each line contains at most k core vertices. Such lines
+number O(k b³) for 1≤k≤b/2.
+
+Indeed, a core secant meets the hull exactly in the segment
+between its two core endpoints. This follows from extremality
+of those endpoints: either one would cease to be extreme if
+the hull extended farther along the secant past it. Every
+witnessing secant of an interior outside point on the
+given line therefore joins core vertices on opposite
+sides of that line. The set of core vertices on its smaller
+side is a contiguous interval in the cyclic hull order,
+since the line crosses the boundary of the convex polygon
+twice. Boundary outside points on a core-disjoint line
+obey the same opposite-side conclusion.
+
+Partition the cyclic order into blocks of k consecutive
+vertices, with at most one final short block. Every cyclic
+interval of length at most k is contained in the union of
+at most three consecutive blocks, including the case that
+it wraps around through the short block. This gives
+O(b/k) windows, each with at most 3k vertices. Assign
+each line to a window containing its smaller side.
+For a fixed window there are at most 3kb core secants
+with an endpoint in the window, each supplying at most
+two outside incidences. The two interior witnesses of
+each counted line lie among the O(kb) outside points
+on these secants. Counting pairs gives O(k²b²) lines
+per window and O(kb³) in total.
+
+Under the reduction's assumption b²≤Ct, this is o(t²)
+for k=o(b). Thus the convex-core interior case can
+discard all lines with a sublinear number of vertices
+on one side. The estimate leaves lines that cut off
+a positive fraction of the core on both sides. For an
+arbitrary core, outside points on the boundary of its
+two-dimensional hull lie on hull-edge secants, so there
+are only O(b) such points and lines incident to them
+number O(bt).
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
