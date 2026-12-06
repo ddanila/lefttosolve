@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test simultaneous shift cancellation on the smallest nonabelian groups, starting with the dihedral and quaternion groups of order eight. The wreath-product reduction gives an exact test of the general formal strategy.
+- Offline action: For MO 428515, look for a structural characterization of shift words with repeated labels. The minimum-length search excludes both nonabelian groups of order eight at length 16, so any construction there must use at least two copies of each label.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

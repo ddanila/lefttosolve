@@ -1528,3 +1528,49 @@ equivalent to solving simultaneous shift cancellation
 for all finite 2-groups. This equivalence concerns the
 formal inverse-pair model, and does not turn a failure of
 that model into a counterexample to MO 428515.
+
+## Shortest possible shift words
+
+Let a_b and m_b count the occurrences of P_b and M_b
+in a simultaneous shift word for K. Abelianizing the free
+reduction for shift t gives a_b = m_(b t^(-1)) for every
+b,t. Hence all 2|K| counts are equal, and the length must
+be a positive multiple of 2|K|.
+
+Cyclic K attains the minimum. In additive notation modulo
+n, arrange the labels around a circle as
+P_0, M_0, P_1, M_(-1), ..., P_(n-1), M_(-(n-1)).
+For shift k the matching sends position 2i to position
+2(k-i)+1, indexing positions modulo 2n. It is the
+reflection matching of the regular 2n-gon. Its chords are
+parallel and noncrossing, so by deleting the innermost
+pairs the resulting free word reduces to 1. This gives
+a 2n-factor word for all reflections in a cyclic
+dihedral action, improving the earlier recursive bound.
+Exact free reductions verified it for n from 1 through 64.
+
+At length 2|K| each label must appear exactly once.
+For each shift the inverse matching is unique, so free
+reduction is equivalent to that matching being noncrossing.
+The endpoints of any chord in a noncrossing perfect
+matching have opposite position parity, since either
+intervening arc must itself be perfectly matched. Every
+P-label is paired with every M-label by some shift.
+Consequently all signs must alternate around the circle.
+
+This gives a finite exact test at the minimum length.
+Rotate the circle to start with a positive label, then
+normalize its index to 1 by common left translation.
+Normalize the first negative index to 1 by translating
+only the negative indices on the right, which merely
+reparametrizes the shifts. For each of the 7! remaining
+positive orders in a group of order eight, extend the
+negative order one index at a time. With each extension
+check the new chord against all previously assigned
+chords for every shift. A branch is rejected exactly when
+two chords interleave. The search examined all 5,040
+positive orders for both the dihedral and quaternion
+groups of order eight, and found no completion for
+either. Therefore their shift words, if they exist,
+have length at least 32. Failure at the minimum length
+does not exclude repeated labels at larger lengths.
