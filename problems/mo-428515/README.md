@@ -6574,3 +6574,45 @@ are sums of independent block maps, the subpath shear
 need not belong to the image. Extracting it, or finding
 a replacement for the same-scalar calculation, is the
 remaining issue for this argument.
+
+## A near-full gap on nilpotent section cosets
+
+Let P be a finite group and let f:P→N be a product of
+homomorphisms, their pointwise inverses, and constants
+into a nilpotent group N of class at most c. Then for
+each value b, either f is constantly b or the b-fibre
+has density at most 1−2^(−c). Use the lower central
+filtration N₀=N₁=N and N_j=γ_j(N) for j ≥ 1.
+Each homomorphism has all second differences trivial,
+so is polynomial for this filtration, as is each constant.
+The Lazard–Leibman product and inverse theorem gives
+filtered degree at most c for f, independent of the
+number of factors.
+[Lazard–Leibman theorem, Proposition 6.2](https://annals.math.princeton.edu/wp-content/uploads/annals-v175-n2-p02-p.pdf#page=28)
+
+Here is the density argument. For a polynomial of degree
+at most d, translate by a constant so that the target
+value is one. If its exceptional set has density less
+than 2^(−d), then for every h the first difference
+f(x)⁻¹ f(xh) has exceptional density less than
+2·2^(−d) = 2^(−(d−1)), by the union bound. All those
+differences have degree at most d−1, so induction gives
+that each is constantly one. Hence f is constant.
+Degree zero is immediate. The gap cannot be improved
+for this general class of maps: on the domain C₂^c
+take the iterated left-normed commutator of the c
+homomorphisms x ↦ 1+x_j E_(j,j+1) into the unitriangular
+group over 𝔽₂, using a single map for c=1. The value is
+1+(∏ x_j)E_(1,c+1), nontrivial at exactly one point.
+
+In particular, on a coset of a normal nilpotent section
+of class c, collecting an arbitrary word with fixed
+coefficients expresses each term in the section as
+a conjugated variable or inverse. If the fibre is
+nonempty on the coset, normalize by one solution so
+all the values lie in the section. The gap forces any
+fibre of density above 1−2^(−c) to be the whole coset.
+This also holds for independently twisted quartics
+whose automorphisms preserve the section. The threshold
+depends on class, so it does not yet convert arbitrary
+near-full quartic cosets into full cosets uniformly.
