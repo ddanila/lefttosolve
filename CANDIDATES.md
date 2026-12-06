@@ -700,18 +700,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Twenty-six generated certificates checked 1,219 prime cofactors
+divisibility at every prime in the group. Twenty-seven generated certificates checked 1,283 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-67,144,453 and advances the formal multiple-of-6263 cutoff to
-6263·67,144,453 = 420,525,709,139. The larger certificates used separate data and
+70,738,841 and advances the formal multiple-of-6263 cutoff to
+6263·70,738,841 = 443,037,361,183. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The fourteen sixty-four-prime
-batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573- and 575-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The fifteen sixty-four-prime
+batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573-, 575- and 574-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
@@ -724,7 +724,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 9203, giving a cofactor cutoff of 84,695,209.
 The three-prime product bound raises the applicable cutoff to
-206,179,581. The latest checked window ends at 67,144,453 and uses
+206,179,581. The latest checked window ends at 70,738,841 and uses
 the theorem that takes the prime-cofactor conclusion directly.
 
 
@@ -1582,6 +1582,16 @@ extends the screen through 9800. The next possible prime divisor
 other than 6263 is 9803, excluding odd composites below
 9803² = 96,098,809. The range used nine packed certificates,
 three in coprime mode, and all remaining direct checks passed.
+
+[PrimeBatch10000.lean](problems/a284760/PrimeBatch10000.lean)
+extends the prime-divisor exclusion through 10,000. The next possible
+prime divisor other than 6263 is 10007. Lean excludes odd composite
+quartic zeros below 10007² = 100,140,049 and establishes the same
+prime floor in the factor-count and prime-cofactor bounds. Thirteen
+packed certificates cover the skipped primes, including 9887, where
+the direct recurrence replay did not finish. The import comments
+record the generation flags. All four theorem audits used the three
+standard axioms.
 
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
