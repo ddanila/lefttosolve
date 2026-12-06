@@ -5604,3 +5604,47 @@ the different sections or finite groups.
 The actual bound on derived exponents for
 near-full arbitrary quartics remains to
 be proved.
+
+## Derived exponent can grow even on a full quartic coset
+
+The proposed bound on the exponent of the derived
+subgroup also fails for true shifted fourth powers.
+Let A=(Z/2^n Z)², and let t of order two act by
+inversion on A. Put P=A⋊⟨t⟩. Let a of order
+four act on A by the rotation J with rows
+(0,-1), (1,0), and fix t. This defines an
+action on P because J commutes with inversion.
+In G=P⋊⟨a⟩, every element of Pa has fourth
+power one. Indeed on a coset of A it is
+v t^ε a, and the action of t^ε a on A
+is (-1)^ε J. Its fourth power is the
+identity and its four-term norm is zero,
+since its square is -I. On the other hand,
+P′=2A and G′ contains 2A, whose exponent
+is 2^(n-1). The same example gives a full
+cover of G by four shifted fourth powers:
+translate each coset of P to Pa using
+the appropriate power of a. A positive
+identity is (x⁴a)⁴=1 because x⁴ lies in P.
+Thus even a full coset permits unbounded
+derived exponent, while the example has
+a uniform bound on derived length.
+
+There is a complementary special case
+where the exponent argument does work.
+Let P=A⋊H with A abelian and H of exponent
+dividing four. Let a have order four,
+act by inversion on A and centralize H,
+and suppose (xa)⁴=1 for all x in P.
+For h in H write T for its action on A.
+The norm on Ah gives
+(I+T²)(I-T)=0. Applying the same equation
+at h² gives 2(I-T²)=0. Multiplying the
+first relation by 2 and using the second
+one shows 4(I-T)=0. Hence [A,H] has
+exponent dividing four. Since
+P′=[A,H]⋊H′, its exponent divides
+sixteen. The rotation example shows
+that replacing the inversion action
+by an arbitrary order-four action
+invalidates this conclusion.

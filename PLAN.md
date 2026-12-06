@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, seek a bound on the exponent of the derived subgroup from a near-full quartic fiber. Derived length cannot work for exponent-four groups. Test this first for a true shifted fourth-power coset, where its representative induces an action of order dividing four.
+- Offline action: For MO 428515, look for a structural invariant of full fourth-power cosets allowing both exponent-four groups of large derived length and the rotation example with large derived exponent. Test whether a bounded iterate of taking derived groups and bounded powers annihilates both mechanisms uniformly.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
