@@ -15410,3 +15410,61 @@ conjugates of $R$ under $J$. Their product
 is the identity by the full quartic law on
 $B$. An exceptional example must satisfy
 these two constraints as well as $S^2\ne I$.
+
+### A lift by two binary digits removes an exceptional norm
+
+In the cyclic order-four setting with divisible
+action differences, suppose the abelian layer
+$A$ is a free module over $\mathbb Z/2^e\mathbb Z$.
+If there is a nonzero shifted norm, the
+corresponding order-four operator on $A$ cannot
+lift to an operator of order dividing four over
+$\mathbb Z/2^{e+2}\mathbb Z$ of the same rank.
+
+Indeed, the preceding depth bound makes the
+norm zero for $e\le6$. Otherwise suppose $T$
+has such a lift $\widetilde T$. Its lifted norm
+$\widetilde N=1+\widetilde T+\widetilde T^2+
+\widetilde T^3$ is divisible by eight because
+the original norm has image in $64A$.
+Writing $\widetilde N=8U$, the order-four
+identity gives
+
+$$
+0=\widetilde N^2-4\widetilde N
+  =4(2U-I)\widetilde N.
+$$
+
+The matrix $2U-I$ is invertible modulo
+$2^{e+2}$. Thus $4\widetilde N=0$ there
+and its reduction modulo $2^e$ is zero.
+
+In particular the full quartic law follows
+if the shift and its action orbit lift to
+a finite-rank free $\mathbb Z_2$-module
+with the four lifted actions commuting,
+their product equal to the identity, and
+the lifted shift having fourth power one.
+These conditions ensure that every lifted
+shifted operator has fourth power one.
+This also works for a quotient by a lattice
+inside $8L$ preserved by the lifts, where
+$L$ is the free $\mathbb Z_2$-module:
+each lifted norm maps $L$ into $8L$ and
+the same identity gives zero directly
+by torsion-freeness.
+
+The constraints on one operator alone do allow
+a nonzero norm. For $e\ge7$, on $\mathbb Z/2^e\mathbb Z$
+take $T=-1+2^{e-2}$. Its fourth power is one and
+its norm is $2^{e-1}$, which is killed by two
+and lies in $64A$. For any integer lift of this
+scalar, the fourth power minus one has binary
+valuation exactly $e$: in the expansion about
+$-1$, the linear term has valuation $e$ and all
+higher terms have greater valuation. Thus it
+fails to lift even one binary digit. This
+example concerns just the exceptional operator.
+The remaining issue is to fit it or an
+analogous operator into an action orbit with
+three vanishing norms.
