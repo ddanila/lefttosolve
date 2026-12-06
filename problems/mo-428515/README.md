@@ -2678,3 +2678,56 @@ empty, in which case every point was already tested.
 Hence in this case any discrepancy of the two
 target-adjusted cubic maps, even at a point of B,
 forces a global positive identity.
+
+## Quadratic discrepancies supported on hyperplanes
+
+For the two constant class-two tests with the same d
+as above, let D be the T-valued target-adjusted ratio
+in additive notation. In the absence of a global
+positive identity, D vanishes outside the other
+nonempty class-two fibers. When the remaining fibers
+are hyperplanes, this gives the following exact
+constraints on D as a polynomial function.
+
+- For one hyperplane H given by l = 0, with l an
+  affine linear functional, D = v(1 - l²) for some
+  v in T. Choose l as one affine coordinate. At
+  l = ±1 the polynomial in the other coordinates
+  is identically zero. Comparing the quadratic,
+  linear and constant coefficients leaves only the
+  indicated multiple of the hyperplane indicator.
+- For two nonparallel hyperplanes l = 0 and m = 0,
+  D = v(1 - l²) + w(1 - m²) for v,w in T. Use l
+  and m as the first two affine coordinates. On the
+  complement, l,m are independently ±1. After
+  replacing their squares by 1, each coefficient in
+  the remaining coordinates is a linear combination
+  of 1, l, m and lm. These four functions are linearly
+  independent on the four sign pairs over F3. The
+  only terms eliminated by the replacement are the
+  two indicated indicators. This reasoning also
+  applies in infinite dimension by restriction to
+  finite-dimensional slices containing the two
+  coordinate directions. The coefficients v,w agree
+  across the slices by evaluating on the two
+  coordinate axes.
+- For two distinct parallel hyperplanes, the
+  complement is the third hyperplane l = 0 for an
+  affine coordinate l. Vanishing there is equivalent
+  to D = l M with M a T-valued affine linear map.
+  This follows by writing the polynomial in l and
+  setting l = 0.
+
+For one hyperplane or two nonparallel hyperplanes,
+the homogeneous quadratic part has polar form with
+radical containing the intersection of the direction
+spaces of the hyperplanes. In group terms put u equal
+to the image of a(a′)^(-1) in A. The quadratic part
+of D is [[x,u],x], whose polar form at (z,x) is
+[[z,u],x] + [[x,u],z] in additive notation.
+Consequently a global positive identity follows if
+one can find z tangent to both hyperplanes and an x
+for which this sum is nonzero. For one hyperplane,
+only tangency to that hyperplane is needed. This is
+a test on triple commutators and does not require
+searching individual cosets for a discrepancy.

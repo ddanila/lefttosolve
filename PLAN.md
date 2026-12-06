@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the quadratic discrepancy criterion when the two remaining class-two fibers are hyperplanes. Determine which degree-two polynomials can be supported on their union and whether the triple-commutator coefficients can realize those polynomials.
+- Offline action: For MO 428515, test whether the radical constraints for two hyperplane fibers follow automatically from the group relations. Use that each nonconstant class-two test differs from a constant test by commutation against one fixed coefficient.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
