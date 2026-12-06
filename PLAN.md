@@ -373,7 +373,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test for opposite off-diagonal congruence directions on the residual section. Their commutator provides an identity or near-identity direction when they are inverse or nearly inverse and the sum of depths leaves more than q precision bits.
+- Offline action: For MO 428515, test whether the residual section has an early basis of matrix-unit directions or a block version of the same criterion. Affordable directed round trips give diagonal pairs, and the number of odd connected components bounds the square rank.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For MO 242299, screen nonsolvable squarefree-degree actions with a nonmaximal stabilizer in a minimal normal subgroup. The weighted comparison now settles every solvable action at squarefree index, and the normalizer argument removes maximal orbit stabilizers in a minimal counterexample.\n- Offline inputs: `CANDIDATES.md`\n\n- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

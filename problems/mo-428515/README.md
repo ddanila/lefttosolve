@@ -24761,3 +24761,43 @@ sum of the ranks of \(I_S-XY\) and \(I_Q-YX\)
 can be used as \(c\). The action need only
 preserve the section itself; it need not
 preserve the chosen two summands.
+
+### Directed paths can supply all diagonal pairs
+
+Suppose an invariant section has a basis in which some early
+directions induce individual matrix units. Write \(e_{uv}\) for the
+unit sending the basis vector \(v\) to \(u\). Give the arrow \(v\to u\)
+the depth of a lift of \(e_{uv}\) in a layer \(W_i\). A directed
+simple path from \(v\) to \(u\) gives \(e_{uv}\) at depth the sum of its
+arrow depths. Indeed,
+\([e_{ab},e_{bc}]=e_{ac}\) for three distinct indices, so iterated
+commutators along a simple path give the claim by the layer
+commutator inclusion. Use paths only when their summed depth is
+less than \(P\).
+
+Put an undirected edge between \(u,v\) whenever there are directed
+paths in both directions whose two depth sums add to less than
+\(P-q\). Bracketing the two induced matrix units gives
+\(e_{uu}+e_{vv}\) at that summed depth. The selected \(D_B\) therefore
+annihilates each such diagonal pair. This conclusion uses the same
+shift for all the pairs, even when they occur at different depths.
+
+In each connected component, the edge pairs span the subspace of
+diagonals with even coordinate sum. For example, summing the pairs
+along a path in a spanning tree gives the pair of its endpoints.
+Thus the identity diagonal is in the span on every even component.
+On an odd component, omit one coordinate to get a diagonal in the
+span. If \(o\) is the number of odd components, including isolated
+vertices, \(D_B\) annihilates a diagonal \(I+E\) with
+\(\operatorname{rank} E=o\). Consequently
+\(\operatorname{rank} B^2\le 3o\) on the section. In particular a
+connected graph suffices for square rank at most three, with rank
+zero in even dimension. A directed spanning cycle supplies such a
+graph when its total depth is less than \(P-q\). A connected
+network of opposite arrows also works whenever the two depths on
+each edge sum to less than \(P-q\), regardless of
+how many edges a path across the network uses.
+
+This criterion still requires a basis with enough individual
+matrix-unit directions on the residual section. Irreducibility by
+itself does not supply these directions at the required depths.
