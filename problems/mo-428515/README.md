@@ -12369,7 +12369,7 @@ The actual displacement and its logarithm
 have the same image, giving the group-action
 claim.
 
-### The class-two bound improves to 128
+### The class-two bound improves to 32
 
 The action-log commutator identity above loses one
 power of two, and that loss is sharp. Retain the
@@ -12426,10 +12426,16 @@ logarithms is zero, so the fourfold sum of
 the logarithmic cross terms vanishes. We
 obtain 8Σ_i log R_i=0. Thus the grade-zero
 part of each action logarithm is killed by
-32. Project the improved commutator identity
-to total grade zero and then isolate opposite
-grades by the four coefficient conjugates.
-The needed opposite-grade commutators are
-killed by 128. This improves the mixed
-pairing exponent bound to 128 in the same
-class-two split models.
+32. For the commutator Z of any two actions,
+all four coefficient conjugates are central
+and therefore commute. The abelian norm
+calculation directly kills the grade-zero
+part of log Z by eight. Projecting
+2[A,B]=2 log Z to total grade zero thus
+kills the grade-zero part of [A,B] by eight.
+The inverse-phase extraction costs another
+factor of four and gives 32 on each needed
+opposite-grade commutator. Both ingredients
+of the mixed-pairing proof now have the
+same bound, so the mixed pairing exponent
+is at most 32 in the class-two split models.
