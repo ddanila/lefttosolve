@@ -1160,3 +1160,39 @@ global question in that case is whether one can choose a
 single polynomial on all such orbit subgroups without a
 bound on their derived lengths. The transfinite reduction
 for one subgroup does not give that uniform choice.
+
+## Contraction of an individual word on abelian sections
+
+For a finite p-group H of conjugators, a single normalized
+word P of degree divisible by p contracts every H-invariant
+abelian section of bounded p-exponent, even without the
+other equations in the cover. On an abelian section of
+exponent dividing p^e the word acts as the element
+u = Σ_j h_j of (Z/p^e Z)[H]. Its reduction lies in the
+augmentation ideal J of F_p[H], since its degree is zero
+modulo p. One has J^|H| = 0. For a proof, every simple
+F_p[H]-module is trivial: a central element of order p
+acts with nonzero fixed space because its difference from
+the identity is nilpotent. Its fixed space is a submodule,
+and induction on the quotient proves the claim. A
+composition series of the regular module consequently
+has |H| trivial factors, each killed by J.
+
+It follows that u^|H| is divisible by p in the integral
+group ring and u^(e|H|) acts as zero on the abelian section.
+In particular, if the abelian sections of an invariant
+solvable orbit subgroup's derived series have exponents
+dividing p^(e_0), ..., p^(e_(l-1)), then the single P
+kills that orbit subgroup after at most
+|H| Σ_j e_j iterations. At each step with abelian quotient
+the word preserves the kernel, so one may sum the depths
+needed for the successive quotients. The same proof applies
+to any finite H-invariant normal series in the orbit group
+with abelian sections of the indicated exponents.
+
+This is a bound on iterates of each divisible-degree word
+separately. It cannot provide uniformity when the sum of
+the section exponent bounds grows along the family of
+orbit subgroups. The cover-derived polynomial Q from the
+earlier argument avoids dependence on the section exponents
+but still requires uniform control on the derived depth.
