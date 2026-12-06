@@ -1804,3 +1804,50 @@ with more than 7/9 of its elements cube-one has exponent
 dividing three, a density much stronger than the lower
 bound supplied by a two-translate cover.
 [Largeness and equational probability, Laffey's bound](https://ambp.centre-mersenne.org/item/10.5802/ambp.388.pdf).
+
+## Finite irreducible components force a covering coset
+
+Give a group G the topology with the solution sets of
+one-variable positive equations as a closed subbasis.
+Left and right translations, conjugations and inversion
+are homeomorphisms. Inversion preserves the subbasis
+because substituting x^(-1) and inverting the equation
+reverses the word and restores positive variable
+occurrences. This argument only needs separate continuity
+of multiplication.
+
+Suppose this topology has finitely many irreducible
+components. The product XY of two irreducible subsets is
+irreducible. If XY is contained in the union of two
+closed sets, each translate xY lies in one of the two.
+For each of those closed sets, the condition on x that
+xY lie in it is closed, by intersecting the conditions
+over y in Y. Irreducibility of X forces the whole XY
+into one closed set.
+
+In particular, two irreducible components containing 1
+must coincide, because their product is irreducible
+and contains both. The unique component U through 1 is
+a subgroup: its inverse is the same component, and
+its product with itself is irreducible and so lies in U.
+Conjugation fixes U, and translating any component by
+the inverse of one of its points makes it a component
+through 1. Thus the components are exactly the cosets
+of the finite-index normal subgroup U. In a finite
+positive cover, each component must lie entirely in
+one covering equation by irreducibility. The equation
+containing U gives a global positive identity on G
+after substitution of x^[G:U]. For shifted cube covers
+this proves the existence of a cube-one coset of U
+by translating the component within its covering set.
+
+This applies when the positive-equation topology is
+Noetherian, or when the ordinary one-variable group
+Zariski topology is Noetherian, since the positive
+topology is coarser. In particular it applies to
+equationally Noetherian groups. Finiteness of the
+components suffices even without the full descending
+chain condition. The proof does not establish that
+an arbitrary locally finite group with a cube-one
+translate cover has this finiteness property.
+[Equational Noetherianity and group Zariski topology](https://web.stevens.edu/algebraic/alexeim/Publications/All_files_temp/algeom3_final_89.pdf).

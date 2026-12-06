@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether finite translates of the cube-one set force a cube-one coset of a finite-index subgroup. The Prüfer semidirect product rules out requiring the subgroup itself to have exponent three.
+- Offline action: For MO 428515, test whether the topology generated only by translates of the cube-one set has finitely many irreducible components under the finite translate-cover hypothesis. That suffices without full equational Noetherianity.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
