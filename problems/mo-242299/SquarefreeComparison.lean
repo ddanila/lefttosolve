@@ -13,6 +13,15 @@ def RankWeightRespectsMarks {G : Type*} [Group G] (H : Subgroup G) (w : ℕ → 
       Function.Surjective χ ∧ ∀ h ∈ H, χ h = 1) → (r ∣ m ↔ r ∣ n)) →
     w m = w n
 
+/-- Multiplying ranks by a fixed factor preserves support on the same marks. -/
+theorem rankWeightRespectsMarks_mul {G : Type*} [Group G] (H : Subgroup G)
+    {w : ℕ → ℕ} (hw : RankWeightRespectsMarks H w) (a : ℕ) :
+    RankWeightRespectsMarks H (fun r => w (a * r)) := by
+  intro m n hm
+  apply hw
+  intro r hr hmark
+  simpa only [hr.dvd_mul] using or_congr_right (hm r hr hmark)
+
 open Classical in
 /-- The comparison has the required order, retains prime characters, and
 dominates the weighted interval. -/
@@ -249,5 +258,19 @@ theorem all_marked_comparisons_bot {G : Type} [Group G] [Finite G]
     exact ⟨χ, hχ⟩
   · simpa only [Function.comp_apply, he, Subgroup.relIndex_bot_left] using
       (Equiv.sum_comp e fun K => w (Nat.card K)).le
+
+/-- A normal bottom admits all marked comparisons via its quotient group. -/
+theorem all_marked_comparisons_normal {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [H.Normal] [Fintype {K : Subgroup G // H ≤ K}] :
+    HasAllMarkedRankComparisons H := by
+  classical
+  let : Fintype {J : Subgroup (G ⧸ H) // H.map (QuotientGroup.mk' H) ≤ J} := Fintype.ofFinite _
+  apply lift_all_marked_quotient_of_le H H le_rfl
+  have h (B : Subgroup (G ⧸ H)) (he : B = ⊥) :
+      ∀ [Fintype {K : Subgroup (G ⧸ H) // B ≤ K}], HasAllMarkedRankComparisons B := by
+    subst B
+    intro _
+    exact all_marked_comparisons_bot
+  exact h _ (QuotientGroup.map_mk'_self H)
 
 end LeftToSolve.MO242299
