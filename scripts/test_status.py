@@ -521,9 +521,31 @@ class SiteReceipts(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs['timeout'], 13)
 
     def test_incomplete_response_is_unavailable(self):
+        diagnostics = {}
         with patch.object(status.subprocess, 'run') as run:
             run.return_value = CompletedProcess([], 0, '{"enabled": true, "live": true}\n200')
-            self.assertIsNone(status.site_receipts(['proofs/sample.lean']))
+            self.assertIsNone(status.site_receipts(['proofs/sample.lean'], diagnostics))
+            self.assertEqual(diagnostics['error'], 'InvalidReceiptResponse')
+            self.assertEqual(diagnostics['next_retry_utc'], status.site_receipt_cooldown())
+            self.assertIsNone(status.site_receipts(['proofs/another.lean']))
+            run.assert_called_once()
+
+    def test_successful_response_preserves_receipt_and_honors_retry_headers(self):
+        path = 'proofs/sample.lean'
+        payload = {'enabled': True, 'live': True, 'earliest': {path: {'seq': 34, 'handle': 'solver'}}}
+
+        def success(command, **kwargs):
+            Path(command[command.index('--dump-header') + 1]).write_text(
+                'HTTP/2 200\nRetry-After: 240\n\n')
+            return CompletedProcess([], 0, json.dumps(payload) + '\n200')
+
+        diagnostics = {}
+        with patch.object(status.subprocess, 'run', side_effect=success) as run:
+            self.assertEqual(status.site_receipts([path], diagnostics), dict(payload, paths=[path]))
+            retry_at = dt.datetime.fromisoformat(diagnostics['next_retry_utc'])
+            self.assertGreater(retry_at - dt.datetime.now(dt.timezone.utc), dt.timedelta(seconds=230))
+            self.assertIsNone(status.site_receipts(['proofs/another.lean']))
+            run.assert_called_once()
 
     def test_gateway_failure_preserves_diagnostics_and_does_not_retry(self):
         def gateway(command, **kwargs):

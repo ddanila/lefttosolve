@@ -904,7 +904,8 @@ def defer_site_receipts(diagnostics):
     exhausted = diagnostics.get('x-ratelimit-remaining') == '0'
     retry_after = diagnostics.get('retry-after', '')
     if not (retry_after or exhausted or code in ('429', '500', '502', '503', '504')
-            or diagnostics.get('curl_exit') or diagnostics.get('error') == 'TimeoutExpired'):
+            or diagnostics.get('curl_exit')
+            or diagnostics.get('error') in ('TimeoutExpired', 'InvalidReceiptResponse')):
         return
     now = dt.datetime.now(dt.timezone.utc)
     reset = diagnostics.get('x-ratelimit-reset', '') if exhausted else ''
@@ -950,28 +951,31 @@ def fetch_site_receipts(paths, diagnostics):
         body, _, code = result.stdout.rpartition('\n')
         diagnostics.update(http_status=code, curl_exit=result.returncode)
         if result.returncode or code != '200':
-            defer_site_receipts(diagnostics)
             return None
         data = json.loads(body)
         if not isinstance(data, dict) or type(data.get('enabled')) is not bool:
-            return None
+            raise ValueError('missing or invalid queue enabled flag')
         if not data['enabled']:
             return {'paths': paths, 'enabled': False, 'live': False, 'earliest': {}}
         if type(data.get('live')) is not bool or not isinstance(data.get('earliest'), dict):
-            return None
+            raise ValueError('missing or invalid live queue receipts')
         earliest = {}
         for path, receipt in data['earliest'].items():
             if path not in paths:
                 continue
             if (not isinstance(receipt, dict) or type(receipt.get('seq')) is not int
                     or not isinstance(receipt.get('handle'), str)):
-                return None
+                raise ValueError('invalid pending receipt')
             earliest[path] = receipt
         return {'paths': paths, 'enabled': True, 'live': data['live'], 'earliest': earliest}
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        diagnostics['error'] = type(error).__name__
-        defer_site_receipts(diagnostics)
+    except ValueError:
+        diagnostics['error'] = 'InvalidReceiptResponse'
         return None
+    except (OSError, subprocess.SubprocessError) as error:
+        diagnostics['error'] = type(error).__name__
+        return None
+    finally:
+        defer_site_receipts(diagnostics)
 
 
 def show_site_receipts(data):
@@ -1100,7 +1104,13 @@ if __name__ == '__main__':
             print(json.dumps({'reachable': False, **diagnostics}) if options.json else
                   f'SITE QUEUE: receipt lookup unavailable ({detail})')
             sys.exit(2)
-        print(json.dumps(data, indent=2)) if options.json else show_site_receipts(data)
+        retry = diagnostics.get('next_retry_utc')
+        if options.json:
+            print(json.dumps(dict(data, next_retry_utc=retry) if retry else data, indent=2))
+        else:
+            show_site_receipts(data)
+            if retry:
+                print(f'SITE QUEUE: next receipt lookup after {retry}')
         sys.exit(0)
 
     at = dt.datetime.now(dt.timezone.utc)
