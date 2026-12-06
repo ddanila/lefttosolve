@@ -16,7 +16,7 @@ starts refusing what this sends, read that function first: the platform changes 
 The manifest is signed with an SSH key that is listed on https://github.com/<handle>.keys. Sending publishes the
 files under the Apache License 2.0, exactly as a pull request does.
 
-Exit status: 0 every file was taken by the live site queue, so open no pull request for them;
+Exit status: 0 every file was taken by the live site queue. Follow the submission workflow in GOAL.md;
              10 inspect the per-file outcome for waiting receipts or pull-request fallback;
              11 send outcome uncertain: reconcile exact receipts before retrying or falling back;
              12 site POST deferred by cooldown: this invocation sent nothing;
@@ -302,7 +302,7 @@ def send_body(nonce, handle, texts, body):
     print(f'SITE: submission {answer.get("submission")} in {"live" if live else "shadow"} mode '
           f'({SITE}/api/submissions/{answer.get("submission")})')
     for path, detail in taken.items():
-        print(f'  TAKEN {path}: {detail}. Open no pull request for it; record the receipt in PLAN.md')
+        print(f'  TAKEN {path}: {detail}. Record the receipt in PLAN.md and follow GOAL.md')
     for path, theirs in waiting.items():
         print(f'  WAITING {path}: the same bytes are in queued receipt {theirs} by someone else. Send it again in an '
               'hour; it is ours if theirs is rejected')
