@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a deeper cubic representation of the squarefree order-2^20 base. The original 39-dimensional and reduced 26-dimensional actions are both too shallow to support a nontrivial third derived subgroup in an affine lift.
+- Offline action: For MO 428515, test other constructions of deeper cubic actions for the squarefree base. The largest cubic quotient of its reduced regular tensor square loses the full degree-seven tail already under norms of length-two words.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

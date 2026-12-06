@@ -22682,3 +22682,55 @@ these diagonal modules before solving any lift
 relations. A different cubic representation of
 the same abstract base could have a deeper
 augmentation filtration and is not covered.
+
+### The cubic tensor-square quotient is also too shallow
+
+Let \(R\) be the reduced 26-dimensional unitization
+from the squarefree construction, with graded dimensions
+\(1,4,11,8,2\). On \(R\otimes R\) take diagonal left
+multiplication by \(G\). For \(g=1+x\) its cubic
+displacement is left multiplication by
+\[
+  x^2\otimes x+x\otimes x^2.
+\]
+Let \(N\) be the sum of the images of these norms over
+all \(g\in G\). It is invariant under the diagonal
+action, since the norms are conjugated into one
+another. Thus \((R\otimes R)/N\) is the largest
+quotient of this tensor action that is cubic.
+It is still faithful: applying augmentation on the
+second factor maps equivariantly onto the original
+faithful action, killing every norm image.
+
+The norm images from just the words of length two
+in the four original involutions already contain
+the entire tensor tail of total degree at least
+seven. In the 676-dimensional tensor basis, form
+the right multiples of each \(x^2\otimes x+x\otimes x^2\)
+by each tensor basis vector. The resulting binary
+row rank is \(277\) for words of length at most
+two, and the 36 tensor coordinates of total degree
+at least seven have zero remainders. Using words
+of length at most three gives rank \(402\) and
+kills the entire tail of degree at least six.
+Using words of length at most four gives rank
+\(441\) and leaves only two dimensions of the
+degree-five-and-above tail.
+
+For reproducibility, enumerate distinct products
+of the generators by length, starting with the
+identity. For each product subtract \(1\), square
+the displacement in the algebra \(R\), and form
+the two tensor summands. Binary elimination of
+their right multiples gives the ranks above.
+Only a subset of the full group norms is needed
+for these upper bounds on surviving tails.
+
+Thus even this potentially deeper tensor-square
+construction does not support a derived-length-four
+affine lift. Positive-degree displacements raise
+total tensor degree by at least one, so the
+vanishing of the degree-seven tail suffices by
+the earlier block-length argument. Other tensor
+constructions and other cubic actions of the
+abstract base remain open.
