@@ -22402,3 +22402,32 @@ these two diagonal quotients when normalizing
 the lift defects. This reduces the algebra size
 without assuming a split extension or passing to
 a nonfaithful quotient of the proposed counterexample.
+
+### Split extensions with elementary abelian upper action stop at depth three
+
+Let \(M\rtimes G\) be a split cubic block extension,
+and suppose the upper action of \(G\) is elementary
+abelian. Then \(G''\) centralizes the whole translation
+module \(M\). Consequently the extension has derived
+length at most the maximum of three and the derived
+length of \(G\).
+
+For each \(g\in G'\) the upper displacement is zero.
+The cubic block equation on \(f\in M\) therefore
+reduces to \(f(g_W-I)^2=0\), or \(f g_W^2=f\).
+Thus the lower action of every square from \(G'\)
+fixes \(f\) under right multiplication. The squares
+of \(G'\) generate a subgroup containing \(G''\)
+because its quotient has exponent at most two and is
+abelian. The upper action of \(G''\) is trivial, so
+\(G''\) fixes \(f\) under conjugation as well.
+
+The translation part of the third derived subgroup
+of the split extension is formed by taking successive
+commutators with \(G,G',G''\). The last commutator
+vanishes because \(G''\) centralizes all of \(M\).
+In particular, the minimal-counterexample reduction
+above leaves only nonsplit two-block extensions
+of a derived-length-three base. This rules out the
+split route for the entire restricted class, without
+a calculation for each individual base.
