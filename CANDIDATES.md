@@ -8128,3 +8128,74 @@ in the factor index. The earlier
 unique-fiber comparison therefore
 also applies in the proper
 minimal-normal orbit case.
+
+### The parity-and-coarsening count for more orbit blocks
+
+The same argument applies to \(t\) natural
+blocks of sizes at least three, with no two
+disjoint nonempty collections of equal total
+size, when the stabilizer contains the
+product of their alternating groups.
+Every overgroup corresponds to a coarsening
+and a subgroup of its even parity quotient.
+Write \(B_t\) for the \(t\)-th Bell number.
+Squarefreeness implies that the original
+stabilizer's parity image is either full
+or a hyperplane. A full parity image gives
+exactly \(B_t\) overgroups, one per
+coarsening.
+
+In the hyperplane case write its defining
+linear functional as the sum of sign
+coordinates on a nonempty proper subset
+of the original blocks. On the even
+parity space its complementary subset
+defines the same functional.
+For a coarsening, the image of the
+hyperplane is again a hyperplane if
+and only if the defining functional
+is pulled back from the coarser parity
+space. This occurs exactly when each
+merged block is on one side of that
+cut. Every such coarsening offers two
+overgroups and every other one offers
+one. The count is therefore
+\[
+  B_t+B_iB_{t-i},
+\]
+where \(i\) is the size of one side
+of the cut. In particular it is at
+most \(B_t+B_{t-1}\). For the latter
+bound, combine a partition on each
+side by merging the blocks of two
+distinguished points, one per side,
+and then discard the second point.
+Intersect with each side to recover
+the original partitions, putting
+the discarded point back in the
+block marked by the first point.
+
+The index is the multinomial for
+the original sizes, multiplied by
+two in the hyperplane case. The
+multinomial is a product of \(t-1\)
+composite binomial coefficients by
+the same argument as for three blocks.
+They are squarefree and pairwise
+coprime. The cyclic group therefore
+has at least \(4^{t-1}\) subgroups,
+or \(2\cdot 4^{t-1}\) in the hyperplane
+case. The Bell numbers, computed
+from \(B_{t+1}=\sum_{j=0}^t\binom tj B_j\),
+give the desired bounds through
+\(t=11\) for full parity and through
+\(t=12\) for a hyperplane. For
+example \(B_{11}=678570<4^{10}\)
+and \(B_{12}+B_{11}=4892167<
+2\cdot4^{11}\).
+As before the normalizer kernels
+have order at most two and any
+nontrivial one uses a prime in the
+orbit index, so these counts also
+give the proper minimal-normal
+orbit comparisons.
