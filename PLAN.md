@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded-class dense-fiber result can pass through nilpotent sections of growing class. Seek a uniform bound on the difference degree for a cubic after projecting out its dense lower central images.
+- Offline action: For MO 428515, test a higher-rank bounded-Lie-type family with unbounded field size. Start with inner and diagonal cubic maps on SL3 and look for a bound from restricting the equation to rank-one unipotent directions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

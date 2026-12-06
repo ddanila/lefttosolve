@@ -4380,3 +4380,71 @@ orders of all values of F. It handles
 class three even when both the third
 commutator subgroup and the quotient by
 the center have unbounded exponent.
+
+## Extending the residual reduction beyond rank-one products
+
+Normalize an ordinary cubic to an automorphic word
+for x³. A cover by r cubics supplies an automorphic
+fiber of density at least 1/r in each finite
+quotient F. Bors's automorphic fiber theorem bounds
+the alternating degrees and classical Lie ranks
+of the nonabelian composition factors in terms
+of r. This bound applies with arbitrary
+intervening coefficients, since the normalized
+factors are conjugates of the input.
+[Bors, Fibers of automorphic word maps, Theorem 1.2.2](https://arxiv.org/abs/1608.00131)
+
+Suppose in addition the finite quotients under
+consideration have all their nonabelian
+composition factors in a fixed finite list.
+This holds, for example, if their Lie-type
+field sizes are bounded: combine that with
+the rank and degree bounds and the finite
+exceptional and sporadic lists. Let R be the
+solvable radical of F and S the socle of F/R.
+The latter is a product of nonabelian simple
+groups. The projected cover of F/R restricts
+to S, and its coefficient actions permute
+isomorphic factors and apply automorphisms
+of the factors.
+
+For an output coordinate, if the three input
+coordinates are not all identical, one
+occurs exactly once and conditioning on the
+other two bounds the fraction by the
+reciprocal of the factor's order. Otherwise
+the test is an automorphic cubic on one
+simple group. Such a map is nonconstant:
+the length-three case of Bors's very strongly
+multiplicity-bounding result excludes
+constant varied coset maps, which include
+these maps up to multiplication by a fixed
+element. Since the factor list is finite,
+there is one constant θ<1 bounding the
+fraction passing any output condition.
+[Bors, Fibers of word maps and the multiplicities of nonabelian composition factors, Lemma 6.5](https://arxiv.org/abs/1703.00408)
+
+Use the disjoint coordinate count from the
+rank-one argument. If S has k factors, a
+cover requires r θ^ceil(k/7) ≥ 1. This
+bounds the order of S. Moreover its
+centralizer in F/R is trivial: any nontrivial
+normal subgroup of F/R contains a minimal
+normal subgroup, which is already in S,
+while S itself has trivial center. Thus
+F/R embeds in Aut(S), giving a uniform
+bound on the radical index even when
+F/R itself is not a direct product.
+
+If a separating family of these quotients
+also has uniformly bounded radical derived
+length, the residual construction applies.
+Use the factorial of the uniform radical
+index bound in place of the earlier
+rank-one exponent, followed by the same
+uniform polynomial Q down the radicals.
+This extends the residual result to
+arbitrary bounded-field families. The
+argument still needs control of field sizes
+at bounded Lie rank and of derived length
+inside the radicals.
