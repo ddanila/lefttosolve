@@ -7507,3 +7507,81 @@ an abelian quotient of the conjugation action on C,
 while the kernel of reduction can still contain
 nontrivial unipotents. Controlling that kernel is
 needed to turn self-centralization into a derived bound.
+
+### The remaining derived action is linear on unipotent logarithms
+
+Let C be the self-centralizing abelian normal subgroup of
+Q above. Let U ⊆ C consist of its unipotent operators.
+Because C is abelian, U is a subgroup, and log maps it
+injectively to an additive group. Put W=span_ℚ log(U).
+Conjugation on W is equivariant for Q and θ. The restricted
+operator J_W induced by θ has the full norm identity:
+in the semidirect extension by θ the norm on an element
+of U times a coset representative is the product of its
+four conjugates. Taking log turns that product into
+the sum of the four linear images on W.
+
+By the reduced abelian normal subgroup algebra result,
+Q′ acts trivially on C/U. Let K be the kernel of its
+action on W. The conjugation action of K on the abelian
+group C is the identity on both U and C/U. Such
+automorphisms form an abelian group: in additive notation
+their displacements map C into U and kill U, and hence
+every product of two displacement maps vanishes.
+Therefore K′ centralizes C and belongs to C, so K is
+metabelian. A derived-length bound l on the action of
+Q′ on W would give derived length at most l+3 for Q.
+If U=1, the stronger conclusion Q′≤C follows directly.
+
+The space W is already spanned by logarithms of
+unipotent elements of B, the image of the product of
+the finite abelian subgroups. Every element c of C
+has a 2-power in B by the centralizer argument, and for
+unipotent c one has log(c^(2^j))=2^j log(c).
+In the original product representation the conjugation
+by any h_n on the full additive endomorphism group is
+strongly congruent to one: h_n−1 and h_n⁻¹−1 are both
+divisible by four in End(A_n), so
+F ↦ h_n F h_n⁻¹−F is divisible by four as an additive
+endomorphism. Thus W embeds into a rationalized
+strong-congruence representation by restriction. The
+full norm on W alone does not assert that it holds
+on the entire ambient additive endomorphism module.
+
+One can arrange the full norm on finite additive modules
+containing these logarithms. For b ∈ B_n take the finite
+congruence logarithm and restrict it to 4A_n. This is
+additive on the commuting group B_n by the commuting
+logarithm calculation above. Its kernel is precisely
+the subgroup of elements of order dividing four.
+Indeed its vanishing on 4A_n implies b acts trivially
+there by the one-variable exponential identity. Conversely
+if b acts trivially there, its displacement is killed by
+four, and every term of the finite logarithm vanishes
+on 4A_n. Write Λ_n for the image, a finite additive
+subgroup of End(4A_n). Conjugation on Λ_n now has the
+full quartic norm in each coordinate, by additivity
+applied to the four conjugates in B_n.
+
+For a unipotent element represented by a tuple b_n,
+write F_n=b_n−1. Some fixed power F_n^m has uniformly
+bounded additive order, because the induced characteristic-zero
+operator is unipotent. In the coordinate logarithm all
+higher terms have uniformly bounded order as well:
+for k≥m write F_n^k/k as (4^(k−m)/k) F_n^m D_n^(k−m),
+choosing an endomorphism D_n with F_n=4D_n.
+If the coefficient still has a denominator, absorb it
+using F_n^m=4^m D_n^m before evaluating. Multiplying
+a term by the remaining power of two in its denominator
+then makes it a multiple of F_n^m. The losses
+v₂(k)−2(k−m) are bounded above as k varies, so the
+tail has uniformly bounded additive order and vanishes
+upon rationalization, and the coordinate
+logarithms recover the usual nilpotent logarithm.
+Restriction to 4A_n loses only additive order at most
+four in each endomorphism, so it remains faithful
+after rationalization. Consequently W embeds into the
+rationalization of ∏Λ_n. This keeps the finite coordinate
+norm but still only gives strong congruence in the
+ambient endomorphism modules, since the division
+operators need not preserve Λ_n.
