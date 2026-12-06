@@ -699,6 +699,49 @@ two-dimensional hull lie on hull-edge secants, so there
 are only O(b) such points and lines incident to them
 number O(bt).
 
+### Shallow cuttings remove the convex-position assumption for segment witnesses
+
+The O(kb³) shallow-line estimate extends to an arbitrary
+core if each of two outside points on the counted line
+lies on a segment joining two core vertices. The condition
+is about the segment itself and needs no assumption on
+where the point lies in the entire core hull.
+
+Use point-line duality on the core, rotating first to avoid
+vertical query lines. The dual point for a line with at
+most k core points on one side lies in a shallow level
+of the dual arrangement. Apply the planar shallow-cutting
+lemma to both orientations. It gives O(b/k) cells covering
+the shallow queries, each intersected by O(k) core dual
+lines. Each cell that meets the query set yields a list
+of O(k) possible labels on the smaller side: take the
+lines crossing the cell and the at most k lines below one
+shallow query in the cell. Any further line below another
+query must cross the cell. This uses convex cells, and a
+small perturbation preserves every query's strict side
+classification if general position is needed.
+[Planar shallow-cutting lemma, Lemma 2.1](https://tmc.web.engr.illinois.edu/vio.pdf#page=7)
+
+For each label list, its O(kb) incident core secants
+supply O(kb) outside points by the usual capacity
+bound. A witness segment meeting a core-disjoint query
+line has endpoints on opposite sides, so each of the
+two counted outside points belongs to this supply.
+Counting their pairs over the O(b/k) cells proves the
+same O(kb³) bound as for a convex core.
+
+For the interior hull case, let h be the number of core
+points that are not extreme vertices of the core hull.
+An interior collision on a secant joining two extreme
+vertices lies on their segment. The outside points
+that have a witness involving a nonextreme core point
+number O(hb), by secant capacity. Counting all lines
+through those points gives O(hbt). Every other inside
+outside point has a segment witness. Consequently
+shallow lines in the interior hull case number
+O(kb³+hbt) for arbitrary cores. Under b²≤Ct this is
+o(t²) if both k and h are o(b).
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
