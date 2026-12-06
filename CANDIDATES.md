@@ -8400,33 +8400,54 @@ is taken from the product of the
 symmetric groups of all the orbits.
 Thus \([S_d:P]\) has no repeated odd
 prime and has \(2\)-valuation at most
-two. If \(d>1568\), then \(P\)
+two. If \(d>72\), then \(P\)
 contains \(A_d\).
 
 For the primitive case, the index is
 at most \(2\cdot4^d\), and the previous
 primitive order bound excludes
 \(P\not\ge A_d\) as soon as \(d\ge42\).
-For a transitive imprimitive \(P\), the
-partition index \(I(a,b)\) must meet
-the same valuation restrictions.
-The binary lower bound still gives
-\(b\le3\) for nonpowers of two, since
-\(b-s_2(b)\ge3\) for \(b\ge4\).
-The ternary argument for powers of
-two and \(b\ge3\) is unaffected and
-still leaves only \(a=2,b=3,4\).
-For \(b=2,3\) the odd-square exclusion
-from Granville and Ramaré applies
-unchanged. The expanded
+
+For a transitive imprimitive \(P\), one
+can impose squarefreeness directly on
+the partition index \(I(a,b)\), including
+at the prime two. Refine the stabilizer
+of the natural orbits in \(S_m\) by
+requiring preservation of the chosen
+system of blocks on this orbit. The
+resulting subgroup \(D\) contains an
+odd transposition inside one block.
+Therefore
+\[
+  [S_m:D]=[A_m:D\cap A_m]\mid[A_m:H_1].
+\]
+The left index is the natural-orbit
+multinomial times \(I(a,b)\). The same
+argument can impose block systems
+on several different orbits at once,
+so their partition indices must be
+pairwise coprime and coprime to the
+natural-orbit multinomial.
+
+The earlier binary and ternary bounds,
+the odd-square cutoff from Granville and
+Ramaré, and the \(v_2\le1\) row of the
 [valuation check](problems/mo-242299/check_block_indices.py)
-below that cutoff gives maximum degree
-\(1568=2\cdot784\).
+now give maximum degree \(72=2\cdot36\).
+The cutoff is sharp: the two-block
+wreath stabilizer with block sizes
+\(36,36\), intersected with \(A_{73}\)
+and fixing the last point, has index
+\(73I(36,2)\). The factor \(I(36,2)\)
+is squarefree by the same valuation
+check and only has primes at most
+\(72\). Its natural orbit of size \(72\)
+does not contain \(A_{72}\).
 
 Moreover, \(H_1\) contains the direct
 product of the individual alternating
 factors on all of its natural orbits
-of size greater than \(1568\).
+of size greater than \(72\).
 To see this, project \(H_1\) to those
 large orbits, then intersect its image
 with the product of their alternating
@@ -8456,7 +8477,7 @@ small-orbit groups, no nontrivial
 common quotient is possible.
 Every simple factor of a nontrivial
 quotient on the large side is one
-of the \(A_d\)'s with \(d>1568\).
+of the \(A_d\)'s with \(d>72\).
 On the small side the composition
 factors of a subgroup of a symmetric
 product have orders bounded by the
