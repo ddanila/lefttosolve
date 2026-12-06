@@ -18541,3 +18541,63 @@ This includes pure quarter-turn actions. The next case is
 a shifted action for which the squared action has substantial
 directions of both signs, with no invariant decomposition
 suitable for the block argument.
+
+### Centralizing the shift squares handles mixed signs without splitting the lattice
+
+Let \(A\) be a normal homocyclic abelian 2-subgroup of exponent
+\(2^n\) in \(F\), with faithful action of \(P=F/A\), and assume
+a cover by \(r\) shifted quartics. Suppose the shift actions
+\(s_i\) satisfy \(s_i^4=I\). Take a subgroup \(L\) of the
+modulo-four congruence kernel of \(P\), normalized by the shifts
+and centralizing their squares. The preimage of \(L\) in \(F\)
+has derived length bounded solely by \(r\).
+
+For every \(k\in L\), choose a shift hitting at least \(1/r\)
+of the inputs in the abelian coset with action \(k\).
+One shift \(s\) is chosen on at least \(1/r\) of \(L\).
+For these \(k\), write \(\alpha=ks\), \(T=s^2\), and
+\(\beta=\alpha^2 T\). We have \(T^2=I\), \(\alpha^4=I\),
+and \(\alpha\) commutes with \(T\). Also
+\(\beta\equiv I\bmod4\), so \(I+\beta=2U\) for an
+invertible matrix \(U\).
+Write \(N=I+\alpha+\alpha^2+\alpha^3\) for the quartic norm.
+Its image has order at most \(r\) by the affine fibre bound.
+Let \(\ell=\lfloor\log_2 r\rfloor\).
+
+The two signs can be treated by \(I+T\) and \(I-T\) without
+any integral eigenspace decomposition. On their images,
+respectively, \(T\) acts as \(+I\) and \(-I\). Hence
+\[
+  N(I+T)=(I+\beta)(I+\alpha)(I+T)
+        =2U(I+\alpha)(I+T).
+\]
+The norm image is killed by \(2^\ell\), so
+\(2^{\ell+1}(\alpha^2-I)(I+T)=0\), after removing \(U\)
+and multiplying by \(\alpha-I\). On the other image,
+\((I-\alpha^2)(I-T)=(I+\beta)(I-T)\).
+Since \(\alpha^4=I\), this gives
+\(2(I+\alpha^2)(I-T)=0\), again using invertibility of \(U\).
+Adding the two estimates yields
+\[
+  2^{\ell+2}(\alpha^2-T)=0.
+\]
+Thus all the chosen shifted elements have the same square
+\(T\) modulo \(2^{n-\ell-2}\), even when \(T\) mixes signs.
+
+If \(n\ge 2\ell+4\), the congruence kernel lost in that
+reduction is abelian. Choose a passing element \(a\) from
+the selected coset in the reduced action. The other selected
+elements are \(ua\), with \(u\) in the image of \(L\), and
+\((ua)^2=a^2\). They give an inversion fibre of density
+at least \(1/r\), so Bors bounds the derived length of the
+image of \(L\). The lost congruence layer and \(A\) cost
+at most two derived steps. For smaller \(n\), the depth
+doubling bound for \(L\) already suffices. Since the preimage
+is invariant under the shifts, the uniform cover operator
+\(Q\) gives the promised descent.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+In particular this controls the whole modulo-four kernel
+when it centralizes the marked squares. Unlike the
+block-filtration approach, the calculation allows the
+involution \(T\) to lack an integral direct-sum splitting.

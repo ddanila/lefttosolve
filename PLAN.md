@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, handle shifts with small quartic norm whose squared action has both plus and minus directions. Congruence-kernel descent now works when the squared action is close to minus one on the whole section, through a dense inversion fibre. Seek a way to control the mixed case without a common invariant block decomposition.
+- Offline action: For MO 428515, extend the mixed-sign congruence calculation to inputs that do not centralize the marked squares. On the centralizer the operators I plus or minus the shift square give a common-square fibre and uniform inversion descent without splitting the lattice.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
