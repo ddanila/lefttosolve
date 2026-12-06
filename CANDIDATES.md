@@ -14112,3 +14112,57 @@ the same active weight, greater than \(a\). A subgroup
 detecting no eligible prime has original weight at most
 \(a\), so the new monotone weight dominates throughout.
 If there are no eligible primes, take the central layer.
+
+### Large layers suppress nonscalar subfield weights
+
+The preceding characteristic-two dominance has an odd
+characteristic analogue once \(k=\dim_{\mathbb F_r}(V/L)\ge5\).
+For a nontrivial acting subgroup with subfield degree \(f>1\),
+let \(M\) be the subfield span of \(L\). The invariant
+intersections containing \(L\) correspond to subfield
+subspaces in \(V/M\). Write \(m=\dim_{\mathbb F_r}(V/M)=ft\le k\)
+and \(Q=r^f\). The active fiber, when \(Y\) acts trivially,
+is at most
+\[
+B=\sum_{i=0}^t {t\brack i}_Q Q^{t-i}.
+\]
+This also holds for a shared marked prime by the norm-kernel
+bound. For odd \(r\), we have \(B\le r^{\lfloor k^2/4\rfloor}\), which is at
+most the number of subspaces of the corresponding \(k\)-dimensional central layer, by counting
+graphs of linear maps between two spaces of balanced dimensions.
+
+Here is an elementary estimate for odd \(r\). The product
+formula gives \({t\brack i}_Q\le(8/7)Q^{i(t-i)}\), since the
+denominator product is bounded below by \(1-1/(Q-1)\) and
+\(Q\ge9\). Consequently
+\(B\le(8/7)(t+1)r^{f\lfloor(t+1)^2/4\rfloor}\).
+For \(m\ge7\), the exponent is at most \((m+2)^2/8\):
+the expression \((m^2/f+2m+f)/4\) is convex in \(f\) on
+\([2,m]\), with its maximum at \(2\). At \(m=7\) the gap
+from \(\lfloor m^2/4\rfloor\) is at least two by integrality.
+At \(m\ge8\) it is at least \((m-3)/2\), from
+\((m^2-4m-6)/8\ge(m-3)/2\).
+In both ranges the resulting power of \(r\) exceeds
+\((8/7)(m/2+1)\), which bounds the prefactor.
+For \(m\le6\), the only cases with \(t\ge2\) are
+\((f,t)=(2,2),(2,3),(3,2)\). The \(t=2\) expression
+is \(2Q^2+Q+1\le 3Q^2\), and the \(t=3\) expression is
+\(Q^4+3Q^3+2Q^2+Q+1<2Q^4\). These fit under
+\(r^{\lfloor k^2/4\rfloor}\) at \(k\ge\max(5,m)\).
+For \(t=1\) the expression is \(1+r^m\), and \(t=0\)
+gives one. In characteristic two use the direct subspace injection above.
+
+It follows that in effective dimension at least five
+an irreducible cyclic action in any characteristic can be
+replaced by the character consisting only of its scalar-image
+primes, namely the primes dividing both the original image
+order and \(r-1\). If \(Y\) acts nontrivially, the central
+model suffices by the fixed-space bound. Otherwise, when
+the acting subgroup is nonscalar, the preceding estimate
+bounds the whole fiber by the inactive central count.
+When it is scalar, its contribution is reproduced by
+the scalar character on the comparison layer. With a
+shared marked \(r\), the modeled fiber is additionally
+increased to the scalar active count whenever \(r\) is
+detected. Thus the comparison weight is inclusion-monotone
+and can be realized using the retained characters.
