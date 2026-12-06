@@ -13547,6 +13547,47 @@ using the shallow quotient size in place of the
 order of the full action image. If $\epsilon>1/2$,
 then $B=1$ and this recovers the factor-four descent.
 
+### Bounded exponent spread converts image containment into an order bound
+
+Suppose the cyclic summands of the abelian section
+$A=H/K$ have orders between $2^a$ and $2^{a+w}$,
+and assume strict majority quartic density. Let $I_k$
+denote endomorphisms with image in $2^kA$.
+Then $I_iI_j\subseteq I_{i+j}$ and, for $k\ge w$,
+$I_k\subseteq J_{k-w}$. Indeed an element killed by
+$2^e$ lies in $2^{\max(a-e,0)}A$. Its image under an
+endomorphism from $I_k$ thus lies in
+$2^{k+\max(a-e,0)}A$ and is killed by
+$2^{\max(e-k+w,0)}$.
+
+Assume the action of $P$ lies in $I+I_2$ and the
+square of the action of $j$ lies in $I+I_1$. This
+uses image containment, which allows maps between
+unequal cyclic summands. Choose a majority
+representative $t$ with zero norm as above. For
+$h=s^mK$, where $s^m\in H$, we have $R_s h=h$ and
+
+$$
+4h=Fh,\qquad F=-(3I+2R_t+R_t^2)(R_t-R_s).
+$$
+
+Here $R_t-R_s\in I_2$, and the first factor
+belongs to $I_1$ because $R_t^2-I\in I_1$.
+Consequently $F\in I_3$. The same conclusion holds
+if the action of $P$ lies in $I+I_3$, regardless
+of the square of the shifting action.
+
+Iterate the relation to obtain $2^{2k}h=F^kh$.
+Take $k=w+1$. Then $F^k\in I_{3k}\subseteq J_{2k+1}$.
+If $h$ has order greater than $2^{2k}$, the left
+side loses exactly $2k$ powers of two in its order,
+while the right side loses at least $2k+1$. Thus
+$2^{2(w+1)}h=0$ and $s^{m4^{w+1}}\in K$.
+For a homocyclic section this gives a factor of
+four. With bounded spread it gives a factor
+independent of rank, absolute exponent and the
+size of the action image.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
