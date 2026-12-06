@@ -11702,3 +11702,44 @@ One needs an outer action that mixes the square-one
 and square-minus-one components, or a mechanism in
 which the high-order input is not supplied by an
 outer displacement on the square-one module.
+
+### Independent one-sided shears cannot lift the mixed channel
+
+There is a further restriction on the simplest mixing
+extension. Work over ℤ₂[i] and label a coefficient
+eigenspace by its exponent modulo four, so grade g
+means eigenvalue i^g. Let b:V×W→C be the equivariant
+bilinear pairing of a split extension, and assume the
+coefficient has full additive quartic norm on C. Thus
+a fixed element of C is killed by four.
+
+Suppose two outer elements act independently: s acts
+on V by 1+F and trivially on W, while t acts on W by
+1+G and trivially on V. Let v and w be homogeneous
+inputs of nonzero grades a,b. Suppose Fv has grade 2
+and Gw has grade 1, the target grades for a mixed
+bracket. Assume the displacements change both grades,
+so a is 1 or 3 and b is 2 or 3. Equivariance under the
+outer actions gives
+
+    (ρ_C(s)−1)b(v,w)=b(Fv,w),
+    (ρ_C(t)−1)b(v,w)=b(v,Gw).
+
+The same formulas apply with one input already
+displaced. Among the three brackets on the right
+and their common source b(v,w), at least one of
+b(Fv,w), b(v,Gw), b(v,w) is fixed by the coefficient.
+If b=2 then b(Fv,w) has grade zero. If a=3 then
+b(v,Gw) has grade zero. In the remaining case
+a=1 and b=3, so b(v,w) has grade zero. Applying the
+remaining outer displacements transports that
+bracket to b(Fv,Gw), and preserves its order bound.
+Hence 4b(Fv,Gw)=0.
+
+The same statement for target grades 2 and 3 follows
+by exchanging the primitive roots. Thus independent
+one-sided shears that change both input grades do
+not produce high-order mixed commutators one derived
+step deeper. The conclusion uses independence of
+the input actions, so a coupled action on both
+inputs is still a possible construction route.
