@@ -13624,6 +13624,64 @@ size of the gaps. The same relation therefore gives
 $s^{m2^E}\in K$ on this abelian layer, even when
 its exponent spread is arbitrarily large.
 
+### The linear relation has a sharp bound from increasing exponent chains
+
+The relation $4h=Fh$ with $F(A)\subseteq 8A$ gives a
+more precise bound. For a step of size $u$ between
+cyclic exponents, assign weight $w(u)=\min(u-1,2)$.
+Let $W$ be the maximum total weight of a strictly
+increasing chain of cyclic exponents of $A$, allowing
+a one-term chain of weight zero. Then $2^{2+W}h=0$.
+In particular, each upward step of size one contributes
+zero, a step of size two contributes one, and any
+larger step contributes two.
+
+To prove the bound, write $A$ as a direct sum of
+cyclic groups with exponents $a_i$, now including
+multiplicities. Lift $F$ to an integer matrix whose
+entry in row $i$, column $j$ is divisible by
+$2^{\max(3,a_i-a_j)}$. Divisibility by eight comes
+from the image condition, and the other divisibility
+comes from the order of the source generator.
+Write this matrix as $4G$. Every entry of $G$
+is even. If $x$ is an integer representative of
+$h$ and $z=(I-G)x$, then $z_i$ is divisible by
+$2^{\max(a_i-2,0)}$. The inverse of $I-G$, modulo
+the largest cyclic order, is the finite geometric
+sum in $G$. In a term of $G^kz$ contributing to
+coordinate $i$, the valuation is at least $a_i-2$
+minus the sum of step weights along its chain of
+indices. This follows by adding the entry bounds
+$\max(1,a_i-a_j-2)=a_i-a_j-w(a_i-a_j)$.
+
+The weight of any chain is at most $W$. Delete
+zero-size steps, which have negative weight.
+Adjacent steps with opposite signs can be replaced
+by their sum without decreasing the weight:
+$w(u)+w(v)\le w(u+v)$ when $uv<0$. If $u+v\le3$
+this follows by bounding the summands by $u-1$
+and $v-1$. Otherwise the positive step contributes
+at most two and the negative step contributes less
+than zero. After these replacements the chain is
+monotone. A decreasing chain has negative weight,
+and an increasing chain has weight at most $W$.
+Thus each coordinate of $x$ is killed modulo its
+cyclic order by $2^{2+W}$.
+
+If all cyclic exponents are at least two, the bound
+is attained for the linear relation. Choose a chain
+attaining $W$. Send each chain generator to the
+next one multiplied by $2^{\max(3,u)}$, where $u$
+is the gap, and send the last generator and all
+unused generators to zero. Starting with first
+coordinate $2^{a_{\mathrm{first}}-2}$, take each
+successive coordinate to be the previous one
+multiplied by $2^{\max(1,u-2)}$. This gives
+$4h=Fh$, and the order of the last coordinate is
+$2^{2+W}$. This sharpness concerns the linear
+relation on the abelian section, without requiring
+the endomorphism to arise from a shifted quartic.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
