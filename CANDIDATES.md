@@ -8199,3 +8199,56 @@ nontrivial one uses a prime in the
 orbit index, so these counts also
 give the proper minimal-normal
 orbit comparisons.
+
+### Large distinct-sum orbit partitions also satisfy the cyclic bound
+
+There is no upper limit on the block count
+in the distinct-sum family above.
+For \(t\ge12\), the \(2^t\) subset sums
+are all distinct, so the total size
+satisfies \(m\ge2^t-1\).
+There is a union of blocks of size \(k\)
+with \(2^{t-2}\le k\le m/2\).
+If the largest block has size at least
+\(m/2\), use all the others, whose
+\(2^{t-1}\) distinct sums give total
+size at least \(2^{t-1}-1\).
+Otherwise add blocks until their union
+first reaches \(m/4\). It has size at
+most \(3m/4\); choose that union or its
+complement to get the claimed range.
+
+The binomial coefficient \(\binom mk\)
+divides the orbit index, by grouping
+the multinomial factors on the two
+sides of this union. All its primes
+are at most \(m\), and it is squarefree.
+Hence the number of primes in the
+orbit index is at least
+\[
+  \log_m \binom mk
+   \ \ge\ k\,\frac{\log_2(m/k)}{\log_2 m}
+   \ \ge\ \frac{k}{\log_2(2k)}
+   \ \ge\ \frac{2^{t-2}}{t-1}.
+\]
+The first binomial bound follows by
+comparing each ratio \((m-i)/(k-i)\)
+to \(m/k\); the next inequality uses
+\(m\ge2k\). The last follows from
+monotonicity of \(k/\log_2(2k)\)
+for \(k\ge2\).
+
+For \(t\ge12\), \(2^{t-2}\ge t^3/2\),
+by checking \(t=12\) and comparing
+the successive ratios. Thus the
+prime bound exceeds \(1+t\log_2t\),
+using \(\log_2 t\le t/2\).
+The cyclic comparison consequently
+has more than \(2t^t\) subgroups,
+whereas the number of coarsenings
+is at most \(t^t\) and each gives
+at most two overgroups. This covers
+the large block counts for both
+parity choices and uses the same
+unique-fiber argument for the
+proper minimal-normal case.
