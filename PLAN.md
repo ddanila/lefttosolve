@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded-spread strong-congruence envelope argument can be used on exponent bands of the finite logarithm modules. Order-lowering operators lift strongly on homocyclic envelopes, and the rationalized action is unchanged when the spread of cyclic exponents is bounded.
+- Offline action: For MO 428515, look for a structural bound on mixed-exponent quartic actions that retains cross-exponent terms. In a chain with one summand of every cyclic exponent, bounded-spread canonical power and torsion sections have bounded exponent and miss the nontrivial rationalized action.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
