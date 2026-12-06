@@ -8042,3 +8042,89 @@ product \((2a+1)I(a,2)\) excludes
 just \(a=12\) from this list, since
 \(2a+1=25\) there; the other four
 products are squarefree.
+
+### Three alternating orbit factors with distinct component sizes
+
+Suppose \(H_1<A_m\) preserves three
+natural blocks \(S_1,S_2,S_3\) of
+sizes \(a_1,a_2,a_3\ge3\), and
+contains the product of their
+alternating groups. Assume no two
+disjoint nonempty collections of
+these blocks have equal total size.
+This says the \(a_i\) are distinct
+and none is the sum of the other two.
+
+For any overgroup \(D\), consider
+the supports \(gS_i\) for \(g\in D\)
+and join supports which intersect.
+Alternating groups on intersecting
+supports of size at least three
+generate the alternating group on
+their union. For a one-point
+intersection, conjugate the second
+support by an element of the first
+alternating group moving the shared
+point. The second support and its
+translate meet in at least two
+points, so the two-point argument
+first joins that extra point and
+then joins the entire first support.
+Thus \(D\) contains the alternating
+group on every component union.
+The components are unions of old
+blocks and are permuted by \(D\).
+The size assumption makes them
+individually invariant, so they are
+exactly its natural orbits.
+
+For each resulting coarsening the
+setwise stabilizer of the components,
+modulo their alternating product, is
+the group of even parity vectors on
+the components. The sign coordinates
+of merged blocks are added. On the
+original three blocks the parity
+quotient is \(C_2^2\), and a
+squarefree-index \(H_1\) must have
+image of dimension at least one.
+If its image is a line, there are
+two overgroups with no merge. One
+pair merge kills that line and gives
+two overgroups, and each other merge
+leaves a nontrivial image and gives
+one. Including the top this gives
+seven overgroups. If the image is
+all of \(C_2^2\), the count is five:
+one for every coarsening.
+
+The index is a multiple of the
+multinomial for the three sizes,
+which factors as a product of two
+binomial coefficients with both
+arguments and complements at least
+three. Both coefficients are
+composite: for \(2\le k\le n-2\),
+\(\binom nk>n\) and it is divisible
+by \(n/\gcd(n,k)>1\), by the identity
+\(k\binom nk=n\binom{n-1}{k-1}\).
+The two composite factors must be
+squarefree and coprime. Thus the
+cyclic comparison has at least
+sixteen subgroups, enough in either
+parity case.
+
+The normalizer of each proper
+overgroup preserves its natural
+orbits since their sizes are
+distinct. Its quotient by the
+overgroup has order at most two,
+as the full component stabilizer
+has abelian parity quotient and
+the overgroup has squarefree index
+in \(A_m\). Any such normalizer
+kernel of order two uses a prime
+in the factor index. The earlier
+unique-fiber comparison therefore
+also applies in the proper
+minimal-normal orbit case.
