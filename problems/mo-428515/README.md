@@ -13333,6 +13333,51 @@ class pass. The density is $3/4$, while the norm in
 the trivial action class is multiplication by four
 on $C_8$, which is nonzero.
 
+### The density margin bounds the exponent on an abelian layer
+
+Keep the action-class decomposition for $H/K$ above,
+and write $\delta$ for the passing fraction in $Pj$.
+For an action $R$ realized on $H/K$, write $\delta_R$
+for the passing fraction in that action class and
+$T_R=1+R+R^2+R^3$ for its norm. On any right coset
+of $H$ in the class, the set passing the quartic test
+is either empty or has fraction at most
+$1/|\operatorname{im} T_R|$. Indeed, if the coset
+contains a passing representative $t$, translation to
+$Ht$ identifies the projected passing set with the
+kernel of $T_R$. The original passing set is contained
+in its preimage. Thus
+
+$$
+\delta_R\le \frac{1}{|\operatorname{im} T_R|},
+\qquad
+\delta_R\ge 1-r(1-\delta).
+$$
+
+Suppose $H/K$ is a 2-group and
+$\epsilon=1-r(1-\delta)>0$. Let $B$ be the largest
+power of two at most $1/\epsilon$. Every norm image
+has order at most $B$ and exponent dividing $B$.
+For $s\in Pj$ with $s^m\in H$, its power $s^mK$
+is fixed by the action of $s$. The norm of that power
+is $4(s^mK)$, which is annihilated by $B$. Therefore
+$s^{4Bm}\in K$. Iterating this through abelian
+2-group sections gives a uniform coset exponent
+depending only on the quotient exponent, the action
+class counts and the density margin. For $r=4$
+the bound applies at any fixed density above
+three quarters. The rotation examples have margin
+tending to zero and their orders grow without bound.
+
+There is also a bound on the exceptional fraction
+without requiring $\epsilon>0$. Suppose $s^m\in H$
+for all $s\in Pj$ and fix a power of two $L\ge 8$.
+If $s^mK$ has order at least $L$, its norm has order
+at least $L/4$. The whole action class of $s$ then
+has passing fraction at most $4/L$. The proportion
+of elements with $s^mK$ of order at least $L$ is
+therefore at most $(1-\delta)/(1-4/L)$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
