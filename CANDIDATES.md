@@ -14249,3 +14249,57 @@ This disproves the extension of the fiber bound
 \(\lvert A^Y\rvert\) to shared unmarked primes. The group
 of order 625 given by the four-dimensional elementary
 abelian group has ample room for the eight overgroups.
+
+### A prime quotient index allows every abelian layer
+
+Let \(X/Y\) denote the quotient interval after split
+replacement and grading an abelian layer, and suppose
+\([X:Y]=p\) is prime. Choose a Sylow \(p\)-subgroup
+\(P\) of \(X\) containing a Sylow \(p\)-subgroup of \(Y\).
+Then \(P_1=P\cap Y\) has index \(p\) in \(P\), is normal
+there, and \(X=PY\) as sets. Restriction to \(P\) is
+injective on relative cocycles for \(X\) over \(Y\).
+Indeed the value on \(xy\), for \(x\in P,y\in Y\),
+equals the value on \(x\). We may also relax
+\(X\)-invariance of an intersection \(D\) to \(P\)-invariance.
+
+For a primary component \(V\) of characteristic \(p\), a
+relative cocycle on \(P\) over \(P_1\) is determined by its
+value on one coset generator. This gives at most \(|V/D|\)
+possibilities. Put a central elementary layer of dimension
+\(\dim V-\dim L\) over \(C_p\) in the comparison. At each
+intersection it realizes \(|V/D|\) complements over the
+full quotient, and it allows every subspace containing
+the original bottom intersection \(L\) after identification
+with subspaces of \(V/L\).
+
+For characteristic \(r\ne p\), use the \(P\)-invariant
+decomposition \(V=V_0\oplus V_1\) into the \(P_1\)-fixed
+space and the kernel of the \(P_1\) averaging idempotent.
+Every \(P_1\)-invariant subspace splits across it, including
+\(L\) and each attainable \(D\). Relative cocycles on
+\(P\) into \(V/D\) are principal by averaging, with
+parameter fixed by \(P_1\). They depend only on
+\(V_0/D_0\). The action on \(V_0\) factors through \(P/P_1\).
+Let \(M\) be the invariant span of \(L_0\) under \(P/P_1\).
+The comparison layer takes \(V_0/M\) with its given action
+and two central spaces of dimensions \(\dim M-\dim L_0\)
+and \(\dim V_1-\dim L_1\). For each \(D\), use the
+comparison intersection consisting of \(D_0/M\), the
+entire first central space, and the copy of \(D_1/L_1\)
+in the second central space. This is injective on
+intersections, preserves their dimensions relative to
+the bottom, and preserves the principal cocycle count.
+Over the bottom quotient both models allow at most
+the full subspace count in dimension \(\dim V-\dim L\),
+which the comparison realizes at every dimension.
+
+Let the same \(C_p\) act diagonally on the resulting
+primary components, using the quotient identification
+\(P/P_1\cong C_p\). The comparison group has order
+\([G:H]\). Multiplying the primary fiber bounds and
+preserving the dimension of each intersection gives
+the comparison at each relative order. In particular
+this handles a shared prime without an ambient
+character, and it imposes no action-image restriction
+on the other primary components.
