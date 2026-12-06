@@ -14309,6 +14309,54 @@ coset of the complement satisfies the quartic
 law, this gives the sixteenth-power law:
 the fourth power is $N(TJ)a$ on the $A$-coordinate.
 
+### The elementary abelian split bound improves to eight
+
+The character decomposition above also shows that
+the norm images have exponent at most two. For
+$e\ge4$ the density argument excludes every orbit
+of length two or four. Thus $J$ preserves every
+simultaneous eigenspace on $A/2^{e-2}A$ and
+commutes with every $E_T$ modulo $2^{e-2}$.
+Since $T=I-2E_T$, it commutes with every $T$
+modulo $2^{e-1}$.
+
+Work in that larger quotient $A/2^{e-1}A$.
+Choose an action $R$ of a majority representative
+with zero norm. It commutes with the image of
+$P$ there. For each action $T$, using $T^2=I$
+gives
+
+$$
+N(TR)=(I+TR)(I+R^2)=(T-I)R(I+R^2).
+$$
+
+The zero-norm actions correspond to the subgroup
+of $T$ fixing the image of $R(I+R^2)$ pointwise.
+If that subgroup is proper, at least half the
+coset has nonzero reduced norm, making the
+overall passing fraction at most $3/4$. Thus
+all norms vanish in the larger quotient.
+
+For $e=3$, the norm is already affine in the
+displacement modulo four, because each
+displacement is divisible by two. Its zero set
+is a coset of a subgroup, and the same density
+argument forces it to be the whole coset.
+For $e=2$, all norms are equal modulo two and
+at least one is zero there. These cases complete
+the bound. Consequently every fourth power in
+the split model is killed by squaring, giving
+the eighth-power law.
+
+An exact matrix screen on $(\mathbb Z/16)^2$ and
+$(\mathbb Z/32)^2$ checked the case of two
+independent commuting involutions congruent to
+the identity modulo two, with the shift swapping
+them and having zero norm. In the two moduli
+respectively, 3,072 and 12,288 ordered choices
+had at least three zero action norms. None
+had a norm image of exponent greater than two.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
