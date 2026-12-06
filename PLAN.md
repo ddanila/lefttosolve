@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether repeated central quotients allow the stable-term cover to descend to a centerless group. In particular, determine what the polynomial-lifting argument can prove at a limit in the upper central series.
+- Offline action: For MO 428515, investigate the remaining torsion case for hypercentral kernels. Test whether a finite positive cover forces a uniform power on central torsion or gives a polynomial compatible with the primary decomposition.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
