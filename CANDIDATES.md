@@ -200,6 +200,44 @@ outside points by 2 choose(e,2). Counting their pairs gives
 at most choose(2 choose(e,2),2) four-point lines, independent
 of the number of good core points.
 
+### A common good endpoint for all four supports
+
+The sliding argument applies to every triple on a four-point
+line, even when some witnessing secants are all-exceptional.
+A good endpoint in the support of one of the four points
+must therefore occur in the supports of all the others:
+for any other point use the triple containing both and one
+more point. Thus the four supports share exactly the same
+set of good labels.
+
+If the set has at least three labels, any three supports
+use at most three exceptional labels, and the relative
+projective-frame argument excludes the line. If it has
+two labels U,V, a support either uses two mixed secants or
+has UV as a witnessing secant. At most one of the four
+points can use UV, since two points on it determine that
+secant. The other three would all be movable, which was
+just ruled out. Thus there are only two possibilities:
+
+- No good endpoint occurs. All four points are intersections
+  of all-exceptional secants and are fixed by E.
+- A single common good endpoint U occurs. All four outside
+  points have the form UAᵢ ∩ Lᵢ with Aᵢ exceptional and
+  Lᵢ an all-exceptional secant. The Aᵢ are pairwise distinct
+  and so are the Lᵢ.
+
+This refinement shows that each single-good-endpoint line
+uses four all-exceptional incidences. For fixed U at most
+2e outside points have a witness of the form UA, by
+capacity on the e mixed secants through U. Thus there are
+O(e²) single-good-endpoint lines for each U. The points
+arising from different U are disjoint when classified by
+the chosen supports. Across all U their total is at most
+2 choose(e,2), by capacity on the all-exceptional secants.
+Counting pairs within the classes gives O(e³) lines of
+the single-good-endpoint type, while the all-exceptional
+type remains a fixed incidence problem on E.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
