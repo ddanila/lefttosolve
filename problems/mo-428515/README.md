@@ -12368,3 +12368,68 @@ calculation applies with annihilator 256.
 The actual displacement and its logarithm
 have the same image, giving the group-action
 claim.
+
+### The class-two bound improves to 128
+
+The action-log commutator identity above loses one
+power of two, and that loss is sharp. Retain the
+notations Q=Ad R, Z=RSR⁻¹S⁻¹, B=log S and
+C=log Z. Choose divided endomorphisms D_Z,D_S
+with Z=1+4D_Z and S=1+4D_S. The exact commuting
+product calculation gives
+
+    (Q−1)B = C + δ,    δ=8[D_Z,D_S].
+
+Since Z is central, QD_Z agrees with D_Z up
+to an endomorphism killed by four. Since
+QS=ZS, QD_S agrees with D_Z+D_S+4D_ZD_S
+up to the same ambiguity. Such ambiguities
+vanish in the expression for Qδ. Thus
+
+    Qδ−δ = 32 D_Z [D_Z,D_S] = 0,
+
+where the last equality uses commutativity of
+Z and S, which kills [D_Z,D_S] by sixteen.
+This proves (Q−1)²B=0 without doubling B.
+In the logarithm of Q acting on B, doubling
+therefore suffices to discard all terms beyond
+the first. We now have
+
+    2[log R,log S] = 2 log Z.
+
+No smaller scalar works in general. Modulo 64
+take R=1+4E₁₂ and S=1+4(E₂₃+E₃₄) in upper
+unitriangular matrices of size four. Their
+generated group has class at most two because
+all triple commutators are divisible by 4³.
+The exact commutator-logarithm defect is
+32E₁₄. The doubled identity and the product
+identity below were also checked on 600
+class-two congruence pairs.
+
+The improved commutator identity makes
+128[D,E] central for A=4D and B=4E.
+Multiplying the class-two logarithm series
+by eight already makes its degree ≥3
+coefficients divisible by 128, by the
+valuation estimate above. Thus
+
+    8 log(RS) = 8(A+B)+4[A,B].
+
+For a list of actions the cross term collects
+using the improved commutator identity and
+additivity of twice the central logarithm.
+In the full quartic product, as above, the
+product of the pairwise central commutators
+is the identity. Twice the sum of their
+logarithms is zero, so the fourfold sum of
+the logarithmic cross terms vanishes. We
+obtain 8Σ_i log R_i=0. Thus the grade-zero
+part of each action logarithm is killed by
+32. Project the improved commutator identity
+to total grade zero and then isolate opposite
+grades by the four coefficient conjugates.
+The needed opposite-grade commutators are
+killed by 128. This improves the mixed
+pairing exponent bound to 128 in the same
+class-two split models.
