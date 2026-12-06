@@ -16796,3 +16796,150 @@ also of the subsystem of split rows.
 Consequently the remaining obstruction
 to a uniform socle bound is the
 single-factor quartic fibre estimate.
+
+### A field-size bound for automorphic fibres on projective special linear groups
+
+Let $q=p^f$, let $n\ge2$, and let $L$ be
+the simple group $\operatorname{PSL}_n(q)$.
+For any $d$ automorphisms $\alpha_i$ of
+$L$, the normalized positive map
+$x\mapsto\prod_{i=1}^{d}\alpha_i(x)$
+has every fibre of density at most
+
+$$
+\min\bigl(1,\,(d-1)/q+dq^{-1/d}\bigr).
+$$
+
+In particular the quartic bound tends to zero
+as the field grows, uniformly in the rank and
+the independently placed coefficient actions.
+
+Lift each automorphism to $\operatorname{SL}_n(q)$
+as a product of conjugation by an invertible
+matrix, a power of Frobenius, and possibly the
+inverse-transpose map. This is the standard
+description of the automorphisms of the
+projective special linear groups.
+[Automorphism description](https://www.m-hikari.com/imf-password/25-28-2006/darafshehIMF25-28-2006.pdf#page=8)
+By precomposing all the actions with a common
+power of Frobenius, rotate their field
+exponents modulo $f$. Cutting at a largest
+gap among the $d$ exponents puts them all
+between zero and $f-f/d$. Write these
+exponents as $e_1,\ldots,e_d$.
+
+Sample independent uniform $A,B$ in
+$\operatorname{SL}_n(q)$ and uniform
+$t\in\mathbb F_q$, and evaluate at
+
+$$
+X(t)=A(I+tE_{12})B.
+$$
+
+For every fixed $t$, the matrix $X(t)$ is
+uniform in $\operatorname{SL}_n(q)$.
+Under inverse-transpose the middle factor
+becomes $I-tE_{21}$, and the two outside
+factors become inverse-transposes in the
+same order. Thus under each lifted action
+the resulting matrix is a polynomial in
+$t$ with constant term and exactly one
+positive degree $p^{e_i}$, whose coefficient
+is a nonzero rank-one matrix $u_i v_i^T$.
+Conditional on $A$, $u_i$ is fixed and
+$v_i^T$ is uniform among the nonzero rows
+as $B$ varies. This follows from
+transitivity of the special linear group
+on nonzero rows, and from Frobenius and
+inverse-transpose being permutations of it.
+
+The coefficient of degree
+$D=\sum_i p^{e_i}$ in the product is the
+product of the rank-one coefficients.
+It is nonzero unless one of the $d-1$
+adjacent pairings $v_i^Tu_{i+1}$ vanishes.
+Each pairing vanishes with probability
+$(q^{n-1}-1)/(q^n-1)<1/q$; independence
+between the pairings is unnecessary.
+
+For any $A,B$ with nonzero leading
+coefficient, that coefficient has rank
+one. It therefore lies outside the line
+spanned by an invertible matrix lifting
+the target projective element. Choose
+a matrix linear functional that kills
+the target line and is nonzero on this
+coefficient. Every solution on the line
+$X(t)$ is a root of the resulting
+nonzero scalar polynomial, so there
+are at most $D$ such values of $t$.
+This also handles every central multiple
+of the target with the same polynomial.
+Finally $D\le d q^{1-1/d}$, and averaging
+with the probability of a zero adjacent
+pairing proves the bound.
+
+The same bound holds for projective symplectic
+groups when the coefficient actions lift to
+similitude conjugations and field maps. In
+particular this covers all their automorphisms
+in odd characteristic.
+[Symplectic automorphisms](https://doi.org/10.1016/j.jalgebra.2018.03.008)
+Use a symplectic basis with first hyperbolic
+pair in positions $1,2$ and replace
+$\operatorname{SL}_n(q)$ by
+$\operatorname{Sp}_{2n}(q)$ in the sampling.
+The factor $I+tE_{12}$ is the symplectic
+transvection in that pair. The symplectic
+group is transitive on its nonzero vectors
+and hence on nonzero rows, so the adjacent
+pairing probability is again bounded by
+$1/q$. Each lifted action preserves the
+rank-one leading form, and the same projective
+line argument applies. The exceptional
+length-changing graph automorphism in
+dimension four and characteristic two requires
+a separate estimate.
+
+For projective special unitary groups
+$\operatorname{PSU}_n(q)$ with $n\ge3$ and
+$q\ge3$, the same argument gives the bound
+$(d-1)/(q-1)+dq^{-1/d}$. Work over
+$\mathbb F_{q^2}$ with the standard Hermitian
+form, choose an isotropic nonzero column $v$,
+and use $I+t\lambda vv^\dagger$ for
+$t\in\mathbb F_q$, where $\lambda\ne0$
+has field trace zero. This is a unitary
+rank-one transvection of determinant one.
+The automorphisms here lift to inner-diagonal
+and field actions; inverse-transpose is
+field conjugation in the standard Hermitian
+model. On the parameter $t$ the Frobenius
+exponents are taken modulo $f$, not $2f$,
+so the same cyclic-gap bound applies.
+[Linear and unitary automorphisms, Lemma 6](https://www.mathnet.ru/links/ad24bbab5ac677b8093448b050d21a9d/sm9698_eng.pdf)
+
+The special unitary group is transitive
+on nonzero isotropic vectors. An isometry
+taking one such vector to another follows
+from Witt extension, and its determinant
+can be adjusted in the orthogonal complement
+of a hyperbolic plane containing the target
+vector while fixing that vector. A uniform
+isotropic row has probability at most
+$1/(q-1)$ of lying in any given hyperplane.
+Indeed there are at most $q^{2n-2}$ vectors
+in that hyperplane. In an orthonormal basis,
+fixing the first $n-2$ coordinates leaves
+at most $q+1$ choices of the next coordinate
+whose partial norm sum vanishes. For each
+other choice there are $q+1$ choices of the
+last coordinate giving total norm zero.
+This gives at least
+$q^{2n-4}(q^2-q-1)(q+1)\ge(q-1)q^{2n-2}$
+nonzero isotropic vectors. Invertible
+coefficient matrices may change the
+hyperplane being tested, which does not
+affect this bound. The rank-one leading
+coefficient and the projective target-line
+step are then as in the linear case.
