@@ -10029,3 +10029,138 @@ remaining issue is counting the possibilities for
 \(D\) with the fixed intersection \(D\cap B\);
 the full-Sylow parabolic-closure argument does not
 by itself give that count for deficient intersections.
+
+### Split rank two in characteristic at least five
+
+The squarefree minimal-normal comparison also clears
+\(\operatorname{PSp}_4(q)\) and \(G_2(q)\) for \(q=p^f\), \(p\ge5\).
+Write \(T\) for the active simple group, \(L=H\cap T\),
+and \(V\) for a Sylow \(p\)-subgroup of \(L\) of index \(p\)
+in a Sylow subgroup \(U\) of \(T\). The full-Sylow case
+was handled above.
+
+Every proper subgroup of \(T\) containing \(V\) lies in a
+maximal parabolic. For type \(C_2\), the nonparabolic
+maximal subgroups have \(p\)-part at most \(q^2\), including
+the subfield groups with \(q_0^4\le q^2\) and the bounded
+exceptions. For type \(G_2\), the split and unitary
+\(A_2\) groups and their extensions have \(p\)-part at most
+\(q^3\), the two-factor \(A_1\) groups have at most \(q^2\),
+and subfield groups have \(q_0^6\le q^3\). The remaining
+entries have \(p\)-part at most \(q\). In the two types,
+\(|V|=q^4/p>q^2\) and \(|V|=q^6/p>q^3\), respectively.
+See [Table 6 for type C2](https://www.math.uakron.edu/~hungnguyen/papers/paper8.pdf#page=18)
+and [Table 8.41 for type G2](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=413).
+
+The Chevalley commutator relations give \([U,U]\) as the
+product of the nonsimple positive root groups. Each such
+root is the sum of a positive root and a simple root, and
+the leading coefficient in the corresponding commutator
+is nonzero for \(p\ge5\). Descending induction on height
+removes the higher terms and gives the entire root group.
+The reverse containment follows from height. Thus membership
+in \(V\) is the kernel of an additive functional
+\(\lambda:\mathbb F_q^2\to\mathbb F_p\) on the two simple
+root coordinates.
+
+Let \(P_\beta\) be a maximal parabolic containing \(U\)
+with Levi root \(\beta\), other simple root \(\alpha\), and
+unipotent radical \(R\). If \(V\) misses part of \(R\),
+then any deficient subgroup \(V\le D\le P_\beta\) lies
+in \(B=N_T(U)\). Indeed, \(V\cap R\) has index \(p\) in
+\(R\) and \(V\) maps onto a full Sylow in the Levi, so
+\(D\cap R=V\cap R\). If the projective Levi image of
+\(D\) leaves the Borel, its intersection with
+\(\operatorname{PSL}_2(q)\) contains a full Sylow and hence
+is either Borel-contained or full by the rank-one Tits
+lemma. A proper intersection fixes exactly one point, and
+its normalizer fixes that point, so the intersection must
+be full. The rank-one derived group in the Levi is perfect
+and maps onto \(\operatorname{PSL}_2(q)\) with central kernel.
+It lies in the Levi image of \(D\), since it is contained
+in the product of that image with the center and equals
+its own commutator. In particular \(D\) contains a lift
+\(r n_\beta\) of the simple reflection representative, with
+\(r\in R\). Conjugation by \(r\) preserves the index-\(p\)
+subgroup \(V\cap R\). The reflection must then preserve it
+too. But the reflection sends \(X_\alpha\) to
+\(X_{s_\beta\alpha}\), a nonsimple positive root group
+contained in \(V\cap R\), and \(\lambda\) is nonzero on
+\(X_\alpha\). This is a contradiction.
+
+If \(f>1\), the Bruhat intersection index for two distinct
+Sylows is at least \(q>p\), so \(V\) determines \(U\).
+For \(f=1\), a second Sylow can contain \(V\) only at
+Bruhat length one, when its intersection with \(U\) kills
+exactly one simple coordinate. Conjugation by \(B\)
+preserves each coordinate kernel. Thus a functional
+nonzero on both coordinates still determines \(U\).
+In these unique-Sylow cases a parabolic containing \(V\)
+contains \(U\), since its own Sylow subgroups are full.
+The reflection argument puts every deficient intersection
+in the same subgroup \(Q\), where \(Q\) is the parabolic
+whose radical is contained in \(V\), if one exists, and
+\(B\) otherwise. Both radicals cannot lie in \(V\) since
+they generate \(U\). The rule determining \(Q\) is
+invariant under \(N_G(V)\). For each deficient intersection
+\(D=K\cap T\), Frattini gives \(K=D N_K(V)\), so the lower
+branch lies in \(N_G(Q)\). Every other \(K\) contains
+\(\langle H,U\rangle\), by taking a full Sylow of
+\(K\cap T\) extending \(V\). The two branches cost at most
+\(1/2\) each in the weighted comparison. The index over
+\(H\) of the upper branch has the unmarked prime \(p\).
+
+It remains to consider a prime-field coordinate kernel,
+when \(V=O_p(P)\) for one maximal parabolic \(P\).
+Every full Sylow containing \(V\) normalizes it by index
+\(p\) and is accordingly contained in \(P=N_T(V)\).
+These Sylows correspond to the \(p+1\) chambers incident
+with \(P\) in the rank-two building. The other maximal
+parabolic of any such chamber has a different radical:
+the index-\(p\) radicals inside that chamber's Sylow kill
+different coordinates. Therefore every proper deficient
+intersection lies in \(P\), by the reflection argument
+applied in that other parabolic if necessary.
+Frattini puts its overgroup in \(N_G(P)\), and in
+particular \(H\) normalizes \(P\).
+
+The remainder of the prime-field \(\operatorname{PSL}_3\)
+cover uses only the rank-one projective Levi action on
+this panel. In detail, \(L\) fixes at most two chambers,
+since a trivial projective Levi image would make
+\([P:L]\) divisible by four. If it fixes any chamber,
+\([T:L]\) is even by the factor \(p+1\), so \([G:TH]\)
+is odd and all of \(G\) preserves the two parabolic
+types. In this case a full-Sylow proper intersection in
+\(P\) has a unique containing parabolic of the type of
+\(P\), because its containing parabolics contain a common
+full Sylow. If \(L\) fixes no chamber, \(P\) is the sole
+maximal parabolic containing \(L\): any other one would
+contain a full Sylow extending \(V\), hence give a fixed
+chamber. In both cases the corresponding overgroups
+belong to the lower branch \(N_G(P)\).
+
+A proper full-Sylow intersection outside \(P\) has
+parabolic closure the other maximal parabolic \(Q\)
+of one of the fixed chambers, and contains
+\(C=O^p(Q)\), the normal closure of a full Sylow in \(Q\).
+Its overgroup normalizes \(Q\), so \(HC\) is a subgroup
+of that overgroup. Frattini gives \(Q=CB'\) for the
+chamber Borel \(B'\) and therefore
+\([C:C\cap B']=p+1\). Also \(L\le B'\) and
+\([C\cap B':C\cap L]\) is divisible by \(p\) because
+\(C\cap B'\) contains a full Sylow. The branch above
+\(HC\) costs at most \(1/4\) and preserves all marks
+since \(HC\le TH\). Two such branches and the lower
+branch have total cost at most one. Every overgroup
+containing \(T\) is counted in any such upper branch.
+If there is none, the branch above \(TH\) costs at
+most \(1/2\) and completes the cover.
+
+A capped GAP check in \(\operatorname{Sp}_4(5)\) enumerated
+the 936 conjugates of \(U\) and counted containment of
+each of the six index-five subgroups of \(U\). The counts
+were \(1,1,1,1,6,6\). The two subgroups contained in
+six Sylows each had normalizer index 156, as predicted
+for the two parabolic radicals. The central quotient has
+the same incidences since the center has order two.
