@@ -1011,3 +1011,40 @@ Lie algebra does too. This excludes the full original
 2-group as an ordinary counterexample and bounds the
 exponent of every conjugator's normal closure there.
 [Original construction and Lie multiplication](https://arxiv.org/pdf/1811.12074).
+
+### Sharper matrix bound and the later 2-group family
+
+Let R be a commutative ring of characteristic p and I an
+ideal whose elements are killed by the p^s-power map.
+If an invertible d-by-d matrix g reduces modulo I to a
+matrix with characteristic polynomial (t-1)^d, then
+g has order dividing p^(s + ceil(log_p d)). The
+characteristic coefficients of g^(p^s) are the p^s-th
+powers of the corresponding coefficients of g. This is a
+polynomial identity in the matrix entries: it holds for a
+generic matrix over its fraction field by passing to the
+eigenvalues in a splitting field, and therefore specializes
+over every commutative ring of characteristic p. Thus the
+characteristic polynomial of g^(p^s) is exactly (t-1)^d.
+Cayley–Hamilton gives (g^(p^s)-1)^d = 0, and a final
+power of p at least d gives the claimed identity.
+
+In the original construction take p = 2, s = 1 and d = 4.
+Reduction modulo I leaves only the identity and the
+involution 1 + ad(x), both with characteristic polynomial
+(t-1)^4. This sharpens the preceding bound from 16 to 8.
+
+The same argument covers the family of Hadjievangelou and
+Traustason. Their parameter n gives a Lie algebra on
+x, v(0), ..., v(n-1), w, of dimension n+2, before adjoining
+the subset indices. As in the original construction, the
+index extension multiplies by disjoint unions, so its
+adjoint generators are restrictions of matrices over the
+same square-zero-element coefficient ideal. Reduction
+modulo that ideal again leaves only the identity and the
+involution 1 + ad(x). Each fixed-n group therefore has
+exponent dividing 2^(1 + ceil(log_2(n+2))). All members
+of this family are excluded individually as ordinary
+counterexamples. The estimate varies with n and does not
+assert a common exponent for the family.
+[Later 2-group family](https://arxiv.org/pdf/2110.15685).

@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, check whether the uniform matrix exponent argument extends to the later families of left 3-Engel groups, and whether their ambient groups admit a relative positive identity by a finite-dimensional filtration.
+- Offline action: For MO 428515, use the exclusion of the explicit Engel families to return to the general locally finite p-group case. Test whether a finite positive cover forces a bound on orders of products of a conjugator and its conjugates.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
