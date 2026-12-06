@@ -928,6 +928,67 @@ Letting η tend to zero proves the exterior case
 from the interior case, including lines crossing
 the original core hull.
 
+### A deterministic cutting from ordered intersection events
+
+The chart proof can also avoid probabilistic sampling.
+In the dual plane choose an affine vertical direction
+so that no core line is vertical and distinct line
+intersection points have different horizontal
+coordinates. This is possible by avoiding finitely
+many directions. Multiple lines through one dual
+intersection can be handled as one event of weight
+equal to the number of intersecting pairs there.
+No five primal points are collinear, so each event
+weighs at most six.
+
+Fix an integer k≥1. Group consecutive events into
+vertical strips by closing a group as soon as its
+weight reaches k², and put the vertical boundaries
+between events. Each strip has weight at most k²+5
+and there are O(1+b²/k²) strips. Work inside a
+rectangle containing all the intersection points
+strictly. In one strip discard from the ordering
+argument the lines meeting more than k other
+lines in that strip. There are at most
+2(k²+5)/k=O(k) such lines by counting crossing
+incidences. Their contribution to any cell conflict
+list is therefore O(k).
+
+At one vertical slice off the events, order the
+remaining lines from bottom to top, then choose
+every (2k+1)-st line as a boundary. At any other
+regular slice in the strip, an individual remaining
+line can change rank by at most k, since it crosses
+at most k lines in all. Chosen boundaries therefore
+remain in their original strict order. The regions
+between successive boundaries in that strip are
+convex trapezoidal regions, including the bottom
+and top regions when there is no corresponding
+boundary line. Any remaining line meeting the
+interior of a region must have its original rank
+between the ranks of the two boundaries expanded
+by 2k on each side. Indeed at a regular slice
+where it meets the interior, the relevant rank
+comparisons can each have changed by at most 2k.
+Thus O(k) remaining lines meet the region, even
+after counting the previously discarded lines.
+Clipping each region to the enclosing rectangle
+preserves the conflict bound and leaves a polygon
+of bounded complexity.
+
+With k comparable to b/r this gives O(r³) cells
+with O(b/r) crossing lines per cell. Lines that
+only touch the boundary are handled by the same
+bounded-vertex argument as for triangles. The
+chart construction uses only convexity and bounded
+edge count, so it works directly with these cells.
+With O(r³) rather than O(r²) edges, choose the
+edge sampling block size of order ηb/r² when
+r is fixed. The resulting chart count still
+depends only on η, which suffices for H1 → H2.
+This route only needs finite sorting, affine
+inequalities and elementary crossing counts.
+
 ### An elementary cutting certificate for formalizing the chart reduction
 
 The chart proof only needs the number of cutting
