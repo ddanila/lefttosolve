@@ -13378,6 +13378,49 @@ has passing fraction at most $4/L$. The proportion
 of elements with $s^mK$ of order at least $L$ is
 therefore at most $(1-\delta)/(1-4/L)$.
 
+### Congruent actions can give a coset power at majority density
+
+Let $A=H/K$ be an abelian 2-group section normal in
+$\langle P,j\rangle$. Suppose more than half of
+$Pj$ passes the quartic test. Write $R_s$ for the
+action on $A$ of $s\in Pj$. Either of the following
+conditions suffices to descend a literal power across
+this layer:
+
+- Every action of $P$ belongs to
+  $I+8\operatorname{End}(A)$.
+- Every action of $P$ belongs to
+  $I+4\operatorname{End}(A)$ and the square of the
+  action of $j$ belongs to $I+2\operatorname{End}(A)$.
+
+Choose a majority right coset of $H$ and a passing
+representative $t$ in it. The majority argument gives
+$I+R_t+R_t^2+R_t^3=0$ on $A$. For any $s\in Pj$
+with $s^m\in H$, write $h=s^mK$ additively. Then
+$R_s h=h$. In the first case $R_t-R_s=8D$ for some
+endomorphism $D$, since $ts^{-1}\in P$. Directly
+expanding the norm on $h$ gives
+
+$$
+0=4h+8(3I+2R_t+R_t^2)Dh.
+$$
+
+In the second case $R_t-R_s=4D$, and
+$3I+2R_t+R_t^2$ belongs to $2\operatorname{End}(A)$
+because $R_t$ agrees with the action of $j$ modulo
+$2\operatorname{End}(A)$. Hence the expansion again
+gives $4h=8Eh$ for an endomorphism $E$.
+The map $I-2E$ is invertible, since $2E$ is nilpotent
+on the finite abelian 2-group $A$. Cancelling it in
+$4(I-2E)h=0$ yields $4h=0$ and $s^{4m}\in K$.
+
+For a normal series of $d$ abelian 2-group layers
+obeying these conditions, a coset power $s^m$ in the
+top subgroup therefore gives $s^{m4^d}=1$ throughout
+the original coset. The same majority hypothesis is
+used at every layer, and the bound is independent of
+the number of possible induced actions.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
