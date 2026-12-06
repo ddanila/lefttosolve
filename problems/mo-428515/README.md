@@ -4886,3 +4886,91 @@ most 1/q+1/(q²+1). This supplies the
 field bound for Suzuki sections without
 using an absolute root fixed by the
 exceptional twist.
+
+## Collision bounds in the two Ree families
+
+For the small Ree group put q=3t² with
+t=3^m and use X=Z(U) in its standard
+seven-dimensional representation. Write
+γ(a) for the element S(0,0,a) of X, and
+Υ for the antidiagonal Weyl representative.
+The point stabilizer B normalizes X and the
+rank-one Bruhat cell outside B makes the
+transported pair conjugate to X and X^Υ.
+The exceptional fraction is 1/(q³+1).
+The field and torus actions on the additive
+parameter of X are Frobenius powers and
+scalar multiplications, respectively.
+[Bäärnhielm, equations (3.3)–(3.5) and Proposition 3.1](https://arxiv.org/pdf/1206.0411)
+
+The trace of γ(a)γ(b)^Υ minus the trace
+of the identity is
+
+    ab + (ab)^(2t).
+
+For verification, the nonzero positions of
+γ(a)-I above the diagonal, in the order
+(1,4), (1,6), (1,7), (2,5), (2,7),
+(3,6), (4,7), have coefficients
+-a^t, -a, -a^(2t), -a^t, a, a^t, -a^t.
+Pair each with the reflected position for
+γ(b)-I. The terms of degree (t,t) cancel,
+the terms of degree (1,1) sum to -2ab=ab,
+and the remaining term is (ab)^(2t).
+
+A collision forces this product to be
+conjugate to an element of X and hence
+to have the trace of the identity. Both
+parameters are nonzero. Since
+gcd(2t-1,q-1)=1, by reducing
+4(q-1)=12t²-4 modulo 2t-1, the trace
+equation forces ab=-1. The parameters
+are nonzero multiples of Frobenius powers
+of the difference of the two inputs.
+As in the opposite-root SL₂ count, this
+allows at most sqrt(q)+1 nonzero
+differences from any one fiber point.
+The overall fiber fraction is therefore
+at most (sqrt(q)+2)/q+1/(q³+1).
+
+For the large Ree group ²F₄(q), use
+X=Z(U), where U is the unipotent radical
+of the standard Borel. In the ambient
+F₄ root system this is the fixed
+subgroup of the product of the highest
+long and highest short root groups.
+In the usual coordinates these roots
+are e₁+e₂ and e₁. Their plane contains
+the closed B₂ subsystem on e₁,e₂.
+The exceptional twist stabilizes that
+subsystem and restricts to the Suzuki
+twist there. Hence the subgroup generated
+by the corresponding positive and
+negative root groups has Suzuki fixed
+points, with X the center of the
+positive Sylow 2-subgroup. The longest
+Weyl representative of F₄ sends both
+roots to their negatives, so the pair
+X and its opposite lies in this Suzuki
+subgroup. [Description of the Ree Sylow center](https://www.math.univ-paris13.fr/~bobol/limz.pdf#page=48)
+
+The Borel normalizes X, and the same is
+true of the field action. In the largest
+relative Bruhat cell the two transported
+subgroups are conjugate to the opposite
+pair just described. Nontrivial elements
+of the opposite Suzuki centers are
+involutions with distinct unique fixed
+points in the Suzuki action, so they
+cannot commute. Their product cannot be
+conjugate to an involution even in the
+larger group, since its order is unchanged.
+Thus there are no collisions on those
+input cosets. The relative Weyl group
+has sixteen elements and the other
+cells each have size at most 1/q times
+the largest cell, by the Bruhat weights
+q and q². This gives fiber fraction
+at most 1/q+15/q. Both Ree estimates
+apply with inner and field actions
+and go to zero with q.

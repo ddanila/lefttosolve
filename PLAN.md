@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, handle the two Ree families. Test opposite central root elements in the small Ree point action, and test whether a Suzuki rank-one Levi subgroup controls the corresponding collision in the large Ree group.
+- Offline action: For MO 428515, audit the Lie-type fiber bounds across all automorphism families, especially exceptional graph actions in small characteristic. Then combine the field-size and socle bounds to remove the bounded-field hypothesis from the residual reduction.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
