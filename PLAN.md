@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural bound on mixed-exponent quartic actions that retains cross-exponent terms. In a chain with one summand of every cyclic exponent, bounded-spread canonical power and torsion sections have bounded exponent and miss the nontrivial rationalized action.
+- Offline action: For MO 428515, test whether the dual of the order-lowering logarithm action admits a bounded invariant filtration with centralizing squared action. Duality gives weak power-image congruence on the entire module, and a centralizing squared action makes derived operators trivial modulo elements killed by two in the original module.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

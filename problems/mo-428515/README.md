@@ -7855,3 +7855,43 @@ This is a nontrivial quartic action that those
 bounded-spread sections do not detect. A replacement
 needs different subquotients, or a method that keeps
 the interactions across unequal cyclic exponents.
+
+### Duality swaps order lowering and power-image congruence
+
+For a finite abelian 2-group A write A* for its
+character group. An endomorphism F lowers orders by
+two powers exactly when its dual F* has image in
+4A*. Indeed A[4] is killed by F, so F* has image
+in its annihilator 4A*. Conversely, if F* has
+image in 4A*, it sends 2^j A* into 2^(j+2) A*
+for each j. Taking annihilators gives
+F(A[2^(j+2)]) ⊆ A[2^j], as required. Accordingly
+F(A) ⊆ 4A is dual to F* lowering orders by two.
+
+For a group action use the contragredient
+T^∨=(T⁻¹)* so that the action remains multiplicative.
+If T−1 lowers orders, so does T⁻¹−1, and hence
+T^∨−1 has image in 4A*. The same rule applies to J.
+The full quartic operator norm survives: the inverse
+of an operator satisfying 1+S+S²+S³=0 satisfies the
+same polynomial, and taking duals preserves it.
+
+It follows that the earlier centralizing-square
+argument applies to the dual of an order-lowering
+logarithm module. If J² centralizes the conjugation
+image on A, the image of the derived subgroup
+centralizes 2A*. By duality it acts trivially on
+A/A[2]. This is a uniform bounded-torsion conclusion
+on the original module, with no intrinsic strong
+congruence assumption.
+
+Also, if an order-lowering action is equivalent
+to its contragredient via an invariant perfect
+pairing, its displacements have image in 4A as well
+as lowering orders. The cyclic-generator lifting
+argument above then makes them divisible by four
+in End(A). This gives a precise sufficient condition
+for restoring strong congruence on a logarithm
+module. In general the modules need not come with
+such a pairing, and J² need not centralize the
+conjugation image.
