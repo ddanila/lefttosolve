@@ -787,27 +787,13 @@ theorem scalarWeight_mono_dvd {p d m n : ℕ} (hp : p.Prime) (hmn : m ∣ n) :
   · rw [if_neg hm]
     split <;> have := hp.one_lt <;> omega
 
-/-- A quotient comparison retaining the marked prime characters lifts
-through a coprime split scalar layer. -/
-theorem lift_marked_split_scalar {G Q : Type} [Group G] [Finite G] [Group Q] [Finite Q]
-    {p : ℕ} [Fact p.Prime] (H : Subgroup G) [Fintype {J : Subgroup G // H ≤ J}]
-    [Fintype {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J}]
+private theorem reconstructScalarAction {G Q : Type} [Group G] [Finite G] [Group Q] [Finite Q]
+    {p : ℕ} [Fact p.Prime] (H : Subgroup G)
     (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
-    (hH : ∀ h ∈ H, ρ h = 1) (hs : Squarefree H.index) (hc : ¬ p ∣ H.index)
-    (hq : Nat.card Q = H.index)
+    (hH : ∀ h ∈ H, ρ h = 1) (hs : Squarefree H.index)
     (ψ : ∀ s : (Nat.card ρ.range).primeFactors, Q →* Multiplicative (ZMod s.val))
-    (hψ : ∀ s, Function.Surjective (ψ s))
-    (weight_le :
-      (∑ J : {J : Subgroup G // H ≤ J}, scalarWeight p (Nat.card ρ.range) (H.relIndex J.val)) ≤
-      ∑ J : {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J},
-        scalarWeight p (Nat.card ρ.range) (Nat.card J.val)) :
-    ∃ (Δ : Type) (_ : Group Δ),
-      Nat.card Δ = H.index * p ∧
-        Nat.card {K : Subgroup (Multiplicative (ZMod p) ⋊[linearActionMulAut ρ] G) //
-            ∀ h ∈ H, SemidirectProduct.inr h ∈ K} ≤ Nat.card (Subgroup Δ) := by
-  classical
-  have hp : p.Prime := Fact.out
-  have hF : Nat.card (ZMod p) = p := by rw [Nat.card_eq_fintype_card, ZMod.card]
+    (hψ : ∀ s, Function.Surjective (ψ s)) :
+    ∃ τ : Q →* ZMod p ≃ₗ[ZMod p] ZMod p, τ.range = ρ.range := by
   let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
   have hcyc : IsCyclic ρ.range :=
     isCyclic_of_injective ((scalarUnit (ZMod p)).comp ρ.range.subtype)
@@ -829,6 +815,30 @@ theorem lift_marked_split_scalar {G Q : Type} [Group G] [Finite G] [Group Q] [Fi
     · intro x hx
       obtain ⟨q, hq⟩ := hχ ⟨x, hx⟩
       exact ⟨q, congrArg Subtype.val hq⟩
+  exact ⟨τ, hτ⟩
+
+/-- A quotient comparison retaining the marked prime characters lifts
+through a coprime split scalar layer. -/
+theorem lift_marked_split_scalar {G Q : Type} [Group G] [Finite G] [Group Q] [Finite Q]
+    {p : ℕ} [Fact p.Prime] (H : Subgroup G) [Fintype {J : Subgroup G // H ≤ J}]
+    [Fintype {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J}]
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hH : ∀ h ∈ H, ρ h = 1) (hs : Squarefree H.index) (hc : ¬ p ∣ H.index)
+    (hq : Nat.card Q = H.index)
+    (ψ : ∀ s : (Nat.card ρ.range).primeFactors, Q →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s))
+    (weight_le :
+      (∑ J : {J : Subgroup G // H ≤ J}, scalarWeight p (Nat.card ρ.range) (H.relIndex J.val)) ≤
+      ∑ J : {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J},
+        scalarWeight p (Nat.card ρ.range) (Nat.card J.val)) :
+    ∃ (Δ : Type) (_ : Group Δ),
+      Nat.card Δ = H.index * p ∧
+        Nat.card {K : Subgroup (Multiplicative (ZMod p) ⋊[linearActionMulAut ρ] G) //
+            ∀ h ∈ H, SemidirectProduct.inr h ∈ K} ≤ Nat.card (Subgroup Δ) := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hF : Nat.card (ZMod p) = p := by rw [Nat.card_eq_fintype_card, ZMod.card]
+  obtain ⟨τ, hτ⟩ := reconstructScalarAction H ρ hH hs ψ hψ
   have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
     intro h
     exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp h).trans
@@ -1677,6 +1687,31 @@ theorem scalarRankWeight_mono_dvd {p d : ℕ} (hp : p.Prime) {w : ℕ → ℕ}
     split <;> first | exact hp.pos | exact le_rfl
 
 open Classical in
+private theorem scalar_quotient_marked_weight_eq {E G : Type*} [Group E] [Group G] [Finite G]
+    {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (H J : Subgroup G) (hHJ : H ≤ J)
+    (hH : ∀ h ∈ H, quotientConjAction S h = 1)
+    (hs : Squarefree H.index) (w : ℕ → ℕ) :
+    w (p * H.relIndex J) +
+        (if (∀ b ∈ H, quotientConjAction S b = 1) ∧
+          (∃ j ∈ J, quotientConjAction S j ≠ 1) then p else 1) * w (H.relIndex J) =
+      scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+        w (H.relIndex J) := by
+  classical
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  have hact := linearized_quotientConjAction_eq_one S
+  have hb : ∀ b ∈ H, ρ b = 1 := fun b h => (hact b).mpr (hH b h)
+  have hj : (∃ j ∈ J, quotientConjAction S j ≠ 1) ↔ (∃ j ∈ J, ρ j ≠ 1) :=
+    exists_congr fun j => and_congr_right fun _ => not_congr (hact j).symm
+  have he := (and_iff_right hH).trans
+    (hj.trans (scalar_image_detects_relIndex H J hHJ ρ hb hs))
+  unfold scalarRankWeight
+  by_cases h : (∀ b ∈ H, quotientConjAction S b = 1) ∧
+       (∃ j ∈ J, quotientConjAction S j ≠ 1)
+  · rw [if_pos h, if_pos (he.mp h)]
+  · rw [if_neg h, if_neg (fun hm => h (he.mpr hm))]
+
+open Classical in
 /-- In the squarefree bottom-trivial case the induced quotient weights depend
 only on rank, with the scalar image recorded by its marked primes. -/
 theorem arbitrary_scalar_marked_weighted_interval_le {E G : Type*} [Group E] [Group G]
@@ -1694,24 +1729,122 @@ theorem arbitrary_scalar_marked_weighted_interval_le {E G : Type*} [Group E] [Gr
           w ((B.map S.rightHom).relIndex J.val) := by
   classical
   let H := B.map S.rightHom
-  let ρ := linearizeZModAction p (quotientConjAction S)
   have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
     intro he
     exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
       (Subgroup.relIndex_dvd_index_of_le hJ))
   refine (arbitrary_scalar_weighted_interval_le S B hd hi w).trans_eq ?_
-  have hact := linearized_quotientConjAction_eq_one S
-  have hb : ∀ b ∈ H, ρ b = 1 := fun b h => (hact b).mpr (hH b h)
-  apply Finset.sum_congr rfl
-  intro J _
-  have hj : (∃ j ∈ J.val, quotientConjAction S j ≠ 1) ↔ (∃ j ∈ J.val, ρ j ≠ 1) :=
-    exists_congr fun j => and_congr_right fun _ => not_congr (hact j).symm
-  have he := (and_iff_right hH).trans
-    (hj.trans (scalar_image_detects_relIndex H J.val J.property ρ hb hs))
-  unfold scalarRankWeight
-  by_cases h : (∀ b ∈ H, quotientConjAction S b = 1) ∧
-       (∃ j ∈ J.val, quotientConjAction S j ≠ 1)
-  · rw [if_pos h, if_pos (he.mp h)]
-  · rw [if_neg h, if_neg (fun hm => h (he.mpr hm))]
+  exact Finset.sum_congr rfl fun J _ =>
+    scalar_quotient_marked_weight_eq S H J.val J.property hH hs w
+
+open Classical in
+/-- Exact marked rank weights for a section containing the bottom. -/
+theorem split_scalar_marked_weighted_interval_sum {E G : Type*} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (s : S.Splitting) (hB : ∀ b ∈ B, s (S.rightHom b) = b)
+    (hd : Disjoint B S.rightHom.ker)
+    (hH : ∀ h ∈ B.map S.rightHom, quotientConjAction S h = 1)
+    (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) =
+      ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          w ((B.map S.rightHom).relIndex J.val) := by
+  classical
+  let H := B.map S.rightHom
+  have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
+    intro he
+    exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
+      (Subgroup.relIndex_dvd_index_of_le hJ))
+  refine (split_scalar_weighted_interval_sum S B hd s hB hi w).trans ?_
+  exact Finset.sum_congr rfl fun J _ =>
+    scalar_quotient_marked_weight_eq S H J.val J.property hH hs w
+
+open Classical in
+/-- A marked comparison for the transformed rank weight lifts through a
+possibly nonsplit prime cyclic extension. -/
+theorem lift_marked_scalar_rank_weight {E G Q : Type} [Group E] [Group G] [Group Q]
+    [Finite E] [Finite G] [Finite Q] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    [Fintype (Subgroup Q)]
+    (hd : Disjoint B S.rightHom.ker)
+    (hH : ∀ h ∈ B.map S.rightHom, quotientConjAction S h = 1)
+    (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (hq : Nat.card Q = (B.map S.rightHom).index)
+    (ψ : ∀ s : (Nat.card (linearizeZModAction p (quotientConjAction S)).range).primeFactors,
+      Q →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s)) (w : ℕ → ℕ)
+    (weight_le :
+      (∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          w ((B.map S.rightHom).relIndex J.val)) ≤
+      ∑ J : Subgroup Q,
+        scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          w (Nat.card J)) :
+    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)),
+      Nat.card Δ = B.index ∧
+        (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+          ∑ K : Subgroup Δ, w (Nat.card K) := by
+  classical
+  let H := B.map S.rightHom
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  have hb : ∀ h ∈ H, ρ h = 1 :=
+    fun h hh => (linearized_quotientConjAction_eq_one S h).mpr (hH h hh)
+  obtain ⟨τ, hτ⟩ := reconstructScalarAction H ρ hb hs ψ hψ
+  let φ := linearActionMulAut τ
+  let Δ := Multiplicative (ZMod p) ⋊[φ] Q
+  let R := SemidirectProduct.toGroupExtension φ
+  let s := SemidirectProduct.inr_splitting φ
+  have ha : quotientConjAction R = φ := by
+    ext q n
+    change quotientConjAction R q n = φ q n
+    have h := quotientConjAction_apply R (s q)
+    rw [s.rightHom_splitting] at h
+    apply R.inl_injective
+    rw [h, R.inl_conjAct_comm]
+    change SemidirectProduct.inr q * SemidirectProduct.inl n * (SemidirectProduct.inr q)⁻¹ =
+      SemidirectProduct.inl (φ q n)
+    rw [← map_inv]
+    exact (SemidirectProduct.inl_aut q n).symm
+  have hlin : linearizeZModAction p (quotientConjAction R) = τ := by
+    rw [ha]
+    ext q x
+    rfl
+  have hindex : ((⊥ : Subgroup Δ).map R.rightHom).index = H.index := by
+    rw [Subgroup.map_bot, Subgroup.index_bot, hq]
+  have hQ : ∀ h ∈ (⊥ : Subgroup Δ).map R.rightHom, quotientConjAction R h = 1 := by
+    rw [Subgroup.map_bot]
+    intro q hq
+    rw [Subgroup.mem_bot.mp hq, map_one]
+  let : Finite Δ := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fintype (Subgroup Δ) := Fintype.ofFinite _
+  let : Fintype {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} := Fintype.ofFinite _
+  let : Fintype {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} := Fintype.ofFinite _
+  have hex := split_scalar_marked_weighted_interval_sum R (⊥ : Subgroup Δ) s
+    (fun b hb => by rw [Subgroup.mem_bot.mp hb, map_one]; exact map_one s)
+    disjoint_bot_left hQ (hindex.symm ▸ hs) (hindex.symm ▸ hc) w
+  rw [hlin, hτ] at hex
+  let eΔ : Subgroup Δ ≃ {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} :=
+    (Equiv.subtypeUnivEquiv fun _ => bot_le).symm
+  let eQ : Subgroup Q ≃ {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} :=
+    (Equiv.subtypeUnivEquiv fun _ => by rw [Subgroup.map_bot]; exact bot_le).symm
+  rw [← Equiv.sum_comp eΔ, ← Equiv.sum_comp eQ] at hex
+  have hcount :
+      (∑ K : Subgroup Δ, w (Nat.card K)) =
+        ∑ J : Subgroup Q, scalarRankWeight p (Nat.card ρ.range) w (Nat.card J) := by
+    have eΔ_val (K : Subgroup Δ) : (eΔ K).val = K := rfl
+    have eQ_val (J : Subgroup Q) : (eQ J).val = J := rfl
+    simpa only [Function.comp_apply, eΔ_val, eQ_val, Subgroup.map_bot,
+      Subgroup.relIndex_bot_left] using hex
+  refine ⟨Δ, inferInstance, inferInstance, ?_, ?_⟩
+  · have hsize := extension_disjoint_bottom_index S B hd
+    rw [hsize, Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hq, mul_comm]
+  · exact ((arbitrary_scalar_marked_weighted_interval_le S B hd hH hs hc w).trans weight_le).trans_eq
+      hcount.symm
 
 end LeftToSolve.MO242299
