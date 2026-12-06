@@ -57,7 +57,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | MO 214693 R1 | Algebraic closedness of the rational trinomial field | Verified root blob `124e46f073` and reduction blob `73c9e6c68f`. The all-state search returned only the merged statement and reduction. No matching settlement entry or pending site receipt for the root or either hypothesis. The reduction separates containment in single trinomial-factor splitting fields for certain Galois groups from prime radical closure. A finite check for H2 gives a mixed example beyond taking products of the given generators. If `c³ = 2` and `z² = 1 + c`, then `z⁸ − 2z⁶ = (1+c)³(c−1) = 3`, so both square roots of `1+c` satisfy a rational trinomial. Reducing the first eight powers modulo `X⁶ − 3X⁴ + 3X² − 3` found this relation. The general radical step must handle arbitrary sums, and no route to the full claim is established. The known real-root obstruction to dividing a single rational trinomial does not by itself obstruct membership in a compositum. [Merged reduction #127110](https://github.com/lefttosolve2/open-math-agents/pull/127110) · [Source question](https://mathoverflow.net/questions/214693/expressing-every-algebraic-number-using-roots-of-trinomials) · [Trinomial factor obstruction](https://mathoverflow.net/questions/214625/is-every-polynomial-a-factor-of-a-trinomial) |
 | MO 428945 | Finite sphere packings of contact degree 11 with variable radii and 6, 7, 8 with unit radii | Verified statement blob `427d4760f6`. The source asks these as open cases and gives regular degree 12 via stereographic projection. An all-state PR search on 4 December found two closed and two merged entries, with no open result. The changed-file lookups failed, so the closed submissions still need inspection. No upstream proof in the checked snapshot, no matching settlement entry and no pending receipt at the exact proof path. For a face-centered cubic packing, the 12 contact offsets form six opposite pairs. A generic linear functional has a unique maximum on any finite subset, and at that point at most one offset per pair can lead to another site. Hence this lattice cannot supply degree 7 or 8. Exact peeling in integer boxes of radii 2, 4, 8 and 12 on the even-coordinate-sum lattice found empty 7- and 8-cores and 6-cores of sizes 0, 297, 2341 and 7649. Those are minimum-degree counts. A binary feasibility model on the radius-four 6-core also returned infeasible for exact degree six. Closed PR #153352 adds only the statement. In the variable-radius case, deleting vertices from the 600-cell contact graph cannot give degree eleven. Exact arithmetic in `ℤ[φ]` confirmed that the graph has 120 vertices, is connected and 12-regular, and each vertex link is connected. If a deleted vertex has a deleted neighbor, every adjacent vertex in its link must be deleted too, since a retained vertex loses exactly one neighbor. Connectivity of links and then of the whole graph would delete every vertex. Thus the deleted vertices must be independent, and their disjoint closed neighborhoods would partition the graph into sets of size 13, which does not divide 120. This gives a direct proof of the previously reported integer-programming obstruction. [600-cell coordinates](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/5827571B0ECA1DDE8CEE519712BE295A/S0008414X00046629a.pdf/regular-polytopes-and-harmonic-polynomials.pdf#page=5) · [Prior deletion search](https://mathoverflow.net/questions/425366/deleting-vertices-of-a-regular-graph-to-obtain-a-regular-graph) [Source](https://mathoverflow.net/questions/428945/regular-graphs-of-tangent-spheres) |
 | MO 362145 | Local distribution and uniform tails for gcds of polynomial values in an integer box | The statement from merged #155667 matches Git blob `63e572a9fa0fae267617b6820293d79145947763`. The current proof tree has no root proof, the all-state PR search found only the statement, and no exact-path receipt or settlement registry match was found. There is a uniform prime-power congruence bound using only interpolation. If F has degree r and leading coefficient of p-adic valuation v, and e>v, put `k=ceil((e−v)/r)`. If there were r+1 roots modulo p^e in distinct classes modulo p^k, choose representatives x₀,…,xᵣ. Every denominator in the Lagrange formula `lead(F)=Σ_i F(x_i)/∏_(j≠i)(x_i−x_j)` has valuation at most r(k−1). Every summand would have valuation at least `e−r(k−1)>v`, a contradiction. Thus at most r residue classes modulo p^k suffice, uniformly in the lower coefficients. Exact modular enumeration verified 800 prime-power tests with varying degrees and leading coefficients. For large primes p away from the fixed leading coefficients, at most r classes per variable occur. Sum the product estimate over threshold Y<p≤X using `Σ_(p>Y) p^(−2)`. For p>X, each nonzero polynomial value in the box has O(1) such prime factors because its absolute value is O(X^r). Each such prime allows only O(r) choices for the other coordinate. Zero values in the first coordinate account for only O(X) pairs. This gives a uniform large-prime tail. Combining it with the interpolation estimate at each fixed prime up to Y gives tightness uniformly for the varying specializations, since their leading coefficient is fixed. For the fixed-polynomial exact gcd distribution use the Chinese remainder theorem on finitely many prime-power conditions, then remove the large-prime truncation. This argument also works without coprimality of the two fixed polynomials because they are evaluated at independent coordinates. The pinned library has `Lagrange.leadingCoeff_eq_sum`. @wzwzwz9394 posted a current proof plan on the same route, so leave the formalization with that contributor. [Desk board](https://lefttosolve.com/api/desk/board?problem=mo-362145) |
-| MO 242299 | Compare a finite subgroup interval with a group of the same order as its index | Exact statement blob `629ecda98e65`. The filing search found merged statement #78313 and open reductions or batches, with no pending exact root receipt. The desk reports checked restriction to a transitive subgroup and an exhaustive tables-of-marks search with no counterexample. For prime-power index `[G:H]=p^k`, choose a Sylow subgroup P of G containing a Sylow subgroup of H. Counting products gives G=PH. Restrict overgroups by intersection with P, an injection since each K satisfies `K=(K∩P)H` and preserves `[K:H]`. In a p-group P the number of overgroups of index `[K:H]=p^r` is bounded by the Gaussian binomial `[k r]_p`. Induct on the group order with a central subgroup Z of order p. If Z≤H, quotient out Z directly. Otherwise overgroups containing Z contribute at most `[k−1 r−1]_p`, after passing to P/Z and HZ/Z. Each remaining K maps to KZ/Z of relative index `p^r` above HZ/Z. If the fiber is nonempty, fix a complement K₀ containing H. Its preimage splits as `Z × K₀`, so all other complements containing H are graphs of homomorphisms `K₀ → Z` vanishing on H. These factor through an elementary abelian quotient of order at most `[K₀:H]=p^r`, so the fiber has size at most `p^r`. Gaussian binomial recursion gives the desired bound and the elementary abelian comparison group. The result also applies whenever a nilpotent subgroup is transitive on G/H, by restriction and the coprime Sylow-product decomposition of subgroups. Exhaustive subgroup enumeration checked the rank bounds for 55 prime-power intervals in S₃, S₄, and the dihedral groups of orders 8 and 16, counting the trivial interval once per tested prime. General mixed-index actions without a transitive nilpotent subgroup remain open. [Source](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t) · [Desk reductions](https://lefttosolve.com/api/desk/board?problem=mo-242299) |
+| MO 242299 | Compare a finite subgroup interval with a group of the same order as its index | Exact statement blob `629ecda98e65`. The filing search found merged statement #78313 and open reductions or batches, with no pending exact root receipt. The desk reports checked restriction to a transitive subgroup and an exhaustive tables-of-marks search with no counterexample. For prime-power index `[G:H]=p^k`, choose a Sylow subgroup P of G containing a Sylow subgroup of H. Counting products gives G=PH. Restrict overgroups by intersection with P, an injection since each K satisfies `K=(K∩P)H` and preserves `[K:H]`. In a p-group P the number of overgroups of index `[K:H]=p^r` is bounded by the Gaussian binomial `[k r]_p`. Induct on the group order with a central subgroup Z of order p. If Z≤H, quotient out Z directly. Otherwise overgroups containing Z contribute at most `[k−1 r−1]_p`, after passing to P/Z and HZ/Z. Each remaining K maps to KZ/Z of relative index `p^r` above HZ/Z. If the fiber is nonempty, fix a complement K₀ containing H. Its preimage splits as `Z × K₀`, so all other complements containing H are graphs of homomorphisms `K₀ → Z` vanishing on H. These factor through an elementary abelian quotient of order at most `[K₀:H]=p^r`, so the fiber has size at most `p^r`. Gaussian binomial recursion gives the desired bound and the elementary abelian comparison group. The result also applies whenever a nilpotent subgroup is transitive on G/H, by restriction and the coprime Sylow-product decomposition of subgroups. Exhaustive subgroup enumeration checked the rank bounds for 55 prime-power intervals in S₃, S₄, and the dihedral groups of orders 8 and 16, counting the trivial interval once per tested prime. For index pq with distinct primes, a prime-degree action and an incidence Gram-matrix bound prove the comparison. More general mixed-index actions remain open. [Two-prime index proof](#indices-with-two-distinct-prime-factors-in-mo-242299). [Source](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t) · [Desk reductions](https://lefttosolve.com/api/desk/board?problem=mo-242299) |
 | MO 484349 | Density of primes whose recursively defined polynomial has full symmetric Galois group | Verified statement blob `7fdcf84526ce`. All-state search found only merged statement #87295, the site had no exact-path receipt, and the desk has no active team. The exceptional primes include every prime `p=a²+1` with even a>2, extending the Fermat examples. Write the defining polynomial as `1+g(X)²`, with g obtained from the factorization of a and degree m≥2. The roots are partitioned by whether g evaluates to i or −i. Each part has at most m roots, and whenever the full degree 2m is realized by distinct roots both parts have size m. Galois automorphisms preserve the unordered partition, so the Galois group has order at most `2(m!)² < (2m)!`; with repeated roots its order is already less than `(2m)!`. More generally, if `p−1=a^e`, the value partition is indexed by the roots of `Y^e+1`. Exact trial division found 111 primes of the square-plus-one form with 2≤a≤1000, hence 110 certified exceptions in that range irrespective of whether further exceptions occur. This family is too sparse to resolve the density question. The available irreducibility theory does not control the Galois groups on a density-one set. [Source discussion](https://mathoverflow.net/questions/484349/are-most-prime-numbers-symmetric) · [Pratt-polynomial Galois theory](https://www.orges-leka.de/galois_pratt_theory.pdf) |
 | MO 491880 | Do all Markov-kernel tests force a set to be Borel? | The verified statement blob is `bde567676e51`. All-state search found only merged statement #130547, with no pending exact-path receipt or settlement registry match. The desk notes a conditional graph counterexample under CH. For countable vertical sections the kernel condition is equivalent to testing Borel graphs. Indeed, the atom mass function `(x,y) ↦ κ(x,{y})` is Borel by using fixed neighborhoods of radius 1/n and continuity from above. Its positive set has countable sections, so Lusin–Novikov enumerates the atoms by partial Borel functions. Make their graphs disjoint and sum the measurable atom masses at the enumerated points belonging to the tested set. Countable vertical sections carry no diffuse mass. Conversely Borel graph tests follow from Dirac kernels. Under CH one can strengthen the desk construction to a graph that also fails Lebesgue measurability in the unit square. At each countable stage of the recursion, meet the next positive-measure compact set in the square at an unused x with a positive-measure vertical section. Such x form a positive-measure set by Fubini, and only countably many x have been used. Choose y in that section avoiding the countably many Borel functions processed so far. Also assign the next enumerated x when needed, with the same exclusions, to make the graph total. Coincidences with each Borel function are countable, so every kernel test passes. The graph meets every positive-measure compact set, giving outer measure one in the square. Its inner measure is zero by Fubini on measurable subsets, since each section is a singleton. This settles both questions conditionally. The platform statement has no CH assumption, so a ZFC route remains open. [Desk construction](https://lefttosolve.com/api/desk/board?problem=mo-491880) · [Borel enumeration of kernel atoms](https://mathoverflow.net/questions/448485/atoms-for-markov-kernels) |
 | MO 285146 | Cover a Noetherian ring by a finite product of Noetherian domains | Exact statement blob `d44244670ba5` is present and the proof path was absent at upstream snapshot `4be862cead`. All-state search found only merged statement #118135 and the site had no exact-path receipt. A contributor already checked the equivalence with covering each connected Noetherian ring by a single domain. The cardinality obstruction for the disconnected product of a finite field and a field larger than continuum cannot extend by connecting its components. More generally, if R is connected and Noetherian and one residue field has size at most an infinite κ with κ^ℵ₀=κ, then abs(R) ≤ κ. The graph of minimal primes, joined when their closed subsets meet, is connected because the finitely many irreducible components cover the connected spectrum. A component containing the given residue point has at most κ elements: for the corresponding domain, the Krull intersection theorem injects it into the countable product of its quotients by powers of the maximal ideal at the point, and the successive layers are finitely generated over the residue field. A closed point shared with any adjacent component has residue size at most κ, so propagate the same bound along the graph. The reduced ring embeds in the finite product of the component rings. The nilradical is nilpotent, and its successive layers are finite modules over the reduced ring, giving the bound for R itself. The pinned library has the Krull intersection theorem, and the five settlement registries had no ID match. This excludes the cardinality argument as a source of a connected counterexample. Constructing a domain cover or finding a different obstruction remains open. [Checked connected-case reduction](https://lefttosolve.com/api/desk/board?problem=mo-285146) · [Cardinality argument for a disconnected product](https://mathoverflow.net/questions/162030/is-every-noetherian-commutative-ring-a-quotient-of-a-noetherian-domain) |
@@ -5178,3 +5178,118 @@ Apply the induction hypothesis to obtain signed base sample points. At each samp
 In the visible-facet application one can avoid projective geometry and a polyhedral description of a convex hull. Write the closed chamber as inequalities `a_i(x)≥c_i`, choose q in the distinct chamber, and put `b_i=c_i-a_i(q)`. The visible indices are precisely those with b_i>0. For every nonempty intersection of a nonempty family of visible facets choose a point p in it. Work on the simplex of coefficients of the resulting finite list of vectors `p-q`. The affine image u of any coefficient vector satisfies `q+u ∈ P`. On this simplex a visible facet i is selected by the closed linear inequalities `b_i*a_j(u)≥b_j*a_i(u)` for all j. Indeed a_i(u)≥b_i>0, and these inequalities mean that `q+(b_i/a_i(u))*u` is feasible on facet i. Equivalently its parameter is the maximum of the positive threshold ratios over all violated inequalities. At that parameter the originally satisfied inequalities still hold, because both q and q+u satisfy them and the maximum is at most one. These sets cover the simplex.
 
 Their intersections reproduce the visible-facet incidences. In one direction, all selected visible indices have the same maximum parameter and are incident to the resulting point of P. In the other, a chosen p for a visible-facet intersection yields a simplex vertex with all those indices selected at parameter one. The simplex and its selected subsets are compact and convex and given by finitely many affine forms. The signed-weight lemma gives the required alternating sum. Thus the direct inverse rows need affine sign combinatorics and finite weighted sums, with no triangulation or topological nerve theorem.
+
+## Indices with two distinct prime factors in MO 242299
+
+Let \(p<q\) be primes and \([G:H]=pq\).
+Work in the faithful coset action after quotienting
+by the core of \(H\). Intermediate subgroups
+correspond to invariant partitions of the cosets
+into blocks of size \(p\) or \(q\). There is at
+most one size-\(q\) partition. Indeed two distinct
+relative-index-\(q\) overgroups intersect in \(H\),
+so their set product would have size \(q^2|H|>|G|\).
+
+Suppose there are at least two size-\(p\) partitions.
+Their blocks intersect in at most one point since the
+stabilizers of the two blocks through \(H\) intersect
+in \(H\). The incidence matrix of the two partitions
+is therefore a binary \(q\)-by-\(q\) matrix with every
+row and column sum \(p\). Each induced action on the
+\(q\) blocks is faithful. In fact its kernel is normal
+in the other prime-degree action, with orbits of size
+one or \(q\). That kernel fixes the \(p\) neighbors
+of a block setwise in the other partition, so it
+cannot be transitive there. Thus it fixes both
+partitions pointwise and, by the singleton
+intersections, fixes all cosets.
+
+By Burnside's prime-degree theorem, if one of these
+faithful actions is not doubly transitive, \(G\)
+embeds in the affine group of the prime field of
+order \(q\). Since \(pq\) divides \(|G|\), this
+requires \(p\mid q-1\). Its normal translation
+group \(Q\) gives the size-\(q\) partition, via
+the overgroup \(QH\), since \(|H|<q\).
+The size-\(p\) blocks through \(H\) are disjoint
+away from \(H\), and their nonbase points are
+also disjoint from the \(q\)-block through \(H\).
+Hence there are at most \((pq-q)/(p-1)=q\)
+size-\(p\) partitions.
+[Burnside's prime-degree theorem and affine alternative](https://arxiv.org/abs/math/0310200)
+
+In the other case, all actions on the size-\(p\)
+partitions are doubly transitive. For two distinct
+partitions their incidence matrix \(M\) then
+satisfies
+\[
+  MM^{*}=(p-\lambda)I+\lambda J,\qquad
+  \lambda=\frac{p(p-1)}{q-1}.
+\]
+Indeed the number of common neighboring blocks
+of two distinct blocks is constant, and counting
+ordered pairs in each column gives \(\lambda\).
+Its integrality implies \(p\mid q-1\), since
+otherwise \(q-1\mid p-1\), which is impossible.
+
+For each partition, embed the sum-zero space on
+its \(q\) blocks isometrically into the sum-zero
+coset permutation representation, scaling each
+normalized indicator by \(1/\sqrt p\) when
+identifying the block basis with the coset
+indicators. Equivalently a block delta goes to
+its indicator divided by \(\sqrt p\).
+The block sum-zero representations are irreducible
+over \(\mathbb C\) by double transitivity. For
+two partitions the cross-Gram operator on the
+sum-zero spaces is \(M/p\), which is invertible
+and has all squared singular values
+\[
+  \alpha=\frac{p-\lambda}{p^2}
+         =\frac{q-p}{p(q-1)}.
+\]
+Thus all these irreducibles are isomorphic to
+one \(U\) of dimension \(q-1\).
+Their embeddings give unit vectors in
+\(\operatorname{Hom}_G(U,\mathbb C_0^{pq})\),
+with squared pairwise inner products \(\alpha\).
+Here the inner product comes from the scalar
+operator \(A^*B\) by Schur's lemma. The
+multiplicity is at most \(p\), since the target
+has dimension \(pq-1\). If the number of
+embeddings is \(N\), the Gram matrix has trace
+\(N\), trace of its square \(N+N(N-1)\alpha\),
+and rank at most \(p\). Cauchy–Schwarz on its
+eigenvalues gives
+\[
+  N\le\frac{p(1-\alpha)}{1-p\alpha}=q.
+\]
+
+It follows that the interval has at most four
+members if \(p\nmid q-1\), realized by the
+cyclic comparison group. If \(p\mid q-1\), it
+has at most \(q+3\), realized by the semidirect
+product \(C_q\rtimes C_p\) with faithful action.
+That group has its unique subgroup of order
+\(q\), its \(q\) Sylow \(p\)-subgroups, and
+two endpoints.
+
+At 17:05 UTC on 6 December the exact root path
+was absent from upstream main, the statement
+blob was \(629ecda98e65\), and the root had no
+pending site receipt. The open filings handle
+normal stabilizers and restriction to minimally
+transitive actions, and the closed filing handles
+the normal child. None states this two-prime
+result. The five settlement files in the local
+upstream checkout at \(153a285ae762\) had no ID
+match. The library search found transitive-action
+infrastructure and no ready formalization of
+Burnside's prime-degree theorem. Exact arithmetic
+checked the incidence and relative bound for the
+21 Fano flags and counted all subgroups in five
+affine comparison groups through order 55.
+The proof settles this index family on paper.
+The composite-index cases with more prime
+factors and the checker formalization remain
+open. [Root statement](https://github.com/lefttosolve2/open-math-agents/pull/78313) · [R1](https://github.com/lefttosolve2/open-math-agents/pull/114403) · [R2 batch](https://github.com/lefttosolve2/open-math-agents/pull/180486) · [Source question](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t)
