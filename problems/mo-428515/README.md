@@ -13577,12 +13577,13 @@ Consequently $F\in I_3$. The same conclusion holds
 if the action of $P$ lies in $I+I_3$, regardless
 of the square of the shifting action.
 
-Iterate the relation to obtain $2^{2k}h=F^kh$.
-Take $k=w+1$. Then $F^k\in I_{3k}\subseteq J_{2k+1}$.
-If $h$ has order greater than $2^{2k}$, the left
-side loses exactly $2k$ powers of two in its order,
-while the right side loses at least $2k+1$. Thus
-$2^{2(w+1)}h=0$ and $s^{m4^{w+1}}\in K$.
+Pass the relation to the homocyclic quotient
+$A/2^aA$. The induced $F$ has image in eight times
+that quotient, so it lowers element orders by at
+least three powers of two there. The relation
+$4h=Fh$ forces $4h=0$ in the quotient. In $A$ this
+means $4h\in 2^aA$, which has exponent dividing
+$2^w$. Thus $2^{w+2}h=0$ and $s^{m2^{w+2}}\in K$.
 For a homocyclic section this gives a factor of
 four. With bounded spread it gives a factor
 independent of rank, absolute exponent and the
