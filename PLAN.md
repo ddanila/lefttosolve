@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, compute the class-three homomorphisms on the derived subgroup for cubics with constant true class-two projections. Use their targets to test whether a single coset of the derived subgroup eliminates enough constant equations for the density argument.
+- Offline action: For MO 428515, analyze the remaining class-three case where the derived subgroup has exponent dividing three. Constant class-two cubic equations are then constant along its cosets, so test whether their induced functions on the abelianization can be separated by their cubic coefficients.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

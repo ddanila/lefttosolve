@@ -2572,3 +2572,56 @@ can detect variation on that coset even if the whole
 equation projects to a constant true test modulo γ₃(G).
 The criterion leaves cases where several equations
 remain constant on the same coset.
+
+## Constant class-two cubic projections when the derived subgroup has order-nine elements
+
+Let Q be a class-three quotient with abelianization
+of exponent dividing three. Use x^a = a^(-1)xa and
+[x,a] = x^(-1)x^a. Put N = Q′ and T = γ₃(Q). Triple
+commutators have exponent dividing three by
+trilinearity on the abelianization. In particular T
+has exponent dividing three. The class-three
+commutator formulas give
+[x³,y] = [x,y]³ = [x,y³], since the correction
+terms are triple commutators raised to multiples
+of three. These identities also show that N has
+exponent dividing nine, since x³ belongs to N and
+[N,Q] is contained in T.
+
+Suppose P(x) = x x^a x^c projects to a constant
+test with a full fiber in Q/T. Set d = ac. Its
+normalized left side has to project to the identity,
+so x³ ≡ [x,d]^(-1) modulo T for every x. For
+z = [x,y], this gives
+
+    [[x,d],y] = z^(-3) = [x,[y,d]].
+
+The degree-three Jacobi identity in multiplicative
+form gives [z,d] = [[x,d],y][x,[y,d]] = z^(-6).
+Thus [z,d] = z³ because z^9 = 1. Both sides define
+homomorphisms on the abelian group N, so the equality
+holds on all of N. On any coset gN, collecting the
+variable z in P(gz) gives the homomorphism
+L(z) = z z^a z^c = z³[z,d] = z^6. The conjugations
+by copies of g and its conjugates cancel in this
+collection: conjugating N depends only on the
+conjugator modulo N, and the three pairwise crossings
+of a z term with a g term contribute [z,g]³ = 1.
+
+Consequently, a cubic cover of at most five equations
+gives a global positive identity if Q has an element
+of order nine in N. To see this, discard empty tests
+in Q/T and let s be the number of constant true
+tests. Each of the remaining m ≤ 5 - s nonconstant
+tests factors through the abelianization and can be
+enlarged to a test of density 1/3 in a common finite
+quotient. Choose a coset of N passing at most
+floor(m/3) of them, by averaging. If s = 0, the
+earlier class-two criterion already applies. If
+s ≥ 1, all s constant tests have the same nontrivial
+homomorphism z ↦ z^6 on N. Project its image to a
+quotient of order three and discard any empty fibers
+on the chosen coset. The sum of test densities there
+is at most s/3 + floor((5-s)/3), which is less
+than two for every s from one to five. The abelian
+normal subgroup criterion now yields the identity.
