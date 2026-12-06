@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test other constructions of deeper cubic actions for the squarefree base. The largest cubic quotient of its reduced regular tensor square loses the full degree-seven tail already under norms of length-two words.
+- Offline action: For MO 428515, seek cubic groups of derived length three with noncentral second derived subgroup. Cube-zero algebras give central final terms, and the cubic tensor-cube quotient of the squarefree base still has zero seventh augmentation power.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
