@@ -573,6 +573,28 @@ theorem prime_character_of_cyclic_image {G C : Type*} [Group G] [Group C] [Finit
   change χ g = 1 at hg
   rw [hg, map_one, map_one]
 
+/-- A nontrivial image above the bottom supplies a prime dividing both
+the image order and the relative index, with no squarefree assumption. -/
+theorem character_prime_dvd_relIndex_of_nontrivial {G C : Type*} [Group G] [Group C] [Finite C]
+    (χ : G →* C) (H J : Subgroup G) (hH : H ≤ χ.ker)
+    (hJ : ∃ j ∈ J, χ j ≠ 1) :
+    ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card C ∧ s ∣ H.relIndex J := by
+  obtain ⟨j, hj, hj'⟩ := hJ
+  let ψ := χ.comp J.subtype
+  have hr : Nat.card ψ.range ≠ 1 := by
+    intro h1
+    have hb := Subgroup.card_eq_one.mp h1
+    have hx : χ j ∈ ψ.range := ⟨⟨j, hj⟩, rfl⟩
+    rw [hb] at hx
+    exact hj' (Subgroup.mem_bot.mp hx)
+  obtain ⟨s, hp, hd⟩ := Nat.exists_prime_and_dvd hr
+  have hC := Subgroup.card_dvd_of_le (show ψ.range ≤ ⊤ from le_top)
+  rw [Subgroup.card_top] at hC
+  have hHK : H.subgroupOf J ≤ ψ.ker := fun _ h => hH h
+  have hidx := Subgroup.index_dvd_of_le hHK
+  rw [Subgroup.index_ker] at hidx
+  exact ⟨s, hp, hd.trans hC, hd.trans hidx⟩
+
 /-- For a cyclic image trivial on the bottom, activity over a squarefree
 relative interval is exactly detection of a prime dividing the image order. -/
 theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
@@ -582,21 +604,7 @@ theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite 
     (∃ j ∈ J, χ j ≠ 1) ↔
       ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card C ∧ s ∣ H.relIndex J := by
   constructor
-  · rintro ⟨j, hj, hj'⟩
-    let ψ := χ.comp J.subtype
-    have hr : Nat.card ψ.range ≠ 1 := by
-      intro h1
-      have hb := Subgroup.card_eq_one.mp h1
-      have hx : χ j ∈ ψ.range := ⟨⟨j, hj⟩, rfl⟩
-      rw [hb] at hx
-      exact hj' (Subgroup.mem_bot.mp hx)
-    obtain ⟨s, hp, hd⟩ := Nat.exists_prime_and_dvd hr
-    have hC := Subgroup.card_dvd_of_le (show ψ.range ≤ ⊤ from le_top)
-    rw [Subgroup.card_top] at hC
-    have hHK : H.subgroupOf J ≤ ψ.ker := fun _ h => hH h
-    have hidx := Subgroup.index_dvd_of_le hHK
-    rw [Subgroup.index_ker] at hidx
-    exact ⟨s, hp, hd.trans hC, hd.trans hidx⟩
+  · exact character_prime_dvd_relIndex_of_nontrivial χ H J hH
   · rintro ⟨s, hp, hC, hJ⟩
     let : Fact s.Prime := ⟨hp⟩
     obtain ⟨ψ, hψ, hψker⟩ := prime_character_of_cyclic_image hcyc χ hχ hC
@@ -1261,25 +1269,30 @@ theorem arbitrary_scalar_fiber_bound {E G : Type*} [Group E] [Group G] [Finite G
     exact he.trans (by split <;> omega)
 
 
-theorem linearized_quotientConjAction_eq_one {E G : Type*} [Group E] [Group G]
-    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G) (g : G) :
-    linearizeZModAction p (quotientConjAction S) g = 1 ↔ quotientConjAction S g = 1 := by
-  let ρ := linearizeZModAction p (quotientConjAction S)
+theorem linearizeZModAction_eq_one {G : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] (φ : G →* MulAut (Multiplicative (ZMod p))) (g : G) :
+    linearizeZModAction p φ g = 1 ↔ φ g = 1 := by
+  let ρ := linearizeZModAction p (φ)
   constructor
   · intro he
     have h := DFunLike.congr_fun
-      (linearActionMulAut_linearizeZModAction p (quotientConjAction S)) g
-    change linearActionMulAut ρ g = quotientConjAction S g at h
+      (linearActionMulAut_linearizeZModAction p (φ)) g
+    change linearActionMulAut ρ g = φ g at h
     rw [← h]
     ext x
     change (ρ g) (Multiplicative.toAdd x) = Multiplicative.toAdd x
     rw [he]
     rfl
   · intro he
-    change linearizeZModAutomorphism p (quotientConjAction S g) = 1
+    change linearizeZModAutomorphism p (φ g) = 1
     rw [he]
     ext x
     rfl
+
+theorem linearized_quotientConjAction_eq_one {E G : Type*} [Group E] [Group G]
+    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G) (g : G) :
+    linearizeZModAction p (quotientConjAction S) g = 1 ↔ quotientConjAction S g = 1 := by
+  exact linearizeZModAction_eq_one (quotientConjAction S) g
 
 /-- The subgroup interval of an arbitrary prime cyclic extension is bounded
 by the split extension with the same quotient action and canonical bottom. -/
@@ -2629,5 +2642,211 @@ theorem scalar_relative_cocycles_card_le_sylow_index {G : Type*}
   apply scalarUnit_injective (ZMod p)
   rw [map_one]
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hc hd hn)
+
+/-- A Sylow subgroup containing a Sylow subgroup of the bottom sees precisely
+the prime-power part of the relative index. -/
+theorem exists_sylow_relative_index_eq_prime_part {G : Type*} [Group G] [Finite G]
+    {p : ℕ} [Fact p.Prime] (H : Subgroup G) :
+    ∃ P : Sylow p G, (H.subgroupOf (P : Subgroup G)).index = p ^ H.index.factorization p := by
+  classical
+  have hp : p.Prime := Fact.out
+  let Q : Sylow p H := default
+  obtain ⟨P, hP⟩ := Q.exists_comap_subtype_eq
+  have hPH : (P : Subgroup G).subgroupOf H = (Q : Subgroup H) :=
+    hP
+  let A := H.subgroupOf (P : Subgroup G)
+  have hm : A.index * (P : Subgroup G).index = (Q : Subgroup H).index * H.index := by
+    rw [← hPH]
+    change H.relIndex (P : Subgroup G) * (P : Subgroup G).index =
+      (P : Subgroup G).relIndex H * H.index
+    rw [← Subgroup.inf_relIndex_right H (P : Subgroup G),
+      ← Subgroup.inf_relIndex_left H (P : Subgroup G),
+      Subgroup.relIndex_mul_index inf_le_right, Subgroup.relIndex_mul_index inf_le_left]
+  obtain ⟨a, ha⟩ := P.isPGroup'.exists_card_eq
+  have hd : A.index ∣ p ^ a := ha ▸ A.index_dvd_card
+  obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow hp).mp hd
+  have he := congrArg (fun n : ℕ => n.factorization p) hm
+  change (A.index * (P : Subgroup G).index).factorization p =
+    ((Q : Subgroup H).index * H.index).factorization p at he
+  rw [Nat.factorization_mul A.index_ne_zero_of_finite (P : Subgroup G).index_ne_zero_of_finite,
+    Nat.factorization_mul (Q : Subgroup H).index_ne_zero_of_finite H.index_ne_zero_of_finite,
+    Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd P.not_dvd_index,
+    Nat.factorization_eq_zero_of_not_dvd Q.not_dvd_index, add_zero, zero_add,
+    hk, hp.factorization_pow, Finsupp.single_eq_same] at he
+  exact ⟨P, hk.trans (congrArg (p ^ ·) he)⟩
+
+open Classical in
+/-- Relative scalar cocycles are bounded by the prime-power part of the
+relative index, with at most one extra scalar parameter. -/
+theorem scalar_relative_cocycles_card_le_prime_part {G : Type*}
+    [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (H : Subgroup G)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    Nat.card (RelativeCocycles H ρ) ≤
+      (if (∀ h ∈ H, ρ h = 1) ∧ (∃ g : G, ρ g ≠ 1) then p else 1) *
+        p ^ H.index.factorization p := by
+  obtain ⟨P, hP⟩ := exists_sylow_relative_index_eq_prime_part (p := p) H
+  rw [← hP]
+  exact scalar_relative_cocycles_card_le_sylow_index H P ρ
+
+/-- All full-projection subgroups are accounted for by the relative cocycles
+and the single subgroup containing the prime kernel. -/
+theorem scalar_full_projection_card_add_one {G : Type*}
+    [Group G] {p : ℕ} [Fact p.Prime] (H : Subgroup G)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    [Finite (RelativeCocycles H ρ)] :
+    Nat.card (FullProjection H ρ) = Nat.card (RelativeCocycles H ρ) + 1 := by
+  let hp : p.Prime := Fact.out
+  have hc : Nat.card (ZMod p) = p := (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  calc
+    Nat.card (FullProjection H ρ) = Nat.card (Option (SplitComplements H ρ)) :=
+      (Nat.card_congr (splitFullProjectionEquiv H ρ hp hc)).symm
+    _ = Nat.card (Option (RelativeCocycles H ρ)) :=
+      Nat.card_congr (Equiv.optionCongr (splitComplementsEquivCocycles H ρ))
+    _ = _ := Finite.card_option
+
+open Classical in
+/-- Each prime-cyclic fiber has one subgroup containing the kernel and at most
+the prime part of the relative quotient index times the scalar action factor
+in complements. -/
+theorem arbitrary_scalar_fiber_card_le_prime_part {E G : Type*}
+    [Group E] [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) (J : Subgroup G) (hBJ : B.map S.rightHom ≤ J) :
+    Nat.card (ExtensionFiber S B J) ≤
+      (if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+        (∃ j ∈ J, quotientConjAction S j ≠ 1) then p else 1) *
+        p ^ ((B.map S.rightHom).relIndex J).factorization p + 1 := by
+  classical
+  by_cases h : ∃ K : ExtensionFiber S B J, Disjoint K.val S.rightHom.ker
+  · obtain ⟨K, hK⟩ := h
+    let s := extensionFiberSplitting K hK
+    let H := (B.map S.rightHom).subgroupOf J
+    let ρ := linearizeZModAction p s.conjAct
+    rw [Nat.card_congr (extensionFiberEquivOvergroups K hK),
+      Nat.card_congr (extensionOvergroupsEquivSplit (restrictExtension S J) s H),
+      scalar_full_projection_card_add_one]
+    apply Nat.add_le_add_right
+    have hact (g : J) : ρ g = 1 ↔ quotientConjAction S g.val = 1 := by
+      change linearizeZModAction p (extensionFiberSplitting K hK).conjAct g = 1 ↔ _
+      rw [linearizeZModAction_eq_one, restrictExtension_splitting_conjAct]
+      rfl
+    have hb : (∀ h ∈ H, ρ h = 1) ↔ (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) := by
+      constructor
+      · intro hh b hb
+        exact (hact ⟨b, hBJ hb⟩).mp (hh ⟨b, hBJ hb⟩ hb)
+      · intro hh b hb
+        exact (hact b).mpr (hh b.val hb)
+    have hj : (∃ g : J, ρ g ≠ 1) ↔ (∃ j ∈ J, quotientConjAction S j ≠ 1) := by
+      constructor
+      · rintro ⟨g, hg⟩
+        exact ⟨g.val, g.property, fun he => hg ((hact g).mpr he)⟩
+      · rintro ⟨j, hj, hj'⟩
+        exact ⟨⟨j, hj⟩, fun he => hj' ((hact ⟨j, hj⟩).mp he)⟩
+    have hcount := scalar_relative_cocycles_card_le_prime_part H ρ
+    by_cases ha : (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+        (∃ j ∈ J, quotientConjAction S j ≠ 1)
+    · rw [if_pos ha]
+      rw [if_pos ((and_congr hb hj).mpr ha)] at hcount
+      exact hcount
+    · rw [if_neg ha]
+      rw [if_neg (fun he => ha ((and_congr hb hj).mp he))] at hcount
+      exact hcount
+  · have hp : p.Prime := Fact.out
+    have hc : Nat.card S.rightHom.ker = p := by
+      rw [← S.range_inl_eq_ker_rightHom,
+        ← Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv]
+      exact (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+    exact (ext_fiber_card_le_one_without_complement hp hc h).trans (by omega)
+
+open Classical in
+/-- In a prime-cyclic layer, the repeated-prime fiber bound transfers every
+nonnegative rank weight to the quotient. -/
+theorem scalar_weighted_interval_le_prime_part {E G : Type*}
+    [Group E] [Group G] [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker) (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+      ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        (w (p * (B.map S.rightHom).relIndex J.val) +
+          ((if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+            (∃ j ∈ J.val, quotientConjAction S j ≠ 1) then p else 1) *
+            p ^ ((B.map S.rightHom).relIndex J.val).factorization p) *
+            w ((B.map S.rightHom).relIndex J.val)) := by
+  classical
+  rw [scalar_weighted_interval_sum S B hd w]
+  apply Finset.sum_le_sum
+  intro J _
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_right
+  have h := arbitrary_scalar_fiber_card_le_prime_part S B J.val J.property
+  omega
+
+/-- A rank-only upper weight for a scalar layer at arbitrary index. -/
+noncomputable def scalarPrimePartRankWeight (p d : ℕ) (w : ℕ → ℕ) (r : ℕ) : ℕ :=
+  open Classical in
+  w (p * r) +
+    ((if ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ r then p else 1) * p ^ r.factorization p) * w r
+
+/-- The upper weight increases under divisibility of positive relative indices. -/
+theorem scalarPrimePartRankWeight_mono_dvd {p d : ℕ} (hp : p.Prime) {w : ℕ → ℕ}
+    (hw : ∀ ⦃m n⦄, m ∣ n → w m ≤ w n) {m n : ℕ} (hn : n ≠ 0) (hmn : m ∣ n) :
+    scalarPrimePartRankWeight p d w m ≤ scalarPrimePartRankWeight p d w n := by
+  classical
+  have hm : m ≠ 0 := fun he => hn (by simpa [he] using hmn)
+  have he := (Nat.factorization_le_iff_dvd hm hn).mpr hmn p
+  unfold scalarPrimePartRankWeight
+  apply Nat.add_le_add (hw (Nat.mul_dvd_mul_left p hmn))
+  apply Nat.mul_le_mul _ (hw hmn)
+  apply Nat.mul_le_mul _ (Nat.pow_le_pow_right hp.pos he)
+  by_cases ha : ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ m
+  · obtain ⟨s, hs, hd, hm⟩ := ha
+    rw [if_pos ⟨s, hs, hd, hm⟩, if_pos ⟨s, hs, hd, hm.trans hmn⟩]
+  · rw [if_neg ha]
+    split <;> first | exact hp.pos | exact le_rfl
+
+open Classical in
+/-- The repeated-prime fiber bound can be expressed using relative indices
+and the prime divisors of the scalar image. -/
+theorem scalar_weighted_interval_le_prime_part_rank_weight {E G : Type*}
+    [Group E] [Group G] [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker) (w : ℕ → ℕ) :
+    let d := if ∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1 then
+      Nat.card (linearizeZModAction p (quotientConjAction S)).range else 1
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+      ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        scalarPrimePartRankWeight p d w ((B.map S.rightHom).relIndex J.val) := by
+  classical
+  let H := B.map S.rightHom
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  let d := if ∀ b ∈ H, quotientConjAction S b = 1 then Nat.card ρ.range else 1
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  change _ ≤ ∑ J : {J : Subgroup G // H ≤ J}, scalarPrimePartRankWeight p d w (H.relIndex J.val)
+  refine (scalar_weighted_interval_le_prime_part S B hd w).trans ?_
+  apply Finset.sum_le_sum
+  intro J _
+  unfold scalarPrimePartRankWeight
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_right
+  apply Nat.mul_le_mul_right
+  by_cases ha : (∀ b ∈ H, quotientConjAction S b = 1) ∧ (∃ j ∈ J.val, quotientConjAction S j ≠ 1)
+  · rw [if_pos ha]
+    have hb : H ≤ ρ.rangeRestrict.ker := by
+      intro b h
+      apply Subtype.ext
+      exact (linearized_quotientConjAction_eq_one S b).mpr (ha.1 b h)
+    obtain ⟨j, hj, hne⟩ := ha.2
+    have hj' : ρ.rangeRestrict j ≠ 1 := fun he =>
+      hne ((linearized_quotientConjAction_eq_one S j).mp (congrArg Subtype.val he))
+    have he := character_prime_dvd_relIndex_of_nontrivial ρ.rangeRestrict H J.val hb ⟨j, hj, hj'⟩
+    have hd' : d = Nat.card ρ.range := if_pos ha.1
+    rw [hd', if_pos he]
+  · rw [if_neg ha]
+    split <;> first | exact (Fact.out : p.Prime).pos | exact le_rfl
 
 end LeftToSolve.MO242299
