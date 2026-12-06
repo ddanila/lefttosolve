@@ -928,6 +928,47 @@ Letting η tend to zero proves the exterior case
 from the interior case, including lines crossing
 the original core hull.
 
+### It suffices to bound balanced lines with two segment witnesses
+
+The chart lemma applies to extrapolated points whether
+or not they lie outside the original core hull. Fix a
+witness secant for each outside point. If a four-point
+line has two points lying between the endpoints of
+their chosen witnesses, keep it in the original chart.
+Otherwise at least three of its points extrapolate
+beyond a chosen witness. For any two of these,
+the preceding chart construction converts both chosen
+witnesses to segment incidences, apart from the same
+O(ηb⁴+b³) exceptional lines. This gives a reduction
+for all core-disjoint four-point lines at once,
+including interior points that initially have no
+segment witness.
+
+Quantitatively take r of order 1/η and k of order
+ηb/r in the cutting proof. For large b the number of
+sampled charts is O(η^−3). Given δt² original lines
+and b²≤Ct, take η a sufficiently small constant
+times δ/C², so the exceptional lines account for
+at most δt²/2 for large t. Some chart, possibly the
+original one, has Ω_C(δ⁴t²) lines with two segment
+witnesses. All such lines meet the hull. Boundary
+points on the hull contribute O(bt) lines and can
+be dropped.
+
+In that chart the shallow-cutting estimate above
+bounds lines with at most k' core points on one
+side by O(k'b³). Taking k' a small enough positive
+fraction of b depending on C and δ leaves
+Ω_C(δ⁴t²) lines with two outside points on witness
+segments, and a positive fraction of the core on
+each side of every retained line. The four
+endpoints of the two witnesses can be assumed
+distinct by the repeated-label estimate below.
+Thus proving an o(t²) bound for such balanced
+lines for every fixed balance threshold suffices
+for both hull steps of the reduction. Balance is
+measured in the chart with the segment witnesses.
+
 ### A witness wholly contained in a shallow cap is rare
 
 A different shallow configuration only needs one outside
