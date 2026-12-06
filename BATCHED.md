@@ -4,6 +4,8 @@ Written by `scripts/send_batch.py`. A path listed here is never put into a secon
 
 ## #199602, 2026-12-05 19:57 UTC, branch `batch-20261205-1955`, commit `f4cc85792bf9` on upstream `dd0b7a791ed0`
 
+Closed unmerged at 10:59:21 UTC on 6 December. The closing comment records the switch to single-file PRs for this batch. This list preserves the original 39 paths.
+
 - `proofs/OeisA91591.conjecture.R1.H2.R1.H3.lean`
 - `proofs/mo-116433.lean`
 - `proofs/mo-119798.lean`
