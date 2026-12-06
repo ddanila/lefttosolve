@@ -1027,7 +1027,11 @@ exponent classes. Of 200 square survivors, 195 were compatible with
 removed 51 rows before cube checks. No remaining row passed. The direct
 recurrence at 252509 agreed that both survivor counts were zero.
 
-At 262553 the independent recurrence and the convolution agreed on
+The 260,001–265,000 extension tested 393 primes and 51,589,281
+exponent classes. Of 171 square survivors, 169 were compatible with
+6263 and 134 passed the middle-index filters. The strengthened gcd
+restriction removed 35 rows before cube checks. No remaining row
+passed. At 262553 the independent recurrence and the convolution agreed on
 the square survivors 42853112998 and 66064898622. Both failed the cube test.
 
 The independent recurrence is tracked in
@@ -1047,10 +1051,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 260003. With the cofactor scan through 2·10¹², the numerical
+screen is 265003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-260003² = 67,601,560,009. The numerical bound for multiples of 6263 is
-6263·260003² = 423,388,570,336,367.
+265003² = 70,226,590,009. The numerical bound for multiples of 6263 is
+6263·265003² = 439,829,133,226,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
