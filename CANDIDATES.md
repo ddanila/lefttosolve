@@ -2085,6 +2085,9 @@ adds four certificates and raises the full-input cutoff to
 The [interval through 522,730,001](problems/a284760/Factor6263PairCertificates522730001.lean)
 adds seven certificates and raises the full-input cutoff to
 3,273,857,996,263.
+The [interval through 523,738,183](problems/a284760/Factor6263PairCertificates523738183.lean)
+adds two certificates and raises the full-input cutoff to
+3,280,172,240,129.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
