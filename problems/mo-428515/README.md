@@ -10056,3 +10056,54 @@ order of growth through the torsion filtration, with four
 derived steps per iteration. A uniform bound for
 unrestricted exponents would need a stronger restriction
 on what remains in K_M after these four steps.
+
+### A uniform bound for all finite integral BCH presentations
+
+The fourth Lie derived-word estimate on *all* power
+quotients gives a uniform result even with arbitrary
+additive orders. Let P have integral BCH coordinates
+(A,4b), and suppose a shifted quartic fibre has density
+greater than 7/8. No compatibility between the original
+coefficient action and b is assumed. Then dl(P)≤18.
+
+For every m≥1, the quotient by P_m has BCH coordinates
+(A/2^m A,4b). Its shifted quartic passing density is
+at least that upstairs. The deep-section result on
+this quotient gives, for M(m)=32⌈√m⌉+96,
+
+    2^M(m) A^(4) ⊆ 2^m A.
+
+Here A^(4) denotes the fourth Lie derived subring.
+This estimate can be used separately at the order of
+each cyclic summand. Choose an additive cyclic
+decomposition A=⊕ C_i with |C_i|=2^e_i, and let x_i
+be the C_i component of x∈A^(4). Taking m=e_i in
+the display makes the C_i component on its right zero.
+Thus 2^M(e_i)x_i=0 and x_i is divisible in A by
+2^max(0,e_i−M(e_i)). The cyclic projections need
+no equivariance or compatibility with b.
+
+For x,y∈A^(4) consider a bracket of their components
+x_i,y_j, and order the indices so e_i≥e_j, using
+antisymmetry if needed. If e_i≥8192 then
+e_i−M(e_i)≥M(e_i)≥M(e_j), using monotonicity and
+the inequality e≥2(32√e+128) for e≥8192.
+Write x_i=2^M(e_j)u. Since 2^M(e_j)y_j=0, bilinearity
+gives b(x_i,y_j)=0. Hence only pairs of components
+from summands of exponent depth below 8192 contribute
+to b(x,y). Their brackets are killed by 2^8192.
+By summing over the pairs and then over all generating
+brackets, A^(5) is killed by 2^8192.
+
+The group fifth derived subgroup lies in the BCH
+subgroup on A^(5), since BCH is abelian on each
+successive Lie derived quotient. This BCH subgroup
+itself has derived length at most thirteen: each
+commutator on powers of depths a and b has depth
+at least a+b+2 for the integral product using 4b,
+and 2(2^13−1)≥8192. Adding the first five group
+derived steps proves the bound. The remaining gap
+for MO 428515 is to obtain a finite integral BCH
+presentation at bounded power depth for general
+powerful 2-groups of interest, or to replace that
+presentation by an intrinsic equivalent argument.

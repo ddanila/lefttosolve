@@ -370,5 +370,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Characteristic torsion layers handle any fixed number of additive orders. For arbitrary orders, test whether the fourth derived image in the low-order torsion ideal satisfies a stronger quartic constraint than the ambient group.
+- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Power quotients give a uniform bound of eighteen for all finite integral BCH presentations. Test whether a general powerful 2-group admits such a presentation on a bounded-depth characteristic power subgroup.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
