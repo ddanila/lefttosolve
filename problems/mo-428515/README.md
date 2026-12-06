@@ -5551,3 +5551,56 @@ does imply a positive identity, namely
 Thus a proof in arbitrary degrees will
 need another way to handle finite groups
 with large radical index.
+
+## The quartic obstruction and a replacement for derived length
+
+A uniform derived-length conclusion from a
+near-full quartic fiber is false even with no
+coefficient actions. The finite free Burnside
+groups B(d,4) have x⁴=1 everywhere and have
+unbounded derived length as d grows. Their
+positive law already has bounded degree, so
+the obstruction concerns which invariant to
+use in the density-band method.
+[Bounds in the restricted Burnside problem, exponent-four examples](https://doi.org/10.1017/S144678870000121X)
+
+For a quartic formed by repeating an identical
+quadratic block, there is a reduction. Write
+the equation as P(x)²=b, with P quadratic.
+If b has at most m square roots, a fiber of
+density δ gives a quadratic fiber of density
+at least δ/m. This gives the quadratic
+structural bounds for finite quotients.
+In a periodic group all of whose elements
+have odd order, any square root of b lies
+in ⟨b⟩, since squaring is invertible on a
+cyclic odd-order group. The root is unique,
+so the original test is exactly a quadratic
+equation with that root as target. In
+particular mixed covers by degrees up to
+three and repeated quadratic blocks give
+a global positive identity on locally
+finite odd-order groups.
+
+For the unrestricted quartic, the density-band
+method can use bounded exponent of a section's
+derived subgroup in place of bounded derived
+length. Indeed the uniform polynomial Q from
+the cover maps U into U′ for each invariant
+subgroup U. If V ≤ U is invariant and
+(U/V)′ has exponent dividing e, then the
+single word Q(x)^e takes U into V.
+It therefore suffices to find a uniform
+bound on those derived exponents in the
+near-full section argument. Each transition
+between bands is abelian, so Q itself
+handles that transition. If both the number
+of bands and their exponent bounds are
+uniform, take a common multiple E of
+the exponent bounds and iterate the single
+word Q(x)^E down the series. This avoids
+choosing new coefficient constants for
+the different sections or finite groups.
+The actual bound on derived exponents for
+near-full arbitrary quartics remains to
+be proved.

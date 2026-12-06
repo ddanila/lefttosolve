@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, work with the quartic reversal relation [xα(x), β(x)x^(-1)] = 1. Check what its conjugates and the cyclic rotations imply on the derived subgroup, and whether a high-density quartic fiber forces a bounded derived length.
+- Offline action: For MO 428515, seek a bound on the exponent of the derived subgroup from a near-full quartic fiber. Derived length cannot work for exponent-four groups. Test this first for a true shifted fourth-power coset, where its representative induces an action of order dividing four.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
