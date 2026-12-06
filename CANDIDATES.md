@@ -7038,3 +7038,99 @@ the sole normalizer and upper branch
 each cost at most one half. This removes
 these three stabilizer types in the
 prime-field case.
+
+### The dihedral stabilizers of orders six, eight and ten in prime fields
+
+Let \(H_1\) be dihedral of order \(2d\) with
+\(d=3,4,5\) in \(T=\operatorname{PSL}_2(p)\),
+\(p\ge7\), with squarefree index divisible
+by \(p\). Its rotation subgroup determines
+a unique torus of order \(m=(p\pm1)/2\);
+all its dihedral overgroups lie in the same
+torus normalizer \(D_{2m}\). No Borel or
+\(A_4\) can contain \(H_1\). The normalizer
+of \(H_1\) in \(T\) has index at most two
+over \(H_1\), by the dihedral normalizer
+calculation inside \(D_{2m}\). More
+explicitly the index is two exactly when
+\(m/d\) is even. The possible additional
+overgroups are \(S_4\) for \(d=3,4\)
+or \(A_5\) for \(d=3,5\).
+[Subgroup types and classes](https://eprints.soton.ac.uk/508925/1/2411.02219v1.pdf#page=3)
+
+For \(d=3,5\), squarefreeness gives
+\(|T|_2=4\), so there are no \(S_4\)
+overgroups. There are at most two
+\(A_5\)'s containing \(H_1\).
+If \(m/d\) is odd, this follows because
+\(H_1\) is self-normalizing, all subgroups
+of its type inside \(A_5\) are conjugate
+and self-normalizing there, and there are
+at most two \(T\)-classes of \(A_5\).
+If \(m/d\) is even, a generator of the
+torus of order \(2m\) in \(\operatorname{PGL}_2(p)\)
+lies outside \(T\) and switches the two
+dihedral \(T\)-classes of type \(H_1\):
+its conjugation shifts the reflection
+exponent by one in the torus of \(T\).
+The two classes cannot be fused inside
+\(T\), since a conjugating element would
+have to normalize the common rotation
+subgroup and hence the torus.
+The same outer coset switches the two
+\(A_5\)-classes. To see this, the projective
+centralizer of an \(A_5\) is trivial:
+it centralizes two distinct order-five
+subgroups, whose tori intersect trivially
+because their unordered eigenline pairs
+differ. An outer automorphism of \(A_5\)
+interchanges the classes of a five-cycle
+and its square, whereas projective linear
+conjugation preserves the eigenvalue ratio
+up to inversion. Hence the projective
+normalizer is \(A_5\) itself and an outer
+projective element exchanges its two
+\(T\)-classes. Each \(A_5\)-class therefore
+contains dihedral subgroups from only one
+of the two \(H_1\)-classes. In the class
+that meets the chosen \(H_1\), the count
+is \([N_T(H_1):H_1]=2\).
+
+For \(d=4\), no \(A_5\) contains \(H_1\)
+and there are at most four \(S_4\)
+overgroups, by counting at most two per
+class using the self-normalizing Sylow
+two-subgroups of \(S_4\). If \(m/d\) is
+odd this improves to at most two. If
+\(m/d\) is even then \(|T|_2=16\) by
+squarefreeness, so \([T:S_4]\) is
+squarefree and divisible by \(2,p\).
+It has a third prime divisor since
+\((p^2-1)/48\ne2\).
+
+These counts suffice for \(p\ge13\) in
+the simple ambient case and for an
+active simple factor of a proper
+minimal normal group. In the latter
+case, a dihedral intersection causes
+\(K\) to normalize the unique torus
+by its characteristic rotation group,
+and an exceptional intersection
+causes it to normalize that exceptional
+subgroup in the active factor.
+The torus normalizer has at least two
+index primes, and so does the upper
+branch. If \(d=3,5\), the two \(A_5\)
+normalizers each cost at most \(1/4\)
+because \(p(p^2-1)/120>p\).
+For \(d=4\), the at most two \(S_4\)
+normalizers each cost at most \(1/4\)
+when \(m/d\) is odd; otherwise the at
+most four each cost at most \(1/8\).
+Adding the torus and upper costs gives
+at most one. For simple ambient \(T\)
+use the same smaller-group comparisons
+for the covered proper intervals and
+the cyclic comparison for the top.
+The small fields \(p=7,11\) are left
+to a separate finite check.
