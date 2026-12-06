@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate whether the nilpotent-depth shift words can be replaced by a single free cancellation word. Test for formal obstructions beyond lower-central quotients and look for a bounded-depth substitute that the quadratic cover itself forces.
+- Offline action: For MO 428515, test whether Bors’s finite-group argument extends beyond quadratic fibers. Start with a cubic word with two different intervening coefficients and determine what finite-group statistic its large fiber controls.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
