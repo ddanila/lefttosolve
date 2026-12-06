@@ -19,6 +19,32 @@ class AuditReads(unittest.TestCase):
         self.assertEqual([call.args[0].rsplit('/', 1)[-1] for call in read.call_args_list],
                          ['main', 'pinned:proofs', 'pinned:reductions'])
 
+    def test_live_audit_uses_local_objects_only_for_the_verified_head(self):
+        pinned = '0' * 40
+        with patch.object(on_main, 'gh_json', return_value={'object': {'sha': pinned}}) as gh:
+            with patch.object(on_main, 'snapshot_tree', return_value={}) as local:
+                self.assertEqual(on_main.main_tree(git_repo='clone'), {})
+        gh.assert_called_once()
+        local.assert_called_once_with('clone', pinned, on_main.FOLDERS)
+
+    def test_live_audit_falls_back_when_the_pinned_tree_is_missing(self):
+        pinned = '0' * 40
+        with patch.object(on_main, 'gh_json', side_effect=[
+            {'object': {'sha': pinned}}, {'tree': [{'path': 'a.lean', 'sha': 'blob'}]},
+        ]) as gh:
+            with patch.object(on_main, 'snapshot_tree', return_value=None):
+                self.assertEqual(on_main.main_tree(('proofs',), git_repo='clone'),
+                                 {'proofs/a.lean': 'blob'})
+        self.assertEqual(gh.call_count, 2)
+
+    def test_a_pinned_blob_can_be_read_locally_without_lazy_fetch(self):
+        sha = on_main.blob_id(OURS)
+        with patch.object(on_main, 'bounded_read', return_value=OURS) as local:
+            with patch.object(on_main, 'gh_json') as gh:
+                self.assertEqual(on_main.fetch_blob(sha, 'clone'), OURS)
+        local.assert_called_once_with(['git', '--no-lazy-fetch', '-C', 'clone', 'cat-file', 'blob', sha])
+        gh.assert_not_called()
+
     def test_incomplete_tree_leaves_audit_unknown(self):
         with patch.object(on_main, 'gh_json', side_effect=[
             {'object': {'sha': 'pinned'}}, {'tree': []}, {'truncated': True, 'tree': []},

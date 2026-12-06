@@ -71,12 +71,16 @@ def gh_json(path, timeout=15, attempts=1, pause=10):
     return None
 
 
-def main_tree(folders=FOLDERS, *, attempts=4):
+def main_tree(folders=FOLDERS, *, attempts=4, git_repo=None):
     """Read both folders at one verified upstream commit."""
     head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main', attempts=attempts)
     revision = head.get('object', {}).get('sha') if isinstance(head, dict) else None
     if not revision:
         return None
+    if git_repo is not None and isinstance(revision, str) and re.fullmatch(r'[0-9a-f]{40}', revision):
+        local = snapshot_tree(git_repo, revision, folders)
+        if local is not None:
+            return local
     tree = {}
     for folder in folders:
         # Large proof trees can take 40 seconds. A targeted audit allows one read per folder,
@@ -199,7 +203,11 @@ def judge(path, ours, tree, where, fetch):
             f'(about {a} against {b}). Close our pull request for it now and move the row to "Skipped"')
 
 
-def fetch_blob(sha):
+def fetch_blob(sha, git_repo=None):
+    if git_repo is not None and isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha):
+        local = bounded_read(['git', '--no-lazy-fetch', '-C', str(git_repo), 'cat-file', 'blob', sha])
+        if local is not None:
+            return local
     data = gh_json(f'repos/{UPSTREAM}/git/blobs/{sha}')
     return base64.b64decode(data['content']) if isinstance(data, dict) and 'content' in data else None
 
@@ -208,7 +216,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--batch', action='store_true')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
-    parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents')
+    parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
+                        help='local checkout for pinned tree and blob reads without lazy fetching')
     parser.add_argument('paths', nargs='*')
     args = parser.parse_args()
     if args.batch and args.paths:
@@ -243,12 +252,12 @@ def main():
             elif asked:
                 print(f'SNAPSHOT ABSENT {path}')
         return
-    tree = main_tree(folders, attempts=1 if asked else 4)
+    tree = main_tree(folders, attempts=1 if asked else 4, git_repo=args.git_repo)
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
     lines = [line for path, where in sorted(filed.items())
-             if (line := judge(path, (ROOT/path).read_bytes(), tree, where, fetch_blob))]
+             if (line := judge(path, (ROOT/path).read_bytes(), tree, where, lambda sha: fetch_blob(sha, args.git_repo)))]
     for line in lines:
         print(line)
     if asked:
