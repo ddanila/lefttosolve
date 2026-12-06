@@ -402,4 +402,93 @@ theorem quartic_zero_short_index_ge_46_below_2947939_mul_pred (n p : ℕ)
     (lt_min (by omega) (by omega)) hz
   exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 2947938 ≤ p - 1)).trans hnmin)
 
+set_option maxRecDepth 8192 in
+private theorem prime_383799511 : Nat.Prime 383799511 := by
+  apply prime_of_binary_lucas 383799511 7 [2, 3, 3, 5, 43, 99173] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1880656837 : Nat.Prime 1880656837 := by
+  apply prime_of_binary_lucas 1880656837 2 [2, 2, 3, 163, 659, 1459] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_67568238839737 : Nat.Prime 67568238839737 := by
+  apply prime_of_binary_lucas 67568238839737 10 [2, 2, 2, 3, 3, 499, 1880656837] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl <;> first | exact prime_1880656837 | norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_153289748932447906241 : Nat.Prime 153289748932447906241 := by
+  apply prime_of_binary_lucas 153289748932447906241 3 [2, 2, 2, 2, 2, 2, 5, 7, 7, 11, 569, 2077703, 751759] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+/-- Below the index-46 cutoff, index 48 has one local cube test
+left after applying the numerator and cofactor restrictions. -/
+theorem quartic_zero_short_index_ge_50_of_cube_exclusion (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 2947939 * 2947938)
+    (h48 : ¬ (56039 : ℤ) ^ 3 ∣ rangeMoment ℤ 56039 2857986)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    50 ≤ (n - 3) % (p - 1) := by
+  have hp : p.Prime := Fact.out
+  have hlo := quartic_zero_short_index_ge_46_below_2947939_mul_pred n p hn ho hcomp hp5 hpn hbound hz
+  obtain ⟨hl, hh, he, hb, hcombo⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp5 hpn hz
+  change Even ((n - 3) % (p - 1)) at he
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 46 ∨ (n - 3) % (p - 1) = 48 := by
+    rw [Nat.even_iff] at he
+    omega
+  have hpupper : p < 2947939 := by
+    by_contra! hlarge
+    have hnmin := quartic_zero_ge_prime_mul_pred_of_short_index_lt n p hn ho hcomp hp hpn
+      (lt_min (by omega) (by omega)) hz
+    exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 2947938 ≤ p - 1)).trans hnmin)
+  have noSmall (s : ℕ) (hs : 0 < s) (hbound : s < 10427) (h6263 : ¬ 6263 ∣ s)
+      (hd : p ∣ s) : False := by
+    have hlt := (Nat.le_of_dvd hs hd).trans_lt hbound
+    exact h6263 ((eq_6263_of_prime_dvd_lt_10427_of_quartic_zero n p hn ho hp hlt hpn hz) ▸ hd)
+  rcases hk with hk | hk
+  · rw [hk, ← bernoulliTableValue_eq] at hb
+    have ha := Int.natCast_dvd.mp hb
+    rw [show (bernoulliTableValue 46).num.natAbs = 23 * (383799511 * 67568238839737) by
+      decide +kernel] at ha
+    rcases hp.dvd_mul.mp ha with h | h
+    · exact noSmall 23 (by decide) (by decide) (by decide) h
+    · rcases hp.dvd_mul.mp h with h | h
+      · have := (Nat.prime_dvd_prime_iff_eq hp prime_383799511).mp h
+        omega
+      · have := (Nat.prime_dvd_prime_iff_eq hp prime_67568238839737).mp h
+        omega
+  · have hc := (admissible_prime_cube_class_iff_bernoulli p _ hp5 hl (by omega)
+        he ((prime_square_dvd_moment_iff_bernoulli_num p _ (by omega)
+          (by omega)).mpr hb)).mpr hcombo
+    rw [hk, ← bernoulliTableValue_eq] at hb
+    have ha := Int.natCast_dvd.mp hb
+    rw [show (bernoulliTableValue 48).num.natAbs = 653 * (56039 * 153289748932447906241) by
+      decide +kernel] at ha
+    rcases hp.dvd_mul.mp ha with h | h
+    · exact noSmall 653 (by decide) (by decide) (by decide) h
+    · rcases hp.dvd_mul.mp h with h | h
+      · have hpval := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 56039)).mp h
+        rw [hk, hpval] at hc
+        exact h48 hc
+      · have := (Nat.prime_dvd_prime_iff_eq hp prime_153289748932447906241).mp h
+        omega
+
 end OMA.A284760

@@ -1953,6 +1953,12 @@ floor of 40 to 305065927·305065926 = 93,065,219,511,303,402.
 The numerator factors at indices 40 and 44 force p ≥ 2947939.
 Together with the exclusion at index 42, this gives a reduced-index
 floor of 46 below 2947939·2947938 = 8,690,341,399,782.
+At that same cutoff, index 46 has no possible prime divisor and
+index 48 reduces to the single cube test at 56039. The checked
+numerator factorizations give these reductions. The modular sum
+at 56039 is 51979396311592 modulo 56039³. The checked nonzero
+residue raises the reduced-index floor to 50 at the same cutoff.
+[Lean certificate](problems/a284760/BernoulliIndex48.lean)
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
