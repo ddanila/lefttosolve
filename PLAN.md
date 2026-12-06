@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finite integral BCH groups with near-full quartic have derived length at most five. Recovering a bracket-preserving torsion quotient on each exponent section bounds the fourth Lie derived subring by exponent 2^41. Test whether a comparable torsion-quotient argument applies to finite powerful groups without an integral BCH presentation.
+- Offline action: For MO 428515, the uniform mixed-pairing bound is now local to the coefficient orbits of two outer elements and survives a bounded-order lower-central tail. Test whether the full quartic identity bounds the order of that tail in these finite powerful action groups.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
