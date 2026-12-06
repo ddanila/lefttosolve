@@ -13522,6 +13522,31 @@ density can therefore be controlled by the index of
 the fourth-power subgroup even when the full action
 image grows with the exponent of $A$.
 
+The density-margin exponent bound works with the same
+quotient. For $s\in Pj$ with $s^m\in H$, write $h=s^mK$.
+Suppose $h$ has order $2^e$ with $e\ge3$. Every action
+$R$ in the class of $s$ has quartic norm on $h$ equal
+to $4h$ plus an element of $A[2^{e-3}]$. The norm
+therefore has order exactly $2^{e-2}$. In any right
+coset of $H$ within that action class, either no point
+passes or a passing representative identifies the
+projected passing set with the norm kernel. The passing
+fraction in the coset is at most $2^{-(e-2)}$, since
+the norm image contains an element of order $2^{e-2}$.
+The same bound holds in the whole action class of $s$.
+
+Write $\delta$ for the original passing fraction.
+All classes have passing fraction at least
+$\epsilon=1-r(1-\delta)$. If $\epsilon>0$, set $B$
+to the largest power of two at most $1/\epsilon$.
+The preceding estimate implies $2^{e-2}\le B$, so
+$s^{4Bm}\in K$ for every $s$ whose $m$-th power
+lies in $H$. This also covers $e\le2$. Thus the
+bounded-exponent lift requires only $\delta>1-1/r$,
+using the shallow quotient size in place of the
+order of the full action image. If $\epsilon>1/2$,
+then $B=1$ and this recovers the factor-four descent.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
