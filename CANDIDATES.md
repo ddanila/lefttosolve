@@ -7948,3 +7948,57 @@ This settles the natural transitive
 imprimitive stabilizers both in
 ambient alternating groups and on
 proper minimal-normal orbits.
+
+### Two full alternating actions on the natural orbits
+
+Let \(H_1<A_m\) preserve two complementary
+sets \(S,T\) of sizes \(a,b\ge3\), and
+suppose it contains \(A_S\times A_T\).
+If \(a\ne b\), the only proper
+overgroups of this base are the base
+itself and \(B=(S_a\times S_b)\cap A_m\).
+Indeed an element outside \(B\) has a
+mixed image of the larger block.
+Its alternating group meets one of
+the original alternating supports
+in at least two points and also
+contains a point from the other block.
+The two-point generation argument
+gives the alternating group on their
+union. Conjugate using the alternating
+group on the other block if needed,
+to put at least two points of that
+block in the union, and then join
+the whole block by the same argument.
+An overgroup containing such an
+element is therefore \(A_m\).
+The groups inside \(B\) are the
+base and \(B\) because the quotient
+has order two.
+
+If \(a=b\), the base has index
+\(2\binom{2a}{a}\), divisible by
+four, so a squarefree-index \(H_1\)
+preserving both blocks must be
+\(B\). Then its index is
+\(\binom{2a}{a}\). For \(a>4\)
+this is not squarefree by Granville
+and Ramaré's Theorem 1; the smaller
+degrees were checked above.
+[Central binomial squarefreeness, Theorem 1](https://dms.umontreal.ca/~andrew/PDF/ramare.pdf#page=1)
+
+In the unequal case the interval is
+either the two-element maximal interval
+or a three-element chain. The cyclic
+comparison suffices since a chain
+with an intermediate subgroup forces
+two index primes. For the base case,
+its normalizer in \(A_m\) is \(B\),
+as the two natural orbits have
+different sizes, so the kernel
+quotient has order two. This prime
+divides the orbit index. The other
+proper overgroup is self-normalizing.
+Thus the unique-fiber argument also
+settles these stabilizers in a proper
+minimal-normal orbit.
