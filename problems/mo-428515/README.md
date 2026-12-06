@@ -11054,7 +11054,7 @@ Modulo that ideal the depth-three grading theorem
 applies. Thus four kills σ(E^(3)). Since σ(E)
 contains π³ R, multilinearity gives
 4π^24 R^(3)=0 after scalar extension. As π^24 is
-a unit times 2^11, this says 2^14 R^(3)=0.
+a unit times 2^12, this says 2^14 R^(3)=0.
 Lifting back through I gives 2^18 A^(3)=0.
 
 Applying this equivariant estimate on the recovered
