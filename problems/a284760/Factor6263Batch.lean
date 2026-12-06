@@ -1,7 +1,7 @@
 import ExceptionalPrimeBound
 import PrimeBatch6262
 import PrimeBatch9200
-import Factor6263Triples
+import Factor6263PairCertificates
 -- Generate with generate_batch_bernoulli_certificate.py 6260 OUTPUT/BatchCofactors2508089_2520613.lean 2508089 2520613.
 import BatchCofactors2508089_2520613
 -- Generate the next two batches at degree 6260 using the primes in their module names.
@@ -140,6 +140,24 @@ theorem not_quartic_zero_of_6263_cofactor_window_below_100270433 (n lo hi : ℕ)
     (fun hz => by
       obtain ⟨q, hq, hlo, _, heq, hclass⟩ :=
         quartic_zero_6263_has_prime_cofactor_lt_100270433 n hn ho hcomp hp
+          (hbound.trans_le (Nat.mul_le_mul_left 6263 hhi)) hz
+      exact ⟨q, hq, (by decide : 6263 ≤ 9203).trans hlo, heq, hclass⟩)
+    hprev hcert
+
+/-- The three-prime screen allows verified cofactor windows beyond
+the square of the current exceptional-prime floor. -/
+theorem not_quartic_zero_of_6263_cofactor_window_below_142324395 (n lo hi : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * (3289 + 6262 * hi)) (hhi : 3289 + 6262 * hi ≤ 142324395)
+    (hprev : n < 6263 * (3289 + 6262 * lo) →
+      ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hcert : ∀ i : Fin (hi - lo), let q := 3289 + 6262 * (lo + i.val)
+      q.Prime → ¬ (q : ℤ) ∣ (bernoulli 6260).num) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
+  not_quartic_zero_of_6263_cofactor_window_of_prime_cofactor n lo hi hbound
+    (fun hz => by
+      obtain ⟨q, hq, hlo, _, heq, hclass⟩ :=
+        quartic_zero_6263_has_prime_cofactor_lt_142324395 n hn ho hcomp hp
           (hbound.trans_le (Nat.mul_le_mul_left 6263 hhi)) hz
       exact ⟨q, hq, (by decide : 6263 ≤ 9203).trans hlo, heq, hclass⟩)
     hprev hcert
@@ -388,7 +406,7 @@ theorem not_quartic_zero_of_composite_with_6263_lt_52910927_mul (n : ℕ)
     (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
     (hbound : n < 6263 * 52910927) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
-  exact not_quartic_zero_of_6263_cofactor_window_below_100270433 n 7816 8449
+  exact not_quartic_zero_of_6263_cofactor_window_below_142324395 n 7816 8449
     hn ho hcomp hp hbound (by decide)
     (not_quartic_zero_of_composite_with_6263_lt_48947081_mul n hn ho hcomp hp)
     BatchCofactors48947081_52829521.excludedInWindow

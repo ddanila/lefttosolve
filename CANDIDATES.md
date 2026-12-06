@@ -724,7 +724,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 9203, giving a cofactor cutoff of 84,695,209.
 The three-prime product bound raises the applicable cutoff to
-100,270,433. The latest checked window ends at 52,910,927 and uses
+142,324,395. The latest checked window ends at 52,910,927 and uses
 the theorem that takes the prime-cofactor conclusion directly.
 
 
@@ -1530,12 +1530,14 @@ For products below 142,324,395, the same screen covers 1,364 odd
 values of the smaller factor. Lean checks the divisor witnesses
 in windows of up to 64 and proves there are at most 33 candidates,
 each with a uniquely determined partner in the bounded interval.
-The Bernoulli checks for the additional pairs are separate.
-[Factor6263PairScreen.lean](problems/a284760/Factor6263PairScreen.lean)
-The verified combination theorem turns certificates for those
-33 pairs into the product bound 142,324,395. A companion theorem
-then uses any certified pair bound up to the cube of 9203 to
-deduce that the cofactor must be prime below that bound.
+Lean verified a nonzero square residue at every one of the
+33 smaller primes, excluding the entire window. Thus an odd
+composite quartic zero divisible by 6263 below
+6263·142,324,395 = 891,377,685,885 must have a prime cofactor in
+the surviving class. The same cutoff now applies to the cofactor
+window theorem.
+[Pair screen](problems/a284760/Factor6263PairScreen.lean) ·
+[Modular-sum certificates](problems/a284760/Factor6263PairCertificates.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
