@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the sole remaining internal pairing between the lift of s and a translation in E0″. The exponent-four test on all of K0 and inversion relations on its basis leave this direction. Check the running centralizer tests for pairwise sums and use the cubic affine identity on lifts of s.
+- Offline action: For MO 428515, test degree-nine vanishing for the universal three-generator cubic displacement algebra. The degree-eight computation forces the third derived subgroup into 1 + J⁹ and applies to chosen three-generator lifts of E0. The independent exact-centralizer test targets the remaining pairing with the lift of s.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
