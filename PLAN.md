@@ -261,6 +261,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [MO 243741](problems/mo-243741/README.md) | The rational-codegree case is settled, and exact searches establish q≥79 for a rank-five candidate with one dual pair. | Parked at 2026-12-06 09:50 UTC. The irrational codegrees remain unbounded by the current argument. Resume with a structural bound or elimination that applies to all remaining codegrees. |
 | [A284760 R2.H2.R1.H1](problems/a284760/QuarticPairing.lean) | The reduction and analytic child passed the stock checker. The local certificates establish the prime floor 11213 apart from 6263, the bounded index floor 96, and the composite and prime cofactor bounds. Checked dependent filings retain their scheduled prerequisite checks. | Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. Half-time answer: no. There is no checker-sized argument excluding simultaneous local vanishing for unbounded odd composite inputs without an aligned proper divisor. Parked at 2026-12-06 03:10 UTC. Incomplete certificate runs were stopped and their generated inputs remain in the local cache. |
 | [MO 143656](problems/mo-143656/README.md) | Local verification covers 157 of 168 first-core cases in the last cost-three pattern and 7,244 of 9,039 cost-two classes. | Started: 2026-12-04 23:53 UTC (first proof-oriented commit `2504375f`). Box ends: 2026-12-05 23:53 UTC. Half-time answer: no. The finite profile certificates lack a reduction for the unrestricted coloring theorem that fits the official Lean checker. Parked at 2026-12-05 14:02 UTC. |
 | MO 272537 | The [source-faithful correction](problems/mo-272537/Corrected.lean) compiles cleanly with pinned Lean and Mathlib. | The upstream merger accepts new statement files and modified proof files. A standalone patch to the existing statement falls outside the automated acceptance rule. A maintainer-supported correction route and fresh verification of the statement blob are needed before filing. |
@@ -373,6 +374,5 @@ Nothing is left to do on these, whether we won them or not.
 - Offline action: For MO 428515, finite integral BCH groups with near-full quartic have derived length at most five. Recovering a bracket-preserving torsion quotient on each exponent section bounds the fourth Lie derived subring by exponent 2^41. Test whether a comparable torsion-quotient argument applies to finite powerful groups without an integral BCH presentation.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
-- Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-243741/check_small_ranks.py`
-- Offline tools: `python3`
+- Offline action: For Erdős 101, study how a small exceptional subset of core points contributes to points on core-disjoint four-point lines when the other core points satisfy the generic-plane incidence bounds.
+- Offline inputs: `CANDIDATES.md`
