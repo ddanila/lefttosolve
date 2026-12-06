@@ -8,6 +8,7 @@ One watcher for every problem; it replaces the per-problem copies.
 
   --check-only   run the current official checker on the proof against upstream main; submit nothing
   --run          wait for the statement, check, open the proof pull request, monitor
+  --reconcile    verify a recorded interrupted PR create using only GitHub reads
 
 A proof is never filed before its statement or reduction is on main. Since 2026-11-30 09:35 UTC the platform
 rejects such a pull request for good and closes it (label filed-early); a later push does not reopen it.
@@ -711,7 +712,7 @@ class Watcher:
         (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
         return url
 
-    def verify_created_pr(self, url, number, head, upstream, changed):
+    def verify_created_pr(self, url, number, head, upstream=None, changed=None):
         result, _, _, _ = self.filing_request(
             ['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid,baseRefName'],
             'PR verification')
@@ -730,19 +731,20 @@ class Watcher:
             # The files API can fail when GitHub is overloaded. Verify its
             # reported file count against the diff for the PR's actual base.
             pr_base = metadata['base']['sha']
-            if pr_base != upstream:
+            if changed is not None and pr_base != upstream:
                 try:
                     base = self.fork_merge_base(pr_base, head)
                     changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
                 except (RuntimeError, subprocess.TimeoutExpired):
-                    # An advanced base can be hard to fetch even when GitHub can serve the PR diff.
-                    if throttle_deadline(self.state.parent/GITHUB_THROTTLE) > time.time():
-                        raise RuntimeError('PR file verification throttled') from None
-                    result, _, _, _ = self.filing_request(['gh', 'api', endpoint + '/files'],
-                                                          'REST PR file verification')
-                    if result.returncode:
-                        raise RuntimeError('PR changed files unavailable; see submit-private.log') from None
-                    changed = [file['filename'] for file in json.loads(result.stdout)]
+                    changed = None
+            if changed is None:
+                if throttle_deadline(self.state.parent/GITHUB_THROTTLE) > time.time():
+                    raise RuntimeError('PR file verification throttled')
+                result, _, _, _ = self.filing_request(['gh', 'api', endpoint + '/files'],
+                                                      'REST PR file verification')
+                if result.returncode:
+                    raise RuntimeError('PR changed files unavailable; see submit-private.log')
+                changed = [file['filename'] for file in json.loads(result.stdout)]
             assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the verified diff'
             pr = dict(number=metadata['number'], url=metadata['html_url'],
                       headRefOid=metadata['head']['sha'], author=dict(login=metadata['user']['login']),
@@ -825,6 +827,44 @@ class Watcher:
             time.sleep(120)
         self.stop('monitoring_expired', url=url)
 
+    def reconcile(self):
+        """Confirm a stopped create attempt without pushing or creating a pull request."""
+        if not self.state.is_dir():
+            raise RuntimeError('No watcher state for this submission')
+        with (self.state/'lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            status = self.state/'status.json'
+            old = json.loads(status.read_text()) if status.is_file() else {}
+            branch, head = old.get('branch'), old.get('head')
+            if old.get('phase') not in UNCERTAIN or not branch or not head:
+                raise RuntimeError('No interrupted PR create with a recorded branch and head')
+            retry = old.get('next_retry_utc')
+            shared_deadline = throttle_deadline(self.state.parent/GITHUB_THROTTLE)
+            if retry:
+                shared_deadline = max(shared_deadline, parse_time(retry).timestamp())
+            if shared_deadline > time.time():
+                deadline = dt.datetime.fromtimestamp(shared_deadline, dt.timezone.utc)
+                print(f'PR lookup deferred until {deadline.isoformat(timespec="seconds")}')
+                return 2
+            result, _, _, _ = self.filing_request(['gh', 'api', 'user'], 'PR recovery account lookup')
+            if result.returncode:
+                raise RuntimeError('GitHub account lookup unavailable; see submit-private.log')
+            self.login = json.loads(result.stdout)['login']
+            reachable, number, wait = self.lookup_created_pr(branch, head)
+            if wait or not reachable:
+                print(f'PR lookup unavailable for {branch} at {head}. The recorded attempt remains pending.')
+                return 2
+            if number is None:
+                print(f'No exact PR found for {branch} at {head}. The recorded attempt remains pending.')
+                return 1
+            url = f'https://github.com/{UPSTREAM}/pull/{number}'
+            pr = self.verify_created_pr(url, number, head)
+            (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
+            self.save('proof_submitted', url=url, branch=branch, head=head,
+                      reason='Recovered the exact PR from the interrupted submission')
+            print(f'Verified {url}')
+            return 0
+
     def check_only(self):
         self.setup()
         assert self.fetch(), 'Could not fetch upstream main'
@@ -844,8 +884,8 @@ class Watcher:
         if status.exists():
             old = json.loads(status.read_text())
             if old['phase'] in UNCERTAIN:
-                raise RuntimeError('A submission was interrupted midway; check GitHub for the pull request, '
-                                   'then delete status.json to restart')
+                raise RuntimeError('A submission was interrupted midway; use --reconcile to check '
+                                   'the recorded branch and head before restarting')
             if old.get('url') and old['phase'] == 'proof_submitted':
                 self.monitor(old['url'], deadline, old.get('refreshes', 0))
                 return
@@ -933,6 +973,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--run', action='store_true')
     mode.add_argument('--check-only', action='store_true')
+    mode.add_argument('--reconcile', action='store_true',
+                      help='verify the exact interrupted PR without issuing a GitHub write')
     args = parser.parse_args()
     if args.reduction_file and not re.fullmatch(r'.+\.R\d+', args.id):
         parser.error('--reduction-file requires a reduction id ending in .R followed by its number')
@@ -943,10 +985,14 @@ def main():
     if args.check_only:
         sys.exit(watcher.check_only())
     try:
+        if args.reconcile:
+            sys.exit(watcher.reconcile())
         watcher.watch()
     except BlockingIOError:
         sys.exit(f'A watcher for {args.id} is already running')
     except Exception as exc:
+        if args.reconcile:
+            sys.exit(f'PR reconciliation failed: {exc}')
         status = watcher.state/'status.json'
         previous = json.loads(status.read_text()) if status.exists() else {}
         midway = previous.get('phase') in UNCERTAIN

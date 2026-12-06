@@ -44,6 +44,38 @@ class ReductionSubmission(unittest.TestCase):
 
 
 class SubmissionRecovery(unittest.TestCase):
+    def test_reconcile_records_exact_created_pr_without_a_write(self):
+        url = 'https://github.com/lefttosolve2/open-math-agents/pull/42'
+        proof = 'proofs/oeis-a1.lean'
+        watcher = self.creating([
+            (0, json.dumps({'login': 'owner'})),
+            (0, json.dumps([{'number': 42, 'head': {'sha': 'checked'}}])),
+            (0, json.dumps({
+                'number': 42, 'url': url, 'headRefOid': 'checked', 'baseRefName': 'main',
+                'author': {'login': 'owner'}, 'files': [{'path': proof}],
+            })),
+        ])
+        watcher.proof = proof
+        status = watcher.state/'status.json'
+        status.write_text(json.dumps({'phase': 'submitting', 'branch': 'oma/proof', 'head': 'checked'}))
+        self.assertEqual(watcher.reconcile(), 0)
+        self.assertEqual(json.loads(status.read_text())['url'], url)
+        self.assertEqual(json.loads(status.read_text())['phase'], 'proof_submitted')
+        self.assertEqual([call.args[0][:3] for call in watcher.run.call_args_list],
+                         [['gh', 'api', 'user'], ['gh', 'api', '--include'], ['gh', 'pr', 'view']])
+        self.assertIn('GET', watcher.run.call_args_list[1].args[0])
+
+    def test_reconcile_preserves_an_empty_or_unavailable_lookup(self):
+        for response, code in (((0, '[]'), 1), ((1, 'HTTP 502 Bad Gateway'), 2)):
+            with self.subTest(response=response):
+                watcher = self.creating([(0, json.dumps({'login': 'owner'})), response])
+                status = watcher.state/'status.json'
+                original = json.dumps({'phase': 'submitting', 'branch': 'oma/proof', 'head': 'checked'})
+                status.write_text(original)
+                self.assertEqual(watcher.reconcile(), code)
+                self.assertEqual(status.read_text(), original)
+                self.assertEqual(watcher.run.call_count, 2)
+
     def test_git_show_preserves_statement_line_endings(self):
         watcher = Watcher.__new__(Watcher)
         raw = b'import Mathlib\nend Example\r\n'

@@ -530,6 +530,10 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                         precision = 'seconds' if retry_at.second or retry_at.microsecond else 'minutes'
                         timestamp = retry_at.isoformat(sep=' ', timespec=precision).removesuffix('+00:00')
                         detail += f'. Next check at {timestamp} UTC. Continue independent work'
+                    elif info.get('branch') and info.get('head'):
+                        source_flag = '--proof' if kind == 'proof' else '--reduction-file'
+                        detail += (f'. Run python3 scripts/watch_submission.py {name} '
+                                   f'{source_flag} {path} --reconcile')
                 elif (retry_at and receipt_check and receipt_retry
                       and (receipt_retry_at := dt.datetime.fromisoformat(receipt_retry)) > max(at, retry_at)):
                     label = 'FILING DEFERRED'
