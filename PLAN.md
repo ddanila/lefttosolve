@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, derive the exact triple area for the cyclic tilted cuts in CANDIDATES.md when the intersection of their three halfplanes lies inside the original triangle. Compare the resulting determinant with the untilted equality and test whether the same calculation controls the single-only regions.
+- Offline action: For MO 93008, test whether the square-root inequality can be reduced to the areas of boundary caps of a common triangle. Use the cyclic-tilt proof in CANDIDATES.md to identify which identities require affine halfplane cuts and whether a convex-hull argument can replace them for general sets.
 - Offline inputs: `CANDIDATES.md`
