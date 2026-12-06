@@ -1993,6 +1993,10 @@ The [interval through 416,169,547](problems/a284760/Factor6263PairCertificates41
 adds five modular sum certificates and raises the full-input cutoff
 to 2,606,469,872,861. Generate it with
 `screen_6263_prime_pairs.py 10831 416169547 --lean-interval 415512037`.
+The [interval through 419,557,289](problems/a284760/Factor6263PairCertificates419557289.lean)
+adds four modular sum certificates and raises the full-input cutoff
+to 2,627,687,301,007. Generate it with
+`screen_6263_prime_pairs.py 10831 419557289 --lean-interval 416169547`.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
