@@ -264,3 +264,53 @@ the ability to project the coefficients to each direct factor. It
 does not establish closure under arbitrary extensions when the kernel
 only has the ordinary cover property and the restricted coefficients
 act by outside automorphisms.
+
+## Subdirect products with independent coordinate subgroups
+
+Let H be a subdirect subgroup of a product of groups G_j. Write N_j
+for its intersection with the embedded j-th factor, identifying that
+intersection with a subgroup of G_j. Each N_j is normal in G_j by
+surjectivity of the j-th projection of H. The subgroup
+K = H ∩ ∏ N_j contains every finitely supported tuple of elements of
+the N_j. Assume H/K has finite exponent e.
+
+Assume also that each N_j has the relative cover property for
+conjugation by G_j. This means a finite cover of N_j by equations
+in products of G_j-conjugates of the variable, with right-hand sides
+in N_j, yields a nonempty product of G_j-conjugates that is identically
+1 on N_j. For example, each N_j can independently be maximally almost
+periodic, have bounded exponent, or already satisfy a global positive
+equation. The exponents in this assumption need no common bound.
+
+Restrict a positive cover of H to K and discard equations with empty
+intersection. Write each retained equation as P_i(x) = b_i by moving
+its constant value at 1 to the right. Then P_i is a nonempty product
+of conjugates by elements of H, and b_i belongs to K because K is
+normal in H and the restricted equation has a solution. Define bad
+coordinates using these equations on N_j. Any finite assignment of
+coordinates in the N_j extends to a member of K by filling the other
+coordinates with 1. This suffices for both Hall matchings in the
+direct-product argument. In particular, after fixing finitely many
+violations outside the finite bad union C, arbitrary values on C
+still extend to K, so the retained equations indexed by J really cover
+the entire finite product on C. If C is empty, the subsequent
+composition over C is empty.
+
+Choose an equation i in J. The polynomial P_i(x)b_i^(-1) maps K
+into elements supported on C. For each j in C, projecting the finite
+cover to N_j gives a relative cover, so choose a product of conjugates
+that is identically 1 on N_j. Lift its conjugators from G_j to H
+by surjectivity. The lifted polynomial maps K to K and preserves
+every coordinate already equal to 1. Composing all these lifted
+polynomials after P_i(x)b_i^(-1) kills the remaining coordinates.
+Replacing x by x^e gives a global positive equation on H.
+
+Two special cases follow. A subgroup between the restricted and
+unrestricted direct products inherits the ordinary cover property
+from the individual factors, since then N_j = G_j and the relative
+property uses only inner conjugation. Also, if H has finite index d
+in the full product, every G_j/N_j has exponent dividing d! by the
+coset action of the full product. Thus H/K has exponent dividing d!,
+and the relative hypotheses above suffice. In a general subdirect
+product the quotient can have unbounded exponent and the independent
+coordinate subgroups can even be trivial, as in an infinite diagonal.
