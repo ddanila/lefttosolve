@@ -139,13 +139,13 @@ def shorter(ours, theirs):
     return theirs-ours >= 20 and ours <= theirs*0.95
 
 
-def our_pull_requests():
-    """{path: number} for our open pull requests, from the site (one request, no GitHub)."""
+def our_pull_requests(waiting_numbers=()):
+    """Return open PR paths and accepted PR paths still listed as waiting."""
     user = gh_json('user')
     handle = user.get('login') if isinstance(user, dict) else None
     if not handle:
         return None
-    found = {}
+    found, accepted = {}, {}
     for view in ('', 'open-rejections'):      # the second view lists pull requests the merger has already declined
         answer = bounded_read(['curl', '-q', '--fail', '--silent', '--get', f'{SITE}/api/pending',
                                '--data-urlencode', f'handle={handle}',
@@ -158,18 +158,39 @@ def our_pull_requests():
         if not isinstance(items, list):
             return None
         for item in items:
-            if item.get('pr') and item.get('state') != 'accepted':
-                for folder in FOLDERS:
-                    found.setdefault(f'{folder}/{item["id"]}.lean', item['pr'])
-    return found
+            number = item.get('pr')
+            ident = item.get('id')
+            if not number or not isinstance(ident, str) or not re.fullmatch(r"[\w.'-]+", ident):
+                continue
+            if item.get('state') == 'accepted':
+                if str(number) not in waiting_numbers:
+                    continue
+                target = accepted
+            else:
+                target = found
+            for folder in FOLDERS:
+                target.setdefault(f'{folder}/{ident}.lean', number)
+    return found, accepted
+
+
+def waiting_rows(plan):
+    start = plan.find('\n## Waiting on the platform')
+    if start < 0:
+        return []
+    end = plan.find('\n## ', start+1)
+    return [line for line in plan[start:end if end > 0 else None].splitlines() if line.startswith('|')]
+
+
+def waiting_pr_numbers(plan):
+    return {number for line in waiting_rows(plan) if line.count('|') > 2
+            for number in re.findall(r'\[#(\d+)\]\(https://github\.com/lefttosolve2/open-math-agents/pull/\1\)',
+                                     line.split('|')[2])}
 
 
 def waiting_paths(plan):
     """{path: 'receipt N' or ''} for the files named in the 'Waiting on the platform' table of PLAN.md."""
-    start = plan.find('\n## Waiting on the platform')
-    end = plan.find('\n## ', start+1)
     found = {}
-    for line in plan[start:end if end > 0 else None].splitlines():
+    for line in waiting_rows(plan):
         receipt = re.search(r'Site receipt #?(\d+)\]\(https://lefttosolve\.com', line.split('|')[2] if line.count('|') > 2 else '')
         for path in re.findall(r'\((?:\.\./)?((?:proofs|reductions)/[\w.\'-]+\.lean)\)', line.split('|')[1] if '|' in line else ''):
             found[path] = f'receipt {receipt.group(1)}' if receipt else ''
@@ -245,15 +266,23 @@ def main():
         print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
         sys.exit(1)
     asked = args.paths
-    requests = {}
+    requests, accepted = {}, {}
     if asked:
         filed = {path: '' for path in asked if path.split('/')[0] in FOLDERS}
     else:
-        filed = waiting_paths((ROOT/'PLAN.md').read_text(encoding='utf-8'))
+        plan = (ROOT/'PLAN.md').read_text(encoding='utf-8')
+        filed = waiting_paths(plan)
         if not args.snapshot:
-            requests = our_pull_requests()
+            inventory = our_pull_requests(waiting_pr_numbers(plan))
+            if inventory is None:
+                requests = None
+            else:
+                requests, accepted = inventory
         for path, number in (requests or {}).items():
             filed[path] = ', '.join(part for part in (f'#{number}', filed.get(path, '')) if part)
+    accepted_only = accepted.keys() - filed.keys()
+    for path in accepted_only:
+        filed[path] = f'#{accepted[path]}'
     filed = {path: where for path, where in filed.items() if (ROOT/path).is_file()}
     folders = sorted({path.split('/')[0] for path in (asked or filed)} & set(EXACT_FOLDERS))
     if args.snapshot:
@@ -270,8 +299,13 @@ def main():
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
-    lines = [line for path, where in sorted(filed.items())
-             if (line := judge(path, (ROOT/path).read_bytes(), tree, where, lambda sha: fetch_blob(sha, args.git_repo)))]
+    lines = []
+    for path, where in sorted(filed.items()):
+        ours = (ROOT/path).read_bytes()
+        if path in accepted_only and tree.get(path) != blob_id(ours):
+            continue
+        if line := judge(path, ours, tree, where, lambda sha: fetch_blob(sha, args.git_repo)):
+            lines.append(line)
     for line in lines:
         print(line)
     if asked:

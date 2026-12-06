@@ -1,5 +1,7 @@
 """No-network tests of the comparison with upstream main."""
+from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -102,6 +104,44 @@ class AuditReads(unittest.TestCase):
             on_main, 'bounded_read', side_effect=[b'{"submissions":[]}', None]
         ):
             self.assertIsNone(on_main.our_pull_requests())
+
+
+    def test_inventory_recovers_only_accepted_prs_still_marked_waiting(self):
+        account = b'{"submissions":[{"id":"a","pr":6,"state":"accepted"},' \
+                  b'{"id":"archived","pr":9,"state":"accepted"},{"id":"live","pr":7,"state":"sent"}]}'
+        with patch.object(on_main, 'gh_json', return_value={'login': 'owner'}), patch.object(
+            on_main, 'bounded_read', side_effect=[account, b'{"submissions":[]}']
+        ):
+            open_prs, accepted = on_main.our_pull_requests({'6'})
+        self.assertEqual(open_prs['proofs/live.lean'], 7)
+        self.assertEqual(accepted['proofs/a.lean'], 6)
+        self.assertNotIn('proofs/archived.lean', accepted)
+
+    def test_accepted_readme_row_requires_exact_upstream_bytes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = 'proofs/a.lean'
+            (root/'proofs').mkdir()
+            (root/path).write_bytes(OURS)
+            (root/'PLAN.md').write_text(
+                '# Plan\n\n## Waiting on the platform\n'
+                '| [A](problems/a/README.md) | proof [#6](https://github.com/lefttosolve2/open-math-agents/pull/6) |'
+                '\n\n## Finished\n'
+                '| [B](problems/b/README.md) | proof [#9](https://github.com/lefttosolve2/open-math-agents/pull/9) |\n'
+            )
+            for upstream, expected in ((on_main.blob_id(OURS), 3), ('other-blob', 0)):
+                with self.subTest(upstream=upstream), patch.object(on_main.sys, 'argv', ['on_main.py']), patch.object(
+                    on_main, 'ROOT', root
+                ), patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
+                    on_main, 'our_pull_requests', return_value=({}, {path: 6})
+                ) as inventory, patch.object(on_main, 'main_tree', return_value={path: upstream}), patch(
+                    'builtins.print'
+                ) as output, self.assertRaises(SystemExit) as result:
+                    on_main.main()
+                self.assertEqual(result.exception.code, expected)
+                inventory.assert_called_once_with({'6'})
+                messages = [str(call.args[0]) for call in output.call_args_list]
+                self.assertEqual(any(line.startswith('LANDED') for line in messages), expected == 3)
 
 
 class Counting(unittest.TestCase):
