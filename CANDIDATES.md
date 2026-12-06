@@ -326,6 +326,54 @@ core-disjoint four-point line uses only all-exceptional
 witnesses. The unrestricted incidence problem is already
 present on the exceptional core alone.
 
+### The exceptional core may have collinear triples
+
+The four-point exclusion with a good endpoint does not
+require the exceptional points to be in general position.
+Keep only algebraic independence of the good coordinates
+over the field of the fixed core points. The sliding
+argument still gives a common set of good labels in all
+four chosen supports. Its cardinality handles the cases
+without using a projective frame of exceptional points:
+
+- Four good labels give one common four-point support.
+  It has only three pairings of its four points.
+- Three good labels require one secant of two good points
+  for each outside point. There are only three possible
+  such secants, so two of the four outside points would
+  determine one of them.
+- Two good labels U,V allow at most one point using
+  the secant UV. Three of the outside points would
+  therefore be intersections of two mixed secants.
+  The previous specialization of U works because a
+  generic V avoids every line through two fixed points,
+  even when some of those fixed points are collinear.
+- One good label is excluded by the moving-join
+  calculation. The required hypotheses there are
+  distinct centers and carriers, with each center off
+  its own carrier. A center on its own carrier would
+  make the intersection a core point. Collinearity
+  among exceptional points affects neither the
+  quadratic-coordinate argument nor the linear
+  dual map in the aligned case.
+
+Thus every outside point on a core-disjoint four-point
+line uses two all-exceptional witnesses, for any choice
+of witnesses. Let r_L be the number of exceptional
+points on an all-exceptional secant L. No good core
+point lies on L by relative independence. If A is the
+set of outside points on these four-point lines, then
+
+    2|A| ≤ Σ_L (4−r_L) ≤ 2 choose(e,2).
+
+The first inequality counts the two chosen incidences
+per point. The second uses r_L≥2 and at most one
+secant per unordered exceptional pair. Each four-point
+line consumes six distinct pairs of A, giving at most
+choose(|A|,2)/6 such lines. In particular the entire
+count and the incidence-capacity improvement now hold
+with arbitrary collinearities in the fixed set.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
