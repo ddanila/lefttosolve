@@ -14303,3 +14303,48 @@ the comparison at each relative order. In particular
 this handles a shared prime without an ambient
 character, and it imposes no action-image restriction
 on the other primary components.
+
+### Prime-power quotient index with normal Sylow intersection
+
+Suppose \([X:Y]=p^a\) and a Sylow \(p\)-subgroup \(P\)
+of \(X\) has \(P_1=P\cap Y\) normal in \(P\).
+Again \(X=PY\), and \(J\mapsto J\cap P\) sends the quotient
+interval injectively into the subgroups over \(P_1\) and
+preserves relative indices. For \(R=J\cap P\), restriction
+of relative cocycles from \(J\) to \(R\) is injective.
+Write \(Q=P/P_1\), the common quotient comparison group.
+
+In characteristic \(p\), a relative cocycle on \(R\)
+vanishing on \(P_1\) is determined by its values on lifts of
+a minimal generating set of \(R/P_1\). If the set has
+\(d\) elements, this gives at most \(|V/D|^d\) choices.
+A central elementary comparison layer of dimension
+\(\dim V-\dim L\) realizes exactly this bound at the
+corresponding intersection: the homomorphisms from
+\(R/P_1\) to the additive quotient factor through its
+elementary abelian Frattini quotient of dimension \(d\).
+
+In characteristic \(r\ne p\), use the same fixed and
+moving decomposition for \(P_1\) as in the prime-index
+argument. Assume now that the fixed part \(L_0\) of each
+bottom intersection is invariant under \(P\). This
+includes a trivial bottom intersection. Use \(V_0/L_0\)
+with its \(Q\)-action and a central space of dimension
+\(\dim V_1-\dim L_1\). For any \(R\ge P_1\), an attainable
+intersection \(D\) splits across the two parts, and the
+relative cocycles on \(R\) are the principal ones with
+\(P_1\)-fixed parameter. Their count depends only on the
+action of \(R/P_1\) on \(V_0/D_0\). The comparison
+reproduces it at the intersection consisting of \(D_0/L_0\)
+and a copy of \(D_1/L_1\) in the central space. This works
+for every \(R\) with one comparison action. Multiplying
+the primary layers gives an order-by-order bound. For
+nonnormal \(L_0\), its invariant span under \(R\) may vary
+with \(R\), so the prime-index construction with the span
+under all of \(P\) does not by itself give this extension.
+
+GAP checked \(X=A_4\), \(Y=C_3\) at quotient index four.
+The layer was the three-dimensional augmentation module
+in characteristic three and a central line in characteristic
+two. The comparison bounded 16 overgroups by 772 at index
+216 and verified the bound at all 12 occurring relative orders.
