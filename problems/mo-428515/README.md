@@ -10560,3 +10560,47 @@ length at most eight, for arbitrary additive orders
 and without any equivariance assumption on the initial
 coordinates. This uses the powers contributed by the
 first four group derived steps as well as by later ones.
+
+### A seven-step criterion from the cyclic summand orders
+
+In the deep-section recovery on A/2^m A, choose r and c to
+minimize r+c−1 subject to (c+1)r≥m, instead of setting c=r+1.
+For m≥7 take r and c+1 to be the two nearest integers to
+half of q=⌈2√m⌉, with c+1 the larger. Their product is
+⌊q²/4⌋≥m, and r+c−1=q−2. The equivariant argument on
+sixteenth powers then gives the annihilator
+
+    M(m)=8(⌈2√m⌉+2)
+
+for A^(3) modulo 2^m A. For m≤6 the order depth of any
+component is already at most six.
+
+Insert this M in the component-pair calculation for
+A^(4). The resulting depth bound at the larger exponent e is
+
+    f(e)=max(0,min(e,M(e))−max(0,e−M(e))).
+
+Its maximum for 7≤e<600 is 301, attained at e=307.
+In this range f(e)>254 is possible only for 255≤e≤513.
+These finite claims can be checked with exact square roots:
+
+```python
+from math import isqrt
+
+def depth(e):
+    m = 8 * (isqrt(4 * e - 1) + 3)
+    return max(0, min(e, m) - max(0, e - m))
+
+assert max(map(depth, range(7, 600))) == depth(307) == 301
+assert min(e for e in range(7, 600) if depth(e) > 254) == 255
+assert max(e for e in range(7, 600) if depth(e) > 254) == 513
+```
+
+For e≥600 one has M(e)≤16√e+24<e, so
+f(e)≤max(0,32√e+48−e). This bound is decreasing until it
+reaches zero and is already below 254 at e=600.
+Consequently 2^301 kills A^(4) in every case. If the
+additive decomposition has no cyclic order of depth from
+255 through 513, then 2^254 kills A^(4). The simultaneous
+commutator-power and Lie-derived inclusion now gives
+P^[7]=1 in this case, since 2(2^7−1)=254.
