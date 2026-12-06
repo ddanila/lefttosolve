@@ -14577,6 +14577,44 @@ two. Since $I+J^2$ factors through $A/C$, the
 original fourth-power map has degree at most
 two. The density above $3/4$ makes it vanish.
 
+### The quartic defect is confined to a squared-action image
+
+Keep $P/A$ elementary abelian, with the shifting
+action trivial there and $j^4=1$. For any $d\ge1$
+define $E_d=(I+J^2)\gamma_{d+1}(P)\le A$. If the
+quartic passing fraction is above $1-2^{-d}$,
+then every shifted fourth power belongs to $E_d$.
+In particular, if $E_d$ has exponent dividing
+$2^b$, the entire coset satisfies $s^{2^{b+2}}=1$.
+This only bounds the image of the relevant
+lower-central term under $I+J^2$.
+
+To see this, write $U_g=T_{g^{-1}}-I$ on $A$.
+For $f(x)=x^{-1}\theta(x)$, the right difference
+at $g$ is $f(g)+U_g f(x)$. Each $U_g$ sends
+$\gamma_i(P)\cap A$ into $\gamma_{i+1}(P)\cap A$.
+Consequently every $r$-fold difference of $f$
+has values in $\gamma_r(P)\cap A$ for $r\ge1$:
+the constant term begins in $A$, and the
+variable term has one more displacement.
+
+For $q(x)=x^2\in A$, the first difference at
+$g$ is $q(g)+T_{g^{-1}}[g,x]$, where
+$[g,x]=g^{-1}x^{-1}gx$. The map
+$x\mapsto[g,x]$ satisfies the same crossed
+homomorphism rule as $f$, and its values start
+in $\gamma_2(P)$. Thus its $r$-fold differences
+land in $\gamma_{r+1}(P)$, so the $r$-fold
+differences of $q$ land in $\gamma_r(P)$.
+
+It follows that the fourth-power map
+$(I+J^2)(q+f)$ into $A/E_d$ has vanishing
+$(d+1)$-fold right differences. The support
+bound forces this projected map to vanish.
+The argument uses $E_d$ as a subgroup of the
+abelian target, without needing it to be normal
+in the ambient group.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
