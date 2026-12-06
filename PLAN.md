@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the sole remaining internal pairing direction on E0″ against the exponent-four relations on the full K0 and the centralizers of pairwise sums. Combining the basis centralizers with the quadratic relations on A reduced the upper bound to one.
+- Offline action: For MO 428515, test the sole remaining internal pairing between the lift of s and a translation in E0″. The exponent-four test on all of K0 and inversion relations on its basis leave this direction. Check the running centralizer tests for pairwise sums and use the cubic affine identity on lifts of s.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

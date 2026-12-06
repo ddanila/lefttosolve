@@ -23273,3 +23273,28 @@ impose the quadratic vanishing conditions on
 the full coset of squares in \(K_0\). For those
 squaring to \(z\), intersect the coset with \(A\)
 as before.
+
+The larger wedge coinvariants have dimension 114.
+The quadratic relations give rank 88 there after
+including the square coordinates. Their internal
+image has dimension two. Combining both sets of
+quadratic rows with the centralizer relations for
+the fourteen basis elements still leaves one
+internal value. Its restriction to pairs of
+translations in \(E_0''\cap K_0\) is zero.
+Thus any remaining commutator is between the lift
+of \(s\) and a lift of a translation in
+\(E_0''\cap K_0\). The corresponding alternating
+scalar form on \(E_0''\) has rank two.
+
+A further necessary relation is
+\(b(s,(z-1)k)=q((z-1)k)\) for \(k\in K_0\).
+Indeed the commutator of the lifts of \(s\) and
+\(k\) is the product of the inverse lift of \(s\)
+and a conjugate of that lift. Their squares agree
+and are central in the preimage of \(E_0^2\).
+Conjugation by the lift of \(s\) therefore inverts
+that product. Its commutator with the lift of
+\(s\) is its square, giving the relation.
+Imposing it for a basis of \(K_0\) still leaves
+the one internal value.
