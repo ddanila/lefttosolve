@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 95337, examine the index-two support criterion in CANDIDATES.md when the conjugation action on the odd part of H/[H,H] is nontrivial. Determine what module or quotient structure an actual nonmonomial inducer must have after the split-module enlargement is excluded.
+- Offline action: For MO 95337, compare the nonmonomial index-two subgroup in Dade’s construction with the new scalar-center condition in CANDIDATES.md. Identify which part of its abelianization survives the centers of the nonmonomial characters and where a different dihedral quotient could enter.
 - Offline inputs: `CANDIDATES.md`
