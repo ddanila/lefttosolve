@@ -23849,3 +23849,40 @@ test applies with \(c=b=0\). When \(k\ge2\)
 and \(2^{P-k}>r\), this alone forces a passing
 shift that is involutory modulo two for every
 action element.
+
+### A layer of bounded codimension supplies an almost scalar direction
+
+Let (W_k) be the space of binary leading coefficients
+of the action elements congruent to (I) modulo (2^k).
+Suppose (kge2), (2^{P-k}>r), and the action
+dimension (d) exceeds the codimension (c) of
+(W_k) in (M_d(\mathbb F_2)). Then for each
+action element one of the passing shifts has square
+displacement rank at most (3c).
+
+The cosets of the matrix units span (M_d/W_k).
+Choose (c) of those cosets as a basis and express
+(I+W_k) in that basis. The corresponding sum (E)
+of at most (c) matrix units has rank at most (c),
+and (X=I+E) lies in (W_k). Thus (X) has
+corank at most (c), so it is nonzero. Moreover for
+every binary action matrix (A),
+[
+  \operatorname{rank}[A,X]
+   =\operatorname{rank}(AE-EA)\le 2c.
+]
+Use any lift of (X) at depth (k) in the cyclic
+residue argument above. This gives the stated (3c)
+bound. More generally the same proof uses the rank
+distance from (I) to (W_k) in place of its
+codimension, provided the distance is smaller
+than (d). When (d\le c), any passing shift
+already has square displacement rank at most (c).
+
+Consequently, a uniform codimension bound at a depth
+with more than (r) cyclic residues suffices for
+the bounded derived-length step. The earlier centralizer
+estimate bounds the dimension of directions that
+lift to simultaneous commuting elements. An estimate
+of the rank distance to (I) in the entire layer
+requires a further argument.
