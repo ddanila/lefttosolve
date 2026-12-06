@@ -3125,4 +3125,36 @@ theorem scalar_cocycles_card_unit_semidirect {T V : Type*} [Group T] [Finite T]
   · rw [if_pos hχ, if_pos (hb.mpr hχ)]
   · rw [if_neg hχ, if_neg (fun hτ => hχ (hb.mp hτ))]
 
+/-- A group extension with coprime kernel and quotient orders has a
+homomorphic section by Schur–Zassenhaus. -/
+theorem extension_splits_of_coprime {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (hc : (Nat.card N).Coprime (Nat.card G)) :
+    Nonempty S.Splitting := by
+  let K := S.rightHom.ker
+  have hk : Nat.card K = Nat.card N := by
+    change Nat.card S.rightHom.ker = Nat.card N
+    rw [← S.range_inl_eq_ker_rightHom]
+    exact (Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv).symm
+  have hi : K.index = Nat.card G := by
+    change S.rightHom.ker.index = Nat.card G
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr S.rightHom_surjective, Subgroup.card_top]
+  obtain ⟨L, hL⟩ := Subgroup.exists_right_complement'_of_coprime (hk.symm ▸ hi.symm ▸ hc)
+  let f := S.rightHom.comp L.subtype
+  have hinj : Function.Injective f := by
+    apply f.ker_eq_bot_iff.mp
+    apply le_antisymm _ bot_le
+    intro x hx
+    have he : x.val ∈ K := hx
+    exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.disjoint_def.mp hL.disjoint he x.property))
+  have hsurj : Function.Surjective f := by
+    intro g
+    obtain ⟨x, rfl⟩ := S.rightHom_surjective g
+    have hx : x ∈ K ⊔ L := by rw [hL.sup_eq_top]; exact Subgroup.mem_top x
+    obtain ⟨k, hk, l, hl, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
+    refine ⟨⟨l, hl⟩, ?_⟩
+    change S.rightHom l = S.rightHom (k * l)
+    rw [map_mul, show S.rightHom k = 1 from hk, one_mul]
+  let e := MulEquiv.ofBijective f ⟨hinj, hsurj⟩
+  exact ⟨⟨L.subtype.comp e.symm.toMonoidHom, e.apply_symm_apply⟩⟩
+
 end LeftToSolve.MO242299
