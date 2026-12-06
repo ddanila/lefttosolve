@@ -1961,6 +1961,10 @@ The [interval through 411,009,659](problems/a284760/Factor6263PairCertificates41
 adds 12 modular sum certificates and raises the full-input cutoff
 to 2,574,153,494,317. Generate it with
 `screen_6263_prime_pairs.py 10427 411009659 --lean-interval 406250539`.
+The [interval through 413,182,573](problems/a284760/Factor6263PairCertificates413182573.lean)
+adds six modular sum certificates and raises the full-input cutoff
+to 2,587,762,454,699. Generate it with
+`screen_6263_prime_pairs.py 10427 413182573 --lean-interval 411009659`.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
@@ -2023,6 +2027,11 @@ The numerical screen found one square class at each of these primes.
 Their direct cube residues are 5871916755845760 and 1060811502499795.
 The Lean replay of those two sums is in progress. The verified
 reduction would then give a reduced-index floor of 70.
+Numerical numerator factorizations leave no prime at indices 72 and
+74 below the same cutoff after applying the cofactor and prime bounds.
+For indices 70 and 76 the remaining primes are 688531 and 58231.
+Their direct cube residues are 86347061050340618 and 157504952818450,
+respectively. Lean replay of these modular sums has started.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
