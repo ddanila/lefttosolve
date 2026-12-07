@@ -44,7 +44,7 @@ At 18:25 UTC native Git observed upstream main at `f13a3d97840054b54d7ad7b5ee083
 
 At 18:35 UTC the first exact-head GraphQL read for #222575, #222579 and #222581 returned HTTP 502 (request `B8A7:BEA42:2A3C568:3D4DC91:6B16FC5E`). The remaining reads in the scheduled group were deferred. Native Git observed upstream `1b65106d8674eea8c89f7599e1e6d338d1bd09a4` and verified that all 14 affected proof blobs match the 18:25 snapshot. At 18:43 UTC all thirteen PRs were still open with successful exact-head CI, and the identical rival #198225 was still open.
 
-At 19:55 UTC the exact A381616 Contents read returned HTTP 429 (request `A68B:29691:6E628B:9FACD5:6B170F2F`, primary quota remaining 4,987). The shared API cooldown runs through 20:10:28 UTC. A native Git fetch verified the landed paths and the two new PR heads during the API cooldown.
+At 21:19 UTC the MO 191889 batch #222355 GraphQL check returned HTTP 502 and its diff read returned HTTP 429 with heavy server load. The shared GitHub API cooldown runs through 21:34:57 UTC. The next exact check is the MO 242299 #224873 CI lookup once that deadline passes. Keep the MO 191889 rival diff pending and continue local work.
 
 Green heads are checked together in the next upstream catch-up audit at 22:55 UTC with `python3 scripts/on_main.py`.
 

@@ -16,4 +16,8 @@ scripts/capped.sh /tmp/lts-mo-191889-gaussian
 scripts/capped.sh /tmp/lts-mo-191889-gaussian --k337
 ```
 
-H2 still requires a checker-sized Lean proof. For the fixed chart, the pinned reduction's private lemmas give a template. Take \(A=-175\), \(D=288\) and signed grid origin 173,424. The template's mod-16 and mod-9 tests leave 24 classes modulo 48. All 48 fixed-cofactor hits have reduced root ratio \(3:4\) and \(b=337t^4\) for odd \(3\le t\le97\). A certificate can therefore aim to force \(\gcd(r,s)=1\) using squarefreeness of \(b\) and exclude the finitely many remaining charts with the sieve.
+## Lean certificate for \(k=337\)
+
+[FixedCofactor.lean](FixedCofactor.lean) proves `noCofactor337` for every \(b\le30{,}071{,}232{,}849\). It uses the pinned reduction's Gaussian descent and verified bit sieve with \(A=-175\), \(D=288\) and signed grid origin 173,424. The mod-16 and mod-9 tests leave 24 classes modulo 48. Fifteen square and coprimality gates plus a coprimality gate at 337 eliminate the entire signed grid. The latter gate only rejects entries where both cubics vanish modulo 337.
+
+Lean 4.33.1 with the repository's Mathlib cache checked the standalone theorem in 35 seconds through `scripts/capped.sh`. Its axiom audit reported `propext`, `Classical.choice` and `Quot.sound`. This is a checked component of H2. The platform checker still needs a complete proof that covers the other cofactors.

@@ -15075,4 +15075,4 @@ Both exact proof paths were absent from the pinned upstream tree at a4e0dbf7e5 a
 
 ### MO 191889 large norm and fixed cofactor
 
-Elkies and Goel proved the original minimality statement. Gaussian factorization and an exact scan exclude every permitted cofactor in H2 for `b ≥ 10^10`, with 41 nonprimitive hits, and exclude `k = 337` throughout H2, with 48 nonprimitive hits. The lower range with other cofactors remains outside the scan. The pinned reduction's smaller-cofactor sieve offers a route to formalize the fixed chart. [Derivation and reproduction](problems/mo-191889/README.md)
+Elkies and Goel proved the original minimality statement. Gaussian factorization and an exact scan exclude every permitted cofactor in H2 for `b ≥ 10^10`, with 41 nonprimitive hits, and exclude `k = 337` throughout H2, with 48 nonprimitive hits. The lower range with other cofactors remains outside the scan. Lean checked the full fixed-cofactor theorem by reusing the pinned reduction's sieve. The other cofactors still require a formal proof. [Derivation and reproduction](problems/mo-191889/README.md)
