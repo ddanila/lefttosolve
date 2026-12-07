@@ -200,10 +200,23 @@ class Recovery(unittest.TestCase):
     def test_exact_fallback_preserves_known_paths_if_throttled(self):
         a, b, c = ('proofs/'+name+'.lean' for name in ('a', 'b', 'c'))
         with patch.object(send_batch, 'api', side_effect=[
-            (None, 'HTTP 502'), ({'path': a, 'type': 'file'}, ''), (None, 'HTTP 429')
+            ({'truncated': True, 'tree': []}, ''), ({'path': a, 'type': 'file'}, ''),
+            (None, 'timeout\nHTTP/2 502 Bad Gateway\nX-GitHub-Request-Id: ABC')
         ]) as api:
             self.assertEqual(send_batch.paths_on_main('abc', 'proofs', {a, b, c}), ({a}, {b, c}))
         self.assertTrue(api.call_args.args[0].endswith(f'{b}?ref=abc'))
+
+    def test_gateway_error_on_tree_does_not_fan_out(self):
+        requested = {'proofs/a.lean', 'proofs/b.lean'}
+        with patch.object(send_batch, 'api', return_value=(None, 'HTTP 502')) as api:
+            self.assertEqual(send_batch.paths_on_main('abc', 'proofs', requested), (set(), requested))
+        api.assert_called_once_with(f'repos/{send_batch.UPSTREAM}/git/trees/abc:proofs', timeout=15)
+
+    def test_single_path_goes_directly_to_contents(self):
+        path = 'proofs/a.lean'
+        with patch.object(send_batch, 'api', return_value=(None, 'HTTP 404')) as api:
+            self.assertEqual(send_batch.paths_on_main('abc', 'proofs', {path}), (set(), set()))
+        api.assert_called_once_with(f'repos/{send_batch.UPSTREAM}/contents/{path}?ref=abc', timeout=10)
 
 
 if __name__ == '__main__':

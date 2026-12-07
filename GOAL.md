@@ -7,7 +7,7 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 ## If a request returns 502
 
 1. Run `python3 scripts/status.py --local-only`. Use a due exact-path check or the frontier sample when it supplies the evidence you need. Save a full scan for a decision that needs PR, CI, or competition details.
-2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or exact fork head before sending again. Record the last verified result and the next UTC check in PLAN.md. Honor the later of the scheduled check and the tool's retry deadline.
+2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or query all PR states for the exact fork branch and verify the head commit and target. Record the failed route, status, request ID and retry headers when available, plus the last verified result and the next UTC check in PLAN.md. Honor the later of the scheduled check and the tool's retry deadline.
 3. Start the selected OFFLINE WORK in the same continuation. If the checker cannot run, use the tracked-input fallback. A goal-wide blocker requires the same dependency to prevent all meaningful work for three consecutive goal turns.
 
 A 502 leaves the cause unknown. Use the failing request’s own status and headers to identify throttling. Wiki lead discovery uses its own cooldown and saved lists.

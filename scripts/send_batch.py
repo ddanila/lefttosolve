@@ -182,24 +182,32 @@ def choose_upstream(candidates, present, unknown=()):
     return take, left
 
 
+def upstream_read_paused(problem):
+    return bool(re.match(r'^(?:HTTP (?:403|429|5\d\d)\b|timeout\b|GitHub cooldown\b)', problem))
+
+
 def paths_on_main(revision, folder, needed, git_repo=None):
     """Report exact paths present and paths whose state could not be verified."""
     if git_repo is not None and re.fullmatch(r'[0-9a-f]{40}', revision):
         local = on_main.snapshot_tree(git_repo, revision, (folder,))
         if local is not None:
             return needed & local.keys(), set()
-    data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=15)
-    if isinstance(data, dict) and not data.get('truncated') and isinstance(data.get('tree'), list):
-        names = {f'{folder}/{item["path"]}' for item in data['tree']}
-        return needed & names, set()
+    if len(needed) > 1:
+        data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=15)
+        if isinstance(data, dict) and not data.get('truncated') and isinstance(data.get('tree'), list):
+            names = {f'{folder}/{item["path"]}' for item in data['tree']}
+            return needed & names, set()
+        if upstream_read_paused(problem):
+            print(f'send_batch: upstream folder read paused at {folder} ({problem})', file=sys.stderr)
+            return set(), needed.copy()
     found, unknown = set(), set()
     for path in sorted(needed):
         answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', timeout=10)
         if isinstance(answer, dict) and answer.get('path') == path and answer.get('type') == 'file':
             found.add(path)
-        elif 'HTTP 404' not in problem:
+        elif not re.match(r'^HTTP 404\b', problem):
             unknown.add(path)
-        if re.search(r'HTTP (403|429|50[0234])\b', problem) or problem == 'timeout' or problem.startswith('GitHub cooldown'):
+        if upstream_read_paused(problem):
             # Leave the remaining reads to the next pass when this endpoint is unhealthy.
             print(f'send_batch: upstream read paused at {path} ({problem})', file=sys.stderr)
             return found, unknown | {other for other in needed if other > path}
