@@ -2998,4 +2998,178 @@ theorem order_le_saturation_jump_of_active_becomes_trivial {G V : Type*}
   intro hj
   exact hJ ((saturatedProjectionAction_eq_one_iff_restrict_of_small_jump hG hc ρ L hd hJK hj).mpr hK)
 
+/-- Local detecting characters have the same kernel on overlaps,
+regardless of the chosen characters on the two active projections. -/
+theorem projection_character_kernels_eq_on_overlap {G F V A : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Group A]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V)
+    {J K : Subgroup G} (χ : J →* A) (ψ : K →* A)
+    (hχ : ∀ U : Subgroup G, U ≤ J → (saturatedProjectionAction ρ L U = 1 ↔ U.subgroupOf J ≤ χ.ker))
+    (hψ : ∀ U : Subgroup G, U ≤ K → (saturatedProjectionAction ρ L U = 1 ↔ U.subgroupOf K ≤ ψ.ker)) :
+    (χ.comp (Subgroup.inclusion (inf_le_left : J ⊓ K ≤ J))).ker =
+      (ψ.comp (Subgroup.inclusion (inf_le_right : J ⊓ K ≤ K))).ker := by
+  ext x
+  let U := Subgroup.zpowers x.val
+  have hUJ : U ≤ J := Subgroup.zpowers_le.mpr x.property.1
+  have hUK : U ≤ K := Subgroup.zpowers_le.mpr x.property.2
+  have hz {T : Subgroup G} (φ : T →* A) (hT : U ≤ T) :
+      U.subgroupOf T ≤ φ.ker ↔ φ ⟨x.val, hT (Subgroup.mem_zpowers x.val)⟩ = 1 := by
+    constructor
+    · intro h
+      exact h (Subgroup.mem_zpowers x.val)
+    · intro h g hg
+      obtain ⟨n, hn⟩ := hg
+      have hh : (⟨x.val, hT (Subgroup.mem_zpowers x.val)⟩ : T) ^ n = g := by
+        apply Subtype.ext
+        exact hn
+      rw [← hh]
+      exact φ.ker.zpow_mem h n
+  exact (hz χ hUJ).symm.trans ((hχ U hUJ).symm.trans ((hψ U hUK).trans (hz ψ hUK)))
+
+/-- Joining two distinct maximal active projections absorbs a full
+moving block beyond the saturation already absorbed at either one. -/
+theorem order_add_max_le_saturation_of_join_of_maximal_active {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    {J K : Subgroup G}
+    (hJ : saturatedProjectionAction ρ L J ≠ 1)
+    (hK : saturatedProjectionAction ρ L K ≠ 1)
+    (hmaxJ : ∀ U : Subgroup G, J < U → saturatedProjectionAction ρ L U = 1)
+    (hmaxK : ∀ U : Subgroup G, K < U → saturatedProjectionAction ρ L U = 1)
+    (hne : J ≠ K) :
+    let s (U : Subgroup G) := Module.finrank (ZMod p) ((invariantSpan (ρ.comp U.subtype) L).map L.mkQ)
+    orderOf (p : ZMod q) + max (s J) (s K) ≤ s (J ⊔ K) := by
+  have hJK : ¬ J ≤ K := fun h => hK (hmaxJ K (lt_of_le_of_ne h hne))
+  have hKJ : ¬ K ≤ J := fun h => hJ (hmaxK J (lt_of_le_of_ne h hne.symm))
+  have hjoin := hmaxJ (J ⊔ K) (lt_of_le_not_ge le_sup_left (fun h => hKJ (le_sup_right.trans h)))
+  have hj := order_le_saturation_jump_of_active_becomes_trivial hG hc ρ L hd
+    (show J ≤ J ⊔ K from le_sup_left) hJ (by rw [hjoin]; rfl)
+  have hk := order_le_saturation_jump_of_active_becomes_trivial hG hc ρ L hd
+    (show K ≤ J ⊔ K from le_sup_right) hK (by rw [hjoin]; rfl)
+  have hm : 0 < orderOf (p : ZMod q) := by omega
+  dsimp only
+  omega
+
+/-- The subgroup preserving the bottom subspace in both directions. -/
+def linearSubspaceStabilizer {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) : Subgroup G where
+  carrier := {g | (∀ v ∈ L, ρ g v ∈ L) ∧ (∀ v ∈ L, ρ g⁻¹ v ∈ L)}
+  one_mem' := by
+    constructor
+    · intro v hv
+      rw [map_one]
+      exact hv
+    · intro v hv
+      rw [inv_one, map_one]
+      exact hv
+  mul_mem' {g h} hg hh := by
+    constructor
+    · intro v hv
+      rw [map_mul, LinearEquiv.mul_apply]
+      exact hg.1 _ (hh.1 v hv)
+    · intro v hv
+      rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+      exact hh.2 _ (hg.2 v hv)
+  inv_mem' {g} hg := ⟨hg.2, fun v hv => by simpa only [inv_inv] using hg.1 v hv⟩
+
+/-- At the first active dimension, every active projection preserves the
+bottom intersection. If any projection is active, its stabilizer is
+therefore the greatest active projection. -/
+theorem greatest_active_projection_at_exact_degree {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = orderOf (p : ZMod q))
+    (hact : ∃ J : Subgroup G, saturatedProjectionAction ρ L J ≠ 1) :
+    saturatedProjectionAction ρ L (linearSubspaceStabilizer ρ L) ≠ 1 ∧
+      ∀ J : Subgroup G, saturatedProjectionAction ρ L J ≠ 1 → J ≤ linearSubspaceStabilizer ρ L := by
+  let F := ZMod p
+  let S := linearSubspaceStabilizer ρ L
+  have hp0 : (p : ZMod q) ≠ 0 := by
+    intro hz
+    exact ((Fact.out : q.Prime).coprime_iff_not_dvd.mp hc.symm)
+      ((ZMod.natCast_eq_zero_iff p q).mp hz)
+  have hm : 0 < orderOf (p : ZMod q) := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos
+  have hd' : Module.finrank F (V ⧸ L) < 2 * orderOf (p : ZMod q) := by
+    change Module.finrank (ZMod p) (V ⧸ L) < _
+    omega
+  have hS (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J ≠ 1) : J ≤ S := by
+    let σ := ρ.comp J.subtype
+    let M := invariantSpan σ L
+    let τ := saturatedProjectionAction ρ L J
+    have hl : L ≤ M := le_invariantSpan σ L
+    let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+    let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+    have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+    have hw := finrank_averaging_kernel_eq_order_of_lt_two_order (hG.to_subgroup J) τ hr
+      ((finrank_quotient_le_of_le hl).trans_lt hd') hJ
+    have hdim : orderOf (p : ZMod q) ≤ Module.finrank F (V ⧸ M) :=
+      hw ▸ Submodule.finrank_le _
+    have hsum := (M.map L.mkQ).finrank_quotient_add_finrank
+    rw [(Submodule.quotientQuotientEquivQuotient L M hl).finrank_eq] at hsum
+    have hz : Module.finrank F (M.map L.mkQ) = 0 := by
+      dsimp [F] at hdim hsum ⊢
+      omega
+    have he : M = L := by
+      apply le_antisymm _ hl
+      have hh := finrank_map_mkQ_add L M hl
+      rw [hz, zero_add] at hh
+      exact (Submodule.eq_of_le_of_finrank_le hl hh.symm.le).symm.le
+    intro g hg
+    have hInv (x : J) : ∀ v ∈ L, ρ x.val v ∈ L := by
+      intro v hv
+      have ho : ρ x.val v ∈ M := invariantSpan_invariant σ L x v (hl hv)
+      exact he ▸ ho
+    exact ⟨hInv ⟨g, hg⟩, hInv ⟨g⁻¹, J.inv_mem hg⟩⟩
+  refine ⟨?_, hS⟩
+  intro ht
+  obtain ⟨J, hJ⟩ := hact
+  have hJS := hS J hJ
+  have hInv : invariantSpan (ρ.comp S.subtype) L = L :=
+    le_antisymm (invariantSpan_le (ρ.comp S.subtype) le_rfl (fun g => g.property.1))
+      (le_invariantSpan (ρ.comp S.subtype) L)
+  have hh := order_le_saturation_jump_of_active_becomes_trivial hG hc ρ L hd' hJS hJ (by rw [ht]; rfl)
+  have hmap : L.map L.mkQ = ⊥ := by
+    refine le_antisymm (Submodule.map_le_iff_le_comap.mpr ?_) bot_le
+    change L ≤ L.mkQ.ker
+    rw [Submodule.ker_mkQ]
+  rw [hInv, hmap, finrank_bot, Nat.zero_sub] at hh
+  omega
+
+/-- At the first active dimension, a fiber over a strictly larger
+kernel intersection has multiplicity one. -/
+theorem splitCoordinateMultiplicity_eq_one_of_lt_intersection_at_exact_degree {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = orderOf (p : ZMod q))
+    (z : SplitIntervalCoordinates Y ρ L) (hz : L < z.val.2) :
+    splitCoordinateMultiplicity Y ρ L z = 1 := by
+  let F := ZMod p
+  let J := z.val.1
+  let D := z.val.2
+  let τ := quotientModuleAction (ρ.comp J.subtype) D (fun j => z.property.2.2 j.val j.property)
+  let : Finite (V ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
+  have hh := D.finrank_quotient_add_finrank
+  have hl := L.finrank_quotient_add_finrank
+  have hlt : Module.finrank F L < Module.finrank F D := Submodule.finrank_lt_finrank_of_lt hz
+  have hdeg : Module.finrank F (V ⧸ D) < orderOf (p : ZMod q) := by
+    dsimp [F] at hh hl hlt ⊢
+    omega
+  have hτ : τ = 1 := pgroup_linear_action_eq_one_of_small_degree (hG.to_subgroup J) hc
+    (prime_not_dvd_pow_sub_one_of_lt_order hdeg) τ
+  let A := linear_fixed_submodule (Y.subgroupOf J) τ
+  have hU : (linear_fixed_submodule ⊤ τ).comap A.subtype = ⊤ := by
+    have htop : linear_fixed_submodule ⊤ τ = ⊤ := by
+      rw [hτ]
+      exact top_unique fun _ _ _ _ => rfl
+    rw [htop, Submodule.comap_top]
+  change Nat.card (A ⧸ (linear_fixed_submodule ⊤ τ).comap A.subtype) = 1
+  rw [hU, Nat.card_unique]
+
 end LeftToSolve.MO242299
