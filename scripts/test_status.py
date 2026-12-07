@@ -644,6 +644,27 @@ class Unfiled(unittest.TestCase):
                 with patch.object(status, 'read_watcher', return_value=(info, False)):
                     self.assertTrue(status.unfiled_actions(text)[0].startswith(f'FILE NOW {proof}'))
 
+    def test_waiting_row_observes_its_service_deadline(self):
+        text = (
+            '## Waiting on the platform\n'
+            '| [Replacement](proofs/sample.lean) | Next check at 2026-12-02 14:01 UTC. Next check via GitHub. |\n'
+            '| Receipt | Next check at 2026-12-02 14:01 UTC. Next check via site receipts. |\n'
+            '| Unscheduled | Open |\n'
+            'Staged submissions whose watchers file them at the merge.\n'
+            '| Staged | Next check at 2026-12-02 14:01 UTC. |\n'
+        )
+        github_retry = NOON + dt.timedelta(minutes=5)
+        receipt_retry = NOON + dt.timedelta(minutes=2)
+        self.assertEqual(status.waiting_actions(
+            text, receipt_retry, github_retry=github_retry, receipt_retry=receipt_retry.isoformat()), [
+                'FILING DEFERRED WAITING Replacement: next check at 2026-12-02 14:05:00 UTC',
+                'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
+            ])
+        self.assertEqual(status.waiting_actions(text, github_retry, github_retry=github_retry), [
+            'CHECK FILING Replacement: verify the scheduled outcome in PLAN.md',
+            'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
+        ])
+
     def test_staged_file_with_a_missing_watcher_is_reported(self):
         text = ('## Waiting on the platform\n\nStaged submissions whose watchers file them at the merge.\n'
                 '| Problem | Staged file | Waiting for |\n'

@@ -624,6 +624,33 @@ def watcher_retry_time(info, at, *deadlines):
     return max([at, *deadlines])
 
 
+def waiting_actions(text, at, *, github_retry=None, receipt_retry=None):
+    """Report exact checks scheduled before the staged watcher table."""
+    waiting = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[0]
+    actions = []
+    for row in waiting.splitlines():
+        if not row.startswith('|'):
+            continue
+        due = filing_check_time(row)
+        if due is None:
+            continue
+        label = row.split('|', 2)[1].strip()
+        link = re.fullmatch(r'\[([^\]]+)\]\([^)]*\)', label)
+        if link:
+            label = link[1]
+        via_receipts = 'Next check via site receipts.' in row
+        cooldown = dt.datetime.fromisoformat(receipt_retry) if via_receipts and receipt_retry else None
+        if not via_receipts or 'Next check via GitHub.' in row:
+            cooldown = max(cooldown or due, github_retry or due)
+        deadline = max(due, cooldown or due)
+        if deadline > at:
+            actions.append(f'FILING DEFERRED WAITING {label}: next check at '
+                           f'{deadline:%Y-%m-%d %H:%M:%S} UTC')
+        else:
+            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md')
+    return actions
+
+
 def staged_actions(text, pending_paths=(), *, at=None, github_retry=None):
     """Report staged files whose prerequisite watcher needs attention."""
     at = at or dt.datetime.now(dt.timezone.utc)
@@ -675,9 +702,11 @@ def plan_actions(at):
                             f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
                             f'site_submit.py --verify-attempt {attempt} SUBMISSION')
     github_retry = dt.datetime.fromtimestamp(throttle_deadline(SCAN_COOLDOWN), dt.timezone.utc)
+    receipt_retry = site_receipt_cooldown()
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at,
-                                   receipt_retry=site_receipt_cooldown(),
+                                   receipt_retry=receipt_retry,
                                    github_retry=github_retry)
+            + waiting_actions(text, at, github_retry=github_retry, receipt_retry=receipt_retry)
             + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 
