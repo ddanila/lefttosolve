@@ -143,6 +143,10 @@ Two more finite leaves had no pending exact-path receipt at 14:59 UTC. The pinne
 | `Erdos835.erdos_835.variants.johnson.R1.H1.R1.H1.R1.H1.R1.H1` | Parent blob `2e1d5bc0442371a243d10ec5191aa2e1a2b4e694`. Choosing the eligible 16-sets with a fixed sum of point weights modulo 17 cannot supply the required independent orbit transversal when the moved weights form a permutation of the residues. A fixed point and a moved point share a weight. Choose 13 other fixed points, then two other moved points with the sum needed to make the two possible completions attain the selected weight. Distinct pairs drawn from the 16 remaining moved residues attain every sum: each residue has eight unordered distinct pairs before deletion, and deletion removes at most one. Both completions have at most three moved points and intersect in the 15 common points, which is forbidden. This leaves nonadditive transversals open. [Desk](https://lefttosolve.com/api/desk/board?problem=Erdos835.erdos_835.variants.johnson.R1.H1.R1.H1.R1.H1.R1.H1) |
 
 
+| Leaf | Prerequisite Git blob | Screen |
+| --- | --- | --- |
+| `oeis-a117339.R1.H2` | `520526c2862f0f028b07f70b21f602c695b13f4a` | An exact trial-division screen followed all 13,809 rising-prime starting pairs `0 < a < p ≤ 400` to a repeated pair. All observed periods were six, with distinct cycles including `3, 2, 5, 7, 4, 11` and `4, 3, 7, 2, 3, 5`. The longest run before the first repeated pair visited 51 states from `(294,379)`. The peak reached 31 from `(4,5)`, so the initial prime cannot serve as a global upper bound. When the entry is `(a,p)` with both terms odd and `p > a`, the next term is at most `(a+p)/2 < p`, but later rising primes can undo this drop. A global bound or a descent across rising-prime states is still needed. The 15:00 UTC receipt and desk checks were clear. |
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
