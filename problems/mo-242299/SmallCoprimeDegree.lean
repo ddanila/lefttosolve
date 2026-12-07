@@ -579,13 +579,14 @@ theorem sum_pow_codim_invariant_submodules_le_two_block_averaging_kernel {G V : 
     _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_right _
       (card_invariant_finrank_order_le_two_block_averaging_kernel hG ρ hr hm hw)) _
 
-/-- Below twice the multiplicative order, the nonfixed summand has no
+/-- A moving summand below twice the first active dimension has no
 proper nonzero invariant subspace. -/
-theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Group G] [Finite G]
+theorem invariant_submodule_le_small_averaging_kernel_eq_bot_or_eq {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
     (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
-    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker <
+      2 * orderOf (p : ZMod q))
     (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D)
     (hDW : D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker) :
     D = ⊥ ∨ D = (subgroup_average (⊤ : Subgroup G) ρ).ker := by
@@ -600,7 +601,6 @@ theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Grou
     have hl := Nat.le_of_dvd hdpos hdiv
     obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel hG ρ hr
     change Module.finrank (ZMod p) W = m * k at hk
-    have hw := (Submodule.finrank_le (R := ZMod p) W).trans_lt hd
     have hk' : k ≤ 1 := by
       by_contra he
       have h := Nat.mul_le_mul_left m (show 2 ≤ k by omega)
@@ -610,6 +610,17 @@ theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Grou
     have hh := Nat.mul_le_mul_left m hk'
     rw [← hk, mul_one] at hh
     exact hh.trans hl
+
+theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D)
+    (hDW : D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker) :
+    D = ⊥ ∨ D = (subgroup_average (⊤ : Subgroup G) ρ).ker :=
+  invariant_submodule_le_small_averaging_kernel_eq_bot_or_eq hG ρ hr
+    ((Submodule.finrank_le _).trans_lt hd) D hD hDW
 
 set_option maxHeartbeats 1300000 in
 open Classical in
@@ -767,14 +778,15 @@ theorem splitCoordinateMultiplicity_one_or_prime_power_of_lt_two_order {G V : Ty
     (pgroup_subgroup_card_cast_ne_zero hJ hc ⊤)
     ((finrank_quotient_le_of_le z.property.2.1).trans_lt hd) hval
 
-/-- Each invariant subspace in the first active degree range is the
-sum of a fixed subspace and either zero or the whole nonfixed summand. -/
-theorem invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order {G V : Type*}
+/-- With one moving block, each invariant subspace consists of a fixed
+subspace and either zero or the whole moving summand. -/
+theorem invariant_submodule_eq_fixed_or_sup_moving_of_small_kernel {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
     (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
-    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker <
+      2 * orderOf (p : ZMod q))
     (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
     let A := linear_fixed_submodule ⊤ ρ
     let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
@@ -789,11 +801,24 @@ theorem invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order {G V : Type*}
     refine ⟨hD g v hv.1, ?_⟩
     change subgroup_average (⊤ : Subgroup G) ρ (ρ g v) = 0
     rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup G) ρ v = 0 from hv.2, map_zero]
-  rcases invariant_submodule_le_averaging_kernel_eq_bot_or_eq hG ρ hr hd (D ⊓ W) hDW inf_le_right with h | h
+  rcases invariant_submodule_le_small_averaging_kernel_eq_bot_or_eq hG ρ hr hw (D ⊓ W) hDW inf_le_right with h | h
   · rw [h, sup_bot_eq] at hs
     exact Or.inl hs
   · rw [h] at hs
     exact Or.inr hs
+
+theorem invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let A := linear_fixed_submodule ⊤ ρ
+    let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+    D = D ⊓ A ∨ D = (D ⊓ A) ⊔ W :=
+  invariant_submodule_eq_fixed_or_sup_moving_of_small_kernel hG ρ hr
+    ((Submodule.finrank_le _).trans_lt hd) D hD
 
 set_option maxHeartbeats 1300000 in
 /-- At a prescribed projection, first factor the invariant span of
@@ -4411,16 +4436,20 @@ theorem split_projection_coordinate_sum_le_submodules_of_two_moving_blocks {G V 
 set_option maxHeartbeats 1800000 in
 /-- The active projection count factors into a fixed-space subspace
 choice and a moving-block choice. -/
-theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
+theorem split_one_block_projection_coordinate_sum_le_of_capacity {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
-    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (J : Subgroup G) [Fintype (⊤ : Subgroup J)]
+    (hm : 0 < orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker =
+        orderOf (p : ZMod q))
     (hsize : p ^ orderOf (p : ZMod q) + 1 ≤
         Nat.card (Submodule (ZMod p) (Fin (orderOf (p : ZMod q)) → ZMod p)) ∨
-      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L)))
-    (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J ≠ 1)
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L) ∧
+        Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q)))
     [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
     (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
       splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
@@ -4431,7 +4460,6 @@ theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
   let M := invariantSpan σ L
   let τ := saturatedProjectionAction ρ L J
   let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
-  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
   let A := linear_fixed_submodule ⊤ τ
   let W := (subgroup_average (⊤ : Subgroup J) τ).ker
   let D (z : T) := z.val.val.2
@@ -4440,15 +4468,15 @@ theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
   have hl : L ≤ M := le_invariantSpan σ L
   have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
   have hc' := isCompl_fixed_averaging_kernel (⊤ : Subgroup J) τ hr
-  have hd' := (finrank_quotient_le_of_le hl).trans_lt hd
-  have hw : Module.finrank F W = orderOf (p : ZMod q) :=
-    finrank_averaging_kernel_eq_order_of_lt_two_order (hG.to_subgroup J) τ hr hd' hJ
+  have hw₂ : Module.finrank F W < 2 * orderOf (p : ZMod q) := by
+    change Module.finrank F W = _ at hw
+    omega
   have hD (z : T) (g : J) : ∀ v ∈ D z, σ g v ∈ D z := fun v hv =>
     z.val.property.2.2 g.val (z.property.symm ▸ g.property) v hv
   have hMD (z : T) : M ≤ D z := invariantSpan_le σ z.val.property.2.1 (hD z)
   have hform (z : T) :
       (W ≤ X z → X z = (X z ⊓ A) ⊔ W) ∧ (¬ W ≤ X z → X z = X z ⊓ A) := by
-    have h := invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order (hG.to_subgroup J) τ hr hd'
+    have h := invariant_submodule_eq_fixed_or_sup_moving_of_small_kernel (hG.to_subgroup J) τ hr hw₂
       (X z) (invariant_map_mkQ σ M (D z) (invariantSpan_invariant σ L) (hD z))
     constructor
     · intro hwz
@@ -4519,7 +4547,7 @@ theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
         simp [w, Nat.add_comm]
   let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
   have hcap : Nat.card (Submodule F A) * (p ^ orderOf (p : ZMod q) + 1) ≤ Nat.card (Submodule F (V ⧸ L)) := by
-    rcases hsize with hcount | ⟨hm₂, hpos⟩
+    rcases hsize with hcount | ⟨hm₂, hpos, hd⟩
     · let E := Fin (orderOf (p : ZMod q)) → F
       have hE : Module.finrank F E = Module.finrank F W := by
         rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, hw]
@@ -4557,9 +4585,91 @@ theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
           (by omega) hpos hd (hh.trans_le (finrank_quotient_le_of_le hl))
   exact hsum.trans hcap
 
-set_option maxHeartbeats 1800000 in
-/-- Throughout the first active degree range, the elementary
-subspace count dominates when the fixed and moving choices fit. -/
+theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hsize : p ^ orderOf (p : ZMod q) + 1 ≤
+        Nat.card (Submodule (ZMod p) (Fin (orderOf (p : ZMod q)) → ZMod p)) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L)))
+    (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J ≠ 1)
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
+    (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
+      splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order (hG.to_subgroup J) τ hr
+    ((finrank_quotient_le_of_le (le_invariantSpan _ L)).trans_lt hd) hJ
+  exact split_one_block_projection_coordinate_sum_le_of_capacity hG hc Y ρ L J (by omega) hw
+    (hsize.imp id (fun h => ⟨h.1, h.2, hd⟩))
+
+/-- Count a single projection fiber by summing the multiplicity over
+the invariant kernel coordinates at that projection. -/
+theorem split_projection_fiber_card_eq_coordinate_sum {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime q) (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a) (J : Subgroup G)
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} =
+      ∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}, splitCoordinateMultiplicity Y ρ L z.val := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let C := SplitIntervalCoordinates Y ρ L
+  let f := splitIntervalCoordinates Y ρ L hL
+  let S := {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J}
+  let T := {z : C // z.val.1 = J}
+  let g (K : S) : T := ⟨f K.val, K.property⟩
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  have hm (z : T) : Nat.card {K // g K = z} = splitCoordinateMultiplicity Y ρ L z.val := by
+    let e : {K // g K = z} ≃ {K // f K = z.val} :=
+      { toFun := fun K => ⟨K.val.val, congrArg Subtype.val K.property⟩
+        invFun := fun K => ⟨⟨K.val, by
+          exact (congrArg (fun z : C => z.val.1) K.property).trans z.property⟩,
+          Subtype.ext K.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    rw [Nat.card_congr e]
+    exact card_splitIntervalCoordinates_fiber Y ρ L hL z.val
+      (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc _ z.val.property.1)
+  change Nat.card S = _
+  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv g), Nat.card_sigma]
+  exact Finset.sum_congr rfl fun z _ => hm z
+
+/-- At a projection with trivial saturated action, each fiber has
+multiplicity one and its kernel coordinate is a coefficient subspace. -/
+theorem split_inactive_projection_coordinate_sum_le {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J = 1)
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
+    (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
+      splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let T := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have ho (z : T) : splitCoordinateMultiplicity Y ρ L z.val = 1 :=
+    splitCoordinateMultiplicity_eq_one_of_quotient_action_eq_one _ _ _ _
+      (coordinate_action_eq_one_of_saturated_eq_one Y ρ L z.val (z.property.symm ▸ hJ))
+  let j (z : T) := z.val.val.2.map L.mkQ
+  have hj : Function.Injective j := by
+    intro x y he
+    have hh := congrArg (fun D : Submodule F (V ⧸ L) => D.comap L.mkQ) he
+    change (x.val.val.2.map L.mkQ).comap L.mkQ = (y.val.val.2.map L.mkQ).comap L.mkQ at hh
+    rw [Submodule.comap_map_eq, Submodule.comap_map_eq, Submodule.ker_mkQ,
+      sup_eq_left.mpr x.val.property.2.1, sup_eq_left.mpr y.val.property.2.1] at hh
+    exact Subtype.ext (Subtype.ext (Prod.ext (x.property.trans y.property.symm) hh))
+  simp only [ho, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Nat.cast_id]
+  exact (Nat.card_eq_fintype_card (α := T)).symm.trans_le (Nat.card_le_card_of_injective j hj)
+
 theorem split_projection_fiber_card_le_of_lt_two_order_of_capacity {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
@@ -4576,71 +4686,27 @@ theorem split_projection_fiber_card_le_of_lt_two_order_of_capacity {G V : Type*}
     Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
       Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
   classical
-  let F := ZMod p
-  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-  let B := splitCoordinateSubgroup Y ρ L hL
-  let C := SplitIntervalCoordinates Y ρ L
-  let f := splitIntervalCoordinates Y ρ L hL
-  let S := {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J}
-  let T := {z : C // z.val.1 = J}
-  let g (K : S) : T := ⟨f K.val, K.property⟩
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  let : Fintype T := Fintype.ofFinite _
-  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
-  have hm (z : T) : Nat.card {K // g K = z} = splitCoordinateMultiplicity Y ρ L z.val := by
-    let e : {K // g K = z} ≃ {K // f K = z.val} :=
-      { toFun := fun K => ⟨K.val.val, congrArg Subtype.val K.property⟩
-        invFun := fun K => ⟨⟨K.val, by
-          exact (congrArg (fun z : C => z.val.1) K.property).trans z.property⟩,
-          Subtype.ext K.property⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr e]
-    exact card_splitIntervalCoordinates_fiber Y ρ L hL z.val
-      (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc _ z.val.property.1)
-  change Nat.card S ≤ _
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv g), Nat.card_sigma]
-  simp_rw [hm]
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
   by_cases hJ : saturatedProjectionAction ρ L J = 1
-  · have ho (z : T) : splitCoordinateMultiplicity Y ρ L z.val = 1 := by
-      apply splitCoordinateMultiplicity_eq_one_of_quotient_action_eq_one
-      let J' := z.val.val.1
-      let D := z.val.val.2
-      let σ := ρ.comp J'.subtype
-      let M := invariantSpan σ L
-      let hD : ∀ g, ∀ v ∈ D, σ g v ∈ D := fun g => z.val.property.2.2 g.val g.property
-      have hMD := invariantSpan_le σ z.val.property.2.1 hD
-      have hM : quotientModuleAction σ M (invariantSpan_invariant σ L) = 1 := by
-        change saturatedProjectionAction ρ L z.val.val.1 = 1
-        rw [z.property]
-        exact hJ
-      exact (quotient_action_eq_one_iff_sub_mem σ D hD).mpr
-        (fun g v => hMD ((quotient_action_eq_one_iff_sub_mem σ M _).mp hM g v))
-    let j (z : T) := z.val.val.2.map L.mkQ
-    have hj : Function.Injective j := by
-      intro x y he
-      have hh := congrArg (fun D : Submodule F (V ⧸ L) => D.comap L.mkQ) he
-      change (x.val.val.2.map L.mkQ).comap L.mkQ = (y.val.val.2.map L.mkQ).comap L.mkQ at hh
-      rw [Submodule.comap_map_eq, Submodule.comap_map_eq, Submodule.ker_mkQ,
-        sup_eq_left.mpr x.val.property.2.1, sup_eq_left.mpr y.val.property.2.1] at hh
-      exact Subtype.ext (Subtype.ext (Prod.ext (x.property.trans y.property.symm) hh))
-    simp only [ho, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Nat.cast_id]
-    exact (Nat.card_eq_fintype_card (α := T)).symm.trans_le (Nat.card_le_card_of_injective j hj)
+  · exact split_inactive_projection_coordinate_sum_le Y ρ L J hJ
   · exact split_active_projection_coordinate_sum_le_of_capacity hG hc Y ρ L hd hsize J hJ
 
 set_option maxHeartbeats 1300000 in
-/-- The elementary direct product dominates total subgroup count
-throughout the first active degree range when the coefficient quotient has enough subspaces. -/
-theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Type*}
+/-- If all projection fibers fit in the coefficient subspace count,
+the direct-product model bounds the total count at the exact index. -/
+theorem split_prime_power_total_comparison_of_projection_bounds {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
-    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
-    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hsize : p ^ orderOf (p : ZMod q) + 1 ≤
-        Nat.card (Submodule (ZMod p) (Fin (orderOf (p : ZMod q)) → ZMod p)) ∨
-      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L))) :
+    (hbound : ∀ J : Subgroup G,
+      let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+      let B := splitCoordinateSubgroup Y ρ L hL
+      Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+        Nat.card (Submodule (ZMod p) (V ⧸ L))) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
@@ -4679,16 +4745,16 @@ theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Ty
       Subgroup.map_top_of_surjective _ SemidirectProduct.rightHom_surjective,
       Subgroup.relIndex_top_right, hi, htop, finrank_top]
   · let f (K : S) : I := ⟨K.val.map SemidirectProduct.rightHom, (splitIntervalCoordinates Y ρ L hL K).property.1⟩
-    have hbound (J : I) : Nat.card {K // f K = J} ≤ Nat.card (Submodule F Q) := by
+    have hb (J : I) : Nat.card {K // f K = J} ≤ Nat.card (Submodule F Q) := by
       let e : {K // f K = J} ≃ {K : S // K.val.map SemidirectProduct.rightHom = J.val} :=
         Equiv.subtypeEquivRight (fun K => ⟨fun h => congrArg Subtype.val h,
           fun h => Subtype.ext (show (f K).val = J.val from h)⟩)
       rw [Nat.card_congr e]
-      exact split_projection_fiber_card_le_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd hsize J.val
+      exact hbound J.val
     have hs : Nat.card S ≤ Nat.card I * Nat.card (Submodule F Q) := by
       rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
       calc
-        _ ≤ ∑ _ : I, Nat.card (Submodule F Q) := Finset.sum_le_sum (fun j _ => hbound j)
+        _ ≤ ∑ _ : I, Nat.card (Submodule F Q) := Finset.sum_le_sum (fun j _ => hb j)
         _ = _ := by simp
     obtain ⟨e, _⟩ := prime_power_interval_rank_embedding Y hi
     let c : Submodule F Q ≃ Subgroup (Multiplicative Q) :=
@@ -4708,6 +4774,113 @@ theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Ty
         simpa only [Subgroup.one_mem, and_true] using hxy
       exact Prod.ext (e.injective h₁) (c.injective h₂)
     exact hs.trans ((Nat.card_prod I (Submodule F Q)).symm.trans_le (Nat.card_le_card_of_injective g hg))
+
+theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hsize : p ^ orderOf (p : ZMod q) + 1 ≤
+        Nat.card (Submodule (ZMod p) (Fin (orderOf (p : ZMod q)) → ZMod p)) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L))) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) :=
+  split_prime_power_total_comparison_of_projection_bounds Y ρ L hL hi
+    (split_projection_fiber_card_le_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd hsize)
+
+/-- For block dimension at least four, zero, one and two moving blocks
+all fit in the coefficient subspace count. -/
+theorem split_projection_fiber_card_le_below_third_active_dimension {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
+    (hm : 4 ≤ orderOf (p : ZMod q)) (J : Subgroup G) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel (hG.to_subgroup J) τ hr
+  change Module.finrank F W = m * k at hk
+  have hw := (Submodule.finrank_le (R := F) W).trans
+    (finrank_quotient_le_of_le (le_invariantSpan (ρ.comp J.subtype) L))
+  have hk₂ : k ≤ 2 := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_left m (show 3 ≤ k by omega)
+    rw [← hk, Nat.mul_comm m 3] at hh
+    exact (not_le_of_gt hd) (hh.trans hw)
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+  have hcases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  rcases hcases with h | h | h
+  · have hW : W = ⊥ := Submodule.finrank_eq_zero.mp (by rw [hk, h, mul_zero])
+    have hτ : τ = 1 := by
+      have hker := LinearMap.ker_eq_bot.mp hW
+      have hfix (v : V ⧸ M) : subgroup_average (⊤ : Subgroup J) τ v = v :=
+        hker (subgroup_average_eq_self_of_fixed _ τ hr _ (subgroup_average_fixed _ τ v))
+      ext g v
+      change τ g v = v
+      have hh := subgroup_average_fixed (⊤ : Subgroup J) τ v ⟨g, Subgroup.mem_top g⟩
+      change τ g (subgroup_average (⊤ : Subgroup J) τ v) =
+        subgroup_average (⊤ : Subgroup J) τ v at hh
+      rwa [hfix] at hh
+    exact split_inactive_projection_coordinate_sum_le Y ρ L J hτ
+  · have hW : Module.finrank F W = m := by rw [hk, h, mul_one]
+    have he : Module.finrank F (Fin m → F) = m := by
+      rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+    have he₄ : 4 ≤ Module.finrank F (Fin m → F) := by
+      rw [he]
+      exact hm
+    have hcap : p ^ m + 1 ≤ Nat.card (Submodule F (Fin m → F)) := by
+      have hh := prime_pow_finrank_add_one_le_card_submodules he₄
+      rwa [he] at hh
+    exact split_one_block_projection_coordinate_sum_le_of_capacity hG hc Y ρ L J (by omega) hW (Or.inl hcap)
+  · have hW : Module.finrank F W = 2 * m := by rw [hk, h, Nat.mul_comm]
+    exact split_projection_coordinate_sum_le_submodules_of_two_moving_blocks hG hc Y ρ L J (by omega) hW
+
+/-- Below the third active dimension, for block dimension at least four,
+a direct product compares total subgroup count after Sylow restriction. -/
+theorem coprime_prime_power_total_comparison_below_third_active_dimension {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
+    (hm : 4 ≤ orderOf (p : ZMod q)) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let P : Sylow q G := Classical.choice inferInstance
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)) :=
+    Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨hcard, hcount⟩ := split_prime_power_total_comparison_of_projection_bounds
+    Y ρ L hL hy
+    (split_projection_fiber_card_le_below_third_active_dimension P.isPGroup' hc Y ρ L hL hy hd hm)
+  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
+    hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
 /-- Lift the first-active-range total-count comparison through Sylow restriction. -/
 theorem coprime_prime_power_total_comparison_of_lt_two_order_of_capacity {G E V : Type u}
@@ -5107,41 +5280,6 @@ theorem split_projection_fiber_card_le_two_outside_stabilizer {G V : Type*}
   exact ((Nat.card_eq_fintype_card (α := T)).symm.trans_le
     (Nat.card_le_card_of_injective j hj)).trans (card_submodule_le_two_of_finrank_le_one hd')
 
-/-- Count a single projection fiber by summing the multiplicity over
-the invariant kernel coordinates at that projection. -/
-theorem split_projection_fiber_card_eq_coordinate_sum {G V : Type*}
-    [Group G] [Finite G] [AddCommGroup V] [Finite V]
-    {p q a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (hc : p.Coprime q) (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
-    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a) (J : Subgroup G)
-    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
-    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-    let B := splitCoordinateSubgroup Y ρ L hL
-    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} =
-      ∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}, splitCoordinateMultiplicity Y ρ L z.val := by
-  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-  let B := splitCoordinateSubgroup Y ρ L hL
-  let C := SplitIntervalCoordinates Y ρ L
-  let f := splitIntervalCoordinates Y ρ L hL
-  let S := {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J}
-  let T := {z : C // z.val.1 = J}
-  let g (K : S) : T := ⟨f K.val, K.property⟩
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  have hm (z : T) : Nat.card {K // g K = z} = splitCoordinateMultiplicity Y ρ L z.val := by
-    let e : {K // g K = z} ≃ {K // f K = z.val} :=
-      { toFun := fun K => ⟨K.val.val, congrArg Subtype.val K.property⟩
-        invFun := fun K => ⟨⟨K.val, by
-          exact (congrArg (fun z : C => z.val.1) K.property).trans z.property⟩,
-          Subtype.ext K.property⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr e]
-    exact card_splitIntervalCoordinates_fiber Y ρ L hL z.val
-      (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc _ z.val.property.1)
-  change Nat.card S = _
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv g), Nat.card_sigma]
-  exact Finset.sum_congr rfl fun z _ => hm z
-
 open Classical in
 set_option maxHeartbeats 1300000 in
 /-- At the first active dimension, an inactive projection contributes
@@ -5168,31 +5306,8 @@ theorem split_projection_fiber_card_le_at_first_active_dimension {G V : Type*}
   dsimp only
   rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
   by_cases hJ : saturatedProjectionAction ρ L J = 1
-  · have ho (z : T) : splitCoordinateMultiplicity Y ρ L z.val = 1 := by
-      apply splitCoordinateMultiplicity_eq_one_of_quotient_action_eq_one
-      let J' := z.val.val.1
-      let D := z.val.val.2
-      let σ := ρ.comp J'.subtype
-      let M := invariantSpan σ L
-      let hD : ∀ g, ∀ v ∈ D, σ g v ∈ D := fun g => z.val.property.2.2 g.val g.property
-      have hMD := invariantSpan_le σ z.val.property.2.1 hD
-      have hM : quotientModuleAction σ M (invariantSpan_invariant σ L) = 1 := by
-        change saturatedProjectionAction ρ L z.val.val.1 = 1
-        rw [z.property]
-        exact hJ
-      exact (quotient_action_eq_one_iff_sub_mem σ D hD).mpr
-        (fun g v => hMD ((quotient_action_eq_one_iff_sub_mem σ M _).mp hM g v))
-    let j (z : T) := z.val.val.2.map L.mkQ
-    have hj : Function.Injective j := by
-      intro x y he
-      have hh := congrArg (fun D : Submodule F (V ⧸ L) => D.comap L.mkQ) he
-      change (x.val.val.2.map L.mkQ).comap L.mkQ = (y.val.val.2.map L.mkQ).comap L.mkQ at hh
-      rw [Submodule.comap_map_eq, Submodule.comap_map_eq, Submodule.ker_mkQ,
-        sup_eq_left.mpr x.val.property.2.1, sup_eq_left.mpr y.val.property.2.1] at hh
-      exact Subtype.ext (Subtype.ext (Prod.ext (x.property.trans y.property.symm) hh))
-    simp only [ho, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Nat.cast_id]
-    rw [if_pos hJ]
-    exact (Nat.card_eq_fintype_card (α := T)).symm.trans_le (Nat.card_le_card_of_injective j hj)
+  · rw [if_pos hJ]
+    exact split_inactive_projection_coordinate_sum_le Y ρ L J hJ
   · rw [if_neg hJ]
     let t (z : T) : Bool := decide (z.val.val.2 = L)
     have ht : Function.Injective t := by
