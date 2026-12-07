@@ -287,6 +287,10 @@ At `N_D=10^D−1`, the minimum possible digit total for `N_D` distinct positive 
 
 An exact prefix scan at `N_D=99,999,9999,99999` found digit excesses 23, 247, 2,660 and 29,907. The corresponding counts of missing values below the cutoffs were 23, 247, 2,657 and 29,907. These finite prefixes have substantial excess despite the leading-order asymptotic. The normalization by `N_D` rather than `N_D log N_D` is necessary for this criterion.
 
+The separate A380494 prime-order leaf has no pending site receipt. [Open reduction #222181](https://github.com/lefttosolve2/open-math-agents/pull/222181) changes only `reductions/oeis-a380494.R1.H2.R1.lean` at blob `85792b034b`. It bounds a possible inversion of large adjacent primes and leaves the finite prefix comparisons through 113 plus the large-prime criterion. Leave the existing reduction with its author.
+
+An independent exact scan through 100 million terms found no inversion and completed every comparison involving a prime at most 73. The last newly reached primes were 59 at index 3,122,742, 61 at 3,745,447, 67 at 18,621,743, 71 at 39,520,959, and 73 at 46,567,521. The least missing value at 100 million terms was 79. The scan maintained the least unused multiple for each possible divisor, advancing it past values consumed by other divisors. Its first million terms matched the earlier independent run's maximum value, and each prime was recorded at the first request for its own divisor. The comparisons starting at 79 remain open in this screen.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
