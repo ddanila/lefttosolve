@@ -13353,4 +13353,526 @@ theorem split_prime_power_total_comparison_three_binary_or_noncommuting_plane
     exact Or.inl (split_prime_power_total_comparison_three_of_reducible_plane
       hG hc Y ρ L hL hi hm e σ χ he' U hU₀ hU₁ hU)
 
+/-- If one eigenvalue on a three-space differs from the other two,
+an invariant subspace splits across that eigenline and the other coordinates. -/
+theorem submodule_eq_prod_of_separated_diagonal_line {F : Type*} [Field F]
+    (D : Submodule F ((F × F) × F)) {c d t : F}
+    (htc : t ≠ c) (htd : t ≠ d)
+    (hD : ∀ v ∈ D, ((c * v.1.1, d * v.1.2), t * v.2) ∈ D) :
+    D = (D.comap (LinearMap.inl F (F × F) F)).prod
+      (D.comap (LinearMap.inr F (F × F) F)) := by
+  apply le_antisymm
+  · intro v hv
+    let x : (F × F) × F := ((0, (d - c) * v.1.2), (t - c) * v.2)
+    have hx : x ∈ D := by
+      have hh := D.sub_mem (hD v hv) (D.smul_mem c hv)
+      change ((c * v.1.1 - c * v.1.1, d * v.1.2 - c * v.1.2), t * v.2 - c * v.2) ∈ D at hh
+      rwa [sub_self, ← sub_mul, ← sub_mul] at hh
+    have hh := D.sub_mem (hD x hx) (D.smul_mem d hx)
+    change ((c * x.1.1 - d * x.1.1, d * x.1.2 - d * x.1.2), t * x.2 - d * x.2) ∈ D at hh
+    rw [sub_self, ← sub_mul, ← sub_mul] at hh
+    have hy : (((0 : F), (0 : F)), ((t - d) * (t - c)) * v.2) ∈ D := by
+      simpa only [x, mul_zero, sub_zero, mul_assoc] using hh
+    have hz := D.smul_mem ((t - d) * (t - c))⁻¹ hy
+    change ((((t - d) * (t - c))⁻¹ * 0, ((t - d) * (t - c))⁻¹ * 0),
+      ((t - d) * (t - c))⁻¹ * (((t - d) * (t - c)) * v.2)) ∈ D at hz
+    rw [mul_zero, ← mul_assoc, inv_mul_cancel₀ (mul_ne_zero (sub_ne_zero.mpr htd)
+      (sub_ne_zero.mpr htc)), one_mul] at hz
+    refine ⟨?_, hz⟩
+    change (v.1, 0) ∈ D
+    simpa [Prod.sub_def] using D.sub_mem hv hz
+  · intro v hv
+    have h := D.add_mem (show (v.1, 0) ∈ D from hv.1) (show (0, v.2) ∈ D from hv.2)
+    simpa [Prod.add_def] using h
+
+/-- The weighted sum of codimensions in a plane over the prime field. -/
+theorem sum_pow_codim_submodules_plane_le {V : Type*} [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Fintype (Submodule (ZMod p) V)]
+    (hd : Module.finrank (ZMod p) V = 2) :
+    (∑ D : Submodule (ZMod p) V, p ^ (2 - Module.finrank (ZMod p) D)) ≤
+      p ^ 2 + 1 + (p + 1) * p := by
+  classical
+  let F := ZMod p
+  let S := (Finset.univ.erase (⊥ : Submodule F V)).erase ⊤
+  let w (D : Submodule F V) := p ^ (2 - Module.finrank F D)
+  have hne : (⊤ : Submodule F V) ≠ ⊥ := by
+    intro h
+    have hh : Module.finrank F (⊤ : Submodule F V) = Module.finrank F (⊥ : Submodule F V) :=
+      congrArg (fun D : Submodule F V => Module.finrank F D) h
+    rw [finrank_top, hd, finrank_bot] at hh
+    contradiction
+  have ht : (⊤ : Submodule F V) ∈ Finset.univ.erase (⊥ : Submodule F V) :=
+    Finset.mem_erase.mpr ⟨hne, Finset.mem_univ _⟩
+  have hsize := card_submodule_le_prime_add_three_of_finrank_le_two hd.le
+  rw [Nat.card_eq_fintype_card] at hsize
+  change Fintype.card (Submodule F V) ≤ p + 3 at hsize
+  have hS : S.card ≤ p + 1 := by
+    dsimp [S]
+    rw [Finset.card_erase_of_mem ht, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+    omega
+  have hmiddle (D : Submodule F V) (hD : D ∈ S) : w D = p := by
+    have h₁ := Finset.ne_of_mem_erase hD
+    have h₀ := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hD)
+    have hl := Submodule.finrank_lt_finrank_of_lt (lt_top_iff_ne_top.mpr h₁)
+    rw [finrank_top, hd] at hl
+    have hn : Module.finrank F D ≠ 0 := fun h => h₀ (Submodule.finrank_eq_zero.mp h)
+    have he : Module.finrank F D = 1 := by omega
+    dsimp [w]
+    rw [he]
+    simp
+  change (∑ D, w D) ≤ _
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ (⊥ : Submodule F V)),
+    ← Finset.sum_erase_add _ _ ht]
+  rw [show (∑ D ∈ S, w D) = ∑ _ ∈ S, p from Finset.sum_congr rfl hmiddle]
+  have hd' : Module.finrank F V = 2 := hd
+  simp only [w, finrank_top, hd', Nat.sub_self, finrank_bot, Nat.sub_zero, pow_zero,
+    Finset.sum_const, nsmul_eq_mul]
+  calc
+    _ ≤ (p + 1) * p + 1 + p ^ 2 := Nat.add_le_add_right
+      (Nat.add_le_add_right (Nat.mul_le_mul_right p hS) 1) _
+    _ = _ := by ac_rfl
+
+/-- A separated eigenline gives independent plane and line codimension weights. -/
+theorem split_projection_fiber_le_of_separated_diagonal_line {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a) (J : Subgroup G)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (j : J) {c d t : ZMod p} (htc : t ≠ c) (htd : t ≠ d)
+    (he : ∀ v, e (quotientModuleAction ρ L hL j.val v) =
+      ((c * (e v).1.1, d * (e v).1.2), t * (e v).2)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      (p + 1) * (p ^ 2 + 1 + (p + 1) * p) := by
+  classical
+  let F := ZMod p
+  let U := F × F
+  let A := U × F
+  let T := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+  let : Fintype T := Fintype.ofFinite _
+  let : Fintype (Submodule F U) := Fintype.ofFinite _
+  let f := e.toLinearMap.comp L.mkQ
+  have hf : Function.Surjective f := e.surjective.comp L.mkQ_surjective
+  have hker : f.ker = L := by
+    rw [LinearMap.ker_comp, LinearEquiv.ker, Submodule.comap_bot, Submodule.ker_mkQ]
+  let W (z : T) := z.val.val.2.map f
+  let S (z : T) := (W z).comap (LinearMap.inl F U F)
+  let B (z : T) := (W z).comap (LinearMap.inr F U F)
+  have hW (z : T) : W z = (S z).prod (B z) := by
+    apply submodule_eq_prod_of_separated_diagonal_line _ htc htd
+    intro v hv
+    obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hv
+    change ((c * (e (L.mkQ x)).1.1, d * (e (L.mkQ x)).1.2), t * (e (L.mkQ x)).2) ∈ W z
+    rw [← he, quotientModuleAction_mkQ]
+    exact Submodule.mem_map.mpr ⟨_, z.val.property.2.2 j.val (z.property.symm ▸ j.property) x hx, rfl⟩
+  have hB (z : T) : B z = ⊥ ∨ B z = ⊤ := by
+    by_cases h : B z = ⊥
+    · exact Or.inl h
+    · right
+      obtain ⟨b, hb, hb₀⟩ := (B z).ne_bot_iff.mp h
+      apply top_unique
+      intro x _
+      simpa only [smul_eq_mul, div_mul_cancel₀ _ hb₀] using (B z).smul_mem (x / b) hb
+  let b (z : T) : Submodule F U × Bool := (S z, decide (B z = ⊤))
+  have hcomap (z : T) : (W z).comap f = z.val.val.2 := by
+    rw [Submodule.comap_map_eq, hker, sup_eq_left.mpr z.val.property.2.1]
+  have hb : Function.Injective b := by
+    intro x z hh
+    have hS : S x = S z := congrArg Prod.fst hh
+    have hB' : B x = B z := by
+      have htop : B x = ⊤ ↔ B z = ⊤ := decide_eq_decide.mp (congrArg Prod.snd hh)
+      by_cases hx : B x = ⊤
+      · exact hx.trans (htop.mp hx).symm
+      · exact ((hB x).resolve_right hx).trans ((hB z).resolve_right (hx ∘ htop.mpr)).symm
+    have hW' : W x = W z := by rw [hW x, hW z, hS, hB']
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Prod.ext (x.property.trans z.property.symm)
+    rw [← hcomap x, ← hcomap z, hW']
+  have hU : Module.finrank F U = 2 := by simp [U, Module.finrank_prod]
+  have hA : Module.finrank F A = 3 := by rw [Module.finrank_prod, hU, Module.finrank_self]
+  have hdim (z : T) : Module.finrank F (V ⧸ z.val.val.2) =
+      (2 - Module.finrank F (S z)) + (1 - Module.finrank F (B z)) := by
+    let m := (W z).mkQ.comp f
+    have hm : m.ker = z.val.val.2 := by
+      rw [LinearMap.ker_comp, Submodule.ker_mkQ, hcomap]
+    have hq : Module.finrank F (V ⧸ z.val.val.2) = Module.finrank F (A ⧸ W z) :=
+      ((Submodule.quotEquivOfEq _ _ hm.symm).trans
+        (m.quotKerEquivOfSurjective ((W z).mkQ_surjective.comp hf))).finrank_eq
+    let P := (S z).prod (B z)
+    let d : P ≃ₗ[F] (S z × B z) :=
+      { toFun := fun v => (⟨v.val.1, v.property.1⟩, ⟨v.val.2, v.property.2⟩)
+        invFun := fun x => ⟨(x.1.val, x.2.val), x.1.property, x.2.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
+    have hd := d.finrank_eq
+    rw [Module.finrank_prod] at hd
+    have hfW := (W z).finrank_quotient_add_finrank
+    rw [hA, ← hq] at hfW
+    have hWdim : Module.finrank F (W z) = Module.finrank F P :=
+      congrArg (fun D : Submodule F A => Module.finrank F D) (hW z)
+    rw [hWdim, hd] at hfW
+    have hs := Submodule.finrank_le (S z)
+    have ht := Submodule.finrank_le (B z)
+    rw [hU] at hs
+    rw [Module.finrank_self] at ht
+    omega
+  let w (u : Submodule F U × Bool) :=
+    p ^ (2 - Module.finrank F u.1) * (if u.2 then 1 else p)
+  have hw (z : T) : splitCoordinateMultiplicity Y ρ L z.val ≤ w (b z) := by
+    refine (splitCoordinateMultiplicity_le_prime_pow_intersection_codimension Y ρ L z.val).trans_eq ?_
+    rw [hdim, pow_add]
+    change p ^ (2 - Module.finrank F (S z)) * p ^ (1 - Module.finrank F (B z)) =
+      p ^ (2 - Module.finrank F (S z)) * (if (b z).2 then 1 else p)
+    rcases hB z with h | h
+    · have hne : B z ≠ ⊤ := fun he => bot_ne_top (h.symm.trans he)
+      have hd : Module.finrank F (B z) = 0 := Submodule.finrank_eq_zero.mpr h
+      have hb₀ : (b z).2 = false := decide_eq_false hne
+      rw [hd, hb₀, Nat.sub_zero, pow_one]
+      rfl
+    · have hd : Module.finrank F (B z) = 1 := by rw [h, finrank_top, Module.finrank_self]
+      have hb₁ : (b z).2 = true := decide_eq_true h
+      rw [hd, hb₁, Nat.sub_self, pow_zero]
+      rfl
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L (fun g _ => hL g) hi J]
+  change (∑ z : T, splitCoordinateMultiplicity Y ρ L z.val) ≤ _
+  calc
+    _ ≤ ∑ z : T, w (b z) := Finset.sum_le_sum (fun z _ => hw z)
+    _ = ∑ z ∈ Finset.univ.image b, w z := by rw [Finset.sum_image hb.injOn]
+    _ ≤ ∑ z : Submodule F U × Bool, w z := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = (p + 1) * ∑ D : Submodule F U, p ^ (2 - Module.finrank F D) := by
+      rw [← Finset.univ_product_univ, Finset.sum_product, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro D _
+      simp [w]
+      ring
+    _ ≤ _ := Nat.mul_le_mul_left _ (sum_pow_codim_submodules_plane_le hU)
+
+/-- For a nonscalar projection of the plane block, either irreducibility
+limits the fiber to four coordinates, or a separated eigenline gives the
+plane-and-line codimension capacity. -/
+theorem split_projection_fiber_le_of_nonscalar_plane_block {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a) (J : Subgroup G)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p)) (χ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : ZMod p) * (e v).2))
+    (hJ : ¬ J ≤ (extensionFieldUnitAction (ZMod p) (ZMod p) (ZMod p × ZMod p)).range.comap σ) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      (p + 1) * (p ^ 2 + 1 + (p + 1) * p) := by
+  classical
+  let F := ZMod p
+  let U := F × F
+  let A := U × F
+  let σ' := σ.comp J.subtype
+  let χ' := χ.comp J.subtype
+  have hd : Module.finrank F U = 2 := by rw [Module.finrank_prod, Module.finrank_self]
+  by_cases hirr : ∀ D : Submodule F U, (∀ g v, v ∈ D → σ' g v ∈ D) → D = ⊥ ∨ D = ⊤
+  · have hQ : Module.finrank F (V ⧸ L) = 3 := by
+      rw [e.finrank_eq, Module.finrank_prod, hd, Module.finrank_self]
+    let τ : J →* F ≃ₗ[F] F := (extensionFieldUnitAction F F F).comp χ'
+    have hb := split_projection_fiber_bound_of_irreducible_plane_line (r := 3) hc Y ρ L hL hi J e σ' τ
+      (fun j v => he j.val v) hirr (fun z _ => by
+        have h := splitCoordinateMultiplicity_le_prime_pow_relative_dimension Y ρ L z
+        change splitCoordinateMultiplicity Y ρ L z ≤ p ^ Module.finrank F (V ⧸ L) at h
+        rwa [hQ] at h)
+    refine hb.trans ?_
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    change p ^ min 3 0 + (p ^ min 3 1 + (p ^ min 3 2 + (p ^ min 3 3 + 0))) ≤ _
+    norm_num
+    calc
+      _ ≤ 2 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1 := by omega
+      _ = _ := by ring
+  push Not at hirr
+  obtain ⟨D, hD, hD₀, hD₁⟩ := hirr
+  obtain ⟨t, χ₁, χ₂, ht⟩ :=
+    exists_two_scalar_characters_of_reducible_plane (hG.to_subgroup J) hc σ' hd D hD₀ hD₁ hD
+  have hχ : χ₁ ≠ χ₂ := by
+    intro h
+    apply hJ
+    intro g hg
+    refine ⟨χ₂ ⟨g, hg⟩, ?_⟩
+    apply LinearEquiv.ext
+    intro v
+    apply t.injective
+    change t ((χ₂ ⟨g, hg⟩ : F) • v) = t (σ' ⟨g, hg⟩ v)
+    rw [ht, h, map_smul]
+    rfl
+  obtain ⟨j, hj⟩ : ∃ j : J, (χ₁ j : F) ≠ (χ₂ j : F) := by
+    by_contra hn
+    push Not at hn
+    exact hχ (MonoidHom.ext fun j => Units.ext (hn j))
+  let e₀ := e.trans (t.prodCongr (LinearEquiv.refl F F))
+  have he₀ (v) : e₀ (quotientModuleAction ρ L hL j.val v) =
+      (((χ₁ j : F) * (e₀ v).1.1, (χ₂ j : F) * (e₀ v).1.2), (χ j.val : F) * (e₀ v).2) := by
+    change (t (e (quotientModuleAction ρ L hL j.val v)).1, (e (quotientModuleAction ρ L hL j.val v)).2) = _
+    rw [he]
+    change (t (σ' j (e v).1), (χ j.val : F) * (e v).2) = _
+    rw [ht]
+    rfl
+  by_cases h : (χ₁ j : F) = (χ j.val : F)
+  · let r : A ≃ₗ[F] A :=
+      { toFun := fun v => ((v.1.1, v.2), v.1.2)
+        invFun := fun v => ((v.1.1, v.2), v.1.2)
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
+    apply split_projection_fiber_le_of_separated_diagonal_line hc Y ρ L hL hi J
+      (e₀.trans r) j hj.symm (h ▸ hj.symm)
+    intro v
+    exact congrArg r (he₀ v)
+  · let r : A ≃ₗ[F] A :=
+      { toFun := fun v => ((v.1.2, v.2), v.1.1)
+        invFun := fun v => ((v.2, v.1.1), v.1.2)
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
+    apply split_projection_fiber_le_of_separated_diagonal_line hc Y ρ L hL hi J
+      (e₀.trans r) j hj h
+    intro v
+    exact congrArg r (he₀ v)
+
+/-- The diagonal three-space active weight has at least twice the
+plane-and-line codimension capacity in odd characteristic. -/
+theorem twice_plane_line_codimension_capacity_le_scalar_three {p : ℕ} (hp : 3 ≤ p) :
+    2 * ((p + 1) * (p ^ 2 + 1 + (p + 1) * p)) ≤
+      p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p) := by
+  obtain ⟨k, rfl⟩ : ∃ k, p = k + 3 := ⟨p - 3, by omega⟩
+  have he :
+      (k + 3) ^ 3 + 1 + ((k + 3) ^ 2 + (k + 3) + 1) * ((k + 3) ^ 2 + (k + 3)) =
+      2 * (((k + 3) + 1) * ((k + 3) ^ 2 + 1 + ((k + 3) + 1) * (k + 3))) +
+        (k ^ 4 + 11 * k ^ 3 + 41 * k ^ 2 + 54 * k + 8) := by ring
+  omega
+
+/-- A common fiber bound and a rarer heavy bound fit a single scalar mark
+when the active model weight is at least twice the common bound. -/
+theorem binary_three_weight_comparison {N R C b u m : ℕ}
+    (hNR : 2 * N ≤ R) (hCR : C ≤ R) (hbu : b ≤ u) (hum : 3 * u ≤ m) :
+    N * m + (R - N) * b ≤ C * m + (R - C) * (m - u) := by
+  have hN : N ≤ R := by omega
+  have hu : u ≤ m := by omega
+  have hb : b ≤ m := hbu.trans hu
+  have hweight : (R - C) * u ≤ (R - N) * (m - b) := calc
+    _ ≤ R * u := Nat.mul_le_mul_right u (Nat.sub_le _ _)
+    _ ≤ (2 * (R - N)) * u := Nat.mul_le_mul_right u (by omega)
+    _ = (R - N) * (2 * u) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+  have he₁ : N * m + (R - N) * b + (R - N) * (m - b) = R * m := by
+    rw [Nat.add_assoc, ← Nat.mul_add, Nat.add_sub_of_le hb, ← Nat.add_mul, Nat.add_sub_of_le hN]
+  have he₂ : C * m + (R - C) * (m - u) + (R - C) * u = R * m := by
+    rw [Nat.add_assoc, ← Nat.mul_add, Nat.sub_add_cancel hu, ← Nat.add_mul, Nat.add_sub_of_le hCR]
+  omega
+
+/-- In a binary three-space with a noncommuting plane image and trivial
+bottom action, the scalar preimage confines the heavier source weights. -/
+theorem split_prime_power_total_comparison_three_of_scalar_plane_preimage_index_ge_four
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p b : ℕ} [Fact p.Prime] (hp : 3 ≤ p) [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ (b + 2))
+    (hb : 1 ≤ b) (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod 2) = 1)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p)) (ξ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (ξ g : ZMod p) * (e v).2))
+    (hYS : Y ≤ (extensionFieldUnitAction (ZMod p) (ZMod p) (ZMod p × ZMod p)).range.comap σ)
+    (hS : 4 ≤ ((extensionFieldUnitAction (ZMod p) (ZMod p) (ZMod p × ZMod p)).range.comap σ).index) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  classical
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let F := ZMod p
+  let F₂ := ZMod 2
+  let Q := V ⧸ L
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+  let Z := {U : Subgroup E // B ≤ U}
+  let S := (extensionFieldUnitAction F F (F × F)).range.comap σ
+  let I := {J : Subgroup G // Y ≤ J}
+  let I₀ := {J : I // J.val ≤ S}
+  let C := Nat.card (Submodule F Q)
+  let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+  let N := (p + 1) * (p ^ 2 + 1 + (p + 1) * p)
+  let W := Fin b → F₂
+  let W₁ := W × F₂
+  let W₂ := W₁ × F₂
+  let T := Multiplicative W₂
+  let : Finite Q := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Fintype Q := Fintype.ofFinite _
+  have hnR : 2 * N ≤ R := twice_plane_line_codimension_capacity_le_scalar_three hp
+  have hfull (J : Subgroup G) :
+      Nat.card {U : Z // U.val.map SemidirectProduct.rightHom = J} ≤ max C R := by
+    let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+    have hh := split_projection_fiber_bounds_by_fixed_rank_in_three
+      hG hc Y ρ L (fun g _ => hL g) hi hd hm J
+    have hh := hh.1
+    rwa [if_pos (show J ≤ linearSubspaceStabilizer ρ L from fun g _ => ⟨hL g, hL g⁻¹⟩)] at hh
+  by_cases hCR : C < R
+  swap
+  · have hh (J : Subgroup G) := (hfull J).trans_eq (max_eq_left (le_of_not_gt hCR))
+    exact ⟨Multiplicative Q × Multiplicative (Fin (b + 2) → F₂), inferInstance,
+      split_prime_power_total_comparison_of_projection_bounds Y ρ L (fun g _ => hL g) hi hh⟩
+  have hsource : Nat.card Z ≤ N * Nat.card I + (R - N) * Nat.card I₀ := by
+    apply split_interval_card_le_of_marked_projection_bounds Y ρ L (fun g _ => hL g) (fun J => J ≤ S)
+    intro J
+    dsimp only
+    by_cases hJ : J ≤ S
+    · exact (hfull J).trans_eq (by rw [max_eq_right hCR.le, if_pos hJ]; omega)
+    · rw [if_neg hJ, add_zero]
+      exact split_projection_fiber_le_of_nonscalar_plane_block hG hc Y ρ L hL hi J e σ ξ he hJ
+  have hSub (X : Type) [AddCommGroup X] [Module F₂ X] :
+      Nat.card (Subgroup (Multiplicative X)) = Nat.card (Submodule F₂ X) :=
+    Nat.card_congr (AddSubgroup.toSubgroup.toEquiv.symm.trans (AddSubgroup.toZModSubmodule 2).toEquiv)
+  have hW : Module.finrank F₂ W = b := by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  have hW₂ : Module.finrank F₂ W₂ = b + 2 := by
+    change Module.finrank F₂ ((W × F₂) × F₂) = _
+    rw [Module.finrank_prod, Module.finrank_prod, hW, Module.finrank_self]
+  have hI : Nat.card I ≤ Nat.card (Submodule F₂ W₂) := by
+    obtain ⟨e, _⟩ := prime_power_interval_rank_embedding Y hi
+    let f : (Fin (b + 2) → F₂) ≃ₗ[F₂] W₂ := LinearEquiv.ofFinrankEq _ _
+      (by rw [hW₂, Module.finrank_fintype_fun_eq_card, Fintype.card_fin])
+    exact (Finite.card_le_of_embedding e).trans_eq
+      ((Nat.card_congr f.toAddEquiv.toMultiplicative.mapSubgroup.toEquiv).trans (hSub W₂))
+  obtain ⟨c, _, hcS⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 2)).mp
+    (hi ▸ Subgroup.relIndex_dvd_index_of_le hYS)
+  have hcb : c ≤ b := by
+    have h := Subgroup.relIndex_mul_index hYS
+    rw [hcS, hi] at h
+    have hh := (Nat.mul_le_mul_left (2 ^ c) hS).trans_eq h
+    change 2 ^ c * 2 ^ 2 ≤ 2 ^ (b + 2) at hh
+    rw [← pow_add] at hh
+    exact Nat.le_of_add_le_add_right ((pow_le_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp hh)
+  have hI₀ : Nat.card I₀ ≤ Nat.card (Submodule F₂ W) :=
+    (card_projection_interval_inside_le_elementary Y S hcS hcb).trans_eq (hSub W)
+  have hWU : Module.finrank F₂ W₁ = b + 1 := by rw [Module.finrank_prod, hW, Module.finrank_self]
+  have hM : 3 * Nat.card (Submodule F₂ W₁) ≤ Nat.card (Submodule F₂ W₂) := by
+    have hh := triple_card_submodule_add_one_le_prod_binary (V := W₁) (by rw [hWU]; omega)
+    exact (Nat.le_succ _).trans hh
+  have hB : Nat.card (Submodule F₂ W) ≤ Nat.card (Submodule F₂ W₁) := by
+    let i (D : Submodule F₂ W) := D.map (LinearMap.inl F₂ W F₂)
+    refine Nat.card_le_card_of_injective i (fun X Z h => ?_)
+    exact Submodule.map_injective_of_injective LinearMap.inl_injective h
+  have hbound := (hsource.trans (Nat.add_le_add (Nat.mul_le_mul_left N hI) (Nat.mul_le_mul_left _ hI₀))).trans
+    (binary_three_weight_comparison hnR hCR.le hB hM)
+  -- The marked model uses the final coordinate of the elementary binary projection.
+  have hdiv : 2 ∣ Nat.card (ZMod p) - 1 := by
+    rw [Nat.card_eq_fintype_card, ZMod.card]
+    simpa only [pow_one] using (prime_dvd_pow_sub_one_iff_order_dvd (p := p) (q := 2) (i := 1)).mpr
+      (hm ▸ dvd_rfl)
+  obtain ⟨ψ, hψ⟩ := exists_injective_prime_character_into_field_units hdiv
+  let pr : T →* Multiplicative F₂ :=
+    { toFun := fun x => Multiplicative.ofAdd (Multiplicative.toAdd x).2,
+      map_one' := rfl, map_mul' := fun _ _ => rfl }
+  let χ := ψ.comp pr
+  let α := (extensionFieldUnitAction F F Q).comp χ
+  let D := Multiplicative Q ⋊[linearActionMulAut α] T
+  have hT : Nat.card T = 2 ^ (b + 2) := by
+    change Nat.card W₂ = _
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F₂), hW₂, ZMod.card]
+  have hinactive := (card_inactive_binary_projections_le (A := W₁) ψ hψ).trans_eq (hSub W₁)
+  have hsum : Nat.card {J : Subgroup T // χ.comp J.subtype = 1} +
+      Nat.card {J : Subgroup T // χ.comp J.subtype ≠ 1} = Nat.card (Subgroup T) := by
+    rw [← Nat.card_sum]
+    exact Nat.card_congr (Equiv.sumCompl (fun J : Subgroup T => χ.comp J.subtype = 1))
+  have hmark : Nat.card (Submodule F₂ W₂) - Nat.card (Submodule F₂ W₁) ≤
+      Nat.card {J : Subgroup T // χ.comp J.subtype ≠ 1} := by
+    rw [hSub W₂] at hsum
+    change Nat.card {J : Subgroup T // χ.comp J.subtype = 1} ≤ Nat.card (Submodule F₂ W₁) at hinactive
+    omega
+  have hmodel := scalar_three_space_model_card_ge_of_active_projection_count hc hT hd χ hCR.le
+  dsimp only at hmodel
+  have hh := hbound.trans (Nat.add_le_add_left (Nat.mul_le_mul_left (R - C) hmark) _)
+  rw [← hSub W₂] at hh
+  refine ⟨D, inferInstance, ?_, hh.trans hmodel⟩
+  have hQ : Nat.card Q = p ^ (Module.finrank F V - Module.finrank F L) := by
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+    congr 1
+    have hh := L.finrank_quotient_add_finrank
+    dsimp [F, Q] at hh ⊢
+    omega
+  have htop : splitKernelIntersection ρ (⊤ : Subgroup E) = ⊤ := by
+    ext x
+    simp only [mem_splitKernelIntersection, Subgroup.mem_top, Submodule.mem_top]
+  change Nat.card D = B.index
+  rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hT,
+    ← Subgroup.relIndex_top_right, splitSubgroup_relIndex ρ B ⊤ le_top,
+    splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right,
+    Subgroup.map_top_of_surjective _ SemidirectProduct.rightHom_surjective,
+    Subgroup.relIndex_top_right, hi, htop, finrank_top]
+  exact congrArg (· * 2 ^ (b + 2)) hQ
+
+/-- For a noncommuting binary plane with trivial bottom plane action,
+the exact-index comparison holds with any action on the complementary line. -/
+theorem split_prime_power_total_comparison_three_of_binary_noncommuting_plane_trivial_bottom_plane
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a)
+    (hm : orderOf (p : ZMod 2) = 1)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p)) (χ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : ZMod p) * (e v).2))
+    (hcomm : ¬ IsMulCommutative σ.range) (hY : σ.comp Y.subtype = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let F := ZMod p
+  have hd : Module.finrank F (V ⧸ L) = 3 := by
+    rw [e.finrank_eq, Module.finrank_prod, Module.finrank_prod, Module.finrank_self]
+  have hp : 3 ≤ p := by
+    have hp₂ := (Fact.out : p.Prime).two_le
+    by_contra! h
+    have he : p = 2 := by omega
+    subst p
+    norm_num at hc
+  have hYker : Y ≤ σ.ker := fun g hg =>
+    MonoidHom.mem_ker.mpr (DFunLike.congr_fun hY (⟨g, hg⟩ : Y))
+  obtain ⟨hs, ha⟩ := binary_action_indices_of_noncommuting_range hG σ Y hYker hi hcomm
+  obtain ⟨b, rfl⟩ : ∃ b, a = b + 2 := ⟨a - 2, by omega⟩
+  exact split_prime_power_total_comparison_three_of_scalar_plane_preimage_index_ge_four hp hG hc Y ρ L hL
+    hi (by omega) hd hm e σ χ he (hYker.trans (MonoidHom.ker_le_comap σ _)) hs
+
+/-- For invariant bottom in binary relative dimension three, only an
+active bottom on a noncommuting irreducible plane remains. -/
+theorem split_prime_power_total_comparison_three_binary_or_active_noncommuting_plane
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod 2) = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let F := ZMod p
+    (∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D)) ∨
+    (∃ (e : (V ⧸ L) ≃ₗ[F] ((F × F) × F)) (σ : G →* (F × F) ≃ₗ[F] (F × F)) (χ : G →* Fˣ),
+      (∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : F) * (e v).2)) ∧
+      (∀ U : Submodule F (F × F), (∀ g v, v ∈ U → σ g v ∈ U) → U = ⊥ ∨ U = ⊤) ∧
+      ¬ IsMulCommutative σ.range ∧ σ.comp Y.subtype ≠ 1) := by
+  rcases split_prime_power_total_comparison_three_binary_or_noncommuting_plane hG hc Y ρ L hL hi hd hm with
+    h | ⟨e, σ, χ, he, hirr, hcomm, _⟩
+  · exact Or.inl h
+  · by_cases h : σ.comp Y.subtype = 1
+    · exact Or.inl (split_prime_power_total_comparison_three_of_binary_noncommuting_plane_trivial_bottom_plane
+        hG hc Y ρ L hL hi hm e σ χ he hcomm h)
+    · exact Or.inr ⟨e, σ, χ, he, hirr, hcomm, h⟩
+
 end LeftToSolve.MO242299
