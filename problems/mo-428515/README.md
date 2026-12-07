@@ -25525,3 +25525,56 @@ the filtration with section \(F\) and quotient \(V/F\). The
 remaining case is when too few zero-norm passing reductions
 have binary square equal to one. Those passing reductions
 can have length-three Jordan blocks.
+
+### The square displacement induces a projection on an order-four section
+
+Suppose \(T\) has zero four-term norm at precision \(P\ge3\).
+Write \(A=T^2-1\), \(B=\bar T-1\),
+\(K=\ker\bar A\), and \(J=\operatorname{im}\bar A\).
+The norm implies \(T^4=1\), so \(A^2=-2A\) and
+\(J\subseteq K\). On \(K/J\) define
+\[
+  \delta[v]=\left[\overline{A\tilde v/2}\right],
+\]
+where \(\tilde v\) is an integral lift and the division is
+taken modulo at least four. The output is in \(K\), since
+\(A^2\tilde v=-2A\tilde v\). Changing the lift by \(2y\)
+changes the reduction of the output by \(\bar A\bar y\).
+If \(v\) is changed by a vector in \(J\), use a lift of the
+form \(Ay\) for that vector. Its resulting displacement is
+\(-Ay\), again in \(J\) after reduction. Thus \(\delta\) is a
+linear endomorphism. It commutes with \(\bar T\) by the same
+lift rule. Taking \(A\tilde v/2\) itself as the next lift and
+using \(A^2=-2A\) modulo eight gives \(\delta^2=\delta\).
+
+The norm identity \((1+T)(1+T^2)=0\), applied to \(\tilde v\)
+and divided by two, gives
+\[
+  B\delta[v]=B[v]
+\]
+on \(K/J\). In particular \(T\) fixes the kernel of this
+projection. The displacement condition reduces to the earlier
+involutive-passing argument when \(T^2\) is trivial on the
+entire binary module. The projection here is constructed for
+one passing element. A common invariant section of its kernels
+would be fixed by all the corresponding passing elements.
+
+The projections need to address genuine length-three blocks
+even when the full early span is nonzero. Let \(C\) be the
+companion matrix above, let \(J_0\) be the quarter-turn, and
+take the commuting generators
+\[
+  T=J_0\oplus C,\qquad U=-1_{2}\oplus 1_{3}.
+\]
+They generate a group of order eight. The elements \(T^aU^b\)
+with \(a\) odd pass, since their two blocks have zero four-term
+norm. For even \(a\), the companion block acts as the identity
+on its primitive minus-one eigenline for \(C\), where the norm
+is multiplication by four. Thus for \(P\ge3\) precisely the odd
+exponents pass, and shifts \(1,T\) cover. The binary congruence
+kernel consists of \(1,U\), so the only nonzero early direction
+is the projector onto the rotation block. Its common kernel is
+the companion block, whose binary action has order four.
+No passing reduction has binary square one in this example.
+Exact arithmetic verified the cover and displacement identities
+at precisions three through nine.
