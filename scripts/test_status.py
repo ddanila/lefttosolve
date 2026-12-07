@@ -57,6 +57,20 @@ class FrontierHistoryTests(unittest.TestCase):
         output.assert_called_once_with(
             f"PR QUEUE: saved merge frontier about #123 (observed {local['saved_frontier']['at']}).")
 
+    def test_shared_api_deadline_is_visible_during_longer_scan_cooldown(self):
+        now = NOON.timestamp()
+        with (patch.object(status.time, 'time', return_value=now),
+              patch.object(status, 'throttle_deadline',
+                           side_effect=lambda path: {status.SCAN_COOLDOWN: now + 30,
+                                                     status.SCAN_FAILURE: now}.get(path, 0)),
+              patch.object(status, 'watcher_statuses', return_value=[])):
+            local = status.local_snapshot(NOON, [], [], {})
+        self.assertIn('incomplete live scan', local['queue_cooldown'])
+        self.assertEqual(local['github_retry_utc'], '2026-12-02T14:00:30+00:00')
+        with patch('builtins.print') as output:
+            status.show_cooldowns(local)
+        output.assert_any_call('GITHUB API: shared cooldown until 2026-12-02T14:00:30+00:00.')
+
     def test_interrupted_history_line_does_not_hide_the_next_observation(self):
         with TemporaryDirectory() as directory, patch.object(
                 status, 'HISTORY', Path(directory) / 'frontier.jsonl'):
@@ -212,7 +226,7 @@ class QueueScan(unittest.TestCase):
             with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock,
                                 SCAN_FAILURE=Path(directory)/'failed'), patch.object(
                     status, 'run_collector', return_value=({'open_reachable': True, 'open': []}, None)) as run:
-                self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
+                self.assertIn('deferred after a shared GitHub cooldown', status.bounded_collect(1)[1])
                 run.assert_not_called()
                 os.utime(cooldown, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))
@@ -227,7 +241,7 @@ class QueueScan(unittest.TestCase):
             self.assertEqual(status.throttle_deadline(marker), deadline)
             with patch.multiple(status, SCAN_COOLDOWN=marker, SCAN_LOCK=root/'scan.lock',
                                 SCAN_FAILURE=root/'failed'), patch.object(status, 'run_collector') as run:
-                self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
+                self.assertIn('deferred after a shared GitHub cooldown', status.bounded_collect(1)[1])
                 run.assert_not_called()
 
     def test_failed_scan_defers_the_next_live_scan_until_cooldown_expires(self):
@@ -240,7 +254,7 @@ class QueueScan(unittest.TestCase):
                 self.assertIn('deferred after an unsuccessful or incomplete live scan until', status.bounded_collect(1)[1])
                 self.assertIsNone(status.queue_cooldown(include_scan_failure=False))
                 status.record_throttle(status.SCAN_COOLDOWN, 1800)
-                self.assertIn('GitHub throttling', status.queue_cooldown(include_scan_failure=False))
+                self.assertIn('shared GitHub cooldown', status.queue_cooldown(include_scan_failure=False))
                 status.SCAN_COOLDOWN.unlink()
                 run.assert_called_once_with(1)
                 os.utime(failure, (0, 0))

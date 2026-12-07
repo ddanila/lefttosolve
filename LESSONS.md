@@ -550,6 +550,8 @@ A 502 reports a gateway failure. The captured GitHub create responses had primar
 
 Treat a 502 on a write as an uncertain outcome and preserve the original response metadata. Confirm throttling from the response status, error message and headers for that request. Respect `Retry-After` or the exhausted quota’s reset time. Keep reconciliation with the recorded owner before another write for the same path. GitHub senders carry retry headers and request IDs through client timeouts when `gh` has already emitted them. A timeout still leaves the operation pending, even if a partial response includes an HTTP status. [GitHub REST API rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
 
+Local status shows the shared GITHUB API deadline separately from the PR QUEUE scan deadline. In JSON, use `github_retry_utc` for the shared API deadline. A broad scan failure can defer scans beyond that time. Resume a due exact GitHub audit when the shared deadline and the filing’s own schedule permit it. Continue OFFLINE WORK if every filing check is deferred.
+
 For routine merger monitoring, run `python3 scripts/status.py --frontier-only`. It shares the live scan lock and cooldown and skips PR details, CI and competition searches. Use the saved observation with its UTC timestamp during a cooldown. A frontier sample provides queue context only.
 
 A stopped watcher can leave a staged submission waiting for a later retry. Use `FILING DEFERRED STAGED` in local status and add `Next check at YYYY-MM-DD HH:MM UTC` to the staged row for handoff. The latest plan, watcher or shared GitHub deadline applies. When the check is due, use the recorded branch and head to reconcile an interrupted write before restarting.

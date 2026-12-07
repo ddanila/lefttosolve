@@ -1114,10 +1114,18 @@ def incomplete_queue(data):
             or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
 
 
+def github_retry_utc():
+    """Report the shared API deadline independently of broad scan failures."""
+    deadline = throttle_deadline(SCAN_COOLDOWN)
+    if deadline > time.time():
+        return dt.datetime.fromtimestamp(deadline, dt.timezone.utc).isoformat(timespec='seconds')
+    return None
+
+
 def queue_cooldown(*, include_scan_failure=True):
     """Report the applicable GitHub deadline without a lock or network read."""
     retry_at, reason = max(
-        (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
+        (throttle_deadline(SCAN_COOLDOWN), 'a shared GitHub cooldown'),
         (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS if include_scan_failure else 0,
          'an unsuccessful or incomplete live scan'),
     )
@@ -1131,7 +1139,7 @@ def local_snapshot(at, actions, deferred, offline):
     point = max(frontier_history(), default=None, key=lambda observation: observation[0])
     frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
     return dict(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
-                saved_frontier=frontier,
+                saved_frontier=frontier, github_retry_utc=github_retry_utc(),
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at), **offline)
@@ -1147,6 +1155,8 @@ def show_cooldowns(data, skip_queue=None):
     cooldown = data['queue_cooldown']
     if cooldown and cooldown != skip_queue:
         print(f'PR QUEUE: scan {cooldown}.')
+    if data.get('github_retry_utc'):
+        print(f"GITHUB API: shared cooldown until {data['github_retry_utc']}.")
     if data.get('site_receipt_retry_utc'):
         print(f"SITE QUEUE: receipt reads deferred until {data['site_receipt_retry_utc']}.")
     if data.get('site_reconciliation_retry_utc'):
@@ -1275,7 +1285,8 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    result.update(**offline, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
+    result.update(**offline, queue_cooldown=queue_cooldown(), github_retry_utc=github_retry_utc(),
+                site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
     if options.frontier_only:
