@@ -134,11 +134,102 @@ theorem truncated_ratio_error (a A d g h : ℕ) (hd : 0 < d) (hh : 0 < h)
   refine ⟨div_pos hrightPos hleft, ?_⟩
   rwa [div_div_eq_mul_div]
 
+private theorem weighted_inverse_power {base : ℝ} (hb : base ≠ 0) {n k : ℕ} (hk : k ≤ n) :
+    base^n * (1 / base^k) = base^(n - k) := by
+  rw [one_div, pow_sub₀ _ hb hk]
+
+private theorem two_power_ne_three_power {i : ℕ} (hi : 0 < i) (j : ℕ) :
+    (2 : ℝ)^i ≠ (3 : ℝ)^j := by
+  intro equal
+  have eqNat : (2 : ℕ)^i = (3 : ℕ)^j := by exact_mod_cast equal
+  have even : Even ((2 : ℕ)^i) := Nat.even_pow.mpr ⟨by decide, hi.ne'⟩
+  have odd : Odd ((3 : ℕ)^j) := (show Odd (3 : ℕ) by decide).pow
+  exact (Nat.not_odd_iff_even.mpr (eqNat ▸ even)) odd
+
+/-- No proper truncation of the three corrections has zero ratio error. -/
+theorem truncated_ratio_ne_zero (a A d g h : ℕ) (hd : 0 < d) (hda : d < a)
+    (hgA : g ≤ A) (hh : 0 < h) (hhA : h ≤ A)
+    (keepD keepG keepH : Bool) (proper : ¬ (keepD = true ∧ keepG = true ∧ keepH = true))
+    (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+      (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) :
+    (2 : ℝ)^a / (3 : ℝ)^A /
+      (rightCoefficient g h keepG keepH / leftCoefficient d keepD) - 1 ≠ 0 := by
+  intro zero
+  have nonneg2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have nonneg3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have positive := (truncated_ratio_error a A d g h hd hh keepD keepG keepH 0 equation
+    (fun _ => by positivity) (fun _ => by positivity) (fun _ => by positivity)).1
+  have lne : leftCoefficient d keepD ≠ 0 := by
+    intro hz
+    rw [hz, div_zero] at positive
+    exact (lt_irrefl 0) positive
+  have leading : (3 : ℝ)^A ≠ 0 := by positivity
+  have same := (div_eq_iff positive.ne').mp (sub_eq_zero.mp zero)
+  rw [one_mul, div_eq_div_iff leading lne,
+    mul_comm (rightCoefficient g h keepG keepH) ((3 : ℝ)^A)] at same
+  have leftTerm := weighted_inverse_power (base := 2) (by norm_num) hda.le
+  have rightG := weighted_inverse_power (base := 3) (by norm_num) hgA
+  have rightH := weighted_inverse_power (base := 3) (by norm_num) hhA
+  rw [mul_sub, mul_sub, mul_sub, leftTerm, rightG, rightH] at equation
+  have kept :
+      (2 : ℝ)^a - (if keepD then (2 : ℝ)^(a-d) else 0) =
+      (3 : ℝ)^A * 2 - (if keepG then (3 : ℝ)^(A-g) else 0) -
+        (if keepH then (3 : ℝ)^(A-h) else 0) := by
+    cases keepD <;> cases keepG <;> cases keepH <;>
+      simpa only [leftCoefficient, rightCoefficient, Bool.false_eq_true, if_false, if_true,
+        mul_sub, mul_one, mul_zero, sub_zero, leftTerm, rightG, rightH] using same
+  have omitted :
+      (if keepD then (0 : ℝ) else 2^(a-d)) =
+      (if keepG then (0 : ℝ) else 3^(A-g)) + (if keepH then (0 : ℝ) else 3^(A-h)) := by
+    cases keepD <;> cases keepG <;> cases keepH <;>
+      simp only [Bool.false_eq_true, if_false, if_true] at kept ⊢ <;> linarith
+  cases keepD <;> cases keepG <;> cases keepH <;>
+    simp only [Bool.false_eq_true, if_false, if_true, sub_zero, add_zero, zero_add] at kept omitted
+  · have aPos : 0 < a - 1 := by omega
+    apply two_power_ne_three_power aPos A
+    have split : (2 : ℝ)^(a - 1) * 2 = 2^a := by
+      rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ a)]
+    linarith
+  · exact two_power_ne_three_power (by omega : 0 < a - d) (A - g) omitted
+  · exact two_power_ne_three_power (by omega : 0 < a - d) (A - h) omitted
+  · exact (ne_of_gt (by positivity : 0 < (2 : ℝ)^(a-d))) omitted
+  · exact (ne_of_lt (by positivity : 0 < (3 : ℝ)^(A-g) + 3^(A-h))) omitted
+  · exact (ne_of_lt (by positivity : 0 < (3 : ℝ)^(A-g))) omitted
+  · exact (ne_of_lt (by positivity : 0 < (3 : ℝ)^(A-h))) omitted
+  · exact proper ⟨rfl, rfl, rfl⟩
+
+/-- The normalized logarithmic form of every proper truncation is nonzero. -/
+theorem truncated_log_form_ne_zero (a A d g h : ℕ) (hd : 0 < d) (hda : d < a)
+    (hgA : g ≤ A) (hh : 0 < h) (hhA : h ≤ A)
+    (keepD keepG keepH : Bool) (proper : ¬ (keepD = true ∧ keepG = true ∧ keepH = true))
+    (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+      (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) :
+    (a : ℝ) * (Real.log 2 / Real.log 3) - A -
+      Real.log (rightCoefficient g h keepG keepH / leftCoefficient d keepD) / Real.log 3 ≠ 0 := by
+  let r := rightCoefficient g h keepG keepH / leftCoefficient d keepD
+  have nonneg2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have nonneg3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have hr : 0 < r := (truncated_ratio_error a A d g h hd hh keepD keepG keepH 0 equation
+    (fun _ => by positivity) (fun _ => by positivity) (fun _ => by positivity)).1
+  have h3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  change (a : ℝ) * (Real.log 2 / Real.log 3) - A - Real.log r / Real.log 3 ≠ 0
+  intro zero
+  have hlog : Real.log ((2 : ℝ)^a / (3 : ℝ)^A / r) = 0 := by
+    rw [Real.log_div (by positivity) hr.ne', Real.log_div (by positivity) (by positivity),
+      Real.log_pow, Real.log_pow]
+    field_simp [h3] at zero
+    linarith
+  have hunit := Real.eq_one_of_pos_of_log_eq_zero (by positivity) hlog
+  exact truncated_ratio_ne_zero a A d g h hd hda hgA hh hhA keepD keepG keepH proper equation
+    (sub_eq_zero.mpr hunit)
+
 #print axioms inverse_power_le_gap
 #print axioms dominant_ratio_le_four
 #print axioms partial_ratio_error
 #print axioms partial_ratio_ne_zero
 
 #print axioms truncated_ratio_error
+#print axioms truncated_ratio_ne_zero
+#print axioms truncated_log_form_ne_zero
 
 end A272615Reduction

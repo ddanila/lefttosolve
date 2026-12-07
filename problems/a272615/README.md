@@ -231,14 +231,29 @@ from the pinned Mathlib checkout.
 [Gaps.lean](Gaps.lean) checks the correction algebra. For any choice
 of absorbed terms, it derives positivity of the correction ratio
 and the partial ratio error bound of $9e^{-G}$ from the full
-equation and the omitted-gap inequalities. It also checks that
-unequal omitted sums imply a nonzero partial form. Check this
-module with the same Lean command and its own file path.
+equation and the omitted-gap inequalities. Parity and positivity
+exclude zero error for every proper truncation.
 
-The proof still needs the explicit Matveev theorem in Lean and the
-connection from the original equation through the remaining
-continued-fraction stages to the bound used by Bounded.lean.
-A recent Lean formalization of a different bound for logarithmic forms gives
+[SmallPass.lean](SmallPass.lean) combines the ratio estimates with
+the continued-fraction certificates to prove $h\log3<55$.
+It also checks the powers of two modulo $3^7$ for all positive
+exponent differences below 700. This gives $C\le 6$ directly in
+the second pass. Together the lemmas reduce $a+1<700$ to
+$a+1<92$ for the five-term equation above.
+
+To check the combined module from the pinned Mathlib checkout,
+set `src` to the absolute path of this problem directory and run
+
+~~~sh
+build="$(mktemp -d)"
+lake env lean -j 1 -M 7000 --root="$src" -o "$build/ContinuedFraction.olean" "$src/ContinuedFraction.lean"
+lake env lean -j 1 -M 7000 --root="$src" -o "$build/Gaps.olean" "$src/Gaps.lean"
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 "$src/SmallPass.lean"
+~~~
+
+The proof still needs the explicit Matveev theorem in Lean, the
+first-pass reductions to $a+1<700$, and the connection from the
+original digit condition to the five-term equation. A recent Lean formalization of a different bound for logarithmic forms gives
 non-effective constants, which cannot supply the specific
 numerical cutoff here.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)
