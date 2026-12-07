@@ -241,6 +241,16 @@ Schinzel's large-gap theorem supplies the growing-degree step for phases whose p
 
 When `Q` and `B'` are relatively prime in `ℤ[X]`, `c≠±d`, and the pair is non-Capellian, the noncyclotomic part is irreducible at all sufficiently large exponents by Corollary 1.3. Dividing by `1−X^p` removes only cyclotomic factors. The resulting prefix is irreducible exactly when it has no cyclotomic factor at sufficiently large degrees. Hence the finite residue tests can check eventual irreducibility of the proposed choice and eventual reducibility of each smaller choice in these phases. For example, a simple zero or pole of `Q/B'` rules out both of the perfect-power exceptions in Definition 1.1. Common factors and Capellian pairs need their own checks. Even when all the phase tests apply, finite initial exceptions and whether the greedy sequence enters such a tail remain to be established. [Sawin, Shusterman and Stoll, Theorem 1.2 and Corollaries 1.3–1.4](https://arxiv.org/abs/1803.10811)
 
+A signed family has greedy tail identically 1 from the first extension. Take `P=−1+b₁X+⋯+b_dX^d` with `d≥1` and `b₁≥⋯≥b_d≥1`. For `n>d`, let `F_n` append only ones. Set `c_i=b_{i−1}−b_i` for `2≤i≤d` and `c_(d+1)=b_d−1`. Then
+
+```text
+(1−X)F_n = (b₁+1)X − 1 − Σ_(i=2)^(d+1) c_i X^i − X^(n+1).
+```
+
+For real `r<1` sufficiently close to one, `F_n(r)>0` since `F_n(1)>0`. Thus `(b₁+1)r>1+Σ c_i r^i+r^(n+1)`. The `c_i` are nonnegative, so Rouché's theorem on the circle of radius `r` gives precisely one root, counted with multiplicity, inside that circle, by comparison with the linear term. Letting `r` approach one gives one root inside the open unit disk. On the unit circle, `1+Σ c_i+1=b₁+1`. Any root of the displayed product there would require equality in the triangle inequality, so the positive constant on the right of `(b₁+1)X = 1+Σ c_i X^i+X^(n+1)` forces `X=1`. Since `F_n(1)>0`, `F_n` has no root on that circle.
+
+Now `F_n` is monic with constant term `−1`. If it had a nontrivial rational factorization, Gauss's lemma would give two monic integral factors of positive degree. At least one would have all its roots outside the closed unit disk, so its constant coefficient would have magnitude greater than one, contrary to its dividing `−1`. Thus every appended 1 gives an irreducible prefix and is automatically the smallest positive choice. This proves the claimed tail for the full signed family. Other signed seeds remain open.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
