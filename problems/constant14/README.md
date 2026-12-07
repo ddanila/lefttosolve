@@ -4,9 +4,11 @@ These proofs adapt the [landed Constant14 operator proof](https://github.com/lef
 
 The exact stock checker and prerequisites at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` accepted the following files with only `propext`, `Classical.choice` and `Quot.sound`.
 
-| Wiki item | Proof | Accepted Git blob |
-| --- | --- | --- |
-| 808870 | [Constant14.c14_le_20.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_20.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `a31e5927dafc9ac7c8b7b47985b5427777d0719d` |
-| 809383 | [Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `73d34c355c5d7e8eb41b3a5ca9d0e718b00f8299` |
-| 809092 | [Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `c0fe346a685bb0635e883594027c0659558084cc` |
-| 810131 | [Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `ddfe33ea7c4ee6fd056f5f4a5841af1332939687` |
+| Wiki item | Proof | Accepted Git blob | Earlier open proof |
+| --- | --- | --- | --- |
+| 808870 | [Constant14.c14_le_20.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_20.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `a31e5927dafc9ac7c8b7b47985b5427777d0719d` | [#196481](https://github.com/lefttosolve2/open-math-agents/pull/196481) |
+| 809383 | [Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `73d34c355c5d7e8eb41b3a5ca9d0e718b00f8299` | [#196504](https://github.com/lefttosolve2/open-math-agents/pull/196504) |
+| 809092 | [Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `c0fe346a685bb0635e883594027c0659558084cc` | [#196495](https://github.com/lefttosolve2/open-math-agents/pull/196495) |
+| 810131 | [Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `ddfe33ea7c4ee6fd056f5f4a5841af1332939687` | [#196489](https://github.com/lefttosolve2/open-math-agents/pull/196489) |
+
+The live GitHub check verified each earlier PR adds the exact target proof path. Leave those filings in place.
