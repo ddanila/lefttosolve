@@ -1759,4 +1759,217 @@ theorem pgroup_subgroup_card_cast_ne_zero {G : Type*} [Group G] [Finite G]
     exact h
   exact (hp.coprime_iff_not_dvd.mp hc) (hp.dvd_of_dvd_pow ((ZMod.natCast_eq_zero_iff _ _).mp he))
 
+universe u
+
+set_option maxHeartbeats 1700000 in
+/-- An elementary abelian coprime extension with prime projected index
+admits a comparison group of the exact bottom index, preserving every
+relative index in its subgroup interval. -/
+theorem prime_quotient_extension_interval_embedding {G : Type u} {E : Type*} {V : Type v}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module.Finite (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q) (hc : p.Coprime q) :
+    ∃ (Q : Type u) (_ : Group Q) (_ : Finite Q)
+      (W : Type v) (_ : AddCommGroup W) (_ : Module (ZMod p) W) (_ : Finite W)
+      (τ : Q →* W ≃ₗ[ZMod p] W),
+      let D := Multiplicative W ⋊[linearActionMulAut τ] Q
+      Nat.card Q = q ∧ Nat.card D = B.index ∧
+        ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+          ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  classical
+  let F := ZMod p
+  let J := B.map S.rightHom
+  let P : Sylow q G := Classical.choice inferInstance
+  let R := restrict_group_extension S P
+  let T := (P : Subgroup G).comap S.rightHom
+  let B₀ := B.subgroupOf T
+  have hp : q.Prime := Fact.out
+  have hpow : J.index = q ^ 1 := by rw [pow_one]; exact hi
+  let : Fintype V := Fintype.ofFinite V
+  have hV : Nat.card (Multiplicative V) = p ^ Module.finrank F V := by
+    change Nat.card V = _
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  have hcp : q.Coprime (Nat.card (Multiplicative V)) := by
+    rw [hV]
+    exact hc.symm.pow_right _
+  obtain ⟨s, hindex, hcoord, e, he⟩ :=
+    sylow_restricted_split_interval (a := 1) S B hpow hcp P
+  let C := B₀.map s.semidirectProductMulEquiv.symm.toMonoidHom
+  let Y := J.subgroupOf P
+  have hy : Y.index = q :=
+    (restrict_index J P (sylow_transitive J hpow P)).trans hi
+  let : Y.Normal := normal_of_pgroup_index_prime P.isPGroup' Y hy
+  let : Fintype Y := Fintype.ofFinite Y
+  have hY := pgroup_subgroup_card_cast_ne_zero P.isPGroup' hc Y
+  let ρ := linearizePrimeModuleAction p s.conjAct
+  let D := Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)
+  let c : (Multiplicative V ⋊[s.conjAct] (P : Subgroup G)) ≃* D :=
+    SemidirectProduct.congr (MulEquiv.refl _) (MulEquiv.refl _) (fun g => by
+      rw [show linearActionMulAut ρ = s.conjAct from linearActionMulAut_linearizePrimeModuleAction p _]
+      ext x
+      rfl)
+  let C' := C.map c.toMonoidHom
+  let L := splitKernelIntersection ρ C'
+  have hm (x : D) : x ∈ C' ↔ Multiplicative.ofAdd (Multiplicative.toAdd x.left) ∈ B.comap S.inl ∧
+      x.right ∈ Y := by
+    change x ∈ C.map c.toMonoidHom ↔ _
+    rw [Subgroup.map_equiv_eq_comap_symm' c C]
+    exact hcoord (c.symm x)
+  have hyC : C'.map SemidirectProduct.rightHom = Y := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ((hm x).mp hx).2
+    · intro hy'
+      refine ⟨SemidirectProduct.inr y, (hm _).mpr ⟨?_, hy'⟩, rfl⟩
+      exact (B.comap S.inl).one_mem
+  have hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L :=
+    fun y hy' => splitKernelIntersection_invariant ρ C' y (hyC.symm ▸ hy')
+  have hC : C' = splitCoordinateSubgroup Y ρ L hL :=
+    eq_splitCoordinateSubgroup_of_projection_eq Y ρ C' hyC
+      (fun y hy' => (hm _).mpr ⟨(B.comap S.inl).one_mem, hy'⟩)
+  obtain ⟨W, _, _, _, τ, f, hf, hr⟩ :=
+    prime_quotient_split_interval_embedding Y ρ hY (hy.symm ▸ hp) L hL
+  let Q := (P : Subgroup G) ⧸ Y
+  have hQ : Nat.card Q = q := Y.index_eq_card.symm.trans hy
+  let E' := Multiplicative W ⋊[linearActionMulAut τ] Q
+  have hfcard : Nat.card E' = B.index := by
+    have hc' : (splitCoordinateSubgroup Y ρ L hL).index = B.index := by
+      rw [← hC]
+      change (C.map c.toMonoidHom).index = B.index
+      exact (Subgroup.index_map_equiv C c).trans hindex
+    rw [← hc', ← Subgroup.relIndex_top_right, splitSubgroup_relIndex ρ _ ⊤ le_top,
+      splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right,
+      Subgroup.map_top_of_surjective _ SemidirectProduct.rightHom_surjective,
+      Subgroup.relIndex_top_right, hy]
+    have htop : splitKernelIntersection ρ (⊤ : Subgroup D) = ⊤ := by
+      ext x
+      simp only [mem_splitKernelIntersection, Subgroup.mem_top, Submodule.mem_top]
+    rw [htop, finrank_top]
+    have hW : Nat.card W = p ^ (Module.finrank F V - Module.finrank F L) := by
+      let : Fintype W := Fintype.ofFinite W
+      rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card, hf]
+      congr 1
+      have hh := L.finrank_quotient_add_finrank
+      dsimp [F]
+      omega
+    rw [← hW, ← hQ, Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod]
+    rfl
+  let e' : {K : Subgroup E // B ≤ K} ↪ {K : Subgroup D // splitCoordinateSubgroup Y ρ L hL ≤ K} :=
+    { toFun := fun K => ⟨(e K).val.map c.toMonoidHom, hC ▸ Subgroup.map_mono (e K).property⟩
+      inj' := by
+        intro K K' hh
+        exact e.injective (Subtype.ext (Subgroup.map_injective c.injective (congrArg Subtype.val hh))) }
+  refine ⟨Q, inferInstance, inferInstance, W, inferInstance, inferInstance, inferInstance, τ,
+    hQ, hfcard, e'.trans f, fun K => ?_⟩
+  change Nat.card (f (e' K)) = B.relIndex K.val
+  calc
+    _ = (splitCoordinateSubgroup Y ρ L hL).relIndex (e' K).val := (hr (e' K)).symm
+    _ = C'.relIndex (e' K).val := congrArg (fun D₀ : Subgroup D => D₀.relIndex (e' K).val) hC.symm
+    _ = B.relIndex K.val :=
+      (Subgroup.relIndex_map_map_of_injective C (e K).val c.injective).trans (he K)
+
+/-- The comparison applies directly to a normal elementary abelian
+layer when the index after quotienting by the layer is a different prime. -/
+theorem elementary_normal_layer_prime_quotient_embedding {G : Type u} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] [IsMulCommutative N]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hc : p.Coprime q)
+    (hN : ∀ n : N, n ^ p = 1) (hi : (H.map (QuotientGroup.mk' N)).index = q) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = H.index ∧
+      ∃ e : {K : Subgroup G // H ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = H.relIndex K.val := by
+  let : CommGroup N :=
+    { (inferInstance : Group N) with mul_comm := isMulCommutative_iff.mp inferInstance }
+  let V := Additive N
+  let : Finite V := inferInstanceAs (Finite N)
+  let m : Module (ZMod p) V := AddCommGroup.zmodModule (fun n => hN (Additive.toMul n))
+  let : Module (ZMod p) V := m
+  let mf : Module.Finite (ZMod p) V := Module.Finite.of_finite
+  let S : GroupExtension (Multiplicative V) G (G ⧸ N) :=
+    { inl := N.subtype
+      rightHom := QuotientGroup.mk' N
+      inl_injective := Subtype.coe_injective
+      range_inl_eq_ker_rightHom := (Subgroup.range_subtype N).trans (QuotientGroup.ker_mk' N).symm
+      rightHom_surjective := QuotientGroup.mk'_surjective N }
+  obtain ⟨Q, _, _, W, _, _, _, τ, _, hD, e, he⟩ :=
+    @prime_quotient_extension_interval_embedding (G ⧸ N) G V
+      inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
+      p q inferInstance inferInstance m mf S H hi hc
+  exact ⟨Multiplicative W ⋊[linearActionMulAut τ] Q, inferInstance, hD, e, he⟩
+
+/-- A prime dividing the order of an abelian minimal normal subgroup
+annihilates the entire subgroup. -/
+theorem abelian_minimal_normal_pow_eq_one {G : Type*} [Group G] [Finite G]
+    (N : Subgroup G) [N.Normal] [IsMulCommutative N]
+    (hmin : ∀ M : Subgroup G, M.Normal → M ≤ N → M = ⊥ ∨ M = N)
+    {p : ℕ} [Fact p.Prime] (hpN : p ∣ Nat.card N) (n : N) : n ^ p = 1 := by
+  let : CommGroup N :=
+    { (inferInstance : Group N) with mul_comm := isMulCommutative_iff.mp inferInstance }
+  let f : N →* N := powMonoidHom p
+  let M := f.ker.map N.subtype
+  have hm : M ≤ N := by
+    rintro x ⟨z, _, rfl⟩
+    exact z.property
+  have hn : M.Normal := by
+    constructor
+    intro x hx g
+    obtain ⟨z, hz, rfl⟩ := hx
+    let y : N := ⟨g * z.val * g⁻¹, (inferInstance : N.Normal).conj_mem z.val z.property g⟩
+    refine ⟨y, ?_, rfl⟩
+    change y ^ p = 1
+    apply Subtype.ext
+    have hz' : z.val ^ p = 1 := congrArg Subtype.val (show z ^ p = 1 from hz)
+    change (MulAut.conj g z.val) ^ p = 1
+    rw [← map_pow, hz', map_one]
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hpN
+  have hzpow : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
+  have hzM : z.val ∈ M := ⟨z, hzpow, rfl⟩
+  have hM : M = N := (hmin M hn hm).resolve_left (fun h => by
+    have hz1 : z = 1 := Subtype.ext (Subgroup.mem_bot.mp (h ▸ hzM))
+    exact (Fact.out : p.Prime).ne_one (by simpa [hz1] using hz.symm))
+  have h : n.val ∈ M := hM.symm ▸ n.property
+  obtain ⟨x, hx, he⟩ := h
+  have hnx : x = n := Subtype.ext he
+  exact hnx ▸ hx
+
+/-- The non-prime-power case with prime projected index is covered when
+the layer is a minimal normal subgroup of a solvable group. -/
+theorem solvable_minimal_layer_prime_quotient_comparison {G : Type u}
+    [Group G] [Finite G] [Group.IsSolvable G] (H N : Subgroup G) [N.Normal]
+    (hn : N ≠ ⊥)
+    (hmin : ∀ M : Subgroup G, M.Normal → M ≤ N → M = ⊥ ∨ M = N)
+    {p a q : ℕ} [Fact p.Prime] [Fact q.Prime] (hsize : Nat.card N = p ^ a)
+    (hi : (H.map (QuotientGroup.mk' N)).index = q)
+    (hpow : ∀ r b : ℕ, r.Prime → H.index ≠ r ^ b) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup D) := by
+  have hp : p.Prime := Fact.out
+  have hq : q.Prime := Fact.out
+  have hcomm : IsMulCommutative N := by
+    apply Subgroup.commutator_self_eq_bot_iff.mp
+    have hc := Group.IsSolvable.commutator_lt_of_ne_bot hn
+    exact (hmin ⁅N, N⁆ inferInstance hc.le).resolve_right (ne_of_lt hc)
+  let : IsMulCommutative N := hcomm
+  have ha : a ≠ 0 := by
+    intro he
+    rw [he, pow_zero] at hsize
+    exact hn (Subgroup.card_eq_one.mp hsize)
+  have hpN : p ∣ Nat.card N := hsize.symm ▸ dvd_pow_self p ha
+  have hc : p.Coprime q := by
+    apply hp.coprime_iff_not_dvd.mpr
+    intro hd
+    have he : p = q := ((Nat.dvd_prime hq).mp hd).resolve_left hp.ne_one
+    have hd' : H.relIndex N ∣ p ^ a := hsize ▸ Subgroup.relIndex_dvd_card (H := H) (K := N)
+    obtain ⟨b, _, hb⟩ := (Nat.dvd_prime_pow hp).mp hd'
+    have h := quotient_relIndex_mul N (show H ≤ (⊤ : Subgroup G) from le_top)
+    rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
+      Subgroup.relIndex_top_right, hi, Subgroup.relIndex_top_right, Subgroup.relIndex_top_left,
+      mul_one, hb, ← he, ← pow_succ'] at h
+    exact hpow p (b + 1) hp h.symm
+  obtain ⟨D, _, hd, e, _⟩ := elementary_normal_layer_prime_quotient_embedding H N hc
+    (abelian_minimal_normal_pow_eq_one N hmin hpN) hi
+  let : Finite D := Nat.finite_of_card_ne_zero (hd.symm ▸ H.index_ne_zero_of_finite)
+  exact ⟨D, inferInstance, hd, Nat.card_le_card_of_injective e e.injective⟩
+
 end LeftToSolve.MO242299
