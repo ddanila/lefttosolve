@@ -171,9 +171,8 @@ theorem split_coprime_comparison_of_trivial_or_nonscalar_projections
   rw [hQ, hi]
 
 /-- For two coprime prime-power factor indices, the half-marked scalar
-comparison applies if the action on each projected factor is either
-trivial or contains a nonscalar element. -/
-theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_actions
+comparison applies if each projection acts trivially or contains a nonscalar element. -/
+theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_projections
     {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
     [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
@@ -181,14 +180,10 @@ theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_actions
     (hq : q ∣ p - 1)
     (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
-    (hU : ∀ J : Subgroup U, X ≤ J →
-      (∀ g ∈ J, quotientModuleAction ρ L hL (g, 1) = 1) ∨
-      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
-        (quotientModuleAction ρ L hL (g, 1)).toLinearMap c ≠ ⊤)
-    (hT : ∀ J : Subgroup T, Z ≤ J →
-      (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
-      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
-        (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    (hf : ∀ J : Subgroup (U × T), X.prod Z ≤ J →
+      (quotientModuleAction ρ L hL).comp J.subtype = 1 ∨
+      ∃ g : J, ∀ c : ZMod p, Module.End.eigenspace
+        (quotientModuleAction ρ L hL g.val).toLinearMap c ≠ ⊤) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
     let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
     ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
@@ -205,20 +200,6 @@ theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_actions
   have hco : X.index.Coprime Z.index := by
     rw [hi, hj]
     exact hqr.pow _ _
-  have hf (J : Subgroup (U × T)) (hJ : X.prod Z ≤ J) :
-      β.comp J.subtype = 1 ∨ ∃ g : J, ∀ c : ZMod p, Module.End.eigenspace
-        (β g.val).toLinearMap c ≠ ⊤ := by
-    obtain ⟨U', T', hU', hT', rfl⟩ := coprime_product_overgroup X Z hco hJ
-    rcases hU U' hU' with htrivU | ⟨g, hg, hns⟩
-    · rcases hT T' hT' with htrivT | ⟨g, hg, hns⟩
-      · left
-        apply MonoidHom.ext
-        intro x
-        change β x.val = 1
-        have hx : x.val = (x.val.1, 1) * (1, x.val.2) := Prod.ext (mul_one _).symm (one_mul _).symm
-        rw [hx, map_mul, htrivU _ x.property.1, htrivT _ x.property.2, one_mul]
-      · exact Or.inr ⟨⟨(1, g), U'.one_mem, hg⟩, hns⟩
-    · exact Or.inr ⟨⟨(g, 1), hg, T'.one_mem⟩, hns⟩
   have hAB : Nat.card AB = q ^ (a + 1) := by
     change Nat.card (Fin (a + 1) → ZMod q) = _
     rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
@@ -271,5 +252,47 @@ theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_actions
     ((extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).comp χ)] M
   exact ⟨D, inferInstance, split_coprime_comparison_of_trivial_or_nonscalar_projections
     hc hp (X.prod Z) ρ L hL hd hf hM hcmp χ (card_subgroups_le_twice_active_of_product_character ψ hψ)⟩
+
+/-- For two coprime prime-power factor indices, the half-marked scalar
+comparison applies if the action on each projected factor is either
+trivial or contains a nonscalar element. -/
+theorem split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_actions
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q ^ (a + 1)) (hj : Z.index = r ^ b)
+    (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hU : ∀ J : Subgroup U, X ≤ J →
+      (∀ g ∈ J, quotientModuleAction ρ L hL (g, 1) = 1) ∨
+      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
+        (quotientModuleAction ρ L hL (g, 1)).toLinearMap c ≠ ⊤)
+    (hT : ∀ J : Subgroup T, Z ≤ J →
+      (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
+        (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let β := quotientModuleAction ρ L hL
+  have hco : X.index.Coprime Z.index := by
+    rw [hi, hj]
+    exact hqr.pow _ _
+  apply split_coprime_two_prime_power_comparison_of_trivial_or_nonscalar_projections
+    hc hqr X Z hi hj hq ρ L hL hd
+  intro J hJ
+  obtain ⟨U', T', hU', hT', rfl⟩ := coprime_product_overgroup X Z hco hJ
+  rcases hU U' hU' with htrivU | ⟨g, hg, hns⟩
+  · rcases hT T' hT' with htrivT | ⟨g, hg, hns⟩
+    · left
+      apply MonoidHom.ext
+      intro x
+      change β x.val = 1
+      have hx : x.val = (x.val.1, 1) * (1, x.val.2) := Prod.ext (mul_one _).symm (one_mul _).symm
+      rw [hx, map_mul, htrivU _ x.property.1, htrivT _ x.property.2, one_mul]
+    · exact Or.inr ⟨⟨(1, g), U'.one_mem, hg⟩, hns⟩
+  · exact Or.inr ⟨⟨(g, 1), hg, T'.one_mem⟩, hns⟩
 
 end LeftToSolve.MO242299
