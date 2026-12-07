@@ -71,3 +71,9 @@ scripts/capped.sh python3 problems/a376118/generate_prefix_certificate.py --elev
 ```
 
 The measured certificate covers 203 patterns. R3.H2 needs over five million, under a 30-minute checker limit. A full route still needs a way to derive or represent the witnesses with much less source and kernel work per pattern.
+
+## On-demand Lean search
+
+The Lean search now generates injective digit assignments, tries small-factor certificates, and checks the two returned primes against the input key. It verified the complete exclusion of one seven-class pattern and one eight-class pattern at 23 digits without a stored witness pair. The two closed computations took 2.23 and 6.81 seconds of kernel type checking, respectively. Checking the four prime candidates directly still took 2.58 seconds, or 2.28 seconds when their factors were supplied. The capped combined proof, including the eleven-digit certificate, took 47.70 seconds.
+
+The full checker budget allows roughly 0.36 milliseconds per pattern. The measured on-demand search and certificate replay both exceed that rate by several orders of magnitude. The verified prefix and examples are preserved while R3.H2 is parked pending a substantially different verification method.

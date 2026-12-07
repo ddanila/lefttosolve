@@ -160,12 +160,11 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**[A376118 R3.H2](problems/a376118/README.md)**. Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Formalize the canonical digit-pattern screen and look for a compact checker certificate for the upper bound. The exact numerical count and the landed lower bound agree.
+Screening the next cached reuse lead.
 
-- Offline action: The segmented certificate verifies the upper bound of four below one trillion. Use it as the timing baseline and test an on-demand certificate check on a high-class 23-digit block. Measure it against the roughly 2,800 patterns per second required by the full checker budget.
-- Offline inputs: `problems/a376118/PatternWeights.lean`, `problems/a376118/README.md`, `problems/a376118/scan_patterns.cpp`, `problems/a376118/generate_prefix_certificate.py`
-- Offline tools: `lean`
-- The exact PR search and receipt lookup were clear at 22:15 UTC. The 22:30 UTC exact path recheck found reduction blob `87c5d185a3c5` on main and no proof at the target. Refresh competition and upstream evidence before filing a complete proof.
+- Offline action: Compare the exact Alspach even-variant target for wiki item 800995 with the sibling proof before staging any Lean work. The cached adaptation of sibling item 800689 concluded the wrong hypothesis.
+- Offline inputs: `.oma/wiki-leads/reuse.json`, `.oma/wiki-leads/proofs/800689.response`, `CANDIDATES.md`
+- Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
@@ -240,6 +239,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A376118 R3.H2](problems/a376118/README.md) | Lean verifies at most four terms below one trillion and excludes two representative 23-digit patterns using on-demand primality certificates. The numerical count and the landed lower bound agree. | Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Half-time answer: no. Parked at 22:54 UTC after the on-demand experiment. Both witness search and checked replay exceed the per-pattern budget by orders of magnitude. Resume with a substantially different verification method. The 22:30 UTC path check found prerequisite blob `87c5d185a3c5` and an absent target proof. |
 | [MO 191889](problems/mo-191889/README.md) | The Gaussian and Tunnell computations narrow the H2 range. Lean checks the exact Tunnell coefficient identity. Existing R3–R5 filings retain their current owners. | Parked at 2026-12-07 22:09 UTC. The analytic necessity theorem connecting the triangle premise to the coefficient vanishing is missing from the available Lean theory. The remaining cofactors also require exclusions beyond the current filter. |
 | [A272615](problems/a272615/README.md) | Lean checks the catalogue theorem from the explicit rational Matveev estimate, including both continued-fraction passes and exact enumeration. | Started: 2026-12-07 18:34 UTC. Box ends: 2026-12-07 21:34 UTC. Half-time answer: no. The estimate itself has no checker-compatible proof identified. Parked at 2026-12-07 19:58 UTC. A new platform reduction would leave the same stronger theorem open. Resume when there is a formal effective estimate or an independent bound. |
 | [MO 242299](problems/mo-242299/MultiPrimeScalarComparison.lean) | Lean verifies prime-layer comparisons with changing primes and scalar characters, including the upper-central lift. The checked split and dependent proof retain their filing records. | Parked at 2026-12-07 14:30 UTC under the three-hour ordinary-problem rule. The remaining comparison needs a model that retains the action of an avoided central smaller-prime layer when a larger-prime character detects it. The partial results do not give a single proof of the remaining interval case. |

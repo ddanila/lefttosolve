@@ -2676,4 +2676,134 @@ theorem upper_bound_twelve_digits :
 
 end ElevenDigits
 
+section OnDemandSearch
+
+set_option Elab.async false
+
+private def trialPrimes : List ℕ := [
+  2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
+  59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131,
+  137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223,
+  227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311,
+  313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409,
+  419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503,
+  509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613,
+  617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719,
+  727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827,
+  829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941,
+  947, 953, 967, 971, 977, 983, 991, 997]
+
+/-- Remove copies of a candidate small factor. Fuel only limits the search,
+because the resulting factorization is checked again. -/
+private def peel (q : ℕ) : ℕ → ℕ → ℕ × ℕ
+  | 0, m => (0, m)
+  | fuel + 1, m =>
+    if m % q = 0 then
+      let (count, rest) := peel q fuel (m / q)
+      (count + 1, rest)
+    else (0, m)
+
+/-- Stop trial division as soon as the known part exceeds the square root. -/
+private def factorUntil (p : ℕ) : List ℕ → ℕ → List ℕ
+  | [], _ => []
+  | q :: qs, rem =>
+    if let known := (p - 1) / rem; known > p / known then []
+    else
+      let (count, rest) := peel q 80 rem
+      List.replicate count q ++ factorUntil p qs rest
+
+private def smallFactors (p : ℕ) : List ℕ :=
+  factorUntil p trialPrimes (p - 1)
+
+/-- An on-demand search oracle whose successful answers are backed by primality proofs. -/
+private def onDemandPrime (p : ℕ) : Bool :=
+  if p < 38 || p % 2 == 0 || p % 3 == 0 || p % 5 == 0 || modPower p 80 2 (p - 1) != 1 then false
+  else
+    let fs := smallFactors p
+    if fs.prod ≤ p / fs.prod then false
+    else fs.all (fun q => decide q.Prime) &&
+      ([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] : List ℕ).any
+        (fun a => primeCheck p a fs)
+
+private theorem onDemandPrime_sound {p : ℕ} (ok : onDemandPrime p = true) : p.Prime := by
+  simp only [onDemandPrime] at ok
+  split at ok
+  · contradiction
+  · split at ok
+    · contradiction
+    · simp only [Bool.and_eq_true, List.any_eq_true] at ok
+      obtain ⟨factors, a, _, checked⟩ := ok
+      exact primeCheck_sound
+        (fun q hq => decide_eq_true_eq.mp (List.all_eq_true.mp factors q hq)) checked
+
+/-- Try assignments in order and stop after the second certified prime.
+The caller rechecks the returned numbers and their digit patterns. -/
+private def seekPair (remaining : List ℕ) (used : List ℕ) (value : ℕ)
+    (first : Option ℕ) : Option ℕ × Option (ℕ × ℕ) :=
+  match remaining with
+  | [] =>
+    if onDemandPrime value then
+      match first with
+      | none => (some value, none)
+      | some q => (first, some (q, value))
+    else (first, none)
+  | w :: tail =>
+    let digits := if used.isEmpty then [1, 3, 7, 9] else List.range 10
+    digits.foldl (fun (previous, answer) d =>
+      if answer.isSome || used.contains d then (previous, answer)
+      else seekPair tail (d :: used) (value + d * w) previous) (first, none)
+
+private def checkAssignmentSearch (half : List ℕ) : Bool :=
+  let full := oddMirror half
+  let key := firstOccurrences full
+  let classes := (List.range half.length).filter fun i => half.getD i 0 == i
+  match (seekPair (classes.map (weight full)) [] 0 none).2 with
+  | none => false
+  | some (q, r) =>
+    onDemandPrime q && onDemandPrime r && decide (primePairKey key (q, r))
+
+private theorem checkAssignmentSearch_excludes {p : ℕ} {half : List ℕ}
+    (key : firstOccurrences (Nat.digits 10 p) =
+      firstOccurrences (oddMirror half)) (ok : checkAssignmentSearch half = true) :
+    ¬ IsTerm p := by
+  simp only [checkAssignmentSearch] at ok
+  split at ok
+  · contradiction
+  · simp only [Bool.and_eq_true, decide_eq_true_eq] at ok
+    obtain ⟨⟨hq, hr⟩, distinct, qkey, rkey⟩ := ok
+    exact not_isTerm_of_two_primes (onDemandPrime_sound hq) (onDemandPrime_sound hr)
+      distinct ((samePattern_iff_firstOccurrences _ _).mpr (key.trans qkey))
+      ((samePattern_iff_firstOccurrences _ _).mpr (key.trans rkey))
+
+#print axioms checkAssignmentSearch_excludes
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem sevenClassExampleChecked :
+    checkAssignmentSearch [0, 1, 2, 3, 4, 5, 6, 2, 4, 1, 5, 0] = true := by
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem eightClassExampleChecked :
+    checkAssignmentSearch [0, 1, 2, 3, 4, 5, 6, 7, 1, 0, 1, 2] = true := by
+  decide +kernel
+
+/-- All realizations of this seven-class 23-digit pattern are excluded. -/
+theorem excludes_seven_class_example {p : ℕ}
+    (h : firstOccurrences (Nat.digits 10 p) =
+      firstOccurrences (oddMirror [0, 1, 2, 3, 4, 5, 6, 2, 4, 1, 5, 0])) : ¬ IsTerm p :=
+  checkAssignmentSearch_excludes h sevenClassExampleChecked
+
+/-- All realizations of this eight-class 23-digit pattern are excluded. -/
+theorem excludes_eight_class_example {p : ℕ}
+    (h : firstOccurrences (Nat.digits 10 p) =
+      firstOccurrences (oddMirror [0, 1, 2, 3, 4, 5, 6, 7, 1, 0, 1, 2])) : ¬ IsTerm p :=
+  checkAssignmentSearch_excludes h eightClassExampleChecked
+
+#print axioms excludes_seven_class_example
+#print axioms excludes_eight_class_example
+
+end OnDemandSearch
+
 end LTS.A376118
