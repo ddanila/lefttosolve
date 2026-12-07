@@ -592,6 +592,23 @@ class Unfiled(unittest.TestCase):
         with patch.object(status, 'read_watcher', return_value=({'phase': 'waiting_for_statement'}, True)):
             self.assertEqual(status.staged_actions(text), [])
 
+    def test_staged_uncertain_write_waits_for_latest_deadline_then_reconciles(self):
+        text = ('## Waiting on the platform\n\nStaged submissions whose watchers file them at the merge.\n'
+                '| A5 | [Accepted locally](proofs/oeis-a5.lean) | Next check at 2026-12-02 14:20 UTC |\n')
+        info = dict(phase='submitting', branch='oma/a5', head='abc',
+                    next_retry_utc=(NOON + dt.timedelta(minutes=10)).isoformat())
+        github_retry = NOON + dt.timedelta(minutes=30)
+        with patch.object(status, 'read_watcher', return_value=(info, False)):
+            immediate, deferred = status.separate_deferred(
+                status.staged_actions(text, at=NOON, github_retry=github_retry))
+            self.assertEqual(immediate, [])
+            self.assertIn('14:30:00 UTC', deferred[0])
+            self.assertIn('oma/a5 at abc', deferred[0])
+            self.assertIn('14:20:00 UTC', status.staged_actions(text, at=NOON)[0])
+            self.assertEqual(status.staged_actions(text, at=github_retry, github_retry=github_retry), [
+                'STAGED oeis-a5: reconcile the recorded fork branch with upstream before restarting (oma/a5 at abc)',
+            ])
+
     def test_only_a_live_watcher_holding_the_lock_is_described_as_running(self):
         with TemporaryDirectory() as tmp, patch.object(status, 'ROOT', Path(tmp)):
             path = Path(tmp)/'proofs'/'sample.lean'

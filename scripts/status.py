@@ -531,15 +531,8 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                     if info.get('branch') and info.get('head'):
                         detail += f'. Recorded branch {info["branch"]} at {info["head"]}'
-                    try:
-                        watcher_retry = dt.datetime.fromisoformat(info.get('next_retry_utc', ''))
-                    except (TypeError, ValueError):
-                        watcher_retry = None
-                    if watcher_retry and watcher_retry.tzinfo:
-                        retry_at = max(retry_at or at, watcher_retry.astimezone(dt.timezone.utc))
-                    if github_retry:
-                        retry_at = max(retry_at or at, github_retry)
-                    if retry_at and at < retry_at:
+                    retry_at = watcher_retry_time(info, at, retry_at, github_retry)
+                    if at < retry_at:
                         label = 'FILING DEFERRED'
                         precision = 'seconds' if retry_at.second or retry_at.microsecond else 'minutes'
                         timestamp = retry_at.isoformat(sep=' ', timespec=precision).removesuffix('+00:00')
@@ -596,22 +589,46 @@ def unboxed_actions(text, work, hours=3):
     return actions
 
 
-def staged_actions(text, pending_paths=()):
+def watcher_retry_time(info, at, *deadlines):
+    """Combine the saved watcher deadline with applicable plan and service deadlines."""
+    deadlines = [deadline for deadline in deadlines if deadline is not None]
+    try:
+        retry = dt.datetime.fromisoformat(info.get('next_retry_utc', ''))
+    except (TypeError, ValueError):
+        retry = None
+    if retry and retry.tzinfo:
+        deadlines.append(retry.astimezone(dt.timezone.utc))
+    return max([at, *deadlines])
+
+
+def staged_actions(text, pending_paths=(), *, at=None, github_retry=None):
     """Report staged files whose prerequisite watcher needs attention."""
+    at = at or dt.datetime.now(dt.timezone.utc)
     staged = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[2]
     actions = []
-    for path in re.findall(r'\]\(((?:proofs|reductions)/[\w.-]+\.lean)\)', staged):
+    entries = ((row, path) for row in staged.splitlines()
+               for path in re.findall(r'\]\(((?:proofs|reductions)/[\w.-]+\.lean)\)', row))
+    for row, path in entries:
         if path in pending_paths:
             continue
         name = Path(path).stem
         info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
         phase, url = info.get('phase'), info.get('url')
+        if running and not (url and phase == 'proof_submitted'):
+            continue
         if url and phase == 'proof_submitted':
-            actions.append(f'STAGED {name}: verify the recorded PR {url} and update PLAN.md')
-        elif not running and phase in UNCERTAIN:
-            actions.append(f'STAGED {name}: reconcile the recorded fork branch with upstream before restarting')
-        elif not running:
-            actions.append(f'STAGED {name}: verify the prerequisite and restore its filing watcher')
+            detail = f'verify the recorded PR {url} and update PLAN.md'
+        elif phase in UNCERTAIN:
+            detail = 'reconcile the recorded fork branch with upstream before restarting'
+            if info.get('branch') and info.get('head'):
+                detail += f' ({info["branch"]} at {info["head"]})'
+        else:
+            detail = 'verify the prerequisite and restore its filing watcher'
+        retry_at = watcher_retry_time(info, at, filing_check_time(row), github_retry)
+        if retry_at > at:
+            actions.append(f'FILING DEFERRED STAGED {name}: at {retry_at:%Y-%m-%d %H:%M:%S} UTC, {detail}')
+        else:
+            actions.append(f'STAGED {name}: {detail}')
     return actions
 
 
@@ -634,11 +651,11 @@ def plan_actions(at):
                 site.append(f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
                             f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
                             f'site_submit.py --verify-attempt {attempt} SUBMISSION')
+    github_retry = dt.datetime.fromtimestamp(throttle_deadline(SCAN_COOLDOWN), dt.timezone.utc)
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at,
                                    receipt_retry=site_receipt_cooldown(),
-                                   github_retry=dt.datetime.fromtimestamp(throttle_deadline(SCAN_COOLDOWN),
-                                                                           dt.timezone.utc))
-            + staged_actions(text, pending_paths)
+                                   github_retry=github_retry)
+            + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 
 
