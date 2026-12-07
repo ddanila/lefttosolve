@@ -25926,7 +25926,7 @@ Multiplication by \(z\) permutes each complete period, since
 \(\gcd(j,m)\) divides \(b\). Thus only the constant term remains.
 Exact coefficient enumeration checked the identity through \(m=256\).
 
-Now let \(A\) be an abelian subgroup of a matrix group at
+Now let \(A\) be an abelian subgroup of a matrix 2-group at
 precision \(2^P\). Assume a cover by \(r\) shifted norm tests
 \(N_m(s_c x)=0\), and suppose \(A\) centralizes the shifts \(s_c\).
 For \(P\ge e\), consider the finite abelian image \(Q\) of
