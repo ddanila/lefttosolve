@@ -25753,3 +25753,51 @@ even with four shifts and two commuting generators. Any
 derived-length argument using the test must control the
 action on the missing directions without bounding their
 dimension by the number of shifts alone.
+
+### Passing actions can fix a mixed obstruction of unbounded dimension
+
+The mixed displacement gives an action on the missing directions
+without a rank bound. Use the descending lattice test, and let
+\(S\) be a set of \(j\) indices. For \(x\in L_{j-1}\), put
+\[
+  \omega_S(x)=\overline{\left(\prod_{i\in S}A_i\right)x/2^{j-1}} .
+\]
+For \(P\ge j+1\) this map is well defined. It is equivariant for
+integral actions that commute with every square in the family.
+Its kernel is the extra divisibility test for this subset. The
+combined map over subsets of size \(j\) has kernel \(L_j\).
+
+Let \(R\) be any passing element that commutes with the squares,
+and suppose \(R^2=\prod_{i\in E}T_i^2\) for some \(E\subseteq S\).
+Then \(\bar R\) fixes the image of \(\omega_S\) pointwise.
+To see this, write \(A_S=\prod_{i\in S}A_i\). If \(|E|\) is
+even, \(R^2 A_S=A_S\), since \(T_i^2 A_i=-A_i\).
+The norm \((1+R)(1+R^2)\) therefore shows that
+\((1+R)(A_Sx/2^{j-1})=0\) modulo two, after canceling the extra
+factor of two. If \(|E|\) is odd, choose \(i\in E\).
+On \(A_{S\setminus\{i\}}\), the other \(|E|-1\) squares
+supply an even number of minus signs, giving
+\[
+ (R^2-1)A_{S\setminus\{i\}}=A_S .
+\]
+The norm now yields
+\((1+R)A_S=-2(1+R)A_{S\setminus\{i\}}\). The earlier
+divisibility tests ensure that
+\(A_{S\setminus\{i\}}x\) is divisible by \(2^{j-1}\).
+Hence the displayed equality again gives
+\((1+\bar R)\omega_S(x)=0\).
+
+For two commuting passing generators, this shows that both
+generators fix the binary common-kernel quotient by the
+simultaneously liftable subspace. Indeed that quotient embeds
+in the displacement target modulo the image of
+\(\bar A_1\bar A_2\), by the two-element obstruction formula.
+In the nine-dimensional example, the displacement target
+itself is fixed on the nonzero obstruction image by every
+passing element. Exact enumeration verified this on all
+32,768 common-kernel representatives modulo four. Direct
+sums keep the same trivial action on the obstruction while
+its dimension increases. For more general covers this
+argument applies component by component. The missing step
+is to control a component when passing elements with squares
+in its corresponding square subgroup are too sparse.
