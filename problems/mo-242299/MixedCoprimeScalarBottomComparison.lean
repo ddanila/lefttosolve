@@ -236,4 +236,80 @@ theorem split_coprime_mixed_prime_power_comparison_of_proper_scalar_preimage
     exact split_coprime_two_prime_power_comparison_of_proper_scalar_preimage
       hc hqr X Z hi hj hq ρ L hL hd hh hX hs
 
+/-- A prime first index suffices when the second prime is absent from
+the coefficient field's units, with arbitrary factor actions. -/
+theorem split_coprime_prime_first_index_comparison_of_second_prime_not_dvd_units
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r ^ b)
+    (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hr : ¬ r ∣ p - 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  apply split_coprime_prime_power_comparison_of_cheap_second_fibers hc hqr X Z hi hj hq ρ L hL hd
+  intro J hJ
+  exact split_coprime_second_factor_fiber_bound_or_nonscalar_of_prime_power_index
+    hc X Z J hJ.le hj hr ρ L hL ((by decide : 0 < 5).trans_le hd)
+
+/-- The proper first-factor scalar preimage comparison for a prime first index. -/
+theorem split_coprime_prime_first_index_comparison_of_proper_scalar_preimage
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r ^ b)
+    (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hX : X ≤ (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)))
+    (hs : (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)) ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  by_cases hr : r ∣ p - 1
+  · cases b with
+    | zero =>
+      apply split_coprime_prime_power_comparison_of_cheap_second_fibers hc hqr X Z hi hj hq ρ L hL hd
+      intro J hJ
+      have hZ : Z = ⊤ := Subgroup.index_eq_one.mp (hj.trans (pow_zero r))
+      exact (hJ.not_ge (le_top.trans hZ.ge)).elim
+    | succ b =>
+      exact split_coprime_two_prime_power_comparison_of_two_scalar_units (a := 0)
+        hc hqr X Z (hi.trans (pow_one q).symm) hj hq ρ L hL hd hX hs hr
+  · exact split_coprime_prime_first_index_comparison_of_second_prime_not_dvd_units
+      hc hqr X Z hi hj hq ρ L hL hd hr
+
+/-- The proper first-factor scalar preimage comparison for every
+positive first exponent and arbitrary second prime-power index. -/
+theorem split_coprime_mixed_positive_prime_power_comparison_of_proper_scalar_preimage
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q ^ (a + 1)) (hj : Z.index = r ^ b)
+    (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hX : X ≤ (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)))
+    (hs : (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)) ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  cases a with
+  | zero =>
+    exact split_coprime_prime_first_index_comparison_of_proper_scalar_preimage
+      hc hqr X Z (hi.trans (pow_one q)) hj hq ρ L hL hd hX hs
+  | succ a =>
+    exact split_coprime_mixed_prime_power_comparison_of_proper_scalar_preimage
+      hc hqr X Z hi hj hq ρ L hL hd hX hs
+
 end LeftToSolve.MO242299

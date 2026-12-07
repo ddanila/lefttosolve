@@ -223,9 +223,9 @@ theorem split_coprime_product_fiber_le_of_trivial_second_action
 
 set_option maxHeartbeats 1500000 in
 /-- A prime-index factor with a scalar of order q combines with a second
-factor when each strict overgroup of its bottom acts trivially or contains
-a nonscalar element. -/
-theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_action
+factor when each strict second overgroup has a cheap unchanged-first
+fiber or contains a nonscalar element. -/
+theorem split_coprime_prime_power_comparison_of_cheap_second_fibers
     {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
     [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
@@ -233,7 +233,11 @@ theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_acti
     (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hn : ∀ J : Subgroup T, Z < J →
-      (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+      (let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+       let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+       Nat.card {K : {K : Subgroup E // B ≤ K} //
+         K.val.map SemidirectProduct.rightHom = X.prod J} ≤
+           Nat.card (Submodule (ZMod p) (V ⧸ L))) ∨
       ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
         (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
@@ -270,9 +274,8 @@ theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_acti
     rcases eq_or_lt_of_le J.property with h | h
     · rw [← h]
       exact Nat.add_le_add hC hR
-    · rcases hn J.val h with htriv | ⟨g, hg, hns⟩
-      · exact Nat.add_le_add (split_coprime_product_fiber_le_of_trivial_second_action hc
-          X Z J.val ρ L hL htriv)
+    · rcases hn J.val h with hφ | ⟨g, hg, hns⟩
+      · exact Nat.add_le_add hφ
           (coprime_projection_fiber_le_codimension_weights hc Y ρ L (fun k _ => hL k) _)
       · have half (A : Subgroup U) : 2 * φ (A.prod J.val) ≤ R := by
           let P := A.prod J.val
@@ -368,6 +371,30 @@ theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_acti
       omega
     exact hsource.trans ((Nat.mul_le_mul_left _ hcount).trans
       (hprod.le.trans ((Nat.add_le_add_left (Nat.mul_le_mul_left _ hmark) _).trans hm)))
+
+set_option maxHeartbeats 1500000 in
+/-- A prime-index factor with a scalar of order q combines with a second
+factor when each strict overgroup of its bottom acts trivially or contains
+a nonscalar element. -/
+theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_action
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r ^ b) (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hn : ∀ J : Subgroup T, Z < J →
+      (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
+        (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  apply split_coprime_prime_power_comparison_of_cheap_second_fibers hc hqr X Z hi hj hq ρ L hL hd
+  intro J hJ
+  exact (hn J hJ).imp_left
+    (split_coprime_product_fiber_le_of_trivial_second_action hc X Z J ρ L hL)
 
 set_option maxHeartbeats 1500000 in
 /-- Two fibers containing a nonscalar element in the second factor can
