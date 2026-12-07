@@ -6,7 +6,7 @@ open Module
 
 namespace LeftToSolve.MO242299
 
-private theorem top_card_cast_ne_zero_of_coprime {G : Type*} [Group G]
+theorem top_card_cast_ne_zero_of_coprime {G : Type*} [Group G]
     {p : ℕ} [Fact p.Prime] [Fintype (⊤ : Subgroup G)]
     (hc : p.Coprime (Nat.card G)) : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0 := by
   intro hz
@@ -400,40 +400,25 @@ theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
   exact hs.trans ((Nat.mul_le_mul_left _ hsum).trans
     (card_fixed_submodules_mul_irreducible_weight_le hdim hm hsize))
 
-/-- If every relevant moving space has dimension at most three and
-the projected group order is coprime to the field-unit order, all
-fibers fit in the central model when the coefficient quotient is large. -/
-theorem split_coprime_comparison_of_small_moving_spaces
-    {G V T : Type*} [Group G] [Finite G] [Group T] [Finite T]
-    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+/-- A saturated moving space of rank at most three fits the central model
+when the coefficient quotient has dimension at least nine. -/
+theorem split_coprime_projection_fiber_le_of_small_moving_space
+    {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
-    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (Y J : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L)
     (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
-    (hsmall : ∀ J : Subgroup G, Y ≤ J →
+    (hsmall :
       let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
       Module.finrank (ZMod p)
-        (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ≤ 3)
-    (hi : Y.index = Nat.card T)
-    (he : Nat.card {J : Subgroup G // Y ≤ J} ≤ Nat.card (Subgroup T)) :
+        (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ≤ 3) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
-    let D := Multiplicative (V ⧸ L) × T
-    Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  dsimp only
   let F := ZMod p
-  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-  let B := splitCoordinateSubgroup Y ρ L hL
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  apply split_total_comparison_of_uniform_projection_bounds Y ρ L hL hi he
-  intro J
-  change Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤ _
-  by_cases hYJ : Y ≤ J
-  swap
-  · have hempty : IsEmpty {K : {K : Subgroup E // B ≤ K} //
-        K.val.map SemidirectProduct.rightHom = J} := ⟨fun K =>
-      hYJ (K.property ▸ (splitIntervalCoordinates Y ρ L hL K.val).property.1)⟩
-    rw [Finite.card_eq_zero_iff.mpr hempty]
-    exact Nat.zero_le _
   let M := invariantSpan (ρ.comp J.subtype) L
   let τ := saturatedProjectionAction ρ L J
   let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
@@ -469,7 +454,42 @@ theorem split_coprime_comparison_of_small_moving_spaces
     rw [finrank_bot, Nat.sub_zero] at hn
     exact split_coprime_projection_fiber_le_of_irreducible_moving_space hc Y J ρ L hL
       (by omega : 2 ≤ Module.finrank F W) (Or.inr hd)
-      (fun D hDW hD => small_moving_invariant_submodule_eq_bot_or_top hc' hu' τ (hsmall J hYJ) D hDW hD)
+      (fun D hDW hD => small_moving_invariant_submodule_eq_bot_or_top hc' hu' τ hsmall D hDW hD)
+
+/-- If every relevant moving space has dimension at most three and
+the projected group order is coprime to the field-unit order, all
+fibers fit in the central model when the coefficient quotient is large. -/
+theorem split_coprime_comparison_of_small_moving_spaces
+    {G V T : Type*} [Group G] [Finite G] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L)
+    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hsmall : ∀ J : Subgroup G, Y ≤ J →
+      let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+      Module.finrank (ZMod p)
+        (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ≤ 3)
+    (hi : Y.index = Nat.card T)
+    (he : Nat.card {J : Subgroup G // Y ≤ J} ≤ Nat.card (Subgroup T)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × T
+    Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  apply split_total_comparison_of_uniform_projection_bounds Y ρ L hL hi he
+  intro J
+  change Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤ _
+  by_cases hYJ : Y ≤ J
+  swap
+  · have hempty : IsEmpty {K : {K : Subgroup E // B ≤ K} //
+        K.val.map SemidirectProduct.rightHom = J} := ⟨fun K =>
+      hYJ (K.property ▸ (splitIntervalCoordinates Y ρ L hL K.val).property.1)⟩
+    rw [Finite.card_eq_zero_iff.mpr hempty]
+    exact Nat.zero_le _
+  exact split_coprime_projection_fiber_le_of_small_moving_space hc hu Y J ρ L hL hd (hsmall J hYJ)
 
 /-- A mixed prime-power projected product has a central comparison
 in the small-moving-space range for orders without scalar characters. -/
