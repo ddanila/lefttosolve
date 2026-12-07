@@ -11899,4 +11899,142 @@ theorem coprime_prime_power_total_comparison_three_of_one_dimensional_blocks_of_
       P.isPGroup' hc Y ρ L hLg hy hd hm hq₃
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
+/-- The block-diagonal plane and line account for the full binary Sylow order. -/
+theorem factorization_card_linearAut_three_eq_plane_mul_line_at_two {p : ℕ} [Fact p.Prime]
+    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V]
+    (hpodd : Odd p) (hd : Module.finrank (ZMod p) V = 3) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization 2 =
+      (Nat.card ((ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p)) *
+        Nat.card ((ZMod p) ≃ₗ[ZMod p] (ZMod p))).factorization 2 := by
+  let F := ZMod p
+  let U := F × F
+  let : Finite (U ≃ₗ[F] U) := Finite.of_injective (fun a : U ≃ₗ[F] U => (a : U → U)) DFunLike.coe_injective
+  let : Finite (F ≃ₗ[F] F) := Finite.of_injective (fun a : F ≃ₗ[F] F => (a : F → F)) DFunLike.coe_injective
+  have hU : Module.finrank F U = 2 := by simp [U, Module.finrank_prod]
+  have hV : Nat.card (V ≃ₗ[F] V) = (p ^ 3 - 1) * ((p ^ 3 - p) * (p ^ 3 - p ^ 2)) := by
+    rw [card_prime_linearAut, hd, Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_succ,
+      Fin.prod_univ_zero, mul_one]
+    change (p ^ 3 - p ^ 0) * ((p ^ 3 - p ^ 1) * (p ^ 3 - p ^ 2)) = _
+    simp only [pow_zero, pow_one]
+  have h₂ : Nat.card (U ≃ₗ[F] U) = (p ^ 2 - 1) * (p ^ 2 - p) := by
+    rw [card_prime_linearAut, hU, Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one]
+    change (p ^ 2 - p ^ 0) * (p ^ 2 - p ^ 1) = _
+    simp only [pow_zero, pow_one]
+  have h₁ : Nat.card (F ≃ₗ[F] F) = p - 1 := by
+    rw [card_prime_linearAut, Module.finrank_self, Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one]
+    change p ^ 1 - p ^ 0 = _
+    simp only [pow_zero, pow_one]
+  have h₃ : p ^ 3 - 1 = (p - 1) * (p ^ 2 + p + 1) := by
+    rw [Nat.mul_sub_right_distrib, one_mul]
+    have h : p * (p ^ 2 + p + 1) = p ^ 3 + p ^ 2 + p := by ring
+    rw [h]
+    omega
+  have h₃₁ : p ^ 3 - p = p * (p ^ 2 - 1) := by rw [Nat.mul_sub_left_distrib, mul_one, ← pow_succ']
+  have h₃₂ : p ^ 3 - p ^ 2 = p ^ 2 * (p - 1) := by rw [Nat.mul_sub_left_distrib, mul_one, ← pow_succ]
+  have h₂₁ : p ^ 2 - p = p * (p - 1) := by rw [Nat.mul_sub_left_distrib, mul_one, pow_two]
+  have hcard : Nat.card (V ≃ₗ[F] V) =
+      (Nat.card (U ≃ₗ[F] U) * Nat.card (F ≃ₗ[F] F)) * (p ^ 2 * (p ^ 2 + p + 1)) := by
+    rw [hV, h₂, h₁, h₃, h₃₁, h₃₂, h₂₁]
+    ring
+  have hodd : Odd (p ^ 2 * (p ^ 2 + p + 1)) :=
+    hpodd.pow.mul ((hpodd.pow.add_odd hpodd).add_odd odd_one)
+  have hnd : ¬ 2 ∣ p ^ 2 * (p ^ 2 + p + 1) := by
+    rcases hodd with ⟨k, hk⟩
+    omega
+  change (Nat.card (V ≃ₗ[F] V)).factorization 2 =
+    (Nat.card (U ≃ₗ[F] U) * Nat.card (F ≃ₗ[F] F)).factorization 2
+  rw [hcard, Nat.factorization_mul (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
+    (by have := (Fact.out : p.Prime).one_lt; positivity), Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd hnd,
+    add_zero]
+
+/-- A binary action on a three-space in odd characteristic admits an invariant plane
+and an invariant complementary line. -/
+theorem exists_plane_line_decomposition_of_three_dimensional_binary_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime]
+    [Module (ZMod p) V] (hG : IsPGroup 2 G) (hpodd : Odd p)
+    (hd : Module.finrank (ZMod p) V = 3) (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    let U := F × F
+    ∃ (e : V ≃ₗ[F] (U × F)) (σ : G →* U ≃ₗ[F] U) (τ : G →* F ≃ₗ[F] F),
+      ∀ g v, e (ρ g v) = (σ g (e v).1, τ g (e v).2) := by
+  let F := ZMod p
+  let U := F × F
+  let A := V ≃ₗ[F] V
+  let H := (U ≃ₗ[F] U) × (F ≃ₗ[F] F)
+  have he : Module.finrank F (U × F) = 3 := by simp [U, Module.finrank_prod]
+  let e : V ≃ₗ[F] (U × F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
+  let f : H →* A :=
+    { toFun := fun u => (e.trans (u.1.prodCongr u.2)).trans e.symm
+      map_one' := by
+        ext v
+        change e.symm (e v) = v
+        exact e.symm_apply_apply v
+      map_mul' := by
+        intro u w
+        ext v
+        change e.symm (u.1 (w.1 (e v).1), u.2 (w.2 (e v).2)) =
+          e.symm (u.1 (e (e.symm (w.1 (e v).1, w.2 (e v).2))).1,
+            u.2 (e (e.symm (w.1 (e v).1, w.2 (e v).2))).2)
+        rw [e.apply_symm_apply] }
+  have hf : Function.Injective f := by
+    intro x y heq
+    have hh (u : U) (v : F) : (x.1 u, x.2 v) = (y.1 u, y.2 v) := by
+      have hv := e.symm.injective (DFunLike.congr_fun heq (e.symm (u, v)))
+      change (x.1 (e (e.symm (u, v))).1, x.2 (e (e.symm (u, v))).2) =
+        (y.1 (e (e.symm (u, v))).1, y.2 (e (e.symm (u, v))).2) at hv
+      simpa only [e.apply_symm_apply] using hv
+    exact Prod.ext (LinearEquiv.ext fun u => congrArg Prod.fst (hh u 0))
+      (LinearEquiv.ext fun v => congrArg Prod.snd (hh 0 v))
+  let : Finite A := Finite.of_injective (fun a : A => (a : V → V)) DFunLike.coe_injective
+  let : Finite (U ≃ₗ[F] U) := Finite.of_injective (fun a : U ≃ₗ[F] U => (a : U → U)) DFunLike.coe_injective
+  let : Finite (F ≃ₗ[F] F) := Finite.of_injective (fun a : F ≃ₗ[F] F => (a : F → F)) DFunLike.coe_injective
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let P : Sylow 2 H := Classical.choice inferInstance
+  let M := (P : Subgroup H).map f
+  let eP := (P : Subgroup H).equivMapOfInjective f hf
+  have hM : Nat.card M = 2 ^ (Nat.card A).factorization 2 := by
+    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity,
+      factorization_card_linearAut_three_eq_plane_mul_line_at_two hpodd hd]
+    rw [show Nat.card H = Nat.card (U ≃ₗ[F] U) * Nat.card (F ≃ₗ[F] F) from Nat.card_prod _ _]
+  let S := Sylow.ofCard M hM
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
+  obtain ⟨c, hconj⟩ := MulAction.exists_smul_eq A T S
+  let t : G →* M := ((MulAut.conj c).toMonoidHom.comp ρ).codRestrict M (fun g => by
+    have hg : (MulAut.conj c) (ρ g) ∈ ((c • T : Sylow 2 A) : Subgroup A) := by
+      rw [Sylow.coe_subgroup_smul]
+      exact Subgroup.smul_mem_pointwise_smul_iff.mpr (hT ⟨g, rfl⟩)
+    rw [hconj] at hg
+    exact hg)
+  let χ := (P : Subgroup H).subtype.comp (eP.symm.toMonoidHom.comp t)
+  refine ⟨c.trans e, (MonoidHom.fst _ _).comp χ, (MonoidHom.snd _ _).comp χ, fun g v => ?_⟩
+  have hh : f (χ g) = (MulAut.conj c) (ρ g) :=
+    congrArg Subtype.val (eP.apply_symm_apply (t g))
+  have hv := DFunLike.congr_fun hh (c v)
+  change e.symm ((χ g).1 (e (c v)).1, (χ g).2 (e (c v)).2) = c (ρ g (c.symm (c v))) at hv
+  rw [c.symm_apply_apply] at hv
+  change e (c (ρ g v)) = ((χ g).1 (e (c v)).1, (χ g).2 (e (c v)).2)
+  simpa only [e.apply_symm_apply] using (congrArg e hv).symm
+
+/-- At order one the degree-three cyclotomic factor contributes exactly one
+extra factor of three to the scalar diagonal order. -/
+theorem factorization_three_cyclotomic_at_three {p : ℕ} (hm : orderOf (p : ZMod 3) = 1) :
+    (p ^ 2 + p + 1).factorization 3 = 1 := by
+  have hp : (p : ZMod 3) = 1 := orderOf_eq_one_iff.mp hm
+  have hmod : p % 3 = 1 := by
+    have h := congrArg ZMod.val hp
+    simpa only [ZMod.val_natCast, ZMod.val_one, Nat.reduceMod] using h
+  let k := p / 3
+  have hk : p = 3 * k + 1 := by
+    have h := Nat.mod_add_div p 3
+    rw [hmod] at h
+    omega
+  have he : p ^ 2 + p + 1 = 3 * (3 * (k ^ 2 + k) + 1) := by
+    rw [hk]
+    ring
+  have hn : ¬ 3 ∣ 3 * (k ^ 2 + k) + 1 := by omega
+  rw [he, Nat.factorization_mul (by decide) (by positivity), Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd hn, add_zero, Nat.prime_three.factorization_self]
+
 end LeftToSolve.MO242299
