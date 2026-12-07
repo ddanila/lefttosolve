@@ -145,7 +145,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the greedy selection step for A284145 R1.H3.
 
-- Offline action: For A284145 R1.H3, use the fixed-diagonal blocker bound in CANDIDATES.md. At the unblocked cells, compare the least unused admissible multiple of p with the nonmultiples chosen by the greedy rule. MO 374016 R1.H2 has earlier exact receipt #57919.
+- Offline action: For A284145 R1.H3, use the fixed-diagonal blocker bound in CANDIDATES.md. The first-unused-multiple argument bounds the values at unblocked cells by O_p(N log N). Investigate whether a fixed diagonal can have linearly many entries of this size. MO 374016 R1.H2 has earlier exact receipt #57919.
 - Offline inputs: `CANDIDATES.md`, `.oma/wiki-leads/screen-1610/oeis-a284145.lean`
 - Offline tools: `python3`
 
