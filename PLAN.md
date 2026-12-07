@@ -159,10 +159,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening a cached Erdős 101 reuse lead before starting the next proof box.
+Screening the cached Erdős 1052 reuse leaf 822116 before starting the next proof box.
 
-- Offline action: Check the Erdős 101 pair-counting leaf 817206 from the cached adapted proof against the exact upstream snapshot. When GitHub reads resume, check the exact filing competition before sending.
-- Offline inputs: `.oma/erdos101-817206/adapted`, `CANDIDATES.md`
+- Offline action: Finish the stock Lean check of the Erdős 1052 reuse leaf 822116. The prerequisite chain matches pinned main `c959b787d1` and exact site receipts were clear at 20:00 UTC. Check exact GitHub competition after the shared deadline if the checker accepts.
+- Offline inputs: `.oma/reuse-822116/adapted`, `CANDIDATES.md`
 - Offline tools: `lean`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

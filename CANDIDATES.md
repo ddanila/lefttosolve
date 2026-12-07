@@ -307,6 +307,10 @@ An exact parity-word count starts with the 226 allowed residues modulo 4096, ret
 
 The complete arithmetic proof uses the explicit Matveev estimate, two continued-fraction reductions and exact enumeration. Lean checks the exact catalogue theorem from `RationalMatveevEstimate`, including the height bounds and the finite checks. The remaining estimate has no checker-compatible proof identified. The project is parked under its original 18:34 UTC start. A standalone reduction would add the stronger estimate as an unresolved step. [Proof and reproducible certificate](problems/a272615/README.md)
 
+### Erdős 1052 reuse leaf 822116
+
+At 20:00 UTC the exact site path `proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean` had no pending receipt. Pinned upstream `c959b787d19bb19a7c8dffcde13c7eac129e5d68` has prerequisite blob `51faf915b994cb26b8bcb2b87f4986d3b3586ad4` and no proof at that path. The adapted proof passed stock lint, and the stock Lean check is building the exact prerequisite chain. GitHub competition remains unverified during the shared API cooldown. [Pinned prerequisite](https://github.com/lefttosolve2/open-math-agents/blob/c959b787d19bb19a7c8dffcde13c7eac129e5d68/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean)
+
 ### Erdős 261 greedy recurrence
 
 The 18:12 UTC exact receipt check for `proofs/Erdos261.erdos_261.parts.iii.R1.H1.lean` was clear. Snapshot `c1b49a260c7592cbbfde7d727484c4a9c4f91b61` contains the prerequisite at blob `e8ccdf00797bb6972f698911f69420f785fd7d9f` and lacks the proof. The leaf asks for infinitely many hits of the exact greedy recurrence. The separate results on finite representations do not automatically give hits of this recurrence. [Problem 261 survey](https://erdosproblems.ai/wiki/problems/diophantine_problems/E0261)
