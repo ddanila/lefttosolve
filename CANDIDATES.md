@@ -88,7 +88,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 ### Alspach even-variant reuse screen
 
-The cached exact parent for item 800995 is blob `9734bf7f4b`. Its H2 has no small-order cutoff. The suggested source at parent blob `68b1f02466` concerns only orders at most 16. The cached upstream checkout has six separate proofs for orders 15–16, 17–18, 19–20, 22, 24 and 26. The two parent reductions split the cases at 20, and their proposition bodies agree with the target apart from these split hypotheses. The six proof files total 782,600 bytes. Their unique line text totals 513,945 bytes before restoring dependencies and order. The stock checker needs one file under 512 KiB, so reusing the six separately checked files requires factoring their common verifier and compacting the data. Refresh exact path, source and competition evidence before attempting a submission.
+The cached exact parent for item 800995 is blob `9734bf7f4b`. Its H2 has no small-order cutoff, while the wiki's single suggested source concerns only orders at most 16. The exact upstream check at `d5770c096c` found the target's own three reduction files on main, together with all six leaf proofs for orders 15–16, 17–18, 19–20, 22, 24 and 26. The target H2 has no direct proof file. Its existing reduction tree covers all six cases, so no additional filing is needed for this lead.
 
 ### Exact-source screen at 16:55 UTC
 
