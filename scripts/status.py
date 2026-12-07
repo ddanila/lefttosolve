@@ -354,6 +354,9 @@ def offline_work(text, sections=('In progress', 'Offline fallback')):
             work = dict(action=action[1], inputs=paths, missing=missing,
                         tools=commands, missing_tools=missing_tools,
                         ready=bool(paths and not missing and not missing_tools))
+            command = re.search(r'^- Offline command: `([^`]+)`$', entry, re.M)
+            if command:
+                work['command'] = command[1]
             if work['ready']:
                 return work
             if first is None:
@@ -364,6 +367,8 @@ def offline_work(text, sections=('In progress', 'Offline fallback')):
 def show_offline_work(work, label='OFFLINE WORK'):
     if work['ready']:
         print(f"{label}: {work['action']}")
+        if command := work.get("command"):
+            print(f"  {command}")
         return
     if work['missing']:
         print(f'{label}: restore missing inputs: ' + ', '.join(work['missing']))

@@ -143,6 +143,19 @@ class OfflineWorkTests(unittest.TestCase):
                 'OFFLINE ACTIVE: missing executables: lean',
             ])
 
+    def test_cold_checkout_reports_runnable_fallback_command(self):
+        active = '- Offline action: Read the cache.\n- Offline inputs: `.oma/cache.json`'
+        fallback = ('\n## Offline fallback\n\n- Offline action: Read the witness.\n'
+                    '- Offline inputs: `witness.txt`\n- Offline command: `cat witness.txt`')
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            (Path(directory) / 'witness.txt').touch()
+            report = status.offline_report(plan(active) + fallback)
+            self.assertEqual(report['offline_work']['command'], 'cat witness.txt')
+            self.assertEqual(report['offline_active']['missing'], ['.oma/cache.json'])
+            with patch('builtins.print') as output:
+                status.show_offline_report(report)
+            output.assert_any_call('  cat witness.txt')
+
     def test_offline_action_uses_executable_from_pinned_cache(self):
         text = plan('- Offline action: Check the active proof.\n- Offline inputs: `proof.lean`\n'
                     '- Offline tools: `lake`')
