@@ -411,4 +411,45 @@ theorem exact_relative_hom_model_of_split_prime_fiber_comparison
       exact x.property
     exact ⟨⟨s x.val, hx⟩, Subtype.ext (hs x.val)⟩
 
+/-- The full lift in a prime quotient fiber is unique. All other lifts
+avoid the kernel. -/
+theorem prime_quotient_fiber_card_eq_avoiding_add_one {G : Type*}
+    [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    (J : Subgroup (G ⧸ N)) (hHJ : H.map (QuotientGroup.mk' N) ≤ J) :
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J} =
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ ¬ N ≤ K} + 1 := by
+  classical
+  let q := QuotientGroup.mk' N
+  let F := {K : Subgroup G // H ≤ K ∧ K.map q = J}
+  let U := {K : Subgroup G // H ≤ K ∧ K.map q = J ∧ ¬ N ≤ K}
+  let L : F := ⟨J.comap q, Subgroup.map_le_iff_le_comap.mp hHJ,
+    Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) J⟩
+  let f (K : F) : Option U :=
+    if h : N ≤ K.val then none
+    else some ⟨K.val, K.property.1, K.property.2, h⟩
+  let r (x : Option U) : F := x.elim L (fun K => ⟨K.val, K.property.1, K.property.2.1⟩)
+  have he : Function.LeftInverse r f := by
+    intro K
+    by_cases h : N ≤ K.val
+    · simp only [f, dif_pos h]
+      apply Subtype.ext
+      change J.comap q = K.val
+      exact (congrArg (Subgroup.comap q) K.property.2.symm).trans
+        ((QuotientGroup.comap_map_mk' N K.val).trans (sup_eq_right.mpr h))
+    · simp only [f, dif_neg h]
+      rfl
+  have hf : Function.RightInverse r f := by
+    intro x
+    cases x with
+    | none =>
+      have h : N ≤ L.val := QuotientGroup.le_comap_mk' N J
+      simp only [r, Option.elim, f, dif_pos h]
+    | some K =>
+      simp only [r, Option.elim, f, dif_neg K.property.2.2]
+      rfl
+  let : Fintype U := Fintype.ofFinite _
+  change Nat.card F = Nat.card U + 1
+  rw [Nat.card_congr (Equiv.ofBijective f ⟨he.injective, hf.surjective⟩),
+    Nat.card_eq_fintype_card, Fintype.card_option, ← Nat.card_eq_fintype_card]
+
 end LeftToSolve.MO242299

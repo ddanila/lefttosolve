@@ -129,7 +129,7 @@ def linearActionMulAut {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Mod
     change ρ (g * h) (Multiplicative.toAdd x) = ρ g (ρ h (Multiplicative.toAdd x))
     rw [map_mul, LinearEquiv.mul_apply]
 
-private abbrev RelativeCocycles {G F V : Type*}
+abbrev RelativeCocycles {G F V : Type*}
     [Group G] [Field F] [AddCommGroup V] [Module F V]
     (H : Subgroup G) (ρ : G →* V ≃ₗ[F] V) :=
   {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ h ∈ H, c h = 0}
@@ -2737,6 +2737,24 @@ theorem scalar_full_projection_card_add_one {G : Type*}
     _ = Nat.card (Option (RelativeCocycles H ρ)) :=
       Nat.card_congr (Equiv.optionCongr (splitComplementsEquivCocycles H ρ))
     _ = _ := Finite.card_option
+
+/-- A reference complement identifies the quotient fiber with one full
+lift and the relative cocycles of the canonical quotient action. -/
+theorem scalar_fiber_card_eq_relative_cocycles_of_complement
+    {E G : Type*} [Group E] [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) (J : Subgroup G)
+    (K : ExtensionFiber S B J) (hK : Disjoint K.val S.rightHom.ker) :
+    Nat.card (ExtensionFiber S B J) =
+      Nat.card (RelativeCocycles ((B.map S.rightHom).subgroupOf J)
+        ((linearizeZModAction p (quotientConjAction S)).comp J.subtype)) + 1 := by
+  let R := restrictExtension S J
+  let s := extensionFiberSplitting K hK
+  let H := (B.map S.rightHom).subgroupOf J
+  rw [Nat.card_congr (extensionFiberEquivOvergroups K hK),
+    Nat.card_congr (extensionOvergroupsEquivSplit R s H), scalar_full_projection_card_add_one]
+  rw [restrictExtension_splitting_conjAct S J s]
+  rfl
 
 open Classical in
 /-- Each prime-cyclic fiber has one subgroup containing the kernel and at most
