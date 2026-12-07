@@ -15053,3 +15053,15 @@ The exact block formulation expresses the shortest binary-decimal multiple of a 
 ### MO 214595 periodic divisor cover
 
 At period 1,663,200 the original reduction leaves 47,300 classes. Twenty-seven additional congruences from primes at most \(10^8\) reduce this to 39,051. Each congruence has a verified divisor and cycle, so it excludes every matching exponent at least 512. The uncovered classes still leave the requested finiteness open. [Divisors and verification](problems/mo-214595/README.md)
+
+### Erdős 367 exceptional windows
+
+For fixed \(k\ge3\) and \(r\ge1\), the number of exceptions to the bound in H2 with \(n\le X\) is
+\[
+O_{k,r}\!\left(X^{1-(2+1/r)/(2k)}\right).
+\]
+Indeed, every powerful integer has a representation \(a^2b^3\) with \(b\) squarefree, according to the parity of its prime exponents. Thus there are at most \(3\sqrt T\) powerful integers through \(T\), and their reciprocal sum above \(Y\) is \(O(Y^{-1/2})\) by dyadic summation. For \(X\le n<2X\), an exception has at least one of its \(k\) powerful parts exceeding \(Y=X^{(2+1/r)/k}\). For each shift, count multiples of powerful integers above \(Y\) to get \(O_k(XY^{-1/2})\) such windows. Summing the dyadic bounds gives the claim.
+
+The powerful part of the window product differs from the product of individual powerful parts by at most \(\prod_{p\le k-1}p^{\lceil k/p\rceil}\), with the product over primes. An extra prime factor can only come from exponent-one occurrences in individual terms when the prime divides at least two terms. That requires \(p\le k-1\), and there are at most \(\lceil k/p\rceil\) multiples of \(p\) in the window. Thus the same exceptional-set estimate, with the same exponent, also applies to the powerful part of the window product.
+
+For \(k=3\), an exact prime-power sieve through \(n=10^7\) found 80 windows exceeding \(n^2\). The maximum ratio to \(n^2\) was at \(n=9800\), with powerful parts \(9800,9801,169\); the comparison of ratios used integer cross-multiplication. The estimates still allow infinitely many exceptional windows. The published uniform result uses a radical lower bound implied by abc. [Problem and known bounds](https://www.erdosproblems.com/367) · [Conditional Lean result](https://github.com/scottdhughes/erdos367) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/Erdos367.erdos_367.parts.i.R1.H2.R1.lean)
