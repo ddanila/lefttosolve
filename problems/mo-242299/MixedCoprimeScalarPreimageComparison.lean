@@ -105,7 +105,8 @@ theorem split_coprime_comparison_with_scalar_projection_weight_gap
   change Nat.card Q * Nat.card T = _
   rw [hQ, hi]
 
-private theorem card_subgroups_prod_of_coprime_orders {A B : Type*}
+/-- Coprime group orders force every subgroup of the product to split. -/
+theorem card_subgroups_prod_of_coprime_orders {A B : Type*}
     [Group A] [Group B] (hc : (Nat.card A).Coprime (Nat.card B)) :
     Nat.card (Subgroup (A × B)) = Nat.card (Subgroup A) * Nat.card (Subgroup B) := by
   have hA : Nat.card {J : Subgroup A // ⊥ ≤ J} = Nat.card (Subgroup A) :=
