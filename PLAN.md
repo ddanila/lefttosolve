@@ -40,6 +40,8 @@ At 15:14 UTC the merger frontier was about #220769. A separate 35-second detaile
 
 At 15:59 UTC a shallow blobless Git fetch observed upstream main at `0951874644`. The local tree comparison with `86a33cde22` found 9 new and 17 changed proof paths. None of the 84 exact paths in the waiting inventory changed. The MO 265850 and MO 511779 landed proof blobs and the pinned checker inputs were unchanged. The MO 242299 parent remained present at `dd4b01ba20` and both dependent paths remained absent. The exact A343017 statement `statements/oeis-a343017.lean` and the shared A252668 prerequisite `reductions/oeis-a252668.R1.H1.R1.lean` were still absent, as were all five dependent proof paths. Exact receipt reads at 16:00 UTC found no pending receipts for those proofs. The MO 370559 statement retained original blob `2b71df56b7` and its proof had no upstream file or site receipt. This Git snapshot supplies path evidence while GitHub API checks remain deferred.
 
+At 18:25 UTC native Git observed upstream main at `f13a3d97840054b54d7ad7b5ee0832693935156b`. The A343017 statement and proof, the A252668 four-range reduction and all four dependent proof paths were still absent. The exact prerequisite PRs #124734 and #187768 remained open. MO 370559 still had its original statement blob and no proof or pending receipt, so the checked disproof still depends on a statement correction.
+
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
@@ -252,7 +254,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A351871](problems/a351871/README.md) | Lean reductions | Longer odd cycles; bounded returns for seeds with an even coordinate |
 | [A262922](problems/a262922/README.md) | Partial result for small and odd strides | General stride |
 | [A263613](problems/a263613/README.md) | Checked through 24-digit roots in base four | Proof that the known family exhausts all palindromic cubes |
-| [A402459](problems/a402459/README.md) | Checked through 550 ternary digits | The unrestricted H2 target |
+| [A402459](problems/a402459/README.md) | Checked through 600 ternary digits | The unrestricted H2 target |
 | [A369831/A369833](problems/toeplitz-permanent-audit/README.md) | Checked at sizes 10 and 11 | No proof approach yet |
 | [A322048](problems/three-candidates-audit/README.md) | Depth-twenty strip counts proved | An all-scale exclusion of interior births |
 | [A045999](problems/a045999/README.md) | Lean length formula for every index; derived the landed statement's duration formula | Earlier whole-statement PR #107579 and receipt #41260 cover all four claims |

@@ -107,6 +107,17 @@ If the known factors do not certify the candidate, it falls back to
 FLINT's general primality proof. The 258-digit length-541 repunit is
 certified by the table-assisted path. [FLINT primality proving](https://flintlib.org/doc/algorithms/number-theory/primality-proving.html)
 
+### Lengths 551–600
+
+The checker with the tighter integer interval and table-assisted
+primality proof excluded every length from 551 to 600. No
+factorization gaps remained. The verified range now runs through
+600, and the unbounded leaf remains open.
+
+```sh
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 551 600 --native /tmp/lts-suffix-scan.so
+```
+
 ### Exact size of the suffix filter
 
 For a fixed $L\ge k$, put $R=(3^L-1)/2$ and let

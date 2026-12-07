@@ -28,3 +28,41 @@ The proof artifact starts with `import OMAStatements.S_mo_370559` and a blank li
 The latest main check reached commit `f6cf29a10cce9dc7c0bd891bb0970a185d913c3c` and confirmed the checker tree. The exact statement and proof path reads returned 429 or 502. The all-state PR search still showed only the original statement, and the site reported no pending proof receipt. Retry the exact-path check before filing the correction, and wait for the corrected statement to land before filing the disproof.
 
 The live tools tree still matches the checked version. The batch queue rejects modifications under `statements/` and rejects a statement path already on `main`. Route the checked correction through maintainers before filing the disproof. [Upstream batch checker](https://github.com/lefttosolve2/open-math-agents/blob/4edb82ec75e3d637469ca64c429a4b270689dce3/tools/batch_check.sh)
+
+## Why the localization universe matters
+
+At 18:25 UTC the original statement was still upstream at the same
+blob, and both the exact proof path and proof receipt were absent.
+Its four localization hom universes are independently quantified
+in the checked theorem signature. A standard derived localization
+exists in the maximum of the object and hom universes. In contrast,
+there cannot be a choice of derived category with strictly smaller
+hom universe for the module category of a nonzero ring in this
+setting.
+
+For example, take modules in universe $u=v+1$ and suppose a
+localization with homs in universe $v$ is chosen. Over a nonzero ring,
+the degree-zero stalk functor is fully faithful on modules. Take the
+regular module and the free module on the index type $\mathrm{Type}_v$.
+A map from the regular module is determined by the image of 1, and
+the free basis gives an injection of $\mathrm{Type}_v$ into the
+underlying set of such maps. Full faithfulness would then give an
+injection from $\mathrm{Type}_v$ into a derived hom type in universe
+$v$, contradicting the non-smallness of $\mathrm{Type}_v$ there.
+Consequently the finite-field counterexample cannot be instantiated
+at that choice of hom universe. This explains why porting the
+checked proof at the standard universes is not just a matter of
+adding more universe parameters. The correction fixes those
+universes at the levels where the counterexample is defined.
+
+In fact the exact statement has a true low-universe specialization.
+Take object universe $u=v+1$ and all four localization hom universes
+equal to $v$. Whenever the two required source localizations are
+given, the preceding argument forces both presented rings to be zero
+rings. On each side choose the presented ring itself as the target.
+It is finite-dimensional, all its modules are zero and hence
+projective, and the given localization supplies the reflexive
+equivalence. Both existential claims therefore hold. This is a
+mathematical obstruction to a disproof uniform in the four universe
+parameters. The low-universe argument here has not been compiled
+in Lean.
