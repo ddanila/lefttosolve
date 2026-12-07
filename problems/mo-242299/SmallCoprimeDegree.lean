@@ -377,6 +377,208 @@ theorem order_dvd_finrank_averaging_kernel {G V : Type*} [Group G] [Finite G]
   · intro v hv hfix
     have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr v (fun y => hfix y.val)
     exact hh.symm.trans hv
+/-- A stable subspace of the moving summand has dimension divisible by
+the first active dimension. -/
+theorem order_dvd_finrank_le_averaging_kernel {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D)
+    (hDW : D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker) :
+    orderOf (p : ZMod q) ∣ Module.finrank (ZMod p) D := by
+  apply order_dvd_finrank_of_no_fixed hG ρ D hD
+  intro v hv hfix
+  have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr v (fun y => hfix y.val)
+  exact hh.symm.trans (hDW hv)
+
+/-- Two distinct invariant subspaces of the first active dimension
+within the moving summand intersect trivially. -/
+theorem disjoint_of_ne_invariant_finrank_order_le_averaging_kernel {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    {D E : Submodule (ZMod p) V}
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) (hE : ∀ g, ∀ v ∈ E, ρ g v ∈ E)
+    (hDW : D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker)
+    (hd : Module.finrank (ZMod p) D = orderOf (p : ZMod q))
+    (he : Module.finrank (ZMod p) E = orderOf (p : ZMod q)) (hne : D ≠ E) :
+    Disjoint D E := by
+  rw [disjoint_iff]
+  by_contra h
+  have hpos : 0 < Module.finrank (ZMod p) ↥(D ⊓ E) :=
+    Nat.pos_of_ne_zero (fun hh => h (Submodule.finrank_eq_zero.mp hh))
+  have hs : ∀ g, ∀ v ∈ D ⊓ E, ρ g v ∈ D ⊓ E :=
+    fun g v hv => ⟨hD g v hv.1, hE g v hv.2⟩
+  have hm := Nat.le_of_dvd hpos
+    (order_dvd_finrank_le_averaging_kernel hG ρ hr (D ⊓ E) hs (inf_le_left.trans hDW))
+  have h₁ := Submodule.eq_of_le_of_finrank_le (inf_le_left : D ⊓ E ≤ D) (hd.symm ▸ hm)
+  have h₂ := Submodule.eq_of_le_of_finrank_le (inf_le_right : D ⊓ E ≤ E) (he.symm ▸ hm)
+  exact hne (h₁.symm.trans h₂)
+
+set_option maxHeartbeats 1300000 in
+/-- In a two-block moving summand, the invariant single-block
+subspaces number at most one more than the field power of a block. -/
+theorem card_invariant_finrank_order_le_two_block_averaging_kernel {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hm : 0 < orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker =
+      2 * orderOf (p : ZMod q)) :
+    let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+    Nat.card {D : Submodule (ZMod p) V //
+      D ≤ W ∧ Module.finrank (ZMod p) D = orderOf (p : ZMod q) ∧
+        ∀ g, ∀ v ∈ D, ρ g v ∈ D} ≤ p ^ orderOf (p : ZMod q) + 1 := by
+  classical
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  let I := {D : Submodule F V // D ≤ W ∧ Module.finrank F D = m ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}
+  let X (D : I) := {v : D.val // v ≠ 0}
+  let T := {v : W // v ≠ 0}
+  have hcards (U : Submodule F V) :
+      Nat.card {v : U // v ≠ 0} + 1 = p ^ Module.finrank F U := by
+    let : Fintype U := Fintype.ofFinite _
+    rw [← Finite.card_option, Nat.card_congr (Equiv.optionSubtypeNe (0 : U)),
+      Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+  let f (z : Σ D : I, X D) : T :=
+    ⟨⟨z.2.val.val, z.1.property.1 z.2.val.property⟩,
+      fun h => z.2.property (Subtype.ext (congrArg (fun x : W => x.val) h))⟩
+  have hf : Function.Injective f := by
+    intro x y heq
+    have hv := congrArg (fun v : T => v.val.val) heq
+    have hd : x.1 = y.1 := by
+      by_contra hn
+      have hne : x.1.val ≠ y.1.val := fun h => hn (Subtype.ext h)
+      have hd := disjoint_of_ne_invariant_finrank_order_le_averaging_kernel hG ρ hr
+        x.1.property.2.2 y.1.property.2.2 x.1.property.1 x.1.property.2.1 y.1.property.2.1 hne
+      have hz := Submodule.disjoint_def.mp hd x.2.val.val x.2.val.property (hv.symm ▸ y.2.val.property)
+      exact x.2.property (Subtype.ext hz)
+    cases x with
+    | mk x vx =>
+      cases y with
+      | mk y vy =>
+        change x = y at hd
+        subst y
+        exact congrArg (Sigma.mk x) (Subtype.ext (Subtype.ext hv))
+  let : Fintype I := Fintype.ofFinite _
+  have hx (D : I) : Nat.card (X D) = p ^ m - 1 := by
+    have hh := hcards D.val
+    rw [D.property.2.1] at hh
+    change Nat.card (X D) + 1 = p ^ m at hh
+    omega
+  have hT : Nat.card T = p ^ (2 * m) - 1 := by
+    have hh := hcards W
+    change Module.finrank F W = 2 * m at hw
+    rw [hw] at hh
+    change Nat.card T + 1 = p ^ (2 * m) at hh
+    omega
+  have hh := Nat.card_le_card_of_injective f hf
+  rw [Nat.card_sigma, hT] at hh
+  simp only [hx, Finset.sum_const, nsmul_eq_mul, Finset.card_univ, ← Nat.card_eq_fintype_card] at hh
+  have hp := (Fact.out : p.Prime).one_lt
+  have hpos : 0 < p ^ m - 1 := Nat.sub_pos_of_lt (one_lt_pow₀ hp hm.ne')
+  have he : p ^ (2 * m) - 1 = (p ^ m + 1) * (p ^ m - 1) := by
+    rw [two_mul, pow_add, Nat.mul_sub_left_distrib, mul_one, Nat.add_mul, one_mul]
+    omega
+  rw [he] at hh
+  exact Nat.le_of_mul_le_mul_right hh hpos
+
+set_option maxHeartbeats 1300000 in
+/-- The weighted sum over invariant subspaces of two moving blocks
+counts the zero and whole subspaces and bounds the intermediate ones
+by their disjoint nonzero vectors. -/
+theorem sum_pow_codim_invariant_submodules_le_two_block_averaging_kernel {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hm : 0 < orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker =
+      2 * orderOf (p : ZMod q))
+    [Fintype {D : Submodule (ZMod p) V //
+      D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}] :
+    let m := orderOf (p : ZMod q)
+    ∑ D : {D : Submodule (ZMod p) V //
+      D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D},
+      p ^ (2 * m - Module.finrank (ZMod p) D.val) ≤
+      p ^ (2 * m) + 1 + (p ^ m + 1) * p ^ m := by
+  classical
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  let I := {D : Submodule F V // D ≤ W ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}
+  let J := {D : Submodule F V // D ≤ W ∧ Module.finrank F D = m ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}
+  let : Fintype J := Fintype.ofFinite _
+  have hclasses (D : I) (hn : Module.finrank F D.val ≠ m) : D.val = ⊥ ∨ D.val = W := by
+    obtain ⟨k, hk⟩ := order_dvd_finrank_le_averaging_kernel hG ρ hr D.val D.property.2 D.property.1
+    have hle := Submodule.finrank_mono D.property.1
+    change Module.finrank F D.val = m * k at hk
+    change Module.finrank F D.val ≤ Module.finrank F W at hle
+    change Module.finrank F W = 2 * m at hw
+    have hk₂ : k ≤ 2 := by
+      by_contra! h
+      have hh := Nat.mul_lt_mul_of_pos_left h hm
+      rw [← hk, Nat.mul_comm m 2, ← hw] at hh
+      exact (not_lt_of_ge hle) hh
+    have hk₁ : k ≠ 1 := fun h => hn (by rw [hk, h, mul_one])
+    have hh : k = 0 ∨ k = 2 := by omega
+    rcases hh with h | h
+    · exact Or.inl (Submodule.finrank_eq_zero.mp (by rw [hk, h, mul_zero]))
+    · exact Or.inr (Submodule.eq_of_le_of_finrank_le D.property.1 (by rw [hk, h, hw, Nat.mul_comm]))
+  let f (D : I) : Bool ⊕ J :=
+    if h : Module.finrank F D.val = m then Sum.inr ⟨D.val, D.property.1, h, D.property.2⟩
+    else Sum.inl (decide (D.val = ⊥))
+  have hf : Function.Injective f := by
+    intro D E he
+    change (if h : Module.finrank F D.val = m then _ else _) =
+      (if h : Module.finrank F E.val = m then _ else _) at he
+    by_cases hD : Module.finrank F D.val = m <;> by_cases hE : Module.finrank F E.val = m
+    · simp only [dif_pos hD, dif_pos hE, Sum.inr.injEq] at he
+      exact Subtype.ext (congrArg (fun z : J => z.val) he)
+    · simp [hD, hE] at he
+    · simp [hD, hE] at he
+    · simp only [dif_neg hD, dif_neg hE, Sum.inl.injEq] at he
+      have hiff : D.val = ⊥ ↔ E.val = ⊥ := by
+        rwa [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq] at he
+      apply Subtype.ext
+      rcases hclasses D hD with h | h
+      · exact h.trans (hiff.mp h).symm
+      · rcases hclasses E hE with h' | h'
+        · exact (hiff.mpr h').trans h'.symm
+        · exact h.trans h'.symm
+  let w : Bool ⊕ J → ℕ := Sum.elim (fun a => if a then p ^ (2 * m) else 1) (fun _ => p ^ m)
+  have he (D : I) : p ^ (2 * m - Module.finrank F D.val) = w (f D) := by
+    dsimp [f]
+    split
+    · rename_i h
+      simp only [w, Sum.elim_inr, h, two_mul, Nat.add_sub_cancel]
+    · rename_i h
+      rcases hclasses D h with hv | hv
+      · have hh := congrArg (fun U : Submodule F V => Module.finrank F U) hv
+        rw [finrank_bot] at hh
+        simp only [w, Sum.elim_inl, hv, hh, Nat.sub_zero, decide_true, if_true]
+      · have hb : D.val ≠ ⊥ := by
+          intro h
+          have hh := congrArg (fun U : Submodule F V => Module.finrank F U) (hv.symm.trans h)
+          rw [hw, finrank_bot] at hh
+          omega
+        have hh : Module.finrank F D.val = 2 * m :=
+          (congrArg (fun U : Submodule F V => Module.finrank F U) hv).trans hw
+        simp only [w, Sum.elim_inl, hh, Nat.sub_self, pow_zero, decide_eq_true_eq, if_neg hb]
+  change (∑ D : I, p ^ (2 * m - Module.finrank F D.val)) ≤ _
+  calc
+    _ = ∑ D : I, w (f D) := Finset.sum_congr rfl fun D _ => he D
+    _ = ∑ z ∈ Finset.univ.image f, w z := (Finset.sum_image hf.injOn).symm
+    _ ≤ ∑ z, w z := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = p ^ (2 * m) + 1 + Nat.card J * p ^ m := by
+      rw [Fintype.sum_sum_type, Fintype.sum_bool]
+      simp [w, Nat.card_eq_fintype_card, add_comm, Nat.mul_comm]
+    _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_right _
+      (card_invariant_finrank_order_le_two_block_averaging_kernel hG ρ hr hm hw)) _
+
 /-- Below twice the multiplicative order, the nonfixed summand has no
 proper nonzero invariant subspace. -/
 theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Group G] [Finite G]
@@ -394,9 +596,7 @@ theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Grou
   · right
     have hdpos : 0 < Module.finrank (ZMod p) D := by
       exact Nat.pos_of_ne_zero (fun he => hn (Submodule.finrank_eq_zero.mp he))
-    have hdiv := order_dvd_finrank_of_no_fixed hG ρ D hD (fun v hv hfix => by
-      have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr v (fun y => hfix y.val)
-      exact hh.symm.trans (hDW hv))
+    have hdiv := order_dvd_finrank_le_averaging_kernel hG ρ hr D hD hDW
     have hl := Nat.le_of_dvd hdpos hdiv
     obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel hG ρ hr
     change Module.finrank (ZMod p) W = m * k at hk
@@ -3756,17 +3956,19 @@ theorem averaging_kernel_map_eq_of_equivariant_surjective {G F V W : Type*}
       rw [map_sub, hid, sub_self]
     · rw [map_sub, hav, hw, sub_zero]
 
-/-- Every subgroup fiber is bounded by the size of the moving block
-at its saturated projection. A zero moving block gives the unit bound. -/
-theorem splitCoordinateMultiplicity_le_saturated_moving_power {G V : Type*}
+/-- A coordinate fiber is bounded by the power of the moving dimension
+that remains after quotienting by the kernel intersection. -/
+theorem splitCoordinateMultiplicity_le_saturated_moving_codim_power {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (z : SplitIntervalCoordinates Y ρ L) [Fintype (⊤ : Subgroup z.val.1)] :
     let τ := saturatedProjectionAction ρ L z.val.1
+    let M := invariantSpan (ρ.comp z.val.1.subtype) L
+    let W := (subgroup_average (⊤ : Subgroup z.val.1) τ).ker
     splitCoordinateMultiplicity Y ρ L z ≤
-      p ^ Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup z.val.1) τ).ker := by
+      p ^ (Module.finrank (ZMod p) W - Module.finrank (ZMod p) (z.val.2.map M.mkQ ⊓ W : Submodule _ _)) := by
   let J := z.val.1
   let ρ' := ρ.comp J.subtype
   let M := invariantSpan ρ' L
@@ -3788,14 +3990,38 @@ theorem splitCoordinateMultiplicity_le_saturated_moving_power {G V : Type*}
   refine (relative_fixed_quotient_card_le_averaging_kernel (Y.subgroupOf J) β hr).trans ?_
   apply Nat.pow_le_pow_right (Fact.out : p.Prime).pos
   rw [← averaging_kernel_map_eq_of_equivariant_surjective α β hr f hf he]
-  exact Submodule.finrank_map_le _ _
+  let W := (subgroup_average (⊤ : Subgroup J) α).ker
+  have hk : f.ker = D.map M.mkQ := by
+    change (M.mapQ D LinearMap.id hMD).ker = D.map M.mkQ
+    rw [Submodule.ker_mapQ, Submodule.comap_id]
+  have hx := LinearMap.finrank_range_add_finrank_ker (f.comp W.subtype)
+  have hi := (Submodule.comapSubtypeEquivOfLe
+    (show D.map M.mkQ ⊓ W ≤ W from inf_le_right)).finrank_eq
+  rw [Submodule.comap_inf, Submodule.comap_subtype_self, inf_top_eq] at hi
+  rw [LinearMap.range_comp, Submodule.range_subtype, LinearMap.ker_comp, hk, hi] at hx
+  change Module.finrank (ZMod p) (W.map f) ≤
+    Module.finrank (ZMod p) W - Module.finrank (ZMod p) (D.map M.mkQ ⊓ W : Submodule _ _)
+  omega
+
+/-- The saturated moving dimension alone also bounds a coordinate fiber. -/
+theorem splitCoordinateMultiplicity_le_saturated_moving_power {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z : SplitIntervalCoordinates Y ρ L) [Fintype (⊤ : Subgroup z.val.1)] :
+    let τ := saturatedProjectionAction ρ L z.val.1
+    splitCoordinateMultiplicity Y ρ L z ≤
+      p ^ Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup z.val.1) τ).ker := by
+  refine (splitCoordinateMultiplicity_le_saturated_moving_codim_power hG hc Y ρ L z).trans ?_
+  exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos (Nat.sub_le _ _)
 
 /-- Count subspaces independently in two complementary blocks. -/
-theorem card_submodule_mul_pow_add_one_le_of_isCompl_of_bound {V : Type*}
+theorem card_submodule_mul_le_of_isCompl_of_bound {V : Type*}
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     {A W : Submodule (ZMod p) V} (h : IsCompl A W)
-    (hW : p ^ Module.finrank (ZMod p) W + 1 ≤ Nat.card (Submodule (ZMod p) W)) :
-    Nat.card (Submodule (ZMod p) A) * (p ^ Module.finrank (ZMod p) W + 1) ≤
+    {n : ℕ} (hW : n ≤ Nat.card (Submodule (ZMod p) W)) :
+    Nat.card (Submodule (ZMod p) A) * n ≤
       Nat.card (Submodule (ZMod p) V) := by
   let F := ZMod p
   let f (z : Submodule F A × Submodule F W) := z.1.prod z.2
@@ -3814,6 +4040,14 @@ theorem card_submodule_mul_pow_add_one_le_of_isCompl_of_bound {V : Type*}
     _ = Nat.card (Submodule F A × Submodule F W) := (Nat.card_prod _ _).symm
     _ ≤ Nat.card (Submodule F (A × W)) := Nat.card_le_card_of_injective f hf
     _ = Nat.card (Submodule F V) := he
+
+theorem card_submodule_mul_pow_add_one_le_of_isCompl_of_bound {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    {A W : Submodule (ZMod p) V} (h : IsCompl A W)
+    (hW : p ^ Module.finrank (ZMod p) W + 1 ≤ Nat.card (Submodule (ZMod p) W)) :
+    Nat.card (Submodule (ZMod p) A) * (p ^ Module.finrank (ZMod p) W + 1) ≤
+      Nat.card (Submodule (ZMod p) V) :=
+  card_submodule_mul_le_of_isCompl_of_bound h hW
 
 /-- Complementary fixed and moving blocks provide independent subspace
 coordinates, and a moving block of dimension at least four has room
@@ -4031,6 +4265,148 @@ theorem card_submodule_mul_pow_add_one_le_of_small_moving_and_padding {A V : Typ
       _ ≤ p ^ 3 * (2 * p ^ 3) := Nat.mul_le_mul (hA'.trans hp23) hp3
       _ = p ^ 6 + p ^ 6 := by ring
       _ ≤ _ := (Nat.le_add_right _ _).trans hV
+
+set_option maxHeartbeats 1800000 in
+/-- The two-block projection fiber is bounded by the fixed-space subspace
+count times the weighted count of the moving summand. -/
+theorem split_projection_coordinate_sum_le_of_two_moving_blocks {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V) (J : Subgroup G)
+    [Fintype (⊤ : Subgroup J)]
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}]
+    (hm : 0 < orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker =
+        2 * orderOf (p : ZMod q)) :
+    let m := orderOf (p : ZMod q)
+    let A := linear_fixed_submodule ⊤ (saturatedProjectionAction ρ L J)
+    (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
+      splitCoordinateMultiplicity Y ρ L z.val) ≤
+      Nat.card (Submodule (ZMod p) A) * (p ^ (2 * m) + 1 + (p ^ m + 1) * p ^ m) := by
+  classical
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let T := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ L
+  let τ := saturatedProjectionAction ρ L J
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let A := linear_fixed_submodule ⊤ τ
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let I := {D : Submodule F (V ⧸ M) // D ≤ W ∧ ∀ g, ∀ v ∈ D, τ g v ∈ D}
+  let : Fintype I := Fintype.ofFinite _
+  let : Fintype (Submodule F A) := Fintype.ofFinite _
+  let D (z : T) := z.val.val.2
+  let X (z : T) := (D z).map M.mkQ
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have hD (z : T) (g : J) : ∀ v ∈ D z, σ g v ∈ D z := fun v hv =>
+    z.val.property.2.2 g.val (z.property.symm ▸ g.property) v hv
+  have hMD (z : T) : M ≤ D z := invariantSpan_le σ z.val.property.2.1 (hD z)
+  have hX (z : T) := invariant_map_mkQ σ M (D z) (invariantSpan_invariant σ L) (hD z)
+  let f (z : T) : Submodule F A × I :=
+    ((X z).comap A.subtype, ⟨X z ⊓ W, inf_le_right, fun g v hv => ⟨hX z g v hv.1, by
+      change subgroup_average (⊤ : Subgroup J) τ (τ g v) = 0
+      rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup J) τ v = 0 from hv.2,
+        map_zero]⟩⟩)
+  have hsplit (z : T) : X z = (X z ⊓ A) ⊔ (X z ⊓ W) := by
+    have hh := (invariant_submodule_eq_fixed_sup_moving (⊤ : Subgroup J) τ hr (X z)
+      (fun g _ => hX z g)).1
+    rwa [subgroup_average_range ⊤ τ hr] at hh
+  have hf : Function.Injective f := by
+    intro x y he
+    have h₁ := congrArg (fun z : Submodule F A × I => z.1.map A.subtype) he
+    change ((X x).comap A.subtype).map A.subtype = ((X y).comap A.subtype).map A.subtype at h₁
+    rw [Submodule.map_comap_eq, Submodule.map_comap_eq, Submodule.range_subtype] at h₁
+    have h₂ : X x ⊓ W = X y ⊓ W := congrArg (fun z : Submodule F A × I => z.2.val) he
+    have hfix : X x ⊓ A = X y ⊓ A := by simpa only [inf_comm] using h₁
+    have hXY : X x = X y := (hsplit x).trans ((congrArg₂ (· ⊔ ·) hfix h₂).trans (hsplit y).symm)
+    have hh := congrArg (fun U : Submodule F (V ⧸ M) => U.comap M.mkQ) hXY
+    change ((D x).map M.mkQ).comap M.mkQ = ((D y).map M.mkQ).comap M.mkQ at hh
+    rw [Submodule.comap_map_eq, Submodule.comap_map_eq, Submodule.ker_mkQ,
+      sup_eq_left.mpr (hMD x), sup_eq_left.mpr (hMD y)] at hh
+    exact Subtype.ext (Subtype.ext (Prod.ext (x.property.trans y.property.symm) hh))
+  let w (U : I) := p ^ (2 * m - Module.finrank F U.val)
+  have hbound (z : T) : splitCoordinateMultiplicity Y ρ L z.val ≤ w (f z).2 := by
+    have hbounded : ∀ z' : SplitIntervalCoordinates Y ρ L, z'.val.1 = J →
+        splitCoordinateMultiplicity Y ρ L z' ≤ p ^ (2 * m -
+          Module.finrank F (z'.val.2.map M.mkQ ⊓ W : Submodule F (V ⧸ M))) := by
+      rintro ⟨⟨J', D'⟩, hp⟩ he
+      change J' = J at he
+      subst J'
+      have hh := splitCoordinateMultiplicity_le_saturated_moving_codim_power hG hc Y ρ L
+        (⟨(J, D'), hp⟩ : SplitIntervalCoordinates Y ρ L)
+      change _ ≤ p ^ (Module.finrank F W - _) at hh
+      rwa [hw] at hh
+    exact hbounded z.val z.property
+  calc
+    _ ≤ ∑ z : T, w (f z).2 := Finset.sum_le_sum (fun z _ => hbound z)
+    _ = ∑ z ∈ Finset.univ.image f, w z.2 := by rw [Finset.sum_image hf.injOn]
+    _ ≤ ∑ z : Submodule F A × I, w z.2 := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = Nat.card (Submodule F A) * ∑ z : I, w z := by
+      rw [Fintype.sum_prod_type]
+      simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Nat.card_eq_fintype_card, Nat.cast_id]
+    _ ≤ _ := Nat.mul_le_mul_left _
+      (sum_pow_codim_invariant_submodules_le_two_block_averaging_kernel (hG.to_subgroup J) τ hr hm hw)
+
+/-- For at least three dimensions per moving block, graph subspaces
+of the middle rank absorb the entire weighted two-block count. -/
+theorem two_block_weight_le_card_submodules {V : Type*}
+    [AddCommGroup V] [Finite V] {p m : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hm : 3 ≤ m) (hd : Module.finrank (ZMod p) V = 2 * m) :
+    p ^ (2 * m) + 1 + (p ^ m + 1) * p ^ m ≤ Nat.card (Submodule (ZMod p) V) := by
+  let hp : p.Prime := Fact.out
+  have h₀ : m ≤ Module.finrank (ZMod p) V := by omega
+  have hgraph := prime_pow_mul_le_card_submodules_finrank h₀
+  rw [hd, show 2 * m - m = m by omega] at hgraph
+  have hpow : p ^ (2 * m) = p ^ m * p ^ m := by rw [two_mul, pow_add]
+  have hmul : 2 * m + 2 ≤ m * m := by
+    have hh := Nat.mul_le_mul_right m hm
+    omega
+  have h₁ : 2 ≤ p ^ m := (Nat.pow_le_pow_right hp.pos (show 1 ≤ m by omega)).trans'
+    (by simpa only [pow_one] using hp.two_le)
+  have h₂ : 4 ≤ p ^ 2 := by nlinarith [hp.two_le]
+  calc
+    _ ≤ 4 * p ^ (2 * m) := by rw [hpow]; nlinarith
+    _ ≤ p ^ (2 * m + 2) := by
+      rw [pow_add, Nat.mul_comm]
+      exact Nat.mul_le_mul_left _ h₂
+    _ ≤ p ^ (m * m) := Nat.pow_le_pow_right hp.pos hmul
+    _ ≤ _ := hgraph.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+
+/-- For block dimension at least three, the full coefficient quotient
+has enough subspaces to absorb any two-block projection fiber. -/
+theorem split_projection_coordinate_sum_le_submodules_of_two_moving_blocks {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V) (J : Subgroup G)
+    [Fintype (⊤ : Subgroup J)]
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}]
+    (hm : 3 ≤ orderOf (p : ZMod q))
+    (hw : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker =
+        2 * orderOf (p : ZMod q)) :
+    (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
+      splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  refine (split_projection_coordinate_sum_le_of_two_moving_blocks hG hc Y ρ L J (by omega) hw).trans ?_
+  have hcard := two_block_weight_le_card_submodules (V := W) hm hw
+  refine (card_submodule_mul_le_of_isCompl_of_bound
+    (isCompl_fixed_averaging_kernel (⊤ : Subgroup J) τ hr) hcard).trans ?_
+  let f := L.mapQ M LinearMap.id (le_invariantSpan (ρ.comp J.subtype) L)
+  have hf : Function.Surjective f := by
+    intro x
+    obtain ⟨v, rfl⟩ := M.mkQ_surjective x
+    exact ⟨L.mkQ v, rfl⟩
+  exact Nat.card_le_card_of_injective (Submodule.comap f) (Submodule.comap_injective_of_surjective hf)
 
 set_option maxHeartbeats 1800000 in
 /-- The active projection count factors into a fixed-space subspace
