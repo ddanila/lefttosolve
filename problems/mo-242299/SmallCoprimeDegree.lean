@@ -14287,24 +14287,25 @@ theorem factorization_card_linearAut_three_of_order_one_at_three {p : ℕ} [Fact
     Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul]
   omega
 
-/-- A ternary order-one action on a three-space is conjugate to a monomial action. -/
-theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
+/-- If the monomial subgroup contains a Sylow subgroup, the action is conjugate to monomial form. -/
+theorem exists_monomial_form_of_full_monomial_factorization {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
-    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (hG : IsPGroup 3 G) (hc : p.Coprime 3)
-    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod 3) = 1)
-    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    {p q n : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hd : Module.finrank (ZMod p) V = n)
+    (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hfactor : (Nat.card (V ≃ₗ[ZMod p] V)).factorization q =
+      ((p - 1) ^ n * n.factorial).factorization q) :
     let F := ZMod p
-    let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
-    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (mρ : G →* H),
+    let H := (Fin n → Fˣ) ⋊[coordinatePermutationAction (Fin n) Fˣ] Equiv.Perm (Fin n)
+    ∃ (e : V ≃ₗ[F] (Fin n → F)) (mρ : G →* H),
       ∀ g v k, e (ρ g v) k = ((mρ g).left k : F) * e v ((mρ g).right.symm k) := by
   let F := ZMod p
-  let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
+  let H := (Fin n → Fˣ) ⋊[coordinatePermutationAction (Fin n) Fˣ] Equiv.Perm (Fin n)
   let A := V ≃ₗ[F] V
-  have he : Module.finrank F (Fin 3 → F) = 3 := by
+  have he : Module.finrank F (Fin n → F) = n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-  let e : V ≃ₗ[F] (Fin 3 → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
-  let a := monomialLinearAction (Fin 3) F
+  let e : V ≃ₗ[F] (Fin n → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
+  let a := monomialLinearAction (Fin n) F
   let f : H →* A :=
     { toFun := fun u => (e.trans (a u)).trans e.symm
       map_one' := by
@@ -14323,7 +14324,7 @@ theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
         rfl }
   have hf : Function.Injective f := by
     intro x y heq
-    apply monomialLinearAction_injective (Fin 3) F
+    apply monomialLinearAction_injective (Fin n) F
     apply LinearEquiv.ext
     intro v
     have hh := DFunLike.congr_fun heq (e.symm v)
@@ -14331,30 +14332,21 @@ theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
     simpa only [e.apply_symm_apply] using e.symm.injective hh
   let : Finite A := Finite.of_injective (fun a : A => (a : V → V)) DFunLike.coe_injective
   let : Finite H := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let P : Sylow 3 H := Classical.choice inferInstance
+  let P : Sylow q H := Classical.choice inferInstance
   let M := (P : Subgroup H).map f
   let eP := (P : Subgroup H).equivMapOfInjective f hf
-  have hH : Nat.card H = (p - 1) ^ 3 * 6 := by
+  have hH : Nat.card H = (p - 1) ^ n * n.factorial := by
     rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, Nat.card_fun, Nat.card_fin,
       Nat.card_units, Nat.card_eq_fintype_card (α := F), ZMod.card,
-      Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 3)), Fintype.card_perm, Fintype.card_fin]
-    rfl
-  have hM : Nat.card M = 3 ^ (Nat.card A).factorization 3 := by
-    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, hH,
-      Nat.factorization_mul (pow_ne_zero _ (by have := (Fact.out : p.Prime).one_lt; omega)) (by decide),
-      Finsupp.add_apply, factorization_card_linearAut_three_of_order_one_at_three hc hd hm]
-    have h6 : (6 : ℕ).factorization 3 = 1 := by
-      rw [show (6 : ℕ) = 2 * 3 by decide, Nat.factorization_mul (by decide) (by decide),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 2),
-        Nat.prime_three.factorization_self, zero_add]
-    rw [h6]
+      Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)), Fintype.card_perm, Fintype.card_fin]
+  have hM : Nat.card M = q ^ (Nat.card A).factorization q := by
+    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, hH, ← hfactor]
   let S := Sylow.ofCard M hM
   let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
   obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
   obtain ⟨c, hconj⟩ := MulAction.exists_smul_eq A T S
   let t : G →* M := ((MulAut.conj c).toMonoidHom.comp ρ).codRestrict M (fun g => by
-    have hg : (MulAut.conj c) (ρ g) ∈ ((c • T : Sylow 3 A) : Subgroup A) := by
+    have hg : (MulAut.conj c) (ρ g) ∈ ((c • T : Sylow q A) : Subgroup A) := by
       rw [Sylow.coe_subgroup_smul]
       exact Subgroup.smul_mem_pointwise_smul_iff.mpr (hT ⟨g, rfl⟩)
     rw [hconj] at hg
@@ -14370,6 +14362,81 @@ theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
   have hh' := (congrFun (congrArg e hv) k).symm
   rw [e.apply_symm_apply] at hh'
   exact hh'
+
+/-- A ternary order-one action on a three-space is conjugate to a monomial action. -/
+theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (hc : p.Coprime 3)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod 3) = 1)
+    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
+    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (mρ : G →* H),
+      ∀ g v k, e (ρ g v) k = ((mρ g).left k : F) * e v ((mρ g).right.symm k) := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  apply exists_monomial_form_of_full_monomial_factorization hG hd ρ
+  have h6 : (6 : ℕ).factorization 3 = 1 := by
+    rw [show (6 : ℕ) = 2 * 3 by decide, Nat.factorization_mul (by decide) (by decide),
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 2),
+      Nat.prime_three.factorization_self, zero_add]
+  rw [factorization_card_linearAut_three_of_order_one_at_three hc hd hm]
+  change ((p - 1) ^ 3).factorization 3 + 1 = ((p - 1) ^ 3 * 6).factorization 3
+  rw [Nat.factorization_mul (pow_ne_zero _ (by have := (Fact.out : p.Prime).one_lt; omega)) (by decide),
+    Finsupp.add_apply, h6]
+
+/-- For order one in dimension four at projected prime three, the
+permutation group supplies the full geometric-sum contribution. -/
+theorem factorization_card_linearAut_four_at_three {p : ℕ} [Fact p.Prime] {V : Type*}
+    [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime 3)
+    (hd : Module.finrank (ZMod p) V = 4) (hm : orderOf (p : ZMod 3) = 1) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization 3 = ((p - 1) ^ 4 * (4 : ℕ).factorial).factorization 3 := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let s (k : ℕ) := ∑ i ∈ Finset.range k, p ^ i
+  have hpq : (p : ZMod 3) = 1 := orderOf_eq_one_iff.mp hm
+  have hs (k : ℕ) (hk : ¬ 3 ∣ k) : (s k).factorization 3 = 0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff (s k) 3).mpr h
+    have he : (s k : ZMod 3) = k := by
+      dsimp [s]
+      push_cast
+      simp [hpq]
+    rw [he] at hh
+    exact hk ((ZMod.natCast_eq_zero_iff k 3).mp hh)
+  have h₃ : (s 3).factorization 3 = 1 := by
+    have he : s 3 = p ^ 2 + p + 1 := by
+      dsimp [s]
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one]
+      ring
+    rw [he, factorization_three_cyclotomic_at_three hm]
+  rw [factorization_card_linearAut_eq_sum_geometric hc hd, Fin.sum_univ_succ, Fin.sum_univ_succ,
+    Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  change ((p - 1) ^ 4).factorization 3 +
+    ((s 4).factorization 3 + ((s 3).factorization 3 + ((s 2).factorization 3 + ((s 1).factorization 3 + 0)))) = _
+  rw [hs 4 (by decide), h₃, hs 2 (by decide), hs 1 (by decide), add_zero, add_zero, add_zero, zero_add]
+  have h24 : (24 : ℕ).factorization 3 = 1 := by
+    rw [show (24 : ℕ) = 8 * 3 by decide, Nat.factorization_mul (by decide) (by decide),
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 8),
+      Nat.prime_three.factorization_self, zero_add]
+  change _ = ((p - 1) ^ 4 * 24).factorization 3
+  rw [Nat.factorization_mul (pow_ne_zero _ (by have := (Fact.out : p.Prime).one_lt; omega)) (by decide),
+    Finsupp.add_apply, h24]
+
+/-- At projected prime three, order-one actions on four-spaces have monomial form. -/
+theorem exists_monomial_form_of_four_dimensional_ternary_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (hc : p.Coprime 3)
+    (hd : Module.finrank (ZMod p) V = 4) (hm : orderOf (p : ZMod 3) = 1)
+    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    let H := (Fin 4 → Fˣ) ⋊[coordinatePermutationAction (Fin 4) Fˣ] Equiv.Perm (Fin 4)
+    ∃ (e : V ≃ₗ[F] (Fin 4 → F)) (mρ : G →* H),
+      ∀ g v k, e (ρ g v) k = ((mρ g).left k : F) * e v ((mρ g).right.symm k) := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  exact exists_monomial_form_of_full_monomial_factorization hG hd ρ
+    (factorization_card_linearAut_four_at_three hc hd hm)
 
 /-- A ternary action on the three coordinates has a diagonal kernel of
 index one or three. -/
