@@ -2851,4 +2851,151 @@ theorem coprime_prime_power_comparison_of_invariant_bottom {G E V : Type u}
     split_prime_power_comparison_of_invariant_bottom Y ρ L hL P.isPGroup' hy hc hd hval
   exact ⟨D, inferInstance, hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
 
+/-- A saturation jump is measured by the difference of the two
+dimensions already absorbed from the bottom quotient. -/
+theorem finrank_map_mkQ_eq_saturation_difference {F V : Type*}
+    [Field F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    {L M N : Submodule F V} (hLM : L ≤ M) (hMN : M ≤ N) :
+    Module.finrank F (N.map M.mkQ) =
+      Module.finrank F (N.map L.mkQ) - Module.finrank F (M.map L.mkQ) := by
+  have hm := finrank_map_mkQ_add L M hLM
+  have hn := finrank_map_mkQ_add L N (hLM.trans hMN)
+  have hmn := finrank_map_mkQ_add M N hMN
+  omega
+
+set_option maxHeartbeats 1300000 in
+/-- At comparable projections, a saturation jump smaller than one
+moving block preserves detection of the smaller projection's action. -/
+theorem saturatedProjectionAction_eq_one_iff_restrict_of_small_jump {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    {J K : Subgroup G} (hJK : J ≤ K)
+    (hj : Module.finrank (ZMod p) ((invariantSpan (ρ.comp K.subtype) L).map L.mkQ) -
+        Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ) <
+      orderOf (p : ZMod q)) :
+    saturatedProjectionAction ρ L J = 1 ↔
+      (saturatedProjectionAction ρ L K).comp (Subgroup.inclusion hJK) = 1 := by
+  let F := ZMod p
+  let σ := ρ.comp J.subtype
+  let σ' := ρ.comp K.subtype
+  let M := invariantSpan σ L
+  let N := invariantSpan σ' L
+  let α := saturatedProjectionAction ρ L J
+  let β := (saturatedProjectionAction ρ L K).comp (Subgroup.inclusion hJK)
+  have hMN : M ≤ N := invariantSpan_restrict_mono ρ L hJK
+  have hLM : L ≤ M := le_invariantSpan σ L
+  let f := M.mapQ N LinearMap.id hMN
+  have hf : Function.Surjective f := by
+    intro w
+    obtain ⟨v, rfl⟩ := N.mkQ_surjective w
+    exact ⟨M.mkQ v, rfl⟩
+  have hcomm (g : J) (v : V ⧸ M) : f (α g v) = β g (f v) := by
+    obtain ⟨x, rfl⟩ := M.mkQ_surjective v
+    rfl
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  have hk : Module.finrank F f.ker < orderOf (p : ZMod q) := by
+    change Module.finrank F (M.mapQ N LinearMap.id hMN).ker < _
+    rw [Submodule.ker_mapQ, Submodule.comap_id, finrank_map_mkQ_eq_saturation_difference hLM hMN]
+    exact hj
+  exact action_eq_one_iff_of_small_equivariant_kernel (hG.to_subgroup J) hc α β f hf hcomm
+    ((finrank_quotient_le_of_le hLM).trans_lt hd) hk
+
+/-- An active saturated projection has absorbed fewer than one moving
+block from the bottom quotient. -/
+theorem finrank_saturation_lt_order_of_active {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (J : Subgroup G) (hact : saturatedProjectionAction ρ L J ≠ 1) :
+    Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ) <
+      orderOf (p : ZMod q) := by
+  let F := ZMod p
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ L
+  let τ := saturatedProjectionAction ρ L J
+  have hl : L ≤ M := le_invariantSpan σ L
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order (hG.to_subgroup J) τ hr
+    ((finrank_quotient_le_of_le hl).trans_lt hd) hact
+  have hdim : orderOf (p : ZMod q) ≤ Module.finrank F (V ⧸ M) :=
+    hw ▸ Submodule.finrank_le _
+  have hsum := (M.map L.mkQ).finrank_quotient_add_finrank
+  rw [(Submodule.quotientQuotientEquivQuotient L M hl).finrank_eq] at hsum
+  change Module.finrank F (M.map L.mkQ) < _
+  dsimp [F] at hdim hsum ⊢
+  omega
+
+/-- Below an active projection, a single prime-order character detects
+every active local projection even if the global action is trivial. -/
+theorem exists_character_for_projections_below_active {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (K : Subgroup G) (hK : saturatedProjectionAction ρ L K ≠ 1) :
+    ∃ χ : K →* Multiplicative (ZMod q), Function.Surjective χ ∧
+      ∀ J : Subgroup G, J ≤ K →
+        (saturatedProjectionAction ρ L J = 1 ↔ J.subgroupOf K ≤ χ.ker) := by
+  let M := invariantSpan (ρ.comp K.subtype) L
+  let τ := saturatedProjectionAction ρ L K
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  have hcτ : Nat.card τ.range = q := by
+    have hg := (finrank_quotient_le_of_le (le_invariantSpan (ρ.comp K.subtype) L)).trans_lt hd
+    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order (hG.to_subgroup K) hc hg hval τ with h | h
+    · exact (hK (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
+    · exact h
+  have hq : Nat.card (Multiplicative (ZMod q)) = q := by
+    change Nat.card (ZMod q) = q
+    simp [Nat.card_eq_fintype_card, ZMod.card]
+  let e : τ.range ≃* Multiplicative (ZMod q) := mulEquivOfPrimeCardEq hcτ hq
+  let χ := e.toMonoidHom.comp τ.rangeRestrict
+  have hχ : Function.Surjective χ := e.surjective.comp τ.rangeRestrict_surjective
+  have he (g : K) : χ g = 1 ↔ τ g = 1 := by
+    change e (τ.rangeRestrict g) = 1 ↔ τ g = 1
+    rw [← e.map_one, e.injective.eq_iff]
+    exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
+  refine ⟨χ, hχ, fun J hJK => ?_⟩
+  have hj :
+      Module.finrank (ZMod p) (M.map L.mkQ) -
+          Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ) <
+        orderOf (p : ZMod q) :=
+    (Nat.sub_le _ _).trans_lt (finrank_saturation_lt_order_of_active hG hc ρ L hd K hK)
+  rw [saturatedProjectionAction_eq_one_iff_restrict_of_small_jump hG hc ρ L hd hJK hj]
+  constructor
+  · intro ht g hg
+    change χ g = 1
+    have h := DFunLike.congr_fun ht (⟨g.val, hg⟩ : J)
+    exact (he g).mpr h
+  · intro ht
+    apply MonoidHom.ext
+    intro g
+    exact (he ⟨g.val, hJK g.property⟩).mp (ht g.property)
+
+/-- If an active projection loses its action after enlarging the
+projection, the saturation grows by at least the full moving dimension. -/
+theorem order_le_saturation_jump_of_active_becomes_trivial {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    {J K : Subgroup G} (hJK : J ≤ K)
+    (hJ : saturatedProjectionAction ρ L J ≠ 1)
+    (hK : (saturatedProjectionAction ρ L K).comp (Subgroup.inclusion hJK) = 1) :
+    orderOf (p : ZMod q) ≤
+      Module.finrank (ZMod p) ((invariantSpan (ρ.comp K.subtype) L).map L.mkQ) -
+        Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ) := by
+  apply le_of_not_gt
+  intro hj
+  exact hJ ((saturatedProjectionAction_eq_one_iff_restrict_of_small_jump hG hc ρ L hd hJK hj).mpr hK)
+
 end LeftToSolve.MO242299
