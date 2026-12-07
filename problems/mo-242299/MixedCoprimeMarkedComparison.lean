@@ -5,21 +5,16 @@ open Module
 
 namespace LeftToSolve.MO242299
 
-/-- At least half the subgroups of a product are marked by a faithful
-character of its nontrivial second factor. -/
-theorem card_subgroups_le_twice_active_of_product_character {A B C : Type*}
-    [Group A] [Finite A] [Group B] [Finite B] [Nontrivial B] [Group C]
+/-- Subgroups on which the second-factor character is trivial inject into
+the subgroup lattice of the first factor. -/
+theorem card_unmarked_product_character_le {A B C : Type*}
+    [Group A] [Finite A] [Group B] [Finite B] [Group C]
     (ψ : B →* C) (hψ : Function.Injective ψ) :
-    Nat.card (Subgroup (A × B)) ≤
-      2 * Nat.card {J : Subgroup (A × B) // (ψ.comp (MonoidHom.snd A B)).comp J.subtype ≠ 1} := by
-  classical
+    Nat.card {J : Subgroup (A × B) // (ψ.comp (MonoidHom.snd A B)).comp J.subtype = 1} ≤
+      Nat.card (Subgroup A) := by
   let χ := ψ.comp (MonoidHom.snd A B)
   let P (J : Subgroup (A × B)) : Prop := χ.comp J.subtype = 1
   let I := {J : Subgroup (A × B) // P J}
-  let K := {J : Subgroup (A × B) // ¬ P J}
-  let : Fintype (Subgroup (A × B)) := Fintype.ofFinite _
-  let : Fintype I := Fintype.ofFinite _
-  let : Fintype K := Fintype.ofFinite _
   have hsnd (J : I) (x : A × B) (hx : x ∈ J.val) : x.2 = 1 := by
     apply hψ
     have hh := DFunLike.congr_fun J.property (⟨x, hx⟩ : J.val)
@@ -42,6 +37,23 @@ theorem card_subgroups_le_twice_active_of_product_character {A B C : Type*}
       obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hh
       have hxy : y = x := Prod.ext hyx ((hsnd J y hy).trans (hsnd L x hx).symm)
       exact hxy ▸ hy
+  exact Nat.card_le_card_of_injective m hm
+
+/-- At least half the subgroups of a product are marked by a faithful
+character of its nontrivial second factor. -/
+theorem card_subgroups_le_twice_active_of_product_character {A B C : Type*}
+    [Group A] [Finite A] [Group B] [Finite B] [Nontrivial B] [Group C]
+    (ψ : B →* C) (hψ : Function.Injective ψ) :
+    Nat.card (Subgroup (A × B)) ≤
+      2 * Nat.card {J : Subgroup (A × B) // (ψ.comp (MonoidHom.snd A B)).comp J.subtype ≠ 1} := by
+  classical
+  let χ := ψ.comp (MonoidHom.snd A B)
+  let P (J : Subgroup (A × B)) : Prop := χ.comp J.subtype = 1
+  let I := {J : Subgroup (A × B) // P J}
+  let K := {J : Subgroup (A × B) // ¬ P J}
+  let : Fintype (Subgroup (A × B)) := Fintype.ofFinite _
+  let : Fintype I := Fintype.ofFinite _
+  let : Fintype K := Fintype.ofFinite _
   obtain ⟨b, hb⟩ := exists_ne (1 : B)
   let f (J : Subgroup A) : K := ⟨J.prod ⊤, by
     intro h
@@ -55,7 +67,7 @@ theorem card_subgroups_le_twice_active_of_product_character {A B C : Type*}
     ext x
     simpa only [f, Subgroup.mem_prod, Subgroup.one_mem, and_true] using
       SetLike.ext_iff.mp (congrArg Subtype.val he) (x, (1 : B))
-  have hcount := (Nat.card_le_card_of_injective m hm).trans (Nat.card_le_card_of_injective f hf)
+  have hcount := (card_unmarked_product_character_le (A := A) ψ hψ).trans (Nat.card_le_card_of_injective f hf)
   rw [Nat.card_eq_fintype_card (α := I), Nat.card_eq_fintype_card (α := K)] at hcount
   change Nat.card (Subgroup (A × B)) ≤ 2 * Nat.card K
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card (α := K)]
