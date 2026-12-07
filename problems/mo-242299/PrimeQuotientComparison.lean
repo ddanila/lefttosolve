@@ -1,0 +1,526 @@
+import AbelianLayerComparison
+
+namespace LeftToSolve.MO242299
+
+/-- Transitivity of a subgroup on the quotient lifts to its preimage
+without any assumption on its intersection with the bottom. -/
+theorem transitive_preimage_of_factorization {E G : Type*} [Group E] [Group G]
+    (f : E →* G) (B : Subgroup E) (P : Subgroup G)
+    (h : ∀ g : G, ∃ x ∈ P, ∃ b ∈ B.map f, x * b = g) :
+    ∀ x : E, ∃ t ∈ P.comap f, ∃ b ∈ B, t * b = x := by
+  intro x
+  obtain ⟨y, hy, z, ⟨b, hb, rfl⟩, he⟩ := h (f x)
+  refine ⟨x * b⁻¹, ?_, b, hb, inv_mul_cancel_right x b⟩
+  change f (x * b⁻¹) ∈ P
+  rw [map_mul, map_inv, ← he, mul_inv_cancel_right]
+  exact hy
+
+/-- Above a prime-power quotient index, the preimage of a Sylow subgroup
+is transitive and still has the same normal layer. -/
+theorem sylow_preimage_transitive {E G : Type*} [Group E] [Group G] [Finite G]
+    {q a : ℕ} [Fact q.Prime] (f : E →* G) (B : Subgroup E)
+    (hi : (B.map f).index = q ^ a) (P : Sylow q G) :
+    ∀ x : E, ∃ t ∈ (P : Subgroup G).comap f, ∃ b ∈ B, t * b = x :=
+  transitive_preimage_of_factorization f B P (sylow_transitive (B.map f) hi P)
+
+/-- Restricting a surjection to the preimage of a subgroup pulls back
+its fibres and sends the restricted bottom to the intersected bottom. -/
+theorem restricted_projection_properties {E G : Type*} [Group E] [Group G]
+    (f : E →* G) (hf : Function.Surjective f) (B : Subgroup E) (P : Subgroup G) :
+    let T := P.comap f
+    let π : T →* P := (f.comp T.subtype).codRestrict P fun x => x.property
+    Function.Surjective π ∧ (B.subgroupOf T).map π = (B.map f).subgroupOf P ∧
+      π.ker = f.ker.subgroupOf T := by
+  dsimp only
+  constructor
+  · intro y
+    obtain ⟨x, hx⟩ := hf y.val
+    have hp : f x ∈ P := hx.symm ▸ y.property
+    exact ⟨⟨x, hp⟩, Subtype.ext hx⟩
+  · constructor
+    · ext y
+      constructor
+      · rintro ⟨x, hx, rfl⟩
+        exact ⟨x.val, hx, rfl⟩
+      · rintro ⟨x, hx, he⟩
+        have hp : f x ∈ P := he.symm ▸ y.property
+        exact ⟨⟨x, hp⟩, hx, Subtype.ext he⟩
+    · ext x
+      exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
+
+/-- A coprime extension over a prime-power group splits by a section that
+takes the projected bottom into the bottom. -/
+theorem prime_power_extension_splits_over_bottom {N E G : Type*}
+    [Group N] [Group E] [Group G] [Finite E] [Finite G]
+    {q : ℕ} [Fact q.Prime] (S : GroupExtension N E G) (B : Subgroup E)
+    (hG : IsPGroup q G) (hc : q.Coprime (Nat.card N)) :
+    ∃ s : S.Splitting, ∀ b ∈ B.map S.rightHom, s b ∈ B := by
+  classical
+  let f := S.rightHom
+  let U : Sylow q B := default
+  obtain ⟨P, hP⟩ := U.exists_comap_subtype_eq
+  have hk : Nat.card f.ker = Nat.card N := by
+    change Nat.card S.rightHom.ker = _
+    rw [← S.range_inl_eq_ker_rightHom]
+    exact (Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv).symm
+  have hd : Disjoint (P : Subgroup E) f.ker := by
+    obtain ⟨k, hkP⟩ := P.isPGroup'.exists_card_eq
+    have h₁ := Subgroup.card_dvd_of_le (show (P : Subgroup E) ⊓ f.ker ≤ (P : Subgroup E) from inf_le_left)
+    have h₂ := Subgroup.card_dvd_of_le (show (P : Subgroup E) ⊓ f.ker ≤ f.ker from inf_le_right)
+    rw [hkP] at h₁
+    rw [hk] at h₂
+    exact disjoint_iff.mpr (Subgroup.card_eq_one.mp (Nat.eq_one_of_dvd_coprimes (hc.pow_left k) h₁ h₂))
+  let t := f.comp (P : Subgroup E).subtype
+  have ht : Function.Injective t := by
+    apply t.ker_eq_bot_iff.mp
+    apply le_antisymm _ bot_le
+    intro x hx
+    exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.disjoint_def.mp hd x.property hx))
+  have hPt : (P : Subgroup E).map f = ⊤ :=
+    ((P.mapSurjective S.rightHom_surjective).is_maximal' (hG.to_subgroup ⊤) le_top).symm
+  have ht' : Function.Surjective t := by
+    apply MonoidHom.range_eq_top.mp
+    rw [MonoidHom.range_comp, Subgroup.range_subtype]
+    exact hPt
+  let e := MulEquiv.ofBijective t ⟨ht, ht'⟩
+  let s : S.Splitting := ⟨(P : Subgroup E).subtype.comp e.symm.toMonoidHom, e.apply_symm_apply⟩
+  let fB := f.subgroupMap B
+  have hBt : (U : Subgroup B).map fB = ⊤ :=
+    ((U.mapSurjective (f.subgroupMap_surjective B)).is_maximal'
+      ((hG.to_subgroup (B.map f)).to_subgroup ⊤) le_top).symm
+  refine ⟨s, ?_⟩
+  intro b hb
+  have hh : (⟨b, hb⟩ : B.map f) ∈ (U : Subgroup B).map fB :=
+    hBt.symm ▸ Subgroup.mem_top _
+  obtain ⟨x, hx, he⟩ := Subgroup.mem_map.mp hh
+  have hxP : x ∈ (P : Subgroup E).subgroupOf B := by
+    change x ∈ (P : Subgroup E).comap B.subtype
+    rw [hP]
+    exact hx
+  let y : (P : Subgroup E) := ⟨x.val, hxP⟩
+  have hty : e y = b := congrArg Subtype.val he
+  change (e.symm b).val ∈ B
+  rw [← hty, e.symm_apply_apply]
+  exact x.property
+
+/-- If a section lifts the projected bottom into the bottom, the bottom
+has independent kernel and quotient coordinates in the split model. -/
+theorem split_bottom_coordinate_membership {N E G : Type*}
+    [Group N] [Group E] [Group G] (S : GroupExtension N E G)
+    (s : S.Splitting) (B : Subgroup E) (hb : ∀ b ∈ B.map S.rightHom, s b ∈ B)
+    (x : N ⋊[s.conjAct] G) :
+    x ∈ B.map s.semidirectProductMulEquiv.symm.toMonoidHom ↔
+      x.left ∈ B.comap S.inl ∧ x.right ∈ B.map S.rightHom := by
+  let e := s.semidirectProductMulEquiv
+  have he : x ∈ B.map e.symm.toMonoidHom ↔ e x ∈ B := by
+    constructor
+    · rintro ⟨b, hb, rfl⟩
+      change e (e.symm b) ∈ B
+      rwa [e.apply_symm_apply]
+    · intro hx
+      exact ⟨e x, hx, e.symm_apply_apply x⟩
+  rw [he]
+  have hx : e x = S.inl x.left * s x.right := rfl
+  constructor
+  · intro hm
+    have hr : x.right ∈ B.map S.rightHom := by
+      refine ⟨e x, hm, ?_⟩
+      rw [hx, map_mul, S.rightHom_inl, s.rightHom_splitting, one_mul]
+    refine ⟨?_, hr⟩
+    change S.inl x.left ∈ B
+    have hl := B.mul_mem hm (B.inv_mem (hb _ hr))
+    rwa [hx, mul_inv_cancel_right] at hl
+  · rintro ⟨hl, hr⟩
+    rw [hx]
+    exact B.mul_mem hl (hb _ hr)
+
+open Classical in
+/-- The averaging projector for a subgroup whose order is invertible
+in the coefficient field. -/
+noncomputable def subgroup_average {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) : V →ₗ[F] V :=
+  (Fintype.card Y : F)⁻¹ • ∑ y : Y, (ρ y.val).toLinearMap
+
+theorem subgroup_average_apply {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (v : V) :
+    subgroup_average Y ρ v = (Fintype.card Y : F)⁻¹ • ∑ y : Y, ρ y.val v := by
+  simp only [subgroup_average, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_coe]
+
+/-- Every subgroup-invariant subspace is preserved by averaging. -/
+theorem subgroup_average_mem {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) {v : V} (hv : v ∈ L) :
+    subgroup_average Y ρ v ∈ L := by
+  rw [subgroup_average_apply]
+  exact L.smul_mem _ (L.sum_mem fun y _ => hL y.val y.property v hv)
+
+/-- A subgroup average always lands in the fixed subspace. -/
+theorem subgroup_average_fixed {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (v : V) (y : Y) :
+    ρ y.val (subgroup_average Y ρ v) = subgroup_average Y ρ v := by
+  classical
+  rw [subgroup_average_apply, map_smul, map_sum]
+  apply congrArg ((Fintype.card Y : F)⁻¹ • ·)
+  simp_rw [← LinearEquiv.mul_apply, ← map_mul]
+  exact Equiv.sum_comp (Equiv.mulLeft y) (fun z : Y => ρ z.val v)
+
+/-- Averaging fixes the subgroup-invariant vectors when the subgroup
+order is invertible. -/
+theorem subgroup_average_eq_self_of_fixed {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (v : V) (hv : ∀ y : Y, ρ y.val v = v) :
+    subgroup_average Y ρ v = v := by
+  rw [subgroup_average_apply]
+  simp only [hv, Finset.sum_const, Finset.card_univ]
+  rw [← Nat.cast_smul_eq_nsmul F, smul_smul, inv_mul_cancel₀ hi, one_smul]
+
+/-- Averaging over a normal subgroup commutes with the ambient action. -/
+theorem subgroup_average_commutes {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal] [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (g : G) (v : V) :
+    ρ g (subgroup_average Y ρ v) = subgroup_average Y ρ (ρ g v) := by
+  classical
+  rw [subgroup_average_apply, subgroup_average_apply, map_smul, map_sum]
+  apply congrArg ((Fintype.card Y : F)⁻¹ • ·)
+  calc
+    _ = ∑ y : Y, ρ ((MulAut.conjNormal g y : Y) : G) (ρ g v) := by
+      apply Finset.sum_congr rfl
+      intro y _
+      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul,
+        MulAut.conjNormal_apply, inv_mul_cancel_right]
+    _ = _ := Equiv.sum_comp (MulAut.conjNormal g).toEquiv (fun y : Y => ρ y.val (ρ g v))
+
+/-- The extension above a quotient subgroup retains the full kernel. -/
+def restrict_group_extension {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (P : Subgroup G) :
+    GroupExtension N (P.comap S.rightHom) P := by
+  let T := P.comap S.rightHom
+  let π : T →* P := (S.rightHom.comp T.subtype).codRestrict P fun x => x.property
+  let i := S.inl.codRestrict T (fun x => by
+    change S.rightHom (S.inl x) ∈ P
+    rw [S.rightHom_inl]
+    exact P.one_mem)
+  refine
+    { inl := i
+      rightHom := π
+      inl_injective := fun _ _ h => S.inl_injective (congrArg Subtype.val h)
+      range_inl_eq_ker_rightHom := ?_
+      rightHom_surjective := (restricted_projection_properties S.rightHom S.rightHom_surjective ⊥ P).1 }
+  ext x
+  constructor
+  · rintro ⟨n, rfl⟩
+    exact Subtype.ext (S.rightHom_inl n)
+  · intro hx
+    have hh : x.val ∈ S.rightHom.ker := congrArg Subtype.val hx
+    obtain ⟨n, h⟩ := S.range_inl_eq_ker_rightHom.symm ▸ hh
+    exact ⟨n, Subtype.ext h⟩
+
+open Classical in
+/-- For a prime-power projected index and a coprime kernel, restriction to
+the preimage of a Sylow subgroup gives a split model with the same bottom
+and an injection preserving every relative rank. -/
+theorem sylow_restricted_split_interval {N E G : Type*}
+    [Group N] [Group E] [Group G] [Finite E] [Finite G]
+    {q a : ℕ} [Fact q.Prime] (S : GroupExtension N E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : q.Coprime (Nat.card N))
+    (P : Sylow q G) :
+    let T := (P : Subgroup G).comap S.rightHom
+    let B₀ := B.subgroupOf T
+    let R := restrict_group_extension S P
+    ∃ (s : R.Splitting),
+      let D := N ⋊[s.conjAct] (P : Subgroup G)
+      let C := B₀.map s.semidirectProductMulEquiv.symm.toMonoidHom
+      C.index = B.index ∧
+        (∀ x : D, x ∈ C ↔ x.left ∈ B.comap S.inl ∧ x.right ∈ (B.map S.rightHom).subgroupOf P) ∧
+        ∃ e : {K : Subgroup E // B ≤ K} ↪ {J : Subgroup D // C ≤ J},
+          ∀ K, C.relIndex (e K).val = B.relIndex K.val := by
+  classical
+  let T := (P : Subgroup G).comap S.rightHom
+  let B₀ := B.subgroupOf T
+  let R := restrict_group_extension S P
+  have ht := sylow_preimage_transitive S.rightHom B hi P
+  obtain ⟨s, hs⟩ := prime_power_extension_splits_over_bottom R B₀ P.isPGroup' hc
+  let D := N ⋊[s.conjAct] (P : Subgroup G)
+  let f := s.semidirectProductMulEquiv.symm
+  let C := B₀.map f.toMonoidHom
+  have hidx : C.index = B.index :=
+    (Subgroup.index_map_equiv B₀ f).trans (restrict_index B T ht)
+  let mapB (K : {K : Subgroup E // B ≤ K}) : {J : Subgroup T // B₀ ≤ J} :=
+    ⟨K.val.subgroupOf T, Subgroup.subgroupOf_mono T K.property⟩
+  let mapD (K : {J : Subgroup T // B₀ ≤ J}) : {J : Subgroup D // C ≤ J} :=
+    ⟨K.val.map f.toMonoidHom, Subgroup.map_mono K.property⟩
+  have hB : Function.Injective mapB := restrict_injective B T ht
+  have hD : Function.Injective mapD := by
+    intro K L h
+    exact Subtype.ext (Subgroup.map_injective f.injective (congrArg Subtype.val h))
+  refine ⟨s, hidx, ?_, ⟨mapD ∘ mapB, hD.comp hB⟩, ?_⟩
+  · intro x
+    have hMap : B₀.map R.rightHom = (B.map S.rightHom).subgroupOf P :=
+      (restricted_projection_properties S.rightHom S.rightHom_surjective B P).2.1
+    rw [split_bottom_coordinate_membership R s B₀ hs, hMap]
+    rfl
+  · intro K
+    change (B₀.map f.toMonoidHom).relIndex ((K.val.subgroupOf T).map f.toMonoidHom) = B.relIndex K.val
+    rw [Subgroup.relIndex_map_map_of_injective _ _ f.injective]
+    exact restrict_relIndex K.property ht
+
+/-- If the subgroup order is invertible, each invariant subspace splits
+into its fixed part and the kernel of the averaging projection. -/
+theorem invariant_submodule_eq_fixed_sup_moving {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    let A := subgroup_average Y ρ
+    L = (L ⊓ A.range) ⊔ (L ⊓ A.ker) ∧ Disjoint A.range A.ker := by
+  let A := subgroup_average Y ρ
+  have hav (v : V) : A (A v) = A v :=
+    subgroup_average_eq_self_of_fixed Y ρ hi (A v) (subgroup_average_fixed Y ρ v)
+  constructor
+  · apply le_antisymm _ (sup_le inf_le_left inf_le_left)
+    intro v hv
+    have hl : A v ∈ L := subgroup_average_mem Y ρ L hL hv
+    have hx : A v ∈ L ⊓ A.range := ⟨hl, ⟨v, rfl⟩⟩
+    have hy : v - A v ∈ L ⊓ A.ker := by
+      refine ⟨L.sub_mem hv hl, ?_⟩
+      change A (v - A v) = 0
+      rw [map_sub, hav, sub_self]
+    have h := ((L ⊓ A.range) ⊔ (L ⊓ A.ker)).add_mem
+      ((show L ⊓ A.range ≤ _ from le_sup_left) hx) ((show L ⊓ A.ker ≤ _ from le_sup_right) hy)
+    simpa [add_sub_cancel] using h
+  · rw [disjoint_iff_inf_le]
+    rintro v ⟨⟨x, rfl⟩, hx⟩
+    exact (Submodule.mem_bot F).mpr ((hav x).symm.trans hx)
+
+/-- A fixed quotient vector has a fixed representative, obtained by
+averaging any lift. -/
+theorem exists_fixed_representative_of_fixed_quotient {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (v : V) (hv : ∀ y : Y, ρ y.val v - v ∈ L) :
+    ∃ x : V, (∀ y : Y, ρ y.val x = x) ∧ x - v ∈ L := by
+  refine ⟨subgroup_average Y ρ v, subgroup_average_fixed Y ρ v, ?_⟩
+  have he (y : Y) : L.mkQ (ρ y.val v) = L.mkQ v := by
+    apply sub_eq_zero.mp
+    rw [← map_sub, ← LinearMap.mem_ker, Submodule.ker_mkQ]
+    exact hv y
+  rw [← Submodule.ker_mkQ L, LinearMap.mem_ker, map_sub, sub_eq_zero,
+    subgroup_average_apply, map_smul, map_sum]
+  simp only [he, Finset.sum_const, Finset.card_univ]
+  rw [← Nat.cast_smul_eq_nsmul F, smul_smul, inv_mul_cancel₀ hi, one_smul]
+
+open Classical in
+/-- Over a normal bottom of prime index, a relative cocycle is determined
+by its value at a lift of a quotient generator. -/
+theorem prime_index_relative_cocycle_card_le_coefficients {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Finite V]
+    (Y : Subgroup G) [Y.Normal] (hi : Y.index.Prime) (ρ : G →* V ≃ₗ[F] V) :
+    Nat.card {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0} ≤
+      Nat.card V := by
+  classical
+  let f := QuotientGroup.mk' Y
+  let : Finite (G ⧸ Y) := Nat.finite_of_card_ne_zero hi.ne_zero
+  let : Fact Y.index.Prime := ⟨hi⟩
+  have hC : IsCyclic (G ⧸ Y) := isCyclic_of_prime_card (p := Y.index) rfl
+  obtain ⟨t, ht⟩ := hC.exists_generator
+  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective Y t
+  let C := {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0}
+  let eval (c : C) := c.val x
+  apply Nat.card_le_card_of_injective eval
+  intro c d h
+  have hpow (k : ℕ) : c.val (x ^ k) = d.val (x ^ k) := by
+    induction k with
+    | zero => rw [pow_zero, c.property.2 1 Y.one_mem, d.property.2 1 Y.one_mem]
+    | succ k ih => rw [pow_succ, c.property.1, d.property.1, ih, show c.val x = d.val x from h]
+  apply Subtype.ext
+  funext z
+  obtain ⟨k, hk⟩ : f z ∈ Submonoid.powers t := mem_powers_iff_mem_zpowers.mpr (ht (f z))
+  change t ^ k = f z at hk
+  have hz : (x ^ k)⁻¹ * z ∈ Y := by
+    have hf : (x ^ k)⁻¹ * z ∈ f.ker := by
+      rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow, hx, hk, inv_mul_cancel]
+    rwa [QuotientGroup.ker_mk' Y] at hf
+  have hc := c.property.1 (x ^ k) ((x ^ k)⁻¹ * z)
+  have hd := d.property.1 (x ^ k) ((x ^ k)⁻¹ * z)
+  rw [mul_inv_cancel_left, c.property.2 _ hz, map_zero, add_zero] at hc
+  rw [mul_inv_cancel_left, d.property.2 _ hz, map_zero, add_zero] at hd
+  exact hc.trans ((hpow k).trans hd.symm)
+
+/-- The submodule fixed by a specified subgroup under a linear action. -/
+def linear_fixed_submodule {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) (ρ : G →* V ≃ₗ[F] V) :
+    Submodule F V where
+  carrier := {v | ∀ y ∈ Y, ρ y v = v}
+  zero_mem' := fun y _ => map_zero (ρ y)
+  add_mem' := by
+    intro x y hx hy g hg
+    rw [map_add, hx g hg, hy g hg]
+  smul_mem' := by
+    intro a v hv g hg
+    rw [map_smul, hv g hg]
+
+/-- At invertible bottom index, relative cocycles are parametrized by the
+bottom-fixed module modulo the ambient-fixed module. -/
+theorem relative_cocycle_card_eq_fixed_quotient {G F V : Type*} [Group G] [Finite G]
+    [Field F] [AddCommGroup V] [Module F V] (Y : Subgroup G) (ρ : G →* V ≃ₗ[F] V)
+    (hi : (Y.index : F) ≠ 0) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (linear_fixed_submodule ⊤ ρ).comap A.subtype
+    Nat.card {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0} =
+      Nat.card (A ⧸ U) := by
+  let A := linear_fixed_submodule Y ρ
+  let U := (linear_fixed_submodule ⊤ ρ).comap A.subtype
+  let δ : A →ₗ[F] (G → V) :=
+    { toFun := fun v g => v.val - ρ g v.val
+      map_add' := by
+        intro x y
+        funext g
+        change x.val + y.val - ρ g (x.val + y.val) =
+          (x.val - ρ g x.val) + (y.val - ρ g y.val)
+        rw [map_add]
+        abel
+      map_smul' := by
+        intro a v
+        funext g
+        change a • v.val - ρ g (a • v.val) = a • (v.val - ρ g v.val)
+        rw [map_smul, smul_sub] }
+  have hk : δ.ker = U := by
+    ext x
+    constructor
+    · intro h g _
+      have hh : δ x g = 0 := congrFun (LinearMap.mem_ker.mp h) g
+      exact (sub_eq_zero.mp hh).symm
+    · intro h
+      apply LinearMap.mem_ker.mpr
+      funext g
+      change x.val - ρ g x.val = 0
+      have hx : ρ g x.val = x.val := h g (Subgroup.mem_top _)
+      rw [hx, sub_self]
+  have hr (c : G → V) : c ∈ δ.range ↔
+      (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0 := by
+    constructor
+    · rintro ⟨v, rfl⟩
+      constructor
+      · intro x y
+        change v.val - ρ (x * y) v.val = v.val - ρ x v.val + ρ x (v.val - ρ y v.val)
+        rw [map_mul, LinearEquiv.mul_apply, map_sub]
+        abel
+      · intro y hy
+        change v.val - ρ y v.val = 0
+        rw [v.property y hy, sub_self]
+    · rintro ⟨hc, hY⟩
+      obtain ⟨v, hv, he⟩ := relative_cocycle_principal Y ρ hi c hc hY
+      exact ⟨⟨v, hv⟩, funext fun g => (he g).symm⟩
+  let e := Equiv.subtypeEquivRight hr
+  dsimp only
+  change _ = Nat.card (A ⧸ U)
+  rw [← Nat.card_congr e, ← hk]
+  exact (Nat.card_congr δ.quotKerEquivRange.toEquiv).symm
+
+/-- Automorphisms of an elementary abelian group are linear over its
+prime field. -/
+def linearizePrimeModuleAutomorphism {V : Type*} [AddCommGroup V] (p : ℕ)
+    [Module (ZMod p) V] (e : MulAut (Multiplicative V)) : V ≃ₗ[ZMod p] V := by
+  let a : V ≃+ V :=
+    { toEquiv := e.toEquiv
+      map_add' := fun x y => e.map_mul x y }
+  exact { a with map_smul' := ZMod.map_smul a.toAddMonoidHom }
+
+/-- Linearization of a group action on an elementary abelian group. -/
+def linearizePrimeModuleAction {G V : Type*} [Group G] [AddCommGroup V] (p : ℕ)
+    [Module (ZMod p) V] (φ : G →* MulAut (Multiplicative V)) :
+    G →* V ≃ₗ[ZMod p] V where
+  toFun g := linearizePrimeModuleAutomorphism p (φ g)
+  map_one' := by
+    apply LinearEquiv.ext
+    intro x
+    change (φ 1) (Multiplicative.ofAdd x) = Multiplicative.ofAdd x
+    rw [map_one]
+    rfl
+  map_mul' g h := by
+    apply LinearEquiv.ext
+    intro x
+    change (φ (g * h)) (Multiplicative.ofAdd x) = (φ g) ((φ h) (Multiplicative.ofAdd x))
+    rw [map_mul, MulAut.mul_apply]
+
+/-- Linearization recovers the original action on the multiplicative
+carrier of the prime module. -/
+theorem linearActionMulAut_linearizePrimeModuleAction {G V : Type*} [Group G]
+    [AddCommGroup V] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V]
+    (φ : G →* MulAut (Multiplicative V)) :
+    linearActionMulAut (linearizePrimeModuleAction p φ) = φ := by
+  ext g v
+  rfl
+
+/-- A stable coefficient submodule can be factored out of a linear action. -/
+def quotientModuleAction {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    G →* (V ⧸ L) ≃ₗ[F] (V ⧸ L) := by
+  let f (g : G) := L.mapQ L (ρ g).toLinearMap (hL g)
+  have h₁ : f 1 = LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    obtain ⟨v, rfl⟩ := L.mkQ_surjective x
+    change L.mkQ (ρ 1 v) = L.mkQ v
+    rw [map_one]
+    rfl
+  have hm (g h : G) : (f g).comp (f h) = f (g * h) := by
+    apply LinearMap.ext
+    intro x
+    obtain ⟨v, rfl⟩ := L.mkQ_surjective x
+    change L.mkQ (ρ g (ρ h v)) = L.mkQ (ρ (g * h) v)
+    rw [map_mul, LinearEquiv.mul_apply]
+  let e (g : G) : (V ⧸ L) ≃ₗ[F] (V ⧸ L) :=
+    LinearEquiv.ofLinearMap (f := f g) (g := f g⁻¹)
+      (by rw [hm, mul_inv_cancel, h₁]) (by rw [hm, inv_mul_cancel, h₁])
+  exact
+    { toFun := e
+      map_one' := LinearEquiv.ext fun x => DFunLike.congr_fun h₁ x
+      map_mul' := fun g h => LinearEquiv.ext fun x => (DFunLike.congr_fun (hm g h) x).symm }
+
+theorem quotientModuleAction_mkQ {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (g : G) (v : V) :
+    quotientModuleAction ρ L hL g (L.mkQ v) = L.mkQ (ρ g v) := rfl
+
+/-- Fixed vectors commute with taking an invariant quotient when the
+subgroup order is invertible. -/
+noncomputable def fixedQuotientEquiv {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    let A := linear_fixed_submodule Y ρ
+    (A ⧸ L.comap A.subtype) ≃ₗ[F] linear_fixed_submodule Y (quotientModuleAction ρ L hL) := by
+  let A := linear_fixed_submodule Y ρ
+  let Z := linear_fixed_submodule Y (quotientModuleAction ρ L hL)
+  let f : A →ₗ[F] Z := (L.mkQ.comp A.subtype).codRestrict Z (fun v => by
+    intro y hy
+    change quotientModuleAction ρ L hL y (L.mkQ v.val) = L.mkQ v.val
+    rw [quotientModuleAction_mkQ, v.property y hy])
+  have hk : f.ker = L.comap A.subtype := by
+    ext x
+    rw [LinearMap.mem_ker, ← Subtype.val_inj]
+    change L.mkQ x.val = 0 ↔ x.val ∈ L
+    rw [← LinearMap.mem_ker, Submodule.ker_mkQ]
+  have hs : Function.Surjective f := by
+    intro z
+    obtain ⟨v, hv⟩ := L.mkQ_surjective z.val
+    have hmod (y : Y) : ρ y.val v - v ∈ L := by
+      have h := z.property y.val y.property
+      rw [← hv, quotientModuleAction_mkQ] at h
+      rw [← Submodule.ker_mkQ L, LinearMap.mem_ker, map_sub, h, sub_self]
+    obtain ⟨x, hx, hxL⟩ := exists_fixed_representative_of_fixed_quotient Y ρ hi L v hmod
+    refine ⟨⟨x, fun y hy => hx ⟨y, hy⟩⟩, Subtype.ext ?_⟩
+    change L.mkQ x = z.val
+    have h := LinearMap.mem_ker.mp (show x - v ∈ L.mkQ.ker from (Submodule.ker_mkQ L).symm ▸ hxL)
+    rw [map_sub, sub_eq_zero] at h
+    exact h.trans hv
+  change (A ⧸ L.comap A.subtype) ≃ₗ[F] Z
+  rw [← hk]
+  exact f.quotKerEquivOfSurjective hs
+
+end LeftToSolve.MO242299
