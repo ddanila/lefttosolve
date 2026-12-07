@@ -1365,4 +1365,249 @@ theorem subspace_embedding_of_quotient_equiv {F V W : Type*} [Field F]
     rw [LinearEquiv.finrank_map_eq]
     exact finrank_map_mkQ_add L D.val D.property
 
+/-- The order of a subgroup is the product of its projected order and
+the order of its kernel intersection. -/
+theorem card_splitSubgroup {G V : Type*} [Group G] [AddCommGroup V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] (ρ : G →* V ≃ₗ[ZMod p] V)
+    (K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G)) :
+    Nat.card (splitKernelIntersection ρ K) * Nat.card (K.map SemidirectProduct.rightHom) = Nat.card K := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let π : E →* G := SemidirectProduct.rightHom
+  let D := splitKernelIntersection ρ K
+  let e : D ≃ (K ⊓ π.ker : Subgroup E) :=
+    { toFun := fun v => ⟨SemidirectProduct.inl (Multiplicative.ofAdd v.val), v.property, rfl⟩
+      invFun := fun x => ⟨Multiplicative.toAdd x.val.left, by
+        have h : x.val.right = 1 := x.property.2
+        have he : SemidirectProduct.inl x.val.left = x.val := SemidirectProduct.ext rfl h.symm
+        exact he.symm ▸ x.property.1⟩
+      left_inv := fun _ => rfl
+      right_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show x.val.right = 1 from x.property.2).symm) }
+  change Nat.card D * Nat.card (K.map π) = Nat.card K
+  rw [Nat.card_congr e, ← Subgroup.relIndex_ker, ← Subgroup.inf_relIndex_left K π.ker]
+  simpa only [Subgroup.relIndex_bot_left] using
+    (Subgroup.relIndex_mul_relIndex ⊥ (K ⊓ π.ker) K bot_le inf_le_left)
+
+/-- Relative index separates into the ratio of kernel orders and the
+relative index of the projections. -/
+theorem splitSubgroup_relIndex {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (ρ : G →* V ≃ₗ[ZMod p] V)
+    (B K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G)) (hBK : B ≤ K) :
+    B.relIndex K =
+      p ^ (Module.finrank (ZMod p) (splitKernelIntersection ρ K) -
+        Module.finrank (ZMod p) (splitKernelIntersection ρ B)) *
+        (B.map SemidirectProduct.rightHom).relIndex (K.map SemidirectProduct.rightHom) := by
+  let D := splitKernelIntersection ρ B
+  let E := splitKernelIntersection ρ K
+  have hDE : D ≤ E := fun _ h => hBK h
+  have hd := Submodule.finrank_mono hDE
+  let : Fintype D := Fintype.ofFinite _
+  let : Fintype E := Fintype.ofFinite _
+  have hD : Nat.card D = p ^ Module.finrank (ZMod p) D := by
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  have hE : Nat.card E = p ^ Module.finrank (ZMod p) E := by
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  have hker : Nat.card D * p ^ (Module.finrank (ZMod p) E - Module.finrank (ZMod p) D) =
+      Nat.card E := by
+    rw [hD, hE, ← pow_add, Nat.add_sub_of_le hd]
+  have hc := Subgroup.relIndex_mul_relIndex ⊥ B K bot_le hBK
+  have hq := Subgroup.relIndex_mul_relIndex ⊥ (B.map SemidirectProduct.rightHom)
+    (K.map SemidirectProduct.rightHom) bot_le (Subgroup.map_mono hBK)
+  simp only [Subgroup.relIndex_bot_left] at hc hq
+  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] G) :=
+    Finite.of_equiv (Multiplicative V × G) SemidirectProduct.equivProd.symm
+  apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := B))
+  rw [hc, ← card_splitSubgroup ρ B, ← card_splitSubgroup ρ K]
+  change Nat.card E * Nat.card (K.map SemidirectProduct.rightHom) =
+    (Nat.card D * Nat.card (B.map SemidirectProduct.rightHom)) * _
+  rw [← hq, ← hker]
+  ac_rfl
+
+theorem splitCoordinateSubgroup_map_right {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) (ρ : G →* V ≃ₗ[F] V)
+    (L : Submodule F V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    (splitCoordinateSubgroup Y ρ L hL).map SemidirectProduct.rightHom = Y := by
+  ext g
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact hx.2
+  · intro hg
+    exact ⟨SemidirectProduct.inr g, ⟨L.zero_mem, hg⟩, rfl⟩
+
+theorem splitCoordinateSubgroup_kernelIntersection {G V : Type*} [Group G] [AddCommGroup V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    splitKernelIntersection ρ (splitCoordinateSubgroup Y ρ L hL) = L := by
+  ext v
+  exact ⟨fun h => h.1, fun h => ⟨h, Y.one_mem⟩⟩
+
+/-- At prime index, an overgroup of the bottom projects either to the
+bottom or to the whole quotient. -/
+theorem eq_or_top_of_prime_index {G : Type*} [Group G] {Y J : Subgroup G}
+    (hYJ : Y ≤ J) (hp : Y.index.Prime) : J = Y ∨ J = ⊤ := by
+  have hj := (Nat.dvd_prime hp).mp (Subgroup.index_dvd_of_le hYJ)
+  rcases hj with hj | hj
+  · right
+    exact Subgroup.index_eq_one.mp hj
+  · left
+    have hm := Subgroup.relIndex_mul_index hYJ
+    rw [hj] at hm
+    have he := Nat.eq_of_mul_eq_mul_right hp.pos (hm.trans (one_mul _).symm)
+    exact le_antisymm (Subgroup.relIndex_eq_one.mp he) hYJ
+
+/-- The subgroups in the bottom-projection branch inject into subspaces
+of a linear model for the module modulo the bottom. -/
+theorem bottomProjection_to_subspaces {G V W : Type*} [Group G] [AddCommGroup V] [AddCommGroup W]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module.Finite (ZMod p) V] [Module (ZMod p) W]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] W) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let f := fun K : {K : Subgroup E // B ≤ K ∧ K.map SemidirectProduct.rightHom = Y} =>
+      ((splitKernelIntersection ρ K.val).map L.mkQ).map e.toLinearMap
+    Function.Injective f ∧ ∀ K, Module.finrank (ZMod p) (f K) + Module.finrank (ZMod p) L =
+      Module.finrank (ZMod p) (splitKernelIntersection ρ K.val) := by
+  dsimp only
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let S := {K : Subgroup E // B ≤ K ∧ K.map SemidirectProduct.rightHom = Y}
+  have hcontain (K : S) : L ≤ splitKernelIntersection ρ K.val :=
+    fun v hv => K.property.1 (show SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ B from ⟨hv, Y.one_mem⟩)
+  have he := subspace_embedding_of_quotient_equiv L e
+  constructor
+  · intro K J h
+    have hi := he.1 (a₁ := ⟨_, hcontain K⟩) (a₂ := ⟨_, hcontain J⟩) h
+    have hk (T : S) (y : G) (hy : y ∈ Y) : SemidirectProduct.inr y ∈ T.val :=
+      T.property.1 (show SemidirectProduct.inr y ∈ B from ⟨L.zero_mem, hy⟩)
+    have hK := eq_splitCoordinateSubgroup_of_projection_eq Y ρ K.val K.property.2 (hk K)
+    have hJ := eq_splitCoordinateSubgroup_of_projection_eq Y ρ J.val J.property.2 (hk J)
+    apply Subtype.ext
+    rw [hK, hJ]
+    have hd : splitKernelIntersection ρ K.val = splitKernelIntersection ρ J.val :=
+      congrArg Subtype.val hi
+    exact SetLike.ext fun x => by
+      change Multiplicative.toAdd x.left ∈ splitKernelIntersection ρ K.val ∧ x.right ∈ Y ↔
+        Multiplicative.toAdd x.left ∈ splitKernelIntersection ρ J.val ∧ x.right ∈ Y
+      rw [hd]
+  · intro K
+    exact he.2 ⟨_, hcontain K⟩
+
+/-- Assemble embeddings on individual fibers over an injective map of
+fiber indices. -/
+def embeddingOfFiberEmbeddings {S T I J : Type*} (f : S → I) (g : T → J) (i : I ↪ J)
+    (e : ∀ a, {x : S // f x = a} ↪ {y : T // g y = i a}) : S ↪ T :=
+  ((Equiv.sigmaFiberEquiv f).symm.toEmbedding.trans (i.sigmaMap e)).trans
+    (Equiv.sigmaFiberEquiv g).toEmbedding
+
+theorem embeddingOfFiberEmbeddings_index {S T I J : Type*} (f : S → I) (g : T → J)
+    (i : I ↪ J) (e : ∀ a, {x : S // f x = a} ↪ {y : T // g y = i a}) (x : S) :
+    g (embeddingOfFiberEmbeddings f g i e x) = i (f x) :=
+  (e (f x) ⟨x, rfl⟩).property
+
+set_option maxHeartbeats 750000 in
+/-- Combine the full-projection fiber embeddings while preserving the
+dimension of the associated kernel intersection relative to the bottom. -/
+theorem fullProjection_comparison_embedding {G V : Type*} [Group G] [AddCommGroup V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module.Finite (ZMod p) V]
+    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hi : (Fintype.card Y : ZMod p) ≠ 0) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    let F := ZMod p
+    let A := linear_fixed_submodule Y ρ
+    let U := (subgroup_average Y ρ).ker
+    let Lₐ := L.comap A.subtype
+    let Lᵤ := L.comap U.subtype
+    let α := quotientFixedAction Y ρ
+    let M := invariantSpan α Lₐ
+    let W := (A ⧸ M) × ((M ⧸ Lₐ.comap M.subtype) × (U ⧸ Lᵤ))
+    let σ := quotientModuleAction α M (invariantSpan_invariant α Lₐ)
+    let τ := actionWithTrivialFactor σ
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let S := {K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G) //
+      B ≤ K ∧ K.map SemidirectProduct.rightHom = ⊤}
+    let T := {K : Subgroup (Multiplicative W ⋊[linearActionMulAut τ] (G ⧸ Y)) //
+      K.map SemidirectProduct.rightHom = ⊤}
+    ∃ e : S ↪ T, ∀ K,
+      Module.finrank F (splitKernelIntersection τ (e K).val) + Module.finrank F L =
+        Module.finrank F (splitKernelIntersection ρ K.val) := by
+  let F := ZMod p
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  let Lₐ := L.comap A.subtype
+  let Lᵤ := L.comap U.subtype
+  let α := quotientFixedAction Y ρ
+  let M := invariantSpan α Lₐ
+  let W := (A ⧸ M) × ((M ⧸ Lₐ.comap M.subtype) × (U ⧸ Lᵤ))
+  let σ := quotientModuleAction α M (invariantSpan_invariant α Lₐ)
+  let τ : (G ⧸ Y) →* W ≃ₗ[F] W := actionWithTrivialFactor σ
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let S := {K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G) //
+    B ≤ K ∧ K.map SemidirectProduct.rightHom = ⊤}
+  let T := {K : Subgroup (Multiplicative W ⋊[linearActionMulAut τ] (G ⧸ Y)) //
+    K.map SemidirectProduct.rightHom = ⊤}
+  let I := {D : Submodule F V // L ≤ D ∧ M ≤ D.comap A.subtype ∧
+    ∀ y ∈ Y, ∀ v ∈ D, ρ y v ∈ D}
+  let f (K : S) : I := by
+    let D := splitKernelIntersection ρ K.val
+    have hl : L ≤ D := fun v hv =>
+      K.property.1 (show SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ B from ⟨hv, Y.one_mem⟩)
+    have hd (g : G) : ∀ v ∈ D, ρ g v ∈ D :=
+      splitKernelIntersection_invariant ρ K.val g (by rw [K.property.2]; exact Subgroup.mem_top g)
+    exact ⟨D, hl, fixedBottom_invariantSpan_le Y ρ hl hd, fun g _ => hd g⟩
+  let j (D : I) : Submodule F W :=
+    comparisonIntersection ((D.val.comap A.subtype).map M.mkQ, (D.val.comap U.subtype).map Lᵤ.mkQ)
+  let i : I ↪ Submodule F W := ⟨j, comparisonIntersection_injective.comp
+    (fixed_moving_intersection_injective Y ρ hi L M)⟩
+  let g (K : T) : Submodule F W := splitKernelIntersection τ K.val
+  -- Restrict the fiber index to intersections stable under the full group.
+  let I' := {D : I // ∀ g, ∀ v ∈ D.val, ρ g v ∈ D.val}
+  let f' (K : S) : I' := ⟨f K, fun g =>
+    splitKernelIntersection_invariant ρ K.val g (by rw [K.property.2]; exact Subgroup.mem_top g)⟩
+  let i' : I' ↪ Submodule F W := Function.Embedding.subtype _ |>.trans i
+  have he (D : I') : {K : S // f' K = D} ↪ {K : T // g K = i' D} := by
+    let E := split_fiber_embedding_comparison Y ρ hi L D.val.val D.val.property.1 D.property
+    let src (K : {K : S // f' K = D}) :
+        {K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G) //
+          Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+          (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+          (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D.val.val)} := by
+      refine ⟨K.val.val, ?_, ?_, ?_⟩
+      · intro x
+        have hx : x ∈ K.val.val.map SemidirectProduct.rightHom := by
+          rw [K.val.property.2]
+          exact Subgroup.mem_top x
+        obtain ⟨z, hz, rfl⟩ := hx
+        exact ⟨⟨z, hz⟩, rfl⟩
+      · intro y hy
+        exact K.val.property.1
+          (show SemidirectProduct.inr y ∈ B from ⟨L.zero_mem, hy⟩)
+      · intro v
+        have hK : splitKernelIntersection ρ K.val.val = D.val.val :=
+          congrArg (fun x : I' => x.val.val) K.property
+        rw [← hK, mem_splitKernelIntersection]
+    let out (K : {K : S // f' K = D}) := E (src K)
+    refine ⟨fun K => ⟨⟨(out K).val, ?_⟩, ?_⟩, ?_⟩
+    · apply top_unique
+      intro x _
+      obtain ⟨z, hz⟩ := (out K).property.1 x
+      exact ⟨z.val, z.property, hz⟩
+    · ext v
+      exact (out K).property.2.2 v
+    · intro K J h
+      have hh := congrArg (fun x : {K : T // g K = i' D} => x.val.val) h
+      have hs := E.injective (Subtype.ext hh)
+      have hval : (src K).val = (src J).val := congrArg Subtype.val hs
+      exact Subtype.ext (Subtype.ext hval)
+  let e := embeddingOfFiberEmbeddings f' g i' he
+  refine ⟨e, fun K => ?_⟩
+  change Module.finrank F (g (e K)) + Module.finrank F L =
+    Module.finrank F (splitKernelIntersection ρ K.val)
+  rw [show g (e K) = i' (f' K) from embeddingOfFiberEmbeddings_index f' g i' he K]
+  change Module.finrank F (j (f K)) + Module.finrank F L =
+    Module.finrank F (splitKernelIntersection ρ K.val)
+  rw [comparisonIntersection_finrank]
+  exact fixed_moving_intersection_relative_finrank Y ρ hi L _ hL (f K).property.2.2
+    (f K).property.1 M (le_invariantSpan α Lₐ) (f K).property.2.1
+
 end LeftToSolve.MO242299
