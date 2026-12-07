@@ -210,7 +210,10 @@ enclosure used to certify approximations. It evaluates the first
 convergent's certificate with exact rationals in the kernel and
 proves the first gap bounds of 150 and 20 under the respective
 exponent bounds and the stated ratio estimate. It also checks the numerical
-inversion after the Matveev inequality. Run
+inversion after the Matveev inequality. For the cutoff of 38 it
+checks the convergent and the shared error budget, then verifies
+the full inhomogeneous exclusion for the ratio $16/7$. The other
+ratios in that batch still use the Arb certificate. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
 from the pinned Mathlib checkout.
 

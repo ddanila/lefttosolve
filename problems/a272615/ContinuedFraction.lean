@@ -231,6 +231,24 @@ theorem small_approximation :
   simpa only [Int.cast_ofNat, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
     approximation_of_rational_check 15601 24727 24 _ (by norm_num) (by norm_num) smallRationalCheck
 
+private def pSmallCorrection : ℤ := 6189245291
+private def qSmallCorrection : ℤ := 9809721694
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem smallCorrectionRationalCheck :
+    rationalError pSmallCorrection qSmallCorrection 40 < (1 : ℚ) / 10^10 := by
+  decide +kernel
+
+/-- Certified approximation for the second pass with one absorbed correction. -/
+theorem small_correction_approximation :
+    |(qSmallCorrection : ℝ) * (Real.log 2 / Real.log 3) - pSmallCorrection| <
+      (1 : ℝ) / 10^10 := by
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using
+    approximation_of_rational_check pSmallCorrection qSmallCorrection 40 _
+      (by norm_num [pSmallCorrection]) (by norm_num [qSmallCorrection])
+      smallCorrectionRationalCheck
+
 /-- The first continued-fraction pair excludes a small nonzero homogeneous form. -/
 theorem first_homogeneous_exclusion (m n : ℤ)
     (hsmall : m.natAbs < qFirst.natAbs) (hm : |(m : ℝ)| ≤ 10^56)
@@ -328,7 +346,90 @@ theorem small_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 700)
       _ < 1 := by norm_num
   · simpa using hnear
 
+/-- Enclose a scaled logarithm between two consecutive integers with clearance. -/
+theorem distance_of_adjacent_bounds {x gap : ℝ} (k : ℤ)
+    (lower : gap < x - k) (upper : gap < (k : ℝ) + 1 - x) (z : ℤ) :
+    gap < |x - z| := by
+  by_cases hz : z ≤ k
+  · have hcast : (z : ℝ) ≤ k := by exact_mod_cast hz
+    exact (show gap < x - z by linarith).trans_le (le_abs_self _)
+  · have hcast : (k : ℝ) + 1 ≤ z := by exact_mod_cast (show k + 1 ≤ z by omega)
+    exact (show gap < -(x - z) by linarith).trans_le (neg_le_abs _)
+
+/-- The scaled distance budget for the 38-gap test is below one hundred-thousandth. -/
+theorem small_correction_budget :
+    (qSmallCorrection : ℝ) * (18 * Real.exp (-38)) +
+        2000 * |(qSmallCorrection : ℝ) * (Real.log 2 / Real.log 3) - pSmallCorrection| <
+      (1 : ℝ) / 100000 := by
+  have hexp : 18 * Real.exp (-38) < (1 : ℝ) / (11 * 10^14) := by
+    simpa only [Nat.cast_ofNat] using exp_gap_bound 38 (1 / (11 * 10^14)) (by norm_num)
+  calc
+    _ ≤ (qSmallCorrection : ℝ) * (1 / (11 * 10^14)) + 2000 * (1 / 10^10) := by
+      exact add_le_add (mul_le_mul_of_nonneg_left hexp.le (by norm_num [qSmallCorrection]))
+        (mul_le_mul_of_nonneg_left small_correction_approximation.le (by norm_num))
+    _ < _ := by norm_num [qSmallCorrection]
+
+private def lowerLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N - logRadius r N
+private def upperLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N + logRadius r N
+
+/-- Rational log intervals certify clearance from the two adjacent integers. -/
+theorem distance_of_log_intervals (r : ℚ) (hr : 0 < r) (N k : ℕ) (q : ℤ)
+    (hq : 0 ≤ q) (gap : ℚ) (small : 0 ≤ gap ∧ gap ≤ 1)
+    (lower : ((k : ℚ) + gap) * upperLog 3 N < (q : ℚ) * lowerLog r N)
+    (upper : (q : ℚ) * upperLog r N < ((k : ℚ) + 1 - gap) * lowerLog 3 N)
+    (z : ℤ) :
+    (gap : ℝ) < |(q : ℝ) * (Real.log (r : ℝ) / Real.log 3) - z| := by
+  have hrInterval := abs_le.mp (rational_log_enclosure r hr N)
+  have h3Interval := abs_le.mp (rational_log_enclosure 3 (by norm_num) N)
+  norm_num only [Rat.cast_ofNat] at h3Interval
+  have lower' := (Rat.cast_lt (K := ℝ)).mpr lower
+  have upper' := (Rat.cast_lt (K := ℝ)).mpr upper
+  push_cast [lowerLog, upperLog] at lower' upper'
+  have hg0 : (0 : ℝ) ≤ gap := by exact_mod_cast small.1
+  have hg1 : (gap : ℝ) ≤ 1 := by exact_mod_cast small.2
+  have hk : 0 ≤ (k : ℝ) := by positivity
+  have hq' : 0 ≤ (q : ℝ) := by exact_mod_cast hq
+  have h3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  apply distance_of_adjacent_bounds (k : ℤ) _ _ z
+  · have hleft := mul_le_mul_of_nonneg_left
+        (show Real.log 3 ≤ (logMidpoint 3 N : ℝ) + logRadius 3 N by linarith [h3Interval.2])
+        (show 0 ≤ (k : ℝ) + gap by linarith)
+    have hright := mul_le_mul_of_nonneg_left
+        (show (logMidpoint r N : ℝ) - logRadius r N ≤ Real.log (r : ℝ) by linarith [hrInterval.1]) hq'
+    have h := (lt_div_iff₀ h3).2 ((hleft.trans_lt lower').trans_le hright)
+    push_cast
+    rw [← mul_div_assoc]
+    linarith
+  · have hleft := mul_le_mul_of_nonneg_left
+        (show Real.log (r : ℝ) ≤ (logMidpoint r N : ℝ) + logRadius r N by linarith [hrInterval.2]) hq'
+    have hright := mul_le_mul_of_nonneg_left
+        (show (logMidpoint 3 N : ℝ) - logRadius 3 N ≤ Real.log 3 by linarith [h3Interval.1])
+        (show 0 ≤ (k : ℝ) + 1 - gap by linarith)
+    have h := (div_lt_iff₀ h3).2 ((hleft.trans_lt upper').trans_le hright)
+    push_cast
+    rw [← mul_div_assoc]
+    linarith
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+/-- The nonhomogeneous ratio from absorbing a left correction of exponent three. -/
+theorem small_correction_ratio_sixteen_sevenths (m n : ℤ)
+    (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (16 / 7) / Real.log 3| ≤
+      18 * Real.exp (-38)) : False := by
+  apply inhomogeneous_exclusion _ _ _ _ pSmallCorrection qSmallCorrection m n
+    (by norm_num [qSmallCorrection]) hm _ near
+  intro z
+  refine small_correction_budget.trans ?_
+  have h := distance_of_log_intervals (16 / 7) (by norm_num) 40 7381572932
+    qSmallCorrection (by norm_num [qSmallCorrection]) (1 / 100000) (by norm_num)
+    (by decide +kernel) (by decide +kernel) z
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
+
 #print axioms first_gap_lt
 #print axioms small_gap_lt
+#print axioms small_correction_budget
+#print axioms distance_of_adjacent_bounds
+#print axioms small_correction_ratio_sixteen_sevenths
 
 end A272615Reduction
