@@ -115,6 +115,12 @@ The bounded Lagarias leaf `RiemannHypothesis.lagarias_criterion.R1.H1.R2.H2` has
 - **Hasse–Weil continuation** has two more textual matches. AnalyticContinuation R2.H1 and MeromorphicContinuation R1.H1 match MeromorphicContinuation R2.H1, stating analyticity for real part above 3/2. Neither target had a pending receipt. The pinned tree lists source proof blob `4b20419ac1`, but the exact proof bytes were absent from the local cache. Inspect its imports and dependencies when the source becomes available.
 - **Erdős 821, Lichtman R2.H2.R1.H2** already has a competing signed filing. [Receipt #59090](https://lefttosolve.com/r/59090)
 
+### Rational weak BSD source recovery at 17:01 UTC
+
+Recovered the landed Lean proof for the rational absolute-convergence leaf from a local watcher checkout. Its blob `d11229cbf2` matches upstream `856165de02`. The open `WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R2.H3.R3.H1.R1.H2` and the landed source have identical H2 propositions about Mathlib's `WeierstrassCurve.Affine.LFunction` on Re(s) > 3/2. The source's only platform-specific references are its import and final theorem target. An exact finite check verified the Hasse bound and inverse Euler-factor coefficient bound through exponent six for 173 good local factors across four curves. The target had no pending receipt. [Reference on absolute convergence](https://www.ams.org/bookstore/pspdf/mmono-242-prev.pdf#page=9)
+
+The complete platform import chains for this leaf and the earlier Hecke coefficient leaf are cached at `.oma/wiki-leads/screen-1700/bSD-inputs/`. All eight blobs match the upstream snapshot. Their exact competition and desk checks still gate proof work. The separate number-field Hasse–Weil proof blob `4b20419ac1` was absent from all 124 local Git repositories inspected.
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
