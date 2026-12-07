@@ -311,6 +311,86 @@ theorem relative_cocycles_card_le_quotient_mul_encoding
     _ = _ := by simp [Nat.card_eq_fintype_card]
 
 
+/-- If every relative cocycle vanishes on the kernel of a surjective
+map, pullback preserves the relative cocycle count exactly. -/
+theorem relative_cocycles_card_eq_of_vanish_on_kernel
+    {G Q F V : Type*} [Group G] [Finite G] [Group Q] [Finite Q]
+    [Field F] [AddCommGroup V] [Finite V] [Module F V]
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f) (τ : Q →* V ≃ₗ[F] V)
+    (hker : ∀ c : RelativeCocycles H (τ.comp f), ∀ x ∈ f.ker, c.val x = 0) :
+    Nat.card (RelativeCocycles H (τ.comp f)) = Nat.card (RelativeCocycles (H.map f) τ) := by
+  have hu := relative_cocycles_card_le_quotient_mul_encoding H f hf τ
+    (fun _ => ()) (fun c d _ x hx => (hker c x hx).trans (hker d x hx).symm)
+  rw [show Nat.card Unit = 1 from Nat.card_unique, one_mul] at hu
+  refine le_antisymm hu ?_
+  let g (c : RelativeCocycles (H.map f) τ) : RelativeCocycles H (τ.comp f) :=
+    ⟨c.val ∘ f, ⟨by
+      intro x y
+      change c.val (f (x * y)) = _
+      rw [map_mul, c.property.1]
+      rfl, fun x hx => c.property.2 _ ⟨x, hx, rfl⟩⟩⟩
+  apply Nat.card_le_card_of_injective g
+  intro c d h
+  apply Subtype.ext
+  funext t
+  obtain ⟨x, rfl⟩ := hf t
+  exact congrArg (fun z : RelativeCocycles H (τ.comp f) => z.val x) h
+
+/-- A kernel whose order is invertible in the coefficient field
+contributes no cocycles for an action pulled back from the quotient. -/
+theorem relative_cocycles_card_eq_of_invertible_kernel_order
+    {G Q F V : Type*} [Group G] [Finite G] [Group Q] [Finite Q]
+    [Field F] [AddCommGroup V] [Finite V] [Module F V]
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f) (τ : Q →* V ≃ₗ[F] V)
+    (hi : (Nat.card f.ker : F) ≠ 0) :
+    Nat.card (RelativeCocycles H (τ.comp f)) = Nat.card (RelativeCocycles (H.map f) τ) := by
+  apply relative_cocycles_card_eq_of_vanish_on_kernel H f hf τ
+  intro c x hx
+  let z (g : f.ker) := c.val g.val
+  let ρ : f.ker →* V ≃ₗ[F] V := 1
+  have hz (u v : f.ker) : z (u * v) = z u + ρ u (z v) := by
+    change c.val (u.val * v.val) = c.val u.val + c.val v.val
+    rw [c.property.1]
+    change c.val u.val + τ (f u.val) (c.val v.val) = _
+    rw [show f u.val = 1 from u.property, map_one]
+    rfl
+  have hb (g : f.ker) (hg : g ∈ (⊥ : Subgroup f.ker)) : z g = 0 := by
+    rw [Subgroup.mem_bot.mp hg]
+    exact c.property.2 1 H.one_mem
+  have hidx : ((⊥ : Subgroup f.ker).index : F) ≠ 0 := by rwa [Subgroup.index_bot]
+  obtain ⟨v, _, hv⟩ := relative_cocycle_principal ⊥ ρ hidx z hz hb
+  exact (hv ⟨x, hx⟩).trans (sub_self v)
+
+/-- The coprime-characteristic descent applies on each overgroup as
+well: the restricted kernel has order dividing the original one. -/
+theorem relative_cocycles_card_eq_subgroupMap_of_coprime_kernel
+    {G Q : Type*} [Group G] [Finite G] [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
+    (H K : Subgroup G) (hHK : H ≤ K) (f : G →* Q)
+    (τ : Q →* ZMod p ≃ₗ[ZMod p] ZMod p) (hcop : ¬ p ∣ Nat.card f.ker) :
+    let J := K.map f
+    Nat.card (RelativeCocycles (H.subgroupOf K) (τ.comp (f.comp K.subtype))) =
+      Nat.card (RelativeCocycles ((H.map f).subgroupOf J) (τ.comp J.subtype)) := by
+  let J := K.map f
+  let g := f.subgroupMap K
+  have hmap : (H.subgroupOf K).map g = (H.map f).subgroupOf J := by
+    ext x
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨y.val, hy, rfl⟩
+    · rintro ⟨y, hy, he⟩
+      exact ⟨⟨y, hHK hy⟩, hy, Subtype.ext he⟩
+  let k : g.ker →* f.ker :=
+    { toFun := fun x => ⟨x.val.val, congrArg Subtype.val (show g x.val = 1 from x.property)⟩
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  have hk : Function.Injective k := fun _ _ h => Subtype.ext (Subtype.ext (congrArg (fun z : f.ker => z.val) h))
+  have hi : (Nat.card g.ker : ZMod p) ≠ 0 := fun h =>
+    hcop (((CharP.cast_eq_zero_iff (ZMod p) p _).mp h).trans (Subgroup.card_dvd_of_injective k hk))
+  have he := relative_cocycles_card_eq_of_invertible_kernel_order (H.subgroupOf K) g
+    (f.subgroupMap_surjective K) (τ.comp J.subtype) hi
+  rw [hmap] at he
+  exact he
+
 /-- Restricting a cocycle to a cyclic prime kernel gives a linear
 form on the prime field. -/
 def scalarCocycleKernelForm {E G : Type*} [Group E] [Group G]
@@ -393,22 +473,7 @@ theorem relative_cocycles_card_eq_of_different_prime_character
     rw [← S.range_inl_eq_ker_rightHom] at hx
     obtain ⟨n, rfl⟩ := hx
     exact hz c (Multiplicative.toAdd n)
-  have hu := relative_cocycles_card_le_quotient_mul_encoding H S.rightHom S.rightHom_surjective τ
-    (fun _ => ()) (fun c d _ x hx => (hker c x hx).trans (hker d x hx).symm)
-  rw [show Nat.card Unit = 1 from Nat.card_unique, one_mul] at hu
-  refine le_antisymm hu ?_
-  let g (c : RelativeCocycles (H.map S.rightHom) τ) : RelativeCocycles H (τ.comp S.rightHom) :=
-    ⟨c.val ∘ S.rightHom, ⟨by
-      intro x y
-      change c.val (S.rightHom (x * y)) = _
-      rw [map_mul, c.property.1]
-      rfl, fun x hx => c.property.2 _ ⟨x, hx, rfl⟩⟩⟩
-  apply Nat.card_le_card_of_injective g
-  intro c d h
-  apply Subtype.ext
-  funext t
-  obtain ⟨x, rfl⟩ := S.rightHom_surjective t
-  exact congrArg (fun z : RelativeCocycles H (τ.comp S.rightHom) => z.val x) h
+  exact relative_cocycles_card_eq_of_vanish_on_kernel H S.rightHom S.rightHom_surjective τ hker
 
 
 open Classical in
@@ -675,6 +740,7 @@ theorem lift_prime_embedding_of_cocycle_bounds
       ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup E,
         ∀ K, Nat.card (i K) = H.relIndex K.val ∧
           (i K).map (ψ.comp r) = K.val.map (φ.comp q) ∧
+          (i K).map r = e ⟨K.val.map q, Subgroup.map_mono K.property⟩ ∧
           ∀ τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p,
             Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp (φ.comp q)).comp K.val.subtype)) ≤
               Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp (ψ.comp r)).comp (i K).subtype)) := by
@@ -711,7 +777,7 @@ theorem lift_prime_embedding_of_cocycle_bounds
     change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
     rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
     exact hh
-  refine ⟨(hf K).2.2, ?_, ?_⟩
+  refine ⟨(hf K).2.2, ?_, hpJ, ?_⟩
   · change (i K).map (ψ.comp r) = K.val.map (φ.comp q)
     rw [← Subgroup.map_map, hpJ, hmark J, Subgroup.map_map]
   · intro τ
@@ -771,15 +837,19 @@ theorem lift_prime_embedding_of_cocycle_comparison
           ∀ τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p,
             Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp (φ.comp q)).comp K.val.subtype)) ≤
               Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp (ψ.comp r)).comp (i K).subtype)) := by
-  apply lift_prime_embedding_of_cocycle_bounds H N hN havoid φ ψ (χ.comp ψ) hi e he hmark hcap
-  · intro J
-    refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
-    rw [hχ]
-    exact hcap J χ
-  · intro J τ h
-    rw [hχ, restricted_characters_eq_iff] at h
-    rw [restricted_characters_eq_iff, hmark J]
-    exact h
+  obtain ⟨hc, i, hi⟩ := lift_prime_embedding_of_cocycle_bounds H N hN havoid φ ψ (χ.comp ψ)
+    hi e he hmark hcap
+    (by
+      intro J
+      refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
+      rw [hχ]
+      exact hcap J χ)
+    (by
+      intro J τ h
+      rw [hχ, restricted_characters_eq_iff] at h
+      rw [restricted_characters_eq_iff, hmark J]
+      exact h)
+  exact ⟨hc, i, fun K => ⟨(hi K).1, (hi K).2.1, (hi K).2.2.2⟩⟩
 
 /-- A comparison retaining the image in a shared acting group and
 cocycle bounds for all its scalar characters. -/
@@ -934,7 +1004,8 @@ theorem scalar_cocycle_comparison_lift_active_unit_fibers
       exact (hρ hh).elim)
   let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
   let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
+  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i,
+    fun K => ⟨(hi K).1, (hi K).2.1, (hi K).2.2.2⟩⟩
 
 /-- A nontrivially acting layer with repeated primes lifts the
 simultaneous comparison if the quotient model realizes the full
@@ -976,7 +1047,8 @@ theorem scalar_cocycle_comparison_lift_active_of_prime_rank
       exact (hρ hh).elim)
   let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
   let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
+  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i,
+    fun K => ⟨(hi K).1, (hi K).2.1, (hi K).2.2.2⟩⟩
 
 /-- An elementary direct factor realizes the prime-rank capacity
 needed to interleave a nontrivially acting layer with later layers. -/
