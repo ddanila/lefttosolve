@@ -210,6 +210,14 @@ A successful vector at `M≥3) has `f(1)≥M` by testing `1+f(1)` if that input 
 
 The recorded `M=17` witness gives a multiple of 19 at input 18. At `M=18`, a neighborhood search padded that witness to 12 coefficients and changed up to three coefficients, each within 0 through 18. Every vector in that neighborhood failed at least one of the 18 prime tests. Degree above 12 and more distant vectors remain untested. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-512119)
 
+## Greedy irreducible polynomial extensions screen
+
+The MO 149560 statement matched blob `497898e409bf0a43ce326ac6e6f3a6757e391588` in pinned upstream `285e7c93eab5aa149971ea6954ed012d9f9c56dc`. Its root proof was absent there and had no pending exact site receipt. The desk already has checked constant-tail families.
+
+There is a finite test for recurring cyclotomic obstructions to a proposed constant positive tail `a` after a prefix `P` of degree `d`. Put `Q=(1−X)P+aX^(d+1)`. The polynomial `F_n` extended through degree `n` then satisfies `(1−X)F_n=Q−aX^(n+1)`. If a primitive `m`-th root `ζ≠1` is a root of some `F_n`, then `Q(ζ)=aζ^(n+1)`, so `ζ` is a zero of `X^L(Q(X)Q(1/X)−a²)`, with `L=deg Q≤d+1`. Unless this polynomial vanishes identically, `φ(m)≤2L`, hence `m≤8L²`. Indeed `φ(m)²/m≥1/2` by multiplying the contributions of the prime powers dividing `m`. For each such order, compare `Q` with `aX^r` modulo its cyclotomic polynomial for `0≤r<m` to find all recurring obstructions. At `ζ=1`, the value is affine in `n` and vanishes at most once.
+
+The zero-polynomial case forces `Q` to be a monomial by the highest Laurent coefficient. It has a nonzero constant term and `Q(1)=a`, so `Q=a`, and the prefixes are constant multiples of geometric sums. Those have recurring proper cyclotomic factors. For `P=1+2X`, tail 1 has `Q=1+X−X²` and the test detects `X+1` at every even degree. Tail 2 has `Q=1+X`, and the modulus condition holds only at `ζ=1`, which is not a root of any positive-coefficient prefix. Outside the geometric-sum case the test leaves noncyclotomic factors and greedy minimality to check. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-149560) · [Source](https://mathoverflow.net/questions/149560/do-the-coefficients-of-these-irreducible-polynomials-always-become-periodic)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
