@@ -1335,4 +1335,119 @@ theorem split_prime_power_projected_comparison_of_no_active_projection {G V : Ty
     exact (hact (hzero _ hJ)).elim
   · rfl
 
+set_option maxHeartbeats 1300000 in
+/-- At a projection with active saturated action, one kernel map works
+for every invariant intersection and preserves survival of the action. -/
+theorem exists_active_projection_kernel_map {G H V W : Type*}
+    [Group G] [Finite G] [Group H] [Finite H]
+    [AddCommGroup V] [Finite V] [AddCommGroup W] [Finite W]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (hG : IsPGroup q G) (hH : IsPGroup q H) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (σ : H →* W ≃ₗ[ZMod p] W)
+    (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hrank : Module.finrank (ZMod p) (V ⧸ L) = Module.finrank (ZMod p) W)
+    (hρ : quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1)
+    (hσ : σ ≠ 1) :
+    ∃ e : (V ⧸ L) ≃ₗ[ZMod p] W, ∀ (D : Submodule (ZMod p) V) (_ : L ≤ D)
+        (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D),
+      let D' := (D.map L.mkQ).map e.toLinearMap
+      ∃ hD' : ∀ g, ∀ v ∈ D', σ g v ∈ D',
+        quotientModuleAction ρ D hD = 1 ↔ quotientModuleAction σ D' hD' = 1 := by
+  let F := ZMod p
+  let M := invariantSpan ρ L
+  let hM := invariantSpan_invariant ρ L
+  let τ := quotientModuleAction ρ M hM
+  let f := L.mapQ M LinearMap.id (le_invariantSpan ρ L)
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Fintype (⊤ : Subgroup G) := Fintype.ofFinite _
+  let : Fintype (⊤ : Subgroup H) := Fintype.ofFinite _
+  have hf : Function.Surjective f := by
+    intro x
+    obtain ⟨v, rfl⟩ := M.mkQ_surjective x
+    exact ⟨L.mkQ v, rfl⟩
+  have hcomp : f.comp L.mkQ = M.mkQ := by ext v; rfl
+  have hker : f.ker = M.map L.mkQ := by
+    change (L.mapQ M LinearMap.id (le_invariantSpan ρ L)).ker = _
+    rw [Submodule.ker_mapQ, Submodule.comap_id]
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc (⊤ : Subgroup G)
+  have hr' := pgroup_subgroup_card_cast_ne_zero hH hc (⊤ : Subgroup H)
+  have hdeg := (finrank_quotient_le_of_le (le_invariantSpan ρ L)).trans_lt hd
+  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order hG τ hr hdeg hρ
+  have hw' := finrank_averaging_kernel_eq_order_of_lt_two_order hH σ hr' (hrank ▸ hd) hσ
+  obtain ⟨e, he⟩ := exists_equiv_transport_kernel_intersections f hf
+    (isCompl_fixed_averaging_kernel ⊤ τ hr) (isCompl_fixed_averaging_kernel ⊤ σ hr') hrank
+    (hw.trans hw'.symm)
+  refine ⟨e, fun D hLD hD => ?_⟩
+  have hMD := invariantSpan_le ρ hLD hD
+  have hDq := invariant_map_mkQ ρ M D hM hD
+  have hE := he (D.map L.mkQ) (hker.symm ▸ Submodule.map_mono (f := L.mkQ) hMD)
+  rw [← Submodule.map_comp, hcomp] at hE
+  have hdis := invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order hG τ hr hdeg
+    (D.map M.mkQ) hDq
+  have hstab := invariant_of_le_fixed_or_averaging_kernel_le σ ((D.map L.mkQ).map e.toLinearMap) (by
+    rcases hdis with hfix | hmov
+    · exact Or.inl (hE.1 (hfix.trans_le inf_le_right))
+    · exact Or.inr (hE.2.mp (hmov.symm ▸ le_sup_right)))
+  refine ⟨hstab, ?_⟩
+  rw [quotient_action_eq_one_iff_saturated_moving_le ρ hr M D hMD hM hD,
+    quotient_action_eq_one_iff_averaging_kernel_le σ hr' _ hstab]
+  exact hE.2
+
+/-- If saturation has absorbed a moving block, every model intersection
+can be made to contain that block and hence has trivial quotient action. -/
+theorem exists_absorbed_projection_kernel_map {G H V W : Type*}
+    [Group G] [Group H] [Finite H] [AddCommGroup V] [Finite V]
+    [AddCommGroup W] [Finite W]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (hH : IsPGroup q H) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (σ : H →* W ≃ₗ[ZMod p] W)
+    (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) W < 2 * orderOf (p : ZMod q))
+    (hrank : Module.finrank (ZMod p) (V ⧸ L) = Module.finrank (ZMod p) W)
+    (hσ : σ ≠ 1)
+    (hs : orderOf (p : ZMod q) ≤ Module.finrank (ZMod p) ((invariantSpan ρ L).map L.mkQ)) :
+    ∃ e : (V ⧸ L) ≃ₗ[ZMod p] W, ∀ (D : Submodule (ZMod p) V)
+        (_ : L ≤ D) (_ : ∀ g, ∀ v ∈ D, ρ g v ∈ D),
+      let D' := (D.map L.mkQ).map e.toLinearMap
+      ∃ hD' : ∀ g, ∀ v ∈ D', σ g v ∈ D',
+        quotientModuleAction σ D' hD' = 1 := by
+  let : Fintype (⊤ : Subgroup H) := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero hH hc (⊤ : Subgroup H)
+  let A := (subgroup_average (⊤ : Subgroup H) σ).ker
+  have hw : Module.finrank (ZMod p) A = orderOf (p : ZMod q) :=
+    finrank_averaging_kernel_eq_order_of_lt_two_order hH σ hr hd hσ
+  obtain ⟨e, he⟩ := exists_equiv_transport_absorbed_block ((invariantSpan ρ L).map L.mkQ) A hrank
+    (hw.symm ▸ hs)
+  refine ⟨e, fun D hLD hD => ?_⟩
+  let D' := (D.map L.mkQ).map e.toLinearMap
+  have hAD : A ≤ D' :=
+    he.trans (Submodule.map_mono (Submodule.map_mono (invariantSpan_le ρ hLD hD)))
+  let hstab := invariant_of_le_fixed_or_averaging_kernel_le σ D' (Or.inr hAD)
+  exact ⟨hstab, (quotient_action_eq_one_iff_averaging_kernel_le σ hr D' hstab).mpr hAD⟩
+
+/-- Transport the elementary cutoff flag to projections above a normal
+bottom with cyclic quotient. The cutoff is measured in relative index. -/
+theorem exists_relative_elementary_projection_flag_with_image {G H : Type*}
+    [Group G] [Finite G] [Group H] {q a : ℕ} [Fact q.Prime]
+    (Y : Subgroup G) [Y.Normal] [IsCyclic (G ⧸ Y)] (hi : Y.index = q ^ a)
+    (j : Fin a) (ψ : Multiplicative (ZMod q) →* H) :
+    ∃ π : {J : Subgroup G // Y ≤ J} ↪ Subgroup (Multiplicative (Fin a → ZMod q)),
+      (∀ J, Nat.card (π J) = Y.relIndex J.val) ∧
+        ∀ J, ((ψ.comp (elementary_coordinate (p := q) j)).comp (π J).subtype).range =
+          if q ^ j.val < Y.relIndex J.val then ψ.range else ⊥ := by
+  classical
+  let : CommGroup (G ⧸ Y) := IsCyclic.commGroup
+  have hQ : Nat.card (G ⧸ Y) = q ^ a := Y.index_eq_card.symm.trans hi
+  obtain ⟨η, hc, hη⟩ := exists_elementary_projection_flag_with_image hQ j ψ
+  let c := (QuotientGroup.comapMk'OrderIso Y).symm
+  have hcard (J : {J : Subgroup G // Y ≤ J}) : Nat.card (c J) = Y.relIndex J.val := by
+    change Nat.card (J.val.map (QuotientGroup.mk' Y)) = Y.relIndex J.val
+    rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
+  refine ⟨c.toEquiv.toEmbedding.trans η, fun J => (hc _).trans (hcard J), fun J => ?_⟩
+  change ((ψ.comp (elementary_coordinate (p := q) j)).comp (η (c J)).subtype).range =
+    if q ^ j.val < Y.relIndex J.val then ψ.range else ⊥
+  rw [← hcard J]
+  exact hη (c J)
+
 end LeftToSolve.MO242299
