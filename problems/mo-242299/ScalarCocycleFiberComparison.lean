@@ -728,6 +728,154 @@ theorem prime_then_upper_central_comparison
   obtain ⟨T, _, _, hT, e, _, _⟩ := h
   exact ⟨T, inferInstance, hT, Finite.card_le_of_embedding e⟩
 
+/-- The cocycle fiber bound also fits a model using a different kernel
+character whenever the affected source relative index is prime to p. -/
+theorem prime_avoiding_fiber_card_le_mixed_scalar
+    {G T V : Type} [Group G] [Finite G] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p)
+    (J : Subgroup (G ⧸ N)) (hJ : H.map (QuotientGroup.mk' N) ≤ J)
+    (χ ψ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    let ρ := linearizeZModAction p
+      (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) ψ).comp π
+    ∀ K : Subgroup D, Nat.card K = B.relIndex J →
+      K.map σ = J.map ρ →
+      (χ.comp (K.map π).subtype ≠ ψ.comp (K.map π).subtype → ¬ p ∣ B.relIndex J) →
+      Nat.card {L : Subgroup G // H ≤ L ∧ L.map q = J ∧ ¬ N ≤ L} ≤
+        Nat.card (RelativeCocycles (⊥ : Subgroup K) (σ.comp K.subtype)) := by
+  classical
+  dsimp only
+  intro K hK hmark hsmall
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  let ρ := linearizeZModAction p
+    (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let σ := (scalarActionOfUnits (V := ZMod p) ψ).comp π
+  change _ ≤ Nat.card (RelativeCocycles (⊥ : Subgroup K)
+    ((scalarActionOfUnits (V := ZMod p) ψ).comp (π.comp K.subtype)))
+  refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J hJ).trans ?_
+  refine (scalar_relative_cocycles_card_le_prime_part (B.subgroupOf J) (ρ.comp J.subtype)).trans ?_
+  rw [scalar_cocycles_card_mixed_subgroup χ ψ hc, hK]
+  change (if (∀ b ∈ B.subgroupOf J, ρ b.val = 1) ∧ (∃ j : J, ρ j.val ≠ 1) then p else 1) *
+      p ^ (B.relIndex J).factorization p ≤
+    (if χ.comp (K.map π).subtype = ψ.comp (K.map π).subtype
+      then p ^ (B.relIndex J).factorization p else 1) * (if ∃ x : K, ψ (π x.val) ≠ 1 then p else 1)
+  have he : (if χ.comp (K.map π).subtype = ψ.comp (K.map π).subtype
+      then p ^ (B.relIndex J).factorization p else 1) = p ^ (B.relIndex J).factorization p := by
+    split
+    · rfl
+    · rename_i h
+      rw [Nat.factorization_eq_zero_of_not_dvd (hsmall h), pow_zero]
+  rw [he, mul_comm]
+  apply Nat.mul_le_mul_left
+  split
+  · rename_i h
+    obtain ⟨j, hj⟩ := h.2
+    have hm : ρ j.val ∈ K.map σ := by
+      rw [hmark]
+      exact ⟨j.val, j.property, rfl⟩
+    obtain ⟨x, hx, hx'⟩ := hm
+    have ha : ψ (π x) ≠ 1 := by
+      intro hψ
+      apply hj
+      rw [← hx']
+      ext z
+      change (ψ (π x) : ZMod p) * z = z
+      rw [hψ, Units.val_one, one_mul]
+    rw [if_pos ⟨⟨x, hx⟩, ha⟩]
+  · split
+    · exact (Fact.out : p.Prime).one_lt.le
+    · rfl
+
+/-- A character change can be lifted where mismatched projections
+have no remaining p-part. The resulting order-preserving embedding uses
+the split extension with the new character. -/
+theorem lift_mixed_scalar_embedding
+    {G T V : Type} [Group G] [Finite G] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (χ ψ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    let ρ := linearizeZModAction p
+      (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) ψ).comp π
+    let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+    Nat.card D = B.index →
+    ∀ e : {J : Subgroup (G ⧸ N) // B ≤ J} ↪ Subgroup D,
+      (∀ J, Nat.card (e J) = B.relIndex J.val) →
+      (∀ J, (e J).map σ = J.val.map ρ) →
+      (∀ J, χ.comp ((e J).map π).subtype ≠ ψ.comp ((e J).map π).subtype →
+        ¬ p ∣ B.relIndex J.val) →
+      Nat.card E = H.index ∧
+        ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup E,
+          ∀ K, Nat.card (i K) = H.relIndex K.val ∧
+            (i K).map (SemidirectProduct.rightHom : E →* D) =
+              e ⟨K.val.map q, Subgroup.map_mono K.property⟩ := by
+  dsimp only
+  intro hi e he hm hs
+  let C := Multiplicative (ZMod p)
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let σ := (scalarActionOfUnits (V := ZMod p) ψ).comp π
+  let E := C ⋊[linearActionMulAut σ] D
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let r : E →* D := SemidirectProduct.rightHom
+  let M := r.ker
+  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+  let m : M ≃ C :=
+    { toFun := fun x => x.val.left
+      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
+      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
+      right_inv := fun _ => rfl }
+  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
+  let k := e.trans u.symm.mapSubgroup.toEmbedding
+  have hk (J) : Nat.card (k J) = (H.map (QuotientGroup.mk' N)).relIndex J.val :=
+    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans (he J)
+  obtain ⟨hE, i, hf⟩ := lift_prime_embedding_of_avoiding_fiber_comparison H N M Fact.out hN hM havoid
+    ((Nat.card_congr u.toEquiv).trans hi) k hk (fun J =>
+      (prime_avoiding_fiber_card_le_mixed_scalar H N hN J.val J.property χ ψ hc
+        (e J) (he J) (hm J) (hs J)).trans (semidirect_avoiding_fiber_card_ge_cocycles σ (e J)))
+  have hu : u.toMonoidHom.comp u.symm.toMonoidHom = MonoidHom.id D := by
+    ext x : 1
+    exact u.apply_symm_apply x
+  refine ⟨hE, i, fun K => ⟨(hf K).2.2, ?_⟩⟩
+  let J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} :=
+    ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩
+  have hh := congrArg (Subgroup.map u.toMonoidHom) (hf K).1
+  rw [Subgroup.map_map] at hh
+  change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
+  rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
+  exact hh
+
+/-- Two consecutive scalar layers combine into one vector space with
+the diagonal action of the complement. -/
+def mixedScalarLayerMulEquiv
+    {T V : Type*} [Group T] [AddCommGroup V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ ψ : T →* (ZMod p)ˣ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    (Multiplicative (ZMod p) ⋊[linearActionMulAut ((scalarActionOfUnits ψ).comp π)] D) ≃*
+      (Multiplicative (ZMod p × V) ⋊[linearActionMulAut
+        (prodLinearAction (scalarActionOfUnits ψ) (scalarActionOfUnits χ))] T) where
+  toFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left, Multiplicative.toAdd x.right.left),
+    x.right.right⟩
+  invFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).1,
+    ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).2, x.right⟩⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+
 /-- Two consecutive layers with the same scalar character combine into
 one vector space with the same action of the complement. -/
 def matchedScalarLayerMulEquiv
@@ -736,14 +884,8 @@ def matchedScalarLayerMulEquiv
     let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
     let π : D →* T := SemidirectProduct.rightHom
     (Multiplicative (ZMod p) ⋊[linearActionMulAut ((scalarActionOfUnits χ).comp π)] D) ≃*
-      (Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T) where
-  toFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left, Multiplicative.toAdd x.right.left),
-    x.right.right⟩
-  invFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).1,
-    ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).2, x.right⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_mul' _ _ := rfl
+      (Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T) :=
+  mixedScalarLayerMulEquiv χ χ
 
 /-- A matched scalar quotient model supplies both the prime-part count
 and the additional scalar parameter. The lifted embedding preserves
@@ -774,80 +916,26 @@ theorem lift_matched_scalar_embedding
   let q := QuotientGroup.mk' N
   let B := H.map q
   let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
-  let C := Multiplicative (ZMod p)
   let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
   let π : D →* T := SemidirectProduct.rightHom
   let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
-  let E := C ⋊[linearActionMulAut σ] D
+  let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
   let F := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
   let σ' := (scalarActionOfUnits (V := ZMod p) χ).comp
     (SemidirectProduct.rightHom : F →* T)
-  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   let r : E →* D := SemidirectProduct.rightHom
-  let M := r.ker
-  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
-  let m : M ≃ C :=
-    { toFun := fun x => x.val.left
-      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
-      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
-      right_inv := fun _ => rfl }
-  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
   dsimp only
   intro hi e he hmark
-  let k := e.trans u.symm.mapSubgroup.toEmbedding
-  have hk (J) : Nat.card (k J) = B.relIndex J.val :=
-    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans (he J)
-  have hmatch (J : {J : Subgroup (G ⧸ N) // B ≤ J}) :
-      Nat.card {K : Subgroup G // H ≤ K ∧ K.map q = J.val ∧ ¬ N ≤ K} ≤
-        Nat.card {L : Subgroup E // L.map (QuotientGroup.mk' M) = k J ∧ ¬ M ≤ L} := by
-    refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
-    refine (scalar_relative_cocycles_card_le_prime_part (B.subgroupOf J.val) (ρ.comp J.val.subtype)).trans ?_
-    refine Nat.le_trans ?_ (semidirect_avoiding_fiber_card_ge_cocycles σ (e J))
-    rw [show σ.comp (e J).subtype =
-      (scalarActionOfUnits (V := ZMod p) χ).comp (π.comp (e J).subtype) from rfl,
-      scalar_cocycles_card_unit_subgroup χ hc, he J]
-    change (if (∀ b ∈ B.subgroupOf J.val, ρ b.val = 1) ∧ (∃ j : J.val, ρ j.val ≠ 1) then p else 1) *
-        p ^ (B.relIndex J.val).factorization p ≤
-      p ^ (B.relIndex J.val).factorization p * (if ∃ j : e J, χ (π j.val) ≠ 1 then p else 1)
-    rw [mul_comm]
-    apply Nat.mul_le_mul_left
-    split
-    · rename_i h
-      obtain ⟨j, hj⟩ := h.2
-      have hm : ρ j.val ∈ (e J).map σ := by
-        rw [hmark J]
-        exact ⟨j.val, j.property, rfl⟩
-      obtain ⟨x, hx, hx'⟩ := hm
-      have ha : χ (π x) ≠ 1 := by
-        intro hχ
-        apply hj
-        rw [← hx']
-        ext z
-        change (χ (π x) : ZMod p) * z = z
-        rw [hχ, Units.val_one, one_mul]
-      rw [if_pos ⟨⟨x, hx⟩, ha⟩]
-    · split
-      · exact (Fact.out : p.Prime).one_lt.le
-      · rfl
-  obtain ⟨hE, i, h_i⟩ := lift_prime_embedding_of_avoiding_fiber_comparison H N M Fact.out hN hM havoid
-    ((Nat.card_congr u.toEquiv).trans hi) k hk hmatch
+  obtain ⟨hE, i, h_i⟩ := lift_mixed_scalar_embedding H N hN havoid χ χ hc hi e he hmark
+    (fun _ h => (h rfl).elim)
   let a := matchedScalarLayerMulEquiv (V := V) χ
   let j := i.trans a.mapSubgroup.toEmbedding
   refine ⟨(Nat.card_congr a.symm.toEquiv).trans hE, j, ?_⟩
   intro K
   let J : {J : Subgroup (G ⧸ N) // B ≤ J} := ⟨K.val.map q, Subgroup.map_mono K.property⟩
   refine ⟨(Nat.card_congr ((i K).equivMapOfInjective a.toMonoidHom a.injective).toEquiv).symm.trans
-    (h_i K).2.2, ?_⟩
-  have hproj : (i K).map r = e J := by
-    have hh := congrArg (Subgroup.map u.toMonoidHom) (h_i K).1
-    rw [Subgroup.map_map] at hh
-    change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
-    have hu : u.toMonoidHom.comp u.symm.toMonoidHom = MonoidHom.id D := by
-      ext x : 1
-      exact u.apply_symm_apply x
-    rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
-    exact hh
+    (h_i K).1, ?_⟩
+  have hproj : (i K).map r = e J := (h_i K).2
   change ((i K).map a.toMonoidHom).map σ' = _
   rw [Subgroup.map_map, show σ'.comp a.toMonoidHom = σ.comp r from rfl,
     ← Subgroup.map_map, hproj]

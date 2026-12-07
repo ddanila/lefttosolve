@@ -3019,16 +3019,17 @@ theorem prime_cyclic_product_weighted_subgroup_sum {Q : Type*} [Group Q] [Finite
   simpa only [Function.comp_apply, eΔ_val, eQ_val, eQ_card, Subgroup.map_bot,
     Subgroup.relIndex_bot_left] using hex
 
-/-- If the quotient acts on the elementary module and the coefficient line
-by the same scalars, every linear form on the module extends to a cocycle.
-The remaining choice is a cocycle on the acting group. -/
-noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : ℕ} [Fact p.Prime]
+/-- Cocycles on a semidirect product with elementary kernel split into
+equivariant linear forms on the kernel and cocycles on the acting group.
+The action on the coefficient line factors through the acting group. -/
+noncomputable def scalar_cocycles_equiv_semidirect {T V : Type*} {p : ℕ} [Fact p.Prime]
     [Group T] [AddCommGroup V] [Module (ZMod p) V]
     (ρ : T →* V ≃ₗ[(ZMod p)] V) (τ : T →* (ZMod p) ≃ₗ[(ZMod p)] (ZMod p))
-    (hmatch : ∀ t v, ρ t v = (τ t 1) • v) :
+    :
     let G := Multiplicative V ⋊[linearActionMulAut ρ] T
     RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom) ≃
-      (V →ₗ[(ZMod p)] (ZMod p)) × RelativeCocycles (⊥ : Subgroup T) τ := by
+      {L : V →ₗ[(ZMod p)] (ZMod p) // ∀ t v, L (ρ t v) = τ t (L v)} ×
+        RelativeCocycles (⊥ : Subgroup T) τ := by
   let G := Multiplicative V ⋊[linearActionMulAut ρ] T
   let π := (SemidirectProduct.rightHom : G →* T)
   let σ := τ.comp π
@@ -3048,6 +3049,17 @@ noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : �
         change c.val (i (Multiplicative.ofAdd u * Multiplicative.ofAdd v)) = _
         rw [map_mul, c.property.1, hi]
         rfl }
+  have hleft (c : RelativeCocycles (⊥ : Subgroup G) σ) (t : T) (v : V) :
+      left c (ρ t v) = τ t (left c v) := by
+    have hc : i (Multiplicative.ofAdd (ρ t v)) = j t * i (Multiplicative.ofAdd v) * (j t)⁻¹ := by
+      rw [← map_inv j]
+      exact SemidirectProduct.inl_aut t (Multiplicative.ofAdd v)
+    have hmul : i (Multiplicative.ofAdd (ρ t v)) * j t = j t * i (Multiplicative.ofAdd v) := by
+      rw [hc, inv_mul_cancel_right]
+    have h := congrArg c.val hmul
+    rw [c.property.1, c.property.1, hi, hj] at h
+    change left c (ρ t v) + c.val (j t) = c.val (j t) + τ t (left c v) at h
+    exact add_right_cancel (h.trans (add_comm _ _))
   let right (c : RelativeCocycles (⊥ : Subgroup G) σ) : RelativeCocycles (⊥ : Subgroup T) τ :=
     ⟨fun t => c.val (j t), fun x y => by
       change c.val (j (x * y)) = c.val (j x) + τ x (c.val (j y))
@@ -3056,26 +3068,25 @@ noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : �
       change c.val (j 1) = 0
       rw [map_one]
       exact c.property.2 1 (Subgroup.one_mem _)⟩
-  let assemble (L : V →ₗ[(ZMod p)] (ZMod p)) (b : RelativeCocycles (⊥ : Subgroup T) τ) :
+  let assemble (L : {L : V →ₗ[(ZMod p)] (ZMod p) // ∀ t v, L (ρ t v) = τ t (L v)})
+      (b : RelativeCocycles (⊥ : Subgroup T) τ) :
       RelativeCocycles (⊥ : Subgroup G) σ :=
-    ⟨fun g => L (Multiplicative.toAdd g.left) + b.val g.right, by
+    ⟨fun g => L.val (Multiplicative.toAdd g.left) + b.val g.right, by
       constructor
       · intro x y
-        change L (Multiplicative.toAdd x.left + ρ x.right (Multiplicative.toAdd y.left)) +
+        change L.val (Multiplicative.toAdd x.left + ρ x.right (Multiplicative.toAdd y.left)) +
           b.val (x.right * y.right) =
-          L (Multiplicative.toAdd x.left) + b.val x.right +
-            τ x.right (L (Multiplicative.toAdd y.left) + b.val y.right)
-        rw [map_add, b.property.1, map_add, hmatch x.right, map_smul,
-          scalar_apply_eq_mul (τ x.right) (L (Multiplicative.toAdd y.left))]
-        simp only [smul_eq_mul]
-        ring
+          L.val (Multiplicative.toAdd x.left) + b.val x.right +
+            τ x.right (L.val (Multiplicative.toAdd y.left) + b.val y.right)
+        rw [map_add, b.property.1, map_add, L.property]
+        abel
       · intro g hg
         rw [Subgroup.mem_bot.mp hg]
-        change L 0 + b.val 1 = 0
+        change L.val 0 + b.val 1 = 0
         rw [map_zero, zero_add]
         exact b.property.2 1 (Subgroup.one_mem _)⟩
   refine
-    { toFun := fun c => ⟨(left c).toZModLinearMap p, right c⟩
+    { toFun := fun c => ⟨⟨(left c).toZModLinearMap p, hleft c⟩, right c⟩
       invFun := fun z => assemble z.1 z.2
       left_inv := ?_
       right_inv := ?_ }
@@ -3091,13 +3102,81 @@ noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : �
     exact this.symm.trans (congrArg c.val (SemidirectProduct.inl_left_mul_inr_right g))
   · rintro ⟨L, b⟩
     apply Prod.ext
-    · ext v
-      change L v + b.val 1 = L v
+    · apply Subtype.ext
+      ext v
+      change L.val v + b.val 1 = L.val v
       rw [b.property.2 1 (Subgroup.one_mem _), add_zero]
     · apply Subtype.ext
       funext t
-      change L 0 + b.val t = b.val t
+      change L.val 0 + b.val t = b.val t
       rw [map_zero, zero_add]
+
+/-- If the quotient acts on the elementary module and the coefficient line
+by the same scalars, every linear form on the module extends to a cocycle.
+The remaining choice is a cocycle on the acting group. -/
+noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : ℕ} [Fact p.Prime]
+    [Group T] [AddCommGroup V] [Module (ZMod p) V]
+    (ρ : T →* V ≃ₗ[(ZMod p)] V) (τ : T →* (ZMod p) ≃ₗ[(ZMod p)] (ZMod p))
+    (hmatch : ∀ t v, ρ t v = (τ t 1) • v) :
+    let G := Multiplicative V ⋊[linearActionMulAut ρ] T
+    RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom) ≃
+      (V →ₗ[(ZMod p)] (ZMod p)) × RelativeCocycles (⊥ : Subgroup T) τ :=
+  (scalar_cocycles_equiv_semidirect ρ τ).trans (Equiv.prodCongr
+    (Equiv.subtypeUnivEquiv fun L t v => by
+      rw [hmatch, map_smul, smul_eq_mul, scalar_apply_eq_mul (τ t) (L v), mul_comm]) (Equiv.refl _))
+
+/-- The diagonal linear action on a direct sum of two representations. -/
+def prodLinearAction {T F V W : Type*} [Group T] [Field F]
+    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    (ρ : T →* V ≃ₗ[F] V) (η : T →* W ≃ₗ[F] W) : T →* (V × W) ≃ₗ[F] (V × W) where
+  toFun t := (ρ t).prodCongr (η t)
+  map_one' := by
+    rw [map_one, map_one]
+    rfl
+  map_mul' t u := by
+    rw [map_mul, map_mul]
+    rfl
+
+/-- Equivariant linear forms split across a diagonal decomposition of
+the elementary module. -/
+def equivariantScalarFormsProd {T F V W : Type*} [Group T] [Field F]
+    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    (ρ : T →* V ≃ₗ[F] V) (η : T →* W ≃ₗ[F] W) (τ : T →* F ≃ₗ[F] F) :
+    {L : V × W →ₗ[F] F // ∀ t v, L (prodLinearAction ρ η t v) = τ t (L v)} ≃
+      {L : V →ₗ[F] F // ∀ t v, L (ρ t v) = τ t (L v)} ×
+        {L : W →ₗ[F] F // ∀ t w, L (η t w) = τ t (L w)} where
+  toFun L :=
+    ⟨⟨L.val.comp (LinearMap.inl F V W), fun t v => by
+        have h := L.property t (v, 0)
+        change L.val (ρ t v, η t 0) = τ t (L.val (v, 0)) at h
+        rw [map_zero] at h
+        exact h⟩,
+      ⟨L.val.comp (LinearMap.inr F V W), fun t w => by
+        have h := L.property t (0, w)
+        change L.val (ρ t 0, η t w) = τ t (L.val (0, w)) at h
+        rw [map_zero] at h
+        exact h⟩⟩
+  invFun L := ⟨L.1.val.coprod L.2.val, fun t v => by
+    change L.1.val (ρ t v.1) + L.2.val (η t v.2) = τ t (L.1.val v.1 + L.2.val v.2)
+    rw [L.1.property, L.2.property, map_add]⟩
+  left_inv L := Subtype.ext (LinearMap.coprod_comp_inl_inr L.val)
+  right_inv L := Prod.ext (Subtype.ext (LinearMap.coprod_inl L.1.val L.2.val))
+    (Subtype.ext (LinearMap.coprod_inr L.1.val L.2.val))
+
+/-- The cocycle choices on a diagonal module can be counted separately
+on its summands, with one shared cocycle on the acting group. -/
+noncomputable def scalar_cocycles_equiv_prod_semidirect
+    {T V W : Type*} [Group T] [AddCommGroup V] [AddCommGroup W]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (ρ : T →* V ≃ₗ[ZMod p] V) (η : T →* W ≃ₗ[ZMod p] W)
+    (τ : T →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    let G := Multiplicative (V × W) ⋊[linearActionMulAut (prodLinearAction ρ η)] T
+    RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom) ≃
+      ({L : V →ₗ[ZMod p] ZMod p // ∀ t v, L (ρ t v) = τ t (L v)} ×
+        {L : W →ₗ[ZMod p] ZMod p // ∀ t w, L (η t w) = τ t (L w)}) ×
+      RelativeCocycles (⊥ : Subgroup T) τ :=
+  (scalar_cocycles_equiv_semidirect (prodLinearAction ρ η) τ).trans
+    (Equiv.prodCongr (equivariantScalarFormsProd ρ η τ) (Equiv.refl _))
 
 /-- A finite elementary abelian module and its linear dual have the same size. -/
 theorem elementary_dual_card {V : Type*} [AddCommGroup V] [Finite V]
@@ -3198,6 +3277,74 @@ theorem scalar_cocycles_card_unit_semidirect {T V : Type*} [Group T] [Finite T]
   by_cases hχ : ∃ t : T, χ t ≠ 1
   · rw [if_pos hχ, if_pos (hb.mpr hχ)]
   · rw [if_neg hχ, if_neg (fun hτ => hχ (hb.mp hτ))]
+
+open Classical in
+/-- With distinct scalar characters on the kernel and the coefficient
+line, all equivariant linear forms vanish. The acting group still
+supplies the principal cocycle parameter. -/
+theorem scalar_cocycles_card_mixed_semidirect {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ ψ : T →* (ZMod p)ˣ) (hc : ¬ p ∣ Nat.card T) :
+    let G := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    Nat.card (RelativeCocycles (⊥ : Subgroup G)
+      ((scalarActionOfUnits (V := ZMod p) ψ).comp SemidirectProduct.rightHom)) =
+        (if χ = ψ then Nat.card V else 1) * (if ∃ t : T, ψ t ≠ 1 then p else 1) := by
+  by_cases h : χ = ψ
+  · subst ψ
+    rw [if_pos rfl]
+    exact scalar_cocycles_card_unit_semidirect χ hc
+  rw [if_neg h]
+  let ρ := scalarActionOfUnits (V := V) χ
+  let τ := scalarActionOfUnits (V := ZMod p) ψ
+  let D := {L : V →ₗ[ZMod p] ZMod p // ∀ t v, L (ρ t v) = τ t (L v)}
+  have hd : Subsingleton D := by
+    refine ⟨fun L M => ?_⟩
+    have hne : ∃ t, χ t ≠ ψ t := by
+      by_contra hn
+      push Not at hn
+      exact h (MonoidHom.ext hn)
+    obtain ⟨t, ht⟩ := hne
+    have hz (x : D) (v : V) : x.val v = 0 := by
+      have he := x.property t v
+      change x.val ((χ t : ZMod p) • v) = (ψ t : ZMod p) * x.val v at he
+      rw [map_smul, smul_eq_mul] at he
+      have hzero : ((χ t : ZMod p) - (ψ t : ZMod p)) * x.val v = 0 := by
+        rw [sub_mul, he, sub_self]
+      exact (mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr fun he => ht (Units.ext he))
+    exact Subtype.ext (LinearMap.ext fun v => (hz L v).trans (hz M v).symm)
+  let : Unique D := ⟨⟨⟨0, fun _ _ => (map_zero _).symm⟩⟩, fun x => hd.elim x _⟩
+  have hcard : Nat.card (ZMod p) = p := Nat.card_zmod p
+  have hi : ((⊥ : Subgroup T).index : ZMod p) ≠ 0 := by
+    rw [Subgroup.index_bot]
+    exact fun he => hc ((CharP.cast_eq_zero_iff (ZMod p) p _).mp he)
+  have he := scalar_full_projection_card (⊥ : Subgroup T) τ Fact.out hcard hi
+  rw [scalar_full_projection_card_add_one] at he
+  have hb : ∀ t ∈ (⊥ : Subgroup T), τ t = 1 := by
+    intro t ht
+    rw [Subgroup.mem_bot.mp ht, map_one]
+  have hψ (t : T) : τ t = 1 ↔ ψ t = 1 := by
+    constructor
+    · intro ht
+      apply Units.ext
+      have hx := DFunLike.congr_fun ht (1 : ZMod p)
+      change (ψ t : ZMod p) * 1 = 1 at hx
+      simpa only [mul_one, Units.val_one] using hx
+    · intro ht
+      ext v
+      change (ψ t : ZMod p) * v = v
+      rw [ht, Units.val_one, one_mul]
+  change Nat.card (RelativeCocycles (⊥ : Subgroup
+    (Multiplicative V ⋊[linearActionMulAut ρ] T)) (τ.comp SemidirectProduct.rightHom)) = _
+  rw [Nat.card_congr (scalar_cocycles_equiv_semidirect ρ τ), Nat.card_prod,
+    show Nat.card D = 1 from Nat.card_unique, one_mul, one_mul]
+  by_cases ha : ∃ t : T, ψ t ≠ 1
+  · obtain ⟨t, ht⟩ := ha
+    rw [if_pos ⟨t, ht⟩]
+    rw [if_pos ⟨hb, ⟨t, fun hx => ht ((hψ t).mp hx)⟩⟩] at he
+    omega
+  · rw [if_neg ha]
+    rw [if_neg (fun h => ha (h.2.imp fun t hx h => hx ((hψ t).mpr h)))] at he
+    omega
 
 /-- A group extension with coprime kernel and quotient orders has a
 homomorphic section by Schur–Zassenhaus. -/
@@ -3358,17 +3505,19 @@ private def relative_cocycles_equiv_mulEquiv_bot {A B F V : Type*}
   right_inv d := Subtype.ext (funext fun x => congrArg d.val (e.symm_apply_apply x))
 
 open Classical in
-/-- Each subgroup of the matched scalar model attains the Sylow bound for
-cocycles, with the extra scalar parameter exactly when its action is nontrivial. -/
-theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
+/-- A subgroup of a scalar model contributes its full elementary
+dual precisely where the two characters agree on its acting image. -/
+theorem scalar_cocycles_card_mixed_subgroup {T V : Type*} [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    (χ ψ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
     let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
     let π : D →* T := SemidirectProduct.rightHom
     ∀ J : Subgroup D,
       Nat.card (RelativeCocycles (⊥ : Subgroup J)
-        ((scalarActionOfUnits (V := ZMod p) χ).comp (π.comp J.subtype))) =
-        p ^ (Nat.card J).factorization p * (if ∃ j : J, χ (π j.val) ≠ 1 then p else 1) := by
+        ((scalarActionOfUnits (V := ZMod p) ψ).comp (π.comp J.subtype))) =
+        (if χ.comp (J.map π).subtype = ψ.comp (J.map π).subtype
+          then p ^ (Nat.card J).factorization p else 1) *
+          (if ∃ j : J, ψ (π j.val) ≠ 1 then p else 1) := by
   classical
   let ρ := scalarActionOfUnits (V := V) χ
   let D := Multiplicative V ⋊[linearActionMulAut ρ] T
@@ -3377,13 +3526,14 @@ theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
   intro J
   let L := J.map π
   let ε := χ.comp L.subtype
-  let σ := (scalarActionOfUnits (V := ZMod p) χ).comp (π.comp J.subtype)
+  let δ := ψ.comp L.subtype
+  let σ := (scalarActionOfUnits (V := ZMod p) ψ).comp (π.comp J.subtype)
   obtain ⟨W, e, he⟩ := matched_scalar_subgroup_split χ hc J
   let M := Multiplicative W ⋊[linearActionMulAut (scalarActionOfUnits ε)] L
   let q : M →* L := SemidirectProduct.rightHom
-  have ha : σ.comp e.toMonoidHom = (scalarActionOfUnits (V := ZMod p) ε).comp q := by
+  have ha : σ.comp e.toMonoidHom = (scalarActionOfUnits (V := ZMod p) δ).comp q := by
     ext x z
-    change (χ (π (e x).val) : ZMod p) * z = (χ x.right.val : ZMod p) * z
+    change (ψ (π (e x).val) : ZMod p) * z = (ψ x.right.val : ZMod p) * z
     rw [he x]
   have hL : Nat.card L ∣ Nat.card T := by
     simpa only [Subgroup.card_top] using Subgroup.card_dvd_of_le (show L ≤ ⊤ from le_top)
@@ -3401,7 +3551,7 @@ theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
     rw [hj, Nat.factorization_mul (Nat.card_pos (α := W)).ne' (Nat.card_pos (α := L)).ne',
       Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hcL, add_zero, hw,
       (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same]
-  have hactive : (∃ l : L, ε l ≠ 1) ↔ (∃ j : J, χ (π j.val) ≠ 1) := by
+  have hactive : (∃ l : L, δ l ≠ 1) ↔ (∃ j : J, ψ (π j.val) ≠ 1) := by
     constructor
     · rintro ⟨l, hl⟩
       obtain ⟨j, rfl⟩ := π.subgroupMap_surjective J l
@@ -3409,10 +3559,26 @@ theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
     · rintro ⟨j, hj⟩
       exact ⟨π.subgroupMap J j, hj⟩
   change Nat.card (RelativeCocycles (⊥ : Subgroup J) σ) = _
-  rw [hec, scalar_cocycles_card_unit_semidirect ε hcL, hwcard]
-  by_cases h : ∃ j : J, χ (π j.val) ≠ 1
+  rw [hec, scalar_cocycles_card_mixed_semidirect ε δ hcL, hwcard]
+  by_cases h : ∃ j : J, ψ (π j.val) ≠ 1
   · rw [if_pos h, if_pos (hactive.mpr h)]
   · rw [if_neg h, if_neg (fun hl => h (hactive.mp hl))]
+
+open Classical in
+/-- Each subgroup of the matched scalar model attains the Sylow bound for
+cocycles, with the extra scalar parameter exactly when its action is nontrivial. -/
+theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    ∀ J : Subgroup D,
+      Nat.card (RelativeCocycles (⊥ : Subgroup J)
+        ((scalarActionOfUnits (V := ZMod p) χ).comp (π.comp J.subtype))) =
+        p ^ (Nat.card J).factorization p * (if ∃ j : J, χ (π j.val) ≠ 1 then p else 1) := by
+  dsimp only
+  intro J
+  simpa only [if_pos rfl, if_true] using scalar_cocycles_card_mixed_subgroup χ χ hc J
 
 open Classical in
 /-- Adding a line with the same unit character gives the exact weighted
