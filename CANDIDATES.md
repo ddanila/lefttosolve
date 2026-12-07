@@ -15049,3 +15049,7 @@ The simultaneous signed conditions remain open in general. The pinned tree lacke
 ### A004290 repunit-divisor families
 
 The exact block formulation expresses the shortest binary-decimal multiple of a repunit divisor through decimal digit counts of the multiples of that divisor. A finite check and a monotonic length bound establish R2.H2 for 1,596 denominator and shift families, covering all exponents of ten in those families. The general leaf still admits cores outside these families. [Derivation and reproducible check](problems/a004290/README.md)
+
+### MO 214595 periodic divisor cover
+
+At period 1,663,200 the original reduction leaves 47,300 classes. Twenty-seven additional congruences from primes at most \(10^8\) reduce this to 39,051. Each congruence has a verified divisor and cycle, so it excludes every matching exponent at least 512. The uncovered classes still leave the requested finiteness open. [Divisors and verification](problems/mo-214595/README.md)
