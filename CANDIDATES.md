@@ -202,6 +202,16 @@ Write \(U(s),L(s)\) for these shears and let \(\Delta=\operatorname{diag}(2,1/2)
 
 For arbitrary vertices modulo 6m, follow a path modulo six to (1,1), and choose a path from (1,1) to the desired destination modulo six. The latter path acts invertibly modulo m, so first use the loops to reach its required input residue. This proves strong connectivity. Exact enumeration verified the conclusion for all nine primes from 5 through 31 and for m equal to 25, 49, 55 and 121. This excludes an infinite family of single-modulus invariants even with the division priorities present.
 
+### A336431 practical plus heptagonal representations
+
+The exact proof path had no open title/body search result and no pending receipt at 18:00 UTC. The cached landed reduction matches Git blob `81b44083b6e2cac14961b5664034c1ec20ee1b67`. The current pinned Contents lookup hit HTTP 429, so the latest path evidence remains pending.
+
+A divisor-sieve computation verified both parts of the leaf for every positive integer through 200,000. For each candidate practical number, iterate its sorted divisors, maintaining the largest initial interval of sums of distinct divisors. A divisor at most one above the current interval extends it by its value. A larger divisor leaves a permanent gap, since all later divisors are larger. For each practical number add it to all in-range generalized heptagonal numbers (h(k)=k(5k-3)/2), using both positive and negative integer indices. The scan found no zero count and recovered all 39 listed singletons, ending at 5591.
+
+There are explicit arbitrarily long arithmetic progressions of integers with at least two representations. For (a \ge 1) every (2^a q) with (1 \le q \le 2^{a+1}-1) is practical. For odd (q>1), use the two disjoint binary blocks of divisors (2^i) and (q2^i), (0 \le i \le a). Their sums fill the interval through ((1+q)(2^{a+1}-1)) because the block length exceeds the gap (q). Absorb the powers of two in any even (q) into (2^a) to apply the same bound, and use ordinary binary sums if the odd part is 1.
+
+Choose (k) with (5k+1 \equiv 0 \pmod{2^a}) and (|k| \le 2^{a-1}), and put (j=(5k+1)/2^a). The consecutive offsets differ by (j2^a) and (|j| \le 3). For all integers (q) such that both (q) and (q-j) lie in ([1,2^{a+1}-1]), the integer (h(k)+2^a q) has distinct representations with indices (k) and (k+1). This gives at least (2^{a+1}-4) consecutive progression terms with two representations. An argument covering every large integer still needs more index pairs or more practical summands.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
