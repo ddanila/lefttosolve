@@ -55,13 +55,17 @@ def refresh(fork, branch, head, tree):
     if not new:
         return f'deferred (commit creation: {problem})', False
 
+    candidate = new['sha']
+    print(f'  Attempting refresh of {fork}:{branch} from {head} to {candidate}', flush=True)
     _, write_problem = singles.api(f'{endpoint}/refs/heads/{branch}',
-                                  dict(sha=new['sha'], force=False), 'PATCH')
+                                  dict(sha=candidate, force=False), 'PATCH')
     ref, read_problem = singles.api(ref_path, attempts=1)
-    if ref and ref['object']['sha'] == new['sha']:
+    observed = ref['object']['sha'] if ref else None
+    if observed == candidate:
         return 'REFRESHED', True
     diagnostic = ' | '.join(p for p in (write_problem, read_problem) if p)
-    return f'deferred (branch update unverified: {diagnostic or "ref differs"})', False
+    return (f'deferred (branch update to {candidate} unverified; '
+            f'last observed head {observed or "unavailable"}; {diagnostic or "ref differs"})'), False
 
 
 def main():

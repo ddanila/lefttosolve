@@ -47,6 +47,8 @@ class Refresh(unittest.TestCase):
         self.assertFalse(moved)
         self.assertIn('HTTP 502', diagnostic)
         self.assertIn('GitHub cooldown', diagnostic)
+        self.assertIn('branch update to new unverified', diagnostic)
+        self.assertIn('last observed head unavailable', diagnostic)
         self.assertEqual(api.call_count, 4)
 
     def test_fork_ahead_of_pr_defers_without_writing(self):
