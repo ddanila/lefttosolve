@@ -218,6 +218,17 @@ There is a finite test for recurring cyclotomic obstructions to a proposed const
 
 The zero-polynomial case forces `Q` to be a monomial by the highest Laurent coefficient. It has a nonzero constant term and `Q(1)=a`, so `Q=a`, and the prefixes are constant multiples of geometric sums. Those have recurring proper cyclotomic factors. For `P=1+2X`, tail 1 has `Q=1+X−X²` and the test detects `X+1` at every even degree. Tail 2 has `Q=1+X`, and the modulus condition holds only at `ζ=1`, which is not a root of any positive-coefficient prefix. Outside the geometric-sum case the test leaves noncyclotomic factors and greedy minimality to check. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-149560) · [Source](https://mathoverflow.net/questions/149560/do-the-coefficients-of-these-irreducible-polynomials-always-become-periodic)
 
+The test extends to any prescribed block of length `p`. At each phase, let `P_j` be the prefix through that phase, `s=deg P_j+1`, and `B_j` the polynomial of the next full block, of degree `p−1). After `k` further blocks the prefix `F_{j,k}` satisfies
+
+```text
+(1−X^p)F_{j,k} = Q − X^(s+kp) B_j
+Q = (1−X^p)P_j + X^s B_j
+```
+
+Here `Q` is independent of the phase, since it is `1−X^p` times the full coefficient series. Put `L=max(deg Q,p−1)`. If `ζ` is a primitive root of order `m` with `ζ^p≠1`, then any zero prefix forces `ζ` to be a root of `X^L(Q(X)Q(1/X)−B_j(X)B_j(1/X))`. When this polynomial is nonzero, again `m≤8L²`. For each such order the exact congruence `Q ≡ X^(s+kp)B_j (mod Φ_m)` only needs `k` modulo `m/gcd(m,p)`. If `ζ^p=1`, evaluate the original prefix as `P_j(ζ)+kζ^s B_j(ζ)`. This has at most one zero in `k` unless both terms vanish identically, in which case every prefix in that phase has the factor.
+
+If the Laurent difference vanishes identically in any phase, its extreme coefficients force `deg Q=p−1`, since both polynomials have nonzero constant term. Then the coefficient recurrence from `Q=(1−X^p)F_∞` gives periodicity from degree zero. Every prefix containing a whole number of periods is the initial length-`p` block times a geometric sum in `X^p`. For at least three periods, that geometric sum supplies a proper cyclotomic factor. Thus this exceptional case cannot give an eventually irreducible sequence. Together these cases give a finite rejection test for recurrent cyclotomic factors in a proposed periodic tail.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
