@@ -1,6 +1,7 @@
 import ProjectedFiberComparison
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 namespace LeftToSolve.MO242299
 
@@ -4183,6 +4184,146 @@ theorem two_graph_ranks_add_two_le_card_submodules {V : Type*}
     (prime_pow_mul_le_card_submodules_finrank hl.le)) 2).trans
       (card_submodules_two_finranks_add_two_le hk hkl hl)
 
+/-- Choosing an ordered basis bounds the number of specified-rank
+subspaces by the number of tuples of that length. -/
+theorem card_submodules_finrank_le_pow_finrank_mul {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] (k : ℕ) :
+    Nat.card {U : Submodule (ZMod p) V // Module.finrank (ZMod p) U = k} ≤
+      p ^ (Module.finrank (ZMod p) V * k) := by
+  let F := ZMod p
+  let S := {U : Submodule F V // Module.finrank F U = k}
+  let b (U : S) := Module.finBasisOfFinrankEq F U.val U.property
+  let f (U : S) (i : Fin k) : V := (b U i).val
+  have hs (U : S) : Submodule.span F (Set.range (f U)) = U.val := by
+    have hh := congrArg (fun D : Submodule F U.val => D.map U.val.subtype) (b U).span_eq
+    rwa [Submodule.map_span, ← Set.range_comp, Submodule.map_top, Submodule.range_subtype] at hh
+  have hf : Function.Injective f := by
+    intro U W he
+    apply Subtype.ext
+    rw [← hs U, ← hs W, he]
+  have h := Nat.card_le_card_of_injective f hf
+  let : Fintype V := Fintype.ofFinite _
+  rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := V),
+    Module.card_eq_pow_finrank (K := F), ZMod.card, ← pow_mul] at h
+  exact h
+
+/-- Duality gives the same tuple bound in terms of codimension. -/
+theorem card_submodules_finrank_le_pow_finrank_mul_codim {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] (k : ℕ) :
+    Nat.card {U : Submodule (ZMod p) V // Module.finrank (ZMod p) U = k} ≤
+      p ^ (Module.finrank (ZMod p) V * (Module.finrank (ZMod p) V - k)) := by
+  let F := ZMod p
+  let T := Module.Dual F V
+  let : Finite T := Finite.of_injective (fun t : T => (t : V → F)) DFunLike.coe_injective
+  let S := {U : Submodule F V // Module.finrank F U = k}
+  let S' := {U : Submodule F T // Module.finrank F U = Module.finrank F V - k}
+  let f (U : S) : S' := ⟨U.val.dualAnnihilator, by
+    have h := Subspace.finrank_add_finrank_dualAnnihilator_eq U.val
+    rw [U.property] at h
+    change k + Module.finrank F U.val.dualAnnihilator = Module.finrank F V at h
+    change Module.finrank F U.val.dualAnnihilator = Module.finrank F V - k
+    rw [← h, Nat.add_sub_cancel_left]⟩
+  have hf : Function.Injective f := fun _ _ h => Subtype.ext
+    (Subspace.dualAnnihilator_inj.mp (congrArg (fun U : S' => U.val) h))
+  have h := card_submodules_finrank_le_pow_finrank_mul (V := T) (p := p) (Module.finrank F V - k)
+  change Nat.card S' ≤ p ^ (Module.finrank F (Module.Dual F V) * _) at h
+  rw [Subspace.dual_finrank_eq] at h
+  exact (Nat.card_le_card_of_injective f hf).trans h
+
+/-- Bounding by tuples in the smaller of rank and codimension gives a
+uniform upper bound on the number of subspaces. -/
+theorem card_submodule_le_rank_count_mul_pow {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] :
+    let d := Module.finrank (ZMod p) V
+    Nat.card (Submodule (ZMod p) V) ≤ (d + 1) * p ^ (d * (d / 2)) := by
+  let F := ZMod p
+  let d := Module.finrank F V
+  let f (U : Submodule F V) : Fin (d + 1) :=
+    ⟨Module.finrank F U, Nat.lt_succ_of_le (Submodule.finrank_le U)⟩
+  have h (k : Fin (d + 1)) : Nat.card {U // f U = k} ≤ p ^ (d * (d / 2)) := by
+    let e : {U // f U = k} ≃ {U : Submodule F V // Module.finrank F U = k.val} :=
+      Equiv.subtypeEquivRight (fun _ => Fin.ext_iff)
+    rw [Nat.card_congr e]
+    by_cases hk : k.val ≤ d / 2
+    · exact (card_submodules_finrank_le_pow_finrank_mul k.val).trans
+        (Nat.pow_le_pow_right (Fact.out : p.Prime).pos (Nat.mul_le_mul_left d hk))
+    · have h' : d - k.val ≤ d / 2 := by omega
+      exact (card_submodules_finrank_le_pow_finrank_mul_codim k.val).trans
+        (Nat.pow_le_pow_right (Fact.out : p.Prime).pos (Nat.mul_le_mul_left d h'))
+  change Nat.card (Submodule F V) ≤ (d + 1) * p ^ (d * (d / 2))
+  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
+  exact (Finset.sum_le_sum (fun k _ => h k)).trans (by simp)
+
+/-- For coefficient dimensions six through eight, the three-dimensional
+moving-block count times the fixed-space subspace count fits in the full
+coefficient subspace count. -/
+theorem card_submodule_mul_pow_three_add_one_le_of_padding {A V : Type*}
+    [AddCommGroup A] [Finite A] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) A] [Module (ZMod p) V]
+    (hp : 5 ≤ p) (h₆ : 6 ≤ Module.finrank (ZMod p) V)
+    (h₉ : Module.finrank (ZMod p) V < 9)
+    (hA : Module.finrank (ZMod p) A + 3 ≤ Module.finrank (ZMod p) V) :
+    Nat.card (Submodule (ZMod p) A) * (p ^ 3 + 1) ≤ Nat.card (Submodule (ZMod p) V) := by
+  let F := ZMod p
+  let d := Module.finrank F V
+  let a := Module.finrank F A
+  change 6 ≤ d at h₆
+  change d < 9 at h₉
+  change a + 3 ≤ d at hA
+  have hp0 : 0 < p := by omega
+  have hp₃ : p ^ 3 + 1 ≤ 2 * p ^ 3 := by
+    have hh := Nat.one_le_pow 3 p hp0
+    omega
+  have hbound (b : ℕ) (hb : a ≤ b) :
+      Nat.card (Submodule F A) * (p ^ 3 + 1) ≤
+        (2 * (b + 1)) * p ^ (b * (b / 2) + 3) := by
+    have hh := card_submodule_le_rank_count_mul_pow (V := A) (p := p)
+    have hpow : p ^ (a * (a / 2)) ≤ p ^ (b * (b / 2)) :=
+      Nat.pow_le_pow_right hp0 (Nat.mul_le_mul hb (Nat.div_le_div_right hb))
+    calc
+      _ ≤ ((b + 1) * p ^ (b * (b / 2))) * (2 * p ^ 3) :=
+        Nat.mul_le_mul (hh.trans (Nat.mul_le_mul (Nat.add_le_add_right hb _) hpow)) hp₃
+      _ = _ := by rw [pow_add]; ring
+  have hcases : d = 6 ∨ d = 7 ∨ d = 8 := by omega
+  rcases hcases with h | h | h
+  · have hlo := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 3)
+      (show 3 ≤ d by omega)
+    change p ^ (3 * (d - 3)) ≤ _ at hlo
+    have hlo' : p ^ 9 ≤ Nat.card (Submodule F V) := by
+      exact (show p ^ 9 ≤ _ by simpa only [h, show 3 * (6 - 3) = 9 by decide] using hlo).trans
+        (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+    have hpow : 8 ≤ p ^ 3 := (by decide : 8 ≤ 5 ^ 3).trans (Nat.pow_le_pow_left hp 3)
+    calc
+      _ ≤ 8 * p ^ 6 := hbound 3 (by omega)
+      _ ≤ p ^ 9 := by
+        rw [show 9 = 3 + 6 by decide, pow_add]
+        exact Nat.mul_le_mul_right _ hpow
+      _ ≤ _ := hlo'
+  · have hlo := two_graph_ranks_add_two_le_card_submodules (V := V) (p := p) (k := 3) (l := 4)
+      (by decide) (by decide) (show 4 < d by omega)
+    have hlo' : p ^ 12 + p ^ 12 + 2 ≤ Nat.card (Submodule F V) := by
+      change p ^ (3 * (d - 3)) + p ^ (4 * (d - 4)) + 2 ≤ _ at hlo
+      simpa only [h, show 3 * (7 - 3) = 12 by decide, show 4 * (7 - 4) = 12 by decide] using hlo
+    calc
+      _ ≤ 10 * p ^ 11 := hbound 4 (by omega)
+      _ ≤ 2 * p ^ 12 := by
+        rw [show 12 = 1 + 11 by decide, pow_add, pow_one, ← Nat.mul_assoc]
+        exact Nat.mul_le_mul_right _ (by omega)
+      _ ≤ _ := (show 2 * p ^ 12 ≤ p ^ 12 + p ^ 12 + 2 by omega).trans hlo'
+  · have hlo := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 4)
+      (show 4 ≤ d by omega)
+    change p ^ (4 * (d - 4)) ≤ _ at hlo
+    have hlo' : p ^ 16 ≤ Nat.card (Submodule F V) := by
+      exact (show p ^ 16 ≤ _ by simpa only [h, show 4 * (8 - 4) = 16 by decide] using hlo).trans
+        (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+    have hpow : 12 ≤ p ^ 3 := (by decide : 12 ≤ 5 ^ 3).trans (Nat.pow_le_pow_left hp 3)
+    calc
+      _ ≤ 12 * p ^ 13 := hbound 5 (by omega)
+      _ ≤ p ^ 16 := by
+        rw [show 16 = 3 + 13 by decide, pow_add]
+        exact Nat.mul_le_mul_right _ hpow
+      _ ≤ _ := hlo'
+
 /-- A space of dimension at most one has at most two subspaces. -/
 theorem card_submodule_le_two_of_finrank_le_one {V : Type*}
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
@@ -4449,7 +4590,9 @@ theorem split_one_block_projection_coordinate_sum_le_of_capacity {G V : Type*}
     (hsize : p ^ orderOf (p : ZMod q) + 1 ≤
         Nat.card (Submodule (ZMod p) (Fin (orderOf (p : ZMod q)) → ZMod p)) ∨
       (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L) ∧
-        Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q)))
+        Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q)) ∨
+      (orderOf (p : ZMod q) = 3 ∧ 6 ≤ Module.finrank (ZMod p) (V ⧸ L) ∧
+        Module.finrank (ZMod p) (V ⧸ L) < 9 ∧ 5 ≤ p))
     [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
     (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
       splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
@@ -4547,7 +4690,7 @@ theorem split_one_block_projection_coordinate_sum_le_of_capacity {G V : Type*}
         simp [w, Nat.add_comm]
   let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
   have hcap : Nat.card (Submodule F A) * (p ^ orderOf (p : ZMod q) + 1) ≤ Nat.card (Submodule F (V ⧸ L)) := by
-    rcases hsize with hcount | ⟨hm₂, hpos, hd⟩
+    rcases hsize with hcount | ⟨hm₂, hpos, hd⟩ | ⟨h₃, h₆, h₉, hp⟩
     · let E := Fin (orderOf (p : ZMod q)) → F
       have hE : Module.finrank F E = Module.finrank F W := by
         rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, hw]
@@ -4583,6 +4726,12 @@ theorem split_one_block_projection_coordinate_sum_le_of_capacity {G V : Type*}
         rw [hw] at hh
         exact card_submodule_mul_pow_add_one_le_of_small_moving_and_padding hm₂
           (by omega) hpos hd (hh.trans_le (finrank_quotient_le_of_le hl))
+    · have hh := Submodule.finrank_add_eq_of_isCompl hc'
+      change Module.finrank F A + Module.finrank F W = Module.finrank F (V ⧸ M) at hh
+      rw [hw, h₃] at hh
+      rw [h₃]
+      exact card_submodule_mul_pow_three_add_one_le_of_padding hp h₆ h₉
+        (hh.trans_le (finrank_quotient_le_of_le hl))
   exact hsum.trans hcap
 
 theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
@@ -4606,7 +4755,7 @@ theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
   have hw := finrank_averaging_kernel_eq_order_of_lt_two_order (hG.to_subgroup J) τ hr
     ((finrank_quotient_le_of_le (le_invariantSpan _ L)).trans_lt hd) hJ
   exact split_one_block_projection_coordinate_sum_le_of_capacity hG hc Y ρ L J (by omega) hw
-    (hsize.imp id (fun h => ⟨h.1, h.2, hd⟩))
+    (hsize.imp id (fun h => Or.inl ⟨h.1, h.2, hd⟩))
 
 /-- Count a single projection fiber by summing the multiplicity over
 the invariant kernel coordinates at that projection. -/
@@ -4791,96 +4940,6 @@ theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Ty
     Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) :=
   split_prime_power_total_comparison_of_projection_bounds Y ρ L hL hi
     (split_projection_fiber_card_le_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd hsize)
-
-/-- For block dimension at least four, zero, one and two moving blocks
-all fit in the coefficient subspace count. -/
-theorem split_projection_fiber_card_le_below_third_active_dimension {G V : Type*}
-    [Group G] [Finite G] [AddCommGroup V] [Finite V]
-    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
-    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
-    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
-    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
-    (hd : Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
-    (hm : 4 ≤ orderOf (p : ZMod q)) (J : Subgroup G) :
-    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-    let B := splitCoordinateSubgroup Y ρ L hL
-    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
-      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
-  let F := ZMod p
-  let m := orderOf (p : ZMod q)
-  let M := invariantSpan (ρ.comp J.subtype) L
-  let τ := saturatedProjectionAction ρ L J
-  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
-  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
-  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
-  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
-  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
-  obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel (hG.to_subgroup J) τ hr
-  change Module.finrank F W = m * k at hk
-  have hw := (Submodule.finrank_le (R := F) W).trans
-    (finrank_quotient_le_of_le (le_invariantSpan (ρ.comp J.subtype) L))
-  have hk₂ : k ≤ 2 := by
-    by_contra! h
-    have hh := Nat.mul_le_mul_left m (show 3 ≤ k by omega)
-    rw [← hk, Nat.mul_comm m 3] at hh
-    exact (not_le_of_gt hd) (hh.trans hw)
-  dsimp only
-  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
-  have hcases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
-  rcases hcases with h | h | h
-  · have hW : W = ⊥ := Submodule.finrank_eq_zero.mp (by rw [hk, h, mul_zero])
-    have hτ : τ = 1 := by
-      have hker := LinearMap.ker_eq_bot.mp hW
-      have hfix (v : V ⧸ M) : subgroup_average (⊤ : Subgroup J) τ v = v :=
-        hker (subgroup_average_eq_self_of_fixed _ τ hr _ (subgroup_average_fixed _ τ v))
-      ext g v
-      change τ g v = v
-      have hh := subgroup_average_fixed (⊤ : Subgroup J) τ v ⟨g, Subgroup.mem_top g⟩
-      change τ g (subgroup_average (⊤ : Subgroup J) τ v) =
-        subgroup_average (⊤ : Subgroup J) τ v at hh
-      rwa [hfix] at hh
-    exact split_inactive_projection_coordinate_sum_le Y ρ L J hτ
-  · have hW : Module.finrank F W = m := by rw [hk, h, mul_one]
-    have he : Module.finrank F (Fin m → F) = m := by
-      rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    have he₄ : 4 ≤ Module.finrank F (Fin m → F) := by
-      rw [he]
-      exact hm
-    have hcap : p ^ m + 1 ≤ Nat.card (Submodule F (Fin m → F)) := by
-      have hh := prime_pow_finrank_add_one_le_card_submodules he₄
-      rwa [he] at hh
-    exact split_one_block_projection_coordinate_sum_le_of_capacity hG hc Y ρ L J (by omega) hW (Or.inl hcap)
-  · have hW : Module.finrank F W = 2 * m := by rw [hk, h, Nat.mul_comm]
-    exact split_projection_coordinate_sum_le_submodules_of_two_moving_blocks hG hc Y ρ L J (by omega) hW
-
-/-- Below the third active dimension, for block dimension at least four,
-a direct product compares total subgroup count after Sylow restriction. -/
-theorem coprime_prime_power_total_comparison_below_third_active_dimension {G E V : Type u}
-    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
-    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
-    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
-    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
-    (hd :
-      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
-      Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
-    (hm : 4 ≤ orderOf (p : ZMod q)) :
-    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
-      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
-  let P : Sylow q G := Classical.choice inferInstance
-  let J := B.map S.rightHom
-  let Y := J.subgroupOf (P : Subgroup G)
-  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
-  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
-  have hy : Y.index = q ^ a :=
-    (restrict_index J P (sylow_transitive J hi P)).trans hi
-  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)) :=
-    Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
-  obtain ⟨hcard, hcount⟩ := split_prime_power_total_comparison_of_projection_bounds
-    Y ρ L hL hy
-    (split_projection_fiber_card_le_below_third_active_dimension P.isPGroup' hc Y ρ L hL hy hd hm)
-  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
-    hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
 /-- Lift the first-active-range total-count comparison through Sylow restriction. -/
 theorem coprime_prime_power_total_comparison_of_lt_two_order_of_capacity {G E V : Type u}
@@ -5883,5 +5942,119 @@ theorem coprime_prime_power_total_comparison_below_twice_first_active_dimension 
   · exact coprime_prime_power_total_comparison_at_first_active_dimension S B hi hc h
   · exact coprime_prime_power_total_comparison_of_lt_two_order_of_capacity S B hi hc hd
       (Or.inr ⟨by omega, h⟩)
+
+/-- In the second active range with block dimension at least three,
+zero, one and two moving blocks
+all fit in the coefficient subspace count. -/
+theorem split_projection_fiber_card_le_below_third_active_dimension {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
+    (hm : 3 ≤ orderOf (p : ZMod q))
+    (hd₂ : 2 * orderOf (p : ZMod q) ≤ Module.finrank (ZMod p) (V ⧸ L)) (J : Subgroup G) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel (hG.to_subgroup J) τ hr
+  change Module.finrank F W = m * k at hk
+  have hw := (Submodule.finrank_le (R := F) W).trans
+    (finrank_quotient_le_of_le (le_invariantSpan (ρ.comp J.subtype) L))
+  have hk₂ : k ≤ 2 := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_left m (show 3 ≤ k by omega)
+    rw [← hk, Nat.mul_comm m 3] at hh
+    exact (not_le_of_gt hd) (hh.trans hw)
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+  have hcases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  rcases hcases with h | h | h
+  · have hW : W = ⊥ := Submodule.finrank_eq_zero.mp (by rw [hk, h, mul_zero])
+    have hτ : τ = 1 := by
+      have hker := LinearMap.ker_eq_bot.mp hW
+      have hfix (v : V ⧸ M) : subgroup_average (⊤ : Subgroup J) τ v = v :=
+        hker (subgroup_average_eq_self_of_fixed _ τ hr _ (subgroup_average_fixed _ τ v))
+      ext g v
+      change τ g v = v
+      have hh := subgroup_average_fixed (⊤ : Subgroup J) τ v ⟨g, Subgroup.mem_top g⟩
+      change τ g (subgroup_average (⊤ : Subgroup J) τ v) =
+        subgroup_average (⊤ : Subgroup J) τ v at hh
+      rwa [hfix] at hh
+    exact split_inactive_projection_coordinate_sum_le Y ρ L J hτ
+  · have hW : Module.finrank F W = m := by rw [hk, h, mul_one]
+    refine split_one_block_projection_coordinate_sum_le_of_capacity hG hc Y ρ L J (by omega) hW ?_
+    have he : Module.finrank F (Fin m → F) = m := by
+      rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+    by_cases hm₄ : 4 ≤ m
+    · left
+      have he₄ : 4 ≤ Module.finrank F (Fin m → F) := by rwa [he]
+      have hh := prime_pow_finrank_add_one_le_card_submodules he₄
+      rwa [he] at hh
+    · have h₃ : m = 3 := by
+        change 3 ≤ m at hm
+        omega
+      have hp : p.Prime := Fact.out
+      have hfour : p ≠ 4 := fun h => (by decide : ¬ Nat.Prime 4) (h ▸ hp)
+      by_cases hp₅ : 5 ≤ p
+      · right
+        right
+        change 2 * m ≤ Module.finrank F (V ⧸ L) at hd₂
+        change Module.finrank F (V ⧸ L) < 3 * m at hd
+        have h₆ : 6 ≤ Module.finrank F (V ⧸ L) := by omega
+        have h₉ : Module.finrank F (V ⧸ L) < 9 := by omega
+        exact ⟨h₃, h₆, h₉, hp₅⟩
+      · left
+        have hps : p = 2 ∨ p = 3 := by have := hp.two_le; omega
+        have h := twice_projective_plane_add_two_le_card_submodules_finrank_three (V := Fin m → F)
+          (he.trans h₃)
+        have hh : p ^ m + 1 ≤ 2 * (p ^ 2 + p + 1) + 2 := by
+          rcases hps with h | h <;> rw [h, h₃] <;> decide
+        exact hh.trans h
+  · have hW : Module.finrank F W = 2 * m := by rw [hk, h, Nat.mul_comm]
+    exact split_projection_coordinate_sum_le_submodules_of_two_moving_blocks hG hc Y ρ L J (by omega) hW
+
+/-- Below the third active dimension, the exact-order comparison holds
+for every block dimension at least three. -/
+theorem coprime_prime_power_total_comparison_below_third_active_dimension {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 3 * orderOf (p : ZMod q))
+    (hm : 3 ≤ orderOf (p : ZMod q)) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let P : Sylow q G := Classical.choice inferInstance
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  change Module.finrank (ZMod p) (V ⧸ L) < _ at hd
+  by_cases hlt : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q)
+  · exact coprime_prime_power_total_comparison_below_twice_first_active_dimension S B hi hc hlt
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)) :=
+    Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨hcard, hcount⟩ := split_prime_power_total_comparison_of_projection_bounds
+    Y ρ L hL hy
+    (split_projection_fiber_card_le_below_third_active_dimension P.isPGroup' hc Y ρ L hL hy hd hm (le_of_not_gt hlt))
+  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
+    hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
 end LeftToSolve.MO242299
