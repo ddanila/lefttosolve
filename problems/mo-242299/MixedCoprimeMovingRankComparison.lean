@@ -494,7 +494,7 @@ theorem split_coprime_comparison_of_small_or_large_moving_spaces
     rw [Finite.card_eq_zero_iff.mpr hempty]
     exact Nat.zero_le _
   rcases hranks J hYJ with hsmall | hlarge
-  · exact split_coprime_projection_fiber_le_of_small_moving_space hc hu Y J ρ L hL (Nat.le_trans (by decide : 5 ≤ 9) hd) hsmall
+  · exact split_coprime_projection_fiber_le_of_small_moving_space hc hu Y J ρ L hL (Nat.le_trans (by decide : 4 ≤ 9) hd) hsmall
   · let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
     have hdiv : Nat.card J ∣ Nat.card G :=
       (Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd
