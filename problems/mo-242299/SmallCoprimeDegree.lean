@@ -14542,6 +14542,52 @@ theorem finrank_fixed_le_one_of_nondiagonal_ternary_projection {G V : Type*}
   change ρ g v - (1 : ZMod p) • v = 0
   rw [hv g hg, one_smul, sub_self]
 
+/-- Two moving lines in relative dimension four fit the coefficient subspace count. -/
+theorem split_projection_fiber_le_of_two_moving_lines_in_four {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hp : 5 ≤ p) (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod q) = 1)
+    (J : Subgroup G) [Fintype (⊤ : Subgroup J)]
+    (hW : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker = 2) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let A := linear_fixed_submodule (⊤ : Subgroup J) τ
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have he := Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)
+  change Module.finrank F A + _ = Module.finrank F (V ⧸ M) at he
+  rw [hW] at he
+  have hdim := finrank_quotient_le_of_le (le_invariantSpan (ρ.comp J.subtype) L)
+  change Module.finrank F (V ⧸ M) ≤ Module.finrank F (V ⧸ L) at hdim
+  rw [hd] at hdim
+  have hA := card_submodule_le_prime_add_three_of_finrank_le_two (p := p) (V := A) (show Module.finrank F A ≤ 2 by omega)
+  have hs := split_projection_coordinate_sum_le_of_two_moving_blocks hG hc Y ρ L J
+    (by omega) (by rw [hm, mul_one]; exact hW)
+  change _ ≤ Nat.card (Submodule F A) *
+    (p ^ (2 * orderOf (p : ZMod q)) + 1 + (p ^ orderOf (p : ZMod q) + 1) * p ^ orderOf (p : ZMod q)) at hs
+  rw [hm, mul_one, pow_one] at hs
+  have hlo := prime_pow_mul_le_card_submodules_finrank (V := V ⧸ L) (p := p) (k := 2) (by omega)
+  rw [hd] at hlo
+  change p ^ 4 ≤ _ at hlo
+  have hpow : (p + 3) * (p ^ 2 + 1 + (p + 1) * p) ≤ p ^ 4 := by
+    obtain ⟨x, rfl⟩ := Nat.exists_eq_add_of_le hp
+    nlinarith [Nat.zero_le (x ^ 2), Nat.zero_le (x ^ 3), Nat.zero_le (x ^ 4)]
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+  exact hs.trans ((Nat.mul_le_mul_right _ hA).trans
+    (hpow.trans (hlo.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective))))
+
 /-- A ternary action on the four coordinates has a diagonal kernel of
 index one or three. -/
 theorem index_kernel_of_four_coordinate_permutation_action {G : Type*}
