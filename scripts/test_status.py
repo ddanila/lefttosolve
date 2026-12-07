@@ -179,6 +179,34 @@ class QueueScan(unittest.TestCase):
             run.assert_called_once_with(['gh', 'api', 'slow'], capture_output=True, text=True, timeout=10)
             self.assertEqual(status.gh('api', 'next'), [])
 
+    def test_timeout_and_graphql_server_error_stop_live_scan_without_shared_cooldown(self):
+        for error in (TimeoutExpired('gh', 10), CompletedProcess(
+                [], 1, '', 'GraphQL: Something went wrong while executing your query')):
+            with self.subTest(error=error), patch.multiple(
+                    status, SCAN_THROTTLED=Event(), SCAN_GATEWAY_FAILURE=Event(),
+                    LIVE_COLLECTOR=True), patch.object(
+                    status.subprocess, 'run', side_effect=[error]) as run, patch.object(
+                    status, 'throttle_deadline', return_value=0), patch.object(
+                    status, 'record_throttle') as record:
+                self.assertIsNone(status.gh('api', 'first'))
+                self.assertIsNone(status.gh('api', 'second'))
+                self.assertTrue(status.SCAN_GATEWAY_FAILURE.is_set())
+                self.assertFalse(status.SCAN_THROTTLED.is_set())
+                run.assert_called_once()
+                record.assert_not_called()
+
+    def test_timeout_honors_retry_after_from_partial_gateway_response(self):
+        error = TimeoutExpired('gh', 10, output=b'HTTP/2 502\r\nRetry-After: 120\r\n')
+        with patch.multiple(status, SCAN_THROTTLED=Event(), SCAN_GATEWAY_FAILURE=Event(),
+                            LIVE_COLLECTOR=True), patch.object(
+                status.subprocess, 'run', side_effect=error) as run, patch.object(
+                status, 'throttle_deadline', return_value=0), patch.object(
+                status, 'record_throttle') as record:
+            self.assertIsNone(status.gh('api', 'first'))
+            self.assertIsNone(status.gh('api', 'second'))
+            run.assert_called_once()
+            record.assert_called_once_with(status.SCAN_COOLDOWN, 120)
+
     def test_explicit_throttle_stops_subsequent_requests_in_the_scan(self):
         for error in ('HTTP 429', 'HTTP 403: secondary rate limit', 'heavy server load'):
             with self.subTest(error=error), patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(

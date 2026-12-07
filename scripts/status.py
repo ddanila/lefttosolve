@@ -30,7 +30,7 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
-from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
+from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling, github_timeout_output,
                               record_throttle, throttle_deadline)  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
 from site_submit import clean, pending_attempts, read_cooldown, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
@@ -71,8 +71,9 @@ def gh(*args, attempts=3, unavailable=None):
         try:
             p = subprocess.run(['gh', *args], capture_output=True, text=True,
                                timeout=SCAN_REQUEST_TIMEOUT_SECONDS)
-        except subprocess.TimeoutExpired:
-            return unavailable
+        except subprocess.TimeoutExpired as error:
+            p = subprocess.CompletedProcess(
+                error.cmd, 124, github_timeout_output(error.stdout), github_timeout_output(error.stderr))
         if p.returncode == 0:
             try:
                 return json.loads(p.stdout)
@@ -86,7 +87,10 @@ def gh(*args, attempts=3, unavailable=None):
                 if LIVE_COLLECTOR:
                     record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
                 return unavailable
-            if re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway', message, re.I):
+            if p.returncode == 124 or re.search(
+                r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway|Something went wrong while executing your query',
+                message, re.I,
+            ):
                 if LIVE_COLLECTOR:
                     SCAN_GATEWAY_FAILURE.set()
                 return unavailable
@@ -961,7 +965,7 @@ def show_background(watchers):
 
 def show(data, todo_only=False):
     if data.get('queue_throttled'):
-        print('PR QUEUE: GitHub reported throttling. Use local actions and retry later.')
+        print('PR QUEUE: GitHub API cooldown is active. Use local actions and retry later.')
     health = data['platform']
     print(f'Status at {data["checked_utc"]} UTC\n')
     if not health['reachable']:
@@ -1340,7 +1344,7 @@ if __name__ == '__main__':
         print(json.dumps(result, indent=2))
     else:
         if result.get('queue_gateway_failure'):
-            print('PR QUEUE: stopped live scan after a GitHub gateway or server error.')
+            print('PR QUEUE: stopped live scan after a GitHub timeout, gateway or server error.')
         show_cooldowns(result)
         if options.frontier_only:
             health = result['platform']

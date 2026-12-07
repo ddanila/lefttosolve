@@ -10,7 +10,7 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or query all PR states for the exact fork branch and verify the head commit and target. Record the failed route, status, request ID and retry headers when available, plus the last verified result and the next UTC check in PLAN.md. Honor the later of the scheduled check and the tool's retry deadline.
 3. Start the selected OFFLINE WORK in the same continuation. If the checker cannot run, use the tracked-input fallback. Before each handoff, use the local report to confirm the next step is runnable and replenish the fallback if it was consumed. Record a goal-wide blocker only after the same dependency prevents every available action for three consecutive goal turns. A completed local action or a verified filing outcome resets that count.
 
-A 502 leaves the cause unknown. Use the failing request’s own status and headers to identify throttling. Wiki lead discovery uses its own cooldown and saved lists.
+A 502 leaves the cause unknown. Use the failing request’s own status, error message and headers to identify throttling. Honor a retry deadline even when its cause is unknown. A timeout or server failure stops further broad-scan requests. Use the saved frontier for queue context and keep exact filing checks on their own schedules. Wiki lead discovery uses its own cooldown and saved lists.
 
 Use the [submission outage runbook](LESSONS.md#submission-outage-runbook) for the exact commands.
 
