@@ -159,10 +159,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**A272615 — initial exponent bound.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. The complete implication from the explicit rational Matveev estimate now checks in Lean. The estimate itself is still open. [Notes](problems/a272615/README.md).
+Screening a cached Erdős 101 reuse lead before starting the next proof box.
 
-- Offline action: For A272615, assess a single-step reduction to the explicit rational Matveev estimate from the tracked proof and cached submission rules. Check the candidate locally before any live eligibility check.
-- Offline inputs: `problems/a272615/README.md`, `problems/a272615/Ternary.lean`, `problems/a272615/InitialBound.lean`, `GOAL.md`
+- Offline action: Check the Erdős 101 pair-counting leaf 817206 from the cached adapted proof against the exact upstream snapshot. When GitHub reads resume, check the exact filing competition before sending.
+- Offline inputs: `.oma/erdos101-817206/adapted`, `CANDIDATES.md`
 - Offline tools: `lean`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
@@ -238,6 +238,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A272615](problems/a272615/README.md) | Lean checks the catalogue theorem from the explicit rational Matveev estimate, including both continued-fraction passes and exact enumeration. | Started: 2026-12-07 18:34 UTC. Box ends: 2026-12-07 21:34 UTC. Half-time answer: no. The estimate itself has no checker-compatible proof identified. Parked at 2026-12-07 19:58 UTC. A new platform reduction would leave the same stronger theorem open. Resume when there is a formal effective estimate or an independent bound. |
 | [MO 242299](problems/mo-242299/MultiPrimeScalarComparison.lean) | Lean verifies prime-layer comparisons with changing primes and scalar characters, including the upper-central lift. The checked split and dependent proof retain their filing records. | Parked at 2026-12-07 14:30 UTC under the three-hour ordinary-problem rule. The remaining comparison needs a model that retains the action of an avoided central smaller-prime layer when a larger-prime character detects it. The partial results do not give a single proof of the remaining interval case. |
 | [MO 243741](problems/mo-243741/README.md) | The rational-codegree case is settled, and exact searches establish q≥79 for a rank-five candidate with one dual pair. | Parked at 2026-12-06 09:50 UTC. The irrational codegrees remain unbounded by the current argument. Resume with a structural bound or elimination that applies to all remaining codegrees. |
 | [A284760 R2.H2.R1.H1](problems/a284760/QuarticPairing.lean) | The reduction and analytic child passed the stock checker. The local certificates establish the prime floor 11213 apart from 6263, the bounded index floor 96, and the composite and prime cofactor bounds. Checked dependent filings retain their scheduled prerequisite checks. | Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. Half-time answer: no. There is no checker-sized argument excluding simultaneous local vanishing for unbounded odd composite inputs without an aligned proper divisor. Parked at 2026-12-06 03:10 UTC. Incomplete certificate runs were stopped and their generated inputs remain in the local cache. |
