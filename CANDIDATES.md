@@ -303,6 +303,16 @@ On the other hand, the exceptional inputs have natural density zero. Pair each o
 
 An exact parity-word count starts with the 226 allowed residues modulo 4096, retains only negative scores, then branches with score increments $-10$ and $+17$ at every further bit. It reproduces 6,969 passing classes out of 14,464 at depth 18. The unresolved proportions among eligible residue classes at depths 32, 64 and 128 were about 17.45%, 2.73% and 0.138%, respectively. The mod-3 restriction permits two lifts of each class and does not change those proportions. These bounds isolate the remaining requirement to a nonuniform argument for the exceptional orbits.
 
+### Erdős 261 greedy recurrence
+
+The 18:12 UTC exact receipt check for `proofs/Erdos261.erdos_261.parts.iii.R1.H1.lean` was clear. Snapshot `c1b49a260c7592cbbfde7d727484c4a9c4f91b61` contains the prerequisite at blob `e8ccdf00797bb6972f698911f69420f785fd7d9f` and lacks the proof. The leaf asks for infinitely many hits of the exact greedy recurrence. The separate results on finite representations do not automatically give hits of this recurrence. [Problem 261 survey](https://erdosproblems.ai/wiki/problems/diophantine_problems/E0261)
+
+Index the orbit by $n=j+1$ and write $a_n$ for its second coordinate. The unordered pair $\{a_n/2,n+1-a_n/2\}$ consists of positive integers summing to $n+1$. The initial pair is $\{1,1\}$. Writing its entries in order as $x\le y$, the next pair is obtained by sorting $(2x,y-x+1)$. This follows in both branches of the original update, with either order giving the same pair on a tie. The leaf asks for infinitely many ties. Every tie $(m,m)$ is followed by the pair $\{1,2m\}$.
+
+A target pair $\{u,v\}$ with $u$ even has the reverse option $\{u/2,u/2+v-1\}$. Interchange $u$ and $v$ for the only other option, available if $v$ is even. Each reverse step uses one bit of the parity information in the coordinates. Consequently, whether an $m$ sufficiently large compared with $2^d$ has a reverse path of length $d$ depends only on $m\bmod 2^d$. For smaller positive $m$, survival of the parity computation is still necessary when the orbit index allows $d$ reverse steps. The first three steps leave only $m=0,6\bmod 8$, so every hit with $n\ge4$ has $n=15$ or $11\bmod16$. Exact reverse enumeration left 40 of 256 classes at depth 8, 448 of 4096 at depth 12, and 5,618 of 65,536 at depth 16.
+
+Two independent integer recurrences, the original coordinates and the sorted-pair version, matched all 12 ties through $n=10^9$. The last was at $n=302467995$, following $n=54223$. Thus the long gap seen in the initial check does eventually end, but the infinite claim and the behavior of the reverse survival proportions as depth tends to infinity remain open.
+
 ### A235709 Mersenne quadratic residues
 
 The 18:10 UTC exact receipt check for `proofs/oeis-a235709.R1.H2.R1.H4.lean` was clear. Upstream snapshot `c1b49a260c7592cbbfde7d727484c4a9c4f91b61` contains the exact reduction at blob `f4bba4d6efd0beb7a002dbbfb9845ab87a88b9ae` and lacks the proof. A prime sieve and Euler-criterion tests verified all 9,791 eligible primes up to one million. The largest least tested positive-residue witness was $q=61$, attained at $p=592531$. [Problem statement](https://lefttosolve.com/p/oeis-a235709)
