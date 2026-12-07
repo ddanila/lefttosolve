@@ -5,7 +5,7 @@ open Module
 
 namespace LeftToSolve.MO242299
 
-private theorem coprime_relative_index_cast_ne_zero {G : Type*} [Group G]
+theorem coprime_relative_index_cast_ne_zero {G : Type*} [Group G]
     {p : ℕ} [Fact p.Prime] (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G) (hYJ : Y ≤ J) :
     (Y.relIndex J : ZMod p) ≠ 0 := by
   intro hz
@@ -170,6 +170,36 @@ theorem coprime_projection_fiber_le_codimension_weights {G V : Type*}
     _ = ∑ D ∈ Finset.univ.image f, w D := (Finset.sum_image hf.injOn).symm
     _ ≤ ∑ D, w D := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
+/-- In the bottom projection, each kernel coordinate has multiplicity one. -/
+theorem split_bottom_projection_le_submodules {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = Y} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = Y} := Fintype.ofFinite _
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
+    (coprime_relative_index_cast_ne_zero hc Y) Y]
+  apply split_projection_coordinate_sum_le_of_unit_multiplicity
+  intro z
+  have ht : Y.subgroupOf z.val.val.1 = ⊤ := by
+    have h : z.val.val.1 = Y := z.property
+    rw [h, Subgroup.subgroupOf_self]
+  unfold splitCoordinateMultiplicity
+  dsimp only
+  rw [ht, Submodule.comap_subtype_self]
+  apply Nat.card_eq_one_iff_unique.mpr
+  refine ⟨⟨fun x y => ?_⟩, ⟨0⟩⟩
+  obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective _ x
+  obtain ⟨w, rfl⟩ := Submodule.mkQ_surjective _ y
+  exact ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : v ∈ ⊤)).trans
+    ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : w ∈ ⊤)).symm
+
 private theorem card_subtype_ne {A : Type*} [Finite A] (x : A) :
     Nat.card {y : A // y ≠ x} = Nat.card A - 1 := by
   classical
@@ -222,23 +252,7 @@ theorem split_coprime_comparison_of_faithful_scalar_model
     by_cases hj : J = Y
     · subst J
       rw [if_neg (not_not.mpr rfl), add_zero]
-      let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = Y} := Fintype.ofFinite _
-      rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
-        (coprime_relative_index_cast_ne_zero hc Y) Y]
-      apply split_projection_coordinate_sum_le_of_unit_multiplicity
-      intro z
-      have ht : Y.subgroupOf z.val.val.1 = ⊤ := by
-        have h : z.val.val.1 = Y := z.property
-        rw [h, Subgroup.subgroupOf_self]
-      unfold splitCoordinateMultiplicity
-      dsimp only
-      rw [ht, Submodule.comap_subtype_self]
-      apply Nat.card_eq_one_iff_unique.mpr
-      refine ⟨⟨fun x y => ?_⟩, ⟨0⟩⟩
-      obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective _ x
-      obtain ⟨w, rfl⟩ := Submodule.mkQ_surjective _ y
-      exact ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : v ∈ ⊤)).trans
-        ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : w ∈ ⊤)).symm
+      exact split_bottom_projection_le_submodules hc Y ρ L hL
     · rw [if_pos hj, Nat.add_sub_of_le hrs]
       exact coprime_projection_fiber_le_codimension_weights hc Y ρ L hL J
   have hs := split_interval_card_le_of_marked_projection_bounds Y ρ L hL
