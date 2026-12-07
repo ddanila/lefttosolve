@@ -520,8 +520,21 @@ noncomputable def fixedQuotientEquiv {G F V : Type*} [Group G] [Field F]
     rw [map_sub, sub_eq_zero] at h
     exact h.trans hv
   change (A ⧸ L.comap A.subtype) ≃ₗ[F] Z
-  rw [← hk]
-  exact f.quotKerEquivOfSurjective hs
+  let D := L.comap A.subtype
+  let q := D.liftQ f hk.ge
+  refine LinearEquiv.ofBijective q ⟨?_, ?_⟩
+  · exact LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot' D f hk.symm)
+  · intro z
+    obtain ⟨x, rfl⟩ := hs z
+    exact ⟨D.mkQ x, rfl⟩
+
+theorem fixedQuotientEquiv_mkQ {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (a : linear_fixed_submodule Y ρ) :
+    (fixedQuotientEquiv Y ρ hi L hL ((L.comap (linear_fixed_submodule Y ρ).subtype).mkQ a)).val =
+      L.mkQ a.val := rfl
 
 /-- Quotienting an invariant intersection makes the full-projection
 subgroup into a complement. -/
@@ -743,5 +756,104 @@ noncomputable def split_fiber_equiv_quotient_fixed_cocycles {G F V : Type*}
       {c : G ⧸ Y → A // ∀ x y, c (x * y) = c x + σ x (c y)} :=
   (split_fiber_equiv_relative_cocycles Y ρ L hL).trans
     (relative_cocycles_equiv_quotient_fixed Y (quotientModuleAction ρ L hL))
+
+/-- An intertwining equivalence of coefficient modules preserves cocycles. -/
+def cocycle_equiv_of_intertwines {G F V W : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    (ρ : G →* V ≃ₗ[F] V) (σ : G →* W ≃ₗ[F] W) (e : V ≃ₗ[F] W)
+    (he : ∀ g v, e (ρ g v) = σ g (e v)) :
+    {c : G → V // ∀ x y, c (x * y) = c x + ρ x (c y)} ≃
+      {c : G → W // ∀ x y, c (x * y) = c x + σ x (c y)} where
+  toFun c := ⟨fun g => e (c.val g), by
+    intro x y
+    change e (c.val (x * y)) = e (c.val x) + σ x (e (c.val y))
+    rw [c.property, map_add, he]⟩
+  invFun c := ⟨fun g => e.symm (c.val g), by
+    intro x y
+    apply e.injective
+    change e (e.symm (c.val (x * y))) = e (e.symm (c.val x) + ρ x (e.symm (c.val y)))
+    rw [e.apply_symm_apply, map_add, he, e.apply_symm_apply, e.apply_symm_apply, c.property]⟩
+  left_inv c := Subtype.ext (funext fun g => e.symm_apply_apply (c.val g))
+  right_inv c := Subtype.ext (funext fun g => e.apply_symm_apply (c.val g))
+
+/-- The kernel intersection inside the fixed space is invariant for the
+action of the bottom quotient. -/
+theorem fixedIntersection_invariant {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (g : G ⧸ Y) (a : linear_fixed_submodule Y ρ)
+    (ha : a ∈ L.comap (linear_fixed_submodule Y ρ).subtype) :
+    quotientFixedAction Y ρ g a ∈ L.comap (linear_fixed_submodule Y ρ).subtype := by
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective Y g
+  change (quotientFixedAction Y ρ (QuotientGroup.mk' Y g) a).val ∈ L
+  rw [quotientFixedAction_mk]
+  exact hL g a.val ha
+
+/-- The fixed-space comparison preserves the action of the bottom quotient. -/
+theorem fixedQuotientEquiv_intertwines {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal] [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    let A := linear_fixed_submodule Y ρ
+    let D := L.comap A.subtype
+    let σ := quotientModuleAction (quotientFixedAction Y ρ) D (fixedIntersection_invariant Y ρ L hL)
+    let τ := quotientFixedAction Y (quotientModuleAction ρ L hL)
+    let e := fixedQuotientEquiv Y ρ hi L hL
+    ∀ g a, e (σ g a) = τ g (e a) := by
+  dsimp only
+  intro g a
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective Y g
+  obtain ⟨a, rfl⟩ := (L.comap (linear_fixed_submodule Y ρ).subtype).mkQ_surjective a
+  apply Subtype.ext
+  rw [quotientModuleAction_mkQ, fixedQuotientEquiv_mkQ, quotientFixedAction_mk,
+    quotientFixedAction_mk, fixedQuotientEquiv_mkQ, quotientModuleAction_mkQ]
+
+/-- The full-projection fiber can be computed using only the quotient of
+the original fixed space by the fixed part of the kernel intersection. -/
+noncomputable def split_fiber_equiv_fixed_space_quotient_cocycles {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[F] V)
+    (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let A := linear_fixed_submodule Y ρ
+    let D := L.comap A.subtype
+    let σ := quotientModuleAction (quotientFixedAction Y ρ) D (fixedIntersection_invariant Y ρ L hL)
+    {K : Subgroup E //
+      Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ L)} ≃
+      {c : G ⧸ Y → A ⧸ D // ∀ x y, c (x * y) = c x + σ x (c y)} :=
+  (split_fiber_equiv_quotient_fixed_cocycles Y ρ L hL).trans
+    (cocycle_equiv_of_intertwines _ _ (fixedQuotientEquiv Y ρ hi L hL)
+      (fixedQuotientEquiv_intertwines Y ρ hi L hL)).symm
+
+/-- The image of an invariant submodule in an invariant quotient is invariant. -/
+theorem invariant_map_mkQ {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V)
+    (M D : Submodule F V) (hM : ∀ g, ∀ v ∈ M, ρ g v ∈ M)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    ∀ g, ∀ v ∈ D.map M.mkQ, quotientModuleAction ρ M hM g v ∈ D.map M.mkQ := by
+  intro g v hv
+  obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hv
+  rw [quotientModuleAction_mkQ]
+  exact Submodule.mem_map.mpr ⟨ρ g x, hD g x hx, rfl⟩
+
+/-- Removing an invariant subspace already contained in the intersection
+leaves the resulting coefficient action equivariantly isomorphic. -/
+theorem quotientQuotientEquiv_intertwines {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V)
+    (M D : Submodule F V) (hMD : M ≤ D) (hM : ∀ g, ∀ v ∈ M, ρ g v ∈ M)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let τ := quotientModuleAction ρ M hM
+    let σ := quotientModuleAction τ (D.map M.mkQ) (invariant_map_mkQ ρ M D hM hD)
+    let e := Submodule.quotientQuotientEquivQuotient M D hMD
+    ∀ g v, e (σ g v) = quotientModuleAction ρ D hD g (e v) := by
+  dsimp only
+  intro g v
+  obtain ⟨x, rfl⟩ := (D.map M.mkQ).mkQ_surjective v
+  obtain ⟨x, rfl⟩ := M.mkQ_surjective x
+  rw [quotientModuleAction_mkQ, quotientModuleAction_mkQ]
+  rfl
 
 end LeftToSolve.MO242299
