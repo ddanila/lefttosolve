@@ -183,7 +183,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 No active proof. Screen a fresh lead before starting the next three-hour box.
 
-- Offline action: Use the exact-source screen in CANDIDATES.md to shortlist one more wiki reuse leaf while the GitHub cooldown runs. The MO 107534 and Erdős 132 matches are ready for exact competition and desk checks once the shared deadline expires.
+- Offline action: Compare the packed bit helpers for the Green 14 certificate match in CANDIDATES.md, or screen further cached reuse leads. The four newly matched targets still need exact GitHub competition and desk checks. Check the shorter, self-contained rational weak BSD Hecke leaf first when GitHub is available.
 - Offline inputs: `CANDIDATES.md`, `PLAN.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
