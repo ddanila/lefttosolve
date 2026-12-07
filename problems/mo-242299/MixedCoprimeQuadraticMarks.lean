@@ -179,7 +179,7 @@ theorem saturated_moving_plane_count_le_one_of_fixed_vector_four
   simpa using Nat.card_le_card_of_injective (fun _ : I => ()) (fun D E _ =>
     Subtype.ext ((hI D).trans (hI E).symm))
 
-private theorem exists_factor_mark_of_nontrivial {G C : Type*}
+theorem exists_factor_mark_of_nontrivial {G C : Type*}
     [Group G] [Group C] [Finite C] {q n : ℕ} [Fact q.Prime]
     (hG : IsPGroup q G) (χ : G →* C) (hcard : Nat.card C ∣ n) (hχ : χ ≠ 1) : q ∣ n := by
   by_contra hn

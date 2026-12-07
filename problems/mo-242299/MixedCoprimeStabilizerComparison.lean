@@ -270,7 +270,7 @@ theorem exists_covering_quadratic_character_of_invariant_trivial_bottom
       ρ L hL hd D hD₂ hDi hY'
   exact make χA χB hX hZ hq hr hdetect
 
-private theorem splitCoordinateMultiplicity_eq_one_of_zero_projected_bottom_fixed
+theorem splitCoordinateMultiplicity_eq_one_of_zero_projected_bottom_fixed
     {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hc : p.Coprime (Nat.card G)) (Y : Subgroup G)

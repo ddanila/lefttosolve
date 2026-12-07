@@ -34,16 +34,17 @@ private theorem nilpotent_commutative_of_trivial_central_commutators {G : Type*}
   exact (hz (Subtype.ext (hx.symm.trans ((QuotientGroup.eq_one_iff x).mpr hxc)))).elim
 
 /-- An irreducible finite action of a nilpotent group has cyclic image
-when the group order is coprime to the coefficient dimension. The determinant
-over the endomorphism field kills central commutators. -/
-theorem isCyclic_range_of_irreducible_nilpotent_action_of_coprime_finrank
+when the group order is coprime to the coefficient dimension, or when that
+dimension is prime and the group order is coprime to the field-unit order. -/
+theorem cyclic_range_and_card_dvd_of_irreducible_nilpotent_action
     {G V : Type*} [Group G] [Finite G] [Group.IsNilpotent G]
     [AddCommGroup V] [Finite V] [Nontrivial V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (ρ : G →* V ≃ₗ[ZMod p] V)
-    (hc : (Nat.card G).Coprime (Module.finrank (ZMod p) V))
+    (hc : (Nat.card G).Coprime (Module.finrank (ZMod p) V) ∨
+      (Module.finrank (ZMod p) V).Prime ∧ (Nat.card G).Coprime (p - 1))
     (hirr : ∀ D : Submodule (ZMod p) V, (∀ g, ∀ v ∈ D, ρ g v ∈ D) → D = ⊥ ∨ D = ⊤) :
-    IsCyclic ρ.range := by
+    IsCyclic ρ.range ∧ Nat.card ρ.range ∣ p ^ Module.finrank (ZMod p) V - 1 := by
   classical
   let F := ZMod p
   let H := ρ.range
@@ -83,7 +84,6 @@ theorem isCyclic_range_of_irreducible_nilpotent_action_of_coprime_finrank
   let : IsScalarTower F K M := ⟨fun _ _ _ => rfl⟩
   have hdim : Module.finrank K M ∣ Module.finrank F V :=
     ⟨Module.finrank F K, (Module.finrank_mul_finrank F K M).symm.trans (Nat.mul_comm _ _)⟩
-  have hcop := (hc.coprime_dvd_left (Subgroup.card_range_dvd ρ)).coprime_dvd_right hdim
   let δ : H →* M ≃ₗ[K] M :=
     { toFun := fun g =>
         { toFun := g.val
@@ -121,20 +121,86 @@ theorem isCyclic_range_of_irreducible_nilpotent_action_of_coprime_finrank
       ext v
       rfl
     rw [hscalar, LinearMap.det_smul, LinearMap.det_id, mul_one] at hdet'
-    have hpow : z ^ Module.finrank K M = 1 := by
+    have hpow (n : ℕ) (hn : c ^ n = 1) : z ^ n = 1 := by
       apply hδ
       rw [map_pow, map_one]
       let f : (M ≃ₗ[K] M) →* Module.End K M := LinearEquiv.automorphismGroup.toLinearMapMonoidHom
       apply LinearEquiv.toLinearMap_injective
-      change f ((δ z) ^ Module.finrank K M) = f 1
+      change f ((δ z) ^ n) = f 1
       rw [map_pow, map_one]
-      change ((δ z).toLinearMap) ^ Module.finrank K M = 1
-      rw [hscalar, ← algebraMap_end_eq_smul_id, ← map_pow, hdet', map_one]
-    exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop.gcd_eq_one ▸
-      Nat.dvd_gcd (orderOf_dvd_natCard z) (orderOf_dvd_iff_pow_eq_one.mpr hpow)))
+      change ((δ z).toLinearMap) ^ n = 1
+      rw [hscalar, ← algebraMap_end_eq_smul_id, ← map_pow, hn, map_one]
+    have hcard := Subgroup.card_range_dvd ρ
+    rcases hc with hcop | ⟨hprime, hunit⟩
+    · have h := (hcop.coprime_dvd_left hcard).coprime_dvd_right hdim
+      exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (h.gcd_eq_one ▸
+        Nat.dvd_gcd (orderOf_dvd_natCard z) (orderOf_dvd_iff_pow_eq_one.mpr (hpow _ hdet'))))
+    rcases (Nat.dvd_prime hprime).mp hdim with hone | hfull
+    · exact (pow_one z).symm.trans (hpow 1 (by simpa only [hone] using hdet'))
+    have hFdim : Module.finrank F K = 1 := by
+      have ht := Module.finrank_mul_finrank F K M
+      change Module.finrank F K * Module.finrank K M = Module.finrank F V at ht
+      rw [hfull] at ht
+      exact Nat.eq_of_mul_eq_mul_right hprime.pos (ht.trans (one_mul _).symm)
+    let : Fintype K := Fintype.ofFinite _
+    have hKcard : Fintype.card K = p := by
+      rw [← Nat.card_eq_fintype_card, Module.natCard_eq_pow_finrank (K := F), hFdim, pow_one]
+      rw [Nat.card_eq_fintype_card, ZMod.card]
+    have hcne : c ≠ 0 := by
+      intro hzero
+      obtain ⟨v, hv⟩ := exists_ne (0 : M)
+      have hzv := DFunLike.congr_fun hscalar v
+      rw [hzero, zero_smul] at hzv
+      exact hv ((δ z).injective (hzv.trans (map_zero (δ z)).symm))
+    have hunitpow : c ^ (p - 1) = 1 := by
+      have h := FiniteField.pow_card_sub_one_eq_one c hcne
+      exact (congrArg (fun n : ℕ => c ^ (n - 1)) hKcard).symm.trans h
+    have h := hunit.coprime_dvd_left hcard
+    exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (h.gcd_eq_one ▸
+      Nat.dvd_gcd (orderOf_dvd_natCard z) (orderOf_dvd_iff_pow_eq_one.mpr (hpow _ hunitpow))))
   let : IsMulCommutative H := nilpotent_commutative_of_trivial_central_commutators hz
-  exact isCyclic_range_of_commuting_irreducible_action ρ (fun g h =>
-    congrArg Subtype.val (IsMulCommutative.is_comm.comm (ρ.rangeRestrict g) (ρ.rangeRestrict h))) hirr
+  let c (z : H) : K := MonoidAlgebra.equivariantOfLinearOfComm
+    (show M →ₗ[F] M from z.val.toLinearMap) (fun g v => by
+      rw [Representation.single_smul, Representation.single_smul, one_smul, one_smul]
+      exact DFunLike.congr_fun (congrArg Subtype.val (IsMulCommutative.is_comm.comm z g)) v)
+  let f : H →* K :=
+    { toFun := c
+      map_one' := by ext v; rfl
+      map_mul' := by intro x y; ext v; rfl }
+  let χ : H →* Kˣ :=
+    { toFun := fun x => ⟨f x, f x⁻¹, by rw [← map_mul, mul_inv_cancel, map_one],
+        by rw [← map_mul, inv_mul_cancel, map_one]⟩
+      map_one' := Units.ext (map_one f)
+      map_mul' := fun x y => Units.ext (map_mul f x y) }
+  have hχ : Function.Injective χ := by
+    intro x y h
+    apply Subtype.ext
+    apply LinearEquiv.ext
+    intro v
+    exact DFunLike.congr_fun (congrArg Units.val h) (show M from v)
+  refine ⟨isCyclic_of_injective χ hχ, ?_⟩
+  have hKcard : Nat.card K = p ^ Module.finrank F K := by
+    rw [Module.natCard_eq_pow_finrank (K := F), Nat.card_zmod]
+  have hKdim : Module.finrank F K ∣ Module.finrank F V :=
+    ⟨Module.finrank K M, (Module.finrank_mul_finrank F K M).symm⟩
+  have he : Nat.card H = Nat.card χ.range :=
+    Nat.card_congr (Equiv.ofBijective χ.rangeRestrict
+      ⟨fun _ _ h => hχ (congrArg Subtype.val h), χ.rangeRestrict_surjective⟩)
+  have hdiv : Nat.card H ∣ Nat.card Kˣ := he ▸ Subgroup.card_subgroup_dvd_card χ.range
+  rw [Nat.card_units, hKcard] at hdiv
+  exact hdiv.trans (Nat.pow_sub_one_dvd_pow_sub_one p hKdim)
+
+/-- Coprimality with the coefficient dimension implies cyclicity of an
+irreducible nilpotent image. -/
+theorem isCyclic_range_of_irreducible_nilpotent_action_of_coprime_finrank
+    {G V : Type*} [Group G] [Finite G] [Group.IsNilpotent G]
+    [AddCommGroup V] [Finite V] [Nontrivial V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hc : (Nat.card G).Coprime (Module.finrank (ZMod p) V))
+    (hirr : ∀ D : Submodule (ZMod p) V, (∀ g, ∀ v ∈ D, ρ g v ∈ D) → D = ⊥ ∨ D = ⊤) :
+    IsCyclic ρ.range :=
+  (cyclic_range_and_card_dvd_of_irreducible_nilpotent_action ρ (Or.inl hc) hirr).1
 
 /-- For an invariant four-dimensional coefficient quotient, every action
 coprime to the characteristic and field-unit order admits the comparison

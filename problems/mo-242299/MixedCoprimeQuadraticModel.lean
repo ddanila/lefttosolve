@@ -170,6 +170,82 @@ private theorem card_fixed_rank_mul_independent_frames_le {V : Type*}
   rw [Finset.sum_const_nat (fun _ _ => rfl), Finset.card_univ, ← Nat.card_eq_fintype_card] at h
   exact h
 
+private theorem low_rank_one_submodule_count_le {V : Type*}
+    [AddCommGroup V] [Finite V] {p d n : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V = d) (hd₁ : 1 ≤ d)
+    (hn : p ^ d ≤ n * (p - 1) + 1) :
+    Nat.card {D : Submodule (ZMod p) V // Module.finrank (ZMod p) D = 1} ≤ n := by
+  have h := card_fixed_rank_mul_independent_frames_le (V := V) (p := p) (k := 1) (hd.symm ▸ hd₁)
+  simp only [hd, Fin.prod_univ_one, Fin.val_zero, pow_zero, pow_one] at h
+  have hp := (Fact.out : p.Prime).two_le
+  apply Nat.le_of_mul_le_mul_right _ (show 0 < p - 1 by omega)
+  exact h.trans (by omega)
+
+/-- A single field block in relative dimension two or three has enough
+active fiber weight to dominate its ordinary subspace count in large characteristic. -/
+theorem card_submodule_finrank_low_le_field_weight {V : Type*}
+    [AddCommGroup V] [Finite V] {p d : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V = d)
+    (h : (d = 2 ∧ 3 ≤ p) ∨ (d = 3 ∧ 5 ≤ p)) :
+    Nat.card (Submodule (ZMod p) V) ≤ p ^ d + 1 := by
+  classical
+  let F := ZMod p
+  let I (k : ℕ) := {D : Submodule F V // Module.finrank F D = k}
+  let r (D : Submodule F V) : Fin (d + 1) :=
+    ⟨Module.finrank F D, Nat.lt_succ_of_le ((Submodule.finrank_le D).trans_eq hd)⟩
+  have hsum : Nat.card (Submodule F V) = ∑ k : Fin (d + 1), Nat.card (I k.val) := by
+    let e (k : Fin (d + 1)) : {D : Submodule F V // r D = k} ≃ I k.val :=
+      Equiv.subtypeEquivRight (fun _ => Fin.ext_iff)
+    rw [← Nat.card_congr (Equiv.sigmaFiberEquiv r), Nat.card_sigma]
+    exact Finset.sum_congr rfl (fun k _ => Nat.card_congr (e k))
+  have h₀ : Nat.card (I 0) ≤ 1 := by
+    simpa using Nat.card_le_card_of_injective (fun _ : I 0 => ()) (fun D E _ =>
+      Subtype.ext ((Submodule.finrank_eq_zero.mp D.property).trans (Submodule.finrank_eq_zero.mp E.property).symm))
+  have htop : Nat.card (I d) ≤ 1 := by
+    simpa using Nat.card_le_card_of_injective (fun _ : I d => ()) (fun D E _ =>
+      Subtype.ext ((Submodule.eq_top_of_finrank_eq (D.property.trans hd.symm)).trans
+        (Submodule.eq_top_of_finrank_eq (E.property.trans hd.symm)).symm))
+  rcases h with ⟨rfl, hp⟩ | ⟨rfl, hp⟩
+  · have hn : p ^ 2 ≤ (p + 1) * (p - 1) + 1 := by
+      rw [Nat.mul_sub, mul_one]
+      have h := Nat.le_mul_of_pos_right (p + 1) (by omega : 0 < p)
+      have he : (p + 1) * p + 1 = p ^ 2 + (p + 1) := by ring
+      omega
+    have h₁ := low_rank_one_submodule_count_le hd (by decide : 1 ≤ 2) hn
+    change Nat.card (I 1) ≤ _ at h₁
+    rw [hsum]
+    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, add_zero]
+    have hpow : 3 * p ≤ p ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ hp
+    change Nat.card (I 0) + (Nat.card (I 1) + Nat.card (I 2)) ≤ _
+    omega
+  · have hn : p ^ 3 ≤ (p ^ 2 + p + 1) * (p - 1) + 1 := by
+      rw [Nat.mul_sub, mul_one]
+      have h := Nat.le_mul_of_pos_right (p ^ 2 + p + 1) (by omega : 0 < p)
+      have he : (p ^ 2 + p + 1) * p + 1 = p ^ 3 + (p ^ 2 + p + 1) := by ring
+      omega
+    have h₁ := low_rank_one_submodule_count_le hd (by decide : 1 ≤ 3) hn
+    change Nat.card (I 1) ≤ _ at h₁
+    let : Finite (Module.Dual F V) := Finite.of_injective
+      (fun f : Module.Dual F V => (f : V → F)) DFunLike.coe_injective
+    let g (D : I 2) : {U : Submodule F (Module.Dual F V) // Module.finrank F U = 1} :=
+      ⟨D.val.dualAnnihilator, by
+        have h := Subspace.finrank_add_finrank_dualAnnihilator_eq D.val
+        rw [D.property, hd] at h
+        omega⟩
+    have hg : Function.Injective g := fun _ _ he =>
+      Subtype.ext (Subspace.dualAnnihilator_inj.mp (congrArg Subtype.val he))
+    have hdual : Module.finrank F (Module.Dual F V) = 3 := (Subspace.dual_finrank_eq).trans hd
+    have h₂ := (Nat.card_le_card_of_injective g hg).trans
+      (low_rank_one_submodule_count_le hdual (by decide : 1 ≤ 3) hn)
+    rw [hsum]
+    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, add_zero]
+    have hp₂ : 5 * p ≤ p ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ hp
+    have hp₃ : 5 * p ^ 2 ≤ p ^ 3 := by
+      conv_rhs => rw [pow_succ']
+      exact Nat.mul_le_mul_right _ hp
+    change Nat.card (I 0) + (Nat.card (I 1) + (Nat.card (I 2) + Nat.card (I 3))) ≤ _
+    omega
+
 /-- In characteristic at least five the weighted scalar-plane count
 dominates the ordinary number of four-dimensional coefficient subspaces. -/
 theorem card_submodule_finrank_four_le_quadratic_weight {V : Type*}

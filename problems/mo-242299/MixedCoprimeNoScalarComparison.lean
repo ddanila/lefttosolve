@@ -313,18 +313,18 @@ theorem card_fixed_submodules_mul_irreducible_weight_le
 
 set_option maxHeartbeats 1500000 in
 /-- A coprime projection with irreducible moving space fits the central
-coefficient model in the indicated dimension ranges. -/
-theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
+coefficient model when its fixed and moving weight fits. -/
+theorem split_coprime_projection_fiber_le_of_irreducible_moving_space_of_weight_bound
     {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
-    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
-    (hm : 2 ≤ Module.finrank (ZMod p)
-      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker)
-    (hsize : 4 ≤ Module.finrank (ZMod p)
-      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ∨
-      4 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)] {weightBound : ℕ}
+    (hweight :
+      let τ := saturatedProjectionAction ρ L J
+      let A := linear_fixed_submodule (⊤ : Subgroup J) τ
+      let m := Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup J) τ).ker
+      Nat.card (Submodule (ZMod p) A) * (p ^ m + 1) ≤ weightBound)
     (hirr :
       let M := invariantSpan (ρ.comp J.subtype) L
       let τ := saturatedProjectionAction ρ L J
@@ -333,7 +333,7 @@ theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
-      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+      weightBound := by
   classical
   let F := ZMod p
   let Q := V ⧸ L
@@ -388,15 +388,82 @@ theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
       _ = ∑ b ∈ Finset.univ.image f, w b := (Finset.sum_image hf.injOn).symm
       _ ≤ ∑ b : Bool, w b := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
       _ = _ := by simp [w]
-  have hdim : Module.finrank F A + Module.finrank F W ≤ Module.finrank F Q := by
-    rw [Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)]
-    exact LinearMap.finrank_le_finrank_of_surjective (f := L.mapQ M LinearMap.id (le_invariantSpan _ _))
-      (fun x => by obtain ⟨v, rfl⟩ := M.mkQ_surjective x; exact ⟨L.mkQ v, rfl⟩)
   dsimp only
   rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
     (coprime_relative_index_cast_ne_zero hc Y) J]
-  exact hs.trans ((Nat.mul_le_mul_left _ hsum).trans
-    (card_fixed_submodules_mul_irreducible_weight_le hdim hm hsize))
+  exact hs.trans ((Nat.mul_le_mul_left _ hsum).trans hweight)
+
+set_option maxHeartbeats 1500000 in
+/-- A coprime projection with irreducible moving space fits the central
+coefficient model in the indicated dimension ranges. -/
+theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
+    {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
+    (hm : 2 ≤ Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker)
+    (hsize : 4 ≤ Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ∨
+      4 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hirr :
+      let M := invariantSpan (ρ.comp J.subtype) L
+      let τ := saturatedProjectionAction ρ L J
+      let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+      ∀ D : Submodule (ZMod p) (V ⧸ M), D ≤ W → (∀ g, ∀ v ∈ D, τ g v ∈ D) → D = ⊥ ∨ D = W) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  apply split_coprime_projection_fiber_le_of_irreducible_moving_space_of_weight_bound
+    hc Y J ρ L hL ?_ hirr
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let A := linear_fixed_submodule (⊤ : Subgroup J) τ
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hdiv : Nat.card J ∣ Nat.card G :=
+    (Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd
+  have hr := top_card_cast_ne_zero_of_coprime (hc.coprime_dvd_right hdiv)
+  have hdim : Module.finrank F A + Module.finrank F W ≤ Module.finrank F (V ⧸ L) := by
+    rw [Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)]
+    exact LinearMap.finrank_le_finrank_of_surjective (f := L.mapQ M LinearMap.id (le_invariantSpan _ _))
+      (fun x => by obtain ⟨v, rfl⟩ := M.mkQ_surjective x; exact ⟨L.mkQ v, rfl⟩)
+  exact card_fixed_submodules_mul_irreducible_weight_le hdim hm hsize
+
+/-- A zero saturated moving space gives the central bound in every relative dimension. -/
+theorem split_coprime_projection_fiber_le_of_zero_moving_space
+    {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
+    (hW : (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker = ⊥) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  dsimp only
+  let τ := saturatedProjectionAction ρ L J
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  have hdiv : Nat.card J ∣ Nat.card G :=
+    (Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd
+  have hr := top_card_cast_ne_zero_of_coprime (hc.coprime_dvd_right hdiv)
+  rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
+    (coprime_relative_index_cast_ne_zero hc Y) J]
+  apply split_inactive_projection_coordinate_sum_le
+  have hh := (isCompl_fixed_averaging_kernel (⊤ : Subgroup J) τ hr).sup_eq_top
+  change linear_fixed_submodule (⊤ : Subgroup J) τ ⊔ _ = ⊤ at hh
+  rw [show (subgroup_average (⊤ : Subgroup J) τ).ker = ⊥ from hW, sup_bot_eq] at hh
+  apply MonoidHom.ext
+  intro g
+  apply LinearEquiv.ext
+  intro v
+  exact (show v ∈ linear_fixed_submodule (⊤ : Subgroup J) τ from
+    hh.symm ▸ (Submodule.mem_top : v ∈ ⊤)) g (Subgroup.mem_top g)
 
 /-- A saturated moving space of rank at most three fits the central model
 when the coefficient quotient has dimension at least four. -/
@@ -429,18 +496,7 @@ theorem split_coprime_projection_fiber_le_of_small_moving_space
   have hu' := hu.coprime_dvd_left hdiv
   have hr := top_card_cast_ne_zero_of_coprime hc'
   by_cases hW : W = ⊥
-  · rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
-      (coprime_relative_index_cast_ne_zero hc Y) J]
-    apply split_inactive_projection_coordinate_sum_le
-    have hh := (isCompl_fixed_averaging_kernel (⊤ : Subgroup J) τ hr).sup_eq_top
-    change linear_fixed_submodule (⊤ : Subgroup J) τ ⊔ W = ⊤ at hh
-    rw [hW, sup_bot_eq] at hh
-    apply MonoidHom.ext
-    intro g
-    apply LinearEquiv.ext
-    intro v
-    exact (show v ∈ linear_fixed_submodule (⊤ : Subgroup J) τ from
-      hh.symm ▸ (Submodule.mem_top : v ∈ ⊤)) g (Subgroup.mem_top g)
+  · exact split_coprime_projection_fiber_le_of_zero_moving_space hc Y J ρ L hL hW
   · have hWinv (g : J) (v : V ⧸ M) (hv : v ∈ W) : τ g v ∈ W := by
       change subgroup_average (⊤ : Subgroup J) τ (τ g v) = 0
       rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup J) τ v = 0 from hv, map_zero]
