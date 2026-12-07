@@ -143,10 +143,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening the next ready leaves against the current platform.
+Screening the greedy selection step for A284145 R1.H3.
 
-- Offline action: Screen the remaining independent ready leaves by exact upstream path and desk state. Start with MO 374016 R1.H2 and A284145 R1.H3. For the sunflower leaf, check whether a random coloring of the finite ground set can supply the claimed partite reduction.
-- Offline inputs: `.oma/wiki-leads/ready.json`, `CANDIDATES.md`
+- Offline action: For A284145 R1.H3, use the fixed-diagonal blocker bound in CANDIDATES.md. At the unblocked cells, compare the least unused admissible multiple of p with the nonmultiples chosen by the greedy rule. MO 374016 R1.H2 has earlier exact receipt #57919.
+- Offline inputs: `CANDIDATES.md`, `.oma/wiki-leads/screen-1610/oeis-a284145.lean`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
