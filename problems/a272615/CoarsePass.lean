@@ -1,5 +1,5 @@
 import Gaps
-import ContinuedFraction
+import CoarseTail
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Multiplicity
 
@@ -208,9 +208,45 @@ theorem coarse_second_gap (a A d g h : ℕ) (ha : a < 10^55)
           (by exact_mod_cast e.1) (by exact_mod_cast e.2)
   exact bounds
 
+/-- The first continued-fraction pass reduces the initial bound to below 700. -/
+theorem coarse_from_initial (a A d g h C : ℕ) (ha : a < 10^55)
+    (hd : 0 < d) (hda : d < a) (hg : g ≤ h) (hh : 0 < h) (hA : A = C + h)
+    (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+      (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) : a < 700 := by
+  refine coarse_exponent_lt_700 a A d g h C ha hd hda.le hg hA ?_ equation
+  have hhA : h ≤ A := by omega
+  rcases coarse_second_gap a A d g h ha hd hda hg hh hhA equation with hH | ⟨hD, hG⟩
+  · exact hH.trans (by norm_num)
+  · by_contra! h55
+    have hg212 : g ≤ 212 := by
+      by_contra! larger
+      have lower : (213 : ℝ) ≤ g := by exact_mod_cast larger
+      have product := mul_le_mul_of_nonneg_right lower
+        (Real.log_nonneg (show (1 : ℝ) ≤ 3 by norm_num))
+      linarith [Real.log_three_gt_d9]
+    have hd335 : d ≤ 335 := by
+      by_contra! larger
+      have lower : (336 : ℝ) ≤ d := by exact_mod_cast larger
+      have product := mul_le_mul_of_nonneg_right lower
+        (Real.log_nonneg (show (1 : ℝ) ≤ 2 by norm_num))
+      linarith [Real.log_two_gt_d9]
+    have ef := truncated_ratio_error a A d g h hd hh true true false 320 equation
+      (by simp) (by simp) (fun _ => h55)
+    have ne := truncated_log_form_ne_zero a A d g h hd hda (hg.trans hhA) hh hhA
+      true true false (by simp) equation
+    have same : rightCoefficient g h true false / leftCoefficient d true = (mixedCorrections d g : ℝ) := by
+      simp [rightCoefficient, leftCoefficient, mixedCorrections]
+    rw [same] at ef ne
+    have near := log_form_of_near_ratio a A ef.1 le_rfl le_rfl
+      (coarse_log_form_error_le_one (by norm_num : (150 : ℝ) ≤ 320)) ef.2
+    have hm : |(a : ℝ)| ≤ 10^55 := by rw [abs_of_nonneg (by positivity)]; exact_mod_cast ha.le
+    exact exclude_coarse_tail d g hd hd335 hg212 (a : ℤ) (A : ℤ)
+      (by exact_mod_cast hm) (by exact_mod_cast ne) (by exact_mod_cast near)
+
 #print axioms lowest_ternary_power_le
 #print axioms coarse_exponent_lt_700
 #print axioms exponent_lt_initial_bound
 #print axioms coarse_second_gap
+#print axioms coarse_from_initial
 
 end A272615Reduction

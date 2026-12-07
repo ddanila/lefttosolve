@@ -139,10 +139,10 @@ theorem numerical_matveev_bound {x : ℝ} (hx : 1 ≤ x)
 
 private def logParameter (r : ℚ) : ℚ := (r - 1) / (r + 1)
 
-private def logMidpoint (r : ℚ) (N : ℕ) : ℚ :=
+def logMidpoint (r : ℚ) (N : ℕ) : ℚ :=
   2 * ∑ i ∈ Finset.range N, logParameter r ^ (2 * i + 1) / (2 * i + 1)
 
-private def logRadius (r : ℚ) (N : ℕ) : ℚ :=
+def logRadius (r : ℚ) (N : ℕ) : ℚ :=
   2 * (|logParameter r| ^ (2 * N + 1) / (1 - logParameter r ^ 2))
 
 /-- The log of a positive rational is enclosed by an explicit rational interval. -/
@@ -161,11 +161,11 @@ theorem rational_log_enclosure (r : ℚ) (hr : 0 < r) (N : ℕ) :
 
 private def pFirst : ℤ := 827232061640599279770525532352662471887029442208382475374
 private def qFirst : ℤ := 1311131797094601850712130147270750110060699852627579273903
-private def rationalError (p q : ℤ) (N : ℕ) : ℚ :=
+def rationalError (p q : ℤ) (N : ℕ) : ℚ :=
   |(q : ℚ) * logMidpoint 2 N - (p : ℚ) * logMidpoint 3 N| +
     (q : ℚ) * logRadius 2 N + (p : ℚ) * logRadius 3 N
 
-private theorem approximation_of_rational_check (p q : ℤ) (N : ℕ) (error : ℚ)
+theorem approximation_of_rational_check (p q : ℤ) (N : ℕ) (error : ℚ)
     (hp : (0 : ℝ) ≤ p) (hq : (0 : ℝ) ≤ q)
     (checked : rationalError p q N < error) :
     |(q : ℝ) * (Real.log 2 / Real.log 3) - p| < (error : ℝ) := by
@@ -299,7 +299,7 @@ theorem log_form_of_near_ratio (a A : ℕ) {r G cutoff error : ℝ} (hr : 0 < r)
     _ ≤ error := by linarith
     _ ≤ _ := le_mul_of_one_le_right ((by positivity : 0 ≤ 18 * Real.exp (-cutoff)).trans tiny) hthree
 
-private theorem exp_gap_bound (cutoff : ℕ) (error : ℝ)
+theorem exp_gap_bound (cutoff : ℕ) (error : ℝ)
     (bound : 18 < error * ((27 : ℝ) / 10)^cutoff) :
     18 * Real.exp (-(cutoff : ℝ)) < error := by
   have he : (27 : ℝ) / 10 < Real.exp 1 :=
@@ -375,8 +375,8 @@ theorem small_correction_budget :
         (mul_le_mul_of_nonneg_left small_correction_approximation.le (by norm_num))
     _ < _ := by norm_num [qSmallCorrection]
 
-private def lowerLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N - logRadius r N
-private def upperLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N + logRadius r N
+def lowerLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N - logRadius r N
+def upperLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N + logRadius r N
 
 private theorem distance_of_scaled_intervals (x y : ℝ) (hy : 0 < y)
     (loX hiX loY hiY : ℚ)

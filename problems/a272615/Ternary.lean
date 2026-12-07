@@ -1,5 +1,6 @@
 import Bounded
 import SmallPass
+import CoarsePass
 
 namespace A272615Reduction
 open OMA.S_oeis_a272615
@@ -98,8 +99,20 @@ theorem root_of_gap_equation_bound
   have := small_pass_exponent_lt_92 (a+1) A (a-b) g h C ha hd hda hg hh hA eq
   omega
 
+/-- The catalogue theorem follows from the initial gap-equation exponent bound. -/
+theorem root_of_initial_bound
+    (initial : ∀ a A d g h C : ℕ, 0 < d → d < a → g ≤ h → 0 < h → A = C + h →
+      ((2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+        (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) → a < 10^55) :
+    type_of% @OMA.S_oeis_a272615.main := by
+  apply root_of_gap_equation_bound
+  intro a A d g h C hd hda hg hh hA equation
+  exact coarse_from_initial a A d g h C (initial a A d g h C hd hda hg hh hA equation)
+    hd hda hg hh hA equation
+
 #print axioms ternary_representation
 #print axioms gap_equation
 #print axioms root_of_gap_equation_bound
+#print axioms root_of_initial_bound
 
 end A272615Reduction

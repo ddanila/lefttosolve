@@ -157,9 +157,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**A272615 — first-pass certificates.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. Check whether range-reduced logarithms make the outstanding finite batches replay within the checker limits. [Notes](problems/a272615/README.md).
+**A272615 — initial exponent bound.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. Both finite passes now replay in Lean. Check the coefficient heights and the three-step deduction of the initial bound from an explicit logarithmic-form estimate. [Notes](problems/a272615/README.md).
 
-- Offline action: For the A272615 cutoff-320 test, certify the scaled logarithm of each left and right correction separately, then check the mixed ratios by adding their integer interval bounds. Connect the resulting gap bound to the coarse exponent endpoint.
+- Offline action: For A272615, formalize the coefficient-height bounds and the three-step deduction from an explicit Matveev estimate. The catalogue theorem already follows from the resulting initial exponent bound.
 - Offline inputs: `problems/a272615/README.md`, `problems/a272615/ContinuedFraction.lean`, `problems/a272615/CoarsePass.lean`
 - Offline tools: `lean`
 

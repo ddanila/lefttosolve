@@ -258,8 +258,38 @@ LEAN_PATH="$build" lake env lean -j 1 -M 7000 "$src/SmallPass.lean"
 ternary digit predicate and derives the real gap equation from a
 positive difference of powers of two. Its
 `root_of_gap_equation_bound` theorem proves the exact upstream
-catalogue claim from the single remaining hypothesis that the gap
-equation forces $a+1<700$.
+catalogue claim from the coarse exponent bound. Its
+`root_of_initial_bound` theorem applies the complete finite
+reduction to conclude the catalogue claim from $a+1<10^{55}$.
+
+[CoarsePass.lean](CoarsePass.lean) checks the first-pass endpoint
+inequalities. It uses lifting the exponent on $4^d-1$ to show
+$3^C\le 3d$. With this estimate, the gap bound from the three
+Matveev steps implies $a+1<10^{55}$. Under that initial exponent
+bound, the continued-fraction gap bound $h\log3<320$ implies
+$a+1<700$. Check it with `LEAN_PATH="$build"` and the same Lean
+command used for SmallPass.lean.
+
+[CoarseTail.lean](CoarseTail.lean) checks enclosures for the
+scaled logarithms of the 335 reciprocal left factors and 213
+right factors. The centers in [TailGrid.lean](TailGrid.lean)
+are candidate floors of $10^8q\log(r)/\log3$. The interval proofs
+check them in the kernel. The mixed log form adds the two factors'
+scaled logarithms, so the kernel checks the 71,352 nonhomogeneous
+pairs using integer residues. Three homogeneous pairs use the
+determinant argument. When both right corrections have already
+been absorbed, the last ternary gap is below 230, so only mixed
+pairs need the cutoff-320 test in the Lean proof.
+
+The first-pass theorem now proves $a+1<700$ from the initial
+bound $a+1<10^{55}$. With the same `src` and `build`, check it
+by building these modules before the root check.
+
+~~~sh
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/TailGrid.olean" "$src/TailGrid.lean"
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/CoarseTail.olean" "$src/CoarseTail.lean"
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/CoarsePass.olean" "$src/CoarsePass.lean"
+~~~
 
 For the root check, also set `statement_dir` to the directory
 containing the compiled `OMAStatements.S_oeis_a272615` module
@@ -271,21 +301,10 @@ LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/SmallPass
 LEAN_PATH="$statement_dir:$build" lake env lean -j 1 -M 7000 "$src/Ternary.lean"
 ~~~
 
-[CoarsePass.lean](CoarsePass.lean) checks the first-pass endpoint
-inequalities. It uses lifting the exponent on $4^d-1$ to show
-$3^C\le 3d$. With this estimate, the gap bound from the three
-Matveev steps implies $a+1<10^{55}$. Under that initial exponent
-bound, the continued-fraction gap bound $h\log3<320$ implies
-$a+1<700$. Check it with `LEAN_PATH="$build"` and the same Lean
-command used for SmallPass.lean.
-
-The cutoff-230 theorem is connected to the five-term equation.
-It shows that either the last ternary gap is below 230 or both
-the left gap and first ternary gap are below 230. The coarse
-hypothesis still needs the explicit Matveev theorem and the
-cutoff-320 first-pass certificates. A recent Lean formalization
-of a different bound for logarithmic forms gives non-effective
-constants, which cannot supply the specific numerical cutoff here.
+The remaining hypothesis is the initial bound from the explicit
+Matveev theorem. A recent Lean formalization of a different bound
+for logarithmic forms gives non-effective constants, which cannot
+supply the specific numerical cutoff here.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)
 
 The earlier H1 proof [on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/1b65106d8674eea8c89f7599e1e6d338d1bd09a4/proofs/oeis-a272615.R1.H1.lean)
