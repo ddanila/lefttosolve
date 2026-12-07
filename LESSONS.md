@@ -552,7 +552,7 @@ Treat a 502 on a write as an uncertain outcome and preserve the original respons
 
 Local status shows the shared GITHUB API deadline separately from the PR QUEUE scan deadline. In JSON, use `github_retry_utc` for the shared API deadline. A broad scan failure can defer scans beyond that time. Resume a due exact GitHub audit when the shared deadline and the filing’s own schedule permit it. Continue OFFLINE WORK if every filing check is deferred.
 
-For routine merger monitoring, run `python3 scripts/status.py --frontier-only`. It shares the live scan lock and cooldown and skips PR details, CI and competition searches. Use the saved observation with its UTC timestamp during a cooldown. A frontier sample provides queue context only.
+For routine merger monitoring, run `python3 scripts/status.py --frontier-only`. It skips PR details, CI and competition searches. Both modes share the live scan lock and honor the shared GitHub cooldown. A failed broad scan pauses broad scans for two minutes. A failed frontier lookup has its own two-minute pause. Local status shows both when they differ. Use the saved observation with its UTC timestamp during a cooldown. A frontier sample provides queue context only.
 
 A stopped watcher can leave a staged submission waiting for a later retry. Use `FILING DEFERRED STAGED` in local status and add `Next check at YYYY-MM-DD HH:MM UTC` to the staged row for handoff. The latest plan, watcher or shared GitHub deadline applies. When the check is due, use the recorded branch and head to reconcile an interrupted write before restarting.
 

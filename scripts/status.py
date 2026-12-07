@@ -48,6 +48,7 @@ SCAN_THROTTLED = Event()
 SCAN_GATEWAY_FAILURE = Event()
 SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
+FRONTIER_FAILURE = ROOT/'.oma/status-frontier-failed'
 SCAN_FAILURE_SECONDS = 120
 SCAN_REQUEST_TIMEOUT_SECONDS = 10
 SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
@@ -1122,11 +1123,12 @@ def github_retry_utc():
     return None
 
 
-def queue_cooldown(*, include_scan_failure=True):
+def queue_cooldown(*, include_scan_failure=True, frontier_only=False):
     """Report the applicable GitHub deadline without a lock or network read."""
+    failure = FRONTIER_FAILURE if frontier_only else SCAN_FAILURE
     retry_at, reason = max(
         (throttle_deadline(SCAN_COOLDOWN), 'a shared GitHub cooldown'),
-        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS if include_scan_failure else 0,
+        (throttle_deadline(failure) + SCAN_FAILURE_SECONDS if include_scan_failure else 0,
          'an unsuccessful or incomplete live scan'),
     )
     if retry_at > time.time():
@@ -1139,6 +1141,7 @@ def local_snapshot(at, actions, deferred, offline):
     point = max(frontier_history(), default=None, key=lambda observation: observation[0])
     frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
     return dict(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
+                frontier_cooldown=queue_cooldown(frontier_only=True),
                 saved_frontier=frontier, github_retry_utc=github_retry_utc(),
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
@@ -1155,6 +1158,9 @@ def show_cooldowns(data, skip_queue=None):
     cooldown = data['queue_cooldown']
     if cooldown and cooldown != skip_queue:
         print(f'PR QUEUE: scan {cooldown}.')
+    frontier_cooldown = data.get('frontier_cooldown')
+    if frontier_cooldown and frontier_cooldown not in (cooldown, skip_queue):
+        print(f'PR QUEUE: frontier lookup {frontier_cooldown}.')
     if data.get('github_retry_utc'):
         print(f"GITHUB API: shared cooldown until {data['github_retry_utc']}.")
     if data.get('site_receipt_retry_utc'):
@@ -1173,12 +1179,13 @@ def bounded_collect(seconds, *, frontier_only=False):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return None, 'skipped because a live scan is already running'
-        cooldown = queue_cooldown()
+        cooldown = queue_cooldown(frontier_only=frontier_only)
         if cooldown:
             return None, cooldown
         result, error = run_collector(seconds, frontier_only=True) if frontier_only else run_collector(seconds)
         if error is not None or (result is not None and incomplete_queue(result)):
-            SCAN_FAILURE.touch()
+            failure = FRONTIER_FAILURE if frontier_only else SCAN_FAILURE
+            failure.touch()
         return result, error
 
 
@@ -1285,7 +1292,8 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    result.update(**offline, queue_cooldown=queue_cooldown(), github_retry_utc=github_retry_utc(),
+    result.update(**offline, queue_cooldown=queue_cooldown(),
+                frontier_cooldown=queue_cooldown(frontier_only=True), github_retry_utc=github_retry_utc(),
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at))

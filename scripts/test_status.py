@@ -260,6 +260,24 @@ class QueueScan(unittest.TestCase):
                 os.utime(failure, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))
 
+    def test_frontier_lookup_has_its_own_failure_cooldown(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.multiple(status, SCAN_FAILURE=root/'failed', FRONTIER_FAILURE=root/'frontier-failed',
+                                SCAN_LOCK=root/'scan.lock', SCAN_COOLDOWN=root/'throttled'), patch.object(
+                    status, 'run_collector', return_value=(None, 'timed out')) as run:
+                self.assertEqual(status.bounded_collect(1), (None, 'timed out'))
+                self.assertEqual(status.bounded_collect(1, frontier_only=True), (None, 'timed out'))
+                run.assert_called_with(1, frontier_only=True)
+                os.utime(status.SCAN_FAILURE, (0, 0))
+                self.assertIsNone(status.queue_cooldown())
+                self.assertIn('incomplete live scan', status.bounded_collect(1, frontier_only=True)[1])
+                self.assertEqual(run.call_count, 2)
+                os.utime(status.FRONTIER_FAILURE, (0, 0))
+                status.record_throttle(status.SCAN_COOLDOWN, 1800)
+                self.assertIn('shared GitHub cooldown', status.bounded_collect(1, frontier_only=True)[1])
+                self.assertEqual(run.call_count, 2)
+
     def test_incomplete_scan_preserves_results_and_defers_the_next_scan(self):
         partial = dict(open_reachable=True, open=[dict(rivals_unreadable=True)], do_now=['local action'])
         with TemporaryDirectory() as directory:
