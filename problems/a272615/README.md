@@ -211,9 +211,10 @@ convergent's certificate with exact rationals in the kernel and
 proves the first gap bounds of 150 and 20 under the respective
 exponent bounds and the stated ratio estimate. It also checks the numerical
 inversion after the Matveev inequality. For the cutoff of 38 it
-checks the convergent and the shared error budget, then verifies
-the full inhomogeneous exclusion for the ratio $16/7$. The other
-ratios in that batch still use the Arb certificate. Run
+checks the convergent and the shared error budget, then excludes
+all 50 ratios under the stated exponent and log-form hypotheses.
+The kernel checks rational log intervals for 47 ratios and
+the homogeneous determinant argument handles the other three. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
 from the pinned Mathlib checkout.
 

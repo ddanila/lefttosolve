@@ -410,26 +410,144 @@ theorem distance_of_log_intervals (r : ℚ) (hr : 0 < r) (N k : ℕ) (q : ℤ)
     rw [← mul_div_assoc]
     linarith
 
+def leftCorrection (d : ℕ) : ℚ := 2 / (1 - 1 / 2^d)
+def rightCorrection (g : ℕ) : ℚ := 2 - 1 / 3^g
+
+private def leftFloors : Fin 28 → ℕ :=
+  ![7381572932, 6765522233, 6472735561, 6329865417, 6259278540, 6224193255,
+    6206702175, 6197969467, 6193606313, 6191425536, 6190335346, 6189790302,
+    6189517792, 6189381540, 6189313415, 6189279353, 6189262322, 6189253806,
+    6189249548, 6189247419, 6189246355, 6189245823, 6189245557, 6189245424,
+    6189245357, 6189245324, 6189245307, 6189245299]
+
+private def rightFloors : Fin 19 → ℕ :=
+  ![4561260833, 5678866754, 6022339618, 6133955990, 6170853536, 6183118914,
+    6187203632, 6188564790, 6189018463, 6189169682, 6189220088, 6189236890,
+    6189242490, 6189244357, 6189244979, 6189245187, 6189245256, 6189245279,
+    6189245287]
+
+private def correctionCertificate (r : ℚ) (k : ℕ) : Prop :=
+  0 < r ∧
+  ((k : ℚ) + 1 / 100000) * upperLog 3 32 < (qSmallCorrection : ℚ) * lowerLog r 32 ∧
+  (qSmallCorrection : ℚ) * upperLog r 32 < ((k : ℚ) + 1 - 1 / 100000) * lowerLog 3 32
+
+private instance (r : ℚ) (k : ℕ) : Decidable (correctionCertificate r k) := by
+  unfold correctionCertificate
+  infer_instance
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
-/-- The nonhomogeneous ratio from absorbing a left correction of exponent three. -/
-theorem small_correction_ratio_sixteen_sevenths (m n : ℤ)
-    (hm : |(m : ℝ)| ≤ 2000)
-    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (16 / 7) / Real.log 3| ≤
+private theorem leftCertificates :
+    ∀ i : Fin 28, correctionCertificate (leftCorrection (i.val + 3)) (leftFloors i) := by
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem rightCertificates :
+    ∀ i : Fin 19, correctionCertificate (rightCorrection (i.val + 1)) (rightFloors i) := by
+  decide +kernel
+
+private theorem exclude_small_correction (r : ℚ) (k : ℕ) (checked : correctionCertificate r k)
+    (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
       18 * Real.exp (-38)) : False := by
   apply inhomogeneous_exclusion _ _ _ _ pSmallCorrection qSmallCorrection m n
     (by norm_num [qSmallCorrection]) hm _ near
   intro z
   refine small_correction_budget.trans ?_
-  have h := distance_of_log_intervals (16 / 7) (by norm_num) 40 7381572932
+  have h := distance_of_log_intervals r checked.1 32 k
     qSmallCorrection (by norm_num [qSmallCorrection]) (1 / 100000) (by norm_num)
-    (by decide +kernel) (by decide +kernel) z
+    checked.2.1 checked.2.2 z
   simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
+
+/-- All 28 nonhomogeneous left corrections in the cutoff-38 test. -/
+theorem exclude_small_left_correction (i : Fin 28) (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (leftCorrection (i.val + 3) : ℝ) / Real.log 3| ≤ 18 * Real.exp (-38)) : False :=
+  exclude_small_correction _ _ (leftCertificates i) m n hm near
+
+/-- All 19 nonhomogeneous right corrections in the cutoff-38 test. -/
+theorem exclude_small_right_correction (i : Fin 19) (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (rightCorrection (i.val + 1) : ℝ) / Real.log 3| ≤ 18 * Real.exp (-38)) : False :=
+  exclude_small_correction _ _ (rightCertificates i) m n hm near
+
+private theorem exclude_small_homogeneous_correction (r : ℚ) (m n e f : ℤ)
+    (hm : |(m : ℝ)| ≤ 700) (he : |(e : ℝ)| ≤ 3)
+    (shift : Real.log (r : ℝ) / Real.log 3 = (e : ℝ) * (Real.log 2 / Real.log 3) + f)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-38)) : False := by
+  have heq : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 =
+      ((m - e : ℤ) : ℝ) * (Real.log 2 / Real.log 3) - ((n + f : ℤ) : ℝ) := by
+    rw [shift]
+    push_cast
+    ring
+  rw [heq] at hne near
+  have hshifted : |((m - e : ℤ) : ℝ)| ≤ 2000 := by
+    push_cast
+    linarith [abs_sub (m : ℝ) (e : ℝ)]
+  apply homogeneous_exclusion _ _ _ pSmallCorrection qSmallCorrection (m - e) (n + f)
+    (by norm_num [qSmallCorrection])
+    (Int.isCoprime_iff_gcd_eq_one.mpr (by decide +kernel)) _ hshifted hne _ near
+  · have hb : (m - e).natAbs ≤ 2000 := by
+      have hi : |m - e| ≤ (2000 : ℤ) := by exact_mod_cast hshifted
+      rw [← Int.natCast_natAbs] at hi
+      exact_mod_cast hi
+    exact hb.trans_lt (by decide)
+  · exact small_correction_budget.trans (by norm_num)
+
+private theorem homogeneous_small_shifts :
+    Real.log (4 : ℝ) / Real.log 3 = (2 : ℝ) * (Real.log 2 / Real.log 3) ∧
+    Real.log ((8 : ℝ) / 3) / Real.log 3 = (3 : ℝ) * (Real.log 2 / Real.log 3) - 1 := by
+  have h3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  constructor
+  · rw [show (4 : ℝ) = 2^2 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  · rw [Real.log_div (by norm_num) (by norm_num), show (8 : ℝ) = 2^3 by norm_num, Real.log_pow]
+    push_cast
+    field_simp [h3]
+
+/-- Exclude all 50 ratios of the second pass with one absorbed correction. -/
+theorem exclude_small_one_correction (r : ℚ) (m n : ℤ) (hm : |(m : ℝ)| ≤ 700)
+    (ratios : (∃ d : ℕ, 1 ≤ d ∧ d ≤ 30 ∧ r = leftCorrection d) ∨
+      (∃ g : ℕ, g ≤ 19 ∧ r = rightCorrection g))
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-38)) : False := by
+  have hm' : |(m : ℝ)| ≤ 2000 := hm.trans (by norm_num)
+  rcases ratios with ⟨d, hd, hd', rfl⟩ | ⟨g, hg, rfl⟩
+  · by_cases h : d = 1
+    · subst d
+      have hr : leftCorrection 1 = 4 := by norm_num [leftCorrection]
+      rw [hr] at hne near
+      apply exclude_small_homogeneous_correction 4 m n 2 0 hm (by norm_num) _ hne near
+      simpa using homogeneous_small_shifts.1
+    · by_cases h' : d = 2
+      · subst d
+        have hr : leftCorrection 2 = 8 / 3 := by norm_num [leftCorrection]
+        rw [hr] at hne near
+        apply exclude_small_homogeneous_correction (8 / 3) m n 3 (-1) hm (by norm_num) _ hne near
+        simpa [sub_eq_add_neg] using homogeneous_small_shifts.2
+      · let i : Fin 28 := ⟨d - 3, by omega⟩
+        have hi : i.val + 3 = d := by dsimp [i]; omega
+        exact exclude_small_left_correction i m n hm' (by rwa [hi])
+  · by_cases h : g = 0
+    · subst g
+      have hr : rightCorrection 0 = 1 := by norm_num [rightCorrection]
+      rw [hr] at hne near
+      exact exclude_small_homogeneous_correction 1 m n 0 0 hm (by norm_num) (by simp) hne near
+    · let i : Fin 19 := ⟨g - 1, by omega⟩
+      have hi : i.val + 1 = g := by dsimp [i]; omega
+      exact exclude_small_right_correction i m n hm' (by rwa [hi])
 
 #print axioms first_gap_lt
 #print axioms small_gap_lt
 #print axioms small_correction_budget
 #print axioms distance_of_adjacent_bounds
-#print axioms small_correction_ratio_sixteen_sevenths
+#print axioms exclude_small_left_correction
+#print axioms exclude_small_right_correction
+#print axioms exclude_small_one_correction
 
 end A272615Reduction
