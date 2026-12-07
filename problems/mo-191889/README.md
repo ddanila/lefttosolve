@@ -127,9 +127,14 @@ of the 1,006,971 squarefree parameters with all prime
 factors \(1\bmod8\) and \(b\equiv1\pmod{16}\). Applying
 the separate Gaussian coordinate condition to those
 80,956 parameters left 72,351. The transform rerun at
-\(10^7\) produced the identical prefix. The Tunnell
-filter is an external theorem applied to verified counts
-here and still needs a Lean bridge to H2.
+\(10^7\) produced the identical prefix. Lean checks the exact coefficient identity in
+[TunnellCompression.lean](TunnellCompression.lean). The theorem
+`coeff_tunnell_difference` counts both signs of the odd ordinate using
+signed triangular indices and equates the resulting coefficient to
+`2C - D` for every \(b\equiv1\pmod8\). Its axiom audit reports
+`propext`, `Classical.choice`, and `Quot.sound`. Applying it to H2
+still requires the analytic necessity theorem in Lean. The C++ transform
+and the finite exclusion output also remain outside the Lean proof.
 
 ```sh
 g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_tunnell.cpp -o /tmp/lts-mo-191889-tunnell
