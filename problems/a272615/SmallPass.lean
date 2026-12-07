@@ -120,26 +120,10 @@ theorem small_pass_ternary_exponent_le_six (a A d g h C : ℕ) (ha : a < 700)
     (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
       (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) : C ≤ 6 := by
   by_contra! hC
-  have asPower (x : ℝ) (hx : x ≠ 0) {n k : ℕ} (hk : k ≤ n) :
-      x^n * (1 / x^k) = x^(n-k) := by rw [one_div, pow_sub₀ _ hx hk]
-  have ghA : g ≤ A := by omega
-  have hhA : h ≤ A := by omega
-  rw [mul_sub, mul_sub, mul_sub, asPower _ (by norm_num) hda.le,
-    asPower _ (by norm_num) ghA, asPower _ (by norm_num) hhA] at equation
-  have eqNat : (2 : ℕ)^a + 3^(A-g) + 3^(A-h) = 2^(a-d) + 3^A * 2 := by
-    exact_mod_cast (show (2 : ℝ)^a + 3^(A-g) + 3^(A-h) = 2^(a-d) + 3^A * 2 by linarith)
-  have zg := (pow_dvd_pow (3 : ℕ) (show 7 ≤ A - g by omega)).modEq_zero_nat
-  have zh := (pow_dvd_pow (3 : ℕ) (show 7 ≤ A - h by omega)).modEq_zero_nat
-  have zA := (dvd_mul_of_dvd_left (pow_dvd_pow (3 : ℕ) (show 7 ≤ A by omega)) 2).modEq_zero_nat
-  have modEq : Nat.ModEq (3^7) (2^a) (2^(a-d)) := by
-    have lhs := (Nat.ModEq.refl (2^a : ℕ)).add zg |>.add zh
-    have rhs := (Nat.ModEq.refl (2^(a-d) : ℕ)).add zA
-    rw [eqNat] at lhs
-    simpa using lhs.symm.trans rhs
-  have split : (2 : ℕ)^(a-d) * 2^d = 2^a := by rw [← pow_add, Nat.sub_add_cancel hda.le]
-  have modEq' : Nat.ModEq (3^7) (2^(a-d) * 2^d) (2^(a-d) * 1) := by simpa [split] using modEq
-  have coprime : Nat.Coprime (3^7) (2^(a-d)) := Nat.Coprime.pow _ _ (by decide)
-  have residual := modEq'.cancel_left_of_coprime coprime
+  have dvd := three_pow_dvd_binary_gap a A d g h C hda.le hg hA equation
+  have residual : Nat.ModEq (3^7) (2^d) 1 :=
+    ((Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by decide))).mpr
+      ((pow_dvd_pow (3 : ℕ) (show 7 ≤ C by omega)).trans dvd)).symm
   let i : Fin 699 := ⟨d - 1, by omega⟩
   have hi : i.val + 1 = d := by dsimp [i]; omega
   exact small_power_residues i (by rwa [hi])

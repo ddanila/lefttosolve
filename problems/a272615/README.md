@@ -268,6 +268,14 @@ LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/SmallPass
 LEAN_PATH="$statement_dir:$build" lake env lean -j 1 -M 7000 "$src/Ternary.lean"
 ~~~
 
+[CoarsePass.lean](CoarsePass.lean) checks the first-pass endpoint
+inequalities. It uses lifting the exponent on $4^d-1$ to show
+$3^C\le 3d$. With this estimate, the gap bound from the three
+Matveev steps implies $a+1<10^{55}$. Under that initial exponent
+bound, the continued-fraction gap bound $h\log3<320$ implies
+$a+1<700$. Check it with `LEAN_PATH="$build"` and the same Lean
+command used for SmallPass.lean.
+
 The coarse hypothesis still needs the explicit Matveev theorem
 and first-pass reductions in Lean. A recent Lean formalization
 of a different bound for logarithmic forms gives non-effective

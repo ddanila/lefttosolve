@@ -223,6 +223,34 @@ theorem truncated_log_form_ne_zero (a A d g h : ℕ) (hd : 0 < d) (hda : d < a)
   exact truncated_ratio_ne_zero a A d g h hd hda hgA hh hhA keepD keepG keepH proper equation
     (sub_eq_zero.mpr hunit)
 
+/-- The lowest ternary power divides the binary difference after removing its power of two. -/
+theorem three_pow_dvd_binary_gap (a A d g h C : ℕ)
+    (hda : d ≤ a) (hg : g ≤ h) (hA : A = C + h)
+    (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+      (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) :
+    (3 : ℕ)^C ∣ 2^d - 1 := by
+  have asPower (x : ℝ) (hx : x ≠ 0) {n k : ℕ} (hk : k ≤ n) :
+      x^n * (1 / x^k) = x^(n-k) := by rw [one_div, pow_sub₀ _ hx hk]
+  have ghA : g ≤ A := by omega
+  have hhA : h ≤ A := by omega
+  rw [mul_sub, mul_sub, mul_sub, asPower _ (by norm_num) hda,
+    asPower _ (by norm_num) ghA, asPower _ (by norm_num) hhA] at equation
+  have eqNat : (2 : ℕ)^a + 3^(A-g) + 3^(A-h) = 2^(a-d) + 3^A * 2 := by
+    exact_mod_cast (show (2 : ℝ)^a + 3^(A-g) + 3^(A-h) = 2^(a-d) + 3^A * 2 by linarith)
+  have zg := (pow_dvd_pow (3 : ℕ) (show C ≤ A - g by omega)).modEq_zero_nat
+  have zh := (pow_dvd_pow (3 : ℕ) (show C ≤ A - h by omega)).modEq_zero_nat
+  have zA := (dvd_mul_of_dvd_left (pow_dvd_pow (3 : ℕ) (show C ≤ A by omega)) 2).modEq_zero_nat
+  have modEq : Nat.ModEq (3^C) (2^a) (2^(a-d)) := by
+    have lhs := (Nat.ModEq.refl (2^a : ℕ)).add zg |>.add zh
+    have rhs := (Nat.ModEq.refl (2^(a-d) : ℕ)).add zA
+    rw [eqNat] at lhs
+    simpa using lhs.symm.trans rhs
+  have split : (2 : ℕ)^(a-d) * 2^d = 2^a := by rw [← pow_add, Nat.sub_add_cancel hda]
+  have modEq' : Nat.ModEq (3^C) (2^(a-d) * 2^d) (2^(a-d) * 1) := by simpa [split] using modEq
+  have coprime : Nat.Coprime (3^C) (2^(a-d)) := Nat.Coprime.pow _ _ (by decide)
+  have residual := modEq'.cancel_left_of_coprime coprime
+  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by decide))).mp residual.symm
+
 #print axioms inverse_power_le_gap
 #print axioms dominant_ratio_le_four
 #print axioms partial_ratio_error
@@ -231,5 +259,6 @@ theorem truncated_log_form_ne_zero (a A d g h : ℕ) (hd : 0 < d) (hda : d < a)
 #print axioms truncated_ratio_error
 #print axioms truncated_ratio_ne_zero
 #print axioms truncated_log_form_ne_zero
+#print axioms three_pow_dvd_binary_gap
 
 end A272615Reduction
