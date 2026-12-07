@@ -305,7 +305,7 @@ An exact parity-word count starts with the 226 allowed residues modulo 4096, ret
 
 ### A272615 descending digits
 
-A complete arithmetic proof of the root uses Matveev’s theorem, a certified continued-fraction reduction to exponent below 700, and exact enumeration. No root proof was on upstream main or had a pending receipt at the 18:41 audit. The pinned Mathlib has no Matveev theorem identified, so an accepted Lean proof still needs the effective logarithmic bound. [Proof and reproducible certificate](problems/a272615/README.md)
+A complete arithmetic proof of the root uses Matveev’s theorem, a certified continued-fraction reduction to exponent below 700, and exact enumeration. No root proof was on upstream main or had a pending receipt at the 18:41 audit. Lean checks the exact root conditional on the exponent bound, including the complete finite enumeration. The pinned Mathlib has no Matveev theorem identified, so an accepted Lean proof still needs the effective logarithmic bound and a finite checker within the platform memory limit. [Proof and reproducible certificate](problems/a272615/README.md)
 
 ### Erdős 261 greedy recurrence
 

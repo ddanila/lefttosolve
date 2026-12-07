@@ -176,3 +176,40 @@ proof has no platform-checked Lean filing yet.
 ~~~sh
 uv run --with python-flint python problems/a272615/reduce_bound.py
 ~~~
+
+## Lean bridge for the finite check
+
+[Bounded.lean](Bounded.lean) imports the exact upstream statement.
+It characterizes its positive descending binary words as $2^a-2^b$
+with $b<a$, proves that the low-digit check preserves every true
+descending case, and reduces the exact root theorem to the single
+hypothesis that eligible pairs have $a<700$. The small cases use
+Lean kernel evaluation over 28 blocks of 25 exponents.
+
+For a local check, put the verified upstream statement source in
+a temporary OMAStatements module directory and compile it with
+the platform toolchain. Then add that directory to LEAN_PATH and
+compile Bounded.lean in the same pinned Mathlib environment.
+The combined module passed against the pinned statement on Lean 4.33.1.
+The audit reported only propext, Classical.choice and Quot.sound. It
+used 9.1 GiB peak resident memory and 162 seconds with one Lean job.
+An attempted run with Lean's 7,000 MB limit exceeded that limit.
+The Matveev and continued-fraction argument above is separate from
+the Lean bridge and still needs a formal proof. A recent Lean
+formalization of a different bound for logarithmic forms gives
+non-effective constants, which cannot supply the specific
+numerical cutoff here.
+[Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)
+
+The earlier H1 proof [on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/1b65106d8674eea8c89f7599e1e6d338d1bd09a4/proofs/oeis-a272615.R1.H1.lean)
+already excludes the unshifted case $b=0$.
+The staged reduction in [#189988](https://github.com/lefttosolve2/open-math-agents/pull/189988)
+and [#191362](https://github.com/lefttosolve2/open-math-agents/pull/191362)
+has the same source blob a4f8a0d6b7e90d6041a248c1fb2166b0be842a1d
+in both PRs. Its base-four characterization is false as written
+because its hypothesis allows $b=a$. At $a=b=1$ the word is zero,
+whose empty digit list is descending, while both stated alternatives
+are false. Lean checked this counterexample against the exact
+upstream digit definition. The characterization needs $b<a$, or
+a separate $b=a$ alternative. The arithmetic proof of the root
+does not require the staged reduction.
