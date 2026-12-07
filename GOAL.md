@@ -62,7 +62,7 @@ Use current platform rules when judging filing priority. The signed site queue c
 
 1. Run `python3 scripts/status.py --local-only` for due checks and offline work. Keep each failing operation tied to its path and owner in PLAN.md.
 2. For a failed read, leave that evidence pending. Retry the smallest due read when its cooldown allows it. Pass exact paths to `scripts/on_main.py` for an upstream dependency. The audit reuses local objects at the live commit or makes a pinned file lookup for a single path in a folder. For an eligible receipted single, pass the exact proof or reduction path to `send_singles.py --send` to limit preflight to the requested files and prerequisites. A single named file avoids full proof and reduction directory scans.
-3. For an uncertain write, reconcile the original receipt or fork branch and PR before retrying. Record the status, request ID, and next UTC check when available. Run the independent offline action during the wait.
+3. For an uncertain write, reconcile the original receipt or fork branch and PR before retrying. Record the status, request ID, and next UTC check when available. Run the independent offline action during the wait. Keep the goal active while any independent action is runnable, including local proof work or checking a different filing whose dependency is available.
 
 The [submission outage runbook](LESSONS.md#submission-outage-runbook) has the recovery commands.
 

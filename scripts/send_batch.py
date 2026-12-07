@@ -36,6 +36,7 @@ import time
 
 import on_main
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
+                              github_timeout_output,
                               record_throttle, throttle_deadline)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,8 +64,19 @@ def api(path, body=None, method=None, timeout=30):
                 json.dump(body, request)
                 request.flush()
                 result = subprocess.run(args+['--input', request.name], capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        result, problem = None, 'timeout'
+    except subprocess.TimeoutExpired as error:
+        partial = github_timeout_output(error.stdout)
+        stderr = github_timeout_output(error.stderr)
+        headers = re.split(r'\r?\n\r?\n', partial, maxsplit=1)[0]
+        if not headers.startswith('HTTP/'):
+            headers = ''
+        wait, limited = github_throttling(headers + '\n' + stderr)
+        if wait > 0 or limited:
+            record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+        fields = re.findall(
+            r'^(?:HTTP/|retry-after:|x-ratelimit-(?:remaining|reset):|x-github-request-id:)[^\r\n]*',
+            headers, re.I | re.M)
+        return None, '\n'.join(['timeout', *fields])
     if result is not None:
         headers, _, payload = result.stdout.partition('\n\n')
         if not headers.startswith('HTTP/'):

@@ -101,6 +101,24 @@ class Recovery(unittest.TestCase):
             self.assertEqual(send_batch.api('refs', {'sha': 'abc'}, 'POST'), (None, 'timeout'))
         run.assert_called_once()
 
+    def test_write_timeout_keeps_partial_headers_and_defers(self):
+        error = TimeoutExpired('gh', 30, output=(
+            b'HTTP/2 502 Bad Gateway\r\nRetry-After: 1800\r\n'
+            b'X-GitHub-Request-Id: partial-1\r\n\r\npartial body'))
+        with (
+            patch.object(send_batch, 'throttle_deadline', return_value=0),
+            patch.object(send_batch, 'record_throttle') as cooldown,
+            patch.object(send_batch.subprocess, 'run', side_effect=error) as run,
+        ):
+            answer, problem = send_batch.api('refs', {'sha': 'abc'}, 'POST')
+        self.assertIsNone(answer)
+        self.assertEqual(problem.splitlines(), [
+            'timeout', 'HTTP/2 502 Bad Gateway', 'Retry-After: 1800',
+            'X-GitHub-Request-Id: partial-1',
+        ])
+        cooldown.assert_called_once_with(send_batch.THROTTLE, 1800)
+        run.assert_called_once()
+
     def test_failed_branch_write_is_recovered_by_reading_the_saved_head(self):
         path = 'proofs/mo-1.lean'
         pending = {'head': 'user:batch', 'commit': 'abc', 'revision': 'base', 'paths': [path]}

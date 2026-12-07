@@ -53,6 +53,11 @@ GITHUB_THROTTLE = 'github-throttled-until'
 GITHUB_THROTTLE_SECONDS = 900
 
 
+def github_timeout_output(value):
+    """Decode partial subprocess output, which can be bytes even in text mode."""
+    return value.decode('utf-8', errors='replace') if isinstance(value, bytes) else value or ''
+
+
 def github_throttling(message):
     """Return a server-specified wait and whether the response indicates a throttle."""
     headers = dict(re.findall(r'^([\w-]+):[ \t]*([0-9]+)[ \t]*\r?$', message.lower(), re.M))
@@ -68,7 +73,7 @@ def github_throttling(message):
             pass
     if headers.get('x-ratelimit-remaining') == '0':
         wait = max(wait, int(headers.get('x-ratelimit-reset', 0)) - time.time())
-    limited = bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load',
+    limited = headers.get('x-ratelimit-remaining') == '0' or bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load',
                              message, re.I))
     return wait, limited
 
@@ -466,8 +471,10 @@ class Watcher:
     def filing_request(self, args, label):
         try:
             result = self.run(args, required=False, timeout=30)
-        except subprocess.TimeoutExpired:
-            result = subprocess.CompletedProcess(args, 124, '', 'GitHub request timed out')
+        except subprocess.TimeoutExpired as error:
+            result = subprocess.CompletedProcess(
+                args, 124, github_timeout_output(error.stdout),
+                'GitHub request timed out\n' + github_timeout_output(error.stderr))
         with (self.state/'submit-private.log').open('a') as log:
             log.write(f'{label} at {now().isoformat()}: exit {result.returncode}\n'
                       + result.stdout + '\n' + result.stderr + '\n')
