@@ -161,6 +161,10 @@ The completion equation excludes that boundary as well. If the preceding set has
 
 Normality alone cannot give a uniform upper bound for `e`. Carmichael prime supports are normal by Korselt’s criterion, and Larsen shows that their totient ratios can approach zero. For distinct odd primes, `0 ≤ -log(1-1/r)-1/r ≤ 1/(r*(r-1))`, and the sum of those errors is at most `1/2`. Therefore the reciprocal sums of these normal supports are unbounded. A proof of this leaf needs the completion congruences or a stronger property of these particular supports. [Larsen](https://arxiv.org/abs/2504.09056)
 
+| Leaf | Prerequisite Git blob | Screen |
+| --- | --- | --- |
+| `Kourovka.20.51.kourovka_20_51.R1.H1` | `8478d00439cd3fd8374099c9e56a63365f7100e7` | A finite primality screen found an odd prime `p<t` with `q=1+p(t-p)` prime for all 9,590 primes `3<t≤100,000`. The largest least witness was `p=269` at `t=98,779` with `q=26,499,191`, confirmed separately by trial division. The desk records an obstruction to using any fixed finite list of `p` for the whole claim. The exact receipt check was clear. [Desk](https://lefttosolve.com/api/desk/board?problem=Kourovka.20.51.kourovka_20_51.R1.H1) |
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.

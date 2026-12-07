@@ -32,6 +32,8 @@ The 10:53 UTC batch preview at upstream `cf1421f5a9` found no eligible new files
 
 The five site receipts 52811–52815 also have verified single pull requests. At 17:29 UTC the first attempt returned HTTP 429 before any write, GitHub request ID `B9B9:27CAC7:1A8DDBE0:264C6CD1:6B159B86`. The 17:45 retry passed the pinned-tree preflight and opened all five. Codex owns the follow-up workflow checks.
 
+At 15:14 UTC the merger frontier was about #220769. A separate 35-second detailed scan timed out, so the exact-head audit checked five older open PRs. [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457), [#186817](https://github.com/lefttosolve2/open-math-agents/pull/186817), [#187514](https://github.com/lefttosolve2/open-math-agents/pull/187514) and [#191691](https://github.com/lefttosolve2/open-math-agents/pull/191691) still displayed pre-refresh heads, while their fork branches held the recorded refresh commits. No check run was listed on those displayed heads. [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) matched its fork head and had no check run, with five refreshes already recorded. Leave these heads in place. Recheck exact heads at 16:15 UTC.
+
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
