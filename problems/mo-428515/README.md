@@ -26005,3 +26005,68 @@ quaternions gives four passing actions \(i,k,-i,-k\).
 Their commutator is minus one and \(2(h^2-1)=-4\)
 is nonzero modulo eight. This example separates the
 twisted identity from the untwisted square bound.
+
+### Square images on the common binary kernel for noncommuting families
+
+Suppose a subgroup \(A\) and the covering shifts generate
+a group whose commutators are central involutions congruent
+to the identity modulo four. Here \(A\) can be nonabelian.
+Take \(P\ge3\), and let \(F\) be the common kernel of
+\(\bar R^2-1\) over all passing actions \(R\). The norm
+condition is invariant under conjugation, so \(F\) is
+invariant under the whole acting group. Write \(L\) for
+its preimage in the module modulo \(2^P\).
+
+Every commutator \(D\) in this subgroup is congruent to
+the identity modulo \(2^{P-1}\). Indeed \(D+1=2(1+2E)\)
+for a matrix \(E\), so \((D-1)(D+1)=0\) implies
+\(2(D-1)=0\). In particular all these commutators act
+trivially on the reduction of \(L\) modulo \(2^{P-1}\).
+
+Apply Hales–Jewett to words formed as **ordered** products
+\(\prod_i a_i^{u_i}\) in an arbitrary family from \(A\).
+At a monochromatic line, write \(w_k\) for the word whose
+variable coordinates have value \(k\). Collecting the
+variable factors gives
+\[
+  w_k=w_0 h^k D^{\binom{k}{2}},
+\]
+where \(D\) is a product of commutators and \(h\) is the
+ordered product of the variable generators times another
+product of commutators. Moving fixed letters accounts for
+the linear term in \(k\), and collecting powers of the
+variable letters accounts for the \(\binom{k}{2}\) term.
+An exact word calculation checked this collection formula
+in all 2,101 choices of variable positions and fixed
+letters for five generators.
+
+Thus the four passing actions are \(T,Th,Th^2D,Th^3D\),
+where \(T=s_cw_0\) for the shift used on the line. The first
+two give \(h^4=1\) as in the twisted identity above. Their
+binary squares fix \(F\), and their commutator is trivial
+modulo two, so \(\bar h^2\) fixes \(F\) too. It follows
+that the squares of \(g=Th^2,Th^3\) both fix \(F\).
+For either of these actions,
+\[
+  N_4(gD)-N_4(g)=(D-1)g(1+g^2)
+]
+vanishes on \(L\). The last factor sends \(L\) into twice
+the ambient module, which the first factor annihilates.
+All four **untwisted** norms therefore vanish on \(L\).
+The preceding two identities apply to these restrictions
+and give \(2(h^2-1)L=0\). In particular the variable
+product has square acting trivially on the reduction of
+\(L\) modulo \(2^{P-1}\).
+
+The image of \(A\) on this reduced module is abelian,
+since its commutators have disappeared at that precision.
+Choose generators whose square images are independent
+modulo the squares of the square-image group. The line
+conclusion contradicts that independence if there are at
+least \(\operatorname{HJ}(4,r)\) of them. The exponent is
+bounded by \(8\operatorname{lcm}(1,\ldots,r)\) using the
+powers of \(x^2\), which commute with the shifts even
+before reduction. This controls the number of square
+classes on the common kernel for this noncommuting case.
+The argument uses the common kernel to remove the
+quadratic correction without losing another binary digit.
