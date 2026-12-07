@@ -287,4 +287,383 @@ theorem minimally_transitive_coprime_prime_power_weighted_sum {G E V : Type*}
     _ = _ := splitInterval_weighted_sum Y ρ L hL
       (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) w
 
+/-- A subspace preserved by an idempotent map splits into its
+intersections with the range and kernel. -/
+theorem finrank_preserved_idempotent {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] [Module.Finite F V] (f : V →ₗ[F] V) (hf : ∀ x, f (f x) = f x)
+    (D : Submodule F V) (hD : ∀ v ∈ D, f v ∈ D) :
+    Module.finrank F D = Module.finrank F ↥(D ⊓ f.range) + Module.finrank F ↥(D ⊓ f.ker) := by
+  have he : D = (D ⊓ f.range) ⊔ (D ⊓ f.ker) := by
+    apply le_antisymm _ (sup_le inf_le_left inf_le_left)
+    intro x hx
+    refine Submodule.mem_sup.mpr ⟨f x, ⟨hD x hx, ⟨x, rfl⟩⟩, x - f x, ⟨D.sub_mem hx (hD x hx), ?_⟩, ?_⟩
+    · change f (x - f x) = 0
+      rw [map_sub, hf, sub_self]
+    · rw [add_comm, sub_add_cancel]
+  have hd : Disjoint f.range f.ker := by
+    rw [disjoint_iff_inf_le]
+    rintro x ⟨⟨z, rfl⟩, hz⟩
+    exact (Submodule.mem_bot F).mpr ((hf z).symm.trans hz)
+  have hc := Submodule.finrank_sup_add_finrank_inf_eq (D ⊓ f.range) (D ⊓ f.ker)
+  rw [(hd.mono inf_le_right inf_le_right).eq_bot, finrank_bot, add_zero, ← he] at hc
+  exact hc
+
+private theorem finrank_comap_subtype_inf {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] (D A : Submodule F V) :
+    Module.finrank F (D.comap A.subtype) = Module.finrank F ↥(D ⊓ A) := by
+  have he := (Submodule.comapSubtypeEquivOfLe (show D ⊓ A ≤ A from inf_le_right)).finrank_eq
+  rw [Submodule.comap_inf, Submodule.comap_subtype_self, inf_top_eq] at he
+  exact he
+
+/-- Compute the relative fixed-space quotient dimension in the original
+coefficient space. No normality of the bottom is needed: the subspace
+fixed by the entire projection lies in the bottom-fixed subspace. -/
+theorem relative_fixed_quotient_finrank {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] [Module.Finite F V]
+    (Y : Subgroup G) [Fintype Y] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[F] V) (hy : (Fintype.card Y : F) ≠ 0)
+    (hg : (Fintype.card (⊤ : Subgroup G) : F) ≠ 0)
+    (D : Submodule F V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let τ := quotientModuleAction ρ D hD
+    let A := linear_fixed_submodule Y τ
+    let U := (linear_fixed_submodule ⊤ τ).comap A.subtype
+    let R := linear_fixed_submodule Y ρ ⊓ (subgroup_average ⊤ ρ).ker
+    Module.finrank F (A ⧸ U) =
+      Module.finrank F R - Module.finrank F ↥(D ⊓ R) := by
+  let τ := quotientModuleAction ρ D hD
+  let A := linear_fixed_submodule Y τ
+  let B := linear_fixed_submodule ⊤ τ
+  let U := B.comap A.subtype
+  let S := linear_fixed_submodule Y ρ
+  let T := linear_fixed_submodule ⊤ ρ
+  let f := subgroup_average (⊤ : Subgroup G) ρ
+  let R := S ⊓ f.ker
+  have hTS : T ≤ S := fun _ h g _ => h g (Subgroup.mem_top g)
+  have hBA : B ≤ A := fun _ h g _ => h g (Subgroup.mem_top g)
+  have hf (v : V) : f (f v) = f v :=
+    subgroup_average_eq_self_of_fixed _ ρ hg _ (subgroup_average_fixed _ ρ v)
+  have hfr : f.range = T := subgroup_average_range ⊤ ρ hg
+  have hfS (v : V) (_ : v ∈ S) : f v ∈ S := hTS (hfr ▸ ⟨v, rfl⟩)
+  have hfD (v : V) (hv : v ∈ D ⊓ S) : f v ∈ D ⊓ S :=
+    ⟨subgroup_average_mem _ ρ D (fun g _ => hD g) hv.1, hfS v hv.2⟩
+  have hs := finrank_preserved_idempotent f hf S hfS
+  have hd := finrank_preserved_idempotent f hf (D ⊓ S) hfD
+  rw [hfr, inf_eq_right.mpr hTS] at hs
+  rw [hfr, inf_assoc, inf_eq_right.mpr hTS, inf_assoc] at hd
+  have hA : Module.finrank F A + Module.finrank F ↥(D ⊓ S) = Module.finrank F S := by
+    rw [← (fixedQuotientEquiv Y ρ hy D hD).finrank_eq, ← finrank_comap_subtype_inf]
+    exact (D.comap S.subtype).finrank_quotient_add_finrank
+  have hB : Module.finrank F B + Module.finrank F ↥(D ⊓ T) = Module.finrank F T := by
+    rw [← (fixedQuotientEquiv ⊤ ρ hg D hD).finrank_eq, ← finrank_comap_subtype_inf]
+    exact (D.comap T.subtype).finrank_quotient_add_finrank
+  have hU : Module.finrank F U = Module.finrank F B :=
+    (finrank_comap_subtype_inf B A).trans (congrArg (fun D : Submodule F (V ⧸ D) => Module.finrank F D)
+      (inf_eq_left.mpr hBA))
+  have hQ := U.finrank_quotient_add_finrank
+  rw [hU] at hQ
+  change Module.finrank F S = Module.finrank F T + Module.finrank F R at hs
+  change Module.finrank F ↥(D ⊓ S) = Module.finrank F ↥(D ⊓ T) + Module.finrank F ↥(D ⊓ R) at hd
+  change Module.finrank F (A ⧸ U) + Module.finrank F B = Module.finrank F A at hQ
+  change Module.finrank F (A ⧸ U) = Module.finrank F R - Module.finrank F ↥(D ⊓ R)
+  omega
+
+/-- Averaging over a subgroup is unchanged by applying one of its
+elements before averaging. -/
+theorem subgroup_average_apply_action {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (J : Subgroup G) [Fintype J]
+    (ρ : G →* V ≃ₗ[F] V) (x : J) (v : V) :
+    subgroup_average J ρ (ρ x.val v) = subgroup_average J ρ v := by
+  classical
+  rw [subgroup_average_apply, subgroup_average_apply]
+  apply congrArg ((Fintype.card J : F)⁻¹ • ·)
+  simp_rw [← LinearEquiv.mul_apply, ← map_mul]
+  exact Equiv.sum_comp (Equiv.mulRight x) (fun y : J => ρ y.val v)
+
+/-- Kernels of the averaging maps grow along subgroup inclusions,
+without requiring normality. -/
+theorem subgroup_average_ker_mono {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (J K : Subgroup G) [Fintype J] [Fintype K]
+    (ρ : G →* V ≃ₗ[F] V) (hJK : J ≤ K)
+    (hj : (Fintype.card J : F) ≠ 0) :
+    (subgroup_average J ρ).ker ≤ (subgroup_average K ρ).ker := by
+  classical
+  intro v hv
+  change subgroup_average J ρ v = 0 at hv
+  change subgroup_average K ρ v = 0
+  have hc : subgroup_average K ρ (subgroup_average J ρ v) = subgroup_average K ρ v := by
+    conv_lhs => rw [subgroup_average_apply J ρ]
+    rw [map_smul, map_sum]
+    have h (x : J) : subgroup_average K ρ (ρ x.val v) = subgroup_average K ρ v :=
+      subgroup_average_apply_action K ρ ⟨x.val, hJK x.property⟩ v
+    simp only [h, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul F,
+      smul_smul, inv_mul_cancel₀ hj, one_smul]
+  rw [hv, map_zero] at hc
+  exact hc.symm
+
+/-- The subspace fixed by a subgroup can be computed inside any
+containing subgroup using the restricted action. -/
+theorem linear_fixed_submodule_restrict {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y J : Subgroup G) (hYJ : Y ≤ J)
+    (ρ : G →* V ≃ₗ[F] V) :
+    linear_fixed_submodule (Y.subgroupOf J) (ρ.comp J.subtype) = linear_fixed_submodule Y ρ := by
+  ext v
+  constructor
+  · intro h y hy
+    exact h ⟨y, hYJ hy⟩ hy
+  · intro h y hy
+    exact h y.val hy
+
+/-- Averaging over the ambient group of a restricted action is the
+original average over that subgroup. -/
+theorem subgroup_average_restrict_top {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (J : Subgroup G) [Fintype J] [Fintype (⊤ : Subgroup J)]
+    (ρ : G →* V ≃ₗ[F] V) :
+    subgroup_average (⊤ : Subgroup J) (ρ.comp J.subtype) = subgroup_average J ρ := by
+  classical
+  ext v
+  rw [subgroup_average_apply, subgroup_average_apply,
+    Fintype.card_congr (Subgroup.topEquiv (G := J)).toEquiv]
+  apply congrArg ((Fintype.card J : F)⁻¹ • ·)
+  exact Equiv.sum_comp (Subgroup.topEquiv (G := J)).toEquiv (fun j : J => ρ j.val v)
+
+set_option maxHeartbeats 1300000 in
+/-- Each multiplicity is a prime power whose exponent is the dimension
+of the projection-dependent subspace lost in the kernel intersection. -/
+theorem splitCoordinateMultiplicity_eq_pow {G V : Type*} [Group G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z : SplitIntervalCoordinates Y ρ L) [Fintype z.val.1]
+    (hy : (Fintype.card Y : ZMod p) ≠ 0) (hj : (Fintype.card z.val.1 : ZMod p) ≠ 0) :
+    let R := linear_fixed_submodule Y ρ ⊓ (subgroup_average z.val.1 ρ).ker
+    splitCoordinateMultiplicity Y ρ L z =
+      p ^ (Module.finrank (ZMod p) R - Module.finrank (ZMod p) ↥(z.val.2 ⊓ R)) := by
+  let F := ZMod p
+  let J := z.val.1
+  let D := z.val.2
+  let Y' := Y.subgroupOf J
+  let σ := ρ.comp J.subtype
+  let hD (j : J) := z.property.2.2 j.val j.property
+  let τ := quotientModuleAction σ D hD
+  let A := linear_fixed_submodule Y' τ
+  let U := (linear_fixed_submodule ⊤ τ).comap A.subtype
+  let : Fintype Y' := Fintype.ofFinite Y'
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  let : Finite (V ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
+  let : Finite (A ⧸ U) := Finite.of_surjective U.mkQ U.mkQ_surjective
+  let : Fintype (A ⧸ U) := Fintype.ofFinite _
+  have hy' : (Fintype.card Y' : F) ≠ 0 := by
+    rw [Fintype.card_congr (Subgroup.subgroupOfEquivOfLe z.property.1).toEquiv]
+    exact hy
+  have hj' : (Fintype.card (⊤ : Subgroup J) : F) ≠ 0 := by
+    rw [Fintype.card_congr (Subgroup.topEquiv (G := J)).toEquiv]
+    exact hj
+  have h := relative_fixed_quotient_finrank Y' σ hy' hj' D hD
+  dsimp only at h
+  rw [show linear_fixed_submodule Y' σ = linear_fixed_submodule Y ρ from
+    linear_fixed_submodule_restrict Y J z.property.1 ρ, subgroup_average_restrict_top] at h
+  change Nat.card (A ⧸ U) = _
+  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  exact congrArg (p ^ ·) h
+
+/-- The dimension of a subspace modulo its intersection with the
+quotient kernel is the dimension of its image in the quotient. -/
+theorem finrank_map_mkQ_eq_sub_inf {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] [Module.Finite F V] (R D : Submodule F V) :
+    Module.finrank F (R.map D.mkQ) = Module.finrank F R - Module.finrank F ↥(D ⊓ R) := by
+  let f := D.mkQ.comp R.subtype
+  have hr : f.range = R.map D.mkQ := by
+    rw [LinearMap.range_comp, Submodule.range_subtype]
+  have hk : f.ker = D.comap R.subtype := by
+    rw [LinearMap.ker_comp, Submodule.ker_mkQ]
+  have h := LinearMap.finrank_range_add_finrank_ker f
+  rw [hr, hk, finrank_comap_subtype_inf] at h
+  omega
+
+/-- The multiplicity exponent is the dimension of the image of the
+relative moving subspace in the kernel quotient. -/
+theorem splitCoordinateMultiplicity_eq_pow_image {G V : Type*} [Group G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z : SplitIntervalCoordinates Y ρ L) [Fintype z.val.1]
+    (hy : (Fintype.card Y : ZMod p) ≠ 0) (hj : (Fintype.card z.val.1 : ZMod p) ≠ 0) :
+    let R := linear_fixed_submodule Y ρ ⊓ (subgroup_average z.val.1 ρ).ker
+    splitCoordinateMultiplicity Y ρ L z = p ^ Module.finrank (ZMod p) (R.map z.val.2.mkQ) := by
+  dsimp only
+  rw [splitCoordinateMultiplicity_eq_pow Y ρ L z hy hj, finrank_map_mkQ_eq_sub_inf]
+
+/-- At fixed kernel intersection, enlarging the projection increases
+multiplicity. -/
+theorem splitCoordinateMultiplicity_mono_projection {G V : Type*} [Group G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z₁ z₂ : SplitIntervalCoordinates Y ρ L) [Fintype z₁.val.1] [Fintype z₂.val.1]
+    (hy : (Fintype.card Y : ZMod p) ≠ 0) (h₁ : (Fintype.card z₁.val.1 : ZMod p) ≠ 0)
+    (h₂ : (Fintype.card z₂.val.1 : ZMod p) ≠ 0)
+    (hJ : z₁.val.1 ≤ z₂.val.1) (hD : z₁.val.2 = z₂.val.2) :
+    splitCoordinateMultiplicity Y ρ L z₁ ≤ splitCoordinateMultiplicity Y ρ L z₂ := by
+  let A := linear_fixed_submodule Y ρ
+  let R₁ := A ⊓ (subgroup_average z₁.val.1 ρ).ker
+  let R₂ := A ⊓ (subgroup_average z₂.val.1 ρ).ker
+  have hr : R₁ ≤ R₂ := inf_le_inf_left A (subgroup_average_ker_mono _ _ ρ hJ h₁)
+  have h := Submodule.finrank_mono (Submodule.map_mono (f := z₁.val.2.mkQ) hr)
+  have h' : Module.finrank (ZMod p) (R₁.map z₁.val.2.mkQ) ≤
+      Module.finrank (ZMod p) (R₂.map z₂.val.2.mkQ) :=
+    h.trans_eq (congrArg (fun D : Submodule (ZMod p) V => Module.finrank (ZMod p) (R₂.map D.mkQ)) hD)
+  rw [splitCoordinateMultiplicity_eq_pow_image Y ρ L z₁ hy h₁,
+    splitCoordinateMultiplicity_eq_pow_image Y ρ L z₂ hy h₂]
+  exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos h'
+
+/-- At fixed projection, enlarging the kernel intersection decreases
+multiplicity. -/
+theorem splitCoordinateMultiplicity_antitone_intersection {G V : Type*} [Group G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z₁ z₂ : SplitIntervalCoordinates Y ρ L)
+    (hJ : z₁.val.1 = z₂.val.1) [Fintype z₁.val.1]
+    (hy : (Fintype.card Y : ZMod p) ≠ 0) (hj : (Fintype.card z₁.val.1 : ZMod p) ≠ 0)
+    (hD : z₁.val.2 ≤ z₂.val.2) :
+    splitCoordinateMultiplicity Y ρ L z₂ ≤ splitCoordinateMultiplicity Y ρ L z₁ := by
+  obtain ⟨⟨J₁, D₁⟩, hz₁⟩ := z₁
+  obtain ⟨⟨J₂, D₂⟩, hz₂⟩ := z₂
+  change J₁ = J₂ at hJ
+  subst J₂
+  rw [splitCoordinateMultiplicity_eq_pow Y ρ L ⟨(J₁, D₁), hz₁⟩ hy hj,
+    splitCoordinateMultiplicity_eq_pow Y ρ L ⟨(J₁, D₂), hz₂⟩ hy hj]
+  apply Nat.pow_le_pow_right (Fact.out : p.Prime).pos
+  exact Nat.sub_le_sub_left (Submodule.finrank_mono (inf_le_inf_right _ hD)) _
+
+set_option maxHeartbeats 1200000 in
+/-- If each coordinate fiber has cardinality one, its unique element
+is the split subgroup on the specified coordinates. -/
+theorem split_interval_sections_of_multiplicity_one {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hi : ∀ J : Subgroup G, Y ≤ J → (Y.relIndex J : ZMod p) ≠ 0)
+    (hmult : ∀ z, splitCoordinateMultiplicity Y ρ L z = 1) :
+    ∀ K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G),
+      splitCoordinateSubgroup Y ρ L hL ≤ K →
+      ∀ g ∈ K.map SemidirectProduct.rightHom, SemidirectProduct.inr g ∈ K := by
+  intro K hK
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let S := {K : Subgroup E // B ≤ K}
+  let x : S := ⟨K, hK⟩
+  let z := splitIntervalCoordinates Y ρ L hL x
+  let J := z.val.1
+  let D := z.val.2
+  let C := splitCoordinateSubgroup J ρ D z.property.2.2
+  have hBC : B ≤ C := fun _ h => ⟨z.property.2.1 h.1, z.property.1 h.2⟩
+  have hC : splitIntervalCoordinates Y ρ L hL (⟨C, hBC⟩ : S) = z := by
+    apply Subtype.ext
+    apply Prod.ext
+    · exact splitCoordinateSubgroup_map_right J ρ D z.property.2.2
+    · exact splitCoordinateSubgroup_kernelIntersection J ρ D z.property.2.2
+  have hcard : Nat.card {K : S // splitIntervalCoordinates Y ρ L hL K = z} = 1 :=
+    (card_splitIntervalCoordinates_fiber Y ρ L hL z (hi J z.property.1)).trans (hmult z)
+  have he := (Nat.card_eq_one_iff_unique.mp hcard).1.elim
+    (⟨x, rfl⟩ : {K : S // splitIntervalCoordinates Y ρ L hL K = z}) ⟨⟨C, hBC⟩, hC⟩
+  have he' : K = C := congrArg (fun t : {K : S // splitIntervalCoordinates Y ρ L hL K = z} => t.val.val) he
+  intro g hg
+  rw [he']
+  exact ⟨D.zero_mem, hg⟩
+
+set_option maxHeartbeats 1300000 in
+/-- If the entire relative moving space lies in the bottom intersection,
+each overgroup contains the section on its projection. The bottom
+projection need not be normal. -/
+theorem split_interval_sections_of_relative_moving_le_bottom {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hc : ¬ p ∣ Nat.card G)
+    (hR : linear_fixed_submodule Y ρ ⊓ (subgroup_average (⊤ : Subgroup G) ρ).ker ≤ L) :
+    ∀ K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G),
+      splitCoordinateSubgroup Y ρ L hL ≤ K →
+      ∀ g ∈ K.map SemidirectProduct.rightHom, SemidirectProduct.inr g ∈ K := by
+  refine split_interval_sections_of_multiplicity_one Y ρ L hL ?_ ?_
+  · intro J _ he
+    have hd := (ZMod.natCast_eq_zero_iff _ _).mp he
+    exact hc (hd.trans ((Subgroup.relIndex_dvd_card (H := Y) (K := J)).trans J.card_subgroup_dvd_card))
+  · intro z
+    let J := z.val.1
+    let D := z.val.2
+    let : Fintype J := Fintype.ofFinite J
+    have hn (T : Subgroup G) [Fintype T] : (Fintype.card T : ZMod p) ≠ 0 := by
+      intro ht
+      have hh := (ZMod.natCast_eq_zero_iff _ _).mp ht
+      rw [← Nat.card_eq_fintype_card] at hh
+      exact hc (hh.trans T.card_subgroup_dvd_card)
+    let R := linear_fixed_submodule Y ρ ⊓ (subgroup_average J ρ).ker
+    have hr : R ≤ D :=
+      (inf_le_inf_left _ (subgroup_average_ker_mono J ⊤ ρ le_top (hn J))).trans
+        (hR.trans z.property.2.1)
+    have hm : R.map D.mkQ = ⊥ := by
+      apply le_antisymm _ bot_le
+      rw [Submodule.map_le_iff_le_comap]
+      change R ≤ D.mkQ.ker
+      rwa [Submodule.ker_mkQ]
+    rw [splitCoordinateMultiplicity_eq_pow_image Y ρ L z (hn Y) (hn J)]
+    change p ^ Module.finrank (ZMod p) (R.map D.mkQ) = 1
+    rw [hm, finrank_bot, pow_zero]
+
+/-- An elementary direct product compares with the original split
+interval if the bottom intersection contains all relative moving directions. -/
+theorem split_prime_power_projected_comparison_of_relative_moving_le_bottom {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Fintype Y] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hi : Y.index = q ^ a) (hc : ¬ p ∣ Nat.card G)
+    (hR : linear_fixed_submodule Y ρ ⊓ (subgroup_average (⊤ : Subgroup G) ρ).ker ≤ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let Q := Multiplicative (Fin a → ZMod q)
+  have hQ : Nat.card Q = Y.index := by
+    change Nat.card (Fin a → ZMod q) = Y.index
+    rw [hi, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+  obtain ⟨e, he⟩ := prime_power_interval_rank_embedding Y hi
+  exact split_interval_embedding_of_sections Y ρ L hL hQ e he
+    (split_interval_sections_of_relative_moving_le_bottom Y ρ L hL hc hR)
+
+/-- The relative moving subspace condition transfers through the
+canonical Sylow restriction to the original extension. -/
+theorem coprime_prime_power_comparison_of_relative_moving_le_bottom {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q) (P : Sylow q G)
+    [Fintype (⊤ : Subgroup (P : Subgroup G))]
+    (hR :
+      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+      linear_fixed_submodule Y ρ ⊓ (subgroup_average (⊤ : Subgroup (P : Subgroup G)) ρ).ker ≤ L) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  let : Fintype Y := Fintype.ofFinite Y
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  have hp : p.Prime := Fact.out
+  have hcp : ¬ p ∣ Nat.card (P : Subgroup G) := by
+    obtain ⟨b, hb⟩ := P.isPGroup'.exists_card_eq
+    rw [hb]
+    exact fun hd => (hp.coprime_iff_not_dvd.mp hc) (hp.dvd_of_dvd_pow hd)
+  obtain ⟨hL, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨hcard, f, hf⟩ := split_prime_power_projected_comparison_of_relative_moving_le_bottom
+    Y ρ L hL hy hcp hR
+  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
+    hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
 end LeftToSolve.MO242299
