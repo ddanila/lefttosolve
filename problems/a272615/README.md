@@ -251,11 +251,27 @@ lake env lean -j 1 -M 7000 --root="$src" -o "$build/Gaps.olean" "$src/Gaps.lean"
 LEAN_PATH="$build" lake env lean -j 1 -M 7000 "$src/SmallPass.lean"
 ~~~
 
-The proof still needs the explicit Matveev theorem in Lean, the
-first-pass reductions to $a+1<700$, and the connection from the
-original digit condition to the five-term equation. A recent Lean formalization of a different bound for logarithmic forms gives
-non-effective constants, which cannot supply the specific
-numerical cutoff here.
+[Ternary.lean](Ternary.lean) checks the block sums for the original
+ternary digit predicate and derives the real gap equation from a
+positive difference of powers of two. Its
+`root_of_gap_equation_bound` theorem proves the exact upstream
+catalogue claim from the single remaining hypothesis that the gap
+equation forces $a+1<700$.
+
+For the root check, also set `statement_dir` to the directory
+containing the compiled `OMAStatements.S_oeis_a272615` module
+from the exact upstream statement.
+
+~~~sh
+LEAN_PATH="$statement_dir:$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/Bounded.olean" "$src/Bounded.lean"
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/SmallPass.olean" "$src/SmallPass.lean"
+LEAN_PATH="$statement_dir:$build" lake env lean -j 1 -M 7000 "$src/Ternary.lean"
+~~~
+
+The coarse hypothesis still needs the explicit Matveev theorem
+and first-pass reductions in Lean. A recent Lean formalization
+of a different bound for logarithmic forms gives non-effective
+constants, which cannot supply the specific numerical cutoff here.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)
 
 The earlier H1 proof [on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/1b65106d8674eea8c89f7599e1e6d338d1bd09a4/proofs/oeis-a272615.R1.H1.lean)
