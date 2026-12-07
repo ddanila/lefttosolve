@@ -1,4 +1,5 @@
 import AbelianLayerComparison
+import Mathlib.GroupTheory.IndexNormal
 
 namespace LeftToSolve.MO242299
 
@@ -1729,5 +1730,33 @@ theorem prime_quotient_split_interval_embedding {G : Type*} {V : Type v}
     splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right, hproj]
   rw [hbot, finrank_bot, Nat.sub_zero, Subgroup.map_bot, Subgroup.relIndex_bot_left] at hc
   rw [← hdim, Nat.add_sub_cancel, ← hc]
+
+/-- A prime-index bottom in a finite prime-power group is normal. -/
+theorem normal_of_pgroup_index_prime {G : Type*} [Group G] [Finite G]
+    {q : ℕ} [Fact q.Prime] (hG : IsPGroup q G) (Y : Subgroup G) (hy : Y.index = q) :
+    Y.Normal := by
+  have hq : q.Prime := Fact.out
+  obtain ⟨n, hn⟩ := hG.exists_card_eq
+  have hn0 : n ≠ 0 := by
+    intro he
+    have h := Y.index_dvd_card
+    rw [hy, hn, he, pow_zero] at h
+    exact hq.ne_one (Nat.dvd_one.mp h)
+  apply Subgroup.normal_of_index_eq_minFac_card
+  rw [hy, hn, hq.pow_minFac hn0]
+
+/-- Every subgroup of a coprime prime-power group has invertible order
+in the coefficient field. -/
+theorem pgroup_subgroup_card_cast_ne_zero {G : Type*} [Group G] [Finite G]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hG : IsPGroup q G)
+    (hc : p.Coprime q) (Y : Subgroup G) [Fintype Y] :
+    (Fintype.card Y : ZMod p) ≠ 0 := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨n, hn⟩ := (hG.to_subgroup Y).exists_card_eq
+  intro h
+  have he : ((q ^ n : ℕ) : ZMod p) = 0 := by
+    rw [← hn, Nat.card_eq_fintype_card]
+    exact h
+  exact (hp.coprime_iff_not_dvd.mp hc) (hp.dvd_of_dvd_pow ((ZMod.natCast_eq_zero_iff _ _).mp he))
 
 end LeftToSolve.MO242299
