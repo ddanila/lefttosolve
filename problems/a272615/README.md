@@ -228,6 +228,13 @@ midpoint and checks both adjacent bounds in the kernel. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
 from the pinned Mathlib checkout.
 
+[Gaps.lean](Gaps.lean) checks the correction algebra. For any choice
+of absorbed terms, it derives positivity of the correction ratio
+and the partial ratio error bound of $9e^{-G}$ from the full
+equation and the omitted-gap inequalities. It also checks that
+unequal omitted sums imply a nonzero partial form. Check this
+module with the same Lean command and its own file path.
+
 The proof still needs the explicit Matveev theorem in Lean and the
 connection from the original equation through the remaining
 continued-fraction stages to the bound used by Bounded.lean.
