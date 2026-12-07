@@ -121,6 +121,10 @@ Recovered the landed Lean proof for the rational absolute-convergence leaf from 
 
 The complete platform import chains for this leaf and the earlier Hecke coefficient leaf are cached at `.oma/wiki-leads/screen-1700/bSD-inputs/`. All eight blobs match the upstream snapshot. Their exact competition and desk checks still gate proof work. The separate number-field Hasse–Weil proof blob `4b20419ac1` was absent from all 124 local Git repositories inspected.
 
+### Erdős 1052 numerical and algebraic screen at 17:16 UTC
+
+Wiki item 863032 proposes reusing an H3 theorem about even unitary perfect numbers. The target proof path was absent at `856165de02`, and the exact site check returned no pending receipt. The target reduction blob is `72b72efe04`; its bytes and the alleged source proof blob `1eccd63ce8` were absent from the local caches. The source reduction's H3 is available, so the proposed proposition has a short independent route if the target matches it. Write an even positive number as n = 2^a m with m odd, and write P for the product of 1 + p^v over the odd prime powers. The hypothesis gives (2^a + 1)P = 2^(a+1)m. Coprimality with 2^(a+1) gives 2^a + 1 dividing m. The same equality and m > 0 give P < 2m. An exhaustive factorization screen through 100,000 found the four qualifying n equal to 6, 60, 90 and 87,360. They all satisfy both conclusions. Verify the exact target bytes and competition before taking the leaf.
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
