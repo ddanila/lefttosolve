@@ -171,6 +171,64 @@ theorem relIndex_eq_kernel_rank_mul_image_card {G Q : Type*} [Group G] [Group Q]
   exact (Subgroup.relIndex_mul_relIndex B (J ⊓ f.ker) J (le_inf hBJ hB) inf_le_left).symm
 
 open Classical in
+/-- Order-preserving comparisons of kernel intersections and projections
+assemble to an interval embedding when each corresponding fiber is large enough. -/
+theorem projection_fiber_embedding {G D Q R : Type*}
+    [Group G] [Group D] [Group Q] [Group R] [Finite G] [Finite D]
+    (f : G →* Q) (g : D →* R) (B : Subgroup G) (hB : B ≤ f.ker)
+    (κ : {L : Subgroup G // B ≤ L ∧ L ≤ f.ker} ↪ {M : Subgroup D // M ≤ g.ker})
+    (η : Subgroup Q ↪ Subgroup R)
+    (hRank : ∀ L, Nat.card (κ L).val = B.relIndex L.val)
+    (hProj : ∀ W, Nat.card (η W) = Nat.card W)
+    (hcard : ∀ L W, Nat.card {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = W} ≤
+      Nat.card {J : Subgroup D // J ⊓ g.ker = (κ L).val ∧ J.map g = η W}) :
+    ∃ e : {J : Subgroup G // B ≤ J} ↪ Subgroup D,
+      ∀ J, Nat.card (e J) = B.relIndex J.val ∧ (e J).map g = η (J.val.map f) := by
+  classical
+  let Ls := {L : Subgroup G // B ≤ L ∧ L ≤ f.ker}
+  let source (L : Ls) (W : Subgroup Q) :=
+    {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = W}
+  let target (L : Ls) (W : Subgroup Q) :=
+    {J : Subgroup D // J ⊓ g.ker = (κ L).val ∧ J.map g = η W}
+  have he (L : Ls) (W : Subgroup Q) : Nonempty (source L W ↪ target L W) := by
+    let : Fintype (source L W) := Fintype.ofFinite _
+    let : Fintype (target L W) := Fintype.ofFinite _
+    apply Function.Embedding.nonempty_of_card_le
+    simpa only [← Nat.card_eq_fintype_card] using hcard L W
+  let emb (L : Ls) (W : Subgroup Q) := Classical.choice (he L W)
+  let d (s : Σ L : Ls, Σ W : Subgroup Q, source L W) : Subgroup D :=
+    (emb s.1 s.2.1 s.2.2).val
+  have hd : Function.Injective d := by
+    rintro ⟨L, W, J⟩ ⟨M, U, K⟩ h
+    change (emb L W J).val = (emb M U K).val at h
+    have hLM : L = M := κ.injective (Subtype.ext
+      ((emb L W J).property.1.symm.trans ((congrArg (· ⊓ g.ker) h).trans (emb M U K).property.1)))
+    have hWU : W = U := η.injective ((emb L W J).property.2.symm.trans
+      ((congrArg (Subgroup.map g) h).trans (emb M U K).property.2))
+    subst M
+    subst U
+    have hJK : J = K := (emb L W).injective (Subtype.ext h)
+    subst K
+    rfl
+  let decode (J : {J : Subgroup G // B ≤ J}) : Σ L : Ls, Σ W : Subgroup Q, source L W :=
+    ⟨⟨J.val ⊓ f.ker, le_inf J.property hB, inf_le_right⟩, J.val.map f, ⟨J.val, rfl, rfl⟩⟩
+  have hdecode : Function.Injective decode := by
+    intro J K he
+    exact Subtype.ext (congrArg (fun s : Σ L : Ls, Σ W : Subgroup Q, source L W => s.2.2.val) he)
+  refine ⟨⟨d ∘ decode, hd.comp hdecode⟩, ?_⟩
+  intro J
+  let L : Ls := (decode J).1
+  let W := (decode J).2.1
+  let T := emb L W (decode J).2.2
+  change Nat.card T.val = B.relIndex J.val ∧ T.val.map g = η (J.val.map f)
+  refine ⟨?_, T.property.2⟩
+  have hsrc := relIndex_eq_kernel_rank_mul_image_card f B J.val hB J.property
+  have htgt := relIndex_eq_kernel_rank_mul_image_card g ⊥ T.val bot_le bot_le
+  rw [Subgroup.relIndex_subgroupOf inf_le_right] at hsrc htgt
+  rw [Subgroup.relIndex_bot_left, Subgroup.relIndex_bot_left, T.property.1, T.property.2, hRank L, hProj W] at htgt
+  exact htgt.trans hsrc.symm
+
+open Classical in
 /-- A rank-preserving comparison on the kernel interval extends over a
 cyclic image when the elementary product realizes the corresponding coset counts. -/
 theorem cyclic_projection_elementary_product_embedding {G A Q : Type*}
@@ -192,60 +250,20 @@ theorem cyclic_projection_elementary_product_embedding {G A Q : Type*}
     rw [Subgroup.relIndex_bot_left, Subgroup.relIndex_bot_left, hRank L, hSize] at ht
     have hpos : 0 < B.relIndex L.val := hRank L ▸ Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (hs.trans ht.symm)
-  let source (L : Ls) (W : Subgroup Q) :=
-    {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = W}
-  let target (L : Ls) (W : Subgroup Q) :=
-    {J : Subgroup (A × Q) // J ⊓ g.ker = (κ L).val ∧ J.map g = W}
-  have hcard (L : Ls) (W : Subgroup Q) : Nat.card (source L W) ≤ Nat.card (target L W) := by
-    by_cases hW : W = ⊥
-    · subst W
-      change Nat.card {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = ⊥} ≤
-        Nat.card {J : Subgroup (A × Q) // J ⊓ g.ker = (κ L).val ∧ J.map g = ⊥}
-      rw [trivial_image_fiber_card f L.val L.property.2,
-        trivial_image_fiber_card g (κ L).val (κ L).property]
-    · obtain ⟨z, rfl⟩ := W.isCyclic_iff_exists_zpowers_eq_top.mp inferInstance
-      have hz : z ≠ 1 := by intro h; exact hW (by simp [h])
-      change Nat.card {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = Subgroup.zpowers z} ≤
-        Nat.card {J : Subgroup (A × Q) // J ⊓ g.ker = (κ L).val ∧ J.map g = Subgroup.zpowers z}
-      rw [elementary_product_cyclic_image_fiber_card hexp z (hq z hz) _ (κ L).property, ← hIndex L]
-      exact cyclic_image_fiber_card_le_relIndex f L.val z
-  have he (L : Ls) (W : Subgroup Q) : Nonempty (source L W ↪ target L W) := by
-    let : Fintype (source L W) := Fintype.ofFinite _
-    let : Fintype (target L W) := Fintype.ofFinite _
-    apply Function.Embedding.nonempty_of_card_le
-    simpa only [← Nat.card_eq_fintype_card] using hcard L W
-  let emb (L : Ls) (W : Subgroup Q) := Classical.choice (he L W)
-  let d (s : Σ L : Ls, Σ W : Subgroup Q, source L W) : Subgroup (A × Q) :=
-    (emb s.1 s.2.1 s.2.2).val
-  have hd : Function.Injective d := by
-    rintro ⟨L, W, J⟩ ⟨M, U, K⟩ h
-    change (emb L W J).val = (emb M U K).val at h
-    have hLM : L = M := κ.injective (Subtype.ext
-      ((emb L W J).property.1.symm.trans ((congrArg (· ⊓ g.ker) h).trans (emb M U K).property.1)))
-    have hWU : W = U := (emb L W J).property.2.symm.trans
-      ((congrArg (Subgroup.map g) h).trans (emb M U K).property.2)
-    subst M
-    subst U
-    have hJK : J = K := (emb L W).injective (Subtype.ext h)
-    subst K
-    rfl
-  let decode (J : {J : Subgroup G // B ≤ J}) : Σ L : Ls, Σ W : Subgroup Q, source L W :=
-    ⟨⟨J.val ⊓ f.ker, le_inf J.property hB, inf_le_right⟩, J.val.map f, ⟨J.val, rfl, rfl⟩⟩
-  have hdecode : Function.Injective decode := by
-    intro J K he
-    exact Subtype.ext (congrArg (fun s : Σ L : Ls, Σ W : Subgroup Q, source L W => s.2.2.val) he)
-  refine ⟨⟨d ∘ decode, hd.comp hdecode⟩, ?_⟩
-  intro J
-  let L : Ls := (decode J).1
-  let W := (decode J).2.1
-  let T := emb L W (decode J).2.2
-  change Nat.card T.val = B.relIndex J.val ∧ T.val.map g = J.val.map f
-  refine ⟨?_, T.property.2⟩
-  have hsrc := relIndex_eq_kernel_rank_mul_image_card f B J.val hB J.property
-  have htgt := relIndex_eq_kernel_rank_mul_image_card g ⊥ T.val bot_le bot_le
-  rw [Subgroup.relIndex_subgroupOf inf_le_right] at hsrc htgt
-  rw [Subgroup.relIndex_bot_left, Subgroup.relIndex_bot_left, T.property.1, T.property.2, hRank L] at htgt
-  exact htgt.trans hsrc.symm
+  apply projection_fiber_embedding f g B hB κ (Function.Embedding.refl _) hRank (fun _ => rfl)
+  intro L W
+  by_cases hW : W = ⊥
+  · subst W
+    change Nat.card {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = ⊥} ≤
+      Nat.card {J : Subgroup (A × Q) // J ⊓ g.ker = (κ L).val ∧ J.map g = ⊥}
+    rw [trivial_image_fiber_card f L.val L.property.2,
+      trivial_image_fiber_card g (κ L).val (κ L).property]
+  · obtain ⟨z, rfl⟩ := W.isCyclic_iff_exists_zpowers_eq_top.mp inferInstance
+    have hz : z ≠ 1 := by intro h; exact hW (by simp [h])
+    change Nat.card {J : Subgroup G // J ⊓ f.ker = L.val ∧ J.map f = Subgroup.zpowers z} ≤
+      Nat.card {J : Subgroup (A × Q) // J ⊓ g.ker = (κ L).val ∧ J.map g = Subgroup.zpowers z}
+    rw [elementary_product_cyclic_image_fiber_card hexp z (hq z hz) _ (κ L).property, ← hIndex L]
+    exact cyclic_image_fiber_card_le_relIndex f L.val z
 
 open Classical in
 /-- A prime-power interval with a cyclic quotient trivial on its bottom
@@ -326,14 +344,21 @@ theorem prime_power_cyclic_projection_embedding {p : ℕ} [Fact p.Prime]
   rw [Nat.card_prod, hA, he]
 
 open Classical in
-/-- An avoided cyclic layer of a different prime above a prime-power
-interval admits one split comparison group for all relative-rank weights. -/
-theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group G]
-    [Finite E] [Finite G] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
+/-- A rank embedding that detects precisely the active fibers lifts through
+a coprime prime cyclic extension to the corresponding split model. -/
+theorem lift_coprime_prime_layer_of_action_embedding {E G D : Type} [Group E] [Group G] [Group D]
+    [Finite E] [Finite G] [Finite D] {q : ℕ} [Fact q.Prime]
     (S : GroupExtension (Multiplicative (ZMod q)) E G) (B : Subgroup E)
     [Fintype {K : Subgroup E // B ≤ K}]
-    (hd : Disjoint B S.rightHom.ker) {a : ℕ} (hi : (B.map S.rightHom).index = p ^ a) :
-    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)), Nat.card Δ = B.index ∧
+    (hd : Disjoint B S.rightHom.ker) (hcop : ¬ q ∣ (B.map S.rightHom).index)
+    (ψ : D →* MulAut (Multiplicative (ZMod q)))
+    (e : {J : Subgroup G // B.map S.rightHom ≤ J} ↪ Subgroup D)
+    (hsize : Nat.card D = (B.map S.rightHom).index)
+    (hrank : ∀ J, Nat.card (e J) = (B.map S.rightHom).relIndex J.val)
+    (hact : ∀ J, ((∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+      ∃ x ∈ J.val, quotientConjAction S x ≠ 1) ↔ ∃ y ∈ e J, ψ y ≠ 1) :
+    let Δ := Multiplicative (ZMod q) ⋊[ψ] D
+    ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = B.index ∧
       ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
         ∑ K : Subgroup Δ, w (Nat.card K) := by
   classical
@@ -341,25 +366,6 @@ theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group 
   let : Fintype {J : Subgroup G // H ≤ J} := Fintype.ofFinite _
   let φ := quotientConjAction S
   let active := ∀ b ∈ H, φ b = 1
-  let ρ := if active then linearizeZModAction q φ else 1
-  let Q := ρ.range
-  let : Finite Q := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
-  let : IsCyclic Q := prime_scalar_image_isCyclic ρ
-  let : CommGroup Q := IsCyclic.commGroup
-  have hH : H ≤ ρ.rangeRestrict.ker := by
-    intro b hb
-    apply Subtype.ext
-    change ρ b = 1
-    by_cases h : active
-    · simpa only [ρ, if_pos h] using (linearizeZModAction_eq_one φ b).mpr (h b hb)
-    · rw [show ρ = 1 from if_neg h]
-      rfl
-  obtain ⟨c, hsize, e, he⟩ :=
-    prime_power_cyclic_projection_embedding ρ.rangeRestrict ρ.rangeRestrict_surjective H hH hi
-  let D := Multiplicative (Fin c → ZMod p) × Q
-  let π := MonoidHom.snd (Multiplicative (Fin c → ZMod p)) Q
-  let τ := ρ.range.subtype.comp π
-  let ψ := linearActionMulAut τ
   let Δ := Multiplicative (ZMod q) ⋊[ψ] D
   let R := SemidirectProduct.toGroupExtension ψ
   let s := SemidirectProduct.inr_splitting ψ
@@ -368,15 +374,6 @@ theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group 
   let : Fintype {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} := Fintype.ofFinite _
   let : Fintype {J : Subgroup D // (⊥ : Subgroup Δ).map R.rightHom ≤ J} := Fintype.ofFinite _
   let : Fintype (Subgroup D) := Fintype.ofFinite _
-  have hcop : ¬ q ∣ H.index := by
-    rw [hi]
-    intro h
-    rcases (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp h with ⟨k, _, hk⟩
-    cases k with
-    | zero => exact (Fact.out : q.Prime).ne_one (by simpa using hk)
-    | succ k =>
-      have hpdiv : p ∣ q := by rw [hk, pow_succ]; exact dvd_mul_left _ _
-      exact hpq (((Nat.dvd_prime (Fact.out : q.Prime)).mp hpdiv).resolve_left (Fact.out : p.Prime).ne_one)
   have hsrc (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod q) ≠ 0 := by
     intro h
     exact hcop (((CharP.cast_eq_zero_iff (ZMod q) q _).mp h).trans
@@ -389,37 +386,13 @@ theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group 
       (Subgroup.card_subgroup_dvd_card J)))
   have hmatch (J : {J : Subgroup G // H ≤ J}) :
       (active ∧ ∃ x ∈ J.val, φ x ≠ 1) ↔ ∃ y ∈ e J, quotientConjAction R y ≠ 1 := by
-    have hlinear (y : D) : quotientConjAction R y = 1 ↔ τ y = 1 := by
-      change quotientConjAction (SemidirectProduct.toGroupExtension ψ) y = 1 ↔ τ y = 1
-      rw [semidirect_quotientConjAction]
-      change linearActionMulAut τ y = 1 ↔ τ y = 1
-      constructor
-      · intro hh
-        ext t
-        exact congrArg Multiplicative.toAdd (DFunLike.congr_fun hh (Multiplicative.ofAdd t))
-      · intro hh
-        ext t
-        change Multiplicative.ofAdd (τ y (Multiplicative.toAdd t)) = t
-        rw [hh]
-        rfl
-    have himage : (e J).map π = J.val.map ρ.rangeRestrict := (he J).2
-    have hρ (x : G) : ρ x ≠ 1 ↔ active ∧ φ x ≠ 1 := by
-      by_cases h : active
-      · simp only [h, true_and, ρ, if_pos, ne_eq, linearizeZModAction_eq_one]
-      · simp [ρ, h]
-    constructor
-    · rintro ⟨h, x, hx, hxne⟩
-      obtain ⟨y, hy, hey⟩ := Subgroup.mem_map.mp (himage.symm ▸ Subgroup.mem_map_of_mem ρ.rangeRestrict hx)
-      refine ⟨y, hy, fun hh => (hρ x).mpr ⟨h, hxne⟩ ?_⟩
-      exact (congrArg Subtype.val hey).symm.trans ((hlinear y).mp hh)
-    · rintro ⟨y, hy, hne⟩
-      obtain ⟨x, hx, hex⟩ := Subgroup.mem_map.mp (himage ▸ Subgroup.mem_map_of_mem π hy)
-      have hr : ρ x ≠ 1 := fun hh => hne ((hlinear y).mpr ((congrArg Subtype.val hex).symm.trans hh))
-      exact ⟨(hρ x).mp hr |>.1, x, hx, (hρ x).mp hr |>.2⟩
+    change _ ↔ ∃ y ∈ e J, quotientConjAction (SemidirectProduct.toGroupExtension ψ) y ≠ 1
+    rw [semidirect_quotientConjAction]
+    exact hact J
   have hsizeΔ : Nat.card Δ = B.index := by
     rw [extension_disjoint_bottom_index S B hd, Nat.card_congr SemidirectProduct.equivProd,
       Nat.card_prod, hsize, mul_comm]
-  refine ⟨Δ, inferInstance, iΔ, hsizeΔ, ?_⟩
+  refine ⟨iΔ, hsizeΔ, ?_⟩
   intro w
   let weight (J : Subgroup D) :=
     w (q * Nat.card J) + (if ∃ j ∈ J, quotientConjAction R j ≠ 1 then q else 1) * w (Nat.card J)
@@ -430,7 +403,7 @@ theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group 
   have hw (J : {J : Subgroup G // H ≤ J}) :
       weight (e J) = w (q * H.relIndex J.val) +
         (if active ∧ ∃ j ∈ J.val, φ j ≠ 1 then q else 1) * w (H.relIndex J.val) := by
-    have hr : Nat.card (e J : Subgroup D) = H.relIndex J.val := (he J).1
+    have hr : Nat.card (e J : Subgroup D) = H.relIndex J.val := hrank J
     unfold weight
     rw [hr]
     by_cases h : active ∧ ∃ j ∈ J.val, φ j ≠ 1
@@ -452,5 +425,112 @@ theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group 
     simpa only [Function.comp_apply, hvΔ, hvD, Subgroup.map_bot, Subgroup.relIndex_bot_left,
       Subgroup.mem_bot, forall_eq, map_one, true_and, weight] using hExact
   exact (hU.trans hm).trans_eq hCount.symm
+
+/-- A subgroup acts nontrivially exactly when its image is nontrivial. -/
+theorem subgroup_map_ne_bot_iff_exists {G Q : Type*} [Group G] [Group Q]
+    (f : G →* Q) (J : Subgroup G) :
+    J.map f ≠ ⊥ ↔ ∃ x ∈ J, f x ≠ 1 := by
+  rw [ne_eq, Subgroup.map_eq_bot_iff, SetLike.le_def]
+  push Not
+  rfl
+
+open Classical in
+/-- The active part of a prime scalar action over a prime-power interval
+is represented by a cyclic projection and a rank embedding. -/
+theorem exists_prime_power_scalar_projection {E G : Type} [Group E] [Group G]
+    [Finite G] {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (S : GroupExtension (Multiplicative (ZMod q)) E G) (B : Subgroup E)
+    {a : ℕ} (hi : (B.map S.rightHom).index = p ^ a) :
+    ∃ (Q : Type) (_ : CommGroup Q) (_ : Finite Q) (_ : IsCyclic Q) (b c : ℕ)
+      (ι : Q →* MulAut (Multiplicative (ZMod q))),
+      Function.Injective ι ∧ Nat.card Q = p ^ b ∧
+        Nat.card (Multiplicative (Fin c → ZMod p) × Q) = (B.map S.rightHom).index ∧
+        ∃ e : {J : Subgroup G // B.map S.rightHom ≤ J} ↪
+            Subgroup (Multiplicative (Fin c → ZMod p) × Q),
+          ∀ J, Nat.card (e J) = (B.map S.rightHom).relIndex J.val ∧
+            ((e J).map (MonoidHom.snd _ _) ≠ ⊥ ↔
+              (∀ x ∈ B.map S.rightHom, quotientConjAction S x = 1) ∧
+                ∃ x ∈ J.val, quotientConjAction S x ≠ 1) := by
+  classical
+  let H := B.map S.rightHom
+  let φ := quotientConjAction S
+  let active := ∀ b ∈ H, φ b = 1
+  let ρ := if active then linearizeZModAction q φ else 1
+  let Q := ρ.range
+  let : Finite Q := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  let : IsCyclic Q := prime_scalar_image_isCyclic ρ
+  let : CommGroup Q := IsCyclic.commGroup
+  have hH : H ≤ ρ.rangeRestrict.ker := by
+    intro b hb
+    apply Subtype.ext
+    change ρ b = 1
+    by_cases h : active
+    · simpa only [ρ, if_pos h] using (linearizeZModAction_eq_one φ b).mpr (h b hb)
+    · rw [show ρ = 1 from if_neg h]
+      rfl
+  obtain ⟨c, hsize, e, he⟩ :=
+    prime_power_cyclic_projection_embedding ρ.rangeRestrict ρ.rangeRestrict_surjective H hH hi
+  let ι := linearActionMulAut (ρ.range.subtype)
+  have hι : Function.Injective ι := by
+    intro x y he
+    apply Subtype.ext
+    apply LinearEquiv.ext
+    intro v
+    exact congrArg Multiplicative.toAdd (DFunLike.congr_fun he (Multiplicative.ofAdd v))
+  have hiQ : ρ.rangeRestrict.ker.index = Nat.card Q := by
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr ρ.rangeRestrict_surjective, Subgroup.card_top]
+  have hdiv := Subgroup.index_dvd_of_le hH
+  rw [hiQ, hi] at hdiv
+  obtain ⟨b, _, hb⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdiv
+  refine ⟨Q, inferInstance, inferInstance, inferInstance, b, c, ι, hι, hb, hsize, e, ?_⟩
+  intro J
+  refine ⟨(he J).1, ?_⟩
+  rw [(he J).2, subgroup_map_ne_bot_iff_exists]
+  have hx (x : G) : ρ.rangeRestrict x ≠ 1 ↔ active ∧ φ x ≠ 1 := by
+    have hh : ρ.rangeRestrict x = 1 ↔ ρ x = 1 :=
+      ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
+    rw [ne_eq, hh]
+    by_cases h : active
+    · simp only [h, true_and, ρ, if_pos, ne_eq, linearizeZModAction_eq_one]
+    · simp [ρ, h]
+  constructor
+  · rintro ⟨x, hxJ, hne⟩
+    exact ⟨(hx x).mp hne |>.1, x, hxJ, (hx x).mp hne |>.2⟩
+  · rintro ⟨h, x, hxJ, hne⟩
+    exact ⟨x, hxJ, (hx x).mpr ⟨h, hne⟩⟩
+
+open Classical in
+/-- An avoided cyclic layer of a different prime above a prime-power
+interval admits one split comparison group for all relative-rank weights. -/
+theorem lift_coprime_prime_layer_over_prime_power {E G : Type} [Group E] [Group G]
+    [Finite E] [Finite G] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
+    (S : GroupExtension (Multiplicative (ZMod q)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    (hd : Disjoint B S.rightHom.ker) {a : ℕ} (hi : (B.map S.rightHom).index = p ^ a) :
+    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)), Nat.card Δ = B.index ∧
+      ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+        ∑ K : Subgroup Δ, w (Nat.card K) := by
+  classical
+  let H := B.map S.rightHom
+  obtain ⟨Q, _, _, _, _, c, ι, hι, _, hsize, e, he⟩ :=
+    exists_prime_power_scalar_projection S B hi
+  let ψ := ι.comp (MonoidHom.snd (Multiplicative (Fin c → ZMod p)) Q)
+  have hcop : ¬ q ∣ H.index := by
+    rw [hi]
+    intro h
+    rcases (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp h with ⟨k, _, hk⟩
+    cases k with
+    | zero => exact (Fact.out : q.Prime).ne_one (by simpa using hk)
+    | succ k =>
+      have hpdiv : p ∣ q := by rw [hk, pow_succ]; exact dvd_mul_left _ _
+      exact hpq (((Nat.dvd_prime (Fact.out : q.Prime)).mp hpdiv).resolve_left (Fact.out : p.Prime).ne_one)
+  have hmatch (J : {J : Subgroup G // H ≤ J}) :
+      ((∀ b ∈ H, quotientConjAction S b = 1) ∧ ∃ x ∈ J.val, quotientConjAction S x ≠ 1) ↔
+        ∃ y ∈ e J, ψ y ≠ 1 := by
+    rw [← (he J).2, ← subgroup_map_ne_bot_iff_exists, ← Subgroup.map_map]
+    exact not_congr (Subgroup.map_eq_bot_iff_of_injective _ hι).symm
+  obtain ⟨ft, hΔ, hw⟩ := lift_coprime_prime_layer_of_action_embedding S B hd hcop ψ e hsize
+    (fun J => (he J).1) hmatch
+  exact ⟨_, inferInstance, ft, hΔ, hw⟩
 
 end LeftToSolve.MO242299
