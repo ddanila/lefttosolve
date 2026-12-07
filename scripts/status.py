@@ -456,7 +456,8 @@ def parked_actions(text, hours=3):
         newest.setdefault(parts[1], commit)
     actions = []
     for name, commit in sorted(newest.items()):
-        then = subprocess.run(['git', 'show', f'{commit}:PLAN.md'], capture_output=True, text=True, cwd=ROOT).stdout
+        # A commit can record its final result and park the problem together.
+        then = subprocess.run(['git', 'show', f'{commit}^:PLAN.md'], capture_output=True, text=True, cwd=ROOT).stdout
         if f'](problems/{name}/' in section(then, 'Parked'):
             actions.append(f'STOP work on {name}: PLAN.md lists it as parked and it got {counts[name]} commits in the '
                            f'last {hours} hours. Parked means stopped; resuming needs a new idea written in PLAN.md and a '

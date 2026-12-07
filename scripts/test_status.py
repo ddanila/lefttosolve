@@ -79,6 +79,20 @@ class FrontierHistoryTests(unittest.TestCase):
             self.assertEqual(status.frontier_history()[-1], (NOON, 123))
 
 
+class ParkedWorkTests(unittest.TestCase):
+    def test_final_proof_commit_can_park_the_problem(self):
+        parked = '## Parked\n\n| [Test](problems/test/README.md) | Done for now |'
+        recent = '#proof-commit\nproblems/test/Proof.lean\n'
+        for prior, expected in (('## In progress\n', False), (parked, True)):
+            with self.subTest(already_parked=expected), patch.object(
+                    status.subprocess, 'run', side_effect=[
+                        CompletedProcess([], 0, stdout=recent),
+                        CompletedProcess([], 0, stdout=prior),
+                    ]) as run:
+                self.assertEqual(bool(status.parked_actions(parked)), expected)
+                self.assertEqual(run.call_args.args[0], ['git', 'show', 'proof-commit^:PLAN.md'])
+
+
 class OfflineWorkTests(unittest.TestCase):
     def test_reports_readiness_and_missing_cache_without_network(self):
         text = plan("- Offline action: Read the pinned reduction.\n- Offline inputs: `cache.lean`")
