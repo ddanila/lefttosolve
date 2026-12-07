@@ -585,4 +585,73 @@ theorem lift_coprime_layer_to_prime_complement {E G : Type}
   have hswap := @weighted_subgroup_sum_mulEquiv P (A × T) _ _ iP iAT MulEquiv.prodComm w
   exact (hP.trans_eq hswap).trans hΔ
 
+/-- A series of cyclic prime quotients ending in the trivial group. -/
+def HasPrimeCyclicQuotientSeries (G : Type*) [Group G] : ℕ → Prop
+  | 0 => Nat.card G = 1
+  | n + 1 => ∃ (N : Subgroup G) (_ : N.Normal) (r : ℕ),
+      r.Prime ∧ Nat.card N = r ∧ HasPrimeCyclicQuotientSeries (G ⧸ N) n
+
+/-- A cyclic prime series supplies the two-prime tower for any interval of
+index `p^a q`. Layers of other primes must lie in the current bottom. -/
+theorem exists_two_prime_layer_tower_of_series {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    {G : Type*} [Group G] [Finite G] (H : Subgroup G)
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasPrimeCyclicQuotientSeries G n) :
+    ∃ k : ℕ, HasTwoPrimeLayerTower p q k H := by
+  induction n generalizing G a with
+  | zero =>
+    have hcard : Nat.card G = 1 := ht
+    have hIndex := H.index_dvd_card
+    rw [hi, hcard] at hIndex
+    exact (hq.not_dvd_one ((dvd_mul_left q (p ^ a)).trans hIndex)).elim
+  | succ n ih =>
+    by_cases hIdx : H.index = q
+    · exact ⟨0, hIdx⟩
+    obtain ⟨N, hN, r, hr, hcard, hseries⟩ := ht
+    let : N.Normal := hN
+    let f := QuotientGroup.mk' N
+    let L := H.map f
+    by_cases hNH : N ≤ H
+    · have hk : f.ker ≤ H := (QuotientGroup.ker_mk' N).symm ▸ hNH
+      have hInd : L.index = p ^ a * q := (H.index_map_eq (QuotientGroup.mk'_surjective N) hk).trans hi
+      obtain ⟨k, hk⟩ := ih L hInd hseries
+      exact ⟨k + 1, N, hN, Or.inl ⟨Or.inl hNH, hk⟩⟩
+    · let S := primeCyclicQuotientExtension N hr hcard
+      have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
+        disjoint_avoided_prime_kernel H N hr hcard hNH
+      have hInd := extension_disjoint_bottom_index S H hd
+      change H.index = L.index * Nat.card (ZMod r) at hInd
+      let : Fact r.Prime := ⟨hr⟩
+      rw [hi, Nat.card_eq_fintype_card, ZMod.card] at hInd
+      have hdiv : r ∣ p ^ a * q := hInd.symm ▸ dvd_mul_left _ _
+      rcases hr.dvd_mul.mp hdiv with hP | hQ
+      · have hrp := ((Nat.dvd_prime hp).mp (hr.dvd_of_dvd_pow hP)).resolve_left hr.ne_one
+        rw [hrp] at hInd
+        cases a with
+        | zero => exact (hIdx (hi.trans (by simp))).elim
+        | succ a =>
+          have hL : L.index = p ^ a * q := by
+            apply Nat.eq_of_mul_eq_mul_right hp.pos
+            simpa [pow_succ, mul_assoc, mul_comm, mul_left_comm] using hInd.symm
+          obtain ⟨k, hk⟩ := ih L hL hseries
+          exact ⟨k + 1, N, hN, Or.inl ⟨Or.inr (hcard.trans hrp), hk⟩⟩
+      · have hrq := ((Nat.dvd_prime hq).mp hQ).resolve_left hr.ne_one
+        exact ⟨1, N, hN, Or.inr ⟨hcard.trans hrq, hNH⟩⟩
+
+/-- A prime-cyclic series supplies the subgroup comparison at index
+`p^a q` when the prime `q` cannot act on a line of order `p`. -/
+theorem two_prime_interval_comparison_of_series {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (hq : ¬ q ∣ p - 1) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) {a : ℕ} (hi : H.index = p ^ a * q)
+    (n : ℕ) (ht : HasPrimeCyclicQuotientSeries G n) :
+    ∃ (Δ : Type) (_ : Group Δ), Nat.card Δ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Δ) := by
+  classical
+  let : Fintype {K : Subgroup G // H ≤ K} := Fintype.ofFinite _
+  obtain ⟨k, hk⟩ := exists_two_prime_layer_tower_of_series Fact.out Fact.out H hi n ht
+  obtain ⟨V, _, _, _, ψ, _, hs, hw⟩ := two_prime_tower_coprime_by_elementary hpq hq H hi k hk
+  let Δ := Multiplicative (ZMod q) ⋊[ψ] Multiplicative V
+  refine ⟨Δ, inferInstance, hs, ?_⟩
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
+    Nat.card_eq_fintype_card, Nat.cast_id] using hw (fun _ => 1)
+
 end LeftToSolve.MO242299
