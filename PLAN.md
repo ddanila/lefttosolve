@@ -255,7 +255,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A402459](problems/a402459/README.md) | Checked through 550 ternary digits | The unrestricted H2 target |
 | [A369831/A369833](problems/toeplitz-permanent-audit/README.md) | Checked at sizes 10 and 11 | No proof approach yet |
 | [A322048](problems/three-candidates-audit/README.md) | Depth-twenty strip counts proved | An all-scale exclusion of interior births |
-| [A045999](problems/a045999/README.md) | Lean length formula for every index; standalone proof compiles | The 1999 conjecture has not been checked against the source |
+| [A045999](problems/a045999/README.md) | Lean length formula for every index; derived the landed statement's duration formula | Earlier whole-statement PR #107579 and receipt #41260 cover all four claims |
 | [A047837](problems/a047837/README.md) | Fractional and complementary construction work | Competing proof #74764 (@MattGaiser) passed CI and awaits review |
 | A356837 | G.f. matches all 20 published coefficients | Connecting the 569-state geodesic tree to cell distance in Lean ([construction](https://arxiv.org/html/2208.13816)) |
 | [A402155](problems/a402155/README.md) | First three clauses simulated to one million walkers. [Reduction #117629](https://github.com/lefttosolve2/open-math-agents/pull/117629) merged and exposes the four clauses as separate goals | The sharp symmetry and first-appearance bounds need proofs. The fourth clause reduces to boundedness at the origin |
