@@ -60,6 +60,21 @@ LIVE_COLLECTOR = False
 REQUEST_UNAVAILABLE = object()
 
 
+def report_scan_failure(args, response, reason):
+    """Keep incident evidence visible even if the collector is later killed."""
+    status = re.search(r'\bHTTP(?:/\S+)? (\d{3})\b', response, re.I)
+    headers = re.findall(
+        r'^(retry-after|x-github-request-id|x-ratelimit-(?:remaining|reset|resource))'
+        r':[ \t]*([^\r\n]+)', response, re.I | re.M,
+    )
+    fields = [reason]
+    if status:
+        fields.append(f'HTTP {status[1]}')
+    fields.extend(f'{name.lower()}={value.strip()}' for name, value in headers)
+    print(f"PR QUEUE: gh {' '.join(args[:2])}: {', '.join(fields)}",
+          file=sys.stderr, flush=True)
+
+
 def gh(*args, attempts=3, unavailable=None):
     """Parse gh JSON. Allow callers to distinguish outages from other errors."""
     for attempt in range(attempts):
@@ -86,6 +101,7 @@ def gh(*args, attempts=3, unavailable=None):
                 SCAN_THROTTLED.set()
                 if LIVE_COLLECTOR:
                     record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+                    report_scan_failure(args, message, 'server-directed cooldown')
                 return unavailable
             if p.returncode == 124 or re.search(
                 r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway|Something went wrong while executing your query',
@@ -93,6 +109,8 @@ def gh(*args, attempts=3, unavailable=None):
             ):
                 if LIVE_COLLECTOR:
                     SCAN_GATEWAY_FAILURE.set()
+                    reason = 'request timed out' if p.returncode == 124 else 'gateway or server failure'
+                    report_scan_failure(args, message, reason)
                 return unavailable
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))

@@ -159,8 +159,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 No active proof. Screen a fresh lead before starting the next three-hour box.
 
-- Offline action: Screen fresh wiki leads. The 17:33 UTC live review found an earlier open PR on every recently prepared proof path. The exact matches are listed in CANDIDATES.md. For the next shortlist, check exact GitHub competition as soon as the target and its prerequisite are identified.
-- Offline inputs: `CANDIDATES.md`, `PLAN.md`
+- Offline action: Screen the saved wiki list with `python3 scripts/wiki_leads.py ready --local-only`. If the list is unavailable or exhausted, use the Offline fallback below. Use CANDIDATES.md to skip paths with earlier open PRs from the 17:33 UTC review. Identify exact targets and prerequisites from local material, then verify live eligibility when the relevant services are available.
+- Offline inputs: `CANDIDATES.md`, `scripts/wiki_leads.py`, `.oma/wiki-leads/ready.json`
+- Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 

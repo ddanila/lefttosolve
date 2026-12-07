@@ -230,15 +230,23 @@ class QueueScan(unittest.TestCase):
     def test_gateway_failure_stops_broad_scan_without_sharing_throttle(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            gateway = CompletedProcess([], 1, '', 'gh: Bad Gateway (HTTP 502)')
+            gateway = CompletedProcess([], 1, '', 'gh: Bad Gateway (HTTP 502)\n'
+                                       'X-GitHub-Request-Id: ABCD\n'
+                                       'X-RateLimit-Remaining: 4593\nSet-Cookie: private')
             with patch.multiple(status, SCAN_THROTTLED=Event(), SCAN_GATEWAY_FAILURE=Event(),
                                 LIVE_COLLECTOR=True, SCAN_COOLDOWN=root/'throttled',
                                 SCAN_LOCK=root/'scan.lock', SCAN_FAILURE=root/'failed'):
                 def collect(_seconds):
-                    with patch.object(status.subprocess, 'run', return_value=gateway) as run:
+                    with (patch.object(status.subprocess, 'run', return_value=gateway) as run,
+                          patch.object(status.sys.stderr, 'write') as diagnostic):
                         self.assertIsNone(status.gh('api', 'first'))
                         self.assertIsNone(status.gh('api', 'second'))
                         run.assert_called_once()
+                        report = ''.join(call.args[0] for call in diagnostic.call_args_list)
+                        self.assertIn('gh api first: gateway or server failure, HTTP 502', report)
+                        self.assertIn('x-github-request-id=ABCD', report)
+                        self.assertIn('x-ratelimit-remaining=4593', report)
+                        self.assertNotIn('private', report)
                     return {'open_reachable': True, 'open': [],
                             'queue_gateway_failure': status.SCAN_GATEWAY_FAILURE.is_set()}, None
 
