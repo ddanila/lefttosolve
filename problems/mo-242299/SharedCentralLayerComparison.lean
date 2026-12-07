@@ -872,17 +872,17 @@ theorem exact_relative_hom_model_lift_avoided_central_prime
       ((mul_comm _ _).trans_le (hih A K).symm.le))
 
 
-/-- If the kernel is in the bottom, every relative homomorphism
-descends to the quotient. -/
-theorem relative_hom_card_le_of_kernel_le {G Q A : Type*}
+/-- A relative homomorphism descends when it kills the projected kernel. -/
+theorem relative_hom_card_eq_of_maps_kill_kernel {G Q A : Type*}
     [Group G] [Finite G] [Group Q] [Finite Q] [Group A] [Finite A]
-    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ H) :
-    Nat.card {g : G →* A // ∀ x ∈ H, g x = 1} ≤
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f)
+    (hker : ∀ g : G →* A, (∀ x ∈ H, g x = 1) → f.ker ≤ g.ker) :
+    Nat.card {g : G →* A // ∀ x ∈ H, g x = 1} =
       Nat.card {g : Q →* A // ∀ x ∈ H.map f, g x = 1} := by
   let S := {g : G →* A // ∀ x ∈ H, g x = 1}
   let T := {g : Q →* A // ∀ x ∈ H.map f, g x = 1}
   let e := QuotientGroup.quotientKerEquivOfSurjective f hf
-  have hg (g : S) : f.ker ≤ g.val.ker := fun x hx => g.property x (hker hx)
+  have hg (g : S) : f.ker ≤ g.val.ker := hker g.val g.property
   let j (g : S) : Q →* A :=
     (QuotientGroup.lift f.ker g.val (hg g)).comp e.symm.toMonoidHom
   have hj (g : S) (x : G) : j g (f x) = g.val x := by
@@ -904,7 +904,28 @@ theorem relative_hom_card_le_of_kernel_le {G Q A : Type*}
     rwa [hj, hj] at hh
   let : Finite T := Finite.of_injective (fun φ => (φ.val : Q → A))
     (fun _ _ h => Subtype.ext (DFunLike.coe_injective h))
-  exact Finite.card_le_of_embedding ⟨k, hk⟩
+  have hforward := Finite.card_le_of_embedding ⟨k, hk⟩
+  let : Finite S := Finite.of_injective (fun φ => (φ.val : G → A))
+    (fun _ _ h => Subtype.ext (DFunLike.coe_injective h))
+  let r (g : T) : S := ⟨g.val.comp f, fun x hx => g.property (f x) ⟨x, hx, rfl⟩⟩
+  have hr : Function.Injective r := by
+    intro g g' h
+    apply Subtype.ext
+    apply MonoidHom.ext
+    intro x
+    obtain ⟨y, rfl⟩ := hf x
+    exact DFunLike.congr_fun (congrArg (fun z : S => z.val) h) y
+  exact le_antisymm hforward (Finite.card_le_of_embedding ⟨r, hr⟩)
+
+/-- If the kernel is in the bottom, every relative homomorphism
+descends to the quotient. -/
+theorem relative_hom_card_le_of_kernel_le {G Q A : Type*}
+    [Group G] [Finite G] [Group Q] [Finite Q] [Group A] [Finite A]
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ H) :
+    Nat.card {g : G →* A // ∀ x ∈ H, g x = 1} ≤
+      Nat.card {g : Q →* A // ∀ x ∈ H.map f, g x = 1} := by
+  exact (relative_hom_card_eq_of_maps_kill_kernel H f hf
+    (fun g hg x hx => hg x (hker hx))).le
 
 /-- Relative homomorphism models pull back when the kernel is in the bottom. -/
 theorem exact_relative_hom_model_of_surjective_map
