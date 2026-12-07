@@ -14542,6 +14542,112 @@ theorem finrank_fixed_le_one_of_nondiagonal_ternary_projection {G V : Type*}
   change ρ g v - (1 : ZMod p) • v = 0
   rw [hv g hg, one_smul, sub_self]
 
+/-- A ternary action on the four coordinates has a diagonal kernel of
+index one or three. -/
+theorem index_kernel_of_four_coordinate_permutation_action {G : Type*}
+    [Group G] [Finite G] (hG : IsPGroup 3 G) (π : G →* Equiv.Perm (Fin 4)) :
+    π.ker.index = 1 ∨ π.ker.index = 3 := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let P := π.range
+  have hp := hG.of_surjective π.rangeRestrict π.rangeRestrict_surjective
+  obtain ⟨n, hn⟩ := hp.exists_card_eq
+  have hcard : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+    rfl
+  have hdvd : Nat.card P ∣ 24 := hcard ▸ π.range.card_subgroup_dvd_card
+  have hn' : n ≤ 1 := by
+    by_contra! h
+    have hd : 9 ∣ 24 := (pow_dvd_pow 3 (show 2 ≤ n by omega)).trans (hn ▸ hdvd)
+    exact (by decide : ¬ 9 ∣ 24) hd
+  rw [Subgroup.index_ker, hn]
+  have h : n = 0 ∨ n = 1 := by omega
+  rcases h with h | h <;> simp [h]
+
+private theorem four_coordinate_cycle :
+    ∀ π : Equiv.Perm (Fin 4), π ^ 3 = 1 → π ≠ 1 →
+      ∃ i j : Fin 4, ∀ k : Fin 4, k = i ∨ k = π i ∨ k = π (π i) ∨ k = j := by decide
+
+/-- Every eigenspace of a monomial 3-cycle on four coordinates has dimension at most two. -/
+theorem finrank_eigenspace_le_two_of_four_coordinate_ternary_cycle {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (ρ : G →* V ≃ₗ[ZMod p] V) (g : G) (c : ZMod p)
+    (e : V ≃ₗ[ZMod p] (Fin 4 → ZMod p))
+    (mρ : G →* ((Fin 4 → (ZMod p)ˣ) ⋊[coordinatePermutationAction (Fin 4) (ZMod p)ˣ]
+      Equiv.Perm (Fin 4)))
+    (he : ∀ g v k, e (ρ g v) k = ((mρ g).left k : ZMod p) * e v ((mρ g).right.symm k))
+    (hπ : (mρ g).right ≠ 1) :
+    Module.finrank (ZMod p) ((ρ g).toLinearMap - c • LinearMap.id).ker ≤ 2 := by
+  let F := ZMod p
+  let A := ((ρ g).toLinearMap - c • LinearMap.id).ker
+  let π := (mρ g).right.symm
+  let πρ := SemidirectProduct.rightHom.comp mρ
+  let t := πρ.rangeRestrict g⁻¹
+  have ht : t.val = π := by
+    change πρ g⁻¹ = (πρ g)⁻¹
+    rw [map_inv]
+  have hcard : Nat.card πρ.range = 1 ∨ Nat.card πρ.range = 3 := by
+    rw [← Subgroup.index_ker]
+    exact index_kernel_of_four_coordinate_permutation_action hG πρ
+  have hπ₃ : π ^ 3 = 1 := by
+    have hh : t ^ Nat.card πρ.range = 1 := pow_card_eq_one'
+    rcases hcard with h | h <;> rw [h] at hh
+    · have hπ₁ : π = 1 := ht ▸ congrArg Subtype.val (by simpa only [pow_one] using hh : t = 1)
+      rw [hπ₁, one_pow]
+    · exact ht ▸ congrArg Subtype.val hh
+  have hπ₁ : π ≠ 1 := by
+    intro h
+    have hh := congrArg Equiv.symm h
+    exact hπ hh
+  obtain ⟨i, j, horbit⟩ := four_coordinate_cycle π hπ₃ hπ₁
+  let f : A →ₗ[F] F × F :=
+    ((LinearMap.proj i).comp (e.toLinearMap.comp A.subtype)).prod
+      ((LinearMap.proj j).comp (e.toLinearMap.comp A.subtype))
+  have hf : Function.Injective f := by
+    intro x y heq
+    apply Subtype.ext
+    apply e.injective
+    funext k
+    have hi : e x.val i = e y.val i := congrArg Prod.fst heq
+    have hj : e x.val j = e y.val j := congrArg Prod.snd heq
+    have hh (i : Fin 4) (hi : e x.val i = e y.val i) : e x.val (π i) = e y.val (π i) := by
+      have heigen (v : A) : ρ g v.val = c • v.val := by
+        have h := v.property
+        change ρ g v.val - c • v.val = 0 at h
+        exact sub_eq_zero.mp h
+      have hh' (v : A) : ((mρ g).left i : F) * e v.val (π i) = c * e v.val i := by
+        have hr := he g v.val i
+        rw [heigen v, map_smul] at hr
+        exact hr.symm
+      exact mul_left_cancel₀ (Units.ne_zero ((mρ g).left i))
+        ((hh' x).trans ((congrArg (c * ·) hi).trans (hh' y).symm))
+    rcases horbit k with rfl | rfl | rfl | rfl
+    · exact hi
+    · exact hh i hi
+    · exact hh (π i) (hh i hi)
+    · exact hj
+  simpa using f.finrank_le_finrank_of_injective hf
+
+/-- A nontrivial ternary coordinate permutation leaves at most two fixed dimensions
+in a monomial four-space. -/
+theorem finrank_fixed_le_two_of_nondiagonal_four_coordinate_ternary_projection {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (ρ : G →* V ≃ₗ[ZMod p] V) (J : Subgroup G)
+    (e : V ≃ₗ[ZMod p] (Fin 4 → ZMod p))
+    (mρ : G →* ((Fin 4 → (ZMod p)ˣ) ⋊[coordinatePermutationAction (Fin 4) (ZMod p)ˣ]
+      Equiv.Perm (Fin 4)))
+    (he : ∀ g v k, e (ρ g v) k = ((mρ g).left k : ZMod p) * e v ((mρ g).right.symm k))
+    (hJ : ∃ g ∈ J, (mρ g).right ≠ 1) :
+    Module.finrank (ZMod p) (linear_fixed_submodule J ρ) ≤ 2 := by
+  obtain ⟨g, hg, hπ⟩ := hJ
+  apply (Submodule.finrank_mono (show linear_fixed_submodule J ρ ≤
+      ((ρ g).toLinearMap - (1 : ZMod p) • LinearMap.id).ker from ?_)).trans
+    (finrank_eigenspace_le_two_of_four_coordinate_ternary_cycle hG ρ g 1 e mρ he hπ)
+  intro v hv
+  change ρ g v - (1 : ZMod p) • v = 0
+  rw [hv g hg, one_smul, sub_self]
+
 /-- For invariant bottom in the ternary order-one three-space, either the
 diagonal comparison applies or the monomial form has a diagonal kernel of index three. -/
 theorem split_prime_power_total_comparison_three_ternary_or_nondiagonal
