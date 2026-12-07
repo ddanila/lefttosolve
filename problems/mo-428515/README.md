@@ -25481,3 +25481,47 @@ taking the matching tensor coordinate. This is impossible
 by the same two equations. The group has bounded derived
 length by construction, so the example obstructs the
 common-lift method rather than the desired bound.
+
+### Passing involutions fix the residual common kernel
+
+The inclusion \(F\subseteq I\) can fail even for the full early
+span and a two-shift cover. Over \(\mathbb Z/2^P\) with \(P\ge2\),
+take \(G=\langle J\rangle\), where \(J\) acts by a quarter-turn on
+the first two coordinates and by minus one on the third.
+Both odd powers have zero four-term norm, and shifts \(1,J\)
+therefore cover \(G\). The first congruence kernel consists of
+\(1,J^2\), and the second is trivial. The sole nonzero leading
+direction is the projector onto the first two coordinates.
+Thus whenever depth one is eligible, the full early span has
+collective image equal to that plane and common kernel equal
+to the third coordinate line. The line lies outside the image.
+Exact matrix arithmetic verified the cover and leading direction
+at each precision from two through twelve.
+
+There is a direct bound on \(F\) when enough passing elements
+are involutions on the binary module. Suppose \(T\) has zero
+four-term norm at precision at least two and its reduction
+\(\bar T\) satisfies \(\bar T^2=1\). Write \(T^2=1+2X\) modulo
+four. From
+\[
+  (1+T)(1+T^2)=0
+\]
+we obtain \((1+\bar T)(1+\bar X)=0\) by dividing by two modulo
+four. If the full early span includes depth one, then
+\(\bar X\) lies in the span, including the case \(\bar X=0\).
+For \(v\in F\), this yields \(\bar T v=v\). In particular the
+binary action of each such passing element is trivial on
+\(F/(F\cap I)\).
+
+If these involutive passing reductions cover the binary action
+with \(r\) shifts, they occupy at least a fraction \(1/r\) of
+the binary group. The kernel of the action on \(F\) contains
+them, so its index is at most \(r\). For a finite 2-group this
+bounds the derived length on \(F\) by \(\lfloor\log_2 r\rfloor\).
+The earlier inversion argument controls \(V/F\) provided the
+derivative-annihilating reductions also supply its shift cover.
+Together these two cases give a bound for the full action by
+the filtration with section \(F\) and quotient \(V/F\). The
+remaining case is when too few zero-norm passing reductions
+have binary square equal to one. Those passing reductions
+can have length-three Jordan blocks.
