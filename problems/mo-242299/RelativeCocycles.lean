@@ -2916,7 +2916,8 @@ theorem scalar_weighted_interval_le_prime_part_rank_weight {E G : Type*}
   · rw [if_neg ha]
     split <;> first | exact (Fact.out : p.Prime).pos | exact le_rfl
 
-private def trivial_scalar_cocycles_equiv_hom {G : Type*} [Group G]
+/-- Scalar cocycles with trivial action and bottom are ordinary homomorphisms. -/
+def trivial_scalar_cocycles_equiv_hom {G : Type*} [Group G]
     {p : ℕ} [Fact p.Prime] :
     RelativeCocycles (⊥ : Subgroup G) (1 : G →* ZMod p ≃ₗ[ZMod p] ZMod p) ≃
       (G →* Multiplicative (ZMod p)) where

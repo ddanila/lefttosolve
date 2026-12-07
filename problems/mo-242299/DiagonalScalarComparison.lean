@@ -936,6 +936,72 @@ theorem scalar_cocycle_comparison_lift_active_unit_fibers
   let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
 
+/-- A nontrivially acting layer with repeated primes lifts the
+simultaneous comparison if the quotient model realizes the full
+prime-part homomorphism count on each matched subgroup. -/
+theorem scalar_cocycle_comparison_lift_active_of_prime_rank
+    {G D A : Type} [Group G] [Finite G] [Group D] [Finite D] [Group A]
+    {p : ℕ} [Fact p.Prime] (H N : Subgroup G) [N.Normal]
+    (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (φ : (G ⧸ N) →* A) (ψ : D →* A) (hφ : H.map (QuotientGroup.mk' N) ≤ φ.ker)
+    (hactive :
+      let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+      ∃ b ∈ H.map (QuotientGroup.mk' N), ρ b ≠ 1)
+    (hD : Nat.card D = (H.map (QuotientGroup.mk' N)).index)
+    (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪ Subgroup D)
+    (he : ∀ J, Nat.card (e J) = (H.map (QuotientGroup.mk' N)).relIndex J.val)
+    (hmark : ∀ J, (e J).map ψ = J.val.map φ)
+    (hcap : ∀ J (τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p),
+      Nat.card (RelativeCocycles ((H.map (QuotientGroup.mk' N)).subgroupOf J.val)
+        ((τ.comp φ).comp J.val.subtype)) ≤
+        Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) ((τ.comp ψ).comp (e J).subtype)))
+    (hrank : ∀ J, p ^ ((H.map (QuotientGroup.mk' N)).relIndex J.val).factorization p ≤
+      Nat.card (e J →* Multiplicative (ZMod p))) :
+    HasScalarCocycleComparison (p := p) H (φ.comp (QuotientGroup.mk' N)) := by
+  let σ : D →* ZMod p ≃ₗ[ZMod p] ZMod p := 1
+  have hfib (J) : Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤
+      Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) (σ.comp (e J).subtype)) := by
+    refine (prime_avoiding_fiber_card_le_prime_part_of_active H N hN J.val J.property hactive).trans ?_
+    have hσ : σ.comp (e J).subtype = 1 := rfl
+    rw [hσ, Nat.card_congr trivial_scalar_cocycles_equiv_hom]
+    exact hrank J
+  obtain ⟨hE, i, hi⟩ :=
+    lift_prime_embedding_of_cocycle_bounds H N hN havoid φ ψ σ hD e he hmark hcap hfib (by
+      intro J τ hτ
+      obtain ⟨x, hx, hρ⟩ := hactive
+      have hh := DFunLike.congr_fun hτ (⟨x, J.property hx⟩ : J.val)
+      change _ = τ (φ x) at hh
+      rw [show φ x = 1 from hφ hx, map_one] at hh
+      exact (hρ hh).elim)
+  let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
+
+/-- An elementary direct factor realizes the prime-rank capacity
+needed to interleave a nontrivially acting layer with later layers. -/
+theorem scalar_cocycle_comparison_lift_active_elementary_factor
+    {G V T A : Type} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    [Group T] [Finite T] [Group A] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (φ : (G ⧸ N) →* A) (ψ : Multiplicative V × T →* A)
+    (hφ : H.map (QuotientGroup.mk' N) ≤ φ.ker) (hc : p.Coprime (Nat.card T))
+    (hactive :
+      let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+      ∃ b ∈ H.map (QuotientGroup.mk' N), ρ b ≠ 1)
+    (hD : Nat.card (Multiplicative V × T) = (H.map (QuotientGroup.mk' N)).index)
+    (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪
+      Subgroup (Multiplicative V × T))
+    (he : ∀ J, Nat.card (e J) = (H.map (QuotientGroup.mk' N)).relIndex J.val)
+    (hmark : ∀ J, (e J).map ψ = J.val.map φ)
+    (hcap : ∀ J (τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p),
+      Nat.card (RelativeCocycles ((H.map (QuotientGroup.mk' N)).subgroupOf J.val)
+        ((τ.comp φ).comp J.val.subtype)) ≤
+        Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) ((τ.comp ψ).comp (e J).subtype))) :
+    HasScalarCocycleComparison (p := p) H (φ.comp (QuotientGroup.mk' N)) :=
+  scalar_cocycle_comparison_lift_active_of_prime_rank H N hN havoid φ ψ hφ hactive hD e he hmark hcap
+    (fun J => he J ▸ elementary_factor_hom_card_ge hc (e J))
+
 /-- The maps to a common acting group descend at every step. Each prime
 layer outside the bottom may use its own character of that group. -/
 def HasScalarCocycleComparisonTower {A : Type} [Group A] (p : ℕ) [Fact p.Prime]
