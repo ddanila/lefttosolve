@@ -1610,4 +1610,124 @@ theorem fullProjection_comparison_embedding {G V : Type*} [Group G] [AddCommGrou
   exact fixed_moving_intersection_relative_finrank Y ρ hi L _ hL (f K).property.2.2
     (f K).property.1 M (le_invariantSpan α Lₐ) (f K).property.2.1
 
+universe v
+
+set_option maxHeartbeats 1600000 in
+/-- For a normal bottom projection of prime index and order prime to
+the module characteristic, the split interval embeds rank by rank in a
+split model with trivial bottom. -/
+theorem prime_quotient_split_interval_embedding {G : Type*} {V : Type v}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module.Finite (ZMod p) V]
+    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hi : (Fintype.card Y : ZMod p) ≠ 0) (hy : Y.index.Prime)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    let F := ZMod p
+    ∃ (W : Type v) (_ : AddCommGroup W) (_ : Module F W) (_ : Finite W)
+      (τ : (G ⧸ Y) →* W ≃ₗ[F] W)
+      (e : {K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G) //
+        splitCoordinateSubgroup Y ρ L hL ≤ K} ↪
+          Subgroup (Multiplicative W ⋊[linearActionMulAut τ] (G ⧸ Y))),
+      Module.finrank F W = Module.finrank F (V ⧸ L) ∧
+        ∀ K, (splitCoordinateSubgroup Y ρ L hL).relIndex K.val = Nat.card (e K) := by
+  classical
+  let F := ZMod p
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  let Lₐ := L.comap A.subtype
+  let Lᵤ := L.comap U.subtype
+  let α := quotientFixedAction Y ρ
+  let M := invariantSpan α Lₐ
+  let W := (A ⧸ M) × ((M ⧸ Lₐ.comap M.subtype) × (U ⧸ Lᵤ))
+  let σ := quotientModuleAction α M (invariantSpan_invariant α Lₐ)
+  let τ : (G ⧸ Y) →* W ≃ₗ[F] W := actionWithTrivialFactor σ
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let E' := Multiplicative W ⋊[linearActionMulAut τ] (G ⧸ Y)
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let S := {K : Subgroup E // B ≤ K}
+  let π : E →* G := SemidirectProduct.rightHom
+  let π' : E' →* (G ⧸ Y) := SemidirectProduct.rightHom
+  let S₀ := {K : Subgroup E // B ≤ K ∧ K.map π = Y}
+  let S₁ := {K : Subgroup E // B ≤ K ∧ K.map π = ⊤}
+  let T₁ := {K : Subgroup E' // K.map π' = ⊤}
+  have hw : Module.finrank F W = Module.finrank F (V ⧸ L) :=
+    comparisonSpace_finrank Y ρ hi L hL M (le_invariantSpan α Lₐ)
+  let l : (V ⧸ L) ≃ₗ[F] W := LinearEquiv.ofFinrankEq _ _ hw.symm
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Finite W := Finite.of_equiv (V ⧸ L) l.toEquiv
+  let u (K : S₀) := ((splitKernelIntersection ρ K.val).map L.mkQ).map l.toLinearMap
+  have hp₀ := bottomProjection_to_subspaces Y ρ L hL l
+  obtain ⟨e₁, he₁⟩ := fullProjection_comparison_embedding Y ρ hi L hL
+  let e₁ : S₁ ↪ T₁ := e₁
+  let b₀ (K : S₀) : Subgroup E' := splitCoordinateSubgroup ⊥ τ (u K)
+    (fun y hy v hv => by rwa [Subgroup.mem_bot.mp hy, map_one])
+  have hb₀ (K : S₀) : (b₀ K).map π' = ⊥ := splitCoordinateSubgroup_map_right _ _ _ _
+  have hk₀ (K : S₀) : splitKernelIntersection τ (b₀ K) = u K :=
+    splitCoordinateSubgroup_kernelIntersection _ _ _ _
+  have hY (K : S) : Y ≤ K.val.map π := by
+    have hh := Subgroup.map_mono (f := π) K.property
+    rw [splitCoordinateSubgroup_map_right Y ρ L hL] at hh
+    exact hh
+  have htop (K : S) (h : K.val.map π ≠ Y) : K.val.map π = ⊤ :=
+    (eq_or_top_of_prime_index (hY K) hy).resolve_left h
+  have hne : (⊥ : Subgroup (G ⧸ Y)) ≠ ⊤ := by
+    intro he
+    have hx : Nat.card (G ⧸ Y) = 1 := by
+      rw [← Subgroup.card_top, ← he, Subgroup.card_bot]
+    exact hy.ne_one (Y.index_eq_card.trans hx)
+  let f (K : S) : Subgroup E' :=
+    if h : K.val.map π = Y then b₀ ⟨K.val, K.property, h⟩
+    else (e₁ ⟨K.val, K.property, htop K h⟩).val
+  have hf : Function.Injective f := by
+    intro K J h
+    by_cases hK : K.val.map π = Y <;> by_cases hJ : J.val.map π = Y
+    · simp only [f, dif_pos hK, dif_pos hJ] at h
+      have hh := congrArg (splitKernelIntersection τ) h
+      rw [hk₀, hk₀] at hh
+      have hh' : (⟨K.val, K.property, hK⟩ : S₀) = ⟨J.val, J.property, hJ⟩ := hp₀.1 hh
+      exact Subtype.ext (congrArg (fun x : S₀ => x.val) hh')
+    · simp only [f, dif_pos hK, dif_neg hJ] at h
+      exact False.elim (hne ((hb₀ _).symm.trans ((congrArg (Subgroup.map π') h).trans (e₁ _).property)))
+    · simp only [f, dif_neg hK, dif_pos hJ] at h
+      exact False.elim (hne ((hb₀ _).symm.trans ((congrArg (Subgroup.map π') h.symm).trans (e₁ _).property)))
+    · simp only [f, dif_neg hK, dif_neg hJ] at h
+      have hh := e₁.injective (Subtype.ext h)
+      exact Subtype.ext (congrArg (fun x : S₁ => x.val) hh)
+  refine ⟨W, inferInstance, inferInstance, inferInstance, τ, ⟨f, hf⟩, hw, fun K => ?_⟩
+  have hdim : Module.finrank F (splitKernelIntersection τ (f K)) + Module.finrank F L =
+      Module.finrank F (splitKernelIntersection ρ K.val) := by
+    by_cases hK : K.val.map π = Y
+    · let J : S₀ := ⟨K.val, K.property, hK⟩
+      have hh : f K = b₀ J := dif_pos hK
+      have h := congrArg (fun T : Subgroup E' => Module.finrank F (splitKernelIntersection τ T)) hh
+      have h' := congrArg (fun D : Submodule F W => Module.finrank F D) (hk₀ J)
+      change Module.finrank F (splitKernelIntersection τ (f K)) =
+        Module.finrank F (splitKernelIntersection τ (b₀ J)) at h
+      rw [h, h']
+      exact hp₀.2 J
+    · let J : S₁ := ⟨K.val, K.property, htop K hK⟩
+      have hh : f K = (e₁ J).val := dif_neg hK
+      have h := congrArg (fun T : Subgroup E' => Module.finrank F (splitKernelIntersection τ T)) hh
+      change Module.finrank F (splitKernelIntersection τ (f K)) =
+        Module.finrank F (splitKernelIntersection τ (e₁ J).val) at h
+      rw [h]
+      exact he₁ J
+  have hproj : Y.relIndex (K.val.map π) = (⊥ : Subgroup (G ⧸ Y)).relIndex ((f K).map π') := by
+    by_cases hK : K.val.map π = Y
+    · rw [hK, Subgroup.relIndex_self]
+      simp only [f, dif_pos hK, hb₀, Subgroup.relIndex_self]
+    · rw [htop K hK, Subgroup.relIndex_top_right]
+      simp only [f, dif_neg hK, (e₁ _).property, Subgroup.relIndex_bot_left, Subgroup.card_top]
+      exact Y.index_eq_card
+  have hc := splitSubgroup_relIndex τ (⊥ : Subgroup E') (f K) bot_le
+  have hbot : splitKernelIntersection τ (⊥ : Subgroup E') = ⊥ := by
+    ext v
+    rw [mem_splitKernelIntersection, Subgroup.mem_bot, Submodule.mem_bot]
+    exact ⟨fun h => congrArg (fun x : E' => Multiplicative.toAdd x.left) h, fun h => by rw [h]; rfl⟩
+  change B.relIndex K.val = Nat.card (f K)
+  rw [splitSubgroup_relIndex ρ B K.val K.property,
+    splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right, hproj]
+  rw [hbot, finrank_bot, Nat.sub_zero, Subgroup.map_bot, Subgroup.relIndex_bot_left] at hc
+  rw [← hdim, Nat.add_sub_cancel, ← hc]
+
 end LeftToSolve.MO242299
