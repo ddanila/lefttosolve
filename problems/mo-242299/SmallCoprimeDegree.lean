@@ -1225,6 +1225,82 @@ theorem invariant_of_le_fixed_or_averaging_kernel_le {G F V : Type*}
       exact sub_eq_zero.mpr (subgroup_average_fixed ⊤ ρ v ⟨g, Subgroup.mem_top g⟩)
     simpa only [sub_add_cancel] using D.add_mem (hm hd) hv
 
+/-- A nontrivial prime-power action in exactly one moving-block dimension
+has no fixed vectors. -/
+theorem linear_fixed_submodule_top_eq_bot_at_exact_degree {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hd : Module.finrank (ZMod p) V ≤ orderOf (p : ZMod q)) (hρ : ρ ≠ 1) :
+    linear_fixed_submodule ⊤ ρ = ⊥ := by
+  let : Fintype (⊤ : Subgroup G) := Fintype.ofFinite _
+  have hp0 : (p : ZMod q) ≠ 0 := by
+    intro hz
+    exact ((Fact.out : q.Prime).coprime_iff_not_dvd.mp hc.symm)
+      ((ZMod.natCast_eq_zero_iff p q).mp hz)
+  have hm := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc (⊤ : Subgroup G)
+  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order hG ρ hr (by omega) hρ
+  have hf := Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ ρ hr)
+  rw [hw] at hf
+  exact Submodule.finrank_eq_zero.mp (by omega)
+
+open Classical in
+/-- At most one moving block suffices to classify the relative fixed-space
+order even when the action image contains higher prime powers. -/
+theorem relative_fixed_quotient_card_eq_if_of_le_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hd : Module.finrank (ZMod p) V ≤ orderOf (p : ZMod q)) :
+    let A := linear_fixed_submodule Y ρ
+    let B := linear_fixed_submodule ⊤ ρ
+    Nat.card (A ⧸ B.comap A.subtype) =
+      (if Y.map ρ = ⊥ ∧ ρ ≠ 1 then p ^ orderOf (p : ZMod q) else 1) := by
+  classical
+  let F := ZMod p
+  let A := linear_fixed_submodule Y ρ
+  let B := linear_fixed_submodule ⊤ ρ
+  change Nat.card (A ⧸ B.comap A.subtype) = _
+  by_cases hρ : ρ = 1
+  · have hB : B = ⊤ := by
+      change linear_fixed_submodule ⊤ ρ = ⊤
+      rw [hρ]
+      exact top_unique fun _ _ _ _ => rfl
+    rw [hB, Submodule.comap_top, Nat.card_unique, if_neg (fun h => h.2 hρ)]
+  have hB : B = ⊥ := linear_fixed_submodule_top_eq_bot_at_exact_degree hG hc ρ hd hρ
+  rw [hB, Submodule.comap_bot, Submodule.ker_subtype, Nat.card_congr (Submodule.quotEquivOfEqBot _ rfl).toEquiv]
+  by_cases hY : Y.map ρ = ⊥
+  · have hA : A = ⊤ := by
+      apply top_unique
+      intro v _ y hy
+      have hh : ρ y ∈ Y.map ρ := ⟨y, hy, rfl⟩
+      rw [hY, Subgroup.mem_bot] at hh
+      rw [hh]
+      rfl
+    have hdim : Module.finrank F V = orderOf (p : ZMod q) := by
+      apply le_antisymm hd
+      by_contra! h
+      exact hρ (pgroup_linear_action_eq_one_of_small_degree hG hc
+        (prime_not_dvd_pow_sub_one_of_lt_order h) ρ)
+    let : Fintype V := Fintype.ofFinite _
+    rw [if_pos ⟨hY, hρ⟩, show Nat.card A = Nat.card V from
+      hA ▸ Nat.card_congr Submodule.topEquiv.toEquiv,
+      Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card, hdim]
+  · have hne : ρ.comp Y.subtype ≠ 1 := by
+      intro he
+      apply hY
+      apply bot_unique
+      rintro _ ⟨y, hy, rfl⟩
+      exact Subgroup.mem_bot.mpr (DFunLike.congr_fun he (⟨y, hy⟩ : Y))
+    have hfix := linear_fixed_submodule_top_eq_bot_at_exact_degree (hG.to_subgroup Y) hc
+      (ρ.comp Y.subtype) hd hne
+    have hA : A = ⊥ := by
+      ext v
+      rw [← hfix]
+      exact ⟨fun hv g _ => hv g.val g.property, fun hv g hg => hv ⟨g, hg⟩ (Subgroup.mem_top _)⟩
+    rw [if_neg (fun h => hY h.1), show Nat.card A = 1 from hA ▸ Nat.card_unique]
+
 open Classical in
 /-- Identify the source fiber with the inactive or active count at its exact coordinates. -/
 theorem splitCoordinateMultiplicity_eq_if_of_lt_two_order {G V : Type*}
@@ -1233,7 +1309,8 @@ theorem splitCoordinateMultiplicity_eq_if_of_lt_two_order {G V : Type*}
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hval : Module.finrank (ZMod p) (V ⧸ L) ≤ orderOf (p : ZMod q) ∨
+      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
     (z : SplitIntervalCoordinates Y ρ L) :
     let τ := quotientModuleAction (ρ.comp z.val.1.subtype) z.val.2
       (fun j => z.property.2.2 j.val j.property)
@@ -1246,9 +1323,12 @@ theorem splitCoordinateMultiplicity_eq_if_of_lt_two_order {G V : Type*}
   let : Finite (V ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
   let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
   have hJ := hG.to_subgroup J
-  exact relative_fixed_quotient_card_eq_if_of_lt_two_order hJ hc (Y.subgroupOf J) τ
-    (pgroup_subgroup_card_cast_ne_zero hJ hc ⊤)
-    ((finrank_quotient_le_of_le z.property.2.1).trans_lt hd) hval
+  rcases hval with h | h
+  · exact relative_fixed_quotient_card_eq_if_of_le_order hJ hc (Y.subgroupOf J) τ
+      ((finrank_quotient_le_of_le z.property.2.1).trans h)
+  · exact relative_fixed_quotient_card_eq_if_of_lt_two_order hJ hc (Y.subgroupOf J) τ
+      (pgroup_subgroup_card_cast_ne_zero hJ hc ⊤)
+      ((finrank_quotient_le_of_le z.property.2.1).trans_lt hd) h
 
 /-- For a model with trivial bottom, it suffices to preserve a surviving
 projected action whenever the original fiber has the larger multiplicity. -/
@@ -1261,7 +1341,10 @@ theorem splitCoordinateMultiplicity_le_of_surviving_action {G H V W : Type*}
     (σ : H →* W ≃ₗ[ZMod p] W)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
     (hd' : Module.finrank (ZMod p) (W ⧸ (⊥ : Submodule (ZMod p) W)) < 2 * orderOf (p : ZMod q))
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hval' : Module.finrank (ZMod p) (W ⧸ (⊥ : Submodule (ZMod p) W)) ≤ orderOf (p : ZMod q) ∨
+      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hval : Module.finrank (ZMod p) (V ⧸ L) ≤ orderOf (p : ZMod q) ∨
+      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
     (z : SplitIntervalCoordinates Y ρ L) (w : SplitIntervalCoordinates ⊥ σ ⊥)
     (hs :
       let τ := quotientModuleAction (ρ.comp z.val.1.subtype) z.val.2
@@ -1272,7 +1355,7 @@ theorem splitCoordinateMultiplicity_le_of_surviving_action {G H V W : Type*}
     splitCoordinateMultiplicity Y ρ L z ≤ splitCoordinateMultiplicity ⊥ σ ⊥ w := by
   classical
   rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z,
-    splitCoordinateMultiplicity_eq_if_of_lt_two_order hH hc ⊥ σ ⊥ hd' hval w]
+    splitCoordinateMultiplicity_eq_if_of_lt_two_order hH hc ⊥ σ ⊥ hd' hval' w]
   split
   · rename_i h
     rw [if_pos ⟨by rw [Subgroup.bot_subgroupOf, Subgroup.map_bot], hs h.1 h.2⟩]
@@ -1621,7 +1704,8 @@ theorem split_interval_embedding_of_matching_projection_actions {G H V W : Type*
     (hi : Y.index = q ^ a) (hcard : Nat.card H = q ^ a)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
     (hrank : Module.finrank (ZMod p) (V ⧸ L) = Module.finrank (ZMod p) W)
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hval : Module.finrank (ZMod p) (V ⧸ L) ≤ orderOf (p : ZMod q) ∨
+      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
     (π : {J : Subgroup G // Y ≤ J} ↪ Subgroup H)
     (hr : ∀ J, Nat.card (π J) = Y.relIndex J.val)
     (hdetect : ∀ J : {J : Subgroup G // Y ≤ J}, Y < J.val →
@@ -1683,7 +1767,12 @@ theorem split_interval_embedding_of_matching_projection_actions {G H V W : Type*
     exact hh.symm ▸ hd
   have hdom (z : SplitIntervalCoordinates Y ρ L) :
       splitCoordinateMultiplicity Y ρ L z ≤ splitCoordinateMultiplicity ⊥ σ ⊥ (η z) := by
-    apply splitCoordinateMultiplicity_le_of_surviving_action hG hH hc Y ρ L σ hd hd' hval z (η z)
+    have hval' : Module.finrank F (W ⧸ (⊥ : Submodule F W)) ≤ orderOf (p : ZMod q) ∨
+        ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1 := by
+      have hh := (⊥ : Submodule F W).finrank_quotient_add_finrank
+      rw [finrank_bot, add_zero, ← hrank] at hh
+      rwa [hh]
+    apply splitCoordinateMultiplicity_le_of_surviving_action hG hH hc Y ρ L σ hd hd' hval' hval z (η z)
     have hη : (η z).val = (π ⟨z.val.1, z.property.1⟩,
       (z.val.2.map L.mkQ).map (ε ⟨z.val.1, z.property.1⟩).toLinearMap) :=
       Prod.ext (hη₁ z) (hη₂ z)
@@ -1847,7 +1936,7 @@ theorem split_prime_power_cyclic_comparison_of_lt_two_order {G V : Type u}
       rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
     have hH : IsPGroup q H := IsPGroup.iff_card.mpr ⟨a, hcard⟩
     obtain ⟨e, he⟩ := split_interval_embedding_of_matching_projection_actions hG hH hc Y ρ σ L hL hi hcard
-      hd hrank hval π hr
+      hd hrank (Or.inr hval) π hr
       (fun J hJ ha => (hπ J).mpr ((hcut J.val J.property).1 hJ ha))
       (fun J ht ha => (hcut J.val J.property).2 ((hπ J).mp ht) ha)
     let D := Multiplicative W ⋊[linearActionMulAut σ] H
@@ -2011,7 +2100,7 @@ theorem split_prime_power_comparison_of_invariant_active_bottom {G V : Type*}
   refine split_interval_sections_of_multiplicity_one Y ρ L (fun g _ => hL g)
     (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) ?_
   intro z
-  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z]
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd (Or.inr hval) z]
   split
   · rename_i h
     exfalso
@@ -2828,7 +2917,7 @@ theorem split_prime_power_comparison_of_globally_saturated_active_bottom {G V : 
   refine split_interval_sections_of_multiplicity_one Y ρ L hL
     (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) ?_
   intro z
-  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z]
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd (Or.inr hval) z]
   split
   · rename_i h
     exfalso
@@ -2885,7 +2974,8 @@ theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V :
     (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
     (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hval : Module.finrank (ZMod p) (V ⧸ L) ≤ orderOf (p : ZMod q) ∨
+      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
     (hact : quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1)
     (hY : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp Y.subtype = 1) :
     let B := splitCoordinateSubgroup Y ρ L hL
@@ -2910,28 +3000,31 @@ theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V :
     have hh := DFunLike.congr_fun hY (⟨g, htop.symm ▸ Subgroup.mem_top g⟩ : Y)
     exact DFunLike.congr_fun hh v
   obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha
-  have hcτ : Nat.card τ.range = q := by
-    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc (hn.trans_lt hd) hval τ with h | h
-    · exact (hact (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
-    · exact h
-  have hq : Nat.card (Multiplicative (ZMod q)) = q := by
-    change Nat.card (ZMod q) = q
-    simp [Nat.card_eq_fintype_card, ZMod.card]
-  let α : Multiplicative (ZMod q) ≃* τ.range := mulEquivOfPrimeCardEq hq hcτ
-  let χ := α.symm.toMonoidHom.comp τ.rangeRestrict
-  have hχ : Function.Surjective χ := α.symm.surjective.comp τ.rangeRestrict_surjective
-  let ψ := τ.range.subtype.comp α.toMonoidHom
-  have hψ : Function.Injective ψ := Subtype.val_injective.comp α.injective
-  have hτ (g : G) : ψ (χ g) = τ g := by
-    change (α (α.symm (τ.rangeRestrict g))).val = τ g
-    rw [α.apply_symm_apply]
-    rfl
+  let : Finite τ.range := Finite.of_surjective τ.rangeRestrict τ.rangeRestrict_surjective
+  let : Nontrivial τ.range := by
+    by_contra! h
+    apply hact
+    apply MonoidHom.ext
+    intro g
+    exact congrArg Subtype.val (Subsingleton.elim (τ.rangeRestrict g) 1)
+  let : IsCyclic τ.range := by
+    rcases hval with h | h
+    · have hq : Module.finrank F Q = orderOf (p : ZMod q) := by
+        apply le_antisymm (hn.trans h)
+        by_contra! hs
+        exact hact (pgroup_linear_action_eq_one_of_small_degree hG hc
+          (prime_not_dvd_pow_sub_one_of_lt_order hs) τ)
+      exact isCyclic_linear_action_range_at_exact_degree hG hc hq τ
+    · rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc (hn.trans_lt hd) h τ with h | h
+      · exact (hact (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
+      · exact isCyclic_of_prime_card h
+  obtain ⟨ψ, hψ⟩ := exists_prime_subaction hG τ hact
+  let χ := τ.rangeRestrict
   have hYχ : Y ≤ χ.ker := by
     intro y hy
-    apply hψ
-    rw [hτ, map_one]
+    apply Subtype.ext
     exact DFunLike.congr_fun hY (⟨y, hy⟩ : Y)
-  obtain ⟨e, he⟩ := prime_character_projection_embedding hG χ hχ hq Y hYχ hi
+  obtain ⟨e, he⟩ := cyclic_character_projection_embedding hG χ τ.rangeRestrict_surjective Y hYχ hi
   let T := (Fin b → ZMod q) × ZMod q
   let U := Multiplicative T
   let c : Submodule (ZMod q) T ≃ Subgroup U :=
@@ -2944,7 +3037,7 @@ theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V :
   have hmark (J : {J : Subgroup G // Y ≤ J}) :
       σ.comp (π J).subtype = 1 ↔ saturatedProjectionAction ρ L J.val = 1 := by
     rw [saturatedProjectionAction_eq_one_iff_of_global_active hG hc ρ L hd hact J.val]
-    -- Compare the two actions through their common faithful prime-order image.
+    -- The source character and the model action detect the same marked projections.
     constructor
     · intro hs
       ext g v
@@ -2957,14 +3050,12 @@ theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V :
           exact congrArg Prod.fst (DFunLike.congr_fun hh (v, (0 : P)))
         have hpr : pr (Multiplicative.ofAdd x) = 1 := hψ (hψeq.trans (map_one ψ).symm)
         exact LinearMap.mem_ker.mpr (show x.2 = 0 from hpr))
-      have hg := MonoidHom.mem_ker.mp (hker g.property)
-      have htr := (hτ g.val).symm.trans (hg ▸ map_one ψ)
-      exact DFunLike.congr_fun htr v
+      have hg := congrArg Subtype.val (MonoidHom.mem_ker.mp (hker g.property))
+      exact DFunLike.congr_fun hg v
     · intro hs
       have hker : J.val ≤ χ.ker := by
         intro g hg
-        apply hψ
-        rw [hτ, map_one]
+        apply Subtype.ext
         exact DFunLike.congr_fun hs (⟨g, hg⟩ : J.val)
       have hm := (he J).2.mpr hker
       ext x v
@@ -2976,7 +3067,7 @@ theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V :
       · rfl
   have hcard : Nat.card U = q ^ (b + 1) := by
     change Nat.card ((Fin b → ZMod q) × ZMod q) = _
-    have hq' : Nat.card (ZMod q) = q := hq
+    have hq' : Nat.card (ZMod q) = q := by simp [Nat.card_eq_fintype_card, ZMod.card]
     rw [Nat.card_prod, Nat.card_fun, Nat.card_fin, hq', pow_succ]
   have hU : IsPGroup q U := IsPGroup.iff_card.mpr ⟨b + 1, hcard⟩
   obtain ⟨f, hf⟩ := split_interval_embedding_of_matching_projection_actions hG hU hc Y ρ σ L hL hi hcard hd hw hval π (fun J => (he J).1)
@@ -3018,7 +3109,7 @@ theorem split_prime_power_comparison_of_global_active {G V : Type u}
       ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
   classical
   by_cases h : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp Y.subtype = 1
-  · exact split_prime_power_comparison_of_globally_saturated_trivial_bottom Y ρ L hL hG hi hc hd hval hact h
+  · exact split_prime_power_comparison_of_globally_saturated_trivial_bottom Y ρ L hL hG hi hc hd (Or.inr hval) hact h
   · obtain ⟨hcard, e, he⟩ :=
       split_prime_power_comparison_of_globally_saturated_active_bottom Y ρ L hL hG hi hc hd hval h
     exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance, hcard, e, he⟩
@@ -3095,7 +3186,7 @@ theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
       Y ρ L (fun g _ => hL g) hG hi hc (fun J _ => hs J)
     exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance, hcard, e, hf⟩
   · exact split_prime_power_comparison_of_globally_saturated_trivial_bottom Y ρ L
-      (fun g _ => hL g) hG hi hc hd hval hact ((heq Y.subtype).mpr hY)
+      (fun g _ => hL g) hG hi hc hd (Or.inr hval) hact ((heq Y.subtype).mpr hY)
 
 /-- A globally invariant bottom intersection admits the full comparison
 in the first active degree range for any prime-power projected interval. -/
@@ -5024,26 +5115,6 @@ theorem card_unmarked_subgroups_le_card_active_projections {V : Type*}
   exact Nat.card_le_card_of_injective f (fun _ _ h => Subgroup.comap_injective hπ (congrArg Subtype.val h))
 
 set_option maxHeartbeats 1800000 in
-/-- A nontrivial prime-power action in exactly one moving-block dimension
-has no fixed vectors. -/
-theorem linear_fixed_submodule_top_eq_bot_at_exact_degree {G V : Type*}
-    [Group G] [Finite G] [AddCommGroup V] [Finite V]
-    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
-    (hG : IsPGroup q G) (hc : p.Coprime q) (ρ : G →* V ≃ₗ[ZMod p] V)
-    (hd : Module.finrank (ZMod p) V ≤ orderOf (p : ZMod q)) (hρ : ρ ≠ 1) :
-    linear_fixed_submodule ⊤ ρ = ⊥ := by
-  let : Fintype (⊤ : Subgroup G) := Fintype.ofFinite _
-  have hp0 : (p : ZMod q) ≠ 0 := by
-    intro hz
-    exact ((Fact.out : q.Prime).coprime_iff_not_dvd.mp hc.symm)
-      ((ZMod.natCast_eq_zero_iff p q).mp hz)
-  have hm := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos
-  have hr := pgroup_subgroup_card_cast_ne_zero hG hc (⊤ : Subgroup G)
-  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order hG ρ hr (by omega) hρ
-  have hf := Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ ρ hr)
-  rw [hw] at hf
-  exact Submodule.finrank_eq_zero.mp (by omega)
-
 /-- A bottom action surviving global saturation in at most one moving-block
 dimension forces unit multiplicity, even if the image has higher prime-power order. -/
 theorem split_prime_power_comparison_of_exact_degree_active_bottom {G V : Type*}
@@ -5053,8 +5124,8 @@ theorem split_prime_power_comparison_of_exact_degree_active_bottom {G V : Type*}
     (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
     (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
     (hd : Module.finrank (ZMod p) (V ⧸ L) ≤ orderOf (p : ZMod q))
-    (hY : (saturatedProjectionAction ρ L ⊤).comp
-      (Subgroup.inclusion (show Y ≤ (⊤ : Subgroup G) from le_top)) ≠ 1) :
+    (hY : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp
+      Y.subtype ≠ 1) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
@@ -5080,11 +5151,11 @@ theorem split_prime_power_comparison_of_exact_degree_active_bottom {G V : Type*}
   · have hact : τ.comp Y'.subtype ≠ 1 := by
       intro ht
       apply hY
-      let N := invariantSpan (ρ.comp (⊤ : Subgroup G).subtype) L
+      let N := invariantSpan ρ L
       have hh := (quotient_action_eq_one_iff_sub_mem ((ρ.comp J.subtype).comp Y'.subtype)
         D (fun g => z.property.2.2 g.val.val g.val.property)).mp ht
       apply (quotient_action_eq_one_iff_sub_mem
-        ((ρ.comp (⊤ : Subgroup G).subtype).comp (Subgroup.inclusion le_top)) N _).mpr
+        (ρ.comp Y.subtype) N _).mpr
       intro g v
       refine le_invariantSpan _ L ?_
       rw [← he]
@@ -5120,11 +5191,7 @@ theorem split_prime_power_total_comparison_at_exact_small_degree {G V : Type u}
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
     (hd : Module.finrank (ZMod p) (V ⧸ L) = orderOf (p : ZMod q))
-    (h₂ : orderOf (p : ZMod q) ≤ 2)
-    (hval : linearSubspaceStabilizer ρ L = ⊤ →
-      (saturatedProjectionAction ρ L ⊤).comp
-        (Subgroup.inclusion (show Y ≤ (⊤ : Subgroup G) from le_top)) = 1 →
-      ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    (h₂ : orderOf (p : ZMod q) ≤ 2) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
@@ -5154,21 +5221,33 @@ theorem split_prime_power_total_comparison_at_exact_small_degree {G V : Type u}
       split_prime_power_projected_comparison_of_no_active_projection Y ρ L hL hG hi hc hzero
     exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
       hcard, Finite.card_le_of_embedding e⟩
-  by_cases hY : (saturatedProjectionAction ρ L ⊤).comp
-      (Subgroup.inclusion (show Y ≤ (⊤ : Subgroup G) from le_top)) = 1
+  let N := invariantSpan ρ L
+  let β := quotientModuleAction ρ N (invariantSpan_invariant ρ L)
+  by_cases hβ : β = 1
   swap
-  · obtain ⟨hcard, e, _⟩ :=
-      split_prime_power_comparison_of_exact_degree_active_bottom Y ρ L hL hG hi hc hd.le hY
-    exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
-      hcard, Finite.card_le_of_embedding e⟩
-  by_cases hst : S = ⊤
-  · have hLg (g : G) : ∀ v ∈ L, ρ g v ∈ L :=
-      (show g ∈ S from hst.symm ▸ Subgroup.mem_top g).1
-    obtain ⟨D, _, hcard, e, _⟩ :=
-      split_prime_power_comparison_of_invariant_bottom Y ρ L hLg hG hi hc hd' (hval hst hY)
-    let : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; exact B.index_ne_zero_of_finite)
-    exact ⟨D, inferInstance, hcard, Finite.card_le_of_embedding e⟩
+  · by_cases hY : β.comp Y.subtype = 1
+    · obtain ⟨D, _, hcard, e, _⟩ :=
+        split_prime_power_comparison_of_globally_saturated_trivial_bottom
+          Y ρ L hL hG hi hc hd' (Or.inl hd.le) hβ hY
+      let : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; exact B.index_ne_zero_of_finite)
+      exact ⟨D, inferInstance, hcard, Finite.card_le_of_embedding e⟩
+    · obtain ⟨hcard, e, _⟩ :=
+        split_prime_power_comparison_of_exact_degree_active_bottom Y ρ L hL hG hi hc hd.le hY
+      exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
+        hcard, Finite.card_le_of_embedding e⟩
   obtain ⟨J, hJ⟩ := ha
+  have hst : S ≠ ⊤ := by
+    intro hs
+    have hLg (g : G) : ∀ v ∈ L, ρ g v ∈ L :=
+      (show g ∈ S from hs.symm ▸ Subgroup.mem_top g).1
+    have hN : N = L := le_antisymm (invariantSpan_le ρ le_rfl hLg) (le_invariantSpan ρ L)
+    apply hJ
+    apply (saturatedProjectionAction_eq_one_iff_of_invariant ρ L hLg J).mpr
+    have hβ' := (quotient_action_eq_one_iff_sub_mem ρ N _).mp hβ
+    have ht : quotientModuleAction ρ L hLg = 1 :=
+      (quotient_action_eq_one_iff_sub_mem ρ L hLg).mpr (fun g v => hN ▸ hβ' g v)
+    rw [ht]
+    rfl
   have hYS : Y ≤ S := fun y hy => ⟨hL y hy, hL y⁻¹ (Y.inv_mem hy)⟩
   have hane : a ≠ 0 := by
     intro h
@@ -5241,15 +5320,7 @@ theorem coprime_prime_power_total_comparison_at_exact_small_degree_of_sylow {G E
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
       Module.finrank (ZMod p) (V ⧸ L) = orderOf (p : ZMod q))
     (h₂ : orderOf (p : ZMod q) ≤ 2)
-    (P : Sylow q G)
-    (hval :
-      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
-      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
-      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
-      linearSubspaceStabilizer ρ L = ⊤ →
-        (saturatedProjectionAction ρ L ⊤).comp
-          (Subgroup.inclusion (show Y ≤ (⊤ : Subgroup (P : Subgroup G)) from le_top)) = 1 →
-        ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    (P : Sylow q G) :
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
   let J := B.map S.rightHom
@@ -5262,7 +5333,7 @@ theorem coprime_prime_power_total_comparison_at_exact_small_degree_of_sylow {G E
     Finite.of_equiv _ SemidirectProduct.equivProd.symm
   obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
   obtain ⟨D, _, hcard, hcount⟩ :=
-    split_prime_power_total_comparison_at_exact_small_degree P.isPGroup' hc Y ρ L hL hy hd h₂ hval
+    split_prime_power_total_comparison_at_exact_small_degree P.isPGroup' hc Y ρ L hL hy hd h₂
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
 /-- Lift the exact small-degree active-line comparison through Sylow restriction. -/
@@ -5274,12 +5345,11 @@ theorem coprime_prime_power_total_comparison_at_exact_small_degree {G E V : Type
     (hd :
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
       Module.finrank (ZMod p) (V ⧸ L) = orderOf (p : ZMod q))
-    (h₂ : orderOf (p : ZMod q) ≤ 2)
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    (h₂ : orderOf (p : ZMod q) ≤ 2) :
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
   let P : Sylow q G := Classical.choice inferInstance
   exact coprime_prime_power_total_comparison_at_exact_small_degree_of_sylow
-    S B hi hc hd h₂ P (fun _ _ => hval)
+    S B hi hc hd h₂ P
 
 end LeftToSolve.MO242299
