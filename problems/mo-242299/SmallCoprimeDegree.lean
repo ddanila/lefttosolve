@@ -14133,4 +14133,347 @@ theorem coprime_prime_power_total_comparison_three_of_one_dimensional_blocks_bin
       P.isPGroup' hc Y ρ L hLg hy hd hm
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
+/-- Coordinate permutations act on the diagonal units by reindexing. -/
+def coordinatePermutationAction (ι H : Type*) [Group H] : Equiv.Perm ι →* MulAut (ι → H) where
+  toFun π :=
+    { toFun := fun x i => x (π.symm i)
+      invFun := fun x i => x (π i)
+      left_inv := by intro x; funext i; simp
+      right_inv := by intro x; funext i; simp
+      map_mul' := fun _ _ => rfl }
+  map_one' := rfl
+  map_mul' := fun _ _ => rfl
+
+/-- Diagonal multiplication and coordinate permutation give a monomial
+linear action on the coordinate vector space. -/
+def monomialLinearAction (ι F : Type*) [Field F] :
+    ((ι → Fˣ) ⋊[coordinatePermutationAction ι Fˣ] Equiv.Perm ι) →* (ι → F) ≃ₗ[F] (ι → F) where
+  toFun g :=
+    { toFun := fun v i => (g.left i : F) * v (g.right.symm i)
+      invFun := fun v i => (↑((g.left (g.right i))⁻¹) : F) * v (g.right i)
+      left_inv := by
+        intro v
+        funext i
+        simp only [Equiv.symm_apply_apply, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
+      right_inv := by
+        intro v
+        funext i
+        simp only [Equiv.apply_symm_apply, ← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
+      map_add' := by intro v w; funext i; exact mul_add _ _ _
+      map_smul' := by intro c v; funext i; exact mul_left_comm _ _ _ }
+  map_one' := by
+    apply LinearEquiv.ext
+    intro v
+    funext i
+    change (1 : F) * v i = v i
+    exact one_mul _
+  map_mul' := by
+    intro g h
+    apply LinearEquiv.ext
+    intro v
+    funext i
+    change (↑(g.left i * h.left (g.right.symm i)) : F) * v (h.right.symm (g.right.symm i)) =
+      (g.left i : F) * ((h.left (g.right.symm i) : F) * v (h.right.symm (g.right.symm i)))
+    rw [Units.val_mul, mul_assoc]
+
+theorem monomialLinearAction_injective (ι F : Type*) [Field F] :
+    Function.Injective (monomialLinearAction ι F) := by
+  classical
+  intro g h he
+  have hc : g.left = h.left := by
+    funext i
+    apply Units.ext
+    have hh := congrFun (DFunLike.congr_fun he (fun _ => 1)) i
+    change (g.left i : F) * 1 = (h.left i : F) * 1 at hh
+    simpa only [mul_one] using hh
+  have hp : g.right.symm = h.right.symm := by
+    ext i
+    by_contra hn
+    let v (k : ι) : F := if k = g.right.symm i then 1 else 0
+    have hh := congrFun (DFunLike.congr_fun he v) i
+    change (g.left i : F) * v (g.right.symm i) = (h.left i : F) * v (h.right.symm i) at hh
+    rw [hc] at hh
+    simp only [v, if_pos rfl, if_neg (Ne.symm hn), mul_one, mul_zero] at hh
+    exact (h.left i).ne_zero hh
+  exact SemidirectProduct.ext hc (congrArg Equiv.symm hp)
+
+/-- The diagonal units account for the ternary Sylow order up to one factor of three. -/
+theorem factorization_card_linearAut_three_of_order_one_at_three {p : ℕ} [Fact p.Prime]
+    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime 3)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod 3) = 1) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization 3 = ((p - 1) ^ 3).factorization 3 + 1 := by
+  have hp := (Fact.out : p.Prime).one_lt
+  have hq : Nat.Prime 3 := Nat.prime_three
+  have hqp := hq.coprime_iff_not_dvd.mp hc.symm
+  have hpq : (p : ZMod 3) = 1 := orderOf_eq_one_iff.mp hm
+  have hsum₂ : ¬ 3 ∣ p + 1 := by
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff (p + 1) 3).mpr h
+    rw [Nat.cast_add, hpq, Nat.cast_one] at hh
+    have hz : (2 : ZMod 3) = 0 := by
+      convert hh using 1; ring
+    exact (by decide : ¬ 3 ∣ 2) ((ZMod.natCast_eq_zero_iff 2 3).mp hz)
+  have hsum₃ := factorization_three_cyclotomic_at_three hm
+  have hmul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
+      (x * y).factorization 3 = x.factorization 3 + y.factorization 3 := by
+    rw [Nat.factorization_mul hx hy, Finsupp.add_apply]
+  have hn : p - 1 ≠ 0 := by omega
+  have h₂ : p ^ 2 - 1 = (p - 1) * (p + 1) := by
+    rw [Nat.mul_sub_right_distrib, mul_add, mul_one, one_mul, pow_two]
+    omega
+  have h₃ : p ^ 3 - 1 = (p - 1) * (p ^ 2 + p + 1) := by
+    rw [Nat.mul_sub_right_distrib, one_mul]
+    have h : p * (p ^ 2 + p + 1) = p ^ 3 + p ^ 2 + p := by ring
+    rw [h]
+    omega
+  have hf (i : ℕ) (hi : i < 3) :
+      (p ^ 3 - p ^ i).factorization 3 = (p ^ (3 - i) - 1).factorization 3 := by
+    have he : p ^ 3 - p ^ i = p ^ i * (p ^ (3 - i) - 1) := by
+      rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.add_sub_of_le hi.le]
+    have hp₀ : p ≠ 0 := by omega
+    rw [he, hmul (pow_ne_zero _ hp₀) (by
+        exact (Nat.sub_pos_of_lt (one_lt_pow₀ hp (by omega : 3 - i ≠ 0))).ne'),
+      Nat.factorization_eq_zero_of_not_dvd (fun h => hqp (hq.dvd_of_dvd_pow h)), zero_add]
+  have h0 (i : ℕ) (hi : i < 3) : p ^ 3 - p ^ i ≠ 0 :=
+    (Nat.sub_pos_of_lt ((pow_lt_pow_iff_right₀ hp).mpr hi)).ne'
+  rw [card_prime_linearAut, hd, Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_succ,
+    Fin.prod_univ_zero, mul_one]
+  change ((p ^ 3 - p ^ 0) * ((p ^ 3 - p ^ 1) * (p ^ 3 - p ^ 2))).factorization 3 = _
+  rw [hmul (h0 0 (by decide)) (mul_ne_zero (h0 1 (by decide)) (h0 2 (by decide))),
+    hmul (h0 1 (by decide)) (h0 2 (by decide)), hf 0 (by decide), hf 1 (by decide), hf 2 (by decide)]
+  change (p ^ 3 - 1).factorization 3 + ((p ^ 2 - 1).factorization 3 + (p ^ 1 - 1).factorization 3) = _
+  rw [h₃, h₂, pow_one, hmul hn (by omega), hmul hn (by omega),
+    hsum₃, Nat.factorization_eq_zero_of_not_dvd hsum₂, add_zero,
+    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul]
+  omega
+
+/-- A ternary order-one action on a three-space is conjugate to a monomial action. -/
+theorem exists_monomial_form_of_three_dimensional_ternary_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (hc : p.Coprime 3)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod 3) = 1)
+    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
+    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (mρ : G →* H),
+      ∀ g v k, e (ρ g v) k = ((mρ g).left k : F) * e v ((mρ g).right.symm k) := by
+  let F := ZMod p
+  let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
+  let A := V ≃ₗ[F] V
+  have he : Module.finrank F (Fin 3 → F) = 3 := by
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  let e : V ≃ₗ[F] (Fin 3 → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
+  let a := monomialLinearAction (Fin 3) F
+  let f : H →* A :=
+    { toFun := fun u => (e.trans (a u)).trans e.symm
+      map_one' := by
+        apply LinearEquiv.ext
+        intro v
+        change e.symm (a 1 (e v)) = v
+        rw [map_one]
+        exact e.symm_apply_apply _
+      map_mul' := by
+        intro u w
+        apply LinearEquiv.ext
+        intro v
+        change e.symm (a (u * w) (e v)) =
+          e.symm (a u (e (e.symm (a w (e v)))))
+        rw [e.apply_symm_apply, map_mul]
+        rfl }
+  have hf : Function.Injective f := by
+    intro x y heq
+    apply monomialLinearAction_injective (Fin 3) F
+    apply LinearEquiv.ext
+    intro v
+    have hh := DFunLike.congr_fun heq (e.symm v)
+    change e.symm (a x (e (e.symm v))) = e.symm (a y (e (e.symm v))) at hh
+    simpa only [e.apply_symm_apply] using e.symm.injective hh
+  let : Finite A := Finite.of_injective (fun a : A => (a : V → V)) DFunLike.coe_injective
+  let : Finite H := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let P : Sylow 3 H := Classical.choice inferInstance
+  let M := (P : Subgroup H).map f
+  let eP := (P : Subgroup H).equivMapOfInjective f hf
+  have hH : Nat.card H = (p - 1) ^ 3 * 6 := by
+    rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, Nat.card_fun, Nat.card_fin,
+      Nat.card_units, Nat.card_eq_fintype_card (α := F), ZMod.card,
+      Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 3)), Fintype.card_perm, Fintype.card_fin]
+    rfl
+  have hM : Nat.card M = 3 ^ (Nat.card A).factorization 3 := by
+    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, hH,
+      Nat.factorization_mul (pow_ne_zero _ (by have := (Fact.out : p.Prime).one_lt; omega)) (by decide),
+      Finsupp.add_apply, factorization_card_linearAut_three_of_order_one_at_three hc hd hm]
+    have h6 : (6 : ℕ).factorization 3 = 1 := by
+      rw [show (6 : ℕ) = 2 * 3 by decide, Nat.factorization_mul (by decide) (by decide),
+        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 3 ∣ 2),
+        Nat.prime_three.factorization_self, zero_add]
+    rw [h6]
+  let S := Sylow.ofCard M hM
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
+  obtain ⟨c, hconj⟩ := MulAction.exists_smul_eq A T S
+  let t : G →* M := ((MulAut.conj c).toMonoidHom.comp ρ).codRestrict M (fun g => by
+    have hg : (MulAut.conj c) (ρ g) ∈ ((c • T : Sylow 3 A) : Subgroup A) := by
+      rw [Sylow.coe_subgroup_smul]
+      exact Subgroup.smul_mem_pointwise_smul_iff.mpr (hT ⟨g, rfl⟩)
+    rw [hconj] at hg
+    exact hg)
+  let mρ := (P : Subgroup H).subtype.comp (eP.symm.toMonoidHom.comp t)
+  refine ⟨c.trans e, mρ, fun g v k => ?_⟩
+  have hh : f (mρ g) = (MulAut.conj c) (ρ g) :=
+    congrArg Subtype.val (eP.apply_symm_apply (t g))
+  have hv := DFunLike.congr_fun hh (c v)
+  change e.symm (a (mρ g) (e (c v))) = c (ρ g (c.symm (c v))) at hv
+  rw [c.symm_apply_apply] at hv
+  change e (c (ρ g v)) k = (↑((mρ g).left k) : F) * e (c v) ((mρ g).right.symm k)
+  have hh' := (congrFun (congrArg e hv) k).symm
+  rw [e.apply_symm_apply] at hh'
+  exact hh'
+
+/-- A ternary action on the three coordinates has a diagonal kernel of
+index one or three. -/
+theorem index_kernel_of_three_coordinate_permutation_action {G : Type*}
+    [Group G] [Finite G] (hG : IsPGroup 3 G) (π : G →* Equiv.Perm (Fin 3)) :
+    π.ker.index = 1 ∨ π.ker.index = 3 := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let P := π.range
+  have hp := hG.of_surjective π.rangeRestrict π.rangeRestrict_surjective
+  obtain ⟨n, hn⟩ := hp.exists_card_eq
+  have hcard : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+    rfl
+  have hle : Nat.card P ≤ 6 :=
+    (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans_eq hcard
+  change Nat.card π.range ≤ 6 at hle
+  have hn' : n ≤ 1 := by
+    by_contra! h
+    have hh := Nat.pow_le_pow_right (by decide : 0 < 3) (show 2 ≤ n by omega)
+    rw [← hn] at hh
+    omega
+  rw [Subgroup.index_ker, hn]
+  have h : n = 0 ∨ n = 1 := by omega
+  rcases h with h | h <;> simp [h]
+
+private theorem three_coordinate_cycle :
+    ∀ π : Equiv.Perm (Fin 3), π ^ 3 = 1 → π ≠ 1 →
+      ∀ i : Fin 3, i = 0 ∨ i = π 0 ∨ i = π (π 0) := by decide
+
+/-- Every eigenspace of a monomial coordinate 3-cycle has dimension at most one. -/
+theorem finrank_eigenspace_le_one_of_ternary_monomial_cycle {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (ρ : G →* V ≃ₗ[ZMod p] V) (g : G) (c : ZMod p)
+    (e : V ≃ₗ[ZMod p] (Fin 3 → ZMod p))
+    (mρ : G →* ((Fin 3 → (ZMod p)ˣ) ⋊[coordinatePermutationAction (Fin 3) (ZMod p)ˣ]
+      Equiv.Perm (Fin 3)))
+    (he : ∀ g v k, e (ρ g v) k = ((mρ g).left k : ZMod p) * e v ((mρ g).right.symm k))
+    (hπ : (mρ g).right ≠ 1) :
+    Module.finrank (ZMod p) ((ρ g).toLinearMap - c • LinearMap.id).ker ≤ 1 := by
+  let F := ZMod p
+  let A := ((ρ g).toLinearMap - c • LinearMap.id).ker
+  let f : A →ₗ[F] F := (LinearMap.proj 0).comp (e.toLinearMap.comp A.subtype)
+  let π := (mρ g).right.symm
+  let πρ := SemidirectProduct.rightHom.comp mρ
+  let t := πρ.rangeRestrict g⁻¹
+  have ht : t.val = π := by
+    change πρ g⁻¹ = (πρ g)⁻¹
+    rw [map_inv]
+  have hcard : Nat.card πρ.range = 1 ∨ Nat.card πρ.range = 3 := by
+    rw [← Subgroup.index_ker]
+    exact index_kernel_of_three_coordinate_permutation_action hG πρ
+  have hπ₃ : π ^ 3 = 1 := by
+    have hh : t ^ Nat.card πρ.range = 1 := pow_card_eq_one'
+    rcases hcard with h | h <;> rw [h] at hh
+    · have hπ₁ : π = 1 := ht ▸ congrArg Subtype.val (by simpa only [pow_one] using hh : t = 1)
+      rw [hπ₁, one_pow]
+    · exact ht ▸ congrArg Subtype.val hh
+  have hπ₁ : π ≠ 1 := by
+    intro h
+    have hh := congrArg Equiv.symm h
+    exact hπ hh
+  have hf : Function.Injective f := by
+    intro x y heq
+    apply Subtype.ext
+    apply e.injective
+    funext k
+    have he₀ : e x.val 0 = e y.val 0 := heq
+    have hh (i : Fin 3) (hi : e x.val i = e y.val i) : e x.val (π i) = e y.val (π i) := by
+      have heigen (v : A) : ρ g v.val = c • v.val := by
+        have h := v.property
+        change ρ g v.val - c • v.val = 0 at h
+        exact sub_eq_zero.mp h
+      have hh' (v : A) : ((mρ g).left i : F) * e v.val (π i) = c * e v.val i := by
+        have hr := he g v.val i
+        rw [heigen v, map_smul] at hr
+        exact hr.symm
+      exact mul_left_cancel₀ (Units.ne_zero ((mρ g).left i))
+        ((hh' x).trans ((congrArg (c * ·) hi).trans (hh' y).symm))
+    rcases three_coordinate_cycle π hπ₃ hπ₁ k with rfl | rfl | rfl
+    · exact he₀
+    · exact hh 0 he₀
+    · exact hh (π 0) (hh 0 he₀)
+  simpa using f.finrank_le_finrank_of_injective hf
+
+/-- A nontrivial ternary coordinate permutation leaves at most a line
+of fixed vectors in the monomial coefficient space. -/
+theorem finrank_fixed_le_one_of_nondiagonal_ternary_projection {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (ρ : G →* V ≃ₗ[ZMod p] V) (J : Subgroup G)
+    (e : V ≃ₗ[ZMod p] (Fin 3 → ZMod p))
+    (mρ : G →* ((Fin 3 → (ZMod p)ˣ) ⋊[coordinatePermutationAction (Fin 3) (ZMod p)ˣ]
+      Equiv.Perm (Fin 3)))
+    (he : ∀ g v k, e (ρ g v) k = ((mρ g).left k : ZMod p) * e v ((mρ g).right.symm k))
+    (hJ : ∃ g ∈ J, (mρ g).right ≠ 1) :
+    Module.finrank (ZMod p) (linear_fixed_submodule J ρ) ≤ 1 := by
+  obtain ⟨g, hg, hπ⟩ := hJ
+  apply (Submodule.finrank_mono (show linear_fixed_submodule J ρ ≤
+      ((ρ g).toLinearMap - (1 : ZMod p) • LinearMap.id).ker from ?_)).trans
+    (finrank_eigenspace_le_one_of_ternary_monomial_cycle hG ρ g 1 e mρ he hπ)
+  intro v hv
+  change ρ g v - (1 : ZMod p) • v = 0
+  rw [hv g hg, one_smul, sub_self]
+
+/-- For invariant bottom in the ternary order-one three-space, either the
+diagonal comparison applies or the monomial form has a diagonal kernel of index three. -/
+theorem split_prime_power_total_comparison_three_ternary_or_nondiagonal
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 3 G) (hc : p.Coprime 3) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 3 ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod 3) = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let F := ZMod p
+    let H := (Fin 3 → Fˣ) ⋊[coordinatePermutationAction (Fin 3) Fˣ] Equiv.Perm (Fin 3)
+    (∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D)) ∨
+    (∃ (e : (V ⧸ L) ≃ₗ[F] (Fin 3 → F)) (mρ : G →* H),
+      (∀ g v k, e (quotientModuleAction ρ L hL g v) k =
+        ((mρ g).left k : F) * e v ((mρ g).right.symm k)) ∧
+      (SemidirectProduct.rightHom.comp mρ).ker.index = 3) := by
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let F := ZMod p
+  obtain ⟨e, mρ, he⟩ := exists_monomial_form_of_three_dimensional_ternary_action
+    hG hc hd hm (quotientModuleAction ρ L hL)
+  let π := SemidirectProduct.rightHom.comp mρ
+  rcases index_kernel_of_three_coordinate_permutation_action hG π with h | h
+  · have hπ (g : G) : (mρ g).right = 1 :=
+      MonoidHom.mem_ker.mp (show g ∈ π.ker from (Subgroup.index_eq_one.mp h).symm ▸ Subgroup.mem_top g)
+    let χ (k : Fin 3) : G →* Fˣ :=
+      { toFun := fun g => (mρ g).left k
+        map_one' := by rw [map_one]; rfl
+        map_mul' := fun g h => by
+          rw [map_mul]
+          change (mρ g).left k * (mρ h).left ((mρ g).right.symm k) =
+            (mρ g).left k * (mρ h).left k
+          rw [hπ]
+          rfl }
+    exact Or.inl (split_prime_power_total_comparison_three_of_invariant_diagonal hG hc Y ρ L hL hi hd hm
+      e χ (fun g v k => by rw [he, hπ]; rfl))
+  · exact Or.inr ⟨e, mρ, he, h⟩
+
 end LeftToSolve.MO242299
