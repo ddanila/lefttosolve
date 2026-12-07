@@ -26,6 +26,33 @@ class AuditReads(unittest.TestCase):
         self.assertIn('FREE proofs/missing.lean: main has no file at this path', lines)
         self.assertIn('PRESENT statements/present.lean: upstream blob pinned-blob', lines)
 
+    def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
+        pinned = '0' * 40
+        paths = ['proofs/a.lean', 'proofs/b.lean']
+        with patch.object(on_main, 'bounded_read',
+                          return_value=f'{pinned}\trefs/heads/main\n'.encode()) as read, patch.object(
+            on_main, 'snapshot_tree', return_value={}
+        ) as local, patch.object(on_main, 'gh_json') as gh, patch('builtins.print'):
+            self.assertEqual(on_main.native_main_tree('clone', paths), {})
+        read.assert_called_once_with(['git', 'ls-remote', '--exit-code',
+                                      f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
+        local.assert_called_once_with('clone', pinned, paths)
+        gh.assert_not_called()
+
+    def test_native_audit_defers_on_missing_live_ref_or_local_objects(self):
+        pinned = b'0' * 40 + b'\trefs/heads/main\n'
+        for ref, tree_checked in ((None, False), (b'invalid', False), (pinned, True)):
+            with self.subTest(ref=ref), patch.object(on_main, 'bounded_read', return_value=ref), patch.object(
+                on_main, 'snapshot_tree', return_value=None
+            ) as local, patch('sys.stderr'):
+                self.assertIsNone(on_main.native_main_tree('clone', ['proofs/a.lean']))
+                self.assertEqual(local.called, tree_checked)
+
+    def test_native_blob_read_does_not_fall_back_to_rest(self):
+        with patch.object(on_main, 'bounded_read', return_value=None), patch.object(on_main, 'gh_json') as gh:
+            self.assertIsNone(on_main.fetch_blob('1' * 40, 'clone', local_only=True))
+        gh.assert_not_called()
+
     def test_reads_both_folders_from_one_commit(self):
         with patch.object(on_main, 'gh_json', side_effect=[
             {'object': {'sha': 'pinned'}},

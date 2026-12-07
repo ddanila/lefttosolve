@@ -4,6 +4,7 @@
   python3 scripts/on_main.py            # what to close, what landed, what to refile as a shorter replacement
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
+  python3 scripts/on_main.py --git-head PATH ...  # live Git ref and local tree, without REST
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
 
 Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
@@ -84,6 +85,24 @@ def gh_json(path, timeout=15, *, allow_missing=False):
         fields.append(cooldown)
     print(f'ON MAIN: {path} ({", ".join([reason, *fields])})', file=sys.stderr)
     return None
+
+
+def native_main_tree(git_repo, paths):
+    """Verify the canonical upstream ref and read only cached objects."""
+    ref = 'refs/heads/main'
+    output = bounded_read(['git', 'ls-remote', '--exit-code',
+                           f'https://github.com/{UPSTREAM}.git', ref])
+    match = re.fullmatch(rb'([0-9a-f]{40})\trefs/heads/main\r?\n?', output or b'')
+    if not match:
+        print('ON MAIN: native Git could not verify the upstream main ref', file=sys.stderr)
+        return None
+    revision = match[1].decode('ascii')
+    tree = snapshot_tree(git_repo, revision, paths)
+    if tree is None:
+        print(f'ON MAIN: local tree unavailable for {revision} in {git_repo}', file=sys.stderr)
+        return None
+    print(f'ON MAIN: native Git verified upstream main at {revision}')
+    return tree
 
 
 def main_tree(folders=FOLDERS, *, git_repo=None, paths=()):
@@ -236,8 +255,8 @@ def judge(path, ours, tree, where, fetch):
                 'replaced. Close our pull request for it and move the row to "Skipped"')
     theirs = fetch(tree[path])
     if theirs is None:
-        return (f'CHECK {path}{label}: someone else\'s proof is on main and it could not be read. Measure both with '
-                'tools/prooflen.py; close ours unless it is 5% and 20 characters shorter')
+        return (f'CHECK {path}{label}: someone else\'s proof is on main and it could not be read. Keep the '
+                'comparison pending until both files can be measured with tools/prooflen.py')
     a, b = counted(ours.decode('utf-8', 'replace')), counted(theirs.decode('utf-8', 'replace'))
     if shorter(a, b) and '#' not in where and 'receipt' in where:
         return (f'SHORTER, RECEIPT QUEUED {path}{label}: someone else\'s proof is on main; ours counts about {a} '
@@ -252,11 +271,13 @@ def judge(path, ours, tree, where, fetch):
             f'(about {a} against {b}). Close our pull request for it now and move the row to "Skipped"')
 
 
-def fetch_blob(sha, git_repo=None):
+def fetch_blob(sha, git_repo=None, *, local_only=False):
     if git_repo is not None and isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha):
         local = bounded_read(['git', '--no-lazy-fetch', '-C', str(git_repo), 'cat-file', 'blob', sha])
         if local is not None:
             return local
+    if local_only:
+        return None
     data = gh_json(f'repos/{UPSTREAM}/git/blobs/{sha}')
     return base64.b64decode(data['content']) if isinstance(data, dict) and 'content' in data else None
 
@@ -276,6 +297,8 @@ def describe_presence(path, tree, *, snapshot=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--batch', action='store_true')
+    parser.add_argument('--git-head', action='store_true',
+                        help='verify live main via native Git and read cached objects only')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
     parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
                         help='local checkout for pinned tree and blob reads without lazy fetching')
@@ -289,6 +312,8 @@ def main():
             parser.error(f'expected a single Lean path in proofs, reductions or statements: {path}')
     if args.snapshot and (args.batch or not re.fullmatch(r'[0-9a-f]{40}', args.snapshot)):
         parser.error('--snapshot requires a full commit SHA and cannot be combined with --batch')
+    if args.git_head and (not args.paths or args.batch or args.snapshot):
+        parser.error('--git-head requires explicit paths and a live audit')
     if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
         print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
         sys.exit(1)
@@ -322,7 +347,10 @@ def main():
             if asked or path in tree:
                 print(describe_presence(path, tree, snapshot=True))
         return
-    tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
+    if args.git_head:
+        tree = native_main_tree(args.git_repo, asked)
+    else:
+        tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
@@ -331,7 +359,8 @@ def main():
         ours = (ROOT/path).read_bytes()
         if path in accepted_only and tree.get(path) != blob_id(ours):
             continue
-        if line := judge(path, ours, tree, where, lambda sha: fetch_blob(sha, args.git_repo)):
+        if line := judge(path, ours, tree, where,
+                         lambda sha: fetch_blob(sha, args.git_repo, local_only=args.git_head)):
             lines.append(line)
     for line in lines:
         print(line)
