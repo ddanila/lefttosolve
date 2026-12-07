@@ -171,6 +171,16 @@ Along the trajectory from (1, 4), consecutive terms stay coprime. A common divis
 
 Exact enumeration of all divisor words through length 15 found eight primitive positive cycles up to rotation, with lengths 1, 4, 7, 10, 11, 13, 14 and 15. Direct recurrence checks verified all eight. Their minimum entries are respectively 1, 3, 29, 259, 515, 2,333, 4,633 and 9,263. The known initial trajectory avoids them through the previously screened prefix. A proof for (1, 4) still has to exclude later entry into a cycle, and the trace criterion places no upper bound on the candidate period.
 
+### A069197 residue-invariant obstruction at 17:43 UTC
+
+The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
+
+For such a modulus m, all three division choices are realizable from any primitive residue pair (a,b), meaning gcd(a,b,m)=1. Choose a positive x congruent to a modulo m and to 1 modulo six. Then choose y congruent to b modulo m and make x+y congruent to 1, 2 or 3 modulo six for the desired branch. For every prime factor of x outside 6m, add y ≡ 1 modulo that prime. The Chinese remainder theorem yields positive y. Primes of x dividing m already avoid y by the primitive-pair premise, and x is coprime to six. Thus gcd(x,y)=1 and the exact recurrence takes the desired branch.
+
+The resulting residue graph has the three invertible maps (F_d(x,y)=(y,(x+y)/d)) for d = 1, 2, 3. Because the graph is finite and each map is invertible, inverse maps can be realized by positive repetitions as well. The maps (F_1,F_2) alone generate their relative diagonal (D=F_1F_2^{-1}=operatorname{diag}(1,2)). Writing (Q=F_1^{-1}DF_1) gives the upper triangular matrix with rows (2,1) and (0,1). The commutator (DQD^{-1}Q^{-1}) is the upper shear of parameter −1/2. Its powers give every upper shear, and conjugation by (F_1) gives every lower shear. These shears act transitively on the primitive pairs modulo m. For any primitive pair, use an upper shear to make the first coordinate a unit by avoiding at most one residue per prime divisor of m. Use a lower shear to clear the second coordinate. A pair (u,0) with u a unit can then be moved through (u,1) and (1,1) to (1,0). Thus the graph is strongly connected.
+
+Exact enumeration checked strong connectivity for eight moduli up to 175 and all primitive lift-and-branch cases for moduli 5, 7, 25 and 35. A proof using residues must retain more than the instantaneous coprime-to-six residue pair, such as information that controls how the next factors of two and three are chosen.
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
