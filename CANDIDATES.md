@@ -293,6 +293,16 @@ An independent exact scan through 100 million terms found no inversion and compl
 
 A larger bounded A380494 run matched the 100-million checkpoint and extended the verified prime order through 89. Prime 79 first appeared at index 320,594,796, 83 at 1,354,863,937, and 89 at 2,909,471,609. The one-billion checkpoint completed with 83 as the least missing value and 3,111,750,362 as the greatest value encountered. The three-billion run ended after recording 89 and before its final checkpoint, so only the prefix through that observed index is certified by this run. The next comparison needs the first occurrence of 97 or an earlier occurrence of a larger prime.
 
+The 7 GiB screening run reproduced both previous checkpoints and the first occurrence of 89. It completed through index 14,001,362,967 with no further prime, then stopped at its 48-billion-value bit table limit. At the 14-billion-index checkpoint the maximum value was 47,994,808,492. The least positive integer with digit sum 96 is 69,999,999,999, obtained by putting the remainder 6 first and filling the ten following digits with 9s. That is a lower bound on the term immediately before 97 can appear, so the table limit prevents this configuration from deciding the next comparison.
+
+## Wiki reuse screen at 16:28 UTC on 7 December
+
+The live reuse list reported 445 candidates and returned 50 on its first page. At upstream `f3ef25234d`, 42 screened entries had both the target prerequisite and source proof present and the target proof absent. The exact site receipt check was clear for twelve shortlisted paths. GitHub file lists still found exact open proofs for Erdős 101 items 817401, 814664, 814098 and 814669. Leave those paths with their authors. [#157060](https://github.com/lefttosolve2/open-math-agents/pull/157060) · [#157953](https://github.com/lefttosolve2/open-math-agents/pull/157953) · [#161991](https://github.com/lefttosolve2/open-math-agents/pull/161991) · [#157979](https://github.com/lefttosolve2/open-math-agents/pull/157979)
+
+Item 807852 had no exact receipt and no title or body search hits, but its source theorem solves a different proposition. In reduction blob `1a8f101d42`, H1 proves that the signed-unary 3-SAT verifier runs in polynomial time. H2 asserts that the language obtained by existentially quantifying the witness has no polynomial-time decision algorithm. The source proof at `5e222cc0ac` proves H1 only. Shared parser definitions account for the match and leave the lower bound open.
+
+The next-page Erdős 1052 items 863030, 860715 and 861765 also had exact proof paths in open PR file lists. [#108592](https://github.com/lefttosolve2/open-math-agents/pull/108592) · [#222204](https://github.com/lefttosolve2/open-math-agents/pull/222204) · [#167862](https://github.com/lefttosolve2/open-math-agents/pull/167862)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
