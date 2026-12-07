@@ -25625,3 +25625,66 @@ four, one, one and four. The two images sum to \(K\) and
 intersect precisely in \(J\). A simultaneous use of this
 splitting for different passing elements still requires a
 common section or control of their interaction.
+
+### Mixed divisibility is the obstruction for two commuting passing elements
+
+Let \(T,U\) commute and have zero four-term norm at precision
+\(P\ge4\), and write \(A=T^2-1\), \(D=U^2-1\). A binary vector
+\(v\) in the common kernel of \(\bar A,\bar D\) splits as a sum
+of binary reductions of simultaneous sign eigenspaces at
+precision \(P-2\) if and only if a lift \(x\) satisfies
+\[
+  ADx\equiv0\pmod4.
+\]
+Here a positive square sign for \(T\) means the eigenspace
+\(Tx=-x\) and a negative sign means \(T^2x=-x\); likewise
+for \(U\). These conditions imply the indicated square signs.
+
+For sufficiency, the four products
+\[
+   \frac{(1+\epsilon T^2)(1+\eta U^2)x}{4},
+   \qquad \epsilon,\eta\in\{1,-1\},
+\]
+are integral modulo \(2^{P-2}\). Expand their numerators using
+\(A,D\). The terms containing one displacement are even
+times an even vector, and the term containing both is
+divisible by four by hypothesis. The four results sum to \(x\).
+Commutativity and the norm and fourth-power identities give
+the corresponding two sign eigenspace conditions. Conversely,
+if a simultaneous splitting exists at precision \(P-2\),
+sum arbitrary lifts of its four vectors. Each has mixed
+displacement divisible by four because each of its two
+displacements is either zero or multiplication by minus two
+modulo four. The sum is a lift of \(v\) having the required
+property. For an arbitrary initial lift of \(v\), the exact
+obstruction is therefore the class of \(\overline{ADx/2}\)
+modulo \(\operatorname{im}(\bar A\bar D)\). Changing the lift
+by \(2y\) adds \(\bar A\bar D\bar y\).
+
+The obstruction can be nonzero even with four shifts.
+Start on the tensor product of two copies of the integral
+companion module for \(t^3+t^2+t+1\), with generators
+\(T=C\otimes 1\) and \(U=1\otimes C\). Use zero-based indices
+for its nine basis vectors. In succession, replace basis
+vectors 0, 1 and 0 by half the sums of the current basis
+vectors with index sets
+\[
+ \{0,2,6,8\},\qquad \{1,2,3,5,6,7\},\qquad \{0,3,5,6,8\}.
+\]
+Each sum is fixed modulo two by both generators before the
+replacement, as checked by exact matrix multiplication.
+The new lattice is therefore integral and invariant. In its
+final basis take \(v=e_0+e_7+e_8\). The two separate square
+displacements are even. The mixed displacement is zero
+modulo two on the whole lattice, but
+\[
+ \overline{ADv/2}=e_3+e_5+e_6+e_8 .
+\]
+Thus no change of lift makes the mixed displacement divisible
+by four. The generators commute and pass integrally. The
+group is \(C_4\times C_4\), and shifts \(1,U,T^2U^2,T^2U^3\)
+translate every exponent pair into one of \((1,0),(3,0),(0,1),(0,3)\),
+whose elements all pass. Exact enumeration verified the cover
+and obstruction at precisions three through nine. The group is
+abelian, so the example obstructs simultaneous lifting,
+while its derived length already has the desired bound.
