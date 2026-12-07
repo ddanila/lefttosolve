@@ -3450,16 +3450,210 @@ theorem splitCoordinateMultiplicity_eq_one_of_quotient_action_eq_one {G V : Type
   change Nat.card (A ⧸ (linear_fixed_submodule ⊤ τ).comap A.subtype) = 1
   rw [hU, Nat.card_unique]
 
+/-- Graphs of linear maps give a lower bound at any specified subspace dimension. -/
+theorem prime_pow_mul_le_card_submodules_finrank {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    {k : ℕ} (hk : k ≤ Module.finrank (ZMod p) V) :
+    p ^ (k * (Module.finrank (ZMod p) V - k)) ≤
+      Nat.card {U : Submodule (ZMod p) V // Module.finrank (ZMod p) U = k} := by
+  let F := ZMod p
+  let d := Module.finrank F V
+  let A := Fin k → F
+  let B := Fin (d - k) → F
+  have ha : Module.finrank F A = k := by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  have hb : Module.finrank F B = d - k := by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  have he : Module.finrank F (A × B) = Module.finrank F V := by
+    rw [Module.finrank_prod, ha, hb]
+    exact Nat.add_sub_of_le hk
+  let e : (A × B) ≃ₗ[F] V := LinearEquiv.ofFinrankEq _ _ he
+  let g (f : A →ₗ[F] B) := ((LinearMap.id : A →ₗ[F] A).prod f).range
+  have hg : Function.Injective g := by
+    intro f h he
+    apply LinearMap.ext
+    intro x
+    have hh : (x, f x) ∈ g h := he ▸ (show (x, f x) ∈ g f from ⟨x, rfl⟩)
+    obtain ⟨y, hy⟩ := hh
+    have hyx : y = x := congrArg Prod.fst hy
+    subst y
+    exact (congrArg Prod.snd hy).symm
+  let f (φ : A →ₗ[F] B) : {U : Submodule F V // Module.finrank F U = k} :=
+    ⟨(g φ).map e.toLinearMap, by
+      rw [LinearEquiv.finrank_map_eq]
+      exact (LinearEquiv.ofInjective ((LinearMap.id : A →ₗ[F] A).prod φ)
+        (fun _ _ h => congrArg Prod.fst h)).finrank_eq.symm.trans ha⟩
+  have hf : Function.Injective f := fun _ _ h =>
+    hg (Submodule.map_injective_of_injective e.injective (congrArg Subtype.val h))
+  have hcard : Nat.card (A →ₗ[F] B) = p ^ (k * (d - k)) := by
+    rw [← Nat.card_congr ((Module.finBasis F A).constr F (M' := B)).toEquiv, Nat.card_fun,
+      Nat.card_fin, ha, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := F)]
+    rw [show Fintype.card F = p from ZMod.card p, ← pow_mul, Nat.mul_comm]
+  exact hcard.symm.trans_le (Nat.card_le_card_of_injective f hf)
+
+/-- Distinct positive nonfull ranks give disjoint graph counts, with
+two additional choices for the zero and whole subspaces. -/
+theorem two_graph_ranks_add_two_le_card_submodules {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    {k l : ℕ} (hk : 0 < k) (hkl : k < l)
+    (hl : l < Module.finrank (ZMod p) V) :
+    p ^ (k * (Module.finrank (ZMod p) V - k)) +
+      p ^ (l * (Module.finrank (ZMod p) V - l)) + 2 ≤ Nat.card (Submodule (ZMod p) V) := by
+  let F := ZMod p
+  let S (i : ℕ) := {U : Submodule F V // Module.finrank F U = i}
+  let f : (S k ⊕ S l) ⊕ Bool → Submodule F V :=
+    Sum.elim (Sum.elim Subtype.val Subtype.val) (fun b => if b then ⊤ else ⊥)
+  have hlo : 0 < l := hk.trans hkl
+  have hkt : k < Module.finrank (ZMod p) V := hkl.trans hl
+  have hpos : 0 < Module.finrank (ZMod p) V := hlo.trans hl
+  have hfr (u : (S k ⊕ S l) ⊕ Bool) :
+      Module.finrank F (f u) = u.elim (Sum.elim (fun _ => k) (fun _ => l))
+        (fun b => if b then Module.finrank F V else 0) := by
+    rcases u with (u | u) | b
+    · exact u.property
+    · exact u.property
+    · cases b
+      · exact finrank_bot F V
+      · exact finrank_top F V
+  have hf : Function.Injective f := by
+    intro x y he
+    have h := (hfr x).symm.trans ((congrArg (fun U : Submodule F V => Module.finrank F U) he).trans (hfr y))
+    change 0 < Module.finrank F V at hpos
+    change l < Module.finrank F V at hl
+    change k < Module.finrank F V at hkt
+    rcases x with (x | x) | x <;> rcases y with (y | y) | y
+    · exact congrArg Sum.inl (congrArg Sum.inl (Subtype.ext he))
+    · dsimp at h; omega
+    · cases y <;> dsimp at h <;> omega
+    · dsimp at h; omega
+    · exact congrArg Sum.inl (congrArg Sum.inr (Subtype.ext he))
+    · cases y <;> dsimp at h <;> omega
+    · cases x <;> dsimp at h <;> omega
+    · cases x <;> dsimp at h <;> omega
+    · cases x <;> cases y <;> dsimp at h <;> first | rfl | omega
+  have hh := Nat.card_le_card_of_injective f hf
+  rw [Nat.card_sum, Nat.card_sum, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hh
+  exact (Nat.add_le_add_right (Nat.add_le_add
+    (prime_pow_mul_le_card_submodules_finrank hkt.le)
+    (prime_pow_mul_le_card_submodules_finrank hl.le)) 2).trans hh
+
+/-- A space of dimension at most one has at most two subspaces. -/
+theorem card_submodule_le_two_of_finrank_le_one {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V ≤ 1) :
+    Nat.card (Submodule (ZMod p) V) ≤ 2 := by
+  let F := ZMod p
+  let f : Bool → Submodule F V := fun b => if b then ⊤ else ⊥
+  have hf : Function.Surjective f := by
+    intro U
+    have hl := Submodule.finrank_le U
+    by_cases hz : Module.finrank F U = 0
+    · exact ⟨false, (Submodule.finrank_eq_zero.mp hz).symm⟩
+    · have he : Module.finrank F U = Module.finrank F V := by
+        dsimp [F] at hl hz ⊢
+        omega
+      exact ⟨true, (Submodule.eq_top_of_finrank_eq he).symm⟩
+  have h := Nat.card_le_card_of_surjective f hf
+  rwa [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h
+
+/-- In dimension at most two, a singleton span for each vector plus
+the whole space suffices to enumerate all subspaces. -/
+theorem card_submodule_le_pow_add_one_of_finrank_le_two {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V ≤ 2) :
+    Nat.card (Submodule (ZMod p) V) ≤ p ^ Module.finrank (ZMod p) V + 1 := by
+  let F := ZMod p
+  let f : Option V → Submodule F V := fun x => x.elim ⊤ (fun v => Submodule.span F {v})
+  have hf : Function.Surjective f := by
+    intro U
+    by_cases hu : U = ⊤
+    · exact ⟨none, hu.symm⟩
+    have hU : Module.finrank F U < Module.finrank F V := by
+      have hh := Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne (show U ≤ ⊤ from le_top) hu)
+      rwa [finrank_top] at hh
+    by_cases hz : U = ⊥
+    · exact ⟨some 0, (Submodule.span_zero_singleton F).trans hz.symm⟩
+    · have hne : ¬ Module.finrank F U = 0 := fun h => hz (Submodule.finrank_eq_zero.mp h)
+      have h1 : Module.finrank F U = 1 := by
+        dsimp [F] at hU hne ⊢
+        omega
+      have hvec : ∃ v ∈ U, v ≠ 0 := by
+        by_contra! h
+        apply hz
+        apply eq_bot_iff.mpr
+        intro x hx
+        simpa only [Submodule.mem_bot] using h x hx
+      obtain ⟨v, hv, hv0⟩ := hvec
+      exact ⟨some v, (eq_span_singleton_of_mem_of_finrank_eq_one h1 hv hv0).symm⟩
+  have hOne : Nat.card (PUnit : Type) = 1 := Nat.card_unique
+  have h := Nat.card_le_card_of_surjective f hf
+  let : Fintype V := Fintype.ofFinite _
+  rw [Nat.card_congr (Equiv.optionEquivSumPUnit.{0} V), Nat.card_sum, hOne,
+    Nat.card_eq_fintype_card (α := V), Module.card_eq_pow_finrank (K := F), ZMod.card] at h
+  exact h
+
+/-- For moving dimensions two and three, at least one additional
+dimension supplies enough subspaces to count the fixed and moving choices. -/
+theorem card_submodule_mul_pow_add_one_le_of_small_moving_and_padding {A V : Type*}
+    [AddCommGroup A] [Finite A] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) A] [Module (ZMod p) V] {m : ℕ}
+    (hm₂ : 2 ≤ m) (hm₃ : m ≤ 3)
+    (hd₁ : m < Module.finrank (ZMod p) V)
+    (hd₂ : Module.finrank (ZMod p) V < 2 * m)
+    (hA : Module.finrank (ZMod p) A + m ≤ Module.finrank (ZMod p) V) :
+    Nat.card (Submodule (ZMod p) A) * (p ^ m + 1) ≤ Nat.card (Submodule (ZMod p) V) := by
+  let d := Module.finrank (ZMod p) V
+  change m < d at hd₁
+  change d < 2 * m at hd₂
+  change Module.finrank (ZMod p) A + m ≤ d at hA
+  have hc : (m = 2 ∧ d = 3) ∨ (m = 3 ∧ d = 4) ∨ (m = 3 ∧ d = 5) := by omega
+  rcases hc with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩
+  · have hh := two_graph_ranks_add_two_le_card_submodules (V := V) (p := p) (k := 1) (l := 2)
+      (by decide) (by decide) (show 2 < d by omega)
+    have hV : p ^ 2 + p ^ 2 + 2 ≤ Nat.card (Submodule (ZMod p) V) := by
+      change p ^ (1 * (d - 1)) + p ^ (2 * (d - 2)) + 2 ≤ _ at hh
+      simpa only [h, show 1 * (3 - 1) = 2 by decide, show 2 * (3 - 2) = 2 by decide] using hh
+    exact (Nat.mul_le_mul_right _ (card_submodule_le_two_of_finrank_le_one (by omega))).trans
+      ((by omega : 2 * (p ^ 2 + 1) ≤ p ^ 2 + p ^ 2 + 2).trans hV)
+  · have hh := two_graph_ranks_add_two_le_card_submodules (V := V) (p := p) (k := 1) (l := 3)
+      (by decide) (by decide) (show 3 < d by omega)
+    have hV : p ^ 3 + p ^ 3 + 2 ≤ Nat.card (Submodule (ZMod p) V) := by
+      change p ^ (1 * (d - 1)) + p ^ (3 * (d - 3)) + 2 ≤ _ at hh
+      simpa only [h, show 1 * (4 - 1) = 3 by decide, show 3 * (4 - 3) = 3 by decide] using hh
+    exact (Nat.mul_le_mul_right _ (card_submodule_le_two_of_finrank_le_one (by omega))).trans
+      ((by omega : 2 * (p ^ 3 + 1) ≤ p ^ 3 + p ^ 3 + 2).trans hV)
+  · have hh := two_graph_ranks_add_two_le_card_submodules (V := V) (p := p) (k := 2) (l := 3)
+      (by decide) (by decide) (show 3 < d by omega)
+    have hV : p ^ 6 + p ^ 6 + 2 ≤ Nat.card (Submodule (ZMod p) V) := by
+      change p ^ (2 * (d - 2)) + p ^ (3 * (d - 3)) + 2 ≤ _ at hh
+      simpa only [h, show 2 * (5 - 2) = 6 by decide, show 3 * (5 - 3) = 6 by decide] using hh
+    have hp : p.Prime := Fact.out
+    have hA' : Nat.card (Submodule (ZMod p) A) ≤ p ^ 2 + 1 :=
+      (card_submodule_le_pow_add_one_of_finrank_le_two (by omega)).trans
+        (Nat.add_le_add_right (Nat.pow_le_pow_right hp.pos (by omega)) 1)
+    have hp23 : p ^ 2 + 1 ≤ p ^ 3 := by
+      have h := Nat.mul_le_mul_left (p ^ 2) hp.two_le
+      rw [← pow_succ] at h
+      change p ^ 2 * 2 ≤ p ^ 3 at h
+      have hpos := pow_pos hp.pos 2
+      omega
+    have hp3 : p ^ 3 + 1 ≤ 2 * p ^ 3 := by
+      have hh := pow_pos hp.pos 3
+      omega
+    calc
+      _ ≤ p ^ 3 * (2 * p ^ 3) := Nat.mul_le_mul (hA'.trans hp23) hp3
+      _ = p ^ 6 + p ^ 6 := by ring
+      _ ≤ _ := (Nat.le_add_right _ _).trans hV
+
 set_option maxHeartbeats 1800000 in
 /-- The active projection count factors into a fixed-space subspace
 choice and a moving-block choice. -/
-theorem split_active_projection_coordinate_sum_le {G V : Type*}
+theorem split_active_projection_coordinate_sum_le_of_capacity {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hfour : 4 ≤ orderOf (p : ZMod q))
+    (hsize : 4 ≤ orderOf (p : ZMod q) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L)))
     (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J ≠ 1)
     [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}] :
     (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
@@ -3557,29 +3751,40 @@ theorem split_active_projection_coordinate_sum_le {G V : Type*}
         simp only [Fintype.sum_bool, Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
           Nat.card_eq_fintype_card]
         simp [w, Nat.add_comm]
-  have hcap : Nat.card (Submodule F A) * (p ^ orderOf (p : ZMod q) + 1) ≤ Nat.card (Submodule F (V ⧸ M)) := by
-    rw [← hw]
-    exact card_submodule_mul_pow_add_one_le_of_isCompl hc' (hw.symm ▸ hfour)
-  let f := L.mapQ M LinearMap.id hl
-  have hf : Function.Surjective f := by
-    intro v
-    obtain ⟨x, rfl⟩ := M.mkQ_surjective v
-    exact ⟨L.mkQ x, rfl⟩
   let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
-  exact hsum.trans (hcap.trans (Nat.card_le_card_of_injective (Submodule.comap f)
-    (Submodule.comap_injective_of_surjective hf)))
+  have hcap : Nat.card (Submodule F A) * (p ^ orderOf (p : ZMod q) + 1) ≤ Nat.card (Submodule F (V ⧸ L)) := by
+    by_cases hfour : 4 ≤ orderOf (p : ZMod q)
+    · have hsmall : Nat.card (Submodule F A) * (p ^ orderOf (p : ZMod q) + 1) ≤
+          Nat.card (Submodule F (V ⧸ M)) := by
+        rw [← hw]
+        exact card_submodule_mul_pow_add_one_le_of_isCompl hc' (hw.symm ▸ hfour)
+      let f := L.mapQ M LinearMap.id hl
+      have hf : Function.Surjective f := by
+        intro v
+        obtain ⟨x, rfl⟩ := M.mkQ_surjective v
+        exact ⟨L.mkQ x, rfl⟩
+      exact hsmall.trans (Nat.card_le_card_of_injective (Submodule.comap f)
+        (Submodule.comap_injective_of_surjective hf))
+    · obtain ⟨hm₂, hpos⟩ := hsize.resolve_left hfour
+      have hh := Submodule.finrank_add_eq_of_isCompl hc'
+      change Module.finrank F A + Module.finrank F W = Module.finrank F (V ⧸ M) at hh
+      rw [hw] at hh
+      exact card_submodule_mul_pow_add_one_le_of_small_moving_and_padding hm₂
+        (by omega) hpos hd (hh.trans_le (finrank_quotient_le_of_le hl))
+  exact hsum.trans hcap
 
 set_option maxHeartbeats 1800000 in
-/-- Throughout the first active degree range, a moving block of
-dimension at least four is bounded by the elementary subspace count. -/
-theorem split_projection_fiber_card_le_of_lt_two_order {G V : Type*}
+/-- Throughout the first active degree range, the elementary
+subspace count dominates when the fixed and moving choices fit. -/
+theorem split_projection_fiber_card_le_of_lt_two_order_of_capacity {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hfour : 4 ≤ orderOf (p : ZMod q))
+    (hsize : 4 ≤ orderOf (p : ZMod q) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L)))
     (J : Subgroup G) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
@@ -3636,19 +3841,20 @@ theorem split_projection_fiber_card_le_of_lt_two_order {G V : Type*}
       exact Subtype.ext (Subtype.ext (Prod.ext (x.property.trans y.property.symm) hh))
     simp only [ho, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Nat.cast_id]
     exact (Nat.card_eq_fintype_card (α := T)).symm.trans_le (Nat.card_le_card_of_injective j hj)
-  · exact split_active_projection_coordinate_sum_le hG hc Y ρ L hd hfour J hJ
+  · exact split_active_projection_coordinate_sum_le_of_capacity hG hc Y ρ L hd hsize J hJ
 
 set_option maxHeartbeats 1300000 in
 /-- The elementary direct product dominates total subgroup count
-throughout the first active degree range for moving dimension at least four. -/
-theorem split_prime_power_total_comparison_of_lt_two_order {G V : Type*}
+throughout the first active degree range when the coefficient quotient has enough subspaces. -/
+theorem split_prime_power_total_comparison_of_lt_two_order_of_capacity {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hfour : 4 ≤ orderOf (p : ZMod q)) :
+    (hsize : 4 ≤ orderOf (p : ZMod q) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L))) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
@@ -3692,7 +3898,7 @@ theorem split_prime_power_total_comparison_of_lt_two_order {G V : Type*}
         Equiv.subtypeEquivRight (fun K => ⟨fun h => congrArg Subtype.val h,
           fun h => Subtype.ext (show (f K).val = J.val from h)⟩)
       rw [Nat.card_congr e]
-      exact split_projection_fiber_card_le_of_lt_two_order hG hc Y ρ L hL hi hd hfour J.val
+      exact split_projection_fiber_card_le_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd hsize J.val
     have hs : Nat.card S ≤ Nat.card I * Nat.card (Submodule F Q) := by
       rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
       calc
@@ -3718,7 +3924,7 @@ theorem split_prime_power_total_comparison_of_lt_two_order {G V : Type*}
     exact hs.trans ((Nat.card_prod I (Submodule F Q)).symm.trans_le (Nat.card_le_card_of_injective g hg))
 
 /-- Lift the first-active-range total-count comparison through Sylow restriction. -/
-theorem coprime_prime_power_total_comparison_of_lt_two_order {G E V : Type u}
+theorem coprime_prime_power_total_comparison_of_lt_two_order_of_capacity {G E V : Type u}
     [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
@@ -3726,7 +3932,10 @@ theorem coprime_prime_power_total_comparison_of_lt_two_order {G E V : Type u}
     (hd :
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
       Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hfour : 4 ≤ orderOf (p : ZMod q)) :
+    (hsize :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      4 ≤ orderOf (p : ZMod q) ∨
+      (2 ≤ orderOf (p : ZMod q) ∧ orderOf (p : ZMod q) < Module.finrank (ZMod p) (V ⧸ L))) :
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
   let P : Sylow q G := Classical.choice inferInstance
@@ -3739,10 +3948,56 @@ theorem coprime_prime_power_total_comparison_of_lt_two_order {G E V : Type u}
   let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)) :=
     Finite.of_equiv _ SemidirectProduct.equivProd.symm
   obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
-  obtain ⟨hcard, hcount⟩ := split_prime_power_total_comparison_of_lt_two_order
-    P.isPGroup' hc Y ρ L hL hy hd hfour
+  obtain ⟨hcard, hcount⟩ := split_prime_power_total_comparison_of_lt_two_order_of_capacity
+    P.isPGroup' hc Y ρ L hL hy hd hsize
   exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
     hcard.trans hidx, (Nat.card_le_card_of_injective e e.injective).trans hcount⟩
+
+
+/-- For moving dimension at least four, every projection fiber fits in
+the subspaces of the relative coefficient quotient. -/
+theorem split_projection_fiber_card_le_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hfour : 4 ≤ orderOf (p : ZMod q)) (J : Subgroup G) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) :=
+  split_projection_fiber_card_le_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd (Or.inl hfour) J
+
+/-- Elementary comparison in the first active range for moving dimension at least four. -/
+theorem split_prime_power_total_comparison_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hfour : 4 ≤ orderOf (p : ZMod q)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) :=
+  split_prime_power_total_comparison_of_lt_two_order_of_capacity hG hc Y ρ L hL hi hd (Or.inl hfour)
+
+/-- Sylow lift of the elementary comparison when the moving dimension is at least four. -/
+theorem coprime_prime_power_total_comparison_of_lt_two_order {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hfour : 4 ≤ orderOf (p : ZMod q)) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) :=
+  coprime_prime_power_total_comparison_of_lt_two_order_of_capacity S B hi hc hd (Or.inl hfour)
 
 set_option maxHeartbeats 1800000 in
 /-- Each projection fiber is bounded by the number of subspaces in
