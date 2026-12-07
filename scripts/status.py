@@ -497,13 +497,17 @@ def filing_check_time(row):
     return None
 
 
-def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt_retry=None):
+def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt_retry=None, github_retry=None):
     """Actions for checked submissions awaiting a verified filing."""
     at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
     for name, row in checked_entries(text):
         retry_at = filing_check_time(row)
         receipt_check = 'Next check via site receipts.' in row
+        github_check = 'Next check via GitHub.' in row
+        service_retry = dt.datetime.fromisoformat(receipt_retry) if receipt_check and receipt_retry else None
+        if github_check and github_retry:
+            service_retry = max(service_retry or at, github_retry)
         for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
             if path.as_posix() not in pending_paths and (ROOT / path).is_file():
@@ -533,6 +537,8 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                         watcher_retry = None
                     if watcher_retry and watcher_retry.tzinfo:
                         retry_at = max(retry_at or at, watcher_retry.astimezone(dt.timezone.utc))
+                    if github_retry:
+                        retry_at = max(retry_at or at, github_retry)
                     if retry_at and at < retry_at:
                         label = 'FILING DEFERRED'
                         precision = 'seconds' if retry_at.second or retry_at.microsecond else 'minutes'
@@ -542,11 +548,11 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                         source_flag = '--proof' if kind == 'proof' else '--reduction-file'
                         detail += (f'. Run python3 scripts/watch_submission.py {name} '
                                    f'{source_flag} {path} --reconcile')
-                elif (retry_at and receipt_check and receipt_retry
-                      and (receipt_retry_at := dt.datetime.fromisoformat(receipt_retry)) > max(at, retry_at)):
+                elif retry_at and service_retry and service_retry > max(at, retry_at):
                     label = 'FILING DEFERRED'
-                    detail = (f'Its {kind} is checked. Next receipt check at '
-                              f'{receipt_retry_at:%Y-%m-%d %H:%M:%S} UTC after the site receipt cooldown')
+                    detail = (f'Its {kind} is checked. Next check at '
+                              f'{service_retry:%Y-%m-%d %H:%M:%S} UTC after the required service cooldown. '
+                              'Continue independent work')
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
                     detail = (f'Its {kind} is checked. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. '
@@ -629,7 +635,9 @@ def plan_actions(at):
                             f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
                             f'site_submit.py --verify-attempt {attempt} SUBMISSION')
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at,
-                                   receipt_retry=site_receipt_cooldown())
+                                   receipt_retry=site_receipt_cooldown(),
+                                   github_retry=dt.datetime.fromtimestamp(throttle_deadline(SCAN_COOLDOWN),
+                                                                           dt.timezone.utc))
             + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 
@@ -1206,7 +1214,7 @@ if __name__ == '__main__':
     fallback = offline_work(plan, ('Offline fallback',))
     if not options.json:
         show_offline_work(work)
-        if not fallback['ready']:
+        if fallback != work or not fallback['ready']:
             show_offline_work(fallback, 'OFFLINE FALLBACK')
         for action in actions + deferred:
             print(f'LOCAL CHECK: {action}')

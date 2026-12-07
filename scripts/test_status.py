@@ -514,6 +514,23 @@ class Unfiled(unittest.TestCase):
                                            receipt_retry=cutoff)
             self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
 
+    def test_shared_github_cooldown_defers_exact_github_check_only(self):
+        proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
+        row = f'| `{proof}` | Next check at 2026-12-02 14:01 UTC.'
+        text = plan() + '\n## Checked, not filed\n\n' + row
+        due_at = NOON + dt.timedelta(minutes=1)
+        cutoff = NOON + dt.timedelta(minutes=10, seconds=30)
+        github = text + ' Next check via GitHub. |\n'
+        receipts = text + ' Next check via site receipts. |\n'
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            [deferred] = status.unfiled_actions(github, at=due_at, github_retry=cutoff)
+            self.assertTrue(deferred.startswith(f'FILING DEFERRED {proof}'))
+            self.assertIn('14:10:30 UTC', deferred)
+            [independent] = status.unfiled_actions(receipts, at=due_at, github_retry=cutoff)
+            self.assertTrue(independent.startswith(f'CHECK FILING {proof}'))
+            [due] = status.unfiled_actions(github, at=cutoff, github_retry=cutoff)
+            self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
+
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
