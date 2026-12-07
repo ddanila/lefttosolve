@@ -152,9 +152,13 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     return None, f'PR creation needs reconciliation ({problem}; {detail})'
 
 
+def selected_paths(plan_rows):
+    return sorted({row[0] for row in plan_rows} | {prerequisite(row[0]) for row in plan_rows})
+
+
 def exact_main_paths(plan_rows, revision, git_repo):
     """Check selected paths and prerequisites at the verified main commit."""
-    paths = sorted({row[0] for row in plan_rows} | {prerequisite(row[0]) for row in plan_rows})
+    paths = selected_paths(plan_rows)
     if re.fullmatch(r'[0-9a-f]{40}', revision):
         local = on_main.snapshot_tree(git_repo, revision, paths)
         if local is not None:
@@ -195,26 +199,40 @@ def main():
     parser.add_argument('--limit', type=int, default=60)
     parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
                         help='local checkout for reading the verified main tree without lazy fetching')
+    parser.add_argument('--git-head', action='store_true',
+                        help='fetch a shallow upstream tree via native Git for explicitly selected paths')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     options = parser.parse_args()
 
+    if options.git_head and not options.paths:
+        parser.error('--git-head requires explicit paths')
     if cooldown := queue_cooldown(include_scan_failure=False):
         sys.exit(f'send_singles: {cooldown}. Continue offline work')
-    user, problem = api('user')
-    head, problem2 = api(f'repos/{UPSTREAM}/git/ref/heads/main')
-    if not user or not head:
-        sys.exit(f'send_singles: GitHub did not answer ({problem or problem2}). Nothing sent; run it again')
-    handle, revision = user['login'], head['object']['sha']
     plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
     if not plan_rows:
         print('send_singles: no matching receipt rows')
         return
+    user, problem = api('user')
+    if not user:
+        sys.exit(f'send_singles: GitHub did not answer ({problem}). Nothing sent; run it again')
+    handle = user['login']
     tree, statements = {}, set()
+    if options.git_head:
+        pinned = on_main.native_main_tree(selected_paths(plan_rows))
+        if pinned is None:
+            sys.exit('send_singles: native upstream tree unavailable. Nothing sent')
+        revision, tree = pinned
+    else:
+        head, problem = api(f'repos/{UPSTREAM}/git/ref/heads/main')
+        if not head:
+            sys.exit(f'send_singles: GitHub did not answer ({problem}). Nothing sent; run it again')
+        revision = head['object']['sha']
     if options.paths:
-        tree, problem = exact_main_paths(plan_rows, revision, options.git_repo)
-        if tree is None:
-            sys.exit(f'send_singles: {problem}. Nothing sent')
+        if not options.git_head:
+            tree, problem = exact_main_paths(plan_rows, revision, options.git_repo)
+            if tree is None:
+                sys.exit(f'send_singles: {problem}. Nothing sent')
         statements = {path for path in tree if path.startswith('statements/')}
     else:
         for folder in on_main.FOLDERS:

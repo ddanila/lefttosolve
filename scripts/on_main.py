@@ -107,7 +107,7 @@ def native_main_tree(paths):
         tree = snapshot_tree(repo, revision, paths)
     if tree is not None:
         print(f'ON MAIN: native Git verified upstream main at {revision}')
-    return tree
+    return (revision, tree) if tree is not None else None
 
 
 def main_tree(folders=FOLDERS, *, git_repo=None, paths=()):
@@ -353,7 +353,8 @@ def main():
                 print(describe_presence(path, tree, snapshot=True))
         return
     if args.git_head:
-        tree = native_main_tree(asked)
+        pinned = native_main_tree(asked)
+        tree = pinned[1] if pinned is not None else None
     else:
         tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
     if tree is None:

@@ -78,6 +78,39 @@ class ExactPathPreflight(unittest.TestCase):
         self.run_sender((None, 'HTTP 502 Bad Gateway'))
 
 
+    def test_native_sender_uses_the_verified_tree_and_its_commit(self):
+        proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
+        revision = 'a' * 40
+        rows = [(proof, '31000', HEAD, 'None recorded')]
+        with (patch('sys.argv', ['send_singles.py', '--git-head', '--send', proof]),
+              patch.object(send_singles, 'queue_cooldown', return_value=None),
+              patch.object(send_singles, 'rows', return_value=rows),
+              patch.object(send_singles, 'listed', return_value=set()),
+              patch.object(send_singles, 'api', side_effect=[
+                  ({'login': 'owner'}, ''), ({'tree': {'sha': 'tree'}}, ''),
+              ]) as api,
+              patch.object(send_singles, 'file_one', return_value=(None, 'test stops here')) as file_one,
+              patch.object(on_main, 'native_main_tree', return_value=(revision, {statement: 's'})) as native,
+              patch.object(on_main, 'our_pull_requests', return_value=({}, {})),
+              patch.object(send_singles.Path, 'read_bytes', return_value=PROOF),
+              patch('builtins.print')):
+            send_singles.main()
+        native.assert_called_once_with([proof, statement])
+        self.assertEqual([call.args[0] for call in api.call_args_list],
+                         ['user', f'repos/{send_singles.UPSTREAM}/git/commits/{revision}'])
+        self.assertIn(revision, file_one.call_args.args)
+
+    def test_unavailable_native_tree_stops_before_writing(self):
+        proof = 'proofs/mo-1.lean'
+        with (patch('sys.argv', ['send_singles.py', '--git-head', '--send', proof]),
+              patch.object(send_singles, 'queue_cooldown', return_value=None),
+              patch.object(send_singles, 'rows', return_value=[(proof, '31000', HEAD, 'None recorded')]),
+              patch.object(send_singles, 'api', return_value=({'login': 'owner'}, '')) as api,
+              patch.object(on_main, 'native_main_tree', return_value=None)):
+            with self.assertRaisesRegex(SystemExit, 'native upstream tree unavailable. Nothing sent'):
+                send_singles.main()
+        api.assert_called_once_with('user')
+
     def test_exact_preflight_reuses_the_verified_local_tree_without_api_reads(self):
         proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
         with (patch.object(on_main, 'snapshot_tree', return_value={statement: 's'}) as snapshot,

@@ -33,7 +33,7 @@ class AuditReads(unittest.TestCase):
                           side_effect=[b'', b'', pinned.encode() + b'\n']) as read, patch.object(
             on_main, 'snapshot_tree', return_value={}
         ) as local, patch.object(on_main, 'gh_json') as gh, patch('builtins.print'):
-            self.assertEqual(on_main.native_main_tree(paths), {})
+            self.assertEqual(on_main.native_main_tree(paths), (pinned, {}))
         fetch = read.call_args_list[1]
         self.assertEqual(fetch.args[0][-2:],
                          [f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
