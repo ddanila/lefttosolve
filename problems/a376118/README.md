@@ -22,3 +22,10 @@ The scan visited 5,034,515 patterns of odd-length palindromes. The number visite
 No pattern with four or more classes has exactly one prime. The 2,800 zero-prime four-class patterns are at length 21, where the class containing the center contains one mirrored pair and the other three classes contain three mirrored pairs each. Every class contributes a multiple of three to the digit sum. The only other zero-prime patterns with at least four classes are the 55 ten-class patterns at length 23. In these, the center belongs to the same class as exactly two mirrored pairs. The other nine classes consist of one mirrored pair each. All ten digits occur with multiplicity two modulo three, so the digit sum is divisible by three.
 
 The standalone scan uses a published primality threshold. R3.H2 still needs a Lean upper-bound proof that fits the checker. The landed lower-bound certificate checks 6,092 primality nodes in about 430 KiB of source. Applying the same per-prime certificate approach to the upper bound would require millions of witnesses.
+
+
+## Lean coverage lemmas
+
+[PatternWeights.lean](PatternWeights.lean) proves that each realization is an injective relabeling of its digit classes. The decimal value is the sum of the assigned digits times the class weights. Lean checks both divisibility-by-three rules used to explain the large zero-prime families, and it proves that 11 is the only term below (10^5). The odd-length upper bound reduces to covering all keys of unique prime patterns and adding one for 11. Two distinct prime realizations exclude a key.
+
+The local term definition is definitionally equal to the platform's definition at statement blob `08d6f1a72a44`. Lean checked the prefix against those exact bytes with only `propext`, `Classical.choice`, and `Quot.sound`. The unresolved part of R3.H2 is a checker-sized cover of the odd-length keys through length 23.

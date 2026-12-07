@@ -160,11 +160,12 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening cached reuse leads before starting the next proof box.
+**[A376118 R3.H2](problems/a376118/README.md)**. Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Formalize the canonical digit-pattern screen and look for a compact checker certificate for the upper bound. The exact numerical count and the landed lower bound agree.
 
-- Offline action: Compare the exact target and source hypotheses for the next cached reuse lead before starting the stock checker. The recent screens for Erdős 101, Beal and Erdős 1052 are recorded in CANDIDATES-dropped.md.
-- Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES-dropped.md`
-- Offline tools: `python3`
+- Offline action: Use the checked pattern-key lemmas to test a checker-sized coverage certificate for seven-digit patterns. Measure how much source and checker time it takes per excluded pattern before extending it.
+- Offline inputs: `problems/a376118/PatternWeights.lean`, `problems/a376118/README.md`, `problems/a376118/scan_patterns.cpp`
+- Offline tools: `lean`
+- At 22:15 UTC the exact PR search and receipt lookup were clear. The live native Git tree read timed out. Use the pinned reduction for local work and recheck the prerequisite and proof path at 22:30 UTC or later before filing.
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
