@@ -30,22 +30,24 @@ class AuditReads(unittest.TestCase):
         pinned = '0' * 40
         paths = ['proofs/a.lean', 'proofs/b.lean']
         with patch.object(on_main, 'bounded_read',
-                          return_value=f'{pinned}\trefs/heads/main\n'.encode()) as read, patch.object(
+                          side_effect=[b'', b'', pinned.encode() + b'\n']) as read, patch.object(
             on_main, 'snapshot_tree', return_value={}
         ) as local, patch.object(on_main, 'gh_json') as gh, patch('builtins.print'):
-            self.assertEqual(on_main.native_main_tree('clone', paths), {})
-        read.assert_called_once_with(['git', 'ls-remote', '--exit-code',
-                                      f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
-        local.assert_called_once_with('clone', pinned, paths)
+            self.assertEqual(on_main.native_main_tree(paths), {})
+        fetch = read.call_args_list[1]
+        self.assertEqual(fetch.args[0][-2:],
+                         [f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
+        self.assertEqual(fetch.kwargs['timeout'], 25)
+        self.assertEqual(local.call_args.args[1:], (pinned, paths))
         gh.assert_not_called()
 
-    def test_native_audit_defers_on_missing_live_ref_or_local_objects(self):
-        pinned = b'0' * 40 + b'\trefs/heads/main\n'
-        for ref, tree_checked in ((None, False), (b'invalid', False), (pinned, True)):
-            with self.subTest(ref=ref), patch.object(on_main, 'bounded_read', return_value=ref), patch.object(
-                on_main, 'snapshot_tree', return_value=None
-            ) as local, patch('sys.stderr'):
-                self.assertIsNone(on_main.native_main_tree('clone', ['proofs/a.lean']))
+    def test_native_audit_defers_on_failed_fetch_or_missing_tree(self):
+        for responses, tree_checked in (([b'', None], False), ([b'', b'', b'invalid'], False),
+                                        ([b'', b'', b'0' * 40], True)):
+            with self.subTest(responses=responses), patch.object(
+                on_main, 'bounded_read', side_effect=responses
+            ), patch.object(on_main, 'snapshot_tree', return_value=None) as local, patch('sys.stderr'):
+                self.assertIsNone(on_main.native_main_tree(['proofs/a.lean']))
                 self.assertEqual(local.called, tree_checked)
 
     def test_native_blob_read_does_not_fall_back_to_rest(self):

@@ -4,7 +4,7 @@
   python3 scripts/on_main.py            # what to close, what landed, what to refile as a shorter replacement
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
-  python3 scripts/on_main.py --git-head PATH ...  # live Git ref and local tree, without REST
+  python3 scripts/on_main.py --git-head PATH ...  # shallow Git tree audit, without REST
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
 
 Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
@@ -25,6 +25,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 from status import SCAN_COOLDOWN, queue_cooldown
@@ -87,21 +88,25 @@ def gh_json(path, timeout=15, *, allow_missing=False):
     return None
 
 
-def native_main_tree(git_repo, paths):
-    """Verify the canonical upstream ref and read only cached objects."""
-    ref = 'refs/heads/main'
-    output = bounded_read(['git', 'ls-remote', '--exit-code',
-                           f'https://github.com/{UPSTREAM}.git', ref])
-    match = re.fullmatch(rb'([0-9a-f]{40})\trefs/heads/main\r?\n?', output or b'')
-    if not match:
-        print('ON MAIN: native Git could not verify the upstream main ref', file=sys.stderr)
-        return None
-    revision = match[1].decode('ascii')
-    tree = snapshot_tree(git_repo, revision, paths)
-    if tree is None:
-        print(f'ON MAIN: local tree unavailable for {revision} in {git_repo}', file=sys.stderr)
-        return None
-    print(f'ON MAIN: native Git verified upstream main at {revision}')
+def native_main_tree(paths):
+    """Fetch one live tree without changing refs in the filing checkout."""
+    with TemporaryDirectory(prefix='on-main-') as repo:
+        git = ['git', '-C', repo]
+        if bounded_read(git + ['init', '--quiet', '--bare']) is None:
+            return None
+        if bounded_read(git + ['-c', 'protocol.version=2', 'fetch', '--quiet', '--no-tags',
+                               '--depth=1', '--filter=blob:none',
+                               f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
+                        timeout=25) is None:
+            print('ON MAIN: native Git fetch failed or exceeded 25 seconds', file=sys.stderr)
+            return None
+        head = bounded_read(git + ['rev-parse', '--verify', 'FETCH_HEAD^{commit}'])
+        if not re.fullmatch(rb'[0-9a-f]{40}', (head or b'').strip()):
+            return None
+        revision = head.strip().decode('ascii')
+        tree = snapshot_tree(repo, revision, paths)
+    if tree is not None:
+        print(f'ON MAIN: native Git verified upstream main at {revision}')
     return tree
 
 
@@ -298,7 +303,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--batch', action='store_true')
     parser.add_argument('--git-head', action='store_true',
-                        help='verify live main via native Git and read cached objects only')
+                        help='fetch a shallow upstream tree via native Git, without REST')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
     parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
                         help='local checkout for pinned tree and blob reads without lazy fetching')
@@ -348,7 +353,7 @@ def main():
                 print(describe_presence(path, tree, snapshot=True))
         return
     if args.git_head:
-        tree = native_main_tree(args.git_repo, asked)
+        tree = native_main_tree(asked)
     else:
         tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
     if tree is None:
