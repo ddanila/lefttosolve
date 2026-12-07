@@ -181,7 +181,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 No active proof. Screen a fresh lead before starting the next three-hour box.
 
-- Offline action: Shortlist roots from the tracked candidate notes with a complete short proof and a previously verified statement. For each lead, record the statement path and pinned revision available locally and the live checks due before taking it. The wiki reuse and ready-frontier lists returned HTTP 503 at 14:29 UTC.
+- Offline action: Screen more short ready leaves from the cached wiki lists and compare their fully qualified definitions to the source before taking a lead. The 14:41 UTC lists worked. CANDIDATES.md records four rejected adaptations and one same-problem candidate pending exact inputs and competition checks.
 - Offline inputs: `CANDIDATES.md`, `PLAN.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
