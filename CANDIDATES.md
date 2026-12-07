@@ -181,6 +181,13 @@ The resulting residue graph has the three invertible maps (F_d(x,y)=(y,(x+y)/d))
 
 Exact enumeration checked strong connectivity for eight moduli up to 175 and all primitive lift-and-branch cases for moduli 5, 7, 25 and 35. A proof using residues must retain more than the instantaneous coprime-to-six residue pair, such as information that controls how the next factors of two and three are chosen.
 
+### A069197 residue graphs with the division priorities at 17:44 UTC
+
+For m divisible by six, the residue pair (a,b) fixes the next divisor d in {1,2,3} by the exact divisibility priority. All possible successor residues are
+`(b, (a+b)/d + k*(m/d)) mod m` for 0 ≤ k < d. This follows by adding multiples of m to the two entries before dividing. Each listed successor can be realized by a positive coprime lift of any primitive pair. Prescribe lifts modulo dm to achieve the desired k, fix the first entry, then choose the second by the Chinese remainder theorem to avoid primes of the first entry outside dm. Primes dividing dm already avoid a common divisor because they divide m.
+
+Exact forward and reverse searches from (1,4) both reached all primitive pairs for each of the twelve moduli 6, 12, 18, 24, 36, 48, 54, 60, 72, 108, 216 and 360. At modulus 360 there are 82,944 such pairs. These moduli include the division priorities and still give no closed residue invariant separating the start from the known cycles. This is a finite connectivity check, and whether every modulus divisible by six has this property remains open here.
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
