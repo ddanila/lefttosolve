@@ -2,6 +2,7 @@ import ProjectedFiberComparison
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.RepresentationTheory.Maschke
 import Mathlib.RepresentationTheory.Subrepresentation
 import Mathlib.RingTheory.LittleWedderburn
@@ -17269,5 +17270,253 @@ theorem coprime_prime_power_total_comparison_four_of_order_one_of_projected_prim
     split_prime_power_total_comparison_four_of_order_one_of_projected_prime_gt_three
       P.isPGroup' hc Y ρ L hL hy hd hm hq
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
+
+/-- A rank-one invariant subspace lies in one eigenspace. -/
+theorem exists_eigenspace_containing_invariant_line {F V : Type*}
+    [Field F] [AddCommGroup V] [Module F V] [Module.Finite F V]
+    (T : Module.End F V) (D : Submodule F V)
+    (hd : Module.finrank F D = 1) (hD : ∀ v ∈ D, T v ∈ D) :
+    ∃ c : F, T.HasEigenvalue c ∧ D ≤ T.eigenspace c := by
+  let : Nontrivial D := Module.nontrivial_of_finrank_pos (by rw [hd]; decide)
+  obtain ⟨v, hv⟩ := exists_ne (0 : D)
+  have hv' : v.val ≠ 0 := fun h => hv (Subtype.ext h)
+  have hs := eq_span_singleton_of_mem_of_finrank_eq_one hd v.property hv'
+  have ht : T v.val ∈ F ∙ v.val := hs ▸ hD v.val v.property
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ht
+  have he : T.HasEigenvector c v.val := ⟨Module.End.mem_eigenspace_iff.mpr hc.symm, hv'⟩
+  refine ⟨c, T.hasEigenvalue_of_hasEigenvector he, ?_⟩
+  rw [hs, Submodule.span_le]
+  exact Set.singleton_subset_iff.mpr (Module.End.mem_eigenspace_iff.mpr hc.symm)
+
+/-- In a four-space, eigenspaces of rank at most two confine all invariant lines
+to at most four families, each with at most p plus three subspaces. -/
+theorem card_invariant_lines_le_of_small_eigenspaces_four {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (T : Module.End (ZMod p) V) (hd : Module.finrank (ZMod p) V = 4)
+    (he : ∀ c, Module.finrank (ZMod p) (T.eigenspace c) ≤ 2) :
+    Nat.card {D : Submodule (ZMod p) V // Module.finrank (ZMod p) D = 1 ∧ ∀ v ∈ D, T v ∈ D} ≤
+      4 * (p + 3) := by
+  classical
+  let F := ZMod p
+  let I := {D : Submodule F V // Module.finrank F D = 1 ∧ ∀ v ∈ D, T v ∈ D}
+  let E := {c : F // T.HasEigenvalue c}
+  let : Fintype E := Fintype.ofFinite _
+  choose v hv using fun c : E => c.property.exists_hasEigenvector
+  have hv' := T.eigenvectors_linearIndependent' (fun c : E => c.val) Subtype.val_injective v hv
+  have hE := hv'.fintype_card_le_finrank
+  rw [hd, ← Nat.card_eq_fintype_card] at hE
+  choose c hc hD using fun D : I =>
+    exists_eigenspace_containing_invariant_line T D.val D.property.1 D.property.2
+  let f (D : I) : Σ c : E, Submodule F (T.eigenspace c.val) :=
+    ⟨⟨c D, hc D⟩, D.val.comap (T.eigenspace (c D)).subtype⟩
+  let val (z : Σ c : E, Submodule F (T.eigenspace c.val)) : Submodule F V :=
+    z.2.map (T.eigenspace z.1.val).subtype
+  have hf : Function.Injective f := by
+    intro x y hh
+    have H := congrArg val hh
+    change (x.val.comap (T.eigenspace (c x)).subtype).map (T.eigenspace (c x)).subtype =
+      (y.val.comap (T.eigenspace (c y)).subtype).map (T.eigenspace (c y)).subtype at H
+    rw [Submodule.map_comap_eq, Submodule.map_comap_eq, Submodule.range_subtype,
+      Submodule.range_subtype, inf_eq_right.mpr (hD x), inf_eq_right.mpr (hD y)] at H
+    exact Subtype.ext H
+  refine (Nat.card_le_card_of_injective f hf).trans ?_
+  rw [Nat.card_sigma]
+  calc
+    _ ≤ ∑ _ : E, (p + 3) := Finset.sum_le_sum (fun c _ =>
+      card_submodule_le_prime_add_three_of_finrank_le_two (he c.val))
+    _ = Nat.card E * (p + 3) := by simp [Nat.card_eq_fintype_card]
+    _ ≤ _ := Nat.mul_le_mul_right _ hE
+
+/-- A coprime invariant plane containing an invariant line is spanned by
+two invariant lines. -/
+theorem invariant_plane_eq_sup_of_invariant_lines {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (D U : Submodule (ZMod p) V) (hle : U ≤ D)
+    (hd : Module.finrank (ZMod p) D = 2) (hu : Module.finrank (ZMod p) U = 1)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) (hU : ∀ g, ∀ v ∈ U, ρ g v ∈ U) :
+    ∃ W : Submodule (ZMod p) V, Module.finrank (ZMod p) W = 1 ∧
+      (∀ g, ∀ v ∈ W, ρ g v ∈ W) ∧ D = U ⊔ W := by
+  let F := ZMod p
+  let σ := restrictLinearAction ρ D hD
+  let U' := U.comap D.subtype
+  have hU' (g : G) : ∀ v ∈ U', σ g v ∈ U' := fun v hv => hU g v.val hv
+  obtain ⟨W', hUW, hW'⟩ := exists_invariant_complement_of_coprime_action hG hc σ U' hU'
+  let W := W'.map D.subtype
+  have hdim := Submodule.finrank_add_eq_of_isCompl hUW
+  have hUdim : Module.finrank F U' = 1 := (Submodule.comapSubtypeEquivOfLe hle).finrank_eq.trans hu
+  change Module.finrank F U' + Module.finrank F W' = Module.finrank F D at hdim
+  change Module.finrank F D = 2 at hd
+  have hw : Module.finrank F W' = 1 := by omega
+  have hWdim : Module.finrank F W = 1 := by
+    change Module.finrank F (W'.map D.subtype) = 1
+    exact (Submodule.equivMapOfInjective D.subtype D.subtype_injective W').finrank_eq.symm.trans hw
+  refine ⟨W, hWdim, ?_, ?_⟩
+  · intro g v hv
+    obtain ⟨w, hw', rfl⟩ := Submodule.mem_map.mp hv
+    exact Submodule.mem_map.mpr ⟨σ g w, hW' g w hw', rfl⟩
+  · have hh := congrArg (fun S : Submodule F D => S.map D.subtype) hUW.sup_eq_top
+    rw [Submodule.map_sup, Submodule.map_top, Submodule.range_subtype] at hh
+    change (U.comap D.subtype).map D.subtype ⊔ W = D at hh
+    rw [Submodule.map_comap_eq, Submodule.range_subtype, inf_eq_right.mpr hle] at hh
+    exact hh.symm
+
+/-- A coprime four-space has at most the square of its invariant-line count,
+plus p squared plus one, invariant planes. -/
+theorem card_invariant_planes_le_of_invariant_line_count_four {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hd : Module.finrank (ZMod p) V = 4) :
+    let F := ZMod p
+    let stable (D : Submodule F V) := ∀ g, ∀ v ∈ D, ρ g v ∈ D
+    let I := {D : Submodule F V // Module.finrank F D = 1 ∧ stable D}
+    let P := {D : Submodule F V // Module.finrank F D = 2 ∧ stable D}
+    Nat.card P ≤ (Nat.card I) ^ 2 + (p ^ 2 + 1) := by
+  classical
+  let F := ZMod p
+  let stable (D : Submodule F V) := ∀ g, ∀ v ∈ D, ρ g v ∈ D
+  let I := {D : Submodule F V // Module.finrank F D = 1 ∧ stable D}
+  let P := {D : Submodule F V // Module.finrank F D = 2 ∧ stable D}
+  let R := {D : P // ¬ ∃ U : I, U.val ≤ D.val}
+  let S := {D : P // ∃ U : I, U.val ≤ D.val}
+  have hdecomp (D : S) : ∃ U W : I, D.val.val = U.val ⊔ W.val := by
+    obtain ⟨U, hU⟩ := D.property
+    obtain ⟨W, hW, hWi, hD⟩ := invariant_plane_eq_sup_of_invariant_lines
+      hG hc ρ D.val.val U.val hU D.val.property.1 U.property.1 D.val.property.2 U.property.2
+    exact ⟨U, ⟨W, hW, hWi⟩, hD⟩
+  choose U W hD using hdecomp
+  have hS : Nat.card S ≤ (Nat.card I) ^ 2 := by
+    let f (D : S) := (U D, W D)
+    have hf : Function.Injective f := by
+      intro x y he
+      apply Subtype.ext
+      apply Subtype.ext
+      exact (hD x).trans ((congrArg (fun z : I × I => z.1.val ⊔ z.2.val) he).trans (hD y).symm)
+    exact (Nat.card_le_card_of_injective f hf).trans_eq (by rw [Nat.card_prod, pow_two])
+  have hdis (x y : R) (hne : x ≠ y) : Disjoint x.val.val y.val.val := by
+    rw [disjoint_iff]
+    by_contra hn
+    let D := x.val.val ⊓ y.val.val
+    have hpos : 0 < Module.finrank F D :=
+      Nat.pos_of_ne_zero (fun hz => hn (Submodule.finrank_eq_zero.mp hz))
+    have hx : D < x.val.val := by
+      refine lt_of_le_of_ne inf_le_left ?_
+      intro he
+      have hxy : x.val.val ≤ y.val.val := he ▸ inf_le_right
+      exact hne (Subtype.ext (Subtype.ext
+        (Submodule.eq_of_le_of_finrank_le hxy (y.val.property.1.trans x.val.property.1.symm).le)))
+    have hh := Submodule.finrank_lt_finrank_of_lt hx
+    rw [x.val.property.1] at hh
+    have hrank : Module.finrank F D = 1 := by omega
+    have hstable : stable D := fun g v hv =>
+      ⟨x.val.property.2 g v hv.1, y.val.property.2 g v hv.2⟩
+    exact x.property ⟨⟨D, hrank, hstable⟩, inf_le_left⟩
+  have hR := card_mul_sub_one_le_of_disjoint_submodules (⊤ : Submodule F V)
+    (fun z : R => z.val.val) (fun _ => le_top) (fun z => z.val.property.1) hdis
+  rw [finrank_top, hd] at hR
+  have hprod : p ^ 4 - 1 = (p ^ 2 + 1) * (p ^ 2 - 1) := by
+    rw [Nat.mul_sub_left_distrib, add_mul, one_mul, mul_one]
+    rw [← pow_add]
+    change p ^ 4 - 1 = p ^ 4 + p ^ 2 - (p ^ 2 + 1)
+    omega
+  have hp₂ : 2 ≤ p ^ 2 := (Fact.out : p.Prime).two_le.trans
+    (by simpa only [pow_one] using Nat.pow_le_pow_right (Fact.out : p.Prime).pos (by decide : 1 ≤ 2))
+  have hR' : Nat.card R ≤ p ^ 2 + 1 :=
+    Nat.le_of_mul_le_mul_right (hR.trans_eq hprod) (by omega)
+  let e : P ≃ S ⊕ R := (Equiv.sumCompl (fun D : P => ∃ U : I, U.val ≤ D.val)).symm
+  change Nat.card P ≤ _
+  rw [Nat.card_congr e, Nat.card_sum]
+  exact Nat.add_le_add hS hR'
+
+/-- The rank-by-rank outside-projection bound fits half of the two graph contributions
+to the full scalar four-space weight in characteristic at least seven. -/
+theorem four_space_outside_projection_weight_le_sixth_power {p : ℕ} (hp : 7 ≤ p) :
+    p ^ 4 + 4 * (p + 3) * p ^ 3 +
+      ((4 * (p + 3)) ^ 2 + (p ^ 2 + 1)) * p ^ 2 + 2 * p ^ 3 * p + 1 ≤ p ^ 6 := by
+  obtain ⟨x, rfl⟩ := Nat.exists_eq_add_of_le hp
+  nlinarith [Nat.zero_le (x ^ 2), Nat.zero_le (x ^ 3), Nat.zero_le (x ^ 4),
+    Nat.zero_le (x ^ 5), Nat.zero_le (x ^ 6)]
+
+/-- A four-space has at most twice the field cube many hyperplanes. -/
+theorem card_hyperplanes_le_twice_cube_of_finrank_four {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V = 4) :
+    Nat.card {D : Submodule (ZMod p) V // Module.finrank (ZMod p) D = 3} ≤ 2 * p ^ 3 := by
+  let F := ZMod p
+  let U := Module.Dual F V
+  let : Finite U := Finite.of_injective (fun t : U => (t : V → F)) DFunLike.coe_injective
+  let I := {D : Submodule F V // Module.finrank F D = 3}
+  let J := {D : Submodule F U // Module.finrank F D = 1}
+  have hU : Module.finrank F U = 4 := (Subspace.dual_finrank_eq (K := F) (V := V)).trans hd
+  let f (D : I) : J := ⟨D.val.dualAnnihilator, by
+    have hh := Subspace.finrank_add_finrank_dualAnnihilator_eq D.val
+    change Module.finrank F D.val + Module.finrank F D.val.dualAnnihilator = Module.finrank F V at hh
+    change Module.finrank F D.val.dualAnnihilator = 1
+    rw [D.property, hd] at hh
+    omega⟩
+  have hf : Function.Injective f := fun _ _ h =>
+    Subtype.ext (Subspace.dualAnnihilator_inj.mp (congrArg Subtype.val h))
+  have hs := card_mul_sub_one_le_of_disjoint_submodules (⊤ : Submodule F U)
+    (fun z : J => z.val) (fun _ => le_top) (fun x => x.property) (fun x y h => by
+      rw [disjoint_iff]
+      by_contra hn
+      have hpos : 0 < Module.finrank F (x.val ⊓ y.val : Submodule F U) :=
+        Nat.pos_iff_ne_zero.mpr (fun hz => hn (Submodule.finrank_eq_zero.mp hz))
+      have hx := Submodule.eq_of_le_of_finrank_le (inf_le_left : x.val ⊓ y.val ≤ x.val)
+        (by rw [x.property]; exact hpos)
+      have hy := Submodule.eq_of_le_of_finrank_le (inf_le_right : x.val ⊓ y.val ≤ y.val)
+        (by rw [y.property]; exact hpos)
+      exact h (Subtype.ext (hx.symm.trans hy)))
+  rw [finrank_top, hU, pow_one] at hs
+  have hp := (Fact.out : p.Prime).two_le
+  have hm : p ^ 4 - 1 ≤ (2 * p ^ 3) * (p - 1) := by
+    have hpos : 0 < p ^ 4 := pow_pos (Fact.out : p.Prime).pos _
+    have hp₁ : 1 ≤ p := by omega
+    have hp₄ : 1 ≤ p ^ 4 := hpos
+    zify [hp₁, hp₄]
+    obtain ⟨x, hx⟩ := Nat.exists_eq_add_of_le hp
+    have he : (p : ℤ) = 2 + x := by exact_mod_cast hx
+    rw [he]
+    nlinarith [pow_nonneg (show (0 : ℤ) ≤ x by positivity) 2,
+      pow_nonneg (show (0 : ℤ) ≤ x by positivity) 3,
+      pow_nonneg (show (0 : ℤ) ≤ x by positivity) 4]
+  exact (Nat.card_le_card_of_injective f hf).trans
+    (Nat.le_of_mul_le_mul_right (hs.trans hm) (by omega))
+
+/-- Graphs in ranks one and two of a four-space contribute at least
+two field sixth powers to the full scalar weight. -/
+theorem twice_sixth_power_le_four_space_codimension_weights {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    [Fintype (Submodule (ZMod p) V)] (hd : Module.finrank (ZMod p) V = 4) :
+    2 * p ^ 6 ≤ ∑ D : Submodule (ZMod p) V, p ^ (4 - Module.finrank (ZMod p) D) := by
+  classical
+  let F := ZMod p
+  let I := Submodule F V
+  change Module.finrank F V = 4 at hd
+  have h₁ := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 1)
+    (show 1 ≤ Module.finrank F V by omega)
+  have h₂ := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 2)
+    (show 2 ≤ Module.finrank F V by omega)
+  rw [hd] at h₁ h₂
+  change p ^ 3 ≤ Nat.card {D : I // Module.finrank F D = 1} at h₁
+  change p ^ 4 ≤ Nat.card {D : I // Module.finrank F D = 2} at h₂
+  have hw (D : I) : (if Module.finrank F D = 1 then p ^ 3 else 0) +
+      (if Module.finrank F D = 2 then p ^ 2 else 0) ≤ p ^ (4 - Module.finrank F D) := by
+    by_cases h : Module.finrank F D = 1
+    · simp [h]
+    by_cases h' : Module.finrank F D = 2
+    · simp [h']
+    · simp [h, h']
+  have hs := Finset.sum_le_sum (s := (Finset.univ : Finset I)) (fun D _ => hw D)
+  rw [Finset.sum_add_distrib] at hs
+  simp only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, ← Fintype.card_subtype,
+    ← Nat.card_eq_fintype_card, Nat.cast_id] at hs
+  have hm := Nat.add_le_add (Nat.mul_le_mul_right (p ^ 3) h₁) (Nat.mul_le_mul_right (p ^ 2) h₂)
+  rw [← pow_add, ← pow_add] at hm
+  change p ^ 6 + p ^ 6 ≤ _ at hm
+  rw [two_mul]
+  exact hm.trans hs
 
 end LeftToSolve.MO242299
