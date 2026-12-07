@@ -283,6 +283,10 @@ The A322341 digit total has an asymptotic that is independent of the permutation
 
 The last recurrence gives `S_n=O(n²)` by induction and then `S_n=O(n log n)` by summing the resulting logarithmic increment bound. Substituting once more yields `S_n≤n log₁₀ n+O(n log log n)`. In the opposite direction the `n` terms are distinct positive integers, so their total digit length is at least that of `1, …, n`, which is `n log₁₀ n−O(n)`. Thus `S_n/(n log₁₀ n)→1`. An independent exact divisor scan found totals 3,140, 41,554, 518,802 and 1,111,554 at indices 1,000, 10,000, 100,000 and 200,000. The least missing number was 13,392 at both 100,000 and 200,000. The total-growth estimate leaves the density of visited values and recurrent residue classes open.
 
+At `N_D=10^D−1`, the minimum possible digit total for `N_D` distinct positive values is `T_D=D·10^D−(10^D−1)/9`. Compare the first `N_D` sequence terms with the interval `[1,N_D]`. They omit exactly as many values from the interval as they include above it. For the omitted values (m) sum `D−d(m)`, and for the included values above the interval sum `d(m)−D`. The two sums add to `S_(N_D)−T_D`, and the latter sum is at least the number of omitted values. Thus even a subsequence of decimal cutoffs with `(S_(N_D)−T_D)/N_D→0` would give upper natural density one and prove surjectivity. Conversely, if some residue class modulo `k` eventually disappears, the omitted-set lower density above implies a positive lower bound `9/(10^(k+1)k)` for the liminf of this normalized excess.
+
+An exact prefix scan at `N_D=99,999,9999,99999` found digit excesses 23, 247, 2,660 and 29,907. The corresponding counts of missing values below the cutoffs were 23, 247, 2,657 and 29,907. These finite prefixes have substantial excess despite the leading-order asymptotic. The normalization by `N_D` rather than `N_D log N_D` is necessary for this criterion.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
