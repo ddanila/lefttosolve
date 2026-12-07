@@ -25846,3 +25846,61 @@ At precision \(P\ge3\), conjugate \(T\) by
 Its binary action still fixes the mixed obstruction.
 Exact arithmetic verified these identities at precisions
 three through nine.
+
+### The mixed image only sees a bounded precision of the squares
+
+For a degree-j mixed displacement, the square-membership
+criterion only needs
+\[
+  R^2\equiv\prod_{i\in E}T_i^2\pmod {2^{j+1}}
+\]
+for some \(E\subseteq S\). In the even case, applying
+the norm and canceling the division in \(\omega_S\) and
+the extra factor of two consumes at most \(j\) binary
+digits. An error divisible by \(2^{j+1}\) has no effect
+modulo two. In the odd case the norm identity can be used
+at the same precision, and division by \(2^{j-1}\)
+again gives the same fixed image. Hence the invariant-span
+bound applies with the density measured in the group of
+actions modulo \(2^{j+1}\). Fibres of the reduction map
+have equal size, so the coset argument can be applied
+directly in that finite image.
+
+The difference from exact square-membership can be
+arbitrarily large. Use the commuting nine-dimensional
+example with generators \(T,U\), and add \(n\) copies of the
+rank-two Gaussian-integer module modulo \(2^P\), with
+\(P\ge4\). On each added block let both \(T\) and \(U\)
+multiply by \(i\). Add independent commuting generators
+\(h_l\) supported on the individual added blocks, each
+acting on its block by
+\[
+  h=1+2^{P-2}(1-i).
+\]
+This unit has order four. Write \(e=2^{P-2}(1-i)\);
+then \(e^2=0\) at the working precision and
+\(h^c=1+ce\). On each added block, an element whose
+original exponent pair is one of the four passing axis
+pairs acts by \(\pm i(1+ce)\). Its norm is zero because
+the linear term of the norm at \(\pm i\), applied to
+\(ce\), is \(-2(1\pm i)ce\), which is divisible by
+\(2^P\). Hence the original four shifts still cover the
+enlarged group. The original block forces every passing
+element to have one of those four axis pairs, at each
+of these precisions.
+
+The squares of the original two generators act as
+\(-1\) on every added block. A passing element's square
+acts there as \(-1-2ce\), which agrees with \(-1\) at
+full precision exactly when \(c\) is even. The original
+block determines which of the two generating squares
+a passing element's square could match. Thus the
+fraction of passing elements whose squares are in
+\(\langle T^2,U^2\rangle\) at full precision is
+\(2^{-n}\). Modulo eight, every passing square belongs
+to that subgroup. The nonzero degree-two obstruction on
+the original block survives unchanged. Independent block
+arithmetic verified both counts for one through three
+added blocks at precisions four through eight. This gives
+a specific loss from counting exact squares that disappears
+in the finite precision needed for the action bound.
