@@ -143,7 +143,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the next cached reuse lead.
 
-- Offline action: Screen cached Constant 14 reuse items 808870, 809092, 809383 and 810131. At upstream `d5770c096c` their target prerequisites and common source proof are present, with all four target proofs absent. Compare the exact bound and hypotheses before staging a proof.
+- Offline action: Screen Erdős 101 reuse items 814066, 814098, 814664 and 814669. Their prerequisites and suggested source proofs are present at `d5770c096c` and their target proofs are absent there. Check the exact target and source claims for an implication before staging anything.
 - Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES-dropped.md`
 - Offline tools: `python3`
 

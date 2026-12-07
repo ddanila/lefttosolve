@@ -11,4 +11,4 @@ The exact stock checker and prerequisites at `ca2504115435fc2cb95eca8dac8ef07b9c
 | 809092 | [Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_le_432.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `c0fe346a685bb0635e883594027c0659558084cc` | [#196495](https://github.com/lefttosolve2/open-math-agents/pull/196495) |
 | 810131 | [Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean](../../proofs/Constant14.c14_upper_bound_improved.R1.H1.R1.H1.R1.H1.R1.H1.lean) | `ddfe33ea7c4ee6fd056f5f4a5841af1332939687` | [#196489](https://github.com/lefttosolve2/open-math-agents/pull/196489) |
 
-The live GitHub check verified each earlier PR adds the exact target proof path. Leave those filings in place.
+The live GitHub check verified each earlier PR adds the exact target proof path. On 7 December at 23:13 UTC all four PRs were still open. At upstream `d5770c096c` the four target H1 bodies were byte-identical to the landed source H1 body and all four target proofs were absent. Leave the existing filings in place.
