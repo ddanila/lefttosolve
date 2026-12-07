@@ -374,8 +374,10 @@ def stamp(pattern, entry):
 
 def box_actions(text, at):
     """Time-box checks on the 'In progress' section of PLAN.md (GOAL.md, 'While proving')."""
-    entries = [line for line in section(text, 'In progress').splitlines()
-               if re.match(r'(- )?\*\*.+? — ', line)]
+    # An entry may be written as a list item, a plain line or a quoted line. Only the template (its name is
+    # "A……") is skipped: on 2026-12-07 a quoted entry for MO 242299 escaped every check here for fifteen hours.
+    entries = [re.sub(r'^> ?', '', line) for line in section(text, 'In progress').splitlines()
+               if re.match(r'(> ?)?(- )?\*\*.+? — ', line) and '**A…… — ' not in line]
     actions = []
     if len(entries) > 1:
         actions.append(f'PLAN.md lists {len(entries)} problems in progress. Only one is allowed: move filed ones to '

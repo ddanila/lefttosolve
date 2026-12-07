@@ -42,6 +42,7 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 
 **Time boxes and refreshes (2026-12-02)**
 
+- 2026-12-07, MO 242299: the half-time answer was "no" from 23:05 UTC on 6 December and work went on for fifteen more hours and about 160 commits. The entry was written as a quoted line (`> **MO 242299 — ...`), which `status.py` skipped as if it were the template, so `PARK NOW` never printed. Quoted entries are now checked. Same day: points are paid per merged proof at a flat price, the leaders merge 150 to 340 proofs a day against our 9, so ordinary problems now get a three-hour box.
 - 2026-12-05, MO 143656: about 150 commits of finite case certificates in five hours with no Lean file, a box written two and a half hours after the work began, and a half-time answer filled in early as "the general Lean route is unverified". The check accepted any text. The answer now has to start with yes or no, "unverified" counts as no, and the box starts at the first proof commit.
 - A parked problem is stopped. A383586 ran 40 hours against a one-day box and took 382 more commits after it was parked. ([A383586](#2026-12-02-a383586-ran-past-its-box-and-past-its-parking))
 - One refresh per pull request means one. Repeating it hourly did nothing while the frontier was 20,000 numbers away. ([refreshes](#2026-12-02-push-once-became-push-every-hour))

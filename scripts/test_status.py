@@ -426,6 +426,11 @@ class TimeBox(unittest.TestCase):
     def test_nothing_in_progress_and_the_template_are_not_entries(self):
         self.assertEqual(self.actions('Nothing.\n\n> **A…… — state.** Started: 2026-12-02 14:00 UTC.'), [])
 
+    def test_a_quoted_entry_is_checked_like_any_other(self):
+        self.assertTrue(self.actions('> '+BOX+'Half-time answer: no. Lean verifies one case.')[0].startswith('PARK NOW A1'))
+        late = dt.datetime(2026, 12, 3, 4, 0, tzinfo=UTC)
+        self.assertTrue(self.actions('> '+BOX+'Half-time answer: yes.', late)[0].startswith('TIME BOX OVER for A1'))
+
     def test_an_entry_without_times_is_listed(self):
         self.assertIn('Started:', self.actions('- **A1 — proving.** [Notes](x)')[0])
 
