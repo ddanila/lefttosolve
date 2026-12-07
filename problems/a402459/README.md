@@ -75,3 +75,31 @@ including the platform Lean proof through 128.
 ```sh
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 420 420 --native /tmp/lts-suffix-scan.so
 ```
+
+### Exact size of the suffix filter
+
+For a fixed $L\ge k$, put $R=(3^L-1)/2$ and let
+$x(d)=(R d^{-1}-d)/2$ modulo $3^k$. Each of the two unit classes of
+$d$ modulo three maps bijectively to the multiples of three modulo
+$3^k$. The image lies in those multiples because $R\equiv1\pmod3$.
+For $d,d'$ in the same class, the difference $x(d')-x(d)$ equals
+$-(d'-d)(1+R/(dd'))/2$. The multiplier is a unit, so the map is
+injective, and the domain and codomain each have $3^{k-1}$ elements.
+
+To count the roots $x$ that pass the filter, all the residues with
+$3^{\lceil k/2\rceil}\mid x$ have square suffix zero, contributing
+$3^{\lfloor k/2\rfloor}$. For exact valuation $1\le v<k/2$, write
+$x=3^v u$. The unit square $u^2$ must have lowest ternary digit 1
+with its next $k-2v-1$ digits chosen from 0 and 1. Each of the
+$2^{k-2v-1}$ suffixes has two unit square roots modulo $3^{k-2v}$
+by the simple-root lifting rule modulo three. Each root has $3^v$
+lifts modulo $3^{k-v}$. Thus the number of passing unit divisor
+residues modulo $3^k$ is exactly
+$$
+2\left(3^{\lfloor k/2\rfloor}
++\sum_{1\le v<k/2}2^{k-2v}3^v\right).
+$$
+Direct enumeration matched the formula for $1\le k\le10$. It
+accounts for the suffix filter's reduction in work. The exact
+divisor enumeration is still required, since the divisor residues
+need not be uniformly distributed.
