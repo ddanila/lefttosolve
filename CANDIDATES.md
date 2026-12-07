@@ -186,6 +186,14 @@ Both statements matched the pinned upstream tree at `285e7c93eab5aa149971ea6954e
 | MO 513120 | `f40ff6fc77e249e6fb9b8e885a289b694a883c01` | Leave with the existing desk investigation. Its checked necessary condition for some losing multiples of 30 still needs game information beyond the arithmetic reply constraints. At 9240, the desk gives legal arithmetic candidates for the 7 and 11 moves which are winning by recurrence. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-513120) |
 | MO 503999 | `277fc004dbab1c58af56f9551a6f631b563ad12d` | Every even-length decimal palindrome is divisible by 11 by the alternating digit sum. The only consecutive prime triples containing 11 give 385, 1001 and 2431, of which only 1001 is palindromic. Any further example must therefore have odd digit length. The source reports a search below (10^{27}), and the desk records an unsuccessful fixed-offset search at larger widths. No general bound for the remaining odd lengths emerged. [Source](https://mathoverflow.net/questions/503999) · [Desk](https://lefttosolve.com/api/desk/board?problem=mo-503999) |
 
+## Totient records screen at 15:40 UTC on 7 December
+
+The MO 417511 root statement matched blob `6a1acb8b84be3f0d549873b6885a479e747bdab3` in pinned upstream `285e7c93eab5aa149971ea6954ed012d9f9c56dc`. Its root proof was absent there and had no pending exact site receipt. The desk already has work on the reductions.
+
+Let `p` be the smallest prime factor of a composite `n`. The `n/p` multiples of `p` give `φ(n) ≤ n − n/p`. A prime `r` with `φ(n) < r < n` rules out a strict record since `φ(r) = r − 1 ≥ φ(n)`. Apply Baker–Harman–Pintz at `x = n − 1`. Its prime satisfies `r ≥ n − 1 − (n − 1)^(21/40)`. Consequently every sufficiently large composite with `p ≤ n^(19/40)/2` fails the record test. In particular, three or more prime factors counted with multiplicity give `p ≤ n^(1/3)` and fall in this range. The remaining large cases are semiprimes with both factors greater than `n^(19/40)/2`, including squares. The desk shows that for prime squares the conjecture requires a prime in `(p² − p,p²)`.
+
+An exact totient sieve through one million found that for every composite `n`, the ratio `(n − r)/(n − φ(n))` for the preceding prime `r` was at most `8/11`, attained at `n=121,r=113,φ(n)=110`. This directly excludes any composite record in the tested range. The large balanced semiprime range remains open. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-417511) · [Short-interval theorem](https://doi.org/10.1112/S0024611501012692)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
