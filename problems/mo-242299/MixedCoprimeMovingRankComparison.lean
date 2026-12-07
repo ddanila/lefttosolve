@@ -258,6 +258,71 @@ private theorem weighted_moving_rank_exponent_le {n j : ℕ} (hn : 16 ≤ n) (hj
   change j / 2 + l * (j / 2 + 1) ≤ a * b - n
   omega
 
+private def movingWeightExponent (n j : ℕ) : ℕ :=
+  j / 2 + (n - j) * (j / 2 + 1)
+
+private def middleGraphFactor (n : ℕ) : ℕ := if n = 7 then 2 else 1
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+private theorem sum_moving_weights_binary {n : ℕ} (h₇ : 7 ≤ n) (h₁₆ : n < 16) :
+    (∑ j : Fin (n + 1), 2 ^ movingWeightExponent n j.val) ≤ middleGraphFactor n * 2 ^ ((n / 2) * (n - n / 2)) := by
+  interval_cases n <;> norm_num [Fin.sum_univ_succ, movingWeightExponent, middleGraphFactor]
+
+/-- The middle graph count bounds the sum of the explicit rank weights. -/
+private theorem sum_moving_weight_powers_le {n p : ℕ} (hn : 7 ≤ n) (hp₂ : 2 ≤ p) :
+    (∑ j : Fin (n + 1), p ^ movingWeightExponent n j.val) ≤ middleGraphFactor n * p ^ ((n / 2) * (n - n / 2)) := by
+  let M := (n / 2) * (n - n / 2)
+  have hp : 0 < p := by omega
+  by_cases hn' : 16 ≤ n
+  · have hM : n ≤ M := by
+      have := weighted_moving_rank_exponent_le hn' (j := 0) (Nat.zero_le n)
+      change 0 / 2 + (n - 0) * (0 / 2 + 1) ≤ M - n at this
+      simp at this
+      omega
+    have hncount : n + 1 ≤ p ^ n := by
+      have htwo (k : ℕ) : k + 1 ≤ 2 ^ k := by
+        induction k with
+        | zero => decide
+        | succ k ih => rw [pow_succ]; omega
+      exact (htwo n).trans (Nat.pow_le_pow_left hp₂ n)
+    simp only [middleGraphFactor, if_neg (show n ≠ 7 by omega), one_mul]
+    calc
+      _ ≤ ∑ _ : Fin (n + 1), p ^ (M - n) := Finset.sum_le_sum (fun j _ =>
+        Nat.pow_le_pow_right hp (weighted_moving_rank_exponent_le hn' (Nat.le_of_lt_succ j.isLt)))
+      _ = (n + 1) * p ^ (M - n) := by simp
+      _ ≤ p ^ n * p ^ (M - n) := Nat.mul_le_mul_right _ hncount
+      _ = p ^ M := by rw [← pow_add, Nat.add_sub_of_le hM]
+  · have hbinary := sum_moving_weights_binary hn (by omega : n < 16)
+    change (∑ j : Fin (n + 1), 2 ^ movingWeightExponent n j.val) ≤ middleGraphFactor n * 2 ^ M at hbinary
+    have hexp : ∀ j : Fin (n + 1), movingWeightExponent n j.val ≤ M := by
+      intro j
+      have hj := j.isLt
+      dsimp [M]
+      interval_cases n <;> interval_cases (j : ℕ) <;> decide
+    apply Nat.le_of_mul_le_mul_left _ (by positivity : 0 < 2 ^ M)
+    calc
+      2 ^ M * (∑ j : Fin (n + 1), p ^ movingWeightExponent n j.val) =
+          ∑ j : Fin (n + 1), 2 ^ M * p ^ movingWeightExponent n j.val := Finset.mul_sum ..
+      _ ≤ ∑ j : Fin (n + 1), p ^ M * 2 ^ movingWeightExponent n j.val := by
+        apply Finset.sum_le_sum
+        intro j _
+        let e := movingWeightExponent n j.val
+        have he : e ≤ M := hexp j
+        have hM' : M = e + (M - e) := (Nat.add_sub_of_le he).symm
+        change 2 ^ M * p ^ e ≤ p ^ M * 2 ^ e
+        calc
+          _ = (2 ^ e * p ^ e) * 2 ^ (M - e) := by
+            conv_lhs => rw [hM', pow_add]
+            ac_rfl
+          _ ≤ (2 ^ e * p ^ e) * p ^ (M - e) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hp₂ _)
+          _ = _ := by
+            conv_rhs => rw [hM', pow_add]
+            ac_rfl
+      _ = p ^ M * (∑ j : Fin (n + 1), 2 ^ movingWeightExponent n j.val) := (Finset.mul_sum ..).symm
+      _ ≤ p ^ M * (middleGraphFactor n * 2 ^ M) := Nat.mul_le_mul_left _ hbinary
+      _ = 2 ^ M * (middleGraphFactor n * p ^ M) := by ac_rfl
+
 open Classical in
 set_option maxHeartbeats 1000000 in
 /-- In sufficiently large moving rank, the total invariant codimension weight
@@ -266,7 +331,7 @@ theorem sum_large_moving_weights_le_card_submodules {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Fintype (⊤ : Subgroup G)]
     (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
-    (ρ : G →* V ≃ₗ[ZMod p] V) {n : ℕ} (hn : 16 ≤ n)
+    (ρ : G →* V ≃ₗ[ZMod p] V) {n : ℕ} (hn : 7 ≤ n)
     (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker = n)
     [Fintype {D : Submodule (ZMod p) V //
       D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}] :
@@ -298,26 +363,25 @@ theorem sum_large_moving_weights_le_card_submodules {G V : Type*}
     simp only [heq, Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
       ← Nat.card_eq_fintype_card, Nat.cast_id, Nat.card_congr (e i)]
   let M := (n / 2) * (n - n / 2)
-  have hp := (Fact.out : p.Prime).pos
   have hp₂ := (Fact.out : p.Prime).two_le
-  have hM : n ≤ M := by
-    have := weighted_moving_rank_exponent_le hn (j := 0) (Nat.zero_le n)
-    change 0 / 2 + (n - 0) * (0 / 2 + 1) ≤ M - n at this
-    simp at this
-    omega
-  have hncount : n + 1 ≤ p ^ n := by
-    have htwo (k : ℕ) : k + 1 ≤ 2 ^ k := by
-      induction k with
-      | zero => decide
-      | succ k ih => rw [pow_succ]; omega
-    exact (htwo n).trans (Nat.pow_le_pow_left hp₂ n)
-  have hgraph := prime_pow_mul_le_card_submodules_finrank (V := W) (p := p) (k := n / 2)
-    (show n / 2 ≤ Module.finrank F W by rw [hw]; exact Nat.div_le_self _ _)
-  rw [hw] at hgraph
+  have hgraph : middleGraphFactor n * p ^ M ≤ Nat.card (Submodule F W) := by
+    by_cases h : n = 7
+    · have htwo := two_graph_ranks_add_two_le_card_submodules (V := W) (p := p) (k := 3) (l := 4)
+        (by decide) (by decide) (by rw [hw, h]; decide)
+      rw [hw, h] at htwo
+      have hsum : 2 * p ^ 12 ≤ Nat.card (Submodule F W) := by
+        change p ^ 12 + p ^ 12 + 2 ≤ Nat.card (Submodule F W) at htwo
+        omega
+      simpa [middleGraphFactor, M, h] using hsum
+    · have hg := prime_pow_mul_le_card_submodules_finrank (V := W) (p := p) (k := n / 2)
+        (show n / 2 ≤ Module.finrank F W by rw [hw]; exact Nat.div_le_self _ _)
+      rw [hw] at hg
+      simpa [middleGraphFactor, M, h] using
+        hg.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
   change (∑ D : I, _) ≤ _
   rw [hsum]
   calc
-    _ ≤ ∑ _ : Fin (n + 1), p ^ (M - n) := by
+    _ ≤ ∑ j : Fin (n + 1), p ^ movingWeightExponent n j.val := by
       apply Finset.sum_le_sum
       intro i _
       have hi := Nat.le_of_lt_succ i.isLt
@@ -331,11 +395,8 @@ theorem sum_large_moving_weights_le_card_submodules {G V : Type*}
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp₂ _))
         _ = p ^ (j / 2 + (n - j) * (j / 2 + 1)) := by
           rw [mul_assoc, ← pow_add, ← pow_add, Nat.mul_add, Nat.mul_one]
-        _ ≤ _ := Nat.pow_le_pow_right hp (weighted_moving_rank_exponent_le hn hi)
-    _ = (n + 1) * p ^ (M - n) := by simp
-    _ ≤ p ^ n * p ^ (M - n) := Nat.mul_le_mul_right _ hncount
-    _ = p ^ M := by rw [← pow_add, Nat.add_sub_of_le hM]
-    _ ≤ _ := hgraph.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+    _ ≤ middleGraphFactor n * p ^ M := sum_moving_weight_powers_le hn hp₂
+    _ ≤ _ := hgraph
 
 set_option maxHeartbeats 1500000 in
 /-- Large saturated moving spaces fit in the central coefficient model. -/
@@ -345,7 +406,7 @@ theorem split_coprime_projection_fiber_le_of_large_moving_space
     (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G) (hu : (Nat.card J).Coprime (p - 1))
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
-    (hn : 16 ≤ Module.finrank (ZMod p)
+    (hn : 7 ≤ Module.finrank (ZMod p)
       (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
@@ -412,7 +473,7 @@ theorem split_coprime_comparison_of_small_or_large_moving_spaces
       let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
       let d := Module.finrank (ZMod p)
         (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker
-      d ≤ 3 ∨ 16 ≤ d)
+      d ≤ 3 ∨ 7 ≤ d)
     (hi : Y.index = Nat.card T)
     (he : Nat.card {J : Subgroup G // Y ≤ J} ≤ Nat.card (Subgroup T)) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
@@ -460,7 +521,7 @@ theorem coprime_restricted_comparison_of_small_or_large_moving_spaces
         let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
         let d := Module.finrank (ZMod p)
           (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker
-        d ≤ 3 ∨ 16 ≤ d) :
+        d ≤ 3 ∨ 7 ≤ d) :
     let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
     let D := Multiplicative (V ⧸ L) × T
     Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
