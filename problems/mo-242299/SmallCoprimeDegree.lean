@@ -1,5 +1,6 @@
 import ProjectedFiberComparison
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import Mathlib.FieldTheory.Finite.GaloisField
 
 namespace LeftToSolve.MO242299
 
@@ -207,6 +208,103 @@ theorem prime_sq_not_dvd_linearAut_card_of_lt_two_order {p q : ℕ} [Fact p.Prim
     have hi₀ : n - i₀.val = m := by change n - (n - m) = m; omega
     rw [hfac i₀, hi₀] at hfi
     exact hval ((hc.symm.pow 2 i₀.val).dvd_of_dvd_mul_left hfi)
+
+/-- In the first active dimension, the only factor in the general linear
+group order divisible by the projected prime is the finite-field unit order. -/
+theorem factorization_card_linearAut_at_exact_degree {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = orderOf (p : ZMod q)) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q =
+      (p ^ orderOf (p : ZMod q) - 1).factorization q := by
+  classical
+  let m := orderOf (p : ZMod q)
+  have hp : p.Prime := Fact.out
+  have hq : q.Prime := Fact.out
+  have hqp := hq.coprime_iff_not_dvd.mp hc.symm
+  have hp0 : (p : ZMod q) ≠ 0 := fun h => hqp ((ZMod.natCast_eq_zero_iff p q).mp h)
+  have hm : 0 < m := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos
+  let j : Fin m := ⟨0, hm⟩
+  let f (i : Fin m) := p ^ m - p ^ i.val
+  let R := ∏ i ∈ (Finset.univ : Finset (Fin m)).erase j, f i
+  have hR : ¬ q ∣ R := by
+    intro h
+    obtain ⟨i, hi, hfi⟩ := (hq.prime.dvd_finsetProd_iff f).mp h
+    have hne : 0 < i.val := by
+      by_contra! h
+      exact (Finset.mem_erase.mp hi).1 (Fin.ext (by change i.val = 0; omega))
+    have hfac : f i = p ^ i.val * (p ^ (m - i.val) - 1) := by
+      dsimp [f]
+      rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.add_sub_of_le i.isLt.le]
+    rw [hfac] at hfi
+    exact prime_not_dvd_pow_sub_one_of_lt_order (show m - i.val < m by omega)
+      (m - i.val) (by omega) le_rfl
+      ((hq.dvd_mul.mp hfi).resolve_left (fun h => hqp (hq.dvd_of_dvd_pow h)))
+  have hj : f j = p ^ m - 1 := by simp [f, j]
+  have hU : p ^ m - 1 ≠ 0 := by
+    have h := Nat.pow_lt_pow_right hp.one_lt hm
+    simp only [pow_zero] at h
+    omega
+  rw [card_prime_linearAut, hd]
+  change (∏ i : Fin m, f i).factorization q = _
+  rw [← Finset.prod_erase_mul Finset.univ f (Finset.mem_univ j), hj]
+  change (R * (p ^ m - 1)).factorization q = _
+  have hR0 : R ≠ 0 := fun h => hR (by rw [h]; exact dvd_zero q)
+  rw [Nat.factorization_mul hR0 hU,
+    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hR, zero_add]
+
+/-- At the first active dimension the projected-prime Sylow of the linear
+group is cyclic, from multiplication by units of the degree-m finite field. -/
+theorem isCyclic_linear_action_range_at_exact_degree {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = orderOf (p : ZMod q))
+    (ρ : G →* V ≃ₗ[ZMod p] V) : IsCyclic ρ.range := by
+  let F := ZMod p
+  let m := orderOf (p : ZMod q)
+  let K := GaloisField p m
+  let A := V ≃ₗ[F] V
+  have hp0 : (p : ZMod q) ≠ 0 := fun h =>
+    ((Fact.out : q.Prime).coprime_iff_not_dvd.mp hc.symm) ((ZMod.natCast_eq_zero_iff p q).mp h)
+  have hm : m ≠ 0 := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos.ne'
+  let e : V ≃ₗ[F] K := LinearEquiv.ofFinrankEq _ _ (hd.trans (GaloisField.finrank p hm).symm)
+  let f : Kˣ →* A :=
+    { toFun := fun u => (e.trans ((LinearEquiv.smulOfUnit (M := K) u).restrictScalars F)).trans e.symm
+      map_one' := by ext v; simp [LinearEquiv.smulOfUnit]
+      map_mul' := by
+        intro u v
+        ext x
+        change e.symm ((u * v) • e x) = e.symm (u • e (e.symm (v • e x)))
+        rw [e.apply_symm_apply, mul_smul] }
+  have hf : Function.Injective f := by
+    intro u v h
+    apply Units.ext
+    have hh := DFunLike.congr_fun h (e.symm 1)
+    change e.symm (u • e (e.symm 1)) = e.symm (v • e (e.symm 1)) at hh
+    rw [e.apply_symm_apply] at hh
+    simpa [Units.smul_def] using e.symm.injective hh
+  let : Finite A := Finite.of_injective (fun a : A => (a : V → V)) DFunLike.coe_injective
+  let P : Sylow q Kˣ := Classical.choice inferInstance
+  let H := (P : Subgroup Kˣ).map f
+  let eP := (P : Subgroup Kˣ).equivMapOfInjective f hf
+  let : IsCyclic (P : Subgroup Kˣ) := inferInstance
+  let : IsCyclic H := eP.isCyclic.mp inferInstance
+  have hH : Nat.card H = q ^ (Nat.card A).factorization q := by
+    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, Nat.card_units,
+      show Nat.card K = p ^ m from GaloisField.card p m hm, factorization_card_linearAut_at_exact_degree hc hd]
+  let S := Sylow.ofCard H hH
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq A T S
+  let t : ρ.range →* H :=
+    ((MulAut.conj g).toMonoidHom.comp ρ.range.subtype).codRestrict H (fun x => by
+      have hx : (MulAut.conj g) x.val ∈ ((g • T : Sylow q A) : Subgroup A) := by
+        rw [Sylow.coe_subgroup_smul]
+        exact Subgroup.smul_mem_pointwise_smul_iff.mpr (hT x.property)
+      rw [hg] at hx
+      exact hx)
+  exact isCyclic_of_injective t (fun _ _ h =>
+    Subtype.val_injective ((MulAut.conj g).injective (congrArg Subtype.val h)))
 
 /-- In this degree range, the image of a prime-power linear action is
 trivial or has order the projected prime. -/
@@ -1980,6 +2078,33 @@ theorem character_quotient_mark_iff {G A : Type*} [Group G] [Group A]
   · rintro h _ ⟨x, hx, rfl⟩
     exact h hx
 
+/-- A nontrivial normal subgroup of a finite prime-power group contains
+a prime-order subgroup central in the ambient group. -/
+theorem exists_central_prime_layer_le_normal {G : Type*} [Group G] [Finite G]
+    {q : ℕ} [Fact q.Prime] (hG : IsPGroup q G) (N : Subgroup G) [N.Normal]
+    (hN : N ≠ ⊥) :
+    ∃ C : Subgroup G, C ≤ N ∧ C ≤ Subgroup.center G ∧ Nat.card C = q := by
+  let : Nontrivial N := (N.one_lt_card_iff_ne_bot.mpr hN |> Finite.one_lt_card_iff_nontrivial.mp)
+  obtain ⟨n, hn, hcard⟩ := (hG.to_subgroup N).nontrivial_iff_card.mp inferInstance
+  have hdvd : q ∣ Nat.card N := hcard.symm ▸ dvd_pow_self q hn.ne'
+  have hone : (1 : N) ∈ MulAction.fixedPoints (ConjAct G) N := fun g => smul_one g
+  obtain ⟨x, hx, hx1⟩ :=
+    (hG.of_equiv ConjAct.toConjAct).exists_fixed_point_of_prime_dvd_card_of_fixed_point N hdvd hone
+  have hxz : x.val ∈ Subgroup.center G := by
+    have hxf : x.val ∈ MulAction.fixedPoints (ConjAct G) G :=
+      fun g => congrArg Subtype.val (hx g)
+    rwa [ConjAct.fixedPoints_eq_center] at hxf
+  let M := N ⊓ Subgroup.center G
+  let : Nontrivial M := ⟨⟨1, ⟨x.val, x.property, hxz⟩, fun h =>
+    hx1 (Subtype.ext (congrArg (fun y : M => y.val) h))⟩⟩
+  obtain ⟨D, _, hD⟩ := exists_central_prime_layer (hG.to_subgroup M)
+  let C := D.map M.subtype
+  have hCM : C ≤ M := by
+    rintro y ⟨z, _, rfl⟩
+    exact z.property
+  exact ⟨C, hCM.trans inf_le_left, hCM.trans inf_le_right,
+    (Nat.card_congr (D.equivMapOfInjective M.subtype Subtype.val_injective).toEquiv).symm.trans hD⟩
+
 /-- If the character is bijective on a central section, that section
 splits off as a direct factor and the other factor is the character kernel. -/
 theorem exists_mulEquiv_kernel_prod_of_central_character_section {G A : Type*}
@@ -2268,13 +2393,96 @@ theorem prime_character_section_bijective {G A : Type*} [Group G] [Group A] [Fin
   let : Finite N := Nat.finite_of_card_ne_zero (hN.symm ▸ hp.ne_zero)
   exact (Nat.bijective_iff_surjective_and_card f).mpr ⟨hs, hN.trans hA.symm⟩
 
+set_option maxHeartbeats 1300000 in
+/-- For a faithful cyclic action, every positive rank has at most one
+projection and it is marked. A coordinate subspace containing the
+marked line supplies a match of the same rank. -/
+theorem cyclic_faithful_marked_positive_rank {G : Type*} [Group G] [Finite G] [IsCyclic G]
+    {p d : ℕ} [Fact p.Prime] (hG : Nat.card G = p ^ (d + 1)) (l : ℕ) (c : Bool) :
+    let F := ZMod p
+    let V := Fin d → F
+    Nat.card {K : RelativeRank (⊥ : Subgroup G) (p ^ (l + 1)) //
+        (K.val ≤ (⊥ : Subgroup G) ↔ c = true)} ≤
+      Nat.card {W : Subspaces F (V × F) (p ^ (l + 1)) //
+        (W.val ≤ (LinearMap.snd F V F).ker ↔ c = true)} := by
+  let F := ZMod p
+  let V := Fin d → F
+  let M := (LinearMap.snd F V F).ker
+  let S := {K : RelativeRank (⊥ : Subgroup G) (p ^ (l + 1)) //
+    (K.val ≤ (⊥ : Subgroup G) ↔ c = true)}
+  let T := {W : Subspaces F (V × F) (p ^ (l + 1)) // (W.val ≤ M ↔ c = true)}
+  change Nat.card S ≤ Nat.card T
+  have hp : p.Prime := Fact.out
+  have hcard (K : S) : Nat.card K.val.val = p ^ (l + 1) :=
+    (Subgroup.relIndex_bot_left K.val.val).symm.trans K.val.property.2
+  let : CommGroup G := IsCyclic.commGroup
+  let : Subsingleton S := ⟨fun X Y =>
+    Subtype.ext (Subtype.ext (cyclic_subgroup_card_injective ((hcard X).trans (hcard Y).symm)))⟩
+  classical
+  by_cases hs : Nonempty S
+  swap
+  · have : IsEmpty S := not_nonempty_iff.mp hs
+    rw [Nat.card_of_isEmpty]
+    exact Nat.zero_le _
+  obtain ⟨X⟩ := hs
+  have hmark : ¬ X.val.val ≤ ⊥ := by
+    intro h
+    have hh := hcard X
+    rw [bot_unique h, Subgroup.card_bot] at hh
+    exact (one_lt_pow₀ hp.one_lt (Nat.succ_ne_zero l)).ne hh
+  have hc : c = false := by
+    cases c
+    · rfl
+    · exact (hmark (X.property.mpr rfl)).elim
+  have hl : l ≤ d := by
+    have hh := Nat.le_of_dvd Nat.card_pos X.val.val.card_subgroup_dvd_card
+    rw [hcard X, hG] at hh
+    exact Nat.le_of_succ_le_succ ((pow_le_pow_iff_right₀ hp.one_lt).mp hh)
+  let a : (Fin l → F) × F →ₗ[F] V × F :=
+    { toFun := fun x => (fun i => if hi : i.val < l then x.1 ⟨i.val, hi⟩ else 0, x.2)
+      map_add' := by
+        intro x y
+        apply Prod.ext
+        · funext i
+          change (if hi : i.val < l then x.1 ⟨i.val, hi⟩ + y.1 ⟨i.val, hi⟩ else 0) =
+            (if hi : i.val < l then x.1 ⟨i.val, hi⟩ else 0) +
+              (if hi : i.val < l then y.1 ⟨i.val, hi⟩ else 0)
+          by_cases hi : i.val < l <;> simp [hi]
+        · rfl
+      map_smul' := by
+        intro r x
+        apply Prod.ext
+        · funext i
+          change (if hi : i.val < l then r * x.1 ⟨i.val, hi⟩ else 0) =
+            r * (if hi : i.val < l then x.1 ⟨i.val, hi⟩ else 0)
+          by_cases hi : i.val < l <;> simp [hi]
+        · rfl }
+  have ha : Function.Injective a := by
+    intro x y h
+    apply Prod.ext
+    · funext j
+      have hh := congrFun (congrArg Prod.fst h) (Fin.castLE hl j)
+      change (if hj : j.val < l then x.1 ⟨j.val, hj⟩ else 0) =
+        (if hj : j.val < l then y.1 ⟨j.val, hj⟩ else 0) at hh
+      simpa only [dif_pos j.isLt, Fin.eta] using hh
+    · exact congrArg (fun z : V × F => z.2) h
+  have hA : Nat.card a.range = p ^ (l + 1) := by
+    rw [← Nat.card_congr (LinearEquiv.ofInjective a ha).toEquiv, Nat.card_prod, Nat.card_fun,
+      Nat.card_fin, Nat.card_eq_fintype_card (α := F), ZMod.card, pow_succ]
+  have hAm : ¬ a.range ≤ M := by
+    intro h
+    have hh := h (show a (0, 1) ∈ a.range from ⟨(0, 1), rfl⟩)
+    exact one_ne_zero (show (1 : F) = 0 from hh)
+  let W : T := ⟨⟨a.range, hA⟩, by rw [hc]; exact iff_of_false hAm Bool.noConfusion⟩
+  exact Nat.card_le_card_of_injective (fun _ : S => W) (fun _ _ _ => Subsingleton.elim _ _)
+
 set_option maxHeartbeats 1800000 in
-/-- Each rank of a prime-power interval with a surjective prime character
+/-- Each rank of a prime-power interval with a surjective nontrivial cyclic character
 embeds by cardinality into the corresponding elementary character class. -/
-theorem pgroup_prime_character_marked_rank {G : Type u} {A : Type v}
-    [Group G] [Finite G] [Group A] [Finite A] {p b : ℕ} [Fact p.Prime]
+theorem pgroup_cyclic_character_marked_rank {G : Type u} {A : Type v}
+    [Group G] [Finite G] [Group A] [IsCyclic A] [Nontrivial A] {p b : ℕ} [Fact p.Prime]
     (hG : IsPGroup p G) (χ : G →* A) (hχ : Function.Surjective χ)
-    (hA : Nat.card A = p) (H : Subgroup G) (hH : H ≤ χ.ker)
+    (H : Subgroup G) (hH : H ≤ χ.ker)
     (hi : H.index = p ^ (b + 1)) (k : ℕ) (c : Bool) :
     let F := ZMod p
     let V := Fin b → F
@@ -2282,10 +2490,6 @@ theorem pgroup_prime_character_marked_rank {G : Type u} {A : Type v}
       Nat.card {W : Subspaces F (V × F) (p ^ k) // (W.val ≤ (LinearMap.snd F V F).ker ↔ c = true)} := by
   let F := ZMod p
   let hp : p.Prime := Fact.out
-  let : Nontrivial A := by
-    by_contra hn
-    let : Subsingleton A := not_nontrivial_iff_subsingleton.mp hn
-    exact hp.ne_one (hA.symm.trans Nat.card_unique)
   suffices aux : ∀ s : ℕ, ∀ {U : Type u} [Group U] [Finite U],
       Nat.card U = s → IsPGroup p U → ∀ (φ : U →* A), Function.Surjective φ →
       ∀ (B : Subgroup U), B ≤ φ.ker → ∀ d : ℕ, B.index = p ^ (d + 1) →
@@ -2319,13 +2523,19 @@ theorem pgroup_prime_character_marked_rank {G : Type u} {A : Type v}
         exact Nat.card_le_card_of_injective (fun _ => z) fun X Y _ =>
           Subtype.ext (Subtype.ext ((hzero X.val).trans (hzero Y.val).symm))
     | succ l =>
-      let : Nontrivial U := hφ.nontrivial
-      obtain ⟨N, hN, hpN⟩ := exists_central_prime_layer hU
-      let : N.Normal := ⟨fun x hx y => by
-        have hc := (Subgroup.mem_center_iff.mp (hN hx)) y
-        simpa [hc, mul_assoc] using hx⟩
-      by_cases hNφ : N ≤ φ.ker
-      · let ψ := QuotientGroup.lift N φ hNφ
+      by_cases hker : φ.ker = ⊥
+      · let : IsCyclic U := isCyclic_of_injective φ (φ.ker_eq_bot_iff.mp hker)
+        have hBot : B = ⊥ := bot_unique (hker ▸ hB)
+        have hcard : Nat.card U = p ^ (d + 1) := by
+          rw [hBot, Subgroup.index_bot] at hidx
+          exact hidx
+        rw [hBot, hker]
+        exact cyclic_faithful_marked_positive_rank hcard l m
+      · obtain ⟨N, hNφ, hN, hpN⟩ := exists_central_prime_layer_le_normal hU φ.ker hker
+        let : N.Normal := ⟨fun x hx y => by
+          have hc := (Subgroup.mem_center_iff.mp (hN hx)) y
+          simpa [hc, mul_assoc] using hx⟩
+        let ψ := QuotientGroup.lift N φ hNφ
         let Q := B.map (QuotientGroup.mk' N)
         have hψ : Function.Surjective ψ := by
           intro y
@@ -2367,21 +2577,30 @@ theorem pgroup_prime_character_marked_rank {G : Type u} {A : Type v}
             exact (central_successor_rank_upper_where B N hN hNB hp hpN l M).trans
               ((Nat.add_le_add (Nat.mul_le_mul_right _ (hrec d hv (l + 1))) (hrec d hv l)).trans
                 (elementary_marked_successor_rank_lower d l m))
-      · have hb : ¬ N ≤ B := fun h => hNφ (h.trans hB)
-        have hn := prime_character_section_bijective hp φ N hpN hA hNφ
-        cases m with
-        | false =>
-          simpa using central_character_active_rank_comparison φ B N hB hN hb hn hpN hidx (l + 1)
-        | true =>
-          simpa using central_character_inactive_rank_comparison φ B N hb hn.1 hpN hidx (l + 1)
+
+theorem pgroup_prime_character_marked_rank {G : Type u} {A : Type v}
+    [Group G] [Finite G] [Group A] [Finite A] {p b : ℕ} [Fact p.Prime]
+    (hG : IsPGroup p G) (χ : G →* A) (hχ : Function.Surjective χ)
+    (hA : Nat.card A = p) (H : Subgroup G) (hH : H ≤ χ.ker)
+    (hi : H.index = p ^ (b + 1)) (k : ℕ) (c : Bool) :
+    let F := ZMod p
+    let V := Fin b → F
+    Nat.card {K : RelativeRank H (p ^ k) // (K.val ≤ χ.ker ↔ c = true)} ≤
+      Nat.card {W : Subspaces F (V × F) (p ^ k) // (W.val ≤ (LinearMap.snd F V F).ker ↔ c = true)} := by
+  let : Nontrivial A := by
+    by_contra hn
+    let : Subsingleton A := not_nontrivial_iff_subsingleton.mp hn
+    exact (Fact.out : p.Prime).ne_one (hA.symm.trans Nat.card_unique)
+  let : IsCyclic A := isCyclic_of_prime_card hA
+  exact pgroup_cyclic_character_marked_rank hG χ hχ H hH hi k c
 
 set_option maxHeartbeats 1300000 in
 /-- The marked rank comparison yields one injection of projection subgroups
 that preserves relative order and containment in the character kernel. -/
-theorem prime_character_projection_embedding {G : Type u} {A : Type v}
-    [Group G] [Finite G] [Group A] [Finite A] {p b : ℕ} [Fact p.Prime]
+theorem cyclic_character_projection_embedding {G : Type u} {A : Type v}
+    [Group G] [Finite G] [Group A] [IsCyclic A] [Nontrivial A] {p b : ℕ} [Fact p.Prime]
     (hG : IsPGroup p G) (χ : G →* A) (hχ : Function.Surjective χ)
-    (hA : Nat.card A = p) (H : Subgroup G) (hH : H ≤ χ.ker)
+    (H : Subgroup G) (hH : H ≤ χ.ker)
     (hi : H.index = p ^ (b + 1)) :
     let F := ZMod p
     let V := (Fin b → F) × F
@@ -2399,7 +2618,7 @@ theorem prime_character_projection_embedding {G : Type u} {A : Type v}
     let : Fintype (T r) := Fintype.ofFinite _
     apply Function.Embedding.nonempty_of_card_le
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-    exact pgroup_prime_character_marked_rank hG χ hχ hA H hH hi r.1 r.2
+    exact pgroup_cyclic_character_marked_rank hG χ hχ H hH hi r.1 r.2
   let f (r : ℕ × Bool) := (hex r).some
   let I := {K : Subgroup G // H ≤ K}
   have hr (K : I) : ∃ k, H.relIndex K.val = p ^ k := by
@@ -2431,6 +2650,23 @@ theorem prime_character_projection_embedding {G : Type u} {A : Type v}
     subst s
     exact congrArg (fun z : S r => z.val.val) ((f r).injective (Subtype.ext (Subtype.ext hm)))
   exact Subtype.ext (hsame (tag K).1 (tag L).1 (tag K).2 (tag L).2 ht hh)
+
+theorem prime_character_projection_embedding {G : Type u} {A : Type v}
+    [Group G] [Finite G] [Group A] [Finite A] {p b : ℕ} [Fact p.Prime]
+    (hG : IsPGroup p G) (χ : G →* A) (hχ : Function.Surjective χ)
+    (hA : Nat.card A = p) (H : Subgroup G) (hH : H ≤ χ.ker)
+    (hi : H.index = p ^ (b + 1)) :
+    let F := ZMod p
+    let V := (Fin b → F) × F
+    ∃ e : {K : Subgroup G // H ≤ K} ↪ Submodule F V,
+      ∀ K, Nat.card (e K) = H.relIndex K.val ∧
+        ((e K ≤ (LinearMap.snd F (Fin b → F) F).ker) ↔ K.val ≤ χ.ker) := by
+  let : Nontrivial A := by
+    by_contra hn
+    let : Subsingleton A := not_nontrivial_iff_subsingleton.mp hn
+    exact (Fact.out : p.Prime).ne_one (hA.symm.trans Nat.card_unique)
+  let : IsCyclic A := isCyclic_of_prime_card hA
+  exact cyclic_character_projection_embedding hG χ hχ H hH hi
 
 /-- A quotient action is trivial if every action difference lies in
 the subspace being factored out. -/
