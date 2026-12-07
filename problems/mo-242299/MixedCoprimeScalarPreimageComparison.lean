@@ -120,7 +120,8 @@ theorem card_subgroups_prod_of_coprime_orders {A B : Type*}
   rwa [Subgroup.bot_prod_bot, hAB, hA, hB] at hh
 
 
-private theorem card_product_projections_inside {A B : Type*} [Group A] [Group B]
+/-- Count the product projections whose first factor lies inside a prescribed subgroup. -/
+theorem card_product_projections_inside {A B : Type*} [Group A] [Group B]
     (X S : Subgroup A) (Z : Subgroup B) (hc : X.index.Coprime Z.index) :
     Nat.card {J : {J : Subgroup (A × B) // X.prod Z ≤ J} // J.val ≤ S.prod ⊤} =
       Nat.card {J : {J : Subgroup A // X ≤ J} // J.val ≤ S} *
@@ -153,6 +154,45 @@ private theorem card_product_projections_inside {A B : Type*} [Group A] [Group B
         exact (J.property h).1
       exact ⟨(⟨⟨U, hU⟩, hUS⟩, ⟨T, hT⟩), Subtype.ext (Subtype.ext he.symm)⟩
   exact (Nat.card_congr (Equiv.ofBijective f hf).symm).trans (Nat.card_prod I K)
+
+/-- A projection outside the first-factor scalar preimage contains
+an element from the first factor whose action is nonscalar. -/
+theorem exists_nonscalar_in_product_projection_outside_left_scalar_preimage
+    {U T V : Type*} [Group U] [Group T] [AddCommGroup V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (X : Subgroup U) (Z : Subgroup T) (hco : X.index.Coprime Z.index)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 0 < Module.finrank (ZMod p) (V ⧸ L))
+    (J : Subgroup (U × T)) (hJ : X.prod Z ≤ J)
+    (hn : ¬ J ≤ ((extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T))).prod ⊤) :
+    ∃ g : J, ∀ c : ZMod p, Module.End.eigenspace
+      (quotientModuleAction ρ L hL g.val).toLinearMap c ≠ ⊤ := by
+  let Q := V ⧸ L
+  let β := quotientModuleAction ρ L hL
+  let σ := extensionFieldUnitAction (ZMod p) (ZMod p) Q
+  let S := σ.range.comap (β.comp (MonoidHom.inl U T))
+  obtain ⟨U', T', _, _, rfl⟩ := coprime_product_overgroup X Z hco hJ
+  have hu : ∃ g ∈ U', g ∉ S := by
+    by_contra! h
+    exact hn (fun x hx => ⟨h x.1 hx.1, Subgroup.mem_top x.2⟩)
+  obtain ⟨g, hg, hns⟩ := hu
+  refine ⟨⟨(g, 1), hg, T'.one_mem⟩, ?_⟩
+  intro c he
+  have hscalar (v : Q) : β (g, 1) v = c • v :=
+    Module.End.mem_eigenspace_iff.mp (he.symm ▸ (Submodule.mem_top : v ∈ ⊤))
+  have hc' : c ≠ 0 := by
+    intro hz
+    let : Nontrivial Q := Module.nontrivial_of_finrank_pos hd
+    obtain ⟨v, hv⟩ := exists_ne (0 : Q)
+    apply hv
+    apply (β (g, 1)).injective
+    rw [hscalar, hz, zero_smul, map_zero]
+  apply hns
+  refine ⟨Units.mk0 c hc', ?_⟩
+  apply LinearEquiv.ext
+  intro v
+  exact (hscalar v).symm
 
 /-- A proper first-factor scalar preimage confines the full-weight fibers
 at mixed prime-power indices when the first exponent is at least three,
@@ -189,29 +229,8 @@ theorem split_coprime_two_prime_power_comparison_of_proper_scalar_preimage
   let Q := V ⧸ L
   let σ := extensionFieldUnitAction (ZMod p) (ZMod p) Q
   let S := σ.range.comap (β.comp (MonoidHom.inl U T))
-  have hf (J : Subgroup (U × T)) (hJ : X.prod Z ≤ J) (hn : ¬ J ≤ S.prod ⊤) :
-      ∃ g : J, ∀ c : ZMod p, Module.End.eigenspace (β g.val).toLinearMap c ≠ ⊤ := by
-    obtain ⟨U', T', _, _, rfl⟩ := coprime_product_overgroup X Z hco hJ
-    have hu : ∃ g ∈ U', g ∉ S := by
-      by_contra! h
-      exact hn (fun x hx => ⟨h x.1 hx.1, Subgroup.mem_top x.2⟩)
-    obtain ⟨g, hg, hns⟩ := hu
-    refine ⟨⟨(g, 1), hg, T'.one_mem⟩, ?_⟩
-    intro c he
-    have hscalar (v : Q) : β (g, 1) v = c • v :=
-      Module.End.mem_eigenspace_iff.mp (he.symm ▸ (Submodule.mem_top : v ∈ ⊤))
-    have hc' : c ≠ 0 := by
-      intro hz
-      let : Nontrivial Q := Module.nontrivial_of_finrank_pos ((by decide : 0 < 5).trans_le hd)
-      obtain ⟨v, hv⟩ := exists_ne (0 : Q)
-      apply hv
-      apply (β (g, 1)).injective
-      rw [hscalar, hz, zero_smul, map_zero]
-    apply hns
-    refine ⟨Units.mk0 c hc', ?_⟩
-    apply LinearEquiv.ext
-    intro v
-    exact (hscalar v).symm
+  have hf := exists_nonscalar_in_product_projection_outside_left_scalar_preimage
+    X Z hco ρ L hL ((by decide : 0 < 5).trans_le hd)
   have hAB : Nat.card AB = q ^ (a + 1) := by
     change Nat.card (Fin (a + 1) → ZMod q) = _
     rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
