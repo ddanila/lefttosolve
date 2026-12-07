@@ -31,6 +31,8 @@ Mark the overall goal complete only with current evidence that every problem on 
 
 A gateway error defers the affected operation. Record its owner and next UTC check in PLAN.md, then run the first available OFFLINE WORK action in the same continuation. A cleared filing queue closes a filing milestone. The overall goal requires site-wide resolution evidence.
 
+At each continuation, pick up the due filing checks and the runnable proof step from local status. If a scheduled filing check fails, keep its last verified result and record what the next check must establish. A broad scan timeout leaves exact filing checks available subject to the applicable cooldown.
+
 Work in series: only one local proof implementation is in progress at a time. Waiting on a merge or a verdict does not count as in progress, so it never blocks picking the next problem.
 
 ## How the platform decides (read this first)

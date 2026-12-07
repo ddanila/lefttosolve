@@ -729,6 +729,18 @@ def do_now(open_prs, health, watched=()):
     return sorted(actions, key=lambda text: not text.startswith('PUSH ONCE'))
 
 
+def rival_searches(prs):
+    """Share each problem search across its statement, proof and reduction PRs."""
+    problems = dict.fromkeys(problem_id(pr).split('.R')[0] for pr in prs)
+    with ThreadPoolExecutor(max_workers=3) as queries:
+        answers = queries.map(
+            lambda problem: gh('pr', 'list', '--repo', UPSTREAM, '--search', problem,
+                               '--state', 'all', '--limit', '30', '--json', 'number,state,author,createdAt,title,files'),
+            problems,
+        )
+        return dict(zip(problems, answers))
+
+
 def collect():
     at = dt.datetime.now(dt.timezone.utc)
     data = dict(checked_utc=at.isoformat(timespec='seconds'))
@@ -781,14 +793,10 @@ def collect():
     data['open'] = []
     unchecked = []
     me = (gh('api', 'user') or {}).get('login')
-    with ThreadPoolExecutor(max_workers=3) as queries:
-        rival_answers = list(queries.map(
-            lambda pr: gh('pr', 'list', '--repo', UPSTREAM, '--search', problem_id(pr).split('.R')[0],
-                          '--state', 'all', '--limit', '30', '--json', 'number,state,author,createdAt,title,files'),
-            prs or [],
-        ))
-    for pr, others in zip(prs or [], rival_answers):
+    rival_answers = rival_searches(prs or [])
+    for pr in prs or []:
         pid = problem_id(pr)
+        others = rival_answers[pid.split('.R')[0]]
         rivals = find_rivals(pr, others or [], me) if me else []
         same = merged_rival(rivals) if not pr_modifies(pr) else None
         commits = pr.get('commits') or []

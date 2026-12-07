@@ -290,6 +290,19 @@ class ReadPullRequest(unittest.TestCase):
 
 
 class Rivals(unittest.TestCase):
+    def test_shared_problem_search_preserves_failed_and_empty_results(self):
+        paths = ('statements/mo-1.lean', 'reductions/mo-1.R1.lean',
+                 'proofs/mo-1.R1.H1.lean', 'proofs/mo-2.lean')
+
+        def search(*args):
+            return None if args[args.index('--search') + 1] == 'mo-1' else []
+
+        with patch.object(status, 'gh', side_effect=search) as gh:
+            results = status.rival_searches([dict(files=[dict(path=path)]) for path in paths])
+
+        self.assertEqual(gh.call_count, 2)
+        self.assertEqual(results, {'mo-1': None, 'mo-2': []})
+
     def test_parent_reduction_does_not_match_child(self):
         target = 'reductions/oeis-a252668.R1.H1.R1.lean'
         pr = dict(files=[dict(path=target)])
