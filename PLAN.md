@@ -143,7 +143,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the next cached reuse lead.
 
-- Offline action: Screen Erdős 101 reuse items 814066, 814098, 814664 and 814669. Their prerequisites and suggested source proofs are present at `d5770c096c` and their target proofs are absent there. Check the exact target and source claims for an implication before staging anything.
+- Offline action: Screen Erdős 101 R3 reuse items 817394, 817406, 817435 and 817462. At upstream `d5770c096c` their target prerequisites and suggested source proofs are present and target proofs are absent. Compare the exact predicates and check the surviving target paths for current competition.
 - Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES-dropped.md`
 - Offline tools: `python3`
 
