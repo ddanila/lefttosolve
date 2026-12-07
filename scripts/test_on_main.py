@@ -28,12 +28,13 @@ class AuditReads(unittest.TestCase):
 
     def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
         pinned = '0' * 40
+        tree_sha = '1' * 40
         paths = ['proofs/a.lean', 'proofs/b.lean']
         with patch.object(on_main, 'bounded_read',
-                          side_effect=[b'', b'', pinned.encode() + b'\n']) as read, patch.object(
+                          side_effect=[b'', b'', f'{pinned}\n{tree_sha}\n'.encode()]) as read, patch.object(
             on_main, 'snapshot_tree', return_value={}
         ) as local, patch.object(on_main, 'gh_json') as gh, patch('builtins.print'):
-            self.assertEqual(on_main.native_main_tree(paths), (pinned, {}))
+            self.assertEqual(on_main.native_main_tree(paths), (pinned, tree_sha, {}))
         fetch = read.call_args_list[1]
         self.assertEqual(fetch.args[0][-2:],
                          [f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
@@ -43,7 +44,7 @@ class AuditReads(unittest.TestCase):
 
     def test_native_audit_defers_on_failed_fetch_or_missing_tree(self):
         for responses, tree_checked in (([b'', None], False), ([b'', b'', b'invalid'], False),
-                                        ([b'', b'', b'0' * 40], True)):
+                                        ([b'', b'', b'0' * 40 + b'\n' + b'1' * 40], True)):
             with self.subTest(responses=responses), patch.object(
                 on_main, 'bounded_read', side_effect=responses
             ), patch.object(on_main, 'snapshot_tree', return_value=None) as local, patch('sys.stderr'):

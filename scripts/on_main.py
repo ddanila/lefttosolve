@@ -100,14 +100,16 @@ def native_main_tree(paths):
                         timeout=25) is None:
             print('ON MAIN: native Git fetch failed or exceeded 25 seconds', file=sys.stderr)
             return None
-        head = bounded_read(git + ['rev-parse', '--verify', 'FETCH_HEAD^{commit}'])
-        if not re.fullmatch(rb'[0-9a-f]{40}', (head or b'').strip()):
+        refs = bounded_read(git + ['rev-parse', 'FETCH_HEAD^{commit}', 'FETCH_HEAD^{tree}'])
+        hashes = (refs or b'').split()
+        if len(hashes) != 2 or any(not re.fullmatch(rb'[0-9a-f]{40}', sha) for sha in hashes):
             return None
-        revision = head.strip().decode('ascii')
+        revision, tree_sha = (sha.decode('ascii') for sha in hashes)
         tree = snapshot_tree(repo, revision, paths)
     if tree is not None:
         print(f'ON MAIN: native Git verified upstream main at {revision}')
-    return (revision, tree) if tree is not None else None
+        return revision, tree_sha, tree
+    return None
 
 
 def main_tree(folders=FOLDERS, *, git_repo=None, paths=()):
@@ -354,7 +356,7 @@ def main():
         return
     if args.git_head:
         pinned = native_main_tree(asked)
-        tree = pinned[1] if pinned is not None else None
+        tree = pinned[2] if pinned is not None else None
     else:
         tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
     if tree is None:

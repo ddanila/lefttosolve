@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open one pull request per receipted file that could still be first, through the GitHub API only.
+"""Open one pull request per receipted file that could still be first, using the GitHub API for writes.
 
   python3 scripts/send_singles.py              # show what would go and why the rest is left out; send nothing
   python3 scripts/send_singles.py --send       # open the pull requests, one every 20 seconds
@@ -222,7 +222,7 @@ def main():
         pinned = on_main.native_main_tree(selected_paths(plan_rows))
         if pinned is None:
             sys.exit('send_singles: native upstream tree unavailable. Nothing sent')
-        revision, tree = pinned
+        revision, tree_sha, tree = pinned
     else:
         head, problem = api(f'repos/{UPSTREAM}/git/ref/heads/main')
         if not head:
@@ -270,9 +270,11 @@ def main():
         return
 
     fork = f'{handle}/{UPSTREAM.split("/")[1]}'
-    commit, problem = api(f'repos/{UPSTREAM}/git/commits/{revision}')
-    if not commit:
-        sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')
+    if not options.git_head:
+        commit, problem = api(f'repos/{UPSTREAM}/git/commits/{revision}')
+        if not commit:
+            sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')
+        tree_sha = commit['tree']['sha']
     done = failed = 0
     for index, (path, (data, receipt)) in enumerate(take.items()):
         if index:
@@ -281,7 +283,7 @@ def main():
                 failed += len(take) - index
                 break
             time.sleep(20)
-        number, note = file_one(path, data, receipt, handle, fork, revision, commit['tree']['sha'], options)
+        number, note = file_one(path, data, receipt, handle, fork, revision, tree_sha, options)
         stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
         if number:
             done += 1
