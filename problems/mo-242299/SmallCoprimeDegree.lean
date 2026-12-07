@@ -1792,4 +1792,166 @@ theorem coprime_prime_power_comparison_of_normal_cyclic_projection {G E V : Type
   exact coprime_prime_power_cyclic_comparison_of_lt_two_order S B hi hc P
     (sylow_restricted_quotient_cyclic (B.map S.rightHom) hi P) hd hval
 
+/-- If the invariant bottom sees the nontrivial prime-order action, each
+larger projection has the same image on the coefficient quotient. -/
+theorem range_restrict_eq_of_nontrivial_prime_image {G A : Type*}
+    [Group G] [Finite G] [Group A] {q : ℕ} [Fact q.Prime]
+    (τ : G →* A) (hτ : Nat.card τ.range = q) (Y : Subgroup G)
+    (hY : τ.comp Y.subtype ≠ 1) :
+    (τ.comp Y.subtype).range = τ.range := by
+  let : Finite τ.range := Finite.of_surjective τ.rangeRestrict τ.rangeRestrict_surjective
+  let T := Y.map τ
+  have he : (τ.comp Y.subtype).range = T := by
+    rw [MonoidHom.range_comp, Subgroup.range_subtype]
+  have hle : T ≤ τ.range := by
+    rintro x ⟨y, _, rfl⟩
+    exact ⟨y, rfl⟩
+  have hd := Subgroup.card_dvd_of_le hle
+  rw [hτ] at hd
+  rcases (Nat.dvd_prime (Fact.out : q.Prime)).mp hd with hh | hh
+  · have hb := Subgroup.card_eq_one.mp hh
+    exact (hY (MonoidHom.range_eq_bot_iff.mp (he.trans hb))).elim
+  · exact he.trans (Subgroup.eq_of_le_of_card_ge hle (hτ.trans hh.symm).le)
+
+set_option maxHeartbeats 1300000 in
+/-- For an invariant bottom intersection and a nontrivial bottom action
+in the first active degree range, every fiber has size one. This handles
+arbitrary projected quotients, including nonnormal projected bottoms. -/
+theorem split_prime_power_comparison_of_invariant_active_bottom {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hY : (quotientModuleAction ρ L hL).comp Y.subtype ≠ 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let F := ZMod p
+  let τ := quotientModuleAction ρ L hL
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hcτ : Nat.card τ.range = q := by
+    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc hd hval τ with h | h
+    · have hτ : τ = 1 := MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h)
+      exact (hY (by change τ.comp Y.subtype = 1; rw [hτ]; rfl)).elim
+    · exact h
+  have hr := range_restrict_eq_of_nontrivial_prime_image τ hcτ Y hY
+  let Q := Multiplicative (Fin a → ZMod q)
+  have hQ : Nat.card Q = Y.index := by
+    change Nat.card (Fin a → ZMod q) = Y.index
+    rw [hi, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+  obtain ⟨e, he⟩ := prime_power_interval_rank_embedding Y hi
+  refine split_interval_embedding_of_sections Y ρ L (fun g _ => hL g) hQ e he ?_
+  refine split_interval_sections_of_multiplicity_one Y ρ L (fun g _ => hL g)
+    (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) ?_
+  intro z
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z]
+  split
+  · rename_i h
+    exfalso
+    apply h.2
+    let J := z.val.1
+    let D := z.val.2
+    let θ := quotientModuleAction (ρ.comp J.subtype) D (fun g => z.property.2.2 g.val g.property)
+    change θ = 1
+    ext g x
+    obtain ⟨v, rfl⟩ := D.mkQ_surjective x
+    have hg : τ g.val ∈ (τ.comp Y.subtype).range := hr.symm ▸ (show τ g.val ∈ τ.range from ⟨g.val, rfl⟩)
+    obtain ⟨y, hy⟩ := hg
+    let y' : J := ⟨y.val, z.property.1 y.property⟩
+    have hy' : θ y' ∈ (Y.subgroupOf J).map θ := ⟨y', y.property, rfl⟩
+    have hbot : (Y.subgroupOf J).map θ = ⊥ := h.1
+    have hyθ : θ y' = 1 := Subgroup.mem_bot.mp (hbot ▸ hy')
+    have hv : L.mkQ (ρ y.val v) = L.mkQ (ρ g.val v) := DFunLike.congr_fun hy (L.mkQ v)
+    let f := L.mapQ D LinearMap.id z.property.2.1
+    have hf : θ y' (D.mkQ v) = θ g (D.mkQ v) := congrArg f hv
+    rw [hyθ] at hf
+    exact hf.symm
+  · rfl
+
+/-- Lift the invariant active-bottom comparison through a Sylow restriction. -/
+theorem coprime_prime_power_comparison_of_invariant_active_bottom {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (P : Sylow q G)
+    (hdata :
+      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+      ∃ hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L, (quotientModuleAction ρ L hL).comp Y.subtype ≠ 1)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  obtain ⟨hL, hY⟩ := hdata
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  obtain ⟨_, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨hcard, f, hf⟩ :=
+    split_prime_power_comparison_of_invariant_active_bottom Y ρ L hL P.isPGroup' hy hc hd hval hY
+  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
+    hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
+/-- Quotienting by a normal subgroup of the character kernel preserves
+whether each projection lies in that kernel. -/
+theorem character_quotient_mark_iff {G A : Type*} [Group G] [Group A]
+    (χ : G →* A) (N J : Subgroup G) [N.Normal] (hN : N ≤ χ.ker) :
+    J.map (QuotientGroup.mk' N) ≤ (QuotientGroup.lift N χ hN).ker ↔ J ≤ χ.ker := by
+  constructor
+  · intro h x hx
+    exact h ⟨x, hx, rfl⟩
+  · rintro h _ ⟨x, hx, rfl⟩
+    exact h hx
+
+/-- If the character is bijective on a central section, that section
+splits off as a direct factor and the other factor is the character kernel. -/
+theorem exists_mulEquiv_kernel_prod_of_central_character_section {G A : Type*}
+    [Group G] [Group A] (χ : G →* A) (N : Subgroup G) (hN : N ≤ Subgroup.center G)
+    (hχ : Function.Bijective (χ.comp N.subtype)) :
+    ∃ e : (χ.ker × N) ≃* G, ∀ x, e x = x.1.val * x.2.val := by
+  let f : (χ.ker × N) →* G :=
+    { toFun := fun x => x.1.val * x.2.val
+      map_one' := one_mul 1
+      map_mul' := by
+        intro x y
+        change (x.1.val * y.1.val) * (x.2.val * y.2.val) =
+          (x.1.val * x.2.val) * (y.1.val * y.2.val)
+        have hxy := (Subgroup.mem_center_iff.mp (hN x.2.property)) y.1.val
+        calc
+          _ = x.1.val * ((y.1.val * x.2.val) * y.2.val) := by simp only [mul_assoc]
+          _ = _ := by rw [hxy]; simp only [mul_assoc] }
+  have hmap (x : χ.ker × N) : χ (f x) = χ x.2.val := by
+    change χ (x.1.val * x.2.val) = _
+    rw [map_mul, MonoidHom.mem_ker.mp x.1.property, one_mul]
+  have hi : Function.Injective f := by
+    intro x y h
+    have hxy : x.2 = y.2 := hχ.1 ((hmap x).symm.trans ((congrArg χ h).trans (hmap y)))
+    have hh : x.1.val * x.2.val = y.1.val * x.2.val := by
+      change x.1.val * x.2.val = y.1.val * y.2.val at h
+      simpa only [hxy] using h
+    exact Prod.ext (Subtype.ext (mul_right_cancel hh)) hxy
+  have hs : Function.Surjective f := by
+    intro g
+    obtain ⟨n, hn⟩ := hχ.2 (χ g)
+    have hgn : g * n.val⁻¹ ∈ χ.ker := by
+      change χ (g * n.val⁻¹) = 1
+      change χ n.val = χ g at hn
+      rw [map_mul, map_inv, hn, mul_inv_cancel]
+    exact ⟨(⟨g * n.val⁻¹, hgn⟩, n), inv_mul_cancel_right _ _⟩
+  exact ⟨MulEquiv.ofBijective f ⟨hi, hs⟩, fun _ => rfl⟩
+
 end LeftToSolve.MO242299
