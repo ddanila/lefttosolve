@@ -1612,6 +1612,49 @@ theorem exists_padded_cutoff_model {G V : Type*}
   · rw [if_neg hk]
     exact iff_of_false (fun h => h rfl) hk
 
+/-- Subgroups of a finite cyclic prime-power group form a chain. -/
+theorem cyclic_prime_power_subgroups_le_or_le {Q : Type*}
+    [Group Q] [Finite Q] [IsCyclic Q] {q a : ℕ} [Fact q.Prime]
+    (hQ : Nat.card Q = q ^ a) (J K : Subgroup Q) : J ≤ K ∨ K ≤ J := by
+  classical
+  let : CommGroup Q := IsCyclic.commGroup
+  let : Fintype Q := Fintype.ofFinite _
+  have hq : q.Prime := Fact.out
+  have hle (U V : Subgroup Q) (hd : Nat.card U ∣ Nat.card V) : U ≤ V := by
+    let T := (powMonoidHom (α := Q) (Nat.card V)).ker
+    have hc : Nat.card T ≤ Nat.card V := by
+      change Nat.card {x : Q // x ^ Nat.card V = 1} ≤ Nat.card V
+      let : Fintype {x : Q // x ^ Nat.card V = 1} := Fintype.ofFinite _
+      rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+      exact IsCyclic.card_pow_eq_one_le (α := Q) (Nat.card_pos (α := V))
+    have hv : V ≤ T := fun x hx =>
+      congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : V)))
+    have he : V = T := Subgroup.eq_of_le_of_card_ge hv hc
+    rw [he]
+    intro x hx
+    have hx' : x ^ Nat.card U = 1 :=
+      congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : U)))
+    obtain ⟨k, hk⟩ := hd
+    change x ^ Nat.card V = 1
+    rw [hk, pow_mul, hx', one_pow]
+  obtain ⟨s, _, hs⟩ := (Nat.dvd_prime_pow hq).mp (hQ ▸ J.card_subgroup_dvd_card)
+  obtain ⟨t, _, ht⟩ := (Nat.dvd_prime_pow hq).mp (hQ ▸ K.card_subgroup_dvd_card)
+  rcases le_total s t with h | h
+  · exact Or.inl (hle J K (by rw [hs, ht]; exact Nat.pow_dvd_pow q h))
+  · exact Or.inr (hle K J (by rw [ht, hs]; exact Nat.pow_dvd_pow q h))
+
+/-- The projections over a normal bottom form a chain when the quotient
+is cyclic of prime-power order. -/
+theorem projections_le_or_le_of_cyclic_prime_power_quotient {G : Type*}
+    [Group G] [Finite G] {q a : ℕ} [Fact q.Prime]
+    (Y : Subgroup G) [Y.Normal] [IsCyclic (G ⧸ Y)] (hi : Y.index = q ^ a)
+    (J K : Subgroup G) (hJ : Y ≤ J) (hK : Y ≤ K) : J ≤ K ∨ K ≤ J := by
+  let c := (QuotientGroup.comapMk'OrderIso Y).symm
+  have hc : Nat.card (G ⧸ Y) = q ^ a := Y.index_eq_card.symm.trans hi
+  rcases cyclic_prime_power_subgroups_le_or_le hc (c ⟨J, hJ⟩) (c ⟨K, hK⟩) with h | h
+  · exact Or.inl (c.le_iff_le.mp h)
+  · exact Or.inr (c.le_iff_le.mp h)
+
 set_option maxHeartbeats 1800000 in
 /-- In the first active degree range a split interval with a cyclic
 projected quotient admits an exact-order comparison preserving all relative indices. -/
@@ -1623,8 +1666,7 @@ theorem split_prime_power_cyclic_comparison_of_lt_two_order {G V : Type u}
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
-    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
-    (hchain : ∀ J K : Subgroup G, Y ≤ J → Y ≤ K → J ≤ K ∨ K ≤ J) :
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
     let B := splitCoordinateSubgroup Y ρ L hL
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
@@ -1633,7 +1675,8 @@ theorem split_prime_power_cyclic_comparison_of_lt_two_order {G V : Type u}
   let B := splitCoordinateSubgroup Y ρ L hL
   let H := Multiplicative (Fin a → ZMod q)
   by_cases ha : ∃ J : Subgroup G, Y < J ∧ saturatedProjectionAction ρ L J ≠ 1
-  · obtain ⟨j, hcut⟩ := exists_saturated_projection_cut hG hc Y hi ρ L hchain ha
+  · obtain ⟨j, hcut⟩ := exists_saturated_projection_cut hG hc Y hi ρ L
+      (projections_le_or_le_of_cyclic_prime_power_quotient Y hi) ha
     obtain ⟨J, _, hJ⟩ := ha
     let M := invariantSpan (ρ.comp J.subtype) L
     let Q := V ⧸ M
@@ -1670,5 +1713,83 @@ theorem split_prime_power_cyclic_comparison_of_lt_two_order {G V : Type u}
         by_contra ht
         exact ha ⟨J, hJ, ht⟩)
     exact ⟨Multiplicative (V ⧸ L) × H, inferInstance, hcard, e, he⟩
+
+/-- The cyclic first-active-degree comparison survives the canonical
+Sylow restriction when the restricted projected quotient is cyclic. -/
+theorem coprime_prime_power_cyclic_comparison_of_lt_two_order {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (P : Sylow q G)
+    (hcyc :
+      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+      ∃ _ : Y.Normal, IsCyclic ((P : Subgroup G) ⧸ Y))
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  obtain ⟨hYN, hYC⟩ := hcyc
+  let : Y.Normal := hYN
+  let : IsCyclic ((P : Subgroup G) ⧸ Y) := hYC
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  obtain ⟨hL, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨D, _, hcard, f, hf⟩ :=
+    split_prime_power_cyclic_comparison_of_lt_two_order P.isPGroup' hc Y hy ρ L hL hd hval
+  exact ⟨D, inferInstance, hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
+/-- A Sylow subgroup surjects on a normal quotient of the same
+prime-power index, identifying its restricted quotient with that quotient. -/
+theorem sylow_restricted_quotient_cyclic {G : Type*} [Group G] [Finite G]
+    {q a : ℕ} [Fact q.Prime] (Y : Subgroup G) [Y.Normal] [IsCyclic (G ⧸ Y)]
+    (hi : Y.index = q ^ a) (P : Sylow q G) :
+    let Y' := Y.subgroupOf (P : Subgroup G)
+    ∃ _ : Y'.Normal, IsCyclic ((P : Subgroup G) ⧸ Y') := by
+  let Y' := Y.subgroupOf (P : Subgroup G)
+  let f := (QuotientGroup.mk' Y).comp (P : Subgroup G).subtype
+  have hk : f.ker = Y' := by
+    ext x
+    change QuotientGroup.mk' Y x.val = 1 ↔ x.val ∈ Y
+    exact QuotientGroup.eq_one_iff x.val
+  have hf : Function.Surjective f := by
+    intro x
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective Y x
+    obtain ⟨u, hu, y, hy, rfl⟩ := sylow_transitive Y hi P g
+    refine ⟨⟨u, hu⟩, ?_⟩
+    change QuotientGroup.mk' Y u = QuotientGroup.mk' Y (u * y)
+    have hy' : QuotientGroup.mk' Y y = 1 := (QuotientGroup.eq_one_iff y).mpr hy
+    rw [map_mul, hy', mul_one]
+  let hN : Y'.Normal := hk ▸ MonoidHom.normal_ker f
+  refine ⟨hN, ?_⟩
+  let e := (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective f hf)
+  exact isCyclic_of_surjective e.symm e.symm.surjective
+
+/-- The unreduced extension has the same comparison when the projected
+bottom is normal with cyclic quotient in the ambient acting group. -/
+theorem coprime_prime_power_comparison_of_normal_cyclic_projection {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    [(B.map S.rightHom).Normal] [IsCyclic (G ⧸ B.map S.rightHom)]
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let P : Sylow q G := Classical.choice inferInstance
+  exact coprime_prime_power_cyclic_comparison_of_lt_two_order S B hi hc P
+    (sylow_restricted_quotient_cyclic (B.map S.rightHom) hi P) hd hval
 
 end LeftToSolve.MO242299
