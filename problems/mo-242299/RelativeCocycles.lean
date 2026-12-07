@@ -3378,27 +3378,28 @@ theorem extension_splits_of_coprime {N E G : Type*} [Group N] [Group E] [Group G
   let e := MulEquiv.ofBijective f ⟨hinj, hsurj⟩
   exact ⟨⟨L.subtype.comp e.symm.toMonoidHom, e.apply_symm_apply⟩⟩
 
-/-- A subgroup of a scalar semidirect product with prime-to-p acting group
-is itself a matched scalar semidirect product over its projected subgroup. -/
-theorem matched_scalar_subgroup_split {T V : Type*} [Group T] [Finite T]
+/-- A subgroup of a semidirect product with elementary kernel and
+prime-to-p complement splits over its projected subgroup. Its kernel is
+an invariant submodule with the restricted ambient linear action. -/
+theorem elementary_semidirect_subgroup_split {T V : Type*} [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
-    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    (ρ : T →* V ≃ₗ[ZMod p] V) (hc : p.Coprime (Nat.card T)) :
+    let D := Multiplicative V ⋊[linearActionMulAut ρ] T
     let π : D →* T := SemidirectProduct.rightHom
-    ∀ J : Subgroup D, ∃ W : Submodule (ZMod p) V,
+    ∀ J : Subgroup D,
+      let W := AddSubgroup.toZModSubmodule p
+        (show AddSubgroup V from (J.comap (SemidirectProduct.inl : Multiplicative V →* D)).toAddSubgroup)
       let L := J.map π
-      let ε := χ.comp L.subtype
-      ∃ e : (Multiplicative W ⋊[linearActionMulAut (scalarActionOfUnits ε)] L) ≃* J,
-        ∀ x, π (e x).val = x.right.val := by
-  classical
-  let ρ := scalarActionOfUnits (V := V) χ
+      ∃ η : L →* W ≃ₗ[ZMod p] W,
+        (∀ l w, (η l w).val = ρ l.val w.val) ∧
+        ∃ e : (Multiplicative W ⋊[linearActionMulAut η] L) ≃* J,
+          ∀ x, π (e x).val = x.right.val := by
   let D := Multiplicative V ⋊[linearActionMulAut ρ] T
   let π : D →* T := SemidirectProduct.rightHom
   let i : Multiplicative V →* D := SemidirectProduct.inl
   dsimp only
   intro J
   let L := J.map π
-  let ε := χ.comp L.subtype
   let U : AddSubgroup V := (J.comap i).toAddSubgroup
   let W := AddSubgroup.toZModSubmodule p U
   let k : Multiplicative W →* J :=
@@ -3453,31 +3454,68 @@ theorem matched_scalar_subgroup_split {T V : Type*} [Group T] [Finite T]
     exact he.symm
   have hright (l : L) : (s l).val.right = l.val :=
     congrArg Subtype.val (s.rightHom_splitting l)
-  have ha : s.conjAct = linearActionMulAut (scalarActionOfUnits (V := W) ε) := by
-    apply MonoidHom.ext
-    intro l
-    apply MulEquiv.ext
-    intro w
-    change s.conjAct l w = linearActionMulAut (scalarActionOfUnits (V := W) ε) l w
-    apply S.inl_injective
-    apply Subtype.ext
-    have he := congrArg Subtype.val (S.inl_conjAct_comm (e := s l) (n := w))
-    let v : Multiplicative V := Multiplicative.ofAdd (Multiplicative.toAdd w).val
-    have hA := A.inl_conjAct_comm (e := (s l).val) (n := v)
-    rw [hambient, hright] at hA
-    change ((S.inl (s.conjAct l w)).val : D) =
-      SemidirectProduct.inl (linearActionMulAut ρ l.val v)
-    exact he.trans hA.symm
-  have hex : Nonempty
-      ((SemidirectProduct.toGroupExtension
-        (linearActionMulAut (scalarActionOfUnits (V := W) ε))).Equiv S) := by
+  let η (l : L) : W ≃ₗ[ZMod p] W := by
+    let a : W ≃+ W :=
+      { toEquiv := (s.conjAct l).toEquiv
+        map_add' := fun x y => (s.conjAct l).map_mul x y }
+    exact { a with map_smul' := ZMod.map_smul a.toAddMonoidHom }
+  let ηHom : L →* W ≃ₗ[ZMod p] W :=
+    { toFun := η
+      map_one' := by
+        apply LinearEquiv.ext
+        intro w
+        change s.conjAct 1 (Multiplicative.ofAdd w) = Multiplicative.ofAdd w
+        rw [map_one]
+        rfl
+      map_mul' := by
+        intro l t
+        apply LinearEquiv.ext
+        intro w
+        change s.conjAct (l * t) (Multiplicative.ofAdd w) =
+          s.conjAct l (s.conjAct t (Multiplicative.ofAdd w))
+        rw [map_mul, MulAut.mul_apply] }
+  have ha : s.conjAct = linearActionMulAut ηHom := by
+    ext l w
+    rfl
+  have hres (l : L) (w : W) : (ηHom l w).val = ρ l.val w.val := by
+    let v : Multiplicative V := Multiplicative.ofAdd w.val
+    have h₁ := congrArg Subtype.val
+      (S.inl_conjAct_comm (e := s l) (n := Multiplicative.ofAdd w))
+    have h₂ := A.inl_conjAct_comm (e := (s l).val) (n := v)
+    rw [hambient, hright] at h₂
+    exact congrArg Multiplicative.toAdd (SemidirectProduct.inl_injective (h₁.trans h₂.symm))
+  have hex : Nonempty ((SemidirectProduct.toGroupExtension (linearActionMulAut ηHom)).Equiv S) := by
     rw [← ha]
     exact ⟨s.semidirectProductToGroupExtensionEquiv⟩
   obtain ⟨e⟩ := hex
-  refine ⟨W, e.toMulEquiv, fun x => ?_⟩
-  exact congrArg Subtype.val (e.rightHom_map x)
+  exact ⟨ηHom, hres, e.toMulEquiv, fun x => congrArg Subtype.val (e.rightHom_map x)⟩
 
-private def relative_cocycles_equiv_mulEquiv_bot {A B F V : Type*}
+/-- A subgroup of a scalar semidirect product with prime-to-p acting group
+is itself a matched scalar semidirect product over its projected subgroup. -/
+theorem matched_scalar_subgroup_split {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    ∀ J : Subgroup D, ∃ W : Submodule (ZMod p) V,
+      let L := J.map π
+      let ε := χ.comp L.subtype
+      ∃ e : (Multiplicative W ⋊[linearActionMulAut (scalarActionOfUnits ε)] L) ≃* J,
+        ∀ x, π (e x).val = x.right.val := by
+  dsimp only
+  intro J
+  let W := AddSubgroup.toZModSubmodule p (show AddSubgroup V from
+    (J.comap SemidirectProduct.inl).toAddSubgroup)
+  obtain ⟨η, hη, e, he⟩ := elementary_semidirect_subgroup_split (scalarActionOfUnits (V := V) χ) hc J
+  let L := J.map SemidirectProduct.rightHom
+  have h : η = scalarActionOfUnits (V := W) (χ.comp L.subtype) := by
+    ext l w
+    exact hη l w
+  subst η
+  exact ⟨W, e, he⟩
+
+/-- Transport cocycles with trivial bottom along a multiplicative equivalence. -/
+def relative_cocycles_equiv_mulEquiv_bot {A B F V : Type*}
     [Group A] [Group B] [Field F] [AddCommGroup V] [Module F V]
     (e : A ≃* B) (ρ : B →* V ≃ₗ[F] V) :
     RelativeCocycles (⊥ : Subgroup B) ρ ≃
