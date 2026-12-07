@@ -1017,4 +1017,210 @@ theorem fixedBottom_invariantSpan_le {G F V : Type*} [Group G] [Field F]
     invariantSpan (quotientFixedAction Y ρ) (L.comap A.subtype) ≤ D.comap A.subtype :=
   invariantSpan_le _ (Submodule.comap_mono hLD) (fixedIntersection_invariant Y ρ D hD)
 
+/-- A product submodule has the sum of the dimensions of its coordinates. -/
+theorem finrank_submodule_product {F V W : Type*} [Field F] [AddCommGroup V]
+    [AddCommGroup W] [Module F V] [Module F W] [Module.Finite F V] [Module.Finite F W]
+    (D : Submodule F V) (E : Submodule F W) :
+    Module.finrank F (D.prod E) = Module.finrank F D + Module.finrank F E := by
+  let e : D.prod E ≃ₗ[F] D × E :=
+    { toFun := fun x => (⟨x.val.1, x.property.1⟩, ⟨x.val.2, x.property.2⟩)
+      invFun := fun x => ⟨(x.1.val, x.2.val), x.1.property, x.2.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  rw [e.finrank_eq, Module.finrank_prod]
+
+/-- Keep each quotient intersection and take the whole central padding. -/
+def comparisonIntersection {F A P U : Type*} [Field F]
+    [AddCommGroup A] [AddCommGroup P] [AddCommGroup U]
+    [Module F A] [Module F P] [Module F U]
+    (D : Submodule F A × Submodule F U) : Submodule F (A × (P × U)) :=
+  D.1.prod ((⊤ : Submodule F P).prod D.2)
+
+theorem comparisonIntersection_injective {F A P U : Type*} [Field F]
+    [AddCommGroup A] [AddCommGroup P] [AddCommGroup U]
+    [Module F A] [Module F P] [Module F U] :
+    Function.Injective (comparisonIntersection (F := F) (A := A) (P := P) (U := U)) := by
+  intro D E he
+  apply Prod.ext
+  · have h := congrArg (Submodule.map (LinearMap.fst F A (P × U))) he
+    simpa only [comparisonIntersection, Submodule.prod_map_fst] using h
+  · have h := congrArg (fun S : Submodule F (A × (P × U)) =>
+      (S.map (LinearMap.snd F A (P × U))).map (LinearMap.snd F P U)) he
+    simpa only [comparisonIntersection, Submodule.prod_map_snd] using h
+
+theorem comparisonIntersection_finrank {F A P U : Type*} [Field F]
+    [AddCommGroup A] [AddCommGroup P] [AddCommGroup U]
+    [Module F A] [Module F P] [Module F U]
+    [Module.Finite F A] [Module.Finite F P] [Module.Finite F U]
+    (D : Submodule F A × Submodule F U) :
+    Module.finrank F (comparisonIntersection (P := P) D) =
+      Module.finrank F D.1 + Module.finrank F P + Module.finrank F D.2 := by
+  rw [comparisonIntersection, finrank_submodule_product, finrank_submodule_product,
+    finrank_top, add_assoc]
+
+/-- Extend an action to a product by letting it act trivially on the
+second factor. -/
+def actionWithTrivialFactor {G F A P : Type*} [Group G] [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (ρ : G →* A ≃ₗ[F] A) : G →* (A × P) ≃ₗ[F] (A × P) where
+  toFun g := (ρ g).prodCongr (LinearEquiv.refl F P)
+  map_one' := by
+    ext x
+    · change (ρ 1) x.1 = x.1
+      rw [map_one]
+      rfl
+    · rfl
+  map_mul' g h := by
+    ext x
+    · change ρ (g * h) x.1 = ρ g (ρ h x.1)
+      rw [map_mul, LinearEquiv.mul_apply]
+    · rfl
+
+theorem actionWithTrivialFactor_apply {G F A P : Type*} [Group G] [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (ρ : G →* A ≃ₗ[F] A) (g : G) (x : A × P) :
+    actionWithTrivialFactor ρ g x = (ρ g x.1, x.2) := rfl
+
+theorem prod_invariant_actionWithTrivialFactor {G F A P : Type*} [Group G] [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (ρ : G →* A ≃ₗ[F] A) (D : Submodule F A) (E : Submodule F P)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    ∀ g, ∀ v ∈ D.prod E, actionWithTrivialFactor ρ g v ∈ D.prod E :=
+  fun g v hv => ⟨hD g v.1 hv.1, hv.2⟩
+
+/-- Include the first coordinate in the quotient by a product submodule. -/
+def quotientProductInl {F A P : Type*} [Field F] [AddCommGroup A] [AddCommGroup P]
+    [Module F A] [Module F P] (D : Submodule F A) (E : Submodule F P) :
+    (A ⧸ D) →ₗ[F] ((A × P) ⧸ D.prod E) :=
+  D.mapQ (D.prod E) (LinearMap.inl F A P) (fun _ hx => ⟨hx, E.zero_mem⟩)
+
+theorem quotientProductInl_injective {F A P : Type*} [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (D : Submodule F A) (E : Submodule F P) :
+    Function.Injective (quotientProductInl D E) := by
+  let f := (D.prod E).mapQ D (LinearMap.fst F A P) (fun _ hx => hx.1)
+  apply Function.LeftInverse.injective (g := f)
+  intro x
+  obtain ⟨x, rfl⟩ := D.mkQ_surjective x
+  rfl
+
+theorem quotientProductInl_intertwines {G F A P : Type*} [Group G] [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (ρ : G →* A ≃ₗ[F] A) (D : Submodule F A) (E : Submodule F P)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let σ := quotientModuleAction ρ D hD
+    let τ := quotientModuleAction (actionWithTrivialFactor ρ) (D.prod E)
+      (prod_invariant_actionWithTrivialFactor ρ D E hD)
+    ∀ g v, quotientProductInl D E (σ g v) = τ g (quotientProductInl D E v) := by
+  dsimp only
+  intro g v
+  obtain ⟨v, rfl⟩ := D.mkQ_surjective v
+  rfl
+
+/-- An injective equivariant linear map induces an injection of cocycles. -/
+def cocycle_embedding_of_intertwines {G F V W : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    (ρ : G →* V ≃ₗ[F] V) (σ : G →* W ≃ₗ[F] W) (f : V →ₗ[F] W)
+    (hf : Function.Injective f) (he : ∀ g v, f (ρ g v) = σ g (f v)) :
+    {c : G → V // ∀ x y, c (x * y) = c x + ρ x (c y)} ↪
+      {c : G → W // ∀ x y, c (x * y) = c x + σ x (c y)} where
+  toFun c := ⟨fun g => f (c.val g), by
+    intro x y
+    change f (c.val (x * y)) = f (c.val x) + σ x (f (c.val y))
+    rw [c.property, map_add, he]⟩
+  inj' := by
+    intro c d h
+    exact Subtype.ext (funext fun g => hf (congrFun (congrArg Subtype.val h) g))
+
+/-- Requiring a cocycle to vanish on the trivial subgroup is redundant. -/
+def cocycle_equiv_relative_bot {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V) :
+    {c : G → V // ∀ x y, c (x * y) = c x + ρ x (c y)} ≃
+      {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧
+        ∀ x ∈ (⊥ : Subgroup G), c x = 0} where
+  toFun c := ⟨c.val, c.property, fun x hx => by
+    have h := c.property 1 1
+    rw [one_mul, map_one] at h
+    change c.val 1 = c.val 1 + c.val 1 at h
+    rw [Subgroup.mem_bot.mp hx]
+    exact (add_left_cancel ((add_zero (c.val 1)).trans h)).symm⟩
+  invFun c := ⟨c.val, c.property.1⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+set_option maxHeartbeats 450000 in
+/-- Adding a trivial factor preserves an injection of full-projection
+fibers when the corresponding intersection is taken in each coordinate. -/
+noncomputable def cocycle_embedding_comparison_fiber {G F A P : Type*} [Group G] [Field F]
+    [AddCommGroup A] [AddCommGroup P] [Module F A] [Module F P]
+    (ρ : G →* A ≃ₗ[F] A) (D : Submodule F A) (E : Submodule F P)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let τ := quotientModuleAction ρ D hD
+    let B := Multiplicative (A × P) ⋊[linearActionMulAut (actionWithTrivialFactor ρ)] G
+    {c : G → A ⧸ D // ∀ x y, c (x * y) = c x + τ x (c y)} ↪
+      {K : Subgroup B //
+        Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+          (∀ y ∈ (⊥ : Subgroup G), SemidirectProduct.inr y ∈ K) ∧
+          (∀ v : A × P, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D.prod E)} := by
+  let α : G →* (A × P) ≃ₗ[F] (A × P) := actionWithTrivialFactor ρ
+  let hα := prod_invariant_actionWithTrivialFactor ρ D E hD
+  let σ := quotientModuleAction α (D.prod E) hα
+  let i := cocycle_embedding_of_intertwines (quotientModuleAction ρ D hD) σ
+    (quotientProductInl D E) (quotientProductInl_injective D E)
+    (quotientProductInl_intertwines ρ D E hD)
+  let e := split_fiber_equiv_relative_cocycles (⊥ : Subgroup G) α (D.prod E) hα
+  let j := cocycle_equiv_relative_bot σ
+  exact i.trans (j.trans e.symm).toEmbedding
+
+set_option maxHeartbeats 650000 in
+/-- Each original full-projection fiber embeds in the comparison fiber,
+using the invariant span of the fixed bottom in the first factor. -/
+noncomputable def split_fiber_embedding_comparison {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[F] V)
+    (hi : (Fintype.card Y : F) ≠ 0) (L D : Submodule F V)
+    (hLD : L ≤ D) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (subgroup_average Y ρ).ker
+    let Lₐ := L.comap A.subtype
+    let Lᵤ := L.comap U.subtype
+    let Dₐ := D.comap A.subtype
+    let Dᵤ := D.comap U.subtype
+    let α := quotientFixedAction Y ρ
+    let M := invariantSpan α Lₐ
+    let P := (M ⧸ Lₐ.comap M.subtype) × (U ⧸ Lᵤ)
+    let σ := quotientModuleAction α M (invariantSpan_invariant α Lₐ)
+    let B := Multiplicative ((A ⧸ M) × P) ⋊[linearActionMulAut (actionWithTrivialFactor σ)] (G ⧸ Y)
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    {K : Subgroup E //
+      Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D)} ↪
+      {K : Subgroup B //
+        Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+          (∀ y ∈ (⊥ : Subgroup (G ⧸ Y)), SemidirectProduct.inr y ∈ K) ∧
+          (∀ v : (A ⧸ M) × P, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔
+            v ∈ comparisonIntersection (Dₐ.map M.mkQ, Dᵤ.map Lᵤ.mkQ))} := by
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  let Lₐ := L.comap A.subtype
+  let Lᵤ := L.comap U.subtype
+  let Dₐ := D.comap A.subtype
+  let Dᵤ := D.comap U.subtype
+  let α := quotientFixedAction Y ρ
+  let M := invariantSpan α Lₐ
+  let hM := invariantSpan_invariant α Lₐ
+  let hA := fixedIntersection_invariant Y ρ D hD
+  let hMD := fixedBottom_invariantSpan_le Y ρ hLD hD
+  let σ := quotientModuleAction α M hM
+  let e := Submodule.quotientQuotientEquivQuotient M Dₐ hMD
+  let e' := cocycle_equiv_of_intertwines _ _ e
+    (quotientQuotientEquiv_intertwines α M Dₐ hMD hM hA)
+  exact ((split_fiber_equiv_fixed_space_quotient_cocycles Y ρ hi D hD).trans e'.symm).toEmbedding.trans
+    (cocycle_embedding_comparison_fiber σ (Dₐ.map M.mkQ)
+      ((⊤ : Submodule F (M ⧸ Lₐ.comap M.subtype)).prod (Dᵤ.map Lᵤ.mkQ))
+      (invariant_map_mkQ α M Dₐ hM hA))
+
 end LeftToSolve.MO242299
