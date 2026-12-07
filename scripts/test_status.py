@@ -24,6 +24,24 @@ def plan(in_progress='Nothing.', parked=''):
 
 
 class FrontierHistoryTests(unittest.TestCase):
+    def test_frontier_only_reads_merges_without_inspecting_filings(self):
+        merged = [dict(number=123, mergedAt=NOON.isoformat(), createdAt=NOON.isoformat())]
+        with (TemporaryDirectory() as directory,
+              patch.object(status, 'HISTORY', Path(directory) / 'frontier.jsonl'),
+              patch.object(status, 'gh', return_value=merged) as gh):
+            report = status.collect(frontier_only=True)
+            self.assertEqual(status.frontier_history()[-1][1], 123)
+        gh.assert_called_once()
+        self.assertIn('merged', gh.call_args.args)
+        self.assertEqual(report['platform']['frontier'], 123)
+        self.assertFalse(report['open_reachable'])
+        self.assertFalse(status.incomplete_queue(report))
+
+    def test_frontier_only_without_an_observation_is_incomplete(self):
+        with patch.object(status, 'gh', return_value=[]):
+            report = status.collect(frontier_only=True)
+        self.assertTrue(status.incomplete_queue(report))
+
     def test_frontier_survives_timeout_after_merge_lookup(self):
         merged = [dict(number=123, mergedAt=NOON.isoformat(), createdAt=NOON.isoformat())]
         with (TemporaryDirectory() as directory,

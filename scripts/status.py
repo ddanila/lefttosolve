@@ -741,9 +741,8 @@ def rival_searches(prs):
         return dict(zip(problems, answers))
 
 
-def collect():
-    at = dt.datetime.now(dt.timezone.utc)
-    data = dict(checked_utc=at.isoformat(timespec='seconds'))
+def collect_frontier(at):
+    """Read and save merger progress without inspecting individual filings."""
     # Query by merge time first. Unrelated updates to old PRs can crowd recent merges out of the results.
     recent_since = (at-dt.timedelta(hours=1)).isoformat(timespec='seconds').replace('+00:00', 'Z')
     merge_list = ('pr', 'list', '--repo', UPSTREAM, '--state', 'merged',
@@ -761,17 +760,28 @@ def collect():
                       frontier_created=front['createdAt'])
         rate, source = merge_rate(front['number'], at)
         health.update(merge_rate=rate, merge_rate_source=source)
+    return health
+
+
+def collect(*, frontier_only=False):
+    at = dt.datetime.now(dt.timezone.utc)
+    health = collect_frontier(at)
+    data = dict(checked_utc=at.isoformat(timespec='seconds'), platform=health)
+    if frontier_only:
+        return dict(data, open_reachable=False, open=[], frontier_only=True,
+                    queue_throttled=SCAN_THROTTLED.is_set(),
+                    queue_gateway_failure=SCAN_GATEWAY_FAILURE.is_set())
+
     newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
-    if merged:
-        lag_hours = (at-parse_time(front['createdAt'])).total_seconds()/3600
+    if health.get('frontier'):
+        lag_hours = (at-parse_time(health['frontier_created'])).total_seconds()/3600
         if newest and lag_hours > 0:
-            health['backlog'] = max(0, newest[0]['number']-front['number'])
+            health['backlog'] = max(0, newest[0]['number']-health['frontier'])
             health['queue_lag_hours'] = round(lag_hours, 1)
     runs = gh('run', 'list', '--repo', UPSTREAM, '--limit', '20', '--json', 'conclusion,status')
     if runs:
         done = [r['conclusion'] for r in runs if r.get('conclusion')]
         health['startup_failures_in_last_20_runs'] = done.count('startup_failure')
-    data['platform'] = health
     merging = health.get('merging', False)
 
     # One light listing, then one request per pull request: a single heavy query times out when GitHub is slow.
@@ -1056,7 +1066,8 @@ def incomplete_queue(data):
     """Whether the live PR details leave actions unverified."""
     return (data.get('queue_throttled') or data.get('queue_gateway_failure')
             or data.get('platform', {}).get('reachable') is False
-            or not data['open_reachable'] or data.get('open_unreadable')
+            or (data.get('frontier_only') and not data['platform'].get('frontier'))
+            or (not data.get('frontier_only') and not data['open_reachable']) or data.get('open_unreadable')
             or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
 
 
@@ -1102,7 +1113,7 @@ def show_cooldowns(data, skip_queue=None):
         print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
 
 
-def bounded_collect(seconds):
+def bounded_collect(seconds, *, frontier_only=False):
     """Run at most one live queue scan per checkout and honor recent throttling."""
     SCAN_LOCK.parent.mkdir(exist_ok=True)
     with SCAN_LOCK.open('a') as lock:
@@ -1113,16 +1124,17 @@ def bounded_collect(seconds):
         cooldown = queue_cooldown()
         if cooldown:
             return None, cooldown
-        result, error = run_collector(seconds)
+        result, error = run_collector(seconds, frontier_only=True) if frontier_only else run_collector(seconds)
         if error is not None or (result is not None and incomplete_queue(result)):
             SCAN_FAILURE.touch()
         return result, error
 
 
-def run_collector(seconds):
+def run_collector(seconds, *, frontier_only=False):
     # timeout signals the process group, including any gh or git calls made by worker threads.
     result = subprocess.run(
-        ['timeout', '--kill-after=1s', f'{seconds}s', sys.executable, __file__, '--collect-queue'],
+        ['timeout', '--kill-after=1s', f'{seconds}s', sys.executable, __file__, '--collect-queue',
+         *(['--frontier-only'] if frontier_only else [])],
         stdout=subprocess.PIPE, text=True,
     )
     if result.returncode == 124 or result.returncode == 137:
@@ -1148,6 +1160,7 @@ if __name__ == '__main__':
     modes.add_argument('--local-only', action='store_true', help='check the local plan without querying GitHub')
     modes.add_argument('--site-receipts', nargs='*', metavar='PATH',
                        help='only query site receipts for exact paths, defaulting to checked files in PLAN.md')
+    modes.add_argument('--frontier-only', action='store_true', help='sample merger progress without reading PR details')
     parser.add_argument('--queue-timeout', type=int, default=55, metavar='SECONDS',
                         help='maximum live queue scan time (default: 55 seconds)')
     parser.add_argument('--collect-queue', action='store_true', help=argparse.SUPPRESS)
@@ -1156,7 +1169,7 @@ if __name__ == '__main__':
         parser.error('--queue-timeout must be positive')
     if options.collect_queue:
         LIVE_COLLECTOR = True
-        print(json.dumps(collect()))
+        print(json.dumps(collect(frontier_only=options.frontier_only)))
         sys.exit(0)
 
     if options.site_receipts is not None:
@@ -1210,7 +1223,7 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 0)
 
-    result, queue_error = bounded_collect(options.queue_timeout)
+    result, queue_error = bounded_collect(options.queue_timeout, frontier_only=options.frontier_only)
     if result is None:
         local = local_snapshot(at, actions, deferred, work, fallback)
         local.update(open_reachable=False, queue_timed_out=queue_error == 'timed out', queue_error=queue_error)
@@ -1226,13 +1239,24 @@ if __name__ == '__main__':
     result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
+    if options.frontier_only:
+        result.update(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at))
     if options.json:
         print(json.dumps(result, indent=2))
     else:
         if result.get('queue_gateway_failure'):
             print('PR QUEUE: stopped live scan after a GitHub gateway or server error.')
         show_cooldowns(result)
-        show(result, options.todo)
+        if options.frontier_only:
+            health = result['platform']
+            if health.get('frontier'):
+                print(f"PR QUEUE: merger frontier about #{health['frontier']} (observed {result['checked_utc']}).")
+            else:
+                print('PR QUEUE: merger frontier unavailable.')
+                show_saved_frontier(local_snapshot(at, actions, deferred, work, fallback))
+            show_background(result['watchers'])
+        else:
+            show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
     if incomplete_queue(result):
