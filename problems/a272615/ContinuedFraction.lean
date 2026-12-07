@@ -161,43 +161,36 @@ theorem rational_log_enclosure (r : ℚ) (hr : 0 < r) (N : ℕ) :
 
 private def pFirst : ℤ := 827232061640599279770525532352662471887029442208382475374
 private def qFirst : ℤ := 1311131797094601850712130147270750110060699852627579273903
-private def rationalError (N : ℕ) : ℚ :=
-  |(qFirst : ℚ) * logMidpoint 2 N - (pFirst : ℚ) * logMidpoint 3 N| +
-    (qFirst : ℚ) * logRadius 2 N + (pFirst : ℚ) * logRadius 3 N
+private def rationalError (p q : ℤ) (N : ℕ) : ℚ :=
+  |(q : ℚ) * logMidpoint 2 N - (p : ℚ) * logMidpoint 3 N| +
+    (q : ℚ) * logRadius 2 N + (p : ℚ) * logRadius 3 N
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private theorem firstRationalCheck : rationalError 220 < (1 : ℚ) / 10^57 := by
-  decide +kernel
-
-/-- Certified error for the first convergent used in the arithmetic proof. -/
-theorem first_approximation :
-    |(qFirst : ℝ) * (Real.log 2 / Real.log 3) - pFirst| < (1 : ℝ) / 10^57 := by
-  have h2 := rational_log_enclosure 2 (by norm_num) 220
-  have h3 := rational_log_enclosure 3 (by norm_num) 220
+private theorem approximation_of_rational_check (p q : ℤ) (N : ℕ) (error : ℚ)
+    (hp : (0 : ℝ) ≤ p) (hq : (0 : ℝ) ≤ q)
+    (checked : rationalError p q N < error) :
+    |(q : ℝ) * (Real.log 2 / Real.log 3) - p| < (error : ℝ) := by
+  have h2 := rational_log_enclosure 2 (by norm_num) N
+  have h3 := rational_log_enclosure 3 (by norm_num) N
   norm_num only [Rat.cast_ofNat] at h2 h3
-  have hp : (0 : ℝ) ≤ pFirst := by norm_num [pFirst]
-  have hq : (0 : ℝ) ≤ qFirst := by norm_num [qFirst]
-  have certificate : (rationalError 220 : ℝ) < (1 : ℝ) / 10^57 := by
-    have casted := (Rat.cast_lt (K := ℝ)).mpr firstRationalCheck
-    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using casted
+  have certificate : (rationalError p q N : ℝ) < (error : ℝ) :=
+    (Rat.cast_lt (K := ℝ)).mpr checked
   have logThree : 1 ≤ Real.log 3 := by
     have estimate := Real.le_log_one_add_of_nonneg (x := 2) (by norm_num)
     norm_num at estimate
     exact estimate
   have numerator :
-      |(qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3| ≤ (rationalError 220 : ℝ) := by
-    let x := (qFirst : ℝ) * (Real.log 2 - logMidpoint 2 220)
-    let y := (pFirst : ℝ) * (Real.log 3 - logMidpoint 3 220)
-    let z := (qFirst : ℝ) * logMidpoint 2 220 - (pFirst : ℝ) * logMidpoint 3 220
-    have split : (qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3 = x - y + z := by
+      |(q : ℝ) * Real.log 2 - (p : ℝ) * Real.log 3| ≤ (rationalError p q N : ℝ) := by
+    let x := (q : ℝ) * (Real.log 2 - logMidpoint 2 N)
+    let y := (p : ℝ) * (Real.log 3 - logMidpoint 3 N)
+    let z := (q : ℝ) * logMidpoint 2 N - (p : ℝ) * logMidpoint 3 N
+    have split : (q : ℝ) * Real.log 2 - (p : ℝ) * Real.log 3 = x - y + z := by
       dsimp [x, y, z]
       ring
     rw [split]
     calc
       |x - y + z| ≤ |x - y| + |z| := abs_add_le _ _
       _ ≤ |x| + |y| + |z| := add_le_add (abs_sub _ _) le_rfl
-      _ ≤ (rationalError 220 : ℝ) := by
+      _ ≤ (rationalError p q N : ℝ) := by
         dsimp [x, y, z, rationalError]
         push_cast
         rw [abs_mul, abs_mul, abs_of_nonneg hq, abs_of_nonneg hp]
@@ -205,15 +198,38 @@ theorem first_approximation :
         have e3 := mul_le_mul_of_nonneg_left h3 hp
         linarith
   have threePos : 0 < Real.log 3 := lt_of_lt_of_le zero_lt_one logThree
-  have divide : (qFirst : ℝ) * (Real.log 2 / Real.log 3) - pFirst =
-      ((qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3) / Real.log 3 := by
+  have divide : (q : ℝ) * (Real.log 2 / Real.log 3) - p =
+      ((q : ℝ) * Real.log 2 - (p : ℝ) * Real.log 3) / Real.log 3 := by
     field_simp [threePos.ne']
   rw [divide, abs_div, abs_of_pos threePos]
   exact ((div_le_iff₀ threePos).2 (by
     calc
-      |(qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3| ≤ (rationalError 220 : ℝ) := numerator
-      _ ≤ (rationalError 220 : ℝ) * Real.log 3 :=
+      |(q : ℝ) * Real.log 2 - (p : ℝ) * Real.log 3| ≤ (rationalError p q N : ℝ) := numerator
+      _ ≤ (rationalError p q N : ℝ) * Real.log 3 :=
         le_mul_of_one_le_right (abs_nonneg _ |>.trans numerator) logThree)).trans_lt certificate
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem firstRationalCheck : rationalError pFirst qFirst 220 < (1 : ℚ) / 10^57 := by
+  decide +kernel
+
+/-- Certified error for the first convergent used in the arithmetic proof. -/
+theorem first_approximation :
+    |(qFirst : ℝ) * (Real.log 2 / Real.log 3) - pFirst| < (1 : ℝ) / 10^57 := by
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using
+    approximation_of_rational_check pFirst qFirst 220 _ (by norm_num [pFirst])
+      (by norm_num [qFirst]) firstRationalCheck
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem smallRationalCheck : rationalError 15601 24727 24 < (1 : ℚ) / 50000 := by
+  decide +kernel
+
+/-- Certified error for the dominant-term convergent in the second pass. -/
+theorem small_approximation :
+    |(24727 : ℝ) * (Real.log 2 / Real.log 3) - 15601| < (1 : ℝ) / 50000 := by
+  simpa only [Int.cast_ofNat, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+    approximation_of_rational_check 15601 24727 24 _ (by norm_num) (by norm_num) smallRationalCheck
 
 /-- The first continued-fraction pair excludes a small nonzero homogeneous form. -/
 theorem first_homogeneous_exclusion (m n : ℤ)
@@ -236,25 +252,17 @@ theorem first_homogeneous_exclusion (m n : ℤ)
 #print axioms log_series_error
 #print axioms numerical_matveev_bound
 #print axioms first_approximation
+#print axioms small_approximation
 #print axioms first_homogeneous_exclusion
 
-/-- The first size gap is below 150 when the coarse exponent bound holds. -/
-theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
-    (hne : (a : ℝ) * (Real.log 2 / Real.log 3) - A ≠ 0)
-    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) : G < 150 := by
-  by_contra! hG
-  have he : (27 : ℝ) / 10 < Real.exp 1 := (by norm_num : (27 : ℝ) / 10 < 2.7182818283).trans Real.exp_one_gt_d9
-  have hpow : ((27 : ℝ) / 10)^150 < (Real.exp 1)^150 := by gcongr
-  have hexp : Real.exp 150 = (Real.exp 1)^150 := by simp [← Real.exp_nat_mul]
-  have tiny : 18 * Real.exp (-150) < (1 : ℝ) / 10^63 := by
-    rw [Real.exp_neg, hexp, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
-    calc
-      _ < (1 / 10^63 : ℝ) * (27 / 10)^150 := by norm_num
-      _ ≤ _ := by gcongr
-  have close' : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-150) := by
+private theorem log_form_of_near_ratio (a A : ℕ) {G cutoff error : ℝ}
+    (hG : cutoff ≤ G) (tiny : 18 * Real.exp (-cutoff) ≤ error) (herror : error ≤ 1)
+    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) :
+    |(a : ℝ) * (Real.log 2 / Real.log 3) - A| ≤ error := by
+  have close' : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-cutoff) := by
     refine close.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num))
     linarith
-  have small : 9 * Real.exp (-150) ≤ 1 / 2 := by linarith
+  have small : 9 * Real.exp (-cutoff) ≤ 1 / 2 := by linarith
   have hlog := log_error close' small
   rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hlog
   have hthree : 1 ≤ Real.log 3 := by
@@ -262,15 +270,35 @@ theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
     norm_num at h ⊢
     linarith
   have hpos : 0 < Real.log 3 := by linarith
-  have hnear : |(a : ℝ) * (Real.log 2 / Real.log 3) - A| ≤ 1 / 10^63 := by
-    have divide : (a : ℝ) * (Real.log 2 / Real.log 3) - A =
-        ((a : ℝ) * Real.log 2 - (A : ℝ) * Real.log 3) / Real.log 3 := by
-      field_simp [hpos.ne']
-    rw [divide, abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
-    refine hlog.trans ?_
-    calc
-      _ ≤ (1 : ℝ) / 10^63 := by linarith
-      _ ≤ _ := le_mul_of_one_le_right (by positivity) hthree
+  have divide : (a : ℝ) * (Real.log 2 / Real.log 3) - A =
+      ((a : ℝ) * Real.log 2 - (A : ℝ) * Real.log 3) / Real.log 3 := by
+    field_simp [hpos.ne']
+  rw [divide, abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
+  refine hlog.trans ?_
+  calc
+    _ ≤ error := by linarith
+    _ ≤ _ := le_mul_of_one_le_right ((by positivity : 0 ≤ 18 * Real.exp (-cutoff)).trans tiny) hthree
+
+private theorem exp_gap_bound (cutoff : ℕ) (error : ℝ)
+    (bound : 18 < error * ((27 : ℝ) / 10)^cutoff) :
+    18 * Real.exp (-(cutoff : ℝ)) < error := by
+  have he : (27 : ℝ) / 10 < Real.exp 1 :=
+    (by norm_num : (27 : ℝ) / 10 < 2.7182818283).trans Real.exp_one_gt_d9
+  have hpow : ((27 : ℝ) / 10)^cutoff ≤ (Real.exp 1)^cutoff := by gcongr
+  have hexp : Real.exp cutoff = (Real.exp 1)^cutoff := by simp [← Real.exp_nat_mul]
+  have herror : 0 ≤ error := by
+    exact le_of_lt (pos_of_mul_pos_left (lt_trans (by norm_num) bound) (by positivity))
+  rw [Real.exp_neg, hexp, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+  exact bound.trans_le (mul_le_mul_of_nonneg_left hpow herror)
+
+/-- The first size gap is below 150 when the coarse exponent bound holds. -/
+theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
+    (hne : (a : ℝ) * (Real.log 2 / Real.log 3) - A ≠ 0)
+    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) : G < 150 := by
+  by_contra! hG
+  have tiny : 18 * Real.exp (-150) < (1 : ℝ) / 10^63 := by
+    simpa only [Nat.cast_ofNat] using exp_gap_bound 150 (1 / 10^63) (by norm_num)
+  have hnear := log_form_of_near_ratio a A hG tiny.le (by norm_num) close
   have haReal : (a : ℝ) ≤ 10^56 := by exact_mod_cast ha.le.trans (by decide : (10 : ℕ)^55 ≤ 10^56)
   apply first_homogeneous_exclusion (a : ℤ) (A : ℤ)
   · simpa using ha.trans (by decide : (10 : ℕ)^55 < qFirst.natAbs)
@@ -278,6 +306,29 @@ theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
   · simpa using hne
   · simpa using hnear
 
+/-- The second pass bounds its first size gap by 20. -/
+theorem small_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 700)
+    (hne : (a : ℝ) * (Real.log 2 / Real.log 3) - A ≠ 0)
+    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) : G < 20 := by
+  by_contra! hG
+  have tiny : 18 * Real.exp (-20) < (1 : ℝ) / 10^7 := by
+    simpa only [Nat.cast_ofNat] using exp_gap_bound 20 (1 / 10^7) (by norm_num)
+  have hnear := log_form_of_near_ratio a A hG tiny.le (by norm_num) close
+  have haReal : (a : ℝ) ≤ 2000 := by exact_mod_cast ha.le.trans (by decide : 700 ≤ 2000)
+  apply homogeneous_exclusion _ (1 / 10^7) 2000 15601 24727 (a : ℤ) (A : ℤ)
+    (by norm_num) (Int.isCoprime_iff_gcd_eq_one.mpr (by decide +kernel))
+  · simpa using ha.trans (by decide : 700 < 24727)
+  · simpa [abs_of_nonneg (show 0 ≤ (a : ℝ) by positivity)] using haReal
+  · simpa using hne
+  · calc
+      _ ≤ (24727 : ℝ) * (1 / 10^7) + 2000 * (1 / 50000) := by
+        push_cast
+        gcongr
+        exact small_approximation.le
+      _ < 1 := by norm_num
+  · simpa using hnear
+
 #print axioms first_gap_lt
+#print axioms small_gap_lt
 
 end A272615Reduction

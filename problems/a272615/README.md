@@ -208,8 +208,8 @@ Classical.choice and Quot.sound.
 homogeneous and inhomogeneous exclusion lemmas and the logarithm
 enclosure used to certify approximations. It evaluates the first
 convergent's certificate with exact rationals in the kernel and
-proves the first gap bound of 150 under the coarse exponent bound
-and the stated ratio estimate. It also checks the numerical
+proves the first gap bounds of 150 and 20 under the respective
+exponent bounds and the stated ratio estimate. It also checks the numerical
 inversion after the Matveev inequality. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
 from the pinned Mathlib checkout.
