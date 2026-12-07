@@ -856,4 +856,165 @@ theorem quotientQuotientEquiv_intertwines {G F V : Type*} [Group G] [Field F]
   rw [quotientModuleAction_mkQ, quotientModuleAction_mkQ]
   rfl
 
+/-- The range of the averaging projection is exactly the bottom-fixed space. -/
+theorem subgroup_average_range {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0) :
+    (subgroup_average Y ρ).range = linear_fixed_submodule Y ρ := by
+  ext v
+  constructor
+  · rintro ⟨x, rfl⟩ y hy
+    exact subgroup_average_fixed Y ρ x ⟨y, hy⟩
+  · intro hv
+    exact ⟨v, subgroup_average_eq_self_of_fixed Y ρ hi v (fun y => hv y y.property)⟩
+
+/-- Fixed and moving intersections determine an invariant subspace, and
+its dimension is the sum of their dimensions. -/
+theorem invariant_submodule_fixed_moving_finrank {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] [Module.Finite F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (subgroup_average Y ρ).ker
+    L = (L ⊓ A) ⊔ (L ⊓ U) ∧
+      Module.finrank F L =
+        Module.finrank F (L.comap A.subtype) + Module.finrank F (L.comap U.subtype) := by
+  dsimp only
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  have h := invariant_submodule_eq_fixed_sup_moving Y ρ hi L hL
+  dsimp only at h
+  rw [subgroup_average_range Y ρ hi] at h
+  have hd : Disjoint (L ⊓ A) (L ⊓ U) :=
+    h.2.mono inf_le_right inf_le_right
+  refine ⟨h.1, ?_⟩
+  have hf := Submodule.finrank_sup_add_finrank_inf_eq (L ⊓ A) (L ⊓ U)
+  rw [hd.eq_bot, finrank_bot, add_zero, ← h.1] at hf
+  rw [hf]
+  congr 1
+  · exact (Submodule.comapSubtypeEquivOfLe (show L ⊓ A ≤ A from inf_le_right)).finrank_eq.symm.trans
+      (by rw [Submodule.comap_inf, Submodule.comap_subtype_self, inf_top_eq])
+  · exact (Submodule.comapSubtypeEquivOfLe (show L ⊓ U ≤ U from inf_le_right)).finrank_eq.symm.trans
+      (by rw [Submodule.comap_inf, Submodule.comap_subtype_self, inf_top_eq])
+
+/-- An iterated quotient remembers the original intersection when the
+first subspace lies inside it. -/
+theorem quotient_intersection_injective {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] (M : Submodule F V) :
+    Function.Injective (fun D : {D : Submodule F V // M ≤ D} => D.val.map M.mkQ) := by
+  intro D E he
+  change D.val.map M.mkQ = E.val.map M.mkQ at he
+  apply Subtype.ext
+  have hD : M.mkQ.ker ≤ D.val := by rw [Submodule.ker_mkQ]; exact D.property
+  have hE : M.mkQ.ker ≤ E.val := by rw [Submodule.ker_mkQ]; exact E.property
+  rw [← Submodule.comap_map_eq_self hD, ← Submodule.comap_map_eq_self hE, he]
+
+/-- The dimension of a quotient intersection is its original dimension
+minus the dimension factored out, expressed additively. -/
+theorem finrank_map_mkQ_add {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] [Module.Finite F V] (M D : Submodule F V) (hMD : M ≤ D) :
+    Module.finrank F (D.map M.mkQ) + Module.finrank F M = Module.finrank F D := by
+  have h₁ := (D.map M.mkQ).finrank_quotient_add_finrank
+  have h₂ := M.finrank_quotient_add_finrank
+  have h₃ := D.finrank_quotient_add_finrank
+  rw [(Submodule.quotientQuotientEquivQuotient M D hMD).finrank_eq] at h₁
+  omega
+
+/-- The fixed span removed from the first quotient can be replaced by a
+padding space. The two quotient intersections and the padding then have
+the original relative dimension. -/
+theorem fixed_moving_intersection_relative_finrank {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] [Module.Finite F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L D : Submodule F V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hD : ∀ y ∈ Y, ∀ v ∈ D, ρ y v ∈ D) (hLD : L ≤ D)
+    (M : Submodule F (linear_fixed_submodule Y ρ))
+    (hLM : L.comap (linear_fixed_submodule Y ρ).subtype ≤ M)
+    (hMD : M ≤ D.comap (linear_fixed_submodule Y ρ).subtype) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (subgroup_average Y ρ).ker
+    let Lₐ := L.comap A.subtype
+    let Lᵤ := L.comap U.subtype
+    let Dₐ := D.comap A.subtype
+    let Dᵤ := D.comap U.subtype
+    Module.finrank F (Dₐ.map M.mkQ) +
+      Module.finrank F (M ⧸ Lₐ.comap M.subtype) +
+      Module.finrank F (Dᵤ.map Lᵤ.mkQ) + Module.finrank F L = Module.finrank F D := by
+  dsimp only
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  have h₁ := (invariant_submodule_fixed_moving_finrank Y ρ hi L hL).2
+  have h₂ := (invariant_submodule_fixed_moving_finrank Y ρ hi D hD).2
+  have h₃ := finrank_map_mkQ_add M (D.comap A.subtype) hMD
+  have h₄ := finrank_map_mkQ_add (L.comap U.subtype) (D.comap U.subtype) (Submodule.comap_mono hLD)
+  have h₅ := ((L.comap A.subtype).comap M.subtype).finrank_quotient_add_finrank
+  rw [(Submodule.comapSubtypeEquivOfLe hLM).finrank_eq] at h₅
+  dsimp [A, U] at h₃ h₄ h₅
+  omega
+
+/-- The two quotient coordinates distinguish invariant intersections.
+The fixed coordinate may be shortened by a common intermediate space. -/
+theorem fixed_moving_intersection_injective {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hi : (Fintype.card Y : F) ≠ 0)
+    (L : Submodule F V) (M : Submodule F (linear_fixed_submodule Y ρ)) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (subgroup_average Y ρ).ker
+    Function.Injective (fun D : {D : Submodule F V // L ≤ D ∧ M ≤ D.comap A.subtype ∧
+        ∀ y ∈ Y, ∀ v ∈ D, ρ y v ∈ D} =>
+      ((D.val.comap A.subtype).map M.mkQ,
+        (D.val.comap U.subtype).map (L.comap U.subtype).mkQ)) := by
+  dsimp only
+  intro D E he
+  let A := linear_fixed_submodule Y ρ
+  let U := (subgroup_average Y ρ).ker
+  have ha : D.val.comap A.subtype = E.val.comap A.subtype := by
+    exact congrArg Subtype.val (quotient_intersection_injective M
+      (a₁ := ⟨_, D.property.2.1⟩) (a₂ := ⟨_, E.property.2.1⟩) (congrArg Prod.fst he))
+  have hu : D.val.comap U.subtype = E.val.comap U.subtype := by
+    exact congrArg Subtype.val (quotient_intersection_injective (L.comap U.subtype)
+      (a₁ := ⟨_, Submodule.comap_mono D.property.1⟩)
+      (a₂ := ⟨_, Submodule.comap_mono E.property.1⟩) (congrArg Prod.snd he))
+  have hA := congrArg (Submodule.map A.subtype) ha
+  have hU := congrArg (Submodule.map U.subtype) hu
+  rw [Submodule.map_comap_eq, Submodule.map_comap_eq, Submodule.range_subtype] at hA hU
+  rw [inf_comm A D.val, inf_comm A E.val] at hA
+  rw [inf_comm U D.val, inf_comm U E.val] at hU
+  have hd := (invariant_submodule_eq_fixed_sup_moving Y ρ hi D.val D.property.2.2).1
+  have hw := (invariant_submodule_eq_fixed_sup_moving Y ρ hi E.val E.property.2.2).1
+  rw [subgroup_average_range Y ρ hi] at hd hw
+  exact Subtype.ext (hd.trans ((congrArg₂ (· ⊔ ·) hA hU).trans hw.symm))
+
+/-- The smallest invariant subspace containing a given bottom subspace. -/
+def invariantSpan {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) : Submodule F V :=
+  sInf {D | L ≤ D ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}
+
+theorem le_invariantSpan {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) : L ≤ invariantSpan ρ L :=
+  le_sInf fun _ h => h.1
+
+theorem invariantSpan_le {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) {L D : Submodule F V} (hLD : L ≤ D)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) : invariantSpan ρ L ≤ D :=
+  sInf_le (show D ∈ {D | L ≤ D ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D} from ⟨hLD, hD⟩)
+
+theorem invariantSpan_invariant {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) (L : Submodule F V) :
+    ∀ g, ∀ v ∈ invariantSpan ρ L, ρ g v ∈ invariantSpan ρ L := by
+  intro g v hv
+  apply Submodule.mem_sInf.mpr
+  intro D hD
+  exact hD.2 g v (Submodule.mem_sInf.mp hv D hD)
+
+/-- All full-projection intersections contain the same invariant span
+of the fixed part of the bottom. -/
+theorem fixedBottom_invariantSpan_le {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal]
+    (ρ : G →* V ≃ₗ[F] V) {L D : Submodule F V} (hLD : L ≤ D)
+    (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let A := linear_fixed_submodule Y ρ
+    invariantSpan (quotientFixedAction Y ρ) (L.comap A.subtype) ≤ D.comap A.subtype :=
+  invariantSpan_le _ (Submodule.comap_mono hLD) (fixedIntersection_invariant Y ρ D hD)
+
 end LeftToSolve.MO242299
