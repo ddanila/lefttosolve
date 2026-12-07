@@ -1091,4 +1091,113 @@ theorem quotient_action_eq_one_iff_saturated_moving_le {G F V : Type*}
     rw [← he, h]
     rfl
 
+/-- A subspace in the fixed block or containing the moving block is invariant. -/
+theorem invariant_of_le_fixed_or_averaging_kernel_le {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[F] V) (D : Submodule F V)
+    (h : D ≤ linear_fixed_submodule ⊤ ρ ∨ (subgroup_average (⊤ : Subgroup G) ρ).ker ≤ D) :
+    ∀ g, ∀ v ∈ D, ρ g v ∈ D := by
+  intro g v hv
+  rcases h with hf | hm
+  · rw [hf hv g (Subgroup.mem_top g)]
+    exact hv
+  · have hd : ρ g v - v ∈ (subgroup_average (⊤ : Subgroup G) ρ).ker := by
+      change subgroup_average (⊤ : Subgroup G) ρ (ρ g v - v) = 0
+      rw [map_sub, ← subgroup_average_commutes]
+      exact sub_eq_zero.mpr (subgroup_average_fixed ⊤ ρ v ⟨g, Subgroup.mem_top g⟩)
+    simpa only [sub_add_cancel] using D.add_mem (hm hd) hv
+
+open Classical in
+/-- Identify the source fiber with the inactive or active count at its exact coordinates. -/
+theorem splitCoordinateMultiplicity_eq_if_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (z : SplitIntervalCoordinates Y ρ L) :
+    let τ := quotientModuleAction (ρ.comp z.val.1.subtype) z.val.2
+      (fun j => z.property.2.2 j.val j.property)
+    splitCoordinateMultiplicity Y ρ L z =
+      (if (Y.subgroupOf z.val.1).map τ = ⊥ ∧ τ ≠ 1 then p ^ orderOf (p : ZMod q) else 1) := by
+  classical
+  let J := z.val.1
+  let D := z.val.2
+  let τ := quotientModuleAction (ρ.comp J.subtype) D (fun j => z.property.2.2 j.val j.property)
+  let : Finite (V ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  have hJ := hG.to_subgroup J
+  exact relative_fixed_quotient_card_eq_if_of_lt_two_order hJ hc (Y.subgroupOf J) τ
+    (pgroup_subgroup_card_cast_ne_zero hJ hc ⊤)
+    ((finrank_quotient_le_of_le z.property.2.1).trans_lt hd) hval
+
+/-- For a model with trivial bottom, it suffices to preserve a surviving
+projected action whenever the original fiber has the larger multiplicity. -/
+theorem splitCoordinateMultiplicity_le_of_surviving_action {G H V W : Type*}
+    [Group G] [Finite G] [Group H] [Finite H]
+    [AddCommGroup V] [Finite V] [AddCommGroup W] [Finite W]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (hG : IsPGroup q G) (hH : IsPGroup q H) (hc : p.Coprime q)
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (σ : H →* W ≃ₗ[ZMod p] W)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hd' : Module.finrank (ZMod p) (W ⧸ (⊥ : Submodule (ZMod p) W)) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (z : SplitIntervalCoordinates Y ρ L) (w : SplitIntervalCoordinates ⊥ σ ⊥)
+    (hs :
+      let τ := quotientModuleAction (ρ.comp z.val.1.subtype) z.val.2
+        (fun j => z.property.2.2 j.val j.property)
+      let τ' := quotientModuleAction (σ.comp w.val.1.subtype) w.val.2
+        (fun j => w.property.2.2 j.val j.property)
+      (Y.subgroupOf z.val.1).map τ = ⊥ → τ ≠ 1 → τ' ≠ 1) :
+    splitCoordinateMultiplicity Y ρ L z ≤ splitCoordinateMultiplicity ⊥ σ ⊥ w := by
+  classical
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z,
+    splitCoordinateMultiplicity_eq_if_of_lt_two_order hH hc ⊥ σ ⊥ hd' hval w]
+  split
+  · rename_i h
+    rw [if_pos ⟨by rw [Subgroup.bot_subgroupOf, Subgroup.map_bot], hs h.1 h.2⟩]
+  · split
+    · exact Nat.one_le_pow _ p (Fact.out : p.Prime).pos
+    · rfl
+
+/-- A surviving action in a larger fiber comes from a strictly higher
+projection and survives saturation at that projection. -/
+theorem splitCoordinate_active_projection {G V : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] [AddCommGroup V] [Module (ZMod p) V] (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (z : SplitIntervalCoordinates Y ρ L) :
+    let τ := quotientModuleAction (ρ.comp z.val.1.subtype) z.val.2
+      (fun j => z.property.2.2 j.val j.property)
+    (Y.subgroupOf z.val.1).map τ = ⊥ → τ ≠ 1 →
+      Y < z.val.1 ∧ saturatedProjectionAction ρ L z.val.1 ≠ 1 := by
+  let J := z.val.1
+  let D := z.val.2
+  let σ := ρ.comp J.subtype
+  let hD (j : J) := z.property.2.2 j.val j.property
+  let τ := quotientModuleAction σ D hD
+  change (Y.subgroupOf J).map τ = ⊥ → τ ≠ 1 → Y < J ∧ saturatedProjectionAction ρ L J ≠ 1
+  intro hbot hτ
+  constructor
+  · apply lt_of_le_of_ne z.property.1
+    intro he
+    have htop : Y.subgroupOf J = ⊤ := Subgroup.subgroupOf_eq_top.mpr (le_of_eq he.symm)
+    refine hτ (MonoidHom.range_eq_bot_iff.mp ?_)
+    rw [htop, ← MonoidHom.range_eq_map] at hbot
+    exact hbot
+  · intro hs
+    apply hτ
+    let M := invariantSpan σ L
+    let hM := invariantSpan_invariant σ L
+    have hMD : M ≤ D := invariantSpan_le σ z.property.2.1 hD
+    let τ₀ := quotientModuleAction σ M hM
+    change τ₀ = 1 at hs
+    let f := M.mapQ D LinearMap.id hMD
+    ext j x
+    obtain ⟨v, rfl⟩ := D.mkQ_surjective x
+    change f (τ₀ j (M.mkQ v)) = f (M.mkQ v)
+    rw [hs]
+    rfl
+
 end LeftToSolve.MO242299
