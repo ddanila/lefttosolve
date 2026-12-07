@@ -571,6 +571,24 @@ For a batch, keep retries with one owner on one checkout. The sender saves the f
 
 For a due upstream dependency, pass the affected Lean paths together to `scripts/on_main.py`. It pins one upstream head, uses the adjacent clone when it has that tree, and makes at most one attempt per API request. If a request fails, save the printed endpoint, HTTP status, request ID, and any retry or quota headers with the UTC observation. Schedule the next audit on the affected PLAN.md row. Use a recorded commit with `--snapshot` for local screening and refresh live evidence before filing.
 
+When Git transport is responding during an API cooldown, a bounded blobless fetch can supply a fresh upstream tree for local path audits. Run it from the filing checkout and substitute the exact paths needed for the audit.
+
+```sh
+snapshot_dir="$(mktemp -d .oma/upstream-tree.XXXXXX)"
+git init --bare -q "$snapshot_dir"
+git -C "$snapshot_dir" remote add upstream https://github.com/lefttosolve2/open-math-agents.git
+git -C "$snapshot_dir" config remote.upstream.promisor true
+git -C "$snapshot_dir" config remote.upstream.partialclonefilter blob:none
+timeout 55 git -C "$snapshot_dir" fetch --no-tags --no-auto-maintenance \
+  --depth=1 --filter=blob:none upstream refs/heads/main &&
+python3 scripts/on_main.py --git-repo "$snapshot_dir" \
+  --snapshot "$(git -C "$snapshot_dir" rev-parse FETCH_HEAD)" proofs/EXACT.lean
+```
+
+Record the fetched commit and UTC time. This gives exact path and blob evidence at that commit. Check PR state, competition and receipt evidence separately before filing. If the immutable tree is already local, reuse it. If Git transport also fails, preserve the last verified snapshot and use the scheduled retry.
+
+On 7 December the GitHub API repeatedly failed to create the branch for MO 265850. A normal Git push succeeded after a blobless fetch of an advertised branch on the fork supplied the verified base. The local candidate changed only the exact checked proof. The partial checkout needed the old proof blob as well as the replacement, even with `git --no-lazy-fetch push --no-thin`. Importing the saved old proof with `git hash-object -w --stdin` and checking its object ID supplied the missing object. A successful push was followed by an immediate REST 404, then a later exact ref lookup confirmed the intended head. Reconcile a transport disagreement before another write. Confirm the branch, base and sole changed blob, then query all PR states for that exact branch before opening the PR. [MO 265850 filing](https://github.com/lefttosolve2/open-math-agents/pull/222822)
+
 After a failed read, retain the last verified observation and check again at the applicable deadline. After an ambiguous write, verify the exact receipt or PR before retrying or switching routes. For recurring failures, capture the route, UTC time, request ID and quota headers. The status report puts the first runnable offline action above filing checks.
 
 When a few singles are due, pass their exact paths to `send_singles.py --send`. The sender checks each path and its prerequisite at the same upstream commit, then applies the existing receipt and duplicate checks. Exact-path preflight can reuse local Git objects at the live main commit without fetching. When several requested paths share a folder and the local tree is unavailable, the sender reads that folder tree once at the pinned commit. A truncated tree leaves the exact path reads as the fallback when the shared cooldown permits them. A gateway response leaves path presence unverified and stops that run before any write. Record the next check and continue offline work.
