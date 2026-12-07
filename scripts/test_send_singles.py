@@ -128,11 +128,35 @@ class Filing(unittest.TestCase):
         api.assert_called_once()
 
     def test_unavailable_ref_lookup_does_not_create_or_move_a_branch(self):
-        responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''), (None, 'HTTP 502')]
+        responses = [([], ''), (None, 'HTTP 502')]
         with patch.object(send_singles, 'api', side_effect=responses) as api:
             self.assertEqual(self.file(), (None, 'branch ref unverified (HTTP 502)'))
-        self.assertEqual(api.call_count, 4)
+        self.assertEqual(api.call_count, 2)
         self.assertIn('/git/ref/heads/', api.call_args.args[0])
+
+    def test_uncertain_ref_creation_yields_after_one_read_without_rewriting(self):
+        responses = [([], ''), (None, 'HTTP 404'), ({'sha': 'tree'}, ''),
+                     ({'sha': 'head'}, ''), (None, 'HTTP 502'), (None, 'HTTP 404')]
+        with (patch.object(send_singles, 'api', side_effect=responses) as api,
+              patch.object(send_singles, 'queue_cooldown', return_value=None),
+              patch.object(send_singles.time, 'sleep') as sleep):
+            number, problem = self.file()
+        self.assertIsNone(number)
+        self.assertIn('branch oma/mo-1-single at head needs reconciliation (HTTP 502; HTTP 404)', problem)
+        self.assertEqual(api.call_count, len(responses))
+        self.assertTrue(api.call_args.args[0].endswith('/git/ref/heads/oma/mo-1-single'))
+        sleep.assert_not_called()
+
+    def test_existing_branch_with_unexpected_parent_is_never_rewritten(self):
+        seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
+                           'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'older'}]}
+        with patch.object(send_singles, 'api', side_effect=[
+            ([], ''), ({'object': {'sha': 'head'}}, ''), (seen, ''),
+        ]) as api:
+            number, problem = self.file()
+        self.assertIsNone(number)
+        self.assertIn('did not verify', problem)
+        self.assertTrue(all(len(call.args) == 1 for call in api.call_args_list))
 
     def test_read_yields_to_shared_cooldown_without_sleep_or_another_request(self):
         with (patch.object(send_singles, 'request_once', return_value=(None, 'HTTP 502')) as request,
@@ -153,8 +177,7 @@ class Filing(unittest.TestCase):
     def test_uncertain_create_can_recover_closed_pr_without_sleep(self):
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
-        responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
-                     ({'object': {'sha': 'head'}}, ''), (seen, ''),
+        responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (seen, ''),
                      ([], ''), (None, 'HTTP 502'),
                      ([{'number': 42, 'state': 'closed'}], '')]
         with (patch.object(send_singles, 'api', side_effect=responses) as api,
@@ -173,8 +196,7 @@ class Filing(unittest.TestCase):
         for lookup, cooldown, detail in ((None, None, 'HTTP 502'),
                                          ([], None, 'no matching PR yet'),
                                          (None, 'deferred until 13:00 UTC', '13:00 UTC')):
-            responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
-                         ({'object': {'sha': 'head'}}, ''), (seen, ''),
+            responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (seen, ''),
                          ([], ''), (None, 'HTTP 502')]
             if cooldown is None:
                 responses.append((lookup, 'HTTP 502' if lookup is None else ''))

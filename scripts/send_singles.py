@@ -105,39 +105,35 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
         return None, f'PR lookup unavailable ({problem or "unexpected response"})'
     if found:
         return found[0]['number'], 'already filed'
-    made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=base_tree, tree=[
-        dict(path=path, mode='100644', type='blob', content=data.decode('utf-8'))]), 'POST', timeout=300)
-    if not made:
-        return None, f'tree: {problem}'
-    new, problem = api(f'repos/{fork}/git/commits', dict(message=ident, tree=made['sha'], parents=[revision]), 'POST')
-    if not new:
-        return None, f'commit: {problem}'
     ref = f'repos/{fork}/git/ref/heads/{branch}'
-    for attempt in range(7):
-        existing, problem = api(ref, attempts=1)
-        if isinstance(existing, dict) and existing.get('object', {}).get('sha') == new['sha']:
-            break
-        if attempt == 6 or not (isinstance(existing, dict) and existing.get('object', {}).get('sha')
-                                 or 'HTTP 404' in problem):
+    existing, problem = api(ref, attempts=1)
+    head = existing.get('object', {}).get('sha') if isinstance(existing, dict) else None
+    if not head:
+        if 'HTTP 404' not in problem:
             return None, f'branch ref unverified ({problem or "unexpected ref"})'
-        if existing:
-            _, problem = api(f'repos/{fork}/git/refs/heads/{branch}',
-                             dict(sha=new['sha'], force=True), 'PATCH', attempts=1)
-        else:
-            _, problem = api(f'repos/{fork}/git/refs',
-                             dict(ref=f'refs/heads/{branch}', sha=new['sha']), 'POST', attempts=1)
+        made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=base_tree, tree=[
+            dict(path=path, mode='100644', type='blob', content=data.decode('utf-8'))]), 'POST')
+        if not made:
+            return None, f'tree: {problem}'
+        new, problem = api(f'repos/{fork}/git/commits', dict(message=ident, tree=made['sha'], parents=[revision]), 'POST')
+        if not new:
+            return None, f'commit: {problem}'
+        head = new['sha']
+        _, problem = api(f'repos/{fork}/git/refs',
+                         dict(ref=f'refs/heads/{branch}', sha=head), 'POST')
+        pending = f'branch {branch} at {head} needs reconciliation ({problem or "ref update"}'
         if cooldown := queue_cooldown(include_scan_failure=False):
-            return None, f'branch write needs reconciliation ({problem or "ref update"}; {cooldown})'
-        if problem:
-            print(f'  WAIT {path}: branch write unverified ({problem}). Checking the ref again.', flush=True)
-            time.sleep(10)
+            return None, f'{pending}; {cooldown})'
+        shown_ref, detail = api(ref, attempts=1)
+        if not isinstance(shown_ref, dict) or shown_ref.get('object', {}).get('sha') != head:
+            return None, f'{pending}; {detail or "head not confirmed"})'
     # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
     # (MO 393635, 2026-12-06), which left a verified branch without a pull request.
-    shown, problem = api(f'repos/{fork}/commits/{new["sha"]}', attempts=5, pause=10)
+    shown, problem = api(f'repos/{fork}/commits/{head}', attempts=1)
     files = [(item['filename'], item['status'], item['sha']) for item in shown.get('files', [])] if shown else None
     parents = [parent['sha'] for parent in shown.get('parents', [])] if shown else None
     if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:
-        return None, f'the commit does not add exactly this file on upstream main ({problem or files})'
+        return None, f'branch {branch} at {head} did not verify as exactly this file on pinned upstream main ({problem or files})'
     request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))
     found, problem = api(lookup, attempts=1, timeout=30)
     if not isinstance(found, list):
