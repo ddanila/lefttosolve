@@ -118,6 +118,44 @@ theorem scalar_action_eq_one_of_relative_index_coprime_to_units
   have hmem : t ∈ ξ.ker := ht.ge (Subgroup.mem_top t)
   exact (he t).symm.trans ((congrArg η (MonoidHom.mem_ker.mp hmem)).trans η.map_one)
 
+/-- A prime-power enlargement with prime absent from the field-unit order
+acts trivially, contains a nontrivial scalar on the bottom, or contains
+a nonscalar element. -/
+theorem scalar_or_nonscalar_on_prime_power_overgroup
+    {T V : Type*} [Group T] [Finite T] [AddCommGroup V] [Nontrivial V]
+    {p r b : ℕ} [Fact p.Prime] [Fact r.Prime] [Module (ZMod p) V]
+    (Z J : Subgroup T) (hZJ : Z ≤ J) (hi : Z.index = r ^ b) (hr : ¬ r ∣ p - 1)
+    (β : T →* V ≃ₗ[ZMod p] V) :
+    (∀ g ∈ J, β g = 1) ∨
+      (∃ g ∈ Z, ∃ c : ZMod p, c ≠ 1 ∧ ∀ v, β g v = c • v) ∨
+      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace (β g).toLinearMap c ≠ ⊤ := by
+  classical
+  by_cases hn : ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace (β g).toLinearMap c ≠ ⊤
+  · exact Or.inr (Or.inr hn)
+  · have hscalar (g : T) (hg : g ∈ J) : ∃ c : ZMod p, ∀ v, β g v = c • v := by
+      by_contra! h
+      apply hn
+      refine ⟨g, hg, ?_⟩
+      intro c he
+      obtain ⟨v, hv⟩ := h c
+      exact hv (Module.End.mem_eigenspace_iff.mp
+        (he.symm ▸ (Submodule.mem_top : v ∈ ⊤)))
+    by_cases hZ : ∀ g ∈ Z, β g = 1
+    · have hrel : (Z.relIndex J).Coprime (p - 1) :=
+        (((Fact.out : r.Prime).coprime_iff_not_dvd.mpr hr).pow_left b).coprime_dvd_left
+          (hi ▸ Subgroup.relIndex_dvd_index_of_le hZJ)
+      exact Or.inl (scalar_action_eq_one_of_relative_index_coprime_to_units Z J hrel β hZ hscalar)
+    · push Not at hZ
+      obtain ⟨g, hg, hne⟩ := hZ
+      obtain ⟨c, h⟩ := hscalar g (hZJ hg)
+      have h₁ : c ≠ 1 := by
+        intro he
+        apply hne
+        apply LinearEquiv.ext
+        intro v
+        simpa [he] using h v
+      exact Or.inr (Or.inl ⟨g, hg, c, h₁, h⟩)
+
 /-- For a second prime absent from the field-unit order, every second
 overgroup either provides a nonscalar element or has a cheap fiber
 over the unchanged first projection. -/
@@ -139,34 +177,12 @@ theorem split_coprime_second_factor_fiber_bound_or_nonscalar_of_prime_power_inde
   let Q := V ⧸ L
   let : Nontrivial Q := Module.nontrivial_of_finrank_pos hd
   let β := (quotientModuleAction ρ L hL).comp (MonoidHom.inr U T)
-  by_cases hn : ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace (β g).toLinearMap c ≠ ⊤
-  · exact Or.inr hn
-  · left
-    have hscalar (g : T) (hg : g ∈ J) : ∃ c : ZMod p, ∀ v, β g v = c • v := by
-      by_contra! h
-      apply hn
-      refine ⟨g, hg, ?_⟩
-      intro c he
-      obtain ⟨v, hv⟩ := h c
-      exact hv (Module.End.mem_eigenspace_iff.mp
-        (he.symm ▸ (Submodule.mem_top : v ∈ ⊤)))
-    by_cases hZ : ∀ g ∈ Z, β g = 1
-    · have hrel : (Z.relIndex J).Coprime (p - 1) :=
-        (((Fact.out : r.Prime).coprime_iff_not_dvd.mpr hr).pow_left b).coprime_dvd_left
-          (hi ▸ Subgroup.relIndex_dvd_index_of_le hZJ)
-      exact split_coprime_product_fiber_le_of_trivial_second_action hc X Z J ρ L hL
-        (scalar_action_eq_one_of_relative_index_coprime_to_units Z J hrel β hZ hscalar)
-    · push Not at hZ
-      obtain ⟨g, hg, hne⟩ := hZ
-      obtain ⟨c, h⟩ := hscalar g (hZJ hg)
-      have h₁ : c ≠ 1 := by
-        intro he
-        apply hne
-        apply LinearEquiv.ext
-        intro v
-        simpa [he] using h v
-      exact split_coprime_projection_fiber_le_of_nontrivial_bottom_scalar hc (X.prod Z) (X.prod J)
-        ρ L hL ⟨(1, g), X.one_mem, hg⟩ c h₁ h
+  rcases scalar_or_nonscalar_on_prime_power_overgroup Z J hZJ hi hr β with h | h | h
+  · exact Or.inl (split_coprime_product_fiber_le_of_trivial_second_action hc X Z J ρ L hL h)
+  · obtain ⟨g, hg, c, h₁, h⟩ := h
+    exact Or.inl (split_coprime_projection_fiber_le_of_nontrivial_bottom_scalar hc (X.prod Z) (X.prod J)
+      ρ L hL ⟨(1, g), X.one_mem, hg⟩ c h₁ h)
+  · exact Or.inr h
 
 /-- The proper first-factor scalar preimage comparison for binary index
 four and an arbitrary second prime-power index. -/
