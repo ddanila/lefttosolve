@@ -1450,4 +1450,225 @@ theorem exists_relative_elementary_projection_flag_with_image {G H : Type*}
   rw [← hcard J]
   exact hη (c J)
 
+set_option maxHeartbeats 1800000 in
+/-- Combine the kernel maps for one cutoff model into an embedding of
+the original split interval that preserves every relative index. -/
+theorem split_interval_embedding_of_cutoff_model {G H V W : Type*}
+    [Group G] [Finite G] [Group H] [Finite H]
+    [AddCommGroup V] [Finite V] [AddCommGroup W] [Finite W]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (hG : IsPGroup q G) (hH : IsPGroup q H) (hc : p.Coprime q)
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (σ : H →* W ≃ₗ[ZMod p] W)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hi : Y.index = q ^ a) (hcard : Nat.card H = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hrank : Module.finrank (ZMod p) (V ⧸ L) = Module.finrank (ZMod p) W)
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (j : Fin a) (π : {J : Subgroup G // Y ≤ J} ↪ Subgroup H)
+    (hr : ∀ J, Nat.card (π J) = Y.relIndex J.val)
+    (hπ : ∀ J, σ.comp (π J).subtype ≠ 1 ↔ q ^ j.val < Y.relIndex J.val)
+    (hcut : ∀ J : Subgroup G, Y ≤ J →
+      (Y < J → saturatedProjectionAction ρ L J ≠ 1 → q ^ j.val < Y.relIndex J) ∧
+      (q ^ j.val < Y.relIndex J → saturatedProjectionAction ρ L J = 1 →
+        orderOf (p : ZMod q) ≤ Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ))) :
+    let B := splitCoordinateSubgroup Y ρ L hL
+    ∃ e : {K // B ≤ K} ↪ Subgroup (Multiplicative W ⋊[linearActionMulAut σ] H),
+      ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  classical
+  let F := ZMod p
+  let E' := Multiplicative W ⋊[linearActionMulAut σ] H
+  let I := {J : Subgroup G // Y ≤ J}
+  let A (J : I) := ρ.comp J.val.subtype
+  let T (J : I) := σ.comp (π J).subtype
+  have hex (J : I) : ∃ e : (V ⧸ L) ≃ₗ[F] W, ∀ (D : Submodule F V) (_ : L ≤ D)
+        (hD : ∀ g, ∀ v ∈ D, A J g v ∈ D),
+      let D' := (D.map L.mkQ).map e.toLinearMap
+      ∃ hD' : ∀ g, ∀ v ∈ D', T J g v ∈ D',
+        (Y.subgroupOf J.val).map (quotientModuleAction (A J) D hD) = ⊥ →
+        quotientModuleAction (A J) D hD ≠ 1 → quotientModuleAction (T J) D' hD' ≠ 1 := by
+    by_cases ht : T J = 1
+    · let e : (V ⧸ L) ≃ₗ[F] W := LinearEquiv.ofFinrankEq _ _ hrank
+      refine ⟨e, fun D hLD hD => ⟨fun g v hv => ?_, ?_⟩⟩
+      · rw [ht]
+        exact hv
+      · intro hY hact
+        let z : SplitIntervalCoordinates Y ρ L :=
+          ⟨(J.val, D), J.property, hLD, fun g hg => hD ⟨g, hg⟩⟩
+        obtain ⟨hJ, ha⟩ := splitCoordinate_active_projection Y ρ L z hY hact
+        exact (((hπ J).mpr ((hcut J.val J.property).1 hJ ha)) ht).elim
+    by_cases ha : saturatedProjectionAction ρ L J.val = 1
+    · have hsat := (hcut J.val J.property).2 ((hπ J).mp ht) ha
+      obtain ⟨e, he⟩ := exists_absorbed_projection_kernel_map (hH.to_subgroup (π J)) hc (A J) (T J)
+        L (hrank ▸ hd) hrank ht hsat
+      refine ⟨e, fun D hLD hD => ?_⟩
+      obtain ⟨hD', _⟩ := he D hLD hD
+      refine ⟨hD', fun hY hact => ?_⟩
+      let z : SplitIntervalCoordinates Y ρ L :=
+        ⟨(J.val, D), J.property, hLD, fun g hg => hD ⟨g, hg⟩⟩
+      exact ((splitCoordinate_active_projection Y ρ L z hY hact).2 ha).elim
+    · obtain ⟨e, he⟩ := exists_active_projection_kernel_map (hG.to_subgroup J.val)
+        (hH.to_subgroup (π J)) hc (A J) (T J) L hd hrank ha ht
+      refine ⟨e, fun D hLD hD => ?_⟩
+      obtain ⟨hD', hiff⟩ := he D hLD hD
+      exact ⟨hD', fun _ hact ht' => hact (hiff.mpr ht')⟩
+  choose ε hε using hex
+  have hm (z : SplitIntervalCoordinates Y ρ L) :=
+    hε ⟨z.val.1, z.property.1⟩ z.val.2 z.property.2.1 (fun g => z.property.2.2 g.val g.property)
+  choose hstable hsurv using hm
+  obtain ⟨η, hη₁, hη₂, hηr, hηd⟩ :=
+    exists_coordinate_embedding_of_projection_and_kernel_maps Y ρ σ L π ε
+      (fun J => (hr J).symm) (fun z g hg => hstable z ⟨g, hg⟩)
+  have hd' : Module.finrank F (W ⧸ (⊥ : Submodule F W)) < 2 * orderOf (p : ZMod q) := by
+    have hh := (⊥ : Submodule F W).finrank_quotient_add_finrank
+    rw [finrank_bot, add_zero, ← hrank] at hh
+    exact hh.symm ▸ hd
+  have hdom (z : SplitIntervalCoordinates Y ρ L) :
+      splitCoordinateMultiplicity Y ρ L z ≤ splitCoordinateMultiplicity ⊥ σ ⊥ (η z) := by
+    apply splitCoordinateMultiplicity_le_of_surviving_action hG hH hc Y ρ L σ hd hd' hval z (η z)
+    have hη : (η z).val = (π ⟨z.val.1, z.property.1⟩,
+      (z.val.2.map L.mkQ).map (ε ⟨z.val.1, z.property.1⟩).toLinearMap) :=
+      Prod.ext (hη₁ z) (hη₂ z)
+    generalize hy : η z = w at hη ⊢
+    obtain ⟨w, hw⟩ := w
+    dsimp at hη
+    subst w
+    exact hsurv z
+  let h0 : ∀ y ∈ (⊥ : Subgroup H), ∀ v ∈ (⊥ : Submodule F W), σ y v ∈ (⊥ : Submodule F W) :=
+    fun y _ v hv => by
+      have hz : v = 0 := by simpa only [Submodule.mem_bot] using hv
+      rw [hz, map_zero]
+      exact Submodule.zero_mem _
+  have hi' : (⊥ : Subgroup H).index = q ^ a := Subgroup.index_bot.trans hcard
+  obtain ⟨f, hf⟩ := split_interval_embedding_of_coordinate_comparison Y ⊥ ρ σ L ⊥ hL h0
+    (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc)
+    (relIndex_cast_ne_zero_of_coprime_prime_power ⊥ hi' hc) η hηr hηd hdom
+  have hb : splitCoordinateSubgroup (⊥ : Subgroup H) σ (⊥ : Submodule F W) h0 = (⊥ : Subgroup E') := by
+    ext x
+    constructor
+    · intro hx
+      rcases hx with ⟨hx₁, hx₂⟩
+      have hx₀ : Multiplicative.toAdd x.left = 0 := by simpa only [Submodule.mem_bot] using hx₁
+      exact Subgroup.mem_bot.mpr (SemidirectProduct.ext (congrArg Multiplicative.ofAdd hx₀)
+        (Subgroup.mem_bot.mp hx₂))
+    · intro hx
+      rw [Subgroup.mem_bot.mp hx]
+      exact Subgroup.one_mem _
+  refine ⟨f.trans ⟨Subtype.val, Subtype.val_injective⟩, fun K => ?_⟩
+  change Nat.card (f K).val = (splitCoordinateSubgroup Y ρ L hL).relIndex K.val
+  simpa only [hb, Subgroup.relIndex_bot_left] using hf K
+
+set_option maxHeartbeats 1300000 in
+/-- Build one padded elementary action whose restrictions are active
+exactly at the designated relative-index cutoff. -/
+theorem exists_padded_cutoff_model {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (Y : Subgroup G) [Y.Normal] [IsCyclic (G ⧸ Y)] (hi : Y.index = q ^ a)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (J : Subgroup G) (hJ : saturatedProjectionAction ρ L J ≠ 1) (j : Fin a) :
+    let F := ZMod p
+    let H := Multiplicative (Fin a → ZMod q)
+    let Q := V ⧸ invariantSpan (ρ.comp J.subtype) L
+    let W := Q × (Fin (Module.finrank F (V ⧸ L) - Module.finrank F Q) → F)
+    ∃ (σ : H →* W ≃ₗ[F] W) (π : {K : Subgroup G // Y ≤ K} ↪ Subgroup H),
+      Module.finrank F (V ⧸ L) = Module.finrank F W ∧
+      (∀ K, Nat.card (π K) = Y.relIndex K.val) ∧
+      ∀ K, σ.comp (π K).subtype ≠ 1 ↔ q ^ j.val < Y.relIndex K.val := by
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let Q := V ⧸ M
+  let P := Fin (Module.finrank F (V ⧸ L) - Module.finrank F Q) → F
+  let : Finite Q := Finite.of_surjective M.mkQ M.mkQ_surjective
+  have hdim := finrank_quotient_le_of_le (le_invariantSpan (ρ.comp J.subtype) L)
+  obtain ⟨ψ, hψ, _⟩ := exists_prime_image_action_of_lt_two_order (hG.to_subgroup J) hc
+    (hdim.trans_lt hd) hval (saturatedProjectionAction ρ L J) hJ
+  let ψ' := actionWithTrivialFactor (P := P) ψ
+  have he : ψ' ≠ 1 := by
+    intro ht
+    have hz : (Multiplicative.ofAdd (1 : ZMod q)) = 1 := by
+      apply hψ
+      apply LinearEquiv.ext
+      intro v
+      have hh := DFunLike.congr_fun ht (Multiplicative.ofAdd (1 : ZMod q))
+      have hp := congrArg Prod.fst (DFunLike.congr_fun hh (v, (0 : P)))
+      change ψ (Multiplicative.ofAdd (1 : ZMod q)) v = v at hp
+      rw [ψ.map_one]
+      exact hp
+    exact one_ne_zero (show (1 : ZMod q) = 0 from hz)
+  obtain ⟨π, hcard, hπ⟩ := exists_relative_elementary_projection_flag_with_image Y hi j ψ'
+  refine ⟨ψ'.comp (elementary_coordinate (p := q) j), π,
+    (finrank_with_trivial_padding hdim).symm, hcard, fun K => ?_⟩
+  let t := (ψ'.comp (elementary_coordinate (p := q) j)).comp (π K).subtype
+  have hiff : t.range = ⊥ ↔ t = 1 := MonoidHom.range_eq_bot_iff
+  change t ≠ 1 ↔ _
+  refine hiff.not.symm.trans ?_
+  rw [show t.range = _ from hπ K]
+  by_cases hk : q ^ j.val < Y.relIndex K.val
+  · rw [if_pos hk]
+    exact iff_of_true (fun hb => he (MonoidHom.range_eq_bot_iff.mp hb)) hk
+  · rw [if_neg hk]
+    exact iff_of_false (fun h => h rfl) hk
+
+set_option maxHeartbeats 1800000 in
+/-- In the first active degree range a split interval with a cyclic
+projected quotient admits an exact-order comparison preserving all relative indices. -/
+theorem split_prime_power_cyclic_comparison_of_lt_two_order {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (Y : Subgroup G) [Y.Normal] [IsCyclic (G ⧸ Y)] (hi : Y.index = q ^ a)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hchain : ∀ J K : Subgroup G, Y ≤ J → Y ≤ K → J ≤ K ∨ K ≤ J) :
+    let B := splitCoordinateSubgroup Y ρ L hL
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  classical
+  let F := ZMod p
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let H := Multiplicative (Fin a → ZMod q)
+  by_cases ha : ∃ J : Subgroup G, Y < J ∧ saturatedProjectionAction ρ L J ≠ 1
+  · obtain ⟨j, hcut⟩ := exists_saturated_projection_cut hG hc Y hi ρ L hchain ha
+    obtain ⟨J, _, hJ⟩ := ha
+    let M := invariantSpan (ρ.comp J.subtype) L
+    let Q := V ⧸ M
+    let W := Q × (Fin (Module.finrank F (V ⧸ L) - Module.finrank F Q) → F)
+    let : Finite Q := Finite.of_surjective M.mkQ M.mkQ_surjective
+    obtain ⟨σ, π, hrank, hr, hπ⟩ := exists_padded_cutoff_model hG hc Y hi ρ L hd hval J hJ j
+    have hcard : Nat.card H = q ^ a := by
+      change Nat.card (Fin a → ZMod q) = q ^ a
+      rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+    have hH : IsPGroup q H := IsPGroup.iff_card.mpr ⟨a, hcard⟩
+    obtain ⟨e, he⟩ := split_interval_embedding_of_cutoff_model hG hH hc Y ρ σ L hL hi hcard
+      hd hrank hval j π hr hπ hcut
+    let D := Multiplicative W ⋊[linearActionMulAut σ] H
+    refine ⟨D, inferInstance, ?_, e, he⟩
+    let : Fintype W := Fintype.ofFinite _
+    have hW : Nat.card W = p ^ (Module.finrank F V - Module.finrank F L) := by
+      rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card, ← hrank]
+      congr 1
+      have hh := L.finrank_quotient_add_finrank
+      dsimp [F] at hh ⊢
+      omega
+    rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hcard,
+      ← Subgroup.relIndex_top_right, splitSubgroup_relIndex ρ B ⊤ le_top,
+      splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right,
+      Subgroup.map_top_of_surjective _ SemidirectProduct.rightHom_surjective,
+      Subgroup.relIndex_top_right, hi]
+    have htop : splitKernelIntersection ρ (⊤ : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G)) = ⊤ := by
+      ext x
+      simp only [mem_splitKernelIntersection, Subgroup.mem_top, Submodule.mem_top]
+    rw [htop, finrank_top]
+    exact congrArg (· * q ^ a) hW
+  · obtain ⟨hcard, e, he⟩ := split_prime_power_projected_comparison_of_no_active_projection
+      Y ρ L hL hG hi hc hd hval (fun J hJ => by
+        by_contra ht
+        exact ha ⟨J, hJ, ht⟩)
+    exact ⟨Multiplicative (V ⧸ L) × H, inferInstance, hcard, e, he⟩
+
 end LeftToSolve.MO242299
