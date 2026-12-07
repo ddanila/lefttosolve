@@ -44,7 +44,7 @@ At 18:25 UTC native Git observed upstream main at `f13a3d97840054b54d7ad7b5ee083
 
 At 18:35 UTC the first exact-head GraphQL read for #222575, #222579 and #222581 returned HTTP 502 (request `B8A7:BEA42:2A3C568:3D4DC91:6B16FC5E`). The remaining reads in the scheduled group were deferred. Native Git observed upstream `1b65106d8674eea8c89f7599e1e6d338d1bd09a4` and verified that all 14 affected proof blobs match the 18:25 snapshot. At 18:43 UTC all thirteen PRs were still open with successful exact-head CI, and the identical rival #198225 was still open.
 
-At 21:35 UTC the exact MO 242299 #224873 head read succeeded, and narrow REST reads verified the existing exact filings for twelve reuse leaves. The pinned read of the MO 191889 R3 reduction in #220152 later returned HTTP 429 with `gitmon refuses to schedule us: fail-fast:network` and 4,733 primary requests remaining (request `85B2:95033:17D967D:227F8E7:6B172741`). The shared GitHub API cooldown runs through 21:53:12 UTC. Recheck the MO 191889 R3 and R4 hypotheses after 21:54 UTC when relevant. The next MO 242299 CI check is at 22:13 UTC, and the upstream catch-up audit remains at 22:55 UTC.
+At 21:54 UTC the exact MO 191889 R3 and R4 reads succeeded after the shared cooldown. PR #220152 covers the fixed cofactor within its filed H1 range. PR #220749 supplies a divisibility exclusion for certain products of three admissible primes. The local Gaussian residue sieve adds a linear test of the separate R5 condition. The next MO 242299 CI check is at 22:13 UTC, and the upstream catch-up audit remains at 22:55 UTC.
 
 Green heads are checked together in the next upstream catch-up audit at 22:55 UTC with `python3 scripts/on_main.py`.
 

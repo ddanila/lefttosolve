@@ -24,4 +24,69 @@ Lean 4.33.1 with the repository's Mathlib cache checked the standalone theorem i
 
 ## Existing upstream work
 
-The live wiki frontier still identified H2 as the remaining leaf. The exact R5 reduction from open [#222355](https://github.com/lefttosolve2/open-math-agents/pull/222355), blob `cf6192e332a3` at head `68f905a09a9f`, requires a Gaussian representation whose coordinates are quadratic residues at every prime divisor of \(b\). It also supplies 370 excluded semiprimes. Its H1 still covers the remaining census with these extra hypotheses. The read of the sibling R3 reduction in [#220152](https://github.com/lefttosolve2/open-math-agents/pull/220152) returned HTTP 429 before its hypotheses could be compared.
+The live wiki frontier still identified H2 as the remaining leaf. The exact R5 reduction from open [#222355](https://github.com/lefttosolve2/open-math-agents/pull/222355), blob `cf6192e332a3` at head `68f905a09a9f`, requires a Gaussian representation whose coordinates are quadratic residues at every prime divisor of \(b\). It also supplies 370 excluded semiprimes. Its H1 still covers the remaining census with these extra hypotheses. The sibling R3 reduction in open [#220152](https://github.com/lefttosolve2/open-math-agents/pull/220152), blob `7f990f5d8c9e`, files the case \(337\le k<697\) as H1 and also includes an H1 proof file. That range covers the locally verified fixed cofactor. The R4 reduction in open [#220749](https://github.com/lefttosolve2/open-math-agents/pull/220749), blob `a9c9b8b4e4ef`, excludes divisibility by certain large products of three admissible primes. The R5 coordinate test targets a separate necessary condition.
+
+## Linear test for Gaussian coordinate residues
+
+The coordinate condition in the open R5 reduction admits
+a linear test over \(\mathbb F_2\). For each prime
+\(p\mid b\) choose \(p=a_p^2+d_p^2\) and set
+\(s_p=a_p/d_p\pmod p\), so \(s_p^2=-1\).
+Choose a bit \(e_p\) to indicate whether the corresponding
+Gaussian prime is conjugated in a representation of \(b\).
+These choices give all representations up to units.
+The units preserve the residue condition because
+\(p\equiv1\pmod8\).
+
+At \(p\), evaluate the Gaussian product at the root
+\((-1)^{e_p}s_p\). Its own factor evaluates to
+\(2a_p\), while evaluation at the other root is zero.
+The real coordinate is half the nonzero evaluation,
+and the imaginary coordinate differs from the real
+one by a fourth root of unity modulo \(p\).
+That root is a square because \(p\equiv1\pmod8\).
+For \(q\ne p\), the nonzero factor is
+\(a_q+(-1)^{e_p+e_q}d_qs_p\). The two possible
+values multiply to \(q\pmod p\), so conjugating toggles
+the Legendre bit precisely when \(q\) is a nonresidue
+at \(p\). With \(\lambda_p\) denoting the Legendre bit,
+the equation at \(p\) is
+\[
+  \sum_{q\ne p}\lambda_p(q)(e_p+e_q)
+  =\lambda_p(a_p)+\sum_{q\ne p}\lambda_p(a_q+d_qs_p).
+\]
+Quadratic reciprocity makes the coefficient matrix
+the binary Laplacian of the graph joining pairs that
+are mutual nonresidues.
+
+The right side always has even total parity. In the
+all-unconjugated representation \(b=A^2+B^2\), the
+sum of the right-hand sides is the Jacobi bit of
+\(A\) at \(b\). Removing the sign and powers of two
+preserves the symbol since \(b\equiv1\pmod8\).
+Reciprocity then replaces it by the symbol of
+\(b\equiv B^2\) at the odd part of \(A\), which is
+one by primitivity. In particular a prime alone
+passes. More generally a Laplacian of rank one less
+than its size accepts every such right-hand side.
+A rank-deficient Laplacian still requires the exact
+linear consistency test.
+
+[check_gaussian_residues.py](check_gaussian_residues.py)
+compared the linear test with direct Gaussian enumeration
+for all 15,043 admissible squarefree parameters between
+10,001 and 600,000. It reproduced the 370 excluded
+semiprimes with \(b\equiv1\pmod{16}\) and excluded seven
+products of three primes as well. Through ten million,
+the linear test excluded 6,858 parameters satisfying
+\(b\equiv1\pmod{16}\). Of these, 6,506 have two prime
+factors, 349 have three, and three have four. An independent direct enumeration matched the linear test on all 56,450 composite parameters in this range.
+
+```sh
+scripts/capped.sh python3 problems/mo-191889/check_gaussian_residues.py
+scripts/capped.sh python3 problems/mo-191889/check_gaussian_residues.py --upper 10000000
+```
+
+These exclusions apply for every cofactor under the R5
+coordinate condition. A consistent system proves only
+that the parameter survives that condition.
