@@ -143,7 +143,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the next cached reuse lead.
 
-- Offline action: Screen the remaining cached Erdős 1052 reuse items 822190 and 822212. Compare their exact target and source arithmetic branches. When the file cache lacks either parent, recover the pinned input before staging a proof.
+- Offline action: Screen cached reuse items 804444, 807852 and 808179. At upstream `d5770c096c` all three have a landed prerequisite and source proof, with the target proof absent. Compare the target and source statements before staging a proof.
 - Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES-dropped.md`
 - Offline tools: `python3`
 
