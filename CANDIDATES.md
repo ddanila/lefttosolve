@@ -188,6 +188,18 @@ For m divisible by six, the residue pair (a,b) fixes the next divisor d in {1,2,
 
 Exact forward and reverse searches from (1,4) both reached all primitive pairs for each of the twelve moduli 6, 12, 18, 24, 36, 48, 54, 60, 72, 108, 216 and 360. At modulus 360 there are 82,944 such pairs. These moduli include the division priorities and still give no closed residue invariant separating the start from the known cycles. This is a finite connectivity check, and whether every modulus divisible by six has this property remains open here.
 
+### A069197 connectivity for an infinite family of moduli
+
+The exact residue graph is strongly connected for every modulus \(6m\) with \(\gcd(m,6)=1\) and \(\gcd(m,\operatorname{ord}_m(3))=1\), in particular for 6p for every prime p ≥ 5.
+
+The graph modulo six has 24 primitive states, all accessible to and from (1,1) by the exact transition rule. At (1,1) there are loops with divisor words (2), (2,1,3,3,1,1), and (2,1,3,3,3,3). For the two long loops the common prefix takes (1,1) through (1,4), (4,5), and (5,1). The first then passes through (1,0) and (0,1); the second passes through (1,2) and (2,1).
+
+Over the factor modulo m each labelled edge acts by the invertible matrix \(F_d\). The Chinese remainder theorem combines that action with any prescribed edge modulo six. Concretely, adding \(6m\) to a lift of the input sum changes its quotient by \(6m/d\), which generates all the permitted choices modulo six because m is coprime to d. Hence any loop in the modulo-six graph acts on the entire residue fibre modulo m. Its inverse is available by repeating the loop, since it is a permutation of this finite fibre.
+
+Taking the ratio of the two long loop matrices cancels their common prefix and yields \(F_1^2 F_3^{-2}\), the matrix with rows (3,0) and (2,3). This is three times the lower shear of parameter 2/3. Raise it to \(h=\operatorname{ord}_m(3)\) to obtain the lower shear with parameter 2h/3, a unit modulo m. Its powers give every lower shear. Conjugate by the one-edge loop \(F_2\) to obtain the other shear family. The two fixed lines are spanned by \(e_2\) and \(F_2e_2=(1,1/2)\). These vectors form a basis, and in that basis the available families are the upper and lower elementary shears, with unit changes of parameter. They act transitively on the primitive vectors modulo m by the elementary reduction above. Thus the loops can move between any two primitive residues in the fibre of (1,1).
+
+For arbitrary vertices modulo 6m, follow a path modulo six to (1,1), and choose a path from (1,1) to the desired destination modulo six. The latter path acts invertibly modulo m, so first use the loops to reach its required input residue. This proves strong connectivity. Exact enumeration verified the conclusion for all nine primes from 5 through 31. This excludes an infinite family of single-modulus invariants even with the division priorities present.
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
