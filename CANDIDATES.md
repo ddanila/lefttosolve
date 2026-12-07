@@ -86,6 +86,17 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 ## Wiki reuse screen on 7 December
 
+### Exact-source screen at 16:55 UTC
+
+At upstream `856165de02`, the target proof paths below were absent and their parent reductions were present. The exact site receipt check was clear for both candidates. The pinned source files are cached under `.oma/wiki-leads/screen-1655/`. GitHub PR checks wait for the shared cooldown before either candidate moves into proof work.
+
+| Target | Verified source | Result |
+| --- | --- | --- |
+| `mo-107534.R2.H1` | `proofs/mo-107534.R3.H1.lean`, blob `0273a5eed0` | Both H1 definitions ask for the same curvature inequality over `n ≥ 4` and `0 ≤ x ≤ 1`. The summation, log weights and ranges match term for term. The landed proof references its source reduction only at the two theorem signatures and the unfolding of H1, so a standalone adaptation can preserve its proof and credit to @yofabrick. The exploratory grid had positive curvature in all 909 cases. [Problem statement](https://lefttosolve.com/p/mo-107534) |
+| `erdos-132.R1.H1.R2.H3.R1.H1.R1.H1` | `proofs/erdos-132.R1.H1.R1.H2.lean`, blob `58d9b7ffd9` | Both leaves ask for the Hopf–Pannwitz bound, with the same planar type, diameter premise and `OMA.S_erdos_132.pairMultiplicity`. The landed proof uses its source reduction only at the final theorem signature beyond its import. Exact squared-distance counts confirmed the bound on all 502 subsets of the three-by-three grid with at least two points. [Pach, *The Beginnings of Geometric Graph Theory*](https://www.renyi.hu/~pach/publications/beginnings020713.pdf#page=4) |
+
+Skip `mo-506584.R3.H1` and `oeis-a063535.R4.H1` while their earlier receipts are queued. Wiki item 958109 compares different restricted-sumset cases. Its source is the branch with the positive two-point inequality, while target H3 assumes its negation and adds a three-point condition. A direct retarget would require a new argument. [MO 506584 receipt](https://lefttosolve.com/r/14581) · [A063535 receipt](https://lefttosolve.com/r/59076)
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
