@@ -57,3 +57,17 @@ scripts/capped.sh /tmp/lts-a376118-scan --hybrid 9973 64
 With this sampling stride the scanner found two certificates in all 83,806 multi-prime patterns tested, including 66,146 at length 23. The run took 64.17 seconds. At length 23 it sampled 66,166 patterns, of which nine had zero primes and eleven had a unique prime. This is coverage of the sample. The full pattern search and kernel verification of its witnesses remain open.
 
 Lean shares one checker for complete and partial factorizations. A 29-node table certifies the original 23-digit example and two primes with the same three-class pattern, 10,510,501,150,005,110,501,501 and 10,710,701,170,007,110,701,701. Their small-prime parts are insufficient by themselves. Lean verifies the larger factors through earlier certificate nodes and excludes every realization of the common pattern. The axiom audit reports only the three standard axioms used by the earlier prefix proof. The combined Lean file took 19.78 seconds in a capped run. Lean attributed 16.6 seconds to type checking, including the prefix certificate. This measures the local certificate, with search data already supplied.
+
+## Upper bound below one trillion
+
+Lean verifies **at most four terms below $10^{12}$**. The previously checked short prefix contributes 11. For the 203 eleven-digit patterns, the aligned certificate covers 199 by two distinct prime witnesses, one by a common divisor, and the remaining three by a list of allowed keys. Each allowed key can contribute at most one term. The 992-node prime table uses partial or full factorizations.
+
+Each canonical key is checked against the corresponding row of the certificate. Locating a prime node first selects a 32-entry block, then looks up the node within that block. The prime and coverage checks run sequentially in batches. The two monolithic experiments were killed under the 7 GiB cap. The segmented certificate checked against the pinned platform definition in 37.06 seconds with 4,312,896 KiB peak RSS. The eleven-digit generated data occupies 47,524 bytes.
+
+Regenerate the eleven-digit tables with GNU `factor` available.
+
+```sh
+scripts/capped.sh python3 problems/a376118/generate_prefix_certificate.py --eleven
+```
+
+The measured certificate covers 203 patterns. R3.H2 needs over five million, under a 30-minute checker limit. A full route still needs a way to derive or represent the witnesses with much less source and kernel work per pattern.
