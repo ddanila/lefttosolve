@@ -216,7 +216,9 @@ all 50 ratios under the stated exponent and log-form hypotheses.
 The kernel checks rational log intervals for 47 ratios and
 the homogeneous determinant argument handles the other three.
 For the cutoff of 55, Lean verifies the shared error budget and
-the 33 ratios $1-3^{-h}$ for $3\le h\le35$. Each interval
+all 665 ratios obtained by absorbing the two right corrections.
+The 628 nonhomogeneous ratios with positive gaps are checked one
+row at a time to keep kernel memory within the limit. Each interval
 certificate computes its candidate integer from the rational
 midpoint and checks both adjacent bounds in the kernel. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`

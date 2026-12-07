@@ -472,7 +472,7 @@ theorem exclude_small_right_correction (i : Fin 19) (m n : ℤ) (hm : |(m : ℝ)
   exclude_small_correction _ (rightCertificates i) m n hm near
 
 private theorem exclude_small_homogeneous_correction (r : ℚ) (m n e f : ℤ)
-    (hm : |(m : ℝ)| ≤ 700) (he : |(e : ℝ)| ≤ 3)
+    (hm : |(m : ℝ)| ≤ 700) (he : |(e : ℝ)| ≤ 4)
     (shift : Real.log (r : ℝ) / Real.log 3 = (e : ℝ) * (Real.log 2 / Real.log 3) + f)
     (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 ≠ 0)
     (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
@@ -589,6 +589,92 @@ theorem exclude_small_two_right_zero (i : Fin 33) (m n : ℤ) (hm : |(m : ℝ)| 
   rw [negate, abs_neg] at h
   simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
 
+def twoRightCorrections (g h : ℕ) : ℚ := 2 - 1 / 3^g - 1 / 3^h
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem positiveRightCertificates :
+    ∀ (h : Fin 35) (g : Fin (h.val + 1)), 2 < h.val + 1 ∨ g.val < h.val →
+      intervalCertificate (twoRightCorrections (g.val + 1) (h.val + 1))
+        qSmallTwoCorrections 48 (1 / 100000) := by
+  intro h
+  fin_cases h <;> decide +kernel
+
+/-- All 628 nonhomogeneous right-right ratios at cutoff 55 with positive gaps. -/
+theorem exclude_small_two_right_positive (h : Fin 35) (g : Fin (h.val + 1))
+    (eligible : 2 < h.val + 1 ∨ g.val < h.val)
+    (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (twoRightCorrections (g.val + 1) (h.val + 1) : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-55)) : False := by
+  apply inhomogeneous_exclusion _ _ _ _ pSmallTwoCorrections qSmallTwoCorrections m n
+    (by norm_num [qSmallTwoCorrections]) hm _ near
+  intro z
+  refine small_two_corrections_budget.trans ?_
+  have hdist := distance_of_interval_certificate _ qSmallTwoCorrections
+    (by norm_num [qSmallTwoCorrections]) 48 (1 / 100000) (by norm_num)
+    (positiveRightCertificates h g eligible) z
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hdist
+
+private theorem log_power_ratio_shift (e f : ℕ) :
+    Real.log ((2 : ℝ)^e / (3 : ℝ)^f) / Real.log 3 =
+      (e : ℝ) * (Real.log 2 / Real.log 3) - f := by
+  have h3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow]
+  field_simp [h3]
+
+private theorem exclude_small_two_right_power (g h e f : ℕ) (m n : ℤ)
+    (ratio : twoRightCorrections g h = (2 : ℚ)^e / (3 : ℚ)^f) (he : e ≤ 4)
+    (hm : |(m : ℝ)| ≤ 700)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (twoRightCorrections g h : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (twoRightCorrections g h : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
+  have expOrder : 18 * Real.exp (-55) ≤ 18 * Real.exp (-38) :=
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num)) (by norm_num)
+  refine exclude_small_homogeneous_correction _ m n e (- (f : ℤ)) hm ?_ ?_ hne
+    (near.trans expOrder)
+  · have he' : (e : ℝ) ≤ 4 := by exact_mod_cast he
+    simpa [abs_of_nonneg (show 0 ≤ (e : ℝ) by positivity)] using he'
+  · rw [ratio]
+    push_cast
+    simpa [sub_eq_add_neg] using log_power_ratio_shift e f
+
+/-- All 665 right-right ratios at cutoff 55, including the four homogeneous ratios. -/
+theorem exclude_small_two_right (g h : ℕ) (hh : 1 ≤ h) (hh' : h ≤ 35) (hg : g ≤ h)
+    (m n : ℤ) (hm : |(m : ℝ)| ≤ 700)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (twoRightCorrections g h : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (twoRightCorrections g h : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
+  have hm' : |(m : ℝ)| ≤ 2000 := hm.trans (by norm_num)
+  by_cases gZero : g = 0
+  · subst g
+    by_cases hSmall : h ≤ 2
+    · interval_cases h
+      · exact exclude_small_two_right_power 0 1 1 1 m n (by norm_num [twoRightCorrections])
+          (by decide) hm hne near
+      · exact exclude_small_two_right_power 0 2 3 2 m n (by norm_num [twoRightCorrections])
+          (by decide) hm hne near
+    · let i : Fin 33 := ⟨h - 3, by omega⟩
+      have hi : i.val + 3 = h := by dsimp [i]; omega
+      exact exclude_small_two_right_zero i m n hm' (by
+        rw [hi]
+        simpa only [twoRightCorrections, pow_zero, div_one, show (2 : ℚ) - 1 = 1 by norm_num]
+          using near)
+  · by_cases exceptional : h ≤ 2 ∧ g = h
+    · obtain ⟨hle, rfl⟩ := exceptional
+      interval_cases g
+      · exact exclude_small_two_right_power 1 1 2 1 m n (by norm_num [twoRightCorrections])
+          (by decide) hm hne near
+      · exact exclude_small_two_right_power 2 2 4 2 m n (by norm_num [twoRightCorrections])
+          (by decide) hm hne near
+    · let hi : Fin 35 := ⟨h - 1, by omega⟩
+      have hval : hi.val + 1 = h := by dsimp [hi]; omega
+      let gi : Fin (hi.val + 1) := ⟨g - 1, by omega⟩
+      have gval : gi.val + 1 = g := by dsimp [gi]; omega
+      exact exclude_small_two_right_positive hi gi (by omega) m n hm' (by rwa [gval, hval])
+
 #print axioms first_gap_lt
 #print axioms small_gap_lt
 #print axioms small_correction_budget
@@ -597,5 +683,7 @@ theorem exclude_small_two_right_zero (i : Fin 33) (m n : ℤ) (hm : |(m : ℝ)| 
 #print axioms exclude_small_right_correction
 #print axioms exclude_small_one_correction
 #print axioms exclude_small_two_right_zero
+#print axioms exclude_small_two_right_positive
+#print axioms exclude_small_two_right
 
 end A272615Reduction
