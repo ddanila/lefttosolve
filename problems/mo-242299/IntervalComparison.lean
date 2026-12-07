@@ -1002,6 +1002,77 @@ theorem elementary_successor_rank_lower {p : ℕ} [Fact p.Prime] (k : ℕ)
   have h := elementary_successor_rank_lower_where (p := p) k V (fun _ => True)
   simpa only [Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => True.intro))] using h
 
+/-- For the character on the new coordinate, the active subspaces include
+the nonzero graphs on the higher rank and all cylinders on the lower rank. -/
+theorem elementary_active_successor_rank_lower {p : ℕ} [Fact p.Prime] (k : ℕ)
+    (V : Type*) [AddCommGroup V] [Module (ZMod p) V] [Finite V] :
+    Nat.card (Subspaces (ZMod p) V (p ^ (k + 1))) * (p ^ (k + 1) - 1) +
+        Nat.card (Subspaces (ZMod p) V (p ^ k)) ≤
+      Nat.card {W : Subspaces (ZMod p) (V × ZMod p) (p ^ (k + 1)) //
+        ¬ W.val ≤ (LinearMap.snd (ZMod p) V (ZMod p)).ker} := by
+  classical
+  let F := ZMod p
+  let G := Subspaces F V (p ^ (k + 1))
+  let C := Subspaces F V (p ^ k)
+  let A (W : G) := {φ : W.val →ₗ[F] F // φ ≠ 0}
+  let Target := {W : Subspaces F (V × F) (p ^ (k + 1)) //
+    ¬ W.val ≤ (LinearMap.snd F V F).ker}
+  let graph := graphEmbedding (F := F) (V := V) (p ^ (k + 1))
+  have hcard : Nat.card F = p := by simp [F, Nat.card_eq_fintype_card, ZMod.card]
+  let cyl := cylinderEmbedding (F := F) (V := V) (p ^ k) (p ^ (k + 1)) (by rw [hcard, ← pow_succ])
+  have hcyl (W : C) : ((cyl W).val : Submodule F (V × F)) = W.val.prod ⊤ := rfl
+  let fg (z : Σ W : G, A W) : Target := ⟨graph ⟨z.1, z.2.val⟩, by
+    intro h
+    apply z.2.property
+    ext x
+    have hx : (x.val, z.2.val x) ∈ graphSpace z.1.val z.2.val := ⟨x, rfl⟩
+    exact LinearMap.mem_ker.mp (h hx)⟩
+  let fc (W : C) : Target := ⟨cyl W, by
+    intro h
+    have hm : ((0, 1) : V × F) ∈ (cyl W).val := by
+      rw [hcyl]
+      exact ⟨W.val.zero_mem, Submodule.mem_top⟩
+    exact one_ne_zero (show (1 : F) = 0 from LinearMap.mem_ker.mp (h hm))⟩
+  have hfg : Function.Injective fg := by
+    rintro ⟨W, φ⟩ ⟨U, ψ⟩ h
+    have hh := graph.injective (congrArg Subtype.val h)
+    have hWU : W = U := congrArg Sigma.fst hh
+    subst U
+    exact congrArg (Sigma.mk W) (Subtype.ext (Sigma.mk.inj_iff.mp hh).2.eq)
+  have hfc : Function.Injective fc := fun _ _ he => cyl.injective (congrArg Subtype.val he)
+  have hdis (g : Σ W : G, A W) (w : C) : fg g ≠ fc w := by
+    intro he
+    have h := congrArg (fun z : Target => z.val.val) he
+    change graphSpace g.1.val g.2.val = (cyl w).val at h
+    rw [hcyl] at h
+    exact graphSpace_not_vertical g.1.val g.2.val
+      (h.symm ▸ (show ((0, 1) : V × F) ∈ w.val.prod ⊤ from
+        ⟨w.val.zero_mem, Submodule.mem_top⟩))
+  let f : (Σ W : G, A W) ⊕ C → Target := Sum.elim fg fc
+  have hf : Function.Injective f := by
+    rintro (g | w) (g' | w') he
+    · exact congrArg Sum.inl (hfg he)
+    · exact (hdis g w' he).elim
+    · exact (hdis g' w he.symm).elim
+    · exact congrArg Sum.inr (hfc he)
+  let : Fintype G := Fintype.ofFinite _
+  let : ∀ W : G, Finite (W.val →ₗ[F] F) := fun W =>
+    Finite.of_injective (fun φ : W.val →ₗ[F] F => (φ : W.val → F)) DFunLike.coe_injective
+  have hW (W : G) : Nat.card (A W) = p ^ (k + 1) - 1 := by
+    have h := Nat.card_congr (Equiv.optionSubtypeNe (0 : W.val →ₗ[F] F))
+    have hOne : Nat.card (PUnit : Type) = 1 := Nat.card_unique
+    change Nat.card (Option (A W)) = _ at h
+    rw [Nat.card_congr (Equiv.optionEquivSumPUnit.{0} (A W)), Nat.card_sum, hOne,
+      card_linear_functionals W.property] at h
+    omega
+  have hs : Nat.card (Σ W : G, A W) = Nat.card G * (p ^ (k + 1) - 1) := by
+    rw [Nat.card_sigma]
+    simp only [hW, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.card_eq_fintype_card]
+    rfl
+  have hb := Nat.card_le_card_of_injective f hf
+  rw [Nat.card_sum, hs] at hb
+  exact hb
+
 abbrev RelativeRank {G : Type*} [Group G] (H : Subgroup G) (m : ℕ) :=
   {K : Subgroup G // H ≤ K ∧ H.relIndex K = m}
 

@@ -2017,4 +2017,192 @@ theorem central_character_active_avoiding_fiber_bound {G A : Type u}
   change Nat.card S ≤ _
   omega
 
+/-- At a central layer detected by the character, compare active
+higher-rank avoiding lifts and lower-rank lifts containing the layer. -/
+theorem central_character_active_successor_rank_upper {G A : Type u}
+    [Group G] [Finite G] [Group A]
+    (χ : G →* A) (H N : Subgroup G) [N.Normal]
+    (hH : H ≤ χ.ker) (hN : N ≤ Subgroup.center G) (hHN : ¬ N ≤ H)
+    (hχ : Function.Bijective (χ.comp N.subtype))
+    {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p) (k : ℕ) :
+    Nat.card {K : RelativeRank H (p ^ (k + 1)) // ¬ K.val ≤ χ.ker} ≤
+      Nat.card (RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1))) * (p ^ (k + 1) - 1) +
+        Nat.card (RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k)) := by
+  classical
+  let Source := {K : RelativeRank H (p ^ (k + 1)) // ¬ K.val ≤ χ.ker}
+  let Avoid := {K : Source // ¬ N ≤ K.val.val}
+  let Contain := {K : Source // N ≤ K.val.val}
+  let High := RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1))
+  let Low := RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k)
+  let fa (K : Avoid) : High :=
+    ⟨K.val.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.val.property.1,
+      ((prime_quotient_relIndex hp N hcard K.val.val.property.1 hHN).2 K.property).trans
+        K.val.val.property.2⟩
+  let fc (K : Contain) : Low :=
+    ⟨K.val.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.val.property.1, by
+      have he := ((prime_quotient_relIndex hp N hcard K.val.val.property.1 hHN).1 K.property).trans
+        K.val.val.property.2
+      exact Nat.eq_of_mul_eq_mul_right hp.pos (he.trans (pow_succ p k))⟩
+  have hc : Function.Injective fc := by
+    intro K L he
+    have hm := congrArg (fun J : Low => J.val) he
+    have hr := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
+    change Subgroup.comap (QuotientGroup.mk' N) (K.val.val.val.map (QuotientGroup.mk' N)) =
+      Subgroup.comap (QuotientGroup.mk' N) (L.val.val.val.map (QuotientGroup.mk' N)) at hr
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Subtype.ext
+    simpa [sup_eq_right.mpr K.property, sup_eq_right.mpr L.property] using hr
+  have ha (J : High) : Nat.card {K // fa K = J} ≤ p ^ (k + 1) - 1 := by
+    let T := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ Disjoint K N ∧ ¬ K ≤ χ.ker}
+    have hd (K : Avoid) : Disjoint K.val.val.val N := by
+      have h := Subgroup.card_dvd_of_le (show K.val.val.val ⊓ N ≤ N from inf_le_right)
+      rw [hcard] at h
+      obtain ho | he := (Nat.dvd_prime hp).mp h
+      · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
+      · have hNK : K.val.val.val ⊓ N = N :=
+          Subgroup.eq_of_le_of_card_ge inf_le_right (hcard.trans he.symm).le
+        exact False.elim (K.property (hNK.symm.le.trans inf_le_left))
+    let g (K : {K // fa K = J}) : T :=
+      ⟨K.val.val.val.val, K.val.val.val.property.1, congrArg (fun j : High => j.val) K.property,
+        hd K.val, K.val.val.property⟩
+    have hg : Function.Injective g := fun _ _ he =>
+      Subtype.ext (Subtype.ext (Subtype.ext (Subtype.ext (congrArg (fun z : T => z.val) he))))
+    have hh := central_character_active_avoiding_fiber_bound χ H N hH hN hχ J.val
+      J.property.1 hp hcard J.property.2
+    exact (Nat.card_le_card_of_injective g hg).trans hh
+  have he : Nat.card Source = Nat.card Avoid + Nat.card Contain := by
+    rw [← Nat.card_congr (Equiv.sumCompl (fun K : Source => ¬ N ≤ K.val.val)), Nat.card_sum]
+    congr 1
+    exact Nat.card_congr (Equiv.subtypeEquivRight (fun _ => not_not))
+  rw [he]
+  have hcount : Nat.card Avoid ≤ Nat.card High * (p ^ (k + 1) - 1) := by
+    let : Fintype High := Fintype.ofFinite _
+    rw [← Nat.card_congr (Equiv.sigmaFiberEquiv fa), Nat.card_sigma]
+    calc
+      _ ≤ ∑ _ : High, (p ^ (k + 1) - 1) := Finset.sum_le_sum (fun j _ => ha j)
+      _ = _ := by simp [Nat.card_eq_fintype_card]
+  exact Nat.add_le_add hcount (Nat.card_le_card_of_injective fc hc)
+
+/-- For the central section detected by the character, the elementary
+model with its new coordinate marked dominates every active rank. -/
+theorem central_character_active_rank_comparison {G A : Type u}
+    [Group G] [Finite G] [Group A] {p b : ℕ} [Fact p.Prime]
+    (χ : G →* A) (H N : Subgroup G) [N.Normal]
+    (hH : H ≤ χ.ker) (hN : N ≤ Subgroup.center G) (hHN : ¬ N ≤ H)
+    (hχ : Function.Bijective (χ.comp N.subtype))
+    (hcard : Nat.card N = p) (hi : H.index = p ^ (b + 1)) (k : ℕ) :
+    let F := ZMod p
+    let V := Fin b → F
+    Nat.card {K : RelativeRank H (p ^ k) // ¬ K.val ≤ χ.ker} ≤
+      Nat.card {W : Subspaces F (V × F) (p ^ k) // ¬ W.val ≤ (LinearMap.snd F V F).ker} := by
+  let hp : p.Prime := Fact.out
+  let Q := H.map (QuotientGroup.mk' N)
+  have hQ : Q.index = p ^ b := by
+    have hh := (prime_quotient_relIndex hp N hcard (show H ≤ ⊤ from le_top) hHN).1
+      (show N ≤ ⊤ from le_top)
+    rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
+      Subgroup.relIndex_top_right, Subgroup.relIndex_top_right, hi, pow_succ] at hh
+    exact Nat.eq_of_mul_eq_mul_right hp.pos hh
+  cases k with
+  | zero =>
+    let : IsEmpty {K : RelativeRank H (p ^ 0) // ¬ K.val ≤ χ.ker} := ⟨fun K => by
+      have he : K.val.val = H := le_antisymm (Subgroup.relIndex_eq_one.mp K.val.property.2) K.val.property.1
+      exact K.property (he.symm ▸ hH)⟩
+    rw [show Nat.card {K : RelativeRank H (p ^ 0) // ¬ K.val ≤ χ.ker} = 0 from Nat.card_of_isEmpty]
+    exact Nat.zero_le _
+  | succ k =>
+    exact (central_character_active_successor_rank_upper χ H N hH hN hHN hχ hp hcard k).trans
+      ((Nat.add_le_add (Nat.mul_le_mul_right _ (prime_power_rank Q hQ (k + 1)))
+        (prime_power_rank Q hQ k)).trans (elementary_active_successor_rank_lower k (Fin b → ZMod p)))
+
+/-- For the central section detected by the character, inactive ranks
+embed through the quotient and then into the zero-coordinate subspace. -/
+theorem central_character_inactive_rank_comparison {G A : Type u}
+    [Group G] [Finite G] [Group A] {p b : ℕ} [Fact p.Prime]
+    (χ : G →* A) (H N : Subgroup G) [N.Normal]
+    (hHN : ¬ N ≤ H)
+    (hχ : Function.Injective (χ.comp N.subtype))
+    (hcard : Nat.card N = p) (hi : H.index = p ^ (b + 1)) (k : ℕ) :
+    let F := ZMod p
+    let V := Fin b → F
+    Nat.card {K : RelativeRank H (p ^ k) // K.val ≤ χ.ker} ≤
+      Nat.card {W : Subspaces F (V × F) (p ^ k) // W.val ≤ (LinearMap.snd F V F).ker} := by
+  let hp : p.Prime := Fact.out
+  let Q := H.map (QuotientGroup.mk' N)
+  have hQ : Q.index = p ^ b := by
+    have hh := (prime_quotient_relIndex hp N hcard (show H ≤ ⊤ from le_top) hHN).1
+      (show N ≤ ⊤ from le_top)
+    rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
+      Subgroup.relIndex_top_right, Subgroup.relIndex_top_right, hi, pow_succ] at hh
+    exact Nat.eq_of_mul_eq_mul_right hp.pos hh
+  let S := {K : RelativeRank H (p ^ k) // K.val ≤ χ.ker}
+  have havoid (K : S) : ¬ N ≤ K.val.val := by
+    intro hn
+    have htriv : ∀ n : N, n = 1 := fun n => hχ
+      ((MonoidHom.mem_ker.mp (K.property (hn n.property))).trans (map_one _).symm)
+    let : Unique N := ⟨⟨1⟩, htriv⟩
+    exact hp.ne_one (hcard.symm.trans Nat.card_unique)
+  let f (K : S) : RelativeRank Q (p ^ k) :=
+    ⟨K.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.property.1,
+      ((prime_quotient_relIndex hp N hcard K.val.property.1 hHN).2 (havoid K)).trans K.val.property.2⟩
+  have hf : Function.Injective f := by
+    intro K K' he
+    have hm := congrArg (fun J : RelativeRank Q (p ^ k) => J.val) he
+    have hsub (K K' : S) (hm : (f K).val = (f K').val) (x : G) (hx : x ∈ K.val.val) : x ∈ K'.val.val := by
+      change K.val.val.map (QuotientGroup.mk' N) = K'.val.val.map (QuotientGroup.mk' N) at hm
+      have hy : QuotientGroup.mk' N x ∈ K'.val.val.map (QuotientGroup.mk' N) :=
+        hm ▸ (show QuotientGroup.mk' N x ∈ K.val.val.map (QuotientGroup.mk' N) from ⟨x, hx, rfl⟩)
+      obtain ⟨y, hy, hxy⟩ := hy
+      have hd : y⁻¹ * x ∈ N := by
+        apply (QuotientGroup.eq_one_iff _).mp
+        change QuotientGroup.mk' N (y⁻¹ * x) = 1
+        rw [map_mul, map_inv, hxy, inv_mul_cancel]
+      have hχd : χ (y⁻¹ * x) = 1 := by
+        rw [map_mul, map_inv, MonoidHom.mem_ker.mp (K'.property hy), MonoidHom.mem_ker.mp (K.property hx)]
+        simp
+      have hh : y⁻¹ * x = 1 := congrArg Subtype.val
+        (hχ (show (χ.comp N.subtype) ⟨y⁻¹ * x, hd⟩ = (χ.comp N.subtype) 1 from
+          hχd.trans (map_one _).symm))
+      have hxy' : x = y := by
+        calc
+          x = y * (y⁻¹ * x) := by simp
+          _ = y := by rw [hh, mul_one]
+      exact hxy'.symm ▸ hy
+    exact Subtype.ext (Subtype.ext (le_antisymm (hsub K K' hm) (hsub K' K hm.symm)))
+  refine (Nat.card_le_card_of_injective f hf).trans ((prime_power_rank Q hQ k).trans ?_)
+  let F := ZMod p
+  let V := Fin b → F
+  let i := LinearMap.inl F V F
+  have hinj : Function.Injective i := fun _ _ h => congrArg Prod.fst h
+  let e (W : Subspaces F V (p ^ k)) :
+      {W : Subspaces F (V × F) (p ^ k) // W.val ≤ (LinearMap.snd F V F).ker} :=
+    ⟨⟨W.val.map i, (Nat.card_congr (Submodule.equivMapOfInjective i hinj W.val).symm.toEquiv).trans W.property⟩,
+      by rintro x ⟨v, _, rfl⟩; rfl⟩
+  exact Nat.card_le_card_of_injective e (fun _ _ h => Subtype.ext
+    (Submodule.map_injective_of_injective hinj (congrArg (fun W => W.val.val) h)))
+
+/-- A prime-order section detected by a prime-order character maps
+bijectively to the character group. -/
+theorem prime_character_section_bijective {G A : Type*} [Group G] [Group A] [Finite A]
+    {p : ℕ} (hp : p.Prime) (χ : G →* A) (N : Subgroup G)
+    (hN : Nat.card N = p) (hA : Nat.card A = p) (hχ : ¬ N ≤ χ.ker) :
+    Function.Bijective (χ.comp N.subtype) := by
+  let f := χ.comp N.subtype
+  have hf : ¬ f = 1 := by
+    intro ht
+    apply hχ
+    intro n hn
+    exact DFunLike.congr_fun ht ⟨n, hn⟩
+  have hd := f.range.card_subgroup_dvd_card
+  rw [hA] at hd
+  have hr : Nat.card f.range = p := by
+    rcases (Nat.dvd_prime hp).mp hd with h | h
+    · exact (hf (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
+    · exact h
+  have ht : f.range = ⊤ := Subgroup.eq_of_le_of_card_ge le_top (by rw [hr, Subgroup.card_top, hA])
+  have hs : Function.Surjective f := MonoidHom.range_eq_top.mp ht
+  let : Finite N := Nat.finite_of_card_ne_zero (hN.symm ▸ hp.ne_zero)
+  exact (Nat.bijective_iff_surjective_and_card f).mpr ⟨hs, hN.trans hA.symm⟩
+
 end LeftToSolve.MO242299
