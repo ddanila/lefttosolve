@@ -235,23 +235,24 @@ theorem split_coprime_two_prime_comparison_four_of_detecting_character_marks
   exact ⟨ULift.{u} M, inferInstance, (Nat.card_congr fM.toEquiv).trans hcomp.1,
     hcomp.2.trans_eq (Nat.card_congr fM.mapSubgroup.toEquiv).symm⟩
 
-/-- A global invariant plane supplies the required quadratic mark when
-the projected bottom acts trivially on that plane. -/
-theorem split_coprime_two_prime_comparison_four_of_invariant_plane_trivial_bottom
+/-- The chosen factor characters detect every projection requiring the quadratic weight. -/
+theorem exists_detecting_character_marks_of_invariant_plane_trivial_bottom
     {A B : Type*} {V : Type u} [Group A] [Finite A] [Group B] [Finite B] [AddCommGroup V] [Finite V]
-    {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
-    (hp : 5 ≤ p) (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
-    (hqr : q.Coprime r) (hA : IsPGroup q A) (hB : IsPGroup r B)
-    (X : Subgroup A) (Z : Subgroup B) (hi : X.index = q ^ a) (hj : Z.index = r ^ b)
+    {p q r : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
+    (hA : IsPGroup q A) (hB : IsPGroup r B)
+    (X : Subgroup A) (Z : Subgroup B)
     (ρ : A × B →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : Module.finrank (ZMod p) (V ⧸ L) = 4)
     (D : Submodule (ZMod p) (V ⧸ L)) (hD : Module.finrank (ZMod p) D = 2)
     (hDi : ∀ g, ∀ v ∈ D, quotientModuleAction ρ L hL g v ∈ D)
     (hY : (restrictLinearAction (quotientModuleAction ρ L hL) D hDi).comp (X.prod Z).subtype = 1) :
-    let E := Multiplicative V ⋊[linearActionMulAut ρ] (A × B)
-    let B₀ := splitCoordinateSubgroup (X.prod Z) ρ L (fun g _ => hL g)
-    ∃ (M : Type u) (_ : Group M), Nat.card M = B₀.index ∧
-      Nat.card {U : Subgroup E // B₀ ≤ U} ≤ Nat.card (Subgroup M) := by
+    ∃ (C : Type u) (_ : CommGroup C) (_ : IsCyclic C) (χA : A →* C) (χB : B →* C),
+      χA.comp X.subtype = 1 ∧ χB.comp Z.subtype = 1 ∧
+      (χA ≠ 1 → q ∣ p ^ 2 - 1) ∧ (χB ≠ 1 → r ∣ p ^ 2 - 1) ∧
+      ∀ J : {J : Subgroup (A × B) // X.prod Z ≤ J},
+        let _ : Fintype (⊤ : Subgroup J.val) := Fintype.ofFinite _
+        2 < saturatedMovingPlaneCount ρ L J.val → (χA.coprod χB).comp J.val.subtype ≠ 1 := by
   let Y := X.prod Z
   let β := quotientModuleAction ρ L hL
   let σ := restrictLinearAction β D hDi
@@ -279,7 +280,7 @@ theorem split_coprime_two_prime_comparison_four_of_invariant_plane_trivial_botto
   have hdiv := card_plane_action_range_dvd_prime_add_one hc hu σ hD
   have hdivK : Nat.card σ.range ∣ p ^ 2 - 1 := by
     have hh : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-      have hh := Nat.sub_add_cancel (by omega : 1 ≤ p)
+      have hh := Nat.sub_add_cancel (Nat.le_of_lt (Fact.out : p.Prime).one_lt)
       have hm := congrArg (fun n => n * (p + 1)) hh
       rw [Nat.add_mul, one_mul, show p * (p + 1) = p ^ 2 + p by ring] at hm
       omega
@@ -303,10 +304,31 @@ theorem split_coprime_two_prime_comparison_four_of_invariant_plane_trivial_botto
       exact congrArg Subtype.val (DFunLike.congr_fun hs (⟨v, hv⟩ : D))
     have hle := saturated_moving_plane_count_le_one_of_fixed_vector_four hc hu ρ L hL hd J.val hv₀ hfixed
     omega
+  exact ⟨σ.range, inferInstance, inferInstance, χA, χB, hX, hZ,
+    exists_factor_mark_of_nontrivial hA χA hdivK,
+    exists_factor_mark_of_nontrivial hB χB hdivK, hdetect⟩
+
+/-- A global invariant plane supplies the required quadratic mark when
+the projected bottom acts trivially on that plane. -/
+theorem split_coprime_two_prime_comparison_four_of_invariant_plane_trivial_bottom
+    {A B : Type*} {V : Type u} [Group A] [Finite A] [Group B] [Finite B] [AddCommGroup V] [Finite V]
+    {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
+    (hp : 5 ≤ p) (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
+    (hqr : q.Coprime r) (hA : IsPGroup q A) (hB : IsPGroup r B)
+    (X : Subgroup A) (Z : Subgroup B) (hi : X.index = q ^ a) (hj : Z.index = r ^ b)
+    (ρ : A × B →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : Module.finrank (ZMod p) (V ⧸ L) = 4)
+    (D : Submodule (ZMod p) (V ⧸ L)) (hD : Module.finrank (ZMod p) D = 2)
+    (hDi : ∀ g, ∀ v ∈ D, quotientModuleAction ρ L hL g v ∈ D)
+    (hY : (restrictLinearAction (quotientModuleAction ρ L hL) D hDi).comp (X.prod Z).subtype = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (A × B)
+    let B₀ := splitCoordinateSubgroup (X.prod Z) ρ L (fun g _ => hL g)
+    ∃ (M : Type u) (_ : Group M), Nat.card M = B₀.index ∧
+      Nat.card {U : Subgroup E // B₀ ≤ U} ≤ Nat.card (Subgroup M) := by
+  obtain ⟨C, _, _, χA, χB, hX, hZ, hq, hr, hdetect⟩ := exists_detecting_character_marks_of_invariant_plane_trivial_bottom
+    hc hu hA hB X Z ρ L hL hd D hD hDi hY
   exact split_coprime_two_prime_comparison_four_of_detecting_character_marks
-    hp hc hu hqr hA hB X Z hi hj ρ L hL hd χA χB hX hZ
-    (exists_factor_mark_of_nontrivial hA χA hdivK)
-    (exists_factor_mark_of_nontrivial hB χB hdivK) hdetect
+    hp hc hu hqr hA hB X Z hi hj ρ L hL hd χA χB hX hZ hq hr hdetect
 
 /-- For a reducible dimension-four quotient action, a nonzero fixed space
 gives the central model, and a fixed-free action gives a plane mark. -/
@@ -656,22 +678,23 @@ theorem card_projection_image_dvd_prime_add_one_of_quadratic_mark
   rw [Nat.card_congr equiv.toEquiv]
   exact card_plane_action_range_dvd_prime_add_one hcJ huJ σ hD
 
-/-- If the quotient action has cyclic image, the factors whose primes divide
-p+1 detect every exceptional projection and supply the quadratic model. -/
-theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
+/-- The chosen factor characters detect every projection requiring the quadratic weight. -/
+theorem exists_detecting_character_marks_of_cyclic_image_trivial_bottom
     {A B : Type*} {V : Type u} [Group A] [Finite A] [Group B] [Finite B] [AddCommGroup V] [Finite V]
-    {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
-    (hp : 5 ≤ p) (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
-    (hqr : q.Coprime r) (hA : IsPGroup q A) (hB : IsPGroup r B)
-    (X : Subgroup A) (Z : Subgroup B) (hi : X.index = q ^ a) (hj : Z.index = r ^ b)
+    {p q r : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
+    (hA : IsPGroup q A) (hB : IsPGroup r B)
+    (X : Subgroup A) (Z : Subgroup B) (hco : X.index.Coprime Z.index)
     (ρ : A × B →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : Module.finrank (ZMod p) (V ⧸ L) = 4)
     [IsCyclic (quotientModuleAction ρ L hL).range]
     (hY : (quotientModuleAction ρ L hL).comp (X.prod Z).subtype = 1) :
-    let E := Multiplicative V ⋊[linearActionMulAut ρ] (A × B)
-    let B₀ := splitCoordinateSubgroup (X.prod Z) ρ L (fun g _ => hL g)
-    ∃ (M : Type u) (_ : Group M), Nat.card M = B₀.index ∧
-      Nat.card {U : Subgroup E // B₀ ≤ U} ≤ Nat.card (Subgroup M) := by
+    ∃ (C : Type u) (_ : CommGroup C) (_ : IsCyclic C) (χA : A →* C) (χB : B →* C),
+      χA.comp X.subtype = 1 ∧ χB.comp Z.subtype = 1 ∧
+      (χA ≠ 1 → q ∣ p ^ 2 - 1) ∧ (χB ≠ 1 → r ∣ p ^ 2 - 1) ∧
+      ∀ J : {J : Subgroup (A × B) // X.prod Z ≤ J},
+        let _ : Fintype (⊤ : Subgroup J.val) := Fintype.ofFinite _
+        2 < saturatedMovingPlaneCount ρ L J.val → (χA.coprod χB).comp J.val.subtype ≠ 1 := by
   classical
   let F := ZMod p
   let Q := V ⧸ L
@@ -697,7 +720,7 @@ theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
       exact Subtype.ext (DFunLike.congr_fun hY (⟨(1, z.val), ⟨X.one_mem, z.property⟩⟩ : Y))
     · simp [χB, h]
   have hp₂ : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-    have hm := congrArg (fun n => n * (p + 1)) (Nat.sub_add_cancel (by omega : 1 ≤ p))
+    have hm := congrArg (fun n => n * (p + 1)) (Nat.sub_add_cancel (Nat.le_of_lt (Fact.out : p.Prime).one_lt))
     rw [Nat.add_mul, one_mul, show p * (p + 1) = p ^ 2 + p by ring] at hm
     omega
   have hmarkA (h : χA ≠ 1) : q ∣ p ^ 2 - 1 := by
@@ -708,8 +731,7 @@ theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
     have hr : r ∣ p + 1 := by by_contra hr; exact h (if_neg hr)
     rw [hp₂]
     exact hr.trans (dvd_mul_left _ _)
-  apply split_coprime_two_prime_comparison_four_of_detecting_character_marks
-    hp hc hu hqr hA hB X Z hi hj ρ L hL hd χA χB hX hZ hmarkA hmarkB
+  refine ⟨β.range, inferInstance, inferInstance, χA, χB, hX, hZ, hmarkA, hmarkB, ?_⟩
   intro J
   dsimp only
   let : Fintype (⊤ : Subgroup J.val) := Fintype.ofFinite _
@@ -720,9 +742,6 @@ theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
   have horder (x : J.val) : orderOf (β x.val) ∣ p + 1 := by
     let y : θ.range := θ.rangeRestrict x
     exact (orderOf_map_dvd θ.range.subtype y).trans ((orderOf_dvd_natCard y).trans hcard)
-  have hco : X.index.Coprime Z.index := by
-    rw [hi, hj]
-    exact hqr.pow _ _
   obtain ⟨U, W, hU, hW, hJ⟩ := coprime_product_overgroup X Z hco J.property
   have htriv' := htriv
   rw [hJ] at htriv'
@@ -756,5 +775,26 @@ theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
     rfl
   have hle := saturated_moving_plane_count_le_one_of_fixed_vector_four hc hu ρ L hL hd J.val hv hfixed
   omega
+
+/-- If the quotient action has cyclic image, the factors whose primes divide
+p+1 detect every exceptional projection and supply the quadratic model. -/
+theorem split_coprime_two_prime_comparison_four_of_cyclic_image_trivial_bottom
+    {A B : Type*} {V : Type u} [Group A] [Finite A] [Group B] [Finite B] [AddCommGroup V] [Finite V]
+    {p q r a b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Module (ZMod p) V]
+    (hp : 5 ≤ p) (hc : p.Coprime (Nat.card (A × B))) (hu : (Nat.card (A × B)).Coprime (p - 1))
+    (hqr : q.Coprime r) (hA : IsPGroup q A) (hB : IsPGroup r B)
+    (X : Subgroup A) (Z : Subgroup B) (hi : X.index = q ^ a) (hj : Z.index = r ^ b)
+    (ρ : A × B →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : Module.finrank (ZMod p) (V ⧸ L) = 4)
+    [IsCyclic (quotientModuleAction ρ L hL).range]
+    (hY : (quotientModuleAction ρ L hL).comp (X.prod Z).subtype = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (A × B)
+    let B₀ := splitCoordinateSubgroup (X.prod Z) ρ L (fun g _ => hL g)
+    ∃ (M : Type u) (_ : Group M), Nat.card M = B₀.index ∧
+      Nat.card {U : Subgroup E // B₀ ≤ U} ≤ Nat.card (Subgroup M) := by
+  obtain ⟨C, _, _, χA, χB, hX, hZ, hq, hr, hdetect⟩ := exists_detecting_character_marks_of_cyclic_image_trivial_bottom
+    hc hu hA hB X Z (by rw [hi, hj]; exact hqr.pow _ _) ρ L hL hd hY
+  exact split_coprime_two_prime_comparison_four_of_detecting_character_marks
+    hp hc hu hqr hA hB X Z hi hj ρ L hL hd χA χB hX hZ hq hr hdetect
 
 end LeftToSolve.MO242299
