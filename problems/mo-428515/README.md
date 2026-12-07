@@ -26052,7 +26052,7 @@ For either of these actions,
 ]
 vanishes on \(L\). The last factor sends \(L\) into twice
 the ambient module, which the first factor annihilates.
-All four **untwisted** norms therefore vanish on \(L\).
+All four **untwisted** norms therefore vanish on \(L\). The norm-error identity is kernel-checked as `fourNorm_involution_twist` in [FourNorm.lean](FourNorm.lean).
 The preceding two identities apply to these restrictions
 and give \(2(h^2-1)L=0\). In particular the variable
 product has square acting trivially on the reduction of

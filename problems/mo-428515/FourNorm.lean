@@ -104,6 +104,17 @@ theorem exists_subproduct_square_displacement (κ : Type) [Finite κ] :
     simpa [related.mul_pow, ht] using pow_four_of_fourNorm_zero pass₁
   exact fourNorm_progression_of_commute t h related hh pass₀ pass₁ (passes 2) (passes 3)
 
+/-- The error when a passing action is multiplied by a commuting involution. -/
+theorem fourNorm_involution_twist {R : Type*} [Ring R] {g c : R}
+    (comm : Commute c g) (hc : c^2 = 1) :
+    fourNorm (g*c) = fourNorm g + (c-1)*g*(1+g^2) := by
+  have hc₃ : c^3 = c := by rw [show (3 : ℕ) = 2+1 by decide, pow_succ, hc, one_mul]
+  unfold fourNorm
+  rw [comm.symm.mul_pow, comm.symm.mul_pow, hc, hc₃, mul_one, comm.symm.eq,
+    (comm.pow_right 3).symm.eq]
+  noncomm_ring
+
+#print axioms fourNorm_involution_twist
 #print axioms exists_subproduct_square_displacement
 
 end LTS.MO428515
