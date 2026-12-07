@@ -157,10 +157,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**A272615 — initial exponent bound.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. Both finite passes now replay in Lean. Check the coefficient heights and the three-step deduction of the initial bound from an explicit logarithmic-form estimate. [Notes](problems/a272615/README.md).
+**A272615 — initial exponent bound.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. The complete implication from the explicit rational Matveev estimate now checks in Lean. The estimate itself is still open. [Notes](problems/a272615/README.md).
 
-- Offline action: For A272615, formalize the coefficient-height bounds and the three-step deduction from an explicit Matveev estimate. The catalogue theorem already follows from the resulting initial exponent bound.
-- Offline inputs: `problems/a272615/README.md`, `problems/a272615/ContinuedFraction.lean`, `problems/a272615/CoarsePass.lean`
+- Offline action: For A272615, assess a single-step reduction to the explicit rational Matveev estimate from the tracked proof and cached submission rules. Check the candidate locally before any live eligibility check.
+- Offline inputs: `problems/a272615/README.md`, `problems/a272615/Ternary.lean`, `problems/a272615/InitialBound.lean`, `GOAL.md`
 - Offline tools: `lean`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

@@ -301,10 +301,35 @@ LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/SmallPass
 LEAN_PATH="$statement_dir:$build" lake env lean -j 1 -M 7000 "$src/Ternary.lean"
 ~~~
 
-The remaining hypothesis is the initial bound from the explicit
-Matveev theorem. A recent Lean formalization of a different bound
-for logarithmic forms gives non-effective constants, which cannot
-supply the specific numerical cutoff here.
+[InitialBound.lean](InitialBound.lean) checks the three
+logarithmic-form comparisons that imply $a+1<10^{55}$ from
+`RationalMatveevEstimate`. It bounds the numerator and denominator
+of the third base before cancellation, verifies that the ternary
+exponent is at most the binary exponent, and checks the gap
+ordering without requiring a strict order for ties.
+
+The explicit hypothesis is the rational specialization of
+[Theorem 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7319295/).
+Take degree one and height parameters $2$, $2$, and $2(T+1)$.
+For the third base, its reduced numerator and denominator are
+bounded by the unreduced ones, and their nonnegative logarithms
+also bound the absolute logarithm of their quotient. The
+coefficient is at most $8\cdot1.4\cdot30^6\cdot3^5<10^{14}$
+after taking out $T+1$ and the exponent factor. When the third
+base is one, the two-base bound suffices.
+
+`root_of_rational_matveev` in Ternary.lean takes this estimate
+as its sole explicit hypothesis. Build InitialBound.lean before
+the Ternary.lean check.
+
+~~~sh
+LEAN_PATH="$build" lake env lean -j 1 -M 7000 --root="$src" -o "$build/InitialBound.olean" "$src/InitialBound.lean"
+~~~
+
+The explicit estimate itself still needs a Lean proof. The
+[Tau Ceti roadmap statement](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/EffectiveDiophantineMethods/Suggested.lean#L66)
+has a `sorry` body. A recent Lean formalization of a different
+bound gives non-effective constants.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)
 
 The earlier H1 proof [on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/1b65106d8674eea8c89f7599e1e6d338d1bd09a4/proofs/oeis-a272615.R1.H1.lean)

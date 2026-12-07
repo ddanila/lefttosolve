@@ -1,6 +1,6 @@
 import Bounded
 import SmallPass
-import CoarsePass
+import InitialBound
 
 namespace A272615Reduction
 open OMA.S_oeis_a272615
@@ -110,9 +110,15 @@ theorem root_of_initial_bound
   exact coarse_from_initial a A d g h C (initial a A d g h C hd hda hg hh hA equation)
     hd hda hg hh hA equation
 
+/-- The catalogue theorem follows from the required rational Matveev estimate. -/
+theorem root_of_rational_matveev (matveev : RationalMatveevEstimate) :
+    type_of% @OMA.S_oeis_a272615.main :=
+  root_of_initial_bound (initial_bound_of_matveev matveev)
+
 #print axioms ternary_representation
 #print axioms gap_equation
 #print axioms root_of_gap_equation_bound
 #print axioms root_of_initial_bound
+#print axioms root_of_rational_matveev
 
 end A272615Reduction
