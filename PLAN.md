@@ -151,7 +151,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 No active proof. Screen a fresh lead before starting the next three-hour box.
 
-- Offline action: Screen further cached reuse leads. The Green 14 certificate now has matching packed helpers and two independent unsatisfiability checks for its exact board. The four newly matched targets still need exact GitHub competition and desk checks. The rational weak BSD Hecke leaf still has no pending receipt. GitHub could not list the files in [#194795](https://github.com/lefttosolve2/open-math-agents/pull/194795) at 17:15 UTC because of HTTP 500 and heavy server load (request `A5D4:38F5BD:1CB7804:29AEF5E:6B16E9BB`). The independent exact desk request timed out without a reply, so assignment is unverified. Resume its exact competition check after the shared GitHub cooldown. Screen independent cached leads in the meantime.
+- Offline action: Screen fresh wiki leads. The 17:33 UTC live review found an earlier open PR on every recently prepared proof path. The exact matches are listed in CANDIDATES.md. For the next shortlist, check exact GitHub competition as soon as the target and its prerequisite are identified.
 - Offline inputs: `CANDIDATES.md`, `PLAN.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
