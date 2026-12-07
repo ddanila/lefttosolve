@@ -3,6 +3,8 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Pi
+import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import Mathlib.RepresentationTheory.Maschke
 import Mathlib.RepresentationTheory.Subrepresentation
@@ -18703,14 +18705,158 @@ theorem split_prime_power_total_comparison_four_of_binary_trivial_bottom_large_i
     exact split_prime_power_total_comparison_four_of_binary_proper_scalar_preimage
       hG hc Y ρ L hL hi (by omega) hd hm hY hs
 
-/-- The order-one binary comparison in relative dimension four at projected index at least eight. -/
-theorem split_prime_power_total_comparison_four_of_order_one_binary_large_index
+set_option maxHeartbeats 600000 in
+private theorem scalar_coordinates_of_commuting_involutions
+    {F V G : Type*} [Field F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    [Group G] {n : ℕ} (hd : Module.finrank F V = n) (h2 : (2 : F) ≠ 0)
+    (ρ : G →* V ≃ₗ[F] V) (hc : ∀ g h, Commute (ρ g) (ρ h))
+    (hs : ∀ g, ρ g ^ 2 = 1) :
+    ∃ (e : V ≃ₗ[F] (Fin n → F)) (χ : Fin n → G →* Fˣ),
+      ∀ g v k, e (ρ g v) k = (χ k g : F) * e v k := by
+  classical
+  let f (g : G) : Module.End F V := (ρ g).toLinearMap
+  have hf (g : G) (v : V) : f g (f g v) = v := by
+    simpa [f, pow_two] using DFunLike.congr_fun (hs g) v
+  have hf2 (g : G) : f g ^ 2 = 1 := by
+    ext v
+    exact hf g v
+  have hsemi (g : G) : (f g).IsFinitelySemisimple := by
+    apply Module.End.IsSemisimple.isFinitelySemisimple
+    apply Module.End.isSemisimple_of_squarefree_aeval_eq_zero
+      (Polynomial.separable_X_pow_sub_C (1 : F) h2 one_ne_zero).squarefree
+    simp [hf2]
+  have hspan (g : G) : (⨆ c : F, (f g).eigenspace c) = ⊤ := by
+    apply top_unique
+    intro v _
+    have hp : v + f g v ∈ (f g).eigenspace 1 := by
+      rw [Module.End.mem_eigenspace_iff, map_add, hf, one_smul, add_comm]
+    have hm : v - f g v ∈ (f g).eigenspace (-1) := by
+      rw [Module.End.mem_eigenspace_iff, map_sub, hf, neg_one_smul, neg_sub]
+    let W := ⨆ c : F, (f g).eigenspace c
+    have hw : (2 : F) • v ∈ W := by
+      rw [two_smul, ← show (v + f g v) + (v - f g v) = v + v by abel]
+      exact W.add_mem (le_iSup (f g).eigenspace 1 hp) (le_iSup (f g).eigenspace (-1) hm)
+    simpa [smul_smul, h2] using W.smul_mem (2 : F)⁻¹ hw
+  have hall : (⨆ c : G → F, ⨅ g, (f g).eigenspace (c g)) = ⊤ := by
+    have hcomm : Pairwise fun g h => Commute (f g) (f h) := by
+      intro g h _
+      ext v
+      exact DFunLike.congr_fun (hc g h).eq v
+    simpa only [(hsemi _).maxGenEigenspace_eq_eigenspace] using
+      Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute
+        f hcomm (fun g => (hsemi g).iSup_maxGenEigenspace_eq_top_iff.mpr (hspan g))
+  let T : Set V := {v | ∀ g : G, ∃ c : F, ρ g v = c • v}
+  have hT : ⊤ ≤ Submodule.span F T := by
+    rw [← hall]
+    refine iSup_le fun c v hv => Submodule.subset_span ?_
+    exact fun g => ⟨c g, Module.End.mem_eigenspace_iff.mp ((iInf_le (fun j => (f j).eigenspace (c j)) g) hv)⟩
+  let b₀ := Module.Basis.ofSpan hT
+  let e₀ := Fintype.equivFinOfCardEq ((Module.finrank_eq_card_basis b₀).symm.trans hd)
+  let b := b₀.reindex e₀
+  have hb (k : Fin n) : b k ∈ T := by
+    exact Module.Basis.ofSpan_subset hT ⟨e₀.symm k, by rw [Module.Basis.reindex_apply]⟩
+  choose c hc' using fun (k : Fin n) => hb k
+  have hcancel (k : Fin n) (x y : F) (h : x • b k = y • b k) : x = y := by
+    have he := congrArg (fun v => b.repr v k) h
+    simpa using he
+  have hnonzero (k : Fin n) (g : G) : c k g ≠ 0 := by
+    intro he
+    have hz : ρ g (b k) = ρ g 0 := by rw [hc', he, zero_smul, map_zero]
+    exact b.ne_zero k ((ρ g).injective hz)
+  let χ (k : Fin n) : G →* Fˣ :=
+    { toFun := fun g => Units.mk0 (c k g) (hnonzero k g)
+      map_one' := Units.ext (hcancel k _ _ (by simpa using (hc' k 1).symm))
+      map_mul' := fun g h => Units.ext (hcancel k _ _ (by
+        change c k (g * h) • b k = (c k g * c k h) • b k
+        rw [← hc', map_mul, LinearEquiv.mul_apply, hc' k h, map_smul, hc' k g,
+          smul_smul, mul_comm])) }
+  refine ⟨b.equivFun, χ, fun g v k => ?_⟩
+  let l := LinearMap.proj (R := F) (φ := fun _ : Fin n => F) k ∘ₗ b.equivFun.toLinearMap
+  have he : l ∘ₗ f g = (χ k g : F) • l := by
+    apply b.ext
+    intro i
+    change b.equivFun (ρ g (b i)) k = (c k g) • b.equivFun (b i) k
+    rw [hc']
+    by_cases h : i = k
+    · subst i; simp
+    · simp [h, Ne.symm h]
+  exact LinearMap.congr_fun he v
+
+
+/-- At binary projected index at most four, the action image is cyclic or
+consists of commuting involutions. -/
+theorem split_prime_power_total_comparison_four_of_binary_trivial_bottom_small_index
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a) (ha : a ≤ 2)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod 2) = 1)
+    (hY : (quotientModuleAction ρ L hL).comp Y.subtype = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let β := quotientModuleAction ρ L hL
+  let H := β.range
+  let : Finite H := Finite.of_surjective β.rangeRestrict β.rangeRestrict_surjective
+  by_cases hcyc : IsCyclic H
+  · exact split_prime_power_total_comparison_of_trivial_bottom_and_cyclic_image hG hc Y ρ L hL hi hm hY
+  have hYker : Y ≤ β.ker := by
+    intro g hg
+    exact DFunLike.congr_fun hY ⟨g, hg⟩
+  have hdiv := Subgroup.index_dvd_of_le hYker
+  rw [Subgroup.index_ker β, hi] at hdiv
+  obtain ⟨m, hmle, hcard⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdiv
+  have hm₂ : m = 2 := by
+    by_contra hn
+    apply hcyc
+    apply isCyclic_of_card_dvd_prime (p := 2)
+    have h : m = 0 ∨ m = 1 := by omega
+    change Nat.card ↥β.range ∣ 2
+    rw [hcard]
+    rcases h with rfl | rfl <;> decide
+  have hfour : Nat.card H = 2 ^ 2 := by exact hcard.trans (congrArg (2 ^ ·) hm₂)
+  have hcomm := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) hfour
+  have hsquare (g : H) : g ^ 2 = 1 := by
+    have hg := orderOf_dvd_natCard (x := g)
+    rw [hfour] at hg
+    obtain ⟨k, hkle, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hg
+    have hklt : k < 2 := by
+      by_contra! h
+      exact hcyc (isCyclic_iff_exists_orderOf_eq_natCard.mpr
+        ⟨g, hk.trans (congrArg (2 ^ ·) (le_antisymm hkle h)) |>.trans hfour.symm⟩)
+    apply orderOf_dvd_iff_pow_eq_one.mp
+    have : k = 0 ∨ k = 1 := by omega
+    rcases this with rfl | rfl <;> simp [hk]
+  have hp : 3 ≤ p := by
+    have hp₂ := (Fact.out : p.Prime).two_le
+    have hn : p ≠ 2 := by
+      intro h
+      subst p
+      simp at hc
+    omega
+  have h2 : (2 : ZMod p) ≠ 0 := by
+    have hn : ¬ p ∣ 2 := fun h => (Nat.not_le_of_lt hp) (Nat.le_of_dvd (by decide) h)
+    exact fun hz => hn ((CharP.cast_eq_zero_iff (ZMod p) p 2).mp hz)
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hβcomm (g h : G) : Commute (β g) (β h) :=
+    congrArg Subtype.val (hcomm.is_comm.comm (β.rangeRestrict g) (β.rangeRestrict h))
+  have hβsquare (g : G) : β g ^ 2 = 1 :=
+    congrArg Subtype.val (hsquare (β.rangeRestrict g))
+  obtain ⟨e, χ, he⟩ := scalar_coordinates_of_commuting_involutions hd h2 β hβcomm hβsquare
+  exact split_prime_power_total_comparison_four_of_invariant_diagonal_trivial_bottom
+    hp hG hc Y ρ L hL hi hm e χ he hY
+
+/-- The order-one binary comparison in relative dimension four at every projected index. -/
+theorem split_prime_power_total_comparison_four_of_order_one_binary
     {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = 2 ^ a)
-    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod 2) = 1) (ha : 3 ≤ a) :
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod 2) = 1) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
@@ -18752,12 +18898,15 @@ theorem split_prime_power_total_comparison_four_of_order_one_binary_large_index
       intro v
       have hv : v ∈ A := htop ▸ Submodule.mem_top
       exact hv g.val g.property
-    exact split_prime_power_total_comparison_four_of_binary_trivial_bottom_large_index
-      hG hc Y ρ L hL' hi ha hd hm h₀
+    by_cases ha : 3 ≤ a
+    · exact split_prime_power_total_comparison_four_of_binary_trivial_bottom_large_index
+        hG hc Y ρ L hL' hi ha hd hm h₀
+    · exact split_prime_power_total_comparison_four_of_binary_trivial_bottom_small_index
+        hG hc Y ρ L hL' hi (by omega) hd hm h₀
 
-/-- The binary order-one four-space comparison at large projected index
+/-- The binary order-one four-space comparison
 lifts through a transitive Sylow restriction. -/
-theorem coprime_prime_power_total_comparison_four_of_order_one_binary_large_index
+theorem coprime_prime_power_total_comparison_four_of_order_one_binary
     {G E V : Type u} [Group G] [Finite G] [Group E] [Finite E]
     [AddCommGroup V] [Finite V] {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
@@ -18765,7 +18914,7 @@ theorem coprime_prime_power_total_comparison_four_of_order_one_binary_large_inde
     (hd :
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
       Module.finrank (ZMod p) (V ⧸ L) = 4)
-    (hm : orderOf (p : ZMod 2) = 1) (ha : 3 ≤ a) :
+    (hm : orderOf (p : ZMod 2) = 1) :
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -18780,8 +18929,53 @@ theorem coprime_prime_power_total_comparison_four_of_order_one_binary_large_inde
     Finite.of_equiv _ SemidirectProduct.equivProd.symm
   obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
   obtain ⟨D, _, hcard, hcount⟩ :=
-    split_prime_power_total_comparison_four_of_order_one_binary_large_index
-      P.isPGroup' hc Y ρ L hL hy hd hm ha
+    split_prime_power_total_comparison_four_of_order_one_binary
+      P.isPGroup' hc Y ρ L hL hy hd hm
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
+
+/-- The exact-index total comparison in the fourth active dimension
+when the coefficient prime has multiplicative order one. -/
+theorem coprime_prime_power_total_comparison_four_of_order_one
+    {G E V : Type u} [Group G] [Finite G] [Group E] [Finite E]
+    [AddCommGroup V] [Finite V] {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) = 4)
+    (hm : orderOf (p : ZMod q) = 1) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  by_cases hq : 3 < q
+  · exact coprime_prime_power_total_comparison_four_of_order_one_of_projected_prime_gt_three
+      S B hi hc hd hm hq
+  have hq₂ := (Fact.out : q.Prime).two_le
+  have h : q = 2 ∨ q = 3 := by omega
+  rcases h with rfl | rfl
+  · exact coprime_prime_power_total_comparison_four_of_order_one_binary S B hi hc hd hm
+  · exact coprime_prime_power_total_comparison_four_of_order_one_ternary S B hi hc hd hm
+
+/-- Every coprime elementary abelian layer of relative dimension at most four
+admits the exact-index total comparison over a prime-power projected interval. -/
+theorem coprime_prime_power_total_comparison_of_relative_dimension_le_four
+    {G E V : Type u} [Group G] [Finite G] [Group E] [Finite E]
+    [AddCommGroup V] [Finite V] {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) ≤ 4) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  change Module.finrank (ZMod p) (V ⧸ L) ≤ 4 at hd
+  have hp0 : (p : ZMod q) ≠ 0 := fun h =>
+    ((Fact.out : q.Prime).coprime_iff_not_dvd.mp hc.symm) ((ZMod.natCast_eq_zero_iff p q).mp h)
+  have hpos : 0 < orderOf (p : ZMod q) := (isUnit_iff_ne_zero.mpr hp0).isOfFinOrder.orderOf_pos
+  by_cases hlt : Module.finrank (ZMod p) (V ⧸ L) < 4 * orderOf (p : ZMod q)
+  · exact coprime_prime_power_total_comparison_below_fourth_active_dimension_all S B hi hc hlt
+  have hdim : Module.finrank (ZMod p) (V ⧸ L) = 4 := by omega
+  have hm : orderOf (p : ZMod q) = 1 := by omega
+  exact coprime_prime_power_total_comparison_four_of_order_one S B hi hc hdim hm
 
 end LeftToSolve.MO242299
