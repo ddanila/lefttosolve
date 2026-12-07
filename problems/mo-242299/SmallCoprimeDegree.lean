@@ -16158,4 +16158,212 @@ theorem coprime_prime_power_total_comparison_four_of_invariant_fixed_rank_two
   exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
     hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
+/-- A projection containing the bottom preserves either averaging summand
+exactly when it preserves the other. -/
+theorem projection_preserves_fixed_iff_preserves_moving {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y J : Subgroup G) [Fintype Y]
+    (hYJ : Y ≤ J) (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let A := linear_fixed_submodule Y ρ
+    let W := (subgroup_average Y ρ).ker
+    (∀ g ∈ J, ∀ v ∈ A, ρ g v ∈ A) ↔ (∀ g ∈ J, ∀ v ∈ W, ρ g v ∈ W) := by
+  let F := ZMod p
+  let A := linear_fixed_submodule Y ρ
+  let W := (subgroup_average Y ρ).ker
+  let σ := ρ.comp J.subtype
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc Y
+  have hAW := isCompl_fixed_averaging_kernel Y ρ hr
+  have hdim := Submodule.finrank_add_eq_of_isCompl hAW
+  change Module.finrank F A + Module.finrank F W = Module.finrank F V at hdim
+  have hsplit (C : Submodule F V) (hC : ∀ g, ∀ v ∈ C, σ g v ∈ C) :
+      C = (C ⊓ A) ⊔ (C ⊓ W) := by
+    have hh := (invariant_submodule_eq_fixed_sup_moving Y ρ hr C
+      (fun g hg => hC ⟨g, hYJ hg⟩)).1
+    rwa [subgroup_average_range Y ρ hr] at hh
+  change (∀ g ∈ J, ∀ v ∈ A, ρ g v ∈ A) ↔ (∀ g ∈ J, ∀ v ∈ W, ρ g v ∈ W)
+  constructor
+  · intro hA
+    obtain ⟨C, hC, hCinv⟩ := exists_invariant_complement_of_coprime_action
+      (hG.to_subgroup J) hc σ A (fun g => hA g.val g.property)
+    have hdimC := Submodule.finrank_add_eq_of_isCompl hC
+    change Module.finrank F A + Module.finrank F C = Module.finrank F V at hdimC
+    have hCA : C ⊓ A = ⊥ := hC.disjoint.symm.eq_bot
+    have hCW : C ≤ W := by
+      conv_lhs => rw [hsplit C hCinv, hCA, bot_sup_eq]
+      exact inf_le_right
+    have he : C = W := Submodule.eq_of_le_of_finrank_le hCW (show Module.finrank F W ≤ Module.finrank F C by omega)
+    exact fun g hg => he ▸ hCinv ⟨g, hg⟩
+  · intro hW
+    obtain ⟨C, hC, hCinv⟩ := exists_invariant_complement_of_coprime_action
+      (hG.to_subgroup J) hc σ W (fun g => hW g.val g.property)
+    have hdimC := Submodule.finrank_add_eq_of_isCompl hC
+    change Module.finrank F W + Module.finrank F C = Module.finrank F V at hdimC
+    have hCW : C ⊓ W = ⊥ := hC.disjoint.symm.eq_bot
+    have hCA : C ≤ A := by
+      conv_lhs => rw [hsplit C hCinv, hCW, sup_bot_eq]
+      exact inf_le_right
+    have he : C = A := Submodule.eq_of_le_of_finrank_le hCA (show Module.finrank F A ≤ Module.finrank F C by omega)
+    exact fun g hg => he ▸ hCinv ⟨g, hg⟩
+
+/-- Outside the common stabilizer, an invariant intersection either lies
+in a fixed subspace of rank at most two or contains a moving span that
+consumes at least one fixed dimension. -/
+theorem fixed_hyperplane_intersection_restrictions {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y J : Subgroup G) [Fintype Y]
+    (hYJ : Y ≤ J) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hd : Module.finrank (ZMod p) V = 4)
+    (ha : Module.finrank (ZMod p) (linear_fixed_submodule Y ρ) = 3)
+    (hn : ¬ ∀ g ∈ J, ∀ v ∈ linear_fixed_submodule Y ρ, ρ g v ∈ linear_fixed_submodule Y ρ) :
+    let A := linear_fixed_submodule Y ρ
+    let W := (subgroup_average Y ρ).ker
+    ∃ U H : Submodule (ZMod p) A, Module.finrank (ZMod p) U ≤ 2 ∧
+      0 < Module.finrank (ZMod p) H ∧
+      ∀ D : Submodule (ZMod p) V, (∀ g ∈ J, ∀ v ∈ D, ρ g v ∈ D) →
+        (¬ W ≤ D → D.comap A.subtype ≤ U) ∧ (W ≤ D → H ≤ D.comap A.subtype) := by
+  classical
+  let F := ZMod p
+  let A := linear_fixed_submodule Y ρ
+  let W := (subgroup_average Y ρ).ker
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ W
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc Y
+  have hAW := isCompl_fixed_averaging_kernel Y ρ hr
+  have hdim := Submodule.finrank_add_eq_of_isCompl hAW
+  change Module.finrank F A + Module.finrank F W = Module.finrank F V at hdim
+  change Module.finrank F A = 3 at ha
+  change Module.finrank F V = 4 at hd
+  have hw : Module.finrank F W = 1 := by omega
+  have hnW : ¬ ∀ g ∈ J, ∀ v ∈ W, ρ g v ∈ W := fun hw =>
+    hn ((projection_preserves_fixed_iff_preserves_moving hG hc Y J hYJ ρ).mpr hw)
+  change ¬ ∀ g ∈ J, ∀ v ∈ A, ρ g v ∈ A at hn
+  push Not at hn
+  obtain ⟨g, hg, v, hv, hgv⟩ := hn
+  let U : Submodule F A := A.comap ((ρ g).toLinearMap.comp A.subtype)
+  let H : Submodule F A := M.comap A.subtype
+  have hUt : U ≠ ⊤ := by
+    intro he
+    have hm : (⟨v, hv⟩ : A) ∈ U := he ▸ Submodule.mem_top
+    exact hgv hm
+  have hU := Submodule.finrank_lt_finrank_of_lt (lt_top_iff_ne_top.mpr hUt)
+  rw [finrank_top, ha] at hU
+  have hWM : W ≤ M := le_invariantSpan σ W
+  have hMne : M ≠ W := by
+    intro he
+    apply hnW
+    intro j hj w hwi
+    exact he ▸ invariantSpan_invariant σ W ⟨j, hj⟩ w (hWM hwi)
+  have hMsplit : M = (M ⊓ A) ⊔ (M ⊓ W) := by
+    have hh := (invariant_submodule_eq_fixed_sup_moving Y ρ hr M
+      (fun j hj => invariantSpan_invariant σ W ⟨j, hYJ hj⟩)).1
+    rwa [subgroup_average_range Y ρ hr] at hh
+  have hH : H ≠ ⊥ := by
+    intro hbot
+    apply hMne
+    have hh := congrArg (fun D : Submodule F A => D.map A.subtype) hbot
+    change (M.comap A.subtype).map A.subtype = _ at hh
+    rw [Submodule.map_comap_eq, Submodule.range_subtype, Submodule.map_bot, inf_comm] at hh
+    simpa [hh, inf_eq_right.mpr hWM] using hMsplit
+  refine ⟨U, H, show Module.finrank F U ≤ 2 by omega, Nat.pos_of_ne_zero (fun hz => hH (Submodule.finrank_eq_zero.mp hz)), ?_⟩
+  intro D hD
+  constructor
+  · intro hnD
+    have hDW : D ⊓ W = ⊥ := by
+      by_contra hn
+      have hh : 0 < Module.finrank F (D ⊓ W : Submodule F V) :=
+        Nat.pos_of_ne_zero (fun hz => hn (Submodule.finrank_eq_zero.mp hz))
+      have he := Submodule.eq_of_le_of_finrank_le (show D ⊓ W ≤ W from inf_le_right) (hw ▸ hh)
+      exact hnD (he.symm.le.trans inf_le_left)
+    have hsplit := (invariant_submodule_eq_fixed_sup_moving Y ρ hr D
+      (fun j hj => hD j (hYJ hj))).1
+    rw [subgroup_average_range Y ρ hr, hDW, sup_bot_eq] at hsplit
+    have hDA : D ≤ A := hsplit.le.trans inf_le_right
+    intro u hu
+    exact hDA (hD g hg u.val hu)
+  · intro hWD
+    exact Submodule.comap_mono (invariantSpan_le σ hWD (fun j => hD j.val j.property))
+
+/-- A rank-at-most-two subspace of a three-dimensional fixed space
+carries at most a field-size multiple of the fixed-plane weight. -/
+theorem sum_hyperplane_weights_of_subspaces_below_plane {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (U : Submodule (ZMod p) V) [Fintype (Submodule (ZMod p) U)]
+    (hU : Module.finrank (ZMod p) U ≤ 2) :
+    (∑ D : Submodule (ZMod p) U, p ^ (3 - Module.finrank (ZMod p) D)) ≤
+      p * (2 * p ^ 2 + p + 1) := by
+  let F := ZMod p
+  let I := Submodule F U
+  by_cases he : Module.finrank F U = 2
+  · have hs := sum_codimension_weights_le_of_finrank_two (V := U) (p := p) he
+    refine le_trans ?_ (Nat.mul_le_mul_left p hs)
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro D _
+    have hd : Module.finrank F (D : I) ≤ 2 := (Submodule.finrank_le D).trans hU
+    rw [← pow_succ']
+    apply Nat.pow_le_pow_right (Fact.out : p.Prime).pos
+    change 3 - Module.finrank F D ≤ 2 - Module.finrank F D + 1
+    omega
+  · have hc := card_submodule_le_two_of_finrank_le_one (V := U) (p := p)
+      (show Module.finrank F U ≤ 1 by change Module.finrank F U ≤ 2 at hU; omega)
+    have hsum : (∑ D : I, p ^ (3 - Module.finrank F D)) ≤ Nat.card I * p ^ 3 := by
+      calc
+        _ ≤ ∑ _ : I, p ^ 3 := Finset.sum_le_sum (fun _ _ =>
+          Nat.pow_le_pow_right (Fact.out : p.Prime).pos (by omega))
+        _ = _ := by simp [Nat.card_eq_fintype_card]
+    refine hsum.trans ((Nat.mul_le_mul_right _ hc).trans ?_)
+    calc
+      2 * p ^ 3 = p * (2 * p ^ 2) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left p (by omega)
+
+/-- Subspaces containing a fixed positive-dimensional subspace carry
+at most the fixed-plane weight in a three-dimensional space. -/
+theorem sum_hyperplane_weights_of_subspaces_above_nonzero {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H : Submodule (ZMod p) V) [Fintype (Set.Ici H)]
+    (hd : Module.finrank (ZMod p) V = 3) (hH : 0 < Module.finrank (ZMod p) H) :
+    (∑ D : Set.Ici H, p ^ (3 - Module.finrank (ZMod p) (D.val : Submodule (ZMod p) V))) ≤
+      2 * p ^ 2 + p + 1 := by
+  let F := ZMod p
+  let Q := V ⧸ H
+  let I := Submodule F Q
+  let : Finite Q := Finite.of_surjective H.mkQ H.mkQ_surjective
+  let : Fintype I := Fintype.ofFinite _
+  let e := H.comapMkQRelIso.toEquiv
+  let w (D : Set.Ici H) := p ^ (3 - Module.finrank F (D.val : Submodule F V))
+  have he (D : I) : w (e D) = p ^ (Module.finrank F Q - Module.finrank F D) := by
+    let D' := (e D).val
+    have hh := D'.finrank_quotient_add_finrank
+    change Module.finrank F (V ⧸ D') + Module.finrank F D' = Module.finrank F V at hh
+    change Module.finrank F V = 3 at hd
+    rw [hd] at hh
+    have hcard := (Submodule.quotientQuotientEquivQuotient H D' (e D).property).finrank_eq
+    change Module.finrank F (Q ⧸ D'.map H.mkQ) = Module.finrank F (V ⧸ D') at hcard
+    have hm : D'.map H.mkQ = D := H.comapMkQRelIso.symm_apply_apply D
+    rw [hm] at hcard
+    have hD := D.finrank_quotient_add_finrank
+    change Module.finrank F (Q ⧸ D) + Module.finrank F D = Module.finrank F Q at hD
+    change p ^ (3 - Module.finrank F D') = p ^ (Module.finrank F Q - Module.finrank F D)
+    congr 1
+    omega
+  change (∑ D : Set.Ici H, w D) ≤ _
+  rw [← Equiv.sum_comp e w, Finset.sum_congr rfl (fun D _ => he D)]
+  have hh := H.finrank_quotient_add_finrank
+  change Module.finrank F Q + Module.finrank F H = Module.finrank F V at hh
+  change Module.finrank F V = 3 at hd
+  change 0 < Module.finrank F H at hH
+  by_cases hq : Module.finrank F Q = 2
+  · rw [hq]
+    exact sum_codimension_weights_le_of_finrank_two (V := Q) (p := p) hq
+  · have hc := card_submodule_le_two_of_finrank_le_one (V := Q) (p := p)
+      (show Module.finrank F Q ≤ 1 by omega)
+    calc
+      _ ≤ ∑ _ : I, p ^ 1 := Finset.sum_le_sum (fun _ _ =>
+        Nat.pow_le_pow_right (Fact.out : p.Prime).pos (by omega))
+      _ = Nat.card I * p := by simp [Nat.card_eq_fintype_card]
+      _ ≤ 2 * p := Nat.mul_le_mul_right _ hc
+      _ ≤ _ := by nlinarith [(Fact.out : p.Prime).two_le]
+
 end LeftToSolve.MO242299
