@@ -256,14 +256,14 @@ theorem card_fixed_submodules_mul_irreducible_weight_le
     [Module (ZMod p) A] [Module (ZMod p) W] [Module (ZMod p) V]
     (hd : Module.finrank (ZMod p) A + Module.finrank (ZMod p) W ≤ Module.finrank (ZMod p) V)
     (hm : 2 ≤ Module.finrank (ZMod p) W)
-    (hsize : 4 ≤ Module.finrank (ZMod p) W ∨ 9 ≤ Module.finrank (ZMod p) V) :
+    (hsize : 4 ≤ Module.finrank (ZMod p) W ∨ 5 ≤ Module.finrank (ZMod p) V) :
     Nat.card (Submodule (ZMod p) A) * (p ^ Module.finrank (ZMod p) W + 1) ≤
       Nat.card (Submodule (ZMod p) V) := by
   let F := ZMod p
   let m := Module.finrank F W
   change Module.finrank F A + m ≤ Module.finrank F V at hd
   change 2 ≤ m at hm
-  change 4 ≤ m ∨ 9 ≤ Module.finrank F V at hsize
+  change 4 ≤ m ∨ 5 ≤ Module.finrank F V at hsize
   by_cases hm₄ : 4 ≤ m
   · have hs := prime_pow_finrank_add_one_le_card_submodules (V := W) (p := p) hm₄
     let j (z : Submodule F A × Submodule F W) : Submodule F (A × W) := z.1.prod z.2
@@ -282,7 +282,7 @@ theorem card_fixed_submodules_mul_irreducible_weight_le
       rwa [Module.finrank_prod]
     exact (Nat.mul_le_mul_left _ hs).trans ((Nat.card_prod _ _).symm.trans_le
       ((Nat.card_le_card_of_injective j hj).trans (card_submodule_le_of_finrank_le hg)))
-  · have hd₉ := hsize.resolve_left hm₄
+  · have hd₅ := hsize.resolve_left hm₄
     by_cases ha : 2 ≤ Module.finrank F A
     · rcases (show m = 2 ∨ m = 3 by omega) with he | he
       · have hk : Module.finrank F ((A × F) × F) ≤ Module.finrank F V := by
@@ -300,9 +300,8 @@ theorem card_fixed_submodules_mul_irreducible_weight_le
         exact (card_submodule_mul_pow_three_add_one_le_prod_three ha).trans
           (card_submodule_le_of_finrank_le hk)
     · have hsmall := card_submodule_le_two_of_finrank_le_one (p := p) (V := A) (show Module.finrank F A ≤ 1 by omega)
-      have hg := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 1)
-        (show 1 ≤ Module.finrank F V by omega)
-      rw [one_mul] at hg
+      have hg := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 2)
+        (show 2 ≤ Module.finrank F V by omega)
       have hp := (Fact.out : p.Prime).two_le
       have hp₀ := (Fact.out : p.Prime).pos
       calc
@@ -310,7 +309,7 @@ theorem card_fixed_submodules_mul_irreducible_weight_le
         _ ≤ 4 * p ^ m := by have := Nat.one_le_pow m p hp₀; omega
         _ ≤ p ^ 2 * p ^ m := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp 2)
         _ = p ^ (2 + m) := (pow_add p 2 m).symm
-        _ ≤ p ^ (Module.finrank F V - 1) := Nat.pow_le_pow_right hp₀ (by omega)
+        _ ≤ p ^ (2 * (Module.finrank F V - 2)) := Nat.pow_le_pow_right hp₀ (by omega)
         _ ≤ _ := hg.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
 
 set_option maxHeartbeats 1500000 in
@@ -326,7 +325,7 @@ theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
       (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker)
     (hsize : 4 ≤ Module.finrank (ZMod p)
       (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker ∨
-      9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+      5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hirr :
       let M := invariantSpan (ρ.comp J.subtype) L
       let τ := saturatedProjectionAction ρ L J
@@ -401,14 +400,14 @@ theorem split_coprime_projection_fiber_le_of_irreducible_moving_space
     (card_fixed_submodules_mul_irreducible_weight_le hdim hm hsize))
 
 /-- A saturated moving space of rank at most three fits the central model
-when the coefficient quotient has dimension at least nine. -/
+when the coefficient quotient has dimension at least five. -/
 theorem split_coprime_projection_fiber_le_of_small_moving_space
     {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
     (Y J : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L)
-    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hsmall :
       let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
       Module.finrank (ZMod p)
@@ -465,7 +464,7 @@ theorem split_coprime_comparison_of_small_moving_spaces
     (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
     (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L)
-    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hsmall : ∀ J : Subgroup G, Y ≤ J →
       let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
       Module.finrank (ZMod p)
@@ -501,7 +500,7 @@ theorem split_coprime_two_prime_power_comparison_of_small_moving_spaces
     (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q ^ a) (hj : Z.index = r ^ b)
     (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ X.prod Z, ∀ v ∈ L, ρ g v ∈ L)
-    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hsmall : ∀ J : Subgroup (U × T), X.prod Z ≤ J →
       let _ : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
       Module.finrank (ZMod p)
@@ -531,7 +530,7 @@ theorem coprime_restricted_comparison_of_small_moving_spaces
     (he : Nat.card {J : Subgroup P // (B.map S.rightHom).subgroupOf P ≤ J} ≤ Nat.card (Subgroup T))
     (hd :
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
-      9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+      5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hsmall :
       let Y := (B.map S.rightHom).subgroupOf P
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup

@@ -133,40 +133,119 @@ theorem card_fixed_submodules_mul_le_of_graph_bound
   exact hmul.trans (hcount.trans (sum_fixed_projection_graph_counts_le_card_submodules hd))
 
 private def middleRankWeight (p n : ℕ) : ℕ :=
-  if n = 4 then 2 * p ^ 4 + p ^ 2 + 1 else if n = 5 then 4 * p ^ 6 else 3 * p ^ 9
+  if n = 4 then 2 * p ^ 4 + p ^ 2 + 1 else if n = 5 then p ^ 5 + p ^ 3 + p ^ 2 + 1
+  else p ^ 8 + 6 * p ^ 6 + p ^ 4 + 1
 
 private def middleRankTerm (p n j : ℕ) : ℕ :=
   if j = 0 then p ^ n else
   if j = n then 1 else
   if j = 1 ∨ j + 1 = n then 0 else
-  if n = 4 then (p ^ 2 + 1) * p ^ 2 else
-    (2 ^ (j / 2) * p ^ ((n - j) * (j / 2))) * p ^ (n - j)
+  if n = 5 then p ^ (n - j) else
+  if j = 2 then (if n = 4 then p ^ 2 + 1 else p ^ 4 + p ^ 2 + 1) * p ^ (n - j)
+  else if j = 4 then (2 * p ^ 4) * p ^ 2
+  else (2 ^ (j / 2) * p ^ ((n - j) * (j / 2))) * p ^ (n - j)
 
-private theorem sum_middleRankTerm_le {p n : ℕ} (hp : 2 ≤ p) (h₄ : 4 ≤ n) (h₆ : n ≤ 6) :
+private theorem sum_middleRankTerm_le {p n : ℕ} (h₄ : 4 ≤ n) (h₆ : n ≤ 6) :
     (∑ j : Fin (n + 1), middleRankTerm p n j.val) ≤ middleRankWeight p n := by
-  have hp₀ : 0 < p := by omega
-  have h₄₆ : 4 * p ^ 4 ≤ p ^ 6 := by
-    rw [show 6 = 2 + 4 by decide, pow_add]
-    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp 2)
-  have h₅₆ : p ^ 5 ≤ p ^ 6 := Nat.pow_le_pow_right hp₀ (by decide)
-  have h₈₉ : 2 * p ^ 8 ≤ p ^ 9 := by
-    rw [show 9 = 1 + 8 by decide, pow_add, pow_one]
-    exact Nat.mul_le_mul_right _ hp
-  have h₆₉ : 8 * p ^ 6 ≤ p ^ 9 := by
-    rw [show 9 = 3 + 6 by decide, pow_add]
-    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp 3)
-  have h₆₁ : 1 ≤ p ^ 6 := Nat.one_le_pow _ _ hp₀
-  have h₉₁ : 1 ≤ p ^ 9 := Nat.one_le_pow _ _ hp₀
-  have h₄₄ : p ^ 4 = p ^ 2 * p ^ 2 := by rw [show 4 = 2 + 2 by decide, pow_add]
-  have h₂₄ : p ^ 2 * p ^ 4 = p ^ 6 := by rw [← pow_add]
-  have h₄₈ : p ^ 4 * p ^ 4 = p ^ 8 := by rw [← pow_add]
-  have h₃₆ : p ^ 3 * p ^ 3 = p ^ 6 := by rw [← pow_add]
-  interval_cases n <;> norm_num [Fin.sum_univ_succ, middleRankTerm, middleRankWeight]
-  · rw [h₄₄]
-    ring_nf
-    exact Nat.le_refl _
-  · nlinarith only [h₄₆, h₅₆, h₆₁, h₂₄, h₃₆]
-  · nlinarith only [h₈₉, h₆₉, h₉₁, h₄₈, h₃₆]
+  interval_cases n <;> norm_num [Fin.sum_univ_succ, middleRankTerm, middleRankWeight] <;> ring_nf <;> exact Nat.le_refl _
+
+private theorem card_invariant_rank_five_middle_le_one {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Fintype (⊤ : Subgroup G)]
+    (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
+    (ρ : G →* V ≃ₗ[ZMod p] V) {j : ℕ} (_hj : j = 2 ∨ j = 3)
+    (hw : Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker = 5) :
+    let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+    Nat.card {D : Submodule (ZMod p) V //
+      D ≤ W ∧ Module.finrank (ZMod p) D = j ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D} ≤ 1 := by
+  let F := ZMod p
+  let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  let J := {D : Submodule F V // D ≤ W ∧ Module.finrank F D = j ∧ ∀ g, ∀ v ∈ D, ρ g v ∈ D}
+  change Nat.card J ≤ 1
+  have hw' : Module.finrank F W = 5 := hw
+  have hWinv (g : G) (v : V) (hv : v ∈ W) : ρ g v ∈ W := by
+    change subgroup_average (⊤ : Subgroup G) ρ (ρ g v) = 0
+    rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup G) ρ v = 0 from hv, map_zero]
+  have hbot : ∀ g, ∀ v ∈ (⊥ : Submodule F V), ρ g v ∈ (⊥ : Submodule F V) :=
+    fun g v hv => by simpa only [Submodule.mem_bot, map_zero] using congrArg (ρ g) hv
+  have he (D E : J) : D = E := by
+    by_contra hne
+    let A := D.val ⊓ E.val
+    let B := D.val ⊔ E.val
+    have hA (g : G) (v : V) (hv : v ∈ A) : ρ g v ∈ A :=
+      ⟨D.property.2.2 g v hv.1, E.property.2.2 g v hv.2⟩
+    have hB (g : G) (v : V) (hv : v ∈ B) : ρ g v ∈ B := by
+      obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
+      rw [map_add]
+      exact Submodule.mem_sup.mpr ⟨_, D.property.2.2 g u hu, _, E.property.2.2 g w hw, rfl⟩
+    have hBW : B ≤ W := sup_le D.property.1 E.property.1
+    have hlt : Module.finrank F A < j := by
+      apply lt_of_le_of_ne ((Submodule.finrank_mono (inf_le_left : A ≤ D.val)).trans_eq D.property.2.1)
+      intro he
+      have ha := Submodule.eq_of_le_of_finrank_le (inf_le_left : A ≤ D.val)
+        (D.property.2.1.trans he.symm).le
+      have hb := Submodule.eq_of_le_of_finrank_le (inf_le_right : A ≤ E.val)
+        (E.property.2.1.trans he.symm).le
+      exact hne (Subtype.ext (ha.symm.trans hb))
+    have hg₁ := finrank_invariant_moving_section_ne_one hc hu ρ A D.val inf_le_left
+      D.property.1 hA D.property.2.2
+    have hg₂ := finrank_invariant_moving_section_ne_one hc hu ρ ⊥ A bot_le
+      (inf_le_left.trans D.property.1) hbot hA
+    have hg₃ := finrank_invariant_moving_section_ne_one hc hu ρ B W hBW le_rfl hB hWinv
+    rw [D.property.2.1] at hg₁
+    rw [finrank_bot, Nat.sub_zero] at hg₂
+    change j - Module.finrank F A ≠ 1 at hg₁
+    change Module.finrank F A ≠ 1 at hg₂
+    change Module.finrank F W - Module.finrank F B ≠ 1 at hg₃
+    rw [hw'] at hg₃
+    have heq := Submodule.finrank_sup_add_finrank_inf_eq D.val E.val
+    change Module.finrank F B + Module.finrank F A = _ at heq
+    rw [D.property.2.1, E.property.2.1] at heq
+    have hle := (Submodule.finrank_mono hBW).trans_eq hw'
+    omega
+  simpa using Nat.card_le_card_of_injective (fun _ : J => ()) (fun D E _ => he D E)
+
+private theorem rank_two_count_le {p c n : ℕ} (hp : 2 ≤ p) (hn : n = 4 ∨ n = 6)
+    (h : c * (p ^ 2 - 1) ≤ p ^ n) :
+    c ≤ if n = 4 then p ^ 2 + 1 else p ^ 4 + p ^ 2 + 1 := by
+  have hfour : 4 ≤ p ^ 2 := Nat.pow_le_pow_left hp 2
+  let a := if n = 4 then p ^ 2 + 1 else p ^ 4 + p ^ 2 + 1
+  change c ≤ a
+  have he : (a + 1) * p ^ 2 = p ^ n + (a + p ^ 2 - 1) := by
+    have h₁ : p ^ 4 = p ^ 2 * p ^ 2 := by rw [show 4 = 2 + 2 by decide, pow_add]
+    have h₂ : p ^ 6 = p ^ 4 * p ^ 2 := by rw [show 6 = 4 + 2 by decide, pow_add]
+    rcases hn with rfl | rfl <;> dsimp [a]
+    · rw [show p ^ 2 + 1 + p ^ 2 - 1 = p ^ 2 + p ^ 2 by omega, h₁]
+      ring
+    · rw [show p ^ 4 + p ^ 2 + 1 + p ^ 2 - 1 = p ^ 4 + p ^ 2 + p ^ 2 by omega, h₂, h₁]
+      ring
+  have he' : (a + 1) * (p ^ 2 - 1) + (a + 1) = (a + 1) * p ^ 2 := by
+    rw [← Nat.mul_add_one, Nat.sub_add_cancel (by omega : 1 ≤ p ^ 2)]
+  by_contra! hbad
+  have hle : (a + 1) * (p ^ 2 - 1) ≤ p ^ n :=
+    (Nat.mul_le_mul_right (p ^ 2 - 1) (show a + 1 ≤ c from hbad)).trans h
+  omega
+
+private theorem rank_four_count_le {p c : ℕ} (hp : 2 ≤ p)
+    (h : c * (p ^ 4 - p ^ 2) ^ 2 ≤ p ^ 12) : c ≤ 2 * p ^ 4 := by
+  let x := p ^ 2
+  let y := p ^ 4 - p ^ 2
+  have hx : 4 ≤ x := Nat.pow_le_pow_left hp 2
+  have hx₂ : p ^ 4 = x ^ 2 := by rw [← pow_mul]
+  have hxy : 3 * p ^ 4 ≤ 4 * y := by
+    have hmul := Nat.mul_le_mul_right x hx
+    rw [← pow_two, ← hx₂] at hmul
+    change 3 * p ^ 4 ≤ 4 * (p ^ 4 - x)
+    omega
+  have hs := Nat.pow_le_pow_left hxy 2
+  rw [mul_pow, mul_pow, ← pow_mul] at hs
+  have hy : p ^ 8 ≤ 2 * y ^ 2 := by
+    change 9 * p ^ 8 ≤ 16 * y ^ 2 at hs
+    omega
+  have hmul := (Nat.mul_le_mul_left c hy).trans_eq (by ac_rfl : c * (2 * y ^ 2) = 2 * (c * y ^ 2))
+  have hprod := hmul.trans (Nat.mul_le_mul_left 2 h)
+  apply Nat.le_of_mul_le_mul_right _ (pow_pos (by omega : 0 < p) 8)
+  rwa [mul_assoc, ← pow_add]
 
 open Classical in
 set_option maxHeartbeats 1500000 in
@@ -241,33 +320,76 @@ private theorem sum_middle_moving_weights_le {G V : Type*}
           exact hh (by rw [hw, D.property.2.1]; omega)⟩
       rw [Finite.card_eq_zero_iff.mpr he, zero_mul, if_pos hgap]
     rw [if_neg hgap]
-    by_cases h : n = 4
-    · have hj₂ : j = 2 := by omega
+    by_cases h₅ : n = 5
+    · rw [if_pos h₅]
+      have hcard : Nat.card (J j) ≤ 1 :=
+        card_invariant_rank_five_middle_le_one hc hu ρ (by omega) (hw.trans h₅)
+      simpa only [one_mul] using Nat.mul_le_mul_right (p ^ (n - j)) hcard
+    rw [if_neg h₅]
+    have hn : n = 4 ∨ n = 6 := by omega
+    by_cases hj₂ : j = 2
+    · rw [if_pos hj₂]
       have hh := card_invariant_moving_rank_tuple_bound hc hu ρ (j := j) hw
       change Nat.card (J j) * (p ^ j - p ^ (j - 2)) ^ (j / 2) ≤ p ^ (n * (j / 2)) at hh
-      rw [hj₂, h] at hh
+      rw [hj₂] at hh
       norm_num at hh
-      have hpos : 0 < p ^ 2 - 1 := by have := Nat.pow_le_pow_left hp 2; omega
-      have hsq : (p ^ 2 + 2) * (p ^ 2 - 1) > p ^ 4 := by
-        have hfour : 4 ≤ p ^ 2 := Nat.pow_le_pow_left hp 2
-        have hcalc : (p ^ 2 + 2) * (p ^ 2 - 1) + (p ^ 2 + 2) = p ^ 4 + 2 * p ^ 2 := by
-          calc
-            _ = (p ^ 2 + 2) * ((p ^ 2 - 1) + 1) := by rw [Nat.mul_add, mul_one]
-            _ = (p ^ 2 + 2) * p ^ 2 := by rw [Nat.sub_add_cancel (by omega : 1 ≤ p ^ 2)]
-            _ = _ := by ring
-        omega
-      have hcard : Nat.card (J j) ≤ p ^ 2 + 1 := by
-        by_contra! hbad
-        have hh' := Nat.mul_le_mul_right (p ^ 2 - 1) (show p ^ 2 + 2 ≤ Nat.card (J j) by omega)
-        rw [hj₂] at hh'
-        exact (not_le_of_gt hsq) (hh'.trans hh)
-      rw [if_pos h, show n - j = 2 by omega]
-      exact Nat.mul_le_mul_right _ hcard
-    · rw [if_neg h]
-      exact Nat.mul_le_mul_right _ (card_invariant_moving_rank_le_two_pow_mul hc hu ρ hj hw)
+      rw [hj₂]
+      exact Nat.mul_le_mul_right _ (rank_two_count_le hp hn hh)
+    rw [if_neg hj₂]
+    by_cases hj₄ : j = 4
+    · rw [if_pos hj₄]
+      have hn₆ : n = 6 := by omega
+      have hh := card_invariant_moving_rank_tuple_bound hc hu ρ (j := j) hw
+      change Nat.card (J j) * (p ^ j - p ^ (j - 2)) ^ (j / 2) ≤ p ^ (n * (j / 2)) at hh
+      rw [hj₄, hn₆] at hh
+      norm_num at hh
+      rw [show n - j = 2 by omega, hj₄]
+      exact Nat.mul_le_mul_right _ (rank_four_count_le hp hh)
+    rw [if_neg hj₄]
+    exact Nat.mul_le_mul_right _ (card_invariant_moving_rank_le_two_pow_mul hc hu ρ hj hw)
   change (∑ D : I, _) ≤ _
   rw [hsum]
-  exact (Finset.sum_le_sum (fun i _ => hterm i)).trans (sum_middleRankTerm_le hp h₄ h₆)
+  exact (Finset.sum_le_sum (fun i _ => hterm i)).trans (sum_middleRankTerm_le h₄ h₆)
+
+private theorem middleRankWeight_four_le {p : ℕ} (hp : 2 ≤ p) :
+    middleRankWeight p 4 ≤ p ^ 6 := by
+  have hp₀ : 0 < p := by omega
+  have h₂₄ : p ^ 2 ≤ p ^ 4 := Nat.pow_le_pow_right hp₀ (by decide)
+  have h₁₄ : 1 ≤ p ^ 4 := Nat.one_le_pow _ _ hp₀
+  calc
+    _ ≤ 4 * p ^ 4 := by
+      change 2 * p ^ 4 + p ^ 2 + 1 ≤ _
+      omega
+    _ ≤ p ^ 6 := by
+      rw [show 6 = 2 + 4 by decide, pow_add]
+      exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp 2)
+
+private theorem middleRankWeight_five_le {p : ℕ} (hp : 2 ≤ p) :
+    middleRankWeight p 5 ≤ p ^ 6 := by
+  have hp₀ : 0 < p := by omega
+  have h₂₃ : p ^ 2 ≤ p ^ 3 := Nat.pow_le_pow_right hp₀ (by decide)
+  have h₁₃ : 1 ≤ p ^ 3 := Nat.one_le_pow _ _ hp₀
+  have h₃₅ : 3 * p ^ 3 ≤ p ^ 5 := by
+    rw [show 5 = 2 + 3 by decide, pow_add]
+    exact Nat.mul_le_mul_right _ ((by decide : 3 ≤ 2 ^ 2).trans (Nat.pow_le_pow_left hp 2))
+  calc
+    _ ≤ 2 * p ^ 5 := by
+      change p ^ 5 + p ^ 3 + p ^ 2 + 1 ≤ _
+      omega
+    _ ≤ p ^ 6 := by
+      rw [show 6 = 1 + 5 by decide, pow_add, pow_one]
+      exact Nat.mul_le_mul_right _ hp
+
+private theorem middleRankWeight_six_le {p : ℕ} (hp : 2 ≤ p) :
+    middleRankWeight p 6 ≤ p ^ 8 + p ^ 9 := by
+  have hp₀ : 0 < p := by omega
+  have h₄₆ : p ^ 4 ≤ p ^ 6 := Nat.pow_le_pow_right hp₀ (by decide)
+  have h₁₆ : 1 ≤ p ^ 6 := Nat.one_le_pow _ _ hp₀
+  have h₆₉ : 8 * p ^ 6 ≤ p ^ 9 := by
+    rw [show 9 = 3 + 6 by decide, pow_add]
+    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hp 3)
+  change p ^ 8 + 6 * p ^ 6 + p ^ 4 + 1 ≤ p ^ 8 + p ^ 9
+  omega
 
 private theorem middleRankWeight_le_graphs {p n : ℕ} (hp : 2 ≤ p) (h₄ : 4 ≤ n) (h₆ : n ≤ 6) :
     2 * middleRankWeight p n ≤ p ^ ((n / 2) * (n - n / 2)) +
@@ -282,42 +404,61 @@ private theorem middleRankWeight_le_graphs {p n : ℕ} (hp : 2 ≤ p) (h₄ : 4 
     have h₁ := Nat.mul_le_mul_right (x ^ 2) hx
     have h₂ := Nat.mul_le_mul_right x hx
     nlinarith only [hx, h₁, h₂]
-  · norm_num [middleRankWeight]
-    have h := Nat.mul_le_mul_right (p ^ 6) (Nat.pow_le_pow_left hp 3)
-    rw [← pow_add] at h
-    simpa [← Nat.mul_assoc] using h.trans (Nat.le_add_left (p ^ 9) (p ^ 6))
-  · norm_num [middleRankWeight]
-    have h := Nat.mul_le_mul_right (p ^ 9) (Nat.pow_le_pow_left hp 3)
-    rw [← pow_add] at h
-    have hl := Nat.mul_le_mul_right (p ^ 9) (show 6 ≤ 2 ^ 3 by decide)
-    simpa [← Nat.mul_assoc] using (hl.trans h).trans (Nat.le_add_left (p ^ 12) (p ^ 9))
+  · change 2 * middleRankWeight p 5 ≤ p ^ 6 + p ^ 9
+    have h : p ^ 6 ≤ p ^ 9 := Nat.pow_le_pow_right (by omega) (by decide)
+    exact (Nat.mul_le_mul_left 2 (middleRankWeight_five_le hp)).trans
+      (by rw [two_mul]; exact Nat.add_le_add_left h _)
+  · change 2 * middleRankWeight p 6 ≤ p ^ 9 + p ^ 12
+    have h : p ^ 8 ≤ p ^ 9 := Nat.pow_le_pow_right (by omega) (by decide)
+    have h' : 4 * p ^ 9 ≤ p ^ 12 := by
+      rw [show 12 = 3 + 9 by decide, pow_add]
+      exact Nat.mul_le_mul_right _ ((by decide : 4 ≤ 2 ^ 3).trans (Nat.pow_le_pow_left hp 3))
+    calc
+      _ ≤ 2 * (p ^ 8 + p ^ 9) := Nat.mul_le_mul_left _ (middleRankWeight_six_le hp)
+      _ ≤ 2 * (p ^ 9 + p ^ 9) := Nat.mul_le_mul_left _ (Nat.add_le_add_right h _)
+      _ = 4 * p ^ 9 := by ring
+      _ ≤ _ := h'.trans (Nat.le_add_left _ _)
 
 private theorem card_fixed_submodules_mul_middleRankWeight_le
     {A V : Type*} [AddCommGroup A] [Finite A] [AddCommGroup V] [Finite V]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) A] [Module (ZMod p) V] {n : ℕ}
-    (h₄ : 4 ≤ n) (h₆ : n ≤ 6) (h₉ : 9 ≤ Module.finrank (ZMod p) V)
+    (h₄ : 4 ≤ n) (h₆ : n ≤ 6) (h₅ : 5 ≤ Module.finrank (ZMod p) V)
     (hd : Module.finrank (ZMod p) A + n ≤ Module.finrank (ZMod p) V) :
     Nat.card (Submodule (ZMod p) A) * middleRankWeight p n ≤ Nat.card (Submodule (ZMod p) V) := by
+  let F := ZMod p
   have hp := (Fact.out : p.Prime).two_le
   have hp₀ := (Fact.out : p.Prime).pos
   have hgraph := middleRankWeight_le_graphs hp h₄ h₆
-  by_cases hA : 0 < Module.finrank (ZMod p) A
+  by_cases hA : 0 < Module.finrank F A
   · exact card_fixed_submodules_mul_le_of_graph_bound (k := n / 2) (l := n - n / 2)
       hA (by omega) hgraph
-  · have hcard := card_submodule_le_two_of_finrank_le_one (p := p) (V := A) (by omega)
-    have hpow (d : ℕ) (h : d ≤ 12) : p ^ d ≤ p ^ 12 := Nat.pow_le_pow_right hp₀ h
-    have h₁ : (n / 2) * (n - n / 2) ≤ 12 := by interval_cases n <;> decide
-    have h₂ : (1 + n / 2) * (n - n / 2) ≤ 12 := by interval_cases n <;> decide
-    have hg := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 4) (by omega)
+  have hcard : Nat.card (Submodule F A) ≤ 1 := by
+    have he (U : Submodule F A) : U = ⊥ := Submodule.finrank_eq_zero.mp
+      (Nat.eq_zero_of_le_zero ((Submodule.finrank_le U).trans (by omega)))
+    simpa using Nat.card_le_card_of_injective (fun _ : Submodule F A => ()) (fun U T _ =>
+      (he U).trans (he T).symm)
+  refine (Nat.mul_le_mul_right _ hcard).trans ?_
+  rw [one_mul]
+  by_cases hn : n ≤ 5
+  · have hsmall : middleRankWeight p n ≤ p ^ 6 := by
+      interval_cases n
+      · exact middleRankWeight_four_le hp
+      · exact middleRankWeight_five_le hp
+    have hg := prime_pow_mul_le_card_submodules_finrank (V := V) (p := p) (k := 2) (by omega)
+    exact hsmall.trans ((Nat.pow_le_pow_right hp₀ (by omega)).trans
+      (hg.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)))
+  · have hn₆ : n = 6 := by omega
+    have hdim : 6 ≤ Module.finrank F V := by
+      change Module.finrank F A + n ≤ Module.finrank F V at hd
+      omega
+    rw [hn₆]
+    have hg := two_graph_ranks_add_two_le_card_submodules (V := V) (p := p) (k := 2) (l := 3)
+      (by decide) (by decide) (by omega)
     calc
-      _ ≤ 2 * middleRankWeight p n := Nat.mul_le_mul_right _ hcard
-      _ ≤ p ^ 12 + p ^ 12 := hgraph.trans (Nat.add_le_add (hpow _ h₁) (hpow _ h₂))
-      _ = 2 * p ^ 12 := (two_mul _).symm
-      _ ≤ p ^ 13 := by
-        rw [show 13 = 1 + 12 by decide, pow_add, pow_one]
-        exact Nat.mul_le_mul_right _ hp
-      _ ≤ p ^ (4 * (Module.finrank (ZMod p) V - 4)) := Nat.pow_le_pow_right hp₀ (by omega)
-      _ ≤ _ := hg.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+      _ ≤ p ^ 8 + p ^ 9 := middleRankWeight_six_le hp
+      _ ≤ p ^ (2 * (Module.finrank F V - 2)) + p ^ (3 * (Module.finrank F V - 3)) :=
+        Nat.add_le_add (Nat.pow_le_pow_right hp₀ (by omega)) (Nat.pow_le_pow_right hp₀ (by omega))
+      _ ≤ _ := (Nat.le_add_right _ _).trans hg
 
 set_option maxHeartbeats 1500000 in
 /-- Saturated moving spaces of ranks four through six fit in the central coefficient model. -/
@@ -327,7 +468,7 @@ theorem split_coprime_projection_fiber_le_of_middle_moving_rank
     (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G) (hu : (Nat.card J).Coprime (p - 1))
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
-    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hrank :
       let n := Module.finrank (ZMod p)
         (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker
@@ -384,14 +525,14 @@ theorem split_coprime_projection_fiber_le_of_middle_moving_rank
     (sum_middle_moving_weights_le hcJ hu τ hrank.1 hrank.2 rfl)).trans
     (card_fixed_submodules_mul_middleRankWeight_le hrank.1 hrank.2 hd hdim))
 
-/-- The central comparison holds for all saturated moving ranks when the coefficient quotient has dimension at least nine. -/
-theorem split_coprime_comparison_of_relative_dimension_ge_nine
+/-- The central comparison holds for all saturated moving ranks when the coefficient quotient has dimension at least five. -/
+theorem split_coprime_comparison_of_relative_dimension_ge_five
     {G V T : Type*} [Group G] [Finite G] [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (hc : p.Coprime (Nat.card G)) (hu : (Nat.card G).Coprime (p - 1))
     (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L)
-    (hd : 9 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
     (hi : Y.index = Nat.card T)
     (he : Nat.card {J : Subgroup G // Y ≤ J} ≤ Nat.card (Subgroup T)) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
@@ -425,7 +566,7 @@ theorem split_coprime_comparison_of_relative_dimension_ge_nine
     (show 4 ≤ d ∧ d ≤ 6 by omega)
 
 /-- Transfer the fiber comparisons through a coprime transitive restriction. -/
-theorem coprime_restricted_comparison_of_relative_dimension_ge_nine
+theorem coprime_restricted_comparison_of_relative_dimension_ge_five
     {G E V T : Type*} [Group G] [Finite G] [Group E] [Finite E] [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
     (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
@@ -435,7 +576,7 @@ theorem coprime_restricted_comparison_of_relative_dimension_ge_nine
     (he : Nat.card {J : Subgroup P // (B.map S.rightHom).subgroupOf P ≤ J} ≤ Nat.card (Subgroup T))
     (hd :
       let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
-      9 ≤ Module.finrank (ZMod p) (V ⧸ L)) :
+      5 ≤ Module.finrank (ZMod p) (V ⧸ L)) :
     let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
     let D := Multiplicative (V ⧸ L) × T
     Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
@@ -445,7 +586,7 @@ theorem coprime_restricted_comparison_of_relative_dimension_ge_nine
   let A := Multiplicative V ⋊[linearActionMulAut ρ] P
   let : Finite A := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   obtain ⟨hL, hidx, f, _⟩ := coprime_restricted_linear_interval S B P hc ht
-  obtain ⟨hcard, hcount⟩ := split_coprime_comparison_of_relative_dimension_ge_nine hc hu Y ρ L hL hd hi he
+  obtain ⟨hcard, hcount⟩ := split_coprime_comparison_of_relative_dimension_ge_five hc hu Y ρ L hL hd hi he
   exact ⟨hcard.trans hidx, (Finite.card_le_of_embedding f).trans hcount⟩
 
 end LeftToSolve.MO242299
