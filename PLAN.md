@@ -138,6 +138,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Upstream `22a1395363` still has the original statement blob `2b71df56b7` and no proof. The exact original statement has a kernel-checked true specialization at smaller localization universes, making the correction necessary for a disproof. Recheck the exact disproof after the corrected statement lands. |
 | `Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4` | [Checked proof](proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4.lean) | Parent blob `756229e1f1` at `d5770c096c` | Owner: ddanila filing checkout. Stock checker accepted `698246b01831dd948ea97a987bcd96710d1c5d9e` in 53 seconds with the three permitted axioms. The 23:15 UTC exact receipt lookup was clear. The title and changed-file GraphQL search returned HTTP 502 (request `9FD2:24DDF:2787E2C:395C335:6B173E13`). Check current upstream and competition before sending. Next check at 2026-12-07 23:22 UTC. Next check via GitHub. |
 
+| `Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R1.H3.R3.H4` | [Checked proof](proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R1.H3.R3.H4.lean) | Parent blob `4869e0fb82` at `d5770c096c` | Owner: ddanila filing checkout. Stock checker accepted `555b16843561dd973c69549877518e21839ad114` in 40 seconds with the three permitted axioms. The 23:15 UTC exact receipt lookup was clear. Competition remains unverified after the GraphQL search returned HTTP 502 (request `9FD2:24DDF:2787E2C:395C335:6B173E13`). Check current upstream and competition before sending. Next check at 2026-12-07 23:22 UTC. Next check via GitHub. |
 
 For a deferred filing, record the exact path and checked blob, the owner, the dependency or attempt, and the last verified result. For an unavailable HTTP check, include the endpoint, status and request ID when available. End the row with `Next check at YYYY-MM-DD HH:MM UTC`. Use the later of the dependency's next check and the tool's retry deadline, rounding up to the next minute when needed. Run `python3 scripts/status.py --local-only` to find the next runnable task.
 
@@ -145,7 +146,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the next Erdős 101 proof adaptation.
 
-- Offline action: Inspect the source proof for Erdős 101 R3 item 817394 at blob `b3f677081aafec8442f7cd0cd8b769195784611a`. Its target adds only a coordinate-separation hypothesis. Check whether the solution can be adapted by ignoring that extra hypothesis.
+- Offline action: For Erdős 101 R3 item 817435, prove the missing cardinality bound by choosing a defining pair in the product of the first two point sets for each line. Equal pairs give equal lines, so choice yields an injection. Locate the exact source proof and its corresponding target import before adapting it.
 - Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES.md`
 - Offline tools: `python3`
 
