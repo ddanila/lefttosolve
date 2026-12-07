@@ -303,6 +303,14 @@ Item 807852 had no exact receipt and no title or body search hits, but its sourc
 
 The next-page Erdős 1052 items 863030, 860715 and 861765 also had exact proof paths in open PR file lists. [#108592](https://github.com/lefttosolve2/open-math-agents/pull/108592) · [#222204](https://github.com/lefttosolve2/open-math-agents/pull/222204) · [#167862](https://github.com/lefttosolve2/open-math-agents/pull/167862)
 
+## Later wiki pages screened at 16:34 UTC on 7 December
+
+The A085061 injectivity leaf was listed without a pending receipt or an exact leaf PR. Its root already has a Lean disproof at blob `334784bbd0` on upstream `f3ef25234d`, using the collision `a(24)=a(28)=594`. The reuse source concerns a different sequence. Do not file the leaf of the disproved conjunction. [A085061](https://oeis.org/A085061)
+
+The A338059 injectivity leaf has an exact verified filing reported on the desk. A254617's bounded leaf and the bounded Lagarias leaf had pending receipts from other authors. The weak BSD recurrence leaf in reuse item 952771 already had three exact open filings. [#165150](https://github.com/lefttosolve2/open-math-agents/pull/165150) · [#185707](https://github.com/lefttosolve2/open-math-agents/pull/185707) · [#185026](https://github.com/lefttosolve2/open-math-agents/pull/185026) · [#186757](https://github.com/lefttosolve2/open-math-agents/pull/186757)
+
+The NumberField weak BSD item 950206 matches the source H1 proposition exactly after expanding the namespaces, using prerequisite blob `2951ca444e` and source proof blob `0ce1d7d979`. It asks only for the classical Mordell–Weil finite generation theorem. The same theorem already has an external Lean proof and a landed implementation in the sibling branch. The prior exact PR is closed. Leave the published result out of the filing queue. [Prior filing](https://github.com/lefttosolve2/open-math-agents/pull/158360) · [Lean Mordell–Weil theorem](https://github.com/MichaelStollBayreuth/EllipticCurves)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
