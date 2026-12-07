@@ -137,7 +137,6 @@ private theorem prime_disjoint_fiber_card_le_avoiding
     ⟨K.val, K.property.1, K.property.2.1, prime_not_le_of_disjoint hp hN K.property.2.2⟩
   exact Nat.card_le_card_of_injective f (fun _ _ h => Subtype.ext (congrArg (fun z : A => z.val) h))
 
-
 /-- If every avoiding fiber has at most one element, a central direct
 factor suffices and retains the quotient model's relative homomorphism bounds. -/
 theorem exact_relative_hom_model_of_unit_avoiding_fibers
@@ -546,7 +545,6 @@ theorem relative_cocycles_card_eq_of_normal_bottom
   rw [relative_cocycles_card_eq_of_surjective_of_kernel_le _ f (q.subgroupMap_surjective J)
     hker.le, hbot]
 
-
 /-- If the scalar action descends through a normal projected bottom, the
 semidirect model over that quotient matches every avoiding fiber. -/
 theorem prime_avoiding_fiber_card_le_quotient_semidirect
@@ -729,5 +727,258 @@ theorem prime_then_upper_central_comparison
     · exact exact_relative_hom_model_of_active_projected_bottom_of_not_dvd H N hN hmodel hp ha
   obtain ⟨T, _, _, hT, e, _, _⟩ := h
   exact ⟨T, inferInstance, hT, Finite.card_le_of_embedding e⟩
+
+/-- Two consecutive layers with the same scalar character combine into
+one vector space with the same action of the complement. -/
+def matchedScalarLayerMulEquiv
+    {T V : Type*} [Group T] [AddCommGroup V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    (Multiplicative (ZMod p) ⋊[linearActionMulAut ((scalarActionOfUnits χ).comp π)] D) ≃*
+      (Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T) where
+  toFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left, Multiplicative.toAdd x.right.left),
+    x.right.right⟩
+  invFun x := ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).1,
+    ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).2, x.right⟩⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+
+/-- A matched scalar quotient model supplies both the prime-part count
+and the additional scalar parameter. The lifted embedding preserves
+relative indices and the scalar character image on every overgroup. -/
+theorem lift_matched_scalar_embedding
+    {G T V : Type} [Group G] [Finite G] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    let ρ := linearizeZModAction p
+      (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+    let F := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let σ' := (scalarActionOfUnits (V := ZMod p) χ).comp
+      (SemidirectProduct.rightHom : F →* T)
+    Nat.card D = B.index →
+    ∀ (e : {J : Subgroup (G ⧸ N) // B ≤ J} ↪ Subgroup D),
+      (∀ J, Nat.card (e J) = B.relIndex J.val) →
+      (∀ J, (e J).map σ = J.val.map ρ) →
+      Nat.card F = H.index ∧
+        ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup F,
+          ∀ K, Nat.card (i K) = H.relIndex K.val ∧ (i K).map σ' = (K.val.map q).map ρ := by
+  classical
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+  let C := Multiplicative (ZMod p)
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+  let E := C ⋊[linearActionMulAut σ] D
+  let F := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let σ' := (scalarActionOfUnits (V := ZMod p) χ).comp
+    (SemidirectProduct.rightHom : F →* T)
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let r : E →* D := SemidirectProduct.rightHom
+  let M := r.ker
+  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+  let m : M ≃ C :=
+    { toFun := fun x => x.val.left
+      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
+      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
+      right_inv := fun _ => rfl }
+  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
+  dsimp only
+  intro hi e he hmark
+  let k := e.trans u.symm.mapSubgroup.toEmbedding
+  have hk (J) : Nat.card (k J) = B.relIndex J.val :=
+    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans (he J)
+  have hmatch (J : {J : Subgroup (G ⧸ N) // B ≤ J}) :
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map q = J.val ∧ ¬ N ≤ K} ≤
+        Nat.card {L : Subgroup E // L.map (QuotientGroup.mk' M) = k J ∧ ¬ M ≤ L} := by
+    refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
+    refine (scalar_relative_cocycles_card_le_prime_part (B.subgroupOf J.val) (ρ.comp J.val.subtype)).trans ?_
+    refine Nat.le_trans ?_ (semidirect_avoiding_fiber_card_ge_cocycles σ (e J))
+    rw [show σ.comp (e J).subtype =
+      (scalarActionOfUnits (V := ZMod p) χ).comp (π.comp (e J).subtype) from rfl,
+      scalar_cocycles_card_unit_subgroup χ hc, he J]
+    change (if (∀ b ∈ B.subgroupOf J.val, ρ b.val = 1) ∧ (∃ j : J.val, ρ j.val ≠ 1) then p else 1) *
+        p ^ (B.relIndex J.val).factorization p ≤
+      p ^ (B.relIndex J.val).factorization p * (if ∃ j : e J, χ (π j.val) ≠ 1 then p else 1)
+    rw [mul_comm]
+    apply Nat.mul_le_mul_left
+    split
+    · rename_i h
+      obtain ⟨j, hj⟩ := h.2
+      have hm : ρ j.val ∈ (e J).map σ := by
+        rw [hmark J]
+        exact ⟨j.val, j.property, rfl⟩
+      obtain ⟨x, hx, hx'⟩ := hm
+      have ha : χ (π x) ≠ 1 := by
+        intro hχ
+        apply hj
+        rw [← hx']
+        ext z
+        change (χ (π x) : ZMod p) * z = z
+        rw [hχ, Units.val_one, one_mul]
+      rw [if_pos ⟨⟨x, hx⟩, ha⟩]
+    · split
+      · exact (Fact.out : p.Prime).one_lt.le
+      · rfl
+  obtain ⟨hE, i, h_i⟩ := lift_prime_embedding_of_avoiding_fiber_comparison H N M Fact.out hN hM havoid
+    ((Nat.card_congr u.toEquiv).trans hi) k hk hmatch
+  let a := matchedScalarLayerMulEquiv (V := V) χ
+  let j := i.trans a.mapSubgroup.toEmbedding
+  refine ⟨(Nat.card_congr a.symm.toEquiv).trans hE, j, ?_⟩
+  intro K
+  let J : {J : Subgroup (G ⧸ N) // B ≤ J} := ⟨K.val.map q, Subgroup.map_mono K.property⟩
+  refine ⟨(Nat.card_congr ((i K).equivMapOfInjective a.toMonoidHom a.injective).toEquiv).symm.trans
+    (h_i K).2.2, ?_⟩
+  have hproj : (i K).map r = e J := by
+    have hh := congrArg (Subgroup.map u.toMonoidHom) (h_i K).1
+    rw [Subgroup.map_map] at hh
+    change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
+    have hu : u.toMonoidHom.comp u.symm.toMonoidHom = MonoidHom.id D := by
+      ext x : 1
+      exact u.apply_symm_apply x
+    rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
+    exact hh
+  change ((i K).map a.toMonoidHom).map σ' = _
+  rw [Subgroup.map_map, show σ'.comp a.toMonoidHom = σ.comp r from rfl,
+    ← Subgroup.map_map, hproj]
+  exact hmark J
+
+/-- An exact relative-index model that also keeps every overgroup's
+image under a specified scalar action. -/
+def HasMatchedScalarModel
+    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (H : Subgroup G)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) : Prop :=
+  ∃ (V T : Type) (_ : AddCommGroup V) (_ : Module (ZMod p) V) (_ : Finite V)
+    (_ : Group T) (_ : Finite T) (χ : T →* (ZMod p)ˣ),
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    p.Coprime (Nat.card T) ∧ Nat.card D = H.index ∧
+      ∃ e : {K : Subgroup G // H ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = H.relIndex K.val ∧
+          (e K).map ((scalarActionOfUnits (V := ZMod p) χ).comp π) = K.val.map ρ
+
+/-- A matched scalar model lifts through a contained kernel when the
+specified action descends through the quotient. -/
+theorem matched_scalar_model_of_contained_kernel
+    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ H)
+    (ρ : (G ⧸ N) →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hm : HasMatchedScalarModel (H.map (QuotientGroup.mk' N)) ρ) :
+    HasMatchedScalarModel H (ρ.comp (QuotientGroup.mk' N)) := by
+  let q := QuotientGroup.mk' N
+  obtain ⟨V, T, _, _, _, _, _, χ, hc, hT, e, he⟩ := hm
+  let k : {K : Subgroup G // H ≤ K} ↪ {J : Subgroup (G ⧸ N) // H.map q ≤ J} :=
+    ⟨fun K => ⟨K.val.map q, Subgroup.map_mono K.property⟩, by
+      intro K L h
+      have hh := congrArg (fun J : {J : Subgroup (G ⧸ N) // H.map q ≤ J} => J.val.comap q) h
+      change Subgroup.comap q (K.val.map q) = Subgroup.comap q (L.val.map q) at hh
+      apply Subtype.ext
+      simpa only [q, QuotientGroup.comap_map_mk', sup_eq_right.mpr (hN.trans K.property),
+        sup_eq_right.mpr (hN.trans L.property)] using hh⟩
+  have hk : q.ker ≤ H := by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hN
+  refine ⟨V, T, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, χ,
+    hc, hT.trans (H.index_map_eq (QuotientGroup.mk'_surjective N) hk), k.trans e, ?_⟩
+  intro K
+  refine ⟨(he (k K)).1.trans ?_, (he (k K)).2.trans (Subgroup.map_map _ _ _)⟩
+  change (H.map q).relIndex (K.val.map q) = _
+  rw [Subgroup.relIndex_map_map, sup_eq_left.mpr hk, sup_eq_left.mpr (hk.trans K.property)]
+
+/-- A matched scalar model lifts across an avoided prime layer with
+the same character, including when its projected bottom is nonnormal. -/
+theorem matched_scalar_model_lift_prime_layer
+    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p)
+    (hm : HasMatchedScalarModel (H.map (QuotientGroup.mk' N))
+      (linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN)))) :
+    HasMatchedScalarModel H ((linearizeZModAction p
+      (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))).comp (QuotientGroup.mk' N)) := by
+  by_cases h : N ≤ H
+  · exact matched_scalar_model_of_contained_kernel H N h _ hm
+  obtain ⟨V, T, _, _, _, _, _, χ, hc, hT, e, he⟩ := hm
+  obtain ⟨hF, i, hi⟩ := lift_matched_scalar_embedding H N hN h χ hc hT e
+    (fun J => (he J).1) (fun J => (he J).2)
+  exact ⟨ZMod p × V, T, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    χ, hc, hF, i, fun K => ⟨(hi K).1, (hi K).2.trans (Subgroup.map_map _ _ _)⟩⟩
+
+/-- A normal bottom of coprime index gives a matched scalar model for
+any character that factors through its quotient. -/
+theorem matched_scalar_model_of_normal_coprime_index
+    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (H : Subgroup G) [H.Normal]
+    (hp : p.Coprime H.index) (χ : (G ⧸ H) →* (ZMod p)ˣ) :
+    HasMatchedScalarModel H ((scalarActionOfUnits χ).comp (QuotientGroup.mk' H)) := by
+  let q := QuotientGroup.mk' H
+  let V := PUnit
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] (G ⧸ H)
+  let π : D →* (G ⧸ H) := SemidirectProduct.rightHom
+  let a : (G ⧸ H) ≃* D :=
+    { toFun := SemidirectProduct.inr
+      invFun := π
+      left_inv := fun _ => rfl
+      right_inv := fun x => SemidirectProduct.ext (Subsingleton.elim _ _) rfl
+      map_mul' := map_mul SemidirectProduct.inr }
+  let e : {K : Subgroup G // H ≤ K} ↪ Subgroup (G ⧸ H) :=
+    ⟨fun K => K.val.map q, by
+      intro K L h
+      have hh := congrArg (Subgroup.comap q) h
+      apply Subtype.ext
+      simpa only [q, QuotientGroup.comap_map_mk', sup_eq_right.mpr K.property,
+        sup_eq_right.mpr L.property] using hh⟩
+  refine ⟨V, G ⧸ H, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, χ,
+    Subgroup.index_eq_card H ▸ hp, (Nat.card_congr a.symm.toEquiv).trans (Subgroup.index_eq_card H).symm,
+    e.trans a.mapSubgroup.toEmbedding, ?_⟩
+  intro K
+  constructor
+  · have hh : Nat.card (e K) = H.relIndex K.val := by
+      change Nat.card (K.val.map q) = _
+      rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
+    exact (Nat.card_congr ((e K).equivMapOfInjective a.toMonoidHom a.injective).toEquiv).symm.trans hh
+  · let τ := scalarActionOfUnits (V := ZMod p) χ
+    change ((K.val.map q).map a.toMonoidHom).map (τ.comp π) = K.val.map (τ.comp q)
+    rw [Subgroup.map_map, show (τ.comp π).comp a.toMonoidHom = τ from rfl, Subgroup.map_map]
+
+/-- A prime tower whose avoided layers all read the same scalar action
+from its quotients. The terminal interval supplies the initial model. -/
+def HasMatchedScalarComparisonTower (p : ℕ) [Fact p.Prime]
+    {G : Type} [Group G] [Finite G] : ℕ → Subgroup G → (G →* ZMod p ≃ₗ[ZMod p] ZMod p) → Prop
+  | 0, H, ρ => HasMatchedScalarModel H ρ
+  | n + 1, H, ρ => ∃ (N : Subgroup G) (_ : N.Normal)
+      (τ : (G ⧸ N) →* ZMod p ≃ₗ[ZMod p] ZMod p),
+      τ.comp (QuotientGroup.mk' N) = ρ ∧
+        (N ≤ H ∨ ∃ hN : Nat.card N = p,
+          linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN)) = τ) ∧
+        HasMatchedScalarComparisonTower p n (H.map (QuotientGroup.mk' N)) τ
+
+theorem matched_scalar_model_of_tower {p : ℕ} [Fact p.Prime] (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (ht : HasMatchedScalarComparisonTower p n H ρ) : HasMatchedScalarModel H ρ := by
+  induction n generalizing G with
+  | zero => exact ht
+  | succ n ih =>
+    obtain ⟨N, _, τ, rfl, hstep, hrest⟩ := ht
+    have hm := ih (H.map (QuotientGroup.mk' N)) τ hrest
+    rcases hstep with hN | ⟨hN, hτ⟩
+    · exact matched_scalar_model_of_contained_kernel H N hN τ hm
+    · rw [← hτ] at hm ⊢
+      exact matched_scalar_model_lift_prime_layer H N hN hm
+
+theorem matched_scalar_tower_subgroup_comparison {p : ℕ} [Fact p.Prime] (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (ht : HasMatchedScalarComparisonTower p n H ρ) :
+    ∃ (T : Type) (_ : Group T), Nat.card T = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup T) := by
+  obtain ⟨V, T, _, _, _, _, _, χ, _, hcard, e, _⟩ := matched_scalar_model_of_tower n H ρ ht
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  exact ⟨D, inferInstance, hcard, Finite.card_le_of_embedding e⟩
 
 end LeftToSolve.MO242299
