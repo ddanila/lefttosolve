@@ -721,7 +721,7 @@ universe u
 
 /-- The subgroups in a fixed central quotient fiber that avoid the kernel
 are bounded by the relative homomorphism count. -/
-private theorem central_quotient_fiber_bound_of {G : Type u} [Group G] [Finite G]
+theorem central_quotient_fiber_bound_of {G : Type u} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
     (J : Subgroup (G ⧸ N)) (m : ℕ)
     (hb : ∀ (U A : Type u) [Group U] [Group A] [Finite U] [Finite A]
@@ -799,7 +799,7 @@ theorem central_quotient_fiber_bound {G : Type u} [Group G] [Finite G]
   exact relative_hom_card_bound hp B (hBi.trans hi)
 
 /-- Adding the lift containing a prime-order kernel increases the fiber bound by one. -/
-private theorem central_prime_quotient_fiber_bound_of {G : Type*} [Group G] [Finite G]
+theorem central_prime_quotient_fiber_bound_of {G : Type*} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal]
     (J : Subgroup (G ⧸ N)) {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
     (m : ℕ) (hb : Nat.card {K : Subgroup G //
