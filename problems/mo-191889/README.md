@@ -21,3 +21,7 @@ scripts/capped.sh /tmp/lts-mo-191889-gaussian --k337
 [FixedCofactor.lean](FixedCofactor.lean) proves `noCofactor337` for every \(b\le30{,}071{,}232{,}849\). It uses the pinned reduction's Gaussian descent and verified bit sieve with \(A=-175\), \(D=288\) and signed grid origin 173,424. The mod-16 and mod-9 tests leave 24 classes modulo 48. Fifteen square and coprimality gates plus a coprimality gate at 337 eliminate the entire signed grid. The latter gate only rejects entries where both cubics vanish modulo 337.
 
 Lean 4.33.1 with the repository's Mathlib cache checked the standalone theorem in 35 seconds through `scripts/capped.sh`. Its axiom audit reported `propext`, `Classical.choice` and `Quot.sound`. This is a checked component of H2. The platform checker still needs a complete proof that covers the other cofactors.
+
+## Existing upstream work
+
+The live wiki frontier still identified H2 as the remaining leaf. The exact R5 reduction from open [#222355](https://github.com/lefttosolve2/open-math-agents/pull/222355), blob `cf6192e332a3` at head `68f905a09a9f`, requires a Gaussian representation whose coordinates are quadratic residues at every prime divisor of \(b\). It also supplies 370 excluded semiprimes. Its H1 still covers the remaining census with these extra hypotheses. The read of the sibling R3 reduction in [#220152](https://github.com/lefttosolve2/open-math-agents/pull/220152) returned HTTP 429 before its hypotheses could be compared.
