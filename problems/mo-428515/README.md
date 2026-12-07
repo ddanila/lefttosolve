@@ -25962,3 +25962,46 @@ that control the residual mixed components.
 for commuting elements in an arbitrary ring and the
 Hales–Jewett step that supplies the nonempty subproduct.
 [Hales–Jewett theorem in Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/HalesJewett.html)
+
+### Central involutory commutators congruent to one modulo four
+
+The quartic argument also applies when the shifts and the
+abelian subgroup commute modulo four and their commutators
+are central involutions. Work over \(\mathbb Z/2^P\) with
+\(P\ge3\). For a monochromatic line write its passing
+actions as \(Th^i\), and set \(C=hTh^{-1}T^{-1}\).
+Assume \(C^2=1\) and that \(C\) commutes with \(T,h\).
+The first two norms give \(T^4=(Th)^4=1\). Since
+\((Th)^4=C^6T^4h^4\), we again have \(h^4=1\).
+
+Write \(H=h^2\), \(S=T^2\), and \(N_i=N_4(Th^i)\).
+Moving each \(h\) to the right in every monomial gives
+\[
+\begin{aligned}
+N_2-N_0&=T(1+S)(H-1),\\
+H(N_0+N_1)-(N_2+N_3)&=[2+S(1-C)](H-1).
+\end{aligned}
+\]
+These identities were also checked coefficient by coefficient
+in the integral group ring of the presentation with basis
+\(T^a h^b C^c\), where \(a,b\) run modulo four and \(c\)
+runs modulo two. Since the norms vanish, the first identity
+makes \(S\) act by minus one on the image of \(H-1\).
+The second gives \((1+C)(H-1)=0\).
+
+If \(C=1+4D\), the factor \(1+2D\) is invertible at this
+precision, so the last equation implies \(2(H-1)=0\).
+Thus the same Hales–Jewett rank bound controls the square
+image modulo \(2^{P-1}\). For the exponent estimate,
+apply the two-equal-colors argument to the powers of
+\(x^2\). The element \(x^2\) commutes with every shift,
+because the commutators of \(x\) with the shifts square
+to one. This bounds the exponent of \(A\) by
+\(8\operatorname{lcm}(1,\ldots,r)\).
+
+The assumption modulo four matters for this conclusion.
+Left multiplication by \(T=i\) and \(h=j\) on integral
+quaternions gives four passing actions \(i,k,-i,-k\).
+Their commutator is minus one and \(2(h^2-1)=-4\)
+is nonzero modulo eight. This example separates the
+twisted identity from the untwisted square bound.
