@@ -200,6 +200,16 @@ The MO 113959 statement matched blob `656ad1d32378b778b259924f5c30255c27d60bea` 
 
 An infinite orbit would have least prime factor at least 7 infinitely often. On a run with constant least prime factor `p`, the identity `p(f(n)−p)=(p+1)(n−p)` lowers the valuation of `n−p` by one at every step. Since a composite has `n>p`, no such run can be infinite. Once odd, the orbit stays odd. An even composite cannot move directly to a multiple of 3, since `f(2m)=3m−1`. A least-factor-5 term cannot move either to an even integer or to a multiple of 3, since `f(5m)=6m−1`. If an orbit eventually used only 2, 3 and 5, it would therefore have to settle into one constant run. This excludes that tail but leaves itineraries with larger, changing least factors. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-113959) · [Source](https://mathoverflow.net/questions/113959/a-function-whose-fixed-points-are-the-primes)
 
+The factorization scan reached a prime from every starting integer `2 ≤ n ≤ 1,000,000`. The longest run used 122 transitions from 470,002 to 196,808,591,311,151. That terminal prime was also the largest encountered. This measures the growth of the trajectories and leaves the unrestricted claim open.
+
+## Prime-valued polynomial screen
+
+The MO 512119 root statement matched blob `1fd5b54bf5c707e0479dcb23be642cf781d80e84` in pinned upstream `285e7c93eab5aa149971ea6954ed012d9f9c56dc`. Its root proof was absent there and had no pending exact site receipt. The desk already has a certified witness at `M=17`.
+
+A successful vector at `M≥3) has `f(1)≥M` by testing `1+f(1)` if that input is in range. For `x≥2`, nonnegative coefficients give `f(x)≥2f(1)−1>M+1`. For each prime `p≤M+1`, the residues 1 through `p−1` appear among the required inputs, and `f(0)=1`. Thus the polynomial is root-free modulo every such prime except possibly `p=f(1)`, for which the sole root is residue 1. This gives a sieve for all residue classes, including negative inputs. It leaves large-prime divisibility uncontrolled.
+
+The recorded `M=17` witness gives a multiple of 19 at input 18. At `M=18`, a neighborhood search padded that witness to 12 coefficients and changed up to three coefficients, each within 0 through 18. Every vector in that neighborhood failed at least one of the 18 prime tests. Degree above 12 and more distant vectors remain untested. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-512119)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
