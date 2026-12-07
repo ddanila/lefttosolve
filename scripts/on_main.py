@@ -27,7 +27,8 @@ import sys
 from urllib.parse import quote
 
 from status import SCAN_COOLDOWN, queue_cooldown
-from watch_submission import GITHUB_THROTTLE_SECONDS, github_throttling, record_throttle
+from watch_submission import (GITHUB_THROTTLE_SECONDS, github_throttling,
+                              github_timeout_output, record_throttle)
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = 'lefttosolve2/open-math-agents'
@@ -52,17 +53,24 @@ def gh_json(path, timeout=15, *, allow_missing=False):
     try:
         result = subprocess.run(['gh', 'api', '--include', path], capture_output=True,
                                 text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        print(f'ON MAIN: {path} timed out after {timeout}s', file=sys.stderr)
-        return None
-    headers, _, body = result.stdout.partition('\n\n')
-    wait, limited = github_throttling(headers + '\n' + result.stderr +
-                                      ('' if result.returncode == 0 else '\n' + body))
+    except subprocess.TimeoutExpired as error:
+        result = None
+        stdout = github_timeout_output(error.stdout)
+        stderr = github_timeout_output(error.stderr)
+    else:
+        stdout, stderr = result.stdout, result.stderr
+    parts = re.split(r'\r?\n\r?\n', stdout, maxsplit=1)
+    headers = parts[0] if parts[0].startswith('HTTP/') else ''
+    body = parts[-1] if len(parts) == 2 or not headers else ''
+    wait, limited = github_throttling(headers + '\n' + stderr +
+                                      ('\n' + body if result is not None and result.returncode else ''))
     if wait or limited:
         record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
-    if allow_missing and not (wait or limited) and re.match(r'^HTTP/\S+ 404\b', headers):
+    if result is None:
+        reason = f'timed out after {timeout}s'
+    elif allow_missing and not (wait or limited) and re.match(r'^HTTP/\S+ 404\b', headers):
         return NOT_FOUND
-    if result.returncode == 0:
+    elif result.returncode == 0:
         try:
             return json.loads(body)
         except ValueError:

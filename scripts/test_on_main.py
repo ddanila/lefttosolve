@@ -116,6 +116,21 @@ class AuditReads(unittest.TestCase):
         run.assert_called_once()
         record.assert_called_once_with(on_main.SCAN_COOLDOWN, 1800)
 
+    def test_timeout_preserves_partial_gateway_headers(self):
+        error = subprocess.TimeoutExpired('gh', 15, output=(
+            b'HTTP/2 502 Bad Gateway\r\nRetry-After: 120\r\n'
+            b'X-GitHub-Request-Id: ABCD\r\nSet-Cookie: private\r\n\r\n'))
+        with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
+            on_main.subprocess, 'run', side_effect=error
+        ) as run, patch.object(on_main, 'record_throttle') as record, patch('sys.stderr') as output:
+            self.assertIsNone(on_main.gh_json('path', allow_missing=True))
+        diagnostic = output.write.call_args_list[0].args[0]
+        for field in ('timed out after 15s', 'HTTP/2 502', 'Retry-After: 120', 'X-GitHub-Request-Id: ABCD'):
+            self.assertIn(field, diagnostic)
+        self.assertNotIn('private', diagnostic)
+        run.assert_called_once()
+        record.assert_called_once_with(on_main.SCAN_COOLDOWN, 120)
+
     def test_success_parses_body_after_headers(self):
         result = subprocess.CompletedProcess([], 0, 'HTTP/2 200 OK\n\n{"object": {"sha": "pinned"}}', '')
         with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
