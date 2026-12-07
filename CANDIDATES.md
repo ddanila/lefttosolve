@@ -124,6 +124,16 @@ At 14:46 UTC, a second same-problem reuse screen found one exact textual match w
 
 The Collatz parity-prefix leaf `CollatzConjecture.collatz_conjecture.R2.H2.R1.H3.R2.H2` had no pending receipt at 14:49 UTC. The parent matches blob `11d8717d8e4e2c43e6ccba1658f9562255606bab` in the pinned snapshot. Propagating the exact odd step and halving branches for each allowed class modulo `2^18` certifies 6,969 of 14,464 classes within 18 divisions by two. This includes every possible mod-3 lift for each covered class. The remaining 7,495 classes need longer prefixes or a different argument. This is a partial modular screen, not an all-input proof.
 
+
+The one-open frontier at 14:57 UTC supplied three further leaves with no pending exact-path receipt. None has a short route to the whole hypothesis.
+
+| Leaf | Screen |
+| --- | --- |
+| `arxiv-2604.14639.R1.H3.R2.H2.R2.H2` | Exact rational comparisons found a unique maximum inside the three-index window in all 29,200 cases with `5 ≤ m ≤ 150`, `1 ≤ a ≤ 20`, `1 ≤ l ≤ 10`. The finite check does not address unbounded parameters. The parent is listed under blob `1771324043020d1a6f69faa28966323b954d3005` in the pinned tree, but the raw fetch of that blob's contents returned 429. The numeric check used the wiki's window and the verified root definition. The source proves the special case `l = 2, a = 1`. [Byun and Poznanović](https://arxiv.org/abs/2604.14639) |
+| `arxiv-1811.10503.R1.H2` | For two elements, collisions in both orderings would give `a = b²` and `b = a²`, forcing the order of `a` to divide 3 and then `a = b = 1`. In a finite group, the order restriction also makes exponents up to `n` coprime to every element order, so a collision can only occur within one cyclic generator class. This does not handle arbitrary infinite groups, where distinct cyclic subgroups can share nontrivial powers. Ma proves the finite cases `n = 4, 5, 6` and an all-size result when no four elements generate the same cyclic subgroup. [Ma](https://arxiv.org/abs/2611.13582) |
+| `Erdos963.erdos_963.parts.ii.R2.H2` | The leaf asks for the sharp base-two dissociated-subset bound for arbitrary real sets. Maximality gives coverage by ternary signed combinations, yielding a base-three bound. The sharp bound remains open, so this leaf does not provide a short proof route. [Erdős 963 status and known bounds](https://erdosproblems.ai/wiki/problems/number_theory/E0963) |
+
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
