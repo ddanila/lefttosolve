@@ -119,6 +119,25 @@ theorem exact_relative_hom_model_of_split_scalar_cocycle_comparison
   rw [Subgroup.map_bot, Subgroup.bot_subgroupOf]
   exact hcocycles J h
 
+private theorem prime_not_le_of_disjoint
+    {G : Type*} [Group G] [Finite G] {K N : Subgroup G} {p : ℕ}
+    (hp : p.Prime) (hN : Nat.card N = p) (hdisj : Disjoint K N) : ¬ N ≤ K := by
+  intro h
+  have hbot : N ≤ ⊥ := (le_inf h le_rfl).trans (disjoint_iff_inf_le.mp hdisj)
+  exact hp.ne_one (hN.symm.trans (Subgroup.card_eq_one.mpr (bot_unique hbot)))
+
+private theorem prime_disjoint_fiber_card_le_avoiding
+    {G : Type*} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p) (J : Subgroup (G ⧸ N)) :
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ ¬ N ≤ K} := by
+  let A := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ ¬ N ≤ K}
+  let D := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N}
+  let f (K : D) : A :=
+    ⟨K.val, K.property.1, K.property.2.1, prime_not_le_of_disjoint hp hN K.property.2.2⟩
+  exact Nat.card_le_card_of_injective f (fun _ _ h => Subtype.ext (congrArg (fun z : A => z.val) h))
+
+
 /-- If every avoiding fiber has at most one element, a central direct
 factor suffices and retains the quotient model's relative homomorphism bounds. -/
 theorem exact_relative_hom_model_of_unit_avoiding_fibers
@@ -129,43 +148,34 @@ theorem exact_relative_hom_model_of_unit_avoiding_fibers
       Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤ 1) :
     HasExactRelativeHomModel H := by
   obtain ⟨T, _, _, hT, e, he, hh⟩ := hmodel
-  let C := Multiplicative (ZMod p)
-  let D := T × C
-  let f := MonoidHom.fst T C
-  have hf : Function.Surjective f := fun t => ⟨(t, 1), rfl⟩
-  let M := f.ker
-  let u := QuotientGroup.quotientKerEquivOfSurjective f hf
-  let r := QuotientGroup.mk' M
-  let s := (MonoidHom.inl T C).comp u.toMonoidHom
-  have hs (x : D ⧸ M) : r (s x) = x := by
-    apply u.injective
-    rfl
-  let m : M ≃ C :=
-    { toFun := fun x => x.val.2
-      invFun := fun c => ⟨(1, c), rfl⟩
-      left_inv := fun x => Subtype.ext (Prod.ext (show 1 = x.val.1 from x.property.symm) rfl)
-      right_inv := fun _ => rfl }
-  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
-  let k := e.trans u.symm.mapSubgroup.toEmbedding
-  have hK (J) : Nat.card (k J) = Nat.card (e J) :=
-    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm
-  have hKh (J) (A : Type) [CommGroup A] : Nat.card (k J →* A) = Nat.card (e J →* A) :=
-    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).monoidHomCongrLeftEquiv).symm
-  refine exact_relative_hom_model_of_split_prime_fiber_comparison
-    H N M (Fact.out : p.Prime) hN hM havoid ((Nat.card_congr u.toEquiv).trans hT) k
-    (fun J => (hK J).trans (he J)) (fun A _ _ J => (hh A J).trans_eq (hKh J A).symm) ?_ s hs ?_
-  · intro J
-    exact (hfib J).trans (Nat.one_le_iff_ne_zero.mpr (ne_of_gt
-      (Finite.card_pos_iff.mpr (prime_fiber_has_avoiding_lift_of_section M Fact.out hM s hs (k J)))))
-  · intro J
-    dsimp only
-    intro _ x hx
-    apply Subgroup.mem_center_iff.mpr
-    intro y
-    apply Subtype.ext
-    have hx₀ : (x.val : D).1 = 1 := hx
-    exact Prod.ext (by change y.val.1 * x.val.1 = x.val.1 * y.val.1; simp [hx₀])
-      (mul_comm _ _)
+  let hp : p.Prime := Fact.out
+  refine exact_relative_hom_model_lift_avoided_prime_of_fiber_homs H N
+    (disjoint_avoided_prime_kernel H N hp hN havoid) hp hN hT e he hh ?_
+  intro J
+  let : Finite (e J →* N) := Finite.of_injective (fun φ : e J →* N => (φ : e J → N)) DFunLike.coe_injective
+  exact ((prime_disjoint_fiber_card_le_avoiding H N hp hN J.val).trans (hfib J)).trans
+    (Nat.one_le_iff_ne_zero.mpr (ne_of_gt (Finite.card_pos_iff.mpr ⟨1⟩)))
+
+/-- An active projected bottom removes the extra scalar factor from the
+prime-part bound for every avoiding fiber. -/
+theorem prime_avoiding_fiber_card_le_prime_part_of_active
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (J : Subgroup (G ⧸ N)) (hJ : H.map (QuotientGroup.mk' N) ≤ J)
+    (hactive :
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      ∃ b ∈ H.map (QuotientGroup.mk' N), linearizeZModAction p (quotientConjAction S) b ≠ 1) :
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ ¬ N ≤ K} ≤
+      p ^ ((H.map (QuotientGroup.mk' N)).relIndex J).factorization p := by
+  classical
+  refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J hJ).trans ?_
+  let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+  let C := (H.map (QuotientGroup.mk' N)).subgroupOf J
+  obtain ⟨x, hx, hρ⟩ := hactive
+  have he : ¬ ((∀ h ∈ C, (ρ.comp J.subtype) h = 1) ∧ (∃ g : J, (ρ.comp J.subtype) g ≠ 1)) :=
+    fun h => hρ (h.1 ⟨x, hJ hx⟩ hx)
+  change Nat.card (RelativeCocycles C (ρ.comp J.subtype)) ≤ p ^ C.index.factorization p
+  simpa only [if_neg he, one_mul] using scalar_relative_cocycles_card_le_prime_part C (ρ.comp J.subtype)
 
 /-- A relative scalar cocycle vanishes at any element conjugating a
 nontrivially acting member of the bottom back into the bottom. -/
@@ -323,16 +333,94 @@ theorem exact_relative_hom_model_of_active_projected_bottom_of_not_dvd
       (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hmodel
   apply exact_relative_hom_model_of_unit_avoiding_fibers H N hN hNH hmodel
   intro J
-  refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
-  let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
-  let C := B.subgroupOf J.val
-  have hC : ¬ p ∣ C.index := fun hd => hp (hd.trans (Subgroup.relIndex_dvd_index_of_le J.property))
-  obtain ⟨x, hx, hρ⟩ := hactive
-  have he : ¬ ((∀ h ∈ C, (ρ.comp J.val.subtype) h = 1) ∧
-      (∃ g : J.val, (ρ.comp J.val.subtype) g ≠ 1)) :=
-    fun h => hρ (h.1 ⟨x, J.property hx⟩ hx)
-  simpa only [if_neg he, Nat.factorization_eq_zero_of_not_dvd hC, pow_zero, mul_one]
-    using scalar_relative_cocycles_card_le_prime_part C (ρ.comp J.val.subtype)
+  have hC : ¬ p ∣ B.relIndex J.val := fun hd => hp (hd.trans (Subgroup.relIndex_dvd_index_of_le J.property))
+  have hb := prime_avoiding_fiber_card_le_prime_part_of_active H N hN J.val J.property hactive
+  change _ ≤ p ^ (B.relIndex J.val).factorization p at hb
+  simpa only [Nat.factorization_eq_zero_of_not_dvd hC, pow_zero] using hb
+
+/-- The nontrivially acting projected bottom removes the extra scalar
+parameter. An elementary direct factor in the quotient model then has
+enough graphs to absorb all avoiding fibers, even at repeated primes. -/
+theorem exact_elementary_prime_model_lift_active_prime
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (hmodel : HasExactElementaryPrimeModel (H.map (QuotientGroup.mk' N)) p)
+    (hactive :
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      ∃ b ∈ H.map (QuotientGroup.mk' N), linearizeZModAction p (quotientConjAction S) b ≠ 1) :
+    HasExactElementaryPrimeModel H p := by
+  classical
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  by_cases hNH : N ≤ H
+  · exact exact_elementary_prime_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
+      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hmodel
+  let hp : p.Prime := Fact.out
+  obtain ⟨V, T, _, _, _, _, _, hpT, hT, e, he⟩ := hmodel
+  have hdisj := disjoint_avoided_prime_kernel H N hp hN hNH
+  have hfib (J : {J : Subgroup (G ⧸ N) // B ≤ J}) :
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map q = J.val ∧ Disjoint K N} ≤
+        p ^ (B.relIndex J.val).factorization p :=
+    (prime_disjoint_fiber_card_le_avoiding H N hp hN J.val).trans
+      (prime_avoiding_fiber_card_le_prime_part_of_active H N hN J.val J.property hactive)
+  obtain ⟨hc, i, _, hi⟩ := lift_prime_embedding_of_projected_prime_parts H N hdisj hN hpT hT e
+    (fun J => le_of_eq (congrArg (fun n : ℕ => n.factorization p) (he J)).symm) hfib
+  exact ⟨V × ZMod p, T, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    hpT, hc, i, hi he⟩
+
+/-- A comparison at index coprime to p starts an elementary p-factor
+model with a trivial elementary factor. -/
+theorem exact_elementary_prime_model_of_coprime_index
+    {G : Type} [Group G] [Finite G] (H : Subgroup G) {p : ℕ} [Fact p.Prime]
+    (hp : p.Coprime H.index) (hmodel : HasExactRelativeHomModel H) :
+    HasExactElementaryPrimeModel H p := by
+  obtain ⟨T, _, _, hT, e, he, _⟩ := hmodel
+  let V := PUnit
+  let f : T ≃* Multiplicative V × T := MulEquiv.uniqueProd.symm
+  let k := e.trans f.mapSubgroup.toEmbedding
+  refine ⟨V, T, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    hT ▸ hp, (Nat.card_congr f.symm.toEquiv).trans hT, k, ?_⟩
+  intro J
+  exact (Nat.card_congr ((e J).equivMapOfInjective f.toMonoidHom f.injective).toEquiv).symm.trans (he J)
+
+/-- A tower down to an exact comparison at index coprime to p. Each
+step removes a kernel below the bottom or a prime-order kernel that is
+central or acted on nontrivially by the projected bottom. -/
+def HasElementaryPrimeComparisonTower (p : ℕ) [Fact p.Prime]
+    {G : Type} [Group G] [Finite G] : ℕ → Subgroup G → Prop
+  | 0, H => p.Coprime H.index ∧ HasExactRelativeHomModel H
+  | n + 1, H => ∃ (N : Subgroup G) (_ : N.Normal),
+      (N ≤ H ∨ ∃ hN : Nat.card N = p, N ≤ Subgroup.center G ∨
+        ∃ b ∈ H.map (QuotientGroup.mk' N),
+          linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN)) b ≠ 1) ∧
+      HasElementaryPrimeComparisonTower p n (H.map (QuotientGroup.mk' N))
+
+/-- The order-preserving comparison composes along the whole tower,
+including repeated noncentral prime layers and nonnormal bottoms. -/
+theorem exact_elementary_prime_model_of_tower {p : ℕ} [Fact p.Prime] (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (ht : HasElementaryPrimeComparisonTower p n H) : HasExactElementaryPrimeModel H p := by
+  induction n generalizing G with
+  | zero =>
+    exact exact_elementary_prime_model_of_coprime_index H ht.1 ht.2
+  | succ n ih =>
+    obtain ⟨N, _, hstep, hrest⟩ := ht
+    let q := QuotientGroup.mk' N
+    have hm := ih (H.map q) hrest
+    rcases hstep with hN | ⟨hcard, hc | ha⟩
+    · exact exact_elementary_prime_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
+        (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hN) hm
+    · exact exact_elementary_prime_model_lift_central_prime H N hc hcard hm
+    · exact exact_elementary_prime_model_lift_active_prime H N hcard hm ha
+
+/-- The tower comparison implies the subgroup count at the original index. -/
+theorem elementary_prime_tower_subgroup_comparison {p : ℕ} [Fact p.Prime] (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (ht : HasElementaryPrimeComparisonTower p n H) :
+    ∃ (T : Type) (_ : Group T), Nat.card T = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup T) := by
+  obtain ⟨V, T, _, _, _, _, _, _, hcard, e, _⟩ := exact_elementary_prime_model_of_tower n H ht
+  exact ⟨Multiplicative V × T, inferInstance, hcard, Finite.card_le_of_embedding e⟩
 
 /-- Relative cocycles descend through a surjective map when the
 coefficient action factors through it and its kernel lies below the bottom. -/

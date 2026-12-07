@@ -574,19 +574,23 @@ theorem elementary_factor_hom_card_ge {p : ℕ} [Fact p.Prime]
       DFunLike.coe_injective
   exact Nat.card_le_card_of_injective g hg
 
-/-- The shared central prime lift retains a direct elementary factor
+/-- A prime-layer lift with a prime-part fiber bound retains a direct elementary factor
 and preserves the relative p-part for another layer. If the projected
 embedding preserves the full relative index, so does the lifted embedding. -/
-theorem lift_central_prime_embedding_of_projected_prime_parts
+theorem lift_prime_embedding_of_projected_prime_parts
     {G V T : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V] [Group T] [Finite T]
     {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G) (hdisj : Disjoint H N)
+    (H N : Subgroup G) [N.Normal] (hdisj : Disjoint H N)
     (hcard : Nat.card N = p) (hpT : p.Coprime (Nat.card T))
     (hi : Nat.card (Multiplicative V × T) = (H.map (QuotientGroup.mk' N)).index)
     (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪
       Subgroup (Multiplicative V × T))
     (he : ∀ J, ((H.map (QuotientGroup.mk' N)).relIndex J.val).factorization p ≤
-      (Nat.card (e J)).factorization p) :
+      (Nat.card (e J)).factorization p)
+    (hfib : ∀ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+      Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ Disjoint K N} ≤
+        p ^ ((H.map (QuotientGroup.mk' N)).relIndex J.val).factorization p) :
     let M := Multiplicative (V × ZMod p) × T
     Nat.card M = H.index ∧
       ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup M,
@@ -599,9 +603,10 @@ theorem lift_central_prime_embedding_of_projected_prime_parts
   let M₀ := (Multiplicative V × T) × Multiplicative F
   let M := Multiplicative (V × F) × T
   have hp := (Fact.out : p.Prime)
-  obtain ⟨hc, i, hr⟩ := lift_central_prime_embedding_of_projected_hom_counts H N hN hdisj hp hcard
+  obtain ⟨hc, i, hr, _⟩ := lift_central_prime_embedding_of_avoiding_fiber_bounds H N hdisj hp hcard
     (show Nat.card (Multiplicative F) = p from Nat.card_zmod p) hi e
-    (fun J => (Nat.pow_le_pow_right hp.pos (he J)).trans (elementary_factor_hom_card_ge hpT (e J)))
+    (fun J => (hfib J).trans ((Nat.pow_le_pow_right hp.pos (he J)).trans
+      (elementary_factor_hom_card_ge hpT (e J))))
   let f : M₀ ≃* M :=
     { toFun := fun x => ((x.1.1, x.2), x.1.2)
       invFun := fun x => ((x.1.1, x.2), x.1.2)
@@ -632,6 +637,28 @@ theorem lift_central_prime_embedding_of_projected_prime_parts
     rw [h J, mul_comm (B.relIndex J.val)] at hh
     rw [hj]
     exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (B.subgroupOf J.val).index_ne_zero_of_finite) hh
+
+/-- The shared central prime lift retains a direct elementary factor
+and preserves the relative p-part for another layer. If the projected
+embedding preserves the full relative index, so does the lifted embedding. -/
+theorem lift_central_prime_embedding_of_projected_prime_parts
+    {G V T : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V] [Group T] [Finite T]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G) (hdisj : Disjoint H N)
+    (hcard : Nat.card N = p) (hpT : p.Coprime (Nat.card T))
+    (hi : Nat.card (Multiplicative V × T) = (H.map (QuotientGroup.mk' N)).index)
+    (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪
+      Subgroup (Multiplicative V × T))
+    (he : ∀ J, ((H.map (QuotientGroup.mk' N)).relIndex J.val).factorization p ≤
+      (Nat.card (e J)).factorization p) :
+    let M := Multiplicative (V × ZMod p) × T
+    Nat.card M = H.index ∧
+      ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup M,
+        (∀ K, (H.relIndex K.val).factorization p ≤ (Nat.card (i K)).factorization p) ∧
+        ((∀ J, Nat.card (e J) = (H.map (QuotientGroup.mk' N)).relIndex J.val) →
+          ∀ K, Nat.card (i K) = H.relIndex K.val) := by
+  exact lift_prime_embedding_of_projected_prime_parts H N hdisj hcard hpT hi e he
+    (fun J => central_prime_avoiding_fiber_bound_of_prime_part H N hN J.val Fact.out hcard)
 
 /-- The shared central prime lift preserves the comparison whenever
 the projected embedding preserves the relative p-part and its model has a
@@ -807,24 +834,32 @@ def HasExactRelativeHomModel {G : Type} [Group G] [Finite G] (H : Subgroup G) : 
       ∀ (A : Type) [CommGroup A] [Finite A], ∀ K : {K : Subgroup G // H ≤ K},
         Nat.card {f : K.val →* A // ∀ g ∈ H.subgroupOf K.val, f g = 1} ≤ Nat.card (e K →* A)
 
-/-- A split model can retain the relative homomorphism bounds through a
-central prime layer even when its projected action is nontrivial. -/
-theorem exact_relative_hom_model_lift_avoided_central_prime
-    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
-    (hN : N ≤ Subgroup.center G) (hdisj : Disjoint H N)
+/-- A direct-product model lifts through a prime layer whenever the
+matched quotient subgroups have enough homomorphisms to label its
+avoiding fibers. -/
+theorem exact_relative_hom_model_lift_avoided_prime_of_fiber_homs
+    {G T : Type} [Group G] [Finite G] [Group T] [Finite T]
+    (H N : Subgroup G) [N.Normal] (hdisj : Disjoint H N)
     {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
-    (h : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N))) :
+    (hT : Nat.card T = (H.map (QuotientGroup.mk' N)).index)
+    (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪ Subgroup T)
+    (he : ∀ J, Nat.card (e J) = (H.map (QuotientGroup.mk' N)).relIndex J.val)
+    (hhom : ∀ (A : Type) [CommGroup A] [Finite A],
+      ∀ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+        Nat.card {f : J.val →* A // ∀ x ∈ (H.map (QuotientGroup.mk' N)).subgroupOf J.val, f x = 1} ≤
+          Nat.card (e J →* A))
+    (hfib : ∀ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+      Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ Disjoint K N} ≤ Nat.card (e J →* N)) :
     HasExactRelativeHomModel H := by
   classical
   let : Fact p.Prime := ⟨hp⟩
   let : IsCyclic N := isCyclic_of_prime_card hcard
   let : CommGroup N := IsCyclic.commGroup
-  obtain ⟨T, _, _, hT, e, he, hhom⟩ := h
   let q := QuotientGroup.mk' N
   let B := H.map q
-  obtain ⟨hcard', i, hi, hih⟩ := lift_central_prime_embedding_of_avoiding_fiber_bounds
-    H N hdisj hp hcard hcard hT e
-      (fun J => (central_avoiding_fiber_card_le_relative_homs H N hN J.val).trans (hhom N J))
+  obtain ⟨hcard', i, hi, hih⟩ :=
+    lift_central_prime_embedding_of_avoiding_fiber_bounds H N hdisj hp hcard hcard hT e hfib
   refine ⟨T × N, inferInstance, inferInstance, hcard', i, ?_, ?_⟩
   · intro K
     let J : {J : Subgroup (G ⧸ N) // B ≤ J} := ⟨K.val.map q, Subgroup.map_mono K.property⟩
@@ -871,6 +906,21 @@ theorem exact_relative_hom_model_lift_avoided_central_prime
     exact hb.trans ((Nat.mul_le_mul_left _ (hhom A J)).trans
       ((mul_comm _ _).trans_le (hih A K).symm.le))
 
+
+/-- Central prime layers have the required fiber bound by relative
+homomorphisms on the quotient. -/
+theorem exact_relative_hom_model_lift_avoided_central_prime
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    (hN : N ≤ Subgroup.center G) (hdisj : Disjoint H N)
+    {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
+    (h : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N))) :
+    HasExactRelativeHomModel H := by
+  let : Fact p.Prime := ⟨hp⟩
+  let : IsCyclic N := isCyclic_of_prime_card hcard
+  let : CommGroup N := IsCyclic.commGroup
+  obtain ⟨T, _, _, hT, e, he, hhom⟩ := h
+  exact exact_relative_hom_model_lift_avoided_prime_of_fiber_homs H N hdisj hp hcard hT e he hhom
+    (fun J => (central_avoiding_fiber_card_le_relative_homs H N hN J.val).trans (hhom N J))
 
 /-- A relative homomorphism descends when it kills the projected kernel. -/
 theorem relative_hom_card_eq_of_maps_kill_kernel {G Q A : Type*}
