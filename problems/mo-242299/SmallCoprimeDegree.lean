@@ -1200,4 +1200,139 @@ theorem splitCoordinate_active_projection {G V : Type*} [Group G]
     rw [hs]
     rfl
 
+set_option maxHeartbeats 1300000 in
+/-- An injective coordinate comparison with larger fibers lifts to an
+embedding of intervals preserving every relative index. -/
+theorem split_interval_embedding_of_coordinate_comparison {G H V W : Type*}
+    [Group G] [Finite G] [Group H] [Finite H]
+    [AddCommGroup V] [Finite V] [AddCommGroup W] [Finite W]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (Y : Subgroup G) (Z : Subgroup H)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (σ : H →* W ≃ₗ[ZMod p] W)
+    (L : Submodule (ZMod p) V) (M : Submodule (ZMod p) W)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hM : ∀ y ∈ Z, ∀ v ∈ M, σ y v ∈ M)
+    (hi : ∀ J : Subgroup G, Y ≤ J → (Y.relIndex J : ZMod p) ≠ 0)
+    (hi' : ∀ J : Subgroup H, Z ≤ J → (Z.relIndex J : ZMod p) ≠ 0)
+    (η : SplitIntervalCoordinates Y ρ L ↪ SplitIntervalCoordinates Z σ M)
+    (hr : ∀ z, Y.relIndex z.val.1 = Z.relIndex (η z).val.1)
+    (hd : ∀ z, Module.finrank (ZMod p) z.val.2 - Module.finrank (ZMod p) L =
+      Module.finrank (ZMod p) (η z).val.2 - Module.finrank (ZMod p) M)
+    (hm : ∀ z, splitCoordinateMultiplicity Y ρ L z ≤ splitCoordinateMultiplicity Z σ M (η z)) :
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let B' := splitCoordinateSubgroup Z σ M hM
+    ∃ e : {K // B ≤ K} ↪ {K // B' ≤ K}, ∀ K, B'.relIndex (e K).val = B.relIndex K.val := by
+  classical
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let B' := splitCoordinateSubgroup Z σ M hM
+  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] G) :=
+    Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite (Multiplicative W ⋊[linearActionMulAut σ] H) :=
+    Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let g := splitIntervalCoordinates Y ρ L hL
+  let g' := splitIntervalCoordinates Z σ M hM
+  have hex (z : SplitIntervalCoordinates Y ρ L) :
+      Nonempty ({K // g K = z} ↪ {K // g' K = η z}) := by
+    let : Fintype {K // g K = z} := Fintype.ofFinite _
+    let : Fintype {K // g' K = η z} := Fintype.ofFinite _
+    apply Function.Embedding.nonempty_of_card_le
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
+    change Nat.card {K // splitIntervalCoordinates Y ρ L hL K = z} ≤
+      Nat.card {K // splitIntervalCoordinates Z σ M hM K = η z}
+    rw [card_splitIntervalCoordinates_fiber Y ρ L hL z (hi _ z.property.1),
+      card_splitIntervalCoordinates_fiber Z σ M hM (η z) (hi' _ (η z).property.1)]
+    exact hm z
+  let f (z : SplitIntervalCoordinates Y ρ L) := (hex z).some
+  let e := (Equiv.sigmaFiberEquiv g).symm.toEmbedding.trans
+    ((η.sigmaMap f).trans (Equiv.sigmaFiberEquiv g').toEmbedding)
+  refine ⟨e, fun K => ?_⟩
+  have hcoord : g' (e K) = η (g K) := (f (g K) ⟨K, rfl⟩).property
+  have hproj := congrArg (fun z : SplitIntervalCoordinates Z σ M => z.val.1) hcoord
+  have hker := congrArg (fun z : SplitIntervalCoordinates Z σ M => z.val.2) hcoord
+  change (e K).val.map SemidirectProduct.rightHom = (η (g K)).val.1 at hproj
+  change splitKernelIntersection σ (e K).val = (η (g K)).val.2 at hker
+  change B'.relIndex (e K).val = B.relIndex K.val
+  rw [splitSubgroup_relIndex σ _ _ (e K).property, splitSubgroup_relIndex ρ _ _ K.property,
+    splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_kernelIntersection,
+    splitCoordinateSubgroup_map_right, splitCoordinateSubgroup_map_right, hproj, hker]
+  exact congrArg₂ (fun d j : ℕ => p ^ d * j) (hd (g K)).symm (hr (g K)).symm
+
+/-- Assemble the projection map and the quotient-space coordinate maps
+into an embedding that preserves projection index and kernel dimension. -/
+theorem exists_coordinate_embedding_of_projection_and_kernel_maps {G H V W : Type*}
+    [Group G] [Group H] [AddCommGroup V] [AddCommGroup W]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    [FiniteDimensional (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (σ : H →* W ≃ₗ[ZMod p] W)
+    (L : Submodule (ZMod p) V)
+    (π : {J : Subgroup G // Y ≤ J} ↪ Subgroup H)
+    (ε : {J : Subgroup G // Y ≤ J} → (V ⧸ L) ≃ₗ[ZMod p] W)
+    (hr : ∀ J, Y.relIndex J.val = Nat.card (π J))
+    (hstable : ∀ z : SplitIntervalCoordinates Y ρ L,
+      let J : {J : Subgroup G // Y ≤ J} := ⟨z.val.1, z.property.1⟩
+      let D := (z.val.2.map L.mkQ).map (ε J).toLinearMap
+      ∀ g ∈ π J, ∀ v ∈ D, σ g v ∈ D) :
+    ∃ η : SplitIntervalCoordinates Y ρ L ↪ SplitIntervalCoordinates ⊥ σ ⊥,
+      (∀ z, (η z).val.1 = π ⟨z.val.1, z.property.1⟩) ∧
+      (∀ z, (η z).val.2 = (z.val.2.map L.mkQ).map (ε ⟨z.val.1, z.property.1⟩).toLinearMap) ∧
+      (∀ z, Y.relIndex z.val.1 = (⊥ : Subgroup H).relIndex (η z).val.1) ∧
+      ∀ z, Module.finrank (ZMod p) z.val.2 - Module.finrank (ZMod p) L =
+        Module.finrank (ZMod p) (η z).val.2 - Module.finrank (ZMod p) (⊥ : Submodule (ZMod p) W) := by
+  let f (z : SplitIntervalCoordinates Y ρ L) : SplitIntervalCoordinates ⊥ σ ⊥ :=
+    ⟨(π ⟨z.val.1, z.property.1⟩, (z.val.2.map L.mkQ).map (ε ⟨z.val.1, z.property.1⟩).toLinearMap),
+      bot_le, bot_le, hstable z⟩
+  have hf : Function.Injective f := by
+    intro x y he
+    have h₁ := π.injective (congrArg (fun z : SplitIntervalCoordinates ⊥ σ ⊥ => z.val.1) he)
+    have h₂ := congrArg (fun z : SplitIntervalCoordinates ⊥ σ ⊥ => z.val.2) he
+    change (x.val.2.map L.mkQ).map (ε ⟨x.val.1, x.property.1⟩).toLinearMap =
+      (y.val.2.map L.mkQ).map (ε ⟨y.val.1, y.property.1⟩).toLinearMap at h₂
+    rw [h₁] at h₂
+    have hm := Submodule.map_injective_of_injective (ε ⟨y.val.1, y.property.1⟩).injective h₂
+    have hD := congrArg (fun D => D.comap L.mkQ) hm
+    rw [Submodule.comap_map_eq, Submodule.comap_map_eq, Submodule.ker_mkQ,
+      sup_eq_left.mpr x.property.2.1, sup_eq_left.mpr y.property.2.1] at hD
+    exact Subtype.ext (Prod.ext (congrArg Subtype.val h₁) hD)
+  refine ⟨⟨f, hf⟩, fun _ => rfl, fun _ => rfl, fun z => ?_, fun z => ?_⟩
+  · rw [Subgroup.relIndex_bot_left]
+    exact hr ⟨z.val.1, z.property.1⟩
+  · change _ = Module.finrank (ZMod p) ((z.val.2.map L.mkQ).map
+      (ε ⟨z.val.1, z.property.1⟩).toLinearMap) - Module.finrank (ZMod p) (⊥ : Submodule (ZMod p) W)
+    rw [finrank_bot, Nat.sub_zero, LinearEquiv.finrank_map_eq]
+    have h := finrank_map_mkQ_add L z.val.2 z.property.2.1
+    omega
+
+/-- If every strictly higher projection has trivial saturated action,
+the exact-size elementary direct product compares with the split interval. -/
+theorem split_prime_power_projected_comparison_of_no_active_projection {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hzero : ∀ J : Subgroup G, Y < J → saturatedProjectionAction ρ L J = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let Q := Multiplicative (Fin a → ZMod q)
+  have hQ : Nat.card Q = Y.index := by
+    change Nat.card (Fin a → ZMod q) = Y.index
+    rw [hi, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+  obtain ⟨e, he⟩ := prime_power_interval_rank_embedding Y hi
+  refine split_interval_embedding_of_sections Y ρ L hL hQ e he ?_
+  refine split_interval_sections_of_multiplicity_one Y ρ L hL
+    (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) ?_
+  intro z
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z]
+  split
+  · rename_i h
+    obtain ⟨hJ, hact⟩ := splitCoordinate_active_projection Y ρ L z h.1 h.2
+    exact (hact (hzero _ hJ)).elim
+  · rfl
+
 end LeftToSolve.MO242299
