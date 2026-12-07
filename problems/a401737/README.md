@@ -20,3 +20,5 @@ The all-state PR search found no exact H1 proof. The upstream tree, six settled 
 Compile and run the numerical screen with `c++ -O3 -Wall -Wextra -Werror problems/a401737/screen.cpp -o /tmp/a401737-screen` and `/tmp/a401737-screen`.
 
 Generate the proof with `python3 problems/a401737/generate_proof.py`. The output matches the archived proof byte for byte and has SHA-256 `a063c841f065fb02cae26d5a1f96db51ba37bbfaaed5bea93b67556648b2b43d`. The official checker accepted it in 66.80 seconds with only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The upstream proof merged in [#213067](https://github.com/lefttosolve2/open-math-agents/pull/213067). The official length counter measured 12,363 for our proof and 16,068 for the merged one. The current stock checker accepted our exact blob in 56.13 seconds. The existing [PR #188575](https://github.com/lefttosolve2/open-math-agents/pull/188575) now modifies only that proof file on verified upstream base `03e1ac3268`.
