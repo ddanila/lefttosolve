@@ -2407,43 +2407,216 @@ theorem saturatedProjectionAction_eq_one_iff_of_invariant {G F V : Type*}
     ((show (∀ g v, σ g v - v ∈ M) ↔ ∀ g v, σ g v - v ∈ L by rw [he]).trans
       (quotient_action_eq_one_iff_sub_mem σ L hJ).symm)
 
-set_option maxHeartbeats 1800000 in
-/-- If the invariant bottom intersection has trivial bottom action,
-the prime-character mark determines the comparison even for a nonnormal bottom. -/
-theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
+set_option maxHeartbeats 1300000 in
+/-- Below twice the moving-block dimension, an equivariant map with
+smaller kernel detects triviality of a prime-power action. -/
+theorem action_eq_one_iff_of_small_equivariant_kernel {G V W : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] [AddCommGroup W]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V] [Module (ZMod p) W]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (σ : G →* W ≃ₗ[ZMod p] W)
+    (f : V →ₗ[ZMod p] W) (hf : Function.Surjective f)
+    (he : ∀ g v, f (ρ g v) = σ g (f v))
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (hk : Module.finrank (ZMod p) f.ker < orderOf (p : ZMod q)) :
+    ρ = 1 ↔ σ = 1 := by
+  let F := ZMod p
+  let : Fintype (⊤ : Subgroup G) := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc (⊤ : Subgroup G)
+  constructor
+  · intro ht
+    ext g w
+    obtain ⟨v, rfl⟩ := hf w
+    rw [← he, ht]
+    rfl
+  · intro ht
+    by_contra hn
+    let T := subgroup_average (⊤ : Subgroup G) ρ
+    have hT : T.ker ≤ f.ker := by
+      intro v hv
+      have hfix (g : G) : f (ρ g v) = f v := by rw [he, ht]; rfl
+      have hmap : f (T v) = f v := by
+        rw [show T v = _ from subgroup_average_apply ⊤ ρ v, map_smul, map_sum]
+        simp only [hfix, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul F,
+          smul_smul, inv_mul_cancel₀ hr, one_smul]
+      change T v = 0 at hv
+      rw [hv, map_zero] at hmap
+      exact LinearMap.mem_ker.mpr hmap.symm
+    have hw := finrank_averaging_kernel_eq_order_of_lt_two_order hG ρ hr hd hn
+    exact (not_le_of_gt hk) (hw ▸ Submodule.finrank_mono hT)
+
+set_option maxHeartbeats 1300000 in
+/-- An active globally saturated action leaves too little extra
+saturation to hide an active local projection. -/
+theorem saturatedProjectionAction_eq_one_iff_of_global_active {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hact : quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1)
+    (J : Subgroup G) :
+    saturatedProjectionAction ρ L J = 1 ↔
+      (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp J.subtype = 1 := by
+  let F := ZMod p
+  let N := invariantSpan ρ L
+  let τ := quotientModuleAction ρ N (invariantSpan_invariant ρ L)
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ L
+  let hM := invariantSpan_invariant σ L
+  let α := saturatedProjectionAction ρ L J
+  let β := τ.comp J.subtype
+  have hMN : M ≤ N := invariantSpan_le σ (le_invariantSpan ρ L)
+    (fun g => invariantSpan_invariant ρ L g.val)
+  have hLM : L ≤ M := le_invariantSpan σ L
+  let f := M.mapQ N LinearMap.id hMN
+  have hf : Function.Surjective f := by
+    intro w
+    obtain ⟨v, rfl⟩ := N.mkQ_surjective w
+    exact ⟨M.mkQ v, rfl⟩
+  have hcomm (g : J) (v : V ⧸ M) : f (α g v) = β g (f v) := by
+    obtain ⟨x, rfl⟩ := M.mkQ_surjective v
+    rfl
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ N) := Finite.of_surjective N.mkQ N.mkQ_surjective
+  let : Fintype (⊤ : Subgroup G) := Fintype.ofFinite _
+  have hr := pgroup_subgroup_card_cast_ne_zero hG hc (⊤ : Subgroup G)
+  have hdN := (finrank_quotient_le_of_le (hLM.trans hMN)).trans_lt hd
+  have hw := finrank_averaging_kernel_eq_order_of_lt_two_order hG τ hr hdN hact
+  have hdim : orderOf (p : ZMod q) ≤ Module.finrank F (V ⧸ N) :=
+    hw ▸ Submodule.finrank_le _
+  have hsum := (N.map L.mkQ).finrank_quotient_add_finrank
+  rw [(Submodule.quotientQuotientEquivQuotient L N (hLM.trans hMN)).finrank_eq] at hsum
+  have hsmall : Module.finrank F (N.map L.mkQ) < orderOf (p : ZMod q) := by
+    dsimp [F] at hdim hsum ⊢
+    omega
+  have hk : Module.finrank F f.ker < orderOf (p : ZMod q) := by
+    change Module.finrank F (M.mapQ N LinearMap.id hMN).ker < _
+    rw [Submodule.ker_mapQ, Submodule.comap_id]
+    have hn := finrank_map_mkQ_add M N hMN
+    have hn' := finrank_map_mkQ_add L N (hLM.trans hMN)
+    have hl := Submodule.finrank_mono hLM
+    dsimp [F] at hn hn' hl hsmall ⊢
+    omega
+  exact action_eq_one_iff_of_small_equivariant_kernel (hG.to_subgroup J) hc α β f hf hcomm
+    ((finrank_quotient_le_of_le hLM).trans_lt hd) hk
+
+set_option maxHeartbeats 1300000 in
+/-- If the projected bottom still acts after global saturation, it sees
+the whole local image in the first active degree range, so all fibers
+have multiplicity one. No invariance of the original intersection is needed. -/
+theorem split_prime_power_comparison_of_globally_saturated_active_bottom {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
     [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
-    (L : Submodule (ZMod p) V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
     (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
     (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
     (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
-    (hY : (quotientModuleAction ρ L hL).comp Y.subtype = 1) :
-    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    (hY : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp Y.subtype ≠ 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let F := ZMod p
+  let N := invariantSpan ρ L
+  let β := quotientModuleAction ρ N (invariantSpan_invariant ρ L)
+  let Q := Multiplicative (Fin a → ZMod q)
+  have hQ : Nat.card Q = Y.index := by
+    change Nat.card (Fin a → ZMod q) = Y.index
+    rw [hi, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+  obtain ⟨e, he⟩ := prime_power_interval_rank_embedding Y hi
+  refine split_interval_embedding_of_sections Y ρ L hL hQ e he ?_
+  refine split_interval_sections_of_multiplicity_one Y ρ L hL
+    (relIndex_cast_ne_zero_of_coprime_prime_power Y hi hc) ?_
+  intro z
+  rw [splitCoordinateMultiplicity_eq_if_of_lt_two_order hG hc Y ρ L hd hval z]
+  split
+  · rename_i h
+    exfalso
+    apply h.2
+    let J := z.val.1
+    let Y' := Y.subgroupOf J
+    let D := z.val.2
+    let σ := ρ.comp J.subtype
+    let M := invariantSpan σ L
+    let α := saturatedProjectionAction ρ L J
+    let θ := quotientModuleAction σ D (fun g => z.property.2.2 g.val g.property)
+    have hMN : M ≤ N := invariantSpan_le σ (le_invariantSpan ρ L)
+      (fun g => invariantSpan_invariant ρ L g.val)
+    have hMD : M ≤ D := invariantSpan_le σ z.property.2.1 (fun g => z.property.2.2 g.val g.property)
+    have hY' : α.comp Y'.subtype ≠ 1 := by
+      intro ht
+      apply hY
+      have hh := (quotient_action_eq_one_iff_sub_mem (σ.comp Y'.subtype) M
+        (fun g => invariantSpan_invariant σ L g.val)).mp ht
+      exact (quotient_action_eq_one_iff_sub_mem (ρ.comp Y.subtype) N
+        (fun g => invariantSpan_invariant ρ L g.val)).mpr
+        (fun g v => hMN (hh ⟨⟨g.val, z.property.1 g.property⟩, g.property⟩ v))
+    let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+    have hcα : Nat.card α.range = q := by
+      have hdeg := (finrank_quotient_le_of_le (le_invariantSpan σ L)).trans_lt hd
+      rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order (hG.to_subgroup J) hc hdeg hval α with h | h
+      · have ht := MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h)
+        exact (hY' (by rw [ht]; rfl)).elim
+      · exact h
+    have hr := range_restrict_eq_of_nontrivial_prime_image α hcα Y' hY'
+    change θ = 1
+    ext g x
+    obtain ⟨v, rfl⟩ := D.mkQ_surjective x
+    have hg : α g ∈ (α.comp Y'.subtype).range :=
+      hr.symm ▸ (show α g ∈ α.range from ⟨g, rfl⟩)
+    obtain ⟨y, hy⟩ := hg
+    have hbot : Y'.map θ = ⊥ := h.1
+    have hyθ : θ y.val = 1 := Subgroup.mem_bot.mp
+      (hbot ▸ (show θ y.val ∈ Y'.map θ from ⟨y.val, y.property, rfl⟩))
+    have hv : M.mkQ (ρ y.val.val v) = M.mkQ (ρ g.val v) := DFunLike.congr_fun hy (M.mkQ v)
+    let f := M.mapQ D LinearMap.id hMD
+    have hf : θ y.val (D.mkQ v) = θ g (D.mkQ v) := congrArg f hv
+    rw [hyθ] at hf
+    exact hf.symm
+  · rfl
+
+set_option maxHeartbeats 1800000 in
+/-- When global saturation leaves an active action but the bottom acts
+trivially after saturation, the global character controls the comparison. -/
+theorem split_prime_power_comparison_of_globally_saturated_trivial_bottom {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hact : quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1)
+    (hY : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp Y.subtype = 1) :
+    let B := splitCoordinateSubgroup Y ρ L hL
     ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
       ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
   let F := ZMod p
-  let Q := V ⧸ L
-  let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
-  let τ := quotientModuleAction ρ L hL
-  let : Finite Q := Finite.of_surjective L.mkQ L.mkQ_surjective
-  by_cases ht : τ = 1
-  · have hs (J : Subgroup G) : saturatedProjectionAction ρ L J = 1 :=
-      (saturatedProjectionAction_eq_one_iff_of_invariant ρ L hL J).mpr (by change τ.comp J.subtype = 1; rw [ht]; rfl)
-    obtain ⟨hcard, e, he⟩ := split_prime_power_projected_comparison_of_no_active_projection
-      Y ρ L (fun g _ => hL g) hG hi hc hd hval (fun J _ => hs J)
-    exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance, hcard, e, he⟩
+  let N := invariantSpan ρ L
+  let Q := V ⧸ N
+  let P := Fin (Module.finrank F (V ⧸ L) - Module.finrank F Q) → F
+  let W := Q × P
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let τ := quotientModuleAction ρ N (invariantSpan_invariant ρ L)
+  let : Finite Q := Finite.of_surjective N.mkQ N.mkQ_surjective
+  have hn := finrank_quotient_le_of_le (le_invariantSpan ρ L)
+  have hw : Module.finrank F (V ⧸ L) = Module.finrank F W :=
+    (finrank_with_trivial_padding hn).symm
   have ha : a ≠ 0 := by
     intro he
     have htop : Y = ⊤ := Subgroup.index_eq_one.mp (by simpa only [he, pow_zero] using hi)
-    apply ht
+    apply hact
     ext g v
     have hh := DFunLike.congr_fun hY (⟨g, htop.symm ▸ Subgroup.mem_top g⟩ : Y)
     exact DFunLike.congr_fun hh v
   obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha
   have hcτ : Nat.card τ.range = q := by
-    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc hd hval τ with h | h
-    · exact (ht (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
+    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc (hn.trans_lt hd) hval τ with h | h
+    · exact (hact (MonoidHom.range_eq_bot_iff.mp (Subgroup.card_eq_one.mp h))).elim
     · exact h
   have hq : Nat.card (Multiplicative (ZMod q)) = q := by
     change Nat.card (ZMod q) = q
@@ -2471,10 +2644,10 @@ theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
   let pr : U →* Multiplicative (ZMod q) :=
     { toFun := fun x => Multiplicative.ofAdd (Multiplicative.toAdd x).2,
       map_one' := rfl, map_mul' := fun _ _ => rfl }
-  let σ := ψ.comp pr
+  let σ := actionWithTrivialFactor (P := P) (ψ.comp pr)
   have hmark (J : {J : Subgroup G // Y ≤ J}) :
       σ.comp (π J).subtype = 1 ↔ saturatedProjectionAction ρ L J.val = 1 := by
-    rw [saturatedProjectionAction_eq_one_iff_of_invariant ρ L hL J.val]
+    rw [saturatedProjectionAction_eq_one_iff_of_global_active hG hc ρ L hd hact J.val]
     -- Compare the two actions through their common faithful prime-order image.
     constructor
     · intro hs
@@ -2483,7 +2656,10 @@ theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
         intro x hx
         have hxs : Multiplicative.ofAdd x ∈ π J := hx
         have hh := DFunLike.congr_fun hs (⟨Multiplicative.ofAdd x, hxs⟩ : π J)
-        have hpr : pr (Multiplicative.ofAdd x) = 1 := hψ (hh.trans (map_one ψ).symm)
+        have hψeq : ψ (pr (Multiplicative.ofAdd x)) = 1 := by
+          ext v
+          exact congrArg Prod.fst (DFunLike.congr_fun hh (v, (0 : P)))
+        have hpr : pr (Multiplicative.ofAdd x) = 1 := hψ (hψeq.trans (map_one ψ).symm)
         exact LinearMap.mem_ker.mpr (show x.2 = 0 from hpr))
       have hg := MonoidHom.mem_ker.mp (hker g.property)
       have htr := (hτ g.val).symm.trans (hg ▸ map_one ψ)
@@ -2498,26 +2674,26 @@ theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
       ext x v
       have hx : Multiplicative.toAdd x.val ∈ e J := x.property
       have hpr : pr x.val = 1 := LinearMap.mem_ker.mp (hm hx)
-      change ψ (pr x.val) v = v
-      rw [hpr, map_one]
-      rfl
+      · change ψ (pr x.val) v.1 = v.1
+        rw [hpr, map_one]
+        rfl
+      · rfl
   have hcard : Nat.card U = q ^ (b + 1) := by
     change Nat.card ((Fin b → ZMod q) × ZMod q) = _
     have hq' : Nat.card (ZMod q) = q := hq
     rw [Nat.card_prod, Nat.card_fun, Nat.card_fin, hq', pow_succ]
   have hU : IsPGroup q U := IsPGroup.iff_card.mpr ⟨b + 1, hcard⟩
-  obtain ⟨f, hf⟩ := split_interval_embedding_of_matching_projection_actions hG hU hc Y ρ σ L
-    (fun g _ => hL g) hi hcard hd rfl hval π (fun J => (he J).1)
+  obtain ⟨f, hf⟩ := split_interval_embedding_of_matching_projection_actions hG hU hc Y ρ σ L hL hi hcard hd hw hval π (fun J => (he J).1)
     (fun J _ hJ hs => hJ ((hmark J).mp hs))
     (fun J hJ hs => (hJ ((hmark J).mpr hs)).elim)
-  let D := Multiplicative Q ⋊[linearActionMulAut σ] U
+  let D := Multiplicative W ⋊[linearActionMulAut σ] U
   refine ⟨D, inferInstance, ?_, f, hf⟩
-  let : Fintype Q := Fintype.ofFinite _
-  have hW : Nat.card Q = p ^ (Module.finrank F V - Module.finrank F L) := by
-    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+  let : Fintype W := Fintype.ofFinite _
+  have hW : Nat.card W = p ^ (Module.finrank F V - Module.finrank F L) := by
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card, ← hw]
     congr 1
     have hh := L.finrank_quotient_add_finrank
-    dsimp [F, Q] at hh ⊢
+    dsimp [F] at hh ⊢
     omega
   rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hcard,
     ← Subgroup.relIndex_top_right, splitSubgroup_relIndex ρ B ⊤ le_top,
@@ -2529,6 +2705,101 @@ theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
     simp only [mem_splitKernelIntersection, Subgroup.mem_top, Submodule.mem_top]
   rw [htop, finrank_top]
   exact congrArg (· * q ^ (b + 1)) hW
+
+/-- If the globally saturated action is active, the comparison works
+with any bottom intersection in the first active degree range. -/
+theorem split_prime_power_comparison_of_global_active {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hact : quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1) :
+    let B := splitCoordinateSubgroup Y ρ L hL
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  classical
+  by_cases h : (quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L)).comp Y.subtype = 1
+  · exact split_prime_power_comparison_of_globally_saturated_trivial_bottom Y ρ L hL hG hi hc hd hval hact h
+  · obtain ⟨hcard, e, he⟩ :=
+      split_prime_power_comparison_of_globally_saturated_active_bottom Y ρ L hL hG hi hc hd hval h
+    exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance, hcard, e, he⟩
+
+/-- Transfer the globally active saturation comparison through Sylow restriction. -/
+theorem coprime_prime_power_comparison_of_global_active {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (P : Sylow q G)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hact :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+      quotientModuleAction ρ (invariantSpan ρ L) (invariantSpan_invariant ρ L) ≠ 1) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  obtain ⟨hL, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨D, _, hcard, f, hf⟩ :=
+    split_prime_power_comparison_of_global_active Y ρ L hL P.isPGroup' hy hc hd hval hact
+  exact ⟨D, inferInstance, hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
+set_option maxHeartbeats 1800000 in
+/-- If the invariant bottom intersection has trivial bottom action,
+the prime-character mark determines the comparison even for a nonnormal bottom. -/
+theorem split_prime_power_comparison_of_invariant_trivial_bottom {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (hG : IsPGroup q G) (hi : Y.index = q ^ a) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (hY : (quotientModuleAction ρ L hL).comp Y.subtype = 1) :
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K // B ≤ K} ↪ Subgroup D, ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let M := invariantSpan ρ L
+  let β := quotientModuleAction ρ M (invariantSpan_invariant ρ L)
+  let τ := quotientModuleAction ρ L hL
+  have he : M = L := le_antisymm (invariantSpan_le ρ le_rfl hL) (le_invariantSpan ρ L)
+  have heq {U : Type u} [Group U] (f : U →* G) : β.comp f = 1 ↔ τ.comp f = 1 := by
+    let σ := ρ.comp f
+    let hM : ∀ g, ∀ v ∈ M, σ g v ∈ M := fun g => invariantSpan_invariant ρ L (f g)
+    let hL' : ∀ g, ∀ v ∈ L, σ g v ∈ L := fun g => hL (f g)
+    have hb : β.comp f = quotientModuleAction σ M hM := by
+      ext g v
+      obtain ⟨x, rfl⟩ := M.mkQ_surjective v
+      rfl
+    have ht : τ.comp f = quotientModuleAction σ L hL' := by
+      ext g v
+      obtain ⟨x, rfl⟩ := L.mkQ_surjective v
+      rfl
+    rw [hb, ht]
+    exact (quotient_action_eq_one_iff_sub_mem σ M hM).trans
+      ((show (∀ g v, σ g v - v ∈ M) ↔ ∀ g v, σ g v - v ∈ L by rw [he]).trans
+        (quotient_action_eq_one_iff_sub_mem σ L hL').symm)
+  by_cases hact : β = 1
+  · have hs (J : Subgroup G) : saturatedProjectionAction ρ L J = 1 :=
+      (saturatedProjectionAction_eq_one_iff_of_invariant ρ L hL J).mpr
+        ((heq J.subtype).mp (by rw [hact]; rfl))
+    obtain ⟨hcard, e, hf⟩ := split_prime_power_projected_comparison_of_no_active_projection
+      Y ρ L (fun g _ => hL g) hG hi hc hd hval (fun J _ => hs J)
+    exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance, hcard, e, hf⟩
+  · exact split_prime_power_comparison_of_globally_saturated_trivial_bottom Y ρ L
+      (fun g _ => hL g) hG hi hc hd hval hact ((heq Y.subtype).mpr hY)
 
 /-- A globally invariant bottom intersection admits the full comparison
 in the first active degree range for any prime-power projected interval. -/
