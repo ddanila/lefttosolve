@@ -13148,6 +13148,55 @@ theorem split_prime_power_total_comparison_three_of_binary_bottom_line_scalar
     exact (split_interval_card_le_twice_plane_of_bottom_line_scalar hG hc Y ρ L hL hi e σ χ he y hy hχ).trans
       ((Nat.mul_le_mul_left 2 hcount).trans hprod)
 
+private theorem split_prime_power_total_comparison_three_of_prime_field_plane_bottom_line
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (hm : orderOf (p : ZMod 2) = 1)
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p)) (χ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : ZMod p) * (e v).2))
+    (y : Y) (hy : σ y.val = 1) (hχ : χ y.val ≠ 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  have hU : Module.finrank (ZMod p) (ZMod p × ZMod p) = 2 := by
+    rw [Module.finrank_prod, Module.finrank_self]
+  let F := ZMod p
+  let U := ULift.{u} (F × F)
+  let d : (F × F) ≃ₗ[F] U := ULift.moduleEquiv.symm
+  let σ' : G →* U ≃ₗ[F] U :=
+    { toFun := fun g => (d.symm.trans (σ g)).trans d
+      map_one' := by
+        apply LinearEquiv.ext
+        intro v
+        change d (σ 1 (d.symm v)) = v
+        rw [map_one]
+        exact d.apply_symm_apply v
+      map_mul' := by
+        intro g h
+        apply LinearEquiv.ext
+        intro v
+        change d (σ (g * h) (d.symm v)) = d (σ g (d.symm (d (σ h (d.symm v)))))
+        rw [map_mul, d.symm_apply_apply]
+        rfl }
+  let e' := e.trans (d.prodCongr (LinearEquiv.refl F F))
+  have he' (g v) : e' (quotientModuleAction ρ L hL g v) = (σ' g (e' v).1, (χ g : F) * (e' v).2) := by
+    change (d (e (quotientModuleAction ρ L hL g v)).1, (e (quotientModuleAction ρ L hL g v)).2) =
+      (d (σ g (d.symm (d (e v).1))), (χ g : F) * (e v).2)
+    rw [he, d.symm_apply_apply]
+  have hy' : σ' y.val = 1 := by
+    apply LinearEquiv.ext
+    intro v
+    change d (σ y.val (d.symm v)) = v
+    rw [hy]
+    exact d.apply_symm_apply v
+  exact split_prime_power_total_comparison_three_of_binary_bottom_line_scalar
+    hG hc Y ρ L hL hi e' (d.finrank_eq.symm.trans hU) hm σ' χ he' y hy' hχ
+
 /-- For a binary action with an irreducible commuting plane and a
 complementary scalar line, all bottom actions admit an exact-index comparison. -/
 theorem split_prime_power_total_comparison_three_of_binary_commuting_irreducible_plane
@@ -13169,8 +13218,6 @@ theorem split_prime_power_total_comparison_three_of_binary_commuting_irreducible
       Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : IsCyclic σ.range := isCyclic_range_of_commuting_irreducible_action σ hcomm hirr
-  have hU : Module.finrank (ZMod p) (ZMod p × ZMod p) = 2 := by
-    rw [Module.finrank_prod, Module.finrank_self]
   by_cases hσY : σ.comp Y.subtype = 1
   · by_cases hχY : χ.comp Y.subtype = 1
     · exact split_prime_power_total_comparison_three_of_cyclic_plane_trivial_bottom
@@ -13179,38 +13226,131 @@ theorem split_prime_power_total_comparison_three_of_binary_commuting_irreducible
         by_contra hn
         push Not at hn
         exact hχY (MonoidHom.ext hn)
-      let F := ZMod p
-      let U := ULift.{u} (F × F)
-      let d : (F × F) ≃ₗ[F] U := ULift.moduleEquiv.symm
-      let σ' : G →* U ≃ₗ[F] U :=
-        { toFun := fun g => (d.symm.trans (σ g)).trans d
-          map_one' := by
-            apply LinearEquiv.ext
-            intro v
-            change d (σ 1 (d.symm v)) = v
-            rw [map_one]
-            exact d.apply_symm_apply v
-          map_mul' := by
-            intro g h
-            apply LinearEquiv.ext
-            intro v
-            change d (σ (g * h) (d.symm v)) = d (σ g (d.symm (d (σ h (d.symm v)))))
-            rw [map_mul, d.symm_apply_apply]
-            rfl }
-      let e' := e.trans (d.prodCongr (LinearEquiv.refl F F))
-      have he' (g v) : e' (quotientModuleAction ρ L hL g v) = (σ' g (e' v).1, (χ g : F) * (e' v).2) := by
-        change (d (e (quotientModuleAction ρ L hL g v)).1, (e (quotientModuleAction ρ L hL g v)).2) =
-          (d (σ g (d.symm (d (e v).1))), (χ g : F) * (e v).2)
-        rw [he, d.symm_apply_apply]
-      have hy' : σ' y.val = 1 := by
-        apply LinearEquiv.ext
-        intro v
-        change d (σ y.val (d.symm v)) = v
-        rw [show σ y.val = 1 from DFunLike.congr_fun hσY y]
-        exact d.apply_symm_apply v
-      exact split_prime_power_total_comparison_three_of_binary_bottom_line_scalar
-        hG hc Y ρ L hL hi e' (d.finrank_eq.symm.trans hU) hm σ' χ he' y hy' hy
+      exact split_prime_power_total_comparison_three_of_prime_field_plane_bottom_line
+        hG hc Y ρ L hL hi e hm σ χ he y (DFunLike.congr_fun hσY y) hy
   · exact split_prime_power_total_comparison_three_of_binary_commuting_plane_active_bottom_plane
       hG hc Y ρ L hL hi e σ χ he hcomm hirr hσY
+
+/-- Linear automorphisms of the coefficient field act by a unit-valued character. -/
+theorem exists_scalar_character_of_field_action {G F : Type*} [Group G] [Field F]
+    (τ : G →* F ≃ₗ[F] F) :
+    ∃ χ : G →* Fˣ, ∀ g x, τ g x = (χ g : F) * x := by
+  have he (g : G) (x : F) : τ g x = τ g 1 * x := by
+    calc
+      τ g x = τ g (x • (1 : F)) := by rw [smul_eq_mul, mul_one]
+      _ = τ g 1 * x := by rw [map_smul, smul_eq_mul, mul_comm]
+  let χ : G →* Fˣ :=
+    { toFun := fun g => Units.mk0 (τ g 1) (fun h => one_ne_zero ((τ g).injective (h.trans (map_zero _).symm)))
+      map_one' := Units.ext (congrArg (fun e : F ≃ₗ[F] F => e 1) τ.map_one)
+      map_mul' := fun g h => Units.ext (by
+        change τ (g * h) 1 = τ g 1 * τ h 1
+        rw [map_mul, LinearEquiv.mul_apply, he g]) }
+  exact ⟨χ, he⟩
+
+/-- Combine two scalar coordinates on a reducible plane with those of
+the complementary line. -/
+theorem split_prime_power_total_comparison_three_of_reducible_plane
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hm : orderOf (p : ZMod q) = 1)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p))
+    (χ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : ZMod p) * (e v).2))
+    (U : Submodule (ZMod p) (ZMod p × ZMod p)) (hU₀ : U ≠ ⊥) (hU₁ : U ≠ ⊤)
+    (hU : ∀ g, ∀ v ∈ U, σ g v ∈ U) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let F := ZMod p
+  have hd : Module.finrank F (F × F) = 2 := by rw [Module.finrank_prod, Module.finrank_self]
+  obtain ⟨d, χ₁, χ₂, he'⟩ :=
+    exists_two_scalar_characters_of_reducible_plane hG hc σ hd U hU₀ hU₁ hU
+  let t : ((F × F) × F) ≃ₗ[F] (Fin 3 → F) :=
+    { toFun := fun v => ![v.1.1, v.1.2, v.2]
+      invFun := fun f => ((f 0, f 1), f 2)
+      left_inv := fun _ => rfl
+      right_inv := by intro f; funext i; fin_cases i <;> rfl
+      map_add' := by intro v w; funext i; fin_cases i <;> rfl
+      map_smul' := by intro c v; funext i; fin_cases i <;> rfl }
+  let f := (e.trans (d.prodCongr (LinearEquiv.refl F F))).trans t
+  let ξ : Fin 3 → G →* Fˣ := ![χ₁, χ₂, χ]
+  have hf (g v i) : f (quotientModuleAction ρ L hL g v) i = (ξ i g : F) * f v i := by
+    have hh := he g v
+    have hh' := he' g (e v).1
+    fin_cases i
+    · change (d (e (quotientModuleAction ρ L hL g v)).1).1 = (χ₁ g : F) * (d (e v).1).1
+      rw [hh]
+      exact congrArg Prod.fst hh'
+    · change (d (e (quotientModuleAction ρ L hL g v)).1).2 = (χ₂ g : F) * (d (e v).1).2
+      rw [hh]
+      exact congrArg Prod.snd hh'
+    · change (e (quotientModuleAction ρ L hL g v)).2 = (χ g : F) * (e v).2
+      exact congrArg Prod.snd hh
+  have hQ : Module.finrank F (V ⧸ L) = 3 := by
+    rw [e.finrank_eq, Module.finrank_prod, hd, Module.finrank_self]
+  exact split_prime_power_total_comparison_three_of_invariant_diagonal hG hc Y ρ L hL hi hQ hm f ξ hf
+
+/-- The coprime binary three-space comparison reduces to a plane with noncommuting image.
+The other branches follow from the plane-and-line normal form. -/
+theorem split_prime_power_total_comparison_three_binary_or_noncommuting_plane
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod 2) = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let F := ZMod p
+    (∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D)) ∨
+    (∃ (e : (V ⧸ L) ≃ₗ[F] ((F × F) × F)) (σ : G →* (F × F) ≃ₗ[F] (F × F)) (χ : G →* Fˣ),
+      (∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : F) * (e v).2)) ∧
+      (∀ U : Submodule F (F × F), (∀ g v, v ∈ U → σ g v ∈ U) → U = ⊥ ∨ U = ⊤) ∧
+      ¬ IsMulCommutative σ.range ∧
+      (σ.comp Y.subtype = 1 → χ.comp Y.subtype = 1 ∧
+        4 ≤ ((extensionFieldUnitAction F F (F × F)).range.comap σ).index ∧ 3 ≤ a)) := by
+  classical
+  let F := ZMod p
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hp : Odd p := by
+    have h : ¬ 2 ∣ p := Nat.prime_two.coprime_iff_not_dvd.mp hc.symm
+    rw [Nat.odd_iff]
+    omega
+  obtain ⟨e, σ, τ, he⟩ :=
+    exists_plane_line_decomposition_of_three_dimensional_binary_action hG hp hd (quotientModuleAction ρ L hL)
+  obtain ⟨χ, hχ⟩ := exists_scalar_character_of_field_action τ
+  have he' (g v) : e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : F) * (e v).2) := by
+    rw [he, hχ]
+  by_cases hirr : ∀ U : Submodule F (F × F), (∀ g v, v ∈ U → σ g v ∈ U) → U = ⊥ ∨ U = ⊤
+  · by_cases hcomm : IsMulCommutative σ.range
+    · left
+      exact split_prime_power_total_comparison_three_of_binary_commuting_irreducible_plane
+        hG hc Y ρ L hL hi e hm σ χ he'
+        (fun g h => congrArg Subtype.val (hcomm.is_comm.comm (σ.rangeRestrict g) (σ.rangeRestrict h))) hirr
+    · by_cases h : σ.comp Y.subtype = 1 ∧ χ.comp Y.subtype ≠ 1
+      · obtain ⟨y, hy⟩ : ∃ y : Y, χ y.val ≠ 1 := by
+          by_contra hn
+          push Not at hn
+          exact h.2 (MonoidHom.ext hn)
+        exact Or.inl (split_prime_power_total_comparison_three_of_prime_field_plane_bottom_line
+          hG hc Y ρ L hL hi e hm σ χ he' y (DFunLike.congr_fun h.1 y) hy)
+      right
+      refine ⟨e, σ, χ, he', hirr, hcomm, fun hY => ⟨?_, ?_⟩⟩
+      · by_contra hn
+        exact h ⟨hY, hn⟩
+      · have hYker : Y ≤ σ.ker := fun g hg =>
+          MonoidHom.mem_ker.mpr (DFunLike.congr_fun hY (⟨g, hg⟩ : Y))
+        exact binary_action_indices_of_noncommuting_range hG σ Y hYker hi hcomm
+  · push Not at hirr
+    obtain ⟨U, hU, hU₀, hU₁⟩ := hirr
+    exact Or.inl (split_prime_power_total_comparison_three_of_reducible_plane
+      hG hc Y ρ L hL hi hm e σ χ he' U hU₀ hU₁ hU)
 
 end LeftToSolve.MO242299
