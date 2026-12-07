@@ -141,10 +141,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening the next cached reuse lead.
+> **Erdős 101 R3, item 817406 — exact H4 match with a landed proof.** Started: 2026-12-07 23:16 UTC. Box ends: 2026-12-08 01:16 UTC. Half-time answer: yes. One adapted file is below 512 KiB and needs the official checker. The 23:15 UTC receipt lookup was clear. The title and changed-file GraphQL search returned HTTP 502 (request `9FD2:24DDF:2787E2C:395C335:6B173E13`). Competition remains unverified. Retry the exact lookup at or after 23:22 UTC before filing.
 
-- Offline action: Screen Erdős 101 R3 reuse items 817394, 817406, 817435 and 817462. At upstream `d5770c096c` their target prerequisites and suggested source proofs are present and target proofs are absent. Compare the exact predicates and check the surviving target paths for current competition.
-- Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES-dropped.md`
+- Offline action: Check the Erdős 101 item 817406 adaptation against the prerequisite chain and checker from `d5770c096c`. The adaptation blob is `698246b01831dd948ea97a987bcd96710d1c5d9e`.
+- Offline inputs: `.oma/erdos101-817406/platform/proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4.lean`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
