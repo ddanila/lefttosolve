@@ -109,6 +109,12 @@ The upstream tree at `856165de02` contains the following target reductions and s
 
 The bounded Lagarias leaf `RiemannHypothesis.lagarias_criterion.R1.H1.R2.H2` has an earlier signed receipt. [Receipt #14124](https://lefttosolve.com/r/14124)
 
+### Exact-source screen at 17:00 UTC
+
+- **Green 2, Sanders R1.H2** is a direct reuse candidate. Its H2 text matches the landed Erdős 787 Beker leaf, whose proof is 416,370 bytes at blob `f56f71e0d0`. That proof uses Mathlib and references its own reduction only in the import and final theorem target. It transfers the prime-modulus estimate to every odd modulus. As a finite check, enumerate every nonempty subset at odd orders 3, 5, 7, 9 and 11 and test the configuration premise for subset sizes 2 through 4. At order 11 the largest avoiding sets had sizes 4, 6 and 7 respectively, and the bound with C = 1 held in every tested case where the premise applied. The exact target was absent at `856165de02` and had no pending receipt. The source credit and settlement note for Erdős 787 identify Beker's paper. Verify the exact Green 2 competition and desk state before adapting. [Beker's paper](https://arxiv.org/abs/2501.10203)
+- **Hasse–Weil continuation** has two more textual matches. AnalyticContinuation R2.H1 and MeromorphicContinuation R1.H1 match MeromorphicContinuation R2.H1, stating analyticity for real part above 3/2. Neither target had a pending receipt. The pinned tree lists source proof blob `4b20419ac1`, but the exact proof bytes were absent from the local cache. Inspect its imports and dependencies when the source becomes available.
+- **Erdős 821, Lichtman R2.H2.R1.H2** already has a competing signed filing. [Receipt #59090](https://lefttosolve.com/r/59090)
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
