@@ -291,7 +291,6 @@ At 14:46 UTC, a second same-problem reuse screen found one exact textual match w
 | 817471 | The source hypothesis requires a shared anchor for two points on every counted line. The target H3 permits all four points to use disjoint anchors. The generated proof concludes H1, which is already on main. The shared-anchor estimate does not discharge H3. |
 | 808179, 800689 | The generated theorem concludes the wrong hypothesis in each case. The hypotheses actually proved, Tunnell H2 and Alspach H1, already have files on the pinned main. |
 | 816923, 817206 | The exact target paths have earlier receipts [#43791](https://lefttosolve.com/r/43791) and [#40886](https://lefttosolve.com/r/40886). |
-| 819297 | The candidate's alleged source proof path is absent from the pinned main. Verify its current landing and the exact definitions before treating it as reusable. |
 
 
 The Collatz parity-prefix leaf `CollatzConjecture.collatz_conjecture.R2.H2.R1.H3.R2.H2` had no pending receipt at 14:49 UTC. The parent matches blob `11d8717d8e4e2c43e6ccba1658f9562255606bab` in the pinned snapshot. Propagating the exact odd step and halving branches for each allowed class modulo `2^18` certifies 6,969 of 14,464 classes within 18 divisions by two. This includes every possible mod-3 lift for each covered class. The remaining 7,495 classes need longer prefixes or a different argument. This is a partial modular screen, not an all-input proof.
@@ -15075,4 +15074,4 @@ Both exact proof paths were absent from the pinned upstream tree at a4e0dbf7e5 a
 
 ### MO 191889 large norm and fixed cofactor
 
-Elkies and Goel proved the original minimality statement. Gaussian factorization and an exact scan exclude every permitted cofactor in H2 for `b ≥ 10^10`, with 41 nonprimitive hits, and exclude `k = 337` throughout H2, with 48 nonprimitive hits. The lower range with other cofactors remains outside the scan. Lean checked the full fixed-cofactor theorem by reusing the pinned reduction's sieve. The other cofactors still require a formal proof. [Derivation and reproduction](problems/mo-191889/README.md)
+Elkies and Goel proved the original minimality statement. The exact Gaussian scan excludes every permitted cofactor in H2 for `b ≥ 10^9`, with 316 nonprimitive hits, and excludes `k = 337` throughout H2. The Tunnell and Gaussian coordinate filters retain 72,351 parameters through `10^8`. Lean checks the Tunnell coefficient identity. Applying it to the triangle premise requires a formal analytic necessity theorem, and the remaining parameters still need exclusion. [Derivation and reproduction](problems/mo-191889/README.md)
