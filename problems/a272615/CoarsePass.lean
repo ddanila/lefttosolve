@@ -121,8 +121,96 @@ theorem exponent_lt_initial_bound (a A d g h C : ℕ)
   have h := numerical_matveev_bound aOne cap
   exact_mod_cast h
 
+private theorem coarse_log_form_error_le_one {c : ℝ} (hc : 150 ≤ c) :
+    18 * Real.exp (-c) ≤ 1 := by
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos c), one_mul]
+  linarith [Real.add_one_le_exp c]
+
+/-- The first pass bounds the second gap after the initial exponent estimate. -/
+theorem coarse_second_gap (a A d g h : ℕ) (ha : a < 10^55)
+    (hd : 0 < d) (hda : d < a) (hg : g ≤ h) (hh : 0 < h) (hhA : h ≤ A)
+    (equation : (2 : ℝ)^a * (1 - 1 / (2 : ℝ)^d) =
+      (3 : ℝ)^A * (2 - 1 / (3 : ℝ)^g - 1 / (3 : ℝ)^h)) :
+    (h : ℝ) * Real.log 3 < 230 ∨
+      ((d : ℝ) * Real.log 2 < 230 ∧ (g : ℝ) * Real.log 3 < 230) := by
+  let D := (d : ℝ) * Real.log 2
+  let G := (g : ℝ) * Real.log 3
+  let H := (h : ℝ) * Real.log 3
+  have lg3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have hgH : G ≤ H := mul_le_mul_of_nonneg_right (by exact_mod_cast hg) lg3
+  have hm : |(a : ℝ)| ≤ 10^55 := by rw [abs_of_nonneg (by positivity)]; exact_mod_cast ha.le
+  have hgA := hg.trans hhA
+  have truncation (kd kg kh : Bool) (proper : ¬ (kd = true ∧ kg = true ∧ kh = true))
+      (r c : ℝ) (rEq : rightCoefficient g h kg kh / leftCoefficient d kd = r)
+      (hc : 150 ≤ c)
+      (omitD : kd = false → c ≤ D) (omitG : kg = false → c ≤ G)
+      (omitH : kh = false → c ≤ H) :
+      ((a : ℝ) * (Real.log 2 / Real.log 3) - A - Real.log r / Real.log 3 ≠ 0) ∧
+      |(a : ℝ) * (Real.log 2 / Real.log 3) - A - Real.log r / Real.log 3| ≤ 18 * Real.exp (-c) := by
+    have nonzero := truncated_log_form_ne_zero a A d g h hd hda hgA hh hhA kd kg kh proper equation
+    have err := truncated_ratio_error a A d g h hd hh kd kg kh c equation omitD omitG omitH
+    rw [rEq] at nonzero err
+    exact ⟨nonzero, log_form_of_near_ratio a A err.1 le_rfl le_rfl (coarse_log_form_error_le_one hc) err.2⟩
+  have first : min D G < 150 := by
+    by_contra! hmin
+    have hd150 := hmin.trans (min_le_left D G)
+    have hg150 := hmin.trans (min_le_right D G)
+    have e := truncated_ratio_error a A d g h hd hh false false false 150 equation
+      (fun _ => hd150) (fun _ => hg150) (fun _ => hg150.trans hgH)
+    have ne := truncated_log_form_ne_zero a A d g h hd hda hgA hh hhA false false false (by simp) equation
+    norm_num [rightCoefficient, leftCoefficient] at e ne
+    have ha1 : 1 ≤ a := by omega
+    have shift : ((a - 1 : ℕ) : ℝ) * (Real.log 2 / Real.log 3) - A =
+        a * (Real.log 2 / Real.log 3) - A - Real.log 2 / Real.log 3 := by
+      push_cast [Nat.cast_sub ha1]
+      ring
+    have ratioShift : (2 : ℝ)^a / (3 : ℝ)^A / 2 = 2^(a - 1) / 3^A := by
+      rw [pow_sub₀ _ (by norm_num) ha1]
+      norm_num
+      ring
+    rw [ratioShift] at e
+    exact (not_lt_of_ge le_rfl)
+      (first_gap_lt (a - 1) A 150 (by omega) (by rwa [shift]) e)
+  have bounds : H < 230 ∨ (D < 230 ∧ G < 230) := by
+    by_cases hH : H < 230
+    · exact Or.inl hH
+    · refine Or.inr ?_
+      by_cases hgD : G ≤ D
+      · have hg150 : G < 150 := by rwa [min_eq_right hgD] at first
+        refine ⟨?_, hg150.trans (by norm_num)⟩
+        by_contra! hd230
+        have hg140 : g ≤ 140 := by
+          by_contra! larger
+          have lower : (141 : ℝ) ≤ g := by exact_mod_cast larger
+          have product := mul_le_mul_of_nonneg_right lower lg3
+          dsimp [G] at hg150
+          linarith [Real.log_three_gt_d9]
+        have e := truncation false true false (by simp) (rightCorrection g : ℝ) 230
+          (by simp [rightCoefficient, leftCoefficient, rightCorrection])
+          (by norm_num) (fun _ => hd230) (by simp) (fun _ => le_of_not_gt hH)
+        exact exclude_coarse_one_correction (rightCorrection g) (a : ℤ) (A : ℤ)
+          (by exact_mod_cast hm) (Or.inr ⟨g, hg140, rfl⟩)
+          (by exact_mod_cast e.1) (by exact_mod_cast e.2)
+      · have hd150 : D < 150 := by rwa [min_eq_left (le_of_not_ge hgD)] at first
+        refine ⟨hd150.trans (by norm_num), ?_⟩
+        by_contra! hg230
+        have hd220 : d ≤ 220 := by
+          by_contra! larger
+          have lower : (221 : ℝ) ≤ d := by exact_mod_cast larger
+          have product := mul_le_mul_of_nonneg_right lower (Real.log_nonneg (show (1 : ℝ) ≤ 2 by norm_num))
+          dsimp [D] at hd150
+          linarith [Real.log_two_gt_d9]
+        have e := truncation true false false (by simp) (leftCorrection d : ℝ) 230
+          (by simp [rightCoefficient, leftCoefficient, leftCorrection])
+          (by norm_num) (by simp) (fun _ => hg230) (fun _ => hg230.trans hgH)
+        exact exclude_coarse_one_correction (leftCorrection d) (a : ℤ) (A : ℤ)
+          (by exact_mod_cast hm) (Or.inl ⟨d, hd, hd220, rfl⟩)
+          (by exact_mod_cast e.1) (by exact_mod_cast e.2)
+  exact bounds
+
 #print axioms lowest_ternary_power_le
 #print axioms coarse_exponent_lt_700
 #print axioms exponent_lt_initial_bound
+#print axioms coarse_second_gap
 
 end A272615Reduction

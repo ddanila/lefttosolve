@@ -217,6 +217,9 @@ checks the convergent and the shared error budget, then excludes
 all 50 ratios under the stated exponent and log-form hypotheses.
 The kernel checks rational log intervals for 47 ratios and
 the homogeneous determinant argument handles the other three.
+For the cutoff of 230, it checks all 361 first-pass ratios.
+The interval calculation shares an enclosure of $\log 2$
+and evaluates the correction using $\log(r/2)$.
 For the cutoff of 55, Lean verifies the shared error budget and
 all 2,645 ratios, including those formed from one left and one
 right correction. It checks the larger batches one row at a time
@@ -276,8 +279,11 @@ bound, the continued-fraction gap bound $h\log3<320$ implies
 $a+1<700$. Check it with `LEAN_PATH="$build"` and the same Lean
 command used for SmallPass.lean.
 
-The coarse hypothesis still needs the explicit Matveev theorem
-and first-pass reductions in Lean. A recent Lean formalization
+The cutoff-230 theorem is connected to the five-term equation.
+It shows that either the last ternary gap is below 230 or both
+the left gap and first ternary gap are below 230. The coarse
+hypothesis still needs the explicit Matveev theorem and the
+cutoff-320 first-pass certificates. A recent Lean formalization
 of a different bound for logarithmic forms gives non-effective
 constants, which cannot supply the specific numerical cutoff here.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)

@@ -157,11 +157,11 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-No active proof. Screen a fresh lead before starting the next three-hour box.
+**A272615 — first-pass certificates.** Started: 2026-12-07 19:35 UTC. Box ends: 2026-12-07 22:35 UTC. Half-time answer: pending. The root follows from the coarse exponent bound, but the explicit Matveev theorem still needs a checker-compatible formalization. Check whether range-reduced logarithms make the outstanding finite batches replay within the checker limits. [Notes](problems/a272615/README.md).
 
-- Offline action: Screen the saved wiki list with `python3 scripts/wiki_leads.py ready --local-only`. If the list is unavailable or exhausted, use the Offline fallback below. Use CANDIDATES.md to skip paths with earlier open PRs from the 17:33 UTC review. Identify exact targets and prerequisites from local material, then verify live eligibility when the relevant services are available.
-- Offline inputs: `CANDIDATES.md`, `scripts/wiki_leads.py`, `.oma/wiki-leads/ready.json`
-- Offline tools: `python3`
+- Offline action: For the A272615 cutoff-320 test, certify the scaled logarithm of each left and right correction separately, then check the mixed ratios by adding their integer interval bounds. Connect the resulting gap bound to the coarse exponent endpoint.
+- Offline inputs: `problems/a272615/README.md`, `problems/a272615/ContinuedFraction.lean`, `problems/a272615/CoarsePass.lean`
+- Offline tools: `lean`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 

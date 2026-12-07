@@ -378,6 +378,35 @@ theorem small_correction_budget :
 private def lowerLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N - logRadius r N
 private def upperLog (r : ℚ) (N : ℕ) : ℚ := logMidpoint r N + logRadius r N
 
+private theorem distance_of_scaled_intervals (x y : ℝ) (hy : 0 < y)
+    (loX hiX loY hiY : ℚ)
+    (xl : (loX : ℝ) ≤ x) (xh : x ≤ (hiX : ℝ))
+    (yl : (loY : ℝ) ≤ y) (yh : y ≤ (hiY : ℝ))
+    (k : ℕ) (q : ℤ) (hq : 0 ≤ q) (gap : ℚ) (small : 0 ≤ gap ∧ gap ≤ 1)
+    (lower : ((k : ℚ) + gap) * hiY < (q : ℚ) * loX)
+    (upper : (q : ℚ) * hiX < ((k : ℚ) + 1 - gap) * loY)
+    (z : ℤ) : (gap : ℝ) < |(q : ℝ) * (x / y) - z| := by
+  have lower' := (Rat.cast_lt (K := ℝ)).mpr lower
+  have upper' := (Rat.cast_lt (K := ℝ)).mpr upper
+  push_cast [Rat.cast_ofNat] at lower' upper'
+  have hg0 : (0 : ℝ) ≤ gap := by exact_mod_cast small.1
+  have hg1 : (gap : ℝ) ≤ 1 := by exact_mod_cast small.2
+  have hk : 0 ≤ (k : ℝ) := by positivity
+  have hq' : 0 ≤ (q : ℝ) := by exact_mod_cast hq
+  apply distance_of_adjacent_bounds (k : ℤ) _ _ z
+  · have hleft := mul_le_mul_of_nonneg_left yh (show 0 ≤ (k : ℝ) + gap by linarith)
+    have hright := mul_le_mul_of_nonneg_left xl hq'
+    have h := (lt_div_iff₀ hy).2 ((hleft.trans_lt lower').trans_le hright)
+    push_cast
+    rw [← mul_div_assoc]
+    linarith
+  · have hleft := mul_le_mul_of_nonneg_left xh hq'
+    have hright := mul_le_mul_of_nonneg_left yl (show 0 ≤ (k : ℝ) + 1 - gap by linarith)
+    have h := (div_lt_iff₀ hy).2 ((hleft.trans_lt upper').trans_le hright)
+    push_cast
+    rw [← mul_div_assoc]
+    linarith
+
 /-- Rational log intervals certify clearance from the two adjacent integers. -/
 theorem distance_of_log_intervals (r : ℚ) (hr : 0 < r) (N k : ℕ) (q : ℤ)
     (hq : 0 ≤ q) (gap : ℚ) (small : 0 ≤ gap ∧ gap ≤ 1)
@@ -388,33 +417,17 @@ theorem distance_of_log_intervals (r : ℚ) (hr : 0 < r) (N k : ℕ) (q : ℤ)
   have hrInterval := abs_le.mp (rational_log_enclosure r hr N)
   have h3Interval := abs_le.mp (rational_log_enclosure 3 (by norm_num) N)
   norm_num only [Rat.cast_ofNat] at h3Interval
-  have lower' := (Rat.cast_lt (K := ℝ)).mpr lower
-  have upper' := (Rat.cast_lt (K := ℝ)).mpr upper
-  push_cast [lowerLog, upperLog] at lower' upper'
-  have hg0 : (0 : ℝ) ≤ gap := by exact_mod_cast small.1
-  have hg1 : (gap : ℝ) ≤ 1 := by exact_mod_cast small.2
-  have hk : 0 ≤ (k : ℝ) := by positivity
-  have hq' : 0 ≤ (q : ℝ) := by exact_mod_cast hq
-  have h3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
-  apply distance_of_adjacent_bounds (k : ℤ) _ _ z
-  · have hleft := mul_le_mul_of_nonneg_left
-        (show Real.log 3 ≤ (logMidpoint 3 N : ℝ) + logRadius 3 N by linarith [h3Interval.2])
-        (show 0 ≤ (k : ℝ) + gap by linarith)
-    have hright := mul_le_mul_of_nonneg_left
-        (show (logMidpoint r N : ℝ) - logRadius r N ≤ Real.log (r : ℝ) by linarith [hrInterval.1]) hq'
-    have h := (lt_div_iff₀ h3).2 ((hleft.trans_lt lower').trans_le hright)
-    push_cast
-    rw [← mul_div_assoc]
-    linarith
-  · have hleft := mul_le_mul_of_nonneg_left
-        (show Real.log (r : ℝ) ≤ (logMidpoint r N : ℝ) + logRadius r N by linarith [hrInterval.2]) hq'
-    have hright := mul_le_mul_of_nonneg_left
-        (show (logMidpoint 3 N : ℝ) - logRadius 3 N ≤ Real.log 3 by linarith [h3Interval.1])
-        (show 0 ≤ (k : ℝ) + 1 - gap by linarith)
-    have h := (div_lt_iff₀ h3).2 ((hleft.trans_lt upper').trans_le hright)
-    push_cast
-    rw [← mul_div_assoc]
-    linarith
+  apply distance_of_scaled_intervals _ _ (Real.log_pos (by norm_num))
+    (lowerLog r N) (upperLog r N) (lowerLog 3 N) (upperLog 3 N)
+    _ _ _ _ k q hq gap small lower upper z
+  · push_cast [lowerLog]
+    linarith [hrInterval.1]
+  · push_cast [upperLog]
+    linarith [hrInterval.2]
+  · push_cast [lowerLog]
+    linarith [h3Interval.1]
+  · push_cast [upperLog]
+    linarith [h3Interval.2]
 
 def leftCorrection (d : ℕ) : ℚ := 2 / (1 - 1 / 2^d)
 def rightCorrection (g : ℕ) : ℚ := 2 - 1 / 3^g
@@ -761,6 +774,166 @@ theorem exponent_lt_92 (a : ℕ)
   have hc := mul_le_mul_of_nonneg_right h' (show 0 ≤ Real.log 2 by linarith)
   linarith
 
+private def pCoarseCorrection : ℤ :=
+  705716637013246539842406920323224797314351160860532025872904618233378248279514536
+private def qCoarseCorrection : ℤ :=
+  1118534405801039684041818121141808740375729038521935342132638344774687965249179413
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem coarseCorrectionRationalCheck :
+    rationalError pCoarseCorrection qCoarseCorrection 300 < (1 : ℚ) / 10^81 := by
+  decide +kernel
+
+/-- The scaled distance budget for the cutoff-230 first-pass test. -/
+theorem coarse_correction_budget :
+    (qCoarseCorrection : ℝ) * (18 * Real.exp (-230)) +
+        10^56 * |(qCoarseCorrection : ℝ) * (Real.log 2 / Real.log 3) - pCoarseCorrection| <
+      (1 : ℝ) / 10000 := by
+  have hexp : 18 * Real.exp (-230) < (1 : ℝ) / 10^97 := by
+    simpa only [Nat.cast_ofNat] using exp_gap_bound 230 (1 / 10^97) (by norm_num)
+  have approx : |(qCoarseCorrection : ℝ) * (Real.log 2 / Real.log 3) - pCoarseCorrection| <
+      (1 : ℝ) / 10^81 := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using
+      approximation_of_rational_check pCoarseCorrection qCoarseCorrection 300 _
+        (by norm_num [pCoarseCorrection]) (by norm_num [qCoarseCorrection])
+        coarseCorrectionRationalCheck
+  calc
+    _ ≤ (qCoarseCorrection : ℝ) * (1 / 10^97) + 10^56 * (1 / 10^81) := by
+      exact add_le_add (mul_le_mul_of_nonneg_left hexp.le (by norm_num [qCoarseCorrection]))
+        (mul_le_mul_of_nonneg_left approx.le (by norm_num))
+    _ < _ := by norm_num [qCoarseCorrection]
+
+private def centeredCertificate (r : ℚ) : Prop :=
+  let lo := lowerLog 2 160 + lowerLog (r / 2) 44
+  let hi := upperLog 2 160 + upperLog (r / 2) 44
+  let mid := logMidpoint 2 160 + logMidpoint (r / 2) 44
+  let k := (((qCoarseCorrection : ℚ) * mid) / logMidpoint 3 160).floor.toNat
+  0 < r ∧
+  ((k : ℚ) + 1 / 10000) * upperLog 3 160 < (qCoarseCorrection : ℚ) * lo ∧
+  (qCoarseCorrection : ℚ) * hi < ((k : ℚ) + 1 - 1 / 10000) * lowerLog 3 160
+
+private instance (r : ℚ) : Decidable (centeredCertificate r) := by
+  unfold centeredCertificate
+  infer_instance
+
+private theorem coarse_distance_of_certificate (r : ℚ) (checked : centeredCertificate r)
+    (z : ℤ) : (1 : ℝ) / 10000 <
+      |(qCoarseCorrection : ℝ) * (Real.log (r : ℝ) / Real.log 3) - z| := by
+  have hr := checked.1
+  have h2 := abs_le.mp (rational_log_enclosure 2 (by norm_num) 160)
+  have h3 := abs_le.mp (rational_log_enclosure 3 (by norm_num) 160)
+  have hc := abs_le.mp (rational_log_enclosure (r / 2) (by positivity) 44)
+  norm_num only [Rat.cast_ofNat] at h2 h3 hc
+  have sumLog : Real.log (r : ℝ) = Real.log 2 + Real.log ((r / 2 : ℚ) : ℝ) := by
+    rw [← Real.log_mul (by norm_num) (by exact_mod_cast (show 0 < r / 2 by positivity).ne')]
+    congr 1
+    push_cast
+    ring
+  simp only [Rat.cast_div, Rat.cast_ofNat] at hc sumLog
+  have h := distance_of_scaled_intervals (Real.log (r : ℝ)) (Real.log 3)
+    (Real.log_pos (by norm_num))
+    (lowerLog 2 160 + lowerLog (r / 2) 44) (upperLog 2 160 + upperLog (r / 2) 44)
+    (lowerLog 3 160) (upperLog 3 160)
+    ?_ ?_ ?_ ?_ _ qCoarseCorrection (by norm_num [qCoarseCorrection])
+    (1 / 10000) (by norm_num) checked.2.1 checked.2.2 z
+  · simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
+  · rw [sumLog]
+    push_cast [lowerLog]
+    linarith [h2.1, hc.1]
+  · rw [sumLog]
+    push_cast [upperLog]
+    linarith [h2.2, hc.2]
+  · push_cast [lowerLog]
+    linarith [h3.1]
+  · push_cast [upperLog]
+    linarith [h3.2]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem coarseLeftCertificates :
+    ∀ (i : Fin 22) (j : Fin 10), centeredCertificate (leftCorrection (10 * i.val + j.val + 3)) := by
+  intro i
+  fin_cases i <;> decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem coarseRightCertificates :
+    ∀ (i : Fin 14) (j : Fin 10), centeredCertificate (rightCorrection (10 * i.val + j.val + 1)) := by
+  intro i
+  fin_cases i <;> decide +kernel
+
+private theorem exclude_coarse_certified (r : ℚ) (checked : centeredCertificate r)
+    (m n : ℤ) (hm : |(m : ℝ)| ≤ 10^56)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-230)) : False := by
+  apply inhomogeneous_exclusion _ _ _ _ pCoarseCorrection qCoarseCorrection m n
+    (by norm_num [qCoarseCorrection]) hm _ near
+  exact fun z => coarse_correction_budget.trans (coarse_distance_of_certificate r checked z)
+
+private theorem exclude_coarse_power (r : ℚ) (m n e f : ℤ)
+    (hm : |(m : ℝ)| ≤ 10^55) (he : |(e : ℝ)| ≤ 3)
+    (shift : Real.log (r : ℝ) / Real.log 3 = (e : ℝ) * (Real.log 2 / Real.log 3) + f)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-230)) : False := by
+  have heq : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 =
+      ((m - e : ℤ) : ℝ) * (Real.log 2 / Real.log 3) - ((n + f : ℤ) : ℝ) := by
+    rw [shift]
+    push_cast
+    ring
+  rw [heq] at hne near
+  have hshifted : |((m - e : ℤ) : ℝ)| ≤ 10^56 := by
+    push_cast
+    linarith [abs_sub (m : ℝ) (e : ℝ)]
+  apply homogeneous_exclusion _ _ _ pCoarseCorrection qCoarseCorrection (m - e) (n + f)
+    (by norm_num [qCoarseCorrection])
+    (Int.isCoprime_iff_gcd_eq_one.mpr (by decide +kernel)) _ hshifted hne _ near
+  · have hi : |m - e| ≤ (10 : ℤ)^56 := by exact_mod_cast hshifted
+    rw [← Int.natCast_natAbs] at hi
+    have hn : (m - e).natAbs ≤ 10^56 := by exact_mod_cast hi
+    exact hn.trans_lt (by decide +kernel)
+  · exact coarse_correction_budget.trans (by norm_num)
+
+/-- Exclude all 361 ratios of the first pass with one absorbed correction. -/
+theorem exclude_coarse_one_correction (r : ℚ) (m n : ℤ) (hm : |(m : ℝ)| ≤ 10^55)
+    (ratios : (∃ d : ℕ, 1 ≤ d ∧ d ≤ 220 ∧ r = leftCorrection d) ∨
+      (∃ g : ℕ, g ≤ 140 ∧ r = rightCorrection g))
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-230)) : False := by
+  have hm' : |(m : ℝ)| ≤ 10^56 := hm.trans (by norm_num)
+  rcases ratios with ⟨d, hd, hd', rfl⟩ | ⟨g, hg, rfl⟩
+  · by_cases h : d = 1
+    · subst d
+      have hr : leftCorrection 1 = 4 := by norm_num [leftCorrection]
+      rw [hr] at hne near
+      apply exclude_coarse_power 4 m n 2 0 hm (by norm_num) _ hne near
+      simpa using homogeneous_small_shifts.1
+    · by_cases h' : d = 2
+      · subst d
+        have hr : leftCorrection 2 = 8 / 3 := by norm_num [leftCorrection]
+        rw [hr] at hne near
+        apply exclude_coarse_power (8 / 3) m n 3 (-1) hm (by norm_num) _ hne near
+        simpa [sub_eq_add_neg] using homogeneous_small_shifts.2
+      · let i : Fin 22 := ⟨(d - 3) / 10, by omega⟩
+        let j : Fin 10 := ⟨(d - 3) % 10, by omega⟩
+        have index : 10 * i.val + j.val + 3 = d := by dsimp [i, j]; omega
+        have cert := coarseLeftCertificates i j
+        rw [index] at cert
+        exact exclude_coarse_certified _ cert m n hm' near
+  · by_cases h : g = 0
+    · subst g
+      have hr : rightCorrection 0 = 1 := by norm_num [rightCorrection]
+      rw [hr] at hne near
+      exact exclude_coarse_power 1 m n 0 0 hm (by norm_num) (by simp) hne near
+    · let i : Fin 14 := ⟨(g - 1) / 10, by omega⟩
+      let j : Fin 10 := ⟨(g - 1) % 10, by omega⟩
+      have index : 10 * i.val + j.val + 1 = g := by dsimp [i, j]; omega
+      have cert := coarseRightCertificates i j
+      rw [index] at cert
+      exact exclude_coarse_certified _ cert m n hm' near
+
 #print axioms first_gap_lt
 #print axioms small_gap_lt
 #print axioms small_correction_budget
@@ -775,5 +948,6 @@ theorem exponent_lt_92 (a : ℕ)
 #print axioms exclude_small_mixed
 #print axioms exponent_lt_92
 #print axioms log_form_of_near_ratio
+#print axioms exclude_coarse_one_correction
 
 end A272615Reduction
