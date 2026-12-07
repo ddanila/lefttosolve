@@ -99,6 +99,17 @@ At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf p
 | `oeis-a322341.R1.H2` | `efbea818eafb9ce6ed57fb7a489336a30eec23c0` | The generated proof uses a different greedy sequence. For this target, each prior value is at most the digit total at its insertion. For the current total `T`, choose `m` with `m - ndig(m) = T`, using that the difference starts at zero, is unbounded, and grows by at most one per step. Then `m > T` is unused and admissible. A desk report identifies exact proof PR #164339, so leave this lead with the existing filing pending a fresh GitHub check. [Desk report](https://lefttosolve.com/api/desk/board?problem=oeis-a322341.R1.H2) |
 | `oeis-a380494.R1.H2` | `26405d514a4f82ba3b057a731509c51d15c1efa6` | The generated proof uses the A370740 primorial recurrence. The target uses one plus the decimal digit sum. In an exact run through 100,000 terms, prime appearances increased and the largest was 43 at index 41,497. At positive steps after the initial term, the divisor is at least two, so a prime output must equal that divisor. The finite run does not control later digit sums. |
 
+At 14:44 UTC, exact receipt checks found earlier filings for four ready leaves. The cached upstream tree has their parent reductions and lacks the proof paths.
+
+| Leaf | Earlier site receipt |
+| --- | --- |
+| `oeis-a254617.R1.H1` | [#47642](https://lefttosolve.com/r/47642) by @shanyao114 |
+| `oeis-a254677.R1.H1` | [#57535](https://lefttosolve.com/r/57535) by @aaddbda |
+| `oeis-a256224.R1.H1` | [#37258](https://lefttosolve.com/r/37258) by @faddat |
+| `oeis-a269519.R1.H1` | [#10892](https://lefttosolve.com/r/10892) by @irreg |
+
+The same check found no pending receipt for either A357377 leaf. The cached parent `reductions/oeis-a357377.R1.lean` has blob `41566309158c35d9582f2d97beec535185730e25`. Wiki adaptation 1009572 uses A373860's parity-dependent gcd rule, while A357377 excludes differences appearing as substrings. An exact greedy run through index 5,000 found fixed points 0, 1, 20, 24, 43 and 115, with 2,764 the least missing positive integer and 9,241 the largest observed term. A sufficiently large distance gives an admissible unused value for any finite history, proving that the recursion continues with distinct positive values. Surjectivity still requires showing eventual admissibility and selection for every missing value. The finite run also leaves the fixed-point tail open.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
