@@ -7393,6 +7393,39 @@ theorem finrank_fixed_saturated_eq_of_invariant {G V : Type*}
   rw [← hmap, LinearEquiv.finrank_map_eq]
 
 open Classical in
+/-- Sum pointwise fiber bounds over the subgroups containing the bottom projection. -/
+theorem split_interval_card_le_sum_of_projection_weights {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (w : {J : Subgroup G // Y ≤ J} → ℕ)
+    (hb : ∀ J : {J : Subgroup G // Y ≤ J}, let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+      let B := splitCoordinateSubgroup Y ρ L hL
+      Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J.val} ≤ w J) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let I := {J : Subgroup G // Y ≤ J}
+    let _ : Fintype I := Fintype.ofFinite _
+    Nat.card {K : Subgroup E // B ≤ K} ≤ ∑ J : I, w J := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let I := {J : Subgroup G // Y ≤ J}
+  let Z := {K : Subgroup E // B ≤ K}
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fintype I := Fintype.ofFinite _
+  let f (K : Z) : I := ⟨K.val.map SemidirectProduct.rightHom, (splitIntervalCoordinates Y ρ L hL K).property.1⟩
+  have hh (J : I) : Nat.card {K // f K = J} ≤ w J := by
+    let e : {K // f K = J} ≃ {K : Z // K.val.map SemidirectProduct.rightHom = J.val} :=
+      Equiv.subtypeEquivRight (fun K => ⟨fun h => congrArg Subtype.val h,
+        fun h => Subtype.ext (show (f K).val = J.val from h)⟩)
+    rw [Nat.card_congr e]
+    exact hb J
+  change Nat.card Z ≤ _
+  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
+  exact Finset.sum_le_sum (fun j _ => hh j)
+
+open Classical in
 /-- Count a source interval by one common fiber bound and a supplement
 for each marked projected subgroup. -/
 theorem split_interval_card_le_of_marked_projection_bounds {G V : Type*}
@@ -7409,24 +7442,13 @@ theorem split_interval_card_le_of_marked_projection_bounds {G V : Type*}
     let B := splitCoordinateSubgroup Y ρ L hL
     let I := {J : Subgroup G // Y ≤ J}
     Nat.card {K : Subgroup E // B ≤ K} ≤ C * Nat.card I + n * Nat.card {J : I // P J.val} := by
-  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
-  let B := splitCoordinateSubgroup Y ρ L hL
   let I := {J : Subgroup G // Y ≤ J}
-  let Z := {K : Subgroup E // B ≤ K}
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   let : Fintype I := Fintype.ofFinite _
   let : Fintype {J : I // P J.val} := Fintype.ofFinite _
-  let f (K : Z) : I := ⟨K.val.map SemidirectProduct.rightHom, (splitIntervalCoordinates Y ρ L hL K).property.1⟩
-  have hh (J : I) : Nat.card {K // f K = J} ≤ C + if P J.val then n else 0 := by
-    let e : {K // f K = J} ≃ {K : Z // K.val.map SemidirectProduct.rightHom = J.val} :=
-      Equiv.subtypeEquivRight (fun K => ⟨fun h => congrArg Subtype.val h,
-        fun h => Subtype.ext (show (f K).val = J.val from h)⟩)
-    rw [Nat.card_congr e]
-    exact hb J.val
-  change Nat.card Z ≤ _
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
+  have hh := split_interval_card_le_sum_of_projection_weights Y ρ L hL
+    (fun J : I => C + if P J.val then n else 0) (fun J => hb J.val)
   calc
-    _ ≤ ∑ J : I, (C + if P J.val then n else 0) := Finset.sum_le_sum (fun j _ => hh j)
+    _ ≤ ∑ J : I, (C + if P J.val then n else 0) := hh
     _ = _ := by
       rw [Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_const_zero, add_zero]
       have hI : Fintype.card {J : I // P J.val} = (Finset.univ.filter (fun j : I => P j.val)).card :=
@@ -10894,22 +10916,25 @@ theorem scalar_three_space_model_card_ge_of_active_projection_count {G V : Type*
 open Classical in
 set_option maxHeartbeats 1300000 in
 /-- In relative dimension three at order one, projections outside the
-bottom stabilizer fit the central count. Those inside fit the scalar
-three-space weight. -/
-theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : Type*}
+bottom stabilizer fit the central count. The fixed rank also bounds
+the number of moving lines and their weight. -/
+theorem split_projection_fiber_bounds_by_fixed_rank_in_three {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
     (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
     (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
-    (J : Subgroup G) :
+    (J : Subgroup G) [Fintype (⊤ : Subgroup J)] :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
     let C := Nat.card (Submodule (ZMod p) (V ⧸ L))
     let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
-    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
-      (if J ≤ linearSubspaceStabilizer ρ L then max C R else C) := by
+    let n := Module.finrank (ZMod p) (linear_fixed_submodule (⊤ : Subgroup J)
+      (saturatedProjectionAction ρ L J))
+    let S := Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J}
+    S ≤ (if J ≤ linearSubspaceStabilizer ρ L then max C R else C) ∧
+      (1 ≤ n → S ≤ max C (2 * (p ^ 2 + 1 + (p + 1) * p))) ∧ (2 ≤ n → S ≤ C) := by
   let F := ZMod p
   let Q := V ⧸ L
   let C := Nat.card (Submodule F Q)
@@ -10918,7 +10943,6 @@ theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : T
   let σ := ρ.comp J.subtype
   let M := invariantSpan σ L
   let τ := saturatedProjectionAction ρ L J
-  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
   let W := (subgroup_average (⊤ : Subgroup J) τ).ker
   let A := linear_fixed_submodule ⊤ τ
   let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
@@ -10967,16 +10991,24 @@ theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : T
       change τ g (subgroup_average (⊤ : Subgroup J) τ v) =
         subgroup_average (⊤ : Subgroup J) τ v at hh
       rwa [hfix] at hh
-    exact (split_inactive_projection_coordinate_sum_le Y ρ L J hτ).trans hbase
-  · exact (split_projection_coordinate_sum_le_of_one_moving_line_in_three hG hc Y ρ L J hd hm
-      ((hk.trans h).trans hm.symm)).trans hbase
+    have hb := split_inactive_projection_coordinate_sum_le Y ρ L J hτ
+    exact ⟨hb.trans hbase, fun _ => hb.trans (le_max_left _ _), fun _ => hb⟩
+  · have hb := split_projection_coordinate_sum_le_of_one_moving_line_in_three hG hc Y ρ L J hd hm
+      ((hk.trans h).trans hm.symm)
+    exact ⟨hb.trans hbase, fun _ => hb.trans (le_max_left _ _), fun _ => hb⟩
   · have h₂ := split_projection_coordinate_sum_le_of_two_moving_blocks hG hc Y ρ L J (by omega)
       (show Module.finrank F W = 2 * orderOf (p : ZMod q) by rw [hm]; omega)
     change _ ≤ Nat.card (Submodule F A) *
       (p ^ (2 * orderOf (p : ZMod q)) + 1 + (p ^ orderOf (p : ZMod q) + 1) * p ^ orderOf (p : ZMod q)) at h₂
     rw [hm, pow_one, Nat.mul_one] at h₂
+    change _ ≤ Nat.card (Submodule F A) * R₂ at h₂
+    have hA₁ : Module.finrank F A ≤ 1 := by omega
+    have hc₂ := h₂.trans (Nat.mul_le_mul_right _ (card_submodule_le_two_of_finrank_le_one hA₁))
+    refine ⟨?_, fun _ => hc₂.trans (le_max_right _ _), fun hn => ?_⟩
+    swap
+    · change 2 ≤ Module.finrank F A at hn
+      omega
     refine h₂.trans ?_
-    change Nat.card (Submodule F A) * R₂ ≤ _
     by_cases hJ : J ≤ linearSubspaceStabilizer ρ L
     · rw [if_pos hJ]
       have hA : Module.finrank F A ≤ 1 := by omega
@@ -11003,6 +11035,12 @@ theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : T
       by_contra hn
       have := hs hn
       omega
+    refine ⟨?_, fun hn => ?_, fun hn => ?_⟩
+    rotate_left
+    · change 1 ≤ Module.finrank F A at hn
+      omega
+    · change 2 ≤ Module.finrank F A at hn
+      omega
     rw [if_pos hJ]
     have hA : Module.finrank F A = 0 := by omega
     have hcard := card_submodule_le_rank_count_mul_pow (V := A) (p := p)
@@ -11016,6 +11054,28 @@ theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : T
     change _ ≤ Nat.card (Submodule F A) * R at h₃
     exact h₃.trans ((Nat.mul_le_mul_right R (show Nat.card (Submodule F A) ≤ 1 from hcard)).trans
       (by rw [one_mul]; exact le_max_right C R))
+
+open Classical in
+set_option maxHeartbeats 1300000 in
+/-- In relative dimension three at order one, projections outside the
+bottom stabilizer fit the central count. Those inside fit the scalar
+three-space weight. -/
+theorem split_projection_fiber_bound_of_one_dimensional_blocks_in_three {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
+    (J : Subgroup G) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let C := Nat.card (Submodule (ZMod p) (V ⧸ L))
+    let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      (if J ≤ linearSubspaceStabilizer ρ L then max C R else C) := by
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  exact (split_projection_fiber_bounds_by_fixed_rank_in_three hG hc Y ρ L hL hi hd hm J).1
 
 open Classical in
 set_option maxHeartbeats 1300000 in
@@ -11347,5 +11407,496 @@ theorem split_prime_power_total_comparison_three_of_irreducible_cyclic_image {G 
     (fun J => (hb J).trans_eq (by rw [max_eq_right hsize]; split <;> omega))
   exact split_prime_power_total_comparison_of_scalar_three_space_and_marked_character hG hc Y ρ L
     (fun g _ => hL g) hi hd ψ hψ χ β.rangeRestrict_surjective ((hker Y).mpr hY) hsize hs
+
+/-- In scalar coordinates, the fixed vectors have support only among
+the characters trivial on the subgroup. -/
+theorem mem_fixed_submodule_iff_of_diagonal_action {G F V ι : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (ρ : G →* V ≃ₗ[F] V) (J : Subgroup G)
+    (e : V ≃ₗ[F] (ι → F)) (χ : ι → G →* Fˣ)
+    (he : ∀ g v i, e (ρ g v) i = (χ i g : F) * e v i) (v : V) :
+    v ∈ linear_fixed_submodule J ρ ↔ ∀ i, (χ i).comp J.subtype ≠ 1 → e v i = 0 := by
+  constructor
+  · intro hv i hi
+    have hh := (mem_scalar_fixed_line_iff (χ i) J (e v i)).mpr (fun g hg => by
+      rw [← he, hv g hg])
+    rwa [if_neg hi, Submodule.mem_bot] at hh
+  · intro hv g hg
+    apply e.injective
+    funext i
+    rw [he]
+    by_cases h : (χ i).comp J.subtype = 1
+    · have hh : χ i g = 1 := DFunLike.congr_fun h (⟨g, hg⟩ : J)
+      rw [hh, Units.val_one, one_mul]
+    · rw [hv i h, mul_zero]
+
+/-- The fixed dimension of a diagonal action counts its trivial
+coordinate characters. -/
+theorem finrank_fixed_submodule_of_diagonal_action {G F V ι : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Finite ι]
+    (ρ : G →* V ≃ₗ[F] V) (J : Subgroup G)
+    (e : V ≃ₗ[F] (ι → F)) (χ : ι → G →* Fˣ)
+    (he : ∀ g v i, e (ρ g v) i = (χ i g : F) * e v i) :
+    Module.finrank F (linear_fixed_submodule J ρ) =
+      Nat.card {i // (χ i).comp J.subtype = 1} := by
+  classical
+  let A := linear_fixed_submodule J ρ
+  let I := {i // (χ i).comp J.subtype = 1}
+  let : Fintype I := Fintype.ofFinite _
+  let f : A →ₗ[F] (I → F) :=
+    { toFun := fun v i => e v.val i.val
+      map_add' := fun u v => by funext i; exact congrFun (map_add e u.val v.val) i.val
+      map_smul' := fun c v => by funext i; exact congrFun (map_smul e c v.val) i.val }
+  have hf : Function.Injective f := by
+    intro x y heq
+    apply Subtype.ext
+    apply e.injective
+    funext i
+    by_cases h : (χ i).comp J.subtype = 1
+    · exact congrFun heq ⟨i, h⟩
+    · rw [(mem_fixed_submodule_iff_of_diagonal_action ρ J e χ he x.val).mp x.property i h,
+        (mem_fixed_submodule_iff_of_diagonal_action ρ J e χ he y.val).mp y.property i h]
+  have hs : Function.Surjective f := by
+    intro x
+    let y (i : ι) := if h : (χ i).comp J.subtype = 1 then x ⟨i, h⟩ else 0
+    have hv : e.symm y ∈ A := (mem_fixed_submodule_iff_of_diagonal_action ρ J e χ he _).mpr (fun i h => by
+      rw [e.apply_symm_apply]
+      exact dif_neg h)
+    refine ⟨⟨e.symm y, hv⟩, ?_⟩
+    funext i
+    change e (e.symm y) i.val = x i
+    rw [e.apply_symm_apply]
+    exact dif_pos i.property
+  exact (LinearEquiv.ofBijective f ⟨hf, hs⟩).finrank_eq.trans
+    ((Module.finrank_fintype_fun_eq_card F).trans Nat.card_eq_fintype_card.symm)
+
+set_option maxHeartbeats 1300000 in
+/-- Two distinct stable scalar coordinates suffice to bound the interval.
+A projection fixing both fits the central count, a projection moving one
+gets a partial supplement, and a projection moving both can use the full weight. -/
+theorem split_interval_card_le_of_two_scalar_marks_in_three {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] (Fin 3 → ZMod p)) (χ : Fin 3 → G →* (ZMod p)ˣ)
+    (he : ∀ g v i, e (quotientModuleAction ρ L hL g v) i = (χ i g : ZMod p) * e v i)
+    (i j : Fin 3) (hij : i ≠ j) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let I := {J : Subgroup G // Y ≤ J}
+    let C := Nat.card (Submodule (ZMod p) (V ⧸ L))
+    let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+    Nat.card {K : Subgroup E // B ≤ K} ≤ C * Nat.card I + (R - C) *
+      max (Nat.card {J : I // (χ i).comp J.val.subtype ≠ 1})
+        (Nat.card {J : I // (χ j).comp J.val.subtype ≠ 1}) := by
+  classical
+  let F := ZMod p
+  let I := {J : Subgroup G // Y ≤ J}
+  let C := Nat.card (Submodule F (V ⧸ L))
+  let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+  let R₂ := p ^ 2 + 1 + (p + 1) * p
+  let n := R - C
+  let s := 2 * R₂ - C
+  let P (k : Fin 3) (J : I) := (χ k).comp J.val.subtype ≠ 1
+  let : Fintype I := Fintype.ofFinite _
+  have hp := (Fact.out : p.Prime).two_le
+  have hp₂ := Nat.pow_le_pow_left hp 2
+  have hp₃ : p ^ 3 ≥ 2 * p ^ 2 := by
+    rw [show 3 = 1 + 2 by decide, pow_add, pow_one]
+    exact Nat.mul_le_mul_right _ hp
+  have hp₄ : p ^ 4 ≥ 4 * p ^ 2 := by
+    rw [show 4 = 2 + 2 by decide, pow_add]
+    exact Nat.mul_le_mul_right _ hp₂
+  have hpoly : 4 * R₂ ≤ R := by
+    dsimp [R₂, R]
+    nlinarith [Nat.mul_le_mul_right p hp]
+  have hsn : 2 * s ≤ n := by dsimp [s, n]; omega
+  let w (J : I) := C + @ite ℕ (P i J) (Classical.propDecidable _) (n - s) 0 +
+    @ite ℕ (P j J) (Classical.propDecidable _) s 0
+  refine (split_interval_card_le_sum_of_projection_weights Y ρ L (fun g _ => hL g) w ?_).trans
+    (sum_two_mark_weights_le_max (P i) (P j) n s C (by omega))
+  intro J
+  dsimp only [w]
+  let : Fintype (⊤ : Subgroup J.val) := Fintype.ofFinite _
+  have hb := split_projection_fiber_bounds_by_fixed_rank_in_three hG hc Y ρ L (fun g _ => hL g) hi hd hm J.val
+  dsimp only at hb
+  have hrank := (finrank_fixed_saturated_eq_of_invariant ρ L hL J.val).trans
+    (finrank_fixed_submodule_of_diagonal_action (quotientModuleAction ρ L hL) J.val e χ he)
+  let S := {k : Fin 3 // (χ k).comp J.val.subtype = 1}
+  have hone (k : Fin 3) (h : ¬ P k J) : 1 ≤ Nat.card S := by
+    have : Nonempty S := ⟨⟨k, not_not.mp h⟩⟩
+    exact Nat.card_pos
+  by_cases h₁ : P i J <;> by_cases h₂ : P j J
+  · rw [if_pos h₁, if_pos h₂]
+    have hJ : J.val ≤ linearSubspaceStabilizer ρ L := fun g _ => ⟨hL g, hL g⁻¹⟩
+    have h := hb.1
+    rw [if_pos hJ] at h
+    exact h.trans (show max C R ≤ C + (n - s) + s by dsimp [n] at *; omega)
+  · rw [if_pos h₁, if_neg h₂, add_zero]
+    exact (hb.2.1 (hrank.symm ▸ hone j h₂)).trans
+      (show max C (2 * R₂) ≤ C + (n - s) by dsimp [s] at *; omega)
+  · rw [if_neg h₁, if_pos h₂, add_zero]
+    exact (hb.2.1 (hrank.symm ▸ hone i h₁)).trans
+      (show max C (2 * R₂) ≤ C + s by dsimp [s]; omega)
+  · rw [if_neg h₁, if_neg h₂, add_zero, add_zero]
+    let f (z : Bool) : S := if z then ⟨i, not_not.mp h₁⟩ else ⟨j, not_not.mp h₂⟩
+    have hf : Function.Injective f := by
+      intro x y heq
+      cases x <;> cases y <;> first | rfl | exact False.elim (hij (by
+        have h := congrArg Subtype.val heq
+        first | exact h | exact h.symm))
+    exact hb.2.2 (hrank.symm ▸ (show 2 ≤ Nat.card S by simpa using Nat.card_le_card_of_injective f hf))
+
+/-- A scalar character trivial on the bottom realizes a marked bound
+for a three-dimensional coefficient space. -/
+theorem split_prime_power_total_comparison_three_of_scalar_mark {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
+    (χ : G →* (ZMod p)ˣ) (hY : χ.comp Y.subtype = 1)
+    (hsource : let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+      let B := splitCoordinateSubgroup Y ρ L hL
+      let I := {J : Subgroup G // Y ≤ J}
+      let C := Nat.card (Submodule (ZMod p) (V ⧸ L))
+      let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+      Nat.card {U : Subgroup E // B ≤ U} ≤ C * Nat.card I + (R - C) *
+        Nat.card {J : I // χ.comp J.val.subtype ≠ 1}) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  classical
+  let F := ZMod p
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L hL
+  let Q := V ⧸ L
+  let I := {J : Subgroup G // Y ≤ J}
+  let C := Nat.card (Submodule F Q)
+  let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+  let D := Multiplicative Q × Multiplicative (Fin a → ZMod q)
+  let P (J : I) := χ.comp J.val.subtype ≠ 1
+  change Nat.card {U : Subgroup E // B ≤ U} ≤ C * Nat.card I + (R - C) *
+    Nat.card {J : I // P J} at hsource
+  have hcentral (hh : (R - C) * Nat.card {J : I // P J} = 0) :
+      Nat.card D = B.index ∧ Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+    apply split_prime_power_total_comparison_of_count_bound Y ρ L hL hi
+    rw [hh, add_zero, Nat.mul_comm] at hsource
+    exact hsource
+  by_cases hsize : C ≤ R
+  swap
+  · exact ⟨D, inferInstance, hcentral (by rw [Nat.sub_eq_zero_of_le (le_of_not_ge hsize), zero_mul])⟩
+  by_cases hχ : χ = 1
+  · have : IsEmpty {J : I // P J} := ⟨fun J => J.property (by simp [P, hχ])⟩
+    exact ⟨D, inferInstance, hcentral (by rw [Nat.card_of_isEmpty, mul_zero])⟩
+  let χr := χ.rangeRestrict
+  let : Nontrivial χ.range := by
+    by_contra! h
+    apply hχ
+    apply MonoidHom.ext
+    intro g
+    exact congrArg Subtype.val (Subsingleton.elim (χr g) 1)
+  have hker (J : Subgroup G) : J ≤ χr.ker ↔ χ.comp J.subtype = 1 := by
+    constructor
+    · intro h
+      apply MonoidHom.ext
+      intro g
+      exact congrArg Subtype.val (MonoidHom.mem_ker.mp (h g.property))
+    · intro h g hg
+      exact MonoidHom.mem_ker.mpr (Subtype.ext (DFunLike.congr_fun h (⟨g, hg⟩ : J)))
+  have hmarks : Nat.card {J : I // P J} = Nat.card {J : I // ¬ J.val ≤ χr.ker} :=
+    Nat.card_congr (Equiv.subtypeEquivRight (fun J => not_congr (hker J.val).symm))
+  rw [hmarks] at hsource
+  have hdiv : q ∣ Nat.card (ZMod p) - 1 := by
+    rw [Nat.card_eq_fintype_card, ZMod.card]
+    simpa only [pow_one] using (prime_dvd_pow_sub_one_iff_order_dvd (p := p) (q := q) (i := 1)).mpr
+      (hm ▸ dvd_rfl)
+  obtain ⟨ψ, hψ⟩ := exists_injective_prime_character_into_field_units hdiv
+  exact split_prime_power_total_comparison_of_scalar_three_space_and_marked_character hG hc Y ρ L hL hi
+    hd ψ hψ χr χ.rangeRestrict_surjective ((hker Y).mpr hY) hsize hsource
+
+set_option maxHeartbeats 1300000 in
+/-- Every diagonal action on an invariant three-dimensional coefficient
+quotient admits the exact-index total comparison. -/
+theorem split_prime_power_total_comparison_three_of_invariant_diagonal {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] (Fin 3 → ZMod p)) (χ : Fin 3 → G →* (ZMod p)ˣ)
+    (he : ∀ g v k, e (quotientModuleAction ρ L hL g v) k = (χ k g : ZMod p) * e v k) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  classical
+  let F := ZMod p
+  let Q := V ⧸ L
+  let β := quotientModuleAction ρ L hL
+  let I := {J : Subgroup G // Y ≤ J}
+  let C := Nat.card (Submodule F Q)
+  let R := p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p)
+  let P (k : Fin 3) (J : Subgroup G) := (χ k).comp J.subtype ≠ 1
+  let hLg := fun g (_ : g ∈ Y) => hL g
+  by_cases htwo : ∃ i j : Fin 3, i ≠ j ∧ ¬ P i Y ∧ ¬ P j Y
+  · obtain ⟨i, j, hij, hi₀, hj₀⟩ := htwo
+    have hh := split_interval_card_le_of_two_scalar_marks_in_three hG hc Y ρ L hL hi hd hm e χ he i j hij
+    let A₁ := Nat.card {J : I // P i J.val}
+    let A₂ := Nat.card {J : I // P j J.val}
+    change Nat.card _ ≤ _ + _ * max A₁ A₂ at hh
+    by_cases h : A₁ ≤ A₂
+    · rw [max_eq_right h] at hh
+      exact split_prime_power_total_comparison_three_of_scalar_mark hG hc Y ρ L hLg hi hd hm (χ j)
+        (not_not.mp hj₀) hh
+    · rw [max_eq_left (le_of_not_ge h)] at hh
+      exact split_prime_power_total_comparison_three_of_scalar_mark hG hc Y ρ L hLg hi hd hm (χ i)
+        (not_not.mp hi₀) hh
+  by_cases hone : ∃ i : Fin 3, ¬ P i Y
+  · obtain ⟨i, hi₀⟩ := hone
+    apply split_prime_power_total_comparison_three_of_scalar_mark hG hc Y ρ L hLg hi hd hm (χ i)
+      (not_not.mp hi₀)
+    apply split_interval_card_le_of_marked_projection_bounds Y ρ L hLg (P i) C (R - C)
+    intro J
+    dsimp only
+    by_cases hJ : P i J
+    · rw [if_pos hJ]
+      have hb := split_projection_fiber_bound_of_one_dimensional_blocks_in_three
+        hG hc Y ρ L hLg hi hd hm J
+      dsimp only at hb
+      rw [if_pos (show J ≤ linearSubspaceStabilizer ρ L from fun g _ => ⟨hL g, hL g⁻¹⟩)] at hb
+      exact hb.trans (show max C R ≤ C + (R - C) by omega)
+    · rw [if_neg hJ, add_zero]
+      let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+      rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hLg hi J]
+      apply split_projection_coordinate_sum_le_of_unit_multiplicity Y ρ L J
+      intro z
+      apply splitCoordinateMultiplicity_eq_one_of_equal_fixed_submodules hG hc Y ρ L hL z.val
+      rw [z.property]
+      have hYJ : Y ≤ J := z.property ▸ z.val.property.1
+      have hsame (k : Fin 3) : P k Y ↔ P k J := by
+        by_cases hki : k = i
+        · subst k
+          exact ⟨fun h => (hi₀ h).elim, fun h => (hJ h).elim⟩
+        have hY : P k Y := by
+          by_contra h
+          exact htwo ⟨i, k, Ne.symm hki, hi₀, not_not.mpr h⟩
+        refine ⟨fun _ h => hY ?_, fun _ => hY⟩
+        apply MonoidHom.ext
+        intro g
+        exact DFunLike.congr_fun h (⟨g.val, hYJ g.property⟩ : J)
+      ext v
+      rw [mem_fixed_submodule_iff_of_diagonal_action β Y e χ he,
+        mem_fixed_submodule_iff_of_diagonal_action β J e χ he]
+      exact ⟨fun h k hk => h k ((hsame k).mpr hk), fun h k hk => h k ((hsame k).mp hk)⟩
+  have hz : linear_fixed_submodule Y β = ⊥ := by
+    apply bot_unique
+    intro v hv
+    have h := (mem_fixed_submodule_iff_of_diagonal_action β Y e χ he v).mp hv
+    rw [Submodule.mem_bot]
+    apply e.injective
+    funext k
+    rw [map_zero]
+    exact h k (by by_contra hk; exact hone ⟨k, fun hP => hP hk⟩)
+  exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
+    split_prime_power_total_comparison_of_invariant_fixed_eq_bot hG hc Y ρ L hL hi hz⟩
+
+/-- For projected prime greater than three and order one, the three
+prime-field scalar factors account for the Sylow order. -/
+theorem factorization_card_linearAut_three_of_order_one {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q = ((p - 1) ^ 3).factorization q := by
+  have hp := (Fact.out : p.Prime).one_lt
+  have hq : q.Prime := Fact.out
+  have hqp := hq.coprime_iff_not_dvd.mp hc.symm
+  have hpq : (p : ZMod q) = 1 := orderOf_eq_one_iff.mp hm
+  have hsum₂ : ¬ q ∣ p + 1 := by
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff (p + 1) q).mpr h
+    rw [Nat.cast_add, hpq, Nat.cast_one] at hh
+    have hz : (2 : ZMod q) = 0 := by
+      convert hh using 1; ring
+    exact (by omega : ¬ q ≤ 2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 q).mp hz))
+  have hsum₃ : ¬ q ∣ p ^ 2 + p + 1 := by
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff (p ^ 2 + p + 1) q).mpr h
+    rw [Nat.cast_add, Nat.cast_add, Nat.cast_pow, hpq, one_pow, Nat.cast_one] at hh
+    have hz : (3 : ZMod q) = 0 := by
+      convert hh using 1; ring
+    exact (not_le_of_gt hq₃) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 3 q).mp hz))
+  have hmul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
+      (x * y).factorization q = x.factorization q + y.factorization q := by
+    rw [Nat.factorization_mul hx hy, Finsupp.add_apply]
+  have hn : p - 1 ≠ 0 := by omega
+  have h₂ : p ^ 2 - 1 = (p - 1) * (p + 1) := by
+    rw [Nat.mul_sub_right_distrib, mul_add, mul_one, one_mul, pow_two]
+    omega
+  have h₃ : p ^ 3 - 1 = (p - 1) * (p ^ 2 + p + 1) := by
+    rw [Nat.mul_sub_right_distrib, one_mul]
+    have h : p * (p ^ 2 + p + 1) = p ^ 3 + p ^ 2 + p := by ring
+    rw [h]
+    omega
+  have hf (i : ℕ) (hi : i < 3) :
+      (p ^ 3 - p ^ i).factorization q = (p ^ (3 - i) - 1).factorization q := by
+    have he : p ^ 3 - p ^ i = p ^ i * (p ^ (3 - i) - 1) := by
+      rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.add_sub_of_le hi.le]
+    have hp₀ : p ≠ 0 := by omega
+    rw [he, hmul (pow_ne_zero _ hp₀) (by
+        exact (Nat.sub_pos_of_lt (one_lt_pow₀ hp (by omega : 3 - i ≠ 0))).ne'),
+      Nat.factorization_eq_zero_of_not_dvd (fun h => hqp (hq.dvd_of_dvd_pow h)), zero_add]
+  have h0 (i : ℕ) (hi : i < 3) : p ^ 3 - p ^ i ≠ 0 :=
+    (Nat.sub_pos_of_lt ((pow_lt_pow_iff_right₀ hp).mpr hi)).ne'
+  rw [card_prime_linearAut, hd, Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_succ,
+    Fin.prod_univ_zero, mul_one]
+  change ((p ^ 3 - p ^ 0) * ((p ^ 3 - p ^ 1) * (p ^ 3 - p ^ 2))).factorization q = _
+  rw [hmul (h0 0 (by decide)) (mul_ne_zero (h0 1 (by decide)) (h0 2 (by decide))),
+    hmul (h0 1 (by decide)) (h0 2 (by decide)), hf 0 (by decide), hf 1 (by decide), hf 2 (by decide)]
+  change (p ^ 3 - 1).factorization q + ((p ^ 2 - 1).factorization q + (p ^ 1 - 1).factorization q) = _
+  rw [h₃, h₂, pow_one, hmul hn (by omega), hmul hn (by omega),
+    Nat.factorization_eq_zero_of_not_dvd hsum₃, Nat.factorization_eq_zero_of_not_dvd hsum₂, add_zero,
+    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul]
+  omega
+
+set_option maxHeartbeats 1300000 in
+/-- Over a projected prime greater than three, a three-dimensional
+order-one action is conjugate to three prime-field scalar characters. -/
+theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (χ : Fin 3 → G →* Fˣ),
+      ∀ g v k, e (ρ g v) k = (χ k g : F) * e v k := by
+  let F := ZMod p
+  let H := Fin 3 → Fˣ
+  let A := V ≃ₗ[F] V
+  have he : Module.finrank F (Fin 3 → F) = 3 := by
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  let e : V ≃ₗ[F] (Fin 3 → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
+  let a := extensionFieldUnitAction F F F
+  let f : H →* A :=
+    { toFun := fun u => (e.trans (LinearEquiv.piCongrRight (fun i => a (u i)))).trans e.symm
+      map_one' := by
+        ext v
+        apply e.injective
+        funext i
+        change e (e.symm (fun i => a 1 (e v i))) i = e v i
+        rw [e.apply_symm_apply, map_one]
+        rfl
+      map_mul' := by
+        intro u w
+        ext v
+        apply e.injective
+        funext i
+        change e (e.symm (fun i => a (u i * w i) (e v i))) i =
+          e (e.symm (fun i => a (u i) (e (e.symm (fun j => a (w j) (e v j))) i))) i
+        rw [e.apply_symm_apply, e.apply_symm_apply, e.apply_symm_apply, map_mul]
+        rfl }
+  have hf : Function.Injective f := by
+    intro x y heq
+    funext i
+    apply Units.ext
+    have hh := DFunLike.congr_fun heq (e.symm (fun _ => 1))
+    have h := congrFun (congrArg e hh) i
+    change e (e.symm (fun j => a (x j) (e (e.symm (fun _ => 1)) j))) i =
+      e (e.symm (fun j => a (y j) (e (e.symm (fun _ => 1)) j))) i at h
+    simp only [e.apply_symm_apply] at h
+    change (x i : F) * 1 = (y i : F) * 1 at h
+    simpa only [mul_one] using h
+  let : Finite A := Finite.of_injective (fun a : A => (a : V → V)) DFunLike.coe_injective
+  let P : Sylow q H := Classical.choice inferInstance
+  let M := (P : Subgroup H).map f
+  let eP := (P : Subgroup H).equivMapOfInjective f hf
+  have hH : Nat.card H = (p - 1) ^ 3 := by
+    change Nat.card (Fin 3 → Fˣ) = _
+    rw [Nat.card_fun, Nat.card_fin, Nat.card_units, Nat.card_eq_fintype_card (α := F), ZMod.card]
+  have hM : Nat.card M = q ^ (Nat.card A).factorization q := by
+    rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, hH,
+      factorization_card_linearAut_three_of_order_one hc hd hm hq₃]
+  let S := Sylow.ofCard M hM
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
+  obtain ⟨c, hconj⟩ := MulAction.exists_smul_eq A T S
+  let t : G →* M := ((MulAut.conj c).toMonoidHom.comp ρ).codRestrict M (fun g => by
+    have hg : (MulAut.conj c) (ρ g) ∈ ((c • T : Sylow q A) : Subgroup A) := by
+      rw [Sylow.coe_subgroup_smul]
+      exact Subgroup.smul_mem_pointwise_smul_iff.mpr (hT ⟨g, rfl⟩)
+    rw [hconj] at hg
+    exact hg)
+  let χ := (P : Subgroup H).subtype.comp (eP.symm.toMonoidHom.comp t)
+  let η (i : Fin 3) : G →* Fˣ :=
+    { toFun := fun g => χ g i
+      map_one' := congrFun (map_one χ) i
+      map_mul' := fun g h => congrFun (map_mul χ g h) i }
+  refine ⟨c.trans e, η, fun g v k => ?_⟩
+  have hh : f (χ g) = (MulAut.conj c) (ρ g) :=
+    congrArg Subtype.val (eP.apply_symm_apply (t g))
+  have hv := DFunLike.congr_fun hh (c v)
+  change e.symm (fun j => (η j g : F) * e (c v) j) = c (ρ g (c.symm (c v))) at hv
+  rw [c.symm_apply_apply] at hv
+  change e (c (ρ g v)) k = (η k g : F) * e (c v) k
+  simpa only [e.apply_symm_apply] using (congrFun (congrArg e hv) k).symm
+
+
+/-- The diagonal comparison applies to every invariant order-one three-space at a projected prime greater than three. -/
+theorem split_prime_power_total_comparison_three_of_invariant_of_projected_prime_gt_three {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 3) (hm : orderOf (p : ZMod q) = 1)
+    (hq₃ : 3 < q) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  obtain ⟨e, χ, he⟩ := exists_three_scalar_characters_of_three_dimensional_action
+    hG hc hd hm hq₃ (quotientModuleAction ρ L hL)
+  exact split_prime_power_total_comparison_three_of_invariant_diagonal hG hc Y ρ L hL hi hd hm e χ he
+
+/-- At a projected prime greater than three, the relative three-dimensional
+order-one comparison holds through Sylow restriction. -/
+theorem coprime_prime_power_total_comparison_three_of_one_dimensional_blocks_of_projected_prime_gt_three
+    {G E V : Type u} [Group G] [Finite G] [Group E] [Finite E]
+    [AddCommGroup V] [Finite V] {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q)
+    (hd :
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      Module.finrank (ZMod p) (V ⧸ L) = 3)
+    (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  let P : Sylow q G := Classical.choice inferInstance
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  let : Finite (Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)) :=
+    Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  obtain ⟨hL, hidx, e, _⟩ := sylow_restricted_linear_interval S B hi hc P
+  by_cases hst : linearSubspaceStabilizer ρ L = ⊤
+  swap
+  · exact coprime_prime_power_total_comparison_three_of_one_dimensional_blocks_of_proper_stabilizer
+      S B hi hc hd hm P hst
+  have hLg (g : P) : ∀ v ∈ L, ρ g v ∈ L :=
+    (show g ∈ linearSubspaceStabilizer ρ L from hst.symm ▸ Subgroup.mem_top g).1
+  obtain ⟨D, _, hcard, hcount⟩ :=
+    split_prime_power_total_comparison_three_of_invariant_of_projected_prime_gt_three
+      P.isPGroup' hc Y ρ L hLg hy hd hm hq₃
+  exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
 end LeftToSolve.MO242299
