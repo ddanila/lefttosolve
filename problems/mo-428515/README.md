@@ -25688,3 +25688,61 @@ whose elements all pass. Exact enumeration verified the cover
 and obstruction at precisions three through nine. The group is
 abelian, so the example obstructs simultaneous lifting,
 while its derived length already has the desired bound.
+
+### A descending lattice test handles a commuting family
+
+Let \(T_1,\ldots,T_k\) be commuting passing elements, put
+\(A_i=T_i^2-1\), and assume \(P\ge2k\). A binary vector is a
+sum of reductions of simultaneous sign eigenspaces at
+precision \(P-k\) exactly when it has a lift \(x\) such that
+\[
+  \left(\prod_{i\in S}A_i\right)x\in 2^{|S|}M
+  \qquad(S\subseteq\{1,\ldots,k\}).
+\]
+As in the two-element case, the positive sign requires
+\(T_i x=-x\) and the negative sign requires \(T_i^2x=-x\).
+For sufficiency, expand each numerator
+\(\prod_i(1+\epsilon_i T_i^2)x\) as a sum of the mixed
+displacements with powers of two as coefficients.
+The stated divisibilities make the quotient by \(2^k\)
+integral at precision \(P-k\). Each factor imposes the
+corresponding eigenspace condition by the four-term norm
+or the fourth-power identity. Summation over the sign
+patterns recovers \(x\). For necessity, sum arbitrary
+integral lifts of the simultaneous summands. On each
+summand a displacement acts modulo \(2^{P-k}\) either
+as zero or as multiplication by minus two. Since
+\(P-k\ge k\), the resulting mixed products have the
+required divisibilities on the chosen lift.
+
+The mixed conditions can be tested without listing the
+subsets. Start with \(L_0=M\) and form
+\[
+ L_{j+1}=\{x\in L_j: A_i x\in 2L_j\text{ for every }i\}.
+\]
+At stage \(j\le k\), membership means that all mixed
+products of at most \(j\) distinct displacements have
+the corresponding divisibility. For the forward step,
+apply a mixed product of at most \(j\) factors to
+\(A_i x=2y\) with \(y\in L_j\). For the reverse step,
+choose such a half \(y\) for each \(i\). Products of
+at most \(j\) other factors satisfy the needed
+conditions on \(y\) by the divisibilities on \(x\).
+If a product repeats the new factor \(A_i\), use
+\(A_i^2=-2A_i\) to remove the repetition and retain
+the required power of two. Choices of the halves
+differ by a vector divisible by \(2^{P-1}\), which
+cannot affect tests through stage \(k\). Thus the
+reduction of \(L_k\) is the space of liftable binary
+vectors. Conjugations that permute the square actions
+preserve every stage of this test.
+
+In the nine-dimensional two-generator example, exhaustive
+modulo-four enumeration gave 32,768 representatives in
+\(L_1\) and 16,384 in \(L_2\). The descending test and the
+direct mixed-product test selected identical representatives.
+The binary images have dimensions six and five. This
+measures the obstruction for the whole common kernel in
+that example. A bound on the loss of binary dimension for
+general passing families would be needed to use the test
+in a dimension-independent derived-length argument.
