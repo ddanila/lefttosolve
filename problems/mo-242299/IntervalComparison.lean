@@ -928,45 +928,63 @@ private def cylinderEmbedding {F V : Type*} [Field F] [AddCommGroup V] [Module F
     rw [← Submodule.prod_map_fst W.val (⊤ : Submodule F F),
       ← Submodule.prod_map_fst U.val (⊤ : Submodule F F), he]
 
-/-- Extending an elementary abelian group by one coordinate supplies \(p^{k+1}\)
-graphs per subspace of rank \(k+1\), and one cylinder per subspace of rank \(k\). -/
-theorem elementary_successor_rank_lower {p : ℕ} [Fact p.Prime] (k : ℕ)
-    (V : Type*) [AddCommGroup V] [Module (ZMod p) V] [Finite V] :
-    Nat.card (Subspaces (ZMod p) V (p ^ (k + 1))) * p ^ (k + 1) +
-        Nat.card (Subspaces (ZMod p) V (p ^ k)) ≤
-      Nat.card (Subspaces (ZMod p) (V × ZMod p) (p ^ (k + 1))) := by
+/-- The elementary lower recurrence can restrict to an arbitrary
+property of the projection onto the old coordinates. -/
+theorem elementary_successor_rank_lower_where {p : ℕ} [Fact p.Prime] (k : ℕ)
+    (V : Type*) [AddCommGroup V] [Module (ZMod p) V] [Finite V]
+    (P : Submodule (ZMod p) V → Prop) :
+    Nat.card {W : Subspaces (ZMod p) V (p ^ (k + 1)) // P W.val} * p ^ (k + 1) +
+        Nat.card {W : Subspaces (ZMod p) V (p ^ k) // P W.val} ≤
+      Nat.card {W : Subspaces (ZMod p) (V × ZMod p) (p ^ (k + 1)) //
+        P (W.val.map (LinearMap.fst (ZMod p) V (ZMod p)))} := by
   classical
   let F := ZMod p
-  let G := Subspaces F V (p ^ (k + 1))
-  let C := Subspaces F V (p ^ k)
-  let Target := Subspaces F (V × F) (p ^ (k + 1))
-  let graph : (Σ W : G, W.val →ₗ[F] F) ↪ Target := graphEmbedding (p ^ (k + 1))
+  let G := {W : Subspaces F V (p ^ (k + 1)) // P W.val}
+  let C := {W : Subspaces F V (p ^ k) // P W.val}
+  let Target := {W : Subspaces F (V × F) (p ^ (k + 1)) // P (W.val.map (LinearMap.fst F V F))}
+  let graph := graphEmbedding (F := F) (V := V) (p ^ (k + 1))
   have hcard : Nat.card F = p := by simp [F, Nat.card_eq_fintype_card, ZMod.card]
-  let cyl : C ↪ Target := cylinderEmbedding (p ^ k) (p ^ (k + 1)) (by rw [hcard, ← pow_succ])
-  have hcyl (W : C) : ((cyl W).val : Submodule F (V × F)) = W.val.prod ⊤ := rfl
-  let f : (Σ W : G, W.val →ₗ[F] F) ⊕ C → Target := Sum.elim graph cyl
+  let cyl := cylinderEmbedding (F := F) (V := V) (p ^ k) (p ^ (k + 1)) (by rw [hcard, ← pow_succ])
+  have hcyl (W : C) : ((cyl W.val).val : Submodule F (V × F)) = W.val.val.prod ⊤ := rfl
+  let fg (z : Σ W : G, W.val.val →ₗ[F] F) : Target :=
+    ⟨graph ⟨z.1.val, z.2⟩, by
+      change P ((graphSpace z.1.val.val z.2).map (LinearMap.fst F V F))
+      rw [graphSpace_projection]
+      exact z.1.property⟩
+  let fc (W : C) : Target := ⟨cyl W.val, by
+    rw [hcyl, Submodule.prod_map_fst]
+    exact W.property⟩
+  let f : (Σ W : G, W.val.val →ₗ[F] F) ⊕ C → Target := Sum.elim fg fc
+  have hfg : Function.Injective fg := by
+    intro x y he
+    have hh := graph.injective (congrArg Subtype.val he)
+    have hxy : x.1 = y.1 := Subtype.ext (congrArg Sigma.fst hh)
+    obtain ⟨x₁, x₂⟩ := x
+    obtain ⟨y₁, y₂⟩ := y
+    dsimp at hxy
+    subst y₁
+    exact congrArg (Sigma.mk x₁) (Sigma.mk.inj_iff.mp hh).2.eq
+  have hfc : Function.Injective fc := fun _ _ he => Subtype.ext (cyl.injective (congrArg Subtype.val he))
+  have hdis (g : Σ W : G, W.val.val →ₗ[F] F) (w : C) : fg g ≠ fc w := by
+    intro he
+    have h := congrArg (fun z : Target => z.val.val) he
+    change graphSpace g.1.val.val g.2 = (cyl w.val).val at h
+    rw [hcyl] at h
+    exact graphSpace_not_vertical g.1.val.val g.2
+      (h.symm ▸ (show ((0, 1) : V × F) ∈ w.val.val.prod ⊤ from
+        ⟨w.val.val.zero_mem, Submodule.mem_top⟩))
   have hf : Function.Injective f := by
     rintro (g | w) (g' | w') he
-    · exact congrArg Sum.inl (graph.injective he)
-    · have h := congrArg (fun z : Target => z.val) he
-      change graphSpace g.1.val g.2 = (cyl w').val at h
-      rw [hcyl] at h
-      exact (graphSpace_not_vertical g.1.val g.2
-        (h.symm ▸ (show ((0, 1) : V × F) ∈ w'.val.prod ⊤ from
-          ⟨w'.val.zero_mem, Submodule.mem_top⟩))).elim
-    · have h := congrArg (fun z : Target => z.val) he.symm
-      change graphSpace g'.1.val g'.2 = (cyl w).val at h
-      rw [hcyl] at h
-      exact (graphSpace_not_vertical g'.1.val g'.2
-        (h.symm ▸ (show ((0, 1) : V × F) ∈ w.val.prod ⊤ from
-          ⟨w.val.zero_mem, Submodule.mem_top⟩))).elim
-    · exact congrArg Sum.inr (cyl.injective he)
+    · exact congrArg Sum.inl (hfg he)
+    · exact (hdis g w' he).elim
+    · exact (hdis g' w he.symm).elim
+    · exact congrArg Sum.inr (hfc he)
   let : Fintype G := Fintype.ofFinite _
-  let : ∀ W : G, Finite (W.val →ₗ[F] F) := fun W =>
-    Finite.of_injective (fun φ : W.val →ₗ[F] F => (φ : W.val → F)) DFunLike.coe_injective
-  have hs : Nat.card (Σ W : G, W.val →ₗ[F] F) = Nat.card G * p ^ (k + 1) := by
-    have hW (W : G) : Nat.card (W.val →ₗ[F] F) = p ^ (k + 1) :=
-      card_linear_functionals W.property
+  let : ∀ W : G, Finite (W.val.val →ₗ[F] F) := fun W =>
+    Finite.of_injective (fun φ : W.val.val →ₗ[F] F => (φ : W.val.val → F)) DFunLike.coe_injective
+  have hs : Nat.card (Σ W : G, W.val.val →ₗ[F] F) = Nat.card G * p ^ (k + 1) := by
+    have hW (W : G) : Nat.card (W.val.val →ₗ[F] F) = p ^ (k + 1) :=
+      card_linear_functionals W.val.property
     rw [Nat.card_sigma]
     simp only [hW, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.card_eq_fintype_card]
     rfl
@@ -974,6 +992,15 @@ theorem elementary_successor_rank_lower {p : ℕ} [Fact p.Prime] (k : ℕ)
   rw [Nat.card_sum, hs] at hb
   exact hb
 
+/-- Extending an elementary abelian group by one coordinate supplies \(p^{k+1}\)
+graphs per subspace of rank \(k+1\), and one cylinder per subspace of rank \(k\). -/
+theorem elementary_successor_rank_lower {p : ℕ} [Fact p.Prime] (k : ℕ)
+    (V : Type*) [AddCommGroup V] [Module (ZMod p) V] [Finite V] :
+    Nat.card (Subspaces (ZMod p) V (p ^ (k + 1))) * p ^ (k + 1) +
+        Nat.card (Subspaces (ZMod p) V (p ^ k)) ≤
+      Nat.card (Subspaces (ZMod p) (V × ZMod p) (p ^ (k + 1))) := by
+  have h := elementary_successor_rank_lower_where (p := p) k V (fun _ => True)
+  simpa only [Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => True.intro))] using h
 
 abbrev RelativeRank {G : Type*} [Group G] (H : Subgroup G) (m : ℕ) :=
   {K : Subgroup G // H ≤ K ∧ H.relIndex K = m}
@@ -988,6 +1015,65 @@ private theorem finite_fiber_card_bound {α β : Type*} [Finite α] [Finite β]
     _ ≤ ∑ _ : β, m := Finset.sum_le_sum (fun b _ => h b)
     _ = _ := by simp [Nat.card_eq_fintype_card]
 
+/-- The central-layer rank recurrence also holds for any property
+defined on the projected subgroup. -/
+theorem central_successor_rank_upper_where {G : Type*} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G) (hHN : ¬ N ≤ H)
+    {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p) (k : ℕ)
+    (P : Subgroup (G ⧸ N) → Prop) :
+    Nat.card {K : RelativeRank H (p ^ (k + 1)) // P (K.val.map (QuotientGroup.mk' N))} ≤
+      Nat.card {J : RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1)) // P J.val} * p ^ (k + 1) +
+        Nat.card {J : RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k) // P J.val} := by
+  classical
+  let A := {K : RelativeRank H (p ^ (k + 1)) // P (K.val.map (QuotientGroup.mk' N))}
+  let Avoid := {K : A // ¬ N ≤ K.val.val}
+  let Contain := {K : A // N ≤ K.val.val}
+  let High := {J : RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1)) // P J.val}
+  let Low := {J : RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k) // P J.val}
+  let fa (K : Avoid) : High :=
+    ⟨⟨K.val.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.val.property.1,
+      ((prime_quotient_relIndex hp N hcard K.val.val.property.1 hHN).2 K.property).trans
+        K.val.val.property.2⟩, K.val.property⟩
+  let fc (K : Contain) : Low :=
+    ⟨⟨K.val.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.val.property.1, by
+      have he := ((prime_quotient_relIndex hp N hcard K.val.val.property.1 hHN).1 K.property).trans
+        K.val.val.property.2
+      exact Nat.eq_of_mul_eq_mul_right hp.pos (he.trans (pow_succ p k))⟩, K.val.property⟩
+  have hc : Function.Injective fc := by
+    intro K L he
+    have hm := congrArg (fun J : Low => J.val.val) he
+    have hr := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
+    change Subgroup.comap (QuotientGroup.mk' N) (K.val.val.val.map (QuotientGroup.mk' N)) =
+      Subgroup.comap (QuotientGroup.mk' N) (L.val.val.val.map (QuotientGroup.mk' N)) at hr
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Subtype.ext
+    simpa [sup_eq_right.mpr K.property, sup_eq_right.mpr L.property] using hr
+  have ha (J : High) : Nat.card {K // fa K = J} ≤ p ^ (k + 1) := by
+    let T := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val.val ∧ Disjoint K N}
+    have hd (K : Avoid) : Disjoint K.val.val.val N := by
+      have h := Subgroup.card_dvd_of_le (show K.val.val.val ⊓ N ≤ N from inf_le_right)
+      rw [hcard] at h
+      obtain ho | he := (Nat.dvd_prime hp).mp h
+      · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
+      · have hNK : K.val.val.val ⊓ N = N :=
+          Subgroup.eq_of_le_of_card_ge inf_le_right (hcard.trans he.symm).le
+        exact False.elim (K.property (hNK.symm.le.trans inf_le_left))
+    let g (K : {K // fa K = J}) : T :=
+      ⟨K.val.val.val.val, K.val.val.val.property.1, congrArg (fun j : High => j.val.val) K.property,
+        hd K.val⟩
+    have hg : Function.Injective g := fun _ _ he =>
+      Subtype.ext (Subtype.ext (Subtype.ext (Subtype.ext (congrArg (fun z : T => z.val) he))))
+    have hh := central_quotient_fiber_bound H N hN J.val.val hp J.val.property.2
+    rw [hcard] at hh
+    exact (Nat.card_le_card_of_injective g hg).trans hh
+  have he : Nat.card A = Nat.card Avoid + Nat.card Contain := by
+    rw [← Nat.card_congr (Equiv.sumCompl (fun K : A => ¬ N ≤ K.val.val)), Nat.card_sum]
+    congr 1
+    exact Nat.card_congr (Equiv.subtypeEquivRight (fun _ => not_not))
+  rw [he]
+  exact Nat.add_le_add (finite_fiber_card_bound fa _ ha) (Nat.card_le_card_of_injective fc hc)
+
 /-- At each positive rank the central quotient gives the same two-term upper
 recurrence as the elementary abelian model's lower recurrence. -/
 theorem central_successor_rank_upper {G : Type*} [Group G] [Finite G]
@@ -996,55 +1082,32 @@ theorem central_successor_rank_upper {G : Type*} [Group G] [Finite G]
     Nat.card (RelativeRank H (p ^ (k + 1))) ≤
       Nat.card (RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1))) * p ^ (k + 1) +
         Nat.card (RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k)) := by
-  classical
-  let A := RelativeRank H (p ^ (k + 1))
-  let Avoid := {K : A // ¬ N ≤ K.val}
-  let Contain := {K : A // N ≤ K.val}
-  let High := RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ (k + 1))
-  let Low := RelativeRank (H.map (QuotientGroup.mk' N)) (p ^ k)
-  let fa (K : Avoid) : High :=
-    ⟨K.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.property.1,
-      ((prime_quotient_relIndex hp N hcard K.val.property.1 hHN).2 K.property).trans
-        K.val.property.2⟩
-  let fc (K : Contain) : Low :=
-    ⟨K.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.property.1, by
-      have he := ((prime_quotient_relIndex hp N hcard K.val.property.1 hHN).1 K.property).trans
-        K.val.property.2
-      exact Nat.eq_of_mul_eq_mul_right hp.pos (he.trans (pow_succ p k))⟩
-  have hc : Function.Injective fc := by
-    intro K L he
-    have hm := congrArg (fun J : Low => J.val) he
-    have hr := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
-    change Subgroup.comap (QuotientGroup.mk' N) (K.val.val.map (QuotientGroup.mk' N)) =
-      Subgroup.comap (QuotientGroup.mk' N) (L.val.val.map (QuotientGroup.mk' N)) at hr
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa [sup_eq_right.mpr K.property, sup_eq_right.mpr L.property] using hr
-  have ha (J : High) : Nat.card {K // fa K = J} ≤ p ^ (k + 1) := by
-    let T := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ Disjoint K N}
-    have hd (K : Avoid) : Disjoint K.val.val N := by
-      have h := Subgroup.card_dvd_of_le (show K.val.val ⊓ N ≤ N from inf_le_right)
-      rw [hcard] at h
-      obtain ho | he := (Nat.dvd_prime hp).mp h
-      · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
-      · have hNK : K.val.val ⊓ N = N :=
-          Subgroup.eq_of_le_of_card_ge inf_le_right (hcard.trans he.symm).le
-        exact False.elim (K.property (hNK.symm.le.trans inf_le_left))
-    let g (K : {K // fa K = J}) : T :=
-      ⟨K.val.val.val, K.val.val.property.1, congrArg (fun j : High => j.val) K.property,
-        hd K.val⟩
-    have hg : Function.Injective g := fun _ _ he =>
-      Subtype.ext (Subtype.ext (Subtype.ext (congrArg (fun z : T => z.val) he)))
-    have hh := central_quotient_fiber_bound H N hN J.val hp J.property.2
-    rw [hcard] at hh
-    exact (Nat.card_le_card_of_injective g hg).trans hh
-  have he : Nat.card A = Nat.card Avoid + Nat.card Contain := by
-    rw [← Nat.card_congr (Equiv.sumCompl (fun K : A => ¬ N ≤ K.val)), Nat.card_sum]
-    congr 1
-    exact Nat.card_congr (Equiv.subtypeEquivRight (fun _ => not_not))
-  rw [he]
-  exact Nat.add_le_add (finite_fiber_card_bound fa _ ha) (Nat.card_le_card_of_injective fc hc)
+  have h := central_successor_rank_upper_where H N hN hHN hp hcard k (fun _ => True)
+  simpa only [Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => True.intro))] using h
 
+/-- A normal quotient below the bottom preserves the rank bound
+restricted to any property of the projected subgroup. -/
+theorem relative_rank_quotient_le_where {G : Type*} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hNH : N ≤ H) (m : ℕ)
+    (P : Subgroup (G ⧸ N) → Prop) :
+    Nat.card {K : RelativeRank H m // P (K.val.map (QuotientGroup.mk' N))} ≤
+      Nat.card {J : RelativeRank (H.map (QuotientGroup.mk' N)) m // P J.val} := by
+  let f (K : {K : RelativeRank H m // P (K.val.map (QuotientGroup.mk' N))}) :
+      {J : RelativeRank (H.map (QuotientGroup.mk' N)) m // P J.val} :=
+    ⟨⟨K.val.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.val.property.1, by
+      rw [Subgroup.relIndex_map_map, QuotientGroup.ker_mk', sup_eq_left.mpr hNH,
+        sup_eq_left.mpr (hNH.trans K.val.property.1)]
+      exact K.val.property.2⟩, K.property⟩
+  apply Nat.card_le_card_of_injective f
+  intro K L he
+  have hm := congrArg (fun J : {J : RelativeRank (H.map (QuotientGroup.mk' N)) m // P J.val} => J.val.val) he
+  have hc := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
+  change Subgroup.comap (QuotientGroup.mk' N) (K.val.val.map (QuotientGroup.mk' N)) =
+    Subgroup.comap (QuotientGroup.mk' N) (L.val.val.map (QuotientGroup.mk' N)) at hc
+  apply Subtype.ext
+  apply Subtype.ext
+  simpa [sup_eq_right.mpr (hNH.trans K.val.property.1), sup_eq_right.mpr (hNH.trans L.val.property.1)]
+    using hc
 
 /-- When the normal kernel lies below the bottom, each relative rank embeds
 without change in the quotient. -/
@@ -1052,21 +1115,8 @@ theorem relative_rank_quotient_le {G : Type*} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] (hNH : N ≤ H) (m : ℕ) :
     Nat.card (RelativeRank H m) ≤
       Nat.card (RelativeRank (H.map (QuotientGroup.mk' N)) m) := by
-  let f (K : RelativeRank H m) : RelativeRank (H.map (QuotientGroup.mk' N)) m :=
-    ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property.1, by
-      rw [Subgroup.relIndex_map_map, QuotientGroup.ker_mk', sup_eq_left.mpr hNH,
-        sup_eq_left.mpr (hNH.trans K.property.1)]
-      exact K.property.2⟩
-  apply Nat.card_le_card_of_injective f
-  intro K L he
-  have hm := congrArg (fun J : RelativeRank (H.map (QuotientGroup.mk' N)) m => J.val) he
-  have hc := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
-  change Subgroup.comap (QuotientGroup.mk' N) (K.val.map (QuotientGroup.mk' N)) =
-    Subgroup.comap (QuotientGroup.mk' N) (L.val.map (QuotientGroup.mk' N)) at hc
-  apply Subtype.ext
-  simpa [sup_eq_right.mpr (hNH.trans K.property.1), sup_eq_right.mpr (hNH.trans L.property.1)]
-    using hc
-
+  have h := relative_rank_quotient_le_where H N hNH m (fun _ => True)
+  simpa only [Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => True.intro))] using h
 
 private theorem subspaces_le_of_equiv {F V W : Type*} [Field F]
     [AddCommGroup V] [AddCommGroup W] [Module F V] [Module F W] [Finite W]

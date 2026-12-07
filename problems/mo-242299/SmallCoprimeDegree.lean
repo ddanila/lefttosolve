@@ -1954,4 +1954,67 @@ theorem exists_mulEquiv_kernel_prod_of_central_character_section {G A : Type*}
     exact ⟨(⟨g * n.val⁻¹, hgn⟩, n), inv_mul_cancel_right _ _⟩
   exact ⟨MulEquiv.ofBijective f ⟨hi, hs⟩, fun _ => rfl⟩
 
+/-- If a central prime layer maps bijectively through the character,
+one lift in every avoiding fiber is in the character kernel. The other
+lifts therefore have the sharper bound obtained by removing that lift. -/
+theorem central_character_active_avoiding_fiber_bound {G A : Type u}
+    [Group G] [Finite G] [Group A]
+    (χ : G →* A) (H N : Subgroup G) [N.Normal]
+    (hH : H ≤ χ.ker) (hN : N ≤ Subgroup.center G)
+    (hχ : Function.Bijective (χ.comp N.subtype))
+    (J : Subgroup (G ⧸ N)) (hHJ : H.map (QuotientGroup.mk' N) ≤ J)
+    {p k : ℕ} (hp : p.Prime) (hpN : Nat.card N = p)
+    (hi : (H.map (QuotientGroup.mk' N)).relIndex J = p ^ k) :
+    Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N ∧ ¬ K ≤ χ.ker} ≤ p ^ k - 1 := by
+  let f := QuotientGroup.mk' N
+  let B := J.comap f ⊓ χ.ker
+  have hHB : H ≤ B := fun x hx => ⟨hHJ ⟨x, hx, rfl⟩, hH hx⟩
+  have hBN : Disjoint B N := by
+    rw [Subgroup.disjoint_def]
+    intro x hx hxN
+    have hh : (χ.comp N.subtype) ⟨x, hxN⟩ = (χ.comp N.subtype) 1 :=
+      (MonoidHom.mem_ker.mp hx.2).trans (map_one _).symm
+    exact congrArg Subtype.val (hχ.1 hh)
+  have hBJ : B.map f = J := by
+    apply le_antisymm
+    · rintro _ ⟨x, hx, rfl⟩
+      exact hx.1
+    · intro y hy
+      obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N y
+      obtain ⟨n, hn⟩ := hχ.2 (χ x)
+      have hn₁ : f n.val = 1 := (QuotientGroup.eq_one_iff n.val).mpr n.property
+      have hxf : f (x * n.val⁻¹) = f x := by rw [map_mul, map_inv, hn₁, inv_one, mul_one]
+      have hχn : χ n.val = χ x := hn
+      have hxJ : f (x * n.val⁻¹) ∈ J := hxf.symm ▸ hy
+      refine ⟨x * n.val⁻¹, ⟨hxJ, ?_⟩, hxf⟩
+      change χ (x * n.val⁻¹) = 1
+      rw [map_mul, map_inv, hχn, mul_inv_cancel]
+  let S := {K : Subgroup G // H ≤ K ∧ K.map f = J ∧ Disjoint K N ∧ ¬ K ≤ χ.ker}
+  let T := {K : Subgroup G // H ≤ K ∧ K.map f = J ∧ Disjoint K N}
+  let u : Option S → T := fun s => s.elim ⟨B, hHB, hBJ, hBN⟩
+    (fun K => ⟨K.val, K.property.1, K.property.2.1, K.property.2.2.1⟩)
+  have hu : Function.Injective u := by
+    intro x y he
+    cases x with
+    | none =>
+      cases y with
+      | none => rfl
+      | some K =>
+        have hh : B = K.val := congrArg Subtype.val he
+        exact (K.property.2.2.2 (hh ▸ inf_le_right)).elim
+    | some K =>
+      cases y with
+      | none =>
+        have hh : K.val = B := congrArg Subtype.val he
+        exact (K.property.2.2.2 (hh.symm ▸ inf_le_right)).elim
+      | some K' =>
+        exact congrArg some (Subtype.ext (congrArg (fun z : T => z.val) he))
+  have hbound := (Nat.card_le_card_of_injective u hu).trans
+    (central_quotient_fiber_bound H N hN J hp hi)
+  have hOne : Nat.card (PUnit : Type) = 1 := Nat.card_unique
+  rw [Nat.card_congr (Equiv.optionEquivSumPUnit.{0} S), Nat.card_sum, hOne, hpN] at hbound
+  change Nat.card S ≤ _
+  omega
+
 end LeftToSolve.MO242299
