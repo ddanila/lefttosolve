@@ -163,11 +163,20 @@ rational ratio counts at the three stages are 1, 361, and
 rounded Arb intervals for logarithms, convergents, and the
 distance-to-integer comparisons.
 
-Now $h\log3<320$. Substituting this in the bound for $X/Y$
-and using $a+1<10^{55}$ gives $a+1<700$. Direct exact
-enumeration below exponent 700 finds precisely the positive
-terms $1,2,3,4,8,12,63,240$. Zero has empty digit lists and
-gives the remaining term. This finishes the arithmetic proof.
+The first pass gives $h\log3<320$. Substituting this in the
+bound for $X/Y$ and using $a+1<10^{55}$ gives $a+1<700$.
+
+The certificate then repeats the same three stages with coefficient
+bound 2,000 and gap cutoffs 20, 38 and 55. The homogeneous shifts
+are again checked against the coefficient bound. The stages certify
+1, 50 and 2,645 ratios, respectively. Since $d<700<3^6$, the
+valuation identity gives $C\le6$. Hence
+$$
+(a+1)\log2 < 55 + 6\log3 + \log4 < 92\log2.
+$$
+Direct exact enumeration below exponent 100 finds precisely the
+positive terms $1,2,3,4,8,12,63,240$. Zero has empty digit lists
+and gives the remaining term. This finishes the arithmetic proof.
 At 18:41 UTC the exact root proof had no open PR or pending receipt.
 The pinned upstream statement has blob 2e3375d8f57a189569c1097df8e9961d09104bdc.
 The pinned Mathlib search found no Matveev theorem, so the
@@ -183,17 +192,18 @@ uv run --with python-flint python problems/a272615/reduce_bound.py
 It characterizes its positive descending binary words as $2^a-2^b$
 with $b<a$, proves that the low-digit check preserves every true
 descending case, and reduces the exact root theorem to the single
-hypothesis that eligible pairs have $a<700$. The small cases use
-Lean kernel evaluation over 28 blocks of 25 exponents.
+hypothesis that eligible pairs have $a<100$. The small cases use
+Lean kernel evaluation over four blocks of 25 exponents.
 
 For a local check, put the verified upstream statement source in
 a temporary OMAStatements module directory and compile it with
 the platform toolchain. Then add that directory to LEAN_PATH and
 compile Bounded.lean in the same pinned Mathlib environment.
-The combined module passed against the pinned statement on Lean 4.33.1.
-The audit reported only propext, Classical.choice and Quot.sound. It
-used 9.1 GiB peak resident memory and 162 seconds with one Lean job.
-An attempted run with Lean's 7,000 MB limit exceeded that limit.
+The first implementation using the bound 700 needed 9.1 GiB.
+After the second reduction, the module passed on Lean 4.33.1 with
+one job and Lean's 7,000 MB limit, using 6.6 GiB peak RSS and
+11.22 seconds. The axiom audit reported only propext,
+Classical.choice and Quot.sound.
 The Matveev and continued-fraction argument above is separate from
 the Lean bridge and still needs a formal proof. A recent Lean
 formalization of a different bound for logarithmic forms gives

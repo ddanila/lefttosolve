@@ -51,67 +51,19 @@ private theorem block_0 : block 0 = true := by decide +kernel
 private theorem block_1 : block 25 = true := by decide +kernel
 private theorem block_2 : block 50 = true := by decide +kernel
 private theorem block_3 : block 75 = true := by decide +kernel
-private theorem block_4 : block 100 = true := by decide +kernel
-private theorem block_5 : block 125 = true := by decide +kernel
-private theorem block_6 : block 150 = true := by decide +kernel
-private theorem block_7 : block 175 = true := by decide +kernel
-private theorem block_8 : block 200 = true := by decide +kernel
-private theorem block_9 : block 225 = true := by decide +kernel
-private theorem block_10 : block 250 = true := by decide +kernel
-private theorem block_11 : block 275 = true := by decide +kernel
-private theorem block_12 : block 300 = true := by decide +kernel
-private theorem block_13 : block 325 = true := by decide +kernel
-private theorem block_14 : block 350 = true := by decide +kernel
-private theorem block_15 : block 375 = true := by decide +kernel
-private theorem block_16 : block 400 = true := by decide +kernel
-private theorem block_17 : block 425 = true := by decide +kernel
-private theorem block_18 : block 450 = true := by decide +kernel
-private theorem block_19 : block 475 = true := by decide +kernel
-private theorem block_20 : block 500 = true := by decide +kernel
-private theorem block_21 : block 525 = true := by decide +kernel
-private theorem block_22 : block 550 = true := by decide +kernel
-private theorem block_23 : block 575 = true := by decide +kernel
-private theorem block_24 : block 600 = true := by decide +kernel
-private theorem block_25 : block 625 = true := by decide +kernel
-private theorem block_26 : block 650 = true := by decide +kernel
-private theorem block_27 : block 675 = true := by decide +kernel
 
-private theorem allBlocks (index : Fin 28) : block (25 * index.val) = true := by
+private theorem allBlocks (index : Fin 4) : block (25 * index.val) = true := by
   fin_cases index
   · exact block_0
   · exact block_1
   · exact block_2
   · exact block_3
-  · exact block_4
-  · exact block_5
-  · exact block_6
-  · exact block_7
-  · exact block_8
-  · exact block_9
-  · exact block_10
-  · exact block_11
-  · exact block_12
-  · exact block_13
-  · exact block_14
-  · exact block_15
-  · exact block_16
-  · exact block_17
-  · exact block_18
-  · exact block_19
-  · exact block_20
-  · exact block_21
-  · exact block_22
-  · exact block_23
-  · exact block_24
-  · exact block_25
-  · exact block_26
-  · exact block_27
 
-theorem bounded_pair {a b : ℕ} (ha : a < 700) (hb : b < a)
+theorem bounded_pair {a b : ℕ} (ha : a < 100) (hb : b < a)
     (h3 : DigitsDescending 3 (2 ^ a - 2 ^ b))
     (h4 : DigitsDescending 4 (2 ^ a - 2 ^ b)) :
     2 ^ a - 2 ^ b ∈ allowed := by
-  let index : Fin 28 := ⟨a / 25, by omega⟩
+  let index : Fin 4 := ⟨a / 25, by omega⟩
   have hoffset : a % 25 < 25 := Nat.mod_lt _ (by decide)
   have heq : 25 * index.val + a % 25 = a := by
     dsimp [index]
@@ -171,7 +123,7 @@ theorem binary_representation {n : ℕ} (hn : 0 < n) (sorted : DigitsDescending 
 theorem root_of_exponent_bound
     (exponentBound : ∀ a b : ℕ, b < a →
       DigitsDescending 3 (2 ^ a - 2 ^ b) → DigitsDescending 4 (2 ^ a - 2 ^ b) →
-      a < 700) : type_of% @OMA.S_oeis_a272615.main := by
+      a < 100) : type_of% @OMA.S_oeis_a272615.main := by
   ext n
   constructor
   · intro hn
