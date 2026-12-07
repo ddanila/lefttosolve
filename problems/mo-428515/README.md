@@ -25578,3 +25578,50 @@ the companion block, whose binary action has order four.
 No passing reduction has binary square one in this example.
 Exact arithmetic verified the cover and displacement identities
 at precisions three through nine.
+
+### The projection splits reductions of the two integral eigenspaces
+
+Keep the notation for one passing element \(T\) at precision
+\(P\ge3\). In the module reduced to precision \(P-1\), put
+\[
+  M_+=\ker(1+T),\qquad M_-=\ker(1+T^2).
+\]
+Let \(K_+\) and \(K_-\) be their binary images. These are
+subspaces of \(K=\ker(\bar T^2-1)\). Then
+\[
+ K=K_++K_-,\qquad K_+\cap K_-=J,
+ \qquad \ker\delta=K_+/J,\qquad
+ \operatorname{im}\delta=K_-/J .
+\]
+Here \(J=\operatorname{im}(\bar T^2-1)\), as before.
+
+Indeed, for any lift \(x\) of \(v\in K\), both
+\((1+T^2)x\) and \((1-T^2)x\) are even. Their halves
+\(x_+\) and \(x_-\) are well defined modulo \(2^{P-1}\).
+The norm gives \((1+T)x_+=0\), and \(T^4=1\) gives
+\((1+T^2)x_-=0\) at that precision. Since
+\(x_++x_-=x\), their images span \(K\). The reduction of
+\(x_-\) represents \(\delta[v]\). For a lift in \(M_+\),
+the square displacement after division is zero modulo two.
+For a lift in \(M_-\), it equals the original vector modulo
+two. These two observations use \(P-1\ge2\). They show that
+the intersection of the images lies in \(J\).
+
+Conversely each \(j\in J\) has an integral representative
+\((T^2-1)y\), whose reduction agrees with both
+\((1+T^2)y\) and \((1-T^2)y\) modulo two. The latter two
+vectors lie in the two required eigenspaces by the norm and
+fourth-power identities. This proves the intersection and
+identifies the two summands of the projection. The splitting
+is intrinsic on \(K/J\) and is compatible with integral maps
+that intertwine the passing actions. In particular there is
+no loss of further binary vectors due to lifting the two
+summands separately for a single passing element.
+
+For the rotation-plus-companion example, enumeration at
+precisions three and four gave the same dimensions in both
+runs. The dimensions of \(K,J,K_+,K_-\) are respectively
+four, one, two and three. The two images sum to \(K\) and
+intersect precisely in \(J\). A simultaneous use of this
+splitting for different passing elements still requires a
+common section or control of their interaction.
