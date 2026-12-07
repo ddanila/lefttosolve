@@ -165,6 +165,18 @@ Normality alone cannot give a uniform upper bound for `e`. Carmichael prime supp
 | --- | --- | --- |
 | `Kourovka.20.51.kourovka_20_51.R1.H1` | `8478d00439cd3fd8374099c9e56a63365f7100e7` | A finite primality screen found an odd prime `p<t` with `q=1+p(t-p)` prime for all 9,590 primes `3<t≤100,000`. The largest least witness was `p=269` at `t=98,779` with `q=26,499,191`, confirmed separately by trial division. The desk records an obstruction to using any fixed finite list of `p` for the whole claim. The exact receipt check was clear. [Desk](https://lefttosolve.com/api/desk/board?problem=Kourovka.20.51.kourovka_20_51.R1.H1) |
 
+
+## Root screen at 15:35 UTC on 7 December
+
+The root proof paths below were absent in the pinned upstream tree, and the exact site receipt reads were clear.
+
+| Root | Statement Git blob | Screen |
+| --- | --- | --- |
+| MO 46445 | `886a10587b9b43d7c05b40ad0fce85db08f2abc0` | On a unit interval `(k,k+1)` with `k≥4`, the summation bound is constant. A pole at the left endpoint gives a positive infinite limit, and one at the right gives a negative infinite limit. The cotangent arguments have no poles in the interior, so two endpoint poles guarantee a zero. The even endpoint always has a pole from the term with divisor two. If the odd endpoint `t` has no pole, neither `t` nor `t+2` has a divisor from 2 through `floor(sqrt(k))`. Either both are prime, or one is the next square and the other is prime. Indeed a composite with no such divisor is a product of two integers at least `floor(sqrt(k))+1`, and the first nonsquare product above their squared lower bound is more than two units higher. Infinitely many zero-free intervals would therefore require infinitely many such prime pairs or prime-and-square neighbors. This rules out a short argument based only on the finite interval calculus. [Source](https://mathoverflow.net/questions/46445/zeroes-of-a-tricky-function) |
+| MO 94765 | `2eee5d45fa8eb460174a313ea60c3c08d8c4f240` | Exact digit sums found a witness for every allowed pair through `b=2,000`. The 91,134 pairs with equal initial digit sums required testing larger multipliers. The largest least witness was `n=1,006` for `a=999,b=1,998`. If initial digit sums differ, multiplier 1 already works. The bounded check leaves the unrestricted separation argument open. |
+| MO 425311 | `969440570bbf0afbc4f751aeb6380c6957388e79` | Keevash and Lim prove the exact common-figure theorem for arbitrary planar lattice dominoes. Skip under the published-result rule. [Dominoes tiling a common figure](https://arxiv.org/abs/2611.33154) |
+
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
