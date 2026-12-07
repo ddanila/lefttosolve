@@ -204,9 +204,20 @@ After the second reduction, the module passed on Lean 4.33.1 with
 one job and Lean's 7,000 MB limit, using 6.6 GiB peak RSS and
 11.22 seconds. The axiom audit reported only propext,
 Classical.choice and Quot.sound.
-The Matveev and continued-fraction argument above is separate from
-the Lean bridge and still needs a formal proof. A recent Lean
-formalization of a different bound for logarithmic forms gives
+[ContinuedFraction.lean](ContinuedFraction.lean) checks the general
+homogeneous and inhomogeneous exclusion lemmas and the logarithm
+enclosure used to certify approximations. It evaluates the first
+convergent's certificate with exact rationals in the kernel and
+proves the first gap bound of 150 under the coarse exponent bound
+and the stated ratio estimate. It also checks the numerical
+inversion after the Matveev inequality. Run
+`lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
+from the pinned Mathlib checkout.
+
+The proof still needs the explicit Matveev theorem in Lean and the
+connection from the original equation through the remaining
+continued-fraction stages to the bound used by Bounded.lean.
+A recent Lean formalization of a different bound for logarithmic forms gives
 non-effective constants, which cannot supply the specific
 numerical cutoff here.
 [Logarithmic-form formalization](https://arxiv.org/abs/2611.39117)

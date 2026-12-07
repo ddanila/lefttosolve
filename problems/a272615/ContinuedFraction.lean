@@ -1,0 +1,283 @@
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Tactic
+
+namespace A272615Reduction
+
+private theorem approximationError (τ μ ε M : ℝ) (p q m n : ℤ)
+    (hq : 0 ≤ (q : ℝ)) (hm : |(m : ℝ)| ≤ M)
+    (near : |(m : ℝ) * τ - n - μ| ≤ ε) :
+    |(q : ℝ) * μ - ((m * p - n * q : ℤ) : ℝ)| ≤
+      q * ε + M * |(q : ℝ) * τ - p| := by
+  have identity :
+      (q : ℝ) * μ - ((m * p - n * q : ℤ) : ℝ) =
+        (m : ℝ) * ((q : ℝ) * τ - p) - (q : ℝ) * ((m : ℝ) * τ - n - μ) := by
+    push_cast
+    ring
+  rw [identity]
+  calc
+    |(m : ℝ) * ((q : ℝ) * τ - p) - (q : ℝ) * ((m : ℝ) * τ - n - μ)| ≤
+        |(m : ℝ) * ((q : ℝ) * τ - p)| + |(q : ℝ) * ((m : ℝ) * τ - n - μ)| := by
+      exact abs_sub _ _
+    _ ≤ q * ε + M * |(q : ℝ) * τ - p| := by
+      simp only [abs_mul, abs_of_nonneg hq]
+      have h1 := mul_le_mul_of_nonneg_right hm (abs_nonneg ((q : ℝ) * τ - p))
+      have h2 := mul_le_mul_of_nonneg_left near hq
+      linarith
+
+/-- A certified lower bound on distance to the integers excludes the proposed approximation. -/
+theorem inhomogeneous_exclusion (τ μ ε M : ℝ) (p q m n : ℤ)
+    (hq : 0 ≤ (q : ℝ)) (hm : |(m : ℝ)| ≤ M)
+    (distance : ∀ z : ℤ, q * ε + M * |(q : ℝ) * τ - p| < |(q : ℝ) * μ - z|)
+    (near : |(m : ℝ) * τ - n - μ| ≤ ε) : False :=
+  (not_lt_of_ge (approximationError τ μ ε M p q m n hq hm near)) (distance (m * p - n * q))
+
+/-- The homogeneous reduction uses the nonzero integer determinant of the approximation. -/
+theorem homogeneous_exclusion (τ ε M : ℝ) (p q m n : ℤ)
+    (hq : 0 < (q : ℝ)) (coprime : IsCoprime q p)
+    (hsmall : m.natAbs < q.natAbs) (hm : |(m : ℝ)| ≤ M)
+    (hne : (m : ℝ) * τ - n ≠ 0)
+    (budget : q * ε + M * |(q : ℝ) * τ - p| < 1)
+    (near : |(m : ℝ) * τ - n| ≤ ε) : False := by
+  have determinant : m * p - n * q ≠ 0 := by
+    intro hz
+    have qdvd : q ∣ m * p := ⟨n, by linarith [sub_eq_zero.mp hz]⟩
+    have mzero := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
+      (coprime.dvd_of_dvd_mul_right qdvd) hsmall
+    have hn : n = 0 := by
+      have qne : q ≠ 0 := by exact_mod_cast hq.ne'
+      rw [mzero, zero_mul, zero_sub, neg_eq_zero, mul_eq_zero] at hz
+      exact hz.resolve_right qne
+    exact hne (by simp [mzero, hn])
+  have lower : (1 : ℝ) ≤ |((m * p - n * q : ℤ) : ℝ)| := by
+    have integerLower : 1 ≤ |m * p - n * q| := Int.one_le_abs determinant
+    exact_mod_cast integerLower
+  have upper := approximationError τ 0 ε M p q m n hq.le hm (by simpa using near)
+  simp only [mul_zero, zero_sub, abs_neg] at upper
+  linarith
+
+/-- The upper error bound for the logarithm of a unit perturbed by at most one half. -/
+theorem log_error {x E : ℝ} (h : |x - 1| ≤ E) (small : E ≤ 1 / 2) :
+    |Real.log x| ≤ 2 * E := by
+  have hx : |1 - x| ≤ E := by simpa only [abs_sub_comm] using h
+  have hx' : |1 - x| < 1 := lt_of_le_of_lt (hx.trans small) (by norm_num)
+  have series := Real.abs_log_sub_add_sum_range_le hx' 0
+  have id : 1 - (1 - x) = x := by ring
+  simp only [Finset.range_zero, Finset.sum_empty, zero_add, id, pow_one] at series
+  refine series.trans ((div_le_iff₀ (by linarith)).2 ?_)
+  have nonnegE : 0 ≤ E := (abs_nonneg _).trans hx
+  have hmul := mul_nonneg nonnegE (show 0 ≤ 1 - 2*|1 - x| by linarith)
+  nlinarith
+
+/-- Turn the atanh series bound into an interval for the log of a positive rational input. -/
+theorem log_series_error (r : ℝ) (hr : 0 < r) (N : ℕ) :
+    let t := (r - 1) / (r + 1)
+    |1 / 2 * Real.log r -
+      ∑ i ∈ Finset.range N, t ^ (2 * i + 1) / (2 * i + 1)| ≤
+      |t| ^ (2 * N + 1) / (1 - t ^ 2) := by
+  dsimp only
+  let t := (r - 1) / (r + 1)
+  have positive : 0 < r + 1 := by linarith
+  have ht : |t| < 1 := abs_lt.mpr ⟨
+    (lt_div_iff₀ positive).mpr (by linarith),
+    (div_lt_iff₀ positive).mpr (by linarith)⟩
+  have id : (1 + t) / (1 - t) = r := by
+    apply (div_eq_iff (by have := (abs_lt.mp ht).2; linarith)).2
+    dsimp [t]
+    field_simp
+    ring
+  simpa only [id] using Real.sum_range_sub_log_div_le ht N
+
+/-- The numerical inversion used after three applications of the logarithmic-form bound. -/
+theorem numerical_matveev_bound {x : ℝ} (hx : 1 ≤ x)
+    (bound : x ≤ 20 * (10 : ℝ)^45 * (1 + Real.log x)^3) : x < (10 : ℝ)^55 := by
+  by_contra h
+  let B : ℝ := 10 ^ 55
+  have Bpos : 0 < B := by positivity
+  have hxB : B ≤ x := le_of_not_gt h
+  let y := x / B
+  have hy : 1 ≤ y := (le_div_iff₀ Bpos).2 (by simpa using hxB)
+  have hypos : 0 < y := lt_of_lt_of_le zero_lt_one hy
+  let z := y ^ (1 / 3 : ℝ)
+  have hz : 1 ≤ z := Real.one_le_rpow hy (by norm_num)
+  have hzpos : 0 < z := lt_of_lt_of_le zero_lt_one hz
+  have hz3 : z ^ (3 : ℕ) = y := by
+    change (y ^ (1 / 3 : ℝ)) ^ (3 : ℕ) = y
+    rw [← Real.rpow_mul_natCast hypos.le]
+    norm_num
+  have hyB : y * B = x := div_mul_cancel₀ x Bpos.ne'
+  have logx : Real.log x = Real.log y + Real.log B := by
+    rw [← hyB, Real.log_mul hypos.ne' Bpos.ne']
+  have logB : Real.log B ≤ 220 := by
+    have logTwo := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+    have logTen : Real.log 10 ≤ 4 := by
+      calc
+        Real.log 10 ≤ Real.log 16 := Real.log_le_log (by norm_num) (by norm_num)
+        _ = 4 * Real.log 2 := by rw [show (16 : ℝ) = 2 ^ (4 : ℕ) by norm_num, Real.log_pow]; norm_num
+        _ ≤ 4 := by linarith
+    dsimp [B]
+    rw [Real.log_pow]
+    norm_num
+    linarith
+  have logy : Real.log y ≤ 3 * (z - 1) := by
+    have estimate := Real.log_le_sub_one_of_pos hzpos
+    change Real.log (y ^ (1 / 3 : ℝ)) ≤ z - 1 at estimate
+    rw [Real.log_rpow hypos] at estimate
+    linarith
+  have hlin : 1 + Real.log x ≤ 224 * z := by linarith
+  have hnonneg : 0 ≤ 1 + Real.log x := by linarith [Real.log_nonneg hx]
+  have constant : 20 * (10 : ℝ)^45 * 224^3 < B := by dsimp [B]; norm_num
+  have strict : x < x := calc
+    x ≤ 20 * (10 : ℝ)^45 * (1 + Real.log x)^3 := bound
+    _ ≤ 20 * (10 : ℝ)^45 * (224 * z)^3 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hnonneg hlin 3) (by positivity)
+    _ = (20 * (10 : ℝ)^45 * 224^3) * z^3 := by ring
+    _ < B * z^3 := mul_lt_mul_of_pos_right constant (by positivity)
+    _ = x := by rw [hz3, mul_comm, hyB]
+  exact (lt_irrefl x) strict
+
+private def logParameter (r : ℚ) : ℚ := (r - 1) / (r + 1)
+
+private def logMidpoint (r : ℚ) (N : ℕ) : ℚ :=
+  2 * ∑ i ∈ Finset.range N, logParameter r ^ (2 * i + 1) / (2 * i + 1)
+
+private def logRadius (r : ℚ) (N : ℕ) : ℚ :=
+  2 * (|logParameter r| ^ (2 * N + 1) / (1 - logParameter r ^ 2))
+
+/-- The log of a positive rational is enclosed by an explicit rational interval. -/
+theorem rational_log_enclosure (r : ℚ) (hr : 0 < r) (N : ℕ) :
+    |Real.log (r : ℝ) - (logMidpoint r N : ℝ)| ≤ (logRadius r N : ℝ) := by
+  have enclosure := log_series_error (r : ℝ) (by exact_mod_cast hr) N
+  dsimp only at enclosure
+  unfold logMidpoint logRadius logParameter
+  push_cast
+  let series : ℝ := ∑ i ∈ Finset.range N, (((r : ℝ) - 1) / ((r : ℝ) + 1)) ^ (2 * i + 1) / (2 * (i : ℝ) + 1)
+  have rearrange : Real.log (r : ℝ) - 2 * series =
+      2 * (1 / 2 * Real.log (r : ℝ) - series) := by ring
+  change |Real.log (r : ℝ) - 2 * series| ≤ _
+  rw [rearrange, abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)]
+  exact mul_le_mul_of_nonneg_left enclosure (by norm_num)
+
+private def pFirst : ℤ := 827232061640599279770525532352662471887029442208382475374
+private def qFirst : ℤ := 1311131797094601850712130147270750110060699852627579273903
+private def rationalError (N : ℕ) : ℚ :=
+  |(qFirst : ℚ) * logMidpoint 2 N - (pFirst : ℚ) * logMidpoint 3 N| +
+    (qFirst : ℚ) * logRadius 2 N + (pFirst : ℚ) * logRadius 3 N
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem firstRationalCheck : rationalError 220 < (1 : ℚ) / 10^57 := by
+  decide +kernel
+
+/-- Certified error for the first convergent used in the arithmetic proof. -/
+theorem first_approximation :
+    |(qFirst : ℝ) * (Real.log 2 / Real.log 3) - pFirst| < (1 : ℝ) / 10^57 := by
+  have h2 := rational_log_enclosure 2 (by norm_num) 220
+  have h3 := rational_log_enclosure 3 (by norm_num) 220
+  norm_num only [Rat.cast_ofNat] at h2 h3
+  have hp : (0 : ℝ) ≤ pFirst := by norm_num [pFirst]
+  have hq : (0 : ℝ) ≤ qFirst := by norm_num [qFirst]
+  have certificate : (rationalError 220 : ℝ) < (1 : ℝ) / 10^57 := by
+    have casted := (Rat.cast_lt (K := ℝ)).mpr firstRationalCheck
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using casted
+  have logThree : 1 ≤ Real.log 3 := by
+    have estimate := Real.le_log_one_add_of_nonneg (x := 2) (by norm_num)
+    norm_num at estimate
+    exact estimate
+  have numerator :
+      |(qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3| ≤ (rationalError 220 : ℝ) := by
+    let x := (qFirst : ℝ) * (Real.log 2 - logMidpoint 2 220)
+    let y := (pFirst : ℝ) * (Real.log 3 - logMidpoint 3 220)
+    let z := (qFirst : ℝ) * logMidpoint 2 220 - (pFirst : ℝ) * logMidpoint 3 220
+    have split : (qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3 = x - y + z := by
+      dsimp [x, y, z]
+      ring
+    rw [split]
+    calc
+      |x - y + z| ≤ |x - y| + |z| := abs_add_le _ _
+      _ ≤ |x| + |y| + |z| := add_le_add (abs_sub _ _) le_rfl
+      _ ≤ (rationalError 220 : ℝ) := by
+        dsimp [x, y, z, rationalError]
+        push_cast
+        rw [abs_mul, abs_mul, abs_of_nonneg hq, abs_of_nonneg hp]
+        have e2 := mul_le_mul_of_nonneg_left h2 hq
+        have e3 := mul_le_mul_of_nonneg_left h3 hp
+        linarith
+  have threePos : 0 < Real.log 3 := lt_of_lt_of_le zero_lt_one logThree
+  have divide : (qFirst : ℝ) * (Real.log 2 / Real.log 3) - pFirst =
+      ((qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3) / Real.log 3 := by
+    field_simp [threePos.ne']
+  rw [divide, abs_div, abs_of_pos threePos]
+  exact ((div_le_iff₀ threePos).2 (by
+    calc
+      |(qFirst : ℝ) * Real.log 2 - (pFirst : ℝ) * Real.log 3| ≤ (rationalError 220 : ℝ) := numerator
+      _ ≤ (rationalError 220 : ℝ) * Real.log 3 :=
+        le_mul_of_one_le_right (abs_nonneg _ |>.trans numerator) logThree)).trans_lt certificate
+
+/-- The first continued-fraction pair excludes a small nonzero homogeneous form. -/
+theorem first_homogeneous_exclusion (m n : ℤ)
+    (hsmall : m.natAbs < qFirst.natAbs) (hm : |(m : ℝ)| ≤ 10^56)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n ≠ 0)
+    (hnear : |(m : ℝ) * (Real.log 2 / Real.log 3) - n| ≤ (1 : ℝ) / 10^63) :
+    False := by
+  apply homogeneous_exclusion _ _ (10^56) pFirst qFirst m n
+    (by norm_num [qFirst]) _ hsmall hm hne _ hnear
+  · exact Int.isCoprime_iff_gcd_eq_one.mpr (by decide +kernel)
+  · calc
+      _ ≤ (qFirst : ℝ) * (1 / 10^63) + 10^56 * (1 / 10^57) := by
+        gcongr
+        exact first_approximation.le
+      _ < 1 := by norm_num [qFirst]
+
+#print axioms inhomogeneous_exclusion
+#print axioms homogeneous_exclusion
+#print axioms log_error
+#print axioms log_series_error
+#print axioms numerical_matveev_bound
+#print axioms first_approximation
+#print axioms first_homogeneous_exclusion
+
+/-- The first size gap is below 150 when the coarse exponent bound holds. -/
+theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
+    (hne : (a : ℝ) * (Real.log 2 / Real.log 3) - A ≠ 0)
+    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) : G < 150 := by
+  by_contra! hG
+  have he : (27 : ℝ) / 10 < Real.exp 1 := (by norm_num : (27 : ℝ) / 10 < 2.7182818283).trans Real.exp_one_gt_d9
+  have hpow : ((27 : ℝ) / 10)^150 < (Real.exp 1)^150 := by gcongr
+  have hexp : Real.exp 150 = (Real.exp 1)^150 := by simp [← Real.exp_nat_mul]
+  have tiny : 18 * Real.exp (-150) < (1 : ℝ) / 10^63 := by
+    rw [Real.exp_neg, hexp, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+    calc
+      _ < (1 / 10^63 : ℝ) * (27 / 10)^150 := by norm_num
+      _ ≤ _ := by gcongr
+  have close' : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-150) := by
+    refine close.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num))
+    linarith
+  have small : 9 * Real.exp (-150) ≤ 1 / 2 := by linarith
+  have hlog := log_error close' small
+  rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hlog
+  have hthree : 1 ≤ Real.log 3 := by
+    have h := Real.le_log_one_add_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)
+    norm_num at h ⊢
+    linarith
+  have hpos : 0 < Real.log 3 := by linarith
+  have hnear : |(a : ℝ) * (Real.log 2 / Real.log 3) - A| ≤ 1 / 10^63 := by
+    have divide : (a : ℝ) * (Real.log 2 / Real.log 3) - A =
+        ((a : ℝ) * Real.log 2 - (A : ℝ) * Real.log 3) / Real.log 3 := by
+      field_simp [hpos.ne']
+    rw [divide, abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
+    refine hlog.trans ?_
+    calc
+      _ ≤ (1 : ℝ) / 10^63 := by linarith
+      _ ≤ _ := le_mul_of_one_le_right (by positivity) hthree
+  have haReal : (a : ℝ) ≤ 10^56 := by exact_mod_cast ha.le.trans (by decide : (10 : ℕ)^55 ≤ 10^56)
+  apply first_homogeneous_exclusion (a : ℤ) (A : ℤ)
+  · simpa using ha.trans (by decide : (10 : ℕ)^55 < qFirst.natAbs)
+  · simpa [abs_of_nonneg (show 0 ≤ (a : ℝ) by positivity)] using haReal
+  · simpa using hne
+  · simpa using hnear
+
+#print axioms first_gap_lt
+
+end A272615Reduction
