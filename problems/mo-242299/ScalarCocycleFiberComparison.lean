@@ -167,33 +167,124 @@ theorem exact_relative_hom_model_of_unit_avoiding_fibers
     exact Prod.ext (by change y.val.1 * x.val.1 = x.val.1 * y.val.1; simp [hx₀])
       (mul_comm _ _)
 
-/-- If a normal projected bottom acts nontrivially, its relative scalar
-cocycles are zero. The normality makes its fixed-vector constraint apply
-to the value at every ambient element. -/
+/-- A relative scalar cocycle vanishes at any element conjugating a
+nontrivially acting member of the bottom back into the bottom. -/
+theorem scalar_relative_cocycle_zero_of_active_conjugate
+    {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (c : RelativeCocycles H ρ) (g x : G) (hx : x ∈ H) (hy : g⁻¹ * x * g ∈ H)
+    (hρ : ρ x ≠ 1) : c.val g = 0 := by
+  let y := g⁻¹ * x * g
+  have heq : x * g = g * y := by dsimp [y]; group
+  have hfix := (c.property.1 x g).symm.trans ((congrArg c.val heq).trans (c.property.1 g y))
+  rw [c.property.2 x hx, c.property.2 y hy, zero_add, map_zero, add_zero] at hfix
+  by_contra hn
+  have hd : ρ x = 1 := by
+    apply LinearEquiv.ext
+    intro v
+    have hv : v = (v / c.val g) • c.val g := by
+      change v = v / c.val g * c.val g
+      rw [div_mul_cancel₀ _ hn]
+    conv_lhs => rw [hv, map_smul, hfix]
+    exact hv.symm
+  exact hρ hd
+
+/-- It suffices that elements with an active overlap of the two bottoms
+generate the ambient group. -/
+theorem scalar_relative_cocycles_card_le_one_of_active_overlap
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hgen : Subgroup.closure {g : G | ∃ x ∈ H, g⁻¹ * x * g ∈ H ∧ ρ x ≠ 1} = ⊤) :
+    Nat.card (RelativeCocycles H ρ) ≤ 1 := by
+  have hzero (c : RelativeCocycles H ρ) (g : G) : c.val g = 0 := by
+    let Z : Subgroup G :=
+      { carrier := {g | c.val g = 0}
+        one_mem' := c.property.2 1 H.one_mem
+        mul_mem' := fun {x y} hx hy => by
+          change c.val (x * y) = 0
+          rw [c.property.1, show c.val x = 0 from hx, show c.val y = 0 from hy, map_zero, zero_add]
+        inv_mem' := fun {x} hx => by
+          change c.val x⁻¹ = 0
+          have h := c.property.1 x x⁻¹
+          rw [mul_inv_cancel, c.property.2 1 H.one_mem, show c.val x = 0 from hx, zero_add] at h
+          exact (ρ x).injective (h.symm.trans (map_zero _).symm) }
+    have hZ : Subgroup.closure {g : G | ∃ x ∈ H, g⁻¹ * x * g ∈ H ∧ ρ x ≠ 1} ≤ Z := by
+      rw [Subgroup.closure_le]
+      rintro x ⟨y, hy, hx, hρ⟩
+      exact scalar_relative_cocycle_zero_of_active_conjugate H ρ c x y hy hx hρ
+    exact hZ (hgen.symm ▸ Subgroup.mem_top g)
+  simpa using Nat.card_le_card_of_injective (fun _ : RelativeCocycles H ρ => ()) (fun c d _ =>
+    Subtype.ext (funext fun g => (hzero c g).trans (hzero d g).symm))
+
+/-- A normal subgroup of the bottom with nontrivial scalar action
+forces all relative cocycles to vanish, even when the bottom is nonnormal. -/
+theorem scalar_relative_cocycles_card_le_one_of_active_normal_subgroup
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H A : Subgroup G) [A.Normal] (hAH : A ≤ H) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hactive : ∃ h ∈ A, ρ h ≠ 1) :
+    Nat.card (RelativeCocycles H ρ) ≤ 1 := by
+  obtain ⟨x, hx, hρ⟩ := hactive
+  apply scalar_relative_cocycles_card_le_one_of_active_overlap H ρ
+  apply top_unique
+  intro g _
+  exact Subgroup.subset_closure ⟨x, hAH hx, hAH (by simpa using (inferInstance : A.Normal).conj_mem x hx g⁻¹), hρ⟩
+
+/-- A nontrivial scalar action of a normal bottom forces its relative
+cocycles to vanish. -/
 theorem scalar_relative_cocycles_card_le_one_of_active_normal_bottom
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (H : Subgroup G) [H.Normal] (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
     (hactive : ∃ h ∈ H, ρ h ≠ 1) :
-    Nat.card (RelativeCocycles H ρ) ≤ 1 := by
+    Nat.card (RelativeCocycles H ρ) ≤ 1 :=
+  scalar_relative_cocycles_card_le_one_of_active_normal_subgroup H H le_rfl ρ hactive
+
+/-- The active overlap criterion need only hold inside each projected
+overgroup. The quotient comparison itself can have a nonnormal bottom. -/
+theorem exact_relative_hom_model_of_active_projected_overlaps
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (hmodel : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N)))
+    (hgen : let q := QuotientGroup.mk' N
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      let B := H.map q
+      let ρ := linearizeZModAction p (quotientConjAction S)
+      ∀ J : {J : Subgroup (G ⧸ N) // B ≤ J},
+        Subgroup.closure {g : J.val | ∃ x ∈ B.subgroupOf J.val,
+          g⁻¹ * x * g ∈ B.subgroupOf J.val ∧ ρ x.val ≠ 1} = ⊤) :
+    HasExactRelativeHomModel H := by
+  let q := QuotientGroup.mk' N
+  by_cases hNH : N ≤ H
+  · exact exact_relative_hom_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
+      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hmodel
+  apply exact_relative_hom_model_of_unit_avoiding_fibers H N hN hNH hmodel
+  intro J
+  exact (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans
+    (scalar_relative_cocycles_card_le_one_of_active_overlap _ _ (hgen J))
+
+/-- Nontrivial action of the normal core of the projected bottom is
+enough to lift any exact quotient homomorphism comparison. -/
+theorem exact_relative_hom_model_of_active_projected_core
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (hmodel : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N)))
+    (hactive :
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      ∃ b ∈ (H.map (QuotientGroup.mk' N)).normalCore,
+        linearizeZModAction p (quotientConjAction S) b ≠ 1) :
+    HasExactRelativeHomModel H := by
+  apply exact_relative_hom_model_of_active_projected_overlaps H N hN hmodel
+  dsimp only
+  intro J
   obtain ⟨x, hx, hρ⟩ := hactive
-  have hzero (c : RelativeCocycles H ρ) (g : G) : c.val g = 0 := by
-    let y := g⁻¹ * x * g
-    have hy : y ∈ H := by simpa [y] using (inferInstance : H.Normal).conj_mem x hx g⁻¹
-    have heq : x * g = g * y := by dsimp [y]; group
-    have hfix := (c.property.1 x g).symm.trans ((congrArg c.val heq).trans (c.property.1 g y))
-    rw [c.property.2 x hx, c.property.2 y hy, zero_add, map_zero, add_zero] at hfix
-    by_contra hn
-    have hd : ρ x = 1 := by
-      apply LinearEquiv.ext
-      intro v
-      have hv : v = (v / c.val g) • c.val g := by
-        change v = v / c.val g * c.val g
-        rw [div_mul_cancel₀ _ hn]
-      conv_lhs => rw [hv, map_smul, hfix]
-      exact hv.symm
-    exact hρ hd
-  simpa using Nat.card_le_card_of_injective (fun _ : RelativeCocycles H ρ => ()) (fun c d _ =>
-    Subtype.ext (funext fun g => (hzero c g).trans (hzero d g).symm))
+  let B := H.map (QuotientGroup.mk' N)
+  have hxB : x ∈ B := B.normalCore_le hx
+  apply top_unique
+  intro g _
+  apply Subgroup.subset_closure
+  refine ⟨⟨x, J.property hxB⟩, hxB, ?_, hρ⟩
+  apply B.normalCore_le
+  change g.val⁻¹ * x * g.val ∈ B.normalCore
+  simpa using (inferInstance : B.normalCore.Normal).conj_mem x hx g.val⁻¹
 
 /-- A normal projected bottom with nontrivial scalar action admits an
 exact relative homomorphism comparison through a possibly nonsplit prime layer. -/
@@ -205,18 +296,43 @@ theorem exact_relative_hom_model_of_active_normal_projected_bottom
       let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
       ∃ b ∈ H.map (QuotientGroup.mk' N), linearizeZModAction p (quotientConjAction S) b ≠ 1) :
     HasExactRelativeHomModel H := by
+  let B := H.map (QuotientGroup.mk' N)
+  apply exact_relative_hom_model_of_active_projected_core H N hN
+    (exact_relative_hom_model_of_normal B)
+  dsimp only
+  rw [Subgroup.normalCore_eq_self]
+  exact hactive
+
+/-- If the layer prime is absent from the quotient relative index, a
+nontrivial action of the projected bottom gives at most one avoiding lift
+in each fiber, even for a nonnormal bottom with trivial core. -/
+theorem exact_relative_hom_model_of_active_projected_bottom_of_not_dvd
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (hmodel : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N)))
+    (hp : ¬ p ∣ (H.map (QuotientGroup.mk' N)).index)
+    (hactive :
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      ∃ b ∈ H.map (QuotientGroup.mk' N), linearizeZModAction p (quotientConjAction S) b ≠ 1) :
+    HasExactRelativeHomModel H := by
+  classical
   let q := QuotientGroup.mk' N
   let B := H.map q
-  have hh := exact_relative_hom_model_of_normal B
   by_cases hNH : N ≤ H
   · exact exact_relative_hom_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
-      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hh
-  apply exact_relative_hom_model_of_unit_avoiding_fibers H N hN hNH hh
+      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hmodel
+  apply exact_relative_hom_model_of_unit_avoiding_fibers H N hN hNH hmodel
   intro J
-  obtain ⟨b, hb, hρ⟩ := hactive
-  exact (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans
-    (scalar_relative_cocycles_card_le_one_of_active_normal_bottom (B.subgroupOf J.val) _
-      ⟨⟨b, J.property hb⟩, hb, hρ⟩)
+  refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
+  let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+  let C := B.subgroupOf J.val
+  have hC : ¬ p ∣ C.index := fun hd => hp (hd.trans (Subgroup.relIndex_dvd_index_of_le J.property))
+  obtain ⟨x, hx, hρ⟩ := hactive
+  have he : ¬ ((∀ h ∈ C, (ρ.comp J.val.subtype) h = 1) ∧
+      (∃ g : J.val, (ρ.comp J.val.subtype) g ≠ 1)) :=
+    fun h => hρ (h.1 ⟨x, J.property hx⟩ hx)
+  simpa only [if_neg he, Nat.factorization_eq_zero_of_not_dvd hC, pow_zero, mul_one]
+    using scalar_relative_cocycles_card_le_prime_part C (ρ.comp J.val.subtype)
 
 /-- Relative cocycles descend through a surjective map when the
 coefficient action factors through it and its kernel lies below the bottom. -/
@@ -499,6 +615,31 @@ theorem prime_layer_comparison_of_normal_projected_bottom
       Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup T) := by
   let : Fact p.Prime := ⟨hp⟩
   obtain ⟨T, _, _, hT, e, _, _⟩ := exact_relative_hom_model_of_normal_projected_bottom H N hN
+  exact ⟨T, inferInstance, hT, Finite.card_le_of_embedding e⟩
+
+/-- A prime layer with nontrivial projected bottom action can be put before
+the upper-central comparison if the normal core acts or the prime is
+absent from the remaining relative index. -/
+theorem prime_then_upper_central_comparison
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p) (n : ℕ)
+    (hnormal : let B := H.map (QuotientGroup.mk' N)
+      (B.map (QuotientGroup.mk' (Subgroup.upperCentralSeries (G ⧸ N) n))).Normal)
+    (hactive : let B := H.map (QuotientGroup.mk' N)
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      let ρ := linearizeZModAction p (quotientConjAction S)
+      (∃ b ∈ B.normalCore, ρ b ≠ 1) ∨ (¬ p ∣ B.index) ∧ (∃ b ∈ B, ρ b ≠ 1)) :
+    ∃ (T : Type) (_ : Group T), Nat.card T = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup T) := by
+  let B := H.map (QuotientGroup.mk' N)
+  let : (B.map (QuotientGroup.mk' (Subgroup.upperCentralSeries (G ⧸ N) n))).Normal := hnormal
+  have hmodel := exact_relative_hom_model_lift_upper_central_series B n
+    (exact_relative_hom_model_of_normal _)
+  have h : HasExactRelativeHomModel H := by
+    rcases hactive with ha | ⟨hp, ha⟩
+    · exact exact_relative_hom_model_of_active_projected_core H N hN hmodel ha
+    · exact exact_relative_hom_model_of_active_projected_bottom_of_not_dvd H N hN hmodel hp ha
+  obtain ⟨T, _, _, hT, e, _, _⟩ := h
   exact ⟨T, inferInstance, hT, Finite.card_le_of_embedding e⟩
 
 end LeftToSolve.MO242299
