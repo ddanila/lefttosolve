@@ -177,6 +177,15 @@ The root proof paths below were absent in the pinned upstream tree, and the exac
 | MO 425311 | `969440570bbf0afbc4f751aeb6380c6957388e79` | Keevash and Lim prove the exact common-figure theorem for arbitrary planar lattice dominoes. Skip under the published-result rule. [Dominoes tiling a common figure](https://arxiv.org/abs/2611.33154) |
 
 
+## Root screen at 15:39 UTC on 7 December
+
+Both statements matched the pinned upstream tree at `285e7c93eab5aa149971ea6954ed012d9f9c56dc`. Both root proof paths were absent in that snapshot, and exact site receipt reads were clear.
+
+| Root | Statement Git blob | Screen |
+| --- | --- | --- |
+| MO 513120 | `f40ff6fc77e249e6fb9b8e885a289b694a883c01` | Leave with the existing desk investigation. Its checked necessary condition for some losing multiples of 30 still needs game information beyond the arithmetic reply constraints. At 9240, the desk gives legal arithmetic candidates for the 7 and 11 moves which are winning by recurrence. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-513120) |
+| MO 503999 | `277fc004dbab1c58af56f9551a6f631b563ad12d` | Every even-length decimal palindrome is divisible by 11 by the alternating digit sum. The only consecutive prime triples containing 11 give 385, 1001 and 2431, of which only 1001 is palindromic. Any further example must therefore have odd digit length. The source reports a search below (10^{27}), and the desk records an unsuccessful fixed-offset search at larger widths. No general bound for the remaining odd lengths emerged. [Source](https://mathoverflow.net/questions/503999) · [Desk](https://lefttosolve.com/api/desk/board?problem=mo-503999) |
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
