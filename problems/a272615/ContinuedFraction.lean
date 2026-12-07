@@ -413,41 +413,41 @@ theorem distance_of_log_intervals (r : ℚ) (hr : 0 < r) (N k : ℕ) (q : ℤ)
 def leftCorrection (d : ℕ) : ℚ := 2 / (1 - 1 / 2^d)
 def rightCorrection (g : ℕ) : ℚ := 2 - 1 / 3^g
 
-private def leftFloors : Fin 28 → ℕ :=
-  ![7381572932, 6765522233, 6472735561, 6329865417, 6259278540, 6224193255,
-    6206702175, 6197969467, 6193606313, 6191425536, 6190335346, 6189790302,
-    6189517792, 6189381540, 6189313415, 6189279353, 6189262322, 6189253806,
-    6189249548, 6189247419, 6189246355, 6189245823, 6189245557, 6189245424,
-    6189245357, 6189245324, 6189245307, 6189245299]
+private def scaledLogFloor (r : ℚ) (q : ℤ) (N : ℕ) : ℕ :=
+  (((q : ℚ) * logMidpoint r N) / logMidpoint 3 N).floor.toNat
 
-private def rightFloors : Fin 19 → ℕ :=
-  ![4561260833, 5678866754, 6022339618, 6133955990, 6170853536, 6183118914,
-    6187203632, 6188564790, 6189018463, 6189169682, 6189220088, 6189236890,
-    6189242490, 6189244357, 6189244979, 6189245187, 6189245256, 6189245279,
-    6189245287]
-
-private def correctionCertificate (r : ℚ) (k : ℕ) : Prop :=
+private def intervalCertificate (r : ℚ) (q : ℤ) (N : ℕ) (gap : ℚ) : Prop :=
+  let k := scaledLogFloor r q N
   0 < r ∧
-  ((k : ℚ) + 1 / 100000) * upperLog 3 32 < (qSmallCorrection : ℚ) * lowerLog r 32 ∧
-  (qSmallCorrection : ℚ) * upperLog r 32 < ((k : ℚ) + 1 - 1 / 100000) * lowerLog 3 32
+  ((k : ℚ) + gap) * upperLog 3 N < (q : ℚ) * lowerLog r N ∧
+  (q : ℚ) * upperLog r N < ((k : ℚ) + 1 - gap) * lowerLog 3 N
 
-private instance (r : ℚ) (k : ℕ) : Decidable (correctionCertificate r k) := by
-  unfold correctionCertificate
+private instance (r : ℚ) (q : ℤ) (N : ℕ) (gap : ℚ) :
+    Decidable (intervalCertificate r q N gap) := by
+  unfold intervalCertificate
   infer_instance
+
+private theorem distance_of_interval_certificate (r : ℚ) (q : ℤ) (hq : 0 ≤ q)
+    (N : ℕ) (gap : ℚ) (small : 0 ≤ gap ∧ gap ≤ 1) (checked : intervalCertificate r q N gap)
+    (z : ℤ) :
+    (gap : ℝ) < |(q : ℝ) * (Real.log (r : ℝ) / Real.log 3) - z| :=
+  distance_of_log_intervals r checked.1 N (scaledLogFloor r q N) q hq gap small
+    checked.2.1 checked.2.2 z
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 private theorem leftCertificates :
-    ∀ i : Fin 28, correctionCertificate (leftCorrection (i.val + 3)) (leftFloors i) := by
+    ∀ i : Fin 28, intervalCertificate (leftCorrection (i.val + 3)) qSmallCorrection 32 (1 / 100000) := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 private theorem rightCertificates :
-    ∀ i : Fin 19, correctionCertificate (rightCorrection (i.val + 1)) (rightFloors i) := by
+    ∀ i : Fin 19, intervalCertificate (rightCorrection (i.val + 1)) qSmallCorrection 32 (1 / 100000) := by
   decide +kernel
 
-private theorem exclude_small_correction (r : ℚ) (k : ℕ) (checked : correctionCertificate r k)
+private theorem exclude_small_correction (r : ℚ)
+    (checked : intervalCertificate r qSmallCorrection 32 (1 / 100000))
     (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
     (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n - Real.log (r : ℝ) / Real.log 3| ≤
       18 * Real.exp (-38)) : False := by
@@ -455,22 +455,21 @@ private theorem exclude_small_correction (r : ℚ) (k : ℕ) (checked : correcti
     (by norm_num [qSmallCorrection]) hm _ near
   intro z
   refine small_correction_budget.trans ?_
-  have h := distance_of_log_intervals r checked.1 32 k
-    qSmallCorrection (by norm_num [qSmallCorrection]) (1 / 100000) (by norm_num)
-    checked.2.1 checked.2.2 z
+  have h := distance_of_interval_certificate r qSmallCorrection
+    (by norm_num [qSmallCorrection]) 32 (1 / 100000) (by norm_num) checked z
   simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
 
 /-- All 28 nonhomogeneous left corrections in the cutoff-38 test. -/
 theorem exclude_small_left_correction (i : Fin 28) (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
     (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
       Real.log (leftCorrection (i.val + 3) : ℝ) / Real.log 3| ≤ 18 * Real.exp (-38)) : False :=
-  exclude_small_correction _ _ (leftCertificates i) m n hm near
+  exclude_small_correction _ (leftCertificates i) m n hm near
 
 /-- All 19 nonhomogeneous right corrections in the cutoff-38 test. -/
 theorem exclude_small_right_correction (i : Fin 19) (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
     (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
       Real.log (rightCorrection (i.val + 1) : ℝ) / Real.log 3| ≤ 18 * Real.exp (-38)) : False :=
-  exclude_small_correction _ _ (rightCertificates i) m n hm near
+  exclude_small_correction _ (rightCertificates i) m n hm near
 
 private theorem exclude_small_homogeneous_correction (r : ℚ) (m n e f : ℤ)
     (hm : |(m : ℝ)| ≤ 700) (he : |(e : ℝ)| ≤ 3)
@@ -542,6 +541,54 @@ theorem exclude_small_one_correction (r : ℚ) (m n : ℤ) (hm : |(m : ℝ)| ≤
       have hi : i.val + 1 = g := by dsimp [i]; omega
       exact exclude_small_right_correction i m n hm' (by rwa [hi])
 
+private def pSmallTwoCorrections : ℤ := 130441933147714940
+private def qSmallTwoCorrections : ℤ := 206745572560704147
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem smallTwoCorrectionsRationalCheck :
+    rationalError pSmallTwoCorrections qSmallTwoCorrections 72 < (1 : ℚ) / 10^17 := by
+  decide +kernel
+
+private theorem small_two_corrections_budget :
+    (qSmallTwoCorrections : ℝ) * (18 * Real.exp (-55)) +
+        2000 * |(qSmallTwoCorrections : ℝ) * (Real.log 2 / Real.log 3) - pSmallTwoCorrections| <
+      (1 : ℝ) / 100000 := by
+  have hexp : 18 * Real.exp (-55) < (1 : ℝ) / (28 * 10^21) := by
+    simpa only [Nat.cast_ofNat] using exp_gap_bound 55 (1 / (28 * 10^21)) (by norm_num)
+  have approx : |(qSmallTwoCorrections : ℝ) * (Real.log 2 / Real.log 3) - pSmallTwoCorrections| <
+      (1 : ℝ) / 10^17 := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat] using
+      approximation_of_rational_check pSmallTwoCorrections qSmallTwoCorrections 72 _
+        (by norm_num [pSmallTwoCorrections]) (by norm_num [qSmallTwoCorrections])
+        smallTwoCorrectionsRationalCheck
+  calc
+    _ ≤ (qSmallTwoCorrections : ℝ) * (1 / (28 * 10^21)) + 2000 * (1 / 10^17) := by
+      exact add_le_add (mul_le_mul_of_nonneg_left hexp.le (by norm_num [qSmallTwoCorrections]))
+        (mul_le_mul_of_nonneg_left approx.le (by norm_num))
+    _ < _ := by norm_num [qSmallTwoCorrections]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem rightZeroCertificates :
+    ∀ i : Fin 33, intervalCertificate (1 - 1 / 3^(i.val + 3))⁻¹ qSmallTwoCorrections 48 (1 / 100000) := by
+  decide +kernel
+
+/-- The nonhomogeneous right-right ratios at cutoff 55 when the first gap is zero. -/
+theorem exclude_small_two_right_zero (i : Fin 33) (m n : ℤ) (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log ((1 - 1 / 3^(i.val + 3) : ℚ) : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
+  apply inhomogeneous_exclusion _ _ _ _ pSmallTwoCorrections qSmallTwoCorrections m n
+    (by norm_num [qSmallTwoCorrections]) hm _ near
+  intro z
+  refine small_two_corrections_budget.trans ?_
+  have h := distance_of_interval_certificate _ qSmallTwoCorrections
+    (by norm_num [qSmallTwoCorrections]) 48 (1 / 100000) (by norm_num) (rightZeroCertificates i) (-z)
+  rw [Rat.cast_inv, Real.log_inv, neg_div, mul_neg, Int.cast_neg] at h
+  have negate (x y : ℝ) : -x - -y = -(x - y) := by ring
+  rw [negate, abs_neg] at h
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
+
 #print axioms first_gap_lt
 #print axioms small_gap_lt
 #print axioms small_correction_budget
@@ -549,5 +596,6 @@ theorem exclude_small_one_correction (r : ℚ) (m n : ℤ) (hm : |(m : ℝ)| ≤
 #print axioms exclude_small_left_correction
 #print axioms exclude_small_right_correction
 #print axioms exclude_small_one_correction
+#print axioms exclude_small_two_right_zero
 
 end A272615Reduction
