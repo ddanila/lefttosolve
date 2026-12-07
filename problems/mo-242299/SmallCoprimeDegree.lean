@@ -14667,6 +14667,159 @@ theorem split_projection_fiber_le_of_two_moving_lines_in_four {G V : Type*}
   exact hs.trans ((Nat.mul_le_mul_right _ hA).trans
     (hpow.trans (hlo.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective))))
 
+/-- Adding a coordinate to a three-space gives enough subspaces to absorb
+the weights of three moving lines. -/
+theorem three_line_weight_le_card_submodules_finrank_four {V : Type*}
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hd : Module.finrank (ZMod p) V = 4) :
+    p ^ 3 + 1 + (p ^ 2 + p + 1) * (p ^ 2 + p) ≤ Nat.card (Submodule (ZMod p) V) := by
+  classical
+  let F := ZMod p
+  let U := Fin 3 → F
+  let I := Submodule F U
+  let : Fintype I := Fintype.ofFinite _
+  have hU : Module.finrank F U = 3 := by
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  have hprod : Module.finrank F (U × F) = Module.finrank F V := by
+    rw [Module.finrank_prod, hU, Module.finrank_self F, hd]
+  let e := LinearEquiv.ofFinrankEq _ _ hprod
+  obtain ⟨hl, hp⟩ := projective_plane_le_card_lines_and_planes_finrank_three (V := U) (p := p) hU
+  have hcard (D : I) : Nat.card (U ⧸ D) = p ^ (3 - Module.finrank F D) := by
+    let : Finite (U ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
+    let : Fintype (U ⧸ D) := Fintype.ofFinite _
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+    have hd := D.finrank_quotient_add_finrank
+    rw [hU] at hd
+    rw [show Module.finrank F (U ⧸ D) = 3 - Module.finrank F D by omega]
+  have hw (D : I) : (if Module.finrank F D = 1 then p ^ 2 else 0) +
+      (if Module.finrank F D = 2 then p else 0) + (if D = ⊥ then p ^ 3 else 0) ≤
+      Nat.card (U ⧸ D) := by
+    rw [hcard]
+    by_cases hz : D = ⊥
+    · have hzero : Module.finrank F D = 0 := Submodule.finrank_eq_zero.mpr hz
+      simp [hz, hzero]
+    by_cases h₁ : Module.finrank F D = 1
+    · simp [hz, h₁]
+    by_cases h₂ : Module.finrank F D = 2
+    · simp [hz, h₂]
+    · simp [hz, h₁, h₂]
+  have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset I)) (fun D _ => hw D)
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Fintype.sum_ite_eq' (⊥ : I) (fun _ => p ^ 3)] at hsum
+  simp only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, ← Fintype.card_subtype,
+    ← Nat.card_eq_fintype_card, Nat.cast_id] at hsum
+  have htotal := card_submodule_prod_field_ge_coset_sum (F := F) (V := U)
+  have htransport : Nat.card (Submodule F (U × F)) = Nat.card (Submodule F V) :=
+    Nat.card_congr (Submodule.orderIsoMapComap e).toEquiv
+  change _ ≤ Nat.card (Submodule F (U × F)) at htotal
+  rw [htransport] at htotal
+  change Nat.card I + (∑ D : I, Nat.card (U ⧸ D)) ≤ Nat.card (Submodule F V) at htotal
+  have hpos : 1 ≤ Nat.card I := Nat.card_pos
+  change p ^ 2 + p + 1 ≤ Nat.card {D : I // Module.finrank F D = 1} at hl
+  change p ^ 2 + p + 1 ≤ Nat.card {D : I // Module.finrank F D = 2} at hp
+  change _ ≤ Nat.card (Submodule F V)
+  have h₁ := Nat.mul_le_mul_right (p ^ 2) hl
+  have h₂ := Nat.mul_le_mul_right p hp
+  rw [Nat.mul_add]
+  omega
+
+/-- Three moving lines with zero fixed space fit the central count in relative dimension four. -/
+theorem split_projection_coordinate_sum_le_of_three_moving_lines_without_fixed_space_in_four {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (J : Subgroup G) [Fintype (⊤ : Subgroup J)]
+    [Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}]
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod q) = 1)
+    (hw : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker = 3)
+    (ha : linear_fixed_submodule (⊤ : Subgroup J) (saturatedProjectionAction ρ L J) = ⊥) :
+    (∑ z : {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J},
+      splitCoordinateMultiplicity Y ρ L z.val) ≤ Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let A := linear_fixed_submodule (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Subsingleton A := by
+    rw [show A = ⊥ from ha]
+    infer_instance
+  have hA : Nat.card (Submodule F A) = 1 := Nat.card_unique
+  have hs := split_projection_coordinate_sum_le_of_three_moving_blocks hG hc Y ρ L J
+    (by omega) (by rw [hm, mul_one]; exact hw)
+  change _ ≤ Nat.card (Submodule F A) *
+    (p ^ (3 * orderOf (p : ZMod q)) + 1 +
+      (p ^ (2 * orderOf (p : ZMod q)) + p ^ orderOf (p : ZMod q) + 1) *
+      (p ^ (2 * orderOf (p : ZMod q)) + p ^ orderOf (p : ZMod q))) at hs
+  rw [hA, hm, mul_one, mul_one, pow_one, one_mul] at hs
+  exact hs.trans (three_line_weight_le_card_submodules_finrank_four hd)
+
+/-- A projection that moves the bottom intersection in relative dimension four
+fits the central coefficient count. -/
+theorem split_projection_fiber_le_of_nonstabilizing_projection_in_four {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hp : 5 ≤ p) (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4) (hm : orderOf (p : ZMod q) = 1)
+    (J : Subgroup G) (hJ : ¬ J ≤ linearSubspaceStabilizer ρ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ L
+  let τ := saturatedProjectionAction ρ L J
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let A := linear_fixed_submodule (⊤ : Subgroup J) τ
+  have hl : L ≤ M := le_invariantSpan σ L
+  have hne : L ≠ M := by
+    intro he
+    apply hJ
+    intro g hg
+    have hh (g : J) : ∀ v ∈ L, ρ g.val v ∈ L :=
+      fun v hv => he.symm ▸ invariantSpan_invariant σ L g v (hl hv)
+    exact ⟨hh ⟨g, hg⟩, hh ⟨g⁻¹, J.inv_mem hg⟩⟩
+  have hlt : Module.finrank F L < Module.finrank F M :=
+    Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hl hne)
+  have hLq := L.finrank_quotient_add_finrank
+  have hMq := M.finrank_quotient_add_finrank
+  change Module.finrank F (V ⧸ L) + Module.finrank F L = Module.finrank F V at hLq
+  change Module.finrank F (V ⧸ M) + Module.finrank F M = Module.finrank F V at hMq
+  change Module.finrank F (V ⧸ L) = 4 at hd
+  have hs : Module.finrank F (V ⧸ M) ≤ 3 := by omega
+  have hw : Module.finrank F W ≤ 3 := (Submodule.finrank_le W).trans hs
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have hcases : Module.finrank F W = 0 ∨ Module.finrank F W = 1 ∨
+      Module.finrank F W = 2 ∨ Module.finrank F W = 3 := by omega
+  rcases hcases with h | h | h | h
+  · have hker := LinearMap.ker_eq_bot.mp (Submodule.finrank_eq_zero.mp h)
+    have hτ : τ = 1 := by
+      have hfix (v : V ⧸ M) : subgroup_average (⊤ : Subgroup J) τ v = v :=
+        hker (subgroup_average_eq_self_of_fixed _ τ hr _ (subgroup_average_fixed _ τ v))
+      ext g v
+      change τ g v = v
+      have hh := subgroup_average_fixed (⊤ : Subgroup J) τ v ⟨g, Subgroup.mem_top g⟩
+      change τ g (subgroup_average (⊤ : Subgroup J) τ v) =
+        subgroup_average (⊤ : Subgroup J) τ v at hh
+      rwa [hfix] at hh
+    dsimp only
+    rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+    exact split_inactive_projection_coordinate_sum_le Y ρ L J hτ
+  · dsimp only
+    rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+    exact split_projection_coordinate_sum_le_of_one_moving_line hG hc Y ρ L ((by decide : 3 ≤ 4).trans hd.ge) hm J h
+  · exact split_projection_fiber_le_of_two_moving_lines_in_four hp hG hc Y ρ L hL hi hd hm J h
+  · have he := Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)
+    change Module.finrank F A + Module.finrank F W = Module.finrank F (V ⧸ M) at he
+    have ha : A = ⊥ := Submodule.finrank_eq_zero.mp (show Module.finrank F A = 0 by omega)
+    dsimp only
+    rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L hL hi J]
+    exact split_projection_coordinate_sum_le_of_three_moving_lines_without_fixed_space_in_four
+      hG hc Y ρ L J hd hm h ha
+
 /-- A ternary action on the four coordinates has a diagonal kernel of
 index one or three. -/
 theorem index_kernel_of_four_coordinate_permutation_action {G : Type*}
