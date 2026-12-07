@@ -541,6 +541,8 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+When several prerequisites land together, each watcher needs a safe checker workspace. On 7 December the A350400 H4 half-one recheck lost a compiled prerequisite artifact while several watchers built in the same formal-conjectures checkout. The watcher now locks that checkout for each build and runs the official checker through `scripts/capped.sh`. A busy checkout or low-memory refusal appears as `waiting_for_checker` and retries without filing from a stale verdict. Older watcher processes still running their original code do not participate in the new lock. For this recovery, the H4 half-one watcher uses its own pinned checkout.
+
 Start with `python3 scripts/status.py --local-only`. For each due CHECK FILING item, use one targeted read of the recorded dependency. A queued rival calls for an exact-path receipt read. An unlanded reduction calls for checking its upstream path and exact blob. An uncertain GitHub write calls for the exact fork branch and head lookup. An uncertain site write calls for receipt reconciliation. If the read is unavailable or the dependency is still pending, record the missing evidence and next UTC check on that filing and continue OFFLINE WORK. Reuse an existing queue scan when it covers the required evidence. Honor the recorded cooldown before launching another full scan.
 
 A 502 reports a gateway failure. The captured GitHub create responses had primary quota remaining, and their underlying cause is unknown. To reduce request load, reuse one frontier sample for routine monitoring and group exact paths for due audits that share a dependency. Send a write once, then reconcile its exact result before retrying.

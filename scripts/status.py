@@ -471,7 +471,7 @@ def read_watcher(status):
 def background_filing(info, locally_checked=False):
     phase = info.get('phase')
     return (
-        phase == 'submitting'
+        phase in ('submitting', 'waiting_for_checker')
         or (locally_checked and phase in ('checking', 'waiting_for_network'))
         or (phase == 'waiting_for_network'
             and (info.get('reason') or '').startswith('checker accepted;'))

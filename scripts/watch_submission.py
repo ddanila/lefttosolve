@@ -404,6 +404,22 @@ class Watcher:
         return dest
 
     def official_check(self):
+        """Serialize checks that share a mutable formal-conjectures checkout."""
+        with (self.fc/'.oma-checker.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return False, dict(verdict='deferred',
+                                   reason='another checker is using this formal-conjectures checkout')
+            return self.run_official_check()
+
+    def defer_checker(self, deadline, verdict, **details):
+        retry_at = min(deadline, time.time() + 60)
+        self.save('waiting_for_checker', reason=verdict['reason'],
+                  next_retry_utc=dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(), **details)
+        time.sleep(max(0, retry_at - time.time()))
+
+    def run_official_check(self):
         """Run the current official checker. Returns (accepted, verdict)."""
         dest = self.check_workspace()
         pin = json.loads((dest/'data/catalog.json').read_text())['meta']['upstreamCommit']
@@ -412,9 +428,12 @@ class Watcher:
         report = self.state/'proof-check.json'
         report.unlink(missing_ok=True)  # never accept a stale verdict
         started = now()
-        result = self.run(['bash', 'tools/check.sh', self.proof, str(report)], cwd=dest, timeout=3900, required=False)
+        result = self.run([str(ROOT/'scripts/capped.sh'), 'bash', 'tools/check.sh', self.proof, str(report)],
+                          cwd=dest, timeout=3900, required=False)
         (self.state/'proof-check.log').write_text(result.stdout+result.stderr)
         verdict = json.loads(report.read_text()) if report.exists() else {}
+        if result.returncode == 75 and result.stderr.startswith('capped.sh: not started.'):
+            verdict = dict(verdict='deferred', reason=result.stderr.strip())
         record = dict(started_utc=started.isoformat(), finished_utc=now().isoformat(), returncode=result.returncode,
                       tools_tree=self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip(),
                       proof_sha256=sha(self.proof_src.read_bytes()),
@@ -789,6 +808,9 @@ class Watcher:
                 if statement is not None:
                     self.save('checking', url=url)
                     accepted, verdict = self.official_check()
+                    if verdict.get('verdict') == 'deferred':
+                        self.defer_checker(deadline, verdict, url=url)
+                        continue
                     if not accepted:
                         self.stop('check_failed', url=url, reason=str(verdict.get('reason', 'no verdict')))
                         return False
@@ -879,6 +901,8 @@ class Watcher:
         accepted, verdict = self.official_check()
         print(json.dumps(dict(id=self.id, target=phase, **details, accepted=accepted,
                               reason=verdict.get('reason')), indent=2))
+        if verdict.get('verdict') == 'deferred':
+            return 75
         return 0 if accepted else 1
 
     def watch(self):
@@ -911,6 +935,9 @@ class Watcher:
                 assert self.statement_src and self.statement_pr, '--file-now needs --statement and --statement-pr'
                 self.save('checking', **details)
                 accepted, verdict = self.official_check()
+                if verdict.get('verdict') == 'deferred':
+                    self.defer_checker(deadline, verdict, **details)
+                    continue
                 if not accepted:
                     self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
                     return
@@ -931,10 +958,13 @@ class Watcher:
                 self.stop(phase, **details)
                 return
             # Check with the tools on main now; if they change during the check, check again.
-            while True:
+            while time.time() < deadline:
                 tools = self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip()
                 self.save('checking', **details)
                 accepted, verdict = self.official_check()
+                if verdict.get('verdict') == 'deferred':
+                    self.defer_checker(deadline, verdict, **details)
+                    break  # Reverify upstream and eligibility before the next attempt.
                 if not accepted:
                     self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
                     return
@@ -950,11 +980,10 @@ class Watcher:
                     self.stop(phase, **details)
                     return
                 if self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip() == tools:
-                    break
-            url = existing[0]['url'] if existing else self.submit(details)
-            self.save('proof_submitted', url=url, **details)
-            self.monitor(url, deadline)
-            return
+                    url = existing[0]['url'] if existing else self.submit(details)
+                    self.save('proof_submitted', url=url, **details)
+                    self.monitor(url, deadline)
+                    return
         self.stop('waiting_expired')
 
 

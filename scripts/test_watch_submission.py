@@ -1,8 +1,11 @@
 """No-network tests of the generic submission watcher's decisions."""
 import datetime as dt
 from email.utils import formatdate
+import fcntl
 import json
+from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
@@ -10,6 +13,45 @@ from watch_submission import (Watcher, is_stale, merger_rejection, pr_outcome, p
                               required_paths, sha, strip_lean, target_state)
 
 OK = sha(b'expected')
+
+
+class CheckerAdmission(unittest.TestCase):
+    def test_watchers_sharing_a_checkout_do_not_build_concurrently(self):
+        watcher = Watcher.__new__(Watcher)
+        watcher.run_official_check = Mock(return_value=(True, {'verdict': 'accepted'}))
+        with TemporaryDirectory() as directory:
+            watcher.fc = Path(directory)
+            with (watcher.fc / '.oma-checker.lock').open('a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                accepted, verdict = watcher.official_check()
+                self.assertFalse(accepted)
+                self.assertEqual(verdict['verdict'], 'deferred')
+                watcher.run_official_check.assert_not_called()
+            self.assertEqual(watcher.official_check(), (True, {'verdict': 'accepted'}))
+
+    def test_memory_admission_refusal_is_deferred_and_clears_stale_verdict(self):
+        watcher = Watcher.__new__(Watcher)
+        watcher.proof = 'proofs/example.lean'
+        watcher.proof_src = Mock()
+        watcher.proof_src.read_bytes.return_value = b'proof'
+        with TemporaryDirectory() as directory:
+            watcher.fc = watcher.state = Path(directory)
+            watcher.check_workspace = Mock(return_value=watcher.state)
+            (watcher.state / 'data').mkdir()
+            (watcher.state / 'data/catalog.json').write_text('{"meta": {"upstreamCommit": "fc-pin"}}')
+            report = watcher.state / 'proof-check.json'
+            report.write_text('{"verdict": "accepted"}')
+            watcher.run = Mock(side_effect=[
+                subprocess.CompletedProcess([], 0, 'fc-pin\n', ''),
+                subprocess.CompletedProcess([], 75, '', 'capped.sh: not started. Low memory.\n'),
+                subprocess.CompletedProcess([], 0, 'tools-tree\n', ''),
+            ])
+            accepted, verdict = watcher.official_check()
+            self.assertFalse(accepted)
+            self.assertEqual(verdict, {'verdict': 'deferred', 'reason': 'capped.sh: not started. Low memory.'})
+            self.assertFalse(report.exists())
+            command = watcher.run.call_args_list[1].args[0]
+            self.assertTrue(command[0].endswith('/scripts/capped.sh'))
 
 
 class ReductionSubmission(unittest.TestCase):
