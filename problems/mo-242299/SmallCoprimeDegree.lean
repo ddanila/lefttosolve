@@ -872,4 +872,107 @@ theorem exists_equiv_transport_absorbed_block {F U V : Type*} [Field F]
   obtain ⟨e, _, he⟩ := exists_equiv_map_complementary_blocks hA.symm hA'.symm hd hb
   exact ⟨e, he ▸ Submodule.map_mono hBM⟩
 
+/-- The nontrivial image of a prime-power action in the first active
+degree range is faithfully parametrized by the additive group of the prime field. -/
+theorem exists_prime_image_action_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hρ : ρ ≠ 1) :
+    ∃ ψ : Multiplicative (ZMod q) →* V ≃ₗ[ZMod p] V,
+      Function.Injective ψ ∧ ψ.range = ρ.range := by
+  have hcard : Nat.card ρ.range = q := by
+    rcases pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order hG hc hd hval ρ with h | h
+    · exfalso
+      apply hρ
+      apply MonoidHom.ext
+      intro g
+      have hs := (Nat.card_eq_one_iff_unique.mp h).1
+      exact congrArg Subtype.val (hs.elim (ρ.rangeRestrict g) 1)
+    · exact h
+  have hq : Nat.card (Multiplicative (ZMod q)) = q := by
+    change Nat.card (ZMod q) = q
+    simp [Nat.card_eq_fintype_card, ZMod.card]
+  let e : Multiplicative (ZMod q) ≃* ρ.range := mulEquivOfPrimeCardEq hq hcard
+  refine ⟨ρ.range.subtype.comp e.toMonoidHom, Subtype.val_injective.comp e.injective, ?_⟩
+  ext x
+  constructor
+  · rintro ⟨y, rfl⟩
+    exact (e y).property
+  · intro hx
+    obtain ⟨y, hy⟩ := e.surjective ⟨x, hx⟩
+    exact ⟨y, congrArg Subtype.val hy⟩
+
+/-- Pull a prime-order image back along the cutoff coordinate of the elementary
+projection flag. Each active projection has the full original image. -/
+theorem exists_elementary_projection_flag_with_image {q a : ℕ} [Fact q.Prime]
+    {Q H : Type*} [CommGroup Q] [Finite Q] [IsCyclic Q] [Group H]
+    (hQ : Nat.card Q = q ^ a) (j : Fin a) (ψ : Multiplicative (ZMod q) →* H) :
+    ∃ η : Subgroup Q ↪ Subgroup (Multiplicative (Fin a → ZMod q)),
+      (∀ U, Nat.card (η U) = Nat.card U) ∧
+        ∀ U, ((ψ.comp (elementary_coordinate (p := q) j)).comp (η U).subtype).range =
+          if q ^ j.val < Nat.card U then ψ.range else ⊥ := by
+  classical
+  obtain ⟨η, hc, hη⟩ := exists_elementary_projection_flag_at_coordinate hQ j
+  refine ⟨η, hc, fun U => ?_⟩
+  rw [MonoidHom.comp_assoc, MonoidHom.range_comp, hη U]
+  split
+  · ext x
+    exact ⟨fun ⟨y, _, hy⟩ => ⟨y, hy⟩, fun ⟨y, hy⟩ => ⟨y, Subgroup.mem_top y, hy⟩⟩
+  · exact Subgroup.map_bot ψ
+
+/-- The fixed space of an action is determined by its image. -/
+theorem linear_fixed_submodule_top_eq_of_range_eq {G H F V : Type*}
+    [Group G] [Group H] [Field F] [AddCommGroup V] [Module F V]
+    {ρ : G →* V ≃ₗ[F] V} {σ : H →* V ≃ₗ[F] V} (h : ρ.range = σ.range) :
+    linear_fixed_submodule ⊤ ρ = linear_fixed_submodule ⊤ σ := by
+  ext v
+  constructor
+  · intro hv g _
+    have hg : σ g ∈ ρ.range := h.symm ▸ (show σ g ∈ σ.range from ⟨g, rfl⟩)
+    obtain ⟨x, hx⟩ := hg
+    rw [← hx]
+    exact hv x (Subgroup.mem_top x)
+  · intro hv g _
+    have hg : ρ g ∈ σ.range := h ▸ (show ρ g ∈ ρ.range from ⟨g, rfl⟩)
+    obtain ⟨x, hx⟩ := hg
+    rw [← hx]
+    exact hv x (Subgroup.mem_top x)
+
+/-- A nontrivial action in this range has exactly one block's worth
+of moving dimension. -/
+theorem finrank_averaging_kernel_eq_order_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q)) (hρ : ρ ≠ 1) :
+    Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker =
+      orderOf (p : ZMod q) := by
+  let T := subgroup_average (⊤ : Subgroup G) ρ
+  have hn : Module.finrank (ZMod p) T.ker ≠ 0 := by
+    intro hz
+    have hi := LinearMap.ker_eq_bot.mp (Submodule.finrank_eq_zero.mp hz)
+    have ht (v : V) : T v = v :=
+      hi (subgroup_average_eq_self_of_fixed _ ρ hr _ (subgroup_average_fixed _ ρ v))
+    apply hρ
+    ext g v
+    have hh := subgroup_average_fixed (⊤ : Subgroup G) ρ v ⟨g, Subgroup.mem_top g⟩
+    change ρ g (T v) = T v at hh
+    rwa [ht] at hh
+  obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel hG ρ hr
+  change Module.finrank (ZMod p) T.ker = _ at hk
+  have hlt : Module.finrank (ZMod p) T.ker < 2 * orderOf (p : ZMod q) :=
+    (Submodule.finrank_le _).trans_lt hd
+  have hk0 : k ≠ 0 := fun he => hn (by rw [hk, he, mul_zero])
+  have hk2 : k < 2 := by
+    by_contra he
+    have hl := Nat.mul_le_mul_left (orderOf (p : ZMod q)) (show 2 ≤ k by omega)
+    rw [← hk, mul_comm _ 2] at hl
+    exact (not_le_of_gt hlt) hl
+  change Module.finrank (ZMod p) T.ker = _
+  rw [hk, show k = 1 by omega, mul_one]
+
 end LeftToSolve.MO242299
