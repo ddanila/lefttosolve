@@ -348,6 +348,24 @@ def show_offline_work(work, label='OFFLINE WORK'):
         print(f'{label}: record an independent action and its local inputs in PLAN.md')
 
 
+def offline_report(plan):
+    active = offline_work(plan, ('In progress',))
+    fallback = offline_work(plan, ('Offline fallback',))
+    work = active if active['ready'] or (active['action'] and not fallback['ready']) else fallback
+    return dict(offline_work=work, offline_active=active, offline_fallback=fallback)
+
+
+def show_offline_report(report):
+    work = report['offline_work']
+    active = report['offline_active']
+    fallback = report['offline_fallback']
+    show_offline_work(work)
+    if active['action'] and active != work:
+        show_offline_work(active, 'OFFLINE ACTIVE')
+    if fallback != work or not fallback['ready']:
+        show_offline_work(fallback, 'OFFLINE FALLBACK')
+
+
 def stamp(pattern, entry):
     match = re.search(pattern+r':\s*'+STAMP, entry)
     return dt.datetime.strptime(match.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc) if match else None
@@ -1109,15 +1127,14 @@ def queue_cooldown(*, include_scan_failure=True):
     return None
 
 
-def local_snapshot(at, actions, deferred, work, fallback):
+def local_snapshot(at, actions, deferred, offline):
     point = max(frontier_history(), default=None, key=lambda observation: observation[0])
     frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
-    return dict(do_now=actions, deferred_filings=deferred, offline_work=work, offline_fallback=fallback,
-                watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
+    return dict(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
                 saved_frontier=frontier,
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
-                site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
+                site_reconciliation_retry_utc=site_reconciliation_cooldown(at), **offline)
 
 
 def show_saved_frontier(data):
@@ -1227,21 +1244,18 @@ if __name__ == '__main__':
     at = dt.datetime.now(dt.timezone.utc)
     actions, deferred = separate_deferred(plan_actions(at))
     plan = PLAN.read_text() if PLAN.exists() else ''
-    work = offline_work(plan)
-    fallback = offline_work(plan, ('Offline fallback',))
+    offline = offline_report(plan)
     if not options.json:
-        show_offline_work(work)
-        if fallback != work or not fallback['ready']:
-            show_offline_work(fallback, 'OFFLINE FALLBACK')
+        show_offline_report(offline)
         for action in actions + deferred:
             print(f'LOCAL CHECK: {action}')
         sys.stdout.flush()
     if options.local_only:
-        local = local_snapshot(at, actions, deferred, work, fallback)
+        local = local_snapshot(at, actions, deferred, offline)
         if options.json:
             print(json.dumps(local, indent=2))
         else:
-            if not actions and not work['ready']:
+            if not actions and not offline['offline_work']['ready']:
                 print('LOCAL CHECK: no immediate actions')
             show_saved_frontier(local)
             show_cooldowns(local)
@@ -1250,7 +1264,7 @@ if __name__ == '__main__':
 
     result, queue_error = bounded_collect(options.queue_timeout, frontier_only=options.frontier_only)
     if result is None:
-        local = local_snapshot(at, actions, deferred, work, fallback)
+        local = local_snapshot(at, actions, deferred, offline)
         local.update(open_reachable=False, queue_timed_out=queue_error == 'timed out', queue_error=queue_error)
         if options.json:
             print(json.dumps(local, indent=2))
@@ -1261,7 +1275,7 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
+    result.update(**offline, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
     if options.frontier_only:
@@ -1278,7 +1292,7 @@ if __name__ == '__main__':
                 print(f"PR QUEUE: merger frontier about #{health['frontier']} (observed {result['checked_utc']}).")
             else:
                 print('PR QUEUE: merger frontier unavailable.')
-                show_saved_frontier(local_snapshot(at, actions, deferred, work, fallback))
+                show_saved_frontier(local_snapshot(at, actions, deferred, offline))
             show_background(result['watchers'])
         else:
             show(result, options.todo)

@@ -50,7 +50,7 @@ class FrontierHistoryTests(unittest.TestCase):
               patch.object(status, 'watcher_statuses', return_value=[])):
             with self.assertRaises(TimeoutExpired):
                 status.collect()
-            local = status.local_snapshot(NOON, [], [], {}, {})
+            local = status.local_snapshot(NOON, [], [], {})
         self.assertEqual(local['saved_frontier']['number'], 123)
         with patch('builtins.print') as output:
             status.show_saved_frontier(local)
@@ -117,12 +117,17 @@ class OfflineWorkTests(unittest.TestCase):
             (Path(directory) / 'proof.lean').touch()
             text = plan(active) + fallback
             self.assertEqual(status.offline_work(text)['action'], 'Read the proof.')
-            unavailable = status.offline_work(text, ('In progress',))
+            report = status.offline_report(text)
+            self.assertEqual(report['offline_work'], report['offline_fallback'])
+            unavailable = report['offline_active']
             self.assertEqual(unavailable['missing_tools'], ['lean'])
             self.assertFalse(unavailable['ready'])
             with patch('builtins.print') as output:
-                status.show_offline_work(unavailable)
-            output.assert_called_once_with('OFFLINE WORK: missing executables: lean')
+                status.show_offline_report(report)
+            self.assertEqual([call.args[0] for call in output.call_args_list], [
+                'OFFLINE WORK: Read the proof.',
+                'OFFLINE ACTIVE: missing executables: lean',
+            ])
 
     def test_sections_cannot_supply_each_others_inputs(self):
         text = plan('- Offline action: Check the proof.')
