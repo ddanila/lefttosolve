@@ -136,15 +136,17 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Upstream `22a1395363` still has the original statement blob `2b71df56b7` and no proof. The exact original statement has a kernel-checked true specialization at smaller localization universes, making the correction necessary for a disproof. Recheck the exact disproof after the corrected statement lands. |
+| Erdős 101 R3 item 817406 | [Checked proof](proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4.lean) | Parent blob `756229e1f1` at `d5770c096c` | Owner: ddanila filing checkout. Stock checker accepted `698246b01831dd948ea97a987bcd96710d1c5d9e` in 53 seconds with the three permitted axioms. The 23:15 UTC exact receipt lookup was clear. The title and changed-file GraphQL search returned HTTP 502 (request `9FD2:24DDF:2787E2C:395C335:6B173E13`). Check current upstream and competition before sending. Next check at 2026-12-07 23:22 UTC. Next check via GitHub. |
+
 
 For a deferred filing, record the exact path and checked blob, the owner, the dependency or attempt, and the last verified result. For an unavailable HTTP check, include the endpoint, status and request ID when available. End the row with `Next check at YYYY-MM-DD HH:MM UTC`. Use the later of the dependency's next check and the tool's retry deadline, rounding up to the next minute when needed. Run `python3 scripts/status.py --local-only` to find the next runnable task.
 
 ## In progress
 
-> **Erdős 101 R3, item 817406 — exact H4 match with a landed proof.** Started: 2026-12-07 23:16 UTC. Box ends: 2026-12-08 01:16 UTC. Half-time answer: yes. One adapted file is below 512 KiB and needs the official checker. The 23:15 UTC receipt lookup was clear. The title and changed-file GraphQL search returned HTTP 502 (request `9FD2:24DDF:2787E2C:395C335:6B173E13`). Competition remains unverified. Retry the exact lookup at or after 23:22 UTC before filing.
+Screening the next Erdős 101 proof adaptation.
 
-- Offline action: Check the Erdős 101 item 817406 adaptation against the prerequisite chain and checker from `d5770c096c`. The adaptation blob is `698246b01831dd948ea97a987bcd96710d1c5d9e`.
-- Offline inputs: `.oma/erdos101-817406/platform/proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4.lean`
+- Offline action: Inspect the source proof for Erdős 101 R3 item 817394 at blob `b3f677081aafec8442f7cd0cd8b769195784611a`. Its target adds only a coordinate-separation hypothesis. Check whether the solution can be adapted by ignoring that extra hypothesis.
+- Offline inputs: `.oma/wiki-leads/reuse.json`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
