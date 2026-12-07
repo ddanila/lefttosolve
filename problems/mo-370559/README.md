@@ -64,5 +64,8 @@ It is finite-dimensional, all its modules are zero and hence
 projective, and the given localization supplies the reflexive
 equivalence. Both existential claims therefore hold. This is a
 mathematical obstruction to a disproof uniform in the four universe
-parameters. The low-universe argument here has not been compiled
-in Lean.
+parameters. [SmallUniverse.lean](SmallUniverse.lean) kernel-checks
+this specialization against the exact upstream statement on Lean
+4.33.1. The axiom audit for `MO370559Small.low_claim` reports
+`propext`, `Classical.choice` and `Quot.sound`, with no dependency
+on the statement's placeholder proof.
