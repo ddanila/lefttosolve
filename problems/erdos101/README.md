@@ -12,3 +12,5 @@ The stock checker accepted each inventory entry below under Lean 4.33.1 with the
 | 814638 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H1.R2.H3.R2.H4.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H1.R2.H3.R2.H4.lean) | `2256e378759cfb4cd21bd6c7445c2de79a3d5569` |
 | 814693 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R1.H3.R3.H4.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R1.H3.R3.H4.lean) | `db51152ed0b4c9294f39fca3d434f1760ad5b5da` |
 | 814705 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R2.H3.R2.H4.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R2.H3.R2.H4.lean) | `4d6a2a1cb3aae5044677435d9a99929d9b973bb3` |
+| 814739 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.lean) | `e24d835a62bfb27cd4ce46869397e839ba1cfc33` |
+| 814717 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.lean) | `5c447b7cd8537d0d62d3e3ecaacf1e00e3537cb8` |
