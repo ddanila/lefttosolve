@@ -252,7 +252,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A351871](problems/a351871/README.md) | Lean reductions | Longer odd cycles; bounded returns for seeds with an even coordinate |
 | [A262922](problems/a262922/README.md) | Partial result for small and odd strides | General stride |
 | [A263613](problems/a263613/README.md) | Checked through 24-digit roots in base four | Proof that the known family exhausts all palindromic cubes |
-| [A402459](problems/a402459/README.md) | Checked through 500 ternary digits | The unrestricted H2 target |
+| [A402459](problems/a402459/README.md) | Checked through 550 ternary digits | The unrestricted H2 target |
 | [A369831/A369833](problems/toeplitz-permanent-audit/README.md) | Checked at sizes 10 and 11 | No proof approach yet |
 | [A322048](problems/three-candidates-audit/README.md) | Depth-twenty strip counts proved | An all-scale exclusion of interior births |
 | [A045999](problems/a045999/README.md) | Lean length formula for every index; standalone proof compiles | The 1999 conjecture has not been checked against the source |

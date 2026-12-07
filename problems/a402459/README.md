@@ -15,10 +15,14 @@ R = (3^L−1)/2. The digit shift is carry-free, so y²−x² = R.
 Writing d = y−x and e = y+x gives de = R, equal parity, and
 x = (e−d)/2. The merged reduction proves 4d < e < 6d.
 The checker shrinks that interval using the full length and the allowed
-leading digits. If $A=\lceil\sqrt{3^{L-1}}ceil$ and
-$B=\lfloor\sqrt Rfloor$, an eligible root lies in $[A,B]$.
+leading digits. If $A=\lceil\sqrt{3^{L-1}}
+ceil$ and
+$B=\lfloor\sqrt R
+floor$, an eligible root lies in $[A,B]$.
 Substituting $x=(R/d-d)/2$ shows
-$\lceil\sqrt{B^2+R}ceil-B\le d\le\lfloor\sqrt{A^2+R}floor-A$.
+$\lceil\sqrt{B^2+R}
+ceil-B\le d\le\lfloor\sqrt{A^2+R}
+floor-A$.
 The integer endpoints agreed with direct enumeration through length 19.
 
 The script uses the [Cunningham main tables](https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt)
@@ -80,6 +84,28 @@ including the platform Lean proof through 128.
 ```sh
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 420 420 --native /tmp/lts-suffix-scan.so
 ```
+
+### Lengths 501–550
+
+The same exact divisor test excluded all 50 lengths from 501 to 550
+using the current November 29 Cunningham tables. There were no
+incomplete factorizations in this range. Together with the earlier
+runs, this gives verified coverage through length 550.
+
+```sh
+curl -fsS https://homes.cerias.purdue.edu/~ssw/cun/pmain1126a.txt -o /tmp/lts-cun-main.txt
+g++ -O3 -std=c++17 -shared -fPIC suffix_scan.cpp -o /tmp/lts-suffix-scan.so
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 501 550 --native /tmp/lts-suffix-scan.so
+```
+
+The table SHA-256 was
+`5a917968983744c9eaba595a553b4867952e06ee1ad78eb5dc30c8cb3d278670`.
+For large factors the checker now first tries Pocklington's criterion
+using already known factors of the candidate minus one. It verifies
+each small factor with FLINT and checks the modular witnesses itself.
+If the known factors do not certify the candidate, it falls back to
+FLINT's general primality proof. The 258-digit length-541 repunit is
+certified by the table-assisted path. [FLINT primality proving](https://flintlib.org/doc/algorithms/number-theory/primality-proving.html)
 
 ### Exact size of the suffix filter
 

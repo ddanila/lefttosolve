@@ -4,7 +4,7 @@ import argparse
 from bisect import bisect_right
 from ctypes import CDLL, POINTER, c_size_t, c_uint8, c_uint32
 from functools import cache
-from math import isqrt, prod
+from math import gcd, isqrt, prod
 from pathlib import Path
 import re
 
@@ -144,6 +144,35 @@ def proved_prime(p):
     return bool(fmpz(p).is_prime())
 
 
+def prove_with_pool(candidate, pool):
+    """Try Pocklington using the known small prime factors of candidate - 1."""
+    remaining = candidate - 1
+    proven_product = 1
+    witness_limit = isqrt(candidate)
+
+    @cache
+    def passes_fermat(base):
+        return pow(base, candidate - 1, candidate) == 1
+
+    for prime in pool:
+        if prime.bit_length() > 64 or prime > remaining:
+            break
+        power = 1
+        while remaining % prime == 0:
+            power *= prime
+            remaining //= prime
+        if power == 1 or not proved_prime(prime):
+            continue
+        if any(
+            passes_fermat(base) and gcd(pow(base, (candidate - 1) // prime, candidate) - 1, candidate) == 1
+            for base in range(2, 32)
+        ):
+            proven_product *= power
+            if proven_product > witness_limit:
+                return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("table", type=Path)
@@ -161,11 +190,15 @@ def main():
         pool.add(factor)
     pool = supplement(pool, args.last)
     scanner = native_scanner(args.native) if args.native else None
+    @cache
+    def prove_factor(prime):
+        return (prime.bit_length() > 64 and prove_with_pool(prime, pool)) or proved_prime(prime)
+
     gaps = []
     for length in range(args.first, args.last + 1):
         repunit = (3**length - 1) // 2
         factors = split(repunit, pool)
-        if factors is None or not all(proved_prime(p) for p, _ in factors):
+        if factors is None or not all(prove_factor(p) for p, _ in factors):
             gaps.append(length)
             continue
         witness = counterexample(length, repunit, factors, scanner)
