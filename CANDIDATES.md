@@ -251,6 +251,14 @@ For real `r<1` sufficiently close to one, `F_n(r)>0` since `F_n(1)>0`. Thus `(b�
 
 Now `F_n` is monic with constant term `−1`. If it had a nontrivial rational factorization, Gauss's lemma would give two monic integral factors of positive degree. At least one would have all its roots outside the closed unit disk, so its constant coefficient would have magnitude greater than one, contrary to its dividing `−1`. Thus every appended 1 gives an irreducible prefix and is automatically the smallest positive choice. This proves the claimed tail for the full signed family. Other signed seeds remain open.
 
+## Ready-leaf screen at 16:10 UTC on 7 December
+
+The live wiki list offered several short leaves with landed prerequisites. Exact site receipt lookups already found competing authors on A143226 H2.R1.H1, A238504 H1, A217621 H1, A217500 H2, A167161 H2, both bounded Riemann-hypothesis leaves, MO 374016 H2, the listed Erdős 19 leaf, and A164735 H2. Do not start a parallel submission for those paths.
+
+The pinned tree `f9690e27a8` had the exact reductions for the A357377, A284145 and A284189 bijectivity leaves. Their exact receipt reads were clear. The all-state title and body search found closed batch #194977 for A357377 H1 and no mentions of the exact A284145 and A284189 H1 leaves. The latter two share the least-unused coprimality rule with four kinds of lines. If a number were the least one permanently missed, then after the smaller entries appear every subsequent cell must share a line with a previous multiple of a prime dividing that number. The finite set of primes alone gives no bound on the number of such previous multiples, since each prime can occur on infinitely many distinct lines. The issue is to find an eventually unblocked cell, and no short route emerged.
+
+For A357377 there is a size bound that does not require the permutation conjecture. Before selecting term `a(n)`, let `L` be the length of the existing digit string. At most `L(L+1)/2` different substrings can forbid differences, each forbidding at most two positive candidate values. The previous terms forbid at most `n−1` additional positive values, so `a(n)≤n+L(L+1)`. Inductively `a(n)≤32(n+1)^4`: under the previous bounds, each of the `n` terms already present has at most `2+4log₁₀(n)≤4n` digits, hence `L≤4n²`. Restricting the search to that polynomial upper bound, all differences have at most `2+4log₁₀(n+1)` digits. Within that range the number of forbidden differences is at most `L(2+4log₁₀(n+1))`. The same count then improves the term bound to `O(n log² n)`. This leaves open whether every particular missing number eventually becomes admissible. [A357377](https://oeis.org/A357377)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
