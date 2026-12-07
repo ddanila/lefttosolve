@@ -127,54 +127,115 @@ private theorem intervalEnd_injective {G : Type*} [Group G] (X : Subgroup G)
   intro b c h
   cases b <;> cases c <;> simp_all [intervalEnd]
 
-private noncomputable def two_prime_interval_equiv {G T : Type*} [Group G] [Finite G]
-    [Group T] [Finite T] {q r : ℕ} [Fact q.Prime] [Fact r.Prime]
-    (X : Subgroup G) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r) (hc : q.Coprime r) :
-    Bool × Bool ≃ {J : Subgroup (G × T) // X.prod Z ≤ J} := by
-  let f (z : Bool × Bool) : {J : Subgroup (G × T) // X.prod Z ≤ J} :=
-    ⟨(intervalEnd X z.1).prod (intervalEnd Z z.2),
-      fun _ h => ⟨le_intervalEnd X z.1 h.1, le_intervalEnd Z z.2 h.2⟩⟩
+private noncomputable def prime_index_prod_interval_equiv {G T : Type*} [Group G] [Finite G]
+    [Group T] {q : ℕ} [Fact q.Prime] (X : Subgroup G) (Z : Subgroup T)
+    (hi : X.index = q) (hc : q.Coprime Z.index) :
+    {J : Subgroup T // Z ≤ J} × Bool ≃ {J : Subgroup (G × T) // X.prod Z ≤ J} := by
+  let f (z : {J : Subgroup T // Z ≤ J} × Bool) : {J : Subgroup (G × T) // X.prod Z ≤ J} :=
+    ⟨(intervalEnd X z.2).prod z.1.val,
+      fun _ h => ⟨le_intervalEnd X z.2 h.1, z.1.property h.2⟩⟩
   apply Equiv.ofBijective f
   constructor
   · intro a b he
     have hX : X ≠ ⊤ := fun hh => (Fact.out : q.Prime).ne_one (hi.symm.trans (hh ▸ Subgroup.index_top))
-    have hZ : Z ≠ ⊤ := fun hh => (Fact.out : r.Prime).ne_one (hj.symm.trans (hh ▸ Subgroup.index_top))
     apply Prod.ext
+    · apply Subtype.ext
+      ext t
+      simpa only [f, Subgroup.mem_prod, Subgroup.one_mem, true_and] using
+        SetLike.ext_iff.mp (congrArg Subtype.val he) ((1 : G), t)
     · apply intervalEnd_injective X hX
       ext x
       simpa only [f, Subgroup.mem_prod, Subgroup.one_mem, and_true] using
         SetLike.ext_iff.mp (congrArg Subtype.val he) (x, (1 : T))
-    · apply intervalEnd_injective Z hZ
-      ext x
-      simpa only [f, Subgroup.mem_prod, Subgroup.one_mem, true_and] using
-        SetLike.ext_iff.mp (congrArg Subtype.val he) ((1 : G), x)
   · intro J
-    obtain ⟨A, B, hA, hB, hJ⟩ := coprime_product_overgroup X Z (by rw [hi, hj]; exact hc) J.property
-    rcases prime_index_interval_eq_bottom_or_top X A hi hA with rfl | rfl <;>
-      rcases prime_index_interval_eq_bottom_or_top Z B hj hB with rfl | rfl
-    · exact ⟨(false, false), Subtype.ext hJ.symm⟩
-    · exact ⟨(false, true), Subtype.ext hJ.symm⟩
-    · exact ⟨(true, false), Subtype.ext hJ.symm⟩
-    · exact ⟨(true, true), Subtype.ext hJ.symm⟩
+    obtain ⟨A, B, hA, hB, hJ⟩ := coprime_product_overgroup X Z (by rw [hi]; exact hc) J.property
+    rcases prime_index_interval_eq_bottom_or_top X A hi hA with rfl | rfl
+    · exact ⟨(⟨B, hB⟩, false), Subtype.ext hJ.symm⟩
+    · exact ⟨(⟨B, hB⟩, true), Subtype.ext hJ.symm⟩
 
-private theorem two_prime_interval_equiv_val {G T : Type*} [Group G] [Finite G]
-    [Group T] [Finite T] {q r : ℕ} [Fact q.Prime] [Fact r.Prime]
-    (X : Subgroup G) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r) (hc : q.Coprime r)
-    (z : Bool × Bool) :
-    (two_prime_interval_equiv X Z hi hj hc z).val = (intervalEnd X z.1).prod (intervalEnd Z z.2) := rfl
+private theorem prime_index_prod_interval_equiv_val {G T : Type*} [Group G] [Finite G]
+    [Group T] {q : ℕ} [Fact q.Prime] (X : Subgroup G) (Z : Subgroup T)
+    (hi : X.index = q) (hc : q.Coprime Z.index) (z : {J : Subgroup T // Z ≤ J} × Bool) :
+    (prime_index_prod_interval_equiv X Z hi hc z).val = (intervalEnd X z.2).prod z.1.val := rfl
+
+/-- If the second projected action is trivial modulo the bottom
+intersection, the fiber over an unchanged first projection has unit multiplicity. -/
+theorem split_coprime_product_fiber_le_of_trivial_second_action
+    {U T V : Type*} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card (U × T))) (X : Subgroup U) (Z J : Subgroup T)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L)
+    (htriv : ∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = X.prod J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let Y := X.prod Z
+  let P := X.prod J
+  let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = P} := Fintype.ofFinite _
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L (fun k _ => hL k)
+    (coprime_relative_index_cast_ne_zero hc Y) P]
+  apply split_projection_coordinate_sum_le_of_unit_multiplicity
+  intro z
+  let H := z.val.val.1
+  let D := z.val.val.2
+  let σ := quotientModuleAction (ρ.comp H.subtype) D
+    (fun t => z.val.property.2.2 t.val t.property)
+  let A := linear_fixed_submodule (Y.subgroupOf H) σ
+  let F := linear_fixed_submodule ⊤ σ
+  have he : A = F := by
+    apply le_antisymm
+    · intro v hv t _
+      have ht : t.val ∈ P := z.property ▸ t.property
+      have hHP : H = P := z.property
+      let u : H := ⟨(t.val.1, 1), hHP.ge (show (t.val.1, 1) ∈ P from ⟨ht.1, J.one_mem⟩)⟩
+      let w : H := ⟨(1, t.val.2), hHP.ge (show (1, t.val.2) ∈ P from ⟨X.one_mem, ht.2⟩)⟩
+      have hw : σ w v = v := by
+        obtain ⟨x, rfl⟩ := D.mkQ_surjective v
+        have hq : L.mkQ (ρ w.val x) = L.mkQ x := by
+          change quotientModuleAction ρ L hL (1, t.val.2) (L.mkQ x) = _
+          rw [htriv t.val.2 ht.2]
+          rfl
+        have hx : ρ w.val x - x ∈ L := (Submodule.Quotient.mk_eq_zero _).mp (by
+          change L.mkQ _ = 0
+          rw [map_sub, hq, sub_self])
+        exact sub_eq_zero.mp (show D.mkQ (ρ w.val x) - D.mkQ x = 0 by
+          rw [← map_sub]
+          exact (Submodule.Quotient.mk_eq_zero _).mpr (z.val.property.2.1 hx))
+      have ht' : t = u * w := Subtype.ext (Prod.ext (mul_one _).symm (one_mul _).symm)
+      change σ t v = v
+      rw [ht', map_mul, LinearEquiv.mul_apply, hw]
+      exact hv u (show u.val ∈ Y from ⟨ht.1, Z.one_mem⟩)
+    · intro v hv t _
+      exact hv t (Subgroup.mem_top t)
+  change Nat.card (A ⧸ F.comap A.subtype) = 1
+  have hh : F.comap A.subtype = ⊤ := by
+    rw [← he, Submodule.comap_subtype_self]
+  rw [hh]
+  apply Nat.card_eq_one_iff_unique.mpr
+  refine ⟨⟨fun x y => ?_⟩, ⟨0⟩⟩
+  obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective _ x
+  obtain ⟨w, rfl⟩ := Submodule.mkQ_surjective _ y
+  exact ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : v ∈ ⊤)).trans
+    ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_top : w ∈ ⊤)).symm
 
 set_option maxHeartbeats 1500000 in
-/-- Two fibers containing a nonscalar element in the second factor can
-share one scalar weight. The comparison only needs a scalar of order q. -/
-theorem split_coprime_two_prime_comparison_of_nonscalar_second_factor
+/-- A prime-index factor with a scalar of order q combines with a second
+factor when each strict overgroup of its bottom acts trivially or contains
+a nonscalar element. -/
+theorem split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_action
     {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
-    [AddCommGroup V] [Finite V] {p q r : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
     [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
-    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r) (hq : q ∣ p - 1)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r ^ b) (hq : q ∣ p - 1)
     (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
     (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
-    (g : T) (hg : ∀ c : ZMod p, Module.End.eigenspace
-      (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    (hn : ∀ J : Subgroup T, Z < J →
+      (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+      ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
+        (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
     let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
     ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
@@ -202,65 +263,75 @@ theorem split_coprime_two_prime_comparison_of_nonscalar_second_factor
   have hC : φ Y ≤ C := split_bottom_projection_le_submodules hc Y ρ L (fun k _ => hL k)
   have hR : φ ((⊤ : Subgroup U).prod Z) ≤ R :=
     coprime_projection_fiber_le_codimension_weights hc Y ρ L (fun k _ => hL k) _
-  have half (A : Subgroup U) : 2 * φ (A.prod (⊤ : Subgroup T)) ≤ R := by
-    let J := A.prod (⊤ : Subgroup T)
-    let x : J := ⟨(1, g), ⟨A.one_mem, Subgroup.mem_top g⟩⟩
-    exact twice_coprime_projection_fiber_le_of_nonscalar_element hp hc Y ρ L hL hd J x hg
-  have hsum : (∑ J : I, φ J.val) = φ Y + φ (X.prod ⊤) + (φ ((⊤ : Subgroup U).prod Z) + φ ((⊤ : Subgroup U).prod ⊤)) := by
-    rw [← Equiv.sum_comp (two_prime_interval_equiv X Z hi hj hqr) (fun J : I => φ J.val)]
-    rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
-    simp only [two_prime_interval_equiv_val, intervalEnd, Bool.false_eq_true, if_false, if_true, Y]
-    omega
-  have hsource : Nat.card {K : Subgroup E // B ≤ K} ≤ C + 2 * R := by
+  let I₂ := {J : Subgroup T // Z ≤ J}
+  let : Fintype I₂ := Fintype.ofFinite _
+  have hco : q.Coprime Z.index := by rw [hj]; exact hqr.pow_right b
+  have hpairs (J : I₂) : φ (X.prod J.val) + φ ((⊤ : Subgroup U).prod J.val) ≤ C + R := by
+    rcases eq_or_lt_of_le J.property with h | h
+    · rw [← h]
+      exact Nat.add_le_add hC hR
+    · rcases hn J.val h with htriv | ⟨g, hg, hns⟩
+      · exact Nat.add_le_add (split_coprime_product_fiber_le_of_trivial_second_action hc
+          X Z J.val ρ L hL htriv)
+          (coprime_projection_fiber_le_codimension_weights hc Y ρ L (fun k _ => hL k) _)
+      · have half (A : Subgroup U) : 2 * φ (A.prod J.val) ≤ R := by
+          let P := A.prod J.val
+          let x : P := ⟨(1, g), ⟨A.one_mem, hg⟩⟩
+          exact twice_coprime_projection_fiber_le_of_nonscalar_element hp hc Y ρ L hL hd P x hns
+        have h₁ := half X
+        have h₂ := half (⊤ : Subgroup U)
+        omega
+  have hsource : Nat.card {K : Subgroup E // B ≤ K} ≤ (C + R) * Nat.card I₂ := by
     refine (split_interval_card_le_sum_of_projection_weights Y ρ L (fun k _ => hL k)
       (fun J : I => φ J.val) (fun _ => le_rfl)).trans ?_
-    rw [hsum]
-    have h₁ := half X
-    have h₂ := half (⊤ : Subgroup U)
-    omega
+    rw [← Equiv.sum_comp (prime_index_prod_interval_equiv X Z hi hco) (fun J : I => φ J.val),
+      Fintype.sum_prod_type]
+    calc
+      _ ≤ ∑ _ : I₂, (C + R) := Finset.sum_le_sum (fun J _ => by
+        rw [Fintype.sum_bool]
+        simpa only [prime_index_prod_interval_equiv_val, intervalEnd, Bool.false_eq_true,
+          if_true, if_false, add_comm] using hpairs J)
+      _ = _ := by simp [Nat.card_eq_fintype_card, Nat.mul_comm]
   let A := Multiplicative (ZMod q)
-  let W := Multiplicative (ZMod r)
   have hA : Nat.card A = q := by change Nat.card (ZMod q) = q; rw [Nat.card_eq_fintype_card, ZMod.card]
-  have hW : Nat.card W = r := by change Nat.card (ZMod r) = r; rw [Nat.card_eq_fintype_card, ZMod.card]
+  obtain ⟨W, _, hW, hcount⟩ := prime_power (Fact.out : r.Prime) Z hj
+  let : Finite W := Nat.finite_of_card_ne_zero (hW.symm ▸ Z.index_ne_zero_of_finite)
   have hq' : q ∣ Nat.card (ZMod p) - 1 := by rw [Nat.card_eq_fintype_card, ZMod.card]; exact hq
   obtain ⟨f, hf⟩ := exists_injective_prime_character_into_field_units hq'
   let χ := f.comp (MonoidHom.fst A W)
   let D := Multiplicative Q ⋊[linearActionMulAut ((extensionFieldUnitAction F F Q).comp χ)] (A × W)
   have hidx : Nat.card (A × W) = Y.index := by
     change Nat.card (A × W) = (X.prod Z).index
-    rw [Nat.card_prod, hA, hW, Subgroup.index_prod, hi, hj]
-  have hfour : Nat.card (Subgroup (A × W)) = 4 := by
-    let e := two_prime_interval_equiv (⊥ : Subgroup A) (⊥ : Subgroup W)
-      (Subgroup.index_bot.trans hA) (Subgroup.index_bot.trans hW) hqr
+    rw [Nat.card_prod, hA, hW, Subgroup.index_prod, hi]
+  have hcard : Nat.card (Subgroup (A × W)) = 2 * Nat.card (Subgroup W) := by
+    let e := prime_index_prod_interval_equiv (⊥ : Subgroup A) (⊥ : Subgroup W)
+      (Subgroup.index_bot.trans hA) (by rw [Subgroup.index_bot, hW]; exact hco)
     let k := Equiv.subtypeUnivEquiv (p := fun J : Subgroup (A × W) => (⊥ : Subgroup A).prod ⊥ ≤ J)
       (by intro J; rw [Subgroup.bot_prod_bot]; exact bot_le)
-    rw [← Nat.card_congr (e.trans k), Nat.card_prod, Nat.card_eq_fintype_card (α := Bool)]
-    rfl
-  have hmark : 2 ≤ Nat.card {J : Subgroup (A × W) // χ.comp J.subtype ≠ 1} := by
+    let l := Equiv.subtypeUnivEquiv (p := fun J : Subgroup W => ⊥ ≤ J) (fun _ => bot_le)
+    rw [← Nat.card_congr (e.trans k), Nat.card_prod, Nat.card_congr l,
+      Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, Nat.mul_comm]
+  have hmark : Nat.card (Subgroup W) ≤ Nat.card {J : Subgroup (A × W) // χ.comp J.subtype ≠ 1} := by
     have hA' : Nontrivial A := by
       apply Finite.one_lt_card_iff_nontrivial.mp
       rw [hA]
       exact (Fact.out : q.Prime).one_lt
     obtain ⟨a, ha⟩ := exists_ne (1 : A)
-    let k (b : Bool) : Subgroup (A × W) := (⊤ : Subgroup A).prod (intervalEnd ⊥ b)
-    have hk (b : Bool) : χ.comp (k b).subtype ≠ 1 := by
+    let k (J : Subgroup W) : Subgroup (A × W) := (⊤ : Subgroup A).prod J
+    have hk (J : Subgroup W) : χ.comp (k J).subtype ≠ 1 := by
       intro he
       apply ha
       apply hf
-      have hh := DFunLike.congr_fun he (⟨(a, 1), ⟨Subgroup.mem_top a, (intervalEnd ⊥ b).one_mem⟩⟩ : k b)
+      have hh := DFunLike.congr_fun he (⟨(a, 1), ⟨Subgroup.mem_top a, J.one_mem⟩⟩ : k J)
       change f a = 1 at hh
       exact hh.trans f.map_one.symm
-    let j (b : Bool) : {J : Subgroup (A × W) // χ.comp J.subtype ≠ 1} := ⟨k b, hk b⟩
-    have hne : (⊥ : Subgroup W) ≠ ⊤ := fun he => (Fact.out : r.Prime).ne_one
-      (hW.symm.trans (Subgroup.index_bot.symm.trans (he ▸ Subgroup.index_top)))
+    let j (J : Subgroup W) : {J : Subgroup (A × W) // χ.comp J.subtype ≠ 1} := ⟨k J, hk J⟩
     have hinj : Function.Injective j := by
-      intro b c he
-      apply intervalEnd_injective ⊥ hne
+      intro J K he
       ext w
       simpa only [j, k, Subgroup.mem_prod, Subgroup.one_mem, true_and] using
         SetLike.ext_iff.mp (congrArg Subtype.val he) ((1 : A), w)
-    have hh := Nat.card_le_card_of_injective j hinj
-    rwa [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hh
+    exact Nat.card_le_card_of_injective j hinj
   have hm := coprime_scalar_model_lower_bound (V := Q)
     (hc.coprime_dvd_right (hidx.symm ▸ Y.index_dvd_card)) χ
   have hsize : C ≤ R := by
@@ -289,9 +360,105 @@ theorem split_coprime_two_prime_comparison_of_nonscalar_second_factor
     change Nat.card Q * Nat.card (A × W) = _
     rw [hQ, hidx]
   · change C * Nat.card (Subgroup (A × W)) + (R - C) * _ ≤ Nat.card (Subgroup D) at hm
-    rw [hfour] at hm
-    exact hsource.trans ((show C + 2 * R ≤ C * 4 + (R - C) * _ from
-      (show C + 2 * R ≤ C * 4 + (R - C) * 2 by omega).trans
-        (Nat.add_le_add_left (Nat.mul_le_mul_left _ hmark) _)).trans hm)
+    rw [hcard] at hm
+    have hprod : (C + R) * Nat.card (Subgroup W) =
+        C * (2 * Nat.card (Subgroup W)) + (R - C) * Nat.card (Subgroup W) := by
+      rw [← Nat.mul_assoc, ← Nat.add_mul]
+      congr 1
+      omega
+    exact hsource.trans ((Nat.mul_le_mul_left _ hcount).trans
+      (hprod.le.trans ((Nat.add_le_add_left (Nat.mul_le_mul_left _ hmark) _).trans hm)))
+
+set_option maxHeartbeats 1500000 in
+/-- Two fibers containing a nonscalar element in the second factor can
+share one scalar weight. The comparison only needs a scalar of order q. -/
+theorem split_coprime_two_prime_comparison_of_nonscalar_second_factor
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r) (hq : q ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (g : T) (hg : ∀ c : ZMod p, Module.End.eigenspace
+      (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  apply split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_action hc hqr X Z hi
+    (hj.trans (pow_one r).symm) hq ρ L hL hd
+  intro J hJ
+  rcases prime_index_interval_eq_bottom_or_top Z J hj hJ.le with h | rfl
+  · exact (hJ.ne h.symm).elim
+  · exact Or.inr ⟨g, Subgroup.mem_top g, hg⟩
+
+/-- If the group order is coprime to the field-unit order, a scalar
+element of a nonzero module acts trivially. -/
+theorem scalar_action_eq_one_of_coprime_unit_order
+    {T V : Type*} [Group T] [AddCommGroup V] [Nontrivial V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : (Nat.card T).Coprime (p - 1)) (ρ : T →* V ≃ₗ[ZMod p] V) (g : T)
+    (c : ZMod p) (h : Module.End.eigenspace (ρ g).toLinearMap c = ⊤) :
+    ρ g = 1 := by
+  let F := ZMod p
+  let η := extensionFieldUnitAction F F V
+  have he (v : V) : ρ g v = c • v :=
+    Module.End.mem_eigenspace_iff.mp (h.symm ▸ (Submodule.mem_top : v ∈ ⊤))
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  have hc₀ : c ≠ 0 := by
+    intro hz
+    apply hv
+    apply (ρ g).injective
+    simp [he, hz]
+  let u := Units.mk0 c hc₀
+  have hu : ρ g = η u := by
+    apply LinearEquiv.ext
+    intro x
+    exact he x
+  have hη : Function.Injective η := by
+    intro a b hab
+    apply Units.ext
+    apply smul_left_injective F hv
+    exact DFunLike.congr_fun hab v
+  have hd : orderOf u ∣ Nat.card T := by
+    apply Dvd.dvd.trans _ (orderOf_dvd_natCard g)
+    apply orderOf_dvd_of_pow_eq_one
+    apply hη
+    rw [map_pow, ← hu, ← map_pow, pow_orderOf_eq_one, map_one, map_one]
+  have hunit : orderOf u ∣ p - 1 := by
+    have hh := orderOf_dvd_natCard u
+    rwa [Nat.card_eq_fintype_card, ZMod.card_units] at hh
+  have hu₁ : u = 1 := orderOf_eq_one_iff.mp
+    (Nat.dvd_one.mp (hc.gcd_eq_one ▸ Nat.dvd_gcd hd hunit))
+  rw [hu, hu₁, map_one]
+
+/-- A second factor of order coprime to the field-unit order
+automatically satisfies the trivial-or-nonscalar condition. -/
+theorem split_coprime_prime_power_comparison_of_second_order_coprime_to_units
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p q r b : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : q.Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = q) (hj : Z.index = r ^ b)
+    (hq : q ∣ p - 1) (ht : (Nat.card T).Coprime (p - 1))
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  classical
+  let Q := V ⧸ L
+  have hpos : 0 < Module.finrank (ZMod p) (V ⧸ L) := by omega
+  let : Nontrivial Q := Module.nontrivial_of_finrank_pos hpos
+  let σ := (quotientModuleAction ρ L hL).comp (MonoidHom.inr U T)
+  apply split_coprime_prime_power_comparison_of_trivial_or_nonscalar_second_action
+    hc hqr X Z hi hj hq ρ L hL hd
+  intro J _
+  by_cases h : ∀ g ∈ J, σ g = 1
+  · exact Or.inl h
+  · right
+    push Not at h
+    obtain ⟨g, hg, hne⟩ := h
+    exact ⟨g, hg, fun c he => hne (scalar_action_eq_one_of_coprime_unit_order ht σ g c he)⟩
 
 end LeftToSolve.MO242299
