@@ -25743,6 +25743,13 @@ modulo-four enumeration gave 32,768 representatives in
 direct mixed-product test selected identical representatives.
 The binary images have dimensions six and five. This
 measures the obstruction for the whole common kernel in
-that example. A bound on the loss of binary dimension for
-general passing families would be needed to use the test
-in a dimension-independent derived-length argument.
+that example. Take any number d of copies with the same
+group acting diagonally. The four shifts still cover, since
+a passing element has zero norm on every copy. The mixed
+conditions separate by copies. The common binary kernel
+has dimension 6d and the simultaneous-lift image has
+dimension 5d. Thus the loss of dimension is unbounded
+even with four shifts and two commuting generators. Any
+derived-length argument using the test must control the
+action on the missing directions without bounding their
+dimension by the number of shifts alone.
