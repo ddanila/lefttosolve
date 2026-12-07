@@ -16,7 +16,7 @@ How to keep this file:
 
 ## Waiting on the platform
 
-At 18:00 UTC the exact-head audit confirmed 13 open PRs with successful CI and the open identical-file rival #198225. The subsequent A336431 pinned Contents lookup returned HTTP 429 with 4,953 primary requests remaining (request `AEE9:1C868C:245EFDA:34ABCE1:6B16F43E`). The shared GitHub API cooldown ends at 18:15:31 UTC. Refresh exact A336431 prerequisite and proof-path evidence at or after 18:16 UTC before any filing decision.
+At 18:00 UTC the exact-head audit confirmed 13 open PRs with successful CI and the open identical-file rival #198225. The subsequent A336431 pinned Contents lookup returned HTTP 429 with 4,953 primary requests remaining (request `AEE9:1C868C:245EFDA:34ABCE1:6B16F43E`). The shared GitHub API cooldown ends at 18:15:31 UTC. At 18:05 UTC a native Git fetch observed upstream `c1b49a260c7592cbbfde7d727484c4a9c4f91b61` with the A336431 prerequisite present and its proof absent. The MO 242299 split and dependent proof and the A323748 proof were also absent. Refresh live evidence before filing and keep the exact PR checks on their recorded schedules.
 
 The 14:15 UTC frontier sample found recent mergers near #220445, and the 13:45 sample found mergers near #220308. The last detailed scan at 01:40 UTC returned partial PR details. Exact reads resolved the alerts for #187547 and #187358 and led to the shorter A401737 replacement recorded below. Continue due exact checks. The next routine frontier review is at 14:45 UTC.
 
