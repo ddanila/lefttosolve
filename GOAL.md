@@ -4,6 +4,14 @@
 
 This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md); what we learned along the way is in [LESSONS.md](LESSONS.md).
 
+## If a request returns 502
+
+1. Run `python3 scripts/status.py --local-only`. Use a due exact-path check or the frontier sample when it supplies the evidence you need. Save a full scan for a decision that needs PR, CI, or competition details.
+2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or exact fork head before sending again. Record the last verified result and the next UTC check in PLAN.md. Honor the later of the scheduled check and the tool's retry deadline.
+3. Start the selected OFFLINE WORK in the same continuation. If the checker cannot run, use the tracked-input fallback. A goal-wide blocker requires the same dependency to prevent all meaningful work for three consecutive goal turns.
+
+Use the [submission outage runbook](LESSONS.md#submission-outage-runbook) for the exact commands.
+
 ## Order of work
 
 Start with the local action list on the watcher host. Run the bounded live queue check when current queue data is due or needed.

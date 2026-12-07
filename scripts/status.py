@@ -20,7 +20,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -33,6 +32,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
+from lean_tools import find_tool  # noqa: E402
 from site_submit import clean, pending_attempts, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
 
 PR_FIELD_GROUPS = (
@@ -326,7 +326,7 @@ def offline_work(text, sections=('In progress', 'Offline fallback')):
             paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
             commands = re.findall(r'`([^`]+)`', tools[1]) if tools else []
             missing = [path for path in paths if not (ROOT / path).is_file()]
-            missing_tools = [command for command in commands if shutil.which(command) is None]
+            missing_tools = [command for command in commands if find_tool(command, ROOT) is None]
             work = dict(action=action[1], inputs=paths, missing=missing,
                         tools=commands, missing_tools=missing_tools,
                         ready=bool(paths and not missing and not missing_tools))

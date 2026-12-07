@@ -127,7 +127,7 @@ class OfflineWorkTests(unittest.TestCase):
                   '- Offline tools: `lean`')
         fallback = '\n## Offline fallback\n\n- Offline action: Read the proof.\n- Offline inputs: `proof.lean`'
         with (TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)),
-              patch.object(status.shutil, 'which', return_value=None)):
+              patch.object(status, 'find_tool', return_value=None)):
             (Path(directory) / 'proof.lean').touch()
             text = plan(active) + fallback
             self.assertEqual(status.offline_work(text)['action'], 'Read the proof.')
@@ -142,6 +142,25 @@ class OfflineWorkTests(unittest.TestCase):
                 'OFFLINE WORK: Read the proof.',
                 'OFFLINE ACTIVE: missing executables: lean',
             ])
+
+    def test_offline_action_uses_executable_from_pinned_cache(self):
+        text = plan('- Offline action: Check the active proof.\n- Offline inputs: `proof.lean`\n'
+                    '- Offline tools: `lake`')
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'proof.lean').touch()
+            pin = root / 'lean-toolchain'
+            pin.write_text('leanprover/lean4:v4.33.1\n')
+            lake = root / '.cache/lefttosolve-lean/lean-4.33.1-linux/bin/lake'
+            lake.parent.mkdir(parents=True)
+            lake.touch()
+            with (patch.object(status, 'ROOT', root), patch.object(Path, 'home', return_value=root),
+                  patch.dict(os.environ, {'PATH': ''})):
+                self.assertFalse(status.offline_work(text)['ready'])
+                lake.chmod(0o700)
+                self.assertTrue(status.offline_work(text)['ready'])
+                pin.write_text('leanprover/lean4:v4.33.2\n')
+                self.assertFalse(status.offline_work(text)['ready'])
 
     def test_sections_cannot_supply_each_others_inputs(self):
         text = plan('- Offline action: Check the proof.')

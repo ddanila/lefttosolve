@@ -4,7 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
-import shutil
+from lean_tools import find_tool
 import subprocess
 import tempfile
 
@@ -33,7 +33,7 @@ def main():
     for n, digits in decimal.items():
         assert set(digits) <= {'0', '1'}
         assert int(digits, 2) == int(binary[n]), n
-    lake = shutil.which('lake') or str(Path.home()/'.elan/bin/lake')
+    lake = find_tool('lake', ROOT) or str(Path.home()/'.elan/bin/lake')
     paths = run([lake, 'env', 'printenv', 'LEAN_PATH'], cwd=ROOT).strip()
     paths = os.pathsep.join(p for p in paths.split(os.pathsep)
                            if Path(p).resolve() != ROOT/'.lake/build/lib/lean')

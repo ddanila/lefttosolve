@@ -3,11 +3,11 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from lean_tools import find_tool
 from validate import validate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ def run(args, **kwargs):
 
 def main():
     os.chdir(ROOT)
-    lake = shutil.which('lake') or str(Path.home()/'.elan/bin/lake')
+    lake = find_tool('lake', ROOT) or str(Path.home()/'.elan/bin/lake')
     print(run([lake, 'build']))
     for item in json.loads(Path('sources/provenance.json').read_text()):
         assert hashlib.sha256((Path('sources')/item['file']).read_bytes()).hexdigest() == item['sha256']
