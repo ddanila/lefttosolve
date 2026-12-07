@@ -2363,6 +2363,20 @@ theorem normal_split_bottom_interval_embedding {G V : Type*} [Group G] [Finite G
     _ = B.relIndex K.val := by
       rw [Subgroup.relIndex_map_map, sup_of_le_left hker, sup_of_le_left (hker.trans K.property)]
 
+/-- A lift whose kernel coordinate is in the subgroup gives the pure section. -/
+theorem section_mem_of_left_mem {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V)
+    (K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G))
+    (x : Multiplicative V ⋊[linearActionMulAut ρ] G) (hx : x ∈ K)
+    (hl : SemidirectProduct.inl x.left ∈ K) : SemidirectProduct.inr x.right ∈ K := by
+  have he : (SemidirectProduct.inl x.left)⁻¹ * x = SemidirectProduct.inr x.right :=
+    calc
+      _ = (SemidirectProduct.inl x.left)⁻¹ *
+          (SemidirectProduct.inl x.left * SemidirectProduct.inr x.right) :=
+        congrArg _ (SemidirectProduct.inl_left_mul_inr_right x).symm
+      _ = _ := by rw [← mul_assoc, inv_mul_cancel, one_mul]
+  exact he ▸ K.mul_mem (K.inv_mem hl) hx
+
 /-- If the normal bottom has zero fixed space, every overgroup contains
 the section throughout its own projection. -/
 theorem section_mem_of_average_eq_zero {G V : Type*} [Group G] [AddCommGroup V]
@@ -2375,37 +2389,34 @@ theorem section_mem_of_average_eq_zero {G V : Type*} [Group G] [AddCommGroup V]
   rintro g ⟨x, hx, rfl⟩
   have hl := moving_coordinate_mem_splitKernelIntersection Y ρ hi K hY x hx
   rw [hz, LinearMap.zero_apply, sub_zero, mem_splitKernelIntersection] at hl
-  change SemidirectProduct.inl x.left ∈ K at hl
-  change SemidirectProduct.inr x.right ∈ K
-  have he : (SemidirectProduct.inl x.left)⁻¹ * x = SemidirectProduct.inr x.right :=
-    calc
-      _ = (SemidirectProduct.inl x.left)⁻¹ *
-          (SemidirectProduct.inl x.left * SemidirectProduct.inr x.right) :=
-        congrArg _ (SemidirectProduct.inl_left_mul_inr_right x).symm
-      _ = _ := by rw [← mul_assoc, inv_mul_cancel, one_mul]
-  exact he ▸ K.mul_mem (K.inv_mem hl) hx
+  exact section_mem_of_left_mem ρ K x hx hl
 
 set_option maxHeartbeats 1300000 in
-/-- With zero bottom-fixed space, the entire interval compares to the
-direct product of the two relative coordinate spaces. The bottom
-intersection only has to be invariant under the bottom projection. -/
-theorem normal_bottom_zero_average_interval_embedding {G V : Type*} [Group G] [Finite G]
+/-- If every overgroup contains the section on its projection, a
+rank-preserving comparison for the projected interval lifts to a
+direct-product comparison. -/
+theorem split_interval_embedding_of_sections {G V Q : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
-    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V)
-    (hi : (Fintype.card Y : ZMod p) ≠ 0) (hz : subgroup_average Y ρ = 0)
-    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    [Group Q] [Finite Q]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hQ : Nat.card Q = Y.index)
+    (eJ : {J : Subgroup G // Y ≤ J} ↪ Subgroup Q)
+    (heJ : ∀ J, Nat.card (eJ J) = Y.relIndex J.val)
+    (hsec : ∀ K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G),
+      splitCoordinateSubgroup Y ρ L hL ≤ K →
+      ∀ g ∈ K.map SemidirectProduct.rightHom, SemidirectProduct.inr g ∈ K) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] G
     let B := splitCoordinateSubgroup Y ρ L hL
-    let E' := Multiplicative (V ⧸ L) × (G ⧸ Y)
+    let E' := Multiplicative (V ⧸ L) × Q
     Nat.card E' = B.index ∧
       ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup E',
         ∀ K, Nat.card (e K) = B.relIndex K.val := by
   let F := ZMod p
   let E := Multiplicative V ⋊[linearActionMulAut ρ] G
   let B := splitCoordinateSubgroup Y ρ L hL
-  let E' := Multiplicative (V ⧸ L) × (G ⧸ Y)
+  let E' := Multiplicative (V ⧸ L) × Q
   let π : E →* G := SemidirectProduct.rightHom
-  let q := QuotientGroup.mk' Y
   let S := {K : Subgroup E // B ≤ K}
   let D (K : S) := splitKernelIntersection ρ K.val
   let J (K : S) := K.val.map π
@@ -2415,28 +2426,28 @@ theorem normal_bottom_zero_average_interval_embedding {G V : Type*} [Group G] [F
     rw [splitCoordinateSubgroup_map_right] at h
     exact h
   have hK (K : S) : ∀ g ∈ J K, SemidirectProduct.inr g ∈ K.val :=
-    section_mem_of_average_eq_zero Y ρ hi hz K.val (fun _ hy => K.property ⟨L.zero_mem, hy⟩)
+    hsec K.val K.property
+  let j (K : S) := eJ ⟨J K, hJ K⟩
+  have hjr (K : S) : Nat.card (j K) = Y.relIndex (J K) := heJ ⟨J K, hJ K⟩
   let M (K : S) : Subgroup (Multiplicative (V ⧸ L)) := ((D K).map L.mkQ).toAddSubgroup.toSubgroup
-  let e (K : S) : Subgroup E' := (M K).prod ((J K).map q)
+  let e (K : S) : Subgroup E' := (M K).prod (j K)
   have he : Function.Injective e := by
     intro K T h
     have hm : (D K).map L.mkQ = (D T).map L.mkQ := by
       ext z
-      have hh := SetLike.ext_iff.mp h (Multiplicative.ofAdd z, (1 : G ⧸ Y))
-      change (z ∈ (D K).map L.mkQ ∧ (1 : G ⧸ Y) ∈ (J K).map q) ↔
-        (z ∈ (D T).map L.mkQ ∧ (1 : G ⧸ Y) ∈ (J T).map q) at hh
+      have hh := SetLike.ext_iff.mp h (Multiplicative.ofAdd z, (1 : Q))
+      change (z ∈ (D K).map L.mkQ ∧ (1 : Q) ∈ j K) ↔
+        (z ∈ (D T).map L.mkQ ∧ (1 : Q) ∈ j T) at hh
       simpa only [Subgroup.one_mem, and_true] using hh
-    have hj : (J K).map q = (J T).map q := by
+    have hj : j K = j T := by
       ext z
       have hh := SetLike.ext_iff.mp h ((1 : Multiplicative (V ⧸ L)), z)
-      change ((1 : Multiplicative (V ⧸ L)) ∈ M K ∧ z ∈ (J K).map q) ↔
-        ((1 : Multiplicative (V ⧸ L)) ∈ M T ∧ z ∈ (J T).map q) at hh
+      change ((1 : Multiplicative (V ⧸ L)) ∈ M K ∧ z ∈ j K) ↔
+        ((1 : Multiplicative (V ⧸ L)) ∈ M T ∧ z ∈ j T) at hh
       simpa only [Subgroup.one_mem, true_and] using hh
     have hDe : D K = D T := congrArg Subtype.val
       (quotient_intersection_injective L (a₁ := ⟨D K, hD K⟩) (a₂ := ⟨D T, hD T⟩) hm)
-    have hsub (K : S) : q.ker ≤ J K := (QuotientGroup.ker_mk' Y).symm ▸ hJ K
-    have hJe := congrArg (Subgroup.comap q) hj
-    rw [Subgroup.comap_map_eq_self (hsub K), Subgroup.comap_map_eq_self (hsub T)] at hJe
+    have hJe : J K = J T := congrArg Subtype.val (eJ.injective hj)
     have hk := eq_splitCoordinateSubgroup_of_projection_eq (J K) ρ K.val rfl (hK K)
     have ht := eq_splitCoordinateSubgroup_of_projection_eq (J T) ρ T.val rfl (hK T)
     apply Subtype.ext
@@ -2446,13 +2457,13 @@ theorem normal_bottom_zero_average_interval_embedding {G V : Type*} [Group G] [F
         Multiplicative.toAdd x.left ∈ D T ∧ x.right ∈ J T
       rw [hDe, hJe]
   have hr (K : S) : Nat.card (e K) = B.relIndex K.val := by
-    change Nat.card ((M K).prod ((J K).map q)) = _
-    rw [Nat.card_congr ((M K).prodEquiv ((J K).map q)).toEquiv, Nat.card_prod,
+    change Nat.card ((M K).prod (j K)) = _
+    rw [Nat.card_congr ((M K).prodEquiv (j K)).toEquiv, Nat.card_prod,
       splitSubgroup_relIndex ρ _ _ K.property,
       splitCoordinateSubgroup_kernelIntersection, splitCoordinateSubgroup_map_right]
-    change Nat.card ((D K).map L.mkQ) * Nat.card ((J K).map q) =
+    change Nat.card ((D K).map L.mkQ) * Nat.card (j K) =
       p ^ (Module.finrank F (D K) - Module.finrank F L) * Y.relIndex (J K)
-    rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
+    rw [hjr K]
     congr 1
     let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
     let : Fintype ((D K).map L.mkQ) := Fintype.ofFinite _
@@ -2473,11 +2484,45 @@ theorem normal_bottom_zero_average_interval_embedding {G V : Type*} [Group G] [F
       obtain ⟨w, hw⟩ := L.mkQ_surjective (Multiplicative.toAdd v)
       exact Submodule.mem_map.mpr ⟨w, htop.symm ▸ Submodule.mem_top, hw⟩
     have hj : J K = ⊤ := Subgroup.map_top_of_surjective π SemidirectProduct.rightHom_surjective
-    change (M K).prod ((J K).map q) = ⊤
-    rw [hm, hj, Subgroup.map_top_of_surjective q (QuotientGroup.mk'_surjective Y), Subgroup.top_prod_top]
+    have hjt : j K = ⊤ := by
+      apply Subgroup.eq_of_le_of_card_ge le_top
+      rw [hjr K, hj, Subgroup.relIndex_top_right, Subgroup.card_top, hQ]
+    change (M K).prod (j K) = ⊤
+    rw [hm, hjt, Subgroup.top_prod_top]
   have hh := hr K
   rw [ht, Subgroup.card_top] at hh
   exact hh.trans (Subgroup.relIndex_top_right B)
+
+/-- With zero bottom-fixed space, the entire interval compares to the
+direct product of the two relative coordinate spaces. The bottom
+intersection only has to be invariant under the bottom projection. -/
+theorem normal_bottom_zero_average_interval_embedding {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) [Y.Normal] [Fintype Y] (ρ : G →* V ≃ₗ[ZMod p] V)
+    (hi : (Fintype.card Y : ZMod p) ≠ 0) (hz : subgroup_average Y ρ = 0)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let E' := Multiplicative (V ⧸ L) × (G ⧸ Y)
+    Nat.card E' = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup E',
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let q := QuotientGroup.mk' Y
+  let e : {J : Subgroup G // Y ≤ J} ↪ Subgroup (G ⧸ Y) :=
+    { toFun := fun J => J.val.map q
+      inj' := by
+        intro J K h
+        have hJ : q.ker ≤ J.val := (QuotientGroup.ker_mk' Y).symm ▸ J.property
+        have hK : q.ker ≤ K.val := (QuotientGroup.ker_mk' Y).symm ▸ K.property
+        have hh := congrArg (Subgroup.comap q) h
+        rw [Subgroup.comap_map_eq_self hJ, Subgroup.comap_map_eq_self hK] at hh
+        exact Subtype.ext hh }
+  have he (J : {J : Subgroup G // Y ≤ J}) : Nat.card (e J) = Y.relIndex J.val := by
+    change Nat.card (J.val.map q) = _
+    rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
+  exact split_interval_embedding_of_sections Y ρ L hL Y.index_eq_card.symm e he
+    (fun K hK => section_mem_of_average_eq_zero Y ρ hi hz K
+      (fun _ hy => hK ⟨L.zero_mem, hy⟩))
 
 /-- A nontrivial normal bottom action on an irreducible module has zero
 averaging projection. -/
@@ -2496,5 +2541,248 @@ theorem subgroup_average_eq_zero_of_irreducible {G F V : Type*} [Group G] [Field
   apply LinearMap.range_eq_bot.mp
   rw [subgroup_average_range Y ρ hi]
   exact hc
+
+set_option maxHeartbeats 1400000 in
+/-- Write the Sylow-restricted interval in terms of the canonical linear
+action. The two bottom coordinates are determined by the original extension. -/
+theorem sylow_restricted_linear_interval {G E V : Type*}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q) (P : Sylow q G) :
+    let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+    let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+    let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+    let D := Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)
+    ∃ (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L),
+      let C := splitCoordinateSubgroup Y ρ L hL
+      C.index = B.index ∧
+        ∃ e : {K : Subgroup E // B ≤ K} ↪ {J : Subgroup D // C ≤ J},
+          ∀ K, C.relIndex (e K).val = B.relIndex K.val := by
+  let : Fintype V := Fintype.ofFinite V
+  have hV : Nat.card (Multiplicative V) = p ^ Module.finrank (ZMod p) V := by
+    change Nat.card V = _
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  have hcp : q.Coprime (Nat.card (Multiplicative V)) := hV.symm ▸ hc.symm.pow_right _
+  obtain ⟨s, hindex, hcoord, e, he⟩ := sylow_restricted_split_interval S B hi hcp P
+  let T := (P : Subgroup G).comap S.rightHom
+  let C := (B.subgroupOf T).map s.semidirectProductMulEquiv.symm.toMonoidHom
+  let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  let D := Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)
+  have hact : s.conjAct = (quotientConjAction S).comp (P : Subgroup G).subtype :=
+    restrictExtension_splitting_conjAct S P s
+  let c : (Multiplicative V ⋊[s.conjAct] (P : Subgroup G)) ≃* D :=
+    SemidirectProduct.congr (MulEquiv.refl _) (MulEquiv.refl _) (fun g => by
+      rw [show linearActionMulAut ρ = _ from linearActionMulAut_linearizePrimeModuleAction p _, hact]
+      ext x
+      rfl)
+  let C' := C.map c.toMonoidHom
+  have hm (x : D) : x ∈ C' ↔ Multiplicative.toAdd x.left ∈ L ∧ x.right ∈ Y := by
+    change x ∈ C.map c.toMonoidHom ↔ _
+    rw [Subgroup.map_equiv_eq_comap_symm' c C]
+    exact hcoord (c.symm x)
+  have hy : C'.map SemidirectProduct.rightHom = Y := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ((hm x).mp hx).2
+    · intro hy
+      exact ⟨SemidirectProduct.inr y, (hm _).mpr ⟨L.zero_mem, hy⟩, rfl⟩
+  have hl : splitKernelIntersection ρ C' = L := by
+    ext v
+    rw [mem_splitKernelIntersection, hm]
+    exact ⟨fun h => h.1, fun h => ⟨h, Y.one_mem⟩⟩
+  have hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L := by
+    rw [← hl]
+    intro y hy'
+    exact splitKernelIntersection_invariant ρ C' y (hy.symm ▸ hy')
+  have hC : C' = splitCoordinateSubgroup Y ρ L hL := SetLike.ext hm
+  let e' : {K : Subgroup E // B ≤ K} ↪ {K : Subgroup D // splitCoordinateSubgroup Y ρ L hL ≤ K} :=
+    { toFun := fun K => ⟨(e K).val.map c.toMonoidHom, hC ▸ Subgroup.map_mono (e K).property⟩
+      inj' := by
+        intro K K' hh
+        exact e.injective (Subtype.ext (Subgroup.map_injective c.injective (congrArg Subtype.val hh))) }
+  refine ⟨hL, ?_, e', fun K => ?_⟩
+  · exact (congrArg Subgroup.index hC.symm).trans ((Subgroup.index_map_equiv C c).trans hindex)
+  · calc
+      (splitCoordinateSubgroup Y ρ L hL).relIndex (e' K).val = C'.relIndex (e' K).val :=
+        congrArg (fun J : Subgroup D => J.relIndex (e' K).val) hC.symm
+      _ = C.relIndex (e K).val := Subgroup.relIndex_map_map_of_injective C (e K).val c.injective
+      _ = B.relIndex K.val := he K
+
+set_option maxHeartbeats 1300000 in
+/-- Composite coprime prime-power projected index is covered when the
+normal Sylow bottom has an invariant intersection, or when it acts
+nontrivially on an irreducible Sylow coefficient module. -/
+theorem coprime_prime_power_quotient_bottom_comparison {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q) (P : Sylow q G)
+    (hn : ((B.map S.rightHom).subgroupOf (P : Subgroup G)).Normal)
+    (hcase :
+      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+      (∀ g, ∀ v ∈ L, ρ g v ∈ L) ∨
+        ((∀ W : Submodule (ZMod p) V, (∀ g, ∀ v ∈ W, ρ g v ∈ W) → W = ⊥ ∨ W = ⊤) ∧
+          ∃ y ∈ Y, ∃ v, ρ y v ≠ v)) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  let G' := Multiplicative V ⋊[linearActionMulAut ρ] (P : Subgroup G)
+  let : Y.Normal := hn
+  let : Fintype Y := Fintype.ofFinite Y
+  have hY := pgroup_subgroup_card_cast_ne_zero P.isPGroup' hc Y
+  obtain ⟨hL, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  let C := splitCoordinateSubgroup Y ρ L hL
+  have hmodel : ∃ (D : Type u) (_ : Group D), Nat.card D = C.index ∧
+      ∃ f : {K : Subgroup G' // C ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (f K) = C.relIndex K.val := by
+    rcases hcase with h | ⟨hirr, ha⟩
+    · let τ := quotientModuleAction ρ L h
+      let A := linear_fixed_submodule Y τ
+      let U := (subgroup_average Y τ).ker
+      obtain ⟨hd, f, hf⟩ := normal_split_bottom_interval_embedding Y ρ hY L h
+      exact ⟨(Multiplicative A ⋊[linearActionMulAut (quotientFixedAction Y τ)] ((P : Subgroup G) ⧸ Y)) ×
+        Multiplicative U, inferInstance, hd, f, hf⟩
+    · have hz := subgroup_average_eq_zero_of_irreducible Y ρ hY hirr ha
+      obtain ⟨hd, f, hf⟩ := normal_bottom_zero_average_interval_embedding Y ρ hY hz L hL
+      exact ⟨Multiplicative (V ⧸ L) × ((P : Subgroup G) ⧸ Y), inferInstance, hd, f, hf⟩
+  obtain ⟨D, _, hd, f, hf⟩ := hmodel
+  exact ⟨D, inferInstance, hd.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
+/-- If the bottom intersection generates the full coefficient space
+under each covering projection, the prime-power projection
+comparison lifts without a normality hypothesis on the bottom. -/
+theorem split_prime_power_projected_comparison_of_spanning_bottom {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V] {p q a : ℕ}
+    [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) (hL : ∀ y ∈ Y, ∀ v ∈ L, ρ y v ∈ L)
+    (hi : Y.index = q ^ a)
+    (hspan : ∀ J : Subgroup G, Y ⋖ J → ∀ D : Submodule (ZMod p) V, L ≤ D →
+      (∀ j ∈ J, ∀ v ∈ D, ρ j v ∈ D) → D = ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let Q := Multiplicative (Fin a → ZMod q)
+  have hc : Nat.card Q = Y.index := by
+    change Nat.card (Fin a → ZMod q) = Y.index
+    rw [hi, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := ZMod q), ZMod.card]
+  obtain ⟨e, he⟩ := prime_power_interval_rank_embedding Y hi
+  refine split_interval_embedding_of_sections Y ρ L hL hc e he (fun K hK => ?_)
+  let J := K.map SemidirectProduct.rightHom
+  have hYJ : Y ≤ J := by
+    have h := Subgroup.map_mono (f := SemidirectProduct.rightHom) hK
+    rw [splitCoordinateSubgroup_map_right] at h
+    exact h
+  by_cases hh : J = Y
+  · intro j hj
+    exact hK ⟨L.zero_mem, hh ▸ hj⟩
+  · let D := splitKernelIntersection ρ K
+    obtain ⟨T, hYT, hTJ⟩ := exists_covBy_le_of_lt (lt_of_le_of_ne hYJ (Ne.symm hh))
+    have hd : D = ⊤ := hspan T hYT D
+      (fun _ hv => hK ⟨hv, Y.one_mem⟩)
+      (fun j hj => splitKernelIntersection_invariant ρ K j (hTJ hj))
+    rintro g ⟨x, hx, rfl⟩
+    have hl : Multiplicative.toAdd x.left ∈ D := hd.symm ▸ Submodule.mem_top
+    exact section_mem_of_left_mem ρ K x hx hl
+
+/-- The spanning criterion on covers of the Sylow bottom gives a
+comparison for the original coprime elementary abelian extension. -/
+theorem coprime_prime_power_quotient_comparison_of_spanning_bottom {G E V : Type u}
+    [Group G] [Finite G] [Group E] [Finite E] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative V) E G) (B : Subgroup E)
+    (hi : (B.map S.rightHom).index = q ^ a) (hc : p.Coprime q) (P : Sylow q G)
+    (hspan :
+      let Y := (B.map S.rightHom).subgroupOf (P : Subgroup G)
+      let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+      let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+      ∀ J : Subgroup (P : Subgroup G), Y ⋖ J → ∀ D : Submodule (ZMod p) V, L ≤ D →
+        (∀ j ∈ J, ∀ v ∈ D, ρ j v ∈ D) → D = ⊤) :
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      ∃ e : {K : Subgroup E // B ≤ K} ↪ Subgroup D,
+        ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  let J := B.map S.rightHom
+  let Y := J.subgroupOf (P : Subgroup G)
+  let L : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p (M := V) (B.comap S.inl).toAddSubgroup
+  let ρ := linearizePrimeModuleAction p ((quotientConjAction S).comp (P : Subgroup G).subtype)
+  have hy : Y.index = q ^ a :=
+    (restrict_index J P (sylow_transitive J hi P)).trans hi
+  obtain ⟨hL, hidx, e, he⟩ := sylow_restricted_linear_interval S B hi hc P
+  obtain ⟨hcard, f, hf⟩ := split_prime_power_projected_comparison_of_spanning_bottom Y ρ L hL hy hspan
+  exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q), inferInstance,
+    hcard.trans hidx, e.trans f, fun K => (hf (e K)).trans (he K)⟩
+
+set_option maxHeartbeats 1300000 in
+/-- For any projected subgroup and invariant kernel intersection, the
+fiber is parametrized by relative cocycles for the restricted action. -/
+noncomputable def split_projection_fiber_equiv_relative_cocycles {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y J : Subgroup G) (hYJ : Y ≤ J) (ρ : G →* V ≃ₗ[F] V)
+    (D : Submodule F V) (hD : ∀ j ∈ J, ∀ v ∈ D, ρ j v ∈ D) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let τ := quotientModuleAction (ρ.comp J.subtype) D (fun j => hD j.val j.property)
+    {K : Subgroup E //
+      K.map SemidirectProduct.rightHom = J ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D)} ≃
+      {c : J → V ⧸ D // (∀ x y, c (x * y) = c x + τ x (c y)) ∧
+        ∀ y ∈ Y.subgroupOf J, c y = 0} := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let S := {K : Subgroup E // K.map SemidirectProduct.rightHom = J ∧
+    ∀ y ∈ Y, SemidirectProduct.inr y ∈ K}
+  let E' := Multiplicative V ⋊[linearActionMulAut (ρ.comp J.subtype)] J
+  let T := {K : Subgroup E' // Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+    ∀ y ∈ Y.subgroupOf J, SemidirectProduct.inr y ∈ K}
+  let H (K : Subgroup E) := ∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D
+  let H' (K : Subgroup E') := ∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D
+  let a : {K : Subgroup E // K.map SemidirectProduct.rightHom = J ∧
+      (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧ H K} ≃ {K : S // H K.val} :=
+    { toFun := fun K => ⟨⟨K.val, K.property.1, K.property.2.1⟩, K.property.2.2⟩
+      invFun := fun K => ⟨K.val.val, K.val.property.1, K.val.property.2, K.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let b : S ≃ T := splitFiberEquivFullProjection Y J hYJ ρ
+  have hb (K : S) : H K.val ↔ H' (b K).val := Iff.rfl
+  let c : {K : T // H' K.val} ≃ {K : Subgroup E' //
+      Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+        (∀ y ∈ Y.subgroupOf J, SemidirectProduct.inr y ∈ K) ∧ H' K} :=
+    { toFun := fun K => ⟨K.val.val, K.val.property.1, K.val.property.2, K.property⟩
+      invFun := fun K => ⟨⟨K.val, K.property.1, K.property.2.1⟩, K.property.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  exact (a.trans (b.subtypeEquiv hb)).trans
+    (c.trans (split_fiber_equiv_relative_cocycles (Y.subgroupOf J) (ρ.comp J.subtype) D
+      (fun j => hD j.val j.property)))
+
+/-- The order of a fiber at invertible relative index is the order of the
+bottom-fixed quotient modulo the projection-fixed subspace. -/
+theorem card_split_projection_fiber {G F V : Type*}
+    [Group G] [Finite G] [Field F] [AddCommGroup V] [Module F V]
+    (Y J : Subgroup G) (hYJ : Y ≤ J) (ρ : G →* V ≃ₗ[F] V)
+    (D : Submodule F V) (hD : ∀ j ∈ J, ∀ v ∈ D, ρ j v ∈ D)
+    (hi : (Y.relIndex J : F) ≠ 0) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let τ := quotientModuleAction (ρ.comp J.subtype) D (fun j => hD j.val j.property)
+    let A := linear_fixed_submodule (Y.subgroupOf J) τ
+    let U := (linear_fixed_submodule ⊤ τ).comap A.subtype
+    Nat.card {K : Subgroup E //
+      K.map SemidirectProduct.rightHom = J ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ D)} =
+      Nat.card (A ⧸ U) :=
+  (Nat.card_congr (split_projection_fiber_equiv_relative_cocycles Y J hYJ ρ D hD)).trans
+    (relative_cocycle_card_eq_fixed_quotient (Y.subgroupOf J) _ hi)
 
 end LeftToSolve.MO242299
