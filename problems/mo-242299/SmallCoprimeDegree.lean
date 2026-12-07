@@ -975,4 +975,120 @@ theorem finrank_averaging_kernel_eq_order_of_lt_two_order {G V : Type*}
   change Module.finrank (ZMod p) T.ker = _
   rw [hk, show k = 1 by omega, mul_one]
 
+/-- The fixed and moving blocks of an invertible subgroup average are complementary. -/
+theorem isCompl_fixed_averaging_kernel {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hr : (Fintype.card Y : F) ≠ 0) :
+    IsCompl (linear_fixed_submodule Y ρ) (subgroup_average Y ρ).ker := by
+  have h : IsIdempotentElem (subgroup_average Y ρ) := by
+    apply LinearMap.ext
+    intro v
+    exact subgroup_average_eq_self_of_fixed Y ρ hr _ (subgroup_average_fixed Y ρ v)
+  simpa only [subgroup_average_range Y ρ hr] using LinearMap.IsIdempotentElem.isCompl h
+
+/-- Adding a trivial factor leaves the moving block unchanged and
+adds the full factor to the fixed space. -/
+theorem actionWithTrivialFactor_averaging_blocks {G F V P : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    [AddCommGroup P] [Module F P] (Y : Subgroup G) [Fintype Y]
+    (ρ : G →* V ≃ₗ[F] V) (hr : (Fintype.card Y : F) ≠ 0) :
+    linear_fixed_submodule Y (actionWithTrivialFactor (P := P) ρ) =
+      (linear_fixed_submodule Y ρ).prod ⊤ ∧
+    (subgroup_average Y (actionWithTrivialFactor (P := P) ρ)).ker =
+      (subgroup_average Y ρ).ker.prod ⊥ := by
+  constructor
+  · ext x
+    constructor
+    · intro hx
+      exact ⟨fun g hg => congrArg Prod.fst (hx g hg), Submodule.mem_top⟩
+    · intro hx g hg
+      exact Prod.ext (hx.1 g hg) rfl
+  · have hav (x : V × P) :
+        subgroup_average Y (actionWithTrivialFactor ρ) x = (subgroup_average Y ρ x.1, x.2) := by
+      rw [subgroup_average_apply, subgroup_average_apply]
+      apply Prod.ext
+      · simp only [actionWithTrivialFactor_apply, Prod.smul_fst, Prod.fst_sum]
+      · simp only [actionWithTrivialFactor_apply, Prod.smul_snd, Prod.snd_sum, Finset.sum_const,
+          Finset.card_univ, ← Nat.cast_smul_eq_nsmul F, smul_smul, inv_mul_cancel₀ hr, one_smul]
+    ext x
+    rw [LinearMap.mem_ker, hav]
+    change (_, _) = (0, 0) ↔ _ = 0 ∧ _ = 0
+    simp only [Prod.mk.injEq]
+
+/-- A trivial padding space realizes any larger prescribed dimension. -/
+theorem finrank_with_trivial_padding {F V : Type*} [Field F] [AddCommGroup V]
+    [Module F V] [FiniteDimensional F V] {d : ℕ} (hd : Module.finrank F V ≤ d) :
+    Module.finrank F (V × (Fin (d - Module.finrank F V) → F)) = d := by
+  rw [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  omega
+
+/-- A quotient of an invertible linear action is trivial precisely
+when its kernel contains the moving block. -/
+theorem quotient_action_eq_one_iff_averaging_kernel_le {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[F] V) (hr : (Fintype.card (⊤ : Subgroup G) : F) ≠ 0)
+    (D : Submodule F V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    quotientModuleAction ρ D hD = 1 ↔ (subgroup_average (⊤ : Subgroup G) ρ).ker ≤ D := by
+  let T := subgroup_average (⊤ : Subgroup G) ρ
+  let τ := quotientModuleAction ρ D hD
+  have hq (g : G) (v : V) : D.mkQ (ρ g v) = τ g (D.mkQ v) := rfl
+  change τ = 1 ↔ T.ker ≤ D
+  constructor
+  · intro hτ v hv
+    have hmap (g : G) : D.mkQ (ρ g v) = D.mkQ v := by
+      rw [hq, hτ]
+      rfl
+    have hv' : D.mkQ (T v) = D.mkQ v := by
+      rw [show T v = _ from subgroup_average_apply ⊤ ρ v, map_smul, map_sum]
+      simp only [hmap, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul F,
+        smul_smul, inv_mul_cancel₀ hr, one_smul]
+    change T v = 0 at hv
+    rw [hv, map_zero] at hv'
+    rw [← Submodule.ker_mkQ D]
+    exact LinearMap.mem_ker.mpr hv'.symm
+  · intro hK
+    ext g z
+    obtain ⟨v, rfl⟩ := D.mkQ_surjective z
+    change τ g (D.mkQ v) = D.mkQ v
+    rw [← hq]
+    apply sub_eq_zero.mp
+    rw [← map_sub]
+    suffices hm : ρ g v - v ∈ D by
+      rw [← Submodule.ker_mkQ D] at hm
+      exact LinearMap.mem_ker.mp hm
+    apply hK
+    change T (ρ g v - v) = 0
+    rw [map_sub, ← subgroup_average_commutes]
+    exact sub_eq_zero.mpr (subgroup_average_fixed ⊤ ρ v ⟨g, Subgroup.mem_top g⟩)
+
+/-- For an intersection containing the saturated bottom, testing
+triviality can be done entirely on the saturated quotient. -/
+theorem quotient_action_eq_one_iff_saturated_moving_le {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[F] V) (hr : (Fintype.card (⊤ : Subgroup G) : F) ≠ 0)
+    (M D : Submodule F V) (hMD : M ≤ D)
+    (hM : ∀ g, ∀ v ∈ M, ρ g v ∈ M) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    quotientModuleAction ρ D hD = 1 ↔
+      (subgroup_average (⊤ : Subgroup G) (quotientModuleAction ρ M hM)).ker ≤ D.map M.mkQ := by
+  let τ := quotientModuleAction ρ M hM
+  let σ := quotientModuleAction τ (D.map M.mkQ) (invariant_map_mkQ ρ M D hM hD)
+  let e := Submodule.quotientQuotientEquivQuotient M D hMD
+  have he (g : G) (v : (V ⧸ M) ⧸ D.map M.mkQ) :
+      e (σ g v) = quotientModuleAction ρ D hD g (e v) :=
+    quotientQuotientEquiv_intertwines ρ M D hMD hM hD g v
+  rw [← quotient_action_eq_one_iff_averaging_kernel_le τ hr (D.map M.mkQ)
+    (invariant_map_mkQ ρ M D hM hD)]
+  change quotientModuleAction ρ D hD = 1 ↔ σ = 1
+  constructor
+  · intro h
+    ext g v
+    apply e.injective
+    rw [he, h]
+    rfl
+  · intro h
+    ext g v
+    obtain ⟨x, rfl⟩ := e.surjective v
+    rw [← he, h]
+    rfl
+
 end LeftToSolve.MO242299
