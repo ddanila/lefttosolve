@@ -10,6 +10,8 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or exact fork head before sending again. Record the last verified result and the next UTC check in PLAN.md. Honor the later of the scheduled check and the tool's retry deadline.
 3. Start the selected OFFLINE WORK in the same continuation. If the checker cannot run, use the tracked-input fallback. A goal-wide blocker requires the same dependency to prevent all meaningful work for three consecutive goal turns.
 
+A 502 leaves the cause unknown. Use the failing request’s own status and headers to identify throttling. Wiki lead discovery uses its own cooldown and saved lists.
+
 Use the [submission outage runbook](LESSONS.md#submission-outage-runbook) for the exact commands.
 
 ## Order of work
@@ -124,8 +126,9 @@ Read from the platform's commits, `docs/site-submissions.md`, the wiki guide (ht
 - **Ask the desk whether someone is ahead.** `tools/oma.sh next --problem <id> --exact` refuses a problem that is solved, taken, or has a proof pending (`proof_pending`), including proofs waiting inside other authors' batches, which our own search cannot see. Do this in the screen, and release the lease if we do not take the problem. On 6 December sixteen proofs with "None recorded" lost to filings we had not seen.
 - **Search the wiki before proving a helper lemma**: `curl -sG https://wiki.lefttosolve.com/api/search --data-urlencode "q=<plain words or a type pattern>"`. It indexes every declaration in every accepted proof (1.17 million). Copy with the credit line it gives.
 - **Three ready lead lists on the wiki**, none of which we were using:
-  - `https://wiki.lefttosolve.com/api/reuse?ok=1`: open steps whose exact statement is already proved elsewhere, with the adapted proof file at `/api/reuse/<open id>/proof`. On 7 December: 444 listed, 323 of them with no site receipt. Each is a check-and-file job of minutes.
-  - `https://wiki.lefttosolve.com/api/frontier?ready=1` (42 problems with a ready leaf) and `?maxOpen=1` (2,533 problems one proof from closed).
+  - `python3 scripts/wiki_leads.py reuse` reads `/api/reuse?ok=1`: open steps whose exact statement is already proved elsewhere, with the adapted proof file at `/api/reuse/<open id>/proof`. On 7 December: 444 listed, 323 of them with no site receipt. Each is a check-and-file job of minutes.
+  - `python3 scripts/wiki_leads.py ready` reads the ready frontier (42 problems with a ready leaf). Use `one-open` for problems one proof from closed (2,533 on 7 December).
+  - With `--local-only`, use the saved list to shortlist leads and prepare local inputs. Record live desk, prerequisite and competition checks as follow-ups before taking a lead. If the cache is empty, screen the tracked candidate notes or run the standing offline action.
   - A step's points are paid only when its whole tree closes, so prefer leaves of trees that are one or two proofs from closed (`/api/frontier/<problem id>` shows the cheapest path), and try five before spending a day: check each with the desk as above, the official checker, then file.
 - **Batches may be fast again.** The platform reworked the batch checker on 6 and 7 December. Our rule stays: look at the speeds each morning, and use the route that merges within hours.
 

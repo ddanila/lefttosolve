@@ -33,7 +33,9 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
-from site_submit import clean, pending_attempts, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
+from site_submit import clean, pending_attempts, read_cooldown, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
+
+from wiki_leads import CACHE_DIRECTORY as WIKI_CACHE  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -1147,7 +1149,8 @@ def local_snapshot(at, actions, deferred, offline):
                 saved_frontier=frontier, github_retry_utc=github_retry_utc(),
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
-                site_reconciliation_retry_utc=site_reconciliation_cooldown(at), **offline)
+                site_reconciliation_retry_utc=site_reconciliation_cooldown(at),
+                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at), **offline)
 
 
 def show_saved_frontier(data):
@@ -1169,6 +1172,8 @@ def show_cooldowns(data, skip_queue=None):
         print(f"SITE QUEUE: receipt reads deferred until {data['site_receipt_retry_utc']}.")
     if data.get('site_reconciliation_retry_utc'):
         print(f"SITE: reconciliation reads deferred until {data['site_reconciliation_retry_utc']}.")
+    if data.get('wiki_retry_utc'):
+        print(f"WIKI: lead lookups deferred until {data['wiki_retry_utc']}.")
     if data['site_post_retry_utc']:
         print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
 
@@ -1298,7 +1303,8 @@ if __name__ == '__main__':
                 frontier_cooldown=queue_cooldown(frontier_only=True), github_retry_utc=github_retry_utc(),
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
-                site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
+                site_reconciliation_retry_utc=site_reconciliation_cooldown(at),
+                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at))
     if options.frontier_only:
         result.update(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at))
     if options.json:
