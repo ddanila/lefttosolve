@@ -119,4 +119,386 @@ theorem exact_relative_hom_model_of_split_scalar_cocycle_comparison
   rw [Subgroup.map_bot, Subgroup.bot_subgroupOf]
   exact hcocycles J h
 
+/-- If every avoiding fiber has at most one element, a central direct
+factor suffices and retains the quotient model's relative homomorphism bounds. -/
+theorem exact_relative_hom_model_of_unit_avoiding_fibers
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (hmodel : HasExactRelativeHomModel (H.map (QuotientGroup.mk' N)))
+    (hfib : ∀ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤ 1) :
+    HasExactRelativeHomModel H := by
+  obtain ⟨T, _, _, hT, e, he, hh⟩ := hmodel
+  let C := Multiplicative (ZMod p)
+  let D := T × C
+  let f := MonoidHom.fst T C
+  have hf : Function.Surjective f := fun t => ⟨(t, 1), rfl⟩
+  let M := f.ker
+  let u := QuotientGroup.quotientKerEquivOfSurjective f hf
+  let r := QuotientGroup.mk' M
+  let s := (MonoidHom.inl T C).comp u.toMonoidHom
+  have hs (x : D ⧸ M) : r (s x) = x := by
+    apply u.injective
+    rfl
+  let m : M ≃ C :=
+    { toFun := fun x => x.val.2
+      invFun := fun c => ⟨(1, c), rfl⟩
+      left_inv := fun x => Subtype.ext (Prod.ext (show 1 = x.val.1 from x.property.symm) rfl)
+      right_inv := fun _ => rfl }
+  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
+  let k := e.trans u.symm.mapSubgroup.toEmbedding
+  have hK (J) : Nat.card (k J) = Nat.card (e J) :=
+    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm
+  have hKh (J) (A : Type) [CommGroup A] : Nat.card (k J →* A) = Nat.card (e J →* A) :=
+    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).monoidHomCongrLeftEquiv).symm
+  refine exact_relative_hom_model_of_split_prime_fiber_comparison
+    H N M (Fact.out : p.Prime) hN hM havoid ((Nat.card_congr u.toEquiv).trans hT) k
+    (fun J => (hK J).trans (he J)) (fun A _ _ J => (hh A J).trans_eq (hKh J A).symm) ?_ s hs ?_
+  · intro J
+    exact (hfib J).trans (Nat.one_le_iff_ne_zero.mpr (ne_of_gt
+      (Finite.card_pos_iff.mpr (prime_fiber_has_avoiding_lift_of_section M Fact.out hM s hs (k J)))))
+  · intro J
+    dsimp only
+    intro _ x hx
+    apply Subgroup.mem_center_iff.mpr
+    intro y
+    apply Subtype.ext
+    have hx₀ : (x.val : D).1 = 1 := hx
+    exact Prod.ext (by change y.val.1 * x.val.1 = x.val.1 * y.val.1; simp [hx₀])
+      (mul_comm _ _)
+
+/-- If a normal projected bottom acts nontrivially, its relative scalar
+cocycles are zero. The normality makes its fixed-vector constraint apply
+to the value at every ambient element. -/
+theorem scalar_relative_cocycles_card_le_one_of_active_normal_bottom
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G) [H.Normal] (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hactive : ∃ h ∈ H, ρ h ≠ 1) :
+    Nat.card (RelativeCocycles H ρ) ≤ 1 := by
+  obtain ⟨x, hx, hρ⟩ := hactive
+  have hzero (c : RelativeCocycles H ρ) (g : G) : c.val g = 0 := by
+    let y := g⁻¹ * x * g
+    have hy : y ∈ H := by simpa [y] using (inferInstance : H.Normal).conj_mem x hx g⁻¹
+    have heq : x * g = g * y := by dsimp [y]; group
+    have hfix := (c.property.1 x g).symm.trans ((congrArg c.val heq).trans (c.property.1 g y))
+    rw [c.property.2 x hx, c.property.2 y hy, zero_add, map_zero, add_zero] at hfix
+    by_contra hn
+    have hd : ρ x = 1 := by
+      apply LinearEquiv.ext
+      intro v
+      have hv : v = (v / c.val g) • c.val g := by
+        change v = v / c.val g * c.val g
+        rw [div_mul_cancel₀ _ hn]
+      conv_lhs => rw [hv, map_smul, hfix]
+      exact hv.symm
+    exact hρ hd
+  simpa using Nat.card_le_card_of_injective (fun _ : RelativeCocycles H ρ => ()) (fun c d _ =>
+    Subtype.ext (funext fun g => (hzero c g).trans (hzero d g).symm))
+
+/-- A normal projected bottom with nontrivial scalar action admits an
+exact relative homomorphism comparison through a possibly nonsplit prime layer. -/
+theorem exact_relative_hom_model_of_active_normal_projected_bottom
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    [(H.map (QuotientGroup.mk' N)).Normal]
+    {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (hactive :
+      let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+      ∃ b ∈ H.map (QuotientGroup.mk' N), linearizeZModAction p (quotientConjAction S) b ≠ 1) :
+    HasExactRelativeHomModel H := by
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  have hh := exact_relative_hom_model_of_normal B
+  by_cases hNH : N ≤ H
+  · exact exact_relative_hom_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
+      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH) hh
+  apply exact_relative_hom_model_of_unit_avoiding_fibers H N hN hNH hh
+  intro J
+  obtain ⟨b, hb, hρ⟩ := hactive
+  exact (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans
+    (scalar_relative_cocycles_card_le_one_of_active_normal_bottom (B.subgroupOf J.val) _
+      ⟨⟨b, J.property hb⟩, hb, hρ⟩)
+
+/-- Relative cocycles descend through a surjective map when the
+coefficient action factors through it and its kernel lies below the bottom. -/
+theorem relative_cocycles_card_eq_of_surjective_of_kernel_le
+    {G Q F V : Type*} [Group G] [Finite G] [Group Q] [Finite Q]
+    [Field F] [AddCommGroup V] [Finite V] [Module F V]
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f)
+    (hker : f.ker ≤ H) (τ : Q →* V ≃ₗ[F] V) :
+    Nat.card (RelativeCocycles H (τ.comp f)) = Nat.card (RelativeCocycles (H.map f) τ) := by
+  classical
+  let S := RelativeCocycles H (τ.comp f)
+  let T := RelativeCocycles (H.map f) τ
+  let g (y : Q) : G := (hf y).choose
+  have hg (y : Q) : f (g y) = y := (hf y).choose_spec
+  have hconst (c : S) (x y : G) (he : f x = f y) : c.val x = c.val y := by
+    have hh : x⁻¹ * y ∈ f.ker := by
+      change f (x⁻¹ * y) = 1
+      rw [map_mul, map_inv, he, inv_mul_cancel]
+    have hc := c.property.1 x (x⁻¹ * y)
+    rw [mul_inv_cancel_left, c.property.2 _ (hker hh), map_zero, add_zero] at hc
+    exact hc.symm
+  let d (c : S) (y : Q) := c.val (g y)
+  have hd (c : S) (x : G) : d c (f x) = c.val x :=
+    hconst c (g (f x)) x (hg (f x))
+  let a (c : S) : T := ⟨d c, ⟨by
+    intro x y
+    have hxy : d c (x * y) = c.val (g x * g y) := by
+      exact hconst c (g (x * y)) (g x * g y) (by rw [hg, map_mul, hg, hg])
+    rw [hxy, c.property.1]
+    change c.val (g x) + τ (f (g x)) (c.val (g y)) = _
+    rw [hg], by
+    intro y hy
+    obtain ⟨x, hx, rfl⟩ := hy
+    exact (hd c x).trans (c.property.2 x hx)⟩⟩
+  let b (c : T) : S := ⟨c.val ∘ f, ⟨by
+    intro x y
+    change c.val (f (x * y)) = _
+    rw [map_mul, c.property.1]
+    rfl, fun x hx => c.property.2 _ ⟨x, hx, rfl⟩⟩⟩
+  exact Nat.card_congr
+    { toFun := a
+      invFun := b
+      left_inv := fun c => Subtype.ext (funext fun x => hd c x)
+      right_inv := fun c => Subtype.ext (funext fun y => congrArg c.val (hg y)) }
+
+/-- Cocycles on a projected subgroup realize distinct lifts in a split
+scalar model. The projected group may be read through the canonical quotient. -/
+theorem semidirect_avoiding_fiber_card_ge_cocycles
+    {T : Type*} [Group T] [Finite T] {p : ℕ} [Fact p.Prime]
+    (τ : T →* ZMod p ≃ₗ[ZMod p] ZMod p) (J : Subgroup T) :
+    let D := Multiplicative (ZMod p) ⋊[linearActionMulAut τ] T
+    let r : D →* T := SemidirectProduct.rightHom
+    let M := r.ker
+    let e := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+    Nat.card (RelativeCocycles (⊥ : Subgroup J) (τ.comp J.subtype)) ≤
+      Nat.card {L : Subgroup D // L.map (QuotientGroup.mk' M) = J.map e.symm.toMonoidHom ∧ ¬ M ≤ L} := by
+  let F := ZMod p
+  let D := Multiplicative F ⋊[linearActionMulAut τ] T
+  let r : D →* T := SemidirectProduct.rightHom
+  let M := r.ker
+  let q := QuotientGroup.mk' M
+  let e := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+  let S := RelativeCocycles (⊥ : Subgroup J) (τ.comp J.subtype)
+  let A := {L : Subgroup D // L.map q = J.map e.symm.toMonoidHom ∧ ¬ M ≤ L}
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let f (c : S) : J →* D :=
+    { toFun := fun x => ⟨Multiplicative.ofAdd (c.val x), x.val⟩
+      map_one' := SemidirectProduct.ext (congrArg Multiplicative.ofAdd (c.property.2 1 (Subgroup.one_mem _))) rfl
+      map_mul' := fun x y => SemidirectProduct.ext
+        (congrArg Multiplicative.ofAdd (c.property.1 x y)) rfl }
+  have hf (c : S) (x : J) : q (f c x) = e.symm x.val := by
+    apply e.injective
+    change x.val = e (e.symm x.val)
+    rw [MulEquiv.apply_symm_apply]
+  have hproj (c : S) : (f c).range.map q = J.map e.symm.toMonoidHom := by
+    ext x
+    constructor
+    · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
+      exact ⟨y.val, y.property, (hf c y).symm⟩
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨f c ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩, hf c ⟨y, hy⟩⟩
+  have hav (c : S) : ¬ M ≤ (f c).range := by
+    intro h
+    have hn : (SemidirectProduct.inl (Multiplicative.ofAdd (1 : F)) : D) ∈ M := rfl
+    obtain ⟨x, hx⟩ := h hn
+    have hx₀ : x = 1 := Subtype.ext (congrArg SemidirectProduct.right hx)
+    rw [hx₀, map_one] at hx
+    exact one_ne_zero (congrArg (fun z : D => Multiplicative.toAdd z.left) hx).symm
+  let g (c : S) : A := ⟨(f c).range, hproj c, hav c⟩
+  have hg : Function.Injective g := by
+    intro c d h
+    apply Subtype.ext
+    funext x
+    have he : (f c).range = (f d).range := congrArg Subtype.val h
+    obtain ⟨y, hy⟩ := (show f c x ∈ (f d).range from he ▸ ⟨x, rfl⟩)
+    have hy' : y = x := Subtype.ext (congrArg SemidirectProduct.right hy)
+    rw [hy'] at hy
+    exact (congrArg (fun z : D => Multiplicative.toAdd z.left) hy).symm
+  exact Finite.card_le_of_embedding ⟨g, hg⟩
+
+/-- On an overgroup of a normal bottom, relative cocycles for an action
+factoring through the quotient are exactly the cocycles on its image. -/
+theorem relative_cocycles_card_eq_of_normal_bottom
+    {G F V : Type*} [Group G] [Finite G] [Field F] [AddCommGroup V]
+    [Finite V] [Module F V] (B J : Subgroup G) [B.Normal]
+    (τ : (G ⧸ B) →* V ≃ₗ[F] V) :
+    let q := QuotientGroup.mk' B
+    Nat.card (RelativeCocycles (B.subgroupOf J) ((τ.comp q).comp J.subtype)) =
+      Nat.card (RelativeCocycles (⊥ : Subgroup (J.map q)) (τ.comp (J.map q).subtype)) := by
+  let q := QuotientGroup.mk' B
+  let f := q.subgroupMap J
+  have hker : f.ker = B.subgroupOf J := by
+    ext x
+    change f x = 1 ↔ x.val ∈ B
+    rw [← Subtype.coe_inj]
+    exact QuotientGroup.eq_one_iff x.val
+  have hbot : (B.subgroupOf J).map f = ⊥ := by
+    rw [← hker]
+    apply le_antisymm _ bot_le
+    rintro _ ⟨x, hx, rfl⟩
+    exact Subgroup.mem_bot.mpr hx
+  change Nat.card (RelativeCocycles (B.subgroupOf J) ((τ.comp (J.map q).subtype).comp f)) = _
+  rw [relative_cocycles_card_eq_of_surjective_of_kernel_le _ f (q.subgroupMap_surjective J)
+    hker.le, hbot]
+
+
+/-- If the scalar action descends through a normal projected bottom, the
+semidirect model over that quotient matches every avoiding fiber. -/
+theorem prime_avoiding_fiber_card_le_quotient_semidirect
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    [(H.map (QuotientGroup.mk' N)).Normal] {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p)
+    (J : Subgroup (G ⧸ N)) (hJ : H.map (QuotientGroup.mk' N) ≤ J)
+    (τ : ((G ⧸ N) ⧸ H.map (QuotientGroup.mk' N)) →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hτ : τ.comp (QuotientGroup.mk' (H.map (QuotientGroup.mk' N))) =
+      linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))) :
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    let f := QuotientGroup.mk' B
+    let T := (G ⧸ N) ⧸ B
+    let D := Multiplicative (ZMod p) ⋊[linearActionMulAut τ] T
+    let r : D →* T := SemidirectProduct.rightHom
+    let M := r.ker
+    let e := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map q = J ∧ ¬ N ≤ K} ≤
+      Nat.card {L : Subgroup D // L.map (QuotientGroup.mk' M) =
+        (J.map f).map e.symm.toMonoidHom ∧ ¬ M ≤ L} := by
+  refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J hJ).trans ?_
+  rw [← hτ, relative_cocycles_card_eq_of_normal_bottom]
+  exact semidirect_avoiding_fiber_card_ge_cocycles τ _
+
+/-- A possibly nonsplit layer of prime order admits an exact relative
+homomorphism model when the projected bottom is normal. -/
+theorem exact_relative_hom_model_of_normal_projected_bottom
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    [(H.map (QuotientGroup.mk' N)).Normal] {p : ℕ} [Fact p.Prime] (hN : Nat.card N = p) :
+    HasExactRelativeHomModel H := by
+  classical
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  by_cases hNH : N ≤ H
+  · exact exact_relative_hom_model_of_surjective_map H q (QuotientGroup.mk'_surjective N)
+      (by rw [show q.ker = N from QuotientGroup.ker_mk' N]; exact hNH)
+      (exact_relative_hom_model_of_normal B)
+  let S := primeCyclicQuotientExtension N (Fact.out : p.Prime) hN
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  by_cases hactive : ∃ b ∈ B, ρ b ≠ 1
+  · exact exact_relative_hom_model_of_active_normal_projected_bottom H N hN hactive
+  let T := (G ⧸ N) ⧸ B
+  let f := QuotientGroup.mk' B
+  let τ : T →* ZMod p ≃ₗ[ZMod p] ZMod p :=
+    QuotientGroup.lift B ρ (fun b hb => by
+      by_contra hn
+      exact hactive ⟨b, hb, hn⟩)
+  have hτ : τ.comp f = ρ := rfl
+  let C := Multiplicative (ZMod p)
+  let D := C ⋊[linearActionMulAut τ] T
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let r : D →* T := SemidirectProduct.rightHom
+  let M := r.ker
+  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+  let s : (D ⧸ M) →* D := SemidirectProduct.inr.comp u.toMonoidHom
+  have hs (x : D ⧸ M) : QuotientGroup.mk' M (s x) = x := by
+    apply u.injective
+    rfl
+  let m : M ≃ C :=
+    { toFun := fun x => x.val.left
+      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
+      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
+      right_inv := fun _ => rfl }
+  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
+  let e : {J : Subgroup (G ⧸ N) // B ≤ J} ↪ Subgroup T :=
+    ⟨fun J => J.val.map f, by
+      intro J K h
+      have hh := congrArg (Subgroup.comap f) h
+      change Subgroup.comap f (J.val.map f) = Subgroup.comap f (K.val.map f) at hh
+      apply Subtype.ext
+      simpa only [f, QuotientGroup.comap_map_mk', sup_eq_right.mpr J.property,
+        sup_eq_right.mpr K.property] using hh⟩
+  let k := e.trans u.symm.mapSubgroup.toEmbedding
+  refine exact_relative_hom_model_of_split_prime_fiber_comparison H N M (Fact.out : p.Prime)
+    hN hM hNH (Nat.card_congr u.toEquiv) k ?_ ?_ ?_ s hs ?_
+  · intro J
+    have hc : Nat.card (e J) = B.relIndex J.val := by
+      change Nat.card (J.val.map f) = _
+      rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
+    exact (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans hc
+  · intro A _ _ J
+    let g := f.subgroupMap J.val
+    have hk : g.ker ≤ B.subgroupOf J.val := fun x hx =>
+      (QuotientGroup.eq_one_iff x.val).mp
+        (show f x.val = 1 from congrArg Subtype.val (show g x = 1 from hx))
+    have hh := relative_hom_card_le_of_kernel_le (A := A) (B.subgroupOf J.val) g
+      (f.subgroupMap_surjective J.val) hk
+    let : Finite (e J →* A) := Finite.of_injective (fun φ : e J →* A => (φ : e J → A)) DFunLike.coe_injective
+    have hh' : Nat.card {φ : J.val →* A // ∀ x ∈ B.subgroupOf J.val, φ x = 1} ≤
+        Nat.card (e J →* A) := hh.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+    exact hh'.trans_eq
+      (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).monoidHomCongrLeftEquiv)
+  · intro J
+    exact prime_avoiding_fiber_card_le_quotient_semidirect H N hN J.val J.property τ hτ
+  · intro J
+    dsimp only
+    intro hc
+    let K := J.val.comap q
+    let L := (k J).comap (QuotientGroup.mk' M)
+    have htriv (t : T) (ht : t ∈ e J) : τ t = 1 := by
+      obtain ⟨j, hj, rfl⟩ := ht
+      obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N j
+      change (τ.comp f) (q y) = 1
+      rw [hτ]
+      apply LinearEquiv.ext
+      intro v
+      let n := Multiplicative.ofAdd v
+      have hn : S.inl n ∈ N := by
+        have h := S.rightHom_inl n
+        exact (QuotientGroup.eq_one_iff (S.inl n)).mp h
+      let a : K := ⟨S.inl n, by
+        change q (S.inl n) ∈ J.val
+        rw [show q (S.inl n) = 1 from S.rightHom_inl n]
+        exact J.val.one_mem⟩
+      have hcomm := congrArg Subtype.val (Subgroup.mem_center_iff.mp
+        (hc (show a ∈ N.subgroupOf K from hn)) (⟨y, hj⟩ : K))
+      have hfix : S.conjAct y n = n := by
+        apply S.inl_injective
+        rw [S.inl_conjAct_comm, show y * S.inl n = S.inl n * y from hcomm, mul_inv_cancel_right]
+      have hact : quotientConjAction S (q y) = S.conjAct y := by
+        change quotientConjAction S (S.rightHom y) = _
+        simp [quotientConjAction]
+      change Multiplicative.toAdd (quotientConjAction S (q y) n) = v
+      rw [hact, hfix]
+      rfl
+    intro x hx
+    apply Subgroup.mem_center_iff.mpr
+    intro y
+    have hx₀ : (x.val : D).right = 1 := hx
+    have hy : (y.val : D).right ∈ e J := by
+      obtain ⟨t, ht, he⟩ := y.property
+      have hr := congrArg u he
+      change u (u.symm t) = (y.val : D).right at hr
+      rw [MulEquiv.apply_symm_apply] at hr
+      exact hr ▸ ht
+    apply Subtype.ext
+    apply SemidirectProduct.ext
+    · change y.val.left * linearActionMulAut τ y.val.right x.val.left =
+        x.val.left * linearActionMulAut τ x.val.right y.val.left
+      have hy₀ (c : C) : linearActionMulAut τ y.val.right c = c := by
+        change τ y.val.right c = c
+        rw [htriv _ hy]
+        rfl
+      rw [hx₀, map_one, MulAut.one_apply, hy₀, mul_comm]
+    · change y.val.right * x.val.right = x.val.right * y.val.right
+      rw [hx₀, mul_one, one_mul]
+
+/-- A normal image modulo a prime-order normal subgroup suffices for the
+subgroup count of the original interval. -/
+theorem prime_layer_comparison_of_normal_projected_bottom
+    {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+    [(H.map (QuotientGroup.mk' N)).Normal] {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p) :
+    ∃ (T : Type) (_ : Group T), Nat.card T = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup T) := by
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨T, _, _, hT, e, _, _⟩ := exact_relative_hom_model_of_normal_projected_bottom H N hN
+  exact ⟨T, inferInstance, hT, Finite.card_le_of_embedding e⟩
+
 end LeftToSolve.MO242299
