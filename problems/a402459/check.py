@@ -90,8 +90,12 @@ def native_scanner(path):
 def window_divisors(repunit, factors, scanner):
     cut = len(factors) // 2
     right = sorted(divisors(factors[cut:]))
-    lower = isqrt(repunit // 6)
-    upper = isqrt((repunit - 1) // 4)
+    # A length-L ternary square without a 2 lies between 3^(L-1) and R.
+    # With x = (R/d - d)/2, these two inequalities bound d monotonically.
+    min_root = isqrt((2 * repunit + 1) // 3 - 1) + 1
+    max_root = isqrt(repunit)
+    lower = isqrt(max_root * max_root + repunit - 1) - max_root
+    upper = isqrt(min_root * min_root + repunit) - min_root
     if scanner is None:
         modulus = 3**10
         suffixes = allowed_suffixes(repunit % modulus, modulus)

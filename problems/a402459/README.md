@@ -14,7 +14,12 @@ For a length L candidate, let x and y be the two square roots and
 R = (3^L−1)/2. The digit shift is carry-free, so y²−x² = R.
 Writing d = y−x and e = y+x gives de = R, equal parity, and
 x = (e−d)/2. The merged reduction proves 4d < e < 6d.
-Thus only divisors with 4d² < R < 6d² need checking.
+The checker shrinks that interval using the full length and the allowed
+leading digits. If $A=\lceil\sqrt{3^{L-1}}ceil$ and
+$B=\lfloor\sqrt Rfloor$, an eligible root lies in $[A,B]$.
+Substituting $x=(R/d-d)/2$ shows
+$\lceil\sqrt{B^2+R}ceil-B\le d\le\lfloor\sqrt{A^2+R}floor-A$.
+The integer endpoints agreed with direct enumeration through length 19.
 
 The script uses the [Cunningham main tables](https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt)
 as a pool of candidate factors. It reconstructs each factorization by
