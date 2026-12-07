@@ -233,20 +233,16 @@ theorem pgroup_linear_action_card_eq_one_or_prime_of_lt_two_order {G V : Type*}
   · right
     rw [h, pow_one]
 
-/-- The nonfixed summand of a prime-power action has dimension divisible
+/-- A stable space with no nonzero fixed vector has dimension divisible
 by the multiplicative order of the coefficient prime. -/
-theorem order_dvd_finrank_averaging_kernel {G V : Type*} [Group G] [Finite G]
+theorem order_dvd_finrank_of_no_fixed {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
-    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
-    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0) :
-    orderOf (p : ZMod q) ∣ Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker := by
-  let F := ZMod p
-  let U := (subgroup_average (⊤ : Subgroup G) ρ).ker
-  have hU (g : G) (v : U) : ρ g v.val ∈ U := by
-    change subgroup_average (⊤ : Subgroup G) ρ (ρ g v.val) = 0
-    rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup G) ρ v.val = 0 from v.property, map_zero]
+    (hG : IsPGroup q G) (ρ : G →* V ≃ₗ[ZMod p] V) (U : Submodule (ZMod p) V)
+    (hU : ∀ g, ∀ v ∈ U, ρ g v ∈ U)
+    (hzero : ∀ v ∈ U, (∀ g, ρ g v = v) → v = 0) :
+    orderOf (p : ZMod q) ∣ Module.finrank (ZMod p) U := by
   let : MulAction G U :=
-    { smul := fun g v => ⟨ρ g v.val, hU g v⟩
+    { smul := fun g v => ⟨ρ g v.val, hU g v.val v.property⟩
       one_smul := fun v => Subtype.ext (by change ρ 1 v.val = v.val; rw [map_one]; rfl)
       mul_smul := fun g h v => Subtype.ext (by
         change ρ (g * h) v.val = ρ g (ρ h v.val)
@@ -254,9 +250,7 @@ theorem order_dvd_finrank_averaging_kernel {G V : Type*} [Group G] [Finite G]
   let A := MulAction.fixedPoints G U
   have hz (x : A) : x.val = 0 := by
     apply Subtype.ext
-    have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr x.val.val
-      (fun y => congrArg Subtype.val (x.property y.val))
-    exact hh.symm.trans x.val.property
+    exact hzero x.val.val x.val.property (fun g => congrArg Subtype.val (x.property g))
   have hc : Nat.card A = 1 := by
     apply Nat.card_eq_one_iff_unique.mpr
     refine ⟨⟨fun x y => Subtype.ext ((hz x).trans (hz y).symm)⟩, ⟨⟨0, ?_⟩⟩⟩
@@ -270,10 +264,60 @@ theorem order_dvd_finrank_averaging_kernel {G V : Type*} [Group G] [Finite G]
   apply prime_dvd_pow_sub_one_iff_order_dvd.mp
   exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ p (Fact.out : p.Prime).pos)).mp h.symm
 
+/-- The nonfixed summand of a prime-power action has dimension divisible
+by the multiplicative order of the coefficient prime. -/
+theorem order_dvd_finrank_averaging_kernel {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0) :
+    orderOf (p : ZMod q) ∣ Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup G) ρ).ker := by
+  let U := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  apply order_dvd_finrank_of_no_fixed hG ρ U
+  · intro g v hv
+    change subgroup_average (⊤ : Subgroup G) ρ (ρ g v) = 0
+    rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup G) ρ v = 0 from hv, map_zero]
+  · intro v hv hfix
+    have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr v (fun y => hfix y.val)
+    exact hh.symm.trans hv
+/-- Below twice the multiplicative order, the nonfixed summand has no
+proper nonzero invariant subspace. -/
+theorem invariant_submodule_le_averaging_kernel_eq_bot_or_eq {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Finite V] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D)
+    (hDW : D ≤ (subgroup_average (⊤ : Subgroup G) ρ).ker) :
+    D = ⊥ ∨ D = (subgroup_average (⊤ : Subgroup G) ρ).ker := by
+  let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  let m := orderOf (p : ZMod q)
+  by_cases hn : D = ⊥
+  · exact Or.inl hn
+  · right
+    have hdpos : 0 < Module.finrank (ZMod p) D := by
+      exact Nat.pos_of_ne_zero (fun he => hn (Submodule.finrank_eq_zero.mp he))
+    have hdiv := order_dvd_finrank_of_no_fixed hG ρ D hD (fun v hv hfix => by
+      have hh := subgroup_average_eq_self_of_fixed (⊤ : Subgroup G) ρ hr v (fun y => hfix y.val)
+      exact hh.symm.trans (hDW hv))
+    have hl := Nat.le_of_dvd hdpos hdiv
+    obtain ⟨k, hk⟩ := order_dvd_finrank_averaging_kernel hG ρ hr
+    change Module.finrank (ZMod p) W = m * k at hk
+    have hw := (Submodule.finrank_le (R := ZMod p) W).trans_lt hd
+    have hk' : k ≤ 1 := by
+      by_contra he
+      have h := Nat.mul_le_mul_left m (show 2 ≤ k by omega)
+      rw [← hk, Nat.mul_comm m 2] at h
+      exact (not_le_of_gt hw) h
+    apply Submodule.eq_of_le_of_finrank_le hDW
+    have hh := Nat.mul_le_mul_left m hk'
+    rw [← hk, mul_one] at hh
+    exact hh.trans hl
+
 set_option maxHeartbeats 1300000 in
-/-- In the first active degree range a relative fixed-space quotient
-has order one or exactly `p ^ orderOf (p : ZMod q)`. -/
-theorem relative_fixed_quotient_card_of_lt_two_order {G V : Type*}
+open Classical in
+/-- The larger multiplicity occurs precisely when the bottom acts
+trivially and the full projected action is nontrivial. -/
+theorem relative_fixed_quotient_card_eq_if_of_lt_two_order {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G) [Fintype (⊤ : Subgroup G)]
@@ -282,7 +326,9 @@ theorem relative_fixed_quotient_card_of_lt_two_order {G V : Type*}
     (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
     let A := linear_fixed_submodule Y ρ
     let U := (linear_fixed_submodule ⊤ ρ).comap A.subtype
-    Nat.card (A ⧸ U) = 1 ∨ Nat.card (A ⧸ U) = p ^ orderOf (p : ZMod q) := by
+    Nat.card (A ⧸ U) =
+      (if Y.map ρ = ⊥ ∧ ρ ≠ 1 then p ^ orderOf (p : ZMod q) else 1) := by
+  classical
   let F := ZMod p
   let A := linear_fixed_submodule Y ρ
   let B := linear_fixed_submodule ⊤ ρ
@@ -338,13 +384,36 @@ theorem relative_fixed_quotient_card_of_lt_two_order {G V : Type*}
     have hb01 : b = 0 ∨ b = 1 := by omega
     let : Finite (A ⧸ U) := Finite.of_surjective U.mkQ U.mkQ_surjective
     let : Fintype (A ⧸ U) := Fintype.ofFinite _
-    change Nat.card (A ⧸ U) = 1 ∨ Nat.card (A ⧸ U) = p ^ m
+    have hm : 0 < m := by
+      change Module.finrank (ZMod p) V < 2 * m at hd
+      omega
+    change Nat.card (A ⧸ U) = (if Y.map ρ = ⊥ ∧ ρ ≠ 1 then p ^ m else 1)
     rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card, he, hb]
     rcases hb01 with h | h
-    · left
-      rw [h, mul_zero, pow_zero]
-    · right
-      rw [h, mul_one]
+    · have hρ : ρ = 1 := by
+        have hW : Module.finrank F W = 0 := by
+          change Module.finrank (ZMod p) W = 0
+          rw [hb, h, mul_zero]
+        have hB : B = ⊤ := by
+          apply Submodule.eq_top_of_finrank_eq
+          dsimp [F] at hV hW ⊢
+          omega
+        ext g v
+        have hv : v ∈ B := hB.symm ▸ Submodule.mem_top
+        exact hv g (Subgroup.mem_top g)
+      rw [h, mul_zero, pow_zero, if_neg (fun hh => hh.2 hρ)]
+    · have hρ : ρ ≠ 1 := by
+        intro heq
+        have hB : B = ⊤ := by
+          change linear_fixed_submodule ⊤ ρ = ⊤
+          rw [heq]
+          exact top_unique fun _ _ _ _ => rfl
+        have hB' : Module.finrank F B = Module.finrank F V := by rw [hB, finrank_top]
+        have hW : Module.finrank F W = 0 := by omega
+        change Module.finrank F W = m * b at hb
+        rw [h, mul_one] at hb
+        exact (Nat.ne_of_gt hm) (hb.symm.trans hW)
+      rw [h, mul_one, if_pos ⟨htriv, hρ⟩]
   · have hAB : A = B := by
       apply le_antisymm _ (fun _ h g _ => h g (Subgroup.mem_top g))
       intro v hv g _
@@ -355,9 +424,27 @@ theorem relative_fixed_quotient_card_of_lt_two_order {G V : Type*}
     have ht : U = ⊤ := by
       change B.comap A.subtype = ⊤
       rw [← hAB, Submodule.comap_subtype_self]
-    left
-    change Nat.card (A ⧸ U) = 1
-    rw [ht, Nat.card_unique]
+    change Nat.card (A ⧸ U) = (if Y.map ρ = ⊥ ∧ ρ ≠ 1 then p ^ m else 1)
+    have hfalse : ¬ (Y.map ρ = ⊥ ∧ ρ ≠ 1) := fun h =>
+      h.2 (MonoidHom.range_eq_bot_iff.mp (hfull.symm.trans h.1))
+    rw [ht, Nat.card_unique, if_neg hfalse]
+
+/-- The two possible relative fixed-space orders in the first active
+degree range. -/
+theorem relative_fixed_quotient_card_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (hval : ¬ q ^ 2 ∣ p ^ orderOf (p : ZMod q) - 1) :
+    let A := linear_fixed_submodule Y ρ
+    let U := (linear_fixed_submodule ⊤ ρ).comap A.subtype
+    Nat.card (A ⧸ U) = 1 ∨ Nat.card (A ⧸ U) = p ^ orderOf (p : ZMod q) := by
+  classical
+  dsimp only
+  rw [relative_fixed_quotient_card_eq_if_of_lt_two_order hG hc Y ρ hr hd hval]
+  split <;> simp only [true_or, or_true]
 
 /-- Each overgroup fiber in the first active relative degree range has
 one of the two multiplicities, even for a nonnormal bottom projection. -/
@@ -381,5 +468,273 @@ theorem splitCoordinateMultiplicity_one_or_prime_power_of_lt_two_order {G V : Ty
   exact relative_fixed_quotient_card_of_lt_two_order hJ hc (Y.subgroupOf J) τ
     (pgroup_subgroup_card_cast_ne_zero hJ hc ⊤)
     ((finrank_quotient_le_of_le z.property.2.1).trans_lt hd) hval
+
+/-- Each invariant subspace in the first active degree range is the
+sum of a fixed subspace and either zero or the whole nonfixed summand. -/
+theorem invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) [Fintype (⊤ : Subgroup G)]
+    (ρ : G →* V ≃ₗ[ZMod p] V) (hr : (Fintype.card (⊤ : Subgroup G) : ZMod p) ≠ 0)
+    (hd : Module.finrank (ZMod p) V < 2 * orderOf (p : ZMod q))
+    (D : Submodule (ZMod p) V) (hD : ∀ g, ∀ v ∈ D, ρ g v ∈ D) :
+    let A := linear_fixed_submodule ⊤ ρ
+    let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+    D = D ⊓ A ∨ D = (D ⊓ A) ⊔ W := by
+  let A := linear_fixed_submodule ⊤ ρ
+  let W := (subgroup_average (⊤ : Subgroup G) ρ).ker
+  have hs := (invariant_submodule_eq_fixed_sup_moving (⊤ : Subgroup G) ρ hr D
+    (fun g _ => hD g)).1
+  change D = (D ⊓ (subgroup_average (⊤ : Subgroup G) ρ).range) ⊔ (D ⊓ W) at hs
+  rw [subgroup_average_range ⊤ ρ hr] at hs
+  have hDW (g : G) (v : V) (hv : v ∈ D ⊓ W) : ρ g v ∈ D ⊓ W := by
+    refine ⟨hD g v hv.1, ?_⟩
+    change subgroup_average (⊤ : Subgroup G) ρ (ρ g v) = 0
+    rw [← subgroup_average_commutes, show subgroup_average (⊤ : Subgroup G) ρ v = 0 from hv.2, map_zero]
+  rcases invariant_submodule_le_averaging_kernel_eq_bot_or_eq hG ρ hr hd (D ⊓ W) hDW inf_le_right with h | h
+  · rw [h, sup_bot_eq] at hs
+    exact Or.inl hs
+  · rw [h] at hs
+    exact Or.inr hs
+
+set_option maxHeartbeats 1300000 in
+/-- At a prescribed projection, first factor the invariant span of
+the bottom intersection. Every remaining kernel intersection then
+contains either none or all of the nonfixed summand. -/
+theorem saturated_kernel_intersection_fixed_or_sup_moving {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) < 2 * orderOf (p : ZMod q))
+    (z : SplitIntervalCoordinates Y ρ L) [Fintype (⊤ : Subgroup z.val.1)] :
+    let J := z.val.1
+    let σ := ρ.comp J.subtype
+    let M := invariantSpan σ L
+    let τ := quotientModuleAction σ M (invariantSpan_invariant σ L)
+    let A := linear_fixed_submodule ⊤ τ
+    let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+    let D' := z.val.2.map M.mkQ
+    D' = D' ⊓ A ∨ D' = (D' ⊓ A) ⊔ W := by
+  let J := z.val.1
+  let σ := ρ.comp J.subtype
+  let M := invariantSpan σ L
+  let hM := invariantSpan_invariant σ L
+  let τ := quotientModuleAction σ M hM
+  let D := z.val.2
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  have hdeg := (finrank_quotient_le_of_le (le_invariantSpan σ L)).trans_lt hd
+  have hdet := invariant_map_mkQ σ M D hM (fun j => z.property.2.2 j.val j.property)
+  exact invariant_submodule_eq_fixed_or_sup_moving_of_lt_two_order (hG.to_subgroup J) τ
+    (pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc ⊤) hdeg (D.map M.mkQ) hdet
+
+/-- Increasing the projected subgroup can only enlarge the invariant
+span of a fixed bottom intersection. -/
+theorem invariantSpan_restrict_mono {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V)
+    (L : Submodule F V) {J K : Subgroup G} (hJK : J ≤ K) :
+    invariantSpan (ρ.comp J.subtype) L ≤ invariantSpan (ρ.comp K.subtype) L :=
+  invariantSpan_le _ (le_invariantSpan _ L) (fun j =>
+    invariantSpan_invariant (ρ.comp K.subtype) L ⟨j.val, hJK j.property⟩)
+
+set_option maxHeartbeats 1300000 in
+/-- If a projected action becomes trivial after enlarging the
+projection and saturating the bottom, at least one full nonfixed
+block has entered the saturated bottom. -/
+theorem order_le_finrank_saturation_of_action_becomes_trivial {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (ρ : G →* V ≃ₗ[ZMod p] V)
+    (L : Submodule (ZMod p) V) {J K : Subgroup G} (hJK : J ≤ K)
+    (hact :
+      let σ := ρ.comp J.subtype
+      quotientModuleAction σ (invariantSpan σ L) (invariantSpan_invariant σ L) ≠ 1)
+    (htriv :
+      let σ := ρ.comp K.subtype
+      quotientModuleAction σ (invariantSpan σ L) (invariantSpan_invariant σ L) = 1) :
+    orderOf (p : ZMod q) ≤
+      Module.finrank (ZMod p) ((invariantSpan (ρ.comp K.subtype) L).map L.mkQ) := by
+  let F := ZMod p
+  let σ := ρ.comp J.subtype
+  let σ' := ρ.comp K.subtype
+  let M := invariantSpan σ L
+  let N := invariantSpan σ' L
+  let τ := quotientModuleAction σ M (invariantSpan_invariant σ L)
+  let τ' := quotientModuleAction σ' N (invariantSpan_invariant σ' L)
+  let : Fintype (⊤ : Subgroup J) := Fintype.ofFinite _
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let U := (subgroup_average (⊤ : Subgroup J) τ).ker
+  have hr := pgroup_subgroup_card_cast_ne_zero (hG.to_subgroup J) hc (⊤ : Subgroup J)
+  have hU : U ≠ ⊥ := by
+    intro he
+    have hinj : Function.Injective (subgroup_average (⊤ : Subgroup J) τ) :=
+      LinearMap.ker_eq_bot.mp he
+    have hf (v : V ⧸ M) : subgroup_average (⊤ : Subgroup J) τ v = v :=
+      hinj (subgroup_average_eq_self_of_fixed _ τ hr _ (subgroup_average_fixed _ τ v))
+    apply hact
+    apply MonoidHom.ext
+    intro j
+    apply LinearEquiv.ext
+    intro v
+    have he := subgroup_average_fixed (⊤ : Subgroup J) τ v ⟨j, Subgroup.mem_top j⟩
+    rw [hf] at he
+    exact he
+  have hpos : 0 < Module.finrank F U :=
+    Nat.pos_of_ne_zero (fun he => hU (Submodule.finrank_eq_zero.mp he))
+  have hdiv := order_dvd_finrank_averaging_kernel (hG.to_subgroup J) τ hr
+  have hMN : M ≤ N := invariantSpan_restrict_mono ρ L hJK
+  let f : (V ⧸ M) →ₗ[F] (V ⧸ N) := M.mapQ N LinearMap.id hMN
+  have hmap (j : J) (v : V ⧸ M) : f (τ j v) = f v := by
+    obtain ⟨v, rfl⟩ := M.mkQ_surjective v
+    change τ' ⟨j.val, hJK j.property⟩ (N.mkQ v) = N.mkQ v
+    have ht : τ' = 1 := htriv
+    rw [ht]
+    rfl
+  have hker : f.ker = N.map M.mkQ := by
+    change (M.mapQ N LinearMap.id hMN).ker = N.map M.mkQ
+    rw [Submodule.ker_mapQ, Submodule.comap_id]
+  have hle : U ≤ N.map M.mkQ := by
+    rw [← hker]
+    intro v hv
+    have he : f (subgroup_average (⊤ : Subgroup J) τ v) = f v := by
+      rw [subgroup_average_apply, map_smul, map_sum]
+      simp only [hmap, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul F,
+        smul_smul, inv_mul_cancel₀ hr, one_smul]
+    change subgroup_average (⊤ : Subgroup J) τ v = 0 at hv
+    rw [hv, map_zero] at he
+    exact LinearMap.mem_ker.mpr he.symm
+  have hl := le_invariantSpan σ L
+  have hml := Submodule.finrank_mono hl
+  have hn := finrank_map_mkQ_add M N hMN
+  have hn' := finrank_map_mkQ_add L N (hl.trans hMN)
+  have hsum : Module.finrank F (N.map M.mkQ) + Module.finrank F L ≤
+      Module.finrank F (N.map L.mkQ) + Module.finrank F L := by
+    calc
+      _ ≤ Module.finrank F (N.map M.mkQ) + Module.finrank F M :=
+        Nat.add_le_add_left hml _
+      _ = Module.finrank F N := hn
+      _ = _ := hn'.symm
+  have hq := Nat.le_of_add_le_add_right hsum
+  exact ((Nat.le_of_dvd hpos hdiv).trans (Submodule.finrank_mono hle)).trans hq
+
+/-- A cyclic prime-power subgroup chain embeds into an elementary
+coordinate flag. Evaluation at the chosen coordinate becomes
+surjective exactly above its prescribed order threshold. -/
+theorem exists_elementary_projection_flag_at_coordinate {q a : ℕ} [Fact q.Prime]
+    {Q : Type*} [CommGroup Q] [Finite Q] [IsCyclic Q] (hQ : Nat.card Q = q ^ a)
+    (j : Fin a) :
+    ∃ η : Subgroup Q ↪ Subgroup (Multiplicative (Fin a → ZMod q)),
+      (∀ U, Nat.card (η U) = Nat.card U) ∧
+        ∀ U, ((elementary_coordinate (p := q) j).comp (η U).subtype).range =
+          if q ^ j.val < Nat.card U then ⊤ else ⊥ := by
+  classical
+  have hq : q.Prime := Fact.out
+  have hd (U : Subgroup Q) : ∃ k ≤ a, Nat.card U = q ^ k :=
+    (Nat.dvd_prime_pow hq).mp (hQ ▸ Subgroup.card_subgroup_dvd_card U)
+  choose k hk hc using hd
+  let V := Multiplicative (Fin a → ZMod q)
+  let F (U : Subgroup Q) : Subgroup V := (elementary_initial_coordinates (p := q) (hk U)).range
+  have hF (U : Subgroup Q) : Nat.card (F U) = Nat.card U := by
+    have h := Nat.card_congr (MonoidHom.ofInjective
+      (elementary_initial_coordinates_injective (p := q) (hk U))).toEquiv
+    change Nat.card (Multiplicative (Fin (k U) → ZMod q)) = Nat.card (F U) at h
+    rw [← h, hc U]
+    change Nat.card (Fin (k U) → ZMod q) = q ^ k U
+    simp [Nat.card_eq_fintype_card, ZMod.card]
+  have hFi : Function.Injective F := by
+    intro U W he
+    exact cyclic_subgroup_card_injective ((hF U).symm.trans
+      ((congrArg (fun T : Subgroup V => Nat.card T) he).trans (hF W)))
+  refine ⟨⟨F, hFi⟩, hF, fun U => ?_⟩
+  change ((elementary_coordinate (p := q) j).comp (F U).subtype).range =
+    if q ^ j.val < Nat.card U then ⊤ else ⊥
+  rw [hc U]
+  by_cases hh : j.val < k U
+  · rw [if_pos ((pow_lt_pow_iff_right₀ hq.one_lt).mpr hh)]
+    apply MonoidHom.range_eq_top.mpr
+    intro x
+    refine ⟨⟨elementary_initial_coordinates (hk U) (Multiplicative.ofAdd fun _ => Multiplicative.toAdd x),
+      ⟨_, rfl⟩⟩, ?_⟩
+    change Multiplicative.ofAdd (if hj : j.val < k U then Multiplicative.toAdd x else 0) = x
+    rw [dif_pos hh]
+    rfl
+  · rw [if_neg (fun ht => hh ((pow_lt_pow_iff_right₀ hq.one_lt).mp ht))]
+    apply MonoidHom.range_eq_bot_iff.mpr
+    apply MonoidHom.ext
+    rintro ⟨x, ⟨y, rfl⟩⟩
+    change Multiplicative.ofAdd (if hj : j.val < k U then (Multiplicative.toAdd y) ⟨j.val, hj⟩ else 0) = 1
+    rw [dif_neg hh]
+    rfl
+
+/-- The coefficient action after saturating the bottom intersection
+under a prescribed projected subgroup. -/
+noncomputable def saturatedProjectionAction {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V)
+    (L : Submodule F V) (J : Subgroup G) :
+    J →* (V ⧸ invariantSpan (ρ.comp J.subtype) L) ≃ₗ[F] (V ⧸ invariantSpan (ρ.comp J.subtype) L) :=
+  quotientModuleAction (ρ.comp J.subtype) _ (invariantSpan_invariant (ρ.comp J.subtype) L)
+
+set_option maxHeartbeats 1300000 in
+/-- In a chain of projections the first nontrivial saturated action
+gives a coordinate cut. Beyond it, each trivial saturated action has
+already absorbed at least one full nonfixed block. -/
+theorem exists_saturated_projection_cut {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G) (hi : Y.index = q ^ a)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hchain : ∀ J K : Subgroup G, Y ≤ J → Y ≤ K → J ≤ K ∨ K ≤ J)
+    (hactive : ∃ J : Subgroup G, Y < J ∧ saturatedProjectionAction ρ L J ≠ 1) :
+    ∃ j : Fin a, ∀ J : Subgroup G, Y ≤ J →
+      (Y < J → saturatedProjectionAction ρ L J ≠ 1 → q ^ j.val < Y.relIndex J) ∧
+      (q ^ j.val < Y.relIndex J → saturatedProjectionAction ρ L J = 1 →
+        orderOf (p : ZMod q) ≤ Module.finrank (ZMod p) ((invariantSpan (ρ.comp J.subtype) L).map L.mkQ)) := by
+  classical
+  have hq : q.Prime := Fact.out
+  have hrank (J : Subgroup G) (hJ : Y ≤ J) : ∃ r ≤ a, Y.relIndex J = q ^ r :=
+    (Nat.dvd_prime_pow hq).mp (hi ▸ Subgroup.relIndex_dvd_index_of_le hJ)
+  have ex (J : Subgroup G) (hJ : Y < J) (ha : saturatedProjectionAction ρ L J ≠ 1) :
+      ∃ s, Y < J ∧ saturatedProjectionAction ρ L J ≠ 1 ∧ s < a ∧ Y.relIndex J = q ^ (s + 1) := by
+    obtain ⟨r, hr, hJr⟩ := hrank J hJ.le
+    have hr0 : r ≠ 0 := by
+      intro he
+      rw [he, pow_zero] at hJr
+      exact hJ.not_ge (Subgroup.relIndex_eq_one.mp hJr)
+    refine ⟨r - 1, hJ, ha, by omega, ?_⟩
+    rw [show r - 1 + 1 = r by omega]
+    exact hJr
+  let P (s : ℕ) := ∃ J : Subgroup G,
+    Y < J ∧ saturatedProjectionAction ρ L J ≠ 1 ∧ s < a ∧ Y.relIndex J = q ^ (s + 1)
+  have hP : ∃ s, P s := by
+    obtain ⟨J, hJ, ha⟩ := hactive
+    obtain ⟨s, hs⟩ := ex J hJ ha
+    exact ⟨s, J, hs⟩
+  let s := Nat.find hP
+  obtain ⟨U, hU, hUa, hs, hUr⟩ := Nat.find_spec hP
+  refine ⟨⟨s, hs⟩, fun J hJ => ⟨?_, ?_⟩⟩
+  · intro hYJ ha
+    obtain ⟨r, hh⟩ := ex J hYJ ha
+    have hsr : s ≤ r := Nat.find_min' hP (show P r from ⟨J, hh⟩)
+    change q ^ s < Y.relIndex J
+    rw [hh.2.2.2, pow_lt_pow_iff_right₀ hq.one_lt]
+    omega
+  · intro hgt ht
+    obtain ⟨r, _, hJr⟩ := hrank J hJ
+    change q ^ s < Y.relIndex J at hgt
+    rw [hJr, pow_lt_pow_iff_right₀ hq.one_lt] at hgt
+    have hle : Y.relIndex U ≤ Y.relIndex J := by
+      rw [hUr, hJr]
+      exact Nat.pow_le_pow_right hq.pos (by omega)
+    have hUJ : U ≤ J := by
+      rcases hchain U J hU.le hJ with h | h
+      · exact h
+      · have hm := Subgroup.relIndex_mul_relIndex Y J U hJ h
+        have hpos : 0 < Y.relIndex J := hJr.symm ▸ pow_pos hq.pos _
+        have hh : Y.relIndex J * J.relIndex U ≤ Y.relIndex J * 1 := by rw [hm, mul_one]; exact hle
+        have hr : J.relIndex U ≤ 1 := Nat.le_of_mul_le_mul_left hh hpos
+        have hu : J.relIndex U ≠ 0 :=
+          fun he => (Nat.ne_of_gt (hUr.symm ▸ pow_pos hq.pos _)) (by rw [← hm, he, mul_zero])
+        exact Subgroup.relIndex_eq_one.mp (by omega)
+    exact order_le_finrank_saturation_of_action_becomes_trivial hG hc ρ L hUJ hUa ht
 
 end LeftToSolve.MO242299
