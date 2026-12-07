@@ -32,4 +32,18 @@ The standalone scan uses a published primality threshold. R3.H2 still needs a Le
 
 The local term definition is definitionally equal to the platform's definition at statement blob `08d6f1a72a44`. The axiom audit for the prefix using that definition reports `propext`, `Classical.choice`, and `Quot.sound`. The capped check took 18.92 seconds and peaked at 4,885,052 KiB RSS with the narrower imports in the proof file. The generated tables occupy 13,518 bytes.
 
-The direct witness table cannot cover five million patterns within the standard source limit. The next experiment is to generate and verify witnesses from the pattern itself, using a factored part of (p-1) if it is large enough for a primality certificate. The full upper-bound leaf R3.H2 remains open.
+The direct witness table cannot cover five million patterns within the standard source limit. The alternative below generates and verifies prime witnesses from the pattern itself.
+
+## Partial-factor primality certificates
+
+Lean now checks Pocklington's criterion with a known divisor (F) of (p-1) whose square exceeds (p). For each prime divisor of (F), the certificate supplies a modular power and gcd check. The proof file certifies the 23-digit palindrome 72,906,729,067,276,092,760,927 this way using (F=13{,}062{,}230{,}392{,}134). It does not use a factorization of the remaining cofactor.
+
+The scanner can measure how often this approach excludes a pattern with two prime witnesses. With no flags it still produces the original singleton table. In profile mode it tries the same fixed bases for the certificates, using only the part of each candidate predecessor factored by primes at or below the requested bound. The deterministic twelve-base primality test remains the independent classification of patterns that lack two certificates.
+
+```sh
+scripts/capped.sh /tmp/lts-a376118-scan --partial 9973 4096
+```
+
+Profile mode checks all patterns of lengths 11, 13 and 15 and takes a deterministic hash sample of the longer patterns. On the same sample of 1,074 multi-prime patterns at length 23, a factor limit of 997 certified two primes in 760 patterns. A limit of 9,973 raised this to 995. It found two certificates in 2 of 22 sampled three-class patterns and 100 of 159 four-class patterns. Every sampled pattern with five to nine classes had two certificates at the larger limit. The sample contained no 23-digit patterns with one, two or ten classes.
+
+The sampled coverage leaves cases that need another way to certify the prime witnesses. This experiment also leaves open the cost of checking millions of patterns in Lean. R3.H2 remains open.

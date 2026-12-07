@@ -1,8 +1,10 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.List.Prime
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Digits.Div
 import Mathlib.Data.Set.Card
 import Mathlib.NumberTheory.LucasPrimality
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring
 
@@ -358,6 +360,143 @@ private theorem modPower_cast (m fuel a e : ℕ) (bound : e < 2 ^ fuel) :
     · rw [t, show 2 * (e / 2) = e by omega]
     · rw [ZMod.natCast_mod, Nat.cast_mul, t, ← pow_succ',
         show 2 * (e / 2) + 1 = e by omega]
+
+private theorem factorization_eq_of_not_dvd_div {m n q : ℕ}
+    (mn : m ∣ n) (n0 : n ≠ 0) (hq : q.Prime) (qdvd : q ∣ n)
+    (miss : ¬ m ∣ n / q) :
+    m.factorization q = n.factorization q := by
+  have m0 : m ≠ 0 := by
+    rintro rfl
+    exact n0 (zero_dvd_iff.mp mn)
+  have exponents := (Nat.factorization_le_iff_dvd m0 n0).mpr mn
+  refine le_antisymm (exponents q) ?_
+  by_contra! less
+  apply miss
+  have div0 : n / q ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero n0) qdvd) hq.pos).ne'
+  apply (Nat.factorization_le_iff_dvd m0 div0).mp
+  intro r
+  rw [Nat.factorization_div qdvd, Finsupp.tsub_apply]
+  by_cases eq : r = q
+  · subst r
+    rw [hq.factorization_self]
+    omega
+  · rw [hq.factorization, Finsupp.single_eq_of_ne eq, tsub_zero]
+    exact exponents r
+
+/-- A partial factor of `n - 1` exceeding `sqrt n` can certify primality.
+For each prime divisor of that factor, a witness must retain its full
+prime-power contribution to the order modulo every prime divisor of `n`. -/
+theorem prime_of_partial_orders {n F : ℕ}
+    (n1 : 1 < n) (large : n < F ^ 2) (Fdiv : F ∣ n - 1)
+    (witness : ∀ q : ℕ, q.Prime → q ∣ F → ∀ r : ℕ, r.Prime → r ∣ n →
+      ∃ a : ZMod r, a ^ (n - 1) = 1 ∧ a ^ ((n - 1) / q) ≠ 1) : n.Prime := by
+  by_contra hn
+  let r := n.minFac
+  have nr : r ∣ n := Nat.minFac_dvd n
+  have rp : r.Prime := Nat.minFac_prime (by omega)
+  have rsmall : r ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hn
+  have n0 : n - 1 ≠ 0 := by omega
+  have F0 : F ≠ 0 := by
+    rintro rfl
+    exact n0 (zero_dvd_iff.mp Fdiv)
+  have r0 : r - 1 ≠ 0 := by have := rp.one_lt; omega
+  have Fdr : F ∣ r - 1 := by
+    apply (Nat.factorization_prime_le_iff_dvd F0 r0).mp
+    intro q hq
+    by_cases qF : q ∣ F
+    · obtain ⟨a, power, miss⟩ := witness q hq qF r rp nr
+      let : Fact r.Prime := ⟨rp⟩
+      have ne : a ≠ 0 := by
+        rintro rfl
+        rw [zero_pow n0] at power
+        exact zero_ne_one power
+      have on : orderOf a ∣ n - 1 := orderOf_dvd_of_pow_eq_one power
+      have or : orderOf a ∣ r - 1 :=
+        orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one ne)
+      have o0 : orderOf a ≠ 0 := by
+        rintro h
+        rw [h] at on
+        exact n0 (zero_dvd_iff.mp on)
+      have eq := factorization_eq_of_not_dvd_div on n0 hq (qF.trans Fdiv)
+        (fun h => miss (orderOf_dvd_iff_pow_eq_one.mp h))
+      calc
+        F.factorization q ≤ (n - 1).factorization q :=
+          (Nat.factorization_le_iff_dvd F0 n0).mpr Fdiv q
+        _ = (orderOf a).factorization q := eq.symm
+        _ ≤ (r - 1).factorization q :=
+          (Nat.factorization_le_iff_dvd o0 r0).mpr or q
+    · rw [Nat.factorization_eq_zero_of_not_dvd qF]
+      exact Nat.zero_le _
+  have lt : F < r := by
+    have := Nat.le_of_dvd (Nat.pos_of_ne_zero r0) Fdr
+    omega
+  exact (not_lt_of_ge rsmall) (large.trans (Nat.pow_lt_pow_left lt (by decide)))
+
+/-- Pocklington's criterion with independently checkable residue and gcd conditions. -/
+theorem prime_of_partial_residues {n F : ℕ}
+    (n1 : 1 < n) (large : n < F ^ 2) (Fdiv : F ∣ n - 1)
+    (witness : ∀ q : ℕ, q.Prime → q ∣ F → ∃ a s : ℕ,
+      a ^ (n - 1) ≡ 1 [MOD n] ∧ a ^ ((n - 1) / q) ≡ s [MOD n] ∧
+        Nat.Coprime (s + n - 1) n) : n.Prime := by
+  apply prime_of_partial_orders n1 large Fdiv
+  intro q hq qF r rp rn
+  obtain ⟨a, s, fermat, residue, coprime⟩ := witness q hq qF
+  have : NeZero r := ⟨rp.ne_zero⟩
+  have fermat' := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (fermat.of_dvd rn)
+  have residue' := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (residue.of_dvd rn)
+  push_cast at fermat' residue'
+  refine ⟨(a : ZMod r), fermat', fun eq => ?_⟩
+  rw [eq] at residue'
+  have rzero : (n : ZMod r) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr rn
+  have cast : ((s + n - 1 : ℕ) : ZMod r) = 0 := by
+    rw [Nat.cast_sub (by omega), Nat.cast_add, ← residue', rzero, add_zero, Nat.cast_one, sub_self]
+  have dvd := Nat.dvd_gcd ((ZMod.natCast_eq_zero_iff _ _).mp cast) rn
+  rw [show (s + n - 1).gcd n = 1 from coprime] at dvd
+  exact rp.not_dvd_one dvd
+
+private theorem modEq_of_modPower {n a e s : ℕ} (bound : e < 2 ^ 80)
+    (computed : modPower n 80 a e = s) : a ^ e ≡ s [MOD n] := by
+  apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+  rw [Nat.cast_pow, ← modPower_cast n 80 a e bound, computed]
+
+/-- A 23-digit palindrome certified using only the 997-smooth factor of its predecessor. -/
+theorem example_large_palindrome_prime : Nat.Prime 72906729067276092760927 := by
+  let n := 72906729067276092760927
+  let factors := [2, 3, 7, 11, 31, 41, 151, 179, 823]
+  have known : ∀ q ∈ factors, Nat.Prime q := by
+    intro q hq
+    simp only [factors, List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  have fermat : 7 ^ (n - 1) ≡ 1 [MOD n] :=
+    modEq_of_modPower (n := n) (a := 7) (e := n - 1) (s := 1) (by decide) (by decide +kernel)
+  apply prime_of_partial_residues (F := factors.prod) (by decide) (by decide) (by decide)
+  intro q hq hdiv
+  have member : q ∈ factors := mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hq)
+    (fun r hr => Nat.prime_iff.mp (known r hr)) hdiv
+  simp only [factors, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · refine ⟨7, 72906729067276092760926, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 43288385773203898747007, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 69929085807703980663985, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 69228276657794052758198, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 21186877578519217873179, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 54773919031561068347052, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 44066148969287783179764, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 72225138955660774253139, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+  · refine ⟨7, 36490929276059895425385, fermat, ?_, by decide +kernel⟩
+    exact modEq_of_modPower (by decide) (by decide +kernel)
+
+#print axioms prime_of_partial_orders
+#print axioms prime_of_partial_residues
+#print axioms example_large_palindrome_prime
 
 /-- Check the factorization of `p - 1` and a witness of order `p - 1`. -/
 private theorem certifiedPrime (p a : ℕ) (fs : List ℕ)

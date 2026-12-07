@@ -162,10 +162,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 **[A376118 R3.H2](problems/a376118/README.md)**. Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Formalize the canonical digit-pattern screen and look for a compact checker certificate for the upper bound. The exact numerical count and the landed lower bound agree.
 
-- Offline action: The checked prefix excludes every pattern through nine digits except 11. Test whether on-demand primality certificates with a partial factorization of the candidate minus one can avoid the explicit witness table for large patterns.
+- Offline action: The checked prefix covers terms below ten billion. Use the partial-factor method for patterns with many possible witnesses, and test a different certification strategy on the three- and four-class patterns that the sampled small-factor search missed.
 - Offline inputs: `problems/a376118/PatternWeights.lean`, `problems/a376118/README.md`, `problems/a376118/scan_patterns.cpp`, `problems/a376118/generate_prefix_certificate.py`
 - Offline tools: `lean`
-- At 22:15 UTC the exact PR search and receipt lookup were clear. The live native Git tree read timed out. Use the pinned reduction for local work and recheck the prerequisite and proof path at 22:30 UTC or later before filing.
+- The exact PR search and receipt lookup were clear at 22:15 UTC. The 22:30 UTC exact path recheck found reduction blob `87c5d185a3c5` on main and no proof at the target. Refresh competition and upstream evidence before filing a complete proof.
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
