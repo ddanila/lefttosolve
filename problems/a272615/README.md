@@ -11,24 +11,39 @@ the exact H2 proof file. [Sequence and source conjecture](https://oeis.org/A2726
 ## Finiteness
 
 A descending ternary word consists of twos, then ones, then zeros.
-For suitable $A\ge B\ge C\ge0$, summing the blocks gives
+For suitable $A\ge B\ge C\ge0$, the digits 2 occupy positions
+$B$ through $A-1$ and the digits 1 occupy positions $C$ through
+$B-1$. Summing those blocks gives
 $$
-2^{a+1}+2\cdot3^C-2^{b+1}-3^A-3^B=0.
+2(2^a-2^b)=2\cdot3^A-3^B-3^C.
 $$
-This five-term relation has no proper vanishing subsum. A vanishing
-proper subsum or its complement would contain at most two terms.
-All terms are nonzero, and cancellation between a positive and
-negative term would require equality of two distinct powers of two,
-equality of a positive power of two and a power of three, or
-$2\cdot3^C=2^{b+1}$. The last is impossible because $b\ge1$.
-After dividing by $2^{a+1}$, the remaining four terms are signed
-$\{2,3\}$-units. The nondegenerate S-unit theorem gives finitely many
-normalized solutions. The ratio $2\cdot3^C/2^{a+1}=3^C/2^a$
-recovers $a,C$ by valuations, and the other ratios then recover
-$b,A,B$. Thus the potential exceptions are finite, even before
-imposing the base-four condition. This argument gives no effective
-exhaustive bound for the present scan.
+The corresponding five-term zero sum
+$2^{a+1}+3^B+3^C-2^{b+1}-2\cdot3^A=0$ has no proper vanishing
+subsum. A vanishing proper subsum or its complement would contain
+at most two terms. Each term is nonzero. The positive power of two
+differs from the negative power of two because $a>b$, and differs
+from $2\cdot3^A$ because $a>0$. Each positive power of three is odd
+and cannot cancel either negative term. After dividing by
+$2^{a+1}$, the remaining four terms are signed $\{2,3\}$-units.
+The nondegenerate S-unit theorem gives finitely many normalized
+solutions. The ratio $3^C/2^{a+1}$ recovers $a,C$ by valuations,
+and the other ratios then recover $b,A,B$. Thus the potential
+exceptions are finite, even before imposing the base-four condition.
+This argument gives no effective exhaustive bound for the scan.
 [Nondegenerate unit-equation theorem](https://arxiv.org/abs/math/0409604)
+
+The same identity gives additional restrictions. Since $A>C$ for
+a positive number, the ternary expression after factoring out
+$3^C$ is a unit modulo three, both when $B=C$ and when $B>C$.
+Thus $C=v_3(2^{a-b}-1)$, which is zero for odd $a-b$ and
+$1+v_3(a-b)$ for even $a-b$. Modulo four one obtains the same parity
+for $B$ and $C$, and for $b\ge2$ reducing modulo eight forces $A$ to
+have that parity too. In the case $A=B$, the equation forces
+$b+1=v_2(3^{A-C}-1)$. In the case $B=C$, it instead forces
+$b=v_2(3^{A-C}-1)$. These last two cases bound $b$ by
+$2+\lfloor\log_2(A-C)\rfloor$ using the elementary valuation formula
+for powers of three minus one. The bounded scan works directly
+with suffix digits, independent of the block-sum identity.
 
 ## Exact bounded exclusion
 
