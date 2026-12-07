@@ -459,44 +459,8 @@ private theorem modEq_of_modPower {n a e s : ℕ} (bound : e < 2 ^ 80)
   apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
   rw [Nat.cast_pow, ← modPower_cast n 80 a e bound, computed]
 
-/-- A 23-digit palindrome certified using only the 997-smooth factor of its predecessor. -/
-theorem example_large_palindrome_prime : Nat.Prime 72906729067276092760927 := by
-  let n := 72906729067276092760927
-  let factors := [2, 3, 7, 11, 31, 41, 151, 179, 823]
-  have known : ∀ q ∈ factors, Nat.Prime q := by
-    intro q hq
-    simp only [factors, List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-  have fermat : 7 ^ (n - 1) ≡ 1 [MOD n] :=
-    modEq_of_modPower (n := n) (a := 7) (e := n - 1) (s := 1) (by decide) (by decide +kernel)
-  apply prime_of_partial_residues (F := factors.prod) (by decide) (by decide) (by decide)
-  intro q hq hdiv
-  have member : q ∈ factors := mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hq)
-    (fun r hr => Nat.prime_iff.mp (known r hr)) hdiv
-  simp only [factors, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · refine ⟨7, 72906729067276092760926, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 43288385773203898747007, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 69929085807703980663985, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 69228276657794052758198, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 21186877578519217873179, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 54773919031561068347052, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 44066148969287783179764, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 72225138955660774253139, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-  · refine ⟨7, 36490929276059895425385, fermat, ?_, by decide +kernel⟩
-    exact modEq_of_modPower (by decide) (by decide +kernel)
-
 #print axioms prime_of_partial_orders
 #print axioms prime_of_partial_residues
-#print axioms example_large_palindrome_prime
 
 /-- Check the factorization of `p - 1` and a witness of order `p - 1`. -/
 private theorem certifiedPrime (p a : ℕ) (fs : List ℕ)
@@ -544,13 +508,39 @@ private structure PrimeNode where
 
 private def nodeAt (nodes : Array PrimeNode) (i : ℕ) : PrimeNode := nodes[i]!
 
+/-- Check a full Lucas certificate or a partial Pocklington certificate. -/
+private def primeCheck (p a : ℕ) (fs : List ℕ) : Bool :=
+  let product := fs.prod
+  decide (1 < p ∧ p < 2 ^ 80) && modPower p 80 a (p - 1) == 1 &&
+    (if product == p - 1 then
+      fs.all (fun q => modPower p 80 a ((p - 1) / q) != 1)
+    else
+      decide (p < product ^ 2 ∧ product ∣ p - 1) &&
+        fs.all (fun q => decide (Nat.Coprime (modPower p 80 a ((p - 1) / q) + p - 1) p)))
+
+private theorem primeCheck_sound {p a : ℕ} {fs : List ℕ}
+    (primes : ∀ q ∈ fs, q.Prime) (checked : primeCheck p a fs = true) : p.Prime := by
+  simp only [primeCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at checked
+  obtain ⟨⟨bounds, fermat⟩, data⟩ := checked
+  split at data <;> rename_i eq
+  · exact certifiedPrime p a fs bounds eq primes fermat data
+  · simp only [Bool.and_eq_true, decide_eq_true_eq] at data
+    obtain ⟨⟨large, divides⟩, coprime⟩ := data
+    apply prime_of_partial_residues bounds.1 large divides
+    intro q hq qdiv
+    have mem : q ∈ fs := mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hq)
+      (fun r hr => Nat.prime_iff.mp (primes r hr)) qdiv
+    have e : p - 1 < 2 ^ 80 := (Nat.sub_le _ _).trans_lt bounds.2
+    exact ⟨a, modPower p 80 a ((p - 1) / q),
+      modEq_of_modPower e fermat,
+      modEq_of_modPower ((Nat.div_le_self ..).trans_lt e) rfl,
+      decide_eq_true_eq.mp (List.all_eq_true.mp coprime q mem)⟩
+
 private def nodeCheck (nodes : Array PrimeNode) (i : ℕ) : Bool :=
   let n := nodeAt nodes i
-  let fs := n.parents.map (fun j => (nodeAt nodes j).value)
   n.value == 2 ||
-    (n.parents.all (· < i) && decide (1 < n.value ∧ n.value < 2 ^ 80) &&
-    fs.prod == n.value - 1 && modPower n.value 80 n.base (n.value - 1) == 1 &&
-    fs.all (fun q => modPower n.value 80 n.base ((n.value - 1) / q) != 1))
+    (n.parents.all (· < i) && primeCheck n.value n.base
+      (n.parents.map fun j => (nodeAt nodes j).value))
 
 private theorem nodes_prime (nodes : Array PrimeNode)
     (checks : (List.range nodes.size).all (nodeCheck nodes) = true)
@@ -558,16 +548,73 @@ private theorem nodes_prime (nodes : Array PrimeNode)
   induction i using Nat.strong_induction_on with
   | h i ih =>
     have ok := List.all_eq_true.mp checks i (List.mem_range.mpr valid)
-    simp only [nodeCheck, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
-      decide_eq_true_eq] at ok
-    rcases ok with two | ⟨⟨⟨⟨parents, bounds⟩, product⟩, fermat⟩, orders⟩
+    simp only [nodeCheck, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at ok
+    rcases ok with two | ⟨parents, check⟩
     · rw [two]
       exact Nat.prime_two
-    · refine certifiedPrime _ _ _ bounds product ?_ fermat orders
+    · refine primeCheck_sound ?_ check
       intro q hq
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hq
       have hji := decide_eq_true_eq.mp (List.all_eq_true.mp parents j hj)
       exact ih j hji (hji.trans valid)
+
+/-- Partial-factor certificates for two witnesses sharing a three-class pattern
+and a third prime certified using only factors below 997. -/
+private def partialExamples : Array PrimeNode := #[
+  ⟨2, 0, []⟩,
+  ⟨3, 2, [0]⟩,
+  ⟨5, 2, [0, 0]⟩,
+  ⟨7, 3, [0, 1]⟩,
+  ⟨11, 2, [0, 2]⟩,
+  ⟨17, 3, [0, 0, 0, 0]⟩,
+  ⟨19, 2, [0, 1, 1]⟩,
+  ⟨23, 5, [0, 4]⟩,
+  ⟨31, 3, [0, 1, 2]⟩,
+  ⟨41, 6, [0, 0, 0, 2]⟩,
+  ⟨43, 3, [0, 1, 3]⟩,
+  ⟨89, 3, [0, 0, 0, 4]⟩,
+  ⟨101, 2, [0, 0, 2, 2]⟩,
+  ⟨137, 3, [0, 0, 0, 5]⟩,
+  ⟨151, 6, [0, 1, 2, 2]⟩,
+  ⟨173, 2, [0, 0, 10]⟩,
+  ⟨179, 2, [0, 11]⟩,
+  ⟨199, 3, [0, 1, 1, 4]⟩,
+  ⟨347, 2, [0, 15]⟩,
+  ⟨571, 3, [0, 1, 2, 6]⟩,
+  ⟨809, 3, [0, 0, 0, 12]⟩,
+  ⟨823, 3, [0, 1, 13]⟩,
+  ⟨1453, 2, [0, 0, 1, 4, 4]⟩,
+  ⟨13187, 2, [0, 6, 18]⟩,
+  ⟨1734883, 3, [0, 1, 17, 22]⟩,
+  ⟨63747583, 3, [0, 1, 7, 19, 20]⟩,
+  ⟨10510501150005110501501, 2, [0, 0, 2, 2, 2, 4, 25]⟩,
+  ⟨10710701170007110701701, 2, [0, 0, 2, 2, 23, 24]⟩,
+  ⟨72906729067276092760927, 6, [0, 1, 3, 4, 8, 9, 14, 16, 21]⟩]
+
+private theorem partialExamples_checked :
+    (List.range partialExamples.size).all (nodeCheck partialExamples) = true := by
+  decide +kernel
+
+theorem recursive_example_prime : Nat.Prime 10510501150005110501501 :=
+  nodes_prime partialExamples partialExamples_checked 26 (by decide)
+
+theorem recursive_companion_prime : Nat.Prime 10710701170007110701701 :=
+  nodes_prime partialExamples partialExamples_checked 27 (by decide)
+
+theorem example_large_palindrome_prime : Nat.Prime 72906729067276092760927 :=
+  nodes_prime partialExamples partialExamples_checked 28 (by decide)
+
+/-- The two recursively certified primes exclude every realization of this pattern. -/
+theorem not_isTerm_of_recursive_example {p : ℕ}
+    (matchKey : SamePattern (Nat.digits 10 p) (Nat.digits 10 10510501150005110501501)) :
+    ¬ IsTerm p := by
+  apply not_isTerm_of_two_primes recursive_example_prime recursive_companion_prime (by decide)
+    matchKey
+  apply (samePattern_iff_firstOccurrences _ _).mpr
+  exact ((samePattern_iff_firstOccurrences _ _).mp matchKey).trans (by decide)
+
+#print axioms not_isTerm_of_recursive_example
+#print axioms example_large_palindrome_prime
 
 private def divisorKey (key : List ℕ) (d : ℕ) : Prop :=
   1 < d ∧ d < 10 ^ (key.length - 1) ∧

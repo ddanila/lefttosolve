@@ -28,12 +28,14 @@ int main(int argc, char **argv) {
         auto [end, error] = std::from_chars(input.data(), input.data() + input.size(), result);
         return error == std::errc{} && end == input.data() + input.size() && result > 0;
     };
+    const std::string_view mode = argc > 1 ? argv[1] : "";
     const bool profiling = argc != 1;
-    if (profiling && (argc != 4 || std::string_view(argv[1]) != "--partial" ||
+    const bool hybrid = mode == "--hybrid";
+    if (profiling && (argc != 4 || (mode != "--partial" && !hybrid) ||
                       !read_unsigned(argv[2], factor_limit) ||
                       factor_limit == std::numeric_limits<unsigned>::max() ||
                       !read_unsigned(argv[3], sample_stride))) {
-        std::cerr << "usage: scan_patterns [--partial FACTOR_LIMIT SAMPLE_STRIDE]\n";
+        std::cerr << "usage: scan_patterns [--partial|--hybrid FACTOR_LIMIT SAMPLE_STRIDE]\n";
         return 2;
     }
     mpz_t number;
@@ -69,14 +71,19 @@ int main(int argc, char **argv) {
     mpz_inits(common, gcd, exponent, nullptr);
     // Check Pocklington's criterion with the small-prime part of n-1.
     const auto partial_certificate = [&](Wide n) {
+        if (hybrid && !mpz_probab_prime_p(number, 1)) return false;
         Wide remaining=n-1;
+        Wide smooth=1;
         std::vector<unsigned> used;
         for (auto q : small_primes) {
             if (remaining % q) continue;
             used.push_back(q);
-            do remaining/=q; while (remaining%q==0);
+            do {
+                remaining /= q;
+                smooth *= q;
+            } while (remaining % q == 0);
+            if (hybrid && smooth > n / smooth) break;
         }
-        Wide smooth=(n-1)/remaining;
         // Compare smooth^2 with n without overflowing a 128-bit product.
         if (smooth<=n/smooth) return false;
         mpz_sub_ui(minus_one,number,1);
@@ -91,6 +98,113 @@ int main(int argc, char **argv) {
                 mpz_sub_ui(residue,residue,1);
                 mpz_gcd(gcd,residue,number);
                 if (mpz_cmp_ui(gcd,1)!=0) {valid=false; break;}
+            }
+            if (valid) return true;
+        }
+        return false;
+    };
+    const auto set_wide = [](mpz_ptr z, Wide value) {
+        uint64_t words[] = {uint64_t(value >> 64), uint64_t(value)};
+        mpz_import(z, 2, 1, sizeof(uint64_t), 0, 0, words);
+    };
+    const auto get_wide = [](mpz_srcptr z) {
+        uint64_t words[2]{};
+        size_t count = 0;
+        mpz_export(words, &count, -1, sizeof(uint64_t), 0, 0, z);
+        return (Wide(words[1]) << 64) | words[0];
+    };
+    struct Big {
+        mpz_t v;
+        Big() { mpz_init(v); }
+        ~Big() { mpz_clear(v); }
+        Big(const Big&) = delete;
+        Big& operator=(const Big&) = delete;
+    };
+    // A bounded split search. Its result is used only after exact divisibility checks.
+    const auto split_composite = [&](Wide n) -> Wide {
+        Big m, x, y, d, product, diff;
+        set_wide(m.v, n);
+        for (unsigned c : {1, 3, 5}) {
+            mpz_set_ui(x.v, 2);
+            mpz_set(y.v, x.v);
+            const auto advance = [&](mpz_ptr z) {
+                mpz_mul(z, z, z);
+                mpz_add_ui(z, z, c);
+                mpz_mod(z, z, m.v);
+            };
+            for (unsigned batch=0; batch<1024; ++batch) {
+                mpz_set_ui(product.v, 1);
+                for (unsigned j=0; j<32; ++j) {
+                    advance(x.v);
+                    advance(y.v);
+                    advance(y.v);
+                    mpz_sub(diff.v, x.v, y.v);
+                    mpz_mul(product.v, product.v, diff.v);
+                    mpz_mod(product.v, product.v, m.v);
+                }
+                mpz_gcd(d.v, product.v, m.v);
+                if (mpz_cmp(d.v, m.v) == 0) break;
+                if (mpz_cmp_ui(d.v, 1) != 0) return get_wide(d.v);
+            }
+        }
+        return 0;
+    };
+    // The probable-prime check only rejects candidates. Acceptance always uses Pocklington.
+    const auto prove_prime = [&](auto&& recurse, Wide n, int depth) -> bool {
+        if (n <= factor_limit)
+            return std::binary_search(small_primes.begin(), small_primes.end(), unsigned(n));
+        if (depth == 0) return false;
+        Big candidate, predecessor, base_n, e, r, divisor, g;
+        set_wide(candidate.v, n);
+        if (!mpz_probab_prime_p(candidate.v, 12)) return false;
+        Wide remainder = n - 1;
+        Wide known = 1;
+        std::vector<Wide> factors;
+        const auto add_known = [&](Wide q) {
+            if (std::find(factors.begin(), factors.end(), q) == factors.end())
+                factors.push_back(q);
+            do {
+                remainder /= q;
+                known *= q;
+            } while (remainder % q == 0);
+        };
+        for (auto q : small_primes) {
+            if (remainder % q == 0) add_known(q);
+            if (known > n / known) break;
+        }
+        const auto cover = [&](auto&& split, Wide m, int fuel) -> void {
+            if (m == 1 || known > n / known || fuel == 0) return;
+            if (recurse(recurse, m, depth-1)) {
+                if (remainder % m == 0) add_known(m);
+                return;
+            }
+            Big probable;
+            set_wide(probable.v, m);
+            if (mpz_probab_prime_p(probable.v, 12)) return;
+            Wide d = split_composite(m);
+            if (d > 1 && d < m && m % d == 0) {
+                split(split, d, fuel-1);
+                split(split, m/d, fuel-1);
+            }
+        };
+        cover(cover, remainder, 8);
+        if (known <= n / known) return false;
+        mpz_sub_ui(predecessor.v, candidate.v, 1);
+        for (unsigned a = 2; a <= 100; ++a) {
+            mpz_set_ui(base_n.v, a);
+            mpz_powm(r.v, base_n.v, predecessor.v, candidate.v);
+            if (mpz_cmp_ui(r.v, 1) != 0) return false;
+            bool valid = true;
+            for (auto q : factors) {
+                set_wide(divisor.v, q);
+                mpz_divexact(e.v, predecessor.v, divisor.v);
+                mpz_powm(r.v, base_n.v, e.v, candidate.v);
+                mpz_sub_ui(r.v, r.v, 1);
+                mpz_gcd(g.v, r.v, candidate.v);
+                if (mpz_cmp_ui(g.v, 1) != 0) {
+                    valid = false;
+                    break;
+                }
             }
             if (valid) return true;
         }
@@ -153,7 +267,8 @@ int main(int argc, char **argv) {
                         first=value;
                         return false;
                     }
-                    if (partial_certificate(value)) {
+                    if (partial_certificate(value) ||
+                        (hybrid && classes <= 4 && prove_prime(prove_prime, value, 18))) {
                         ++proof_count;
                         ++prime_count;
                     } else if (prime_count < 2 && is_prime()) {

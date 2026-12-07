@@ -162,7 +162,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 **[A376118 R3.H2](problems/a376118/README.md)**. Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Formalize the canonical digit-pattern screen and look for a compact checker certificate for the upper bound. The exact numerical count and the landed lower bound agree.
 
-- Offline action: The checked prefix covers terms below ten billion. Use the partial-factor method for patterns with many possible witnesses, and test a different certification strategy on the three- and four-class patterns that the sampled small-factor search missed.
+- Offline action: The recursive certificate search covered every multi-prime pattern in the larger sample. Measure the actual kernel verification cost of a generated chunk and check whether it can fit the 30-minute and source limits for all patterns. The C++ search times alone do not establish that it fits.
 - Offline inputs: `problems/a376118/PatternWeights.lean`, `problems/a376118/README.md`, `problems/a376118/scan_patterns.cpp`, `problems/a376118/generate_prefix_certificate.py`
 - Offline tools: `lean`
 - The exact PR search and receipt lookup were clear at 22:15 UTC. The 22:30 UTC exact path recheck found reduction blob `87c5d185a3c5` on main and no proof at the target. Refresh competition and upstream evidence before filing a complete proof.
