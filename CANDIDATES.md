@@ -194,6 +194,12 @@ Let `p` be the smallest prime factor of a composite `n`. The `n/p` multiples of 
 
 An exact totient sieve through one million found that for every composite `n`, the ratio `(n − r)/(n − φ(n))` for the preceding prime `r` was at most `8/11`, attained at `n=121,r=113,φ(n)=110`. This directly excludes any composite record in the tested range. The large balanced semiprime range remains open. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-417511) · [Short-interval theorem](https://doi.org/10.1112/S0024611501012692)
 
+## Largest-proper-divisor iteration screen
+
+The MO 113959 statement matched blob `656ad1d32378b778b259924f5c30255c27d60bea` in pinned upstream `285e7c93eab5aa149971ea6954ed012d9f9c56dc`. The root proof was absent there and had no pending exact site receipt. Leave the existing reductions with their contributors.
+
+An infinite orbit would have least prime factor at least 7 infinitely often. On a run with constant least prime factor `p`, the identity `p(f(n)−p)=(p+1)(n−p)` lowers the valuation of `n−p` by one at every step. Since a composite has `n>p`, no such run can be infinite. Once odd, the orbit stays odd. An even composite cannot move directly to a multiple of 3, since `f(2m)=3m−1`. A least-factor-5 term cannot move either to an even integer or to a multiple of 3, since `f(5m)=6m−1`. If an orbit eventually used only 2, 3 and 5, it would therefore have to settle into one constant run. This excludes that tail but leaves itineraries with larger, changing least factors. [Desk](https://lefttosolve.com/api/desk/board?problem=mo-113959) · [Source](https://mathoverflow.net/questions/113959/a-function-whose-fixed-points-are-the-primes)
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
