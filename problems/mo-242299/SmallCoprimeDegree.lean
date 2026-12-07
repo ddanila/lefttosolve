@@ -8484,4 +8484,228 @@ theorem coprime_prime_power_total_comparison_two_of_one_dimensional_blocks_odd
     split_prime_power_total_comparison_two_of_invariant_odd P.isPGroup' hc Y ρ L hLg hy hd hm hq₂
   exact ⟨D, inferInstance, hcard.trans hidx, (Finite.card_le_of_embedding e).trans hcount⟩
 
+/-- If a projection acts irreducibly on the coefficient quotient, its kernel
+intersection is either the bottom intersection or the full coefficient space. -/
+theorem split_projection_fiber_bound_of_irreducible_quotient {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (J : Subgroup G)
+    (hJ : ∀ U : Submodule (ZMod p) (V ⧸ L),
+      (∀ j ∈ J, ∀ v ∈ U, quotientModuleAction ρ L hL j v ∈ U) → U = ⊥ ∨ U = ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (linear_fixed_submodule Y (quotientModuleAction ρ L hL)) + 1 := by
+  classical
+  let F := ZMod p
+  let T := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+  let : Fintype T := Fintype.ofFinite _
+  let M := Nat.card (linear_fixed_submodule Y (quotientModuleAction ρ L hL))
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L (fun g _ => hL g) hi J]
+  change (∑ z : T, splitCoordinateMultiplicity Y ρ L z.val) ≤ M + 1
+  have hd (z : T) : z.val.val.2 = L ∨ z.val.val.2 = ⊤ := by
+    let D := z.val.val.2
+    have hcD : (D.map L.mkQ).comap L.mkQ = D := by
+      rw [Submodule.comap_map_eq, Submodule.ker_mkQ, sup_eq_left.mpr z.val.property.2.1]
+    have hst (j : G) (hj : j ∈ J) (v : V ⧸ L) (hv : v ∈ D.map L.mkQ) :
+        quotientModuleAction ρ L hL j v ∈ D.map L.mkQ := by
+      obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hv
+      rw [quotientModuleAction_mkQ]
+      exact Submodule.mem_map.mpr ⟨ρ j x, z.val.property.2.2 j (z.property.symm ▸ hj) x hx, rfl⟩
+    rcases hJ (D.map L.mkQ) hst with h | h
+    · left
+      rwa [h, Submodule.comap_bot, Submodule.ker_mkQ, eq_comm] at hcD
+    · right
+      rwa [h, Submodule.comap_top, eq_comm] at hcD
+  let b (z : T) : Bool := decide (z.val.val.2 = L)
+  have hb : Function.Injective b := by
+    intro x y he
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Prod.ext (x.property.trans y.property.symm)
+    have hxy : x.val.val.2 = L ↔ y.val.val.2 = L :=
+      decide_eq_decide.mp he
+    by_cases hx : x.val.val.2 = L
+    · exact hx.trans (hxy.mp hx).symm
+    · exact ((hd x).resolve_left hx).trans ((hd y).resolve_left (fun hy => hx (hxy.mpr hy))).symm
+  let w (a : Bool) : ℕ := if a then M else 1
+  have hw (z : T) : splitCoordinateMultiplicity Y ρ L z.val ≤ w (b z) := by
+    by_cases h : z.val.val.2 = L
+    · simpa only [w, b, h, decide_true, if_pos rfl] using
+        splitCoordinateMultiplicity_le_card_bottom_fixed_of_invariant Y ρ L hL z.val h
+    · have htop := (hd z).resolve_left h
+      have hact : quotientModuleAction (ρ.comp z.val.val.1.subtype) z.val.val.2
+          (fun g => z.val.property.2.2 g.val g.property) = 1 := by
+        have : Subsingleton (V ⧸ z.val.val.2) :=
+          htop.symm ▸ (inferInstance : Subsingleton (V ⧸ (⊤ : Submodule F V)))
+        ext g v
+        exact Subsingleton.elim _ _
+      simpa only [w, b, h, decide_false, Bool.false_eq_true, if_false] using
+        (splitCoordinateMultiplicity_eq_one_of_quotient_action_eq_one Y ρ L z.val hact).le
+  calc
+    _ ≤ ∑ z : T, w (b z) := Finset.sum_le_sum (fun z _ => hw z)
+    _ = ∑ z ∈ Finset.univ.image b, w z := by rw [Finset.sum_image hb.injOn]
+    _ ≤ ∑ z : Bool, w z := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = _ := by simp [w]
+
+/-- A nontrivial projected bottom action on a plane fixes at most one
+dimension. Irreducible projections therefore fit the central weight. -/
+theorem split_projection_fiber_bound_of_irreducible_plane_active_bottom {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 2)
+    (hY : (quotientModuleAction ρ L hL).comp Y.subtype ≠ 1) (J : Subgroup G)
+    (hJ : ∀ U : Submodule (ZMod p) (V ⧸ L),
+      (∀ j ∈ J, ∀ v ∈ U, quotientModuleAction ρ L hL j v ∈ U) → U = ⊥ ∨ U = ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) (V ⧸ L)) := by
+  let F := ZMod p
+  let Q := V ⧸ L
+  let A := linear_fixed_submodule Y (quotientModuleAction ρ L hL)
+  let : Finite Q := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Fintype A := Fintype.ofFinite _
+  have hA : A ≠ ⊤ := by
+    intro ht
+    apply hY
+    ext g v
+    exact (show v ∈ A from ht.symm ▸ Submodule.mem_top) g.val g.property
+  have hr : Module.finrank F A < Module.finrank F (⊤ : Submodule F Q) :=
+    Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne le_top hA)
+  rw [finrank_top, hd] at hr
+  have hcard : Nat.card A ≤ p := by
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+    exact (Nat.pow_le_pow_right (Fact.out : p.Prime).pos (show Module.finrank F A ≤ 1 by omega)).trans_eq (pow_one p)
+  exact (split_projection_fiber_bound_of_irreducible_quotient hc Y ρ L hL hi J hJ).trans
+    ((Nat.add_le_add_right hcard 1).trans ((by omega : p + 1 ≤ p + 3).trans
+      (prime_add_three_le_card_submodules_finrank_two hd)))
+
+/-- In an irreducible coefficient action, an invariant bottom-fixed
+space is either the whole space or zero. The active case is central. -/
+theorem split_prime_power_total_comparison_of_irreducible_and_invariant_bottom_fixed {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hY : (quotientModuleAction ρ L hL).comp Y.subtype ≠ 1)
+    (hirr : ∀ U : Submodule (ZMod p) (V ⧸ L),
+      (∀ g, ∀ v ∈ U, quotientModuleAction ρ L hL g v ∈ U) → U = ⊥ ∨ U = ⊤)
+    (hfix : ∀ g, ∀ v ∈ linear_fixed_submodule Y (quotientModuleAction ρ L hL),
+      quotientModuleAction ρ L hL g v ∈ linear_fixed_submodule Y (quotientModuleAction ρ L hL)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    let D := Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod q)
+    Nat.card D = B.index ∧ Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  apply split_prime_power_total_comparison_of_invariant_fixed_eq_bot hG hc Y ρ L hL hi
+  refine (hirr _ hfix).resolve_right (fun ht => hY ?_)
+  ext g v
+  exact (show v ∈ linear_fixed_submodule Y (quotientModuleAction ρ L hL) from
+    ht.symm ▸ Submodule.mem_top) g.val g.property
+
+set_option maxHeartbeats 1300000 in
+/-- An irreducible plane with cyclic quotient-action image admits the exact
+index comparison. An active bottom has zero fixed space. A trivial bottom
+allows the cyclic image to detect precisely the active projections. -/
+theorem split_prime_power_total_comparison_two_of_irreducible_cyclic_image {G V : Type u}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 2) (hm : orderOf (p : ZMod q) = 1)
+    (hirr : ∀ U : Submodule (ZMod p) (V ⧸ L),
+      (∀ g, ∀ v ∈ U, quotientModuleAction ρ L hL g v ∈ U) → U = ⊥ ∨ U = ⊤)
+    [IsCyclic (quotientModuleAction ρ L hL).range] :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  classical
+  let F := ZMod p
+  let Q := V ⧸ L
+  let β := quotientModuleAction ρ L hL
+  let χ := β.rangeRestrict
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+  let C := Nat.card (Submodule F Q)
+  let R := p ^ 2 + 1 + (p + 1) * p
+  let D := Multiplicative Q × Multiplicative (Fin a → ZMod q)
+  let : Finite Q := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Finite β.range := Finite.of_surjective χ β.rangeRestrict_surjective
+  by_cases hY : β.comp Y.subtype = 1
+  swap
+  · let : CommGroup β.range := IsCyclic.commGroup
+    have hfix (g : G) (v : Q) (hv : v ∈ linear_fixed_submodule Y β) :
+        β g v ∈ linear_fixed_submodule Y β := by
+      intro y hy
+      have hh : β y * β g = β g * β y :=
+        congrArg Subtype.val (mul_comm (χ y) (χ g))
+      change (β y * β g) v = β g v
+      rw [hh]
+      change β g (β y v) = β g v
+      rw [hv y hy]
+    exact ⟨D, inferInstance, split_prime_power_total_comparison_of_irreducible_and_invariant_bottom_fixed
+      hG hc Y ρ L hL hi hY hirr hfix⟩
+  have hker (J : Subgroup G) : J ≤ χ.ker ↔ β.comp J.subtype = 1 := by
+    constructor
+    · intro h
+      apply MonoidHom.ext
+      intro g
+      exact congrArg Subtype.val (MonoidHom.mem_ker.mp (h g.property))
+    · intro h g hg
+      exact MonoidHom.mem_ker.mpr (Subtype.ext (DFunLike.congr_fun h (⟨g, hg⟩ : J)))
+  have hb (J : Subgroup G) :
+      Nat.card {U : {U : Subgroup E // B ≤ U} // U.val.map SemidirectProduct.rightHom = J} ≤
+        (if ¬ J ≤ χ.ker then max C R else C) := by
+    by_cases hJ : J ≤ χ.ker
+    · rw [if_neg (not_not.mpr hJ)]
+      let : Fintype {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J} := Fintype.ofFinite _
+      rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L (fun g _ => hL g) hi J]
+      exact split_inactive_projection_coordinate_sum_le Y ρ L J
+        ((saturatedProjectionAction_eq_one_iff_of_invariant ρ L hL J).mpr ((hker J).mp hJ))
+    · rw [if_pos hJ]
+      have h := split_projection_fiber_bound_of_one_dimensional_blocks_in_two
+        hG hc Y ρ L (fun g _ => hL g) hi hd hm J
+      dsimp only at h
+      rwa [if_pos (show J ≤ linearSubspaceStabilizer ρ L from fun g _ => ⟨hL g, hL g⁻¹⟩)] at h
+  have hcentral (h : ∀ J : Subgroup G, (if ¬ J ≤ χ.ker then max C R else C) ≤ C) :
+      Nat.card D = B.index ∧ Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) :=
+    split_prime_power_total_comparison_of_projection_bounds Y ρ L (fun g _ => hL g) hi
+      (fun J => (hb J).trans (h J))
+  by_cases hsize : C ≤ R
+  swap
+  · exact ⟨D, inferInstance, hcentral (fun J => by rw [max_eq_left (le_of_not_ge hsize)]; split <;> rfl)⟩
+  by_cases hβ : β = 1
+  · have hh (J : Subgroup G) : J ≤ χ.ker := (hker J).mpr (by simp [hβ])
+    exact ⟨D, inferInstance, hcentral (fun J => by rw [if_neg (not_not.mpr (hh J))])⟩
+  let : Nontrivial β.range := by
+    by_contra! h
+    apply hβ
+    apply MonoidHom.ext
+    intro g
+    exact congrArg Subtype.val (Subsingleton.elim (χ g) 1)
+  have hdiv : q ∣ Nat.card (ZMod p) - 1 := by
+    rw [Nat.card_eq_fintype_card, ZMod.card]
+    simpa only [pow_one] using (prime_dvd_pow_sub_one_iff_order_dvd (p := p) (q := q) (i := 1)).mpr
+      (hm ▸ dvd_rfl)
+  obtain ⟨ψ, hψ⟩ := exists_injective_prime_character_into_field_units hdiv
+  let e : Q ≃ₗ[F] (F × F) := LinearEquiv.ofFinrankEq _ _
+    (by rw [hd, Module.finrank_prod, Module.finrank_self])
+  have hs := split_interval_card_le_of_marked_projection_bounds Y ρ L (fun g _ => hL g)
+    (fun J => ¬ J ≤ χ.ker) C (R - C)
+    (fun J => (hb J).trans_eq (by rw [max_eq_right hsize]; split <;> omega))
+  refine split_prime_power_total_comparison_of_scalar_plane_and_marked_character hG hc Y ρ L
+    (fun g _ => hL g) hi e (Module.finrank_self F) ψ hψ χ β.rangeRestrict_surjective ((hker Y).mpr hY) ?_ ?_
+  · simpa only [Nat.mul_one, pow_one] using hsize
+  · simpa only [Nat.mul_one, pow_one] using hs
+
 end LeftToSolve.MO242299
