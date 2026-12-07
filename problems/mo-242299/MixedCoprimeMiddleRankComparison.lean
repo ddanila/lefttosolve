@@ -510,6 +510,70 @@ noncomputable def saturatedMovingPlaneCount {G V : Type*} [Group G] [Finite G]
     D ≤ W ∧ Module.finrank (ZMod p) D = 2 ∧ ∀ g, ∀ v ∈ D, τ g v ∈ D}
 
 set_option maxHeartbeats 1500000 in
+private theorem split_coprime_projection_fiber_le_middle_weight
+    {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G) (hu : (Nat.card J).Coprime (p - 1))
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
+    (hrank :
+      let n := Module.finrank (ZMod p)
+        (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker
+      4 ≤ n ∧ n ≤ 6)
+    (c : ℕ) (hcap :
+      Module.finrank (ZMod p)
+        (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker = 4 →
+        saturatedMovingPlaneCount ρ L J ≤ c) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    let τ := saturatedProjectionAction ρ L J
+    let A := linear_fixed_submodule ⊤ τ
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      Nat.card (Submodule (ZMod p) A) * middleRankWeight p
+        (Module.finrank (ZMod p) (subgroup_average (⊤ : Subgroup J) τ).ker) c := by
+  classical
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let A := linear_fixed_submodule ⊤ τ
+  let I := {D : Submodule F (V ⧸ M) // D ≤ W ∧ ∀ g, ∀ v ∈ D, τ g v ∈ D}
+  let Z := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  let : Fintype Z := Fintype.ofFinite _
+  let : Fintype I := Fintype.ofFinite _
+  let n := Module.finrank F W
+  change 4 ≤ n ∧ n ≤ 6 at hrank
+  have hcJ := hc.coprime_dvd_right
+    ((Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd)
+  have hzero (z : Z) (hz : z.val.val.2.map M.mkQ ⊓ W = ⊥) :
+      splitCoordinateMultiplicity Y ρ L z.val ≤ p ^ n := by
+    rcases z with ⟨⟨⟨J', D⟩, hD⟩, hj⟩
+    change J' = J at hj
+    subst J'
+    have h := splitCoordinateMultiplicity_le_saturated_moving_codim_power_of_coprime_order
+      hc Y ρ L (⟨(J, D), hD⟩ : SplitIntervalCoordinates Y ρ L)
+    change _ ≤ p ^ (n - Module.finrank F (D.map M.mkQ ⊓ W : Submodule F (V ⧸ M))) at h
+    change D.map M.mkQ ⊓ W = ⊥ at hz
+    rwa [hz, finrank_bot, Nat.sub_zero] at h
+  have hs := split_projection_coordinate_sum_le_of_coprime_moving_weights hc Y ρ L J
+    n rfl (p ^ n) hzero
+  have he (D : I) : (if D.val = ⊥ then p ^ n else p ^ (n - Module.finrank F D.val)) =
+      p ^ (n - Module.finrank F D.val) := by
+    by_cases h : D.val = ⊥
+    · rw [if_pos h, show Module.finrank F D.val = 0 from Submodule.finrank_eq_zero.mpr h, Nat.sub_zero]
+    · rw [if_neg h]
+  change _ ≤ Nat.card (Submodule F A) * (∑ D : I,
+    if D.val = ⊥ then p ^ n else p ^ (n - Module.finrank F D.val)) at hs
+  rw [Finset.sum_congr rfl (fun D _ => he D)] at hs
+  dsimp only
+  rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
+    (coprime_relative_index_cast_ne_zero hc Y) J]
+  exact hs.trans (Nat.mul_le_mul_left _
+    (sum_middle_moving_weights_le hcJ hu τ hrank.1 hrank.2 rfl hcap))
+
+set_option maxHeartbeats 1500000 in
 /-- Saturated moving spaces of ranks four through six fit in the central coefficient model. -/
 theorem split_coprime_projection_fiber_le_of_middle_moving_rank
     {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
@@ -534,40 +598,13 @@ theorem split_coprime_projection_fiber_le_of_middle_moving_rank
   let τ := saturatedProjectionAction ρ L J
   let W := (subgroup_average (⊤ : Subgroup J) τ).ker
   let A := linear_fixed_submodule ⊤ τ
-  let I := {D : Submodule F (V ⧸ M) // D ≤ W ∧ ∀ g, ∀ v ∈ D, τ g v ∈ D}
-  let Z := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
   let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
   let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
-  let : Fintype Z := Fintype.ofFinite _
-  let : Fintype I := Fintype.ofFinite _
   let n := Module.finrank F W
   change 4 ≤ n ∧ n ≤ 6 at hrank
   have hcJ := hc.coprime_dvd_right
     ((Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd)
   have hr := top_card_cast_ne_zero_of_coprime hcJ
-  have hzero (z : Z) (hz : z.val.val.2.map M.mkQ ⊓ W = ⊥) :
-      splitCoordinateMultiplicity Y ρ L z.val ≤ p ^ n := by
-    rcases z with ⟨⟨⟨J', D⟩, hD⟩, hj⟩
-    change J' = J at hj
-    subst J'
-    have h := splitCoordinateMultiplicity_le_saturated_moving_codim_power_of_coprime_order
-      hc Y ρ L (⟨(J, D), hD⟩ : SplitIntervalCoordinates Y ρ L)
-    change _ ≤ p ^ (n - Module.finrank F (D.map M.mkQ ⊓ W : Submodule F (V ⧸ M))) at h
-    change D.map M.mkQ ⊓ W = ⊥ at hz
-    rwa [hz, finrank_bot, Nat.sub_zero] at h
-  have hs := split_projection_coordinate_sum_le_of_coprime_moving_weights hc Y ρ L J
-    n rfl (p ^ n) hzero
-  have he (D : I) : (if D.val = ⊥ then p ^ n else p ^ (n - Module.finrank F D.val)) =
-      p ^ (n - Module.finrank F D.val) := by
-    by_cases h : D.val = ⊥
-    · rw [if_pos h, show Module.finrank F D.val = 0 from Submodule.finrank_eq_zero.mpr h, Nat.sub_zero]
-    · rw [if_neg h]
-  change _ ≤ Nat.card (Submodule F A) * (∑ D : I,
-    if D.val = ⊥ then p ^ n else p ^ (n - Module.finrank F D.val)) at hs
-  rw [Finset.sum_congr rfl (fun D _ => he D)] at hs
-  dsimp only
-  rw [split_projection_fiber_card_eq_coordinate_sum_of_indices Y ρ L hL
-    (coprime_relative_index_cast_ne_zero hc Y) J]
   have hdim : Module.finrank F A + n ≤ Module.finrank F (V ⧸ L) := by
     change Module.finrank F A + Module.finrank F W ≤ _
     rw [Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)]
@@ -581,8 +618,7 @@ theorem split_coprime_projection_fiber_le_of_middle_moving_rank
       norm_num at hh
       simpa [c, hdim', saturatedMovingPlaneCount, h] using
         rank_two_count_le (Fact.out : p.Prime).two_le (Or.inl h) hh
-  refine hs.trans ((Nat.mul_le_mul_left _
-    (sum_middle_moving_weights_le hcJ hu τ hrank.1 hrank.2 rfl hcap)).trans ?_)
+  refine (split_coprime_projection_fiber_le_middle_weight hc Y J hu ρ L hL hrank c hcap).trans ?_
   change Nat.card (Submodule F A) * middleRankWeight p n c ≤ _
   by_cases hdim' : Module.finrank F (V ⧸ L) = 4
   · have hn4 : n = 4 := by omega
@@ -595,6 +631,59 @@ theorem split_coprime_projection_fiber_le_of_middle_moving_rank
       change 4 ≤ Module.finrank F (V ⧸ L) at hd
       omega
     simpa [c, hdim'] using card_fixed_submodules_mul_middleRankWeight_le hrank.1 hrank.2 hd₅ hdim
+
+/-- A rank-four moving projection has the weighted two-plane bound,
+even when the invariant planes are equivariantly isomorphic. -/
+theorem split_coprime_projection_fiber_le_of_full_moving_rank_four
+    {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime (Nat.card G)) (Y J : Subgroup G) (hu : (Nat.card J).Coprime (p - 1))
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g ∈ Y, ∀ v ∈ L, ρ g v ∈ L) [Fintype (⊤ : Subgroup J)]
+    (hd : Module.finrank (ZMod p) (V ⧸ L) = 4)
+    (hn : Module.finrank (ZMod p)
+      (subgroup_average (⊤ : Subgroup J) (saturatedProjectionAction ρ L J)).ker = 4) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L hL
+    Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤
+      p ^ 4 + 1 + (p ^ 2 + 1) * p ^ 2 := by
+  let F := ZMod p
+  let M := invariantSpan (ρ.comp J.subtype) L
+  let τ := saturatedProjectionAction ρ L J
+  let W := (subgroup_average (⊤ : Subgroup J) τ).ker
+  let A := linear_fixed_submodule ⊤ τ
+  let : Finite (V ⧸ M) := Finite.of_surjective M.mkQ M.mkQ_surjective
+  let : Finite (V ⧸ L) := Finite.of_surjective L.mkQ L.mkQ_surjective
+  change Module.finrank F W = 4 at hn
+  have hcJ := hc.coprime_dvd_right
+    ((Subgroup.card_dvd_of_le (show J ≤ ⊤ from le_top)).trans (Subgroup.card_top (G := G)).dvd)
+  have hr := top_card_cast_ne_zero_of_coprime hcJ
+  have hdim : Module.finrank F A + Module.finrank F W ≤ Module.finrank F (V ⧸ L) := by
+    rw [Submodule.finrank_add_eq_of_isCompl (isCompl_fixed_averaging_kernel ⊤ τ hr)]
+    exact LinearMap.finrank_le_finrank_of_surjective (f := L.mapQ M LinearMap.id (le_invariantSpan _ _))
+      (fun x => by obtain ⟨v, rfl⟩ := M.mkQ_surjective x; exact ⟨L.mkQ v, rfl⟩)
+  have hA : Module.finrank F A = 0 := by
+    change Module.finrank F (V ⧸ L) = 4 at hd
+    omega
+  have hcard : Nat.card (Submodule F A) ≤ 1 := by
+    have he (U : Submodule F A) : U = ⊥ := Submodule.finrank_eq_zero.mp
+      (Nat.eq_zero_of_le_zero ((Submodule.finrank_le U).trans_eq hA))
+    simpa using Nat.card_le_card_of_injective (fun _ : Submodule F A => ()) (fun U T _ =>
+      (he U).trans (he T).symm)
+  have hcap : saturatedMovingPlaneCount ρ L J ≤ p ^ 2 + 1 := by
+    have hh := card_invariant_moving_rank_tuple_bound hcJ hu τ (j := 2) hn
+    norm_num at hh
+    simpa [saturatedMovingPlaneCount] using
+      rank_two_count_le (Fact.out : p.Prime).two_le (Or.inl rfl) hh
+  refine (split_coprime_projection_fiber_le_middle_weight hc Y J hu ρ L hL
+    (by change 4 ≤ Module.finrank F W ∧ Module.finrank F W ≤ 6; omega) (p ^ 2 + 1)
+    (fun _ => hcap)).trans ?_
+  change Nat.card (Submodule F A) * middleRankWeight p (Module.finrank F W) (p ^ 2 + 1) ≤ _
+  rw [hn]
+  refine (Nat.mul_le_mul_right _ hcard).trans ?_
+  rw [one_mul]
+  change p ^ 4 + (p ^ 2 + 1) * p ^ 2 + 1 ≤ _
+  omega
 
 /-- The central comparison in relative dimension at least four, provided an odd-characteristic dimension-four fiber has at most two invariant moving planes. -/
 theorem split_coprime_comparison_of_relative_dimension_ge_four
