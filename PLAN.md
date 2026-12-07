@@ -143,10 +143,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening the greedy selection step for A284145 R1.H3.
+Screening the remaining all-pairs incidence case for Erdős 723 item 927736.
 
-- Offline action: For A284145 R1.H3, use the fixed-diagonal blocker bound in CANDIDATES.md. The first-unused-multiple argument bounds the values at unblocked cells by O_p(N log N). Investigate whether a fixed diagonal can have linearly many entries of this size. MO 374016 R1.H2 has earlier exact receipt #57919.
-- Offline inputs: `CANDIDATES.md`, `.oma/wiki-leads/screen-1610/oeis-a284145.lean`
+- Offline action: Use the canonical all-pairs pattern and the checked triangle/K4 exact-cover model. Determine how many inequivalent weight-3 triangle decompositions and compatible six-matchings sets survive, and test whether a small replay certificate can cover all of them. A284145 R1.H3 remains at the complementary lower bound recorded in CANDIDATES.md.
+- Offline inputs: `CANDIDATES.md`, `.oma/erdos723-927736/triangle_cover.py`, `.oma/erdos723-927736/k4-input.json`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
