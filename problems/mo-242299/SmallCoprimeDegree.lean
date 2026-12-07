@@ -12491,4 +12491,332 @@ theorem split_prime_power_total_comparison_three_of_cyclic_plane_trivial_bottom
     exact split_prime_power_total_comparison_three_of_scalar_mark hG hc Y ρ L (fun g _ => hL g) hi
       hd hm χ hχY hcnt
 
+/-- On an irreducible plane with commuting image, a subgroup either still
+acts irreducibly or acts by scalar maps. -/
+theorem irreducible_or_scalar_restriction_of_commuting_plane {G F U : Type*}
+    [Group G] [Field F] [AddCommGroup U] [Module F U] [FiniteDimensional F U]
+    (hd : Module.finrank F U = 2) (σ : G →* U ≃ₗ[F] U)
+    (hcomm : ∀ g h, σ g * σ h = σ h * σ g)
+    (hirr : ∀ D : Submodule F U, (∀ g v, v ∈ D → σ g v ∈ D) → D = ⊥ ∨ D = ⊤)
+    (J : Subgroup G) :
+    (∀ D : Submodule F U, (∀ g ∈ J, ∀ v ∈ D, σ g v ∈ D) → D = ⊥ ∨ D = ⊤) ∨
+      (∀ j ∈ J, ∃ c : F, ∀ v, σ j v = c • v) := by
+  classical
+  by_cases h : ∀ D : Submodule F U, (∀ g ∈ J, ∀ v ∈ D, σ g v ∈ D) → D = ⊥ ∨ D = ⊤
+  · exact Or.inl h
+  · right
+    push Not at h
+    obtain ⟨D, hD, h0, h1⟩ := h
+    have hdim : Module.finrank F D = 1 := by
+      have hpos := Nat.pos_iff_ne_zero.mpr (fun hz => h0 (Submodule.finrank_eq_zero.mp hz))
+      have hlt := Submodule.finrank_lt_finrank_of_lt (lt_top_iff_ne_top.mpr h1)
+      rw [finrank_top, hd] at hlt
+      omega
+    obtain ⟨v, hv, hv₀⟩ := D.ne_bot_iff.mp h0
+    intro j hj
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : D)
+      (by intro he; exact hv₀ (congrArg Subtype.val he))).mp hdim (⟨σ j v, hD j hj v hv⟩ : D)
+    let E := ((σ j).toLinearMap - c • LinearMap.id).ker
+    have hvE : v ∈ E := by
+      change σ j v - c • v = 0
+      exact sub_eq_zero.mpr (congrArg Subtype.val hc).symm
+    have hE (g v) (hv : v ∈ E) : σ g v ∈ E := by
+      change σ j v - c • v = 0 at hv
+      change σ j (σ g v) - c • σ g v = 0
+      have h := DFunLike.congr_fun (hcomm j g) v
+      change σ j (σ g v) = σ g (σ j v) at h
+      rw [h, sub_eq_zero.mp hv, map_smul, sub_self]
+    have hEt : E = ⊤ := (hirr E hE).resolve_left fun he => by
+      rw [he, Submodule.mem_bot] at hvE
+      exact hv₀ hvE
+    refine ⟨c, fun x => ?_⟩
+    have hx : x ∈ E := hEt.symm ▸ Submodule.mem_top
+    change σ j x - c • x = 0 at hx
+    exact sub_eq_zero.mp hx
+
+/-- A subspace stable under distinct scalar maps on two blocks is the
+product of its intersections with the blocks. -/
+theorem submodule_eq_prod_of_invariant_distinct_block_scalars {F U W : Type*}
+    [Field F] [AddCommGroup U] [Module F U] [AddCommGroup W] [Module F W]
+    (D : Submodule F (U × W)) {c d : F} (hcd : c ≠ d)
+    (hD : ∀ v ∈ D, (c • v.1, d • v.2) ∈ D) :
+    D = (D.comap (LinearMap.inl F U W)).prod (D.comap (LinearMap.inr F U W)) := by
+  apply le_antisymm
+  · intro v hv
+    have hsub := D.sub_mem (hD v hv) (D.smul_mem d hv)
+    change (c • v.1 - d • v.1, d • v.2 - d • v.2) ∈ D at hsub
+    rw [← sub_smul, sub_self] at hsub
+    have hx := D.smul_mem (c - d)⁻¹ hsub
+    change ((c - d)⁻¹ • ((c - d) • v.1), (c - d)⁻¹ • (0 : W)) ∈ D at hx
+    rw [smul_smul, inv_mul_cancel₀ (sub_ne_zero.mpr hcd), one_smul, smul_zero] at hx
+    refine ⟨hx, ?_⟩
+    change (0, v.2) ∈ D
+    simpa [Prod.sub_def] using D.sub_mem hv hx
+  · intro v hv
+    have h := D.add_mem (show (v.1, 0) ∈ D from hv.1) (show (0, v.2) ∈ D from hv.2)
+    simpa [Prod.add_def] using h
+
+/-- If the kernel intersection absorbs the entire bottom-fixed quotient
+space, the corresponding multiplicity is one. -/
+theorem splitCoordinateMultiplicity_eq_one_of_bottom_fixed_le_intersection_image {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (z : SplitIntervalCoordinates Y ρ L)
+    (hfix : linear_fixed_submodule Y (quotientModuleAction ρ L hL) ≤ z.val.2.map L.mkQ) :
+    splitCoordinateMultiplicity Y ρ L z = 1 := by
+  let : Fintype Y := Fintype.ofFinite _
+  let : Fintype z.val.1 := Fintype.ofFinite _
+  let R := linear_fixed_submodule Y ρ ⊓ (subgroup_average z.val.1 ρ).ker
+  have hRD : R ≤ z.val.2 := by
+    intro x hx
+    have hh : L.mkQ x ∈ linear_fixed_submodule Y (quotientModuleAction ρ L hL) := by
+      intro g hg
+      rw [quotientModuleAction_mkQ, hx.1 g hg]
+    have h := hfix hh
+    change x ∈ (z.val.2.map L.mkQ).comap L.mkQ at h
+    rwa [Submodule.comap_map_eq, Submodule.ker_mkQ, sup_eq_left.mpr z.property.2.1] at h
+  rw [splitCoordinateMultiplicity_eq_pow Y ρ L z
+    (pgroup_subgroup_card_cast_ne_zero hG hc Y) (pgroup_subgroup_card_cast_ne_zero hG hc z.val.1)]
+  change p ^ (Module.finrank (ZMod p) R - Module.finrank (ZMod p) ↥(z.val.2 ⊓ R)) = 1
+  rw [inf_eq_right.mpr hRD, Nat.sub_self, pow_zero]
+
+/-- A bottom element that acts as a nontrivial scalar on the plane and
+fixes the complementary line forces every projection to fit the central count. -/
+theorem split_prime_power_total_comparison_three_of_bottom_plane_scalar
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = q ^ a)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (y : Y) (c : ZMod p) (hc₁ : c ≠ 1)
+    (he : ∀ v, e (quotientModuleAction ρ L hL y.val v) = (c • (e v).1, (e v).2)) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  classical
+  let F := ZMod p
+  let U := F × F
+  let Q := V ⧸ L
+  let C := Nat.card (Submodule F Q)
+  let A := linear_fixed_submodule Y (quotientModuleAction ρ L hL)
+  let : Finite Q := Finite.of_surjective L.mkQ L.mkQ_surjective
+  have hd : Module.finrank F Q = 3 := by simpa [Module.finrank_prod] using e.finrank_eq
+  have hv (v : Q) (h : v ∈ A) : (e v).1 = 0 := by
+    have hh := congrArg Prod.fst ((he v).symm.trans (congrArg e (h y.val y.property)))
+    change c • (e v).1 = (e v).1 at hh
+    have hz : (c - 1) • (e v).1 = 0 := by rw [sub_smul, one_smul, hh, sub_self]
+    exact (smul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hc₁)
+  let g : A →ₗ[F] F := (LinearMap.snd F U F).comp (e.toLinearMap.comp A.subtype)
+  have hg : Function.Injective g := fun x z h =>
+    Subtype.ext (e.injective (Prod.ext ((hv x x.property).trans (hv z z.property).symm) h))
+  have hr : Module.finrank F A ≤ 1 := by
+    simpa using g.finrank_le_finrank_of_injective hg
+  have hproj (J : Subgroup G) :
+      let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+      let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+      Nat.card {K : {K : Subgroup E // B ≤ K} // K.val.map SemidirectProduct.rightHom = J} ≤ C := by
+    let T := {z : SplitIntervalCoordinates Y ρ L // z.val.1 = J}
+    let : Fintype T := Fintype.ofFinite _
+    let f := e.toLinearMap.comp L.mkQ
+    have hker : f.ker = L := by
+      rw [LinearMap.ker_comp, LinearEquiv.ker, Submodule.comap_bot, Submodule.ker_mkQ]
+    let W (z : T) := z.val.val.2.map f
+    let S (z : T) := (W z).comap (LinearMap.inl F U F)
+    let B (z : T) := (W z).comap (LinearMap.inr F U F)
+    have hW (z : T) : W z = (S z).prod (B z) := by
+      apply submodule_eq_prod_of_invariant_distinct_block_scalars (c := c) (d := 1) _ hc₁
+      intro v h
+      obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp h
+      change (c • (e (L.mkQ x)).1, (1 : F) • (e (L.mkQ x)).2) ∈ W z
+      rw [one_smul, ← he, quotientModuleAction_mkQ]
+      exact Submodule.mem_map.mpr ⟨_, z.val.property.2.2 y.val (z.val.property.1 y.property) x hx, rfl⟩
+    have hB (z : T) : B z = ⊥ ∨ B z = ⊤ := by
+      by_cases h : B z = ⊥
+      · exact Or.inl h
+      · right
+        obtain ⟨b, hb, hb₀⟩ := (B z).ne_bot_iff.mp h
+        apply top_unique
+        intro x _
+        have hh := (B z).smul_mem (x / b) hb
+        simpa only [smul_eq_mul, div_mul_cancel₀ _ hb₀] using hh
+    let b (z : T) : Submodule F U × Bool := (S z, decide (B z = ⊤))
+    have hb : Function.Injective b := by
+      intro x z hh
+      have hS : S x = S z := congrArg Prod.fst hh
+      have hB' : B x = B z := by
+        have htop : B x = ⊤ ↔ B z = ⊤ := decide_eq_decide.mp (congrArg Prod.snd hh)
+        by_cases hx : B x = ⊤
+        · exact hx.trans (htop.mp hx).symm
+        · exact ((hB x).resolve_right hx).trans ((hB z).resolve_right (hx ∘ htop.mpr)).symm
+      have hW' : W x = W z := by rw [hW x, hW z, hS, hB']
+      have hcomap (x : T) : (W x).comap f = x.val.val.2 := by
+        rw [Submodule.comap_map_eq, hker, sup_eq_left.mpr x.val.property.2.1]
+      apply Subtype.ext
+      apply Subtype.ext
+      apply Prod.ext (x.property.trans z.property.symm)
+      rw [← hcomap x, ← hcomap z, hW']
+    let w (z : Submodule F U × Bool) : ℕ := if z.2 then 1 else p
+    have hw (z : T) : splitCoordinateMultiplicity Y ρ L z.val ≤ w (b z) := by
+      by_cases ht : B z = ⊤
+      · have hab : A ≤ z.val.val.2.map L.mkQ := by
+          intro v hvA
+          have hmem : e v ∈ W z := by
+            rw [hW z, ht]
+            exact ⟨hv v hvA ▸ (S z).zero_mem, Submodule.mem_top⟩
+          obtain ⟨x, hx, heq⟩ := Submodule.mem_map.mp hmem
+          exact Submodule.mem_map.mpr ⟨x, hx, e.injective heq⟩
+        simpa only [w, b, ht, decide_true, if_true] using
+          (splitCoordinateMultiplicity_eq_one_of_bottom_fixed_le_intersection_image hG hc Y ρ L hL z.val hab).le
+      · simpa only [w, b, ht, decide_false, Bool.false_eq_true, if_false, pow_one] using
+          (splitCoordinateMultiplicity_le_pow_bottom_fixed_finrank hG hc Y ρ L hL z.val).trans
+            (Nat.pow_le_pow_right (Fact.out : p.Prime).pos hr)
+    let : Fintype (Submodule F U) := Fintype.ofFinite _
+    dsimp only
+    rw [split_projection_fiber_card_eq_coordinate_sum hc Y ρ L (fun g _ => hL g) hi J]
+    change (∑ z : T, splitCoordinateMultiplicity Y ρ L z.val) ≤ C
+    calc
+      _ ≤ ∑ z : T, w (b z) := Finset.sum_le_sum (fun z _ => hw z)
+      _ = ∑ z ∈ Finset.univ.image b, w z := by rw [Finset.sum_image hb.injOn]
+      _ ≤ ∑ z : Submodule F U × Bool, w z := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+      _ = Nat.card (Submodule F U) * (p + 1) := by
+        rw [← Finset.univ_product_univ, Finset.sum_product]
+        simp [w, Nat.card_eq_fintype_card, add_comm]
+      _ ≤ (p + 3) * (p + 1) := Nat.mul_le_mul_right _
+        (card_submodule_le_prime_add_three_of_finrank_le_two (by change Module.finrank F U ≤ 2; simp [U, Module.finrank_prod]))
+      _ ≤ C := by
+        refine le_trans ?_ (twice_projective_plane_add_two_le_card_submodules_finrank_three hd)
+        nlinarith [sq_nonneg ((p : ℤ) - 1)]
+  refine ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
+    split_prime_power_total_comparison_of_count_bound Y ρ L (fun g _ => hL g) hi ?_⟩
+  let I := {J : Subgroup G // Y ≤ J}
+  let : Fintype I := Fintype.ofFinite _
+  exact (split_interval_card_le_sum_of_projection_weights Y ρ L (fun g _ => hL g)
+    (fun _ : I => C) (fun J => hproj J.val)).trans_eq (by simp [C, Q, F, Nat.card_eq_fintype_card])
+
+/-- A nontrivial restriction of a commuting irreducible binary action
+contains a nontrivial scalar involution. -/
+theorem exists_nontrivial_scalar_of_active_binary_commuting_irreducible {G F U : Type*}
+    [Group G] [Field F] [AddCommGroup U] [Module F U]
+    (hG : IsPGroup 2 G) (σ : G →* U ≃ₗ[F] U)
+    (hcomm : ∀ g h, σ g * σ h = σ h * σ g)
+    (hirr : ∀ D : Submodule F U, (∀ g v, v ∈ D → σ g v ∈ D) → D = ⊥ ∨ D = ⊤)
+    (Y : Subgroup G) (hY : σ.comp Y.subtype ≠ 1) :
+    ∃ (y : Y) (c : F), c ≠ 1 ∧ ∀ v, σ y.val v = c • v := by
+  classical
+  let ρ := σ.comp Y.subtype
+  have hρ : ∃ y : Y, ρ y ≠ 1 := by
+    by_contra hn
+    push Not at hn
+    exact hY (MonoidHom.ext hn)
+  obtain ⟨y, hy⟩ := hρ
+  let H := ρ.range
+  have hH := (hG.to_subgroup Y).of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  let z : H := ρ.rangeRestrict y
+  have hz : z ≠ 1 := fun h => hy (congrArg Subtype.val h)
+  obtain ⟨k, hk⟩ := hH.exists_orderOf_eq_pow z
+  cases k with
+  | zero => exact (hz (orderOf_eq_one_iff.mp hk)).elim
+  | succ k =>
+    let t := z ^ (2 ^ k)
+    have hts : t ^ 2 = 1 := by
+      rw [show t = z ^ (2 ^ k) from rfl, ← pow_mul, ← pow_succ, ← hk]
+      exact pow_orderOf_eq_one _
+    have ht : t ≠ 1 := by
+      intro hh
+      have hh' : orderOf z ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr hh
+      have hle := Nat.le_of_dvd (by positivity) hh'
+      rw [hk, pow_succ] at hle
+      have hp : 0 < (2 : ℕ) ^ k := by positivity
+      omega
+    obtain ⟨y', hy'⟩ := ρ.rangeRestrict_surjective t
+    have hs : σ y'.val * σ y'.val = 1 := by
+      have h := congrArg Subtype.val hts
+      rw [← hy', pow_two] at h
+      exact h
+    have hne : σ y'.val ≠ 1 := by
+      intro h
+      exact ht (hy'.symm.trans (Subtype.ext h))
+    have hx : ∃ v, σ y'.val v ≠ v := by
+      by_contra hn
+      push Not at hn
+      exact hne (LinearEquiv.ext hn)
+    obtain ⟨v, hv⟩ := hx
+    let D := ((σ y'.val).toLinearMap + LinearMap.id).ker
+    have hD (g x) (hx : x ∈ D) : σ g x ∈ D := by
+      change σ y'.val x + x = 0 at hx
+      change σ y'.val (σ g x) + σ g x = 0
+      have hh := DFunLike.congr_fun (hcomm y'.val g) x
+      change σ y'.val (σ g x) = σ g (σ y'.val x) at hh
+      rw [hh, ← map_add, hx, map_zero]
+    have hvD : σ y'.val v - v ∈ D := by
+      change σ y'.val (σ y'.val v - v) + (σ y'.val v - v) = 0
+      have h := DFunLike.congr_fun hs v
+      change σ y'.val (σ y'.val v) = v at h
+      rw [map_sub, h, ← neg_sub, neg_add_cancel]
+    have hDt := (hirr D hD).resolve_left fun h => by
+      rw [h, Submodule.mem_bot] at hvD
+      exact hv (sub_eq_zero.mp hvD)
+    have he (x : U) : σ y'.val x = (-1 : F) • x := by
+      have h : x ∈ D := hDt.symm ▸ Submodule.mem_top
+      change σ y'.val x + x = 0 at h
+      exact (eq_neg_of_add_eq_zero_left h).trans (neg_one_smul F x).symm
+    refine ⟨y', -1, ?_, he⟩
+    intro h
+    apply hne
+    ext x
+    rw [he, h, one_smul]
+    rfl
+
+/-- For an irreducible plane of commuting binary image, a nontrivial
+bottom action on the plane gives the exact-index comparison. -/
+theorem split_prime_power_total_comparison_three_of_binary_commuting_plane_active_bottom_plane
+    {G V : Type u} [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p a : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup 2 G) (hc : p.Coprime 2) (Y : Subgroup G)
+    (ρ : G →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hi : Y.index = 2 ^ a)
+    (e : (V ⧸ L) ≃ₗ[ZMod p] ((ZMod p × ZMod p) × ZMod p))
+    (σ : G →* (ZMod p × ZMod p) ≃ₗ[ZMod p] (ZMod p × ZMod p))
+    (χ : G →* (ZMod p)ˣ)
+    (he : ∀ g v, e (quotientModuleAction ρ L hL g v) = (σ g (e v).1, (χ g : ZMod p) * (e v).2))
+    (hcomm : ∀ g h, σ g * σ h = σ h * σ g)
+    (hirr : ∀ D : Submodule (ZMod p) (ZMod p × ZMod p),
+      (∀ g v, v ∈ D → σ g v ∈ D) → D = ⊥ ∨ D = ⊤)
+    (hσY : σ.comp Y.subtype ≠ 1) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let B := splitCoordinateSubgroup Y ρ L (fun g _ => hL g)
+    ∃ (D : Type u) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {U : Subgroup E // B ≤ U} ≤ Nat.card (Subgroup D) := by
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨y, c, hc₁, hs⟩ :=
+    exists_nontrivial_scalar_of_active_binary_commuting_irreducible hG σ hcomm hirr Y hσY
+  by_cases hχY : χ.comp Y.subtype = 1
+  · have hy : χ y.val = 1 := DFunLike.congr_fun hχY y
+    apply split_prime_power_total_comparison_three_of_bottom_plane_scalar hG hc Y ρ L hL hi e y c hc₁
+    intro v
+    rw [he, hs, hy]
+    simp
+  · have hA : linear_fixed_submodule Y (quotientModuleAction ρ L hL) = ⊥ := by
+      apply bot_unique
+      intro v hv
+      have hh := congrArg Prod.fst ((he y.val v).symm.trans (congrArg e (hv y.val y.property)))
+      change σ y.val (e v).1 = (e v).1 at hh
+      rw [hs] at hh
+      have hz : (c - 1) • (e v).1 = 0 := by rw [sub_smul, one_smul, hh, sub_self]
+      have hfst := (smul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hc₁)
+      have hsnd : (e v).2 = 0 := by
+        have h := (mem_scalar_fixed_line_iff χ Y (e v).2).mpr fun g hg =>
+          congrArg Prod.snd ((he g v).symm.trans (congrArg e (hv g hg)))
+        rwa [if_neg hχY, Submodule.mem_bot] at h
+      rw [Submodule.mem_bot]
+      apply e.injective
+      rw [map_zero]
+      exact Prod.ext hfst hsnd
+    exact ⟨Multiplicative (V ⧸ L) × Multiplicative (Fin a → ZMod 2), inferInstance,
+      split_prime_power_total_comparison_of_invariant_fixed_eq_bot hG hc Y ρ L hL hi hA⟩
+
 end LeftToSolve.MO242299
