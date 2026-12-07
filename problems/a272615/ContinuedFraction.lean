@@ -273,23 +273,25 @@ theorem first_homogeneous_exclusion (m n : ℤ)
 #print axioms small_approximation
 #print axioms first_homogeneous_exclusion
 
-private theorem log_form_of_near_ratio (a A : ℕ) {G cutoff error : ℝ}
+/-- Turn the ratio error after absorbing corrections into a bound on the log form. -/
+theorem log_form_of_near_ratio (a A : ℕ) {r G cutoff error : ℝ} (hr : 0 < r)
     (hG : cutoff ≤ G) (tiny : 18 * Real.exp (-cutoff) ≤ error) (herror : error ≤ 1)
-    (close : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-G)) :
-    |(a : ℝ) * (Real.log 2 / Real.log 3) - A| ≤ error := by
-  have close' : |(2 : ℝ)^a / (3 : ℝ)^A - 1| ≤ 9 * Real.exp (-cutoff) := by
+    (close : |(2 : ℝ)^a / (3 : ℝ)^A / r - 1| ≤ 9 * Real.exp (-G)) :
+    |(a : ℝ) * (Real.log 2 / Real.log 3) - A - Real.log r / Real.log 3| ≤ error := by
+  have close' : |(2 : ℝ)^a / (3 : ℝ)^A / r - 1| ≤ 9 * Real.exp (-cutoff) := by
     refine close.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num))
     linarith
   have small : 9 * Real.exp (-cutoff) ≤ 1 / 2 := by linarith
   have hlog := log_error close' small
-  rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hlog
+  rw [Real.log_div (by positivity) hr.ne', Real.log_div (by positivity) (by positivity),
+    Real.log_pow, Real.log_pow] at hlog
   have hthree : 1 ≤ Real.log 3 := by
     have h := Real.le_log_one_add_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)
     norm_num at h ⊢
     linarith
   have hpos : 0 < Real.log 3 := by linarith
-  have divide : (a : ℝ) * (Real.log 2 / Real.log 3) - A =
-      ((a : ℝ) * Real.log 2 - (A : ℝ) * Real.log 3) / Real.log 3 := by
+  have divide : (a : ℝ) * (Real.log 2 / Real.log 3) - A - Real.log r / Real.log 3 =
+      ((a : ℝ) * Real.log 2 - (A : ℝ) * Real.log 3 - Real.log r) / Real.log 3 := by
     field_simp [hpos.ne']
   rw [divide, abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
   refine hlog.trans ?_
@@ -316,7 +318,9 @@ theorem first_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 10^55)
   by_contra! hG
   have tiny : 18 * Real.exp (-150) < (1 : ℝ) / 10^63 := by
     simpa only [Nat.cast_ofNat] using exp_gap_bound 150 (1 / 10^63) (by norm_num)
-  have hnear := log_form_of_near_ratio a A hG tiny.le (by norm_num) close
+  have hnear := log_form_of_near_ratio a A (r := 1) (by norm_num) hG tiny.le
+    (by norm_num) (by simpa using close)
+  simp only [Real.log_one, zero_div, sub_zero] at hnear
   have haReal : (a : ℝ) ≤ 10^56 := by exact_mod_cast ha.le.trans (by decide : (10 : ℕ)^55 ≤ 10^56)
   apply first_homogeneous_exclusion (a : ℤ) (A : ℤ)
   · simpa using ha.trans (by decide : (10 : ℕ)^55 < qFirst.natAbs)
@@ -331,7 +335,9 @@ theorem small_gap_lt (a A : ℕ) (G : ℝ) (ha : a < 700)
   by_contra! hG
   have tiny : 18 * Real.exp (-20) < (1 : ℝ) / 10^7 := by
     simpa only [Nat.cast_ofNat] using exp_gap_bound 20 (1 / 10^7) (by norm_num)
-  have hnear := log_form_of_near_ratio a A hG tiny.le (by norm_num) close
+  have hnear := log_form_of_near_ratio a A (r := 1) (by norm_num) hG tiny.le
+    (by norm_num) (by simpa using close)
+  simp only [Real.log_one, zero_div, sub_zero] at hnear
   have haReal : (a : ℝ) ≤ 2000 := by exact_mod_cast ha.le.trans (by decide : 700 ≤ 2000)
   apply homogeneous_exclusion _ (1 / 10^7) 2000 15601 24727 (a : ℤ) (A : ℤ)
     (by norm_num) (Int.isCoprime_iff_gcd_eq_one.mpr (by decide +kernel))
@@ -623,13 +629,13 @@ private theorem log_power_ratio_shift (e f : ℕ) :
   rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow]
   field_simp [h3]
 
-private theorem exclude_small_two_right_power (g h e f : ℕ) (m n : ℤ)
-    (ratio : twoRightCorrections g h = (2 : ℚ)^e / (3 : ℚ)^f) (he : e ≤ 4)
+private theorem exclude_small_power_ratio (r : ℚ) (e f : ℕ) (m n : ℤ)
+    (ratio : r = (2 : ℚ)^e / (3 : ℚ)^f) (he : e ≤ 4)
     (hm : |(m : ℝ)| ≤ 700)
     (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n -
-      Real.log (twoRightCorrections g h : ℝ) / Real.log 3 ≠ 0)
+      Real.log (r : ℝ) / Real.log 3 ≠ 0)
     (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
-      Real.log (twoRightCorrections g h : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
+      Real.log (r : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
   have expOrder : 18 * Real.exp (-55) ≤ 18 * Real.exp (-38) :=
     mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num)) (by norm_num)
   refine exclude_small_homogeneous_correction _ m n e (- (f : ℤ)) hm ?_ ?_ hne
@@ -652,9 +658,9 @@ theorem exclude_small_two_right (g h : ℕ) (hh : 1 ≤ h) (hh' : h ≤ 35) (hg 
   · subst g
     by_cases hSmall : h ≤ 2
     · interval_cases h
-      · exact exclude_small_two_right_power 0 1 1 1 m n (by norm_num [twoRightCorrections])
+      · exact exclude_small_power_ratio (twoRightCorrections 0 1) 1 1 m n (by norm_num [twoRightCorrections])
           (by decide) hm hne near
-      · exact exclude_small_two_right_power 0 2 3 2 m n (by norm_num [twoRightCorrections])
+      · exact exclude_small_power_ratio (twoRightCorrections 0 2) 3 2 m n (by norm_num [twoRightCorrections])
           (by decide) hm hne near
     · let i : Fin 33 := ⟨h - 3, by omega⟩
       have hi : i.val + 3 = h := by dsimp [i]; omega
@@ -665,15 +671,95 @@ theorem exclude_small_two_right (g h : ℕ) (hh : 1 ≤ h) (hh' : h ≤ 35) (hg 
   · by_cases exceptional : h ≤ 2 ∧ g = h
     · obtain ⟨hle, rfl⟩ := exceptional
       interval_cases g
-      · exact exclude_small_two_right_power 1 1 2 1 m n (by norm_num [twoRightCorrections])
+      · exact exclude_small_power_ratio (twoRightCorrections 1 1) 2 1 m n (by norm_num [twoRightCorrections])
           (by decide) hm hne near
-      · exact exclude_small_two_right_power 2 2 4 2 m n (by norm_num [twoRightCorrections])
+      · exact exclude_small_power_ratio (twoRightCorrections 2 2) 4 2 m n (by norm_num [twoRightCorrections])
           (by decide) hm hne near
     · let hi : Fin 35 := ⟨h - 1, by omega⟩
       have hval : hi.val + 1 = h := by dsimp [hi]; omega
       let gi : Fin (hi.val + 1) := ⟨g - 1, by omega⟩
       have gval : gi.val + 1 = g := by dsimp [gi]; omega
       exact exclude_small_two_right_positive hi gi (by omega) m n hm' (by rwa [gval, hval])
+
+def mixedCorrections (d g : ℕ) : ℚ := (2 - 1 / 3^g) / (1 - 1 / 2^d)
+
+private def mixedTerms (d : ℕ) : ℕ := if d = 1 then 56 else 48
+
+private def mixedExceptional (d g : ℕ) : Prop :=
+  (d = 1 ∧ g = 0) ∨ (d = 2 ∧ g = 0) ∨ (d = 4 ∧ g = 1)
+
+private instance (d g : ℕ) : Decidable (mixedExceptional d g) := by
+  unfold mixedExceptional
+  infer_instance
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem mixedCertificates :
+    ∀ (d : Fin 55) (g : Fin 36), ¬ mixedExceptional (d.val + 1) g.val →
+      intervalCertificate (mixedCorrections (d.val + 1) g.val) qSmallTwoCorrections
+        (mixedTerms (d.val + 1)) (1 / 100000) := by
+  intro d
+  fin_cases d <;> decide +kernel
+
+/-- All 1977 nonhomogeneous mixed ratios at cutoff 55. -/
+theorem exclude_small_mixed_nonhomogeneous (d : Fin 55) (g : Fin 36)
+    (eligible : ¬ mixedExceptional (d.val + 1) g.val) (m n : ℤ)
+    (hm : |(m : ℝ)| ≤ 2000)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (mixedCorrections (d.val + 1) g.val : ℝ) / Real.log 3| ≤
+      18 * Real.exp (-55)) : False := by
+  apply inhomogeneous_exclusion _ _ _ _ pSmallTwoCorrections qSmallTwoCorrections m n
+    (by norm_num [qSmallTwoCorrections]) hm _ near
+  intro z
+  refine small_two_corrections_budget.trans ?_
+  have hdist := distance_of_interval_certificate _ qSmallTwoCorrections
+    (by norm_num [qSmallTwoCorrections]) _ (1 / 100000) (by norm_num)
+    (mixedCertificates d g eligible) z
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hdist
+
+/-- All 1980 mixed ratios at cutoff 55, including the three homogeneous ratios. -/
+theorem exclude_small_mixed (d g : ℕ) (hd : 1 ≤ d) (hd' : d ≤ 55) (hg : g ≤ 35)
+    (m n : ℤ) (hm : |(m : ℝ)| ≤ 700)
+    (hne : (m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (mixedCorrections d g : ℝ) / Real.log 3 ≠ 0)
+    (near : |(m : ℝ) * (Real.log 2 / Real.log 3) - n -
+      Real.log (mixedCorrections d g : ℝ) / Real.log 3| ≤ 18 * Real.exp (-55)) : False := by
+  by_cases exceptional : mixedExceptional d g
+  · rcases exceptional with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact exclude_small_power_ratio (mixedCorrections 1 0) 1 0 m n
+        (by norm_num [mixedCorrections]) (by decide) hm hne near
+    · exact exclude_small_power_ratio (mixedCorrections 2 0) 2 1 m n
+        (by norm_num [mixedCorrections]) (by decide) hm hne near
+    · exact exclude_small_power_ratio (mixedCorrections 4 1) 4 2 m n
+        (by norm_num [mixedCorrections]) (by decide) hm hne near
+  · let di : Fin 55 := ⟨d - 1, by omega⟩
+    let gi : Fin 36 := ⟨g, by omega⟩
+    have dval : di.val + 1 = d := by dsimp [di]; omega
+    exact exclude_small_mixed_nonhomogeneous di gi (by simpa [dval, gi] using exceptional)
+      m n (hm.trans (by norm_num)) (by simpa [dval, gi] using near)
+
+/-- The final numerical inequality gives an exponent below 92. -/
+theorem exponent_lt_92 (a : ℕ)
+    (bound : (a : ℝ) * Real.log 2 < 55 + 6 * Real.log 3 + Real.log 4) : a < 92 := by
+  have two := (abs_le.mp (rational_log_enclosure 2 (by norm_num) 12)).1
+  have three := (abs_le.mp (rational_log_enclosure 3 (by norm_num) 12)).2
+  norm_num only [Rat.cast_ofNat] at two three
+  have ht : (69 : ℝ) / 100 < (lowerLog 2 12 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (Rat.cast_lt (K := ℝ)).mpr (by decide +kernel : (69 : ℚ) / 100 < lowerLog 2 12)
+  have hh : (upperLog 3 12 : ℝ) < 11 / 10 := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (Rat.cast_lt (K := ℝ)).mpr (by decide +kernel : upperLog 3 12 < (11 : ℚ) / 10)
+  push_cast [lowerLog] at ht
+  push_cast [upperLog] at hh
+  have h2 : (69 : ℝ) / 100 < Real.log 2 := by linarith
+  have h3 : Real.log 3 < 11 / 10 := by linarith
+  rw [show (4 : ℝ) = 2^2 by norm_num, Real.log_pow] at bound
+  push_cast at bound
+  by_contra! h
+  have h' : (92 : ℝ) ≤ a := by exact_mod_cast h
+  have hc := mul_le_mul_of_nonneg_right h' (show 0 ≤ Real.log 2 by linarith)
+  linarith
 
 #print axioms first_gap_lt
 #print axioms small_gap_lt
@@ -685,5 +771,9 @@ theorem exclude_small_two_right (g h : ℕ) (hh : 1 ≤ h) (hh' : h ≤ 35) (hg 
 #print axioms exclude_small_two_right_zero
 #print axioms exclude_small_two_right_positive
 #print axioms exclude_small_two_right
+
+#print axioms exclude_small_mixed
+#print axioms exponent_lt_92
+#print axioms log_form_of_near_ratio
 
 end A272615Reduction

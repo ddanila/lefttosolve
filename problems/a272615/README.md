@@ -178,6 +178,8 @@ Direct exact enumeration below exponent 100 finds precisely the
 positive terms $1,2,3,4,8,12,63,240$. Zero has empty digit lists
 and gives the remaining term. This finishes the arithmetic proof.
 At 18:41 UTC the exact root proof had no open PR or pending receipt.
+The 19:20 UTC exact-path checks found no root proof on upstream main
+and no pending receipt.
 The pinned upstream statement has blob 2e3375d8f57a189569c1097df8e9961d09104bdc.
 The pinned Mathlib search found no Matveev theorem, so the
 proof has no platform-checked Lean filing yet.
@@ -216,9 +218,11 @@ all 50 ratios under the stated exponent and log-form hypotheses.
 The kernel checks rational log intervals for 47 ratios and
 the homogeneous determinant argument handles the other three.
 For the cutoff of 55, Lean verifies the shared error budget and
-all 665 ratios obtained by absorbing the two right corrections.
-The 628 nonhomogeneous ratios with positive gaps are checked one
-row at a time to keep kernel memory within the limit. Each interval
+all 2,645 ratios, including those formed from one left and one
+right correction. It checks the larger batches one row at a time
+to keep kernel memory within the limit. It also checks the
+conversion from a ratio estimate to the logarithmic form and the
+final numerical inequality yielding an exponent below 92. Each interval
 certificate computes its candidate integer from the rational
 midpoint and checks both adjacent bounds in the kernel. Run
 `lake env lean -j 1 -M 7000 /absolute/path/to/ContinuedFraction.lean`
