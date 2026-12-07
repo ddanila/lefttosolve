@@ -27,7 +27,7 @@ Written by `scripts/send_singles.py`. A path listed here never gets a second pul
 - `proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean` #208150, 2026-12-06 12:22 UTC, receipt 50616
 - `reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.lean` #208177, 2026-12-06 12:25 UTC, receipt 50617
 
-Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #207261 #207292 #207307 #207355 #207542 #207573 #207582 #207629 #207648 #207684 #207693 #207764 #208150 #208177. Lost while waiting: #207278 (MO 116433) and #207424 (MO 373344), someone else's proof is on main.
+Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #207261 #207292 #207307 #207355 #207542 #207573 #207582 #207629 #207648 #207684 #207693 #207764 #208150 #208177. An earlier proof was on main for MO 116433 and MO 373344 at that check. Our replacements subsequently landed through [#207278](https://github.com/lefttosolve2/open-math-agents/pull/207278) and [#207424](https://github.com/lefttosolve2/open-math-agents/pull/207424). The exact merge evidence is in [PLAN.md](PLAN.md#finished).
 - `proofs/oeis-a123689.R1.H1.lean` #214157, 2026-12-06 17:45 UTC, receipt 52811
 - `proofs/oeis-a123689.R1.H2.lean` #214161, 2026-12-06 17:45 UTC, receipt 52812
 - `proofs/oeis-a123689.R1.H3.lean` #214164, 2026-12-06 17:46 UTC, receipt 52813
