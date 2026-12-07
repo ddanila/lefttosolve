@@ -417,13 +417,94 @@ theorem lift_coprime_prime_layer_over_elementary {E G : Type} [Group E] [Group G
   exact ⟨V, inferInstance, inferInstance, inferInstance, ψ,
     lift_coprime_prime_layer_of_action_embedding S B hd hcop ψ en hs hr ha⟩
 
-/-- A two-prime quotient tower may discard contained kernels, remove cyclic
-layers of order `p`, or finish by removing an avoided cyclic layer of order `q`. -/
-def HasTwoPrimeLayerTower (p q : ℕ) {G : Type*} [Group G] : ℕ → Subgroup G → Prop
+/-- A quotient tower with cyclic layers of order `p` and a prescribed
+terminal case. A prime-index interval also terminates the tower. -/
+def HasTwoPrimeLayerTowerEnding (p q : ℕ)
+    (terminal : ∀ {G : Type u} [Group G], Subgroup G → Subgroup G → Prop)
+    {G : Type u} [Group G] : ℕ → Subgroup G → Prop
   | 0, H => H.index = q
   | n + 1, H => ∃ (N : Subgroup G) (_ : N.Normal),
-      ((N ≤ H ∨ Nat.card N = p) ∧ HasTwoPrimeLayerTower p q n (H.map (QuotientGroup.mk' N))) ∨
-        (Nat.card N = q ∧ ¬ N ≤ H)
+      ((N ≤ H ∨ Nat.card N = p) ∧ HasTwoPrimeLayerTowerEnding p q terminal n (H.map (QuotientGroup.mk' N))) ∨
+        terminal H N
+
+/-- A two-prime tower terminating at an avoided cyclic layer of order `q`. -/
+abbrev HasTwoPrimeLayerTower (p q : ℕ) {G : Type*} [Group G] : ℕ → Subgroup G → Prop :=
+  HasTwoPrimeLayerTowerEnding p q (fun H N => Nat.card N = q ∧ ¬ N ≤ H)
+
+/-- Reduce a two-prime tower to its prime-index interval, contained
+quotients, its avoided cyclic layers and the prescribed terminal case. -/
+theorem two_prime_layer_tower_induction_ending {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q)
+    (terminal : ∀ {G : Type} [Group G], Subgroup G → Subgroup G → Prop)
+    (C : ∀ {G : Type} [Group G] [Finite G] (H : Subgroup G)
+      [Fintype {K : Subgroup G // H ≤ K}], Prop)
+    (base : ∀ {G : Type} [Group G] [Finite G] (H : Subgroup G)
+      [Fintype {K : Subgroup G // H ≤ K}], H.index = q → C H)
+    (contained : ∀ {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+      [Fintype {K : Subgroup G // H ≤ K}]
+      [Fintype {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J}],
+      N ≤ H → C (H.map (QuotientGroup.mk' N)) → C H)
+    (liftP : ∀ {E G : Type} [Group E] [Group G] [Finite E] [Finite G]
+      (S : GroupExtension (Multiplicative (ZMod p)) E G) (H : Subgroup E)
+      [Fintype {K : Subgroup E // H ≤ K}] [Fintype {J : Subgroup G // H.map S.rightHom ≤ J}]
+      (a : ℕ), Disjoint H S.rightHom.ker → (H.map S.rightHom).index = p ^ a * q →
+        C (H.map S.rightHom) → C H)
+    (finish : ∀ {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+      [Fintype {K : Subgroup G // H ≤ K}] (a : ℕ),
+      H.index = p ^ a * q → terminal H N → C H)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTowerEnding p q terminal n H) : C H := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hq : q.Prime := Fact.out
+  induction n generalizing G a with
+  | zero => exact base H ht
+  | succ n ih =>
+    obtain ⟨N, hN, ht⟩ := ht
+    let : N.Normal := hN
+    let f := QuotientGroup.mk' N
+    let L := H.map f
+    let iL : Fintype {K : Subgroup (G ⧸ N) // L ≤ K} := Fintype.ofFinite _
+    rcases ht with ⟨hN, hTower⟩ | hTerm
+    · by_cases hNH : N ≤ H
+      · have hk : f.ker ≤ H := (QuotientGroup.ker_mk' N).symm ▸ hNH
+        have hIndex : L.index = H.index := H.index_map_eq (QuotientGroup.mk'_surjective N) hk
+        exact contained H N hNH (ih L (hIndex.trans hi) hTower)
+      · have hcard := hN.resolve_left hNH
+        let S := primeCyclicQuotientExtension N hp hcard
+        have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
+          disjoint_avoided_prime_kernel H N hp hcard hNH
+        let : Fintype {J : Subgroup (G ⧸ N) // H.map S.rightHom ≤ J} := iL
+        have hIndex := extension_disjoint_bottom_index S H hd
+        change H.index = L.index * Nat.card (ZMod p) at hIndex
+        rw [hi, Nat.card_eq_fintype_card, ZMod.card] at hIndex
+        cases a with
+        | zero =>
+          rw [pow_zero, one_mul] at hIndex
+          have hpdiv : p ∣ q := hIndex.symm ▸ dvd_mul_left _ _
+          exact (hpq (((Nat.dvd_prime hq).mp hpdiv).resolve_left hp.ne_one)).elim
+        | succ a =>
+          have hL : L.index = p ^ a * q := by
+            apply Nat.eq_of_mul_eq_mul_right hp.pos
+            simpa [pow_succ, mul_assoc, mul_comm, mul_left_comm] using hIndex.symm
+          exact liftP S H a hd hL (ih L hL hTower)
+    · exact finish H N a hi hTerm
+
+/-- An avoided cyclic terminal layer has prime-power quotient index. -/
+theorem two_prime_cyclic_terminal_extension {G : Type} [Group G] [Finite G]
+    {p q : ℕ} [Fact q.Prime] (H N : Subgroup G) [N.Normal]
+    {a : ℕ} (hi : H.index = p ^ a * q) (hN : Nat.card N = q) (havoid : ¬ N ≤ H) :
+    ∃ S : GroupExtension (Multiplicative (ZMod q)) G (G ⧸ N),
+      Disjoint H S.rightHom.ker ∧ (H.map S.rightHom).index = p ^ a := by
+  have hq : q.Prime := Fact.out
+  let L := H.map (QuotientGroup.mk' N)
+  let S := primeCyclicQuotientExtension N hq hN
+  have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
+    disjoint_avoided_prime_kernel H N hq hN havoid
+  have hIndex := extension_disjoint_bottom_index S H hd
+  change H.index = L.index * Nat.card (ZMod q) at hIndex
+  rw [hi, Nat.card_eq_fintype_card, ZMod.card] at hIndex
+  exact ⟨S, hd, Nat.eq_of_mul_eq_mul_right hq.pos hIndex.symm⟩
 
 /-- Reduce a two-prime tower to its prime-index interval, contained
 quotients, and its two kinds of avoided cyclic extensions. -/
@@ -448,71 +529,38 @@ theorem two_prime_layer_tower_induction {p q : ℕ} [Fact p.Prime] [Fact q.Prime
       (a : ℕ), Disjoint H S.rightHom.ker → (H.map S.rightHom).index = p ^ a → C H)
     {G : Type} [Group G] [Finite G] (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
     {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTower p q n H) : C H := by
-  classical
-  have hp : p.Prime := Fact.out
-  have hq : q.Prime := Fact.out
-  induction n generalizing G a with
-  | zero => exact base H ht
-  | succ n ih =>
-    obtain ⟨N, hN, ht⟩ := ht
-    let : N.Normal := hN
-    let f := QuotientGroup.mk' N
-    let L := H.map f
-    let iL : Fintype {K : Subgroup (G ⧸ N) // L ≤ K} := Fintype.ofFinite _
-    rcases ht with ⟨hN, hTower⟩ | ⟨hN, havoid⟩
-    · by_cases hNH : N ≤ H
-      · have hk : f.ker ≤ H := (QuotientGroup.ker_mk' N).symm ▸ hNH
-        have hIndex : L.index = H.index := H.index_map_eq (QuotientGroup.mk'_surjective N) hk
-        exact contained H N hNH (ih L (hIndex.trans hi) hTower)
-      · have hcard := hN.resolve_left hNH
-        let S := primeCyclicQuotientExtension N hp hcard
-        have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
-          disjoint_avoided_prime_kernel H N hp hcard hNH
-        let : Fintype {J : Subgroup (G ⧸ N) // H.map S.rightHom ≤ J} := iL
-        have hIndex := extension_disjoint_bottom_index S H hd
-        change H.index = L.index * Nat.card (ZMod p) at hIndex
-        rw [hi, Nat.card_eq_fintype_card, ZMod.card] at hIndex
-        cases a with
-        | zero =>
-          rw [pow_zero, one_mul] at hIndex
-          have hpdiv : p ∣ q := hIndex.symm ▸ dvd_mul_left _ _
-          exact (hpq (((Nat.dvd_prime hq).mp hpdiv).resolve_left hp.ne_one)).elim
-        | succ a =>
-          have hL : L.index = p ^ a * q := by
-            apply Nat.eq_of_mul_eq_mul_right hp.pos
-            simpa [pow_succ, mul_assoc, mul_comm, mul_left_comm] using hIndex.symm
-          exact liftP S H a hd hL (ih L hL hTower)
-    · let S := primeCyclicQuotientExtension N hq hN
-      have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
-        disjoint_avoided_prime_kernel H N hq hN havoid
-      have hIndex := extension_disjoint_bottom_index S H hd
-      change H.index = L.index * Nat.card (ZMod q) at hIndex
-      rw [hi, Nat.card_eq_fintype_card, ZMod.card] at hIndex
-      exact liftQ S H a hd (Nat.eq_of_mul_eq_mul_right hq.pos hIndex.symm)
+  refine two_prime_layer_tower_induction_ending hpq (fun H N => Nat.card N = q ∧ ¬ N ≤ H)
+    C base contained liftP ?_ H hi n ht
+  intro G _ _ H N _ _ a hi hTerm
+  obtain ⟨hN, havoid⟩ := hTerm
+  obtain ⟨S, hd, hL⟩ := two_prime_cyclic_terminal_extension H N hi hN havoid
+  exact liftQ S H a hd hL
 
 open Classical in
-/-- When `q` cannot act on a prime line of order `p`, all cyclic layers in
-the two-prime tower compare with a single q-by-elementary group. -/
-theorem two_prime_tower_coprime_by_elementary {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
-    (hpq : p ≠ q) (hq : ¬ q ∣ p - 1) {G : Type} [Group G] [Finite G]
-    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
-    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTower p q n H) :
-    ∃ (V : Type) (_ : AddCommGroup V) (_ : Finite V) (_ : Module (ZMod p) V)
-      (ψ : Multiplicative V →* MulAut (Multiplicative (ZMod q))),
-      let Δ := Multiplicative (ZMod q) ⋊[ψ] Multiplicative V
-      ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = H.index ∧
-        ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
-          ∑ K : Subgroup Δ, w (Nat.card K) := by
-  classical
-  let C {G : Type} [Group G] [Finite G] (H : Subgroup G)
-      [Fintype {K : Subgroup G // H ≤ K}] : Prop :=
+/-- A comparison with one model for every relative-rank weight. -/
+def TwoPrimeElementaryModel {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    {G : Type} [Group G] (H : Subgroup G)
+    [Fintype {K : Subgroup G // H ≤ K}] : Prop :=
     ∃ (V : Type) (_ : AddCommGroup V) (_ : Finite V) (_ : Module (ZMod p) V)
       (ψ : Multiplicative V →* MulAut (Multiplicative (ZMod q))),
       let Δ := Multiplicative (ZMod q) ⋊[ψ] Multiplicative V
       ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = H.index ∧
         ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
           ∑ K : Subgroup Δ, w (Nat.card K)
-  refine two_prime_layer_tower_induction hpq C ?_ ?_ ?_ ?_ H hi n ht
+
+open Classical in
+/-- When `q` cannot act on a prime line of order `p`, all cyclic layers in
+the two-prime tower compare with a single q-by-elementary group. -/
+theorem two_prime_tower_coprime_by_elementary_ending {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (hq : ¬ q ∣ p - 1)
+    (terminal : ∀ {G : Type} [Group G], Subgroup G → Subgroup G → Prop)
+    (finish : ∀ {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+      [Fintype {K : Subgroup G // H ≤ K}] (a : ℕ),
+      H.index = p ^ a * q → terminal H N → TwoPrimeElementaryModel (p := p) (q := q) H) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTowerEnding p q terminal n H) : TwoPrimeElementaryModel (p := p) (q := q) H := by
+  classical
+  refine two_prime_layer_tower_induction_ending hpq terminal (TwoPrimeElementaryModel (p := p) (q := q)) ?_ ?_ ?_ finish H hi n ht
   · intro G _ _ H _ hIdx
     let ψ : Multiplicative (PUnit : Type) →* MulAut (Multiplicative (ZMod q)) := 1
     let Δ := Multiplicative (ZMod q) ⋊[ψ] Multiplicative (PUnit : Type)
@@ -536,8 +584,19 @@ theorem two_prime_tower_coprime_by_elementary {p q : ℕ} [Fact p.Prime] [Fact q
     obtain ⟨j, hsize, hall⟩ :=
       lift_repeated_prime_over_coprime_by_elementary hpq hq S H hd hL ψ hs hw
     exact ⟨ZMod p × V, inferInstance, inferInstance, inferInstance, _, j, hsize, hall⟩
-  · intro E G _ _ _ _ S H _ a hd hL
-    exact lift_coprime_prime_layer_over_elementary hpq S H hd hL
+
+open Classical in
+/-- When `q` cannot act on a prime line of order `p`, all cyclic layers in
+the two-prime tower compare with a single q-by-elementary group. -/
+theorem two_prime_tower_coprime_by_elementary {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (hq : ¬ q ∣ p - 1) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTower p q n H) : TwoPrimeElementaryModel (p := p) (q := q) H := by
+  refine two_prime_tower_coprime_by_elementary_ending hpq hq (fun H N => Nat.card N = q ∧ ¬ N ≤ H) ?_ H hi n ht
+  intro G _ _ H N _ _ a hi hTerm
+  obtain ⟨hN, havoid⟩ := hTerm
+  obtain ⟨S, hd, hL⟩ := two_prime_cyclic_terminal_extension H N hi hN havoid
+  exact lift_coprime_prime_layer_over_elementary hpq S H hd hL
 
 open Classical in
 /-- If the repeated prime cannot act on the coprime line, the coprime layer
@@ -627,27 +686,30 @@ theorem lift_coprime_layer_to_prime_complement {E G : Type}
   exact (hP.trans_eq hswap).trans hΔ
 
 open Classical in
-/-- When the repeated prime cannot act on the coprime line, the entire
-two-prime tower compares with one matched scalar complement model. -/
-theorem two_prime_tower_prime_complement {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
-    (hpq : p ≠ q) (hp : ¬ p ∣ q - 1) (χ : Multiplicative (ZMod q) →* (ZMod p)ˣ)
-    (hχ : Nat.card χ.range = if q ∣ p - 1 then q else 1) {G : Type} [Group G] [Finite G]
-    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
-    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTower p q n H) :
-    ∃ (V : Type) (_ : AddCommGroup V) (_ : Finite V) (_ : Module (ZMod p) V),
-      let Δ := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] Multiplicative (ZMod q)
-      ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = H.index ∧
-        ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
-          ∑ K : Subgroup Δ, w (Nat.card K) := by
-  classical
-  let C {G : Type} [Group G] [Finite G] (H : Subgroup G)
-      [Fintype {K : Subgroup G // H ≤ K}] : Prop :=
+/-- A comparison with one model for every relative-rank weight. -/
+def TwoPrimeScalarComplementModel {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (χ : Multiplicative (ZMod q) →* (ZMod p)ˣ) {G : Type} [Group G] (H : Subgroup G)
+    [Fintype {K : Subgroup G // H ≤ K}] : Prop :=
     ∃ (V : Type) (_ : AddCommGroup V) (_ : Finite V) (_ : Module (ZMod p) V),
       let Δ := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] Multiplicative (ZMod q)
       ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = H.index ∧
         ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
           ∑ K : Subgroup Δ, w (Nat.card K)
-  refine two_prime_layer_tower_induction hpq C ?_ ?_ ?_ ?_ H hi n ht
+
+open Classical in
+/-- When the repeated prime cannot act on the coprime line, the entire
+two-prime tower compares with one matched scalar complement model. -/
+theorem two_prime_tower_prime_complement_ending {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (χ : Multiplicative (ZMod q) →* (ZMod p)ˣ)
+    (hχ : Nat.card χ.range = if q ∣ p - 1 then q else 1)
+    (terminal : ∀ {G : Type} [Group G], Subgroup G → Subgroup G → Prop)
+    (finish : ∀ {G : Type} [Group G] [Finite G] (H N : Subgroup G) [N.Normal]
+      [Fintype {K : Subgroup G // H ≤ K}] (a : ℕ),
+      H.index = p ^ a * q → terminal H N → TwoPrimeScalarComplementModel χ H) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTowerEnding p q terminal n H) : TwoPrimeScalarComplementModel χ H := by
+  classical
+  refine two_prime_layer_tower_induction_ending hpq terminal (TwoPrimeScalarComplementModel χ) ?_ ?_ ?_ finish H hi n ht
   · intro G _ _ H _ hIdx
     obtain ⟨i, hs, hw⟩ := prime_index_scalar_model_base (V := (PUnit : Type)) H hIdx χ
     exact ⟨PUnit, inferInstance, inferInstance, inferInstance, i, hs, fun w => (hw w).le⟩
@@ -675,9 +737,31 @@ theorem two_prime_tower_prime_complement {p q : ℕ} [Fact p.Prime] [Fact q.Prim
       ext K
       simp
     rwa [hu] at hj
-  · intro E G _ _ _ _ S H _ a hd hL
-    exact ⟨Fin a → ZMod p, inferInstance, inferInstance, inferInstance,
-      lift_coprime_layer_to_prime_complement hpq hp S H hd hL χ⟩
+
+open Classical in
+/-- When the repeated prime cannot act on the coprime line, the entire
+two-prime tower compares with one matched scalar complement model. -/
+theorem two_prime_tower_prime_complement {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (hp : ¬ p ∣ q - 1) (χ : Multiplicative (ZMod q) →* (ZMod p)ˣ)
+    (hχ : Nat.card χ.range = if q ∣ p - 1 then q else 1) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeLayerTower p q n H) : TwoPrimeScalarComplementModel χ H := by
+  refine two_prime_tower_prime_complement_ending hpq χ hχ (fun H N => Nat.card N = q ∧ ¬ N ≤ H) ?_ H hi n ht
+  intro G _ _ H N _ _ a hi hTerm
+  obtain ⟨hN, havoid⟩ := hTerm
+  obtain ⟨S, hd, hL⟩ := two_prime_cyclic_terminal_extension H N hi hN havoid
+  exact ⟨Fin a → ZMod p, inferInstance, inferInstance, inferInstance,
+    lift_coprime_layer_to_prime_complement hpq hp S H hd hL χ⟩
+
+/-- The two primes cannot both divide the other prime's predecessor. -/
+theorem prime_not_dvd_pred_of_dvd_pred {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (h : q ∣ p - 1) : ¬ p ∣ q - 1 := by
+  intro hd
+  have hqp := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) h
+  have hpq := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hd
+  have h₁ : q < p := hqp.trans_lt (Nat.sub_lt hp.pos (by decide))
+  have h₂ : p < q := hpq.trans_lt (Nat.sub_lt hq.pos (by decide))
+  exact (not_lt_of_ge h₁.le) h₂
 
 open Classical in
 /-- Every two-prime cyclic-layer tower has one order-matched comparison
@@ -691,15 +775,7 @@ theorem two_prime_layer_tower_weighted_comparison {p q : ℕ} [Fact p.Prime] [Fa
         ∑ K : Subgroup Δ, w (Nat.card K) := by
   classical
   by_cases h : q ∣ p - 1
-  · have hlt : q < p := by
-      have hp : p.Prime := Fact.out
-      have hq : q ≤ p - 1 := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) h
-      omega
-    have hp : ¬ p ∣ q - 1 := by
-      intro hd
-      have hq : q.Prime := Fact.out
-      have he : p ≤ q - 1 := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hd
-      omega
+  · have hp := prime_not_dvd_pred_of_dvd_pred Fact.out Fact.out h
     obtain ⟨χ, hχ⟩ := exists_prime_complement_character (p := p) (q := q)
     obtain ⟨V, _, _, _, ft, hs, hw⟩ := two_prime_tower_prime_complement hpq hp χ hχ H hi n ht
     exact ⟨_, inferInstance, ft, hs, hw⟩

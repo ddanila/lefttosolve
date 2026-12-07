@@ -295,4 +295,56 @@ theorem two_prime_interval_comparison_of_abelian_layer {G : Type} [Group G] [Fin
   simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
     Nat.card_eq_fintype_card, Nat.cast_id] using hw (fun _ => 1)
 
+/-- A two-prime tower whose terminal normal layer is abelian of relative
+index `q`, possibly with a nonnormal bottom intersection. -/
+abbrev HasTwoPrimeAbelianLayerTower (p q : ℕ) {G : Type*} [Group G] : ℕ → Subgroup G → Prop :=
+  HasTwoPrimeLayerTowerEnding p q (fun H N => IsMulCommutative N ∧ H.relIndex N = q)
+
+open Classical in
+/-- Contained layers and avoided cyclic p-layers can be placed above the
+abelian terminal case while preserving all relative-rank bounds. -/
+theorem two_prime_abelian_tower_weighted_comparison {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeAbelianLayerTower p q n H) :
+    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)), Nat.card Δ = H.index ∧
+      ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+        ∑ K : Subgroup Δ, w (Nat.card K) := by
+  classical
+  by_cases h : q ∣ p - 1
+  · have hp := prime_not_dvd_pred_of_dvd_pred Fact.out Fact.out h
+    obtain ⟨χ, hχ⟩ := exists_prime_complement_character (p := p) (q := q)
+    have hModel := two_prime_tower_prime_complement_ending hpq χ hχ
+      (fun H N => IsMulCommutative N ∧ H.relIndex N = q)
+      (by
+        intro G _ _ H N _ _ a hi ht
+        let : IsMulCommutative N := ht.1
+        exact lift_abelian_prime_layer_to_prime_complement hpq hp H N ht.2 hi χ)
+      H hi n ht
+    obtain ⟨V, _, _, _, ft, hs, hw⟩ := hModel
+    exact ⟨_, inferInstance, ft, hs, hw⟩
+  · have hModel := two_prime_tower_coprime_by_elementary_ending hpq h
+      (fun H N => IsMulCommutative N ∧ H.relIndex N = q)
+      (by
+        intro G _ _ H N _ _ a hi ht
+        let : IsMulCommutative N := ht.1
+        exact lift_abelian_prime_layer_over_prime_power hpq H N ht.2 hi)
+      H hi n ht
+    obtain ⟨V, _, _, _, ψ, ft, hs, hw⟩ := hModel
+    exact ⟨_, inferInstance, ft, hs, hw⟩
+
+/-- The order-matched subgroup comparison follows for a two-prime tower
+with an abelian terminal layer. -/
+theorem two_prime_interval_comparison_of_abelian_tower {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    {a : ℕ} (hi : H.index = p ^ a * q) (n : ℕ) (ht : HasTwoPrimeAbelianLayerTower p q n H) :
+    ∃ (Δ : Type) (_ : Group Δ), Nat.card Δ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Δ) := by
+  classical
+  let : Fintype {K : Subgroup G // H ≤ K} := Fintype.ofFinite _
+  obtain ⟨Δ, _, _, hs, hw⟩ := two_prime_abelian_tower_weighted_comparison hpq H hi n ht
+  refine ⟨Δ, inferInstance, hs, ?_⟩
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
+    Nat.card_eq_fintype_card, Nat.cast_id] using hw (fun _ => 1)
+
 end LeftToSolve.MO242299
