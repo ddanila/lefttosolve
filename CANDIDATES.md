@@ -110,6 +110,18 @@ At 14:44 UTC, exact receipt checks found earlier filings for four ready leaves. 
 
 The same check found no pending receipt for either A357377 leaf. The cached parent `reductions/oeis-a357377.R1.lean` has blob `41566309158c35d9582f2d97beec535185730e25`. Wiki adaptation 1009572 uses A373860's parity-dependent gcd rule, while A357377 excludes differences appearing as substrings. An exact greedy run through index 5,000 found fixed points 0, 1, 20, 24, 43 and 115, with 2,764 the least missing positive integer and 9,241 the largest observed term. A sufficiently large distance gives an admissible unused value for any finite history, proving that the recursion continues with distinct positive values. Surjectivity still requires showing eventual admissibility and selection for every missing value. The finite run also leaves the fixed-point tail open.
 
+
+At 14:46 UTC, a second same-problem reuse screen found one exact textual match worth checking after the GitHub cooldown. The comparisons use pinned upstream `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a`.
+
+| Wiki item | Result |
+| --- | --- |
+| 814066 | The two H2 propositions match after normalizing whitespace and both concern four-rich lines on the same polynomial zero set. The target parent blob is `6c74b7387321efa3cf3b4579829b730200ba01b7` and the source parent blob is `c3c9a0351de6e244dbba151831d9a01b268f44ec`. The source proof is on the pinned main. The 447,677-byte adaptation targets the intended declaration, and the target had no pending receipt or desk note. Check fresh upstream and exact competing PRs, then run the official checker if clear. |
+| 817471 | The source hypothesis requires a shared anchor for two points on every counted line. The target H3 permits all four points to use disjoint anchors. The generated proof concludes H1, which is already on main. The shared-anchor estimate does not discharge H3. |
+| 808179, 800689 | The generated theorem concludes the wrong hypothesis in each case. The hypotheses actually proved, Tunnell H2 and Alspach H1, already have files on the pinned main. |
+| 816923, 817206 | The exact target paths have earlier receipts [#43791](https://lefttosolve.com/r/43791) and [#40886](https://lefttosolve.com/r/40886). |
+| 819297 | The candidate's alleged source proof path is absent from the pinned main. Verify its current landing and the exact definitions before treating it as reusable. |
+
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
