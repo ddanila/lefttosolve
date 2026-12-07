@@ -1,4 +1,5 @@
 import ScalarCocycleFiberComparison
+import SolvableIndexPrimes
 
 namespace LeftToSolve.MO242299
 
@@ -645,6 +646,103 @@ private theorem restricted_characters_eq_iff {G A U : Type*} [Group G] [Group A]
     intro x
     exact h (f x.val) ⟨x.val, x.property, rfl⟩
 
+/-- A split comparison lifts all cocycle bounds if it matches each
+avoiding fiber and preserves every equality that permits a new
+kernel parameter in the source. -/
+theorem lift_prime_embedding_of_cocycle_bounds
+    {G D A : Type} [Group G] [Finite G] [Group D] [Finite D] [Group A]
+    {p : ℕ} [Fact p.Prime] (H N : Subgroup G) [N.Normal]
+    (hN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (φ : (G ⧸ N) →* A) (ψ : D →* A) (σ : D →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hi : Nat.card D = (H.map (QuotientGroup.mk' N)).index)
+    (e : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ↪ Subgroup D)
+    (he : ∀ J, Nat.card (e J) = (H.map (QuotientGroup.mk' N)).relIndex J.val)
+    (hmark : ∀ J, (e J).map ψ = J.val.map φ)
+    (hcap : ∀ J (τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p),
+      Nat.card (RelativeCocycles ((H.map (QuotientGroup.mk' N)).subgroupOf J.val)
+        ((τ.comp φ).comp J.val.subtype)) ≤
+        Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) ((τ.comp ψ).comp (e J).subtype)))
+    (hfib : ∀ J, Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤
+      Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) (σ.comp (e J).subtype)))
+    (hchar : ∀ J (τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p),
+      (linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))).comp J.val.subtype =
+        (τ.comp φ).comp J.val.subtype →
+      σ.comp (e J).subtype = (τ.comp ψ).comp (e J).subtype) :
+    let q := QuotientGroup.mk' N
+    let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+    let r : E →* D := SemidirectProduct.rightHom
+    Nat.card E = H.index ∧
+      ∃ i : {K : Subgroup G // H ≤ K} ↪ Subgroup E,
+        ∀ K, Nat.card (i K) = H.relIndex K.val ∧
+          (i K).map (ψ.comp r) = K.val.map (φ.comp q) ∧
+          ∀ τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p,
+            Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp (φ.comp q)).comp K.val.subtype)) ≤
+              Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp (ψ.comp r)).comp (i K).subtype)) := by
+  classical
+  let q := QuotientGroup.mk' N
+  let B := H.map q
+  let C := Multiplicative (ZMod p)
+  let E := C ⋊[linearActionMulAut σ] D
+  let r : E →* D := SemidirectProduct.rightHom
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let M := r.ker
+  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
+  let m : M ≃ C :=
+    { toFun := fun x => x.val.left
+      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
+      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
+      right_inv := fun _ => rfl }
+  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
+  let k := e.trans u.symm.mapSubgroup.toEmbedding
+  have hk (J) : Nat.card (k J) = B.relIndex J.val :=
+    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans (he J)
+  obtain ⟨hE, i, hf⟩ := lift_prime_embedding_of_avoiding_fiber_comparison H N M Fact.out hN hM havoid
+    ((Nat.card_congr u.toEquiv).trans hi) k hk
+    (fun J => (hfib J).trans (semidirect_avoiding_fiber_card_ge_cocycles σ (e J)))
+  have hu : u.toMonoidHom.comp u.symm.toMonoidHom = MonoidHom.id D := by
+    ext x : 1
+    exact u.apply_symm_apply x
+  refine ⟨hE, i, ?_⟩
+  intro K
+  let J : {J : Subgroup (G ⧸ N) // B ≤ J} := ⟨K.val.map q, Subgroup.map_mono K.property⟩
+  have hpJ : (i K).map r = e J := by
+    have hh := congrArg (Subgroup.map u.toMonoidHom) (hf K).1
+    rw [Subgroup.map_map] at hh
+    change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
+    rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
+    exact hh
+  refine ⟨(hf K).2.2, ?_, ?_⟩
+  · change (i K).map (ψ.comp r) = K.val.map (φ.comp q)
+    rw [← Subgroup.map_map, hpJ, hmark J, Subgroup.map_map]
+  · intro τ
+    let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+    have hsrc := relative_cocycles_card_overgroup_le_prime_character
+      (primeCyclicQuotientExtension N Fact.out hN) H K.val K.property (τ.comp φ)
+    have htarget := scalar_cocycles_card_subgroup_split_prime_character σ (τ.comp ψ) (i K)
+    change Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
+      Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp ψ).comp (r.comp (i K).subtype)))
+    rw [htarget, hpJ, (hf K).2.1]
+    have hs :
+        Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
+          (if N ≤ K.val ∧ ρ.comp J.val.subtype = (τ.comp φ).comp J.val.subtype then p else 1) *
+            Nat.card (RelativeCocycles (B.subgroupOf J.val) ((τ.comp φ).comp J.val.subtype)) := by
+      dsimp only at hsrc
+      change Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
+        (if q.ker ≤ K.val ∧ ¬ q.ker ≤ H ∧
+          (linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))).comp J.val.subtype =
+            (τ.comp φ).comp J.val.subtype then p else 1) *
+          Nat.card (RelativeCocycles (B.subgroupOf J.val) ((τ.comp φ).comp J.val.subtype)) at hsrc
+      rw [show q.ker = N from QuotientGroup.ker_mk' N] at hsrc
+      simpa only [havoid, not_false_eq_true, true_and] using hsrc
+    refine hs.trans (Nat.mul_le_mul ?_ (hcap J τ))
+    split
+    · rename_i h
+      rw [if_pos ⟨h.1, hchar J τ h.2⟩]
+    · split
+      · exact (Fact.out : p.Prime).one_lt.le
+      · rfl
+
+
 /-- A split comparison simultaneously preserves the cocycle bounds for
 every character of a shared acting quotient. Different layers can use
 different characters of that quotient. -/
@@ -673,70 +771,15 @@ theorem lift_prime_embedding_of_cocycle_comparison
           ∀ τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p,
             Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp (φ.comp q)).comp K.val.subtype)) ≤
               Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp (ψ.comp r)).comp (i K).subtype)) := by
-  classical
-  let q := QuotientGroup.mk' N
-  let B := H.map q
-  let C := Multiplicative (ZMod p)
-  let σ := χ.comp ψ
-  let E := C ⋊[linearActionMulAut σ] D
-  let r : E →* D := SemidirectProduct.rightHom
-  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
-  let M := r.ker
-  let u := QuotientGroup.quotientKerEquivOfSurjective r SemidirectProduct.rightHom_surjective
-  let m : M ≃ C :=
-    { toFun := fun x => x.val.left
-      invFun := fun c => ⟨SemidirectProduct.inl c, rfl⟩
-      left_inv := fun x => Subtype.ext (SemidirectProduct.ext rfl (show 1 = x.val.right from x.property.symm))
-      right_inv := fun _ => rfl }
-  have hM : Nat.card M = p := (Nat.card_congr m).trans (Nat.card_zmod p)
-  let k := e.trans u.symm.mapSubgroup.toEmbedding
-  have hk (J) : Nat.card (k J) = B.relIndex J.val :=
-    (Nat.card_congr ((e J).equivMapOfInjective u.symm.toMonoidHom u.symm.injective).toEquiv).symm.trans (he J)
-  obtain ⟨hE, i, hf⟩ := lift_prime_embedding_of_avoiding_fiber_comparison H N M Fact.out hN hM havoid
-    ((Nat.card_congr u.toEquiv).trans hi) k hk (fun J => by
-      refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
-      rw [hχ]
-      exact (hcap J χ).trans (semidirect_avoiding_fiber_card_ge_cocycles σ (e J)))
-  have hu : u.toMonoidHom.comp u.symm.toMonoidHom = MonoidHom.id D := by
-    ext x : 1
-    exact u.apply_symm_apply x
-  refine ⟨hE, i, ?_⟩
-  intro K
-  let J : {J : Subgroup (G ⧸ N) // B ≤ J} := ⟨K.val.map q, Subgroup.map_mono K.property⟩
-  have hpJ : (i K).map r = e J := by
-    have hh := congrArg (Subgroup.map u.toMonoidHom) (hf K).1
-    rw [Subgroup.map_map] at hh
-    change (i K).map r = ((e J).map u.symm.toMonoidHom).map u.toMonoidHom at hh
-    rw [Subgroup.map_map, hu, Subgroup.map_id] at hh
-    exact hh
-  refine ⟨(hf K).2.2, ?_, ?_⟩
-  · change (i K).map (ψ.comp r) = K.val.map (φ.comp q)
-    rw [← Subgroup.map_map, hpJ, hmark J, Subgroup.map_map]
-  · intro τ
-    have hchar : (χ.comp φ).comp J.val.subtype = (τ.comp φ).comp J.val.subtype ↔
-        σ.comp (e J).subtype = (τ.comp ψ).comp (e J).subtype := by
-      rw [restricted_characters_eq_iff, show σ = χ.comp ψ from rfl, restricted_characters_eq_iff, hmark J]
-    have hsrc := relative_cocycles_card_overgroup_le_prime_character
-      (primeCyclicQuotientExtension N Fact.out hN) H K.val K.property (τ.comp φ)
-    have htarget := scalar_cocycles_card_subgroup_split_prime_character σ (τ.comp ψ) (i K)
-    change Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
-      Nat.card (RelativeCocycles (⊥ : Subgroup (i K)) ((τ.comp ψ).comp (r.comp (i K).subtype)))
-    rw [htarget, hpJ, (hf K).2.1]
-    have hs :
-        Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
-          (if N ≤ K.val ∧ (χ.comp φ).comp J.val.subtype = (τ.comp φ).comp J.val.subtype then p else 1) *
-            Nat.card (RelativeCocycles (B.subgroupOf J.val) ((τ.comp φ).comp J.val.subtype)) := by
-      dsimp only at hsrc
-      change Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp (q.comp K.val.subtype))) ≤
-        (if q.ker ≤ K.val ∧ ¬ q.ker ≤ H ∧
-          (linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))).comp J.val.subtype =
-            (τ.comp φ).comp J.val.subtype then p else 1) *
-          Nat.card (RelativeCocycles (B.subgroupOf J.val) ((τ.comp φ).comp J.val.subtype)) at hsrc
-      rw [show q.ker = N from QuotientGroup.ker_mk' N, hχ] at hsrc
-      simpa only [havoid, not_false_eq_true, true_and] using hsrc
-    rw [hchar] at hs
-    exact hs.trans (Nat.mul_le_mul_left _ (hcap J τ))
-
+  apply lift_prime_embedding_of_cocycle_bounds H N hN havoid φ ψ (χ.comp ψ) hi e he hmark hcap
+  · intro J
+    refine (prime_avoiding_fiber_card_le_scalar_cocycles H N hN J.val J.property).trans ?_
+    rw [hχ]
+    exact hcap J χ
+  · intro J τ h
+    rw [hχ, restricted_characters_eq_iff] at h
+    rw [restricted_characters_eq_iff, hmark J]
+    exact h
 
 /-- A comparison retaining the image in a shared acting group and
 cocycle bounds for all its scalar characters. -/
@@ -751,6 +794,20 @@ def HasScalarCocycleComparison
           ∀ τ : A →* ZMod p ≃ₗ[ZMod p] ZMod p,
             Nat.card (RelativeCocycles (H.subgroupOf K.val) ((τ.comp φ).comp K.val.subtype)) ≤
               Nat.card (RelativeCocycles (⊥ : Subgroup (e K)) ((τ.comp ψ).comp (e K).subtype))
+
+/-- The acting map of a comparison kills the bottom: its image must
+match the subgroup of order one assigned to the bottom. -/
+theorem HasScalarCocycleComparison.bottom_le_ker
+    {G A : Type} [Group G] [Finite G] [Group A] {p : ℕ} [Fact p.Prime]
+    {H : Subgroup G} {φ : G →* A} (hm : HasScalarCocycleComparison (p := p) H φ) :
+    H ≤ φ.ker := by
+  obtain ⟨D, _, _, ψ, _, e, he⟩ := hm
+  let K : {K : Subgroup G // H ≤ K} := ⟨H, le_rfl⟩
+  have hc : Nat.card (e K) = 1 := (he K).1.trans (Subgroup.relIndex_eq_one.mpr le_rfl)
+  have hh := (he K).2.1
+  rw [Subgroup.card_eq_one.mp hc, Subgroup.map_bot] at hh
+  intro x hx
+  exact Subgroup.mem_bot.mp (hh.symm ▸ (show φ x ∈ H.map φ from ⟨x, hx, rfl⟩))
 
 /-- The quotient by a normal bottom realizes the initial comparison
 whenever the acting map kills that bottom. -/
@@ -839,6 +896,46 @@ theorem scalar_cocycle_comparison_lift_prime_layer
   let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
 
+/-- When the projected bottom acts nontrivially, none of the
+characters of the comparison can gain a new source kernel parameter.
+If each avoiding fiber has at most one subgroup, a central line
+therefore preserves all the existing cocycle bounds. -/
+theorem scalar_cocycle_comparison_lift_active_unit_fibers
+    {G A : Type} [Group G] [Finite G] [Group A] {p : ℕ} [Fact p.Prime]
+    (H N : Subgroup G) [N.Normal] (hN : Nat.card N = p)
+    (φ : (G ⧸ N) →* A)
+    (hm : HasScalarCocycleComparison (p := p) (H.map (QuotientGroup.mk' N)) φ)
+    (hactive :
+      let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+      ∃ b ∈ H.map (QuotientGroup.mk' N), ρ b ≠ 1)
+    (hfib : ∀ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+      Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤ 1) :
+    HasScalarCocycleComparison (p := p) H (φ.comp (QuotientGroup.mk' N)) := by
+  by_cases h : N ≤ H
+  · exact scalar_cocycle_comparison_of_contained_kernel H N h φ hm
+  have hkill := hm.bottom_le_ker
+  obtain ⟨D, _, _, ψ, hD, e, he⟩ := hm
+  let σ : D →* ZMod p ≃ₗ[ZMod p] ZMod p := 1
+  have hbound (J) : Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val ∧ ¬ N ≤ K} ≤
+      Nat.card (RelativeCocycles (⊥ : Subgroup (e J)) (σ.comp (e J).subtype)) := by
+    refine (hfib J).trans ?_
+    apply Nat.one_le_iff_ne_zero.mpr
+    apply ne_of_gt
+    apply Finite.card_pos_iff.mpr
+    exact ⟨⟨fun _ => 0, fun _ _ => by simp, fun _ _ => rfl⟩⟩
+  obtain ⟨hE, i, hi⟩ := lift_prime_embedding_of_cocycle_bounds H N hN h φ ψ σ hD e
+    (fun J => (he J).1) (fun J => (he J).2.1) (fun J => (he J).2.2) hbound (by
+      intro J τ hτ
+      obtain ⟨x, hx, hρ⟩ := hactive
+      have hh := DFunLike.congr_fun hτ (⟨x, J.property hx⟩ : J.val)
+      change _ = τ (φ x) at hh
+      rw [show φ x = 1 from hkill hx, map_one] at hh
+      exact (hρ hh).elim)
+  let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  exact ⟨E, inferInstance, inferInstance, ψ.comp SemidirectProduct.rightHom, hE, i, hi⟩
+
 /-- The maps to a common acting group descend at every step. Each prime
 layer outside the bottom may use its own character of that group. -/
 def HasScalarCocycleComparisonTower {A : Type} [Group A] (p : ℕ) [Fact p.Prime]
@@ -907,12 +1004,39 @@ def HasBottomTrivialPrimeTower (p : ℕ) [Fact p.Prime]
         (linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))).ker) ∧
         HasBottomTrivialPrimeTower p n (H.map (QuotientGroup.mk' N))
 
+/-- A tower can mix layers whose bottom acts trivially with
+nontrivially acting layers whose avoiding fibers contain at most one subgroup. -/
+def HasMixedScalarPrimeTower (p : ℕ) [Fact p.Prime]
+    {G : Type} [Group G] [Finite G] : ℕ → Subgroup G → Prop
+  | 0, H => H.Normal
+  | n + 1, H => ∃ (N : Subgroup G) (_ : N.Normal),
+      (N ≤ H ∨ ∃ hN : Nat.card N = p,
+        let q := QuotientGroup.mk' N
+        let B := H.map q
+        let ρ := linearizeZModAction p (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+        B ≤ ρ.ker ∨ (∃ b ∈ B, ρ b ≠ 1) ∧
+          (∀ J : {J : Subgroup (G ⧸ N) // B ≤ J},
+            Nat.card {K : Subgroup G // H ≤ K ∧ K.map q = J.val ∧ ¬ N ≤ K} ≤ 1)) ∧
+        HasMixedScalarPrimeTower p n (H.map (QuotientGroup.mk' N))
+
+theorem mixed_scalar_prime_tower_of_bottom_trivial
+    {p : ℕ} [Fact p.Prime] (n : ℕ) {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (ht : HasBottomTrivialPrimeTower p n H) : HasMixedScalarPrimeTower p n H := by
+  induction n generalizing G with
+  | zero => exact ht
+  | succ n ih =>
+    obtain ⟨N, _, hstep, hrest⟩ := ht
+    refine ⟨N, inferInstance, ?_, ih _ hrest⟩
+    rcases hstep with hN | ⟨hN, hρ⟩
+    · exact Or.inl hN
+    · exact Or.inr ⟨hN, Or.inl hρ⟩
+
 /-- The terminal quotient supplies a common acting group automatically.
 Every scalar character killing the bottom descends to it, and every
 layer of the tower preserves the resulting simultaneous comparison. -/
-theorem scalar_cocycle_comparison_of_bottom_trivial_tower
+theorem scalar_cocycle_comparison_of_mixed_prime_tower
     {p : ℕ} [Fact p.Prime] (n : ℕ) {G : Type} [Group G] [Finite G] (H : Subgroup G)
-    (ht : HasBottomTrivialPrimeTower p n H) :
+    (ht : HasMixedScalarPrimeTower p n H) :
     ∃ (A : Type) (_ : Group A) (φ : G →* A), HasScalarCocycleComparison (p := p) H φ ∧
       ∀ ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p, H ≤ ρ.ker →
         ∃ χ : A →* ZMod p ≃ₗ[ZMod p] ZMod p, ρ = χ.comp φ := by
@@ -928,10 +1052,11 @@ theorem scalar_cocycle_comparison_of_bottom_trivial_tower
     let B := H.map q
     obtain ⟨A, _, ψ, hm, huniv⟩ := ih B hrest
     refine ⟨A, inferInstance, ψ.comp q, ?_, ?_⟩
-    · rcases hstep with hN | ⟨hN, hρ⟩
+    · rcases hstep with hN | ⟨hN, hρ | ⟨ha, hfib⟩⟩
       · exact scalar_cocycle_comparison_of_contained_kernel H N hN ψ hm
       · obtain ⟨χ, hχ⟩ := huniv _ hρ
         exact scalar_cocycle_comparison_lift_prime_layer H N hN ψ χ hχ hm
+      · exact scalar_cocycle_comparison_lift_active_unit_fibers H N hN ψ hm ha hfib
     · intro ρ hρ
       have hker : N ≤ ρ.ker := by
         rcases hstep with hN | ⟨hN, _⟩
@@ -947,13 +1072,167 @@ theorem scalar_cocycle_comparison_of_bottom_trivial_tower
       rw [← hχ]
       rfl
 
+/-- The terminal quotient supplies a common acting group automatically.
+Every scalar character killing the bottom descends to it, and every
+layer of the tower preserves the resulting simultaneous comparison. -/
+theorem scalar_cocycle_comparison_of_bottom_trivial_tower
+    {p : ℕ} [Fact p.Prime] (n : ℕ) {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (ht : HasBottomTrivialPrimeTower p n H) :
+    ∃ (A : Type) (_ : Group A) (φ : G →* A), HasScalarCocycleComparison (p := p) H φ ∧
+      ∀ ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p, H ≤ ρ.ker →
+        ∃ χ : A →* ZMod p ≃ₗ[ZMod p] ZMod p, ρ = χ.comp φ :=
+  scalar_cocycle_comparison_of_mixed_prime_tower n H (mixed_scalar_prime_tower_of_bottom_trivial n H ht)
+
+theorem mixed_scalar_prime_tower_subgroup_comparison
+    {p : ℕ} [Fact p.Prime] (n : ℕ) {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (ht : HasMixedScalarPrimeTower p n H) :
+    ∃ (D : Type) (_ : Group D), Nat.card D = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup D) := by
+  obtain ⟨_, _, _, ⟨D, _, _, _, hcard, e, _⟩, _⟩ := scalar_cocycle_comparison_of_mixed_prime_tower n H ht
+  exact ⟨D, inferInstance, hcard, Finite.card_le_of_embedding e⟩
+
 theorem bottom_trivial_prime_tower_subgroup_comparison
     {p : ℕ} [Fact p.Prime] (n : ℕ) {G : Type} [Group G] [Finite G] (H : Subgroup G)
     (ht : HasBottomTrivialPrimeTower p n H) :
     ∃ (D : Type) (_ : Group D), Nat.card D = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup D) :=
+  mixed_scalar_prime_tower_subgroup_comparison n H (mixed_scalar_prime_tower_of_bottom_trivial n H ht)
+
+
+/-- For a minimally transitive interval, a scalar image of squarefree
+order is trivial on the bottom. A nontrivial image of the bottom would
+admit a proper complement, whose preimage would act transitively. -/
+theorem minimally_transitive_bottom_le_squarefree_scalar_ker
+    {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) (hs : Squarefree (Nat.card ρ.range)) :
+    H ≤ ρ.ker := by
+  let f := ρ.rangeRestrict
+  let : IsCyclic ρ.range := prime_scalar_image_isCyclic ρ
+  let : CommGroup ρ.range := IsCyclic.commGroup
+  let B := H.map f
+  have hc : (Nat.card B).Coprime B.index := by
+    have hh : Squarefree (B.index * Nat.card B) := B.index_mul_card.symm ▸ hs
+    exact (Nat.coprime_of_squarefree_mul hh).symm
+  obtain ⟨P, hP⟩ := Subgroup.exists_right_complement'_of_coprime hc
+  have htop : P = ⊤ := by
+    apply minimally_transitive_map_of_surjective H f ρ.rangeRestrict_surjective hmin
+    intro x
+    have hx : x ∈ P ⊔ B := by rw [sup_comm, hP.sup_eq_top]; exact Subgroup.mem_top x
+    exact Subgroup.mem_sup_of_normal_left.mp hx
+  have hb : B = ⊥ := disjoint_top.mp (htop ▸ hP.disjoint)
+  intro x hx
+  have hv : f x ∈ B := ⟨x, hx, rfl⟩
+  rw [hb] at hv
+  exact congrArg Subtype.val (Subgroup.mem_bot.mp hv)
+
+/-- A sequence of contained-kernel or prime-order quotients with a
+normal terminal bottom. No action hypothesis is imposed. -/
+def HasPrimeTowerToNormal (p : ℕ) {G : Type} [Group G] : ℕ → Subgroup G → Prop
+  | 0, H => H.Normal
+  | n + 1, H => ∃ (N : Subgroup G) (_ : N.Normal), (N ≤ H ∨ Nat.card N = p) ∧
+      HasPrimeTowerToNormal p n (H.map (QuotientGroup.mk' N))
+
+/-- If the field's unit order is squarefree, minimal transitivity
+supplies all the bottom-triviality hypotheses throughout the tower. -/
+theorem bottom_trivial_prime_tower_of_minimally_transitive
+    {p : ℕ} [Fact p.Prime] (hs : Squarefree (p - 1)) (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    (ht : HasPrimeTowerToNormal p n H) : HasBottomTrivialPrimeTower p n H := by
+  induction n generalizing G with
+  | zero => exact ht
+  | succ n ih =>
+    obtain ⟨N, _, hstep, hrest⟩ := ht
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    have hminB := minimally_transitive_map_of_surjective H q (QuotientGroup.mk'_surjective N) hmin
+    refine ⟨N, inferInstance, ?_, ih B hminB hrest⟩
+    rcases hstep with hN | hN
+    · exact Or.inl hN
+    · let ρ := linearizeZModAction p
+        (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+      exact Or.inr ⟨hN, minimally_transitive_bottom_le_squarefree_scalar_ker B hminB ρ
+        (hs.squarefree_of_dvd (prime_scalar_image_dvd_units ρ))⟩
+
+theorem minimally_transitive_prime_tower_subgroup_comparison
+    {p : ℕ} [Fact p.Prime] (hs : Squarefree (p - 1)) (n : ℕ)
+    {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    (ht : HasPrimeTowerToNormal p n H) :
+    ∃ (D : Type) (_ : Group D), Nat.card D = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup D) :=
+  bottom_trivial_prime_tower_subgroup_comparison n H
+    (bottom_trivial_prime_tower_of_minimally_transitive hs n H hmin ht)
+
+
+/-- In a minimally transitive solvable interval, only primes dividing
+the relative index can occur in the scalar image. Thus squarefreeness
+of the scalar image can be checked using just those primes. -/
+theorem squarefree_scalar_image_of_index
+    {G : Type} [Group G] [Finite G] [Group.IsSolvable G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    (hindex : ∀ r : ℕ, r.Prime → r ∣ H.index → ¬ r * r ∣ p - 1)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    Squarefree (Nat.card ρ.range) := by
+  apply Nat.squarefree_iff_prime_squarefree.mpr
+  intro r hr hd
+  have hrG : r ∣ Nat.card G :=
+    ((dvd_mul_right r r).trans hd).trans (Subgroup.index_ker ρ ▸ ρ.ker.index_dvd_card)
+  exact hindex r hr (prime_dvd_index_of_minimally_transitive_solvable H hmin hr hrG)
+    (hd.trans (prime_scalar_image_dvd_units ρ))
+
+/-- The same-prime comparison of solvable minimally transitive towers
+only needs squarefreeness at primes that divide the interval index. -/
+theorem bottom_trivial_prime_tower_of_solvable_index
+    {p : ℕ} [Fact p.Prime] (n : ℕ)
+    {G : Type} [Group G] [Finite G] [Group.IsSolvable G] (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    (hindex : ∀ r : ℕ, r.Prime → r ∣ H.index → ¬ r * r ∣ p - 1)
+    (ht : HasPrimeTowerToNormal p n H) : HasBottomTrivialPrimeTower p n H := by
+  induction n generalizing G with
+  | zero => exact ht
+  | succ n ih =>
+    obtain ⟨N, _, hstep, hrest⟩ := ht
+    let q := QuotientGroup.mk' N
+    let B := H.map q
+    have hq := QuotientGroup.mk'_surjective N
+    have hminB := minimally_transitive_map_of_surjective H q hq hmin
+    have hindexB (r : ℕ) (hr : r.Prime) (hd : r ∣ B.index) : ¬ r * r ∣ p - 1 :=
+      hindex r hr (hd.trans (H.index_map_dvd hq))
+    refine ⟨N, inferInstance, ?_, ih B hminB hindexB hrest⟩
+    rcases hstep with hN | hN
+    · exact Or.inl hN
+    · let ρ := linearizeZModAction p
+        (quotientConjAction (primeCyclicQuotientExtension N Fact.out hN))
+      exact Or.inr ⟨hN, minimally_transitive_bottom_le_squarefree_scalar_ker B hminB ρ
+        (squarefree_scalar_image_of_index B hminB hindexB ρ)⟩
+
+/-- At index p^a q^b the preceding criterion depends only on whether
+q squared divides p minus one. The field characteristic cannot divide
+its own unit order. -/
+theorem solvable_two_prime_tower_subgroup_comparison
+    {p q : ℕ} [Fact p.Prime] (hq : q.Prime) (hs : ¬ q * q ∣ p - 1) (n : ℕ)
+    {G : Type} [Group G] [Finite G] [Group.IsSolvable G] (H : Subgroup G)
+    (hmin : ∀ P : Subgroup G, (∀ g : G, ∃ t ∈ P, ∃ h ∈ H, t * h = g) → P = ⊤)
+    {a b : ℕ} (hindex : H.index = p ^ a * q ^ b) (ht : HasPrimeTowerToNormal p n H) :
+    ∃ (D : Type) (_ : Group D), Nat.card D = H.index ∧
       Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup D) := by
-  obtain ⟨_, _, _, ⟨D, _, _, _, hcard, e, _⟩, _⟩ := scalar_cocycle_comparison_of_bottom_trivial_tower n H ht
-  exact ⟨D, inferInstance, hcard, Finite.card_le_of_embedding e⟩
+  have hp : p.Prime := Fact.out
+  apply bottom_trivial_prime_tower_subgroup_comparison (p := p) n H
+  refine bottom_trivial_prime_tower_of_solvable_index n H hmin ?_ ht
+  intro r hr hd
+  rw [hindex] at hd
+  rcases hr.dvd_mul.mp hd with hd | hd
+  · have he := Nat.prime_eq_prime_of_dvd_pow hr hp hd
+    subst r
+    intro h
+    have hle := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) ((dvd_mul_right p p).trans h)
+    exact (not_le_of_gt (Nat.sub_lt hp.pos Nat.one_pos)) hle
+  · have he := Nat.prime_eq_prime_of_dvd_pow hr hq hd
+    subst r
+    exact hs
 
 
 end LeftToSolve.MO242299
