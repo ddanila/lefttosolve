@@ -11749,81 +11749,89 @@ theorem split_prime_power_total_comparison_three_of_invariant_diagonal {G V : Ty
   exact ⟨Multiplicative Q × Multiplicative (Fin a → ZMod q), inferInstance,
     split_prime_power_total_comparison_of_invariant_fixed_eq_bot hG hc Y ρ L hL hi hz⟩
 
-/-- For projected prime greater than three and order one, the three
-prime-field scalar factors account for the Sylow order. -/
-theorem factorization_card_linearAut_three_of_order_one {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
-    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
-    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q) :
-    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q = ((p - 1) ^ 3).factorization q := by
+/-- Factor the projected-prime part of the linear group order into scalar
+units and geometric sums. -/
+theorem factorization_card_linearAut_eq_sum_geometric {p q n : ℕ}
+    [Fact p.Prime] [Fact q.Prime] {V : Type*}
+    [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = n) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q =
+      ((p - 1) ^ n).factorization q + ∑ i : Fin n,
+        (∑ j ∈ Finset.range (n - i.val), p ^ j).factorization q := by
   have hp := (Fact.out : p.Prime).one_lt
   have hq : q.Prime := Fact.out
-  have hqp := hq.coprime_iff_not_dvd.mp hc.symm
-  have hpq : (p : ZMod q) = 1 := orderOf_eq_one_iff.mp hm
-  have hsum₂ : ¬ q ∣ p + 1 := by
-    intro h
-    have hh := (ZMod.natCast_eq_zero_iff (p + 1) q).mpr h
-    rw [Nat.cast_add, hpq, Nat.cast_one] at hh
-    have hz : (2 : ZMod q) = 0 := by
-      convert hh using 1; ring
-    exact (by omega : ¬ q ≤ 2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 q).mp hz))
-  have hsum₃ : ¬ q ∣ p ^ 2 + p + 1 := by
-    intro h
-    have hh := (ZMod.natCast_eq_zero_iff (p ^ 2 + p + 1) q).mpr h
-    rw [Nat.cast_add, Nat.cast_add, Nat.cast_pow, hpq, one_pow, Nat.cast_one] at hh
-    have hz : (3 : ZMod q) = 0 := by
-      convert hh using 1; ring
-    exact (not_le_of_gt hq₃) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 3 q).mp hz))
+  have hqp : ¬ q ∣ p := hq.coprime_iff_not_dvd.mp hc.symm
   have hmul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
       (x * y).factorization q = x.factorization q + y.factorization q := by
     rw [Nat.factorization_mul hx hy, Finsupp.add_apply]
-  have hn : p - 1 ≠ 0 := by omega
-  have h₂ : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-    rw [Nat.mul_sub_right_distrib, mul_add, mul_one, one_mul, pow_two]
-    omega
-  have h₃ : p ^ 3 - 1 = (p - 1) * (p ^ 2 + p + 1) := by
-    rw [Nat.mul_sub_right_distrib, one_mul]
-    have h : p * (p ^ 2 + p + 1) = p ^ 3 + p ^ 2 + p := by ring
-    rw [h]
-    omega
-  have hf (i : ℕ) (hi : i < 3) :
-      (p ^ 3 - p ^ i).factorization q = (p ^ (3 - i) - 1).factorization q := by
-    have he : p ^ 3 - p ^ i = p ^ i * (p ^ (3 - i) - 1) := by
-      rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.add_sub_of_le hi.le]
-    have hp₀ : p ≠ 0 := by omega
-    rw [he, hmul (pow_ne_zero _ hp₀) (by
-        exact (Nat.sub_pos_of_lt (one_lt_pow₀ hp (by omega : 3 - i ≠ 0))).ne'),
-      Nat.factorization_eq_zero_of_not_dvd (fun h => hqp (hq.dvd_of_dvd_pow h)), zero_add]
-  have h0 (i : ℕ) (hi : i < 3) : p ^ 3 - p ^ i ≠ 0 :=
-    (Nat.sub_pos_of_lt ((pow_lt_pow_iff_right₀ hp).mpr hi)).ne'
-  rw [card_prime_linearAut, hd, Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_succ,
-    Fin.prod_univ_zero, mul_one]
-  change ((p ^ 3 - p ^ 0) * ((p ^ 3 - p ^ 1) * (p ^ 3 - p ^ 2))).factorization q = _
-  rw [hmul (h0 0 (by decide)) (mul_ne_zero (h0 1 (by decide)) (h0 2 (by decide))),
-    hmul (h0 1 (by decide)) (h0 2 (by decide)), hf 0 (by decide), hf 1 (by decide), hf 2 (by decide)]
-  change (p ^ 3 - 1).factorization q + ((p ^ 2 - 1).factorization q + (p ^ 1 - 1).factorization q) = _
-  rw [h₃, h₂, pow_one, hmul hn (by omega), hmul hn (by omega),
-    Nat.factorization_eq_zero_of_not_dvd hsum₃, Nat.factorization_eq_zero_of_not_dvd hsum₂, add_zero,
-    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul]
-  omega
+  have hterm (i : Fin n) : (p ^ n - p ^ i.val).factorization q =
+      (p - 1).factorization q + (∑ j ∈ Finset.range (n - i.val), p ^ j).factorization q := by
+    let m := n - i.val
+    let s := ∑ j ∈ Finset.range m, p ^ j
+    have hsum : p ^ m - 1 = s * (p - 1) := (geom_sum_mul_of_one_le hp.le m).symm
+    have he : p ^ n - p ^ i.val = p ^ i.val * (p ^ m - 1) := by
+      rw [Nat.mul_sub_left_distrib, mul_one, ← pow_add, Nat.add_sub_of_le i.isLt.le]
+    have hx : p ≠ 0 := (Fact.out : p.Prime).ne_zero
+    have hs₀ : s ≠ 0 := by
+      intro h
+      rw [h, zero_mul] at hsum
+      exact (Nat.sub_pos_of_lt (one_lt_pow₀ hp (Nat.sub_pos_of_lt i.isLt).ne')).ne' hsum
+    have h₀ : p - 1 ≠ 0 := by omega
+    rw [he, hsum, hmul (pow_ne_zero _ hx) (mul_ne_zero hs₀ h₀), hmul hs₀ h₀,
+      Nat.factorization_eq_zero_of_not_dvd (fun h => hqp (hq.dvd_of_dvd_pow h)),
+      zero_add, Nat.add_comm]
+  rw [card_prime_linearAut, hd, Nat.factorization_prod_apply]
+  · simp only [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.factorization_pow, Finsupp.smul_apply]
+  · intro i _
+    exact (Nat.sub_pos_of_lt ((pow_lt_pow_iff_right₀ hp).mpr i.isLt)).ne'
+
+/-- At order one, the scalar units account for the Sylow order whenever the
+projected prime exceeds the dimension. -/
+theorem factorization_card_linearAut_of_order_one_of_dimension_lt_prime {p q n : ℕ}
+    [Fact p.Prime] [Fact q.Prime] {V : Type*}
+    [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = n) (hm : orderOf (p : ZMod q) = 1) (hn : n < q) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q = ((p - 1) ^ n).factorization q := by
+  have hpq : (p : ZMod q) = 1 := orderOf_eq_one_iff.mp hm
+  rw [factorization_card_linearAut_eq_sum_geometric hc hd]
+  suffices hh : (∑ i : Fin n, (∑ j ∈ Finset.range (n - i.val), p ^ j).factorization q) = 0 by
+    rw [hh, add_zero]
+  apply Finset.sum_eq_zero
+  intro i _
+  let m := n - i.val
+  let s := ∑ j ∈ Finset.range m, p ^ j
+  have hm₀ : 0 < m := Nat.sub_pos_of_lt i.isLt
+  have hm₁ : m < q := (Nat.sub_le n i.val).trans_lt hn
+  change s.factorization q = 0
+  apply Nat.factorization_eq_zero_of_not_dvd
+  intro h
+  have hh := (ZMod.natCast_eq_zero_iff s q).mpr h
+  have hsm : (s : ZMod q) = m := by
+    dsimp [s]
+    push_cast
+    simp [hpq]
+  rw [hsm] at hh
+  exact (not_le_of_gt hm₁) (Nat.le_of_dvd hm₀ ((ZMod.natCast_eq_zero_iff m q).mp hh))
 
 set_option maxHeartbeats 1300000 in
-/-- Over a projected prime greater than three, a three-dimensional
-order-one action is conjugate to three prime-field scalar characters. -/
-theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
+/-- At order one, an action in dimension below the projected prime is
+conjugate to prime-field scalar characters. -/
+theorem exists_scalar_characters_of_order_one_of_dimension_lt_prime {G V : Type*}
     [Group G] [Finite G] [AddCommGroup V] [Finite V]
-    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    {p q n : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
     (hG : IsPGroup q G) (hc : p.Coprime q)
-    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q)
+    (hd : Module.finrank (ZMod p) V = n) (hm : orderOf (p : ZMod q) = 1) (hn : n < q)
     (ρ : G →* V ≃ₗ[ZMod p] V) :
     let F := ZMod p
-    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (χ : Fin 3 → G →* Fˣ),
+    ∃ (e : V ≃ₗ[F] (Fin n → F)) (χ : Fin n → G →* Fˣ),
       ∀ g v k, e (ρ g v) k = (χ k g : F) * e v k := by
   let F := ZMod p
-  let H := Fin 3 → Fˣ
+  let H := Fin n → Fˣ
   let A := V ≃ₗ[F] V
-  have he : Module.finrank F (Fin 3 → F) = 3 := by
+  have he : Module.finrank F (Fin n → F) = n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-  let e : V ≃ₗ[F] (Fin 3 → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
+  let e : V ≃ₗ[F] (Fin n → F) := LinearEquiv.ofFinrankEq _ _ (hd.trans he.symm)
   let a := extensionFieldUnitAction F F F
   let f : H →* A :=
     { toFun := fun u => (e.trans (LinearEquiv.piCongrRight (fun i => a (u i)))).trans e.symm
@@ -11858,12 +11866,12 @@ theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
   let P : Sylow q H := Classical.choice inferInstance
   let M := (P : Subgroup H).map f
   let eP := (P : Subgroup H).equivMapOfInjective f hf
-  have hH : Nat.card H = (p - 1) ^ 3 := by
-    change Nat.card (Fin 3 → Fˣ) = _
+  have hH : Nat.card H = (p - 1) ^ n := by
+    change Nat.card (Fin n → Fˣ) = _
     rw [Nat.card_fun, Nat.card_fin, Nat.card_units, Nat.card_eq_fintype_card (α := F), ZMod.card]
   have hM : Nat.card M = q ^ (Nat.card A).factorization q := by
     rw [← Nat.card_congr eP.toEquiv, P.card_eq_multiplicity, hH,
-      factorization_card_linearAut_three_of_order_one hc hd hm hq₃]
+      factorization_card_linearAut_of_order_one_of_dimension_lt_prime hc hd hm hn]
   let S := Sylow.ofCard M hM
   let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
   obtain ⟨T, hT⟩ := (hG.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective).exists_le_sylow
@@ -11875,7 +11883,7 @@ theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
     rw [hconj] at hg
     exact hg)
   let χ := (P : Subgroup H).subtype.comp (eP.symm.toMonoidHom.comp t)
-  let η (i : Fin 3) : G →* Fˣ :=
+  let η (i : Fin n) : G →* Fˣ :=
     { toFun := fun g => χ g i
       map_one' := congrFun (map_one χ) i
       map_mul' := fun g h => congrFun (map_mul χ g h) i }
@@ -11888,6 +11896,27 @@ theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
   change e (c (ρ g v)) k = (η k g : F) * e (c v) k
   simpa only [e.apply_symm_apply] using (congrFun (congrArg e hv) k).symm
 
+
+/-- For projected prime greater than three and order one, the three
+prime-field scalar factors account for the Sylow order. -/
+theorem factorization_card_linearAut_three_of_order_one {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    {V : Type*} [AddCommGroup V] [Finite V] [Module (ZMod p) V] (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q) :
+    (Nat.card (V ≃ₗ[ZMod p] V)).factorization q = ((p - 1) ^ 3).factorization q :=
+  factorization_card_linearAut_of_order_one_of_dimension_lt_prime hc hd hm hq₃
+
+/-- Over a projected prime greater than three, a three-dimensional
+order-one action is conjugate to three prime-field scalar characters. -/
+theorem exists_three_scalar_characters_of_three_dimensional_action {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hG : IsPGroup q G) (hc : p.Coprime q)
+    (hd : Module.finrank (ZMod p) V = 3) (hm : orderOf (p : ZMod q) = 1) (hq₃ : 3 < q)
+    (ρ : G →* V ≃ₗ[ZMod p] V) :
+    let F := ZMod p
+    ∃ (e : V ≃ₗ[F] (Fin 3 → F)) (χ : Fin 3 → G →* Fˣ),
+      ∀ g v k, e (ρ g v) k = (χ k g : F) * e v k :=
+  exists_scalar_characters_of_order_one_of_dimension_lt_prime hG hc hd hm hq₃ ρ
 
 /-- The diagonal comparison applies to every invariant order-one three-space at a projected prime greater than three. -/
 theorem split_prime_power_total_comparison_three_of_invariant_of_projected_prime_gt_three {G V : Type u}
@@ -15066,5 +15095,80 @@ theorem coprime_prime_power_total_comparison_below_fourth_active_dimension_all
   have hq : 2 ≤ q := (Fact.out : q.Prime).two_le
   exact coprime_prime_power_total_comparison_three_of_one_dimensional_blocks_of_projected_prime_gt_three
     S B hi hc hdim h₁ (by omega)
+
+/-- For an active scalar projection, the fiber counts every coefficient
+subspace with weight equal to the cardinality of its quotient. -/
+theorem scalar_active_projection_coordinate_sum_eq_codimension_weights {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : G →* (ZMod p)ˣ) (J : Subgroup G) (hJ : χ.comp J.subtype ≠ 1)
+    [Fintype (Submodule (ZMod p) V)]
+    [Fintype {z : SplitIntervalCoordinates ⊥ ((extensionFieldUnitAction (ZMod p) (ZMod p) V).comp χ) ⊥ //
+      z.val.1 = J}] :
+    (∑ z : {z : SplitIntervalCoordinates ⊥ ((extensionFieldUnitAction (ZMod p) (ZMod p) V).comp χ) ⊥ //
+      z.val.1 = J},
+      splitCoordinateMultiplicity ⊥ ((extensionFieldUnitAction (ZMod p) (ZMod p) V).comp χ) ⊥ z.val) =
+      ∑ D : Submodule (ZMod p) V, p ^ (Module.finrank (ZMod p) V - Module.finrank (ZMod p) D) := by
+  classical
+  let F := ZMod p
+  let ρ := (extensionFieldUnitAction F F V).comp χ
+  let T := {z : SplitIntervalCoordinates ⊥ ρ ⊥ // z.val.1 = J}
+  let f (D : Submodule F V) : T := ⟨scalarModelCoordinate (p := p) χ J D, rfl⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro D U hh
+      exact Submodule.restrictScalars_injective F F V (congrArg (fun z : T => z.val.val.2) hh)
+    · intro z
+      refine ⟨z.val.val.2, ?_⟩
+      apply Subtype.ext
+      apply Subtype.ext
+      apply Prod.ext z.property.symm
+      change z.val.val.2.restrictScalars F = z.val.val.2
+      exact Submodule.restrictScalars_self _
+  let e := Equiv.ofBijective f hf
+  let w (z : T) := splitCoordinateMultiplicity ⊥ ρ ⊥ z.val
+  change (∑ z : T, w z) = ∑ D : Submodule F V, _
+  rw [← Equiv.sum_comp e w]
+  apply Finset.sum_congr rfl
+  intro D _
+  change splitCoordinateMultiplicity ⊥ ρ ⊥ (scalarModelCoordinate χ J D) = _
+  rw [scalarModelCoordinate_multiplicity_of_active χ J D hJ, Submodule.restrictScalars_self]
+  let : Finite (V ⧸ D) := Finite.of_surjective D.mkQ D.mkQ_surjective
+  let : Fintype (V ⧸ D) := Fintype.ofFinite _
+  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F), ZMod.card]
+  congr 1
+  have h := D.finrank_quotient_add_finrank
+  change Module.finrank F (V ⧸ D) + Module.finrank F D = Module.finrank F V at h
+  change Module.finrank F (V ⧸ D) = Module.finrank F V - Module.finrank F D
+  omega
+
+/-- A scalar model realizes the marked codimension weight in every dimension. -/
+theorem scalar_model_card_ge_of_codimension_weights {G V : Type*}
+    [Group G] [Finite G] [AddCommGroup V] [Finite V]
+    {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] [Module (ZMod p) V]
+    (hc : p.Coprime q) (hi : Nat.card G = q ^ a) (χ : G →* (ZMod p)ˣ)
+    [Fintype (Submodule (ZMod p) V)] :
+    let F := ZMod p
+    let C := Nat.card (Submodule F V)
+    let R := ∑ D : Submodule F V, p ^ (Module.finrank F V - Module.finrank F D)
+    let ρ := (extensionFieldUnitAction F F V).comp χ
+    C * Nat.card (Subgroup G) + (R - C) * Nat.card {J : Subgroup G // χ.comp J.subtype ≠ 1} ≤
+      Nat.card (Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G)) := by
+  classical
+  have hsize : Nat.card (Submodule (ZMod p) V) ≤
+      ∑ D : Submodule (ZMod p) V, p ^ (Module.finrank (ZMod p) V - Module.finrank (ZMod p) D) := by
+    rw [Nat.card_eq_fintype_card]
+    calc
+      _ = ∑ _ : Submodule (ZMod p) V, (1 : ℕ) := by simp
+      _ ≤ _ := Finset.sum_le_sum (fun _ _ => Nat.one_le_pow _ _ (Fact.out : p.Prime).pos)
+  refine split_model_card_ge_of_marked_projection_bounds hc hi _ (fun J => χ.comp J.subtype ≠ 1)
+    hsize ?_ (fun J h _ => (scalar_active_projection_coordinate_sum_eq_codimension_weights χ J h).ge)
+  intro J h
+  have hχ := not_not.mp h
+  apply MonoidHom.ext
+  intro g
+  change extensionFieldUnitAction (ZMod p) (ZMod p) V (χ g.val) = 1
+  have hg : χ g.val = 1 := DFunLike.congr_fun hχ g
+  rw [hg, map_one]
 
 end LeftToSolve.MO242299
