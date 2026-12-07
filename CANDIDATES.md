@@ -303,6 +303,10 @@ On the other hand, the exceptional inputs have natural density zero. Pair each o
 
 An exact parity-word count starts with the 226 allowed residues modulo 4096, retains only negative scores, then branches with score increments $-10$ and $+17$ at every further bit. It reproduces 6,969 passing classes out of 14,464 at depth 18. The unresolved proportions among eligible residue classes at depths 32, 64 and 128 were about 17.45%, 2.73% and 0.138%, respectively. The mod-3 restriction permits two lifts of each class and does not change those proportions. These bounds isolate the remaining requirement to a nonuniform argument for the exceptional orbits.
 
+### A272615 descending digits
+
+The nondegenerate S-unit equation proves that the potential exceptions to H2 are finite. A modular suffix scan excluded all new terms with exponent at most one million. The gap is an effective bound on every solution of the equation. [Proof and reproducible scan](problems/a272615/README.md)
+
 ### Erdős 261 greedy recurrence
 
 The 18:12 UTC exact receipt check for `proofs/Erdos261.erdos_261.parts.iii.R1.H1.lean` was clear. Snapshot `c1b49a260c7592cbbfde7d727484c4a9c4f91b61` contains the prerequisite at blob `e8ccdf00797bb6972f698911f69420f785fd7d9f` and lacks the proof. The leaf asks for infinitely many hits of the exact greedy recurrence. The separate results on finite representations do not automatically give hits of this recurrence. [Problem 261 survey](https://erdosproblems.ai/wiki/problems/diophantine_problems/E0261)
