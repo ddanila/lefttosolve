@@ -25905,3 +25905,60 @@ arithmetic verified both counts for one through three
 added blocks at precisions four through eight. This gives
 a specific loss from counting exact squares that disappears
 in the finite precision needed for the action bound.
+
+### A shifted norm cover bounds the square image in abelian centralizers
+
+Let \(N_m(X)=1+X+\cdots+X^{m-1}\), where \(m=2^e\) and
+\(e\ge1\). Suppose \(T\) and \(h\) are commuting units in a ring
+and \(N_m(Th^i)=0\) for \(0\le i<m\). The first two norms
+give \(T^m=(Th)^m=1\), hence \(h^m=1\). Put \(b=m/2\) and
+\(z=h^b\). The following identity then gives
+\(b(h^b-1)=0\):
+\[
+ z\sum_{i=0}^{b-1}N_m(Th^i)-
+ \sum_{i=b}^{m-1}N_m(Th^i)=b(z-1).
+\]
+The coefficient of \(T^j\) on the left is
+\((z-z^j)\sum_{i=0}^{b-1}h^{ij}\). For odd \(j\) it vanishes
+because \(z^2=1\). For nonzero even \(j<m\), the periods of the
+powers of \(h^j\) divide \(m/\gcd(j,m)\), which divides \(b\).
+Multiplication by \(z\) permutes each complete period, since
+\(\gcd(j,m)\) divides \(b\). Thus only the constant term remains.
+Exact coefficient enumeration checked the identity through \(m=256\).
+
+Now let \(A\) be an abelian subgroup of a matrix group at
+precision \(2^P\). Assume a cover by \(r\) shifted norm tests
+\(N_m(s_c x)=0\), and suppose \(A\) centralizes the shifts \(s_c\).
+For \(P\ge e\), consider the finite abelian image \(Q\) of
+\(x\mapsto x^b\) from \(A\) modulo \(2^{P-e+1}\). Its size
+is bounded in terms of \(m\) and \(r\), independently of matrix
+size and of \(P\).
+
+To see this, choose elements \(a_1,\ldots,a_d\) whose images
+form a basis of \(Q/Q^2\). Color a word
+\(u\in\{0,\ldots,m-1\}^d\) by a shift passing on
+\(\prod_i a_i^{u_i}\). A monochromatic combinatorial line
+has a nonempty variable set \(J\). The corresponding
+passing actions are \(Th^i\) with \(h=\prod_{j\in J}a_j\).
+The norm identity gives \(h^b=1\) modulo \(2^{P-e+1}\),
+contradicting independence in \(Q/Q^2\). Therefore
+\(d<\operatorname{HJ}(m,r)\). For each \(x\in A\), two of its
+first \(r+1\) powers have the same shift. Both shifted powers
+have order dividing \(m\), and they commute, so
+\(x^{m(k-j)}=1\) for some \(0\le j<k\le r\).
+Thus \(A\) has exponent dividing \(m\operatorname{lcm}(1,\ldots,r)\).
+Together these bounds control the order of the finite
+abelian 2-group \(Q\).
+
+For the quartic norm, the controlled precision is \(P-1\).
+In an abelian acting group with four shifts, this bounds
+the number of square classes modulo eight for \(P\ge4\).
+The same bound applies to square images of abelian
+subgroups that centralize the shifts in a nonabelian action.
+It remains to relate those subgroups to the passing actions
+that control the residual mixed components.
+
+[FourNorm.lean](FourNorm.lean) kernel-checks the quartic identity
+for commuting elements in an arbitrary ring and the
+Hales–Jewett step that supplies the nonempty subproduct.
+[Hales–Jewett theorem in Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/HalesJewett.html)
