@@ -192,9 +192,9 @@ private theorem card_binary_weighted_projections {U T : Type*}
 
 set_option maxHeartbeats 1500000 in
 /-- In the binary index-four case, only one first projection needs the
-full scalar weight if the scalar preimage equals the bottom, or if each
-second projection acts trivially or contains a nonscalar element. -/
-theorem split_coprime_binary_index_four_comparison
+full scalar weight if each second projection has a cheap unchanged-first
+fiber or contains a nonscalar element. -/
+theorem split_coprime_binary_index_four_comparison_of_cheap_second_fibers
     {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
     [AddCommGroup V] [Finite V] {p r b : ℕ} [Fact p.Prime] [Fact r.Prime]
     [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : (2 : ℕ).Coprime r)
@@ -210,7 +210,11 @@ theorem split_coprime_binary_index_four_comparison
       (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
         ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)) = X ∨
       ∀ J : Subgroup T, Z ≤ J →
-        (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+        (let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+         let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+         Nat.card {K : {K : Subgroup E // B ≤ K} //
+           K.val.map SemidirectProduct.rightHom = X.prod J} ≤
+             Nat.card (Submodule (ZMod p) (V ⧸ L))) ∨
         ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
           (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
     let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
@@ -372,16 +376,50 @@ theorem split_coprime_binary_index_four_comparison
           (fun x hx => (hJX (hprod.symm ▸
             (show (x, (1 : T)) ∈ A'.prod W' from ⟨hx, W'.one_mem⟩))).1) hA'
         rw [hAX] at hprod
-        rcases hsec W' hW' with htriv | ⟨g, hg, hns⟩
+        rcases hsec W' hW' with hφ | ⟨g, hg, hns⟩
         · rw [hprod]
-          exact (split_coprime_product_fiber_le_of_trivial_second_action hc X Z W' ρ L hL htriv).trans
-            (le_max_left _ _)
+          exact hφ.trans (le_max_left _ _)
         · exact half ⟨(1, g), hprod.symm ▸ (show (1, g) ∈ X.prod W' from ⟨X.one_mem, hg⟩)⟩ hns
     · obtain ⟨g, hg⟩ := hf J hJ hJS
       exact half g hg
   exact ⟨D, inferInstance, split_coprime_comparison_with_projection_budgets
     hc Y ρ L (fun k _ => hL k) P hcheap hM hcmp χ v u hinside hunmarked hgap⟩
 
+
+set_option maxHeartbeats 1500000 in
+/-- In the binary index-four case, only one first projection needs the
+full scalar weight if the scalar preimage equals the bottom, or if each
+second projection acts trivially or contains a nonscalar element. -/
+theorem split_coprime_binary_index_four_comparison
+    {U T V : Type} [Group U] [Finite U] [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p r b : ℕ} [Fact p.Prime] [Fact r.Prime]
+    [Module (ZMod p) V] (hc : p.Coprime (Nat.card (U × T))) (hqr : (2 : ℕ).Coprime r)
+    (X : Subgroup U) (Z : Subgroup T) (hi : X.index = 4) (hj : Z.index = r ^ b)
+    (hq : 2 ∣ p - 1)
+    (ρ : U × T →* V ≃ₗ[ZMod p] V) (L : Submodule (ZMod p) V)
+    (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) (hd : 5 ≤ Module.finrank (ZMod p) (V ⧸ L))
+    (hX : X ≤ (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)))
+    (hs : (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+      ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)) ≠ ⊤)
+    (hsecond :
+      (extensionFieldUnitAction (ZMod p) (ZMod p) (V ⧸ L)).range.comap
+        ((quotientModuleAction ρ L hL).comp (MonoidHom.inl U T)) = X ∨
+      ∀ J : Subgroup T, Z ≤ J →
+        (∀ g ∈ J, quotientModuleAction ρ L hL (1, g) = 1) ∨
+        ∃ g ∈ J, ∀ c : ZMod p, Module.End.eigenspace
+          (quotientModuleAction ρ L hL (1, g)).toLinearMap c ≠ ⊤) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] (U × T)
+    let B := splitCoordinateSubgroup (X.prod Z) ρ L (fun k _ => hL k)
+    ∃ (D : Type) (_ : Group D), Nat.card D = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup D) := by
+  apply split_coprime_binary_index_four_comparison_of_cheap_second_fibers hc hqr X Z hi hj hq ρ L hL hd hX hs
+  rcases hsecond with he | hsec
+  · exact Or.inl he
+  · right
+    intro J hJ
+    exact (hsec J hJ).imp_left
+      (split_coprime_product_fiber_le_of_trivial_second_action hc X Z J ρ L hL)
 
 /-- The second-factor condition follows from coprimality with the field-unit order. -/
 theorem split_coprime_binary_index_four_comparison_of_second_order_coprime_to_units
