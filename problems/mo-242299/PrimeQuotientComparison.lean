@@ -523,4 +523,225 @@ noncomputable def fixedQuotientEquiv {G F V : Type*} [Group G] [Field F]
   rw [← hk]
   exact f.quotKerEquivOfSurjective hs
 
+/-- Quotienting an invariant intersection makes the full-projection
+subgroup into a complement. -/
+noncomputable def split_fiber_equiv_relative_cocycles {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) (ρ : G →* V ≃ₗ[F] V)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let τ := quotientModuleAction ρ L hL
+    {K : Subgroup E //
+      Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ L)} ≃
+      {c : G → V ⧸ L // (∀ x y, c (x * y) = c x + τ x (c y)) ∧ ∀ y ∈ Y, c y = 0} := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let τ := quotientModuleAction ρ L hL
+  let D := Multiplicative (V ⧸ L) ⋊[linearActionMulAut τ] G
+  let π : E →* D := SemidirectProduct.map L.mkQ.toAddMonoidHom.toMultiplicative (MonoidHom.id G)
+    (fun g => MonoidHom.ext fun x => by
+      change Multiplicative.ofAdd (L.mkQ (ρ g (Multiplicative.toAdd x))) =
+        Multiplicative.ofAdd (τ g (L.mkQ (Multiplicative.toAdd x)))
+      rw [quotientModuleAction_mkQ])
+  have hsurj : Function.Surjective π := by
+    intro x
+    obtain ⟨v, hv⟩ := L.mkQ_surjective (Multiplicative.toAdd x.left)
+    exact ⟨⟨Multiplicative.ofAdd v, x.right⟩, SemidirectProduct.ext hv rfl⟩
+  let A := {K : Subgroup E //
+    Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+      (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+      (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ L)}
+  let B := {J : Subgroup D //
+    Function.Bijective (SemidirectProduct.rightHom ∘ J.subtype) ∧
+      ∀ y ∈ Y, SemidirectProduct.inr y ∈ J}
+  have hker (K : A) : π.ker ≤ K.val := by
+    intro x hx
+    have hr : x.right = 1 := congrArg SemidirectProduct.right hx
+    have hl : Multiplicative.toAdd x.left ∈ L := by
+      rw [← Submodule.ker_mkQ L, LinearMap.mem_ker]
+      exact congrArg (fun z : D => Multiplicative.toAdd z.left) hx
+    have he : x = SemidirectProduct.inl x.left := SemidirectProduct.ext rfl hr
+    exact he.symm ▸ (K.property.2.2 _).mpr hl
+  have hright (x : E) : (π x).right = x.right := rfl
+  let f (K : A) : B := ⟨K.val.map π, by
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · rintro ⟨z, x, hx, rfl⟩ ⟨w, y, hy, rfl⟩ he
+      apply Subtype.ext
+      change (π x).right = (π y).right at he
+      have hh : (x * y⁻¹).right = 1 := by
+        change x.right * y.right⁻¹ = 1
+        rw [← hright x, ← hright y, he, mul_inv_cancel]
+      have hxy : x * y⁻¹ = SemidirectProduct.inl (x * y⁻¹).left := SemidirectProduct.ext rfl hh
+      have hmem : SemidirectProduct.inl (x * y⁻¹).left ∈ K.val :=
+        hxy ▸ K.val.mul_mem hx (K.val.inv_mem hy)
+      have hd : Multiplicative.toAdd (x * y⁻¹).left ∈ L := (K.property.2.2 _).mp hmem
+      have hq : π (x * y⁻¹) = 1 := by
+        apply SemidirectProduct.ext
+        · exact LinearMap.mem_ker.mp (by rwa [Submodule.ker_mkQ L])
+        · exact hh
+      exact mul_inv_eq_one.mp (by simpa only [map_mul, map_inv] using hq)
+    · intro g
+      obtain ⟨x, hx⟩ := K.property.1 g
+      exact ⟨⟨π x.val, Subgroup.mem_map_of_mem π x.property⟩, hx⟩
+    · intro y hy
+      exact ⟨SemidirectProduct.inr y, K.property.2.1 y hy, by rw [SemidirectProduct.map_inr]; rfl⟩⟩
+  let g (J : B) : A := ⟨J.val.comap π, by
+    refine ⟨?_, ?_, ?_⟩
+    · intro x
+      obtain ⟨y, hy⟩ := J.property.1.surjective x
+      obtain ⟨z, hz⟩ := hsurj y.val
+      have hzJ : π z ∈ J.val := hz.symm ▸ y.property
+      exact ⟨⟨z, hzJ⟩, (hright z).symm.trans ((congrArg SemidirectProduct.right hz).trans hy)⟩
+    · intro y hy
+      change π (SemidirectProduct.inr y) ∈ J.val
+      rw [SemidirectProduct.map_inr]
+      exact J.property.2 y hy
+    · intro v
+      constructor
+      · intro hv
+        have h := J.property.1.injective (a₁ := ⟨π (SemidirectProduct.inl (Multiplicative.ofAdd v)), hv⟩)
+          (a₂ := ⟨1, J.val.one_mem⟩) rfl
+        have hx := congrArg (fun x : J.val => Multiplicative.toAdd x.val.left) h
+        exact (Submodule.ker_mkQ L) ▸ (LinearMap.mem_ker.mpr hx)
+      · intro hv
+        change π (SemidirectProduct.inl (Multiplicative.ofAdd v)) ∈ J.val
+        have hx : L.mkQ v = 0 := LinearMap.mem_ker.mp ((Submodule.ker_mkQ L).symm ▸ hv)
+        rw [show π (SemidirectProduct.inl (Multiplicative.ofAdd v)) = 1 from SemidirectProduct.ext hx rfl]
+        exact J.val.one_mem⟩
+  let e : A ≃ B :=
+    { toFun := f
+      invFun := g
+      left_inv := fun K => Subtype.ext (Subgroup.comap_map_eq_self (hker K))
+      right_inv := fun J => Subtype.ext (Subgroup.map_comap_eq_self_of_surjective hsurj J.val) }
+  exact e.trans (splitComplementsEquivCocycles Y τ)
+
+/-- For a normal bottom, the ambient action restricts to its fixed space. -/
+def linearFixedAction {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) [Y.Normal] (ρ : G →* V ≃ₗ[F] V) :
+    G →* linear_fixed_submodule Y ρ ≃ₗ[F] linear_fixed_submodule Y ρ := by
+  let A := linear_fixed_submodule Y ρ
+  have stable (g : G) (v : A) : ρ g v.val ∈ A := by
+    intro y hy
+    have hh := v.property (g⁻¹ * y * g) ((inferInstance : Y.Normal).conj_mem' y hy g)
+    calc
+      ρ y (ρ g v.val) = ρ (y * g) v.val := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = ρ g (ρ (g⁻¹ * y * g) v.val) := by
+        rw [← LinearEquiv.mul_apply, ← map_mul]
+        simp [← mul_assoc]
+      _ = ρ g v.val := by rw [hh]
+  let e (g : G) : A ≃ₗ[F] A :=
+    { toFun := fun v => ⟨ρ g v.val, stable g v⟩
+      invFun := fun v => ⟨ρ g⁻¹ v.val, stable g⁻¹ v⟩
+      left_inv := fun v => Subtype.ext (by
+        change ρ g⁻¹ (ρ g v.val) = v.val
+        rw [map_inv]
+        exact (ρ g).symm_apply_apply _)
+      right_inv := fun v => Subtype.ext (by
+        change ρ g (ρ g⁻¹ v.val) = v.val
+        rw [map_inv]
+        exact (ρ g).apply_symm_apply _)
+      map_add' := fun x y => Subtype.ext ((ρ g).map_add x.val y.val)
+      map_smul' := fun a x => Subtype.ext ((ρ g).map_smul a x.val) }
+  exact
+    { toFun := e
+      map_one' := LinearEquiv.ext fun v => Subtype.ext (by change ρ 1 v.val = v.val; simp)
+      map_mul' := fun g h => LinearEquiv.ext fun v => Subtype.ext (by
+        change ρ (g * h) v.val = ρ g (ρ h v.val)
+        rw [map_mul, LinearEquiv.mul_apply]) }
+
+/-- The ambient action on the bottom-fixed space descends to the quotient. -/
+noncomputable def quotientFixedAction {G F V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) [Y.Normal] (ρ : G →* V ≃ₗ[F] V) :
+    (G ⧸ Y) →* linear_fixed_submodule Y ρ ≃ₗ[F] linear_fixed_submodule Y ρ :=
+  (QuotientGroup.mk' Y).liftOfSurjective (QuotientGroup.mk'_surjective Y)
+    ⟨linearFixedAction Y ρ, fun y hy => LinearEquiv.ext fun v => Subtype.ext
+      (v.property y ((QuotientGroup.ker_mk' Y) ▸ hy))⟩
+
+theorem quotientFixedAction_mk {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal]
+    (ρ : G →* V ≃ₗ[F] V) (x : G) (v : linear_fixed_submodule Y ρ) :
+    (quotientFixedAction Y ρ (QuotientGroup.mk' Y x) v).val = ρ x v.val := by
+  have h : quotientFixedAction Y ρ (QuotientGroup.mk' Y x) = linearFixedAction Y ρ x := by
+    unfold quotientFixedAction
+    exact MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ x
+  rw [h]
+  rfl
+
+/-- Relative cocycles over a normal bottom are exactly the quotient
+cocycles taking values in the bottom-fixed submodule. -/
+noncomputable def relative_cocycles_equiv_quotient_fixed {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (Y : Subgroup G) [Y.Normal] (ρ : G →* V ≃ₗ[F] V) :
+    let A := linear_fixed_submodule Y ρ
+    let τ := quotientFixedAction Y ρ
+    {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0} ≃
+      {c : G ⧸ Y → A // ∀ x y, c (x * y) = c x + τ x (c y)} := by
+  let A := linear_fixed_submodule Y ρ
+  let τ := quotientFixedAction Y ρ
+  let C := {c : G → V // (∀ x y, c (x * y) = c x + ρ x (c y)) ∧ ∀ y ∈ Y, c y = 0}
+  let D := {c : G ⧸ Y → A // ∀ x y, c (x * y) = c x + τ x (c y)}
+  have hfix (c : C) (x : G) : c.val x ∈ A := by
+    intro y hy
+    have h := c.property.1 y x
+    rw [c.property.2 y hy, zero_add] at h
+    have hy' := (inferInstance : Y.Normal).conj_mem' y hy x
+    have hs := c.property.1 x (x⁻¹ * y * x)
+    rw [c.property.2 _ hy', map_zero, add_zero] at hs
+    rw [← h, ← hs]
+    group
+  let f₀ (c : C) : G ⧸ Y → A :=
+    Quotient.lift (fun x => ⟨c.val x, hfix c x⟩) (by
+      intro x y h
+      change QuotientGroup.leftRel Y x y at h
+      rw [QuotientGroup.leftRel_apply] at h
+      apply Subtype.ext
+      have hh := c.property.1 x (x⁻¹ * y)
+      rw [mul_inv_cancel_left, c.property.2 _ h, map_zero, add_zero] at hh
+      exact hh.symm)
+  let f (c : C) : D := ⟨f₀ c, by
+    intro x y
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective Y x
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective Y y
+    apply Subtype.ext
+    rw [← map_mul, Submodule.coe_add, quotientFixedAction_mk]
+    exact c.property.1 x y⟩
+  let g (c : D) : C := ⟨fun x => (c.val (QuotientGroup.mk' Y x)).val, by
+    constructor
+    · intro x y
+      change (c.val (QuotientGroup.mk' Y (x * y))).val =
+        (c.val (QuotientGroup.mk' Y x)).val + ρ x (c.val (QuotientGroup.mk' Y y)).val
+      rw [map_mul, c.property, Submodule.coe_add, quotientFixedAction_mk]
+    · intro y hy
+      change (c.val (QuotientGroup.mk' Y y)).val = 0
+      have hY : QuotientGroup.mk' Y y = 1 := QuotientGroup.eq_one_iff y |>.mpr hy
+      rw [hY]
+      have h := c.property 1 1
+      rw [one_mul, map_one] at h
+      have he : c.val 1 = c.val 1 + c.val 1 := h
+      exact congrArg Subtype.val (add_left_cancel ((add_zero (c.val 1)).trans he)).symm⟩
+  refine ⟨f, g, fun _ => rfl, ?_⟩
+  intro c
+  apply Subtype.ext
+  funext x
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective Y x
+  rfl
+
+/-- The full-projection fiber over a normal bottom is determined by the
+quotient action on the fixed part of the coefficient quotient. -/
+noncomputable def split_fiber_equiv_quotient_fixed_cocycles {G F V : Type*}
+    [Group G] [Field F] [AddCommGroup V] [Module F V]
+    (Y : Subgroup G) [Y.Normal] (ρ : G →* V ≃ₗ[F] V)
+    (L : Submodule F V) (hL : ∀ g, ∀ v ∈ L, ρ g v ∈ L) :
+    let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+    let τ := quotientModuleAction ρ L hL
+    let A := linear_fixed_submodule Y τ
+    let σ := quotientFixedAction Y τ
+    {K : Subgroup E //
+      Function.Surjective (SemidirectProduct.rightHom ∘ K.subtype) ∧
+        (∀ y ∈ Y, SemidirectProduct.inr y ∈ K) ∧
+        (∀ v : V, SemidirectProduct.inl (Multiplicative.ofAdd v) ∈ K ↔ v ∈ L)} ≃
+      {c : G ⧸ Y → A // ∀ x y, c (x * y) = c x + σ x (c y)} :=
+  (split_fiber_equiv_relative_cocycles Y ρ L hL).trans
+    (relative_cocycles_equiv_quotient_fixed Y (quotientModuleAction ρ L hL))
+
 end LeftToSolve.MO242299
