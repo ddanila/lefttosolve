@@ -94,6 +94,20 @@ class Recovery(unittest.TestCase):
         cooldown.assert_not_called()
         run.assert_called_once()
 
+    def test_api_honors_secondary_limit_reported_only_in_body(self):
+        result = CompletedProcess([], 1, 'HTTP/2 403 Forbidden\r\n'
+                                  'X-RateLimit-Remaining: 4999\r\n\r\n'
+                                  '{"message":"You have exceeded a secondary rate limit."}',
+                                  'gh: Forbidden (HTTP 403)')
+        with (patch.object(send_batch, 'throttle_deadline', return_value=0),
+              patch.object(send_batch, 'record_throttle') as cooldown,
+              patch.object(send_batch.subprocess, 'run', return_value=result) as run):
+            answer, problem = send_batch.api('user')
+        self.assertIsNone(answer)
+        self.assertIn('X-RateLimit-Remaining: 4999', problem)
+        cooldown.assert_called_once_with(send_batch.THROTTLE, send_batch.GITHUB_THROTTLE_SECONDS)
+        run.assert_called_once()
+
     def test_write_timeout_returns_without_retry(self):
         with patch.object(send_batch, 'throttle_deadline', return_value=0), patch.object(
             send_batch.subprocess, 'run', side_effect=TimeoutExpired('gh', 30)

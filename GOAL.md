@@ -4,13 +4,15 @@
 
 This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md); what we learned along the way is in [LESSONS.md](LESSONS.md).
 
-## If a request returns 502
+## If a request returns 502 or times out
 
-1. Run `python3 scripts/status.py --local-only`. Use a due exact-path check or the frontier sample when it supplies the evidence you need. If the REST tree read fails and the shared deadline allows a check, run `python3 scripts/on_main.py --git-head PATH ...`. This verifies live path evidence through native Git. Keep PR, CI and receipt checks pending until their own evidence is available. Save a full scan for a decision that needs PR, CI, or competition details.
+1. Run `python3 scripts/status.py --local-only`. Use one due exact-path or exact-head check for a filing. Use the frontier sample for routine merger monitoring. If the REST tree read fails and the shared deadline allows a check, run `python3 scripts/on_main.py --git-head PATH ...`. This verifies live path evidence through native Git. Keep PR, CI and receipt checks pending until their own evidence is available. Save a full scan for a decision that needs PR, CI, or competition details.
 2. Keep the failed operation with its filing owner. For an uncertain write, reconcile the original site attempt or query all PR states for the exact fork branch and verify the head commit and target. Record the failed route, status, request ID and retry headers when available, plus the last verified result and the next UTC check in PLAN.md. Use the diagnostic on stderr for failed live scans. Honor the later of the scheduled check and the tool's retry deadline.
 3. Start the selected OFFLINE WORK in the same continuation. Run the command displayed with the selected action when one is recorded. If the checker cannot run, use the tracked-input fallback. Before each handoff, use the local report to confirm the next step is runnable and replenish the fallback if it was consumed. Record a goal-wide blocker only after the same dependency prevents every available action for three consecutive goal turns. A completed local action or a verified filing outcome resets that count.
 
 A 502 leaves the cause unknown. Use the failing response to diagnose it. A 403 or 429 with zero primary quota indicates primary exhaustion. A secondary-limit message indicates secondary throttling. Honor any retry deadline and record evidence of service overload when the response reports it. A timeout or server failure stops further broad-scan requests. Use the saved frontier for queue context and keep exact filing checks on their own schedules. Wiki lead discovery uses its own cooldown and saved lists.
+
+If neither offline entry can run, try a source audit or proof outline from tracked material for a screened lead. Record the first UTC observation, alternatives tried, and the condition for resuming if the dependency still prevents all work.
 
 Use the [submission outage runbook](LESSONS.md#submission-outage-runbook) for the exact commands.
 
@@ -67,18 +69,6 @@ Use current platform rules when judging filing priority. The signed site queue c
   - **A green check ends the work on a pull request.** Once the head has a successful check, nothing we do makes it merge sooner. Look at all filed pull requests together once every three hours (`python3 scripts/on_main.py`), and do not commit a look that changed nothing. Between 14:20 and 20:00 UTC on 2026-12-07, 142 of 161 commits touched only PLAN.md, the filing records or the scripts, a third of them audits at five- to ten-minute intervals of pull requests that were green and waiting; three new proofs were filed in that time. Keep PLAN.md to the current state: when a paragraph under "Waiting on the platform" is superseded, delete it, do not add another below it.
 - **Only one machine pushes to a given pull request.** A second push cancels the check that is running. The machine that runs the watchers owns every push to the platform; any other checkout of this repository only reads the platform and pushes here.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
-
-## When the filing service fails
-
-1. Run `python3 scripts/status.py --local-only` for due checks and offline work. Keep each failing operation tied to its path and owner in PLAN.md.
-2. For a failed read, leave that evidence pending. Retry the smallest due read when its cooldown allows it. Pass exact paths to `scripts/on_main.py` for an upstream dependency. The audit reuses local objects at the live commit or makes a pinned file lookup for a single path in a folder. For an eligible receipted single, pass the exact proof or reduction path to `send_singles.py --send` to limit preflight to the requested files and prerequisites. A single named file avoids full proof and reduction directory scans.
-   Use the shared GITHUB API deadline for exact GitHub reads and the PR QUEUE scan deadline for broad scans. For a due frontier sample, use the frontier lookup deadline and the shared GitHub deadline. A broad scan failure alone allows the smaller frontier lookup. For a due exact check, use the later of its PLAN.md time and its applicable service deadline.
-3. For an uncertain write, reconcile the original receipt or fork branch and PR before retrying. Record the status, request ID, and next UTC check when available. Run the independent offline action during the wait. Keep the goal active while any independent action is runnable, including local proof work or checking a different filing whose dependency is available.
-4. Before proposing a blocked status, run the local report from the filing checkout and try the listed offline fallback if the active step cannot run. A missing executable calls for checking the documented local toolchain or using the fallback. Record the specific dependency and the result of each attempted alternative in PLAN.md so the next continuation can verify whether the same blocker still applies.
-
-If neither offline entry can run, try a source audit or proof outline from tracked material for a screened lead. Record a possible goal-wide blocker in PLAN.md with its first UTC observation, the alternatives attempted this turn, and the condition for resuming. Carry it forward only while the same dependency prevents every available action.
-
-The [submission outage runbook](LESSONS.md#submission-outage-runbook) has the recovery commands.
 
 ## Two ways in: the site queue first, GitHub second
 

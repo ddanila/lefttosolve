@@ -104,7 +104,7 @@ def gh(*args, attempts=3, unavailable=None):
                     report_scan_failure(args, message, 'server-directed cooldown')
                 return unavailable
             if p.returncode == 124 or re.search(
-                r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway|Something went wrong while executing your query',
+                r'HTTP(?:/\S+)? 5\d\d\b|Bad Gateway|Something went wrong while executing your query',
                 message, re.I,
             ):
                 if LIVE_COLLECTOR:

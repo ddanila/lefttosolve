@@ -543,7 +543,7 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
-Use the [502 checklist in GOAL.md](GOAL.md#if-a-request-returns-502) when picking up work during an outage. For incident diagnosis, use the failing request's own headers. A 502 leaves the cause unknown. GitHub documents 403 and 429 for throttling. On a write, check the exact outcome before another attempt. [GitHub REST API rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
+Use the [502 checklist in GOAL.md](GOAL.md#if-a-request-returns-502-or-times-out) when picking up work during an outage. For incident diagnosis, use the failing request's own headers. A 502 leaves the cause unknown. GitHub documents 403 and 429 for throttling. On a write, check the exact outcome before another attempt. [GitHub REST API rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
 
 When several prerequisites land together, each watcher needs a safe checker workspace. On 7 December the A350400 H4 half-one recheck lost a compiled prerequisite artifact while several watchers built in the same formal-conjectures checkout. The watcher now locks that checkout for each build and runs the official checker through `scripts/capped.sh`. A busy checkout or low-memory refusal appears as `waiting_for_checker` and retries without filing from a stale verdict. Older watcher processes still running their original code do not participate in the new lock. For this recovery, the H4 half-one watcher uses its own pinned checkout.
 

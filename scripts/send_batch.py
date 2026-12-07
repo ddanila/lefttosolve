@@ -78,7 +78,9 @@ def api(path, body=None, method=None, timeout=30):
             headers, re.I | re.M)
         return None, '\n'.join(['timeout', *fields])
     if result is not None:
-        headers, _, payload = result.stdout.partition('\n\n')
+        parts = re.split(r'\r?\n\r?\n', result.stdout, maxsplit=1)
+        headers = parts[0]
+        payload = parts[1] if len(parts) == 2 else ''
         if not headers.startswith('HTTP/'):
             headers, payload = '', result.stdout
         if result.returncode == 0:
@@ -93,10 +95,10 @@ def api(path, body=None, method=None, timeout=30):
             problem = (result.stderr or payload).strip()[:200]
             if headers:
                 status = headers.splitlines()[0].split()[1]
-                fields = re.findall(r'^(?:retry-after|x-ratelimit-remaining|x-ratelimit-reset|x-github-request-id):[^\n]*',
+                fields = re.findall(r'^(?:retry-after|x-ratelimit-remaining|x-ratelimit-reset|x-github-request-id):[^\r\n]*',
                                     headers, re.I | re.M)
                 problem = '\n'.join([f'HTTP {status} {problem}', *fields])
-            wait, limited = github_throttling(problem)
+            wait, limited = github_throttling(headers + '\n' + result.stderr + '\n' + payload)
             if wait > 0 or limited:
                 record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
     return None, problem
