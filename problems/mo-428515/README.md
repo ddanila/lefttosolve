@@ -25862,7 +25862,8 @@ modulo two. In the odd case the norm identity can be used
 at the same precision, and division by \(2^{j-1}\)
 again gives the same fixed image. Hence the invariant-span
 bound applies with the density measured in the group of
-actions modulo \(2^{j+1}\). Fibres of the reduction map
+actions modulo \(2^{j+1}\), using the norm at that same
+precision. Fibres of the reduction map
 have equal size, so the coset argument can be applied
 directly in that finite image.
 
