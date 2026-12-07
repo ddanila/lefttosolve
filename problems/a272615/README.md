@@ -68,10 +68,111 @@ shorter words directly. It found 36 pairs passing the short
 filter above the direct range and none passing the longer filter.
 
 The computation excludes any new term with $a\le10^6$, hence
-any new term below $2^{10^6}$. The effective exclusion for all
-larger exponents remains open.
+any new term below $2^{10^6}$. The next section gives a separate
+effective argument that removes the unbounded tail.
 
 ~~~sh
 c++ -O3 -Wall -Wextra -o /tmp/lts-a272615 problems/a272615/check.cpp
 /tmp/lts-a272615
+~~~
+
+## Complete arithmetic proof using Matveev's theorem
+
+The following argument applies to the whole sequence, including
+$b=0$. Every positive integer with descending binary digits is
+$2^a-2^b$ for $0\le b<a$. The same five-term sum is nondegenerate
+for $b=0$ because both negative terms are even and both positive
+powers of three are odd. Its remaining positive term is a distinct
+power of two and cannot equal $2\cdot3^A$ since $a\ge1$.
+
+Write $X=2^{a+1}$, $Y=3^A$, $d=a-b$, $g=A-B$, and $h=A-C$.
+The equation takes the form
+$$
+X(1-2^{-d})=Y(2-3^{-g}-3^{-h}).
+$$
+Here $d,h>0$ and $0\le g\le h$. The coefficient on the left lies
+in $[1/2,1]$ and the coefficient on the right in $[2/3,2]$.
+In particular $X/Y\le4$, $Y/X\le3/2$, and $A\le a+1$.
+
+### Initial bound
+
+Order the three gaps $d\log2$, $g\log3$, $h\log3$ by size,
+placing $g\log3$ before $h\log3$ in a tie. Absorb the first
+$j$ correction terms into the leading coefficients and call
+the results $L_j$ and $R_j$. For $j=0,1,2$ let $T$ be the
+last absorbed gap, or zero when $j=0$, and let $G$ be the
+next gap. The partial multiplicative form
+$$
+Z_j=\frac{L_jX}{R_jY}-1
+$$
+is nonzero by the proper-subsum argument. Its absolute value is
+at most $9e^{-G}$. Indeed, the omitted left term contributes
+at most $6e^{-G}$ using $X/Y\le4$ and $R_j\ge2/3$, and the
+omitted right terms contribute at most $3e^{-G}$.
+
+The rational factor $L_j/R_j$ has numerator and denominator
+at most $2e^{2T}$ before cancellation. Its logarithmic
+height is therefore at most $2T+\log2$, and its absolute
+logarithm is at most $\log4$. Apply Matveev's theorem over
+$\mathbb Q$ to the product with bases $2,3,L_j/R_j$ and
+exponents $a+1,-A,1$. Use height bounds $2,2,2(T+1)$
+and exponent bound $a+1$. If the rational factor is 1,
+omit it and use the two-base version. With
+$K=10^{15}$ and $S=1+\log(a+1)$, comparison with the upper
+bound gives $G<K(T+1)S$. The constant absorbs both
+$8\cdot1.4\cdot30^6\cdot3^{4.5}$ and $\log9$.
+[Explicit Matveev bound, Theorem 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7319295/)
+
+Applying this three times gives $h\log3<(2KS)^3$.
+The valuation identity above gives $C\log3\le\log3+\log(a+1)$.
+Since $X/Y\le4$,
+$$
+(a+1)\log2\le C\log3+h\log3+\log4.
+$$
+It follows that $a+1<20K^3(1+\log(a+1))^3$. The ratio
+$x/(1+\log x)^3$ increases for $x>e^2$ and is larger than
+$20K^3$ at $x=10^{55}$. Hence $a+1<10^{55}$.
+
+### Continued-fraction reduction
+
+Let $\tau=\log2/\log3$, $\mu=\log(R_j/L_j)/\log3$, and
+$W=(a+1)\tau-A-\mu$. If $G\ge c$ for one of the tested
+cutoffs, then $|W|\le18e^{-c}$ by the bound on $Z_j$ and
+$|\log(1+z)|\le2|z|$ for $|z|\le1/2$. For a convergent
+$p/q$ of $\tau$ this implies
+$$
+\lVert q\mu\rVert
+ \le 18q e^{-c}+10^{56}|q\tau-p|.
+$$
+The certificate below checks that the left side exceeds
+this budget for every nonhomogeneous ratio tested. For a ratio
+$2^e3^f$, the form instead equals $m\tau-n$ with integers
+$m=a+1-e$, $n=A+f$, and $|m|<10^{56}<q$. Since $W$ is
+nonzero and $p,q$ are coprime, $mp-nq$ is a nonzero integer.
+The same budget is less than $1/2$, ruling out this case too.
+
+The initial ratio is 2. The certificate excludes a first
+gap of 150 or more. It then uses every possible ratio with
+one absorbed gap below 150, ruling out a second gap of 230
+or more. For two absorbed gaps below 230, the only possible
+sets of terms are the left and first right corrections,
+or the two right corrections. The certificate checks every
+such ratio, ruling out a third gap of 320 or more. The
+rational ratio counts at the three stages are 1, 361, and
+94,145, allowing repetitions. The cutoffs use outward
+rounded Arb intervals for logarithms, convergents, and the
+distance-to-integer comparisons.
+
+Now $h\log3<320$. Substituting this in the bound for $X/Y$
+and using $a+1<10^{55}$ gives $a+1<700$. Direct exact
+enumeration below exponent 700 finds precisely the positive
+terms $1,2,3,4,8,12,63,240$. Zero has empty digit lists and
+gives the remaining term. This finishes the arithmetic proof.
+At 18:41 UTC the exact root proof had no open PR or pending receipt.
+The pinned upstream statement has blob 2e3375d8f57a189569c1097df8e9961d09104bdc.
+The pinned Mathlib search found no Matveev theorem, so the
+proof has no platform-checked Lean filing yet.
+
+~~~sh
+uv run --with python-flint python problems/a272615/reduce_bound.py
 ~~~

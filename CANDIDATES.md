@@ -305,7 +305,7 @@ An exact parity-word count starts with the 226 allowed residues modulo 4096, ret
 
 ### A272615 descending digits
 
-The nondegenerate S-unit equation proves that the potential exceptions to H2 are finite. A modular suffix scan excluded all new terms with exponent at most one million. The gap is an effective bound on every solution of the equation. [Proof and reproducible scan](problems/a272615/README.md)
+A complete arithmetic proof of the root uses Matveev’s theorem, a certified continued-fraction reduction to exponent below 700, and exact enumeration. No root proof was on upstream main or had a pending receipt at the 18:41 audit. The pinned Mathlib has no Matveev theorem identified, so an accepted Lean proof still needs the effective logarithmic bound. [Proof and reproducible certificate](problems/a272615/README.md)
 
 ### Erdős 261 greedy recurrence
 
