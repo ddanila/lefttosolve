@@ -737,4 +737,139 @@ theorem exists_saturated_projection_cut {G V : Type*}
         exact Subgroup.relIndex_eq_one.mp (by omega)
     exact order_le_finrank_saturation_of_action_becomes_trivial hG hc ρ L hUJ hUa ht
 
+/-- Lift the moving block of a quotient through a linear section. Its
+complement contains the whole kernel and the preimage of the fixed block. -/
+theorem exists_isCompl_comap_and_map_eq {F U Q : Type*} [Field F]
+    [AddCommGroup U] [Module F U] [AddCommGroup Q] [Module F Q]
+    (f : U →ₗ[F] Q) (hf : Function.Surjective f)
+    (A W : Submodule F Q) (h : IsCompl A W) :
+    ∃ B : Submodule F U, IsCompl (A.comap f) B ∧ B.map f = W ∧
+      Disjoint B (LinearMap.ker f) := by
+  obtain ⟨s, hs⟩ := f.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
+  have hfs (w : Q) : f (s w) = w := by
+    exact DFunLike.congr_fun hs w
+  refine ⟨W.map s, ?_, ?_, ?_⟩
+  · constructor
+    · rw [Submodule.disjoint_def]
+      intro x hx hx'
+      obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hx'
+      have ha : w ∈ A := by simpa only [Submodule.mem_comap, hfs] using hx
+      rw [(Submodule.disjoint_def.mp h.disjoint) w ha hw, map_zero]
+    · rw [codisjoint_iff, eq_top_iff]
+      intro x _
+      obtain ⟨a, ha, w, hw, haw⟩ := Submodule.mem_sup.mp
+        (show f x ∈ A ⊔ W by rw [h.sup_eq_top]; trivial)
+      apply Submodule.mem_sup.mpr
+      refine ⟨x - s w, ?_, s w, Submodule.mem_map.mpr ⟨w, hw, rfl⟩, sub_add_cancel _ _⟩
+      change f (x - s w) ∈ A
+      rwa [map_sub, hfs, ← haw, add_sub_cancel_right]
+  · rw [← Submodule.map_comp, hs, Submodule.map_id]
+  · rw [Submodule.disjoint_def]
+    intro x hx hx'
+    obtain ⟨w, _, rfl⟩ := Submodule.mem_map.mp hx
+    have hz : w = 0 := (hfs w).symm.trans (LinearMap.mem_ker.mp hx')
+    rw [hz, map_zero]
+
+/-- Match two decompositions with the same total and moving dimensions. -/
+theorem exists_equiv_map_complementary_blocks {F U V : Type*} [Field F]
+    [AddCommGroup U] [Module F U] [FiniteDimensional F U]
+    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    {A W : Submodule F U} {A' W' : Submodule F V}
+    (h : IsCompl A W) (h' : IsCompl A' W')
+    (hd : Module.finrank F U = Module.finrank F V)
+    (hw : Module.finrank F W = Module.finrank F W') :
+    ∃ e : U ≃ₗ[F] V, A.map e.toLinearMap = A' ∧ W.map e.toLinearMap = W' := by
+  have ha := Submodule.finrank_add_eq_of_isCompl h
+  have ha' := Submodule.finrank_add_eq_of_isCompl h'
+  let a : A ≃ₗ[F] A' := LinearEquiv.ofFinrankEq _ _ (by omega)
+  let w : W ≃ₗ[F] W' := LinearEquiv.ofFinrankEq _ _ hw
+  let e := (A.prodEquivOfIsCompl W h).symm.trans
+    ((a.prodCongr w).trans (A'.prodEquivOfIsCompl W' h'))
+  have hea (x : A) : e x.val = (a x).val := by
+    simp [e, Submodule.coe_prodEquivOfIsCompl']
+  have hew (x : W) : e x.val = (w x).val := by
+    simp [e, Submodule.coe_prodEquivOfIsCompl']
+  refine ⟨e, Submodule.ext fun x => ⟨?_, ?_⟩, Submodule.ext fun x => ⟨?_, ?_⟩⟩
+  · intro hx
+    obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp hx
+    change e y ∈ A'
+    rw [hea ⟨y, hy⟩]
+    exact (a ⟨y, hy⟩).property
+  · intro hx
+    obtain ⟨y, hy⟩ := a.surjective ⟨x, hx⟩
+    exact Submodule.mem_map.mpr ⟨y.val, y.property, (hea y).trans (congrArg Subtype.val hy)⟩
+  · intro hx
+    obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp hx
+    change e y ∈ W'
+    rw [hew ⟨y, hy⟩]
+    exact (w ⟨y, hy⟩).property
+  · intro hx
+    obtain ⟨y, hy⟩ := w.surjective ⟨x, hx⟩
+    exact Submodule.mem_map.mpr ⟨y.val, y.property, (hew y).trans (congrArg Subtype.val hy)⟩
+
+/-- Transfer each kernel intersection to the model while preserving its
+dimension and whether its saturated image contains the moving block. -/
+theorem exists_equiv_transport_kernel_intersections {F U Q V : Type*} [Field F]
+    [AddCommGroup U] [Module F U] [FiniteDimensional F U]
+    [AddCommGroup Q] [Module F Q] [FiniteDimensional F Q]
+    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (f : U →ₗ[F] Q) (hf : Function.Surjective f)
+    {A W : Submodule F Q} {A' W' : Submodule F V}
+    (h : IsCompl A W) (h' : IsCompl A' W')
+    (hd : Module.finrank F U = Module.finrank F V)
+    (hw : Module.finrank F W = Module.finrank F W') :
+    ∃ e : U ≃ₗ[F] V, ∀ D : Submodule F U, LinearMap.ker f ≤ D →
+      (D.map f ≤ A → D.map e.toLinearMap ≤ A') ∧
+      (W ≤ D.map f ↔ W' ≤ D.map e.toLinearMap) := by
+  obtain ⟨B, hB, hBW, hBk⟩ := exists_isCompl_comap_and_map_eq f hf A W h
+  have hBf : Function.Injective (f.comp B.subtype) := by
+    apply LinearMap.ker_eq_bot.mp
+    rw [eq_bot_iff]
+    intro x hx
+    change x = 0
+    apply Subtype.ext
+    exact (Submodule.disjoint_def.mp hBk) x.val x.property
+      (LinearMap.mem_ker.mpr (LinearMap.mem_ker.mp hx))
+  have hr : LinearMap.range (f.comp B.subtype) = W := by
+    rw [LinearMap.range_comp, Submodule.range_subtype, hBW]
+  have hb : Module.finrank F B = Module.finrank F W' := by
+    rw [← hw, ← hr]
+    exact (LinearEquiv.ofInjective _ hBf).finrank_eq
+  obtain ⟨e, heA, heW⟩ := exists_equiv_map_complementary_blocks hB h' hd hb
+  refine ⟨e, fun D hD => ⟨?_, ?_⟩⟩
+  · intro hDA
+    rw [← heA]
+    exact Submodule.map_mono (Submodule.map_le_iff_le_comap.mp hDA)
+  · rw [← hBW, ← heW]
+    have hpre : (D.map f).comap f = D := by
+      rw [Submodule.comap_map_eq, sup_eq_left.mpr hD]
+    constructor
+    · intro hBD
+      exact Submodule.map_mono (hpre ▸ Submodule.map_le_iff_le_comap.mp hBD)
+    · intro hBD
+      exact Submodule.map_mono ((Submodule.map_le_map_iff_of_injective e.injective B D).mp hBD)
+
+/-- When saturation absorbs a full moving dimension, place the
+model's whole moving block inside the image of the saturation. -/
+theorem exists_equiv_transport_absorbed_block {F U V : Type*} [Field F]
+    [AddCommGroup U] [Module F U] [FiniteDimensional F U]
+    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (M : Submodule F U) (W' : Submodule F V)
+    (hd : Module.finrank F U = Module.finrank F V)
+    (hw : Module.finrank F W' ≤ Module.finrank F M) :
+    ∃ e : U ≃ₗ[F] V, W' ≤ M.map e.toLinearMap := by
+  obtain ⟨i, hi⟩ := (finrank_le_iff_exists_linearMap (R := F) (M := W') (M' := M)).mp hw
+  let f := M.subtype.comp i
+  have hf : Function.Injective f := Subtype.val_injective.comp hi
+  let B := LinearMap.range f
+  have hBM : B ≤ M := by
+    rintro x ⟨y, rfl⟩
+    exact (i y).property
+  have hb : Module.finrank F B = Module.finrank F W' :=
+    (LinearEquiv.ofInjective f hf).finrank_eq.symm
+  obtain ⟨A, hA⟩ := Submodule.exists_isCompl B
+  obtain ⟨A', hA'⟩ := Submodule.exists_isCompl W'
+  obtain ⟨e, _, he⟩ := exists_equiv_map_complementary_blocks hA.symm hA'.symm hd hb
+  exact ⟨e, he ▸ Submodule.map_mono hBM⟩
+
 end LeftToSolve.MO242299
