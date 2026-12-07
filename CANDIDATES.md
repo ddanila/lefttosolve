@@ -134,6 +134,15 @@ The one-open frontier at 14:57 UTC supplied three further leaves with no pending
 | `Erdos963.erdos_963.parts.ii.R2.H2` | The leaf asks for the sharp base-two dissociated-subset bound for arbitrary real sets. Maximality gives coverage by ternary signed combinations, yielding a base-three bound. The sharp bound remains open, so this leaf does not provide a short proof route. [Erdős 963 status and known bounds](https://erdosproblems.ai/wiki/problems/number_theory/E0963) |
 
 
+
+Two more finite leaves had no pending exact-path receipt at 14:59 UTC. The pinned upstream tree contains both parents.
+
+| Leaf | Screen |
+| --- | --- |
+| `Green14.W_3_16.R2.H3` | Parent blob `6bc7e119fc9fb9baf3536931b75e40439765d503`. The desk reports a checked implication from avoidance of ordinary progressions to the reflected-window premises, using the merged companion hypotheses. This leaves the full published W(3,16) upper bound. The desk's two SAT runs produced compressed proof fragments above the checker file limit before returning a verdict. Skip the direct encoding. [Desk](https://lefttosolve.com/api/desk/board?problem=Green14.W_3_16.R2.H3) · [Ahmed, Kullmann and Snevily, Table 1](https://arxiv.org/pdf/1102.5433#page=2) |
+| `Erdos835.erdos_835.variants.johnson.R1.H1.R1.H1.R1.H1.R1.H1` | Parent blob `2e1d5bc0442371a243d10ec5191aa2e1a2b4e694`. Choosing the eligible 16-sets with a fixed sum of point weights modulo 17 cannot supply the required independent orbit transversal when the moved weights form a permutation of the residues. A fixed point and a moved point share a weight. Choose 13 other fixed points, then two other moved points with the sum needed to make the two possible completions attain the selected weight. Distinct pairs drawn from the 16 remaining moved residues attain every sum: each residue has eight unordered distinct pairs before deletion, and deletion removes at most one. Both completions have at most three moved points and intersect in the 15 common points, which is forbidden. This leaves nonadditive transversals open. [Desk](https://lefttosolve.com/api/desk/board?problem=Erdos835.erdos_835.variants.johnson.R1.H1.R1.H1.R1.H1.R1.H1) |
+
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
