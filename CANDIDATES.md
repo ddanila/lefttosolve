@@ -15073,6 +15073,6 @@ For \(k=3\), an exact prime-power sieve through \(n=10^7\) found 80 windows exce
 
 Both exact proof paths were absent from the pinned upstream tree at a4e0dbf7e5 and had no pending exact site receipt. The platform linter permits the target prerequisite and Mathlib imports. The independently checked external modules are outside that import set, so this audit establishes the mathematics and identifies the packaging dependency. The Lean FRO and Mathlib Initiative independently certified Alpöge's proof and its statement on November 21. [Certification](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
 
-### MO 191889 fixed coefficient
+### MO 191889 large norm and fixed cofactor
 
-Elkies and Goel proved the original minimality statement. The checker still needs an internal proof for the bounded large-squarefree-part leaf. Gaussian factorization and an exact scan now rule out the entire coefficient `k = 337`, including the last interval of H2 where no other coefficient is allowed. All 48 square-coordinate hits were nonprimitive. The lower interval with other coefficients remains outside this certificate. [Derivation and reproduction](problems/mo-191889/README.md)
+Elkies and Goel proved the original minimality statement. Gaussian factorization and an exact scan exclude every permitted cofactor in H2 for `b ≥ 10^10`, with 41 nonprimitive hits, and exclude `k = 337` throughout H2, with 48 nonprimitive hits. The lower range with other cofactors remains outside the scan. The pinned reduction's smaller-cofactor sieve offers a route to formalize the fixed chart. [Derivation and reproduction](problems/mo-191889/README.md)

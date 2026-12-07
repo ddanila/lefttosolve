@@ -1,24 +1,19 @@
-# The fixed \(k=337\) branch of MO 191889
+# Gaussian scans for MO 191889
 
-The pinned leaf H2 asks to exclude primitive positive solutions of \(x^4+y^4=b^3k^2\) in a bounded region. For \(b>29{,}155{,}558{,}369\) it restricts \(k\) to 337. An exact Gaussian integer scan excludes the whole case \(k=337\) for \(10{,}000<b\le30{,}071{,}232{,}849\), including that upper branch. This does not cover the lower branch with other values of \(k\). Elkies and Goel's published computation establishes the broader minimality statement. [Published proof](https://people.maths.bris.ac.uk/~jb12407/ANTS-XV/papers/ANTS-XV_elkies-goel.pdf) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/mo-191889.R1.H3.R1.lean)
+The pinned leaf H2 asks to exclude primitive positive solutions of \(x^4+y^4=b^3k^2\) in a bounded region. The scan covers every permitted cofactor for \(10^{10}\le b\le30{,}071{,}232{,}849\) and separately covers \(k=337\) for \(10{,}000<b\le30{,}071{,}232{,}849\). The rest of H2 has \(b<10^{10}\) and \(k>337\). Elkies and Goel's published computation establishes the broader minimality statement. [Published proof](https://people.maths.bris.ac.uk/~jb12407/ANTS-XV/papers/ANTS-XV_elkies-goel.pdf) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/mo-191889.R1.H3.R1.lean)
 
-## Why the scan is exhaustive
+Set \(z=x^2+iy^2\). The norm \(b^3k^2\) is odd. The Gaussian gcd of \(z\) and its conjugate divides \(2x^2\) and \(2iy^2\), so it is a unit by primitivity and oddness. Every rational prime of the norm splits because it is \(1\bmod8\), and only one of its two Gaussian prime factors divides \(z\). Assign its exponents in \(b\) and \(k\) to that same factor in \(\alpha\) and \(\beta\), respectively. Unique factorization then gives \(z=u\alpha^3\beta^2\) with norms \(b\) and \(k\), where \(u\) is a unit. The coordinates of \(\beta\) are coprime since a common prime would force both conjugate factors to divide \(z\).
 
-Set \(z=x^2+iy^2\). The norm \(b^3k^2\) is odd. The Gaussian gcd of \(z\) and its conjugate divides \(2x^2\) and \(2iy^2\). Since \(\gcd(x,y)=1\) and the norm is odd, this gcd is a unit. Thus for each rational prime dividing the norm, only one of its two conjugate Gaussian prime factors can divide \(z\). The hypotheses make \(b\) squarefree and all its prime factors \(1\bmod8\), and 337 also splits in the Gaussian integers.
+Units and conjugation allow \(\alpha=r+is\) with \(r\ge s\ge0\). For each \(k\), enumerate \(\beta=a\pm id\) with \(a\ge d\ge0\) and \(a^2+d^2=k\). This covers all placements of \(\beta\) up to units, which only swap or negate coordinates in the product. The search allows both signs without enforcing the shared-prime orientation of \(\alpha\) and \(\beta\), giving a superset.
 
-By unique factorization, up to a unit \(z=\alpha^3\beta^2\) with norms \(b\) and 337. This remains true if 337 divides \(b\), since the oriented Gaussian prime then occurs with exponent five. The choices for \(\beta\), up to units, are \(16+9i\) and \(16-9i\). By conjugating and multiplying \(\alpha\) by a unit, we may write \(\alpha=r+is\) with \(0\le s\le r\). This only swaps or changes signs of coordinates of the resulting product and may interchange the two choices for \(\beta\).
+The strict cutoff on \(b^3k^2\) gives \(k\le1757\) for \(b\ge10^{10}\). For each \(k\), integer binary search bounds the norm of \(\alpha\). The scan checks each \(r\) in the annulus and uses a residue table modulo \(64\cdot3\cdot5\cdot7\) to enumerate possible \(s\). The table checks \(b\equiv1\pmod{16}\) and whether both product coordinates can be signed squares. Additional local square tests precede exact square and gcd checks. The bounds give \(|\alpha^3\beta^2|<\sqrt{3088257489493360278725196965477359217}\), and every product term in either coordinate is bounded by the same norm, so signed 64-bit coordinate arithmetic suffices.
 
-The scanner visits every such Gaussian integer with norm in the required interval and \(b\equiv1\bmod16\). It accepts either sign of each coordinate in its modular filters and tests the absolute coordinates for exact squares. It leaves out the squarefreeness, prime-factor, congruent-number and final size filters on \(b\), so exclusion on this larger set suffices.
-
-## Results
-
-The scan inspected 1,476,139,340 Gaussian integers after the \(b\bmod16\) filter. There were 48 square-coordinate hits across the two orientations, all with reduced coordinate-root ratio \(3:4\) and nontrivial gcd. Only one hit lay in the upper branch. It had \(b=29{,}834{,}367{,}697\) and roots 1,230,283,204 and 922,712,403 with gcd 307,570,801.
-
-Reproduce from the repository root.
+The high-range scan visited 58 choices of \((a,d)\) and both conjugate signs for each. All 41 square-coordinate hits were nonprimitive. The fixed-cofactor run reproduced all 48 prior hits, including the sole hit above \(b=29{,}155{,}558{,}369\), whose coordinate roots 1,230,283,204 and 922,712,403 have gcd 307,570,801.
 
 ```sh
-g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_k337.cpp -o /tmp/lts-mo-191889-k337
-scripts/capped.sh /tmp/lts-mo-191889-k337
+g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_gaussian.cpp -o /tmp/lts-mo-191889-gaussian
+scripts/capped.sh /tmp/lts-mo-191889-gaussian
+scripts/capped.sh /tmp/lts-mo-191889-gaussian --k337
 ```
 
-The numerical check and the Gaussian factorization argument are separate. The platform leaf still needs a checker-sized Lean proof.
+H2 still requires a checker-sized Lean proof. The pinned reduction already has a verified fixed-cofactor sieve for smaller coefficients, which provides a starting point for formalizing the \(k=337\) chart.
