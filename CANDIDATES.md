@@ -145,6 +145,12 @@ Exact GitHub file lists confirmed an earlier open PR for every path in this scre
 | Latin-square transversal Fourier limit | [#146289](https://github.com/lefttosolve2/open-math-agents/pull/146289) |
 | Erdős 1052 unitary perfect arithmetic | [#108680](https://github.com/lefttosolve2/open-math-agents/pull/108680) |
 
+### Fresh frontier screen at 17:36 UTC
+
+- **A341658 R1.H1** is false as written. The exact landed reduction at blob `be5c68b488` asserts that both 13²−1 and 17²−1 have 32 divisors. Their divisor counts are 16 and 18, respectively, from 168 = 2³·3·7 and 288 = 2⁵·3². The next valid example 61 has 32 divisors of its square minus one. The exact PR search and receipt lookup were clear for H1, but a proof of H1 is impossible. The root infinitude question still needs a proof.
+- **A387760 R1.H2** is still open after the exact GitHub and receipt screens. The landed reduction blob `214915e725` asks for the exclusion of twin primes of the form 64·3^k ± 1 for k > 256. Even k makes the minus term a difference of squares. A positive multiple of three makes the plus term a sum of cubes. Both factorizations give proper factors in the requested range. For 257 ≤ k ≤ 2,000, trial division by primes through 10,000 excluded all but 68 exponents. At each survivor, base two gave an exact Fermat compositeness witness for at least one of the two terms. The unbounded exponents coprime to six remain. A sieve using the primes below 1,500 whose orders divide 720,720 still left 81,324 residue classes unexcluded. [OEIS A387760](https://oeis.org/A387760)
+- The new bounded leaves A192056 R1.H1 and A202650 R1.H1 already have open PRs on the exact paths. Both number-field Hasse–Weil continuation leads are also in open PRs. [A192056 #222717](https://github.com/lefttosolve2/open-math-agents/pull/222717) · [A202650 #222987](https://github.com/lefttosolve2/open-math-agents/pull/222987) · [Analytic continuation #167119](https://github.com/lefttosolve2/open-math-agents/pull/167119) · [Meromorphic continuation #162095](https://github.com/lefttosolve2/open-math-agents/pull/162095)
+
 At 14:41 UTC the wiki ready and reuse lists returned HTTP 200. Five exact leaf paths had no pending receipt. The local upstream tree at `ca2504115435fc2cb95eca8dac8ef07b9ce8de2a` has the listed prerequisites and lacks the five proof paths. The returned adaptations are unchecked generated files. Four can be ruled out by inspecting their definitions.
 
 | Target | Prerequisite Git blob | Result |
