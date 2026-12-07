@@ -25621,7 +25621,7 @@ summands separately for a single passing element.
 For the rotation-plus-companion example, enumeration at
 precisions three and four gave the same dimensions in both
 runs. The dimensions of \(K,J,K_+,K_-\) are respectively
-four, one, two and three. The two images sum to \(K\) and
+four, one, one and four. The two images sum to \(K\) and
 intersect precisely in \(J\). A simultaneous use of this
 splitting for different passing elements still requires a
 common section or control of their interaction.
