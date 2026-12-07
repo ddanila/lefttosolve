@@ -1657,13 +1657,13 @@ private theorem comparison_padding {G : Type} [Group G] [Finite G] (H : Subgroup
 open Classical in
 /-- The two branches preserve relative rank, with the layer prime restored
 on the quotient branch. -/
-theorem prime_layer_interval_embedding {G : Type*} [Group G]
+theorem prime_layer_branch_embedding {G : Type*} [Group G]
     (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p) :
     let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
     let Q := H.map (QuotientGroup.mk' N)
     ∃ f : {K : Subgroup G // H ≤ K} →
         {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L},
-      Function.Injective f ∧ ∀ K,
+      Function.Injective f ∧ (∀ K, (∃ J, f K = Sum.inl J) ↔ N ≤ K.val) ∧ ∀ K,
         Sum.elim (fun J : {J : Subgroup (G ⧸ N) // Q ≤ J} => p * Q.relIndex J.val)
           (fun L : {L : Subgroup T // H.subgroupOf T ≤ L} => (H.subgroupOf T).relIndex L.val)
           (f K) = H.relIndex K.val := by
@@ -1690,7 +1690,11 @@ theorem prime_layer_interval_embedding {G : Type*} [Group G]
       have hk : K.val ≤ T := hkT
       have hl : L.val ≤ T := hlT
       exact (inf_of_le_left hk).symm.trans (he.trans (inf_of_le_left hl))
-  refine ⟨f, hf, ?_⟩
+  refine ⟨f, hf, ?_, ?_⟩
+  · intro K
+    by_cases h : N ≤ K.val
+    · exact ⟨fun _ => h, fun _ => ⟨⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩, by simp [f, h]⟩⟩
+    · simp [f, h]
   intro K
   by_cases hK : N ≤ K.val
   · simp only [f, if_pos hK, Sum.elim_inl]
@@ -1701,6 +1705,66 @@ theorem prime_layer_interval_embedding {G : Type*} [Group G]
     have hkT : K.val ≤ T :=
       (prime_layer_overgroup_dichotomy H N hp hi K.val K.property).resolve_left hK
     exact Subgroup.relIndex_subgroupOf hkT
+
+open Classical in
+/-- The two branches preserve relative rank, with the layer prime restored
+on the quotient branch. -/
+theorem prime_layer_interval_embedding {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    let Q := H.map (QuotientGroup.mk' N)
+    ∃ f : {K : Subgroup G // H ≤ K} →
+        {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L},
+      Function.Injective f ∧ ∀ K,
+        Sum.elim (fun J : {J : Subgroup (G ⧸ N) // Q ≤ J} => p * Q.relIndex J.val)
+          (fun L : {L : Subgroup T // H.subgroupOf T ≤ L} => (H.subgroupOf T).relIndex L.val)
+          (f K) = H.relIndex K.val := by
+  obtain ⟨f, hf, _, hr⟩ := prime_layer_branch_embedding H N hp hi
+  exact ⟨f, hf, hr⟩
+
+open Classical in
+/-- The normalizer branch only needs a weight that bounds the ranks of
+overgroups avoiding the layer. -/
+theorem prime_layer_weighted_interval_le_of_avoided {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
+    [Fintype {K : Subgroup G // H ≤ K}]
+    [Fintype {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J}]
+    [Fintype {L : Subgroup (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) //
+      H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) ≤ L}]
+    (w u : ℕ → ℕ)
+    (hu : ∀ K : Subgroup G, H ≤ K → ¬ N ≤ K → w (H.relIndex K) ≤ u (H.relIndex K)) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    let Q := H.map (QuotientGroup.mk' N)
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+      (∑ J : {J : Subgroup (G ⧸ N) // Q ≤ J}, w (p * Q.relIndex J.val)) +
+        ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, u ((H.subgroupOf T).relIndex L.val) := by
+  classical
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  let g : {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L} → ℕ :=
+    Sum.elim (fun J => w (p * Q.relIndex J.val)) (fun L => u ((H.subgroupOf T).relIndex L.val))
+  obtain ⟨f, hf, hb, hr⟩ := prime_layer_branch_embedding H N hp hi
+  change _ ≤ (∑ J, g (Sum.inl J)) + ∑ L, g (Sum.inr L)
+  rw [← Fintype.sum_sum_type]
+  calc
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤ ∑ K, g (f K) := by
+      apply Finset.sum_le_sum
+      intro K _
+      have h := hr K
+      cases he : f K with
+      | inl J =>
+        rw [he] at h
+        exact (congrArg w h.symm).le
+      | inr L =>
+        rw [he] at h
+        have hK : ¬ N ≤ K.val := by
+          intro hN
+          obtain ⟨J, hJ⟩ := (hb K).mpr hN
+          rw [he] at hJ
+          contradiction
+        exact (hu K.val K.property hK).trans_eq (congrArg u h.symm)
+    _ = ∑ S ∈ Finset.univ.image f, g S := (Finset.sum_image hf.injOn).symm
+    _ ≤ ∑ S, g S := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
 open Classical in
 /-- Bound an arbitrary nonnegative weighted interval by the quotient
@@ -1716,23 +1780,48 @@ theorem prime_layer_weighted_interval_le {G : Type*} [Group G]
     let Q := H.map (QuotientGroup.mk' N)
     (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
       (∑ J : {J : Subgroup (G ⧸ N) // Q ≤ J}, w (p * Q.relIndex J.val)) +
-        ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, w ((H.subgroupOf T).relIndex L.val) := by
+        ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, w ((H.subgroupOf T).relIndex L.val) :=
+  prime_layer_weighted_interval_le_of_avoided H N hp hi w w (fun _ _ _ => le_rfl)
+
+open Classical in
+/-- If the layer order is absent from the quotient index, avoided
+overgroups have ranks prime to the layer order. -/
+theorem prime_layer_avoided_rank_not_dvd {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {q : ℕ} (hq : q.Prime) (hi : H.relIndex N = q)
+    (hc : ¬ q ∣ (H.map (QuotientGroup.mk' N)).index)
+    (K : Subgroup G) (hHK : H ≤ K) (hNK : ¬ N ≤ K) :
+    ¬ q ∣ H.relIndex K := by
+  have hd := Subgroup.relIndex_dvd_of_le_left (L := N) hHK
+  rw [hi] at hd
+  have hk : K.relIndex N = q :=
+    ((Nat.dvd_prime hq).mp hd).resolve_left (fun h => hNK (Subgroup.relIndex_eq_one.mp h))
+  have he := quotient_relIndex_mul N hHK
+  rw [hi, hk] at he
+  have hr := Nat.eq_of_mul_eq_mul_right hq.pos he
+  intro h
+  exact hc ((hr.symm ▸ h).trans (Subgroup.relIndex_dvd_index_of_le (Subgroup.map_mono hHK)))
+
+open Classical in
+/-- At a prime relative layer coprime to its quotient index, only ranks
+free of the layer prime are needed in the normalizer branch. -/
+theorem prime_layer_weighted_interval_le_separated {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {q : ℕ} (hq : q.Prime) (hi : H.relIndex N = q)
+    (hc : ¬ q ∣ (H.map (QuotientGroup.mk' N)).index)
+    [Fintype {K : Subgroup G // H ≤ K}]
+    [Fintype {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J}]
+    [Fintype {L : Subgroup (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) //
+      H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) ≤ L}]
+    (w : ℕ → ℕ) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    let Q := H.map (QuotientGroup.mk' N)
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+      (∑ J : {J : Subgroup (G ⧸ N) // Q ≤ J}, w (q * Q.relIndex J.val)) +
+        ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L},
+          if q ∣ (H.subgroupOf T).relIndex L.val then 0 else w ((H.subgroupOf T).relIndex L.val) := by
   classical
-  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
-  let Q := H.map (QuotientGroup.mk' N)
-  let g : {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L} → ℕ :=
-    Sum.elim (fun J => w (p * Q.relIndex J.val)) (fun L => w ((H.subgroupOf T).relIndex L.val))
-  obtain ⟨f, hf, hr⟩ := prime_layer_interval_embedding H N hp hi
-  change _ ≤ (∑ J, g (Sum.inl J)) + ∑ L, g (Sum.inr L)
-  rw [← Fintype.sum_sum_type]
-  calc
-    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) = ∑ K, g (f K) := by
-      apply Finset.sum_congr rfl
-      intro K _
-      rw [← hr K]
-      cases f K <;> rfl
-    _ = ∑ S ∈ Finset.univ.image f, g S := (Finset.sum_image hf.injOn).symm
-    _ ≤ ∑ S, g S := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  refine prime_layer_weighted_interval_le_of_avoided H N hq hi w (fun r => if q ∣ r then 0 else w r) ?_
+  intro K hHK hNK
+  rw [if_neg (prime_layer_avoided_rank_not_dvd H N hq hi hc K hHK hNK)]
 
 open Classical in
 /-- Padding a comparison by a nontrivial group doubles its weighted sum
