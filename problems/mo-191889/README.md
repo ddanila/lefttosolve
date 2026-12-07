@@ -16,4 +16,4 @@ scripts/capped.sh /tmp/lts-mo-191889-gaussian
 scripts/capped.sh /tmp/lts-mo-191889-gaussian --k337
 ```
 
-H2 still requires a checker-sized Lean proof. The pinned reduction already has a verified fixed-cofactor sieve for smaller coefficients, which provides a starting point for formalizing the \(k=337\) chart.
+H2 still requires a checker-sized Lean proof. For the fixed chart, the pinned reduction's private lemmas give a template. Take \(A=-175\), \(D=288\) and signed grid origin 173,424. The template's mod-16 and mod-9 tests leave 24 classes modulo 48. All 48 fixed-cofactor hits have reduced root ratio \(3:4\) and \(b=337t^4\) for odd \(3\le t\le97\). A certificate can therefore aim to force \(\gcd(r,s)=1\) using squarefreeness of \(b\) and exclude the finitely many remaining charts with the sieve.
