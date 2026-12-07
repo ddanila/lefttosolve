@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -14,6 +15,8 @@ using Wide = unsigned __int128;
 
 constexpr I64 upper = 30'071'232'849LL;
 constexpr int wheel = 64 * 3 * 5 * 7;
+constexpr std::array moduli{11, 13, 17, 19, 23, 29, 31};
+static_assert(I64(63) * wheel * (I64(63) * wheel) > upper);
 
 Wide cutoff() {
     Wide value = 0;
@@ -29,8 +32,8 @@ I64 root(I64 n) {
     return r;
 }
 
-bool factors_are_one_mod_eight(int n) {
-    for (int p = 2; p * p <= n; ++p) {
+bool factors_are_one_mod_eight(I64 n) {
+    for (I64 p = 2; p * p <= n; ++p) {
         if (n % p != 0) continue;
         if (p % 8 != 1) return false;
         while (n % p == 0) n /= p;
@@ -38,12 +41,23 @@ bool factors_are_one_mod_eight(int n) {
     return n == 1 || n % 8 == 1;
 }
 
-I64 largest_norm(I64 lower, int k) {
-    I64 lo = lower - 1, hi = upper + 1;
-    const auto limit = cutoff();
+I64 largest_cofactor(I64 lower) {
+    const Wide bound = (cutoff() - 1) / (Wide(lower) * lower * lower);
+    I64 lo = 0, hi = I64(1) << 61;
     while (hi - lo > 1) {
-        I64 mid = lo + (hi - lo) / 2;
-        if (Wide(mid) * mid * mid * k * k < limit) lo = mid;
+        const I64 mid = lo + (hi - lo) / 2;
+        if (Wide(mid) * mid <= bound) lo = mid;
+        else hi = mid;
+    }
+    return lo;
+}
+
+I64 largest_norm(I64 lower, I64 k) {
+    I64 lo = lower - 1, hi = upper + 1;
+    const Wide bound = (cutoff() - 1) / (Wide(k) * k);
+    while (hi - lo > 1) {
+        const I64 mid = lo + (hi - lo) / 2;
+        if (Wide(mid) * mid * mid <= bound) lo = mid;
         else hi = mid;
     }
     return lo;
@@ -91,48 +105,72 @@ std::vector<std::vector<int>> wheel_rows(I64 a, I64 b) {
     return rows;
 }
 
+using Bits = std::uint64_t;
+using ProgressionMask = std::vector<std::vector<Bits>>;
+
+ProgressionMask progression_mask(int p, I64 a, I64 b) {
+    const auto mask = local_mask(p, a, b);
+    ProgressionMask bits(p, std::vector<Bits>(p));
+    for (int r = 0; r < p; ++r)
+        for (int s = 0; s < p; ++s)
+            for (int j = 0; j < 64; ++j)
+                if (mask[r][(s + j * wheel) % p])
+                    bits[r][s] |= Bits{1} << j;
+    return bits;
+}
+
 int main(int argc, char** argv) {
+    I64 lower = 10'000'000'000LL;
     const bool fixed_k = argc == 2 && std::string_view(argv[1]) == "--k337";
-    if (argc != 1 && !fixed_k) {
-        std::cerr << "usage: check_gaussian [--k337]\n";
+    if (fixed_k) {
+        lower = 10'001;
+    } else if (argc == 3 && std::string_view(argv[1]) == "--lower") {
+        const std::string_view value(argv[2]);
+        const auto result = std::from_chars(value.begin(), value.end(), lower);
+        if (result.ec != std::errc{} || result.ptr != value.end() || lower <= 10'000 || lower > upper) {
+            std::cerr << "invalid lower norm bound\n";
+            return 2;
+        }
+    } else if (argc != 1) {
+        std::cerr << "usage: check_gaussian [--k337 | --lower B]\n";
         return 2;
     }
-    const I64 lower = fixed_k ? 10'001 : 10'000'000'000LL;
-    int cap = 337;
-    if (!fixed_k)
-        while (Wide(lower) * lower * lower * (cap + 1) * (cap + 1) < cutoff()) ++cap;
+    const I64 cap = fixed_k ? 337 : largest_cofactor(lower);
     I64 visited = 0;
-    int representations = 0, nonprimitive = 0;
-    for (int a = 1; a*a <= cap; ++a)
-        for (int b = 0; b <= a; ++b) {
-            int k = a*a + b*b;
+    I64 representations = 0, nonprimitive = 0;
+    for (I64 a = 1; a*a <= cap; ++a)
+        for (I64 b = 0; b <= a; ++b) {
+            const I64 k = a*a + b*b;
             if (k < 337 || k > cap || std::gcd(a, b) != 1 || !factors_are_one_mod_eight(k)) continue;
             ++representations;
             const I64 hi = largest_norm(lower, k);
             const I64 real_beta = a*a - b*b;
             for (I64 imag_beta : {I64(-2*a*b), I64(2*a*b)}) {
                 auto rows = wheel_rows(real_beta, imag_beta);
-                const std::array<int, 7> moduli{11, 13, 17, 19, 23, 29, 31};
-                std::array<Mask, moduli.size()> masks;
+                std::array<ProgressionMask, moduli.size()> masks;
                 for (size_t j = 0; j < moduli.size(); ++j)
-                    masks[j] = local_mask(moduli[j], real_beta, imag_beta);
+                    masks[j] = progression_mask(moduli[j], real_beta, imag_beta);
                 for (I64 r = root((lower - 1) / 2) + 1; r*r <= hi; ++r) {
                     const I64 rr = r*r;
                     const I64 start = rr >= lower ? 0 : root(lower - rr - 1) + 1;
                     const I64 end = std::min(r, root(hi - rr));
                     const I64 block = start / wheel * wheel;
+                    std::array<const std::vector<Bits>*, moduli.size()> active_rows;
+                    for (size_t j = 0; j < moduli.size(); ++j)
+                        active_rows[j] = &masks[j][r % moduli[j]];
                     for (int residue : rows[r % wheel]) {
                         I64 first = block + residue;
                         if (first < start) first += wheel;
-                        for (I64 s = first; s <= end; s += wheel) {
-                            ++visited;
-                            bool pass = true;
-                            for (size_t j = 0; j < moduli.size(); ++j)
-                                if (!masks[j][r % moduli[j]][s % moduli[j]]) {
-                                    pass = false;
-                                    break;
-                                }
-                            if (!pass) continue;
+                        if (first > end) continue;
+                        const I64 count = (end - first) / wheel + 1;
+                        visited += count;
+                        // One bit per point in this bounded arithmetic progression.
+                        Bits candidates = (Bits{1} << count) - 1;
+                        for (size_t j = 0; candidates && j < moduli.size(); ++j)
+                            candidates &= (*active_rows[j])[first % moduli[j]];
+                        while (candidates) {
+                            const I64 s = first + wheel * __builtin_ctzll(candidates);
+                            candidates &= candidates - 1;
                             const auto [real, imag] = coordinates(r, s, real_beta, imag_beta);
                             const I64 x = root(std::abs(real)), y = root(std::abs(imag));
                             if (x*x != std::abs(real) || y*y != std::abs(imag)) continue;

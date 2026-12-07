@@ -1,6 +1,6 @@
 # Gaussian scans for MO 191889
 
-The pinned leaf H2 asks to exclude primitive positive solutions of \(x^4+y^4=b^3k^2\) in a bounded region. The scan covers every permitted cofactor for \(10^{10}\le b\le30{,}071{,}232{,}849\) and separately covers \(k=337\) for \(10{,}000<b\le30{,}071{,}232{,}849\). The rest of H2 has \(b<10^{10}\) and \(k>337\). Elkies and Goel's published computation establishes the broader minimality statement. [Published proof](https://people.maths.bris.ac.uk/~jb12407/ANTS-XV/papers/ANTS-XV_elkies-goel.pdf) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/mo-191889.R1.H3.R1.lean)
+The pinned leaf H2 asks to exclude primitive positive solutions of \(x^4+y^4=b^3k^2\) in a bounded region. The scan covers every permitted cofactor for \(10^9\le b\le30{,}071{,}232{,}849\) and separately covers \(k=337\) for \(10{,}000<b\le30{,}071{,}232{,}849\). The rest of H2 has \(b<10^9\) and \(k>337\). Elkies and Goel's published computation establishes the broader minimality statement. [Published proof](https://people.maths.bris.ac.uk/~jb12407/ANTS-XV/papers/ANTS-XV_elkies-goel.pdf) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/mo-191889.R1.H3.R1.lean)
 
 Set \(z=x^2+iy^2\). The norm \(b^3k^2\) is odd. The Gaussian gcd of \(z\) and its conjugate divides \(2x^2\) and \(2iy^2\), so it is a unit by primitivity and oddness. Every rational prime of the norm splits because it is \(1\bmod8\), and only one of its two Gaussian prime factors divides \(z\). Assign its exponents in \(b\) and \(k\) to that same factor in \(\alpha\) and \(\beta\), respectively. Unique factorization then gives \(z=u\alpha^3\beta^2\) with norms \(b\) and \(k\), where \(u\) is a unit. The coordinates of \(\beta\) are coprime since a common prime would force both conjugate factors to divide \(z\).
 
@@ -8,12 +8,13 @@ Units and conjugation allow \(\alpha=r+is\) with \(r\ge s\ge0\). For each \(k\),
 
 The strict cutoff on \(b^3k^2\) gives \(k\le1757\) for \(b\ge10^{10}\). For each \(k\), integer binary search bounds the norm of \(\alpha\). The scan checks each \(r\) in the annulus and uses a residue table modulo \(64\cdot3\cdot5\cdot7\) to enumerate possible \(s\). The table checks \(b\equiv1\pmod{16}\) and whether both product coordinates can be signed squares. Additional local square tests precede exact square and gcd checks. The bounds give \(|\alpha^3\beta^2|<\sqrt{3088257489493360278725196965477359217}\), and every product term in either coordinate is bounded by the same norm, so signed 64-bit coordinate arithmetic suffices.
 
-The high-range scan visited 58 choices of \((a,d)\) and both conjugate signs for each. All 41 square-coordinate hits were nonprimitive. The fixed-cofactor run reproduced all 48 prior hits, including the sole hit above \(b=29{,}155{,}558{,}369\), whose coordinate roots 1,230,283,204 and 922,712,403 have gcd 307,570,801.
+The additional prime tests are intersected as bitsets, one bit for each point of a wheel progression. In a timed default run this took 8.3 seconds versus 24.4 seconds for the previous scalar sieve. The default and fixed-cofactor outputs matched the earlier scans byte for byte. The run from \(10^9\) bounded \(k\) by 55,572 and processed 1,901 normalized Gaussian representations of \(k\), testing both conjugate signs. All 316 square-coordinate hits were nonprimitive. An independent integer check verified the original equation and nontrivial gcd for each hit, and all 41 hits from \(b\ge10^{10}\) reappeared.
 
 ```sh
 g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_gaussian.cpp -o /tmp/lts-mo-191889-gaussian
 scripts/capped.sh /tmp/lts-mo-191889-gaussian
 scripts/capped.sh /tmp/lts-mo-191889-gaussian --k337
+scripts/capped.sh /tmp/lts-mo-191889-gaussian --lower 1000000000
 ```
 
 ## Lean certificate for \(k=337\)
@@ -90,3 +91,47 @@ scripts/capped.sh python3 problems/mo-191889/check_gaussian_residues.py --upper 
 These exclusions apply for every cofactor under the R5
 coordinate condition. A consistent system proves only
 that the parameter survives that condition.
+
+
+## Tunnell count below one hundred million
+
+H2 assumes a positive rational right triangle of area \(2b\).
+Since \(b\) is odd and squarefree, Tunnell's necessary
+condition for the even congruent number \(2b\) requires
+`2C = D`, with \(C\) and \(D\) counting representations
+of \(b\) by \(4x^2+y^2+32z^2\) and \(4x^2+y^2+8z^2\)
+respectively. This use of the theorem is unconditional.
+[Statement of Tunnell's criterion](https://www.math.rug.nl/~top/Chandrasekar.pdf#page=11)
+
+For \(b\equiv1\pmod8\), \(x\) is even and \(y\) is odd.
+Writing \(x=2v\) and \(|y|=2j+1\) compresses the index
+to \((b-1)/8\). The difference \(2C-D\) counts even
+\(z\) with positive sign and odd \(z\) with negative
+sign. The corresponding coefficient is obtained by
+multiplying the three series
+\[
+  Bigl(sum_{v\in\mathbb Z} t^{2v^2}\Bigr)
+  Bigl(2\sum_{j\ge0} t^{j(j+1)/2}\Bigr)
+  Bigl(sum_{z\in\mathbb Z}(-1)^z t^{z^2}\Bigr).
+\]
+The number-theoretic transform pads to the full product
+length. Each signed coefficient is bounded in absolute
+value by twice the number of possible pairs \((v,z)\),
+which is below the transform prime 469,762,049 throughout
+the supported range. Thus a zero coefficient modulo that
+prime is an exact zero. The program checks the coefficients
+against direct enumeration through \(b=10{,}000\).
+
+Through \(10^8\), the necessary condition retained 80,956
+of the 1,006,971 squarefree parameters with all prime
+factors \(1\bmod8\) and \(b\equiv1\pmod{16}\). Applying
+the separate Gaussian coordinate condition to those
+80,956 parameters left 72,351. The transform rerun at
+\(10^7\) produced the identical prefix. The Tunnell
+filter is an external theorem applied to verified counts
+here and still needs a Lean bridge to H2.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_tunnell.cpp -o /tmp/lts-mo-191889-tunnell
+scripts/capped.sh /tmp/lts-mo-191889-tunnell 100000000
+```
