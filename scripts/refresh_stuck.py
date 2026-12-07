@@ -9,8 +9,9 @@ not in line at all. On 2026-12-06, 14 of 22 single pull requests had no run five
 other 8 were checked within minutes and merged within the hour; two of the 14 lost the solve in that time. One empty
 commit started the check on every one of them.
 
-For each open pull request: if it has a workflow run on its head, nothing is done. If upstream main already has its
-file, it says so (run on_main.py). Otherwise it adds one empty commit, through the API, no clone needed. It adds a
+For each open pull request: a run on its head normally prevents a refresh. A startup failure with no jobs counts
+as a missing check once the exact run's job inventory confirms it. If upstream main already has its file, the tool
+says so (run on_main.py). Otherwise it adds one empty commit through the API. It adds a
 second one only when the first is over an hour old and also got no run, and never a third.
 
 Run it 15 minutes after opening pull requests and again an hour later.
@@ -40,6 +41,26 @@ def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes):
     if refreshes == 1 and last_age_minutes < 60:
         return 'refreshed less than an hour ago: wait', False
     return 'REFRESHED', True
+
+
+def started_runs(answer, head):
+    """Retry a startup failure only when every run on the head had zero jobs."""
+    count = answer['total_count']
+    runs = answer.get('workflow_runs', [])
+    if not count or count != len(runs) or not all(
+        run.get('head_sha') == head and run.get('status') == 'completed'
+        and run.get('conclusion') == 'startup_failure' for run in runs
+    ):
+        return count, ''
+    for run in runs:
+        jobs, problem = singles.api(
+            f"repos/{UP}/actions/runs/{run['id']}/jobs?per_page=1", attempts=1
+        )
+        if jobs is None or type(jobs.get('total_count')) is not int:
+            return None, problem or 'invalid startup-failure job inventory'
+        if jobs['total_count']:
+            return count, ''
+    return 0, ''
 
 
 def refresh(fork, branch, head, tree):
@@ -99,7 +120,10 @@ def main():
             if answer is None:
                 print(f'#{number} {path}: checks unreadable ({problem}); schedule an exact recheck')
                 continue
-            runs = answer['total_count']
+            runs, problem = started_runs(answer, head)
+            if runs is None:
+                print(f'#{number} {path}: startup failure unreadable ({problem}); schedule an exact recheck')
+                continue
             if not runs:
                 there, problem = singles.api(f'repos/{UP}/contents/{path}?ref=main', attempts=1)
                 if not there and 'HTTP 404' not in problem:

@@ -26,6 +26,29 @@ class Decide(unittest.TestCase):
         self.assertIn('our file', self.decide(main='a')[0])
 
 
+class StartupFailures(unittest.TestCase):
+    def setUp(self):
+        self.run = {'head_sha': 'head', 'id': 42, 'status': 'completed', 'conclusion': 'startup_failure'}
+
+    def test_only_confirmed_empty_startup_failures_allow_refresh(self):
+        data = {'total_count': 1, 'workflow_runs': [self.run]}
+        with patch.object(refresh_stuck.singles, 'api', return_value=({'total_count': 0}, '')) as api:
+            self.assertEqual(refresh_stuck.started_runs(data, 'head'), (0, ''))
+        self.assertIn('/runs/42/jobs', api.call_args.args[0])
+
+    def test_unavailable_jobs_keep_the_refresh_pending(self):
+        data = {'total_count': 1, 'workflow_runs': [self.run]}
+        with patch.object(refresh_stuck.singles, 'api', return_value=(None, 'HTTP 502')):
+            self.assertEqual(refresh_stuck.started_runs(data, 'head'), (None, 'HTTP 502'))
+
+    def test_incomplete_or_mixed_runs_do_not_allow_refresh(self):
+        with patch.object(refresh_stuck.singles, 'api') as api:
+            for runs in ([self.run], [self.run, dict(self.run, conclusion='success')]):
+                self.assertEqual(refresh_stuck.started_runs(
+                    {'total_count': 2, 'workflow_runs': runs}, 'head'), (2, ''))
+        api.assert_not_called()
+
+
 class Refresh(unittest.TestCase):
     def test_gateway_after_update_reconciles_without_replaying(self):
         before = ({'object': {'sha': 'old'}}, '')
