@@ -291,6 +291,8 @@ The separate A380494 prime-order leaf has no pending site receipt. [Open reducti
 
 An independent exact scan through 100 million terms found no inversion and completed every comparison involving a prime at most 73. The last newly reached primes were 59 at index 3,122,742, 61 at 3,745,447, 67 at 18,621,743, 71 at 39,520,959, and 73 at 46,567,521. The least missing value at 100 million terms was 79. The scan maintained the least unused multiple for each possible divisor, advancing it past values consumed by other divisors. Its first million terms matched the earlier independent run's maximum value, and each prime was recorded at the first request for its own divisor. The comparisons starting at 79 remain open in this screen.
 
+A larger bounded A380494 run matched the 100-million checkpoint and extended the verified prime order through 89. Prime 79 first appeared at index 320,594,796, 83 at 1,354,863,937, and 89 at 2,909,471,609. The one-billion checkpoint completed with 83 as the least missing value and 3,111,750,362 as the greatest value encountered. The three-billion run ended after recording 89 and before its final checkpoint, so only the prefix through that observed index is certified by this run. The next comparison needs the first occurrence of 97 or an earlier occurrence of a larger prime.
+
 ## Leads with competing filings
 
 The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-active-work). The notes below preserve the screens for potential shorter replacements.
