@@ -1208,6 +1208,44 @@ private def splitCoordinates (F : Type*) [Field F] (a : ℕ) :
     (Fin (a + 1) → F) ≃ₗ[F] (Fin a → F) × F :=
   { Fin.succFunEquiv F a with map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
 
+/-- Extending the unmarked coordinates leaves the last, marked coordinate
+unchanged in the elementary lower rank recurrence. -/
+theorem elementary_marked_successor_rank_lower {p : ℕ} [Fact p.Prime] (b k : ℕ) (c : Bool) :
+    let F := ZMod p
+    let V := (Fin b → F) × F
+    let W := (Fin (b + 1) → F) × F
+    let K := (LinearMap.snd F (Fin b → F) F).ker
+    let K' := (LinearMap.snd F (Fin (b + 1) → F) F).ker
+    Nat.card {U : Subspaces F V (p ^ (k + 1)) // (U.val ≤ K ↔ c = true)} * p ^ (k + 1) +
+        Nat.card {U : Subspaces F V (p ^ k) // (U.val ≤ K ↔ c = true)} ≤
+      Nat.card {U : Subspaces F W (p ^ (k + 1)) // (U.val ≤ K' ↔ c = true)} := by
+  let F := ZMod p
+  let U := Fin b → F
+  let V := U × F
+  let W := (Fin (b + 1) → F) × F
+  let K := (LinearMap.snd F U F).ker
+  let K' := (LinearMap.snd F (Fin (b + 1) → F) F).ker
+  let e : (V × F) ≃ₗ[F] W :=
+    (LinearEquiv.prodAssoc F U F F).trans
+      (((LinearEquiv.refl F U).prodCongr (LinearEquiv.prodComm F F F)).trans
+        ((LinearEquiv.prodAssoc F U F F).symm.trans
+          ((splitCoordinates F b).symm.prodCongr (LinearEquiv.refl F F))))
+  have he (D : Submodule F (V × F)) :
+      D.map e.toLinearMap ≤ K' ↔ D.map (LinearMap.fst F V F) ≤ K := by
+    rw [Submodule.map_le_iff_le_comap, Submodule.map_le_iff_le_comap]
+    rfl
+  refine (elementary_successor_rank_lower_where (p := p) k V (fun D => D ≤ K ↔ c = true)).trans ?_
+  let f (D : {U : Subspaces F (V × F) (p ^ (k + 1)) //
+        (U.val.map (LinearMap.fst F V F) ≤ K ↔ c = true)}) :
+      {U : Subspaces F W (p ^ (k + 1)) // (U.val ≤ K' ↔ c = true)} :=
+    ⟨⟨D.val.val.map e.toLinearMap,
+      (Nat.card_congr (Submodule.equivMapOfInjective e.toLinearMap e.injective D.val.val).symm.toEquiv).trans
+        D.val.property⟩, (he D.val.val).trans D.property⟩
+  apply Nat.card_le_card_of_injective f
+  intro X Y hh
+  exact Subtype.ext (Subtype.ext (Submodule.map_injective_of_injective e.injective
+    (congrArg (fun z => z.val.val) hh)))
+
 private theorem rank_zero_le {G F V : Type*} [Group G] [Field F] [AddCommGroup V]
     [Module F V] [Finite V] (H : Subgroup G) :
     Nat.card (RelativeRank H 1) ≤ Nat.card (Subspaces F V 1) := by
