@@ -96,6 +96,41 @@ theorem fresh_prime_arrival (h : Recurrence a) {p q i : ℕ}
   rw [heq] at hle
   exact Nat.le_of_mul_le_mul_left hle hp.pos
 
+/-- A prime already present cannot exceed a fresh prime unless it occurs
+in one of the initial terms. -/
+theorem old_prime_le_of_fresh (h : Recurrence a) {p q i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hpa : p ∣ a i)
+    (fresh : ∀ j ≤ i, ¬ q ∣ a j) : p ≤ max (max (a 0) (a 1)) q := by
+  let seen : ∃ j, p ∣ a j := ⟨i, hpa⟩
+  let j := Nat.find seen
+  have hj : j ≤ i := Nat.find_min' seen hpa
+  have hdiv : p ∣ a j := Nat.find_spec seen
+  have hjnew : ∀ l < j, ¬ p ∣ a l := fun l hl => Nat.find_min seen hl
+  obtain h0 | h1 | h2 : j = 0 ∨ j = 1 ∨ 2 ≤ j := by omega
+  · rw [h0] at hdiv
+    exact (Nat.le_of_dvd (h.positive _) hdiv).trans
+      ((le_max_left _ _).trans (le_max_left _ _))
+  · rw [h1] at hdiv
+    exact (Nat.le_of_dvd (h.positive _) hdiv).trans
+      ((le_max_right _ _).trans (le_max_left _ _))
+  · obtain ⟨k, hk⟩ : ∃ k, j = k + 2 := ⟨j - 2, by omega⟩
+    obtain ⟨r, hr, hrgcd⟩ := Nat.exists_prime_and_dvd (h.shared k).ne_one
+    obtain ⟨_, hleast⟩ := fresh_prime_arrival h hr hp
+      (hrgcd.trans (Nat.gcd_dvd_left _ _)) (hrgcd.trans (Nat.gcd_dvd_right _ _))
+      (hk ▸ hdiv) (hk ▸ hjnew)
+    exact (hleast q hq (fun l hl => fresh l (by omega))).trans (le_max_right _ _)
+
+/-- A fresh prime bounds the next term by a product involving the initial
+terms and that prime alone. -/
+theorem le_fresh_prime_mul_max (h : Recurrence a) {q i : ℕ} (hq : q.Prime)
+    (fresh : ∀ j < i + 2, ¬ q ∣ a j) :
+    a (i + 2) ≤ max (max (a 0) (a 1)) q * q := by
+  obtain ⟨p, hp, hpgcd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+  have hpi := hpgcd.trans (Nat.gcd_dvd_left _ _)
+  exact (le_mul_fresh_prime h hp hq hpi fresh).trans
+    (Nat.mul_le_mul_right q (old_prime_le_of_fresh h hp hq hpi
+      (fun j hj => fresh j (by omega))))
+
 /-- One recurring prime forces every prime to recur. -/
 theorem all_primes_recur_of_one (h : Recurrence a) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (recur : Recurs a p) : Recurs a q := by
@@ -414,6 +449,48 @@ private theorem recurrence : Recurrence term := by
     · omega
     · exact fresh j (by omega) eq
 
+/-- The selected sequence term is at most the square of any still absent
+prime greater than the initial terms. -/
+theorem sequence_le_fresh_prime_sq {q i : ℕ} (hq : q.Prime) (hq4 : 4 ≤ q)
+    (fresh : ∀ j < i + 2, ¬ q ∣ OMA.S_oeis_a256224.a (j + 3)) :
+    OMA.S_oeis_a256224.a (i + 5) ≤ q ^ 2 := by
+  have t0 : term 0 = 3 := rfl
+  have t1 : term 1 ≤ 4 := by
+    have mem : 4 ∈ eligible (f 0) := by
+      change 4 ∉ [3, 2, 1] ∧ IsPrimePow 2 ∧ (1 : ℕ) = 1
+      exact ⟨by decide, Nat.prime_two.isPrimePow, rfl⟩
+    rw [term_step 0]
+    exact Nat.sInf_le mem
+  have h := le_fresh_prime_mul_max recurrence (i := i) hq
+    (fun j hj => by simpa only [value_of_term] using fresh j hj)
+  have bound : max (max (term 0) (term 1)) q = q := by
+    rw [max_eq_right (max_le (by omega) (t1.trans hq4))]
+  rw [bound] at h
+  convert h using 1
+  · exact value_of_term (i + 2)
+  · exact pow_two _
+
+/-- The first multiple of a prime q ≥ 5 occurs by index q² + 4. -/
+theorem sequence_prime_factor_by_square {q : ℕ} (hq : q.Prime) (hq4 : 4 ≤ q) :
+    ∃ n ≥ 3, n ≤ q ^ 2 + 4 ∧ q ∣ OMA.S_oeis_a256224.a n := by
+  by_contra! missing
+  have maps : Set.MapsTo (fun i => term (i + 2))
+      (Finset.range (q ^ 2 + 1) : Set ℕ) (Finset.Icc 1 (q ^ 2) : Set ℕ) := by
+    intro i hi
+    have him := Finset.mem_range.mp (Finset.mem_coe.mp hi)
+    apply Finset.mem_coe.mpr
+    rw [Finset.mem_Icc]
+    refine ⟨recurrence.positive _, ?_⟩
+    change term (i + 2) ≤ q ^ 2
+    rw [← value_of_term]
+    exact sequence_le_fresh_prime_sq hq hq4 (fun j hj => missing (j+3) (by omega) (by omega))
+  have inj : (Finset.range (q ^ 2 + 1) : Set ℕ).InjOn (fun i => term (i + 2)) := by
+    intro i _ j _ eq
+    have same := recurrence.injective eq
+    omega
+  have cards := Finset.card_le_card_of_injOn _ maps inj
+  simp at cards
+
 /-- The actual A256224 sequence contains every prime power. -/
 theorem sequence_prime_power {p : ℕ} (hp : p.Prime) (e : ℕ) :
     ∃ n ≥ 1, OMA.S_oeis_a256224.a n = p^e := by
@@ -471,6 +548,7 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
     · exact tail m large (by omega)
 
 #print axioms fresh_prime_arrival
+#print axioms sequence_prime_factor_by_square
 #print axioms sequence_prime_power
 #print axioms sequence_of_at_most_two_primes
 #print axioms sequence_two_prime_value
