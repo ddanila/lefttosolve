@@ -30,25 +30,32 @@ theorem offset_two_power_shift (k : ℤ) (b : ℕ) :
   use -(5 * k + 5 * 2 ^ b - 2)
   linarith
 
-theorem offset_surjective_mod_two_pow (b : ℕ) (r : ℤ) :
-    ∃ k : ℤ, offset k ≡ r [ZMOD 2 ^ b] := by
+theorem offset_lift_with_parity (b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] := by
   induction b with
   | zero =>
-    exact ⟨0, by simp [Int.ModEq]⟩
+    exact ⟨parity, rfl, by simp [Int.ModEq]⟩
   | succ b ih =>
-    obtain ⟨k, hk⟩ := ih
+    obtain ⟨k, hkParity, hk⟩ := ih
     obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp hk
     by_cases h : t % 2 = 0
-    · refine ⟨k, Int.modEq_iff_dvd.mpr ⟨t / 2, ?_⟩⟩
+    · refine ⟨k, hkParity, Int.modEq_iff_dvd.mpr ⟨t / 2, ?_⟩⟩
       rw [pow_succ, ht, mul_assoc]
       congr 1
       omega
     · obtain ⟨u, hu⟩ := Int.modEq_iff_dvd.mp (offset_two_power_shift k b)
-      refine ⟨k + 2 ^ (b + 1), Int.modEq_iff_dvd.mpr ⟨t / 2 + u, ?_⟩⟩
-      have hOdd : t = 2 * (t / 2) + 1 := by omega
-      rw [hOdd] at ht
-      rw [pow_succ] at hu ⊢
-      linear_combination ht + hu
+      refine ⟨k + 2 ^ (b + 1), ?_, Int.modEq_iff_dvd.mpr ⟨t / 2 + u, ?_⟩⟩
+      · rw [pow_succ]
+        omega
+      · have hOdd : t = 2 * (t / 2) + 1 := by omega
+        rw [hOdd] at ht
+        rw [pow_succ] at hu ⊢
+        linear_combination ht + hu
+
+theorem offset_surjective_mod_two_pow (b : ℕ) (r : ℤ) :
+    ∃ k : ℤ, offset k ≡ r [ZMOD 2 ^ b] := by
+  obtain ⟨k, _, hk⟩ := offset_lift_with_parity b r 0
+  exact ⟨k, hk⟩
 
 private theorem two_pow_dvd_right_of_odd_left (m : ℕ) {a b : ℤ}
     (ha : a % 2 = 1) (h : (2 : ℤ) ^ m ∣ a * b) : (2 : ℤ) ^ m ∣ b := by
@@ -90,6 +97,22 @@ theorem offset_mod_two_pow_iff (b : ℕ) (k l : ℤ) :
       exact dvd_mul_of_dvd_left h _
     · rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub] at h
       exact dvd_mul_of_dvd_right h _
+
+theorem offset_lift_unique_with_parity (b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] ∧
+      ∀ l : ℤ, l % 2 = parity % 2 → offset l ≡ r [ZMOD 2 ^ b] →
+        k ≡ l [ZMOD 2 ^ (b + 1)] := by
+  obtain ⟨k, hParity, hOffset⟩ := offset_lift_with_parity b r parity
+  refine ⟨k, hParity, hOffset, ?_⟩
+  intro l hlParity hlOffset
+  rcases (offset_mod_two_pow_iff b k l).mp (hOffset.trans hlOffset.symm) with h | h
+  · exact h
+  · have hEven : (2 : ℤ) ∣ 2 ^ (b + 1) := by
+      rw [pow_succ]
+      exact dvd_mul_left _ _
+    have hOdd := h.of_dvd hEven
+    change (5 * (k + l)) % 2 = 3 % 2 at hOdd
+    omega
 
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
