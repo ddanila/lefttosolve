@@ -26885,3 +26885,32 @@ seven-factor cubic group.
 python3 problems/mo-428515/cubic_color_contexts.py 6 2 2 2 2 \
   --screen-products --fold-equal-colors --top-block-rows
 ```
+
+### The folded five-color checker enumerates matching orbits
+
+For counts \((6,2,2,2,2)\), a word modulo renaming
+the minority colors is specified by its eight
+minority positions and a matching of those positions
+into four anonymous pairs. The resulting
+\(\binom{14}{8}\,8!/(2^4 4!)=315,315\) keys index all
+word orbits. The checker extracts the minority
+positions from the packed word and uses first
+appearance order for the four pair names. To choose
+a contextual polarization representative, it
+normalizes the names again after each local rotation
+or reversal. This accounts for both symmetries
+without identifying different ordered positions.
+
+The Python exporter emits coordinates in the same
+canonical word order. The folded checker reproduced
+the 23-dimensional lower quotient and all 5,904
+lower survivors. Its full mode then generates the
+remaining higher-arity rows in the folded coordinates.
+
+```sh
+c++ -O3 -march=native -std=c++20 -DCUBIC_FOLDED_SEVEN \
+  problems/mo-428515/check_five_commutator_product.cpp -o /tmp/check-seven-cubic
+scripts/capped.sh python3 problems/mo-428515/cubic_color_contexts.py 6 2 2 2 2 \
+  --emit --fold-equal-colors > /tmp/cubic-62222-folded.coords
+scripts/capped.sh /tmp/check-seven-cubic --arity-five-quotient < /tmp/cubic-62222-folded.coords
+```

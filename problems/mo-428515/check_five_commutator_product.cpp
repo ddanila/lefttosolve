@@ -14,28 +14,60 @@
 #endif
 
 namespace {
+#ifdef CUBIC_FOLDED_SEVEN
+constexpr bool folded = true;
+constexpr int colors = 5;
+constexpr int color_bits = 3;
+constexpr std::array<int, colors> multiplicities{6, 2, 2, 2, 2};
+#else
+constexpr bool folded = false;
 constexpr int colors = 4;
+constexpr int color_bits = 2;
 #ifndef CUBIC_COLOR_MULTIPLICITIES
 #define CUBIC_COLOR_MULTIPLICITIES 3, 3, 2, 2
 #endif
 constexpr std::array<int, colors> multiplicities{CUBIC_COLOR_MULTIPLICITIES};
+#endif
+constexpr auto color_mask = (1ull << color_bits) - 1;
 constexpr int degree = std::accumulate(multiplicities.begin(), multiplicities.end(), 0);
 static_assert(degree >= 4 && degree % 2 == 0 && degree <= 15);
 static_assert(std::ranges::all_of(multiplicities, [](int n) { return n > 0; }));
 using Word = std::array<int, degree>;
 using Row = std::vector<std::uint64_t>;
 
-int encode(const Word& word) {
-    int code = 0;
+std::uint64_t encode(const Word& word) {
+    std::uint64_t code = 0;
     for (int color : word) {
-        code = colors * code + color;
+        code = (code << color_bits) | color;
     }
     return code;
+}
+
+Word canonical_names(Word word) {
+    if constexpr (folded) {
+        std::array<int, colors> names{};
+        int next = 1;
+        for (int& color : word) {
+            if (color != 0) {
+                if (names[color] == 0) names[color] = next++;
+                color = names[color];
+            }
+        }
+    }
+    return word;
 }
 
 bool is_dihedral_representative(const Word& labels, int start, int width) {
     for (int direction : {1, -1}) {
         for (int offset = 0; offset < width; ++offset) {
+            if constexpr (folded) {
+                Word rotated = labels;
+                for (int i = 0; i < width; ++i) {
+                    rotated[start + i] = labels[start + (offset + direction * i + width) % width];
+                }
+                if (canonical_names(rotated) < labels) return false;
+                continue;
+            }
             for (int i = 0; i < width; ++i) {
                 int other = labels[start + (offset + direction * i + width) % width];
                 if (other < labels[start + i]) {
@@ -64,6 +96,63 @@ std::uint64_t extract_bits(std::uint64_t packed, std::uint64_t mask) {
 #endif
 }
 
+#ifdef CUBIC_FOLDED_SEVEN
+// A folded word is determined by the eight minority positions and their
+// matching into four anonymous pairs.
+struct FoldedIndex {
+    static constexpr int positions = 3003;
+    static constexpr int matchings = 105;
+    std::array<int, 1 << degree> position_rank{};
+    std::array<std::uint64_t, 1 << degree> minority_masks{};
+    std::array<int, 1 << 16> matching_rank{};
+    std::uint64_t lane_low = 0;
+
+    FoldedIndex() {
+        int position = 0;
+        for (int i = 0; i < degree; ++i) lane_low |= 1ull << (3 * i);
+        for (int mask = 0; mask < (1 << degree); ++mask) {
+            if (std::popcount(static_cast<unsigned>(mask)) != 8) continue;
+            position_rank[mask] = position++;
+            for (int i = 0; i < degree; ++i) {
+                if (mask & (1 << i)) minority_masks[mask] |= 3ull << (3 * i);
+            }
+        }
+        std::array<int, 8> labels{0, 0, 1, 1, 2, 2, 3, 3};
+        int next_rank = 0;
+        do {
+            std::array<int, 4> names{-1, -1, -1, -1};
+            int next = 0, code = 0, canonical = 0;
+            for (int label : labels) {
+                if (names[label] < 0) names[label] = next++;
+                code = 4 * code + label;
+                canonical = 4 * canonical + names[label];
+            }
+            // The first appearance ordering is the lexicographically least relabeling.
+            matching_rank[code] = code == canonical ? next_rank++ : matching_rank[canonical];
+        } while (std::next_permutation(labels.begin(), labels.end()));
+    }
+
+    int operator()(std::uint64_t packed) const {
+        const auto nonzero = (packed | (packed >> 1) | (packed >> 2)) & lane_low;
+        const auto pos = extract_bits(nonzero, lane_low);
+        const auto minor = extract_bits(packed - nonzero, minority_masks[pos]);
+        return matchings * position_rank[pos] + matching_rank[minor];
+    }
+};
+
+int word_key(std::uint64_t packed) {
+    static const FoldedIndex index;
+    return index(packed);
+}
+
+int column_slots(std::uint64_t) {
+    return FoldedIndex::positions * FoldedIndex::matchings;
+}
+#else
+int word_key(std::uint64_t packed) { return packed; }
+int column_slots(std::uint64_t highest) { return highest + 1; }
+#endif
+
 struct Shuffle {
     std::array<std::uint64_t, 3> masks;
     int second_shift;
@@ -79,9 +168,9 @@ struct Shuffle {
 unsigned run_links(std::uint64_t packed, int width) {
     unsigned links = 0;
     for (int first = 0; first < width;) {
-        const auto color = (packed >> (2 * first)) & 3;
+        const auto color = (packed >> (color_bits * first)) & color_mask;
         int end = first + 1;
-        while (end < width && ((packed >> (2 * end)) & 3) == color) ++end;
+        while (end < width && ((packed >> (color_bits * end)) & color_mask) == color) ++end;
         while (first < end) {
             int length = std::bit_floor(static_cast<unsigned>(end - first));
             links |= ((1u << (length - 1)) - 1) << first;
@@ -100,7 +189,7 @@ std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
     int assignment_count = 1;
     for (int first = 0; first < width;) {
         int length = 1 + std::countr_one(links >> first);
-        chunks.push_back({((1ull << (2 * length)) - 1) << (2 * first), length});
+        chunks.push_back({((1ull << (color_bits * length)) - 1) << (color_bits * first), length});
         assignment_count *= 3;
         first += length;
     }
@@ -117,7 +206,7 @@ std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
             sizes[group] += chunk.size;
         }
         if (*std::min_element(sizes.begin(), sizes.end()) != 0) {
-            shuffles.push_back({masks, 2 * (sizes[1] + sizes[2]), 2 * sizes[2]});
+            shuffles.push_back({masks, color_bits * (sizes[1] + sizes[2]), color_bits * sizes[2]});
         }
     }
     return shuffles;
@@ -146,6 +235,10 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
+    if (folded && !load_contexts) {
+        std::cerr << "The folded mode requires an imported folded arity-five quotient.\n";
+        return 2;
+    }
     Word labels{};
     auto first = labels.begin();
     for (int color = 0; color < colors; ++color) {
@@ -154,11 +247,21 @@ int main(int argc, char** argv) {
     Word highest_code;
     highest_code.fill(colors - 1);
     std::vector<Word> words;
-    std::vector<int> columns(encode(highest_code) + 1, -1);
+    std::vector<int> columns(column_slots(encode(highest_code)), -1);
     do {
-        columns[encode(labels)] = words.size();
+        if (canonical_names(labels) != labels) continue;
+        int key = word_key(encode(labels));
+        if (columns[key] >= 0) {
+            std::cerr << "Duplicate color-orbit index.\n";
+            return 2;
+        }
+        columns[key] = words.size();
         words.push_back(labels);
     } while (std::next_permutation(labels.begin(), labels.end()));
+    if (folded && words.size() != columns.size()) {
+        std::cerr << "The folded orbit index did not cover all columns.\n";
+        return 2;
+    }
 
     int blocks = (words.size() + 63) / 64;
     struct Pivot {
@@ -191,8 +294,8 @@ int main(int argc, char** argv) {
     };
     constexpr int projection_blocks = 8;
     std::vector<std::array<std::uint64_t, projection_blocks>> projection;
-    auto toggle = [&](Row& row, int encoded_word) {
-        int column = columns[encoded_word];
+    auto toggle = [&](Row& row, std::uint64_t encoded_word) {
+        int column = columns[word_key(encoded_word)];
         if (projection.empty()) {
             row[column / 64] ^= 1ull << (column % 64);
         } else {
@@ -244,6 +347,10 @@ int main(int argc, char** argv) {
             return 2;
         }
         imported_dimension = dimension;
+        if (folded && dimension != 23) {
+            std::cerr << "Expected 23 coordinates in the folded arity-five quotient.\n";
+            return 2;
+        }
         if (check_top && (degree <= 5 || dimension == 0 || dimension > 64)) {
             std::cerr << "The top check needs degree above five and 1 to 64 imported coordinates.\n";
             return 2;
@@ -261,6 +368,11 @@ int main(int argc, char** argv) {
                 std::cerr << "Arity-five coordinate exceeds the quotient dimension.\n";
                 return 2;
             }
+        }
+        std::cin >> std::ws;
+        if (std::cin.peek() != std::char_traits<char>::eof()) {
+            std::cerr << "Unexpected trailing arity-five coordinates.\n";
+            return 2;
         }
         if (verify_dual) {
             if (blocks != 1 || (dimension < 64 && dual_mask >> dimension)) {
@@ -298,7 +410,7 @@ int main(int argc, char** argv) {
             std::vector<Shuffle> temporary;
             std::size_t cache_size = 0;
             constexpr std::size_t cache_budget = 256 * 1024 * 1024 / sizeof(Shuffle);
-            const auto local_mask = (1ull << (2 * width)) - 1;
+            const auto local_mask = (1ull << (color_bits * width)) - 1;
             for (const auto& word : words) {
                 for (int start = 0; start + width <= degree; ++start) {
                     // In higher degrees all arity-seven contexts are equal modulo arities at most five.
@@ -309,7 +421,7 @@ int main(int argc, char** argv) {
                         continue;
                     }
                     Row row(blocks);
-                    const int shift = 2 * (degree - start - width);
+                    const int shift = color_bits * (degree - start - width);
                     const auto packed = static_cast<std::uint64_t>(encode(word));
                     const auto local = (packed >> shift) & local_mask;
                     const auto context = packed & ~(local_mask << shift);
@@ -335,7 +447,7 @@ int main(int argc, char** argv) {
                                 for (int i = 0; i < degree; ++i) {
                                     rotated[i] = word[(offset + direction * i + degree) % degree];
                                 }
-                                top_images[columns[encode(rotated)]] = row[0];
+                                top_images[columns[word_key(encode(rotated))]] = row[0];
                             }
                         }
                     }
@@ -449,7 +561,7 @@ int main(int argc, char** argv) {
     std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
     if (verify_dual) return survivors > 0 ? 0 : 1;
     if (screen_products) return 0;
-    if constexpr (multiplicities == std::array{3, 3, 2, 2}) {
+    if constexpr (std::ranges::equal(multiplicities, std::array{3, 3, 2, 2})) {
         return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
     }
     return 0;

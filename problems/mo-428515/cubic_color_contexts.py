@@ -221,6 +221,46 @@ def screen_products(counts, pivots):
     print(f'Surviving orders: {survivors} of {examined}')
 
 
+def orbit_words(counts):
+    predecessors = [None] * len(counts)
+    previous = {}
+    for color, multiplicity in enumerate(counts):
+        predecessors[color] = previous.get(multiplicity)
+        previous[multiplicity] = color
+
+    def visit(remaining):
+        if not any(remaining):
+            yield ()
+            return
+        for color, count in enumerate(remaining):
+            predecessor = predecessors[color]
+            if not count:
+                continue
+            if (count == counts[color] and predecessor is not None
+                    and remaining[predecessor] == counts[predecessor]):
+                continue
+            for suffix in visit(change_count(remaining, color, -1)):
+                yield (color,) + suffix
+
+    yield from visit(counts)
+
+
+def folded_coordinates(counts):
+    pivots = equal_color_relations(counts)
+    images = []
+    dimension = 0
+    for i in range(len(quotient(counts).basis)):
+        if i in pivots:
+            value = 0
+            for j in set_bits(pivots[i] ^ (1 << i)):
+                value ^= images[j]
+        else:
+            value = 1 << dimension
+            dimension += 1
+        images.append(value)
+    return dimension, images
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('counts', nargs='+', type=int, help='positive color multiplicities')
@@ -235,21 +275,33 @@ def main():
     counts = tuple(options.counts)
     if min(counts) <= 0:
         parser.error('multiplicities must be positive')
-    if options.emit and (len(counts) != 4 or sum(counts) > 15):
-        parser.error('coordinate export requires four colors and degree at most 15')
-    if (options.fold_equal_colors or options.top_block_rows) and not options.screen_products:
-        parser.error('the additional relation options require --screen-products')
+    if options.emit and (len(counts) not in (4, 5) or sum(counts) > 15):
+        parser.error('coordinate export requires four or five colors and degree at most 15')
+    if options.emit and len(counts) == 5 and not options.fold_equal_colors:
+        parser.error('the five-color checker requires --fold-equal-colors')
+    if options.top_block_rows and not options.screen_products:
+        parser.error('--top-block-rows requires --screen-products')
+    if options.fold_equal_colors and not (options.emit or options.screen_products):
+        parser.error('--fold-equal-colors requires --emit or --screen-products')
     if options.screen_products and sum(counts) % 2:
         parser.error('pair products require even degree')
 
     dimension = len(quotient(counts).basis)
     if options.emit:
+        fold = options.fold_equal_colors
+        if fold:
+            dimension, images = folded_coordinates(counts)
         if dimension > 512:
             parser.error('coordinate export supports at most 512 free columns')
         print(*counts, dimension)
         mask = (1 << 64) - 1
-        for word in words(counts):
+        for word in orbit_words(counts) if fold else words(counts):
             coordinates = project(word, counts)
+            if fold:
+                folded = 0
+                for i in set_bits(coordinates):
+                    folded ^= images[i]
+                coordinates = folded
             print(*(coordinates >> shift & mask for shift in range(0, dimension, 64)))
     else:
         columns = factorial(sum(counts))
