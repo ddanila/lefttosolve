@@ -2451,6 +2451,18 @@ have `log n = O(K² log K)` and already satisfy
 Hence on this family every representation needs an index of
 absolute value greater than `K`, which is
 `Ω(√(log n / log log n))` along the family.
+The same construction improves the lower bound to
+`Ω(√(log n / log log log n))` using Mertens' product theorem.
+For `m ≥ 8`, split the factors of `σ(m)/m ≤ ∏_{p|m}(1−1/p)^{-1}`
+at `p = log m`. The small-prime product is `O(log log m)`.
+The number of factors above `log m` is at most `log m / log log m`,
+and each has logarithm `O(1/log m)`. Their product is bounded.
+Consequently `B = O(K² log log K)` suffices, and
+`log n = O(K² log log K)` for the same family. If `K ≤ log n`,
+then `log log K ≤ log log log n`. The claimed bound follows,
+and it also holds immediately when `K > log n`.
+[Mertens' product theorem](https://terrytao.wordpress.com/2013/12/11/mertens-theorems/)
+
 An index range that grows with the input is therefore necessary
 even when all practical summands are allowed.
 
