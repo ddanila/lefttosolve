@@ -1244,28 +1244,30 @@ dividing by 2 the band has length
 (1/4)log₂(1.99/0.91)>1/4. The attainable fractional
 parts of (log₂ B−1)/2 are e log₂ p modulo 1.
 
-Apply Dirichlet approximation with bound 4,
-giving 1≤d≤4 and 0<Δ=||d log₂ p||≤1/4.
+Place the four multiples 0, log₂ p, 2 log₂ p,
+and 3 log₂ p on the unit circle. The shortest
+cyclic gap gives 1≤d≤3 and
+0<Δ=||d log₂ p||≤1/4.
 If 2^m is the closest power on this logarithmic
 scale, then |p^d−2^m|≥1 and the two integers are
 within a fixed factor. The mean-value inequality
-for log₂ gives Δ≥c₀p^(−d)≥c₀p^(−4).
+for log₂ gives Δ≥c₀p^(−d)≥c₀p^(−3).
 The exponents e=jd for
 1≤j≤floor(1/Δ)+1 traverse the circle with gaps
 at most Δ, in either direction. Some exponent
-therefore hits the band with e=O(p⁴), and the
+therefore hits the band with e=O(p³), and the
 odd exponent a then supplies the integer part.
 A numerical check verified the gap bound for
 ten primes, including primes close to powers
 of two.
 
-If p≤c(log n/log log n)^(1/4) for a sufficiently
+If p≤c(log n/log log n)^(1/3) for a sufficiently
 small absolute c, then 2e log₂ p is less than
 (1/4)log₂ n for large n. This leaves a of order
 log n, so p≤2A and σ(B)/B>1.99 as required.
 Thus any such prime with a nonzero square
 residue guarantees two representations.
-This gives an explicit quarter-power exponent
+This gives an explicit third-power exponent
 up to a log-log term without a lower bound
 for a linear form in two fixed logarithms.
 The zero-residue cases remain covered by
