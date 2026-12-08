@@ -164,3 +164,34 @@ configuration and at most \(\lfloor N/4\rfloor\) otherwise.
 Away from the center, the connector point sets are disjoint.
 In particular, an equal-ratio group much larger than \(N\)
 has quadratically many nonsplit pairs.
+
+### Tangent directions at an admissible chart
+
+In the coordinates of a fixed admissible chart, write each
+connector in one equal-ratio group as $a_i+t b_i$ as above.
+Use $(c,u)$ for dual coordinates, with
+$h(a_i)=c+u(a_i)$ and $h(b_i)=u(b_i)$ in homogeneous notation.
+The original chart has $(c,u)=(1,0)$. The pair conic has equation
+\[
+(c+u(a_i))u(b_j)-(c+u(a_j))u(b_i)=0.
+\]
+At the original chart its linear part is $u(b_j-b_i)$. A
+nonsplit pair has $b_i\ne b_j$, since equal velocities give a
+common infinity parameter at the connectors' intersection.
+Its dual tangent thus depends on the direction of $b_j-b_i$.
+
+Fix one such direction and take a nonzero real linear functional
+$\pi$ annihilating it. Any pair with this tangent has
+$\pi(b_i)=\pi(b_j)$. For a fixed value $v$ and a fixed first
+labeled point $a_i$, the second labeled point $a_i+b_i$ must lie
+on the affine line $\pi(x)=\pi(a_i)+v$. There are at most four
+eligible second points by the no-five condition. Since the two
+points determine the connector, at most $4N$ connectors have
+any given value of $\pi(b_i)$. Hence at most $(4N-1)s/2$ pairs
+in a group of size $s$ can give nonsingular conics with a
+specified tangent at the chart.
+
+Combined with the nonsplit pair bound, this gives at least
+$(s-k-14)/(2(4N-1))$ distinct tangents, and therefore at least
+that many distinct conics through the chart. The conclusion
+applies separately to each equal-ratio group.
