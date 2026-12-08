@@ -1099,3 +1099,47 @@ incidence pattern. The bound controls realizations of one
 fixed ratio pattern. A count over possible patterns, or a
 geometric obstruction to these low-dimensional patterns, is
 still needed to bound the maximum group size.
+
+### A growing seed removes the logarithm from core reconstruction
+
+Suppose the outside positions are known, and each core label
+has at least $k$ distinct companion secants witnessed by these
+outside points. For each label fix one companion endpoint per
+secant. The endpoints so chosen are distinct. A label can be
+recovered as soon as two of its chosen companions are known,
+by intersecting the lines joining them to their respective
+outside witnesses.
+
+Consider a stage with $m$ unknown core labels, after exhausting
+these recovery steps. Every unknown label has at most one
+known companion and hence at least $k-1$ unknown companions.
+Assume $k\ge3$ and divide any $k-1$ of those companions into
+two sets of size at least $\lfloor(k-1)/2\rfloor$ (using the
+integer degree threshold). Select a uniformly random subset
+of $\min(m,\lceil8m/(k-1)\rceil)$ unknown labels as new seeds.
+If the sample is proper, the probability of missing either
+companion set is at most
+$2\exp(-8\lfloor(k-1)/2\rfloor/(k-1))<1/2$.
+Thus some choice of seeds lets us recover or seed at least
+half the unknown labels. If the sample is the whole remaining
+set the same conclusion holds directly.
+
+Repeat until no unknown label remains. At every nonempty
+closed stage $m\ge k-1$, so rounding contributes at most
+one extra unit of $m/(k-1)$ per stage. The successive $m$
+are at most $b,b/2,b/4,\ldots$. The total number of seeded
+labels is therefore $O(b/k)$. For $k<3$, seeding all core
+labels has the same order with $k$ replaced by $\max(1,k)$.
+All recovered coordinates are rational functions of the
+seed and outside coordinates, since the two secants used in
+each recovery are distinct at the realization.
+
+After joint pruning, the fixed-pattern dimension bound
+improves to
+$$
+O\left(1+\frac{N^2}{s}+\frac{b^2N}{sw}\right).
+$$
+In particular the bound is constant when $s=\Omega(N^2)$,
+$N=\Omega(b^2)$, and $w=\Omega(b)$. The seed is selected from
+the witness incidences of the pattern. It can be fixed across
+the coordinate patch for that pattern.
