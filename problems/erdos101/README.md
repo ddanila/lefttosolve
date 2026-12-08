@@ -739,10 +739,12 @@ the ratio coefficient must vanish. With such a point for every
 selected connector, all the selected rows are independent
 on the full incidence tangent space.
 
-At a smooth realization this gives a codimension bound equal
+When the incidence equations cut out the tangent space of the
+realization component, this gives a local codimension bound equal
 to the number of selected differences with chart fixed. With a
 variable chart of rank two the residual rank is at least that
-number minus two. The peeling test is sufficient, and its
+number minus two. The tangent-space correction below handles an
+excess kernel of the displayed incidence equations. The peeling test is sufficient, and its
 checks depend only on the line incidences and selected triples.
 It leaves open how many rows a dense witness pattern supplies.
 
@@ -800,3 +802,41 @@ translate, so their intersection has that arbitrary velocity.
 This gives a two-dimensional image of the vector interpolation
 equation. The conditional rank on the full incidence locus still
 depends on the other pulled-back incidence rows.
+
+
+### Correcting rank estimates for an excess incidence kernel
+
+Use the smooth tangent space $T$ of the realization component in
+the dimension argument. If $J$ is the matrix of the displayed
+collinearity equations, then $T\subseteq K=\ker J$. Smoothness of
+the component alone does not give equality: an equation such as
+$x^2=0$ gives no first-order condition at a smooth point of its
+reduced zero set. The same issue can occur after pulling back an
+incidence equation by rational reconstruction.
+
+For the fixed-chart ratio-difference derivative $D$, put
+$q=\dim D(K)$ and $e=\dim K-\dim T$. The map
+$K/T\to D(K)/D(T)$ induced by $D$ is surjective, so
+$\dim D(T)\ge q-e$. When the chart block has rank two, let $H$
+be its image in the ratio-difference space and write $\pi$ for
+the quotient by $H$. The same argument with $\pi D$ gives
+$$
+\operatorname{rank}(\pi D|_T)
+\ge \operatorname{rank}(\pi D|_K)-e.
+$$
+This is the rank after eliminating the two chart parameters.
+In particular, the excess correction is paid once, regardless
+of the number of selected connector differences.
+
+The two-witness pullback computes $\dim K$ exactly as
+$2b-\operatorname{rank}J_{\rm core}$ for $b$ core labels, using
+all remaining incidence rows in $J_{\rm core}$. If an
+incidence-preserving family through the configuration supplies
+$m$ independent velocities, then $\dim T\ge m$ on any smooth
+component containing the family. Hence the rank estimate can
+use $e\le 2b-\operatorname{rank}J_{\rm core}-m$. A family attaining
+that nullity certifies that the Jacobian test needs no correction.
+For example, the projective orbit has dimension eight if the
+configuration contains a projective frame. Its fixed-chart ratio
+derivatives lie in $H$, so the orbit supplies tangent dimension
+for the correction without directly supplying residual rank.
