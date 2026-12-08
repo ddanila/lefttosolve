@@ -114,6 +114,7 @@ def screen_leads(payload, directory, repo, revision):
         if not target or not prerequisite:
             continue
         declaration = None
+        foreign_statements = None
         if isinstance(adaptation, int) and expected:
             path = directory / f'{adaptation}.lean'
             try:
@@ -124,6 +125,11 @@ def screen_leads(payload, directory, repo, revision):
                 match = re.search(r'(?m)^[ \t]*theorem[ \t]+OMA\.solution\s*:\s*([\w.]+)', source)
                 if match and match[1].startswith('OMA.'):
                     declaration = match[1]
+                stem = re.split(r'\.R[0-9]+\.', Path(target).stem, maxsplit=1)[0]
+                expected_statement = 'OMA.S_' + re.sub(r'[^\w]', '_', stem)
+                opened_statements = set(re.findall(
+                    r'(?m)^\s*open\s+(OMA\.S_[\w]+)\b', source))
+                foreign_statements = sorted(opened_statements - {expected_statement})
         screened.append({
             'target': target,
             'prerequisite': prerequisite,
@@ -133,6 +139,7 @@ def screen_leads(payload, directory, repo, revision):
             'prerequisite_present': prerequisite in paths,
             'declared_target': declaration,
             'declaration_matches': declaration == expected if declaration else None,
+            'foreign_statements_opened': foreign_statements,
         })
     return {'commit': commit, 'candidates': screened}
 

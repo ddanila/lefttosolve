@@ -41,7 +41,8 @@ class WikiLeadsTest(unittest.TestCase):
     def test_screen_distinguishes_direct_proofs_reductions_and_sibling_declarations(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)
-            (directory / '12.lean').write_text('theorem OMA.solution : OMA.R_demo.H2 := by\n')
+            (directory / '12.lean').write_text('open OMA.S_demo\nopen OMA.S_other\n'
+                                                'theorem OMA.solution : OMA.R_demo.H2 := by\n')
             payload = {'candidates': [
                 {'openId': 12, 'target': 'proofs/demo.R1.H1.lean',
                  'openFile': 'reductions/demo.R1.lean', 'openName': 'OMA.R_demo.H1'},
@@ -64,6 +65,7 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertTrue(first['reduction_present'])
             self.assertTrue(first['prerequisite_present'])
             self.assertFalse(first['declaration_matches'])
+            self.assertEqual(first['foreign_statements_opened'], ['OMA.S_other'])
             self.assertTrue(second['proof_present'])
             self.assertIsNone(second['declaration_matches'])
             self.assertFalse(third['prerequisite_present'])
