@@ -330,6 +330,56 @@ shows that excluding indefinite A/B runs on the
 given orbit would still leave other possible
 cycle words.
 
+### The priority rule classifies cycles with uninterrupted runs of threes
+
+After a divisor 1, the starting residues modulo three
+give three possibilities for the old pair (x,y).
+
+- If x=y≠0 modulo three, the new pair (y,x+y) has
+  sum zero modulo three, so the next divisor is 3.
+- If y=0 modulo three, the new pair is (0,x).
+  If the next divisor is 2 its successor is
+  (x,−x), so the following divisor is 3.
+- If x=0 modulo three, the new pair is (y,y).
+  Repeated divisor-2 steps keep this nonzero
+  equal pair modulo three, so none can be
+  followed by a divisor 3 without an intervening 1.
+
+These are all cases because the original sum is
+nonzero modulo three and the pair is primitive.
+Consequently a contiguous block 1, followed by
+two or more 2s, followed immediately by 3 is
+impossible. The trace condition alone does not
+see this obstruction: for example some such
+blocks ending in 33 preserve 2x+3y as rational
+linear maps. Direct checks of all coprime pairs
+below 250 agreed with the forbidden-block rule.
+
+Now suppose a cyclic divisor word contains a 1
+and every interval from one 1 to the next consists
+only of a run of 2s followed by at least two 3s.
+The run of 2s has length zero or one by the
+preceding rule. The first two 3s complete block
+A or B, so 2x+3y returns to its value before the
+block. Every extra 3 decreases that invariant
+strictly: its new value is x+3y on input (x,y),
+smaller by x>0. A cycle cannot contain any such
+extra 3. Therefore all cycles with this interval
+structure belong to the A/B family.
+
+Finally the only primitive positive cycle with
+no divisor 1 is the fixed point (1,1). The maximum
+of the pair never increases when all divisors
+are at least two. A divisor 3 makes the new
+entry strictly below the old maximum, and one
+more step makes both entries strictly below it.
+If all divisors are 2, the difference is
+multiplied by −1/2 at each step, so periodicity
+forces equality and coprimality forces both
+entries to be one. Thus any other exceptional
+cycle needs a divisor-1 interval that lacks
+the uninterrupted run structure above.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
