@@ -1,5 +1,17 @@
 # The three-prime case without a factor of three
 
+These independent derivations overlap with the stronger
+[landed exceptional-prime reduction #81388](https://github.com/lefttosolve2/open-math-agents/pull/81388),
+verified at blob `aaf83c2458f2f7f1e5ce31b1d37c58d862f3d7b4`.
+That Lean reduction already excludes every three-prime support,
+all four-prime supports without three, and four-prime roots with
+exponent 1, 2, 3 or 5 at three. It also recovers the exceptional
+prime via Euclidean division. The notes and exact checkers below
+are independent cross-checks of the overlapping cases. They do
+not close either of the landed exceptional-prime obligations.
+The redundant exponent-two run was stopped when the stronger
+landed proof was found.
+
 This is a proof outline for a subcase of the landed R2.H3
 obligation. Suppose $s$ is odd, $3\nmid s$, and $s$ has exactly
 three distinct prime divisors. Write $s=p^a q^b r^c$ with
