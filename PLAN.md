@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether multiple large ratio groups can share the robust sample without consuming all its free coordinates. The current disjoint certificate bound packs order min(L,s/t) independent ratio rows from a group of s connectors on t outside points.
+- Offline action: For Erdős 101, test for a denser elimination pattern than disjoint supports. A fixed chart with R ratio references and m selected connectors admits rational reconstruction after deleting 2m sample coordinates, but disjoint packing leaves unused coordinates.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

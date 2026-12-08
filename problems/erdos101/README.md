@@ -332,3 +332,46 @@ In particular, when $s\gg tL$ this gives $\Omega(L)$ independent
 ratio rows in a sample of size $O(b^{3/4}(L\log b)^{1/4})$.
 The bound is conditional on a large equal-ratio group and
 does not exhaust the available sample dimension.
+
+### Rational elimination for several ratio groups
+
+In the two-line reconstruction, let $X,Y$ denote homogeneous
+vectors for the two outer labeled points, and let $h$ define
+the fixed admissible chart. The middle point for the prescribed
+ratio $r$ must lie at the projective point represented by
+\[
+W=(1-r)h(Y)X+r h(X)Y.
+\]
+Use the two equations $L_1(W)=L_2(W)=0$, where $L_1,L_2$
+are the two reconstruction lines for the middle point.
+On the patch where those lines are distinct and $W\ne0$,
+these equations say exactly that their intersection is $W$.
+
+Each chosen variable endpoint appears once in its line
+formula, by the disjoint-support hypothesis, and does not
+enter $W$ or the other line. In affine coordinates the
+incidence equation for that line is therefore linear in the
+two coordinates of the endpoint. Its coefficient in some
+coordinate is nonzero at the original configuration.
+Indeed the endpoint variation pivots the line around a
+fixed remote point different from $W$, so it can move the
+line off $W$. Solving that linear equation eliminates one
+coordinate rationally. Doing so for both lines eliminates
+two independent sample coordinates without a local inverse
+function argument.
+
+For several groups in one chart, fix its bounded certificate
+and choose one connector per ratio to determine that ratio
+by its labeled points. Adjoin the core witness supports of the
+reference connectors and forbid them in the sample selection.
+For $R$ ratio groups this costs $O(R)$ forbidden labels, since
+each reference uses three labeled points. If that consumes at
+most half of $L$, the previous selection argument applies to
+the union of the groups. Among $s$ eligible connectors on $t$
+outside points it still packs $\gg\min(L,s/t)$ connectors
+with disjoint sample supports. Eliminating the two coordinates
+per selected connector gives rational reconstruction from at
+most $2u-2m+O(R)$ coordinates, where $u$ is the original sample
+size and $m$ the number of selected connectors. The resulting
+bound still leaves a positive number of free coordinates in
+the available sample size range.
