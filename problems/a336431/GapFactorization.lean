@@ -50,6 +50,47 @@ theorem offset_surjective_mod_two_pow (b : ℕ) (r : ℤ) :
       rw [pow_succ] at hu ⊢
       linear_combination ht + hu
 
+private theorem two_pow_dvd_right_of_odd_left (m : ℕ) {a b : ℤ}
+    (ha : a % 2 = 1) (h : (2 : ℤ) ^ m ∣ a * b) : (2 : ℤ) ^ m ∣ b := by
+  have hOdd : Odd a.natAbs := by
+    refine ⟨a.natAbs / 2, ?_⟩
+    omega
+  have hCoprime := ((Nat.coprime_two_right.mpr hOdd).pow_right m).symm
+  have hd : 2 ^ m ∣ a.natAbs * b.natAbs := by
+    simpa [Int.natAbs_mul, Int.natAbs_pow] using Int.natAbs_dvd_natAbs.mpr h
+  exact Int.natAbs_dvd_natAbs.mp (by simpa [Int.natAbs_pow] using (hCoprime.dvd_of_dvd_mul_left hd))
+
+theorem offset_mod_two_pow_iff (b : ℕ) (k l : ℤ) :
+    (offset k ≡ offset l [ZMOD 2 ^ b]) ↔
+      (k ≡ l [ZMOD 2 ^ (b + 1)]) ∨
+      (5 * (k + l) ≡ 3 [ZMOD 2 ^ (b + 1)]) := by
+  have hFactor : (2 : ℤ) ^ b ∣ offset k - offset l ↔
+      (2 : ℤ) ^ (b + 1) ∣ (k - l) * (5 * (k + l) - 3) := by
+    rw [← twice_difference, pow_succ]
+    constructor
+    · rintro ⟨u, hu⟩
+      exact ⟨u, by rw [hu]; ring⟩
+    · rintro ⟨u, hu⟩
+      refine ⟨u, ?_⟩
+      apply mul_left_cancel₀ (a := (2 : ℤ)) (by decide)
+      linear_combination hu
+  rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub, hFactor]
+  constructor
+  · intro h
+    by_cases hOdd : (k - l) % 2 = 1
+    · right
+      rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub]
+      exact two_pow_dvd_right_of_odd_left _ hOdd h
+    · left
+      rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub]
+      have hOdd' : (5 * (k + l) - 3) % 2 = 1 := by omega
+      exact two_pow_dvd_right_of_odd_left _ hOdd' (by rwa [mul_comm])
+  · rintro (h | h)
+    · rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub] at h
+      exact dvd_mul_of_dvd_left h _
+    · rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub] at h
+      exact dvd_mul_of_dvd_right h _
+
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
       ∃ a s : ℤ, (s + a) % 2 = 0 ∧ a * (5 * s - 3) = 2 * d := by
