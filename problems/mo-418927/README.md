@@ -628,3 +628,39 @@ This is an absolute upper bound and does not establish that
 repeated largest primes form a vanishing fraction of the
 solutions. A lower bound of comparable size for the unrestricted
 count would be needed for that comparison.
+
+## Appending prime powers to solutions cannot produce an infinite chain
+
+Suppose both $m$ and $mp^a$ are solutions, with $p$ larger than
+every prime factor of $m$. Put $C=\sigma(m)/\varphi(m)$.
+Since $C$ and $CR_p(a)$ are integers and $R_p(a)>1$, we have
+$1\le C(R_p(a)-1)$. The bound for $R_p(a)$ above gives
+$p-1<3C$ for odd $p$. In this case the normalized quotient gap
+is one, regardless of the cofactor.
+
+There is an absolute upper bound on $p$ in this situation.
+For $p\ge7$, put $M=\lfloor p/6\rfloor$. All primes $q$ of the
+cofactor except $2,3$ have $q=6j\pm1$ with $1\le j\le M$.
+Using $\log(q/(q-1))\le 1/(q-1)$ and bounding the factors for
+$2,3$ by $9$ gives
+$$
+\log(C/9)
+ \le 2\sum_{j=1}^M\left(\frac1{6j-2}+\frac1{6j}\right)
+ \le \frac23(1+\log M)+\frac13.
+$$
+For the last inequality, use
+$1/(6j-2)-1/(6j)\le1/(12j^2)$ and
+$\sum_{j\ge1}j^{-2}<2$. Hence
+$C\le9e(p/6)^{2/3}<8p^{2/3}$.
+Together these inequalities force $p<15625$, since
+$p-1\ge24p^{2/3}$ for $p\ge25^3$.
+
+Consequently any chain of solutions formed by appending powers
+of new primes, without increasing the exponents of existing
+primes, has finite length. Each step that sets a new largest
+prime can only use a prime below $15625$. Appending smaller
+primes can then use only finitely many distinct primes as well.
+This rules out an inductive construction that stays within
+the solutions at every such step. The argument leaves open
+constructions that change existing exponents or first pass
+through nonsolutions.
