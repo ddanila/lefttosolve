@@ -3497,6 +3497,79 @@ not impose the dense crossing requirements of the
 extraction, and their connector count remains below
 the original density scale Θ(b⁴).
 
+### Quartic level examples also attain dense crossing counts
+
+Use the equal-multiplicity progression types from the
+tuned quartic construction with fixed q. Center the
+digit coordinates by subtracting (q−1)/2. Each
+four-point segment now has midpoint c and step vector
+v. The type counts give fixed values of ||c||²/D and
+||v||²/D, both positive and independent of the chosen
+segment and dimension. Moreover c·v=0. Reversal keeps
+the midpoint coordinate and negates the step, and
+each type occurs as often as its reverse.
+
+Use a 2-by-D linear projection with independent
+centered Gaussian entries of variance 1/D. For each
+segment the images of c and v are independent
+isotropic planar Gaussians of fixed positive variances,
+by orthogonality. Consequently, with a fixed positive
+probability depending only on q, the midpoint image
+is close to the origin and the half-segment vector
+3v/2 projects close to (1,0) or (−1,0). By averaging,
+a projection has a positive fraction of its segments
+in this open horizontal class. Generic maps have
+probability one for preserving distinction of points
+and creating no new collinear triples. The Gaussian
+argument is only used to choose the map. A nearby
+rational generic map preserves the finite open
+conditions.
+
+Take a second copy rotated through a right angle.
+For sufficiently small neighborhoods in the first
+definition, every chosen horizontal segment crosses
+every chosen vertical segment properly. Perturb the
+two copies independently inside that open condition
+to exclude mixed collinear triples and crossing
+concurrences involving both copies. For the latter,
+a vertex where two lines of one copy meet can be
+avoided by translating the other copy. Thus the
+crossings between the two classes occur at distinct
+places. Each class has Θ_q(L) lines, where L is the
+original quartic construction's line count.
+
+In each class separately, repeatedly delete points
+on fewer than any prescribed fixed D₀ connectors
+and their incident connectors. At most D₀q^D lines
+are lost per copy, which is o(L). Every remaining
+line still crosses every retained line of the opposite
+class. The degree threshold can even have order
+L/q^D by choosing its constant small. To choose
+pairwise disjoint partners for any line, greedily take
+vertex-disjoint connectors from the opposite class.
+A chosen connector rules out O(q^D) other connectors
+because any point is on at most O(q^D) lines. This
+gives Ω_q(L/q^D) partners. Now assign the private
+witness endpoints, balance the lines by padding, and
+complete to saturation as before. In the endpoint
+choices and completion avoid all the specified
+crossing locations on core secants.
+
+For q=16 the lower exponent log₁₆ 86 exceeds 8/5,
+so even after the logarithmic loss the resulting
+counts exceed the sampled line scale b^(8/5) and
+the distinct crossing scale b^(16/5), with b the
+core size of the example. There are also more than
+order b^(2/5) disjoint crossing partners for each
+retained connector, past the corresponding sampled
+bound. Every point has the required reuse and its
+witness support uses private core labels. Therefore
+the sampled lower bounds on these quantities cannot
+by themselves contradict saturation. Any successful
+bound must use information that the sampling step
+discarded, or retain more of the original density
+Θ(b⁴).
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

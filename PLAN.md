@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether the tuned quartic examples can also meet the dense crossing requirements. Their balanced line count already exceeds the sampled core-size threshold of order b^(8/5).
+- Offline action: For Erdős 101, seek a density argument at the original scale. The tuned quartic examples meet the sampled balanced-line, crossing and point-reuse lower bounds simultaneously.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
