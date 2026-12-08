@@ -290,7 +290,7 @@ fixed word has limiting frequency
 This frequency statement does not
 imply surjectivity of the term sequence.
 
-### Exact A357377 search through one million terms
+### Exact A357377 search through ten million indices
 
 The [bitset checker](problems/a357377/check_prefix.cpp)
 tracks every used value and both signs
@@ -313,20 +313,23 @@ term, the checker stops with an error.
 Direct string searches matched at
 thirteen cutoffs through index 800,
 including caps equal to the true
-running maximum. Through one million
-positive terms, the only fixed points
-are 1, 20, 24, 43 and 115, in addition
-to index zero. The final term was
-1,196,758, the maximum 1,788,261,
-and the least missing positive integer
-576,468. This extends the finite
-fixed-point check, with no assertion
-about later indices.
+running maximum. Both scans below found exactly the fixed points
+0, 1, 20, 24, 43 and 115 through the indicated index.
+
+| Last index | Final term | Maximum | Least missing positive integer |
+| ---: | ---: | ---: | ---: |
+| 1,000,000 | 1,196,758 | 1,788,261 | 576,468 |
+| 10,000,000 | 12,489,519 | 18,619,300 | 6,130,200 |
+
+Every positive integer through 6,130,199 therefore occurs by index
+10,000,000. Eventual coverage of all positive integers and the
+absence of later fixed points remain open.
 
 ```sh
 mkdir -p .oma/a357377
 c++ -std=c++20 -O3 problems/a357377/check_prefix.cpp -o .oma/a357377/check-prefix
 scripts/capped.sh .oma/a357377/check-prefix 1000000 4000000
+scripts/capped.sh .oma/a357377/check-prefix 10000000 40000000
 ```
 
 ### MO 336569 products with several large prime factors
