@@ -836,6 +836,112 @@ theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v �
   push_cast
   linear_combination h
 
+private theorem one_sub_pow_of_sq_zero {R : Type*} [CommRing R] (x : R) (square : x^2 = 0)
+    (n : ℕ) : (1-x)^n = 1-(n : R)*x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ih, Nat.cast_succ]
+    linear_combination (n : R)*square
+
+/-- A repeated prime forces its multiplier to fail the same Fermat test modulo p². -/
+theorem multiplier_power_at_square {p k v a : ℕ} (le : v ≤ k)
+    (shape : p = 1 + 3*2^v*a) (dvd : p*p ∣ 3*2^k+1)
+    (passes : (2 : ZMod (p*p))^(3*2^k) = 1) :
+    (a : ZMod (p*p))^(3*2^k) = 1+p := by
+  let R := ZMod (p*p)
+  have modp : (p : R)^2 = 0 := by
+    rw [pow_two, ← Nat.cast_mul, ZMod.natCast_self]
+  have shapeR : (p : R) = 1 + 3*2^v*a := by
+    have h := congrArg (fun z : ℕ => (z : R)) shape
+    push_cast at h
+    exact h
+  have E : (3 : R)*2^k = -1 := power_relation dvd
+  have eq : (a : R) = (1-p)*2^(k-v) := by
+    have form : (3 : R)*2^v*a*2^(k-v) = -a := by
+      calc
+        _ = (3*(2^v*2^(k-v)) : R)*a := by ring
+        _ = -a := by rw [← pow_add, Nat.add_sub_of_le le, E, neg_one_mul]
+    linear_combination form + (2 : R)^(k-v) * shapeR
+  change (a : R)^(3*2^k) = 1+(p : R)
+  calc
+    (a : R)^(3*2^k) = (((1 : R)-p)*2^(k-v))^(3*2^k) := congrArg (fun z : R => z^(3*2^k)) eq
+    _ = ((1 : R)-p)^(3*2^k) := by
+      have tail : ((2 : R)^(k-v))^(3*2^k) = 1 := by
+        rw [pow_right_comm, passes, one_pow]
+      rw [mul_pow, tail, mul_one]
+    _ = 1+p := by
+      have castE : ((3*2^k : ℕ) : R) = -1 := by
+        have h := (ZMod.natCast_eq_zero_iff (3*2^k+1) (p*p)).mpr dvd
+        rw [Nat.cast_add, Nat.cast_one] at h
+        exact eq_neg_of_add_eq_zero_left h
+      rw [one_sub_pow_of_sq_zero _ modp, castE]
+      ring
+
+private theorem factor_not_squared_if_multiplier_passes {p k v a : ℕ} (hp : 1 < p) (le : v ≤ k)
+    (shape : p = 1 + 3*2^v*a)
+    (passes : (2 : ZMod (3*2^k+1))^(3*2^k) = 1)
+    (multiplier : (a : ZMod (3*2^k+1))^(3*2^k) = 1) : ¬ p*p ∣ 3*2^k+1 := by
+  intro dvd
+  let cast := ZMod.castHom dvd (ZMod (p*p))
+  have small : (2 : ZMod (p*p))^(3*2^k) = 1 := by
+    have h := congrArg (fun z => cast z) passes
+    simpa only [map_pow, map_ofNat, map_one] using h
+  have a_small : (a : ZMod (p*p))^(3*2^k) = 1 := by
+    have h := congrArg (fun z => cast z) multiplier
+    simpa only [map_pow, map_natCast, map_one] using h
+  have force := multiplier_power_at_square le shape dvd small
+  have zero : (p : ZMod (p*p)) = 0 := by
+    rw [a_small] at force
+    linear_combination -force
+  have lower := Nat.le_of_dvd (show 0 < p by omega) ((ZMod.natCast_eq_zero_iff p (p*p)).mp zero)
+  nlinarith
+
+/-- In particular, a factor 1 + 3·2^v cannot occur twice in a passing number. -/
+theorem standard_factor_not_squared {p k v : ℕ} (hp : 1 < p) (le : v ≤ k)
+    (shape : p = 1 + 3*2^v)
+    (passes : (2 : ZMod (3*2^k+1))^(3*2^k) = 1) : ¬ p*p ∣ 3*2^k+1 :=
+  factor_not_squared_if_multiplier_passes (a := 1) hp le (by simpa using shape) passes (by simp)
+
+/-- The same exclusion applies to all pure powers of three as multipliers. -/
+theorem power_three_multiplier_not_squared {p k v j : ℕ} (hp : 1 < p) (le : v ≤ k) (hk : k ≠ 0)
+    (shape : p = 1 + 3*2^v*3^j)
+    (passes : (2 : ZMod (3*2^k+1))^(3*2^k) = 1) : ¬ p*p ∣ 3*2^k+1 := by
+  apply factor_not_squared_if_multiplier_passes hp le shape passes
+  have even : Even (3*2^k) := (even_two.pow_of_ne_zero hk : Even ((2 : ℕ)^k)).mul_left 3
+  have three := base_three (dvd_refl (3*2^k+1)) even passes
+  rw [Nat.cast_pow, Nat.cast_ofNat, pow_right_comm, three, one_pow]
+
+theorem standard_of_order_divisibility {p k v a : ℕ} (odd : Odd a)
+    (shape : p = 1+3*2^v*a) (dvd : p-1 ∣ 3*2^k) : a = 1 := by
+  rw [shape, Nat.add_sub_cancel_left] at dvd
+  have h : 2^v*a ∣ 2^k := Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 3)
+    (by simpa [Nat.mul_assoc] using dvd)
+  have only_two : a ∣ 2^k := (dvd_mul_left a (2^v)).trans h
+  obtain ⟨j, _, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp only_two
+  by_contra! hne
+  have hpos : j ≠ 0 := by intro hz; simp [hz] at hne
+  have even : Even ((2 : ℕ)^j) := even_two.pow_of_ne_zero hpos
+  exact (Nat.not_even_iff_odd.mpr odd) even
+
+/-- A same-valuation pair in a passing number cannot satisfy Korselt divisibility at both factors. -/
+theorem same_valuation_pair_no_korselt {p q k v a b : ℕ} (le : v ≤ k)
+    (p_shape : p = 1+3*2^v*a) (q_shape : q = 1+3*2^v*b) (odd_a : Odd a) (odd_b : Odd b)
+    (dvd : p*q ∣ 3*2^k+1) (passes : (2 : ZMod (3*2^k+1))^(3*2^k) = 1) :
+    ¬ ((p-1 ∣ 3*2^k) ∧ (q-1 ∣ 3*2^k)) := by
+  rintro ⟨first, second⟩
+  have ha := standard_of_order_divisibility odd_a p_shape first
+  have hb := standard_of_order_divisibility odd_b q_shape second
+  simp only [ha, mul_one] at p_shape
+  simp only [hb, mul_one] at q_shape
+  have same := p_shape.trans q_shape.symm
+  have big : 1 < p := by
+    rw [p_shape]
+    have positive : 0 < (3 : ℕ)*2^v := by positivity
+    omega
+  rw [← same] at dvd
+  exact standard_factor_not_squared big le p_shape passes dvd
+
 theorem multiplier_order {p q k v a j d : ℕ}
     (hp : p.Prime) (p_large : 3 < p) (hq : q.Prime) (q_large : 3 < q)
     (le : v ≤ k) (p_first : p ∣ 3 * 2^v + 1) (p_next : p ∣ 3 * 2^k + 1)
@@ -1103,6 +1209,11 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms factor_size
 
 #print axioms multiplier_order
+#print axioms multiplier_power_at_square
+#print axioms standard_factor_not_squared
+#print axioms power_three_multiplier_not_squared
+#print axioms same_valuation_pair_no_korselt
+#print axioms standard_of_order_divisibility
 #print axioms transfer_factor
 
 #print axioms factor_one_mod_three
