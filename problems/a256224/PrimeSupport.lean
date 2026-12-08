@@ -63,6 +63,39 @@ private theorem gcd_power {x p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hd : p �
   rw [one] at common
   exact hp.not_dvd_one common
 
+/-- The first unused prime factor pairs with the connecting prime to give an
+eligible upper bound. -/
+theorem le_mul_fresh_prime (h : Recurrence a) {p q i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hpold : p ∣ a i)
+    (fresh : ∀ j < i + 2, ¬ q ∣ a j) : a (i + 2) ≤ p * q := by
+  have above : 2 < p * q := by nlinarith [hp.two_le, hq.two_le]
+  have unused : ∀ j < i + 2, a j ≠ p * q := by
+    intro j hj heq
+    exact fresh j hj (heq ▸ dvd_mul_left q p)
+  have oldq := hq.coprime_iff_not_dvd.mpr (fresh i (by omega))
+  have midq := (hq.coprime_iff_not_dvd.mpr (fresh (i+1) (by omega))).symm
+  have midp := (hp.coprime_iff_not_dvd.mpr (prime_not_dvd_of_adjacent h hp hpold)).symm
+  refine h.least i _ above unused ?_ (midp.mul_right midq)
+  rw [oldq.gcd_mul_right_cancel_right]
+  simpa using gcd_power hp (e := 1) (by decide) hpold
+
+/-- A new prime arrives as part of a semiprime, and new primes arrive in order. -/
+theorem fresh_prime_arrival (h : Recurrence a) {p q i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hpold : p ∣ a i) (hpnext : p ∣ a (i + 2))
+    (hqnext : q ∣ a (i + 2)) (fresh : ∀ j < i + 2, ¬ q ∣ a j) :
+    a (i + 2) = p * q ∧
+      ∀ r : ℕ, r.Prime → (∀ j < i + 2, ¬ r ∣ a j) → q ≤ r := by
+  have hne : p ≠ q := by
+    rintro rfl
+    exact fresh i (by omega) hpold
+  have hdvd := ((Nat.coprime_primes hp hq).mpr hne).mul_dvd_of_dvd_of_dvd hpnext hqnext
+  have heq := le_antisymm (le_mul_fresh_prime h hp hq hpold fresh)
+    (Nat.le_of_dvd (h.positive _) hdvd)
+  refine ⟨heq, fun r hr hrnew => ?_⟩
+  have hle := le_mul_fresh_prime h hp hr hpold hrnew
+  rw [heq] at hle
+  exact Nat.le_of_mul_le_mul_left hle hp.pos
+
 /-- One recurring prime forces every prime to recur. -/
 theorem all_primes_recur_of_one (h : Recurrence a) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (recur : Recurs a p) : Recurs a q := by
@@ -437,6 +470,7 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
     · exact sequence_of_at_most_two_primes (by omega) small
     · exact tail m large (by omega)
 
+#print axioms fresh_prime_arrival
 #print axioms sequence_prime_power
 #print axioms sequence_of_at_most_two_primes
 #print axioms sequence_two_prime_value
