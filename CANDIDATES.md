@@ -2412,6 +2412,36 @@ the longer explicit certificate. The
 finite check does not supply their
 existence for arbitrary large inputs.
 
+### A336431 requires offsets at unbounded indices
+
+For every fixed index bound `K`, an entire arithmetic progression
+of large inputs has no practical summand at any `|k| ≤ K`.
+Let `m_k = h(k) + 1` and choose
+`B ≥ max_{|k| ≤ K} (σ(m_k) + 1)`.
+Set `L = lcm(1, …, B)^2`. For `n = Lt − 1` with `t ≥ 1`,
+the candidate summand is `Lt − m_k`. For each prime `p ≤ B`,
+its valuation equals that of `m_k`. In fact, `L` is divisible
+by `p^{v_p(m_k)+1}`, since `m_k ≤ B` and the least common
+multiple contains the largest power of `p` through `B).
+Thus the complete prime-power prefix at primes up to `B`
+of the candidate summand is exactly `m_k`. For large `t`
+there is another prime factor, and its smallest possible value
+exceeds `B ≥ σ(m_k)+1`. The Stewart–Sierpiński criterion
+excludes practicality. The same reasoning applies to any fixed
+finite set of nonnegative offsets, using one modulus for the set.
+
+One can take `B = O(K² log K)` for `K ≥ 2` because
+`σ(m)/m ≤ 1 + log m` and `h(k) = O(K²)` in this range.
+With the elementary Chebyshev bound
+`log lcm(1, …, B) = O(B)`, the inputs `n = L − 1`
+have `log n = O(K² log K)` and already satisfy
+`Lt − m_k > m_k` at `t = 1` for sufficiently large `K).
+Hence on this family every representation needs an index of
+absolute value greater than `K`, which is
+`Ω(√(log n / log log n))` along the family.
+An index range that grows with the input is therefore necessary
+even when all practical summands are allowed.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
