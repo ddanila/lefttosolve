@@ -648,3 +648,65 @@ residual rank. This gives a test for additional constraints on
 the point coordinates even when the chart may be chosen
 after deformation. A uniform estimate still needs a lower bound
 on the residual rank across the eligible realization components.
+
+### A peeling test for independence on the full incidence locus
+
+Use affine coordinates and include every line whose collinearities
+are imposed. For each such line $\ell$, choose a nonzero normal
+covector $n_\ell$ and an affine coordinate $t$ along the line.
+The part of the linear span of incidence rows supplied by this line
+consists of loads
+\[
+P\longmapsto a_{\ell,P} n_\ell,\qquad
+\sum_{P\in\ell}a_{\ell,P}
+=\sum_{P\in\ell}t(P)a_{\ell,P}=0.
+\]
+Indeed, the differential of each collinearity determinant at a
+collinear triple is such a load. Holding any two distinct anchor
+points of the line and taking a determinant with each remaining
+point gives independent rows, one per non-anchor point. Their
+number is the dimension of the displayed space.
+
+Let $F_i$ be the differential of the ratio of connector $i$ minus
+the differential of a fixed reference ratio, with the chart held
+fixed. The point support of $F_i$ is contained in the two ordered
+triples. A linear combination of the $F_i$ vanishes on the
+incidence tangent space exactly when it is a sum of the line loads
+above. This follows by taking the annihilator of the kernel of the
+full incidence Jacobian. At each point, the sum of line loads
+must then equal the external covector from the ratio combination.
+
+Mark all the points of the selected triples and the reference
+triple. To test the possible line loads, repeatedly remove the
+following incidences from the point-line graph.
+
+- At an unmarked point with at most two remaining lines, remove
+  its remaining incidences. The external covector is zero there,
+  and the normals of two distinct lines through the same finite
+  point are independent.
+- At a line with at most two remaining points, remove its
+  remaining incidences. The two line equations above force those
+  load coefficients to vanish, since distinct points of the
+  line have distinct coordinates $t$.
+
+Each removed incidence has coefficient zero in every possible
+load representation. Suppose each selected connector has one
+point of its triple that is absent from the other selected
+triples and the reference, and whose only surviving incident line,
+if any, is the connector itself. At this point the external
+covector is the coefficient of that connector's ratio difference
+times a nonzero covector along the connector direction. To see the
+nonzero evaluation, move just that point along the line. The
+derivative is a nonzero factor among $1,-r,-(1-r)$ divided by
+the difference of the outer-point coordinates on the line. Any
+surviving line load evaluates to zero on that motion. Therefore
+the ratio coefficient must vanish. With such a point for every
+selected connector, all the selected rows are independent
+on the full incidence tangent space.
+
+At a smooth realization this gives a codimension bound equal
+to the number of selected differences with chart fixed. With a
+variable chart of rank two the residual rank is at least that
+number minus two. The peeling test is sufficient, and its
+checks depend only on the line incidences and selected triples.
+It leaves open how many rows a dense witness pattern supplies.
