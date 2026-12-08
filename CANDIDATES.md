@@ -324,6 +324,7 @@ running maximum. Both scans below found exactly the fixed points
 Every positive integer through 6,130,199 therefore occurs by index
 10,000,000. Eventual coverage of all positive integers and the
 absence of later fixed points remain open.
+The [A357377 desk](https://lefttosolve.com/p/oeis-a357377) accepted these results as research note #1871079 on 8 December 2026.
 
 ```sh
 mkdir -p .oma/a357377
