@@ -406,6 +406,59 @@ For each $p\mid D$, the identity $40h(k)+9=(10k-3)^2$ gives one root if the disc
 
 It also follows that for each fixed $L$ the integers with fewer than $L$ representations have density zero. Choose any finite list of odd primes other than five. For all sufficiently large $n$, form $D$ from the primes in that list where the discriminant is a nonzero square, using the maximum threshold over the finitely many nonempty subsets. With $j$ such primes the bound is $2^{j+1}$. On residue classes modulo the product of the listed primes, these events are independent, with probability $(p-1)/(2p)\ge1/3$ at every prime. For any fixed $j_0$, the proportion with fewer than $j_0$ successes tends to zero as the list grows. This gives the density statement for each $L$. The threshold still depends on the chosen primes, so this does not exclude isolated exceptions in the remaining classes.
 
+### A uniform growing-prime coverage criterion for A336431
+
+There is a constant c>0 such that, for every
+sufficiently large n, a square residue of 40n+9
+modulo any odd prime p≠5 with p≤c log log n
+guarantees at least two representations. A nonzero
+square guarantees at least four. A fixed-base
+linear-forms estimate strengthens the allowed
+range to p≤(log n)^κ for some κ>0.
+
+For the uniform argument put B=p2^a5^b and aim for
+
+    (5/2)(1+1/(4p))B² ≤ n ≤ (5/2)(1+1/(2p))B².
+
+The allowed interval for log₂ B has length at
+least c₀/p for an absolute c₀>0. If a and b are
+at least suitable constants times log p, the
+divisor-sum ratio is
+(2−2^(−a))(5/4−1/(4·5^b))(1+1/p)
+and exceeds the upper coefficient. Also B≫p,
+so even the largest centered heptagonal index,
+with |k|≤B, has value less than the lower
+coefficient times B². The binary divisor interval
+is large enough to introduce p, so B is practical.
+All roots then give positive practical summands,
+as in the fixed-prime argument.
+
+For the needed uniform mesh let θ=log₂5. For
+Q a sufficiently large constant times p, Dirichlet
+approximation gives d≤Q with
+Δ=||dθ||≤1/Q. The integer difference between
+5^d and its closest power of two is at least one.
+Taking logarithms therefore gives Δ≥c₁5^(−Q).
+The successive multiples of ±Δ up to one turn
+cover the circle with gaps at most Δ, so exponents
+b of the form b₀+jd, starting from b₀≍log p,
+give a fine enough mesh within exp(O(p)) steps
+in b. For p≤c log log n with c sufficiently small
+this is o(log n), leaving a of order log n when
+the allowed log₂ B interval is hit.
+
+Alternatively the linear-forms bound for the
+fixed bases 2 and 5 gives Δ≥c₂Q^(−K) with a fixed
+K, since the nonzero form uses coefficients
+O(Q). The mesh is then achieved by an exponent
+b=O(p^(K+1)). Taking κ<1/(K+1) again makes
+b=o(log n) uniformly. This proves the polylogarithmic
+range. In either version a putative sufficiently
+large exception has discriminant 40n+9 a nonresidue
+at every eligible prime, and in particular cannot
+have an eligible prime divisor.
+[Fixed-base linear-form bounds](https://openmaths.org/courses/TR-BAKER/TR-BAKER-07.html)
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.

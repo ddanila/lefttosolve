@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, extend the shifted-index coverage beyond heptagonal values. Every sufficiently large generalized heptagonal value now has logarithmically many representations despite failing the all-roots-good sieve.
+- Offline action: For A336431, narrow the discriminants that are nonsquares at every prime in the uniformly covered initial range. A square residue at any eligible polylogarithmically small prime now suffices for two representations.
 - Offline inputs: `CANDIDATES.md`
