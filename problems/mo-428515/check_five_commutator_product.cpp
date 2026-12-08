@@ -75,19 +75,45 @@ struct Shuffle {
     }
 };
 
-std::vector<Shuffle> polarization_shuffles(int width) {
-    std::vector<Shuffle> shuffles;
+unsigned run_links(std::uint64_t packed, int width) {
+    unsigned links = 0;
+    for (int first = 0; first < width;) {
+        const auto color = (packed >> (2 * first)) & 3;
+        int end = first + 1;
+        while (end < width && ((packed >> (2 * end)) & 3) == color) ++end;
+        while (first < end) {
+            int length = std::bit_floor(static_cast<unsigned>(end - first));
+            links |= ((1u << (length - 1)) - 1) << first;
+            first += length;
+        }
+    }
+    return links;
+}
+
+std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
+    struct Chunk {
+        std::uint64_t mask;
+        int size;
+    };
+    std::vector<Chunk> chunks;
     int assignment_count = 1;
-    for (int i = 0; i < width; ++i) assignment_count *= 3;
+    for (int first = 0; first < width;) {
+        int length = 1 + std::countr_one(links >> first);
+        chunks.push_back({((1ull << (2 * length)) - 1) << (2 * first), length});
+        assignment_count *= 3;
+        first += length;
+    }
+
+    std::vector<Shuffle> shuffles;
     for (int code = 0; code < assignment_count; ++code) {
         std::array<std::uint64_t, 3> masks{};
         std::array<int, 3> sizes{};
         int remaining = code;
-        for (int i = 0; i < width; ++i) {
+        for (auto chunk : chunks) {
             int group = remaining % 3;
             remaining /= 3;
-            masks[group] |= 3ull << (2 * i);
-            ++sizes[group];
+            masks[group] |= chunk.mask;
+            sizes[group] += chunk.size;
         }
         if (*std::min_element(sizes.begin(), sizes.end()) != 0) {
             shuffles.push_back({masks, 2 * (sizes[1] + sizes[2]), 2 * sizes[2]});
@@ -223,7 +249,11 @@ int main(int argc, char** argv) {
     for (int width = first_width; width <= degree; ++width) {
         // A degree-seven calculation checks both one-letter contexts of arity six.
         if (width != 6 || degree < 7) {
-            const auto shuffles = polarization_shuffles(width);
+            std::vector<std::vector<Shuffle>> shuffle_cache(1u << (width - 1));
+            std::vector<bool> cached(shuffle_cache.size());
+            std::vector<Shuffle> temporary;
+            std::size_t cache_size = 0;
+            constexpr std::size_t cache_budget = 256 * 1024 * 1024 / sizeof(Shuffle);
             const auto local_mask = (1ull << (2 * width)) - 1;
             for (const auto& word : words) {
                 for (int start = 0; start + width <= degree; ++start) {
@@ -239,6 +269,16 @@ int main(int argc, char** argv) {
                     const auto packed = static_cast<std::uint64_t>(encode(word));
                     const auto local = (packed >> shift) & local_mask;
                     const auto context = packed & ~(local_mask << shift);
+                    const auto links = run_links(local, width);
+                    if (!cached[links]) {
+                        temporary = polarization_shuffles(width, links);
+                        if (temporary.size() <= cache_budget - cache_size) {
+                            cache_size += temporary.size();
+                            shuffle_cache[links] = std::move(temporary);
+                            cached[links] = true;
+                        }
+                    }
+                    const auto& shuffles = cached[links] ? shuffle_cache[links] : temporary;
                     for (const auto& shuffle : shuffles) {
                         toggle(row, context | (shuffle.apply(local) << shift));
                     }

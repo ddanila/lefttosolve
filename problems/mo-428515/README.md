@@ -26715,3 +26715,23 @@ Repeated terms still cancel by XOR in the same row.
 Both the BMI2 extraction build and the portable
 bit-extraction build reproduce the degree-ten
 dimension and all 300 survivors.
+
+Within a run of \(r\) consecutive equal colors, only
+the counts assigned to the three subsequences affect
+the packed output. The parity of their multiplicity
+is the corresponding coefficient of
+\((X+Y+Z)^r\) over \(\mathbb F_2\). Factoring by the
+binary digits of \(r\) gives one factor
+\(X^{2^b}+Y^{2^b}+Z^{2^b}\) for each set bit \(b\).
+Thus it suffices to assign each power-of-two chunk
+of the run as a unit. The checker caches the resulting
+shuffle lists by the positions where letters are
+linked into chunks. Direct enumeration agreed on
+431 color words, and the degree-ten checker still
+returned dimension 61 and all 300 survivors.
+
+The \((4,4,3,1)\) degree-twelve projection also
+finished at dimension 42, with zero survivors among
+480 admissible six-factor orders. This gives another
+negative linear projection while leaving the exact
+degree-twelve product open.
