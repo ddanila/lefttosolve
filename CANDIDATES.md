@@ -459,6 +459,64 @@ at every eligible prime, and in particular cannot
 have an eligible prime divisor.
 [Fixed-base linear-form bounds](https://openmaths.org/courses/TR-BAKER/TR-BAKER-07.html)
 
+### Small squarefree discriminant parts give pointwise coverage
+
+Write 40n+9=d u² with d squarefree. Since 40n+9
+is coprime to ten, so is d. Choose a multiple x
+of ten with √d+10≤x≤√d+20. The integer x²−d
+is greater than one, coprime to ten, and O(√d).
+A prime divisor p of this difference therefore
+satisfies d≡x² mod p and p=O(√d). The growing-prime
+criterion gives at least two representations
+for all sufficiently large n with
+d≤c(log n)^(2κ), for a suitable constant c>0.
+It also covers n=h(k)+r whenever the nonzero
+offset r has a prime divisor in the eligible
+range: modulo that prime the discriminant
+equals (10k−3)². In particular every fixed offset
+with a prime divisor other than 2 or 5 gives an
+eventually covered family.
+
+For any fixed threshold L, there is some κ_L>0
+such that all sufficiently large n with
+d≤(log n)^κ_L have at least L representations.
+To construct a fixed number j of auxiliary
+primes, let P be the product of those already
+chosen and take a prime factor p of
+|1−d(10P)²|. This prime is coprime to 10dP, and
+d is a nonzero square modulo p. Iterating gives
+distinct primes with their product bounded by a
+fixed power of d for fixed j, since adjoining
+one prime sends P to at most 100dP³.
+
+Use B=2^a5^b times the product of the squares
+of these primes. For each p, the discriminant
+has at least two square roots modulo p². If
+p∤u, Hensel lifting gives the two unit roots.
+If p∣u, all multiples of p are roots. Each root
+corresponds to a heptagonal index because ten
+is invertible modulo p². The Chinese remainder
+theorem gives at least 2^(j+1) indices modulo 2B,
+including the binary factor. The base is practical
+for sufficiently large a, introducing the primes
+in increasing order. The uniform logarithmic
+mesh fits B at the needed size: its fixed odd
+factor in addition to 5^b is at most a fixed
+power of d, and the divisor-sum ratio gains at
+least 1/P over its limiting baseline 5/2.
+So an interval of width Ω(1/P) suffices and
+the mesh costs at most a fixed power of P.
+Take κ_L small enough that this cost is o(log n),
+leaving a of order log n. The same centered-index
+and practical-multiple bounds apply to every root.
+Choose j with 2^(j+1)≥L.
+
+Exact tests checked the elementary prime selection
+and the unit and nonunit root lifts on small d.
+This argument shrinks the pointwise gap to
+discriminants with large squarefree part and no
+small prime admitting a square residue.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.

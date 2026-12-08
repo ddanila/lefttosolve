@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, narrow the discriminants that are nonsquares at every prime in the uniformly covered initial range. A square residue at any eligible polylogarithmically small prime now suffices for two representations.
+- Offline action: For A336431, investigate discriminants with large squarefree part and no small prime giving a square residue. Small squarefree parts now give any fixed prescribed representation count in a uniform polylogarithmic range.
 - Offline inputs: `CANDIDATES.md`
