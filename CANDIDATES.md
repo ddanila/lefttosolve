@@ -3205,6 +3205,69 @@ Thus every remaining connector has a growing family
 of partners crossing it at distinct locations and
 using mutually disjoint core labels.
 
+### Saturated examples realize large crossing families with reused points
+
+Fix D≥2. The grid {0,1,2,3}^D has four points on
+every coordinate line, and every grid point lies on D
+such lines. A generic affine map to the plane preserves
+these lines and creates no new collinear triples.
+Indeed a triple that was noncollinear spans an affine
+plane, and there is a linear map injective on its two
+directions, so its projected determinant is a nonzero
+polynomial in the map coefficients. Distinct points
+likewise remain distinct generically. A line in the
+original grid has at most four points, since some
+coordinate is nonconstant on it. Thus the planar image
+has no five collinear points.
+
+Use m such grid copies. In each copy distinguish
+one coordinate line. The maps can be restricted to a
+nonempty open set in which all distinguished four-point
+segments cross pairwise in a small disk and their
+crossing locations are distinct. For this, choose
+separate slopes in a bounded interval, start the
+distinguished lines through the origin with segments
+extending well to both sides, then perturb their
+intercepts to separate the crossings. Keep all other
+coordinate directions of bounded slope and their
+vectors small. All coordinate lines then have bounded
+slope and meet a fixed bounded region around the origin.
+Choose the coefficients rationally and generically
+inside that open set. Mixed collinear triples can be
+excluded: the copy contributing exactly one point to a
+mixed triple has an independent translation parameter,
+so the corresponding determinant is not identically zero.
+
+Supply each grid point with two new witness secants
+through it, using a distinct fresh core endpoint pair
+on opposite rays of each secant. Choose the lines and
+endpoints by the same finite avoidance argument as in
+the witness-grid construction. This keeps the core in
+general position, preserves both segment witnesses at
+each outside point and avoids the designated crossing
+locations on all core secants. No new collinear triples
+arise except on the newly assigned carriers. Let e₀ be
+the number of core vertices so far. Pad with e₀ generic
+core points in a disk above all the coordinate lines
+and e₀ in a disk below all of them. These disks exist
+by the bounded slopes and bounded region condition.
+Apply saturation completion with e=3e₀ and b=2e.
+The new core vertices can avoid the finitely many
+crossing locations on their secants as well, by adding
+those finite exclusions to the generic choice.
+
+Every designated line now has at least b/6 core points
+on either side, passes through four points with segment
+witnesses, and crosses m−1 other designated segments at
+distinct locations, with disjoint supports. Each point
+on a designated segment is reused on at least D
+coordinate connectors. For fixed D the core size is
+Θ_D(m), so a single connector can have even linearly
+many such partners. This rules out a sublinear local
+bound based on those conditions alone. It leaves open
+a global obstruction involving a family in which every
+connector simultaneously has many crossing partners.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

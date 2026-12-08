@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, look for an obstruction along a single connector crossed at distinct positions by a growing family with disjoint core witness supports.
+- Offline action: For Erdős 101, test for a global crossing obstruction. Saturated projected-grid examples permit linearly many disjoint crossing partners for each designated connector and fixed point reuse, while controlling crossing degree only on designated lines.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
