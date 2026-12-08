@@ -926,3 +926,41 @@ unique chart also has a rank-two chart block by the velocity
 count, so there is a simple determinant root on a rank-two
 patch. This removes ambiguity about the admissible branch
 for a large group at a fixed realization.
+
+### Rational recovery of the chart for a large group
+
+The uniqueness argument is algebraic. Over an algebraic closure
+of a characteristic-zero field, it still uses just the no-five
+condition. Extending the field preserves that condition because
+collinearity is a determinant equation. Consequently, for a group
+of more than $4N$ connectors defined over a field $K$, if an
+admissible chart exists over the algebraic closure then its
+projective coordinates and the common ratio belong to $K$.
+
+An explicit recovery uses the connector determinants. Choose the
+pair $1,2$ for a rank-two patch and let $h_s$ be their cross product
+as a covector in homogeneous coordinates. Compute the monic gcd
+of the univariate polynomials $f_i(s)$ over $K$. Remove all its
+factors shared with
+$$
+s(1-s)\prod_i h_s(W_i).
+$$
+A zero of the remaining gcd has $h_s\ne0$, and the determinant
+equations give $h_s(V_i)=s h_s(W_i)$ and
+$h_s(U_i)=(1-s)h_s(W_i)$ at every connector. Hence it gives an
+admissible chart. Conversely an admissible solution on the patch
+survives the factor removal. The surviving gcd is linear if the
+patch contains a solution. Uniqueness gives at most one root over
+the algebraic closure and the rank-two chart block gives a simple
+root in at least one of the original determinants. Its constant
+term, with sign reversed, is the common ratio. Evaluating $h_s$
+there gives the chart.
+
+On an irreducible component of the large ratio locus, take
+$K$ to be the field of rational functions in its incidence
+coordinates. On a nonempty open patch the gcd and cross product
+show that adjoining the chart and common ratio does not increase
+the field. Thus the incidence realization with those two data
+and its image in the determining sample have the same function
+field. This allows dimension estimates to use rational coordinates
+on the sample while recovering the actual chart and ratio.
