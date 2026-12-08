@@ -3,11 +3,13 @@ import datetime as dt
 from email.utils import formatdate
 import fcntl
 import json
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from watch_submission import (Watcher, is_stale, merger_rejection, pr_outcome, pr_title, qualifies_shorter,
                               required_paths, sha, strip_lean, target_state)
@@ -16,6 +18,26 @@ OK = sha(b'expected')
 
 
 class CheckerAdmission(unittest.TestCase):
+    def test_watcher_finds_the_cached_pinned_toolchain_without_elan(self):
+        with TemporaryDirectory() as directory:
+            home = Path(directory)
+            fc = home / 'fc'
+            fc.mkdir()
+            (fc / 'lean-toolchain').write_text('leanprover/lean4:v4.33.1\n')
+            bin_dir = home / '.cache/lefttosolve-lean/lean-4.33.1-linux/bin'
+            bin_dir.mkdir(parents=True)
+            for name in ('lean', 'lake'):
+                tool = bin_dir / name
+                tool.touch()
+                tool.chmod(0o755)
+            args = SimpleNamespace(id='mo-example', proof='proofs/mo-example.lean',
+                                   statement=None, body=None, catalog_problem=False,
+                                   refresh_stale=False, file_now=False, fork_branch=None,
+                                   upstream_reference=None, days=1, statement_pr=None, fc=fc)
+            with patch.object(Path, 'home', return_value=home), patch.dict(os.environ, PATH=''):
+                watcher = Watcher(args)
+            self.assertEqual(watcher.env['PATH'].split(os.pathsep)[0], str(bin_dir))
+
     def test_watchers_sharing_a_checkout_do_not_build_concurrently(self):
         watcher = Watcher.__new__(Watcher)
         watcher.run_official_check = Mock(return_value=(True, {'verdict': 'accepted'}))

@@ -4,8 +4,8 @@ import re
 import shutil
 
 
-def find_tool(command, root):
-    executable = shutil.which(command)
+def find_tool(command, root, *, path=None):
+    executable = shutil.which(command, path=path)
     if executable or command not in {'lake', 'lean'}:
         return executable
 

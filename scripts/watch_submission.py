@@ -37,6 +37,7 @@ import subprocess
 import sys
 import time
 
+from lean_tools import find_tool
 from retry_timing import retry_deadline
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -237,10 +238,16 @@ class Watcher:
         self.state = ROOT/'.oma/watch'/self.id
         self.platform = self.state/'platform'
         fc = Path(args.fc).resolve() if args.fc else ROOT/'.oma/formal-conjectures'
+        checker_path = os.pathsep.join((str(Path.home()/'.elan/bin'),
+                                        '/opt/homebrew/opt/coreutils/libexec/gnubin', os.environ['PATH']))
+        for command in ('lake', 'lean'):
+            if not shutil.which(command, path=checker_path):
+                if tool := find_tool(command, fc, path=checker_path):
+                    checker_path = os.pathsep.join((str(Path(tool).parent), checker_path))
         self.env = {**os.environ, 'OMA_FC': str(fc),
                     'OMA_AGENT': os.environ.get('OMA_AGENT', 'codex'),
                     'OMA_MODEL': os.environ.get('OMA_MODEL', 'gpt-6'),
-                    'PATH': str(Path.home()/'.elan/bin')+':/opt/homebrew/opt/coreutils/libexec/gnubin:'+os.environ['PATH']}
+                    'PATH': checker_path}
         self.env.pop('OMA_CHECK', None)
         self.fc = fc
         self.login = None
