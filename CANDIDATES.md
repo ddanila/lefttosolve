@@ -3032,6 +3032,17 @@ That sum is zero, proving the degree bound. Together with the degree-two cancell
 
 The top shell $t=p-2$ also contributes nothing to the remaining coefficient. At every nonzero $s\in\mathbb F_p$, both summands $P_k(s)$ and $P_l(-s)$ can be nonzero only if $k,l<\min(s,p-s)$, using representatives $1\le s<p$. Since $2\min(s,p-s)-2\le p-3$, the whole shell vanishes there. It vanishes at zero as well, because $t>0$. Hence the shell polynomial $H_{p-2}(x)$ is divisible by $x^p-x$. The square-coefficient cancellation holds shell by shell for $t\ge1$: the two terms with a zero index contribute $2H_{t-1}/t$, exactly canceled by the terms with two positive indices. Write $H_{p-2}=(x^p-x)V$ with $\deg V\le p-2$ by the shell degree bound. Then $[x^2]H_{p-2}=-[x]V=0$, so $[x^{p+1}]H_{p-2}=[x]V=0$. Only the shells $\lceil(p+1)/3\rceil\le t\le p-3$ can contribute. Exact shell computation found nonzero terms within this range, so cancellation across those shells is still required.
 
+A constant-term formulation keeps the same target without the shifted indices. Let
+$$
+f(x,y)=\frac{(1+x)(1+y)(1+x+y)}{xy}
+$$
+and let $g$ be a copy in two independent variables. Then $A_s=\operatorname{CT}(f^s)$. Indeed, expand the last factor $(1+x+y)^s$ in powers of $y$ and take $[x^s y^s]$ in the numerator. The term indexed by $j$ contributes $\binom{s}{j}^2\binom{2s-j}{s}$, which gives the Apéry sum after replacing $j$ by $s-j$. The contiguous identity gives $5C_s=\operatorname{CT}((2f-1)f^{s-1})$. Thus the exact H2 target, multiplied by $25$, is
+$$
+\operatorname{CT}\big((2f-1)(2g-1)D_p(f,g)\big),
+\qquad D_p(X,Y)=\sum_{s=1}^{p-1}\frac{X^{s-1}Y^{p-s-1}}{s^2}.
+$$
+The kernel satisfies $(X\partial_X+1)^2D_p=(X^{p-1}-Y^{p-1})/(X-Y)$ and is symmetric in $X,Y$. It has exactly a double factor $X-Y$: at $Y=1$, multiply by $X$ to get the finite dilogarithm $\sum_{s=1}^{p-1}X^s/s^2$. At $X=1$, its value and first derivative vanish by the finite-field power sums, and its second derivative is $\sum_{s=1}^{p-1}(1-1/s)=-1$. This gives a constant-term formulation with the diagonal double factor extracted. The remaining constant term has not been shown to vanish.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
