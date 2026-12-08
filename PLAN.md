@@ -116,7 +116,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **MO 260700 — formalize the counterexample to one-way admissibility.** Started: 2026-12-08 22:53 UTC. Box ends: 2026-12-09 01:53 UTC. Half-time answer: yes, Lean checks the fully faithful inclusion of graded vector spaces into the triangulated homotopy category. Lean checks the complete counterexample at object universe 1 and morphism universe 0, with only the standard axioms. The stock guard rejects that concrete universe pair for the polymorphic declaration. Next look for a small model or a statement revision. [Lean file](problems/mo-260700/GradedComplexes.lean). Exact statement blob `8ba1a539bf508ba704da9a6d57531875d4ed6506`.
+> **MO 260700 — formalize the counterexample to one-way admissibility.** Started: 2026-12-08 22:53 UTC. Box ends: 2026-12-09 01:53 UTC. Half-time answer: yes, Lean checks the fully faithful inclusion of graded vector spaces into the triangulated homotopy category. Lean checks the complete counterexample at object universe 1 and morphism universe 0, with only the standard axioms. The stock guard rejects that concrete universe pair for the polymorphic declaration. The finite-dimensional version and existence of a Type 0 model now check. Next transport the triangulated and abelian structures to the small model and lift the object and morphism universes independently. [Lean file](problems/mo-260700/GradedComplexes.lean). Exact statement blob `8ba1a539bf508ba704da9a6d57531875d4ed6506`.
 
 
 

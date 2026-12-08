@@ -35,12 +35,12 @@ private theorem extOneSubsingleton (X Y : GradedSpaces) : Subsingleton (Ext1 Gra
     rw [Category.assoc, h₂]
     exact biprod.lift_snd _ _
 
-private def line : GradedSpaces := fun _ => ModuleCat.of ℚ ℚ
+private def line : GradedSpaces := fun _ => FGModuleCat.of ℚ ℚ
 
 private theorem line_id_ne_zero : (𝟙 line : line ⟶ line) ≠ 0 := by
   intro h
   have he := congrFun h (0 : ℤ)
-  have := congrArg (fun f : line 0 ⟶ line 0 => f.hom (1 : ℚ)) he
+  have := congrArg (fun f : line 0 ⟶ line 0 => f.hom.hom (1 : ℚ)) he
   change (1 : ℚ) = 0 at this
   exact one_ne_zero this
 

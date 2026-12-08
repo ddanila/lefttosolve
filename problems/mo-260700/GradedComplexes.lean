@@ -4,13 +4,13 @@ open CategoryTheory
 
 namespace MO260700
 
-abbrev GradedSpaces := ∀ _ : ℤ, ModuleCat.{0} ℚ
+abbrev GradedSpaces := ∀ _ : ℤ, FGModuleCat.{0} ℚ
 instance : Preadditive GradedSpaces where
   homGroup V W := show AddCommGroup (∀ j, V j ⟶ W j) from inferInstance
   add_comp _ _ _ f f' g := funext fun j => Preadditive.add_comp _ _ _ (f j) (f' j) (g j)
   comp_add _ _ _ f g g' := funext fun j => Preadditive.comp_add _ _ _ (f j) (g j) (g' j)
 
-abbrev Complexes := CochainComplex (ModuleCat.{0} ℚ) ℤ
+abbrev Complexes := CochainComplex (FGModuleCat.{0} ℚ) ℤ
 
 /-- View a graded vector space as a complex with zero differential. -/
 noncomputable def zeroDifferential : GradedSpaces ⥤ Complexes where
@@ -33,13 +33,13 @@ noncomputable instance : zeroDifferential.Full where
 instance : zeroDifferential.Additive where
   map_add := by intros; ext j x; rfl
 
-abbrev HomotopySpaces := HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)
+abbrev HomotopySpaces := HomotopyCategory (FGModuleCat.{0} ℚ) (ComplexShape.up ℤ)
 
 noncomputable def inclusion : GradedSpaces ⥤ HomotopySpaces :=
   zeroDifferential ⋙ HomotopyCategory.quotient _ _
 
 instance : inclusion.Full := inferInstanceAs (zeroDifferential ⋙
-  HomotopyCategory.quotient (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Full
+  HomotopyCategory.quotient (FGModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Full
 
 instance : inclusion.Faithful where
   map_injective {V W} {f g} h := by
@@ -74,7 +74,7 @@ private theorem exists_partialInverse {V W : Type} [AddCommGroup V] [Module ℚ 
 
 private noncomputable def differential (C : Complexes) (j : ℤ) :
     C.X j →ₗ[ℚ] C.X (j + 1) :=
-  (C.d j (j + 1)).hom
+  (C.d j (j + 1)).hom.hom
 
 private noncomputable def partialInverse (C : Complexes) (j : ℤ) :
     C.X (j + 1) →ₗ[ℚ] C.X j :=
@@ -87,37 +87,37 @@ private theorem differential_partialInverse (C : Complexes) (j : ℤ) (x : C.X j
 private theorem differential_squared (C : Complexes) (j : ℤ) (x : C.X j) :
     differential C (j + 1) (differential C j x) = 0 := by
   have h := C.d_comp_d j (j + 1) (j + 1 + 1)
-  exact congrArg (fun f : C.X j ⟶ C.X (j + 1 + 1) => f.hom x) h
+  exact congrArg (fun f : C.X j ⟶ C.X (j + 1 + 1) => f.hom.hom x) h
 
 /-- Remove the incoming boundary and outgoing contractible components. -/
 private noncomputable def projection (C : Complexes) (j : ℤ) :
     C.X j →ₗ[ℚ] C.X j :=
   LinearMap.id - (partialInverse C j).comp (differential C j) -
-    ((C.d (j - 1) j).hom).comp
-      ((exists_partialInverse (C.d (j - 1) j).hom).choose)
+    ((C.d (j - 1) j).hom.hom).comp
+      ((exists_partialInverse (C.d (j - 1) j).hom.hom).choose)
 
 private theorem differential_projection (C : Complexes) (j : ℤ) (x : C.X j) :
     differential C j (projection C j x) = 0 := by
   have square := C.d_comp_d (j - 1) j (j + 1)
   have hz := congrArg (fun f : C.X (j - 1) ⟶ C.X (j + 1) =>
-    f.hom ((exists_partialInverse (C.d (j - 1) j).hom).choose x)) square
-  change differential C j ((C.d (j - 1) j).hom
-    ((exists_partialInverse (C.d (j - 1) j).hom).choose x)) = 0 at hz
+    f.hom.hom ((exists_partialInverse (C.d (j - 1) j).hom.hom).choose x)) square
+  change differential C j ((C.d (j - 1) j).hom.hom
+    ((exists_partialInverse (C.d (j - 1) j).hom.hom).choose x)) = 0 at hz
   simp [projection, differential_partialInverse, hz]
 
 private theorem projection_incoming (C : Complexes) (j : ℤ) (x : C.X (j - 1)) :
-    projection C j ((C.d (j - 1) j).hom x) = 0 := by
+    projection C j ((C.d (j - 1) j).hom.hom x) = 0 := by
   have square := C.d_comp_d (j - 1) j (j + 1)
-  have hz : differential C j ((C.d (j - 1) j).hom x) = 0 :=
-    congrArg (fun f : C.X (j - 1) ⟶ C.X (j + 1) => f.hom x) square
-  have hs := (exists_partialInverse (C.d (j - 1) j).hom).choose_spec x
+  have hz : differential C j ((C.d (j - 1) j).hom.hom x) = 0 :=
+    congrArg (fun f : C.X (j - 1) ⟶ C.X (j + 1) => f.hom.hom x) square
+  have hs := (exists_partialInverse (C.d (j - 1) j).hom.hom).choose_spec x
   simp [projection, hz, hs]
 
 private theorem projection_on_cycle_idempotent (C : Complexes) (j : ℤ)
     (x : C.X j) (hx : differential C j x = 0) :
     projection C j (projection C j x) = projection C j x := by
   have he : projection C j x =
-      x - (C.d (j - 1) j).hom ((exists_partialInverse (C.d (j - 1) j).hom).choose x) := by
+      x - (C.d (j - 1) j).hom.hom ((exists_partialInverse (C.d (j - 1) j).hom.hom).choose x) := by
     simp [projection, hx]
   conv_lhs => arg 2; rw [he]
   rw [map_sub, projection_incoming, sub_zero]
@@ -136,7 +136,7 @@ private theorem cycleProjection_idempotent (C : Complexes) (j : ℤ) (x : C.X j)
   rw [h, h]
 
 private theorem projection_comp_d (C : Complexes) (i j : ℤ) (x : C.X i) :
-    projection C j ((C.d i j).hom x) = 0 := by
+    projection C j ((C.d i j).hom.hom x) = 0 := by
   by_cases h : (ComplexShape.up ℤ).Rel i j
   · have hi : i = j - 1 := by change i + 1 = j at h; omega
     subst i
@@ -145,7 +145,7 @@ private theorem projection_comp_d (C : Complexes) (i j : ℤ) (x : C.X i) :
     simp
 
 private theorem d_comp_projection (C : Complexes) (i j : ℤ) (x : C.X i) :
-    (C.d i j).hom (projection C i x) = 0 := by
+    (C.d i j).hom.hom (projection C i x) = 0 := by
   by_cases h : (ComplexShape.up ℤ).Rel i j
   · change i + 1 = j at h
     subst j
@@ -154,16 +154,16 @@ private theorem d_comp_projection (C : Complexes) (i j : ℤ) (x : C.X i) :
     rfl
 
 private noncomputable def projectionMap (C : Complexes) : C ⟶ C where
-  f j := ModuleCat.ofHom (projection C j)
+  f j := FGModuleCat.ofHom (projection C j)
   comm' i j _ := by
     ext x
-    change (C.d i j).hom (projection C i x) = projection C j ((C.d i j).hom x)
+    change (C.d i j).hom.hom (projection C i x) = projection C j ((C.d i j).hom.hom x)
     rw [d_comp_projection, projection_comp_d]
 
 private noncomputable def splittingHomotopy (C : Complexes) :
     Homotopy (𝟙 C) (projectionMap C) where
   hom i j := if (ComplexShape.up ℤ).Rel j i then
-    ModuleCat.ofHom ((exists_partialInverse (C.d j i).hom).choose) else 0
+    FGModuleCat.ofHom ((exists_partialInverse (C.d j i).hom.hom).choose) else 0
   zero i j hij := if_neg hij
   comm j := by
     have hn : (ComplexShape.up ℤ).Rel j (j + 1) := rfl
@@ -173,30 +173,30 @@ private noncomputable def splittingHomotopy (C : Complexes) :
     rw [dNext_eq _ hn, prevD_eq _ hp, if_pos hn, if_pos hp]
     ext x
     change x = partialInverse C j (differential C j x) +
-      (C.d (j - 1) j).hom ((exists_partialInverse (C.d (j - 1) j).hom).choose x) +
+      (C.d (j - 1) j).hom.hom ((exists_partialInverse (C.d (j - 1) j).hom.hom).choose x) +
       projection C j x
     simp only [projection, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply]
     abel
 
 private noncomputable def projectedSpaces (C : Complexes) : GradedSpaces :=
-  fun j => ModuleCat.of ℚ (LinearMap.range (cycleProjection C j))
+  fun j => FGModuleCat.of ℚ (LinearMap.range (cycleProjection C j))
 
 private noncomputable def toProjected (C : Complexes) :
     C ⟶ zeroDifferential.obj (projectedSpaces C) where
-  f j := ModuleCat.ofHom (cycleProjection C j).rangeRestrict
+  f j := FGModuleCat.ofHom (cycleProjection C j).rangeRestrict
   comm' i j _ := by
     ext x
     apply Subtype.ext
-    change 0 = projection C j (projection C j ((C.d i j).hom x))
+    change 0 = projection C j (projection C j ((C.d i j).hom.hom x))
     rw [projection_comp_d, map_zero]
 
 private noncomputable def fromProjected (C : Complexes) :
     zeroDifferential.obj (projectedSpaces C) ⟶ C where
-  f j := ModuleCat.ofHom (LinearMap.range (cycleProjection C j)).subtype
+  f j := FGModuleCat.ofHom (LinearMap.range (cycleProjection C j)).subtype
   comm' i j _ := by
     ext x
     obtain ⟨y, hy⟩ := x.property
-    change (C.d i j).hom x.val = 0
+    change (C.d i j).hom.hom x.val = 0
     rw [← hy]
     exact d_comp_projection C i j (projection C i y)
 
@@ -227,28 +227,29 @@ instance : inclusion.EssSurj where
 
 instance : Limits.HasFiniteProducts GradedSpaces :=
   ⟨fun _ => Adjunction.hasLimitsOfShape_of_equivalence
-    (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor⟩
+    (piEquivalenceFunctorDiscrete ℤ (FGModuleCat.{0} ℚ)).functor⟩
 
 noncomputable instance : Abelian GradedSpaces :=
-  abelianOfEquivalence (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor
+  abelianOfEquivalence (piEquivalenceFunctorDiscrete ℤ (FGModuleCat.{0} ℚ)).functor
 
 instance : inclusion.Additive := inferInstanceAs (zeroDifferential ⋙
-  HomotopyCategory.quotient (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Additive
+  HomotopyCategory.quotient (FGModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Additive
 
 private theorem component_epi {V W : GradedSpaces} (f : V ⟶ W) [Epi f] (j : ℤ) :
     Epi (f j) := by
-  let F := (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor ⋙
-    (evaluation (Discrete ℤ) (ModuleCat.{0} ℚ)).obj ⟨j⟩
+  let F := (piEquivalenceFunctorDiscrete ℤ (FGModuleCat.{0} ℚ)).functor ⋙
+    (evaluation (Discrete ℤ) (FGModuleCat.{0} ℚ)).obj ⟨j⟩
   change Epi (F.map f)
   infer_instance
 
-private theorem vector_section {V W : ModuleCat.{0} ℚ} (f : V ⟶ W) [Epi f] :
+private theorem vector_section {V W : FGModuleCat.{0} ℚ} (f : V ⟶ W) [Epi f] :
     ∃ s : W ⟶ V, s ≫ f = 𝟙 W := by
-  have hf : Function.Surjective f.hom := (ModuleCat.epi_iff_surjective f).mp inferInstance
+  let F := forget₂ (FGModuleCat.{0} ℚ) (ModuleCat.{0} ℚ)
+  have hf : Function.Surjective f.hom.hom := (ModuleCat.epi_iff_surjective (F.map f)).mp inferInstance
   let : Module.Free ℚ W := Module.Free.of_divisionRing ℚ W
   let : Module.Projective ℚ W := Module.Projective.of_free
-  obtain ⟨s, hs⟩ := f.hom.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
-  exact ⟨ModuleCat.ofHom s, ModuleCat.hom_ext hs⟩
+  obtain ⟨s, hs⟩ := f.hom.hom.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
+  exact ⟨FGModuleCat.ofHom s, FGModuleCat.hom_ext hs⟩
 
 private noncomputable def gradedSection {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
     W ⟶ V := fun j =>
@@ -294,5 +295,18 @@ theorem splitExact_distinguished (S : ShortComplex GradedSpaces) (h : S.ShortExa
     Triangle.mk (inclusion.map S.f) (inclusion.map S.g) 0 ∈
       distinguishedTriangles (C := HomotopySpaces) :=
   splitting_distinguished ((splitExact h).map inclusion)
+
+abbrev SmallVectorSpaces := SmallModel.{0} (FGModuleCat.{0} ℚ)
+
+noncomputable def gradedSmallEquivalence :
+    GradedSpaces ≌ (ℤ → SmallVectorSpaces) :=
+  (piEquivalenceFunctorDiscrete ℤ (FGModuleCat.{0} ℚ)).trans
+    (((equivSmallModel (FGModuleCat.{0} ℚ)).congrRight (E := Discrete ℤ)).trans
+      (piEquivalenceFunctorDiscrete ℤ SmallVectorSpaces).symm)
+
+instance : inclusion.IsEquivalence := ⟨inferInstance, inferInstance, inferInstance⟩
+
+theorem homotopySpaces_essentiallySmall : EssentiallySmall.{0} HomotopySpaces :=
+  EssentiallySmall.mk' (inclusion.asEquivalence.symm.trans gradedSmallEquivalence)
 
 end MO260700
