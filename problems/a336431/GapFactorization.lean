@@ -12,6 +12,50 @@ theorem twice_offset (k : ℤ) : 2 * offset k = k * (5 * k - 3) := by
   unfold offset
   omega
 
+theorem offset_discriminant (n k : ℤ) :
+    40 * n + 9 = (10 * k - 3) ^ 2 + 40 * (n - offset k) := by
+  have h := congrArg (fun z : ℤ => 20 * z) (twice_offset k)
+  linarith only [h]
+
+theorem offset_discriminant_isSquare {p : ℕ} {n k : ℤ}
+    (hm : (p : ℤ) ∣ n - offset k) : IsSquare ((40 * n + 9 : ℤ) : ZMod p) := by
+  refine ⟨((10 * k - 3 : ℤ) : ZMod p), ?_⟩
+  have h := congrArg (fun z : ℤ => (z : ZMod p)) (offset_discriminant n k)
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hm
+  simpa only [Int.cast_add, Int.cast_pow, Int.cast_mul, hz, mul_zero, add_zero, pow_two] using h
+
+theorem ramified_dvd_difference {p : ℕ} [Fact p.Prime] {n k : ℤ}
+    (h40 : (40 : ZMod p) ≠ 0) (hD : (p : ℤ) ∣ 40 * n + 9) :
+    (p : ℤ) ∣ n - offset k ↔ (p : ℤ) ∣ 10 * k - 3 := by
+  have h := congrArg (fun z : ℤ => (z : ZMod p)) (offset_discriminant n k)
+  have hD' := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hD
+  rw [hD', Int.cast_add, Int.cast_pow, Int.cast_mul] at h
+  norm_num at h
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  constructor
+  · intro hm
+    push_cast at hm ⊢
+    rw [hm, mul_zero, add_zero] at h
+    simpa [pow_two] using h.symm
+  · intro hk
+    push_cast at hk ⊢
+    rw [hk, zero_pow (by decide : 2 ≠ 0), zero_add] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left h40
+
+theorem ramified_square_not_dvd_difference {p : ℕ} [Fact p.Prime] {n k : ℤ}
+    (h40 : (40 : ZMod p) ≠ 0) (hD : (p : ℤ) ∣ 40 * n + 9)
+    (hs : Squarefree (40 * n + 9)) : ¬ (p : ℤ) ^ 2 ∣ n - offset k := by
+  intro hm
+  have hk := (ramified_dvd_difference (k := k) h40 hD).mp
+    ((dvd_pow_self _ (by decide : 2 ≠ 0)).trans hm)
+  have hD2 : (p : ℤ) ^ 2 ∣ 40 * n + 9 := by
+    rw [offset_discriminant n k]
+    exact dvd_add (pow_dvd_pow_of_dvd hk _) (dvd_mul_of_dvd_right hm _)
+  have hu := hs (p : ℤ) (by simpa [pow_two] using hD2)
+  have hp := (Fact.out : p.Prime).two_le
+  rw [Int.isUnit_iff] at hu
+  omega
+
 theorem twice_difference (k l : ℤ) :
     2 * (offset k - offset l) = (k - l) * (5 * (k + l) - 3) := by
   rw [mul_sub, twice_offset, twice_offset]
