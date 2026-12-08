@@ -768,7 +768,7 @@ class Watcher:
 
     def verify_created_pr(self, url, number, head, upstream=None, changed=None):
         result, _, _, _ = self.filing_request(
-            ['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid,baseRefName'],
+            ['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid,baseRefName,state'],
             'PR verification')
         if result.returncode == 0:
             pr = json.loads(result.stdout)
@@ -802,7 +802,8 @@ class Watcher:
             assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the verified diff'
             pr = dict(number=metadata['number'], url=metadata['html_url'],
                       headRefOid=metadata['head']['sha'], author=dict(login=metadata['user']['login']),
-                      baseRefName=metadata['base']['ref'], files=[dict(path=path) for path in changed])
+                      baseRefName=metadata['base']['ref'], files=[dict(path=path) for path in changed],
+                      state='MERGED' if metadata.get('merged') else metadata.get('state', '').upper())
         assert pr['headRefOid'] == head, 'Pull request head differs from the submitted commit'
         assert pr['baseRefName'] == 'main', 'Pull request does not target main'
         assert pr['author']['login'].casefold() == self.login.casefold(), 'Pull request was filed by a different account'
@@ -917,7 +918,8 @@ class Watcher:
             url = f'https://github.com/{UPSTREAM}/pull/{number}'
             pr = self.verify_created_pr(url, number, head)
             (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
-            self.save('proof_submitted', url=url, branch=branch, head=head,
+            phase = 'merged' if pr.get('state') == 'MERGED' else 'proof_submitted'
+            self.save(phase, url=url, branch=branch, head=head,
                       reason='Recovered the exact PR from the interrupted submission')
             print(f'Verified {url}')
             return 0
