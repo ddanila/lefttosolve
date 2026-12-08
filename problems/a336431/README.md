@@ -88,3 +88,33 @@ For fixed $Q$ and $n$, at most one binary exponent $a\ge2$ can
 fail this cutoff test. This statement concerns the residue test.
 Using a different exponent also changes the size interval required
 for the practical multiplication bound.
+
+## Coverage limit of these intervals
+
+Varying both exponents in the centered cutoff intervals above
+still leaves most inputs outside the certified ranges. To see
+this, use logarithmic density, weighting each positive integer
+$n$ by $1/n$ and normalizing the weight through $X$ by $\log X$.
+
+For fixed $a\ge2$ write $u=1-2^{-a-1}$, so $C=uB$. The lower
+endpoint is at least $(5/2)u^2B^2$. The upper endpoint is at most
+$(5/2)uB^2$, by the exact geometric sums for $\sigma(2^a5^b)$.
+Thus each interval has logarithmic width at most $-\log u$.
+As $b$ increases, the lower bounds on the endpoints grow
+by a factor of 25, so at most $1+\log X/\log 25$ such intervals
+can contribute through $X$ for any fixed $a$.
+
+The sum of $1/n$ over integers in one interval is at most its
+logarithmic width plus the reciprocal of its lower endpoint,
+by integral comparison. Summed over all $(a,b)$, the reciprocal
+errors are bounded by a convergent geometric series in $4^{-a}$
+and $25^{-b}$. Also $-\log(1-y)\le y/(1-y)$, so
+\[
+\sum_{a=2}^{\infty}-\log(1-2^{-a-1})
+ \le \frac{8}{7}\sum_{a=2}^{\infty}2^{-a-1}
+ =\frac27.
+\]
+The union of all the intervals therefore has upper logarithmic
+density at most $2/(7\log 25)<0.09$. Covering every input needs
+more than these uniform size intervals, even before accounting
+for the residue classes with just one guaranteed witness.
