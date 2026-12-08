@@ -129,7 +129,15 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
             return None, f'{pending}; {detail or "head not confirmed"})'
     # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
     # (MO 393635, 2026-12-06), which left a verified branch without a pull request.
-    shown, problem = api(f'repos/{fork}/commits/{head}', attempts=1)
+    commit_path = f'repos/{fork}/commits/{head}'
+    shown, problem = api(commit_path, attempts=1)
+    # A newly published ref can be readable before GitHub populates its commit diff.
+    if (isinstance(shown, dict) and shown.get('files') == []
+            and [parent.get('sha') for parent in shown.get('parents', [])] == [revision] and not problem
+            and not queue_cooldown(include_scan_failure=False)):
+        time.sleep(2)
+        if not queue_cooldown(include_scan_failure=False):
+            shown, problem = api(commit_path, attempts=1)
     files = [(item['filename'], item['status'], item['sha']) for item in shown.get('files', [])] if shown else None
     parents = [parent['sha'] for parent in shown.get('parents', [])] if shown else None
     if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:

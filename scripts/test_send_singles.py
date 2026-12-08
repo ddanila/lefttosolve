@@ -177,6 +177,30 @@ class Filing(unittest.TestCase):
         self.assertTrue(api.call_args.args[0].endswith('/git/ref/heads/oma/mo-1-single'))
         sleep.assert_not_called()
 
+    def test_empty_commit_diff_gets_one_bounded_read_before_pr_creation(self):
+        parents = [{'sha': 'base', 'url': 'https://example.test/commit'}]
+        seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
+                           'sha': on_main.blob_id(PROOF)}], 'parents': parents}
+        incomplete = {'files': [], 'parents': parents}
+        for refreshed, expected in ((seen, (42, '')), (incomplete, None)):
+            responses = [([], ''), ({'object': {'sha': 'head'}}, ''),
+                         (incomplete, ''), (refreshed, '')]
+            if expected:
+                responses.extend([([], ''), ({'number': 42}, '')])
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'time') as clock,
+                  patch.object(send_singles, 'queue_cooldown', return_value=None)):
+                result = self.file()
+            if expected:
+                self.assertEqual(result, expected)
+                self.assertEqual(api.call_args.args[2], 'POST')
+            else:
+                self.assertIsNone(result[0])
+                self.assertIn('did not verify', result[1])
+            self.assertEqual(api.call_count, len(responses))
+            self.assertEqual(api.call_args_list[2], api.call_args_list[3])
+            clock.sleep.assert_called_once_with(2)
+
     def test_existing_branch_with_unexpected_parent_is_never_rewritten(self):
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'older'}]}
