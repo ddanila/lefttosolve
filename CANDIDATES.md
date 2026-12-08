@@ -1434,6 +1434,19 @@ criterion also accepts the summand
 one and two witnesses at this input is
 specific to the restricted argument.
 
+
+Of the 613 restricted exceptions through
+100,000,000, three have nonresidue discriminant
+at every eligible prime through 23. The largest,
+73,456,862, has one restricted witness. The full
+criterion gives additional witnesses including
+k=−13 with summand
+73,456,420=2²·5·29·41·3089, and k=−68 with
+summand 73,445,200=2⁴·5²·31·5923.
+This gives a concrete test case for incorporating
+practical prefixes that contain odd primes
+beyond five.
+
 ```sh
 scripts/capped.sh .oma/a336431/check-representations 100000000 --smooth-only
 ```
