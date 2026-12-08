@@ -26597,7 +26597,9 @@ The checker accepts other color multiplicities through
 `-DCUBIC_COLOR_MULTIPLICITIES=5,5,1,1` to test 33,264
 color words in degree twelve. That projection ends
 at dimension 29, and all 66 admissible ordered lists
-of six distinct-color pairs reduce to zero there.
+of six distinct-color pairs reduce to zero there. The
+\(6,3,2,1\) projection ends at dimension 42, with
+zero survivors among its 60 admissible lists.
 A zero in a color projection does not prove a zero
 in the exact multilinear quotient. The checker stores
 only the occupied interval of each packed pivot row,
