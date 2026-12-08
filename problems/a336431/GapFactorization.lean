@@ -134,6 +134,41 @@ theorem gap_odd_two_exponent_iff (r : ℕ) (q : ℤ) (hq : q % 2 = 1) :
       · exact h
     exact gap_of_odd_factor _ p (dvd_mul_of_dvd_right hp _) hOdd hResidue
 
+theorem gap_iff_even_exponent_or_odd_divisor (m : ℕ) (q : ℤ) (hq : q % 2 = 1) :
+    (∃ k l : ℤ, offset k - offset l = 2 ^ m * q) ↔
+      Even m ∨ ∃ p : ℤ, p ∣ q ∧ (p % 5 = 2 ∨ p % 5 = 3) := by
+  rcases Nat.even_or_odd m with hEven | hOdd
+  · have hGap : ∃ k l : ℤ, offset k - offset l = 2 ^ m * q := by
+      obtain ⟨r, hr⟩ := hEven
+      rw [show m = 2 * r by omega]
+      exact gap_of_even_two_exponent r q hq
+    exact ⟨fun _ => Or.inl hEven, fun _ => hGap⟩
+  · obtain ⟨r, rfl⟩ := hOdd
+    rw [gap_odd_two_exponent_iff r q hq]
+    have hNot : ¬ Even (2 * r + 1) := by
+      rintro ⟨s, hs⟩
+      omega
+    simp [hNot]
+
+theorem positive_gap_iff (d : ℕ) (hd : d ≠ 0) :
+    (∃ k l : ℤ, offset k - offset l = d) ↔
+      ∃ (m q : ℕ), d = 2 ^ m * q ∧ Odd q ∧
+        (Even m ∨ ∃ p : ℤ, p ∣ (q : ℤ) ∧ (p % 5 = 2 ∨ p % 5 = 3)) := by
+  constructor
+  · intro h
+    obtain ⟨m, q, hOdd, he⟩ := Nat.exists_eq_two_pow_mul_odd hd
+    have hq : (q : ℤ) % 2 = 1 := by
+      obtain ⟨u, hu⟩ := hOdd
+      omega
+    refine ⟨m, q, he, hOdd, (gap_iff_even_exponent_or_odd_divisor m q hq).mp ?_⟩
+    rw [he] at h
+    exact_mod_cast h
+  · rintro ⟨m, q, rfl, hOdd, h⟩
+    have hq : (q : ℤ) % 2 = 1 := by
+      obtain ⟨u, hu⟩ := hOdd
+      omega
+    exact_mod_cast (gap_iff_even_exponent_or_odd_divisor m q hq).mpr h
+
 theorem no_gap_odd_two_power_mul_five_pow (r j : ℕ) :
     ¬ ∃ k l : ℤ, offset k - offset l = 2 ^ (2 * r + 1) * 5 ^ j := by
   have hOdd := Int.ModEq.pow j (by decide : (5 : ℤ) ≡ 1 [ZMOD 2])
