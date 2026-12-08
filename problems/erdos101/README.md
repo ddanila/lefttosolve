@@ -222,3 +222,36 @@ conics are distinct. This gives a four-connector certificate
 for a finite chart search. Selecting the correct intersection
 still requires checking which chart is admissible and has the
 claimed ratio group.
+
+### Independent ratio conditions with the chart held fixed
+
+Keep one four-connector chart certificate fixed. From a group
+with $s/(N+b^3)$ tending to infinity, one can greedily choose
+$\Omega(s/b^3)$ additional nonsplit pairs whose witness supports
+are disjoint from the certificate and from one another. Each
+selection deletes only $O(b^3)$ connectors. As long as at least
+half the group remains, there are $\Omega(s^2)$ nonsplit pairs
+and only $O(sb^3)$ pairs with overlapping supports.
+
+For one chosen pair, move the core labels of its first connector
+by a common one-parameter projective transformation. It preserves
+the chosen secants, their intersections and the connector's
+collinearity, because every label used by that witness moves
+together. Hold the chart and the second connector fixed. In the
+coordinates of the fixed chart, use the transformation with
+homogeneous last coordinate $z+\epsilon u(x)$ and unchanged
+spatial coordinates. If the first connector has labeled points
+$X,Y,Z=(1-r)X+rY$, its new ratio is
+\[
+r(\epsilon)=r\,\frac{1+\epsilon u(Y)}{1+\epsilon u(Z)}.
+\]
+The derivative at zero is $r(1-r)u(Y-X)$, which is nonzero
+for a suitable linear form $u$. The second ratio stays fixed.
+
+Apply this motion separately to the first connector of every
+selected pair. The Jacobian of the pairwise ratio differences
+on those motions is diagonal with nonzero diagonal. Thus the
+equalities are independent even along motions preserving each
+selected connector's internal witnessed incidences. The motions
+can change incidences involving other connectors. Independence
+on the full saturated-core incidence locus remains open.
