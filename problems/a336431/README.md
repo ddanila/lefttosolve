@@ -131,33 +131,48 @@ and $D=40n+9$ is a nonzero square modulo $p$, provided
 A small split prime alone may miss this band. An interval of
 split primes lets us fit the band without tuning a prime power.
 
-Let $L=\log n$, and choose a power of two $A$ so that
+Fix an integer $j\ge1$ and put $\delta=1/(2(j+1))$.
+Choose a power of two $A$ so that
 \[
-x=\frac{\sqrt{10n/19}}{A}\in[L^6,2L^6).
+x^j=\frac{\sqrt{10n/19}}{A}
+ \in [4^{-j}n^{j\delta},2\cdot4^{-j}n^{j\delta}).
 \]
-The band then allows any prime in $(x,\lambda x]$ with
-$\lambda=\sqrt{19/17}>1$. These primes satisfy $p\le 2A$ for
-large $n$, since $A\asymp\sqrt n/L^6$.
+Set $\mu=(19/17)^{1/(2j)}>1$. Any product $d$ of $j$ distinct
+primes from $(x,\mu x]$ then satisfies
+\[
+\frac{17}{10}(Ad)^2\le n\le\frac{19}{10}(Ad)^2.
+\]
+Also $A>4^j\sqrt{10/19}\,n^\delta/2$, while
+$\mu x<(19/17)^{1/(2j)}2^{1/j}n^\delta/4$. Thus every prime
+factor of $d$ is less than $2A$, as required by the practical
+criterion for $Ad$.
 
 If $D$ is nonsquare, use the primitive quadratic character of
 $\mathbb Q(\sqrt D)$, with conductor at most $4D$. Under GRH
 for Dirichlet $L$-functions, the character-weighted prime sum
-on this interval is $O(\sqrt{x}\log^2(4Dx))=O(L^5)=o(x)$.
-Here the prime-power terms can be removed within the same
-error. The ordinary prime sum on the interval is
-$(\lambda-1)x+o(x)$, and primes dividing $D$ have total weight
-at most $\log D$. Adding the two prime sums therefore shows
-that the primes for which $D$ is a nonzero square have weight
-$(\lambda-1)x/2+o(x)$. If $D$ is square, every prime outside
-its divisors qualifies, giving at least the same lower bound.
+on this interval is $O(\sqrt{x}\log^2(4Dx))=o(x)$ for fixed $j$.
+The prime-power terms can be removed within the same error.
+The ordinary prime sum on the interval is $(\mu-1)x+o(x)$,
+and primes dividing $D$ have total weight at most $\log D$.
+Adding the two prime sums therefore shows that the primes for
+which $D$ is a nonzero square have weight $(\mu-1)x/2+o(x)$.
+If $D$ is square, every prime outside its divisors qualifies.
 See [Montgomery and Vaughan, Theorem 13.7](https://personal.science.psu.edu/rcv4/personal/Publications/MNTI/17.0_pp_419_451_Conditional_estimates.pdf)
 for the conditional character-sum estimate.
 
-There are $\gg L^6/\log L$ qualifying primes. Each gives two
-distinct witnesses. A single witness with practical summand
-$m\le n$ can be shared by at most $L/\log x$ qualifying primes,
-since every such prime divides $m$ and exceeds $x$. Dividing
-the number of prime-witness pairs by this bound yields
-$\gg (\log n)^5$ distinct witnesses for all sufficiently large
-$n$, conditional on Dirichlet GRH. This leaves an effective
-finite cutoff and the unconditional heptagonal claim open.
+There are $\gg_j x/\log x$ qualifying primes. Each $j$-element
+subset gives a distinct $d$ with $2^j$ roots of $D$ modulo $d$.
+The reflection argument for an odd factor $d$ therefore gives
+at least two witnesses from each product. A single witness
+with practical summand $m\le n$ uses at most $\log n/\log x$
+distinct qualifying primes, since they all divide $m$ and
+exceed $x$. This number is bounded in terms of $j$, so the
+same witness belongs to only $O_j(1)$ of the chosen products.
+The number of distinct witnesses is consequently
+\[
+\gg_j \frac{n^{j/(2(j+1))}}{(\log n)^j}.
+\]
+In particular, for every fixed $\varepsilon>0$, Dirichlet GRH
+gives $\gg_\varepsilon n^{1/2-\varepsilon}$ witnesses for all
+sufficiently large $n$. An effective finite cutoff and the
+unconditional heptagonal claim remain open.
