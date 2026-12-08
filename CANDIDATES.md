@@ -169,6 +169,60 @@ Three leaves from offsets 900 and 1,350 had no earlier exact PR or pending signe
 - **A069197 R1.H2** asks for nonperiodicity of the Collatz–Fibonacci recurrence from (1, 4), using division by three before division by two when both apply. In the exact recurrence from reduction blob `f44ed0c131`, all ordered pairs through index 200,000 were distinct. The maximum term length was 22,294 bits. The two endpoint residues modulo 1,000,000,007 were 124,119,953 and 719,514,601. The exact GitHub and receipt searches found no filing. The landed reduction turns eventual boundedness into a periodic pair, so an argument controlling the full orbit is still required. [OEIS A069197](https://oeis.org/A069197)
 - **A067129 R1.H2** has a useful parity restriction. For even k that is neither a square nor twice a square, σ(2k) is even. The two odd numbers k−3 and k+3 cannot both be squares, since their difference is six and every odd square is one modulo eight. Equality of the divisor sums would therefore force neither neighbor to be a square. This leaves the even-divisor-sum case. The exact leaf search found no proof, but an open reduction already targets the hypothesis. [Reduction PR #174333](https://github.com/lefttosolve2/open-math-agents/pull/174333)
 
+### MO 336569 products with several large prime factors
+
+Fix m, let P be a squarefree product of k
+distinct primes not dividing m, and write
+S(n)=Σ_(1≤r<n) μ(r) gcd(n,r).
+For any d|P, define the restricted sum
+
+    T_d(X)=Σ_(1≤r<X, gcd(r,d)=1) μ(r) gcd(m,r).
+
+Expanding gcd(P,r)=Σ_(d|gcd(P,r)) φ(d)
+and using μ(dr)=μ(d)μ(r) when gcd(r,d)=1
+gives the exact identity
+
+    S(mP) = Σ_(d|P) μ(d) φ(d) T_d(mP/d).
+
+Without the gcd restriction T₁(X)=o_m(X)
+by the fixed-m prime-number-theorem argument
+in the candidate row. Removing indices divisible
+by any prime factor of d changes this by at
+most mX Σ_(p|d) 1/p, since each discarded
+summand has absolute value at most m.
+
+Write Y for the least prime divisor of P.
+For each proper d|P, its argument mP/d
+is at least mY and
+
+    |T_d(mP/d)| ≤ (ε_m(Y)+mk/Y) mP/d,
+
+where ε_m(Y)=sup_(X≥mY) |T₁(X)|/X →0.
+Since φ(d)≤d, the sum of all proper-divisor
+terms is o(P) for fixed k and Y→∞.
+At d=P the argument is m, so if Y>m
+no index is excluded and T_P(m)=S(m).
+Also φ(P)/P→1 for fixed k. Therefore
+
+    S(mP)/P = (−1)^k S(m) + o(1)
+
+uniformly over the primes for fixed m,k.
+The displayed error estimate also covers
+growing k if 2^k(ε_m(Y)+mk/Y)→0.
+The exact expansion agreed with direct
+summation on 100 test inputs with one
+to three primes.
+
+In particular, fixed m with S(m)≠0
+cannot yield a zero by appending a
+fixed number of sufficiently large
+distinct primes. For k=1, m=2 has
+S(m)=1 and m=4 has S(m)=−2, yielding
+infinitely many strictly negative and
+strictly positive values in separate
+families. The argument leaves open
+whether the zeros themselves are infinite.
+
 ### A069197 cycle characterization at 17:42 UTC
 
 Along the trajectory from (1, 4), consecutive terms stay coprime. A common divisor of y and (x+y)/d divides x+y and y, hence x. For a hypothetical period of length t, let d_i be the chosen divisor in {1, 2, 3} at each step. The integer numerator matrix for step i is the matrix with rows (0, d_i) and (1, 1). Let M be their ordered product and D the product of the divisors. A positive periodic pair gives M an eigenvalue D. Since det M = (−1)^t D, the second eigenvalue is (−1)^t and the trace must be D + (−1)^t. For positive pairs the eigenspace is one-dimensional, so a word passing the trace test gives at most one coprime starting pair. It is the positive pair proportional to (M₁₂, D−M₁₁). The candidate still has to satisfy the original priority rule for divisions by three and two at every step.
