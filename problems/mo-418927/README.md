@@ -324,3 +324,51 @@ For example, $\alpha=15$ gives $(65537,2147483647)$.
 For $u=A$, the candidates are the twin pair $4A-3,4A-1$,
 of which the larger must be a Mersenne prime.
 Neither specialization establishes infinitude.
+
+## The possible fixed prime-power multipliers on three-prime supports
+
+In the one-growing-exponent and one-growing-prime case,
+take $M=r^e$ for a fixed prime $r\ne p$. The integer limit
+required above is
+\[
+K=\frac{p^2(r^{e+1}-1)}
+        {(p-1)^2r^{e-1}(r-1)^2}.
+\]
+The numerator is coprime to $r$, so $e=1$.
+Then integrality of $p^2(r+1)/((p-1)^2(r-1))$ forces
+$r-1\mid 2p^2$ by $\gcd(r-1,r+1)\mid2$.
+
+For $p=2$, the only possible $r$ are 3 and 5, which
+give $K=8$ and $K=6$. For odd $p$, the case $r=2$
+gives $K=3p^2/(p-1)^2$, which cannot be integral.
+If $r$ is odd, $r-1$ is even and divides $2p^2$, so
+it is $2$, $2p$ or $2p^2$.
+
+- For $r-1=2$ we have $p\ge5$ and
+  $K=2p^2/(p-1)^2$, which is not integral since
+  $(p-1)^2$ is coprime to $p$ and exceeds 2.
+- For $r-1=2p$ we have $K=p(p+1)/(p-1)^2$.
+  This is 3 at $p=3$ and lies strictly between 1 and 2
+  for $p\ge5$.
+- For $r-1=2p^2$ we have $K=(p^2+1)/(p-1)^2$.
+  This is $5/2$ at $p=3$ and lies strictly between
+  1 and 2 for $p\ge5$.
+
+Hence the only possible pairs $(p,r)$ are $(2,3)$,
+$(2,5)$ and $(3,7)$. In each case the moving prime is
+eventually simple and equals $2p^{a+1}-1$, by the
+previous argument.
+
+Consequently any infinite sequence of distinct solutions
+with exactly three prime factors in its support has a
+subsequence in one of two ranges. Either it belongs
+to one of these three explicit prime families, or it
+has a growing power of two and two growing odd primes
+with quotient 4. To see the exhaustion, take a subsequence
+on which each prime, and each exponent of a fixed prime,
+is constant or tends to infinity. Fixed support gives
+only finitely many solutions. If every fixed exponent is
+constant, the quotient approaches a rational limit
+strictly from above, which excludes eventual integrality.
+The case with one growing prime and both fixed exponents
+growing was excluded in the quotient-9 argument above.
