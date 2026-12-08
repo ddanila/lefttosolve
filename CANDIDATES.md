@@ -2466,6 +2466,22 @@ and it also holds immediately when `K > log n`.
 An index range that grows with the input is therefore necessary
 even when all practical summands are allowed.
 
+There is also a stronger bound in density. Write `P(X)` for the
+number of positive practical integers through `X`. For each fixed
+`k` the shift by the nonnegative `h(k)` contributes at most
+`P(X)` pairs `(n,k)` with `n ≤ X` and a practical summand.
+Summing gives at most `(2K+1)P(X)` pairs in the index window.
+By Weingartner's asymptotic `P(X) ~ cX/log X`, any window
+`K = o(log X)` gives even one witness for only `o(X)` inputs.
+For `K = floor(α log X)`, the proportion with at least one
+witness is at most `2cα + o(1)`, and the proportion with at
+least two is at most `cα + o(1)`. In particular taking
+`α = 1/(4c)` gives at least `(1/2 − o(1))X` inputs with no
+witness in the window. Any representation for such an input
+must use an index larger than `α log n` in absolute value.
+[Practical-number counting theorem](https://arxiv.org/abs/1405.2585)
+
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
