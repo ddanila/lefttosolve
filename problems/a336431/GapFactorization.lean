@@ -47,6 +47,39 @@ theorem gap_iff_signed_divisor_pair (d : ℤ) :
     have h : 5 * s - 3 = b := by dsimp [s]; omega
     exact ⟨a, s, by omega, by rwa [h]⟩
 
+theorem gap_of_odd_factor (d p : ℤ) (hd : p ∣ d) (hp : p % 2 = 1)
+    (hResidue : p % 5 = 2 ∨ p % 5 = 3) :
+    ∃ k l : ℤ, offset k - offset l = d := by
+  rw [gap_iff_signed_divisor_pair]
+  obtain ⟨q, rfl⟩ := hd
+  rcases hResidue with h | h
+  · exact ⟨2 * q, p, by ring, h, by omega⟩
+  · exact ⟨-2 * q, -p, by ring, by omega, by omega⟩
+
+theorem gap_of_even_two_exponent (r : ℕ) (q : ℤ) (hq : q % 2 = 1) :
+    ∃ k l : ℤ, offset k - offset l = 2 ^ (2 * r) * q := by
+  rw [gap_iff_signed_divisor_pair]
+  let b : ℤ := 2 ^ (2 * r + 1)
+  have hEven : b % 2 = 0 := by
+    dsimp [b]
+    rw [pow_succ]
+    omega
+  have hProduct : q * b = 2 * (2 ^ (2 * r) * q) := by
+    dsimp [b]
+    rw [pow_succ]
+    ring
+  have hMod : b ≡ (2 : ℤ) * (-1 : ℤ) ^ r [ZMOD 5] := by
+    dsimp [b]
+    rw [pow_succ, pow_mul, mul_comm (((2 : ℤ) ^ 2) ^ r) 2]
+    exact Int.ModEq.mul (Int.ModEq.refl 2)
+      (Int.ModEq.pow r (by decide : (2 : ℤ) ^ 2 ≡ -1 [ZMOD 5]))
+  change b % 5 = (2 * (-1 : ℤ) ^ r) % 5 at hMod
+  rcases neg_one_pow_eq_or ℤ r with hr | hr
+  · rw [hr] at hMod
+    exact ⟨q, b, hProduct, by omega, by omega⟩
+  · rw [hr] at hMod
+    exact ⟨-q, -b, by simpa using hProduct, by omega, by omega⟩
+
 theorem no_gap_odd_two_power_mul_five_pow (r j : ℕ) :
     ¬ ∃ k l : ℤ, offset k - offset l = 2 ^ (2 * r + 1) * 5 ^ j := by
   rw [gap_iff_signed_divisor_pair]
