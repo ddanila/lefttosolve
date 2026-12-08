@@ -5406,6 +5406,51 @@ For s=Ω(b⁴/R) and subpolynomial R this yields
 supports. This is a restriction on a chart once
 its ratio group exists.
 
+### A large ratio group imposes two endpoint constraints per disjoint connector
+
+Suppose a ratio group has s≫b³ connectors, with
+the matched chosen core witnesses. Start with a
+five-connector chart certificate and hold its
+core coordinates fixed. This fixes both the chart
+and the group's ratio. Discard lines that touch
+these core labels and lines with a repeated core
+label. The two deletions cost O(b³). By greedily
+taking a connector and deleting those that share
+one of its at most sixteen core labels, select
+Ω(s/b³) connectors with disjoint supports.
+
+For one of the selected connectors, hold the
+witness endpoints for X and Y fixed. In the
+certified affine chart they determine the
+middle point Z by z=(1−r)x+ry. Of the four
+core labels witnessing Z, fix one endpoint on
+each secant. Each of the other two endpoints
+must lie on the known line from its fixed
+partner to Z. These partners are distinct
+from Z. In the original affine coordinates
+each condition eliminates one scalar from
+the corresponding endpoint by a linear
+equation with a nonzero coefficient. The
+two eliminated coordinates belong to
+different endpoints and neither enters the
+other condition.
+
+The same elimination works simultaneously
+for the disjoint connectors. Thus the
+fixed witness and ratio conditions admit
+two independent scalar eliminations per
+selected connector in the full core coordinates,
+conditional on the fixed certificate and
+the other endpoint coordinates. Equivalently
+these secant incidence rows have a diagonal
+invertible minor in the eliminated columns
+at the given configuration. In a group of
+size Ω(b⁴/R) this gives Ω(b/R) such rows.
+This does not combine them with the earlier
+sample-coordinate rank bound, since some
+of the eliminated coordinates may already
+be fixed by that reconstruction.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
