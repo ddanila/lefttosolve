@@ -639,6 +639,17 @@ on how the inequality can be used.
 The branch counts are not yet controlled
 at arbitrary times.
 
+Extending exact iteration to 1,000,000 steps
+gives counts (115442,120128,15823,1923,32694,119172)
+in the same order. Their integer-power
+comparison gives V_end/V_start>2^67000.
+At the final pair the larger entry has
+112,697 bits. All 3,128 previously enumerated
+cycle positions were excluded through the
+1,000,001 pairs, with each cycle replayed
+independently to check its positions.
+
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
