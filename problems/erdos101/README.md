@@ -613,3 +613,38 @@ with $(3M)^{2d}$ gives the claimed lower bound. A uniform power
 saving for equally spaced four-point lines therefore requires a
 hypothesis beyond the no-five condition. The small-core secant
 witness condition remains to be exploited.
+
+### Eliminating the two affine-chart parameters in the rank test
+
+In a chart where a group of ordered triples has common ratio
+$r\notin\{0,1\}$, write their normalized outer points as $X_i,Y_i$
+and put $v_i=Y_i-X_i$. Vary the chart by a homogeneous form
+$h_\epsilon(x)=1+\epsilon u(x)$ on the old affine plane, where
+$u$ is linear. The new ratio is
+$r h_\epsilon(Y_i)/h_\epsilon((1-r)X_i+rY_i)$, so the differential
+of its difference from the reference ratio is
+$r(1-r)u(v_i-v_0)$. Thus the chart block of the ratio-difference
+Jacobian has rank equal to the affine span dimension of the $v_i$.
+
+On an $N$-point outside set with no five collinear points, at most
+$4N$ connectors have $v_i$ on any one affine line in vector space.
+For each fixed $X_i$ the allowed $Y_i$ lie on a translate of that
+line, with at most four choices. The pair determines the connector.
+Consequently any group of more than $4N$ connectors has chart
+rank two. The same rank conclusion holds for any smaller group
+whose velocities contain three affinely independent vectors.
+
+Near a smooth incidence realization with chart rank two, choose
+two ratio differences with an invertible chart derivative $B$.
+The implicit function theorem solves those two equalities for
+the chart as a function of the incidence coordinates. If $A$
+is their derivative along the incidence locus, and $C,D$ are
+the respective incidence and chart derivatives of all remaining
+differences, the residual derivative is $C-DB^{-1}A$.
+The projected ratio locus has local codimension at least the rank
+of this residual matrix. The full difference Jacobian on the
+incidence locus with a free chart has rank exactly two plus the
+residual rank. This gives a test for additional constraints on
+the point coordinates even when the chart may be chosen
+after deformation. A uniform estimate still needs a lower bound
+on the residual rank across the eligible realization components.
