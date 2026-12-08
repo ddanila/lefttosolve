@@ -562,6 +562,14 @@ that ref. If main advanced, compare the pinned and current inputs
 and confirm the old base is an ancestor before using the existing
 branch or regenerating it from the current checker inputs.
 
+When a native upstream fetch times out and per-path REST contents
+reads are failing, the due single-PR retry can use
+`python3 scripts/send_singles.py --graphql-paths --send proofs/PROBLEM.lean`.
+After reading the live main commit, one GitHub GraphQL read
+retrieves its base tree and the exact selected paths at that commit.
+A partial result, missing field or unexpected object type stops
+before filing. This route observes the same shared cooldown.
+
 Recent merge samples can mix separate runs of PR numbers. On 8 December,
 the lower-quartile estimate fell from #229270 to #173739 while the
 same sample contained merges above #229500. The status tool flags a

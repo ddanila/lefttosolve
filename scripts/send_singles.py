@@ -27,6 +27,7 @@ for writes that worked. Exit status: 0 done or nothing to do; 1 a read or write 
 """
 import argparse
 import datetime as dt
+import json
 from pathlib import Path
 import re
 import sys
@@ -212,6 +213,37 @@ def exact_main_paths(plan_rows, revision, git_repo):
     return found, ''
 
 
+
+def graphql_main_paths(plan_rows, revision):
+    """Read the pinned base tree and exact paths in one GraphQL request."""
+    if not re.fullmatch(r'[0-9a-f]{40}', revision):
+        return None
+    owner, name = UPSTREAM.split('/')
+    aliases = {f'p{index}': path for index, path in enumerate(selected_paths(plan_rows))}
+    fields = ['base: object(oid: ' + json.dumps(revision) + ') { ... on Commit { tree { oid } } }']
+    fields.extend(f'{alias}: object(expression: {json.dumps(revision + ":" + path)}) {{ __typename oid }}'
+                  for alias, path in aliases.items())
+    query = f'{{ repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ {" ".join(fields)} }} }}'
+    answer = on_main.gh_json('graphql', fields=('-f', f'query={query}'), label='SEND SINGLES')
+    if not isinstance(answer, dict) or answer.get('errors'):
+        return None
+    repo = (answer.get('data') or {}).get('repository') or {}
+    tree_sha = ((repo.get('base') or {}).get('tree') or {}).get('oid', '')
+    if not re.fullmatch(r'[0-9a-f]{40}', tree_sha):
+        return None
+    tree = {}
+    for alias, path in aliases.items():
+        if alias not in repo:
+            return None
+        entry = repo[alias]
+        if entry is None:
+            continue
+        if entry.get('__typename') != 'Blob' or not re.fullmatch(r'[0-9a-f]{40}', entry.get('oid', '')):
+            return None
+        tree[path] = entry['oid']
+    return tree_sha, tree
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('paths', nargs='*', help='only these paths (default: every eligible receipt row)')
@@ -219,14 +251,17 @@ def main():
     parser.add_argument('--limit', type=int, default=60)
     parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
                         help='local checkout for reading the verified main tree without lazy fetching')
-    parser.add_argument('--git-head', action='store_true',
-                        help='fetch a shallow upstream tree via native Git for explicitly selected paths')
+    transport = parser.add_mutually_exclusive_group()
+    transport.add_argument('--git-head', action='store_true',
+                           help='fetch a shallow upstream tree via native Git for explicitly selected paths')
+    transport.add_argument('--graphql-paths', action='store_true',
+                           help='read explicitly selected paths at one pinned upstream commit via GraphQL')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     options = parser.parse_args()
 
-    if options.git_head and not options.paths:
-        parser.error('--git-head requires explicit paths')
+    if (options.git_head or options.graphql_paths) and not options.paths:
+        parser.error('the selected transport requires explicit paths')
     if cooldown := queue_cooldown(include_scan_failure=False):
         sys.exit(f'send_singles: {cooldown}. Continue offline work')
     plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
@@ -249,7 +284,12 @@ def main():
             sys.exit(f'send_singles: GitHub did not answer ({problem}). Nothing sent; run it again')
         revision = head['object']['sha']
     if options.paths:
-        if not options.git_head:
+        if options.graphql_paths:
+            pinned = graphql_main_paths(plan_rows, revision)
+            if pinned is None:
+                sys.exit('send_singles: GraphQL pinned paths unavailable. Nothing sent')
+            tree_sha, tree = pinned
+        elif not options.git_head:
             tree, problem = exact_main_paths(plan_rows, revision, options.git_repo)
             if tree is None:
                 sys.exit(f'send_singles: {problem}. Nothing sent')
@@ -290,7 +330,7 @@ def main():
         return
 
     fork = f'{handle}/{UPSTREAM.split("/")[1]}'
-    if not options.git_head:
+    if not (options.git_head or options.graphql_paths):
         commit, problem = api(f'repos/{UPSTREAM}/git/commits/{revision}')
         if not commit:
             sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')

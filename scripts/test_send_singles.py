@@ -108,6 +108,23 @@ class ExactPathPreflight(unittest.TestCase):
                 send_singles.main()
         api.assert_called_once_with('user')
 
+    def test_graphql_paths_require_an_explicit_null_for_absence(self):
+        proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
+        revision, tree, blob = 'a' * 40, 'b' * 40, 'c' * 40
+        rows = [(proof, '31000', HEAD, 'None recorded')]
+        repo = {'base': {'tree': {'oid': tree}}, 'p0': None, 'p1': {'__typename': 'Blob', 'oid': blob}}
+        response = {'data': {'repository': repo}}
+        with patch.object(on_main, 'gh_json', return_value=response) as graphql:
+            self.assertEqual(send_singles.graphql_main_paths(rows, revision), (tree, {statement: blob}))
+            query = graphql.call_args.kwargs['fields'][1]
+            self.assertIn(f'{revision}:{proof}', query)
+            self.assertIn(f'{revision}:{statement}', query)
+            response['errors'] = [{'message': 'partial response'}]
+            self.assertIsNone(send_singles.graphql_main_paths(rows, revision))
+            del response['errors']
+            del repo['p0']
+            self.assertIsNone(send_singles.graphql_main_paths(rows, revision))
+
     def test_exact_preflight_reuses_the_verified_local_tree_without_api_reads(self):
         proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
         with (patch.object(on_main, 'snapshot_tree', return_value={statement: 's'}) as snapshot,
