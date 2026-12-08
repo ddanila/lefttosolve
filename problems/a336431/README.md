@@ -61,3 +61,30 @@ tends to $(5/2)(1-\eta/2)$ and the lower endpoint divided by $B^2$
 tends to $(5/2)(1-\eta/2)^2$. Their difference is positive. Taking
 larger fixed $a$ increases the guaranteed fraction $1-\eta$ inside
 each interval, while narrowing the interval as a fraction of $B^2$.
+
+## Exact residue test for the cutoff
+
+For fixed $Q=5^b$, let $t$ be the unique representative in
+$[-(Q-1)/2,(Q-1)/2]$ satisfying $h(t)\equiv n\bmod Q$.
+The discarded centered indices modulo $2B$ are exactly the
+representatives of $t'-B$ for $t'$ in this short interval. Indeed,
+$t'\ge0$ gives the left end of $[-B,B)$, and $t'<0$ gives its right
+end after adding $2B$.
+
+The offset is periodic modulo $B$ under index shifts of $2B$.
+For any integer $t'$,
+\[
+h(t'-B)-h(t')=\frac B2(5B-10t'+3)\equiv B/2\pmod B,
+\]
+because $B$ is even. Therefore the cutoff discards one centered
+index of $n$ exactly when
+\[
+n-h(t)\equiv B/2\pmod B.
+\]
+Equivalently, the integer $(n-h(t))/Q$ is divisible by $2^{a-1}$
+and has odd quotient after division by $2^{a-1}$.
+
+For fixed $Q$ and $n$, at most one binary exponent $a\ge2$ can
+fail this cutoff test. This statement concerns the residue test.
+Using a different exponent also changes the size interval required
+for the practical multiplication bound.
