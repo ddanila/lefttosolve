@@ -563,3 +563,36 @@ The two branches of this cofactor search recovered all
 and totient sieve. The only one in that range with a
 repeated largest prime was $27000=2^3 3^3 5^3$, with
 quotient 13.
+
+## Repeated largest primes when all exponents are at most three
+
+Suppose $n$ is a solution, its largest prime $p\ge5$ has
+exponent $a\in\{2,3\}$, and every prime exponent of $n$ is
+at most three. Then $p^{a-1}\mid \sigma(n/p^a)$.
+For a smaller prime $q$, a first power contributes $q+1<p$.
+A square can contribute $p$ only through
+$q^2+q+1$, in which case $q$ has order three modulo $p$.
+A cube can contribute $p$ only through
+$\sigma(q^3)=(q+1)(q^2+1)$, in which case $q$ has order
+four modulo $p$. Both quadratic factors are less than $p^2$,
+so each contributing smaller prime supplies exactly one copy
+of $p$.
+
+It follows that a repeated largest prime cannot be
+$11\bmod12$. If $p\equiv5\bmod12$ and $p>5$, the order-four
+roots come in the pair $q,p-q$, with at most one odd member.
+The even member can be prime only if it is $2$, which would
+force $p\mid 2^2+1$. Hence such a largest prime can occur
+squared, subject to the other divisibility conditions, but
+cannot occur cubed. If $p\equiv7\bmod12$ is cubed, both
+order-three roots must be smaller primes and must occur squared.
+Their representatives sum to $p-1$. In particular $p=7$
+cannot be cubed, since its two representatives are $2,4$.
+
+An independent full sieve through $10^8$ found 2,428 solutions,
+of which only $27000$ has a repeated largest prime. The sieve
+accumulates $\sigma(m)$ by adding every divisor to its multiples,
+computes $\varphi(m)$ by subtracting $\varphi(m)/p$ at each
+prime's multiples, and records the last prime visited for each
+integer. The same run reproduced the earlier count of 247 through
+200,000. These finite counts leave the unrestricted question open.
