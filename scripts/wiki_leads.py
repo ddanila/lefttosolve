@@ -5,6 +5,8 @@ import argparse
 import datetime as dt
 import fcntl
 import json
+import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -81,11 +83,77 @@ def read_leads(directory, kind, *, local_only=False):
     return {'source': 'cache', **diagnostic, **record}
 
 
+def screen_leads(payload, directory, repo, revision):
+    """Compare lead paths with one local Git tree and inspect saved adaptations."""
+    env = {**os.environ, 'GIT_NO_LAZY_FETCH': '1'}
+
+    def git(*args):
+        return subprocess.run(['git', '-C', str(repo), *args], env=env, text=True,
+                              capture_output=True, check=True, timeout=10).stdout
+
+    commit = git('rev-parse', '--verify', '--end-of-options', revision + '^{commit}').strip()
+    paths = set(git('ls-tree', '-r', '--name-only', commit, '--',
+                    'proofs', 'reductions', 'statements').splitlines())
+    reduced = {
+        'proofs/' + match[1] + '.lean'
+        for path in paths
+        if (match := re.fullmatch(r'reductions/(.+)\.R[0-9]+\.lean', path))
+    }
+    if not isinstance(payload, dict):
+        return {'commit': commit, 'candidates': []}
+
+    candidates = [(row.get('target'), row.get('openFile'), row.get('openName'), row.get('openId'))
+                  for row in payload.get('candidates', [])]
+    candidates += [
+        (f"proofs/{leaf['node']}.lean", leaf.get('file'), leaf.get('name'), leaf.get('reuseOpenId'))
+        for row in payload.get('items', []) for leaf in row.get('leaves', [])
+        if leaf.get('ready') and leaf.get('node')
+    ]
+    screened = []
+    for target, prerequisite, expected, adaptation in candidates:
+        if not target or not prerequisite:
+            continue
+        declaration = None
+        if isinstance(adaptation, int) and expected:
+            path = directory / f'{adaptation}.lean'
+            try:
+                source = path.read_text(encoding='utf-8')
+            except (OSError, UnicodeError):
+                pass
+            else:
+                match = re.search(r'(?m)^[ \t]*theorem[ \t]+OMA\.solution\s*:\s*([\w.]+)', source)
+                if match and match[1].startswith('OMA.'):
+                    declaration = match[1]
+        screened.append({
+            'target': target,
+            'prerequisite': prerequisite,
+            'adaptation': adaptation,
+            'proof_present': target in paths,
+            'reduction_present': target in reduced,
+            'prerequisite_present': prerequisite in paths,
+            'declared_target': declaration,
+            'declaration_matches': declaration == expected if declaration else None,
+        })
+    return {'commit': commit, 'candidates': screened}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('list', choices=ENDPOINTS)
     parser.add_argument('--local-only', action='store_true', help='read the saved list without a network request')
+    parser.add_argument('--screen-tree', type=Path, metavar='REPO',
+                        help='annotate leads using a local platform repository and cached adaptations')
+    parser.add_argument('--revision', default='refs/remotes/upstream/main',
+                        help='local revision used by --screen-tree')
     args = parser.parse_args()
     report = read_leads(CACHE_DIRECTORY, args.list, local_only=args.local_only)
+    if args.screen_tree and report['source'] != 'unavailable':
+        try:
+            report['screening'] = screen_leads(report['leads'], CACHE_DIRECTORY,
+                                               args.screen_tree, args.revision)
+        except (OSError, subprocess.SubprocessError) as error:
+            report['screening'] = {'error': type(error).__name__}
+            print(json.dumps(report))
+            sys.exit(2)
     print(json.dumps(report))
     sys.exit(2 if report['source'] == 'unavailable' else 0)

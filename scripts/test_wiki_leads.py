@@ -1,10 +1,11 @@
 import json
+from subprocess import CompletedProcess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wiki_leads import read_leads
+from wiki_leads import read_leads, screen_leads
 
 
 class WikiLeadsTest(unittest.TestCase):
@@ -36,3 +37,34 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertEqual(read_leads(Path(folder), 'ready', local_only=True),
                              {'source': 'unavailable'})
             fetch.assert_not_called()
+
+    def test_screen_distinguishes_direct_proofs_reductions_and_sibling_declarations(self):
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            (directory / '12.lean').write_text('theorem OMA.solution : OMA.R_demo.H2 := by\n')
+            payload = {'candidates': [
+                {'openId': 12, 'target': 'proofs/demo.R1.H1.lean',
+                 'openFile': 'reductions/demo.R1.lean', 'openName': 'OMA.R_demo.H1'},
+                {'openId': 13, 'target': 'proofs/demo.R1.H2.lean',
+                 'openFile': 'reductions/demo.R1.lean', 'openName': 'OMA.R_demo.H2'},
+            ], 'items': [{'leaves': [
+                {'node': 'other.R1.H1', 'file': 'reductions/other.R1.lean', 'ready': True},
+                {'node': 'other.R1.H2', 'file': 'reductions/other.R1.lean', 'ready': False},
+            ]}]}
+            tree = ('reductions/demo.R1.lean\nreductions/demo.R1.H1.R2.lean\n'
+                    'proofs/demo.R1.H2.lean\n')
+            with patch('wiki_leads.subprocess.run', side_effect=[
+                CompletedProcess([], 0, 'abc\n'),
+                CompletedProcess([], 0, tree),
+            ]) as git:
+                result = screen_leads(payload, directory, directory, 'HEAD')
+            self.assertEqual(result['commit'], 'abc')
+            first, second, third = result['candidates']
+            self.assertFalse(first['proof_present'])
+            self.assertTrue(first['reduction_present'])
+            self.assertTrue(first['prerequisite_present'])
+            self.assertFalse(first['declaration_matches'])
+            self.assertTrue(second['proof_present'])
+            self.assertIsNone(second['declaration_matches'])
+            self.assertFalse(third['prerequisite_present'])
+            self.assertEqual(git.call_args.kwargs['env']['GIT_NO_LAZY_FETCH'], '1')
