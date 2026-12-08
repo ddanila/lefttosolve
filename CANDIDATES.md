@@ -214,6 +214,33 @@ A divisor-sieve computation verified both parts of the leaf for every positive i
 
 An independent smallest-prime-factor sieve extended the exact test to 20,000,000. For each integer, process the prime powers in increasing prime order, tracking the divisor sum of the processed prefix. A new prime larger than that sum plus one leaves an unavoidable gap, since all divisors involving any unprocessed prime are at least the new prime. Otherwise its shifted divisor blocks extend the interval of attainable sums, as in the coverage proof below. This tests practicality exactly: a gap lies below the integer being tested. The sieve found 1,588,962 practical numbers, and tallying all heptagonal offsets with indices from −3000 through 3000 produced zero missing integers and exactly the same 39 singleton values. Both next offsets exceed the bound, and the offsets increase thereafter on each side.
 
+A [standalone C++ check](problems/a336431/check_representations.cpp)
+extended the scan to 1,000,000,000. It enumerates practical
+numbers by adjoining admissible prime powers under the
+Stewart–Sierpiński criterion. It shifts a practical-number
+bitmap by each positive and negative heptagonal offset, keeping
+separate flags for at least one and at least two representations.
+Offsets from distinct integer indices are distinct, since
+h(k)=h(ℓ) with k≠ℓ would require 5(k+ℓ)=3. A bitmap word
+whose relevant bits all have two witnesses can be dropped
+from later offset updates.
+
+The check found 64,782,731 practical numbers, no missing
+integers and the same 39 singletons through one billion,
+ending at 5591. Direct divisor subset-sums agreed at 12 small
+limits, including limits on either side of bitmap word boundaries.
+The bitmap versions with and without dropping saturated words
+agreed byte for byte through 100,000,000. The finite check neither
+bounds possible larger exceptions nor gives the unbounded proof.
+
+```sh
+mkdir -p .oma/a336431
+c++ -std=c++20 -O3 problems/a336431/check_representations.cpp \
+  -o .oma/a336431/check-representations
+scripts/capped.sh .oma/a336431/check-representations 1000000000
+```
+
+
 There are explicit arbitrarily long arithmetic progressions of integers with at least two representations. For $a \ge 1$ every $2^a q$ with $1 \le q \le 2^{a+1}-1$ is practical. For odd $q>1$, use the two disjoint binary blocks of divisors $2^i$ and $q2^i$, $0 \le i \le a$. Their sums fill the interval through $(1+q)(2^{a+1}-1)$ because the block length exceeds the gap $q$. Absorb the powers of two in any even $q$ into $2^a$ to apply the same bound, and use ordinary binary sums if the odd part is 1.
 
 Choose $k$ with $5k+1 \equiv 0 \pmod{2^a}$ and $|k| \le 2^{a-1}$, and put $j=(5k+1)/2^a$. The consecutive offsets differ by $j2^a$ and $|j| \le 3$. For all integers $q$ such that both $q$ and $q-j$ lie in $[1,2^{a+1}-1]$, the integer $h(k)+2^a q$ has distinct representations with indices $k$ and $k+1$. This gives at least $2^{a+1}-4$ consecutive progression terms with two representations. An argument covering every large integer still needs more index pairs or more practical summands.

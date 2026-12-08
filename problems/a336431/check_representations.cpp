@@ -1,0 +1,130 @@
+#include <charconv>
+#include <cstdint>
+#include <iostream>
+#include <string_view>
+#include <vector>
+
+using Word = std::uint64_t;
+constexpr unsigned word_bits = 64;
+
+std::vector<unsigned> primes_through(unsigned limit) {
+    std::vector<bool> composite(limit + 1);
+    std::vector<unsigned> primes;
+    for (unsigned p = 2; p <= limit; ++p) {
+        if (composite[p]) {
+            continue;
+        }
+        primes.push_back(p);
+        for (Word multiple = Word(p) * p; multiple <= limit; multiple += p) {
+            composite[multiple] = true;
+        }
+    }
+    return primes;
+}
+
+// The Stewart–Sierpiński criterion admits the next prime p precisely
+// when p <= sigma of the processed prefix plus one. Increasing indices
+// give each practical number exactly once.
+void mark_practical(unsigned limit, const std::vector<unsigned>& primes,
+                    std::vector<Word>& practical, Word value, Word sigma,
+                    std::size_t next_prime) {
+    practical[value / word_bits] |= Word(1) << (value % word_bits);
+    for (std::size_t i = next_prime; i < primes.size(); ++i) {
+        const Word p = primes[i];
+        if (p > sigma + 1 || p > limit / value) {
+            break;
+        }
+        Word power = p;
+        Word prime_sigma = 1 + p;
+        while (power <= limit / value) {
+            mark_practical(limit, primes, practical, value * power, sigma * prime_sigma, i + 1);
+            power *= p;
+            prime_sigma += power;
+        }
+    }
+}
+
+void add_offset(const std::vector<Word>& practical, unsigned offset,
+                std::vector<Word>& seen, std::vector<Word>& repeated,
+                std::vector<unsigned>& active) {
+    const unsigned whole_words = offset / word_bits;
+    const unsigned shift = offset % word_bits;
+    std::size_t next = 0;
+    for (unsigned index : active) {
+        if (index >= whole_words) {
+            const unsigned source = index - whole_words;
+            Word hits = practical[source] << shift;
+            if (source != 0 && shift != 0) {
+                hits |= practical[source - 1] >> (word_bits - shift);
+            }
+            repeated[index] |= seen[index] & hits;
+            seen[index] |= hits;
+        }
+        // Once all relevant bits have two witnesses, later offsets cannot
+        // change the classification of any number in this word.
+        if (repeated[index] != ~Word(0)) {
+            active[next++] = index;
+        }
+    }
+    active.resize(next);
+}
+
+int main(int argc, char** argv) {
+    unsigned limit = 0;
+    const std::string_view input = argc == 2 ? argv[1] : "";
+    const auto parsed = std::from_chars(input.data(), input.data() + input.size(), limit);
+    if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
+        limit == 0 || limit > 1000000000) {
+        std::cerr << "Usage: check-representations LIMIT (1 to 1000000000)\n";
+        return 2;
+    }
+
+    std::vector<Word> practical(limit / word_bits + 1);
+    // Beyond 2, the largest prime factor of a practical number is at most half the number.
+    auto primes = primes_through(limit / 2 < 2 ? 2 : limit / 2);
+    mark_practical(limit, primes, practical, 1, 1, 0);
+    std::vector<Word> seen = practical;
+    std::vector<Word> repeated(practical.size());
+    repeated.front() |= 1; // Zero is outside the checked interval.
+    const unsigned last_bit = limit % word_bits;
+    if (last_bit < word_bits - 1) {
+        repeated.back() |= ~Word(0) << (last_bit + 1);
+    }
+    std::vector<unsigned> active;
+    active.reserve(practical.size());
+    for (unsigned i = 0; i < practical.size(); ++i) {
+        active.push_back(i);
+    }
+    for (Word index = 1; ; ++index) {
+        const Word positive = index * (5 * index - 3) / 2;
+        if (positive >= limit) {
+            break;
+        }
+        add_offset(practical, positive, seen, repeated, active);
+        const Word negative = index * (5 * index + 3) / 2;
+        if (negative < limit) {
+            add_offset(practical, negative, seen, repeated, active);
+        }
+    }
+
+    unsigned practical_count = 0;
+    unsigned missing = 0;
+    unsigned singletons = 0;
+    std::cout << "Singletons:";
+    for (unsigned n = 1; n <= limit; ++n) {
+        const auto i = n / word_bits;
+        const auto mask = Word(1) << (n % word_bits);
+        practical_count += (practical[i] & mask) != 0;
+        if (!(seen[i] & mask)) {
+            ++missing;
+        } else if (!(repeated[i] & mask)) {
+            ++singletons;
+            std::cout << ' ' << n;
+        }
+    }
+    std::cout << "\nLimit: " << limit
+              << "\nPractical numbers: " << practical_count
+              << "\nMissing: " << missing
+              << "\nSingleton count: " << singletons << '\n';
+    return 0;
+}
