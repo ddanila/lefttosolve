@@ -189,23 +189,25 @@ theorem semiprime_exponent {a b k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hv : 2 ≤
   have exponents := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp strict
   omega
 
-/-- A semiprime at common valuation v also satisfies 2k + 1 ≥ 7v. -/
-theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (hab : a ≤ b) (hv : 2 ≤ v)
+/-- A semiprime at common valuation v also satisfies 2k ≥ 7v + 3. -/
+theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (aodd : Odd a)
+    (hab : a ≤ b) (hv : 3 ≤ v)
     (identity : (1 + 3 * 2^v * a) * (1 + 3 * 2^v * b) = 3 * 2^k + 1) :
-    7*v ≤ 2*k + 1 := by
+    7*v + 3 ≤ 2*k := by
   by_contra! hsmall
   have hb : 0 < b := by omega
-  have bound := semiprime_exponent ha hb hv identity
+  have bound := semiprime_exponent ha hb (by omega) identity
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 3*v ≤ k by omega)
   let q := 2^v
   let s := 2^j
   have hq : 0 < q := by dsimp [q]; positivity
   have hs : 0 < s := by dsimp [s]; positivity
-  have qbig : 3*s*s < q := by
-    have le : 2^(2*j+2) ≤ 2^v := Nat.pow_le_pow_right (by decide) (by omega)
-    rw [show 2*j+2 = j+j+2 by omega, pow_add, pow_add] at le
-    change s*s*2^2 ≤ q at le
-    nlinarith
+  have sle : s*s ≤ 4*q := by
+    have le : 2^(2*j) ≤ 2^(v+2) := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [show 2*j = j+j by omega, pow_add, pow_add 2 v 2] at le
+    change s*s ≤ q*2^2 at le
+    simpa [Nat.mul_comm] using le
+  have slt : s < q := Nat.pow_lt_pow_right (by decide) (by omega)
   have qfactor : 2^(3*v+j) = q*q*q*s := by
     rw [show 3*v+j = v+v+v+j by omega, pow_add, pow_add, pow_add]
   rw [qfactor] at identity
@@ -228,12 +230,26 @@ theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (hab : a ≤ b)
     apply Nat.eq_of_mul_eq_mul_left hq
     rw [ht] at sum_eq
     linear_combination sum_eq
-  have qleb : q ≤ 2*b := by
-    have := Nat.le_mul_of_pos_right q htpos
+  have rewrite_eq : t + q*(3*a*t) = 3*a*a + q*s := by
+    have prod_eq := congrArg (fun x => 3*a*x) ht
+    nlinarith only [eq, prod_eq]
+  have qmod : q % 4 = 0 := by
+    apply Nat.mod_eq_zero_of_dvd
+    exact pow_dvd_pow 2 (show 2 ≤ v by omega)
+  have amod : (3*a*a) % 4 = 3 := by
+    obtain ⟨m, hm⟩ := aodd
+    rw [hm, show 3*(2*m+1)*(2*m+1) = 3 + 4*(3*m*(m+1)) by ring]
+    simp
+  have tmod : t % 4 = 3 := by
+    have mods := congrArg (fun x : ℕ => x % 4) rewrite_eq
+    simpa [Nat.add_mod, Nat.mul_mod, qmod, amod] using mods
+  have t_ge : 3 ≤ t := by omega
+  have qleb : 3*q ≤ 2*b := by
+    have := Nat.mul_le_mul_left q t_ge
     omega
-  have ale : a ≤ s := by
-    have mult : a*q ≤ a*(2*b) := Nat.mul_le_mul_left a qleb
-    have enough : a*q ≤ s*q := by nlinarith only [mult, eq, htpos, Nat.zero_le (a*b)]
+  have ale : 9*a ≤ 2*s := by
+    have mult : a*(3*q) ≤ a*(2*b) := Nat.mul_le_mul_left a qleb
+    have enough : (9*a)*q ≤ (2*s)*q := by nlinarith only [mult, eq, htpos]
     exact Nat.le_of_mul_le_mul_right enough hq
   have tle : t ≤ s := by
     have h₁ := Nat.le_mul_of_pos_right a hb
@@ -242,12 +258,8 @@ theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (hab : a ≤ b)
     exact Nat.le_of_mul_le_mul_right enough hq
   have a2lt : 3*a*a < q := by
     have le := Nat.mul_le_mul ale ale
-    nlinarith only [le, qbig]
-  have tlt : t < q := by
-    nlinarith only [tle, qbig, Nat.le_mul_of_pos_right s hs, hs]
-  have rewrite_eq : t + q*(3*a*t) = 3*a*a + q*s := by
-    have prod_eq := congrArg (fun x => 3*a*x) ht
-    nlinarith only [eq, prod_eq]
+    nlinarith only [le, sle, hq]
+  have tlt : t < q := lt_of_le_of_lt tle slt
   have exact_t : t = 3*a*a := by
     have mods := congrArg (fun x : ℕ => x % q) rewrite_eq
     simpa [Nat.add_mod, Nat.mod_eq_of_lt tlt, Nat.mod_eq_of_lt a2lt] using mods
