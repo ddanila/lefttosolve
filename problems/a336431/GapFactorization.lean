@@ -169,6 +169,42 @@ theorem positive_gap_iff (d : ℕ) (hd : d ≠ 0) :
       omega
     exact_mod_cast (gap_iff_even_exponent_or_odd_divisor m q hq).mpr h
 
+private theorem prime_factor_of_residue (n : ℕ) (h : n % 5 = 2 ∨ n % 5 = 3) :
+    ∃ p : ℕ, Nat.Prime p ∧ p ∣ n ∧ (p % 5 = 2 ∨ p % 5 = 3) := by
+  induction n using Nat.recOnMul with
+  | zero => norm_num at h
+  | one => norm_num at h
+  | prime p hp => exact ⟨p, hp, dvd_rfl, h⟩
+  | mul a b ha hb =>
+    by_cases hA : a % 5 = 2 ∨ a % 5 = 3
+    · obtain ⟨p, hp, hd, hm⟩ := ha hA
+      exact ⟨p, hp, dvd_mul_of_dvd_left hd b, hm⟩
+    by_cases hB : b % 5 = 2 ∨ b % 5 = 3
+    · obtain ⟨p, hp, hd, hm⟩ := hb hB
+      exact ⟨p, hp, dvd_mul_of_dvd_right hd a, hm⟩
+    have hA' : a % 5 = 0 ∨ a % 5 = 1 ∨ a % 5 = 4 := by omega
+    have hB' : b % 5 = 0 ∨ b % 5 = 1 ∨ b % 5 = 4 := by omega
+    rw [Nat.mul_mod] at h
+    rcases hA' with h0 | h1 | h4 <;> rcases hB' with h0' | h1' | h4' <;>
+      simp_all
+
+private theorem residue_divisor_iff_prime (q : ℕ) :
+    (∃ p : ℤ, p ∣ (q : ℤ) ∧ (p % 5 = 2 ∨ p % 5 = 3)) ↔
+      ∃ p : ℕ, Nat.Prime p ∧ p ∣ q ∧ (p % 5 = 2 ∨ p % 5 = 3) := by
+  constructor
+  · rintro ⟨p, hd, hm⟩
+    have hAbs : p.natAbs % 5 = 2 ∨ p.natAbs % 5 = 3 := by omega
+    obtain ⟨s, hs, hd', hm'⟩ := prime_factor_of_residue p.natAbs hAbs
+    exact ⟨s, hs, hd'.trans (Int.natAbs_dvd_natAbs.mpr hd), hm'⟩
+  · rintro ⟨p, _, hd, hm⟩
+    exact ⟨p, by exact_mod_cast hd, by exact_mod_cast hm⟩
+
+theorem positive_gap_iff_prime_factor (d : ℕ) (hd : d ≠ 0) :
+    (∃ k l : ℤ, offset k - offset l = d) ↔
+      ∃ (m q : ℕ), d = 2 ^ m * q ∧ Odd q ∧
+        (Even m ∨ ∃ p : ℕ, Nat.Prime p ∧ p ∣ q ∧ (p % 5 = 2 ∨ p % 5 = 3)) := by
+  simp only [positive_gap_iff d hd, residue_divisor_iff_prime]
+
 theorem no_gap_odd_two_power_mul_five_pow (r j : ℕ) :
     ¬ ∃ k l : ℤ, offset k - offset l = 2 ^ (2 * r + 1) * 5 ^ j := by
   have hOdd := Int.ModEq.pow j (by decide : (5 : ℤ) ≡ 1 [ZMOD 2])
