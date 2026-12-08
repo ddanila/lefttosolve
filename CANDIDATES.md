@@ -2560,7 +2560,9 @@ absolute value of `a` at most one sign gives the required
 residue of `b`. Thus the multiplicity of a difference is at
 most twice the divisor count of the odd part of `d`.
 The enumeration matched direct subtraction for every positive
-difference through 12,355 in the window `|k|, |l| ≤ 70`.
+difference through 12,355 in the window `|k|, |l| ≤ 70`. The [Lean lemma](problems/a336431/GapFactorization.lean)
+checks the signed factor-pair equivalence, including parity and congruence,
+for every integer gap.
 
 Without an index cap, a positive gap `d` occurs between two
 heptagonal offsets exactly when `v₂(d)` is even or `d`
