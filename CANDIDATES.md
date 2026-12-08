@@ -192,6 +192,86 @@ For m divisible by six, the residue pair (a,b) fixes the next divisor d in {1,2,
 
 Exact forward and reverse searches from (1,4) both reached all primitive pairs for each of the twelve moduli 6, 12, 18, 24, 36, 48, 54, 60, 72, 108, 216 and 360. At modulus 360 there are 82,944 such pairs. These moduli include the division priorities and still give no closed residue invariant separating the start from the known cycles. The argument below extends this finite connectivity check to every modulus.
 
+### A069197 has positive drift on typical finite prefixes
+
+Use the random lift model on the 24 primitive
+states modulo six. At state (a,b), the divisor d
+is fixed by the priority rule and the d possible
+successors are equally likely. This models the
+joint distribution of any fixed number of steps in
+large boxes of positive coprime starting pairs,
+rather than only the one-step frequencies.
+
+Indeed on the product of the 2-adic and 3-adic
+integer rings, a uniform source fibre (a,b) maps
+under (x,y)↦(y,(x+y)/d) to the uniform measure
+on its image. The image is exactly the union of
+the d complete successor fibres, as seen from the
+inverse map (u,v)↦(dv−u,u). Conditional on a
+successor state, its lifts are uniform again.
+This proves the Markov property for arbitrary
+finite prefixes. Every fixed prefix uses only
+finitely many binary and ternary digits, and
+primitive residue pairs for the corresponding
+modulus are equidistributed among positive
+coprime integer pairs in growing boxes, by
+Möbius inversion. Hence the same finite-prefix
+law governs their limiting proportions.
+
+For consecutive divisors d,e, the ratio of
+the new sum of entries to its initial value is
+at least (e+1)/(de): this is the smaller column
+sum of the two-step matrix. The uniform modulo-six
+stationary distribution gives the following exact
+masses for this two-step lower multiplier, by
+summing 1/(24d) over source states and their first
+successor choices.
+
+| Multiplier | Mass |
+| --- | --- |
+| 4/9 | 1/12 |
+| 1/2 | 1/18 |
+| 2/3 | 7/36 |
+| 3/4 | 1/12 |
+| 1 | 1/12 |
+| 4/3 | 1/6 |
+| 3/2 | 1/6 |
+| 2 | 1/6 |
+
+Raising each multiplier to 36 times its mass
+gives product 131072/59049>1. Thus the mean
+logarithmic lower multiplier per two steps is
+μ=log(131072/59049)/36>0.
+
+There is also an exponential finite-prefix
+bound. The modulo-six chain is irreducible
+by the connectivity check and aperiodic from
+the self-loop at (1,1). Its two-step kernel
+therefore has a simple eigenvalue 1. Weight
+each two-step transition by exp(−s r), with
+r the logarithmic lower multiplier, retaining
+separate terms for distinct paths with the
+same endpoints. The derivative of the
+Perron eigenvalue at s=0 is −μ, by multiplying
+the matrix derivative by the stationary row
+vector and the constant column vector.
+For any γ<μ, a small positive s makes the
+weighted spectral radius times exp(sγ)
+strictly less than one. Markov's inequality
+then bounds the probability that the sum of
+the two-step rewards over j blocks is below
+γj by O(exp(−cγj)), with cγ>0. The actual
+sum-growth dominates this reward pathwise.
+
+Thus for each fixed j, the limiting proportion
+of positive coprime starting pairs in growing
+boxes whose sum grows by less than exp(γj)
+through 2j steps is exponentially small in j.
+The order of limits matters. This does not
+give an infinite-time statement for any given
+integer pair and does not settle the orbit
+from (1,4).
+
 ### A069197 connectivity for an infinite family of moduli
 
 The exact residue graph is strongly connected for every modulus \(6m\) with \(\gcd(m,6)=1\), including prime powers and products in the coprime factor.
