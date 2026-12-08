@@ -286,3 +286,34 @@ $b\bmod9$. Allowing all unit or exponent residues for each
 unfixed coordinate gives a safe rejection test. With this
 filter the exponent-one run at three visits 116,365 boxes
 and again finds no solution.
+
+## A bound on each prime power in a hypothetical solution
+
+Take any prime power $x=p^a$ exactly dividing a solution
+and put $n=s/x$. Every proper prime-support subproduct
+satisfies $2\sigma(n^2)<3n^2$. The two integers differ by
+an odd number. If $2\sigma(n^2)$ were greater, its normalized
+ratio would be at least $3+1/n^2$. Adjoining any omitted
+odd prime only increases that normalized ratio, whereas
+the required right side decreases to at most
+$3+3/(9n^2)<3+1/n^2$.
+
+Let $E=3n^2-2\sigma(n^2)>0$. Multiplying the geometric series
+identity for $p$ by $p-1$ gives
+$$
+(3n^2-Ep)x^2=2\sigma(n^2)+3(p-1).
+$$
+In particular $x^2$ divides the positive right side, and
+$Ep<3n^2$. For $n\ge6$ this forces $x<2n$. Indeed
+$x^2-3x+3<3n^2$, because $p\le x$ and
+$2\sigma(n^2)<3n^2$. If $x\ge2n$ then the left side is
+at least $4n^2-6n+3>3n^2$.
+
+For $p\ne3$, the same divisibility forces
+$v_p(2\sigma(n^2)-3)=1$, since $x^2$ is divisible by $p^2$
+and $3p$ has valuation one. For $p=3$, the stronger
+congruence $\sigma(n^2)\equiv-3\pmod{3^{2a+1}}$
+gives $v_3(2\sigma(n^2)-3)=2$. These bounds apply to
+each full prime power separately, including the largest
+prime factor, but they do not independently bound the
+number of prime factors.
