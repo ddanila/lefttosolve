@@ -1760,6 +1760,17 @@ or 31 before testing the final multiplier.
 scripts/capped.sh .oma/a336431/check-representations 100000000 --one-prime
 ```
 
+Both modes also completed through 1,000,000,000.
+The smooth seed marked 337,027 summands
+and left 13 missing inputs, ending at
+51,225, and 648 singletons, ending at
+764,098,998. The one-prime extension
+again found no missing inputs and just
+the 39 full-check singletons, ending at
+5591. Thus the restricted certificate
+matches the full classification through
+a billion.
+
 This narrows the pointwise problem to
 finding just two heptagonal shifts with
 the longer explicit certificate. The
