@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, investigate rough discriminants with no square divisor q² in the pointwise range q≤(n/2)^(1/6). A usable square divisor shortens the index period and gives Ω(q) representations.
+- Offline action: For A336431, test whether the short quadratic runs of prime cofactors forced by residual rough discriminants can be excluded pointwise. Any two composite cofactors after stripping powers of two and five suffice.
 - Offline inputs: `CANDIDATES.md`

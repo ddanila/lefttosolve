@@ -562,6 +562,55 @@ criterion for nonzero residues. It leaves
 open rough discriminants that have no square
 factor of a usable size.
 
+### Residual A336431 exceptions force short runs of prime cofactors
+
+Suppose 40n+9 is a nonresidue at every odd prime
+p≠5 up to Y, with Y≥5 and Y at most a fixed
+power of log n. No such prime divides any
+n−h(k), by the discriminant identity. Take a dyadic
+B with √n/Y≤B<2√n/Y and choose one root class
+k≡k₀ modulo 2B of h(k)≡n modulo B. In
+0≤k≤√n/2 it gives Ω(Y) indices if Y grows,
+and every difference n−h(k) there is positive
+for large n. Write n−h(k)=Bq.
+
+Absorb all powers of two and five in q into a
+new practical base B′, leaving a cofactor q′.
+If q′=1, the difference is already practical.
+If q′ is composite, let r be its least prime
+factor. Then r>Y and
+
+    r≤√q′≤√(n/B)≤B,   q′≤n/B≤BY²<Br²,
+
+for large n. Thus r≤σ(B′)+1, and B′r is
+practical. Since r is coprime to B′,
+σ(B′r)=(1+r)σ(B′)≥(1+r)B, whereas
+q′/r<Br. The practical multiplication bound
+therefore makes B′q′ practical. Prime q′ up
+to σ(B′)+1 also works. A finite check verified
+both multiplier bounds on composite cofactors
+in the first uncovered residue class modulo three.
+
+Consequently any sufficiently large n with
+fewer than two representations in this rough
+case forces all but at most one of the tested
+cofactors to be prime and above their respective
+practical multiplication bounds. Before
+stripping powers of two and five, the cofactors
+for successive k=k₀+2Bj are values of
+
+    (n−h(k₀))/B − (10k₀−3)j − 10Bj².
+
+The range has length Ω(Y). The same reduction
+can be used with either binary root class.
+Ruling out these runs pointwise would settle the
+remaining small-prime obstruction at the Y
+supplied by the uniform residue criterion.
+The condition of being a nonresidue at all the
+small primes removes the usual small-prime
+composite witnesses, so this reduction on its
+own does not exclude the runs.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
