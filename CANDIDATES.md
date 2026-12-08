@@ -299,6 +299,61 @@ unequal factors, leaving zeros with
 M(p−1)=0 and semiprimes outside that
 range open.
 
+### MO 336569 telescoping along prime-power grids
+
+Fix m and primes p₁,…,p_k not dividing m.
+Let P be their product and put
+
+    U(X)=Σ_(1≤r<X, gcd(r,P)=1) μ(r) gcd(m,r).
+
+For n=m∏ p_i^e_i with every e_i≥1,
+group the squarefree indices r by their exact
+gcd d with P. Write r=dv. Then
+gcd(v,P)=1, gcd(n,r)=d gcd(m,v), and
+μ(r)=μ(d)μ(v). Thus
+
+    S(n) = Σ_(d|P) μ(d) d U(n/d).
+
+Define g(e)=U(n)/n for the exponent
+vector e, including zero exponents.
+After division by n the formula is the
+mixed finite difference of g, taking
+one backward difference in every
+exponent. Summing S(n)/n over
+1≤e_i≤K_i telescopes to the signed
+sum of g at the 2^k corners with
+e_i=0 or K_i. Exact rational checks
+verified this on 54 rectangular grids.
+
+The restricted prime number theorem
+argument gives U(X)=o(X) for these
+fixed primes and m. To remove an
+excluded prime p from an unrestricted
+Möbius prefix, express the restricted
+prefix as the sum of the unrestricted
+prefixes at arguments divided by
+successive powers of p. After division
+by X, dominated convergence applies
+to the resulting geometric series.
+Iterate over the excluded primes and
+expand gcd(m,r) by its divisors to
+obtain the stated limit for U.
+
+As every K_i grows, all corners
+except the zero corner tend to zero.
+The rectangular sum therefore tends
+to (−1)^k U(m)/m. In particular for
+any prime p>m with S(m) nonzero,
+
+    lim_(K→∞) Σ_(e=1)^K S(mp^e)/p^e = −S(m).
+
+At least one exponent must give a
+strictly opposite sign to S(m), for
+every such p, with no sufficiently-large
+prime qualification. The sign reversal
+does not by itself force an integer
+value of zero.
+
 ### Exact MO 336569 scan through one hundred million
 
 The [divisor sieve](problems/mo-336569/check_zeros.cpp)
