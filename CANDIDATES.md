@@ -2961,6 +2961,60 @@ fresh extra points on different connectors. A
 stronger extraction would need to make those extra
 points recur across connectors.
 
+### Density gives a connector grid with repeated points and disjoint witnesses
+
+Use the four outside roles and discard lines with repeated core
+labels. Form the bipartite graph on roles three and four, with
+one edge per surviving line. Each edge has two additional
+points in roles one and two. The graph has Ω(b⁴) edges. Pad
+both parts with isolated vertices to the same size M=Θ(b²).
+Write d for its density, bounded below by a positive constant.
+
+For a fixed core label A, at most O(b) outside points use it.
+A line through a fixed outside point V, using A at a point
+other than V, must go through one of these O(b) points. Hence
+there are O(b) such lines through V and O(b³) such lines in
+total. The latter bound uses O(b²) choices of V, or the
+point degree bound in the four-point-line family.
+
+Choose m vertices with replacement on each side. The
+probability that all m² edges occur is at least d^(m²).
+Indeed the probability is the average m-th power of the
+relative common neighborhood of the left tuple, and the
+mean relative common neighborhood is at least d^m by
+averaging m-th powers of right degrees. Both inequalities
+are Jensen's inequality. Repetitions within either tuple
+have probability O(m²/M).
+
+Now compare two distinct prescribed connector positions.
+If they use different indices on both sides, choose their
+first edge in at most M² ways. Its sixteen labels allow
+only O(b³) choices of the other edge that could repeat
+one of them. The probability of such a collision is
+O(1/b). If the two positions share one index, the edges
+share an outside vertex V. Ignore the prescribed reuse
+of V and its own labels. Any other collision requires the
+second line through V to use one of the first edge's
+labels at a different vertex, since each individual line
+has disjoint supports. For each of the M² first edges
+there are at most O(b) second edges, so the probability is
+again O(1/b). Union over the O(m⁴) pairs of positions.
+
+Take m to be a sufficiently small positive constant times
+√(log b), rounded down. Then d^(m²) exceeds the sum of the
+two error probabilities. There is a complete connector
+grid where the two selected roles each have m distinct
+points, each used by m connectors. The other roles have
+2m² distinct points, and the witnessing supports of all
+2m+2m² distinct outside points are pairwise disjoint.
+If the input lines were balanced and had segment
+witnesses, these lines inherit those properties.
+
+This forces repeated points and growing connector degree
+while allowing each extra point to occur on only one
+connector. It leaves open a pattern that enforces reuse
+in the two remaining roles in the same connector family.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

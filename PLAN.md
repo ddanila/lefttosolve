@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, seek a density extraction that forces reuse of the third and fourth points across cross-role connectors. Fixed four-grid patterns still admit balanced saturation completions with segment witnesses at all four points.
+- Offline action: For Erdős 101, test for a connector family with reuse in all four roles. The existing logarithmic-size bipartite extraction forces repeated points in two roles and disjoint supports among all distinct points.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
