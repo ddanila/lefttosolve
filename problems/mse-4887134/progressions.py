@@ -53,26 +53,34 @@ def main():
     parser.add_argument('first', type=int)
     parser.add_argument('last', type=int)
     parser.add_argument('max_multiplier', type=int)
+    parser.add_argument('--max-prime', type=int, help='skip candidates above this prime size')
     options = parser.parse_args()
     first, last, limit = options.first, options.last, options.max_multiplier
     if not (8 <= first <= last and 1 <= limit and 3 * limit < 1 << first):
         parser.error('require 8 <= first <= last and 1 <= 3 * max_multiplier < 2^first')
+    if options.max_prime is not None and options.max_prime < 2:
+        parser.error('--max-prime must be at least 2')
 
     small_primes = [
         p for p in range(5, 258, 2)
         if all(p % divisor for divisor in range(2, isqrt(p) + 1))
     ]
-    total = nonstandard = unresolved = pairs = 0
+    classes = []
+    nonstandard = unresolved = square_candidates = 0
     for v in range(first, last + 1):
         exponent = 3 << (v - 1)
-        excluded = bytearray(limit + 1)
+        local_limit = limit
+        if options.max_prime is not None:
+            local_limit = min(limit, (options.max_prime - 1) // (2 * exponent))
+        if local_limit < 1:
+            break
+        excluded = bytearray(local_limit + 1)
         for p in small_primes:
             residue = -pow(2 * exponent, -1, p) % p
-            if residue <= limit:
-                excluded[residue::p] = b'\1' * ((limit - residue) // p + 1)
+            if residue <= local_limit:
+                excluded[residue::p] = b'\1' * ((local_limit - residue) // p + 1)
 
-        group = []
-        for a in range(1, limit + 1, 2):
+        for a in range(1, local_limit + 1, 2):
             if excluded[a]:
                 continue
             p = 1 + (3 * a << v)
@@ -93,18 +101,28 @@ def main():
             residue = residue_class(p, order)
             if residue is None:
                 continue
-            total += 1
             nonstandard += a > 1
-            group.append((order, residue, p))
+            classes.append((v, order, residue, p))
             print('Prime:', v, a, p, order, residue, witness, flush=True)
+            if pow(2, p - 1, p*p) == pow(3, p - 1, p*p) == 1:
+                square_candidates += 1
+                print('Prime square not excluded:', v, p, flush=True)
 
-        for (m, r, p), (n, s, q) in combinations(group, 2):
-            if (r - s) % gcd(m, n) == 0:
-                pairs += 1
-                print('Compatible pair:', v, p, q, flush=True)
+    pairs = cross_valuation_pairs = 0
+    for (v, m, r, p), (w, n, s, q) in combinations(classes, 2):
+        if (r - s) % gcd(m, n) != 0:
+            continue
+        if v == w:
+            pairs += 1
+            print('Compatible pair:', v, p, q, flush=True)
+        else:
+            cross_valuation_pairs += 1
+            print('Compatible pair at different valuations:', v, w, p, q, flush=True)
 
-    print('Prime classes:', total, 'nonstandard:', nonstandard,
+    print('Prime classes:', len(classes), 'nonstandard:', nonstandard,
           'unclassified:', unresolved, 'compatible pairs:', pairs)
+    print('Compatible pairs at different valuations:', cross_valuation_pairs,
+          'prime squares not excluded:', square_candidates)
     return int(unresolved != 0)
 
 
