@@ -1411,6 +1411,33 @@ quinary bases can already handle many of
 those integers. Pointwise control of the
 remaining exceptional inputs is still needed.
 
+### A336431 exact scan of smooth-base witnesses
+
+The standalone checker accepts a `--smooth-only`
+mode. It marks 1 and every summand Bq with a
+practical base B=2^a5^b and
+1≤q≤σ(B)+1. It then uses the existing bitmap
+offset sweep to count zero and one witnesses.
+This measures what the sufficient
+smooth-base argument alone can certify.
+
+Through 100,000,000 the restricted scan marked
+92,721 summands. It left 13 inputs with zero
+witnesses, the last at 51,225, and 600 with
+one witness, the last at 99,562,069.
+A direct divisor-sum and offset check agreed
+through 20,000. At the final singleton the
+only restricted witness is k=3417 with
+summand 70,377,472. The full practical
+criterion also accepts the summand
+99,561,880 at k=9. Thus the split between
+one and two witnesses at this input is
+specific to the restricted argument.
+
+```sh
+scripts/capped.sh .oma/a336431/check-representations 100000000 --smooth-only
+```
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.

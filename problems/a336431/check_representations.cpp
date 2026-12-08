@@ -44,6 +44,24 @@ void mark_practical(unsigned limit, const std::vector<unsigned>& primes,
     }
 }
 
+// A practical 2,5-smooth base B certifies Bq whenever q <= sigma(B)+1.
+void mark_smooth_base_multiples(unsigned limit, std::vector<Word>& practical) {
+    practical.front() |= Word(1) << 1;
+    for (Word binary = 2; binary <= limit; binary *= 2) {
+        for (Word quinary = 1; quinary <= limit / binary; quinary *= 5) {
+            if (binary == 2 && quinary != 1) {
+                break;
+            }
+            const Word base = binary * quinary;
+            const Word sigma = (2 * binary - 1) * ((5 * quinary - 1) / 4);
+            for (Word q = 1; q <= sigma + 1 && q <= limit / base; ++q) {
+                const Word m = base * q;
+                practical[m / word_bits] |= Word(1) << (m % word_bits);
+            }
+        }
+    }
+}
+
 void add_offset(const std::vector<Word>& practical, unsigned offset,
                 std::vector<Word>& seen, std::vector<Word>& repeated,
                 std::vector<unsigned>& active) {
@@ -71,18 +89,23 @@ void add_offset(const std::vector<Word>& practical, unsigned offset,
 
 int main(int argc, char** argv) {
     unsigned limit = 0;
-    const std::string_view input = argc == 2 ? argv[1] : "";
+    const bool smooth_only = argc == 3 && std::string_view(argv[2]) == "--smooth-only";
+    const std::string_view input = (argc == 2 || smooth_only) ? argv[1] : "";
     const auto parsed = std::from_chars(input.data(), input.data() + input.size(), limit);
     if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
         limit == 0 || limit > 1000000000) {
-        std::cerr << "Usage: check-representations LIMIT (1 to 1000000000)\n";
+        std::cerr << "Usage: check-representations LIMIT (1 to 1000000000) [--smooth-only]\n";
         return 2;
     }
 
     std::vector<Word> practical(limit / word_bits + 1);
-    // Beyond 2, the largest prime factor of a practical number is at most half the number.
-    auto primes = primes_through(limit / 2 < 2 ? 2 : limit / 2);
-    mark_practical(limit, primes, practical, 1, 1, 0);
+    if (smooth_only) {
+        mark_smooth_base_multiples(limit, practical);
+    } else {
+        // Beyond 2, the largest prime factor of a practical number is at most half the number.
+        auto primes = primes_through(limit / 2 < 2 ? 2 : limit / 2);
+        mark_practical(limit, primes, practical, 1, 1, 0);
+    }
     std::vector<Word> seen = practical;
     std::vector<Word> repeated(practical.size());
     repeated.front() |= 1; // Zero is outside the checked interval.
@@ -110,21 +133,36 @@ int main(int argc, char** argv) {
     unsigned practical_count = 0;
     unsigned missing = 0;
     unsigned singletons = 0;
-    std::cout << "Singletons:";
+    unsigned last_missing = 0;
+    unsigned last_singleton = 0;
+    if (!smooth_only) {
+        std::cout << "Singletons:";
+    }
     for (unsigned n = 1; n <= limit; ++n) {
         const auto i = n / word_bits;
         const auto mask = Word(1) << (n % word_bits);
         practical_count += (practical[i] & mask) != 0;
         if (!(seen[i] & mask)) {
             ++missing;
+            last_missing = n;
         } else if (!(repeated[i] & mask)) {
             ++singletons;
-            std::cout << ' ' << n;
+            last_singleton = n;
+            if (!smooth_only) {
+                std::cout << ' ' << n;
+            }
         }
     }
-    std::cout << "\nLimit: " << limit
-              << "\nPractical numbers: " << practical_count
+    if (!smooth_only) {
+        std::cout << '\n';
+    }
+    std::cout << "Limit: " << limit
+              << (smooth_only ? "\nCertified summands: " : "\nPractical numbers: ") << practical_count
               << "\nMissing: " << missing
               << "\nSingleton count: " << singletons << '\n';
+    if (smooth_only) {
+        std::cout << "Last missing: " << last_missing
+                  << "\nLast singleton: " << last_singleton << '\n';
+    }
     return 0;
 }
