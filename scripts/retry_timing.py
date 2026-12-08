@@ -13,7 +13,7 @@ def retry_deadline(now, seconds, retry_after='', reset=''):
         if requested.tzinfo is None:
             requested = requested.replace(tzinfo=dt.timezone.utc)
         deadline = max(deadline, requested)
-    except (ValueError, OverflowError):
+    except (ValueError, OverflowError, TypeError):  # Python 3.9 raises TypeError for an empty or malformed date
         pass
     if reset.isascii() and reset.isdecimal():
         try:
