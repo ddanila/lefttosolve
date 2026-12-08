@@ -138,11 +138,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-> **MO 428515 — check the cubic norm quotient for new commutator bounds.** Started: 2026-12-08 02:40 UTC. Box ends: 2026-12-08 14:40 UTC. Half-time answer: no, the finite quotient checks do not yet give a route to a single-file proof of the original statement. [Notes](problems/mo-428515/README.md).
-
-- Offline action: Test the degree-sixteen folded quotient for a surviving eight-commutator product by verifying candidate dual masks against all contextual relations. Use a failed row to eliminate candidate masks. Keep the scope of any certificate separate from the original question.
-- Offline inputs: `problems/mo-428515/cubic_color_contexts.py`, `problems/mo-428515/check_five_commutator_product.cpp`, `scripts/capped.sh`
-- Offline tools: `python3`, `c++`
+- Offline action: Screen the Erdős 101 core-segment argument for a structural bound on balanced lines after contracting repeated core labels.
+- Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
@@ -217,6 +214,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [MO 428515](problems/mo-428515/README.md) | The folded degree-sixteen lower quotient has 1,824 surviving eight-factor orders. Mask 1 passed through arity 13 in shard 0 and through arity 12 in shards 1–4 before the runs were stopped. No full witness was verified. | Started: 2026-12-08 02:40 UTC. Box ends: 2026-12-08 14:40 UTC. Half-time answer: no. The finite characteristic-two cubic quotient does not yet yield a uniform bound on the residual congruence action in the original problem. Resume with a transfer argument controlling that action. |
 | [MSE 4887134](problems/mse-4887134/Minimum.lean) | The checked valuation sieve gives minimum valuation 33, the finite semiprime screen gives k ≥ 132, and Lean checks simultaneous base-2 and base-3 constraints on every prime-power factor. Valuation-33 pairs (2,0) and (2,2) returned 1. | Started: 2026-12-08 00:58 UTC. Box ends: 2026-12-08 03:58 UTC. Half-time answer: no. Parked at 02:28 UTC. The unbounded high-valuation candidate factor problem has no checker-sized argument. Stopped the two remaining in-flight pair computations (3,0) and (3,2) without a verdict. Resume with a uniform restriction on compatible minimum-valuation factors that covers unbounded valuations. |
 | [A376118 R3.H2](problems/a376118/README.md) | Lean verifies at most four terms below one trillion and excludes two representative 23-digit patterns using on-demand primality certificates. The numerical count and the landed lower bound agree. | Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Half-time answer: no. Parked at 22:54 UTC after the on-demand experiment. Both witness search and checked replay exceed the per-pattern budget by orders of magnitude. Resume with a substantially different verification method. The 22:30 UTC path check found prerequisite blob `87c5d185a3c5` and an absent target proof. |
 | [MO 191889](problems/mo-191889/README.md) | The Gaussian and Tunnell computations narrow the H2 range. Lean checks the exact Tunnell coefficient identity. Existing R3–R5 filings retain their current owners. | Parked at 2026-12-07 22:09 UTC. The analytic necessity theorem connecting the triangle premise to the coefficient vanishing is missing from the available Lean theory. The remaining cofactors also require exclusions beyond the current filter. |
@@ -428,10 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, take the image I and common kernel F of the full early congruence span, with no commutativity assumption. The inversion relation controls I and V/F; test whether F lies in I. For the residual F/(F intersect I), first test for a free invariant integral subquotient, using the commutant-lift test for a split binary summand or the graph equations for each new digit of an invariant flag. For each passing element the norm kills lift obstructions involving a length-three Jordan block. A two-shift example at every precision shows that individual graph corrections need not agree. For two commuting passing elements, mixed square displacements give the exact obstruction to simultaneous eigenspace lifts. The four-shift tensor-lattice example has a nonzero obstruction. Passing elements whose squares belong to a component’s square subgroup fix that mixed obstruction. A positive density of those passing elements controls the invariant span of the mixed image by the pointwise stabilizer and its normal core, even without commuting with the square family. For a degree-j component, test passing and square membership modulo 2^(j+1). The Gaussian block examples make exact square membership arbitrarily sparse while keeping the truncated density. The norm progression identity and Hales–Jewett bound the truncated square image of abelian subgroups that centralize the covering shifts. Central involutory commutators that are trivial modulo four also give the square-image bound on the common kernel of the passing binary squares. Compare this kernel with the residual subquotient of the early directions, and check whether the high commutator coefficients kill the residual when the binary squares do not. Compute new congruence kernels directly on any lifted section. Combine additional image and kernel bounds across lattice cuts if needed.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`, `scripts/capped.sh`
-- Offline tools: `c++`, `bash`
-- Offline command: `mkdir -p .oma/mo-428515 && c++ -std=c++20 -O3 problems/mo-428515/check_four_generator_cubic.cpp -o .oma/mo-428515/check-four-generator-cubic && scripts/capped.sh .oma/mo-428515/check-four-generator-cubic`
-
-- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
+- Offline action: Audit the explicit residue classes in the A336431 coverage argument for the first unhandled index condition.
 - Offline inputs: `CANDIDATES.md`

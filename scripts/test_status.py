@@ -594,6 +594,7 @@ class Unboxed(unittest.TestCase):
     def test_a_problem_in_progress_or_parked_is_not_listed_here(self):
         boxed = BOX+'Half-time answer: yes. [Notes](problems/a5/README.md)'
         self.assertEqual(status.unboxed_actions(plan(boxed), {'a5': (9, True, 90)}), [])
+        self.assertEqual(status.unboxed_actions(plan('> ' + boxed), {'a5': (9, True, 90)}), [])
         parked = plan(parked='| [A5](problems/a5/README.md) | x | y |\n')
         self.assertEqual(status.unboxed_actions(parked, {'a5': (9, True, 90)}), [])
 

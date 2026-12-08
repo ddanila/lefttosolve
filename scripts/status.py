@@ -402,12 +402,15 @@ def stamp(pattern, entry):
     return dt.datetime.strptime(match.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc) if match else None
 
 
+def time_box_entries(text):
+    """Read active entries in any supported format and skip the example."""
+    return [re.sub(r'^> ?', '', line) for line in section(text, 'In progress').splitlines()
+            if re.match(r'(> ?)?(- )?\*\*.+? — ', line) and '**A…… — ' not in line]
+
+
 def box_actions(text, at):
     """Time-box checks on the 'In progress' section of PLAN.md (GOAL.md, 'While proving')."""
-    # An entry may be written as a list item, a plain line or a quoted line. Only the template (its name is
-    # "A……") is skipped: on 2026-12-07 a quoted entry for MO 242299 escaped every check here for fifteen hours.
-    entries = [re.sub(r'^> ?', '', line) for line in section(text, 'In progress').splitlines()
-               if re.match(r'(> ?)?(- )?\*\*.+? — ', line) and '**A…… — ' not in line]
+    entries = time_box_entries(text)
     actions = []
     if len(entries) > 1:
         actions.append(f'PLAN.md lists {len(entries)} problems in progress. Only one is allowed: move filed ones to '
@@ -623,7 +626,8 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
 
 def unboxed_actions(text, work, hours=3):
     """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
-    known = '\n'.join(line for line in section(text, 'In progress').splitlines() if not line.startswith('>'))
+    known = '\n'.join(entry for entry in time_box_entries(text)
+                      if stamp('Started', entry) and stamp('Box ends', entry))
     waiting = section(text, 'Waiting on the platform')
     known += waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
     filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
