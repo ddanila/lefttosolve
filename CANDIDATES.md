@@ -3048,37 +3048,61 @@ distinct outside points using any one core label is
 preserved, as are the original segment and balance
 conditions measured in the full core.
 
-There is also a version that uses witnesses entirely
-inside a smaller core. Sample exactly s=ceil(K b^(5/6))
-core labels uniformly. Retain every outside point whose
-two chosen witnesses use only sampled labels, and every
-clean line whose four points survive. A point survives
-with probability (s)₄/(b)₄ and a line with probability
-(s)₁₆/(b)₁₆, where (n)ⱼ denotes a falling factorial.
-The expected edge count minus D times the expected point
-count is Ω(b^(4/3)) for sufficiently large K, since
-the leading constants scale as K¹⁶ and K⁴. Some sample
-attains that difference. The same deletion argument
-retains Ω(b^(4/3)) edges of minimum point degree D with
-all chosen witnesses supported on O(b^(5/6)) core labels.
+### Sampling core labels controls both the line and point counts
 
-If the original lines are ε-balanced, sampled balance
-can be enforced simultaneously. For one of their open
-half-planes, expose the s sampled labels in order. Since
-s=o(b), the conditional probability of landing on that
-side at each draw is at least ε/2 for large b, even if
-every previous draw landed there. The side count
-therefore stochastically dominates a binomial variable
-with s trials and parameter ε/2. It is less than εs/4
-with probability exp(−Ω_ε(s)). Union over both sides
-of the O(b⁴) lines. The contribution of samples that
-fail to the expected edge-minus-point difference in
-absolute value is at most O(b⁴) times that exponentially
-small probability. Some balanced sample still attains a
-difference of Ω(b^(4/3)). This preserves segment incidence
-and makes the remaining lines ε/4-balanced in the sampled
-core. The extraction leaves the original o(b⁴) estimate
-open.
+Thin the original dense family so that each chosen secant
+is used by only one outside point. Keep each core label
+independently with probability p, and retain every outside
+point whose four chosen labels survive. A clean line then
+survives with probability p¹⁶. Write X for the number of
+retained points and Y for the number of retained lines.
+Their expectations are Θ(b²p⁴) and Θ(b⁴p¹⁶).
+
+For X, a point has only O(b) other points with an overlapping
+chosen support, since each of its four labels occurs at
+O(b) points. Hence Var(X)=O(b³p⁴), including the diagonal.
+For Y, fix the sixteen labels of one line and count other
+lines that share j of them.
+
+- For 1≤j≤4 there are O(b³) lines, by choosing a shared
+  label, one of its O(b) outside points and a line through
+  that point.
+- For 5≤j≤10 at least two of the other line's witnesses
+  for distinct outside points use one of the sixteen labels
+  each, since each point has only four labels. Choosing
+  that pair of outside points gives O(b²) lines.
+- For 11≤j≤16 at least two of its points each use at least
+  three of the sixteen labels. A triple in one support
+  contains a full witness secant. The secant matching
+  therefore gives only O(1) possible outside points for
+  either role, and only O(1) lines.
+
+A pair sharing j labels contributes covariance at most
+p^(32−j), and disjoint supports contribute zero. After
+dividing by E[Y]², the three overlap ranges contribute at
+most O(b⁻¹p⁻⁴), O(b⁻²p⁻¹⁰) and O(b⁻⁴p⁻¹⁶).
+The variance ratio for X is O(b⁻¹p⁻⁴). All four bounds
+tend to zero uniformly for p≥b^(−1/6). Thus X and Y
+both concentrate around their expectations in this range.
+
+If the initial lines are ε-balanced, a binomial lower
+tail and a union bound over the O(b⁴) lines show that
+each side of every line retains at least εbp/2 labels
+with probability tending to one. The total sampled size
+is at most 2bp with probability tending to one, so each
+retained line is ε/4-balanced in the sampled core.
+
+For p≥K b^(−1/6) with K sufficiently large, peel points
+of degree less than c b²p¹², where c>0 depends only on
+the initial density and is small enough that the
+deletions cost at most half the surviving lines. The
+result has Ω(b⁴p¹⁶) lines, O(b²p⁴) outside points and
+O(bp) core labels supporting every chosen witness.
+At p=K b^(−1/6) this gives both O(b^(4/3)) outside
+points and O(b^(5/6)) core labels in the same family,
+with any prescribed fixed minimum point degree by
+choosing K accordingly. The extraction leaves the
+original o(b⁴) estimate open.
 
 ### Quantitative size of the extracted grids
 

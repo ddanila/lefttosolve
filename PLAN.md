@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether the minimum-degree connector family on O(b^(5/6)) core labels can be made smaller while retaining the proved segment and balance conditions. The point-sampling version retains reuse in all roles with bounded support loads.
+- Offline action: For Erdős 101, test for a geometric obstruction in the sampled core with simultaneous bounds O(b^(5/6)) core labels and O(b^(4/3)) outside points. Every retained point can be required to lie on a prescribed fixed number of balanced connectors.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
