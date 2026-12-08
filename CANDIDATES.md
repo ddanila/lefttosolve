@@ -2408,8 +2408,15 @@ absorb the prime 3. In the first the binary base alone has divisor sum
 8191, and in the second the binary-quinary base has divisor sum 961.
 After absorbing 3 to its full power, the residual multipliers 6581
 and 7483 are at most the enlarged divisor sums plus one.
-The small number of offsets observed here does not give a uniform
-bound beyond the scanned interval.
+The same instrumented scan through one billion reproduced zero missing
+inputs and the 39 singletons. Among inputs needing the extension, the
+largest absolute index used for a second certificate was 839, first
+attained at 655,038,373. Independent factorization verified its first
+two certificates at indices −642 and −839. Their summands are
+`654,007,000 = 2^3 · 5^3 · 17^2 · 31 · 73` and
+`653,277,312 = 2^7 · 3^6 · 7001`. The certificates absorb the
+full powers of 17 and 3, respectively.
+The scanned depths do not give a uniform bound beyond either interval.
 
 This narrows the pointwise problem to
 finding just two heptagonal shifts with
