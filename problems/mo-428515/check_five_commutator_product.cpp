@@ -1,0 +1,170 @@
+// Verify the degree-ten cubic commutator product via four-color relabeling orbits.
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+namespace {
+constexpr int degree = 10;
+constexpr int colors = 4;
+constexpr std::array<int, colors> multiplicities{3, 3, 2, 2};
+using Word = std::array<int, degree>;
+using Row = std::vector<std::uint64_t>;
+
+int encode(const Word& word) {
+    int code = 0;
+    for (int color : word) {
+        code = colors * code + color;
+    }
+    return code;
+}
+
+bool is_dihedral_representative(const Word& labels, int start, int width) {
+    for (int direction : {1, -1}) {
+        for (int offset = 0; offset < width; ++offset) {
+            for (int i = 0; i < width; ++i) {
+                int other = labels[start + (offset + direction * i + width) % width];
+                if (other < labels[start + i]) {
+                    return false;
+                }
+                if (other > labels[start + i]) {
+                    break;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+std::vector<Word> polarization_orders(int width) {
+    std::vector<Word> orders;
+    Word order;
+    std::iota(order.begin(), order.end(), 0);
+    do {
+        int descents = 0;
+        for (int i = 1; i < width; ++i) {
+            descents += order[i - 1] > order[i];
+        }
+        // Parity of the number of cuts into three increasing subsequences.
+        if (descents == 2 || (descents == 1 && (width - 2) % 2) ||
+            (descents == 0 && ((width - 1) * (width - 2) / 2) % 2)) {
+            orders.push_back(order);
+        }
+    } while (std::next_permutation(order.begin(), order.begin() + width));
+    return orders;
+}
+}  // namespace
+
+int main() {
+    Word labels{0, 0, 0, 1, 1, 1, 2, 2, 3, 3};
+    Word highest_code;
+    highest_code.fill(colors - 1);
+    std::vector<Word> words;
+    std::vector<int> columns(encode(highest_code) + 1, -1);
+    do {
+        columns[encode(labels)] = words.size();
+        words.push_back(labels);
+    } while (std::next_permutation(labels.begin(), labels.end()));
+
+    int blocks = (words.size() + 63) / 64;
+    std::vector<Row> pivots(words.size());
+    unsigned rank = 0;
+    auto reduce = [&](Row& row, bool insert) {
+        for (int block = blocks - 1; block >= 0; --block) {
+            while (row[block]) {
+                int index = 64 * block + 63 - std::countl_zero(row[block]);
+                auto& pivot = pivots[index];
+                if (pivot.empty()) {
+                    if (insert) {
+                        pivot.assign(row.begin(), row.begin() + block + 1);
+                        ++rank;
+                    }
+                    return true;
+                }
+                for (int j = 0; j <= block; ++j) {
+                    row[j] ^= pivot[j];
+                }
+            }
+        }
+        return false;
+    };
+    auto toggle = [&](Row& row, const Word& term) {
+        int column = columns[encode(term)];
+        row[column / 64] ^= 1ull << (column % 64);
+    };
+
+    for (int width = 3; width <= degree; ++width) {
+        const auto orders = polarization_orders(width);
+        for (const auto& word : words) {
+            for (int start = 0; start + width <= degree; ++start) {
+                if (!is_dihedral_representative(word, start, width)) {
+                    continue;
+                }
+                Row row(blocks);
+                Word term = word;
+                for (const auto& order : orders) {
+                    for (int i = 0; i < width; ++i) {
+                        term[start + i] = word[start + order[i]];
+                    }
+                    toggle(row, term);
+                }
+                reduce(row, true);
+            }
+        }
+        std::cout << "Through arity " << width << ": dimension " << words.size() - rank << std::endl;
+    }
+
+    std::vector<std::array<int, 2>> pair_types;
+    for (int a = 0; a < colors; ++a) {
+        for (int b = a + 1; b < colors; ++b) {
+            pair_types.push_back({a, b});
+        }
+    }
+    constexpr int factors = degree / 2;
+    int order_count = 1;
+    for (int i = 0; i < factors; ++i) {
+        order_count *= pair_types.size();
+    }
+    int matched = 0;
+    int survivors = 0;
+    for (int code = 0; code < order_count; ++code) {
+        int remaining = code;
+        std::array<int, colors> counts{};
+        std::array<std::array<int, 2>, factors> pairs;
+        for (auto& pair : pairs) {
+            pair = pair_types[remaining % pair_types.size()];
+            remaining /= pair_types.size();
+            ++counts[pair[0]];
+            ++counts[pair[1]];
+        }
+        if (counts != multiplicities) {
+            continue;
+        }
+        ++matched;
+        Row target(blocks);
+        for (int mask = 0; mask < (1 << factors); ++mask) {
+            Word term;
+            for (int i = 0; i < factors; ++i) {
+                int swap = (mask >> i) & 1;
+                term[2 * i] = pairs[i][swap];
+                term[2 * i + 1] = pairs[i][1 - swap];
+            }
+            toggle(target, term);
+        }
+        if (reduce(target, false)) {
+            if (survivors == 0) {
+                std::cout << "First surviving pairs:";
+                for (auto pair : pairs) {
+                    std::cout << ' ' << pair[0] << pair[1];
+                }
+                std::cout << '\n';
+            }
+            ++survivors;
+        }
+    }
+    std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
+    return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
+}

@@ -26534,3 +26534,46 @@ from the four-generator derived witness.
 c++ -O3 -march=native -std=c++20 problems/mo-428515/check_multilinear_cubic.cpp -o /tmp/check-multilinear-cubic
 scripts/capped.sh /tmp/check-multilinear-cubic
 ```
+
+### Five disjoint commutator displacements survive in degree ten
+
+A linear quotient by relabeling orbits detects this product
+without allocating the \(10!\)-column relation matrix.
+Assign four colors to the ten distinct labels, with
+multiplicities \(3,3,2,2\), and send each permutation
+word to its color sequence. Relabeling preserves the
+full multilinear relation space. Its image is therefore
+spanned by the contextual polarizations on the
+\(10!/(3!3!2!2!)=25,200\) color words. Each row is
+computed from the same permutation coefficients as before.
+Different permutations can now map to the same color
+word, and their coefficients add modulo two. The
+rotation and reversal reduction continues to apply
+arity by arity after the linear projection.
+
+The [degree-ten checker](check_five_commutator_product.cpp)
+gets dimensions \(12066,326,64,64,64,64,64,61\) after
+arities three through ten. For labels assigned to
+successive commutator pairs with colors
+\((2,3),(1,3),(0,2),(0,1),(0,1)\), the expansion is
+the sum of the 32 color words formed by independently
+orienting each pair. The checker reduces this sum to
+a nonzero class. Of the 310 admissible ordered lists
+of distinct-color pairs with the specified
+multiplicities, 300 give a nonzero class.
+
+Since the projected product survives, the product
+on ten distinct labels also survives in the exact
+squarefree norm quotient. Left multiplication
+there gives a finite cubic action in which the
+product of the five corresponding group commutator
+displacements is nonzero. The color quotient is
+used only as a linear detector. It need not carry
+the original algebra multiplication. In particular
+this excludes a fifth-power-zero bound on the
+commutator-displacement ideal.
+
+```sh
+c++ -O3 -march=native -std=c++20 problems/mo-428515/check_five_commutator_product.cpp -o /tmp/check-five-commutator-product
+scripts/capped.sh /tmp/check-five-commutator-product
+```
