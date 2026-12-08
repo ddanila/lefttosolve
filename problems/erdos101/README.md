@@ -578,6 +578,41 @@ connector thus contains at least $d-1$ moving core labels.
 For $d=\Omega(b)$ only a bounded number of disjoint blocks can
 contribute independent rows by this criterion.
 
+### Packing bound for arbitrary projective motions on disjoint blocks
+
+The packing obstruction applies to every block moved by a single
+projective transformation fixing its boundary pointwise. For a real
+invertible nonscalar matrix in three homogeneous coordinates, its
+projective fixed points are the projectivizations of its real
+eigenspaces. The fixed set is therefore contained in a line and
+one point, or consists of at most three points. Through a moving
+point there is at most one line containing two fixed points in
+the first case. In the second case there is also at most one:
+two distinct pairs of a three-point set share a fixed point, so
+if their lines are distinct they intersect at that fixed point.
+
+Apply the same secant count with these fixed points in place of
+$B\cup\{C\}$. A block moving a rich outside point contains at least
+$d-1$ moving core labels. As above, a block moving a core point
+either moves a rich companion or contains at least $d-1$ moving
+core companions of that point. Consequently a disjoint family of
+such blocks that changes rich connector ratios has size at most
+$\lfloor b/(d-1)\rfloor$. This holds for infinitesimal projective
+motions as well. If a direction is represented by a nonscalar
+matrix $M$, a projective label has zero velocity exactly when its
+lift is an eigenvector of $M$.
+
+For a fixed moving support, even the span of all admissible
+projective directions contributes at most two to the fixed-chart
+ratio rank on wholly internal connectors. Indeed a direction $M$
+acts on their ratios through $hM$ modulo $h$, where $h$ is the
+chart form. If a connector has both moving and fixed labels, the
+same calculation applies because its boundary labels are
+pointwise fixed. Thus disjoint blocks of this type account for at
+most $2\lfloor b/(d-1)\rfloor$ rows of ratio rank by this procedure.
+The count leaves open motions with overlapping supports and
+motions that are not projective on their support.
+
 ### Two concentric spheres give many connectors at one ratio
 
 For arbitrarily large $N$, a planar $N$-point set with no five
