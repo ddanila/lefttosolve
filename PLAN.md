@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, test pointwise coverage using individual good roots from several bases. The power saving now applies to any fixed representation threshold, but the all-roots-good test always flags large heptagonal values.
+- Offline action: For A336431, extend the shifted-index coverage beyond heptagonal values. Every sufficiently large generalized heptagonal value now has logarithmically many representations despite failing the all-roots-good sieve.
 - Offline inputs: `CANDIDATES.md`

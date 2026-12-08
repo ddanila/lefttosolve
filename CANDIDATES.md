@@ -355,6 +355,45 @@ root or a combination of bases may give enough
 actual representations. Pointwise coverage needs
 to use more than the all-roots-good condition.
 
+### Large heptagonal values themselves have many representations
+
+For a nonzero integer k write K=|k| and let s be
+its sign. Instead of taking a base in the band
+I_B, choose B=2^a5^b in [17K/20,9K/10] and set
+ℓ=k−2sB. The difference identity now gives
+
+    h(k)−h(ℓ) = B(10(K−B)−3s).
+
+The multiplier is positive for large K. Its upper
+bound is (30/17)B+3, which is less than 2B−1 for
+large B. By choosing a,b sufficiently large, the
+divisor sum of B exceeds 2B−1, and its multiples
+up to that factor are practical. Thus every such
+base gives a representation of n=h(k) with a
+positive practical summand. Distinct B give distinct
+indices ℓ. Exact arithmetic checked this formula
+and multiplier range for 1,912 eligible pairs with
+|k|≤4000.
+
+The logarithms of eligible bases lie in an interval
+of fixed positive width about log K. The irrational
+rotation argument used in the sieve gives Ω(log K)
+choices, by taking b above a fixed threshold and
+up to (log₅ K)/2, with a chosen to place B in the
+window. The exponent a grows uniformly. Consequently
+every sufficiently large generalized heptagonal
+value has Ω(log n) distinct representations.
+This handles pointwise the specific sparse family
+that always fails the all-roots-good sieve test.
+
+The choice of a shorter shift is inspired by the
+power-of-two approach for triangular numbers.
+The general polygonal result of Somu and Tran
+allows two polygonal summands and does not give
+the required single heptagonal summand for arbitrary
+integers.
+[Somu–Tran, On Sums of Practical Numbers and Polygonal Numbers](https://arxiv.org/abs/2403.13533)
+
 ### A336431 eventual coverage of explicit residue classes
 
 Fix an odd prime $p\ne5$. Every sufficiently large $n$ such that $40n+9$ is a square modulo $p$ has at least two representations. If the square is nonzero, it has at least four. In particular every sufficiently large integer congruent to 0 modulo 3 has two, and every sufficiently large integer congruent to 1 modulo 3 has four.
