@@ -435,6 +435,16 @@ class SubmissionRecovery(unittest.TestCase):
                          ['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'])
 
 
+    def test_standalone_reference_fetch_pins_shallow_upstream_main(self):
+        watcher = self.creating([(0, 'a' * 40), (1, ''), (0, '')])
+        watcher.upstream_reference = True
+        self.assertTrue(watcher.fetch(check_only=True))
+        watcher.run.assert_called_with(
+            ['git', 'fetch', '--no-tags', '--filter=blob:none', '--depth=1', '--refmap=',
+             'upstream', '+refs/heads/main:refs/remotes/upstream/main'],
+            required=False, timeout=60,
+        )
+
     def test_post_check_refresh_retries_network_failures(self):
         watcher = self.creating([])
         watcher.fetch = Mock(side_effect=[False, subprocess.TimeoutExpired('git fetch', 30), True])
