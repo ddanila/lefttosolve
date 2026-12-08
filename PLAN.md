@@ -116,6 +116,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+> **MO 260700 — formalize the counterexample to one-way admissibility.** Started: 2026-12-08 22:53 UTC. Box ends: 2026-12-09 01:53 UTC. Half-time answer: yes, Lean checks the fully faithful inclusion of graded vector spaces into the triangulated homotopy category. Next construct the splitting homotopy for an arbitrary complex. [Lean file](problems/mo-260700/GradedComplexes.lean). Exact statement blob `8ba1a539bf508ba704da9a6d57531875d4ed6506`.
+
 
 
 - Offline action: For Erdős 101, bound the residual ratio Jacobian after eliminating the two affine-chart parameters. Seek rank from incidence-preserving motions in the determining sample. The collinear-boundary block construction supplies only a bounded number of independent rows in the dense regime.
