@@ -148,7 +148,18 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
         return None, f'{pending} ({problem}; {cooldown})'
     found, lookup_problem = api(lookup, attempts=1, timeout=30)
     if isinstance(found, list) and found:
-        return found[0]['number'], 'reconciled after an uncertain create'
+        matches = []
+        for pr in found:
+            source = pr.get('head') or {}
+            target = pr.get('base') or {}
+            if (source.get('sha') == head and source.get('ref') == branch
+                    and (source.get('repo') or {}).get('full_name', '').casefold() == fork.casefold()
+                    and target.get('ref') == 'main'
+                    and (target.get('repo') or {}).get('full_name', '').casefold() == UPSTREAM.casefold()):
+                matches.append(pr)
+        if len(matches) == 1:
+            return matches[0]['number'], 'reconciled after an uncertain create'
+        lookup_problem = 'lookup did not identify one PR with the expected fork, branch, commit and target'
     detail = lookup_problem or ('no matching PR yet' if isinstance(found, list) else 'unexpected response')
     return None, f'{pending} ({problem}; {detail})'
 

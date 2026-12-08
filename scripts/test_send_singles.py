@@ -209,7 +209,10 @@ class Filing(unittest.TestCase):
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
         responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (seen, ''),
                      ([], ''), (None, 'HTTP 502'),
-                     ([{'number': 42, 'state': 'closed'}], '')]
+                     ([{'number': 42, 'state': 'closed',
+                        'head': {'sha': 'head', 'ref': 'oma/mo-1-single',
+                                 'repo': {'full_name': 'owner/fork'}},
+                        'base': {'ref': 'main', 'repo': {'full_name': send_singles.UPSTREAM}}}], '')]
         with (patch.object(send_singles, 'api', side_effect=responses) as api,
               patch.object(send_singles.time, 'sleep') as sleep,
               patch.object(send_singles, 'queue_cooldown', return_value=None)):
@@ -225,6 +228,8 @@ class Filing(unittest.TestCase):
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
         for lookup, cooldown, detail in ((None, None, 'HTTP 502'),
                                          ([], None, 'no matching PR yet'),
+                                         ([{'number': 42, 'head': {'sha': 'another-head'}}], None,
+                                          'lookup did not identify one PR'),
                                          (None, 'deferred until 13:00 UTC', '13:00 UTC')):
             responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (seen, ''),
                          ([], ''), (None, 'HTTP 502')]
