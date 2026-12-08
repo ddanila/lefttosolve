@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, use the dual conic multiplicity bound and the shared-label pair count to bound incidence with admissible charts. Shared-label pairs account for only an O(1/b) fraction of all pairs. Test whether the split pencil constraints can concentrate more strongly than the nonsingular conics.
+- Offline action: For Erdős 101, quantify nonsplit pairs in a nonconcurrent equal-ratio group using the rank-one difference criterion. An all-split group is concurrent or has at most sixteen connectors. A bound for groups with a few nonsplit pairs would help distinguish large pencil contributions from the nonsingular conic constraints.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

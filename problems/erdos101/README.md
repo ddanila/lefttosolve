@@ -74,3 +74,40 @@ only $O(Mb^3)$ of the $\binom{M}{2}$ unordered pairs can share a label,
 where $M$ counts connectors. For $M=\Omega(b^4)$ this is only an
 $O(1/b)$ fraction of all pair constraints. The count still allows
 many of these constraints to pass through a single chart.
+
+### A ratio group with only split pairs
+
+Fix an admissible chart and a group of connectors with the same
+ratio in that chart. Reparametrize their common projective parameter
+so that the chart's infinity parameter goes to infinity and two
+labeled roles go to zero and one. Each connector can then be written
+in chart coordinates as $a_i+t b_i$. The two labeled points are
+$a_i$ and $a_i+b_i$, and its point at infinity is $[b_i:0]$.
+
+Write $D_i=[a_i\ b_i]$, with the vectors as columns. A pair is split
+exactly when $\det(D_i-D_j)=0$. A kernel vector $(1,t)$ gives a common
+point with the same finite parameter, and a kernel vector $(0,1)$
+gives parallel connectors, which meet at the common infinity
+parameter. Distinct connectors have distinct matrices.
+
+Suppose every pair is split. Fix $D_0$ and consider the nonzero
+rank-one matrices $D_i-D_0$. Write such a matrix as $u v^{\mathsf T}$.
+The difference of two of them has rank at most one precisely when
+their image lines agree or their kernel lines agree. Indeed, when
+both the column factors and the row factors are independent, their
+difference factors as a product of two invertible matrices and a
+diagonal sign matrix. If two image lines differ, the two matrices
+must have the same kernel line. Every third matrix must have that
+kernel too, since its image cannot agree with both image lines.
+Otherwise all images are in one line.
+
+In the common-kernel case, a finite parameter gives one point at
+which the entire group concurs. The kernel at infinity gives a
+parallel family. In the common-image case, the two labeled roles
+each lie on an affine line in the common image direction. The
+no-five condition gives at most four points for each role, and
+the two distinct labeled points determine their connector.
+There are therefore at most sixteen connectors in this case.
+In particular, an equal-ratio group of size greater than sixteen
+that is not projectively concurrent contains a nonsingular conic
+constraint through its chart.
