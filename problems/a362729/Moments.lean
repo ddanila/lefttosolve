@@ -142,7 +142,92 @@ theorem summandPoly_coeff_two {p k : ℕ} [Fact p.Prime] (hlt : k + 1 < p) :
         harmonic p (k + 1) / z
       rw [hstep]
       field_simp [show w ≠ 0 from nz, show z ≠ 0 from nz']
-      <;> ring
+      ring
+
+private theorem coeff_reflect {p : ℕ} [Fact p.Prime] (P : (ZMod p)[X]) (n : ℕ) :
+    (P.comp (-X)).coeff n = (-1 : ZMod p) ^ n * P.coeff n := by
+  classical
+  have term (k : ℕ) (c : ZMod p) :
+      (C c * (-X : (ZMod p)[X]) ^ k).coeff n =
+        c * (-1 : ZMod p) ^ k * (if n = k then 1 else 0) := by
+    rw [show (-X : (ZMod p)[X]) = C (-1 : ZMod p) * X by simp,
+      mul_pow, ← map_pow, ← mul_assoc, ← C_mul, coeff_C_mul, coeff_X_pow]
+  by_cases hn : n ∈ P.support
+  · rw [comp_eq_sum_left, Polynomial.sum, finsetSum_coeff]
+    rw [Finset.sum_eq_single_of_mem n hn]
+    · rw [term]
+      simp [mul_comm]
+    · intro k _ hkn
+      simp [term, Ne.symm hkn]
+  · have zero : P.coeff n = 0 := notMem_support_iff.mp hn
+    rw [comp_eq_sum_left, Polynomial.sum, finsetSum_coeff, zero, mul_zero]
+    apply Finset.sum_eq_zero
+    intro k hk
+    have hkn : n ≠ k := fun he => hn (he.symm ▸ hk)
+    simp [term, hkn]
+
+private theorem harmonicPair {p n : ℕ} [Fact p.Prime] (hn : n + 1 < p) :
+    (∑ i ∈ Finset.range n, ((↑(i + 1) : ZMod p)⁻¹ * (↑(n - i) : ZMod p)⁻¹)) =
+      2 * harmonic p n / (↑(n + 1) : ZMod p) := by
+  have inv_ne (i : ℕ) (lo : 0 < i) (hi : i < p) : (i : ZMod p) ≠ 0 := by
+    intro z
+    have v := congrArg ZMod.val z
+    rw [ZMod.val_cast_of_lt hi, ZMod.val_zero] at v
+    omega
+  have reflect :
+      (∑ i ∈ Finset.range n, (↑(n - i) : ZMod p)⁻¹) = harmonic p n := by
+    unfold harmonic
+    rw [← Finset.sum_range_reflect (fun i => (↑(i + 1) : ZMod p)⁻¹) n]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have il := Finset.mem_range.mp hi
+    rw [show n - 1 - i + 1 = n - i by omega]
+  calc
+    _ = ∑ i ∈ Finset.range n,
+        (((↑(i + 1) : ZMod p)⁻¹ + (↑(n - i) : ZMod p)⁻¹) / (↑(n + 1) : ZMod p)) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      have il := Finset.mem_range.mp hi
+      have sumCast : (↑(i + 1) : ZMod p) + (↑(n - i) : ZMod p) = (↑(n + 1) : ZMod p) := by
+        rw [← Nat.cast_add, show i + 1 + (n - i) = n + 1 by omega]
+      apply (eq_div_iff (inv_ne (n+1) (by omega) hn)).mpr
+      rw [← sumCast, mul_add]
+      have hleft := inv_ne (i+1) (by omega) (by omega)
+      have hright := inv_ne (n-i) (by omega) (by omega)
+      rw [mul_right_comm, inv_mul_cancel₀ hleft, one_mul, mul_assoc,
+        inv_mul_cancel₀ hright, mul_one, add_comm]
+
+    _ = _ := by
+      rw [← Finset.sum_div, Finset.sum_add_distrib, reflect]
+      change (harmonic p n + harmonic p n) / (↑(n + 1) : ZMod p) = _
+      rw [two_mul]
+
+theorem shell_coeff_two_zero {p n : ℕ} [Fact p.Prime] (hn : n + 1 < p) :
+    (∑ k ∈ Finset.range (n + 2),
+      summandPoly p k * (summandPoly p (n + 1 - k)).comp (-X)).coeff 2 = 0 := by
+  rw [finsetSum_coeff, Finset.sum_range_succ, Finset.sum_range_succ']
+  simp only [Nat.sub_zero, Nat.sub_self, summandPoly_zero, one_mul, one_comp, mul_one,
+    coeff_reflect, summandPoly_coeff_two hn]
+  norm_num
+  have middle :
+      (∑ i ∈ Finset.range n,
+        (summandPoly p (i + 1) * (summandPoly p (n + 1 - (i + 1))).comp (-X)).coeff 2) =
+      -(2 * harmonic p n / (↑(n + 1) : ZMod p)) := by
+    rw [← harmonicPair hn, ← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have il := Finset.mem_range.mp hi
+    rw [show n + 1 - (i + 1) = n - i by omega, coeff_mul,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.sub_zero]
+    norm_num
+    simp [coeff_reflect, summandPoly_coeff_zero (p := p) (show i + 1 ≠ 0 by omega),
+      summandPoly_coeff_zero (p := p) (show n - i ≠ 0 by omega),
+      summandPoly_coeff_one (p := p) (show i + 1 ≠ 0 by omega) (show i + 1 < p by omega),
+      summandPoly_coeff_one (p := p) (show n - i ≠ 0 by omega) (show n - i < p by omega)]
+  rw [middle]
+  push_cast
+  ring
 
 private theorem summandPoly_eval {p : ℕ} [Fact p.Prime] (s k : ℕ)
     (hs : 1 ≤ s) (hk : k < p) :
@@ -153,10 +238,38 @@ private theorem summandPoly_eval {p : ℕ} [Fact p.Prime] (s k : ℕ)
   rw [← Nat.cast_one, ← Nat.cast_sub hs, ← Nat.cast_add]
   simp only [choosePoly_eval _ k hk]
 
+private noncomputable def triangle (p N : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
+  ∑ k ∈ Finset.range N, ∑ l ∈ Finset.range (N - k),
+    summandPoly p k * (summandPoly p l).comp (-X)
+
 /-- The triangular polynomial whose evaluations give the H2 convolution. -/
 noncomputable def convolutionPoly (p : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
-  ∑ k ∈ Finset.range (p - 1), ∑ l ∈ Finset.range (p - 1 - k),
-    summandPoly p k * (summandPoly p l).comp (-X)
+  triangle p (p - 1)
+
+private theorem triangle_succ (p N : ℕ) [Fact p.Prime] :
+    triangle p (N + 1) = triangle p N +
+      ∑ k ∈ Finset.range (N + 1), summandPoly p k * (summandPoly p (N - k)).comp (-X) := by
+  unfold triangle
+  rw [Finset.sum_range_succ, Finset.sum_range_succ]
+  simp only [Nat.add_sub_cancel_left, Nat.sub_self, Finset.sum_range_one]
+  rw [← add_assoc, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k hk
+  have ik := Finset.mem_range.mp hk
+  rw [show N + 1 - k = (N - k) + 1 by omega, Finset.sum_range_succ]
+
+theorem convolutionPoly_coeff_two_zero {p : ℕ} [Fact p.Prime] :
+    (convolutionPoly p).coeff 2 = 0 := by
+  have aux (N : ℕ) (hN : N ≤ p - 1) : (triangle p N).coeff 2 = 0 := by
+    induction N with
+    | zero => simp [triangle]
+    | succ N ih =>
+        rw [triangle_succ, coeff_add, ih (by omega), zero_add]
+        cases N with
+        | zero => simp [summandPoly_zero, coeff_one]
+        | succ n => exact shell_coeff_two_zero (by omega)
+  exact aux (p - 1) le_rfl
 
 def binomialSequence (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), n.choose k * (n + 1).choose k * (n + k + 1).choose k
@@ -169,7 +282,7 @@ theorem convolutionPoly_eval {p : ℕ} [Fact p.Prime] {s : ℕ}
   have subt : 1 ≤ p - s := by omega
   have negCast : -(s : ZMod p) = (↑(p - s) : ZMod p) := by
     rw [Nat.cast_sub (by omega : s ≤ p), ZMod.natCast_self, zero_sub]
-  simp only [convolutionPoly, eval_finsetSum, eval_mul, eval_comp, eval_neg, eval_X]
+  simp only [convolutionPoly, triangle, eval_finsetSum, eval_mul, eval_comp, eval_neg, eval_X]
   rw [negCast]
   have subk : Finset.range s ⊆ Finset.range (p - 1) := Finset.range_subset_range.mpr (by omega)
   rw [← Finset.sum_subset subk]
@@ -325,13 +438,12 @@ theorem convolution_eq_zero_iff {p : ℕ} [Fact p.Prime] (hp : 7 ≤ p)
 
 /-- The remaining coefficient criterion for the concrete binomial sequence. -/
 theorem binomial_convolution_eq_zero_iff {p : ℕ} [Fact p.Prime] (hp : 7 ≤ p)
-    (degree : (convolutionPoly p).natDegree ≤ 2 * p - 2)
-    (quadratic : (convolutionPoly p).coeff 2 = 0) :
+    (degree : (convolutionPoly p).natDegree ≤ 2 * p - 2) :
     (∑ s ∈ Finset.Ico 1 p,
       (↑(binomialSequence (s - 1) * binomialSequence (p - s - 1)) : ZMod p) *
         ((s : ZMod p) ^ 2)⁻¹) = 0 ↔
       (convolutionPoly p).coeff (p + 1) = 0 :=
-  convolution_eq_zero_iff hp binomialSequence (convolutionPoly p) degree quadratic
+  convolution_eq_zero_iff hp binomialSequence (convolutionPoly p) degree convolutionPoly_coeff_two_zero
     (fun _ hs => convolutionPoly_eval hs)
 
 end A362729Audit
