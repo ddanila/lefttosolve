@@ -26589,3 +26589,16 @@ permutation into three increasing blocks, so keeping
 orders with odd multiplicity gives the same rows
 as the descent formula. This uses \(3^k\) assignments
 in place of scanning \(k!\) permutations.
+
+The checker accepts other color multiplicities through
+`CUBIC_COLOR_MULTIPLICITIES`. For example, compile with
+`-DCUBIC_COLOR_MULTIPLICITIES=5,5,1,1` to test 33,264
+color words in degree twelve. That projection ends
+at dimension 29, and all 66 admissible ordered lists
+of six distinct-color pairs reduce to zero there.
+A zero in a color projection does not prove a zero
+in the exact multilinear quotient. The checker stores
+only the occupied interval of each packed pivot row,
+so reducing a row skips all blocks below and above
+that interval. The degree-ten check still reproduces
+dimension 61 and 300 surviving orders.

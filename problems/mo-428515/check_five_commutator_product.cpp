@@ -1,15 +1,21 @@
-// Verify the degree-ten cubic commutator product via four-color relabeling orbits.
+// Detect cubic commutator products via four-color relabeling orbits.
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
 #include <iostream>
+#include <numeric>
 #include <vector>
 
 namespace {
-constexpr int degree = 10;
 constexpr int colors = 4;
-constexpr std::array<int, colors> multiplicities{3, 3, 2, 2};
+#ifndef CUBIC_COLOR_MULTIPLICITIES
+#define CUBIC_COLOR_MULTIPLICITIES 3, 3, 2, 2
+#endif
+constexpr std::array<int, colors> multiplicities{CUBIC_COLOR_MULTIPLICITIES};
+constexpr int degree = std::accumulate(multiplicities.begin(), multiplicities.end(), 0);
+static_assert(degree >= 4 && degree % 2 == 0 && degree <= 15);
+static_assert(std::ranges::all_of(multiplicities, [](int n) { return n > 0; }));
 using Word = std::array<int, degree>;
 using Row = std::vector<std::uint64_t>;
 
@@ -83,7 +89,11 @@ std::vector<Word> polarization_orders(int width) {
 }  // namespace
 
 int main() {
-    Word labels{0, 0, 0, 1, 1, 1, 2, 2, 3, 3};
+    Word labels{};
+    auto first = labels.begin();
+    for (int color = 0; color < colors; ++color) {
+        first = std::fill_n(first, multiplicities[color], color);
+    }
     Word highest_code;
     highest_code.fill(colors - 1);
     std::vector<Word> words;
@@ -94,22 +104,29 @@ int main() {
     } while (std::next_permutation(labels.begin(), labels.end()));
 
     int blocks = (words.size() + 63) / 64;
-    std::vector<Row> pivots(words.size());
+    struct Pivot {
+        int first_block = 0;
+        Row words;
+    };
+    std::vector<Pivot> pivots(words.size());
     unsigned rank = 0;
     auto reduce = [&](Row& row, bool insert) {
         for (int block = blocks - 1; block >= 0; --block) {
             while (row[block]) {
                 int index = 64 * block + 63 - std::countl_zero(row[block]);
                 auto& pivot = pivots[index];
-                if (pivot.empty()) {
+                if (pivot.words.empty()) {
                     if (insert) {
-                        pivot.assign(row.begin(), row.begin() + block + 1);
+                        auto nonzero = std::find_if(row.begin(), row.begin() + block + 1,
+                                                    [](std::uint64_t value) { return value != 0; });
+                        pivot.first_block = nonzero - row.begin();
+                        pivot.words.assign(nonzero, row.begin() + block + 1);
                         ++rank;
                     }
                     return true;
                 }
-                for (int j = 0; j <= block; ++j) {
-                    row[j] ^= pivot[j];
+                for (int j = pivot.first_block; j <= block; ++j) {
+                    row[j] ^= pivot.words[j - pivot.first_block];
                 }
             }
         }
@@ -190,5 +207,8 @@ int main() {
         }
     }
     std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
-    return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
+    if constexpr (multiplicities == std::array{3, 3, 2, 2}) {
+        return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
+    }
+    return 0;
 }
