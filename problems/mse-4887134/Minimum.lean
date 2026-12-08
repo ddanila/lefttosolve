@@ -954,23 +954,93 @@ theorem split_factor_exclusive {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMo
       norm_num at minus
       exact three minus
 
-theorem split_order_relation {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u) :
-    orderOf ((3 : ZMod p)^u) ∣ orderOf ((2 : ZMod p)^u) := by
+private theorem split_power_relation {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u) :
+    (3 : ZMod p)^u * ((2 : ZMod p)^u)^k = 1 := by
   let x := (2 : ZMod p)^u
   let y := (3 : ZMod p)^u
-  have product : y * x^k = 1 := by
-    calc
-      y * x^k = ((3 : ZMod p) * 2^k)^u := by
-        dsimp [x, y]
-        rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k u]
-      _ = 1 := by rw [power_relation hN, even.neg_one_pow]
-  apply orderOf_dvd_iff_pow_eq_one.mpr
-  change y^(orderOf x) = 1
+  show y * x^k = 1
   calc
-    y^(orderOf x) = y^(orderOf x) * (x^(orderOf x))^k := by
-      rw [pow_orderOf_eq_one, one_pow, mul_one]
-    _ = (y * x^k)^(orderOf x) := by rw [mul_pow, ← pow_mul x, ← pow_mul x, mul_comm k (orderOf x)]
-    _ = 1 := by rw [product, one_pow]
+    y * x^k = ((3 : ZMod p) * 2^k)^u := by
+      dsimp [x, y]
+      rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k u]
+    _ = 1 := by rw [power_relation hN, even.neg_one_pow]
+
+private theorem order_eq_of_mul_eq_one {p : ℕ} {x y : ZMod p} (hxy : x*y = 1) :
+    orderOf x = orderOf y := by
+  have pow_iff (n : ℕ) : x^n = 1 ↔ y^n = 1 := by
+    have product : x^n*y^n = 1 := by rw [← mul_pow, hxy, one_pow]
+    constructor
+    · intro hx
+      simpa [hx] using product
+    · intro hy
+      simpa [hy] using product
+  apply Nat.dvd_antisymm
+  · exact orderOf_dvd_iff_pow_eq_one.mpr ((pow_iff _).mpr (pow_orderOf_eq_one y))
+  · exact orderOf_dvd_iff_pow_eq_one.mpr ((pow_iff _).mp (pow_orderOf_eq_one x))
+
+/-- The order on the base-3 side determines the residue of the exponent on each split pair. -/
+theorem split_order_exact {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u) (hk : k ≠ 0) :
+    orderOf ((3 : ZMod p)^u) =
+      orderOf ((2 : ZMod p)^u) / Nat.gcd (orderOf ((2 : ZMod p)^u)) k := by
+  rw [order_eq_of_mul_eq_one (split_power_relation hN even), orderOf_pow' _ hk]
+
+theorem split_order_relation {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u) :
+    orderOf ((3 : ZMod p)^u) ∣ orderOf ((2 : ZMod p)^u) :=
+  (order_eq_of_mul_eq_one (split_power_relation hN even)).symm ▸ orderOf_pow_dvd _
+
+/-- For an order-six row, the base-3 residue is the inverse power indexed by k modulo six. -/
+theorem split_sixth_inverse {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u)
+    (six : orderOf ((2 : ZMod p)^u) = 6) :
+    (3 : ZMod p)^u = ((2 : ZMod p)^u)^(6-k%6) := by
+  let x := (2 : ZMod p)^u
+  let y := (3 : ZMod p)^u
+  have order : orderOf x = 6 := six
+  have h := split_power_relation hN even
+  change y*x^k = 1 at h
+  have reduced : y*x^(k%6) = 1 := by
+    rw [← order, pow_mod_orderOf]
+    exact h
+  have power : x^6 = 1 := by rw [← order, pow_orderOf_eq_one]
+  change y = x^(6-k%6)
+  have rem : k%6 ≤ 6 := by omega
+  calc
+    y = y*x^6 := by rw [power, mul_one]
+    _ = (y*x^(k%6))*x^(6-k%6) := by
+      rw [mul_assoc, ← pow_add, Nat.add_sub_of_le rem]
+    _ = x^(6-k%6) := by rw [reduced, one_mul]
+
+/-- Each quadratic split has a distinct linear term for each possible exponent residue. -/
+theorem split_sixth_linear_terms {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u)
+    (six : orderOf ((2 : ZMod p)^u) = 6)
+    (letx : ((2 : ZMod p)^u)^2 - (2 : ZMod p)^u + 1 = 0) :
+    let x := (2 : ZMod p)^u
+    let y := (3 : ZMod p)^u
+    (k%6 = 1 → y+x-1 = 0) ∧ (k%6 = 2 → y+x = 0) ∧
+    (k%6 = 4 → y-x+1 = 0) ∧ (k%6 = 5 → y-x = 0) := by
+  let x := (2 : ZMod p)^u
+  let y := (3 : ZMod p)^u
+  change x^2-x+1 = 0 at letx
+  have inv : y = x^(6-k%6) := split_sixth_inverse hN even six
+  have cube : x^3 = -1 := by linear_combination (x+1)*letx
+  have fourth : x^4 = -x := by rw [show 4 = 3+1 by decide, pow_succ, cube, neg_one_mul]
+  have fifth : x^5 = 1-x := by
+    rw [show 5 = 4+1 by decide, pow_succ, fourth]
+    linear_combination -letx
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hm
+    change y+x-1 = 0
+    rw [inv, hm, show 6-1 = 5 by decide, fifth]
+    ring
+  · intro hm
+    change y+x = 0
+    rw [inv, hm, show 6-2 = 4 by decide, fourth, neg_add_cancel]
+  · intro hm
+    change y-x+1 = 0
+    rw [inv, hm, show 6-4 = 2 by decide]
+    exact letx
+  · intro hm
+    change y-x = 0
+    rw [inv, hm, show 6-5 = 1 by decide, pow_one, sub_self]
 
 theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p) :
     (x - 1 = 0 → orderOf x = 1) ∧ (x^2+x+1 = 0 → orderOf x = 3) ∧
@@ -1024,6 +1094,9 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms split_factor_orders
 
 #print axioms split_order_relation
+#print axioms split_order_exact
+#print axioms split_sixth_inverse
+#print axioms split_sixth_linear_terms
 
 #print axioms split_factor_exclusive
 

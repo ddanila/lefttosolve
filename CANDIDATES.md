@@ -610,6 +610,19 @@ The [split GCD tool](problems/mse-4887134/split-gcd.cpp) advances from one valua
 
 For a genuine prime factor, the order of `3^u` divides that of `2^u`, since `3^u≡(2^u)^(−k) mod p` and `u` is even. Lean verifies the four factor orders, their mutual exclusion, and this order relation. Filtered mode uses only six of the twelve new pairs. For the two retained quadratic pairs, it splits the second member into linear expressions modulo the first. In particular, modulo `A²−A+1`, the quadratics in `B` have products `(B−A+1)(B+A)` and `(B−A)(B+A−1)`. In each pair, a common prime divisor of both linear expressions and the first quadratic must divide 3, which is absent from the original quadratics in `B=3^u`. The filtered pair products also matched the direct pairs at the 18 smaller valuations. The filtered product can retain extra primes from the previous product, while preserving all candidate prime factors.
 
+The order relation is exact: `ord(B)=ord(A)/gcd(ord(A),k)`. Lean derives it from `B·A^k=1`. The table lists the only new pairs needed for each exponent residue. The row and column numbers are zero-based.
+
+| `k mod 6` | Required new pairs and linear terms |
+| --- | --- |
+| 0 | (2,0), (3,0) |
+| 1 | (2,2), (3,3) right |
+| 2 | (2,0), (3,1) right |
+| 3 | (2,2), (3,2) |
+| 4 | (2,0), (3,1) left |
+| 5 | (2,2), (3,3) left |
+
+In the order-six row, Lean checks `B=A^(6−k%6)` and the four linear factors corresponding to residues 1, 2, 4 and 5. Append `left` or `right` after the selected row and column to compute just that linear GCD. Across valuations 4 through 16, all 52 isolated linear terms matched their direct GCDs.
+
 Build with `c++ -O3 -std=c++17 -fopenmp problems/mse-4887134/split-gcd.cpp -o /tmp/lts-proth-split -lgmpxx -lgmp`. To reproduce the valuation-30 advance, run `/tmp/lts-proth-split 30 795935869856369989242382801664328393679061015 full`. Repeat with valuation 31 and mode `filtered`. Each of the six new retained pairs returns 1. Repeat at valuation 32 with the same prior product. Each of its six retained pairs also returns 1, so it leaves the seed for valuation 33 unchanged. For an isolated pair, pass its zero-based row and column as the fourth and fifth arguments, for example `scripts/capped.sh /tmp/lts-proth-split 33 1 filtered 2 0`. That invocation computes only the required factors and prints just the pair GCD. The valuation-33 pair (2,0) completed with GCD 1. It omits the combined product. To assemble a valuation result from isolated runs, multiply its prior product by each of the six retained pair results exactly once.
 
 ### A362726 R1.H2 finite-field convolution

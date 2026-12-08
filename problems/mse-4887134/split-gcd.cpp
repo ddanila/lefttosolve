@@ -40,11 +40,12 @@ std::array<mpz_class, 4> factors(const mpz_class &x, const std::array<bool, 4> &
 } // namespace
 
 int main(int argc, char **argv) {
-    if (argc != 4 && argc != 6) {
-        std::cerr << "Usage: split-gcd V PRIOR full|filtered [ROW COL]\n";
+    if (argc != 4 && argc != 6 && argc != 7) {
+        std::cerr << "Usage: split-gcd V PRIOR full|filtered [ROW COL [left|right]]\n";
         return 2;
     }
-    const bool single_pair = argc == 6;
+    const bool single_pair = argc >= 6;
+    const std::string_view side = argc == 7 ? argv[6] : "";
     const std::string_view mode = argv[3];
     const bool filtered = mode == "filtered";
     unsigned v;
@@ -56,6 +57,8 @@ int main(int argc, char **argv) {
     unsigned selected_row = 0, selected_col = 0;
     if (single_pair && (!parse_unsigned(argv[4], selected_row) || !parse_unsigned(argv[5], selected_col) ||
         selected_row >= 4 || selected_col >= 4 || !retained(selected_row, selected_col, filtered))) return 2;
+    if (argc == 7 && ((side != "left" && side != "right") ||
+        !split_linear(selected_row, selected_col, filtered))) return 2;
 
     std::array<bool, 16> selected{};
     std::array<bool, 4> need_a{}, need_b{};
@@ -92,19 +95,29 @@ int main(int argc, char **argv) {
             // Modulo A²−A+1 the quadratic in B factors into two
             // linear expressions. Their common prime factors divide 3,
             // which does not divide the original polynomial in B.
-            mpz_class term = B - A;
-            if (col == 1) ++term;
-            mpz_gcd(gcd[i].get_mpz_t(), a[row].get_mpz_t(), term.get_mpz_t());
-            term = B + A;
-            if (col == 3) --term;
-            mpz_class second;
-            mpz_gcd(second.get_mpz_t(), a[row].get_mpz_t(), term.get_mpz_t());
-            gcd[i] *= second;
+            gcd[i] = 1;
+            mpz_class term;
+            if (side != "right") {
+                term = B - A;
+                if (col == 1) ++term;
+                mpz_gcd(gcd[i].get_mpz_t(), a[row].get_mpz_t(), term.get_mpz_t());
+            }
+            if (side != "left") {
+                term = B + A;
+                if (col == 3) --term;
+                mpz_class second;
+                mpz_gcd(second.get_mpz_t(), a[row].get_mpz_t(), term.get_mpz_t());
+                gcd[i] *= second;
+            }
         } else {
             mpz_gcd(gcd[i].get_mpz_t(), a[row].get_mpz_t(), b[col].get_mpz_t());
         }
         #pragma omp critical
-        std::cout << row << ' ' << col << ' ' << gcd[i] << std::endl;
+        {
+            std::cout << row << ' ' << col << ' ';
+            if (!side.empty()) std::cout << side << ' ';
+            std::cout << gcd[i] << std::endl;
+        }
     }
     if (single_pair) return 0;
     for (unsigned i = 0; i < gcd.size(); ++i)
