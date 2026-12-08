@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <numeric>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -88,7 +89,12 @@ std::vector<Word> polarization_orders(int width) {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    const bool load_contexts = argc == 2 && std::string_view(argv[1]) == "--arity-five-quotient";
+    if (argc != 1 && !load_contexts) {
+        std::cerr << "Usage: " << argv[0] << " [--arity-five-quotient]\n";
+        return 2;
+    }
     Word labels{};
     auto first = labels.begin();
     for (int color = 0; color < colors; ++color) {
@@ -175,7 +181,37 @@ int main() {
         blocks = projected_blocks;
     };
 
-    for (int width = 3; width <= degree; ++width) {
+    int first_width = 3;
+    if (load_contexts) {
+        std::array<int, colors> counts{};
+        for (auto& count : counts) std::cin >> count;
+        int dimension = 0;
+        if (!(std::cin >> dimension) || counts != multiplicities || dimension < 0 ||
+            dimension > 64 * projection_blocks || dimension > static_cast<int>(words.size())) {
+            std::cerr << "Invalid arity-five quotient header.\n";
+            return 2;
+        }
+        projection.resize(words.size());
+        blocks = (dimension + 63) / 64;
+        for (auto& coordinate : projection) {
+            for (int block = 0; block < blocks; ++block) {
+                if (!(std::cin >> coordinate[block])) {
+                    std::cerr << "Incomplete arity-five coordinates.\n";
+                    return 2;
+                }
+            }
+            if (dimension % 64 != 0 && coordinate[blocks - 1] >> (dimension % 64)) {
+                std::cerr << "Arity-five coordinate exceeds the quotient dimension.\n";
+                return 2;
+            }
+        }
+        pivots = std::vector<Pivot>(dimension);
+        rank = words.size() - dimension;
+        first_width = 6;
+        std::cout << "Through arity five: dimension " << dimension << std::endl;
+    }
+
+    for (int width = first_width; width <= degree; ++width) {
         // A degree-seven calculation checks both one-letter contexts of arity six.
         if (width != 6 || degree < 7) {
             const auto orders = polarization_orders(width);
