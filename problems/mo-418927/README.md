@@ -499,3 +499,37 @@ give $\Psi(X,y)\le X\exp(-(1+o(1))u\log u)$.
 Here $u\log u=(1+o(1))\log y$, which gives the displayed
 bound. This establishes density zero but leaves
 infinitude open.
+
+## The largest prime power is bounded by the cofactor
+
+Let $n=mp^a$ be a solution with largest prime $p$, where
+$p\nmid m$. Write $C=\sigma(m)/\varphi(m)$, and let
+$\delta=\varphi(m)(\lfloor C\rfloor+1)-\sigma(m)$.
+This is the positive integer gap to the next integral
+quotient after normalizing by $\varphi(m)$. Since
+$C R_p(a)>C$ is an integer,
+\[
+\delta\le \sigma(m)(R_p(a)-1).
+\]
+For $a=1$ this gives
+\[
+p-1\le 2\sigma(m)/\delta.
+\]
+For general $a$ and $p>2$, the strict inequality
+\[
+R_p(a)-1<\frac{2p-1}{(p-1)^2}
+\]
+gives $p-1<3\sigma(m)/\delta$. In particular the
+cofactor must be at least of order
+$p/(\log\log(3p))$ by the usual maximal-order bound
+$\sigma(m)=O(m\log\log(3m))$: when $m<p$, use
+$\log\log(3m)\le\log\log(3p)$, and when $m\ge p$ the
+claim holds directly. Equivalently, every solution
+with $p>2$ satisfies $p^{a+1}=O(n\log\log(3n))$.
+
+The case $m=1$ is covered directly by the prime-power
+classification. For larger cofactors, the residue
+$\delta$ can sharpen the bound individually. Thus the
+search for a largest prime power can discard candidates
+whose primes are too large relative to their cofactors,
+before solving the exact ratio equation.
