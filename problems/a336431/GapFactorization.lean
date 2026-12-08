@@ -57,15 +57,20 @@ theorem offset_surjective_mod_two_pow (b : ℕ) (r : ℤ) :
   obtain ⟨k, _, hk⟩ := offset_lift_with_parity b r 0
   exact ⟨k, hk⟩
 
+private theorem prime_pow_dvd_right_of_coprime_left (p m : ℕ) {a b : ℤ}
+    (hCoprime : a.natAbs.Coprime p) (h : (p : ℤ) ^ m ∣ a * b) :
+    (p : ℤ) ^ m ∣ b := by
+  have hd : p ^ m ∣ a.natAbs * b.natAbs := by
+    simpa [Int.natAbs_mul, Int.natAbs_pow] using Int.natAbs_dvd_natAbs.mpr h
+  exact Int.natAbs_dvd_natAbs.mp (by simpa [Int.natAbs_pow] using
+    ((hCoprime.pow_right m).symm.dvd_of_dvd_mul_left hd))
+
 private theorem two_pow_dvd_right_of_odd_left (m : ℕ) {a b : ℤ}
     (ha : a % 2 = 1) (h : (2 : ℤ) ^ m ∣ a * b) : (2 : ℤ) ^ m ∣ b := by
   have hOdd : Odd a.natAbs := by
     refine ⟨a.natAbs / 2, ?_⟩
     omega
-  have hCoprime := ((Nat.coprime_two_right.mpr hOdd).pow_right m).symm
-  have hd : 2 ^ m ∣ a.natAbs * b.natAbs := by
-    simpa [Int.natAbs_mul, Int.natAbs_pow] using Int.natAbs_dvd_natAbs.mpr h
-  exact Int.natAbs_dvd_natAbs.mp (by simpa [Int.natAbs_pow] using (hCoprime.dvd_of_dvd_mul_left hd))
+  exact prime_pow_dvd_right_of_coprime_left 2 m (Nat.coprime_two_right.mpr hOdd) h
 
 theorem offset_mod_two_pow_iff (b : ℕ) (k l : ℤ) :
     (offset k ≡ offset l [ZMOD 2 ^ b]) ↔
@@ -161,6 +166,26 @@ theorem offset_bounded_lift_with_parity (b : ℕ) (r parity : ℤ) :
     have hSquare : 0 ≤ ((2 : ℤ) ^ b - k) * (2 ^ b + k) :=
       mul_nonneg (by omega) (by omega)
     nlinarith
+
+theorem offset_mod_five_pow_iff (b : ℕ) (k l : ℤ) :
+    (offset k ≡ offset l [ZMOD 5 ^ b]) ↔ (k ≡ l [ZMOD 5 ^ b]) := by
+  rw [Int.modEq_iff_dvd, ← dvd_neg, neg_sub,
+      Int.modEq_iff_dvd, ← dvd_neg, neg_sub]
+  constructor
+  · intro h
+    have hProduct := dvd_mul_of_dvd_right h (2 : ℤ)
+    rw [twice_difference, mul_comm] at hProduct
+    apply prime_pow_dvd_right_of_coprime_left 5 b _ hProduct
+    apply Nat.Coprime.symm
+    apply (Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 5)).mpr
+    intro hd
+    have hz : (5 : ℤ) ∣ 5 * (l + k) - 3 := Int.natAbs_dvd_natAbs.mp hd
+    obtain ⟨t, ht⟩ := hz
+    omega
+  · intro h
+    apply prime_pow_dvd_right_of_coprime_left 5 b (a := 2) (by decide)
+    rw [twice_difference]
+    exact dvd_mul_of_dvd_left h _
 
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
