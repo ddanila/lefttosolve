@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether the distinct tangent directions forced by a large equal-ratio group are compatible with the matched core secants. The tangent at the chart is determined by the difference of the two labeled displacement vectors, and at most O(Ns) pairs in a group of size s give one tangent.
+- Offline action: For Erdős 101, use the transverse two-conic certificate with disjoint core supports to test whether independently recovered charts impose additional core-coordinate constraints. A large equal-ratio group supplies two such conics through its chart from four connectors.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

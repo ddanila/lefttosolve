@@ -195,3 +195,30 @@ Combined with the nonsplit pair bound, this gives at least
 $(s-k-14)/(2(4N-1))$ distinct tangents, and therefore at least
 that many distinct conics through the chart. The conclusion
 applies separately to each equal-ratio group.
+
+### Transverse constraints with disjoint core supports
+
+Suppose an equal-ratio group has size $s$ with
+$s/(N+b^3)$ tending to infinity. Each chosen connector witness
+uses at most sixteen core labels, and each label occurs on
+$O(b^3)$ connectors. Thus the group contains only $O(sb^3)$ pairs
+whose witness supports meet. It has $\Omega(s^2)$ nonsplit pairs
+by the bound on concurrent families. Choose one nonsplit pair
+with disjoint supports.
+
+Delete every connector touching the two supports. This costs
+$O(b^3)$ connectors, so the remaining group still has
+$\Omega(s^2)$ nonsplit pairs. Only $O(Ns)$ of them give the tangent
+of the first conic, and only $O(sb^3)$ share a core label.
+A second nonsplit pair can therefore avoid both restrictions.
+The two conics through the chart have different tangents and
+come from four connectors with pairwise disjoint witness supports.
+
+In particular the chart is a transverse intersection of two
+quadratics whose coefficients come from disjoint sets of core
+coordinates. There are at most four projective intersection
+points over an algebraic closure, since the two nonsingular
+conics are distinct. This gives a four-connector certificate
+for a finite chart search. Selecting the correct intersection
+still requires checking which chart is admissible and has the
+claimed ratio group.
