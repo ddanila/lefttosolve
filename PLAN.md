@@ -148,6 +148,11 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 ### Candidates with active work
 
 
+- **Erdős 1052 wiki candidate 856381.** At pinned upstream `7029e4297c` the prerequisite blob `d3fe1ebb1d` is present and the exact proof and first child reduction are absent. The site had no exact receipt and the open title/body search found no PR for this leaf. The hash-verified cited proof `0ee804f1ce` eliminates exponents congruent to 401 modulo 802. The target H2 requires exponents outside that class and outside 409 modulo 818. The cited proof therefore supplies no route to this target. Three nearby leads have open title/body matches and two have earlier receipts.
+
+- **A300013 tail screen.** The exact merged reduction blob `7e7c4504c7` leaves the claim for every `n > 10000`. A positive count would give a prime `p < 2n` with `2n - p` prime, so the tail implies binary Goldbach for every even integer greater than 20,000. The separate bounded H1 proof is already open in #228365.
+
+
 - **Wiki competition screen at 21:49 UTC.** Exact site reads found pending receipts #66768 for A262976 H1, #43122 for A164735 H2, #65908 for A308394 H2, and #68576–#68577 for the two number-field weak BSD leaves. A300013 H1 has no pending site receipt but open PR #228365 adds the exact proof path. A329478 H1 and arXiv 2608.04760 R2.H1 have open exact-title PRs #228877 and #198691. The exact upstream proof paths are absent for those candidates. Leave the existing filings in place.
 
 - **Erdős 1052 wiki screen at 20:51 UTC.** Six leaves had landed prerequisites on the pinned tree. Item 852581 has earlier site receipt #53063. The other five adaptations returned HTTP 503. For item 852157 the live exact proof and next reduction were absent, and the prerequisite matched blob `a02dc2c004`. The hash-verified cited proof eliminates the congruence class `a mod 848 = 424`, while the target H2 assumes `a mod 848 ≠ 424` and asks for a bound in the remaining branch. A direct adaptation cannot discharge this target.
