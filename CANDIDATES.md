@@ -86,6 +86,34 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 ## Wiki reuse screen on 7 December
 
+### Alspach H2 finite cycle-length profiles
+
+In the exact H2 of `AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1`
+(parent blob `e7eb1b7a9f`), each length multiset contains one cycle of
+length `n`, together with `t` triangles, `f` quadrilaterals, `p`
+pentagons, and at most one other cycle. Write `k = 0` for the
+absence of that cycle. Since `p ≥ 3`, the hypotheses reduce to
+`3t + 10 ≤ n`, `2f + 6 ≤ n`, and either `k = 0` or
+`6 ≤ k ≤ n − 5`. For `n = 24` also require `f ≥ 2`.
+The inequality `3t + 9 ≤ n` follows from the stronger triangle bound.
+The upper bound on `k` also implies the weaker exclusion from the
+quadrilateral condition. Set `E = n(n−1)/2` for odd `n`, and
+subtract `n/2` for even `n`. The edge sum uniquely determines
+`p = (E − n − 3t − 4f − k)/5`. Keep just the integer values at least three.
+
+| Order | 15 | 16 | 17 | 18 | 19 | 20 | 22 | 24 | 26 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Profiles | 12 | 26 | 28 | 38 | 56 | 70 | 117 | 120 | 225 |
+| Profiles with no extra cycle | 2 | 4 | 3 | 4 | 5 | 6 | 9 | 8 | 13 |
+
+These 692 profiles suffice for a certificate proof. In even orders
+one can use the fixed matching that pairs successive vertices.
+Any perfect matching is obtained from this one by a permutation of
+the vertices. Transporting the cycles along that permutation preserves
+both their lengths and edge coverage. The profile counts enumerate
+the targets. The cycle decompositions for those targets still need
+verification.
+
 ### Alspach even-variant reuse screen
 
 The cached exact parent for item 800995 is blob `9734bf7f4b`. Its H2 has no small-order cutoff, while the wiki's single suggested source concerns only orders at most 16. The exact upstream check at `d5770c096c` found the target's own three reduction files on main, together with all six leaf proofs for orders 15–16, 17–18, 19–20, 22, 24 and 26. The target H2 has no direct proof file. Its existing reduction tree covers all six cases, so no additional filing is needed for this lead.
