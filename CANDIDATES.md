@@ -3020,6 +3020,16 @@ For $1\le s<p$, terms with $k\ge s$ or $l\ge p-s$ vanish at $x=s$, so $R_p(s)=C_
 
 The degree-two coefficient vanishes identically in this construction. For $k\ge1$, the product formula gives $[x]P_k=-1/k$ and $[x^2]P_k=H_{k-1}/k$, where $H_j=\sum_{i=1}^j 1/i$. The latter follows because the logarithmic derivative of $P_k/x$ at zero is $-H_{k-1}$. The two terms where one index is zero give $2\sum_{k=1}^{p-2}H_{k-1}/k$. The terms where both indices are positive give its negative, by $\sum_{k+l=t}1/(kl)=2H_{t-1}/t$. This leaves just the coefficients in degrees $p+1$ and $2p$. Exact polynomial multiplication found each individually zero for all primes from 7 to 43. The argument for those two coefficients remains open.
 
+The coefficient in degree $2p$ vanishes for every prime $p\ge7$. In fact $R_p$ has degree at most $2p-2$. To see this, fix a shell $t=k+l\le p-2$ and a degree $D\ge2p-1$. There is nothing to check unless $3t\ge D$. Put $h=3t-D$, so $0\le h<p-1$. After removing the leading coefficient $(-1)^l/(k!l!)^3$, the coefficient in degree $D$ of the shell summand is the signed elementary symmetric function of order $h$ in its roots.
+
+The roots of $P_k(x)$ are the three lists $1,\ldots,k$, $0,\ldots,k-1$, and $-1,\ldots,-k$, with multiplicity. For $1\le j\le h$, their $j$-th power sum is a polynomial $F_j(k)$ of degree at most $j+1$ over $\mathbb F_p$. This follows by discrete antidifferencing of $k^j$ since $j+1<p$. The combined power sum for $P_k(x)P_l(-x)$ is $F_j(k)+(-1)^j F_j(t-k)$. Its top coefficient cancels, leaving degree at most $j$ in $k$. Newton's identities, dividing only by integers at most $h$, then make the normalized coefficient a polynomial in $k$ of degree at most $h$.
+
+Write $u=p-t$. The leading coefficient of the summand is $(-1)^{t-k}\binom{t}{k}^3/(t!)^3$. For $0\le k\le t$, use $\binom{t}{k}=(-1)^k\binom{k+u-1}{u-1}$ in $\mathbb F_p$. The signs cancel up to the fixed shell sign. The last binomial is a polynomial in $k$ of degree $u-1$ and vanishes at $k=t+1,\ldots,p-1$. Hence the coefficient of the entire shell is a constant times a sum over all $k\in\mathbb F_p$ of a polynomial of degree at most
+$$
+3(u-1)+h=3p-3-D \le p-2.
+$$
+That sum is zero, proving the degree bound. Together with the degree-two cancellation, this leaves only $[x^{p+1}]R_p=0$ to prove.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
