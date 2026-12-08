@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, use the dual-plane conic and pencil classification of pairwise ratio equality to test whether shared core secants force many pair constraints through one admissible chart. The existing chart-count bound is conditional on such a chart.
+- Offline action: For Erdős 101, use the dual conic multiplicity bound and the shared-label pair count to bound incidence with admissible charts. Shared-label pairs account for only an O(1/b) fraction of all pairs. Test whether the split pencil constraints can concentrate more strongly than the nonsingular conics.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

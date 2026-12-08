@@ -49,3 +49,28 @@ parameter at $I$ is therefore the exact criterion for the pair
 constraint to split. This gives a test for treating pencil constraints
 separately in a chart search. A concentration proof still needs an
 admissible chart incident with many pair constraints.
+
+### Multiplicity of the pair constraints
+
+A nonsingular dual conic arising from a pair contains the dual points
+of both connector lines. The form defining either connector vanishes
+on its whole parameterized line, so the two coefficient rows have
+zero determinant. This uses the entire conic, including inadmissible
+points.
+
+Fix one such conic. Each configuration point defines a line in the
+dual plane, which meets the conic in at most two points. If $N$ is
+the number of eligible outside points, at most $q=\lfloor N/2\rfloor$
+distinct four-point connectors have their dual points on the conic.
+Each connector contributes four incidences and each outside point
+contributes at most two. The conic therefore occurs for at most
+$\binom{q}{2}$ unordered pairs and at most $q-1$ pairs involving any
+connector on it.
+
+Sharing a chosen core secant forces two witness supports to share a
+core label. Each label occurs on $O(b^3)$ connectors by the matched
+witness bound, and each connector uses at most sixteen labels. Thus
+only $O(Mb^3)$ of the $\binom{M}{2}$ unordered pairs can share a label,
+where $M$ counts connectors. For $M=\Omega(b^4)$ this is only an
+$O(1/b)$ fraction of all pair constraints. The count still allows
+many of these constraints to pass through a single chart.
