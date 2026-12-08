@@ -16,3 +16,36 @@ The stock checker accepted each inventory entry below under Lean 4.33.1 with the
 | 814717 | [Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.lean](../../proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.lean) | `5c447b7cd8537d0d62d3e3ecaacf1e00e3537cb8` | [#157515](https://github.com/lefttosolve2/open-math-agents/pull/157515) |
 
 The live GitHub check verified each earlier PR adds the exact target proof path. Leave those filings in place.
+
+## When two connector ratios agree
+
+For two distinct connector lines, let $I$ be their intersection. On
+each line the projective parameter $r$ specifies the point $T_i(r)$
+that a chart with label $r$ must send to infinity. This is a projective
+isomorphism because the two vectors defining $T_i$ are independent.
+Write $r_i$ for the parameter of $I$ on line $i$. A chart with
+linear form $h$ gives the same parameter to both connectors exactly
+when the two equations $h(T_i(r))=0$ have a common projective root.
+Use only admissible charts, where the three labeled points on each
+connector stay finite.
+
+If $r_1\ne r_2$, reparametrize both lines by the same projective
+coordinate sending $r_1$ to infinity and $r_2$ to zero. Scale the
+lifts to write $T_1(r)=[U+rI]$ and $T_2(r)=[I+rV]$.
+The vectors $I,U,V$ form a basis, since $U,V$ are on the two
+distinct lines away from $I$. Eliminating the parameter gives
+$$
+h(U)h(V)=h(I)^2.
+$$
+Thus equal ratios define a nonsingular conic in the dual plane, before
+restricting to admissible charts.
+
+If $r_1=r_2$, send the common parameter to infinity and write
+$T_1(r)=[U+rI]$, $T_2(r)=[V+rI]$. Elimination gives
+$h(I)h(U-V)=0$. The first pencil consists of charts sending $I$
+to infinity. In the second pencil, any chart avoiding $I$ meets
+the connectors at distinct points with the same parameter. The common
+parameter at $I$ is therefore the exact criterion for the pair
+constraint to split. This gives a test for treating pencil constraints
+separately in a chart search. A concentration proof still needs an
+admissible chart incident with many pair constraints.
