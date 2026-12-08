@@ -3,6 +3,7 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <charconv>
 #include <iostream>
 #include <numeric>
 #include <string_view>
@@ -125,10 +126,21 @@ std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    const bool load_contexts = argc == 2 && std::string_view(argv[1]) == "--arity-five-quotient";
-    if (argc != 1 && !load_contexts) {
-        std::cerr << "Usage: " << argv[0] << " [--arity-five-quotient]\n";
+    const bool load_contexts = argc >= 2 && std::string_view(argv[1]) == "--arity-five-quotient";
+    const bool verify_dual = argc == 4 && load_contexts && std::string_view(argv[2]) == "--verify-dual";
+    if (argc != 1 && !(argc == 2 && load_contexts) && !verify_dual) {
+        std::cerr << "Usage: " << argv[0]
+                  << " [--arity-five-quotient [--verify-dual MASK]]\n";
         return 2;
+    }
+    std::uint64_t dual_mask = 0;
+    if (verify_dual) {
+        std::string_view value = argv[3];
+        auto parsed = std::from_chars(value.begin(), value.end(), dual_mask);
+        if (parsed.ec != std::errc{} || parsed.ptr != value.end() || dual_mask == 0) {
+            std::cerr << "Expected a nonzero unsigned decimal dual mask.\n";
+            return 2;
+        }
     }
     Word labels{};
     auto first = labels.begin();
@@ -240,10 +252,23 @@ int main(int argc, char** argv) {
                 return 2;
             }
         }
-        pivots = std::vector<Pivot>(dimension);
-        rank = words.size() - dimension;
+        if (verify_dual) {
+            if (blocks != 1 || (dimension < 64 && dual_mask >> dimension)) {
+                std::cerr << "Dual mask does not fit the imported coordinates.\n";
+                return 2;
+            }
+            for (auto& coordinate : projection) {
+                coordinate[0] = std::popcount(coordinate[0] & dual_mask) % 2;
+            }
+            pivots = std::vector<Pivot>(1);
+            rank = words.size() - 1;
+            std::cout << "Verifying dual mask on " << dimension << " imported coordinates.\n";
+        } else {
+            pivots = std::vector<Pivot>(dimension);
+            rank = words.size() - dimension;
+            std::cout << "Through arity five: dimension " << dimension << std::endl;
+        }
         first_width = 6;
-        std::cout << "Through arity five: dimension " << dimension << std::endl;
     }
 
     for (int width = first_width; width <= degree; ++width) {
@@ -282,12 +307,20 @@ int main(int argc, char** argv) {
                     for (const auto& shuffle : shuffles) {
                         toggle(row, context | (shuffle.apply(local) << shift));
                     }
+                    if (verify_dual && row[0] != 0) {
+                        std::cerr << "Dual mask failed a relation at arity " << width << ".\n";
+                        return 1;
+                    }
                     reduce(row, true);
                 }
             }
         }
         int dimension = words.size() - rank;
-        std::cout << "Through arity " << width << ": dimension " << dimension << std::endl;
+        if (verify_dual) {
+            std::cout << "Dual annihilates relations through arity " << width << std::endl;
+        } else {
+            std::cout << "Through arity " << width << ": dimension " << dimension << std::endl;
+        }
         if (projection.empty() && dimension <= 64 * projection_blocks && width < degree) {
             project_columns(dimension);
         }
@@ -337,11 +370,23 @@ int main(int argc, char** argv) {
                     std::cout << ' ' << pair[0] << pair[1];
                 }
                 std::cout << '\n';
+                if (load_contexts && !verify_dual && blocks == 1) {
+                    // Start at the surviving free coordinate, then satisfy each pivot equation.
+                    std::uint64_t dual = 1ull << (std::bit_width(target[0]) - 1);
+                    for (int column = 0; column < static_cast<int>(pivots.size()); ++column) {
+                        const auto& pivot = pivots[column];
+                        if (!pivot.words.empty() && std::popcount(pivot.words[0] & dual) % 2) {
+                            dual |= 1ull << column;
+                        }
+                    }
+                    std::cout << "Dual mask: " << dual << '\n';
+                }
             }
             ++survivors;
         }
     }
     std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
+    if (verify_dual) return survivors > 0 ? 0 : 1;
     if constexpr (multiplicities == std::array{3, 3, 2, 2}) {
         return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
     }

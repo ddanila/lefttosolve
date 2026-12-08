@@ -26735,3 +26735,47 @@ finished at dimension 42, with zero survivors among
 480 admissible six-factor orders. This gives another
 negative linear projection while leaving the exact
 degree-twelve product open.
+
+### Six disjoint commutator displacements survive in degree twelve
+
+The \((4,4,2,2)\) color projection starts with 207,900
+columns. The recursive quotient through arity five
+has dimension 64. Arities six through eleven leave
+that dimension unchanged, and arity twelve reduces
+it to 61. The ordered pairs
+\((1,3),(1,3),(0,2),(0,2),(0,1),(0,1)\) give a
+nonzero projected product. There are 432 survivors
+among the 795 admissible orders. Each pair uses two
+distinct formal labels, even when two pairs have
+the same colors.
+
+The exact squarefree quotient on twelve labels
+therefore gives a finite cubic matrix action in
+which the product of six commutator displacements
+is nonzero. The degree-twelve product is exactly
+its leading term, since all higher terms repeat
+a label. This excludes a sixth-power-zero bound
+on the commutator-displacement ideal.
+
+For a separate check, the checker can evaluate a
+linear functional on the imported arity-five basis.
+A dual mask specifies that functional in packed
+binary coordinates. The verifier applies it before
+generating the higher-arity rows, checks that
+it kills every such row, and tests the products
+directly. It performs no higher-arity elimination.
+
+For the first surviving order above, the mask is
+\(2^{20}+2^{63}=9223372036855824384\), using zero-based
+coordinates. The corresponding free-basis words are
+`000101121323` and `300011112230`. The two bit
+coefficients of the target have odd sum. The verifier
+annihilates the relation rows through arity twelve and
+detects 288 orders, including the displayed witness. Use the
+arity-five coordinates from the previous command and
+verify the mask with:
+
+```sh
+scripts/capped.sh /tmp/check-six-cubic --arity-five-quotient \
+  --verify-dual 9223372036855824384 < /tmp/cubic-4422.coords
+```
