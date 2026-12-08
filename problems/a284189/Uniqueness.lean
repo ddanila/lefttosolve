@@ -78,8 +78,8 @@ theorem prime_unique_on_line {s t p : ℕ} (hp : p.Prime) (hs : p ∣ val s) (ht
     rw [coprime.gcd_eq_one] at dvd
     exact False.elim (hp.not_dvd_one dvd)
 
-private theorem earlier_index {e : ℕ × ℕ × ℕ} {t : ℕ} (he : e ∈ st t) :
-    ∃ s < t, e.2.2 = val s := by
+private theorem earlier_entry {e : ℕ × ℕ × ℕ} {t : ℕ} (he : e ∈ st t) :
+    ∃ s < t, e = ((pos s).1, (pos s).2, val s) := by
   induction t with
   | zero => simp [st] at he
   | succ t ih =>
@@ -96,11 +96,12 @@ private theorem val_le_prime {t p : ℕ} (hp : p.Prime)
     ∀ e ∈ st t, onLine (e.1, e.2.1) (pos t) → Nat.Coprime p e.2.2
   refine ⟨hp.pos, ?_, ?_⟩
   · intro e he eq
-    obtain ⟨s, hs, heq⟩ := earlier_index he
-    exact fresh s hs (by rw [← heq, eq])
+    obtain ⟨s, hs, rfl⟩ := earlier_entry he
+    change val s = p at eq
+    exact fresh s hs (by rw [eq])
   · intro e he _
-    obtain ⟨s, hs, heq⟩ := earlier_index he
-    exact hp.coprime_iff_not_dvd.mpr (heq ▸ fresh s hs)
+    obtain ⟨s, hs, rfl⟩ := earlier_entry he
+    exact hp.coprime_iff_not_dvd.mpr (fresh s hs)
 
 theorem first_prime_multiple {t p : ℕ} (hp : p.Prime) (dvd : p ∣ val t)
     (fresh : ∀ s < t, ¬ p ∣ val s) : val t = p := by
@@ -132,7 +133,215 @@ theorem prime_appears_early {p : ℕ} (hp : p.Prime) : ∃ t < p, val t = p := b
   have := hp.pos
   omega
 
+private theorem val_le_prime_power {t p e : ℕ} (hp : p.Prime)
+    (fresh : ∀ s < t, val s ≠ p^e)
+    (clear : ∀ s < t, onLine (pos s) (pos t) → ¬ p ∣ val s) : val t ≤ p^e := by
+  unfold val next
+  apply Nat.sInf_le
+  change 0 < p^e ∧ (∀ x ∈ st t, x.2.2 ≠ p^e) ∧
+    ∀ x ∈ st t, onLine (x.1, x.2.1) (pos t) → Nat.Coprime (p^e) x.2.2
+  refine ⟨pow_pos hp.pos _, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨s, hs, rfl⟩ := earlier_entry hx
+    exact fresh s hs
+  · intro x hx line
+    obtain ⟨s, hs, rfl⟩ := earlier_entry hx
+    exact (hp.coprime_iff_not_dvd.mpr (clear s hs line)).pow_left e
+
+theorem prime_multiple_bounded_before_power {t p e : ℕ} (hp : p.Prime)
+    (fresh : ∀ s < t, val s ≠ p^e) (hdiv : p ∣ val t) : val t ≤ p^e := by
+  apply val_le_prime_power hp fresh
+  intro s hs line dvd
+  exact (Nat.ne_of_lt hs) (prime_unique_on_line hp dvd hdiv line)
+
+private theorem card_blocked_by_label {α : Type*} [DecidableEq α] (I B : Finset ℕ)
+    (label : ℕ → α) (injective : Set.InjOn label I) :
+    (I.filter fun i => label i ∈ B.image label).card ≤ B.card := by
+  classical
+  calc
+    _ = ((I.filter fun i => label i ∈ B.image label).image label).card :=
+      (Finset.card_image_of_injOn (injective.mono fun _ h => (Finset.mem_filter.mp h).1)).symm
+    _ ≤ (B.image label).card := Finset.card_le_card (by
+      intro x hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+      exact (Finset.mem_filter.mp hi).2)
+    _ ≤ B.card := Finset.card_image_le
+
+private def diffLabel (i : ℕ) : ℤ := ((pos i).1 : ℤ) - (pos i).2
+
+/-- Enough cells meeting distinct rows, columns, and both kinds of diagonals force a prime power to occur. -/
+private theorem prime_power_of_separated_cells {p e cutoff : ℕ} (hp : p.Prime) (I : Finset ℕ)
+    (early : ∀ i ∈ I, i < cutoff)
+    (rows : Set.InjOn (fun i => (pos i).1) I) (cols : Set.InjOn (fun i => (pos i).2) I)
+    (diags : Set.InjOn diffLabel I) (antis : Set.InjOn (fun i => (pos i).1+(pos i).2) I)
+    (many : p^e + 4*((p^e-1)/p) ≤ I.card) : ∃ t < cutoff, val t = p^e := by
+  classical
+  by_contra! missing
+  let B := (Finset.range cutoff).filter fun j => p ∣ val j
+  have B_spec {i} (hi : i ∈ B) : i < cutoff ∧ p ∣ val i := by
+    simpa [B] using hi
+  have B_card : B.card ≤ (p^e-1)/p := by
+    let T := (Finset.range ((p^e-1)/p+1)).erase 0
+    have card : T.card = (p^e-1)/p := by simp [T]
+    rw [← card]
+    apply Finset.card_le_card_of_injOn (fun i => val i / p)
+    · intro i hi
+      obtain ⟨ic, dvd⟩ := B_spec hi
+      have le := prime_multiple_bounded_before_power hp (fun j hj => missing j (hj.trans ic)) dvd
+      have ne := missing i ic
+      have lt : val i ≤ p^e-1 := by omega
+      have div_le := Nat.div_le_div_right (c := p) lt
+      have pos : 0 < val i := (next_spec (st i) (pos i) (st_positive i)).1
+      have qp : val i = val i / p * p := (Nat.div_mul_cancel dvd).symm
+      have nonzero : val i / p ≠ 0 := by
+        intro hz
+        rw [hz, zero_mul] at qp
+        omega
+      simp only [T, Finset.mem_coe, Finset.mem_erase, Finset.mem_range]
+      exact ⟨nonzero, by omega⟩
+    · intro i hi j hj eq
+      apply val_injective
+      change val i / p = val j / p at eq
+      rw [← Nat.div_mul_cancel (B_spec hi).2, ← Nat.div_mul_cancel (B_spec hj).2, eq]
+  let R := I.filter fun i => (pos i).1 ∈ B.image fun j => (pos j).1
+  let C := I.filter fun i => (pos i).2 ∈ B.image fun j => (pos j).2
+  let D := I.filter fun i => diffLabel i ∈ B.image diffLabel
+  let A := I.filter fun i => (pos i).1+(pos i).2 ∈ B.image fun j => (pos j).1+(pos j).2
+  let blocked := R ∪ C ∪ D ∪ A
+  let F := I \ blocked
+  have blocked_card : blocked.card ≤ 4*B.card := by
+    have rh : R.card ≤ B.card := card_blocked_by_label I B _ rows
+    have ch : C.card ≤ B.card := card_blocked_by_label I B _ cols
+    have dh : D.card ≤ B.card := card_blocked_by_label I B _ diags
+    have ah : A.card ≤ B.card := card_blocked_by_label I B _ antis
+    have rc := Finset.card_union_le R C
+    have rcd := Finset.card_union_le (R ∪ C) D
+    have rcda := Finset.card_union_le (R ∪ C ∪ D) A
+    dsimp [blocked]
+    omega
+  have clear {i} (hi : i ∈ F) {j} (hj : j ∈ B) : ¬ onLine (pos j) (pos i) := by
+    intro line
+    have ii : i ∈ I := (Finset.mem_sdiff.mp hi).1
+    apply (Finset.mem_sdiff.mp hi).2
+    rcases line with row | col | diag | anti
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, row⟩⟩)))
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
+        (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, col⟩⟩)))
+    · have eq : diffLabel j = diffLabel i := by unfold diffLabel; omega
+      exact Finset.mem_union_left _ (Finset.mem_union_right _
+        (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, eq⟩⟩))
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, anti⟩⟩)
+  have free_card : F.card ≤ p^e-1 := by
+    let T := (Finset.range (p^e)).erase 0
+    have card : T.card = p^e-1 := by
+      simp [T, pow_pos hp.pos e]
+    rw [← card]
+    apply Finset.card_le_card_of_injOn val _ val_injective.injOn
+    intro i hi
+    have ic := early i (Finset.mem_sdiff.mp hi).1
+    have le := val_le_prime_power hp (fun j hj => missing j (hj.trans ic)) (t := i) (e := e) (by
+      intro j hj line dvd
+      exact clear hi (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hj.trans ic), dvd⟩) line)
+    have ne := missing i ic
+    have pos : 0 < val i := (next_spec (st i) (pos i) (st_positive i)).1
+    simp only [T, Finset.mem_coe, Finset.mem_erase, Finset.mem_range]
+    exact ⟨by omega, by omega⟩
+  have all : I ⊆ F ∪ blocked := by
+    intro i hi
+    by_cases h : i ∈ blocked
+    · exact Finset.mem_union_right _ h
+    · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hi, h⟩)
+  have total := (Finset.card_le_card all).trans (Finset.card_union_le F blocked)
+  have pp : 0 < p^e := pow_pos hp.pos _
+  omega
+
+/-- Starting index of the antidiagonal with coordinate sum s + 2. -/
+def start : ℕ → ℕ
+  | 0 => 0
+  | s+1 => start s + (s+1)
+
+private theorem start_monotone : Monotone start := by
+  apply monotone_nat_of_le_succ
+  intro s
+  exact Nat.le_add_right (start s) (s+1)
+
+private theorem pos_at {s k : ℕ} (hk : k ≤ s) :
+    pos (start s+k) = (s+1-k,k+1) := by
+  induction s generalizing k with
+  | zero =>
+    have : k = 0 := by omega
+    subst k
+    rfl
+  | succ s ih =>
+    have first : pos (start (s+1)) = (s+2,1) := by
+      change pos (start s+(s+1)) = _
+      rw [show start s+(s+1) = start s+s+1 by omega, pos, ih (Nat.le_refl s), nextPos]
+      simp
+    induction k with
+    | zero => simpa using first
+    | succ k step =>
+      have prior := step (by omega)
+      rw [show start (s+1)+(k+1) = (start (s+1)+k)+1 by omega, pos, prior, nextPos]
+      rw [if_pos (by omega)]
+      congr 1
+
+private def spaced (j : ℕ) : ℕ := start (3*j+1)+j
+
+private theorem spaced_pos (j : ℕ) : pos (spaced j) = (2*j+2,j+1) := by
+  unfold spaced
+  rw [pos_at (by omega)]
+  congr 1
+  omega
+
+private theorem spaced_injective : Function.Injective spaced := by
+  intro i j same
+  have eq := congrArg (fun t => (pos t).2) same
+  simp only [spaced_pos] at eq
+  omega
+
+/-- An explicit finite antidiagonal bound for the occurrence of every prime power. -/
+theorem prime_power_appears_early {p : ℕ} (hp : p.Prime) (e : ℕ) :
+    let m := p^e
+    let K := m+4*((m-1)/p)
+    ∃ t < start (3*K+2), val t = m := by
+  let m := p^e
+  let K := m+4*((m-1)/p)
+  let I := (Finset.range K).image spaced
+  apply prime_power_of_separated_cells hp I
+  · intro i hi
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
+    have jlt := Finset.mem_range.mp hj
+    have order : start (3*j+2) ≤ start (3*K+2) := start_monotone (by omega)
+    have lt : spaced j < start (3*j+2) := by
+      change start (3*j+1)+j < start (3*j+1)+(3*j+2)
+      omega
+    exact lt_of_lt_of_le lt order
+  · intro i hi j hj eq
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
+    simp only [spaced_pos] at eq
+    exact congrArg spaced (by omega)
+  · intro i hi j hj eq
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
+    simp only [spaced_pos] at eq
+    exact congrArg spaced (by omega)
+  · intro i hi j hj eq
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
+    simp only [diffLabel, spaced_pos] at eq
+    exact congrArg spaced (by omega)
+  · intro i hi j hj eq
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hi
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
+    simp only [spaced_pos] at eq
+    exact congrArg spaced (by omega)
+  · simp [I, Finset.card_image_of_injective _ spaced_injective, K, m]
+
 #print axioms prime_unique_on_line
+#print axioms prime_power_appears_early
+#print axioms prime_power_of_separated_cells
 #print axioms prime_appears_early
 
 end A284189Audit
