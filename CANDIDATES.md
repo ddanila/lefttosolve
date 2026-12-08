@@ -175,6 +175,33 @@ Along the trajectory from (1, 4), consecutive terms stay coprime. A common divis
 
 Exact enumeration of all divisor words through length 15 found eight primitive positive cycles up to rotation, with lengths 1, 4, 7, 10, 11, 13, 14 and 15. Direct recurrence checks verified all eight. Their minimum entries are respectively 1, 3, 29, 259, 515, 2,333, 4,633 and 9,263. The known initial trajectory avoids them through the previously screened prefix. A proof for (1, 4) still has to exclude later entry into a cycle, and the trace criterion places no upper bound on the candidate period.
 
+The [exact cycle enumerator](problems/a069197/check_cycles.cpp)
+extends this check through period 32. It propagates the
+set of possible primitive residue states modulo six while
+generating the least rotation of each candidate divisor
+word. The residue automaton can admit extra words, so
+each trace hit still needs an exact recurrence replay.
+The trace test and the primitive eigenvector reconstruction
+are the same as above. The replay enforces priority and
+counts a cycle only at its first return.
+
+The scan found 119 primitive cycles and 3,128 distinct
+cycle positions. Period 32 had 979,609,629 admissible
+canonical words, 85 trace hits and 18 primitive cycles.
+Independent enumeration without residue pruning agreed
+through period 12. A separate direct replay verified all
+119 cycles and found no visit to any of their positions
+in the first 250,001 pairs starting at (1,4).
+
+```sh
+mkdir -p .oma/a069197
+c++ -std=c++20 -O3 problems/a069197/check_cycles.cpp -o .oma/a069197/check-cycles
+scripts/capped.sh .oma/a069197/check-cycles 32
+```
+
+The finite scan leaves open later entry into one of these
+cycles and cycles of greater period.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
