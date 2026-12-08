@@ -77,6 +77,10 @@ def group_displacement_relations(degree, *, single_letters=False):
                 continue
             for word in columns:
                 blocks = tuple(word[a:b] for a, b in zip(cuts, cuts[1:]))
+                if single_letters:
+                    labels = word[start:end]
+                    if labels[0] != min(labels) or labels[1] > labels[-1]:
+                        continue
                 if any(block[0] != min(block) for block in blocks):
                     continue
                 expansions = tuple(map(lie_words, blocks))
@@ -113,7 +117,7 @@ def main():
     _, letter_rows = group_displacement_relations(6, single_letters=True)
     if len(letter_rows) != len(group_rows):
         raise SystemExit('Lie block substitutions increased the degree-six relation rank.')
-    print(f'Single-letter relations leave dimension {len(group_columns) - len(letter_rows)} in degree six.')
+    print(f'Dihedral single-letter representatives leave dimension {len(group_columns) - len(letter_rows)} in degree six.')
     print('The triple product survives those group relations.')
 
 
