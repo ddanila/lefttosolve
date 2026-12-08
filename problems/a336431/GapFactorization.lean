@@ -17,6 +17,39 @@ theorem twice_difference (k l : ℤ) :
   rw [mul_sub, twice_offset, twice_offset]
   ring
 
+theorem offset_two_power_shift (k : ℤ) (b : ℕ) :
+    offset (k + 2 ^ (b + 1)) - offset k ≡ (2 : ℤ) ^ b [ZMOD 2 ^ (b + 1)] := by
+  have h := twice_difference (k + 2 ^ (b + 1)) k
+  rw [pow_succ] at h ⊢
+  ring_nf at h
+  have hEq : offset (k + 2 ^ b * 2) - offset k - 2 ^ b =
+      (2 ^ b * 2) * (5 * k + 5 * 2 ^ b - 2) := by
+    ring_nf
+    linarith
+  apply Int.modEq_iff_dvd.mpr
+  use -(5 * k + 5 * 2 ^ b - 2)
+  linarith
+
+theorem offset_surjective_mod_two_pow (b : ℕ) (r : ℤ) :
+    ∃ k : ℤ, offset k ≡ r [ZMOD 2 ^ b] := by
+  induction b with
+  | zero =>
+    exact ⟨0, by simp [Int.ModEq]⟩
+  | succ b ih =>
+    obtain ⟨k, hk⟩ := ih
+    obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp hk
+    by_cases h : t % 2 = 0
+    · refine ⟨k, Int.modEq_iff_dvd.mpr ⟨t / 2, ?_⟩⟩
+      rw [pow_succ, ht, mul_assoc]
+      congr 1
+      omega
+    · obtain ⟨u, hu⟩ := Int.modEq_iff_dvd.mp (offset_two_power_shift k b)
+      refine ⟨k + 2 ^ (b + 1), Int.modEq_iff_dvd.mpr ⟨t / 2 + u, ?_⟩⟩
+      have hOdd : t = 2 * (t / 2) + 1 := by omega
+      rw [hOdd] at ht
+      rw [pow_succ] at hu ⊢
+      linear_combination ht + hu
+
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
       ∃ a s : ℤ, (s + a) % 2 = 0 ∧ a * (5 * s - 3) = 2 * d := by
