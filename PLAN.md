@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether core witnesses force a repeated ratio in one of the projective charts from the connector determinant. The cubic enumerates charts for triples with a noncollinear role. Examine the collinear-role and concurrent cases separately.
+- Offline action: For Erdős 101, test whether core witnesses force a repeated ratio in one of the projective charts from the connector determinant. The cubic and concurrence search covers every chart with a ratio group of at least 17 connectors. Use the core-witness matching to look for one chart with enough such groups to capture a positive fraction of the family.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

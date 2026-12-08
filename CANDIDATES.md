@@ -5040,10 +5040,56 @@ multiplicities in each. Any ratio group missed by this
 enumeration either has at most two lines or has all
 three role sets collinear separately.
 
-This is a finite reduction for finding exceptional
-charts. It gives no guarantee that a chart concentrates
-a dense family. The transversals and pencils are the
-remaining cases for the enumeration.
+### A finite chart search also covers concurrent ratio groups
+
+In a set of distinct four-point connector lines with
+no five points collinear, a ratio group of size at
+least 17 has a noncollinear role triple. Otherwise
+each role would be supported on a line holding at
+most four configuration points. The two outer roles
+would supply at most 16 ordered pairs, each
+determining just one connector.
+
+If the points T(r) of such a group do not all
+coincide, there is a triple with both a noncollinear
+role and at least two distinct T(r). Start with a
+noncollinear role triple. If all three T(r) coincide,
+take a connector with a different T(r). Its role point
+is off the line through at least one of the three
+pairs of the original role triangle, and that pair
+together with the new connector gives the required
+triple. The cubic search therefore finds the infinity
+line for every such group.
+
+The other groups have all T(r) equal to one point O.
+This point is among the pairwise connector
+intersections outside the configuration. For every
+connector through O, its map r ↦ T(r) is a projectivity,
+so O fixes that connector's r uniquely for every
+admissible infinity line through O. Thus the group
+persists throughout the admissible lines of this
+pencil. For example, on any ray through the origin
+take the outer parameters 1 and 3 and the middle
+parameter 2. In each chart whose infinity line
+passes through the origin and avoids the chosen
+points, the ratio is (1/2)(3/2)=3/4, independently
+of the ray. Exact rational arithmetic checked this
+for three rays in three such charts.
+
+This gives a finite search maximizing the number
+of connectors in ratio groups of size at least 17.
+Include the cubic candidates, every admissible line
+through two distinct intersection points O, and one
+admissible representative through each O avoiding
+all other intersection points. If an optimal chart
+is absent from the first two lists, it contains at
+most one intersection point O and every one of its
+large groups persists on the chosen representative
+through O. If it contains no O and was missed by the
+cubic search, it has no large groups. The result
+leaves the central bound open: a finite search of this
+size alone does not force any chart to capture a
+positive fraction of a dense family in few ratios.
 
 ### Quantitative size of the extracted grids
 
