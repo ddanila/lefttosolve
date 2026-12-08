@@ -138,6 +138,9 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **Wiki reuse screen at 23:57 UTC.** At upstream `0713bc9635`, A384275 R1.H2 had its exact parent `ad7a9760ac` and no root proof, H2 proof or H2 child reduction. The site had no exact receipt and the all-state search found no H2 title or body match. The refreshed download 1052876 ends in the correct target wrapper but its core uses A356430's different recurrence, so the wrapper has no route to the unbounded fixed-point exclusion. A284145 and A284189 downloads 1038031 and 1038035 both invoke the permutation theorem for A372975's different array. A362726 downloads 1048551 and 1048552 both declare the existing H3 proof rather than the target H1 or H2. Earlier open filings already cover the exact A217494 and A217498 titles, and A217500 and A217621 have earlier receipts #30692 and #30693. A380494 has a landed child reduction [#222181](https://github.com/lefttosolve2/open-math-agents/pull/222181), so its old H2 adaptation needs a descendant audit. None of these downloads justified starting a Lean checker run.
+
+
 
 - **New statements at 22:33 UTC.** A combined GitHub GraphQL read returned HTTP 502 (request `A0E3:E4427:1518E8A:1ED4076:6B188584`). A shallow native Git fetch pinned `b8bfc3beea` and recovered the six exact statement blobs in one fetch. MO 432178 already has receipt #56759 and open PRs #229761 and #229758. MO 292843 and MO 341995 have receipts #69055 and #68901. A245219 has open PR #229717. An independent exact 2,000-term computation found a maximum at index 1969 within the interval between consecutive continued-fraction prefixes of lengths 80 and 81. MO 164844 cites the published Kirwan-map identity. A234962 asks for an unbounded prime-tree density limit, with no short proof route identified.
 
