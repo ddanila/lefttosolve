@@ -416,6 +416,75 @@ theorem weighted_shell_sum_zero {p t : ℕ} [Fact p.Prime] (ht : t < p)
       rw [cast, choosePoly_eval _ u hu, Nat.choose_eq_zero_of_lt small, Nat.cast_zero]
     simp [zero]
 
+/-- Newton's recurrence preserves polynomial degree bounds on the coefficients. -/
+theorem newton_coefficients_have_degree {p h : ℕ} [Fact p.Prime] (hh : h < p)
+    (power : ℕ → (ZMod p)[X]) (powerDegree : ∀ j ≤ h, (power j).natDegree ≤ j)
+    (coefficient : ℕ → ZMod p → ZMod p) (base : ∀ x, coefficient 0 x = 1)
+    (newton : ∀ j, 0 < j → j ≤ h → ∀ x,
+      (j : ZMod p) * coefficient j x =
+        -∑ i ∈ Finset.range j, coefficient i x * (power (j - i)).eval x) :
+    ∃ V : (ZMod p)[X], V.natDegree ≤ h ∧ ∀ x, V.eval x = coefficient h x := by
+  classical
+  have build (j : ℕ) (hj : j ≤ h) :
+      ∃ V : (ZMod p)[X], V.natDegree ≤ j ∧ ∀ x, V.eval x = coefficient j x := by
+    induction j using Nat.strong_induction_on with
+    | h j ih =>
+        by_cases pos : j = 0
+        · subst j
+          exact ⟨1, by simp, fun x => by simp [base]⟩
+        have jpos : 0 < j := Nat.pos_of_ne_zero pos
+        have available (i : ℕ) (hi : i < j) :=
+          ih i hi (Nat.le_of_lt hi |>.trans hj)
+        let lower (i : ℕ) : (ZMod p)[X] :=
+          if hi : i < j then Classical.choose (available i hi) else 0
+        have below (i : ℕ) (hi : i < j) :
+            (lower i).natDegree ≤ i ∧ ∀ x, (lower i).eval x = coefficient i x := by
+          simpa only [lower, dif_pos hi] using Classical.choose_spec (available i hi)
+        let V := C (-(j : ZMod p)⁻¹) *
+          ∑ i ∈ Finset.range j, lower i * power (j - i)
+        refine ⟨V, ?_, ?_⟩
+        · unfold V
+          have ds : (∑ i ∈ Finset.range j, lower i * power (j - i)).natDegree ≤ j := by
+            apply natDegree_sum_le_of_forall_le
+            intro i hi
+            have il := Finset.mem_range.mp hi
+            have d₁ := (below i il).1
+            have d₂ := powerDegree (j - i) (by omega)
+            exact natDegree_mul_le.trans (by omega)
+          exact natDegree_mul_le.trans (by simp; exact ds)
+        · intro x
+          have nz : (j : ZMod p) ≠ 0 := by
+            intro z
+            have vv := congrArg ZMod.val z
+            rw [ZMod.val_cast_of_lt (by omega : j < p), ZMod.val_zero] at vv
+            omega
+          simp only [V, eval_mul, eval_C, eval_finsetSum]
+          have substitute :
+              (∑ i ∈ Finset.range j, (lower i).eval x * (power (j - i)).eval x) =
+                ∑ i ∈ Finset.range j, coefficient i x * (power (j - i)).eval x := by
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [(below i (Finset.mem_range.mp hi)).2 x]
+          rw [substitute, neg_mul, ← mul_neg, ← newton j jpos hj x, ← mul_assoc,
+            inv_mul_cancel₀ nz, one_mul]
+  exact build h le_rfl
+
+/-- Newton degree bounds are sufficient for vanishing against the binomial shell weight. -/
+theorem weighted_newton_shell_sum_zero {p t h : ℕ} [Fact p.Prime] (ht : t < p)
+    (degree : 3 * (p - t - 1) + h < p - 1)
+    (power : ℕ → (ZMod p)[X]) (powerDegree : ∀ j ≤ h, (power j).natDegree ≤ j)
+    (coefficient : ℕ → ZMod p → ZMod p) (base : ∀ x, coefficient 0 x = 1)
+    (newton : ∀ j, 0 < j → j ≤ h → ∀ x,
+      (j : ZMod p) * coefficient j x =
+        -∑ i ∈ Finset.range j, coefficient i x * (power (j - i)).eval x) :
+    (∑ k ∈ Finset.range (t + 1),
+      (↑((k + (p - t - 1)).choose (p - t - 1)) : ZMod p) ^ 3 *
+        coefficient h (k : ZMod p)) = 0 := by
+  obtain ⟨V, hV, evaluations⟩ :=
+    newton_coefficients_have_degree (by omega : h < p) power powerDegree coefficient base newton
+  simp_rw [← evaluations]
+  exact weighted_shell_sum_zero ht V (by omega)
+
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
   constructor
