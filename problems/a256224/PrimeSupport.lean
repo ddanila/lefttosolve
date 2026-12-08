@@ -84,6 +84,38 @@ theorem eventually_no_support_eq_of_missing (h : Recurrence a) {m : ℕ}
   obtain ⟨k, _, hk⟩ := occurs_before_of_support_eq h hm (large (i + 2) (by omega)) support.symm
   exact missing k hk
 
+/-- A support is fully represented exactly when arbitrarily late selected
+terms contain it and connect to their predecessor through that support. -/
+theorem all_values_of_support_iff_cofinal_connections (h : Recurrence a) {m : ℕ}
+    (hm : 2 < m) :
+    (∀ n, 2 < n → n.primeFactors = m.primeFactors → ∃ j, a j = n) ↔
+      ∀ B, ∃ i ≥ B, m.primeFactors ⊆ (a (i + 2)).primeFactors ∧
+        ∃ p, p ∈ m.primeFactors ∧ p ∣ a i := by
+  constructor
+  · intro all B
+    let C := (Finset.range (B + 2)).sup a
+    have big : C + 3 < m ^ (C + 3) := Nat.lt_pow_self (by omega)
+    have support : (m ^ (C + 3)).primeFactors = m.primeFactors :=
+      Nat.primeFactors_pow _ (by omega)
+    obtain ⟨j, hj⟩ := all _ (by omega) support
+    have late : B + 2 ≤ j := by
+      by_contra! hlt
+      have bound : a j ≤ C := Finset.le_sup (f := a) (Finset.mem_range.mpr hlt)
+      omega
+    obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩
+    have hs : (a (i + 2)).primeFactors = m.primeFactors := hj ▸ support
+    obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+    refine ⟨i, by omega, by rw [hs], p, ?_, hd.trans (Nat.gcd_dvd_left _ _)⟩
+    rw [← hs]
+    exact Nat.mem_primeFactors.mpr ⟨hp, hd.trans (Nat.gcd_dvd_right _ _), (h.positive _).ne'⟩
+  · intro connections n hn heq
+    obtain ⟨B, large⟩ := eventually_large h n
+    obtain ⟨i, hi, subset, p, hmemp, hold⟩ := connections B
+    have hp := Nat.mem_primeFactors.mp (heq.symm ▸ hmemp)
+    obtain ⟨j, _, hj⟩ := occurs_before_of_support_subset h hn
+      (large (i + 2) (by omega)) (heq.symm ▸ subset) hp.1 hold hp.2.1
+    exact ⟨j, hj⟩
+
 /-- A missing value is ineligible at every sufficiently late step. -/
 theorem eventually_ineligible_of_missing (h : Recurrence a) {m : ℕ}
     (hm : 2 < m) (missing : ∀ j, a j ≠ m) :
@@ -646,3 +678,4 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
 end A256224Audit
 
 #print axioms A256224Audit.eventually_no_support_eq_of_missing
+#print axioms A256224Audit.all_values_of_support_iff_cofinal_connections
