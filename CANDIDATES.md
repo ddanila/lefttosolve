@@ -1273,6 +1273,43 @@ for a linear form in two fixed logarithms.
 The zero-residue cases remain covered by
 the earlier polylogarithmic criterion.
 
+### Several eligible primes give distinct A336431 representations
+
+The exponent mesh can start at any integer e₀,
+since translating the fractional parts preserves
+all cyclic gaps. Set e₀ so 2e₀ log₂ p is just
+above (1/3)log₂ n, then use an exponent
+e=e₀+jd from the same mesh. By shrinking the
+absolute constant in the growing-prime range,
+the added logarithmic size O(p³ log p) is
+less than the gap from (1/3)log₂ n to
+(3/8)log₂ n. We can therefore choose each
+successful base B=2^a p^(2e) with
+
+    n^(1/3) ≤ p^(2e) ≤ n^(3/8).
+
+Because B is on the order of √n, its binary
+factor is at least c₁ n^(1/8), so it remains
+large enough for the practical criterion.
+The reflected indices give two representations
+for each eligible prime. A numerical check
+verified the shifted exponent windows for ten
+primes at a large common logarithmic scale.
+
+Any one representation n=m+h(k) can occur
+for at most two different primes in this
+construction. Three would force m to be
+divisible by three pairwise coprime odd
+prime powers, each at least n^(1/3), and
+also by the binary factor of one base.
+Their product exceeds n. Thus r eligible
+primes guarantee at least max(2,r) distinct
+representations when r≥1. For a fixed number
+of required representations this replaces the
+previous need to track possible overlap of the
+indices across these bases. The argument
+still requires the eligible primes to exist.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
