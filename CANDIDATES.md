@@ -5306,12 +5306,57 @@ Consequently on the group the first endpoint and
 middle point are obtained projectively from the
 second endpoint by the same two maps D−I and D.
 They are invertible since none of rᵢ is 0 or 1.
-The determinant argument therefore constrains a
-large group in any genuinely cubic chart to one
-orbit pattern under a pair of projective maps.
-This leaves the degree-one and degree-two charts
-and the interaction between different ratio groups
-open.
+In particular Y determines both X and Z, so the
+group has at most N connectors. This contradicts
+the assumed size and rules out a genuinely cubic
+chart in the concentration regime. In fact two
+charts already suffice for a stronger restriction.
+
+### Two distinct charts share at most four times N connectors per ratio pair
+
+Let h and k specify distinct admissible charts, and
+fix a ratio r in the first chart and s in the second.
+For each connector satisfying both, apply the
+affine-coefficient identity to its outer point X.
+The quotient of the two equations gives
+
+    h(X)/k(X) = [(1/r−1)/(1/s−1)] h(Y)/k(Y).
+
+For a fixed Y the right-hand side is fixed, so X
+belongs to a single projective line through the
+intersection of h and k. The no-five condition
+allows at most four possible X, and the pair (X,Y)
+determines the connector. Thus at most 4N
+connectors share the prescribed ratio pair. This
+works over an algebraic closure as well: a complex
+line contains at most four real configuration
+points because two distinct real points already
+determine a real line.
+
+In the sample-field setting, a conjugate of
+a nonrational concentrating chart is distinct and
+preserves the ratio group, with the conjugate
+ratio. Yet after the sample deletion, the largest
+surviving group has at least δM/(2R)≥8N connectors.
+The overlap bound rules this out. Every
+concentrating chart is therefore defined over K
+itself under the stated size hypothesis.
+
+There is also a stronger chart-count estimate.
+If K₀ charts each cover at least δM connectors
+using at most R ratios, keep exactly L=ceil(δM)
+connectors per chart from those groups. Each
+pair of resulting subsets overlaps in at most
+4NR² connectors. Write d(e) for the number of
+subsets containing connector e. Then
+
+    (K₀ L)²/M ≤ Σ_e d(e)² ≤ K₀ L + K₀(K₀−1) 4NR².
+
+If 8NR²≤δ²M, this gives K₀≤2M/L≤2/δ. In
+particular, for dense families and subpolynomial
+R, the number of concentrating charts is bounded
+independently of R. Existence of a concentrating
+chart is still an additional requirement.
 
 ### Quantitative size of the extracted grids
 
