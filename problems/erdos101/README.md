@@ -1050,3 +1050,52 @@ on the extremal problem, the connector-degree pruning and the
 core companion condition must hold on the same retained
 pattern. Pruning the ratio triples alone guarantees no
 companion coverage for a given core label.
+
+### Joint pruning of ratio triples and core witnesses
+
+Let the initial group have $s$ connector triples on at most $N$
+outside labels and $b$ core labels. Assume every outside label is
+on at least $w$ distinct witness secants with two core labels.
+Keep the no-five condition on the outside set. For witness counts,
+retain the triples consisting of an outside point and the two
+core endpoints of each initially chosen witness secant. An outside
+point's chosen witness secants are distinct.
+
+Repeat any applicable deletion.
+
+- Delete an outside label belonging to fewer than $s/(4N)$
+  surviving ratio triples, or to fewer than $w/2$ surviving
+  witness secants.
+- Delete a core label incident to fewer than $k$ distinct
+  surviving witness secants, where
+  $k=sw/(32bN)$.
+
+A witness survives only while all three of its labels survive.
+Each core deletion removes at most $4k$ surviving witnesses:
+there are fewer than $k$ lines and at most four outside points
+per line. Here only one endpoint pair is needed for each
+outside-point/line witness. Each outside label deleted for low
+witness degree has previously lost more than $w/2$ witnesses
+to core deletions. A deletion of another outside label cannot
+remove one of its witnesses. The number of witness-poor outside
+deletions is thus at most $8kb/w$. Each such deletion removes
+at most $N$ ratio triples, since the lines through the deleted
+label use disjoint pairs of other labels. The ratio-degree
+deletions remove at most $s/4$ triples in total. The witness-poor
+deletions remove at most another $s/4$.
+
+The surviving group therefore keeps at least half the triples.
+It has ratio degree at least $s/(4N)$ and every retained core
+label has at least $k$ distinct companion secants that meet
+retained outside labels. Hence the design-matrix reconstruction
+gives the dimension bound
+$$
+O\left(1+\frac{N^2}{s}
+       +\frac{b^2N}{sw}\log(b+1)\right).
+$$
+In the regime $s=\Omega(N^2)$, $N=\Omega(b^2)$, and
+$w=\Omega(b)$, this is $O(\log(b+1))$ for the retained
+incidence pattern. The bound controls realizations of one
+fixed ratio pattern. A count over possible patterns, or a
+geometric obstruction to these low-dimensional patterns, is
+still needed to bound the maximum group size.
