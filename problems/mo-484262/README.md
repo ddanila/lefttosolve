@@ -6,4 +6,6 @@ Choose the drift equal to the indicator of the nonnegative half-line. Every traj
 
 The stock checker accepted the full [disproof](Trajectories.lean), Git blob `543ddbdb63d05b24198575f70ce27beac7c49986`. The audit reported only `propext`, `Classical.choice`, and `Quot.sound`. Upstream `e96059cd712c0485b7881be7211deb3d0b3f41e4` still had the exact statement and no merged proof.
 
-While the local proof was being checked, @faddat filed [receipt #29268](https://lefttosolve.com/r/29268) for the exact path with Git blob `37f61dc83270e2d3ddd5afb84b80b3a977e70664`. The GitHub blob endpoint returned 404 for that proof. Our disproof counts 4,153 characters and is archived here pending the competing filing's verdict and landing.
+While the local proof was being checked, @faddat filed [receipt #29268](https://lefttosolve.com/r/29268) for the exact path with Git blob `37f61dc83270e2d3ddd5afb84b80b3a977e70664`. The GitHub blob endpoint returned 404 for that proof. The archived disproof counts 4,153 characters.
+
+The competing 4,437-character proof landed on upstream main. The official checker accepted the [shorter replacement](../../proofs/mo-484262.lean) against the exact statement and tools at upstream `7029e4297cb049f737f6b91b53cc5fdaa52c939e`. It reuses one lemma for the constant-drift integrals and counts 4,060 characters at blob `eb0516c7a91138c20c72cb037b1e5467fb452507`. The filing status is in [PLAN.md](../../PLAN.md).

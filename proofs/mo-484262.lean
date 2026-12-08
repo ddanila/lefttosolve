@@ -33,23 +33,20 @@ theorem intervalIntegrable_drift {u : ℝ → ℝ} (hu : Continuous u) (s t : �
   funext r
   simp [drift, Set.indicator]
 
+theorem integral_drift_eq {u : ℝ → ℝ} {t c : ℝ}
+    (h : ∀ s ∈ uIcc 0 t, drift (u s) = c) :
+    (∫ s in (0 : ℝ)..t, drift (u s)) = t * c := by
+  rw [intervalIntegral.integral_congr h]
+  simp [smul_eq_mul]
+
 theorem flow_solves (x : ℝ) : Solves x (flow x) := by
   by_cases hx : 0 ≤ x
-  · have hf : flow x = fun t => x + max 0 t := by
-      funext t
-      simp [flow, hx]
+  · have hf : flow x = fun t => x + max 0 t := by funext t; simp [flow, hx]
     rw [hf]
-    refine ⟨by fun_prop, fun t ht => by simp [max_eq_left ht.le], ?_⟩
-    intro t ht
-    have hi : (∫ s in (0 : ℝ)..t, drift (x + max 0 s)) = ∫ _ in (0 : ℝ)..t, (1 : ℝ) := by
-      apply intervalIntegral.integral_congr
-      intro s _
-      simp [drift, add_nonneg hx (le_max_left _ _)]
-    rw [hi]
+    refine ⟨by fun_prop, fun t ht => by simp [max_eq_left ht.le], fun t ht => ?_⟩
+    rw [integral_drift_eq (c := 1) (fun s _ => by simp [drift, add_nonneg hx (le_max_left _ _)])]
     simp [max_eq_right ht]
-  · have hf : flow x = fun _ => x := by
-      funext t
-      simp [flow, hx]
+  · have hf : flow x = fun _ => x := by funext t; simp [flow, hx]
     rw [hf]
     exact ⟨continuous_const, fun _ _ => rfl, fun t _ => by simp [drift, hx]⟩
 
@@ -66,16 +63,13 @@ theorem unique_flow {x : ℝ} {u : ℝ → ℝ} (hu : Solves x u) : u = flow x :
   by_cases hx : 0 ≤ x
   · funext t
     by_cases ht : 0 ≤ t
-    · have hi : (∫ s in (0 : ℝ)..t, drift (u s)) = ∫ _ in (0 : ℝ)..t, (1 : ℝ) := by
-        apply intervalIntegral.integral_congr
-        intro s hs
+    · rw [he t ht, integral_drift_eq (c := 1)]
+      · simp [flow, hx, max_eq_right ht]
+      · intro s hs
         rw [uIcc_of_le ht] at hs
-        have hms : u 0 ≤ u s := hm (show (0 : ℝ) ∈ Ici 0 by simp) hs.1 hs.1
-        rw [hu0] at hms
-        have hxs : 0 ≤ u s := hx.trans hms
-        simp [drift, hxs]
-      rw [he t ht, hi]
-      simp [flow, hx, max_eq_right ht]
+        have hxs := hm (show (0 : ℝ) ∈ Ici 0 by simp) hs.1 hs.1
+        rw [hu0] at hxs
+        simp [drift, hx.trans hxs]
     · rw [hneg t (lt_of_not_ge ht)]
       simp [flow, hx, max_eq_left (le_of_not_ge ht)]
   · have hneg_eq : {t : ℝ | u t < 0} = {t : ℝ | u t = x} := by
@@ -84,15 +78,12 @@ theorem unique_flow {x : ℝ} {u : ℝ → ℝ} (hu : Solves x u) : u = flow x :
       · intro ht
         change u t < 0 at ht
         by_cases ht0 : 0 ≤ t
-        · have hi : (∫ s in (0 : ℝ)..t, drift (u s)) = ∫ _ in (0 : ℝ)..t, (0 : ℝ) := by
-            apply intervalIntegral.integral_congr
-            intro s hs
+        · change u t = x
+          rw [he t ht0, integral_drift_eq (c := 0)]
+          · simp
+          · intro s hs
             rw [uIcc_of_le ht0] at hs
-            have hst := (hm hs.1 ht0 hs.2).trans_lt ht
-            simp [drift, not_le.mpr hst]
-          change u t = x
-          rw [he t ht0, hi]
-          simp
+            exact if_neg (not_le.mpr ((hm hs.1 ht0 hs.2).trans_lt ht))
         · exact hneg t (lt_of_not_ge ht0)
       · intro ht
         change u t = x at ht
@@ -132,7 +123,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_484262.main) := by
       rw [Real.dist_eq, abs_le]
       have hbounds (z : ℝ) : 0 ≤ min 1 (max 0 z) ∧ min 1 (max 0 z) ≤ 1 :=
         ⟨le_min (by norm_num) (le_max_left _ _), min_le_left _ _⟩
-      constructor <;> linarith [(hbounds x).1, (hbounds x).2, (hbounds y).1, (hbounds y).2])
+      obtain ⟨xl, xu⟩ := hbounds x
+      obtain ⟨yl, yu⟩ := hbounds y
+      constructor <;> linarith)
   have hbad := h drift measurable_drift (fun x => ⟨drift_nonneg x, drift_le_one x⟩)
     flow hex flow_solves hm μn μ (fun _ => inferInstance) inferInstance hc 1 zero_le_one f
   simp only [μn, μ, Measure.map_dirac' (hm 1), integral_dirac] at hbad
