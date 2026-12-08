@@ -111,3 +111,36 @@ There are therefore at most sixteen connectors in this case.
 In particular, an equal-ratio group of size greater than sixteen
 that is not projectively concurrent contains a nonsingular conic
 constraint through its chart.
+
+### A lower bound on nonsplit pairs
+
+For a fixed equal-ratio group of size \(s\), make a graph whose
+vertices are the connectors and whose edges are the split pairs.
+Let \(k\) be the largest size of a projectively concurrent subset.
+For an edge \(ij\), every common neighbor belongs to one of two
+sets. At \(D_i\), its rank-one difference has either the kernel
+of \(D_j-D_i\) or the image of \(D_j-D_i\). This follows from
+the rank-one difference criterion above by subtracting the two
+differences from \(D_i\). With \(i,j\) included, the kernel set
+is concurrent and has size at most \(k\). The image set has
+size at most sixteen by the bound on the two labeled roles.
+Thus an edge has at most \(k+12\) common neighbors.
+
+Write \(E\) for the number of edges and \(d_i\) for the degrees.
+Every edge \(ij\) has at least \(d_i+d_j-s\) common neighbors,
+by inclusion-exclusion. Summing over edges and applying
+Cauchy–Schwarz gives
+\[
+4E^2/s-sE \le \sum_i d_i^2 - sE \le (k+12)E.
+\]
+It follows, also when \(E=0\), that \(E\le s(s+k+12)/4\).
+The chart therefore lies on at least \(s(s-k-14)/4\) nonsingular
+conic constraints counted with pair multiplicity.
+
+If the outside configuration has \(N\) points, a concurrent
+family of four-point connectors has size at most
+\(\lfloor(N-1)/3\rfloor\) when the center belongs to the outside
+configuration and at most \(\lfloor N/4\rfloor\) otherwise.
+Away from the center, the connector point sets are disjoint.
+In particular, an equal-ratio group much larger than \(N\)
+has quadratically many nonsplit pairs.
