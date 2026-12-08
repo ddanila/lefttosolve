@@ -17,17 +17,24 @@ theorem twice_difference (k l : ℤ) :
   rw [mul_sub, twice_offset, twice_offset]
   ring
 
+theorem offset_even_shift (k m : ℤ) :
+    offset (k + 2 * m) - offset k ≡ m [ZMOD 2 * m] := by
+  apply Int.modEq_iff_dvd.mpr
+  use 2 - 5 * k - 5 * m
+  have h := twice_difference (k + 2 * m) k
+  ring_nf at h ⊢
+  linarith
+
 theorem offset_two_power_shift (k : ℤ) (b : ℕ) :
     offset (k + 2 ^ (b + 1)) - offset k ≡ (2 : ℤ) ^ b [ZMOD 2 ^ (b + 1)] := by
-  have h := twice_difference (k + 2 ^ (b + 1)) k
-  rw [pow_succ] at h ⊢
-  ring_nf at h
-  have hEq : offset (k + 2 ^ b * 2) - offset k - 2 ^ b =
-      (2 ^ b * 2) * (5 * k + 5 * 2 ^ b - 2) := by
-    ring_nf
-    linarith
+  simpa [pow_succ, mul_comm] using offset_even_shift k ((2 : ℤ) ^ b)
+
+theorem offset_sub_even_shift (k m : ℤ) :
+    offset (k - 2 * m) ≡ offset k + m [ZMOD 2 * m] := by
   apply Int.modEq_iff_dvd.mpr
-  use -(5 * k + 5 * 2 ^ b - 2)
+  use 5 * k - 5 * m - 1
+  have h := twice_difference (k - 2 * m) k
+  ring_nf at h ⊢
   linarith
 
 theorem offset_lift_with_parity (b : ℕ) (r parity : ℤ) :
