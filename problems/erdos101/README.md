@@ -490,3 +490,45 @@ the order of the dimension bound. An improvement must
 recover more labels under the same sampling rate or show
 that the extra equations constrain coordinates in a sample
 that is already minimal for the original incidences.
+
+### Testing ratio constraints after incidence reconstruction
+
+Let (V) be an irreducible realization component for the
+original incidences, with coordinates in characteristic zero.
+On an open set where the reconstruction formulas are defined,
+a determining sample gives a birational coordinate model of
+(V). Use fixed chart coordinates, or adjoin the chart certificate
+to both the model and its deformations. For a connector, write
+(W=(1-r)X+rY). Choose a linear functional (ell) with
+(ell(Y-X)
+e0). Differentiating along an incidence-preserving
+tangent direction gives
+[
+  dr=rac{ell(dW-(1-r)dX-r,dY)}{ell(Y-X)}.
+]
+Here the point differentials are obtained from the reconstruction
+formulas on the sample. In particular, if (J) is the original
+incidence Jacobian in a smooth local model and (D) consists of
+the selected ratio-difference rows, the conditional rank of the
+new constraints is
+(operatorname{rank}inom{J}{D}-operatorname{rank}J).
+A rank of (q) at a smooth realization where the ratios agree
+gives local codimension at least (q), by selecting (q)
+independent rows and applying the implicit function theorem.
+A uniform dimension bound requires such control on every
+relevant realization component.
+
+There is an incidence obstruction to inferring this rank from
+connector supports alone. Take a nondegenerate quadrangle with
+opposite sides meeting at (I,J), and use the chart with
+(IJ) at infinity. Its four vertices form an affine
+parallelogram. Let (W) be the diagonal intersection. The
+line (IW) meets the two opposite sides through (J) at (X,Y).
+In affine coordinates with vertices ((0,0),(1,0),(0,1),(1,1))
+and (I) the horizontal direction, these points are
+((0,1/2),(1,1/2)), with (W=(1/2,1/2)). The same midpoint
+identity holds throughout the incidence family with this chart.
+Two such configurations with a shared chart can therefore give
+equal ratios identically. Any rank lower bound for the Erdős 101
+pattern must use its incidence structure to exclude enough of
+these forced equalities.
