@@ -693,68 +693,62 @@ coprime integer pairs in growing boxes, by
 Möbius inversion. Hence the same finite-prefix
 law governs their limiting proportions.
 
-For consecutive divisors d,e, the ratio of
-the new sum of entries to its initial value is
-at least (e+1)/(de): this is the smaller column
-sum of the two-step matrix. The uniform modulo-six
-stationary distribution gives the following exact
-masses for this two-step lower multiplier, by
-summing 1/(24d) over source states and their first
-successor choices.
+For a block of eight divisors, multiply the
+numerator matrices and divide by the product of
+the divisors. The smaller column sum of this
+rational matrix is a lower bound for the ratio
+of the final sum of entries to its initial sum.
+Use the logarithm of this multiplier as the
+block reward.
 
-| Multiplier | Mass |
-| --- | --- |
-| 4/9 | 1/12 |
-| 1/2 | 1/18 |
-| 2/3 | 7/36 |
-| 3/4 | 1/12 |
-| 1 | 1/12 |
-| 4/3 | 1/6 |
-| 3/2 | 1/6 |
-| 2 | 1/6 |
+The modulo-six stationary distribution is
+nonuniform. For example, the incoming transition
+weights at (1,1) sum to 1+1/2+1/3, so uniform
+weights are not stationary. With the true
+stationary distribution the two-step mean
+logarithmic lower multiplier is below −0.15.
+The eight-step stationary mean μ is instead
+greater than 0.20. The [exact drift verifier](problems/a069197/verify_drift.py)
+checks the stationary weights, traverses the
+eight-step transition paths, and bounds the
+logarithms by rational series with remainder
+bounds.
 
-Raising each multiplier to 36 times its mass
-gives product 131072/59049>1. Thus the mean
-logarithmic lower multiplier per two steps is
-μ=log(131072/59049)/36>0.
-
-There is also an exponential finite-prefix
-bound. The modulo-six chain is irreducible
-by the connectivity check and aperiodic from
-the self-loop at (1,1). Its two-step kernel
+The modulo-six chain is irreducible by the
+connectivity check and aperiodic from the
+self-loop at (1,1). Its eight-step kernel
 therefore has a simple eigenvalue 1. Weight
-each two-step transition by exp(−s r), with
-r the logarithmic lower multiplier, retaining
-separate terms for distinct paths with the
-same endpoints. The derivative of the
-Perron eigenvalue at s=0 is −μ, by multiplying
-the matrix derivative by the stationary row
-vector and the constant column vector.
-For any γ<μ, a small positive s makes the
-weighted spectral radius times exp(sγ)
-strictly less than one. Markov's inequality
-then bounds the probability that the sum of
-the two-step rewards over j blocks is below
-γj by O(exp(−cγj)), with cγ>0. The actual
-sum-growth dominates this reward pathwise.
+each eight-step transition by exp(−s r),
+with r the block reward, keeping distinct
+paths with the same endpoints as separate
+terms. The derivative of the Perron
+eigenvalue at s=0 is −μ, as seen by
+multiplying the matrix derivative by the
+stationary row and constant column. For any
+0<γ<μ, a small positive s makes the weighted
+spectral radius times exp(sγ) strictly less
+than one. Markov's inequality then bounds
+the probability that the sum of the rewards
+over j blocks is below γj by O(exp(−cγj)),
+uniformly over the initial residue state.
+Actual sum growth dominates this reward
+pathwise.
 
 Thus for each fixed j, the limiting proportion
 of positive coprime starting pairs in growing
 boxes whose sum grows by less than exp(γj)
-through 2j steps is exponentially small in j.
-The order of limits matters. This does not
-give an infinite-time statement for any given
-integer pair and does not settle the orbit
-from (1,4).
+through 8j steps is exponentially small in j.
+The order of limits matters. This leaves the
+infinite-time orbit from (1,4) open.
 
 ### Few A069197 starting pairs can stay inside a large box
 
 The prefix estimate also applies when the depth
 grows logarithmically with the box size. A divisor
-word of length 2j is determined by the starting
-pair modulo M=6^(2j+1). Indeed after i steps the
+word of length 8j is determined by the starting
+pair modulo M=6^(8j+1). Indeed after i steps the
 difference between two congruent lifts is still
-divisible by 6^(2j+1−i). This supplies the same
+divisible by 6^(8j+1−i). This supplies the same
 next divisor, and the division loses at most one
 power of six. A direct check at depth two
 confirmed the translation invariance for all
@@ -771,11 +765,11 @@ does not require a growing-modulus equidistribution
 estimate, since only an upper bound on the number
 of lifts of each bad residue is needed.
 
-Take j=floor(log N/(8 log 6)), so M≤6N^(1/4),
+Take j=floor(log N/(32 log 6)), so M≤6N^(1/4),
 and fix 0<γ<μ. Outside O(N^(2−δ)) starting pairs,
 the sum gains a factor at least N^η for some
 η>0. All such pairs with starting sum greater than
-2N^(1−η) must leave [1,N]² within 2j steps.
+2N^(1−η) must leave [1,N]² within 8j steps.
 There are O(N^(2−2η)) pairs below that starting
 sum. Thus for some absolute δ′>0 the number of
 coprime starting pairs whose entire trajectory
