@@ -67,6 +67,26 @@ contributes at most two. The conic therefore occurs for at most
 $\binom{q}{2}$ unordered pairs and at most $q-1$ pairs involving any
 connector on it.
 
+The labeled roles improve the multiplicity to at most $18q$.
+Fix a connector $i$ and one of its labeled points $X_i$.
+Whenever another connector $j$ gives the same nonsingular conic
+with $i$, its corresponding point $X_j$ differs from $X_i$.
+Otherwise the connector intersection would carry the same parameter
+on both lines and the constraint would split. The dual point of
+the line $X_iX_j$ belongs to the conic, since both connectors
+have the fixed parameter of that role on this line. This uses the
+homogeneous equation and allows charts that are inadmissible for
+the original configuration.
+
+The dual line of $X_i$ meets the conic at at most two points,
+one already given by connector $i$. Thus $X_j$ lies on at most
+two lines through $X_i$, with at most six eligible points other
+than $X_i$ in their union. The same reasoning with a second
+labeled role bounds the choices for its point on connector $j$
+by six. The two points determine $j$, so at most 36 partners of
+$i$ produce this conic. There are at most $q$ eligible connectors
+on the conic, giving the bound $18q$ by summing degrees.
+
 Sharing a chosen core secant forces two witness supports to share a
 core label. Each label occurs on $O(b^3)$ connectors by the matched
 witness bound, and each connector uses at most sixteen labels. Thus

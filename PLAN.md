@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, combine the quadratic lower bound on nonsingular constraints through a chart for groups much larger than N with the conic multiplicity bound. Look for an incidence bound that exploits each conic passing through the dual points of its two connectors.
+- Offline action: For Erdős 101, use the O(N) multiplicity bound for a nonsingular conic to test whether a large ratio group forces enough distinct conics through one chart for an incidence contradiction. Each conic also contains the dual points of its generating connectors.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
