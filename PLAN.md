@@ -137,6 +137,13 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+
+> **MO 428515 — check the cubic norm quotient for new commutator bounds.** Started: 2026-12-08 02:40 UTC. Box ends: 2026-12-08 14:40 UTC. Half-time answer: no, the finite quotient checks do not yet give a route to a single-file proof of the original statement. [Notes](problems/mo-428515/README.md).
+
+- Offline action: Test the degree-sixteen folded quotient for a surviving eight-commutator product by verifying candidate dual masks against all contextual relations. Use a failed row to eliminate candidate masks. Keep the scope of any certificate separate from the original question.
+- Offline inputs: `problems/mo-428515/cubic_color_contexts.py`, `problems/mo-428515/check_five_commutator_product.cpp`, `scripts/capped.sh`
+- Offline tools: `python3`, `c++`
+
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. Use an `Offline tools:` bullet with required executable names in backticks for steps that need them. `status.py --local-only` shows the first action with available declared files and executables. If the fallback takes over, `OFFLINE ACTIVE` shows the missing requirements for the active step. The JSON report includes `offline_active`, `offline_fallback`, and the selected `offline_work`. Put a runnable first step in an optional `Offline command:` bullet with the command in backticks. Run it from the checkout root. Status displays the command and includes it in the action’s JSON. A successful preflight checks presence. Run the command locally to check that the toolchain and its caches work. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

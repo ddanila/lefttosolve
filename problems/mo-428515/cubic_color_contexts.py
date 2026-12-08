@@ -4,7 +4,7 @@
 import argparse
 from dataclasses import dataclass
 from functools import cache, lru_cache
-from itertools import combinations, permutations, product
+from itertools import combinations, groupby, permutations, product
 from math import comb, factorial
 
 
@@ -202,32 +202,49 @@ def equal_color_relations(counts):
     return pivots
 
 
-def top_block_relations(counts, pivots):
-    """Add top polarizations of words having one consecutive run of each color."""
+def block_relations(counts, pivots, *, contexts=False, folded=False):
+    """Add sampled polarizations on words with one run per color."""
     @lru_cache(maxsize=32768)
     def coordinate(word):
         return project(word, counts)
 
-    for order in permutations(range(len(counts))):
-        chunks = []
+    def is_canonical(order):
+        last = {}
         for color in order:
-            remaining = counts[color]
-            while remaining:
-                size = 1 << (remaining.bit_length() - 1)
-                chunks.append((color,) * size)
-                remaining -= size
-        terms = set()
-        for assignment in product(range(3), repeat=len(chunks)):
-            if len(set(assignment)) != 3:
-                continue
-            word = tuple(c for bucket in range(3)
-                         for chunk, destination in zip(chunks, assignment)
-                         if destination == bucket for c in chunk)
-            terms.symmetric_difference_update((word,))
-        row = 0
-        for word in terms:
-            row ^= coordinate(word)
-        insert_row(row, pivots)
+            previous = last.get(counts[color], -1)
+            if color < previous:
+                return False
+            last[counts[color]] = color
+        return True
+
+    degree = sum(counts)
+    widths = range(6, degree + 1) if contexts else (degree,)
+    for order in permutations(range(len(counts))):
+        if folded and not is_canonical(order):
+            continue
+        word = tuple(color for color in order for _ in range(counts[color]))
+        for width in widths:
+            for start in range(degree - width + 1):
+                end = start + width
+                chunks = []
+                for color, run in groupby(word[start:end]):
+                    remaining = sum(1 for _ in run)
+                    while remaining:
+                        size = 1 << (remaining.bit_length() - 1)
+                        chunks.append((color,) * size)
+                        remaining -= size
+                terms = set()
+                for assignment in product(range(3), repeat=len(chunks)):
+                    if len(set(assignment)) != 3:
+                        continue
+                    middle = tuple(c for bucket in range(3)
+                                   for chunk, destination in zip(chunks, assignment)
+                                   if destination == bucket for c in chunk)
+                    terms.symmetric_difference_update((word[:start] + middle + word[end:],))
+                row = 0
+                for term in terms:
+                    row ^= coordinate(term)
+                insert_row(row, pivots)
 
 
 def screen_products(counts, pivots):
@@ -273,6 +290,7 @@ def screen_products(counts, pivots):
 
     visit((0,) * len(counts), counts, 1, ())
     print(f'Surviving orders: {survivors} of {examined}')
+    return survivors, examined
 
 
 def commutator_coordinates(left_counts, left, right_counts, right, word_image):
@@ -359,16 +377,17 @@ def balanced_span(counts):
     return tuple(pivots.values())
 
 
-def orbit_words(counts):
+def streamed_coordinates(counts, folded):
     predecessors = [None] * len(counts)
-    previous = {}
-    for color, multiplicity in enumerate(counts):
-        predecessors[color] = previous.get(multiplicity)
-        previous[multiplicity] = color
+    if folded:
+        previous = {}
+        for color, multiplicity in enumerate(counts):
+            predecessors[color] = previous.get(multiplicity)
+            previous[multiplicity] = color
 
-    def visit(remaining):
+    def visit(prefix, remaining, coordinates):
         if not any(remaining):
-            yield ()
+            yield coordinates
             return
         for color, count in enumerate(remaining):
             predecessor = predecessors[color]
@@ -377,10 +396,15 @@ def orbit_words(counts):
             if (count == counts[color] and predecessor is not None
                     and remaining[predecessor] == counts[predecessor]):
                 continue
-            for suffix in visit(change_count(remaining, color, -1)):
-                yield (color,) + suffix
+            value = 0
+            if coordinates:
+                images = append_images(prefix, color)
+                for i in set_bits(coordinates):
+                    value ^= images[i]
+            yield from visit(change_count(prefix, color, 1),
+                             change_count(remaining, color, -1), value)
 
-    yield from visit(counts)
+    yield from visit((0,) * len(counts), counts, 1)
 
 
 def folded_coordinates(counts):
@@ -411,18 +435,21 @@ def main():
                       help='compute the span of all balanced brackets of this multidegree')
     parser.add_argument('--fold-equal-colors', action='store_true',
                         help='identify permutations of colors with equal multiplicity')
-    parser.add_argument('--top-block-rows', action='store_true',
-                        help='include top relation samples with one run per color')
+    samples = parser.add_mutually_exclusive_group()
+    samples.add_argument('--top-block-rows', action='store_true',
+                         help='sample top relations on words with one run per color')
+    samples.add_argument('--block-context-rows', action='store_true',
+                         help='sample every higher arity on words with one run per color')
     options = parser.parse_args()
     counts = tuple(options.counts)
     if min(counts) <= 0:
         parser.error('multiplicities must be positive')
-    if options.emit and (len(counts) not in (4, 5) or sum(counts) > 15):
-        parser.error('coordinate export requires four or five colors and degree at most 15')
+    if options.emit and (len(counts) not in (4, 5) or sum(counts) > (16 if len(counts) == 5 else 15)):
+        parser.error('coordinate export supports four colors through degree 15 or five through degree 16')
     if options.emit and len(counts) == 5 and not options.fold_equal_colors:
         parser.error('the five-color checker requires --fold-equal-colors')
-    if options.top_block_rows and not options.screen_products:
-        parser.error('--top-block-rows requires --screen-products')
+    if (options.top_block_rows or options.block_context_rows) and not options.screen_products:
+        parser.error('sampling block rows requires --screen-products')
     if options.fold_equal_colors and not (options.emit or options.screen_products):
         parser.error('--fold-equal-colors requires --emit or --screen-products')
     if options.screen_products and sum(counts) % 2:
@@ -457,8 +484,7 @@ def main():
             parser.error('coordinate export supports at most 512 free columns')
         print(*counts, dimension)
         mask = (1 << 64) - 1
-        for word in orbit_words(counts) if fold else words(counts):
-            coordinates = project(word, counts)
+        for coordinates in streamed_coordinates(counts, fold):
             if fold:
                 folded = 0
                 for i in set_bits(coordinates):
@@ -474,10 +500,11 @@ def main():
             pivots = equal_color_relations(counts) if options.fold_equal_colors else {}
             if options.fold_equal_colors:
                 print(f'Dimension after equal-color renaming: {dimension - len(pivots)}')
-            if options.top_block_rows:
+            if options.top_block_rows or options.block_context_rows:
                 old_rank = len(pivots)
-                top_block_relations(counts, pivots)
-                print(f'Top block rows add rank {len(pivots) - old_rank}.')
+                block_relations(counts, pivots, contexts=options.block_context_rows,
+                                folded=options.fold_equal_colors)
+                print(f'Sampled block rows add rank {len(pivots) - old_rank}.')
             screen_products(counts, pivots)
 
 

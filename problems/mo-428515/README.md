@@ -27119,3 +27119,40 @@ vanish in the five-color sweep. The degree-sixteen
 orders, and \((6,2,2,2,2,2)\) retained 615,840 of
 630,000. These are arity-five survivors, so they do
 not yet give an eight-factor cubic witness.
+
+### Folded degree-sixteen screen for eight factors
+
+For the composition \((8,2,2,2,2)\), identify permutations of the
+four colors of multiplicity two. The 32,432,400 words form 1,351,350
+orbits. The folded arity-five quotient has 23 free coordinates and
+retains 1,824 of the 2,520 ordered products. Sampling every higher
+arity on contiguous windows of words with one run per color adds
+zero rank. The same sample for folded \((6,2,2,2,2,2)\) adds zero
+rank to its 29-dimensional lower quotient, which retains 549,360
+of 630,000 orders. These samples cover only the specified block words.
+
+For \((8,2,2,2,2)\), the expansion of the ordered product with
+pairs `01 01 02 02 03 03 04 04` imports as hexadecimal `93`.
+The scalar mask `1` therefore detects that product in the lower
+quotient. Verify it by checking every shard of the full contextual
+rows. A failed row identifies the arity, zero-based window start,
+and word, which gives an additional equation on the candidate masks.
+
+```sh
+mkdir -p .oma/mo-428515
+python3 problems/mo-428515/cubic_color_contexts.py 8 2 2 2 2 \
+    --screen-products --fold-equal-colors --block-context-rows
+python3 problems/mo-428515/cubic_color_contexts.py 8 2 2 2 2 \
+    --emit --fold-equal-colors > .oma/mo-428515/context-82222-stream.txt
+c++ -std=c++20 -O3 -DCUBIC_FOLDED_EIGHT \
+    problems/mo-428515/check_five_commutator_product.cpp \
+    -o .oma/mo-428515/verify-eight-folded
+scripts/capped.sh .oma/mo-428515/verify-eight-folded \
+    --arity-five-quotient --verify-dual 1 --shard 0 16 \
+    < .oma/mo-428515/context-82222-stream.txt
+```
+
+The incremental coordinate export agrees byte for byte with direct
+projection in degree ten and the folded degree-fourteen and
+degree-sixteen cases. The command above checks shard zero only.
+The eight-factor witness still requires a mask that passes all shards.

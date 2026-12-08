@@ -14,11 +14,15 @@
 #endif
 
 namespace {
-#ifdef CUBIC_FOLDED_SEVEN
+#if defined(CUBIC_FOLDED_SEVEN) || defined(CUBIC_FOLDED_EIGHT)
 constexpr bool folded = true;
 constexpr int colors = 5;
 constexpr int color_bits = 3;
+#ifdef CUBIC_FOLDED_EIGHT
+constexpr std::array<int, colors> multiplicities{8, 2, 2, 2, 2};
+#else
 constexpr std::array<int, colors> multiplicities{6, 2, 2, 2, 2};
+#endif
 #else
 constexpr bool folded = false;
 constexpr int colors = 4;
@@ -30,7 +34,7 @@ constexpr std::array<int, colors> multiplicities{CUBIC_COLOR_MULTIPLICITIES};
 #endif
 constexpr auto color_mask = (1ull << color_bits) - 1;
 constexpr int degree = std::accumulate(multiplicities.begin(), multiplicities.end(), 0);
-static_assert(degree >= 4 && degree % 2 == 0 && degree <= 15);
+static_assert(degree >= 4 && degree % 2 == 0 && degree <= (folded ? 16 : 15));
 static_assert(std::ranges::all_of(multiplicities, [](int n) { return n > 0; }));
 using Word = std::array<int, degree>;
 using Row = std::vector<std::uint64_t>;
@@ -96,11 +100,11 @@ std::uint64_t extract_bits(std::uint64_t packed, std::uint64_t mask) {
 #endif
 }
 
-#ifdef CUBIC_FOLDED_SEVEN
+#if defined(CUBIC_FOLDED_SEVEN) || defined(CUBIC_FOLDED_EIGHT)
 // A folded word is determined by the eight minority positions and their
 // matching into four anonymous pairs.
 struct FoldedIndex {
-    static constexpr int positions = 3003;
+    static constexpr int positions = degree == 14 ? 3003 : 12870;
     static constexpr int matchings = 105;
     std::array<int, 1 << degree> position_rank{};
     std::array<std::uint64_t, 1 << degree> minority_masks{};
@@ -480,7 +484,10 @@ int main(int argc, char** argv) {
                         }
                     }
                     if (verify_dual && row[0] != 0) {
-                        std::cerr << "Dual mask failed a relation at arity " << width << ".\n";
+                        std::cerr << "Dual mask failed at arity " << width
+                                  << ", start " << start << ", word ";
+                        for (int color : word) std::cerr << color;
+                        std::cerr << ".\n";
                         return 1;
                     }
                     reduce(row, true);
@@ -534,24 +541,21 @@ int main(int argc, char** argv) {
         }
     }
     constexpr int factors = degree / 2;
-    int order_count = 1;
-    for (int i = 0; i < factors; ++i) {
-        order_count *= pair_types.size();
-    }
     int matched = 0;
     int survivors = 0;
-    for (int code = 0; code < order_count; ++code) {
-        int remaining = code;
-        std::array<int, colors> counts{};
-        std::array<std::array<int, 2>, factors> pairs;
-        for (auto& pair : pairs) {
-            pair = pair_types[remaining % pair_types.size()];
-            remaining /= pair_types.size();
-            ++counts[pair[0]];
-            ++counts[pair[1]];
-        }
-        if (counts != multiplicities) {
-            continue;
+    std::array<std::array<int, 2>, factors> pairs;
+    auto visit_orders = [&](auto&& recurse, int depth, std::array<int, colors> remaining) -> void {
+        if (depth < factors) {
+            for (auto pair : pair_types) {
+                auto [a, b] = pair;
+                if (remaining[a] == 0 || remaining[b] == 0) continue;
+                auto next = remaining;
+                --next[a];
+                --next[b];
+                pairs[factors - 1 - depth] = pair;
+                recurse(recurse, depth + 1, next);
+            }
+            return;
         }
         ++matched;
         Row target(blocks);
@@ -585,7 +589,8 @@ int main(int argc, char** argv) {
             }
             ++survivors;
         }
-    }
+    };
+    visit_orders(visit_orders, 0, multiplicities);
     std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
     if (verify_dual) return survivors > 0 ? 0 : 1;
     if (screen_products) return 0;
