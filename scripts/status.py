@@ -145,6 +145,19 @@ HISTORY = ROOT/'.oma/status-frontier.jsonl'
 DEFAULT_RATE = 490.0
 
 
+FRONTIER_RUN_GAP = 3000
+FRONTIER_COMPARISON_WINDOW = dt.timedelta(hours=12)
+
+
+def inconsistent_frontier(at, number, previous):
+    """Treat a different older merge run as ambiguous while the prior sample is fresh."""
+    if previous is None:
+        return False
+    previous_at, previous_number = previous
+    return (dt.timedelta() <= at - previous_at <= FRONTIER_COMPARISON_WINDOW
+            and previous_number - number >= FRONTIER_RUN_GAP)
+
+
 def frontier_history():
     """Read observations, tolerating a partial line from an interrupted scan."""
     try:
@@ -160,7 +173,9 @@ def frontier_history():
         except (ValueError, KeyError, TypeError, AttributeError):
             continue
         if at.tzinfo is not None and type(number) is int and number > 0:
-            points.append((at.astimezone(dt.timezone.utc), number))
+            at = at.astimezone(dt.timezone.utc)
+            if not inconsistent_frontier(at, number, points[-1] if points else None):
+                points.append((at, number))
     return points
 
 
@@ -192,7 +207,7 @@ def frontier_of(merged):
     """
     ordered = sorted(merged, key=lambda m: m['number'])
     index = len(ordered)//4
-    while index+1 < len(ordered) and ordered[index+1]['number']-ordered[index]['number'] < 3000:
+    while index+1 < len(ordered) and ordered[index+1]['number']-ordered[index]['number'] < FRONTIER_RUN_GAP:
         index += 1
     return ordered[index]
 
@@ -901,10 +916,20 @@ def collect_frontier(at):
         merged = gh(*merge_list, '--search', 'is:merged sort:updated-desc')
     health = dict(reachable=merged is not None)
     if merged:
+        earliest = at - dt.timedelta(hours=1)
+        merged = [row for row in merged if parse_time(row['mergedAt']) >= earliest]
+    if merged:
         merged.sort(key=lambda m: m['mergedAt'], reverse=True)
         health.update(last_merge=merged[0]['mergedAt'], last_merge_age=age(merged[0]['mergedAt'], at),
                       merging=(at-parse_time(merged[0]['mergedAt'])).total_seconds() < 1800)
         front = frontier_of(merged)
+        previous = max(frontier_history(), default=None, key=lambda observation: observation[0])
+        if inconsistent_frontier(at, front['number'], previous):
+            health['frontier_warning'] = (
+                f"sample selected #{front['number']} while the recent saved estimate was "
+                f"#{previous[1]}; #{max(row['number'] for row in merged)} "
+                "was the highest number in the sample")
+            return health
         health.update(frontier=front['number'], frontier_filed_ago=age(front['createdAt'], at),
                       frontier_created=front['createdAt'])
         rate, source = merge_rate(front['number'], at)
@@ -1446,6 +1471,8 @@ if __name__ == '__main__':
         if result.get('queue_gateway_failure'):
             print('PR QUEUE: stopped live scan after a GitHub timeout, gateway or server error.')
         show_cooldowns(result)
+        if warning := result['platform'].get('frontier_warning'):
+            print(f'PR QUEUE: {warning}.')
         if options.frontier_only:
             health = result['platform']
             if health.get('frontier'):

@@ -549,6 +549,13 @@ When several prerequisites land together, each watcher needs a safe checker work
 
 Start with `python3 scripts/status.py --local-only`. For each due CHECK FILING item, use one targeted read of the recorded dependency. A queued rival calls for an exact-path receipt read. An unlanded reduction calls for checking its upstream path and exact blob. An uncertain GitHub write calls for the exact fork branch and head lookup. An uncertain site write calls for receipt reconciliation. If the read is unavailable or the dependency is still pending, record the missing evidence and next UTC check on that filing and continue OFFLINE WORK. Reuse an existing queue scan when it covers the required evidence. Honor the recorded cooldown before launching another full scan. During handoff, check that the standing fallback uses independent local inputs. If OFFLINE ACTIVE appears, the displayed OFFLINE WORK action is available while you recover the active step’s declared inputs or tools.
 
+Recent merge samples can mix separate runs of PR numbers. On 8 December,
+the lower-quartile estimate fell from #229270 to #173739 while the
+same sample contained merges above #229500. The status tool flags a
+backward jump of at least 3,000 against a saved observation within
+12 hours and retains that observation. Use exact PR heads and check
+runs for filing decisions when the frontier is ambiguous.
+
 For wiki lead discovery, run `python3 scripts/wiki_leads.py reuse` or select `ready` or `one-open`. Each lookup has a 12-second curl deadline. The script keeps a UTC-stamped copy of each successful JSON list in `.oma/wiki-leads/`. A failed lookup returns the saved list when available and reports the wiki retry deadline. The wiki cooldown covers these lists and leaves GitHub and site filing available. Use `--local-only` for cached screening and use the tracked candidate notes if no list has been saved. Check live eligibility before taking or filing a lead from any saved list.
 
 The captured 502s included PR creates that succeeded, with primary quota still available. Some 429 responses also arrived with primary quota available and reported HAProxy queue timeouts. Record those as reported service overload and honor the cooldown. To reduce request load, reuse one frontier sample for routine monitoring and group exact paths for due audits that share a dependency. Send a write once, then reconcile its exact result before retrying.

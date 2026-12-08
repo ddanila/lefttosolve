@@ -26,7 +26,8 @@ def plan(in_progress='Nothing.', parked=''):
 
 class FrontierHistoryTests(unittest.TestCase):
     def test_frontier_only_reads_merges_without_inspecting_filings(self):
-        merged = [dict(number=123, mergedAt=NOON.isoformat(), createdAt=NOON.isoformat())]
+        recent = dt.datetime.now(UTC).isoformat()
+        merged = [dict(number=123, mergedAt=recent, createdAt=recent)]
         with (TemporaryDirectory() as directory,
               patch.object(status, 'HISTORY', Path(directory) / 'frontier.jsonl'),
               patch.object(status, 'gh', return_value=merged) as gh):
@@ -44,7 +45,8 @@ class FrontierHistoryTests(unittest.TestCase):
         self.assertTrue(status.incomplete_queue(report))
 
     def test_frontier_survives_timeout_after_merge_lookup(self):
-        merged = [dict(number=123, mergedAt=NOON.isoformat(), createdAt=NOON.isoformat())]
+        recent = dt.datetime.now(UTC).isoformat()
+        merged = [dict(number=123, mergedAt=recent, createdAt=recent)]
         with (TemporaryDirectory() as directory,
               patch.object(status, 'HISTORY', Path(directory) / 'frontier.jsonl'),
               patch.object(status, 'gh', side_effect=[merged, TimeoutExpired('gh', 1)]),
@@ -972,6 +974,29 @@ class Frontier(unittest.TestCase):
     def test_the_priority_lane_and_old_stragglers_are_not_the_frontier(self):
         merged = [dict(number=n) for n in (90000, 135000, 135100, 135200, 135445, 168000, 168010)]
         self.assertEqual(status.frontier_of(merged)['number'], 135445)
+
+
+    def test_straggler_run_cannot_replace_recent_frontier(self):
+        old = NOON - status.dt.timedelta(minutes=45)
+        with TemporaryDirectory() as directory, patch.object(
+                status, 'HISTORY', Path(directory) / 'frontier.jsonl'):
+            status.merge_rate(229270, old)
+            before = status.HISTORY.read_text()
+            merged = [dict(number=n, createdAt=old.isoformat(), mergedAt=NOON.isoformat())
+                      for n in (161000, 162000, 163000, 173739, 229440, 229503)]
+            with patch.object(status, 'gh', return_value=merged):
+                result = status.collect_frontier(NOON)
+            self.assertNotIn('frontier', result)
+            self.assertIn('#229503', result['frontier_warning'])
+            self.assertEqual(status.HISTORY.read_text(), before)
+            status.merge_rate(173739, NOON)
+            self.assertEqual(status.frontier_history(), [(old, 229270)])
+
+    def test_an_old_update_is_not_a_recent_merge(self):
+        old = (NOON - status.dt.timedelta(hours=2)).isoformat()
+        with patch.object(status, 'gh', side_effect=[
+                [], [dict(number=170000, createdAt=old, mergedAt=old)]]):
+            self.assertEqual(status.collect_frontier(NOON), dict(reachable=True))
 
 
 if __name__ == '__main__':
