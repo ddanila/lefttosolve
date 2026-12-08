@@ -371,72 +371,72 @@ conclusion for it or for kernels beyond the range.
 ### Large prime cofactors cannot repeat in the short rough runs
 
 Use the [disjoint smooth bases for rough inputs](../../CANDIDATES.md#a336431-rough-exceptions-require-many-disjoint-prime-cofactor-runs).
-For a growing (Y) bounded by a fixed power of (log n),
-choose the bases (B=2^a5^b) from
-([sqrt n/Y,2sqrt n/Y)). The construction supplies
-(Omega(Ylog n)) distinct indices (0le klesqrt n/2)
-with (m=n-h(k)=Bq) and (gcd(q,10)=1).
-If (40n+9) is a nonresidue at the eligible primes through (Y)
-and there are fewer than two witnesses, every tested (q)
-except at most one is prime by the composite-cofactor argument.
+For growing $Y$ bounded by a fixed power of $\log n$, the bases
+$B=2^a5^b$ in $[\sqrt n/Y,2\sqrt n/Y)$ supply $\Omega(Y\log n)$
+distinct indices $0\le k\le\sqrt n/2$ with $m=n-h(k)=Bq$ and
+$\gcd(q,10)=1$. If $40n+9$ is a nonresidue at the eligible primes
+through $Y$ and there are fewer than two witnesses, every tested
+$q$ except at most one is prime by the composite-cofactor argument.
 
-These primes are all distinct for sufficiently large (n).
-Indeed (h(k)=(5k^2-3k)/2le 5n/8) in the index range,
-so a prime cofactor satisfies
-[
-  p=q=m/B>3Ysqrt n/16.
-]
-If one such prime divides the differences at distinct indices
-(k,ell), it divides
-[
-  2(h(k)-h(ell))=(k-ell)(5(k+ell)-3).
-]
-The two factors are nonzero integers with absolute value
-at most (5sqrt n+3), which is smaller than (p) once
-(Y) is sufficiently large. This is impossible. Thus the
-prime-run condition requires (Omega(Ylog n)) distinct split
-primes in ((3Ysqrt n/16,Ysqrt n]), each tied to its own
-tested index. This rules out reuse of a prime across the
-bases. The number of primes in that interval remains too
-large for this count alone to contradict failure.
+Since $h(k)\le 5n/8$, such a prime satisfies $p>3Y\sqrt n/16$.
+If it divides the differences at distinct indices $k,\ell$, it divides
+$$
+2(h(k)-h(\ell))=(k-\ell)(5(k+\ell)-3).
+$$
+Both factors are nonzero and have absolute value at most $5\sqrt n+3$,
+which is less than $p$ for sufficiently large $Y$. Thus failure
+requires $\Omega(Y\log n)$ distinct split primes in
+$(3Y\sqrt n/16,Y\sqrt n]$. This interval can still contain that many primes.
 
 ### A larger split-prime range with sparse exceptions
 
 The [explicit exponent mesh](../../CANDIDATES.md#a336431-an-explicit-growing-prime-range-from-the-coarse-reflection-band)
-gives an almost uniform improvement from a cube-root to a
-square-root power of the logarithm. Put
-[
-  Y=cleft(rac{log n}{loglog n}ight)^{1/2}
-]
-with a sufficiently small absolute constant (c>0). There is
-a set of (O(loglog n)) integers in ([3,Y]), defined
-solely by (n), such that a qualifying split prime outside
-that set gives two witnesses. Here qualifying means odd,
-different from five, and with (40n+9) a nonzero square
-modulo the prime.
+gives an almost uniform improvement from a cube-root to a square-root
+power of the logarithm. Put
+$$
+Y=c\left(\frac{\log n}{\log\log n}\right)^{1/2}
+$$
+for a sufficiently small absolute constant $c>0$. There is a set of
+$O(\log\log n)$ integers in $[3,Y]$ such that a qualifying split prime
+outside it gives two witnesses. Here qualifying means odd, different
+from five, and with $40n+9$ a nonzero square modulo the prime.
 
-To prove this, use the same odd binary exponent (a),
-even odd-prime exponent (2e), and good reflection band.
-It suffices to find a hitting exponent
-(ele log n/(8log p)). This leaves (p^{2e}le n^{1/4}),
-so the binary part of the base has order at least (n^{1/4})
-and meets the practical-factor bound. As in the mesh argument,
-some (1le dle3) has (Delta=|dlog_2 p|le1/4).
-The positive multiples (e=jd) with
-(jlelfloor1/Deltafloor+1) meet the band and have
-(ele 6/Delta). If (dle2), the integer gap bound gives
-(Deltagg p^{-2}), making this exponent affordable
-throughout (ple Y) when (c) is small enough.
+Use an odd binary exponent $a$, an even odd-prime exponent $2e$, and
+the good reflection band. A hitting exponent $e\le\log n/(8\log p)$
+leaves $p^{2e}\le n^{1/4}$, so the binary part of the base has order
+at least $n^{1/4}$ and meets the practical-factor bound. Some
+$1\le d\le3$ has $\Delta=\|d\log_2 p\|\le1/4$. The positive
+multiples $e=jd$ for $j\le\lfloor1/\Delta\rfloor+1$ meet the band,
+with $e\le6/\Delta$. For $d\le2$, the integer gap bound gives
+$\Delta\gg p^{-2}$, so the exponent fits the budget.
 
-The only remaining possibility is (d=3) and
-(|3log_2 p|lllog p/log n). If (m) is the nearest
-integer to (3log_2 p), exponentiating gives
-[
-  |p-2^{m/3}|ll Ylog Y/log n.
-]
-The right side tends to zero. For large (n) each such
-interval contains at most one integer, and there are only
-(O(log Y)=O(loglog n)) possible (m) in the range.
-Thus a counterexample can have a qualifying split prime
-below (Y) only in this sparse, explicitly searchable set.
-This restriction does not supply a split prime for each (n).
+The remaining possibility is $d=3$ and
+$\|3\log_2 p\|\ll\log p/\log n$. For the nearest integer $m$
+to $3\log_2 p$, exponentiation gives
+$$
+|p-2^{m/3}|\ll Y\log Y/\log n.
+$$
+This width tends to zero, so each interval contains at most one
+integer for large $n$. There are $O(\log Y)=O(\log\log n)$ possible
+$m$. This confines the exceptional split primes to an explicitly
+searchable set.
+
+### Odd prime exponents remove one parity of the resonances
+
+Write $\eta=0$ for $p\equiv\pm1\bmod5$ and $\eta=1$ for
+$p\equiv\pm2\bmod5$. Allow every positive exponent $b$ in the
+base $2^a p^b$. The good reflection band applies whenever
+$a+\eta b$ is odd, since then the base is congruent to $2$ or
+$3$ modulo five. With $a=1-\eta b+2j$, the admissible phases
+of $\log_2 B/2$ are
+$$
+\frac12 + b\,\frac{\log_2 p-\eta}{2} \pmod 1.
+$$
+The allowable band still has fixed length greater than $1/4$.
+In a remaining resonance $3\log_2 p=m+O(\log p/\log n)$,
+if $m-3\eta$ is odd and not divisible by three, the first six
+phases are an $o(1)$ perturbation of equally spaced sixths.
+If it is odd and divisible by three, then
+$\|\log_2 p\|\ll\log p/\log n$ and the earlier $d=1$ bound
+covers it. Thus only resonances $m\equiv\eta\bmod2$ need remain
+in the exceptional list in the square-root range.

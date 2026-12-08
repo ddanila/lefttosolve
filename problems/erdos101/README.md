@@ -493,125 +493,87 @@ that is already minimal for the original incidences.
 
 ### Testing ratio constraints after incidence reconstruction
 
-Let (V) be an irreducible realization component for the
-original incidences, with coordinates in characteristic zero.
-On an open set where the reconstruction formulas are defined,
-a determining sample gives a birational coordinate model of
-(V). Use fixed chart coordinates, or adjoin the chart certificate
-to both the model and its deformations. For a connector, write
-(W=(1-r)X+rY). Choose a linear functional (ell) with
-(ell(Y-X)
-e0). Differentiating along an incidence-preserving
-tangent direction gives
-[
-  dr=rac{ell(dW-(1-r)dX-r,dY)}{ell(Y-X)}.
-]
-Here the point differentials are obtained from the reconstruction
-formulas on the sample. In particular, if (J) is the original
-incidence Jacobian in a smooth local model and (D) consists of
-the selected ratio-difference rows, the conditional rank of the
-new constraints is
-(operatorname{rank}inom{J}{D}-operatorname{rank}J).
-A rank of (q) at a smooth realization where the ratios agree
-gives local codimension at least (q), by selecting (q)
-independent rows and applying the implicit function theorem.
-A uniform dimension bound requires such control on every
-relevant realization component.
+Let $V$ be an irreducible realization component for the original
+incidences in characteristic zero. On an open set where the
+reconstruction formulas are defined, a determining sample gives a
+birational coordinate model of $V$. Hold the chart fixed or adjoin
+its certificate to both the model and its deformations. With
+$W=(1-r)X+rY$ and a linear functional $\ell$ satisfying
+$\ell(Y-X)\ne0$, differentiation gives
+$$
+dr=\frac{\ell(dW-(1-r)dX-r\,dY)}{\ell(Y-X)}.
+$$
+The point differentials come from the reconstruction formulas on
+the sample. If $J$ is the incidence Jacobian in a smooth local model
+and $D$ consists of the ratio-difference rows, the conditional rank
+is $\operatorname{rank}\binom{J}{D}-\operatorname{rank}J$.
+Rank $q$ at a smooth realization where the ratios agree gives
+local codimension at least $q$ by the implicit function theorem.
+A uniform dimension bound requires control on every relevant
+realization component.
 
-There is an incidence obstruction to inferring this rank from
-connector supports alone. Take a nondegenerate quadrangle with
-opposite sides meeting at (I,J), and use the chart with
-(IJ) at infinity. Its four vertices form an affine
-parallelogram. Let (W) be the diagonal intersection. The
-line (IW) meets the two opposite sides through (J) at (X,Y).
-In affine coordinates with vertices ((0,0),(1,0),(0,1),(1,1))
-and (I) the horizontal direction, these points are
-((0,1/2),(1,1/2)), with (W=(1/2,1/2)). The same midpoint
-identity holds throughout the incidence family with this chart.
-Two such configurations with a shared chart can therefore give
-equal ratios identically. Any rank lower bound for the Erdős 101
-pattern must use its incidence structure to exclude enough of
-these forced equalities.
+Incidences can force a ratio identically. Take a nondegenerate
+quadrangle with opposite sides meeting at $I,J$ and put $IJ$
+at infinity. The vertices form an affine parallelogram. Let
+$W$ be the diagonal intersection. The line $IW$ meets the two
+opposite sides through $J$ at $X,Y$. For the unit square with
+$I$ the horizontal direction, these points are $(0,1/2)$ and
+$(1,1/2)$, with $W=(1/2,1/2)$. The same midpoint identity holds
+throughout this affine incidence family. Two such configurations
+can therefore give equal ratios identically with a shared chart.
 
 ### Incidence-preserving motions with a collinear boundary
 
-An incidence decomposition can turn the conditional Jacobian
-test into a lower bound. Use the full point configuration, with
-each line constraint written as collinearity of its incident
-points. Suppose a block of moving labels has the following
-boundary property. Every line constraint meeting the block has
-all of its labels outside the block on one common boundary line
-(B), with the possible exception of one common point (C).
-The chart and reference connector are held fixed and their
-defining labels lie outside the block.
+Suppose every line constraint meeting a block of moving labels has
+all its outside labels on one common boundary line $B$, with the
+possible exception of one common point $C$. Keep the chart and
+reference connector fixed with their defining labels outside the block.
 
-Let (eta) be a homogeneous linear form for (B), and take
-a homogeneous vector (c) representing (C). If the boundary
-has no exceptional point, choose any finite (C). Move the
-block by (T_epsilon=I+epsilon ceta) and leave all other
-labels fixed. The map is invertible for sufficiently small
-(epsilon). It fixes (B) pointwise and fixes (C)
-projectively. Thus each line constraint meeting the block is
-the projective image of its original line constraint, including
-the fixed boundary labels. Constraints disjoint from the block
-are unchanged. This gives a deformation of the full incidence
-configuration.
+Let $\beta$ be a homogeneous linear form for $B$ and $c$ a vector
+representing $C$. If there is no exceptional point, choose any finite
+$C$. Move the block by $T_\epsilon=I+\epsilon c\beta$ and leave the
+other labels fixed. For sufficiently small $\epsilon$, this is
+invertible, fixes $B$ pointwise and fixes $C$ projectively. Each line
+constraint meeting the block is the projective image of its original
+constraint, including the fixed boundary labels. Constraints disjoint
+from the block are unchanged.
 
 For a connector wholly inside the block with finite normalized
-lifts (X,Y,W=(1-r)X+rY), write (h) for the fixed chart form,
-normalized so (h(X)=h(Y)=h(W)=1). After moving and renormalizing
-the three points, its new ratio is
-[
-  r_epsilon=r,
-  rac{1+epsilon h(c)eta(Y)}
-       {1+epsilon h(c)eta(W)}.
-]
-For (r
-otin{0,1}), its derivative is nonzero if (C) is
-finite and (eta(Y-X)
-e0). The latter condition says the
-connector direction differs from the direction of (B) when
-(B) is finite. If (B) is the line at infinity, this motion
-preserves the ratio.
-
-If several pairwise disjoint blocks each have this boundary
-property and each contains such a connector, the motions give
-a diagonal, nonsingular evaluation matrix for the differences
-between their connector ratios and the fixed reference ratio.
-This yields one additional rank per block on the incidence
-locus itself. The unresolved combinatorial step is to find
-enough blocks with the boundary property, or to replace it
-with a weaker condition in saturated configurations.
+lifts $X,Y,W=(1-r)X+rY$, let $h$ be the chart form with
+$h(X)=h(Y)=h(W)=1$. Renormalizing after the motion gives
+$$
+r_\epsilon=r\,
+\frac{1+\epsilon h(c)\beta(Y)}
+     {1+\epsilon h(c)\beta(W)}.
+$$
+For $r\notin\{0,1\}$, this has nonzero derivative if $C$ is finite
+and $\beta(Y-X)\ne0$. For a finite boundary line this requires the
+connector direction to differ from that of $B$. A boundary at infinity
+gives zero derivative. Pairwise disjoint blocks each with such a
+connector give a diagonal nonsingular evaluation matrix against the
+fixed reference ratio. Each adds one independent row on the incidence
+locus itself.
 
 ### The collinear-boundary criterion has a packing obstruction
 
-In the pruned configuration, assume each retained core point
-lies on at least (d) distinct companion secants, each
-containing a second core point and a rich outside point.
-Assume each rich outside point lies on at least (d) distinct
-secants with two core endpoints. The collinear-boundary
-motions above then give only (O(b/d)) disjoint moving
-blocks, where (b) is the number of core labels.
+Assume each retained core point lies on at least $d$ distinct companion
+secants with a second core point and a rich outside point, and each rich
+outside point lies on at least $d$ distinct secants with two core
+endpoints. The motions above then give only $O(b/d)$ disjoint moving
+blocks for $b$ core labels and $d\ge2$.
 
-Indeed, an actually moving point lies outside the fixed
-boundary line (B) and differs from the possible fixed center
-(C). Any line through this moving point contains at most one
-point of (B). The only such line that can contain two distinct
-fixed points on (B\cup\{C\}) is the line through (C).
-To apply this observation, discard labels fixed by the motion
-from the moving block. A nonidentity map (I+epsilon ceta)
-has no other projectively fixed points, so these labels are
-all on (B\cup\{C\}). The boundary property persists.
+An actually moving point lies outside $B\cup\{C\}$. Among lines through
+it, only the line through $C$ can contain two distinct points of
+$B\cup\{C\}$. Discard any labels fixed by the motion from its block.
+A nonidentity $I+\epsilon c\beta$ has no other fixed points, so the
+boundary property persists.
 
-If a rich outside point moves, at least (d-1) of its
-witness secants must each contain a moving core endpoint.
-Endpoints chosen on distinct secants are distinct. If a
-core point moves and any of its rich companions moves, the
-same argument applies to that companion. Otherwise all of
-its rich companions are fixed, so at least (d-1) of its
-secants must contain a moving companion core point, again
-with distinct companions. Every block that moves a labeled
-point of a rich connector therefore contains at least (d-1)
-moving core labels. For (d=\Omega(b)), only a bounded
-number of disjoint blocks can contribute independent rows
-by this criterion.
+If a rich outside point moves, at least $d-1$ of its secants must have
+a moving core endpoint. The endpoints chosen on distinct secants
+are distinct. If a core point moves and any of its rich companions
+moves, the same count applies to the companion. Otherwise all its rich
+companions are fixed, so at least $d-1$ of its secants contain a moving
+companion core point. A block moving a labeled point of a rich
+connector thus contains at least $d-1$ moving core labels.
+For $d=\Omega(b)$ only a bounded number of disjoint blocks can
+contribute independent rows by this criterion.
