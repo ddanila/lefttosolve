@@ -556,6 +556,15 @@ backward jump of at least 3,000 against a saved observation within
 12 hours and retains that observation. Use exact PR heads and check
 runs for filing decisions when the frontier is ambiguous.
 
+For a targeted competition check, group known PR numbers with
+`python3 scripts/check_pr_heads.py PR_NUMBER ... --proof proofs/PROBLEM.lean`.
+The query reads one path per head and verifies the returned text against
+the Git blob hash before estimating its length. A ref mismatch, truncated
+blob or GraphQL error leaves the affected proof unreadable. The result
+reports what the head contains. Use a pinned base or the file diff when
+you need to establish whether the PR changed that path, and use the stock
+proof-length tool for a close comparison.
+
 For wiki lead discovery, run `python3 scripts/wiki_leads.py reuse` or select `ready` or `one-open`. Each lookup has a 12-second curl deadline. The script keeps a UTC-stamped copy of each successful JSON list in `.oma/wiki-leads/`. A failed lookup returns the saved list when available and reports the wiki retry deadline. The wiki cooldown covers these lists and leaves GitHub and site filing available. Use `--local-only` for cached screening and use the tracked candidate notes if no list has been saved. Check live eligibility before taking or filing a lead from any saved list.
 
 The captured 502s included PR creates that succeeded, with primary quota still available. Some 429 responses also arrived with primary quota available and reported HAProxy queue timeouts. Record those as reported service overload and honor the cooldown. To reduce request load, reuse one frontier sample for routine monitoring and group exact paths for due audits that share a dependency. Send a write once, then reconcile its exact result before retrying.

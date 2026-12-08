@@ -5,21 +5,48 @@ import json
 import re
 import sys
 
-from on_main import UPSTREAM, gh_json
+from on_main import UPSTREAM, blob_id, counted, gh_json
 
 
-def query_for(numbers):
+def query_for(numbers, proof=None):
     owner, repo = UPSTREAM.split('/')
+    proof_fields = ''
+    if proof:
+        proof_fields = f"""
+            headRef {{ target {{ oid ... on Commit {{
+              file(path: {json.dumps(proof)}) {{
+                oid object {{ ... on Blob {{ oid text isBinary isTruncated }} }}
+              }}
+            }} }} }}
+        """
     pulls = []
     for number in numbers:
         pulls.append(f'''
           pr{number}: pullRequest(number: {number}) {{
-            number state mergedAt headRefOid mergeCommit {{ oid }}
+            number state mergedAt headRefOid mergeCommit {{ oid }}{proof_fields}
           }}''')
     return f'query {{ repository(owner: "{owner}", name: "{repo}") {{' + ''.join(pulls) + '} }'
 
 
-def observations(response, numbers):
+def proof_at_head(pull, head, errors, number):
+    if any(not (path := error.get('path')) or f'pr{number}' in path for error in errors):
+        return {'proof_status': 'unavailable'}
+    target = (pull.get('headRef') or {}).get('target') or {}
+    if target.get('oid') != head or 'file' not in target:
+        return {'proof_status': 'unavailable'}
+    file = target['file']
+    if file is None:
+        return {'proof_status': 'absent'}
+    blob = file.get('object') or {}
+    oid, content = blob.get('oid'), blob.get('text')
+    if (blob.get('isBinary') is False and blob.get('isTruncated') is False
+            and isinstance(content, str) and oid == file.get('oid')
+            and oid == blob_id(content.encode('utf-8'))):
+        return {'proof_status': 'verified', 'proof_blob': oid, 'proof_length_estimate': counted(content)}
+    return {'proof_status': 'unavailable'}
+
+
+def observations(response, numbers, proof=None):
     response = response or {}
     repository = (response.get('data') or {}).get('repository') or {}
     for number in numbers:
@@ -32,23 +59,30 @@ def observations(response, numbers):
             result.update(available=True, head=head, state=state,
                           merged_at=pull.get('mergedAt'),
                           merge_commit=(pull.get('mergeCommit') or {}).get('oid'))
+        if proof:
+            result.update(proof_at_head(pull, head, response.get('errors') or [], number)
+                          if result['available'] else {'proof_status': 'unavailable'})
         yield result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('numbers', type=int, nargs='+')
+    parser.add_argument('--proof', metavar='PATH', help='also verify and count this exact proof at each head')
     args = parser.parse_args()
     numbers = list(dict.fromkeys(args.numbers))
     if len(numbers) > 10 or any(number < 1 or number > 2147483647 for number in numbers):
         parser.error('provide one to ten valid PR numbers')
-    response = gh_json('graphql', fields=('-f', 'query=' + query_for(numbers)), label='PR HEADS')
+    if args.proof and not re.fullmatch(r"proofs/[A-Za-z0-9_.'-]+\.lean", args.proof):
+        parser.error('provide one exact proofs/NAME.lean path')
+    response = gh_json('graphql', fields=('-f', 'query=' + query_for(numbers, args.proof)), label='PR HEADS')
     if response and response.get('errors'):
         for error in response['errors']:
             print(f"PR HEADS: {error.get('message', 'GraphQL error')}", file=sys.stderr)
-    results = list(observations(response, numbers))
+    results = list(observations(response, numbers, args.proof))
     print(json.dumps(results, indent=2))
-    return 0 if all(row['available'] for row in results) else 2
+    return 0 if all(row['available'] and row.get('proof_status') != 'unavailable'
+                    for row in results) else 2
 
 
 if __name__ == '__main__':
