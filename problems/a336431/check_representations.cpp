@@ -118,22 +118,37 @@ unsigned witnesses_with_one_prime(Word n) {
     return count;
 }
 
-void add_offset(const std::vector<Word>& practical, unsigned offset,
-                std::vector<Word>& seen, std::vector<Word>& repeated,
-                std::vector<unsigned>& active) {
-    const unsigned whole_words = offset / word_bits;
-    const unsigned shift = offset % word_bits;
+struct Offset {
+    unsigned whole_words;
+    unsigned shift;
+
+    explicit Offset(unsigned value) : whole_words(value / word_bits), shift(value % word_bits) {}
+};
+
+Word shifted_word(const std::vector<Word>& practical, unsigned index, Offset offset) {
+    if (index < offset.whole_words) {
+        return 0;
+    }
+    const unsigned source = index - offset.whole_words;
+    Word hits = practical[source] << offset.shift;
+    if (source != 0 && offset.shift != 0) {
+        hits |= practical[source - 1] >> (word_bits - offset.shift);
+    }
+    return hits;
+}
+
+void add_offsets(const std::vector<Word>& practical, Offset positive, Offset negative,
+                 std::vector<Word>& seen, std::vector<Word>& repeated,
+                 std::vector<unsigned>& active) {
     std::size_t next = 0;
     for (unsigned index : active) {
-        if (index >= whole_words) {
-            const unsigned source = index - whole_words;
-            Word hits = practical[source] << shift;
-            if (source != 0 && shift != 0) {
-                hits |= practical[source - 1] >> (word_bits - shift);
-            }
-            repeated[index] |= seen[index] & hits;
-            seen[index] |= hits;
-        }
+        const Word first = shifted_word(practical, index, positive);
+        const Word second = shifted_word(practical, index, negative);
+        const Word hits = first | second;
+        // A bit hit by both offsets has two distinct witnesses even if
+        // neither one had been seen before.
+        repeated[index] |= (seen[index] & hits) | (first & second);
+        seen[index] |= hits;
         // Once all relevant bits have two witnesses, later offsets cannot
         // change the classification of any number in this word.
         if (repeated[index] != ~Word(0)) {
@@ -181,11 +196,9 @@ int main(int argc, char** argv) {
         if (positive >= limit) {
             break;
         }
-        add_offset(practical, positive, seen, repeated, active);
         const Word negative = index * (5 * index + 3) / 2;
-        if (negative < limit) {
-            add_offset(practical, negative, seen, repeated, active);
-        }
+        // Offsets beyond the bitmap return zero for every destination.
+        add_offsets(practical, Offset(positive), Offset(negative), seen, repeated, active);
     }
 
     unsigned practical_count = 0;
