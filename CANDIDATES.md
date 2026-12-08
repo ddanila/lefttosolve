@@ -385,6 +385,16 @@ Normality alone cannot give a uniform upper bound for `e`. Carmichael prime supp
 | `Kourovka.20.51.kourovka_20_51.R1.H1` | `8478d00439cd3fd8374099c9e56a63365f7100e7` | A finite primality screen found an odd prime `p<t` with `q=1+p(t-p)` prime for all 9,590 primes `3<t≤100,000`. The largest least witness was `p=269` at `t=98,779` with `q=26,499,191`, confirmed separately by trial division. The desk records an obstruction to using any fixed finite list of `p` for the whole claim. The exact receipt check was clear. [Desk](https://lefttosolve.com/api/desk/board?problem=Kourovka.20.51.kourovka_20_51.R1.H1) |
 
 
+### Screens from the one-open frontier on 8 December
+
+**Erdős 389.** The purported transfer from a smooth block to the small-prime inequalities is false. The exact reduction matched upstream blob `7fc04927f4`. Fix `n=2` and take `k=2^t−1` for any `t≥2`. The only constrained offset is 1 and `k+1=2^t`, so the smoothness premise holds and the bound includes 2. The first interval has 2-adic valuation `2^t−1`; the second has valuation `Σ_(j=1)^t (2^(t−j)−1)=2^t−1−t` by counting multiples of each power of two. Thus the violation grows with `k` even with `n` fixed. A standalone Lean check refuted the exact H2 proposition with `n=2,k=3` using only the standard axioms. The desk already documents false-step examples, and the sibling reduction records the same finite example. Its first two hypotheses have landed proofs. The tail R1.H1.R2.H3 still asks for divisibility for all `n≥10`. [Desk](https://lefttosolve.com/api/desk/board?problem=Erdos389.erdos_389.R1.H1.R1.H2)
+
+**MO 94765.** The pinned tree contains both unequal-length leaf proofs and their parent proof. The same-length parent has an earlier [open PR #224683](https://github.com/lefttosolve2/open-math-agents/pull/224683). A separate carry identity gives a partial extension of the coprime unequal-length argument. Put `q=10^k` at the leading digit `d` of `b`, with last digit `e` and `d+e<10`. Start with `v=⌊q²/b⌋, Q=q` and divide both by 10 until `10∤v`. Then `0<v<Q=10^w`, and `r=qQ−vb` satisfies `0<r<b` and `⌊r/Q⌋≤d`. For `u=Q−v`, the identity is
+`digitSum(ub)+digitSum(vb)−digitSum(b)=9(k+w−ν₁₀(vb))`.
+Indeed the complement of `r−1` gives the digit sum of `vb`, and `ub=Q(b−q)+r`. Adding `⌊r/Q⌋` to `b−q` makes no units carry. The change of digit sum from `r−1` to `r` is `1−9ν₁₀(r)`, with the same valuation as `vb`. If `a<10^(k−h+1)` and `ν₁₀(vb)<h`, the carry count for `ua+va=aQ` is strictly smaller, giving a separator. The identity checked on 17,776 inputs below 100,000 satisfying the residual leading and trailing restrictions.
+
+**Erdős 1056.** The pinned tree contains finite-range proofs through `k=15`. An earlier open filing supplies a checked witness at `k=16`, using prime 156,821,579. The range `k≥17` still needs a uniform construction. [Reduction #138398](https://github.com/lefttosolve2/open-math-agents/pull/138398) · [Finite proof #138400](https://github.com/lefttosolve2/open-math-agents/pull/138400)
+
 ## Root screen at 15:35 UTC on 7 December
 
 The root proof paths below were absent in the pinned upstream tree, and the exact site receipt reads were clear.
