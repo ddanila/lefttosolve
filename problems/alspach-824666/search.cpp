@@ -3,13 +3,16 @@
 #include <iostream>
 #include <numeric>
 #include <random>
+#include <string_view>
 #include <vector>
 
 using Cycle = std::vector<int>;
 using Decomposition = std::vector<Cycle>;
 
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc < 2 || argc > 3) return 2;
+    const bool focus = argc == 3 && std::string_view(argv[2]) == "--focus";
+    if (argc == 3 && !focus) return 2;
     std::mt19937 rng(824666);
     const int iterations = std::stoi(argv[1]);
     int n, triangles, squares, pentagons, extra;
@@ -87,7 +90,14 @@ int main(int argc, char **argv) {
                     continue;
                 }
                 Cycle &a = cycles[first], &b = cycles[second];
-                int &u = a[rng() % a.size()], &v = b[rng() % b.size()];
+                std::size_t position = rng() % a.size();
+                if (focus && rng() % 5 != 0) {
+                    const auto previous = (position + a.size() - 1) % a.size();
+                    const auto next = (position + 1) % a.size();
+                    if (counts[edge(a[previous], a[position])] < 2 &&
+                        counts[edge(a[position], a[next])] < 2) continue;
+                }
+                int &u = a[position], &v = b[rng() % b.size()];
                 if (std::find(a.begin(), a.end(), v) != a.end() ||
                     std::find(b.begin(), b.end(), u) != b.end()) continue;
                 int before = score;

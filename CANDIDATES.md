@@ -112,12 +112,12 @@ Any perfect matching is obtained from this one by a permutation of
 the vertices. Transporting the cycles along that permutation preserves
 both their lengths and edge coverage. The profile counts enumerate
 the targets. The [certificate archive](problems/alspach-824666/certificates.txt)
-contains 251 partial results verified for cycle lengths and exact edge coverage.
+contains 528 partial results verified for cycle lengths and exact edge coverage.
 The [checker](problems/alspach-824666/check_certificates.py) reports coverage by order.
 The [search](problems/alspach-824666/search.cpp) starts with the required number
 of cycle incidences at each vertex and preserves those counts through swaps.
 Each input line lists the order and the four profile parameters `t f p k`.
-Pass the iteration limit per restart as its only argument. A score of zero
+Pass the iteration limit per restart first. The optional `--focus` flag biases swaps toward repeated edges. A score of zero
 indicates a candidate for the certificate checker.
 
 ### Alspach even-variant reuse screen
