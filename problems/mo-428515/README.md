@@ -26853,3 +26853,35 @@ any of them gives a cubic-group witness.
 ```sh
 python3 problems/mo-428515/cubic_color_contexts.py 4 3 3 2 2 --screen-products
 ```
+
+### Equal-color renaming compresses the five-color seven-factor screen
+
+Permuting color names of equal multiplicity preserves
+the arity-five relations and every later contextual
+relation. The quotient identifying renamed words can
+be formed in the smaller arity-five basis. For each
+adjacent transposition of tied colors, project the
+renamed basis words and impose equality with the
+original basis words. A nonzero class after this
+extra projection still detects a nonzero class in
+the original quotient.
+
+The \((6,2,2,2,2)\) screen starts with 7,567,560
+color words and arity-five dimension 211. Renaming
+the four minority colors leaves dimension 23.
+The sampled top rows on words with one consecutive
+run per color add no rank there. Under these
+relations, 5,904 of 7,560 ordered seven-factor
+products survive. One has successive pairs
+\((0,1),(0,1),(0,2),(0,2),(0,3),(0,4),(3,4)\).
+In the \((4,3,3,2,2)\) screen without the renaming
+projection, the corresponding sampled rows add
+rank six and leave the count of candidate products
+at 56,216. Both checks use only a sample of the
+higher-arity relations, and neither certifies a
+seven-factor cubic group.
+
+```sh
+python3 problems/mo-428515/cubic_color_contexts.py 6 2 2 2 2 \
+  --screen-products --fold-equal-colors --top-block-rows
+```

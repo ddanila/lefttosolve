@@ -3,8 +3,8 @@
 
 import argparse
 from dataclasses import dataclass
-from functools import cache
-from itertools import combinations, permutations
+from functools import cache, lru_cache
+from itertools import combinations, permutations, product
 from math import comb, factorial
 
 
@@ -120,7 +120,63 @@ def quotient(counts):
     return Quotient(tuple(basis), tuple(columns), tuple(offsets), pivots, tuple(normal))
 
 
-def screen_products(counts):
+def reduce_row(value, pivots):
+    while value:
+        pivot = value.bit_length() - 1
+        if pivot not in pivots:
+            break
+        value ^= pivots[pivot]
+    return value
+
+
+def insert_row(value, pivots):
+    value = reduce_row(value, pivots)
+    if value:
+        pivots[value.bit_length() - 1] = value
+
+
+def equal_color_relations(counts):
+    """Generate the coinvariant relations for permutations preserving multiplicities."""
+    pivots = {}
+    basis = quotient(counts).basis
+    for multiplicity in sorted(set(counts)):
+        colors = [i for i, count in enumerate(counts) if count == multiplicity]
+        for a, b in zip(colors, colors[1:]):
+            for i, word in enumerate(basis):
+                renamed = tuple(b if c == a else a if c == b else c for c in word)
+                insert_row((1 << i) ^ project(renamed, counts), pivots)
+    return pivots
+
+
+def top_block_relations(counts, pivots):
+    """Add top polarizations of words having one consecutive run of each color."""
+    @lru_cache(maxsize=32768)
+    def coordinate(word):
+        return project(word, counts)
+
+    for order in permutations(range(len(counts))):
+        chunks = []
+        for color in order:
+            remaining = counts[color]
+            while remaining:
+                size = 1 << (remaining.bit_length() - 1)
+                chunks.append((color,) * size)
+                remaining -= size
+        terms = set()
+        for assignment in product(range(3), repeat=len(chunks)):
+            if len(set(assignment)) != 3:
+                continue
+            word = tuple(c for bucket in range(3)
+                         for chunk, destination in zip(chunks, assignment)
+                         if destination == bucket for c in chunk)
+            terms.symmetric_difference_update((word,))
+        row = 0
+        for word in terms:
+            row ^= coordinate(word)
+        insert_row(row, pivots)
+
+
+def screen_products(counts, pivots):
     pairs = tuple(combinations(range(len(counts)), 2))
     examined = 0
     survivors = 0
@@ -145,9 +201,10 @@ def screen_products(counts):
             return
         if not any(remaining):
             examined += 1
-            if survivors == 0:
-                print('First surviving pairs:', *chosen)
-            survivors += 1
+            if reduce_row(coordinates, pivots):
+                if survivors == 0:
+                    print('First surviving pairs:', *chosen)
+                survivors += 1
             return
         for a, b in pairs:
             if not (remaining[a] and remaining[b]):
@@ -170,12 +227,18 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--emit', action='store_true', help='write coordinates for the C++ checker')
     mode.add_argument('--screen-products', action='store_true', help='test products in this quotient')
+    parser.add_argument('--fold-equal-colors', action='store_true',
+                        help='identify permutations of colors with equal multiplicity')
+    parser.add_argument('--top-block-rows', action='store_true',
+                        help='include top relation samples with one run per color')
     options = parser.parse_args()
     counts = tuple(options.counts)
     if min(counts) <= 0:
         parser.error('multiplicities must be positive')
     if options.emit and (len(counts) != 4 or sum(counts) > 15):
         parser.error('coordinate export requires four colors and degree at most 15')
+    if (options.fold_equal_colors or options.top_block_rows) and not options.screen_products:
+        parser.error('the additional relation options require --screen-products')
     if options.screen_products and sum(counts) % 2:
         parser.error('pair products require even degree')
 
@@ -194,7 +257,14 @@ def main():
             columns //= factorial(count)
         print(f'Counts {counts}, {columns} columns, arity-five dimension {dimension}.')
         if options.screen_products:
-            screen_products(counts)
+            pivots = equal_color_relations(counts) if options.fold_equal_colors else {}
+            if options.fold_equal_colors:
+                print(f'Dimension after equal-color renaming: {dimension - len(pivots)}')
+            if options.top_block_rows:
+                old_rank = len(pivots)
+                top_block_relations(counts, pivots)
+                print(f'Top block rows add rank {len(pivots) - old_rank}.')
+            screen_products(counts, pivots)
 
 
 if __name__ == '__main__':
