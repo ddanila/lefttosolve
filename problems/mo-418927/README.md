@@ -596,3 +596,35 @@ computes $\varphi(m)$ by subtracting $\varphi(m)/p$ at each
 prime's multiples, and records the last prime visited for each
 integer. The same run reproduced the earlier count of 247 through
 200,000. These finite counts leave the unrestricted question open.
+
+## Counting solutions with a repeated largest prime
+
+For a fixed integer $r\ge1$, let $B_r(X)$ count the solutions
+$n\le X$ whose largest prime has exponent at least $r$. Then
+$$
+B_r(X)\le
+X\exp\!\left[-\left(\sqrt{r/2}+o(1)\right)
+                   \sqrt{\log X\,\log\log X}\right].
+$$
+In particular, the constant for repeated largest primes is $1$.
+
+Use the same cofactor uniqueness argument as in the unrestricted
+bound. For $p>y$, with $y$ larger than a sufficiently large
+constant times $(\log X)^2$, each fixed cofactor $m$ determines
+at most one integral quotient, one possible largest prime, and
+one exponent. Restricting to exponents at least $r$ forces
+$m\le X/y^r$. The solutions with $p\le y$ are $y$-smooth. Thus
+$$
+B_r(X)\le\Psi(X,y)+X/y^r.
+$$
+Write $L=\log X$ and choose $\log y=\sqrt{L\log L/(2r)}$.
+For fixed $r$, this lies in the same smooth-number range as
+the unrestricted bound. With $u=L/\log y$ we have
+$\log u=(1/2+o(1))\log L$, so
+$u\log u=(1+o(1))r\log y$. Applying the smooth-number
+estimate above gives the claimed constant.
+
+This is an absolute upper bound and does not establish that
+repeated largest primes form a vanishing fraction of the
+solutions. A lower bound of comparable size for the unrestricted
+count would be needed for that comparison.
