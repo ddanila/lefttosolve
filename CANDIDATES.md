@@ -2481,6 +2481,33 @@ witness in the window. Any representation for such an input
 must use an index larger than `α log n` in absolute value.
 [Practical-number counting theorem](https://arxiv.org/abs/1405.2585)
 
+### A336431 mean number of representations
+
+Let `r(n)` count all integer indices giving a positive practical
+summand. The exact (X)-prefix total is
+`Σ_{h(k) < X} P(X − h(k))`. The two roots of the quadratic
+inequality `h(k) ≤ y` give
+`H(y) = #{k : h(k) ≤ y} = 2√(2y/5) + O(1)`.
+Fix `0 < ε < 1`. For `h(k) ≤ (1−ε)X`, Weingartner's asymptotic
+is uniform in `X−h(k)`, so that
+`P(X−h(k)) = (c + o(1))(X−h(k))/log X`.
+The omitted offsets contribute at most `H(X) P(εX)`,
+which is `O(ε X^(3/2)/log X)` for fixed `ε).
+The full sum of `X−h(k)` over offsets through `X`
+is `∫₀ˣ H(y) dy = (4/3)√(2/5) X^(3/2) + O(X)`.
+The omitted portion of this sum is at most `εX H(X)`.
+Taking `X → ∞` and then `ε → 0` yields
+
+```text
+Σ_{n ≤ X} r(n) ~ (4c/3) √(2/5) X^(3/2) / log X.
+```
+
+For `K = o(√X)` the same uniformity gives mean
+`(c + o(1))(2K+1)/log X` when restricted to `|k| ≤ K`.
+These are first-moment estimates. Pointwise coverage would
+require control of how the witnesses are distributed among inputs.
+
+
 
 ### A069197 connectivity for every modulus
 
