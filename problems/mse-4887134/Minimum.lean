@@ -521,12 +521,213 @@ theorem four_factor_exponent_stronger {l : List ℕ} {k v : ℕ} (count : l.leng
   have indices := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp large
   omega
 
+private def pairSum : List ℕ → ℕ
+  | [] => 0
+  | a :: tail => a * tail.sum + pairSum tail
+
+private theorem pairSum_le_square (l : List ℕ) : pairSum l ≤ l.sum^2 := by
+  induction l with
+  | nil => simp [pairSum]
+  | cons a l ih =>
+    simp only [pairSum, List.sum_cons]
+    nlinarith only [ih, Nat.zero_le (a*l.sum), Nat.zero_le (a*a)]
+
+private theorem factor_list_expansion (m : ℕ) (l : List ℕ) :
+    ∃ r : ℕ, (l.map (fun a => 1+m*a)).prod = 1 + m*l.sum + m^2*pairSum l + m^3*r := by
+  induction l with
+  | nil => exact ⟨0, by simp [pairSum]⟩
+  | cons a l ih =>
+    obtain ⟨r, hr⟩ := ih
+    refine ⟨r+a*pairSum l+m*a*r, ?_⟩
+    simp only [List.map_cons, List.prod_cons, List.sum_cons, pairSum, hr]
+    ring
+
+private theorem factor_list_sum_le (l : List ℕ) (upper : ∀ a ∈ l, a ≤ d) :
+    l.sum ≤ l.length*d := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have head := upper a (by simp)
+    have tail := ih (fun b hb => upper b (by simp [hb]))
+    simp only [List.sum_cons, List.length_cons]
+    nlinarith only [head, tail]
+
+private theorem factor_list_sum_le_length_prod (l : List ℕ) (positive : ∀ a ∈ l, 0 < a) :
+    l.sum ≤ l.length*l.prod := by
+  cases l with
+  | nil => simp
+  | cons a l =>
+    obtain ⟨prodpos, sumle⟩ := factor_list_sum (a::l) positive
+    have product : (a::l).prod + (a::l).length ≤ (a::l).length*(a::l).prod+1 := by
+      simp only [List.length_cons]
+      have h := Nat.le_mul_of_pos_right l.length prodpos
+      nlinarith only [h]
+    omega
+
+private theorem second_congruence_coefficient (n : ℕ) (hn : 3 ≤ n) :
+    2*(n+1)*n ≤ 3^n := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    rw [show 3+j.succ = (3+j)+1 by omega, pow_succ]
+    have prior := ih (by omega)
+    nlinarith only [prior, Nat.zero_le j, Nat.zero_le (j*j)]
+
+/-- The second congruence applies to any list of at least four factors.
+The head is a largest multiplier, and the size bound supplies the hypothesis on k. -/
+theorem factor_count_second_congruence {l : List ℕ} {d k v : ℕ}
+    (hn : 3 ≤ l.length) (hv : 1 ≤ v) (hk : (l.length+2)*v ≤ k) (hd : 0 < d)
+    (positive : ∀ a ∈ l, 0 < a) (maximum : ∀ a ∈ l, a ≤ d)
+    (identity : ((d::l).map (fun a => 1+3*2^v*a)).prod = 3*2^k+1) :
+    (2*l.length+5)*v+1 ≤ 2*k := by
+  by_contra! hsmall
+  let n := l.length
+  let q := 2^v
+  have hq : 0 < q := by dsimp [q]; positivity
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
+  let s := 2^j
+  have hs : 0 < s := by dsimp [s]; positivity
+  have qfactor : 2^((n+2)*v+j) = q^n*q*q*s := by
+    rw [show (n+2)*v+j = v*n+v+v+j by ring, pow_add, pow_add, pow_add, pow_mul]
+  change ((d::l).map (fun a => 1+3*q*a)).prod = 3*2^((n+2)*v+j)+1 at identity
+  rw [qfactor] at identity
+  have hne : l ≠ [] := by rintro rfl; simp at hn
+  have residue := (factor_list_residue q (d::l)).symm
+  rw [identity] at residue
+  have one : 3*(q^n*q*q*s)+1 ≡ 1 [MOD 3*q*q] := by
+    rw [show 3*(q^n*q*q*s)+1 = (3*q*q)*(q^n*s)+1 by ring]
+    simp [Nat.ModEq]
+  have dvd := (one.symm.trans residue.symm).dvd'
+  simp only [Nat.add_sub_cancel_left] at dvd
+  have sumdvd : q ∣ d+l.sum :=
+    Nat.dvd_of_mul_dvd_mul_left (show 0 < 3*q by positivity) (by simpa [Nat.mul_assoc] using dvd)
+  obtain ⟨t, ht⟩ := sumdvd
+  have htpos : 0 < t := by
+    by_contra! hz
+    simp [show t = 0 by omega] at ht
+    omega
+  have qled : q ≤ (n+1)*d := by
+    have sumle := factor_list_sum_le l maximum
+    have := Nat.le_mul_of_pos_right q htpos
+    dsimp [n]
+    nlinarith only [ht, sumle, this]
+  have size := factor_list_size (3*q) (d::l) (by simp)
+  rw [identity] at size
+  simp only [List.length_cons, List.prod_cons, pow_succ, mul_pow] at size
+  change 1 + (3^n*q^n*(3*q))*(d*l.prod) ≤ 3*(q^n*q*q*s)+1 at size
+  have qs : 0 < 3*q^n*q := by positivity
+  have product_bound : 3^n*(d*l.prod) ≤ q*s := by
+    apply Nat.le_of_mul_le_mul_left _ qs
+    nlinarith only [size]
+  have prefix_bound : 3^n*l.prod ≤ (n+1)*s := by
+    have mult : l.prod*q ≤ l.prod*((n+1)*d) := Nat.mul_le_mul_left l.prod qled
+    have left := Nat.mul_le_mul_left (3^n) mult
+    have right := Nat.mul_le_mul_left (n+1) product_bound
+    have enough : (3^n*l.prod)*q ≤ ((n+1)*s)*q := by nlinarith only [left, right]
+    exact Nat.le_of_mul_le_mul_right enough hq
+  have coef := second_congruence_coefficient n hn
+  have twice_sum : 2*l.sum ≤ s := by
+    have sumle := factor_list_sum_le_length_prod l positive
+    have left := Nat.mul_le_mul_left (2*(n+1)) sumle
+    have middle := Nat.mul_le_mul_right l.prod coef
+    have enough : (2*l.sum)*(n+1) ≤ s*(n+1) := by
+      change 2*(n+1)*l.sum ≤ 2*(n+1)*(n*l.prod) at left
+      nlinarith only [left, middle, prefix_bound]
+    exact Nat.le_of_mul_le_mul_right enough (by omega)
+  have tle : t ≤ s := by
+    have allpos : ∀ a ∈ d::l, 0 < a := by
+      intro a ha
+      rcases List.mem_cons.mp ha with rfl | ha
+      · exact hd
+      · exact positive a ha
+    have sumle := factor_list_sum_le_length_prod (d::l) allpos
+    change d+l.sum ≤ (n+1)*(d*l.prod) at sumle
+    have nle : n+1 ≤ 3^n := by
+      have hn' : 3 ≤ n := hn
+      nlinarith only [coef, hn']
+    have mult := Nat.mul_le_mul_right (d*l.prod) nle
+    have enough : q*t ≤ q*s := by omega
+    exact Nat.le_of_mul_le_mul_left enough hq
+  have jbound : j+j ≤ v := by
+    change (2*n+5)*v+1 > 2*((n+2)*v+j) at hsmall
+    nlinarith only [hsmall]
+  have ssle : s*s ≤ q := by
+    have le : 2^(j+j) ≤ 2^v := Nat.pow_le_pow_right (by decide) jbound
+    rw [pow_add] at le
+    exact le
+  have tlt : t < q := lt_of_le_of_lt tle (Nat.pow_lt_pow_right (by decide) (by omega))
+  let r := 3*(l.sum^2-pairSum l)
+  have rlt : r < q := by
+    have lower := Nat.sub_le (l.sum^2) (pairSum l)
+    have sq := Nat.mul_le_mul twice_sum twice_sum
+    dsimp [r]
+    nlinarith only [lower, sq, ssle, hq]
+  obtain ⟨rest, er⟩ := factor_list_expansion (3*q) (d::l)
+  rw [identity] at er
+  have eq : t+3*(d*l.sum+pairSum l)+9*q*rest = q^n*s := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*q*q by positivity)
+    simp only [List.sum_cons, pairSum] at er
+    rw [ht] at er
+    linear_combination -er
+  have rewrite_eq : t + 3*l.sum*(q*t) + 9*q*rest = r + q^n*s := by
+    have sum_eq : l.sum^2 = (l.sum^2-pairSum l) + pairSum l :=
+      (Nat.sub_add_cancel (pairSum_le_square l)).symm
+    have prod_eq := congrArg (fun x => 3*l.sum*x) ht
+    dsimp [r]
+    nlinarith only [eq, sum_eq, prod_eq]
+  have exact_t : t = r := by
+    have mods := congrArg (fun x : ℕ => x % q) rewrite_eq
+    have vanish : q^n % q = 0 := by
+      apply Nat.mod_eq_zero_of_dvd
+      simpa using (pow_dvd_pow q (show 1 ≤ n by dsimp [n]; omega))
+    simpa [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_of_lt tlt, Nat.mod_eq_of_lt rlt, vanish] using mods
+  have three : 3 ∣ q^n*s := ⟨(l.sum^2-pairSum l) + (d*l.sum+pairSum l) + 3*q*rest, by
+    rw [← eq, exact_t]
+    dsimp [r]
+    ring⟩
+  change 3 ∣ (2^v)^n * 2^j at three
+  rw [← pow_mul, ← pow_add] at three
+  exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
+
+/-- For factor counts at most half the common power of two, the first
+congruence already supplies the size hypothesis for the second congruence. -/
+theorem factor_count_second_congruence_of_small_count {l : List ℕ} {d k v : ℕ}
+    (hn : 3 ≤ l.length) (hv : 1 ≤ v) (hk : 2*v ≤ k) (hd : 0 < d)
+    (count : 2*(l.length+1) ≤ 2^v) (positive : ∀ a ∈ l, 0 < a) (maximum : ∀ a ∈ l, a ≤ d)
+    (identity : ((d::l).map (fun a => 1+3*2^v*a)).prod = 3*2^k+1) :
+    (2*l.length+5)*v+1 ≤ 2*k := by
+  apply factor_count_second_congruence hn hv _ hd positive maximum identity
+  have allpos : ∀ a ∈ d::l, 0 < a := by
+    intro a ha
+    rcases List.mem_cons.mp ha with rfl | ha
+    · exact hd
+    · exact positive a ha
+  have bound := factor_count_bound (l := d::l) (by simp) hk allpos identity
+  let n := l.length
+  let q := 2^v
+  change (3*q)^(n+1)*(q+1-(n+1)) ≤ 3*2^k at bound
+  change 2*(n+1) ≤ q at count
+  have large : q ≤ 2*(q+1-(n+1)) := by omega
+  have coef : 2 ≤ 3^n :=
+    (show 2 ≤ 3^1 by decide).trans (Nat.pow_le_pow_right (by decide) (by dsimp [n]; omega))
+  have lower : q ≤ 3^n*(q+1-(n+1)) :=
+    large.trans (Nat.mul_le_mul_right _ coef)
+  have lower' := Nat.mul_le_mul_left (3*q^n*q) lower
+  rw [pow_succ, mul_pow] at bound
+  have power : q^n*q*q ≤ 2^k := by
+    apply Nat.le_of_mul_le_mul_left _ (by decide : 0 < 3)
+    nlinarith only [bound, lower']
+  have exp_eq : 2^((n+2)*v) = q^n*q*q := by
+    rw [show (n+2)*v = v*n+v+v by ring, pow_add, pow_add, pow_mul]
+  rw [← exp_eq] at power
+  exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp power
+
 /-- The second congruence bounds the exponent for exactly four factors. -/
 theorem four_factor_second_congruence {a b c d k v : ℕ} (ha : 0 < a) (hab : a ≤ b)
     (hbc : b ≤ c) (hcd : c ≤ d) (hv : 5 ≤ v)
     (identity : (1+3*2^v*a)*(1+3*2^v*b)*(1+3*2^v*c)*(1+3*2^v*d) = 3*2^k+1) :
     11*v+1 ≤ 2*k := by
-  by_contra! hsmall
   let q := 2^v
   have hq : 0 < q := by dsimp [q]; positivity
   have hb : 0 < b := by omega
@@ -542,99 +743,14 @@ theorem four_factor_second_congruence {a b c d k v : ℕ} (ha : 0 < a) (hab : a 
     exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (lower a ha) (lower b hb))
       (lower c hc)) (lower d hd)
   have first := four_factor_exponent size
-  have prior := four_factor_exponent_stronger (l := [a,b,c,d]) rfl
-    (show 2*v ≤ k by omega) hv
-    (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> assumption)
-    (by simpa [Nat.mul_assoc] using identity)
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 5*v ≤ k by omega)
-  let s := 2^j
-  have hs : 0 < s := by dsimp [s]; positivity
-  have qfactor : 2^(5*v+j) = q*q*q*q*q*s := by
-    rw [show 5*v+j = v+v+v+v+v+j by omega, pow_add, pow_add, pow_add, pow_add, pow_add]
-  rw [qfactor] at identity
-  change (1+3*q*a)*(1+3*q*b)*(1+3*q*c)*(1+3*q*d) = _ at identity
-  let u := a+b+c
-  let e := a*b+a*c+b*c
-  let p := a*b*c
-  have expanded : 3*q * (u+d + 3*q*(e+d*u) + 9*q*q*(p+d*e) + 27*q*q*q*(p*d)) =
-      3*(q*q*q*q*q*s) := by
-    dsimp [u, e, p]
-    nlinarith only [identity]
-  have reduced : u+d + 3*q*(e+d*u) + 9*q*q*(p+d*e) + 27*q*q*q*(p*d) = q*q*q*q*s := by
-    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*q by positivity)
-    linear_combination expanded
-  have dq : q ∣ u+d := by
-    let extra := 3*(e+d*u) + 9*q*(p+d*e) + 27*q*q*(p*d)
-    have h : u+d+q*extra = q*q*q*q*s := by
-      dsimp [extra]
-      linear_combination reduced
-    exact (Nat.dvd_add_iff_left (dvd_mul_right q extra)).mpr
-      ⟨q*q*q*s, by rw [h]; ring⟩
-  obtain ⟨t, ht⟩ := dq
-  have htpos : 0 < t := by
-    by_contra! hz
-    simp [show t = 0 by omega, u] at ht
-    omega
-  have eq : t+3*(e+d*u)+9*q*(p+d*e)+27*q*q*(p*d) = q*q*q*s := by
-    apply Nat.eq_of_mul_eq_mul_left hq
-    rw [show u+d = q*t from ht] at reduced
-    linear_combination reduced
-  have qled : q ≤ 4*d := by
-    have := Nat.le_mul_of_pos_right q htpos
-    dsimp [u] at ht
-    omega
-  have c_le_p : c ≤ p := Nat.le_mul_of_pos_left c (Nat.mul_pos ha hb)
-  have csmall : 27*c < 4*s := by
-    have lower : c*q ≤ p*(4*d) :=
-      (Nat.mul_le_mul_right q c_le_p).trans (Nat.mul_le_mul_left p qled)
-    have mult := Nat.mul_le_mul_left (27*q*q) lower
-    have enough : (27*c)*q*q*q < (4*s)*q*q*q := by
-      nlinarith only [mult, eq, htpos, Nat.zero_le (3*(e+d*u)), Nat.zero_le (9*q*(p+d*e))]
-    exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_right enough))
-  have tle : t ≤ s := by
-    have ha' := Nat.le_mul_of_pos_right a (Nat.mul_pos hb (Nat.mul_pos hc hd))
-    have hb' := Nat.le_mul_of_pos_left b (Nat.mul_pos ha (Nat.mul_pos hc hd))
-    have hc' := Nat.le_mul_of_pos_left c (Nat.mul_pos ha (Nat.mul_pos hb hd))
-    have hd' := Nat.le_mul_of_pos_left d (Nat.mul_pos ha (Nat.mul_pos hb hc))
-    have small : q*t ≤ 4*(p*d) := by
-      dsimp [u, p] at *
-      nlinarith only [ht, ha', hb', hc', hd']
-    have mult := Nat.mul_le_mul_right (q*q) small
-    have enough : (q*t)*q*q ≤ (q*s)*q*q := by
-      nlinarith only [mult, eq, htpos, Nat.zero_le (3*(e+d*u)), Nat.zero_le (9*q*(p+d*e)),
-        Nat.zero_le (q*q*(p*d))]
-    exact Nat.le_of_mul_le_mul_left (Nat.le_of_mul_le_mul_right
-      (Nat.le_of_mul_le_mul_right enough hq) hq) hq
-  have ssle : s*s ≤ q := by
-    have le : 2^(j+j) ≤ 2^v := Nat.pow_le_pow_right (by decide) (by omega)
-    rw [pow_add] at le
-    exact le
-  have tlt : t < q := lt_of_le_of_lt tle (Nat.pow_lt_pow_right (by decide) (by omega))
-  let r := 3*(a*a+b*b+c*c+e)
-  have rlt : r < q := by
-    have a_le_c := hab.trans hbc
-    have aa := Nat.mul_le_mul a_le_c a_le_c
-    have bb := Nat.mul_le_mul hbc hbc
-    have ab := Nat.mul_le_mul a_le_c hbc
-    have ac := Nat.mul_le_mul_right c a_le_c
-    have bc := Nat.mul_le_mul_right c hbc
-    have square := Nat.mul_le_mul csmall.le csmall.le
-    dsimp [r, e]
-    nlinarith only [aa, bb, ab, ac, bc, square, ssle, hq]
-  have rewrite_eq : t + 3*u*(q*t) + 9*q*(p+d*e) + 27*q*q*(p*d) = r + q*q*q*s := by
-    have prod_eq := congrArg (fun x => 3*u*x) ht
-    dsimp [r, u, e] at eq prod_eq ⊢
-    nlinarith only [eq, prod_eq]
-  have exact_t : t = r := by
-    have mods := congrArg (fun x : ℕ => x % q) rewrite_eq
-    simpa [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_of_lt tlt, Nat.mod_eq_of_lt rlt] using mods
-  have three : 3 ∣ q*q*q*s := ⟨a*a+b*b+c*c+e + (e+d*u) + 3*q*(p+d*e) + 9*q*q*(p*d), by
-    rw [← eq, exact_t]
-    dsimp [r]
-    ring⟩
-  change 3 ∣ 2^v * 2^v * 2^v * 2^j at three
-  rw [← pow_add, ← pow_add, ← pow_add] at three
-  exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
+  have grouped : ([d,a,b,c].map (fun x => 1+3*2^v*x)).prod = 3*2^k+1 := by
+    simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using identity
+  exact factor_count_second_congruence_of_small_count (l := [a,b,c]) (by simp) (by omega)
+    (by omega) hd
+    (by exact (show 8 ≤ 2^3 by decide).trans (Nat.pow_le_pow_right (by decide) (by omega)))
+    (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> assumption)
+    (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> omega)
+    grouped
 
 theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
     (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
@@ -875,6 +991,8 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms factor_count_bound
 #print axioms four_factor_exponent_stronger
 #print axioms four_factor_second_congruence
+#print axioms factor_count_second_congruence
+#print axioms factor_count_second_congruence_of_small_count
 
 #print axioms common_order
 
