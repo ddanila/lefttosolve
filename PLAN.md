@@ -131,8 +131,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, seek ratio constraints among coordinates of an incidence-minimal sample. The robust sample already survives arbitrary deletion of L labels using the original incidences, so recovering only order L sample labels via ratios does not improve the order of the dimension bound.
-- Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
+> **A362729 R1.H2 — formalizing the convolution degree bound.** Started: 2026-12-08 21:22 UTC. Box ends: 2026-12-08 22:22 UTC. Half-time answer: no, the final coefficient identity remains open. [Lean development](problems/a362729/Moments.lean).
+
+- Offline action: For A362729 R1.H2, connect the explicit paired root powers to the coefficients of the monic shell product via Newton identities. The paired root power of order j now has degree at most j.
+- Offline inputs: `problems/a362729/Moments.lean`, `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 

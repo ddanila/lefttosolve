@@ -602,6 +602,49 @@ theorem paired_prefix_power_sum_poly {p j : ℕ} [Fact p.Prime] (hj : j + 1 < p)
     rw [hrewrite, evalQ, evalQ, eval_add, eval_mul]
     simp only [s, c, eval_C, eval_add, eval_mul, eval_pow, eval_X, eval_comp, he]
 
+/-- Power sum of the three root ranges of a binomial summand. -/
+def summandRootPower (p j k : ℕ) : ZMod p :=
+  ∑ i ∈ Finset.range k,
+    (((i : ZMod p) + 1) ^ j + (i : ZMod p) ^ j + (-((i : ZMod p) + 1)) ^ j)
+
+private theorem summandRootPower_eq {p j : ℕ} [Fact p.Prime] (hj : j ≠ 0) (k : ℕ) :
+    summandRootPower p j k =
+      (2 + (-1 : ZMod p) ^ j) * (∑ i ∈ Finset.range k, (i : ZMod p) ^ j) +
+      (1 + (-1 : ZMod p) ^ j) * (k : ZMod p) ^ j := by
+  have shift : (∑ i ∈ Finset.range k, ((i : ZMod p) + 1) ^ j) =
+      (∑ i ∈ Finset.range k, (i : ZMod p) ^ j) + (k : ZMod p) ^ j := by
+    induction k with
+    | zero => simp [hj]
+    | succ k ih => simp only [Finset.sum_range_succ, ih, Nat.cast_succ]
+  have negSum : (∑ i ∈ Finset.range k, (-((i : ZMod p) + 1)) ^ j) =
+      (-1 : ZMod p) ^ j * ∑ i ∈ Finset.range k, ((i : ZMod p) + 1) ^ j := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => neg_pow ((i : ZMod p) + 1) j
+  simp only [summandRootPower, Finset.sum_add_distrib, negSum, shift]
+  ring
+
+/-- On a fixed shell the paired root power of order j has degree at most j. -/
+theorem paired_root_power_poly {p j : ℕ} [Fact p.Prime] (hj : j + 1 < p)
+    (hj0 : j ≠ 0) (t : ℕ) :
+    ∃ P : (ZMod p)[X], P.natDegree ≤ j ∧
+      ∀ k ≤ t, summandRootPower p j k +
+        (-1 : ZMod p) ^ j * summandRootPower p j (t - k) = P.eval (k : ZMod p) := by
+  obtain ⟨Q, hQ, evalQ⟩ := paired_prefix_power_sum_poly hj t
+  let a : (ZMod p)[X] := C (t : ZMod p) - X
+  let s : ZMod p := (-1 : ZMod p) ^ j
+  have ha : a.natDegree ≤ 1 := (natDegree_sub_le _ _).trans (by simp)
+  have hpow : (a ^ j).natDegree ≤ j := natDegree_pow_le.trans (by simpa using Nat.mul_le_mul_left j ha)
+  have hscale (c : ZMod p) {f : (ZMod p)[X]} (hf : f.natDegree ≤ j) :
+      (C c * f).natDegree ≤ j := natDegree_mul_le.trans (by simpa using hf)
+  refine ⟨C (2 + s) * Q + C (1 + s) * (X ^ j + C s * a ^ j), ?_, ?_⟩
+  · exact (natDegree_add_le _ _).trans (max_le (hscale _ hQ) (hscale _
+      ((natDegree_add_le _ _).trans (max_le (by simp) (hscale _ hpow)))))
+  · intro k hk
+    have he : a.eval (k : ZMod p) = (↑(t - k) : ZMod p) := by simp [a, Nat.cast_sub hk]
+    simp only [summandRootPower_eq hj0, eval_add, eval_mul, eval_C, eval_pow, eval_X, he,
+      ← evalQ k hk, s]
+    ring
+
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
   constructor
