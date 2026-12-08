@@ -484,13 +484,17 @@ in [X/2,X]. Taking the union, at most
 O(X^(3s)/log X) primes in [X/2,X]
 can themselves be reduced denominators
 of two-block cycles. Here s≈0.275 and
-3s<1. The same count of eligible
-prime factors applies when q≤X
-is composite and has a prime factor
-in [X/2,X]. This restricts the possible
-invariants using only the two block
-counts. Denominators with smaller
-prime factors still need another bound.
+3s<1. For any fixed α>0, the same prime count
+holds in [X^α,X], since each counted
+factor contributes at least α log X
+to the logarithmic size. Each such
+prime divides at most X^(1−α) integers
+up to X. Thus the number of possible
+denominators q≤X that have a prime
+factor at least X^α is at most
+O(X^(1+3s−α)/log X), a power saving
+when α>3s. Denominators with only
+smaller prime factors need another bound.
 
 ### The priority rule classifies cycles with uninterrupted runs of threes
 
