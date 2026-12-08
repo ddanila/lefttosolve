@@ -1451,6 +1451,44 @@ beyond five.
 scripts/capped.sh .oma/a336431/check-representations 100000000 --smooth-only
 ```
 
+### One additional prime restores all known coverage through 100 million
+
+The checker option `--one-prime` keeps the
+same smooth-base bitmap. For each input
+with fewer than two bitmap witnesses it
+scans the heptagonal indices for a longer
+certificate. Write the positive difference
+as Bq with its binary and, when practical,
+quinary factors in B. If q exceeds σ(B)+1,
+try its least prime p. When p≤σ(B)+1,
+absorb its full power p^e. This makes Bp^e
+practical and gives divisor sum
+σ(B)(1+p+⋯+p^e). Its multiplication bound
+can then certify the remaining cofactor.
+For binary factor 2 the base omits five
+so that a factor 3 can enter first.
+
+This scan through 100,000,000 found zero
+missing inputs and exactly 39 singletons,
+ending at 5591. Since every certificate
+implies practicality, and the full checker
+has the same 39 singletons, both
+classifications agree throughout the scan.
+At the rough input 73,456,862, examples
+are the summands 2¹²·79·227 and
+2⁴·5²·31·5923. The method absorbs 79
+or 31 before testing the final multiplier.
+
+```sh
+scripts/capped.sh .oma/a336431/check-representations 100000000 --one-prime
+```
+
+This narrows the pointwise problem to
+finding just two heptagonal shifts with
+the longer explicit certificate. The
+finite check does not supply their
+existence for arbitrary large inputs.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.

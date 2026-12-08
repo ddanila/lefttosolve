@@ -62,6 +62,62 @@ void mark_smooth_base_multiples(unsigned limit, std::vector<Word>& practical) {
     }
 }
 
+bool certify_with_one_prime(Word m) {
+    if (m == 1) {
+        return true;
+    }
+    if (m % 2 != 0) {
+        return false;
+    }
+    Word binary = 1;
+    while (m % 2 == 0) {
+        m /= 2;
+        binary *= 2;
+    }
+    Word quinary = 1;
+    if (binary >= 4) {
+        while (m % 5 == 0) {
+            m /= 5;
+            quinary *= 5;
+        }
+    }
+    const Word sigma = (2 * binary - 1) * ((5 * quinary - 1) / 4);
+    if (m <= sigma + 1) {
+        return true;
+    }
+    for (Word p = 3; p * p <= m && p <= sigma + 1; p += 2) {
+        if (m % p != 0) {
+            continue;
+        }
+        // The first divisor is prime. Absorb its whole power before
+        // applying the practical multiplication bound to the cofactor.
+        Word power = 1;
+        do {
+            m /= p;
+            power *= p;
+        } while (m % p == 0);
+        const Word prime_sigma = (p * power - 1) / (p - 1);
+        return m <= sigma * prime_sigma + 1;
+    }
+    return false;
+}
+
+unsigned witnesses_with_one_prime(Word n) {
+    unsigned count = certify_with_one_prime(n);
+    for (Word k = 1; count < 2; ++k) {
+        const Word positive = k * (5 * k - 3) / 2;
+        if (positive >= n) {
+            break;
+        }
+        count += certify_with_one_prime(n - positive);
+        const Word negative = k * (5 * k + 3) / 2;
+        if (negative < n && count < 2) {
+            count += certify_with_one_prime(n - negative);
+        }
+    }
+    return count;
+}
+
 void add_offset(const std::vector<Word>& practical, unsigned offset,
                 std::vector<Word>& seen, std::vector<Word>& repeated,
                 std::vector<unsigned>& active) {
@@ -89,17 +145,19 @@ void add_offset(const std::vector<Word>& practical, unsigned offset,
 
 int main(int argc, char** argv) {
     unsigned limit = 0;
-    const bool smooth_only = argc == 3 && std::string_view(argv[2]) == "--smooth-only";
-    const std::string_view input = (argc == 2 || smooth_only) ? argv[1] : "";
+    const std::string_view mode = argc == 3 ? argv[2] : "";
+    const bool one_prime = mode == "--one-prime";
+    const bool smooth_base = mode == "--smooth-only" || one_prime;
+    const std::string_view input = (argc == 2 || smooth_base) ? argv[1] : "";
     const auto parsed = std::from_chars(input.data(), input.data() + input.size(), limit);
     if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
         limit == 0 || limit > 1000000000) {
-        std::cerr << "Usage: check-representations LIMIT (1 to 1000000000) [--smooth-only]\n";
+        std::cerr << "Usage: check-representations LIMIT (1 to 1000000000) [--smooth-only | --one-prime]\n";
         return 2;
     }
 
     std::vector<Word> practical(limit / word_bits + 1);
-    if (smooth_only) {
+    if (smooth_base) {
         mark_smooth_base_multiples(limit, practical);
     } else {
         // Beyond 2, the largest prime factor of a practical number is at most half the number.
@@ -135,32 +193,42 @@ int main(int argc, char** argv) {
     unsigned singletons = 0;
     unsigned last_missing = 0;
     unsigned last_singleton = 0;
-    if (!smooth_only) {
+    if (!smooth_base) {
         std::cout << "Singletons:";
     }
     for (unsigned n = 1; n <= limit; ++n) {
         const auto i = n / word_bits;
         const auto mask = Word(1) << (n % word_bits);
         practical_count += (practical[i] & mask) != 0;
-        if (!(seen[i] & mask)) {
+        if (repeated[i] & mask) {
+            continue;
+        }
+        const unsigned witnesses = one_prime ? witnesses_with_one_prime(n) : bool(seen[i] & mask);
+        if (witnesses == 0) {
             ++missing;
             last_missing = n;
-        } else if (!(repeated[i] & mask)) {
+        } else if (witnesses == 1) {
             ++singletons;
             last_singleton = n;
-            if (!smooth_only) {
+            if (!smooth_base) {
                 std::cout << ' ' << n;
             }
         }
     }
-    if (!smooth_only) {
+    if (!smooth_base) {
         std::cout << '\n';
     }
+    const char* summand_label = "\nPractical numbers: ";
+    if (one_prime) {
+        summand_label = "\nSmooth seed summands: ";
+    } else if (smooth_base) {
+        summand_label = "\nCertified summands: ";
+    }
     std::cout << "Limit: " << limit
-              << (smooth_only ? "\nCertified summands: " : "\nPractical numbers: ") << practical_count
+              << summand_label << practical_count
               << "\nMissing: " << missing
               << "\nSingleton count: " << singletons << '\n';
-    if (smooth_only) {
+    if (smooth_base) {
         std::cout << "Last missing: " << last_missing
                   << "\nLast singleton: " << last_singleton << '\n';
     }
