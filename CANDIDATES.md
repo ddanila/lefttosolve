@@ -3433,6 +3433,70 @@ are balanced and all their points have segment
 witnesses. The construction still falls below the
 sampled density exponent 8/5.
 
+### Tuned quartic levels give exponents arbitrarily close to two
+
+Fix q≥4 and let T be the set of all oriented four-term
+integer progressions in {0,…,q−1}, including constants.
+Then M=|T|=q+2Σ_(s=1)^floor((q−1)/3)(q−3s) is
+asymptotic to q²/3. Write Aⱼ and Bⱼ for the sums of
+squares and fourth powers at position j over T.
+Reversal gives A₀=A₃, A₁=A₂ and the corresponding
+equalities for B. Also A₀−A₁=2Σ_(r∈T) step(r)²>0,
+by pairing the two ends and the two middle positions
+of each progression. Set λ=(B₀−B₁)/(A₀−A₁). The
+sum of f(x)=x⁴−λx² at any one position over T is
+now the same at all four positions.
+
+Take the dimension D to be a multiple of M. Form
+oriented progressions of vectors by assigning each
+of the M coordinate progressions to exactly D/M
+coordinates in every possible order. At every
+position the sum of f over the coordinates is
+(D/M)(B₀−λA₀), so all four points lie on one fixed
+quartic level. Every vector progression is
+nonconstant because it uses all types. As before,
+a line has at most four points on this level.
+The line count is half the equal-multiplicity
+multinomial coefficient. This coefficient is maximum
+among the M-type coefficients of degree D,
+by transferring one count from a larger to a smaller
+count when they differ by at least two. The sum of
+all coefficients is M^D and there are at most
+(D+1)^M of them. Thus the number of lines is at least
+
+    M^D / (2(D+1)^M).
+
+Use only the points that occur on these lines. For
+each progression position its points form one orbit
+under coordinate permutations, since the type counts
+fix the digit histogram at that position. Each of
+those points therefore occurs equally often in that
+role. Since an unoriented line accounts for at most
+two oriented occurrences in a fixed role, every
+used point is on at least M^D/(2q^D(D+1)^M) lines.
+The construction has a growing minimum point degree
+as well as many lines.
+
+Project, supply segment witnesses with private core
+endpoints, pad for balance, and complete to saturation
+as above. The core size b is at most 40q^D and grows
+exponentially in D by the line-pair count. For each
+fixed q this gives
+
+    Ω_q(b^(log_q M) / (log b)^M)
+
+balanced four-point connectors. For q=16, exact
+enumeration gives M=86 and λ=80224/205, with
+log₁₆ 86≈1.60657>8/5. For any fixed ε>0, a sufficiently
+large fixed q gives Ω_ε(b^(2−ε)) along an infinite
+sequence, absorbing the logarithmic factor in the
+power margin. Thus a sub-b^(8/5) bound cannot follow
+from the sampled core size, balance, segment witnesses
+and minimum point degree alone. These examples do
+not impose the dense crossing requirements of the
+extraction, and their connector count remains below
+the original density scale Θ(b⁴).
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
