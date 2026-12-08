@@ -767,6 +767,27 @@ class Unfiled(unittest.TestCase):
             'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
         ])
 
+    def test_waiting_check_records_keep_exact_paths_and_both_service_deadlines(self):
+        text = (
+            '## Waiting on the platform\n'
+            '| [A1](proofs/a1.lean) | Next check at 2026-12-02 14:01 UTC. '
+            'Next check via site receipts. Next check via GitHub. |\n'
+            '| [A2](https://example.com/) | Next check at 2026-12-02 14:01 UTC. |\n'
+            'Staged submissions whose watchers file them at the merge.\n'
+            '| [A3](proofs/a3.lean) | Next check at 2026-12-02 14:01 UTC. |\n'
+        )
+        receipt = '2026-12-02T14:10:30+00:00'
+        github = NOON + dt.timedelta(minutes=5)
+        first, second = status.waiting_checks(
+            text, github, receipt_retry=receipt, github_retry=github)
+        self.assertEqual(first, dict(label='A1', path='proofs/a1.lean',
+                                     services=['site_receipts', 'github'], due=False,
+                                     scheduled_utc='2026-12-02T14:01:00+00:00',
+                                     next_check_utc=receipt))
+        self.assertEqual(second['path'], None)
+        self.assertEqual(second['services'], ['github'])
+        self.assertTrue(second['due'])
+
     def test_staged_file_with_a_missing_watcher_is_reported(self):
         text = ('## Waiting on the platform\n\nStaged submissions whose watchers file them at the merge.\n'
                 '| Problem | Staged file | Waiting for |\n'

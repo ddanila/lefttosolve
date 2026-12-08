@@ -658,30 +658,49 @@ def watcher_retry_time(info, at, *deadlines):
     return max([at, *deadlines])
 
 
-def waiting_actions(text, at, *, github_retry=None, receipt_retry=None):
-    """Report exact checks scheduled before the staged watcher table."""
+def waiting_checks(text, at, *, github_retry=None, receipt_retry=None):
+    """Describe exact checks scheduled before the staged watcher table."""
     waiting = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[0]
-    actions = []
+    checks = []
     for row in waiting.splitlines():
-        if not row.startswith('|'):
-            continue
-        due = filing_check_time(row)
-        if due is None:
+        if not row.startswith('|') or (scheduled := filing_check_time(row)) is None:
             continue
         label = row.split('|', 2)[1].strip()
-        link = re.fullmatch(r'\[([^\]]+)\]\([^)]*\)', label)
+        link = re.fullmatch(r'\[([^\]]+)\]\(([^)]*)\)', label)
+        path = None
         if link:
             label = link[1]
+            if re.fullmatch(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean", link[2]):
+                path = link[2]
         via_receipts = 'Next check via site receipts.' in row
-        cooldown = dt.datetime.fromisoformat(receipt_retry) if via_receipts and receipt_retry else None
-        if not via_receipts or 'Next check via GitHub.' in row:
-            cooldown = max(cooldown or due, github_retry or due)
-        deadline = max(due, cooldown or due)
-        if deadline > at:
+        via_github = not via_receipts or 'Next check via GitHub.' in row
+        deadlines = [scheduled]
+        services = []
+        if via_receipts:
+            services.append('site_receipts')
+            if receipt_retry:
+                deadlines.append(dt.datetime.fromisoformat(receipt_retry))
+        if via_github:
+            services.append('github')
+            if github_retry:
+                deadlines.append(github_retry)
+        deadline = max(deadlines)
+        checks.append(dict(label=label, path=path, services=services, due=deadline <= at,
+                           scheduled_utc=scheduled.isoformat(timespec='seconds'),
+                           next_check_utc=deadline.isoformat(timespec='seconds')))
+    return checks
+
+
+def waiting_actions(text, at, *, github_retry=None, receipt_retry=None):
+    actions = []
+    for check in waiting_checks(text, at, github_retry=github_retry, receipt_retry=receipt_retry):
+        label = check['label']
+        if check['due']:
+            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md')
+        else:
+            deadline = dt.datetime.fromisoformat(check['next_check_utc'])
             actions.append(f'FILING DEFERRED WAITING {label}: next check at '
                            f'{deadline:%Y-%m-%d %H:%M:%S} UTC')
-        else:
-            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md')
     return actions
 
 
@@ -1227,11 +1246,16 @@ def queue_cooldown(*, include_scan_failure=True, frontier_only=False):
 def local_snapshot(at, actions, deferred, offline):
     point = max(frontier_history(), default=None, key=lambda observation: observation[0])
     frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
-    return dict(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
+    github_retry = github_retry_utc()
+    receipt_retry = site_receipt_cooldown()
+    scheduled = waiting_checks(PLAN.read_text() if PLAN.exists() else '', at,
+                               github_retry=dt.datetime.fromisoformat(github_retry) if github_retry else None,
+                               receipt_retry=receipt_retry)
+    return dict(scheduled_filing_checks=scheduled, do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
                 frontier_cooldown=queue_cooldown(frontier_only=True),
-                saved_frontier=frontier, github_retry_utc=github_retry_utc(),
+                saved_frontier=frontier, github_retry_utc=github_retry,
                 site_post_retry_utc=site_post_cooldown(at),
-                site_receipt_retry_utc=site_receipt_cooldown(),
+                site_receipt_retry_utc=receipt_retry,
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at),
                 wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at), **offline)
 
