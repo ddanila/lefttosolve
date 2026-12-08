@@ -2547,6 +2547,24 @@ most twice the divisor count of the odd part of `d`.
 The enumeration matched direct subtraction for every positive
 difference through 12,355 in the window `|k|, |l| ≤ 70`.
 
+Without an index cap, a positive gap `d` occurs between two
+heptagonal offsets exactly when `v₂(d)` is even or `d`
+has an odd prime divisor congruent to 2 or 3 modulo 5.
+For sufficiency, in the first case choose `b` to be the
+full power of two in `2d`, with the sign giving residue 2
+modulo 5. In the second case use the odd prime divisor for
+`b`, again choosing its sign. Both choices make `a` and
+`b` of opposite parity, which gives integral indices.
+For necessity, if the valuation is odd and all odd prime
+divisors are 0, 1 or 4 modulo 5, then any admissible `b`
+must avoid 5. Its odd part is therefore ±1 modulo 5.
+Its power of two is either absent or has the even exponent
+`v₂(d)+1`, so it too is ±1 modulo 5. This contradicts
+`b ≡ 2 mod 5`. For example, differences `2·5^j` never
+occur. The criterion matched signed divisor enumeration
+for every gap through 20,000.
+
+
 
 
 
