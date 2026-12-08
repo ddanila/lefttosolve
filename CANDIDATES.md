@@ -3857,6 +3857,50 @@ the present argument fixes only one step, whereas
 the sum-of-two-squares argument for the integer
 model controls two simultaneously.
 
+### Unequal positions do not improve the integer-digit loss
+
+Normalize any four distinct positions to
+0<α<β<1 with outer positions 0 and 1. Keep the
+common integer alphabet {0,…,q−1} at every position
+and the Euclidean quadratic lift. In one data
+coordinate let a,z be the two outer digits. The
+middle digits must be a+α(z−a) and a+β(z−a).
+If either position is irrational then z=a is
+the only possibility in any coordinate.
+
+Otherwise let d be the least common denominator
+of α and β. Both middle digits are integers
+exactly when d divides z−a. Since 0 and 1 already
+occupy two positions and there are two distinct
+middle ones, d≥3. Every admissible outer pair
+gives exactly one progression, so the count per
+coordinate is
+
+    M_d = q+2Σ_(k=1)^floor((q−1)/d)(q−dk) ≤ M_3.
+
+The bound follows either by decreasing d in the
+sum, or by comparing the available step k and
+starting-digit choices q−d|k|. Exact enumeration
+checked the formula for q from 2 through 11 and
+d from 3 through 13, using α=1/d and β=(d−1)/d.
+
+In all data coordinates write z−a=d k. The
+Euclidean lift with position term −Ct² requires
+Σᵢ kᵢ²=C/d². After fixing all coordinate chains
+except two, the two remaining integer k values lie
+on one sum-of-two-squares level and have magnitude
+at most q. There are q^o(1) possible signed pairs
+and at most q² choices of starting digits for each.
+Thus the count in dimension 2n is at most
+M_3^(2n−2) q^(2+o(1)), uniformly over the four
+positions. This is the same leading upper loss
+already matched by equal spacing. Changing the
+position values alone cannot improve the integer
+paraboloid construction. The argument assumes the
+same integer alphabet in all four layers and does
+not cover different layer sets or non-product
+point configurations.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
