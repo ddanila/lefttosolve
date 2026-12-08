@@ -2395,6 +2395,14 @@ witnesses, the one-prime scan found a second certificate at absolute
 index at most 334 whenever it found two. The maximum first occurred
 at 81,095,791. This measures the search over increasing absolute
 indices, with the positive index tried first at each tie.
+At the record input, independent trial division reproduced the first two
+certificates. At index −302 the summand is
+`80,867,328 = 2^12 · 3 · 6581`. At index −334 it is
+`80,816,400 = 2^4 · 3^3 · 5^2 · 7 · 1069`. Both certificates
+absorb the prime 3. In the first the binary base alone has divisor sum
+8191, and in the second the binary-quinary base has divisor sum 961.
+After absorbing 3 to its full power, the residual multipliers 6581
+and 7483 are at most the enlarged divisor sums plus one.
 The small number of offsets observed here does not give a uniform
 bound beyond the scanned interval.
 
