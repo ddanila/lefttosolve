@@ -5130,6 +5130,42 @@ leaves the central bound open: a finite search of this
 size alone does not force any chart to capture a
 positive fraction of a dense family in few ratios.
 
+### A single concurrent ratio group can have quadratic size
+
+The shared-endpoint construction also gives Θ(b²)
+connectors in one direction with the same affine
+ratio, even with exact saturation and matched
+witnesses. Take the same m-element set U on a circle
+at all four positions t=0,1,2,3 in that construction.
+For every u,v∈U the four points (u,v,t,0) form a
+connector with the same direction, and the first three
+have ratio 1/2. For each position retain the two pairs
+of core groups with opposite flags ±(1,j,j²), with
+one distinct j for each pair. The midpoint
+calculation gives exactly two secants per seed
+outside point. Their endpoints identify u and v
+uniquely, so these chosen secants form a matching.
+An exact check with three points on a parabola
+in place of the circle verified nine connectors
+and all 72 distinct witness secants. Either curve
+has at most two points on any line.
+
+An affine projection to the plane can preserve
+the common direction and every seed incidence,
+while avoiding coincident points and new collinear
+triples. The seed then has 16m core points and
+4m² outside points. Apply the same optional
+balancing and saturation completion as in the
+shared-endpoint construction, with b=Θ(m).
+The m² seed connectors remain core-disjoint,
+parallel and of the same ratio. Conversely
+a group through an infinity point uses four
+disjoint finite points per connector, so it
+has O(b²) connectors at saturation. Thus one
+cannot improve that quadratic bound for an
+individual pencil using only the core secant
+matching and saturation.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
