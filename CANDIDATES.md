@@ -3015,6 +3015,57 @@ while allowing each extra point to occur on only one
 connector. It leaves open a pattern that enforces reuse
 in the two remaining roles in the same connector family.
 
+### A smaller family forces reuse in all four roles
+
+Fix an integer D≥2. Start with a dense clean family and
+regard each four-point line as a hyperedge on its four
+outside points. There are Θ(b²) outside points and
+Θ(b⁴) edges. Two distinct edges share at most one point,
+and the degree of every point is O(b²).
+
+Keep each outside point independently with probability
+p=K b^(−2/3), with K fixed and sufficiently large
+depending on the initial density and D. The expected
+numbers of surviving points and edges have order
+K b^(4/3) and K⁴ b^(4/3), respectively. The point count
+concentrates by the binomial variance bound. For the edge
+count, only pairs through a common point contribute
+covariance. There are O(b⁶) such pairs, each contributing
+at most p⁷, so the variance is O(b⁴p⁴+b⁶p⁷), which is
+o(b^(8/3)). Thus a sample has O(b^(4/3)) points and its
+edge count exceeds D times its point count by Ω(b^(4/3)).
+For each core label A, at most 2(b−1) available outside
+points use A. In the sample this count is O(b^(1/3))
+simultaneously for all core labels, by a binomial upper
+tail and a union bound.
+
+Repeatedly delete any point of current degree less than D
+and its incident edges. Each step deletes fewer than D
+edges per point, so Ω(b^(4/3)) edges remain. Every point
+in the resulting family belongs to at least D connectors,
+in all four roles. The bound O(b^(1/3)) on the number of
+distinct outside points using any one core label is
+preserved, as are the original segment and balance
+conditions measured in the full core.
+
+There is also a version that uses witnesses entirely
+inside a smaller core. Sample exactly s=ceil(K b^(5/6))
+core labels uniformly. Retain every outside point whose
+two chosen witnesses use only sampled labels, and every
+clean line whose four points survive. A point survives
+with probability (s)₄/(b)₄ and a line with probability
+(s)₁₆/(b)₁₆, where (n)ⱼ denotes a falling factorial.
+The expected edge count minus D times the expected point
+count is Ω(b^(4/3)) for sufficiently large K, since
+the leading constants scale as K¹⁶ and K⁴. Some sample
+attains that difference. The same deletion argument
+retains Ω(b^(4/3)) edges of minimum point degree D with
+all chosen witnesses supported on O(b^(5/6)) core labels.
+This version preserves segment incidence but its balance
+claim is still relative to the original core. Neither
+argument bounds the line count of the original family by
+o(b⁴).
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
