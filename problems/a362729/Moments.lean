@@ -23,6 +23,127 @@ noncomputable def summandPoly (p k : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
   (choosePoly p k).comp (X - 1) * choosePoly p k *
     (choosePoly p k).comp (X + C (k : ZMod p))
 
+private theorem choosePoly_succ (p k : ℕ) [Fact p.Prime] :
+    choosePoly p (k + 1) =
+      choosePoly p k * (X - C (k : ZMod p)) * C ((↑(k + 1) : ZMod p)⁻¹) := by
+  simp only [choosePoly, descPochhammer_succ_right, Nat.factorial_succ, Nat.cast_mul,
+    Nat.cast_add, Nat.cast_one, mul_inv_rev, C_mul, ← C_eq_natCast]
+  ring
+
+private theorem choosePoly_rising_succ (p k : ℕ) [Fact p.Prime] :
+    (choosePoly p (k + 1)).comp (X + C (↑(k + 1) : ZMod p)) =
+      (choosePoly p k).comp (X + C (k : ZMod p)) *
+        (X + C (↑(k + 1) : ZMod p)) * C ((↑(k + 1) : ZMod p)⁻¹) := by
+  have shift : (X - 1 : (ZMod p)[X]).comp (X + C (↑(k + 1) : ZMod p)) =
+      X + C (k : ZMod p) := by
+    simp [C_add]
+    ring
+  simp only [choosePoly, descPochhammer_succ_left, Nat.factorial_succ, Nat.cast_mul,
+    Nat.cast_add, Nat.cast_one, mul_inv_rev, C_mul, mul_comp, X_comp, C_comp, comp_assoc]
+  push_cast at shift
+  rw [shift]
+  ring
+
+private theorem summandPoly_succ (p k : ℕ) [Fact p.Prime] :
+    summandPoly p (k + 1) =
+      summandPoly p k *
+        (((X ^ 2 - C ((↑(k + 1) : ZMod p) ^ 2)) * (X - C (k : ZMod p))) *
+          C (((↑(k + 1) : ZMod p)⁻¹) ^ 3)) := by
+  rw [summandPoly, choosePoly_rising_succ]
+  simp only [summandPoly, choosePoly_succ, mul_comp, sub_comp,
+    X_comp, C_comp, Nat.cast_add, Nat.cast_one, C_add, C_1, map_pow]
+  ring
+
+private theorem summandPoly_zero (p : ℕ) [Fact p.Prime] : summandPoly p 0 = 1 := by
+  simp [summandPoly, choosePoly]
+
+private theorem summandPoly_coeff_zero {p k : ℕ} [Fact p.Prime] (hk : k ≠ 0) :
+    (summandPoly p k).coeff 0 = 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+  induction k with
+  | zero =>
+      rw [summandPoly_succ, summandPoly_zero]
+      simp [coeff_zero_eq_eval_zero]
+  | succ k ih =>
+      rw [summandPoly_succ, mul_coeff_zero, ih (Nat.succ_ne_zero _), zero_mul]
+
+theorem summandPoly_coeff_one {p k : ℕ} [Fact p.Prime] (hk : k ≠ 0) (hlt : k < p) :
+    (summandPoly p k).coeff 1 = -(k : ZMod p)⁻¹ := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+  induction k with
+  | zero =>
+      rw [summandPoly_succ, summandPoly_zero]
+      simp [sub_mul, ← pow_succ]
+  | succ k ih =>
+      have lo : k + 1 < p := by omega
+      have nz : (↑(k + 1) : ZMod p) ≠ 0 := by
+        intro z
+        have v := congrArg ZMod.val z
+        rw [ZMod.val_cast_of_lt lo, ZMod.val_zero] at v
+        omega
+      have nz' : (↑(k + 1 + 1) : ZMod p) ≠ 0 := by
+        intro z
+        have v := congrArg ZMod.val z
+        rw [ZMod.val_cast_of_lt hlt, ZMod.val_zero] at v
+        omega
+      rw [summandPoly_succ, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.sub_zero,
+        Nat.sub_self]
+      rw [summandPoly_coeff_zero (Nat.succ_ne_zero _), zero_mul, zero_add,
+        ih (Nat.succ_ne_zero _) lo]
+      simp only [coeff_zero_eq_eval_zero, eval_mul, eval_sub, eval_pow, eval_X, eval_C,
+        zero_pow (by decide : 2 ≠ 0), zero_sub, neg_mul_neg]
+      change -(↑(k+1) : ZMod p)⁻¹ *
+        ((↑(k+1+1) : ZMod p)^2 * (↑(k+1) : ZMod p) * (↑(k+1+1) : ZMod p)⁻¹ ^ 3) =
+        -(↑(k+1+1) : ZMod p)⁻¹
+      field_simp
+
+noncomputable def harmonic (p k : ℕ) [Fact p.Prime] : ZMod p :=
+  ∑ i ∈ Finset.range k, (↑(i + 1) : ZMod p)⁻¹
+
+theorem summandPoly_coeff_two {p k : ℕ} [Fact p.Prime] (hlt : k + 1 < p) :
+    (summandPoly p (k + 1)).coeff 2 = harmonic p k / (↑(k + 1) : ZMod p) := by
+  induction k with
+  | zero =>
+      rw [summandPoly_succ, summandPoly_zero]
+      simp [harmonic, sub_mul, ← pow_succ, coeff_X]
+  | succ k ih =>
+      have lo : k + 1 < p := by omega
+      have nz : (↑(k + 1) : ZMod p) ≠ 0 := by
+        intro z
+        have v := congrArg ZMod.val z
+        rw [ZMod.val_cast_of_lt lo, ZMod.val_zero] at v
+        omega
+      have nz' : (↑(k + 1 + 1) : ZMod p) ≠ 0 := by
+        intro z
+        have v := congrArg ZMod.val z
+        rw [ZMod.val_cast_of_lt hlt, ZMod.val_zero] at v
+        omega
+      rw [summandPoly_succ, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.sub_zero]
+      rw [summandPoly_coeff_zero (Nat.succ_ne_zero _), zero_mul, zero_add,
+        summandPoly_coeff_one (Nat.succ_ne_zero _) lo, ih lo]
+      simp only [show 2 - 1 = 1 by decide, Nat.sub_self]
+      let z : ZMod p := ↑(k + 1 + 1)
+      let w : ZMod p := ↑(k + 1)
+      have factor : (X ^ 2 - C (z ^ 2)) * (X - C w) =
+          X ^ 3 - X ^ 2 * C w - X * C (z ^ 2) + C (z ^ 2 * w) := by
+        rw [C_mul]
+        ring
+      change -(w⁻¹) * (((X ^ 2 - C (z ^ 2)) * (X - C w)) * C (z⁻¹ ^ 3)).coeff 1 +
+        harmonic p k / w * (((X ^ 2 - C (z ^ 2)) * (X - C w)) * C (z⁻¹ ^ 3)).coeff 0 =
+        harmonic p (k + 1) / z
+      rw [factor]
+      simp only [coeff_mul_C, coeff_sub, coeff_add, coeff_X_pow, coeff_X, coeff_C]
+      norm_num
+      have hstep : harmonic p (k + 1) = harmonic p k + w⁻¹ := by
+        simp [harmonic, Finset.sum_range_succ, w]
+      change w⁻¹ * (z^2 * (z^3)⁻¹) + harmonic p k / w * (z^2*w*(z^3)⁻¹) =
+        harmonic p (k + 1) / z
+      rw [hstep]
+      field_simp [show w ≠ 0 from nz, show z ≠ 0 from nz']
+      <;> ring
+
 private theorem summandPoly_eval {p : ℕ} [Fact p.Prime] (s k : ℕ)
     (hs : 1 ≤ s) (hk : k < p) :
     (summandPoly p k).eval (s : ZMod p) =
