@@ -236,6 +236,68 @@ lies below $B\sigma(B)$. An index with representative $|k|\le(1-\epsilon)B$ has 
 
 To count exceptions globally, choose $\rho>1$ sufficiently close to one that a geometric band $[T,\rho T)$ can fit inside $I_B$ with room to spare. The allowable values of $\log B$ for that band form an interval of fixed positive length independent of $T$. Since $\log_2 5$ is irrational, a finite set of sufficiently large exponents $b$ gives a mesh of fractional parts of $b\log_2 5$ finer than that length in base-two logarithms. For each sufficiently large $T$ choose one of those $b$ and an integer $a$ placing $\log B$ in the allowable interval. As $T$ grows, $a$ grows uniformly. This covers the entire tail by geometric bands, each with its own base $B$ on the order of $\sqrt T$. In each band, or its truncation at $X$, counting the excluded residue classes costs at most $2\epsilon$ times its length plus $O(B)$. The geometric sum of these errors is $O_\epsilon(\sqrt X)$. Thus the upper density of the integers with fewer than two representations is at most $2\epsilon$ for every $\epsilon$, proving density zero. Enumeration at five bases between 400 and 160,000 confirmed the two roots per residue and the count after trimming the index range. This leaves the possibility of sparse exceptions and does not settle the singleton conjecture.
 
+### A power saving for A336431 exceptions
+
+The density-zero argument can use many compatible bases
+on each geometric band instead of one. Fix a small
+constant ε>0, for example 1/20, and choose ρ>1 as
+in the preceding argument. For every sufficiently
+large T, the whole band [T,ρT) lies in I_B for every
+B=2^a5^b whose logarithm lies in a fixed-width
+interval around (log T)/2. Require b above a fixed
+minimum and b≤(log₅ T)/4. There are Ω(log T) such
+choices of b even with a prescribed fixed minimum
+gap g between successive choices. Indeed finite
+initial segments of the irrational rotation by
+log₂5 form arbitrarily fine meshes of the circle.
+A mesh finer than the interval width guarantees
+a bounded waiting time for an eligible b, uniformly
+in T and in the starting exponent. Restart after
+each gap g. The corresponding a grow uniformly
+with T, since 5^b≤T^(1/4).
+
+For a base B call a residue bad if at least one of
+its two heptagonal roots modulo 2B lies outside
+|k|≤(1−ε)B in the representative interval [−B,B).
+An integer with fewer than two representations in
+the band must be bad for every chosen base.
+
+Order the bases by increasing b. Fix all binary
+digits needed by the bases, using the modulus
+2^A with A=max a, and expose the base-five digits
+of the residue successively. At the stage with
+base B=2^a5^b, let c be the preceding exposed
+exponent, or zero at the first stage. Conditioned
+on the binary digits and the residue modulo 5^c,
+the possible heptagonal roots k lie in just two
+classes modulo 2^(a+1)5^c. This is the same root
+count as before, now for the smaller base 2^a5^c.
+Each of the two discarded end intervals has
+length at most ε B+1. Counting indices in those
+two classes shows that at most
+
+    2ε·5^(b−c)+4
+
+of the 5^(b−c) lifts can be bad. Take the initial
+exponent and successive gaps sufficiently large that
+this fraction is bounded by an absolute p<1. The
+bound holds for every preceding residue, including
+ones that were bad at earlier stages. Thus the
+fraction of residues bad at all J stages is at
+most p^J.
+
+The joint modulus is 2^A5^(max b)=O(T^(3/4)),
+by 2^A=O(√T) and the upper bound on b. Since
+J=Ω(log T), the number of exceptions in the band
+is O(T^(1−δ)+T^(3/4)) for some δ>0, by counting
+full periods and one remainder. The geometric sum
+over bands gives O(X^(1−δ')) exceptions up to X
+for some δ'>0. Direct checks at bases 4,000,
+40,000, and 50,000 verified the conditional count
+over the exposed base-five residues. This is a
+power saving in the exceptional set, while still
+allowing unbounded sparse exceptions.
+
 ### A336431 eventual coverage of explicit residue classes
 
 Fix an odd prime $p\ne5$. Every sufficiently large $n$ such that $40n+9$ is a square modulo $p$ has at least two representations. If the square is nonzero, it has at least four. In particular every sufficiently large integer congruent to 0 modulo 3 has two, and every sufficiently large integer congruent to 1 modulo 3 has four.

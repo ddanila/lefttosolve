@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: Audit the explicit residue classes in the A336431 coverage argument for the first unhandled index condition.
+- Offline action: For A336431, try to turn the conditional base-five sieve into pointwise coverage. It bounds integers with fewer than two representations by O(X^(1−δ)) for some δ>0.
 - Offline inputs: `CANDIDATES.md`
