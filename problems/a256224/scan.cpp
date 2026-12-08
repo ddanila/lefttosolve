@@ -1,5 +1,6 @@
 // Exhaust the greedy recurrence and report which values have appeared.
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cstdint>
 #include <iostream>
@@ -23,11 +24,31 @@ std::vector<Integer> prime_divisors(Integer value) {
     return primes;
 }
 
-bool prime_power_of(Integer value, Integer prime) {
-    if (value == 1) return false;
+Integer strip_power(Integer value, Integer prime) {
     while (value % prime == 0) value /= prime;
-    return value == 1;
+    return value;
 }
+
+constexpr std::array<Integer, 6> small_primes{2, 3, 5, 7, 11, 13};
+constexpr Integer wheel = 2 * 3 * 5 * 7 * 11 * 13;
+
+unsigned small_mask(Integer value) {
+    unsigned mask = 0;
+    for (unsigned i = 0; i < small_primes.size(); ++i)
+        if (value % small_primes[i] == 0) mask |= 1U << i;
+    return mask;
+}
+
+Integer strip_small_primes(Integer value) {
+    for (auto p : small_primes) value = strip_power(value, p);
+    return value;
+}
+
+const auto masks = [] {
+    std::array<unsigned char, wheel> result{};
+    for (Integer i = 0; i < wheel; ++i) result[i] = small_mask(i);
+    return result;
+}();
 
 class Greedy {
 public:
@@ -35,12 +56,26 @@ public:
 
     Integer next(Integer older, Integer previous) {
         Integer best = std::numeric_limits<Integer>::max();
+        const auto combined_mask = small_mask(older) | small_mask(previous);
+        const auto older_rest = strip_small_primes(older);
+        const auto previous_rest = strip_small_primes(previous);
         for (auto p : prime_divisors(older)) {
-            auto &first = first_unused.try_emplace(p, p).first->second;
-            while (taken(first)) first = advance(first, p);
+            // After requiring p, exclude every other prime of the older value
+            // and every prime of the previous value.
+            const auto forbidden = combined_mask & ~masks[p % wheel];
+            const auto older_other = p <= small_primes.back() ? older_rest : strip_power(older_rest, p);
+            // A cursor can skip used values and permanently forbidden wheel
+            // residues for its own mask. Large-prime exclusions vary by step.
+            auto &first = p < small_cursors.size() ? small_cursors[p][forbidden]
+                : first_unused.try_emplace(p, p).first->second;
+            if (first == 0) first = p;
+            const auto cursor_mask = p < small_cursors.size() ? forbidden : 0;
+            while (taken(first) || (masks[first % wheel] & cursor_mask))
+                first = advance(first, p);
             for (Integer candidate = first; candidate < best; candidate = advance(candidate, p)) {
-                if (taken(candidate) || std::gcd(candidate, previous) != 1) continue;
-                if (!prime_power_of(std::gcd(candidate, older), p)) continue;
+                if (taken(candidate) || (masks[candidate % wheel] & forbidden)) continue;
+                if (std::gcd(candidate, previous_rest) != 1 || std::gcd(candidate, older_other) != 1)
+                    continue;
                 best = candidate;
                 break;
             }
@@ -66,6 +101,7 @@ private:
     }
 
     std::vector<bool> used;
+    std::array<std::array<Integer, 1U << small_primes.size()>, 128> small_cursors{};
     std::unordered_map<Integer, Integer> first_unused;
 };
 
