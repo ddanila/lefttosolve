@@ -840,3 +840,56 @@ For example, the projective orbit has dimension eight if the
 configuration contains a projective frame. Its fixed-chart ratio
 derivatives lie in $H$, so the orbit supplies tangent dimension
 for the correction without directly supplying residual rank.
+
+### Eliminating the chart with connector determinants
+
+On each ordered connector choose homogeneous lifts so that
+$W_i=U_i+V_i$, with $U_i$ and $V_i$ representing its two outer
+points. In an admissible chart with form $h$, the affine ratio
+is $s=h(V_i)/h(W_i)$. Thus the chart has ratio $s$ on every
+connector exactly when it annihilates all vectors
+$L_i(s)=sW_i-V_i$. The lifts can be chosen rationally on a local
+coordinate patch by solving for the two nonzero coefficients
+of the middle point in the outer-point basis.
+
+Choose connectors $1,2$ with $L_1(s),L_2(s)$ independent at
+the configuration under study. Near that configuration their
+annihilator determines the chart uniquely and rationally from
+the incidence coordinates and $s$. The rest of the equalities
+are exactly
+$$
+f_i(s)=\det(L_1(s),L_2(s),L_i(s))=0,\qquad i\ge 3,
+$$
+subject to admissibility of that chart. Each equation has degree
+at most three in $s$. For fixed incidence coordinates, if one
+such polynomial is nonzero, at most three parameters, and hence
+at most three charts, can occur on this rank-two patch.
+
+If the chart block of the ratio-difference derivative has rank
+two, then some $f_i$ has a simple root at the given common
+ratio. Indeed, the derivative of the individual ratio equations
+with respect to the two chart coordinates and the common ratio
+has rank three. Subtracting the reference equation from each
+other equation shows the two independent chart differences,
+and the reference equation contributes the common-ratio column.
+The first two individual equations solve for the two chart
+coordinates because $L_1,L_2$ are independent in $\ker h$.
+Eliminating these two rows leaves a nonzero common-ratio
+derivative in some remaining row. Multiplication by the
+nonzero chart normalization factors identifies those rows
+with the determinants above.
+
+Choose such an index $k$. Locally $f_k=0$ determines $s$ as a
+function of the incidence coordinates. The determinant rows
+on their smooth realization component then have residual
+derivatives
+$$
+d f_i-\frac{\partial_s f_i}{\partial_s f_k}\,d f_k,
+\qquad i\ne k,
+$$
+where $d$ holds $s$ fixed. Their rank equals the residual ratio
+rank from the chart elimination test. This gives equations
+in the determining sample and one scalar, with the chart
+already removed. The simple-root condition only eliminates
+that scalar. Independence of the remaining equations on the
+incidence component still needs to be established.
