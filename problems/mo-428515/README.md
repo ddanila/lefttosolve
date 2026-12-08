@@ -26147,3 +26147,57 @@ so it does not yield a counterexample to the original
 finite-cover problem. It shows that the square-image bound
 needs information beyond the cover and the congruence
 depth of the commutators.
+
+### Diagonal shifted covers bound the class of triangular pattern groups
+
+Let \(R\) be a commutative ring, and let \(J\) be a strictly
+upper triangular matrix subring whose entries are independent
+ideals \(I_{ab}\subseteq R\) for \(a<b\). Suppose \(1+J\)
+is covered by tests \(N_{m_c}(s_c x)=0\), with diagonal
+invertible shifts \(s_c\) and \(2\le m_c\le m\).
+Then \(J^{m-1}=0\), and \(1+J\) has nilpotency class at
+most \(m-2\).
+
+Indeed, if \(J^{m-1}\ne0\), there is an increasing path
+\(a_0<\cdots<a_{m-1}\) and entries
+\(b_i\in I_{a_i,a_{i+1}}\) with \(\prod_i b_i\ne0\).
+Choose \(x\) supported off the diagonal only at these
+successive edges, with entries \(b_i\). For a test of degree
+\(m_c\), inspect the \((a_0,a_{m_c-1})\) entry. Every
+power of \(s_c x\) below \(m_c-1\) has zero there, since
+it takes at least \(m_c-1\) edges to reach that endpoint.
+In power \(m_c-1\) there is one path, with entry equal to
+\(\prod_{i<m_c-1}b_i\) times a unit from the shift.
+The prefix product is nonzero because the entire path
+product is nonzero. Thus this same \(x\) fails every test.
+The class bound follows from
+\([1+J^a,1+J^b]\subseteq 1+J^{a+b}\).
+
+For a single quartic shift, there is also an exact criterion
+in terms of the entry ideals. For a path of length \(k\)
+write \(\lambda_0,\ldots,\lambda_k\) for the corresponding
+shift entries. Its coefficient in the off-diagonal entry
+of \(N_4(sx)\), after taking out the product of the
+off-diagonal entries of \(sx\), is
+\[
+\begin{array}{c|l}
+k & \text{coefficient} \\
+1 & 1+\lambda_0+\lambda_1+\lambda_0^2+\lambda_0\lambda_1+\lambda_1^2\\
+2 & 1+\lambda_0+\lambda_1+\lambda_2\\
+3 & 1 .
+\end{array}
+\]
+Each term comes from placing diagonal steps along the
+path. The full coset passes exactly when the diagonal
+entries pass and each path coefficient annihilates the
+product of the edge ideals. Necessity follows by
+isolating the path, and sufficiency follows by summing
+the path expansion. Exact arithmetic checked these
+coefficients for all Gaussian fourth-root assignments
+from \(-1,i,-i\) at precisions three through eight.
+
+Thus in the independent-entry triangular model the
+class stays bounded even when commutator orders and square
+ranks are unbounded. The path argument uses independent
+entries and diagonal shifts, so it leaves arbitrary
+matrix subgroups and shifts open.
