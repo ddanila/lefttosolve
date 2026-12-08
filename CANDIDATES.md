@@ -5000,6 +5000,51 @@ hypothetical dense family uses fewer ratios than
 this threshold. The argument does not provide
 that chart.
 
+### Repeated ratios constrain the possible projective charts
+
+Fix an ordered triple of distinct points on each connector
+line. Use homogeneous vectors X,Y,Z normalized in an
+initial affine chart, with Z=(1−λ)X+λY for 0<λ<1.
+Represent a new line at infinity by a linear form h.
+When all three points stay finite, normalizing by
+h(X), h(Y), h(Z) shows that the new coefficient of Y
+is r=λh(Y)/h(Z). The order may change, so this is a
+coefficient for the chosen labels and can lie outside
+the unit interval. The fixed-ratio energy argument
+also works there since both outer dilations remain
+nonzero.
+
+For a prescribed r, the new infinity line must contain
+the projective point T(r)=[λY−rZ] on the connector.
+For three connectors, take the determinant of their
+three vectors λᵢYᵢ−rZᵢ. This is a polynomial of degree
+at most three. Its constant term is a nonzero multiple
+of det(Y₁,Y₂,Y₃), its value at 1 is a nonzero multiple
+of det(X₁,X₂,X₃), and its cubic coefficient is
+−det(Z₁,Z₂,Z₃). Thus if any one of the three roles
+gives noncollinear points, the polynomial is nonzero
+and supplies at most three candidate ratios. Exact
+rational arithmetic checked the endpoint evaluations
+on three connector lines.
+
+For each real root other than 0 and 1, two distinct
+T points determine the only candidate infinity line.
+Keep it only if it avoids all points of the configuration.
+If all three T points coincide, the connectors concur
+on the new infinity line and the candidate becomes a
+pencil through that point. Consequently for charts
+avoiding pairwise connector intersections, one can
+enumerate at most three candidates per connector triple
+with a noncollinear role and evaluate ratio
+multiplicities in each. Any ratio group missed by this
+enumeration either has at most two lines or has all
+three role sets collinear separately.
+
+This is a finite reduction for finding exceptional
+charts. It gives no guarantee that a chart concentrates
+a dense family. The transversals and pencils are the
+remaining cases for the enumeration.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

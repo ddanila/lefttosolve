@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, look for a core-witness reduction that concentrates ratios in one chart. Quantitative progression bounds now force a stretched-exponential number of different affine ratios in any dense family.
+- Offline action: For Erdős 101, test whether core witnesses force a repeated ratio in one of the projective charts from the connector determinant. The cubic enumerates charts for triples with a noncollinear role. Examine the collinear-role and concurrent cases separately.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
