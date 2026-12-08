@@ -146,8 +146,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening one-open frontier leaves.
 
-- Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^30. The progression scan excludes semiprimes with either factor in its checked box. For the next step, test the split GCD computation at valuation 30 and check any new factors at their exact valuations. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
-- Offline inputs: `.oma/mse-4887134/split-gcd.cpp`, `problems/mse-4887134/Minimum.lean`, `CANDIDATES.md`
+- Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^31. The progression scan excludes semiprimes with either factor in its checked box. The full split computation excluded valuation 30. For the next step, collect the filtered valuation-31 calculation and check any new factors at their exact valuations. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
+- Offline inputs: `problems/mse-4887134/split-gcd.cpp`, `problems/mse-4887134/Minimum.lean`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

@@ -303,6 +303,117 @@ theorem factor_size {p v : ℕ} (hp : p.Prime) (large : 3 < p) (hv : 3 ≤ v)
   rw [exp, pow_mul]
   exact bound
 
+theorem split_factor_exclusive {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p) :
+    (x - 1 = 0 → x^2+x+1 ≠ 0 ∧ x+1 ≠ 0 ∧ x^2-x+1 ≠ 0) ∧
+    (x^2+x+1 = 0 → x+1 ≠ 0 ∧ x^2-x+1 ≠ 0) ∧
+    (x+1 = 0 → x^2-x+1 ≠ 0) := by
+  let : Fact p.Prime := ⟨hp⟩
+  have two : (2 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have three : (3 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 3) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 3 p).mp h))
+  constructor
+  · intro h
+    have eq : x = 1 := sub_eq_zero.mp h
+    rw [eq]
+    norm_num
+    exact ⟨three, two⟩
+  · constructor
+    · intro plus
+      constructor
+      · intro linear
+        have eq : x = -1 := eq_neg_of_add_eq_zero_left linear
+        rw [eq] at plus
+        norm_num at plus
+      · intro minus
+        have eq : (2 : ZMod p)*x = 0 := by linear_combination plus - minus
+        rcases mul_eq_zero.mp eq with h | h
+        · exact two h
+        · rw [h] at plus
+          norm_num at plus
+    · intro linear minus
+      have eq : x = -1 := eq_neg_of_add_eq_zero_left linear
+      rw [eq] at minus
+      norm_num at minus
+      exact three minus
+
+theorem split_order_relation {p k u : ℕ} (hN : p ∣ 3 * 2^k + 1) (even : Even u) :
+    orderOf ((3 : ZMod p)^u) ∣ orderOf ((2 : ZMod p)^u) := by
+  let x := (2 : ZMod p)^u
+  let y := (3 : ZMod p)^u
+  have product : y * x^k = 1 := by
+    calc
+      y * x^k = ((3 : ZMod p) * 2^k)^u := by
+        dsimp [x, y]
+        rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k u]
+      _ = 1 := by rw [power_relation hN, even.neg_one_pow]
+  apply orderOf_dvd_iff_pow_eq_one.mpr
+  change y^(orderOf x) = 1
+  calc
+    y^(orderOf x) = y^(orderOf x) * (x^(orderOf x))^k := by
+      rw [pow_orderOf_eq_one, one_pow, mul_one]
+    _ = (y * x^k)^(orderOf x) := by rw [mul_pow, ← pow_mul x, ← pow_mul x, mul_comm k (orderOf x)]
+    _ = 1 := by rw [product, one_pow]
+
+theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p) :
+    (x - 1 = 0 → orderOf x = 1) ∧ (x^2+x+1 = 0 → orderOf x = 3) ∧
+    (x+1 = 0 → orderOf x = 2) ∧ (x^2-x+1 = 0 → orderOf x = 6) := by
+  let : Fact p.Prime := ⟨hp⟩
+  have two : (2 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have distinct : (-1 : ZMod p) ≠ 1 := by
+    intro h
+    apply two
+    linear_combination -h
+  have exclusive := split_factor_exclusive hp large x
+  refine ⟨fun h => orderOf_eq_one_iff.mpr (sub_eq_zero.mp h), ?_, ?_, ?_⟩
+  · intro h
+    have cube : x^3 = 1 := by linear_combination (x-1)*h
+    have dvd := orderOf_dvd_iff_pow_eq_one.mpr cube
+    rcases (Nat.dvd_prime Nat.prime_three).mp dvd with one | three
+    · have eq := orderOf_eq_one_iff.mp one
+      exact False.elim ((exclusive.1 (sub_eq_zero.mpr eq)).1 h)
+    · exact three
+  · intro h
+    have eq : x = -1 := eq_neg_of_add_eq_zero_left h
+    have square : x^2 = 1 := by rw [eq]; norm_num
+    have dvd := orderOf_dvd_iff_pow_eq_one.mpr square
+    rcases (Nat.dvd_prime Nat.prime_two).mp dvd with one | two
+    · exact False.elim (distinct (eq.symm.trans (orderOf_eq_one_iff.mp one)))
+    · exact two
+  · intro h
+    have cube : x^3 = -1 := by linear_combination (x+1)*h
+    have sixth : x^6 = 1 := by rw [show 6 = 3*2 by decide, pow_mul, cube]; norm_num
+    apply orderOf_eq_of_pow_and_pow_div_prime (by decide) sixth
+    intro q prime dvd
+    rcases (prime.dvd_mul.mp (show q ∣ 2*3 from dvd)) with first | second
+    · have eq := (Nat.prime_dvd_prime_iff_eq prime Nat.prime_two).mp first
+      subst q
+      change x^3 ≠ 1
+      exact cube ▸ distinct
+    · have eq := (Nat.prime_dvd_prime_iff_eq prime Nat.prime_three).mp second
+      subst q
+      change x^2 ≠ 1
+      intro square
+      have negative : x = -1 := by
+        calc
+          x = x^2*x := by rw [square, one_mul]
+          _ = x^3 := by ring
+          _ = -1 := cube
+      exact (exclusive.2.2 (by rw [negative]; norm_num)) h
+
+#print axioms split_factor_orders
+
+#print axioms split_order_relation
+
+#print axioms split_factor_exclusive
+
 #print axioms factor_size
 
 #print axioms multiplier_order

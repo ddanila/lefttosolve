@@ -3,14 +3,14 @@
 #include <cstdlib>
 #include <iostream>
 #include <numeric>
+#include <string_view>
 #include <vector>
 
 #include <gmpxx.h>
 
 namespace {
 
-constexpr unsigned cutoff = 29;
-constexpr unsigned long exponent = 3UL << (cutoff - 1);
+constexpr unsigned direct_cutoff = 29;
 
 bool require(bool condition, const char *description) {
     if (!condition) std::cerr << "Verification failed: " << description << '\n';
@@ -48,14 +48,26 @@ struct Class {
 
 } // namespace
 
-int main() {
-    // All candidate orders at valuations up to the cutoff divide this exponent.
-    mpz_class two, three, common;
-    mpz_ui_pow_ui(two.get_mpz_t(), 2, exponent);
-    mpz_ui_pow_ui(three.get_mpz_t(), 3, exponent);
-    --two;
-    --three;
-    mpz_gcd(common.get_mpz_t(), two.get_mpz_t(), three.get_mpz_t());
+int main(int argc, char **argv) {
+    unsigned cutoff = direct_cutoff;
+    mpz_class common;
+    if (argc == 1) {
+        // All candidate orders at valuations up to the cutoff divide this exponent.
+        const unsigned long exponent = 3UL << (cutoff - 1);
+        mpz_class two, three;
+        mpz_ui_pow_ui(two.get_mpz_t(), 2, exponent);
+        mpz_ui_pow_ui(three.get_mpz_t(), 3, exponent);
+        --two;
+        --three;
+        mpz_gcd(common.get_mpz_t(), two.get_mpz_t(), three.get_mpz_t());
+    } else if (argc == 3 && std::string_view(argv[1]) == "30") {
+        cutoff = 30;
+        if (mpz_set_str(common.get_mpz_t(), argv[2], 10) != 0 || common <= 0) return 2;
+        std::cout << "Checking factor data for the supplied valuation-30 product.\n";
+    } else {
+        std::cerr << "Usage: verify [30 SPLIT_GCD]\n";
+        return 2;
+    }
 
     const std::array<unsigned long, 13> factors{
         5, 7, 13, 17, 97, 193, 257, 769, 12289, 65537, 786433, 13631489, 3221225473UL,
