@@ -452,3 +452,50 @@ range has both odd primes simple. The divisor-pair equation
 is an exact characterization in that range. The existence
 of infinitely many powers of two producing a prime pair
 is still unresolved.
+
+## An upper bound for the unrestricted counting function
+
+Let $B(X)$ count the positive integers $n\le X$ with
+$\varphi(n)\mid\sigma(n)$. Then
+\[
+B(X)\le X\exp\!\left[-\left(\frac1{\sqrt2}+o(1)\right)
+                \sqrt{\log X\,\log\log X}\right].
+\]
+The bound does not assume any bound on the number of primes
+or their exponents.
+
+Let $y$ exceed a sufficiently large constant times
+$(\log X)^2$. If the largest prime $p$ of a solution
+exceeds $y$, write $n=mp^a$ with $p\nmid m$. Then
+$m\le X/y$. For each $m$ put $C=\sigma(m)/\varphi(m)$.
+Uniformly for $m\le X$, we have $C=O((\log X)^2)$.
+For primes up to $\log X$, bound the product of
+$(p/(p-1))^2$ by the telescoping product over all
+integers in that range. For larger primes dividing $m$,
+each factor is $1+O(1/\log X)$ and there are at most
+$\log X/\log 2$ of them.
+
+With this $m$ fixed, the integral quotient $k=C R_p(a)$
+lies in $(C,C(y/(y-1))^2)$, an interval of length less
+than one. Thus there is at most one possible $k$.
+For its value $T=k/C>1$, the bounds on $R_p(a)$ force
+\[
+1+\frac{2}{T-1}\le p<1+\frac{1}{\sqrt T-1}.
+\]
+The interval has width less than $1/2$, so it determines
+at most one prime. Strict monotonicity of $R_p(a)$ then
+allows at most one exponent. Consequently there are at
+most $X/y$ solutions whose largest prime exceeds $y$,
+including solutions for which that prime has exponent
+greater than one.
+
+The remaining inputs give
+$B(X)\le \Psi(X,y)+X/y$, where $\Psi$ counts integers
+with all prime factors at most $y$. Take
+$\log y=\sqrt{\log X\log\log X/2}$ and
+$u=\log X/\log y$. In this range the uniform
+[Hildebrand–Tenenbaum smooth-number estimates](https://tenenb.perso.math.cnrs.fr/PPP/Survey_friables.pdf)
+give $\Psi(X,y)\le X\exp(-(1+o(1))u\log u)$.
+Here $u\log u=(1+o(1))\log y$, which gives the displayed
+bound. This establishes density zero but leaves
+infinitude open.
