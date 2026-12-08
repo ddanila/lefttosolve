@@ -403,6 +403,57 @@ inside this height range. It does not show that
 the orbit from (1,4) cannot return to a known
 cycle after leaving the box.
 
+### A069197 divisor-one intervals with three threes strictly decrease a weight
+
+Write F_d(x,y)=(y,(x+y)/d) and V(x,y)=2x+3y.
+Partition a divisor word into intervals starting
+with 1 and ending just before the next 1.
+The eigenvalues of F₂ are 1 and −1/2, so
+
+    F₂^k = (1−τ_k) I + τ_k F₂,
+    τ_k = (2/3)(1−(−1/2)^k) ∈ [0,1].
+
+This lets us bound each coefficient of V
+after an interval with a fixed number of
+threes by testing just zero or one 2 in
+each gap. The weight row of each actual
+interval is a convex combination of those
+finite rows. Exact rational multiplication
+gives the following componentwise bounds.
+
+| Number of threes | Lower row | Upper row |
+| --- | --- | --- |
+| 0 | (3, 5) | (7/2, 5) |
+| 1 | (5/2, 23/6) | (3, 4) |
+| 3 | (53/36, 61/27) | (11/6, 5/2) |
+
+For a longer interval, use the envelope
+E=max(V,V∘F₂). It does not increase under
+F₂ by the convex-combination identity.
+It also does not increase under F₃:
+V∘F₃ has row (1,3), and V∘F₂∘F₃ has
+row (7/6,8/3), both at most V.
+At the third 3 the upper row above already
+bounds both pieces of E, since the finite
+test permits an extra trailing 2. Hence
+every interval with at least three threes
+ends with V strictly below its value
+before the initial 1. Intervals with at
+most one 3 strictly increase it.
+
+For exactly two adjacent threes, the
+priority rule permits zero or one 2
+before them. The initial (1,3,3) or
+(1,2,3,3) preserves V. Trailing twos
+then change V by a positive multiple
+of y−x evaluated after the second 3,
+unless there are none. Interleaved twos
+can give either sign. This local split
+identifies the interval types that must
+balance in an exceptional cycle. It
+does not exclude such a balance along
+the trajectory from (1,4).
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
