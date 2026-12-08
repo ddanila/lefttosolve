@@ -549,6 +549,48 @@ contains an interval with at least three
 threes. It still leaves open whether the
 initial trajectory enters such a cycle.
 
+### A069197 low-three stretches either grow or settle into neutral blocks
+
+The pairing of losses with preceding gains
+also works on a finite forward stretch
+containing no interval with three threes.
+At most its first loss can lack a preceding
+positive interval inside the stretch; charge
+that loss a factor 23/24. All other losses
+pair with distinct positive intervals,
+because another loss requires a new
+positive interval after any neutral B blocks.
+Each paired segment multiplies V by at
+least 251/250. For the immediate
+S-then-loss case, the relative gain bound is
+
+    (134r−11)/(1296(2r+3)),    r=x/y≥1/4,
+
+an increasing function of r whose value at
+1/4 exceeds 1/250. The bounds for the
+other pairings and unpaired positive
+intervals also exceed 251/250.
+Thus, if P counts the positive intervals
+in the stretch, then
+
+    V_end ≥ (23/24)(251/250)^P V_start.
+
+In particular, after any last interval
+with three or more threes, a tail with
+infinitely many divisor-one steps either
+has unbounded weight or eventually consists
+entirely of neutral A/B blocks. With only
+finitely many positive intervals there
+can be only finitely many losses, and
+the neutral tail has constant V, hence
+is periodic. With only finitely many
+divisor-one steps the tail has
+nonincreasing maximum and can only
+become the fixed point. The observed
+orbit has many intervals with three
+or more threes, so a separate argument
+is needed to control their future effect.
+
 ### A069197 divisor counts certify a lower bound on weight growth
 
 For pairs with x/y in [1/4,3], put H=x+2y
