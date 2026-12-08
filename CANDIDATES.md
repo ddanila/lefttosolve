@@ -2390,6 +2390,14 @@ the 39 full-check singletons, ending at
 matches the full classification through
 a billion.
 
+For inputs through 100,000,000 left with fewer than two smooth-seed
+witnesses, the one-prime scan found a second certificate at absolute
+index at most 334 whenever it found two. The maximum first occurred
+at 81,095,791. This measures the search over increasing absolute
+indices, with the positive index tried first at each tie.
+The small number of offsets observed here does not give a uniform
+bound beyond the scanned interval.
+
 This narrows the pointwise problem to
 finding just two heptagonal shifts with
 the longer explicit certificate. The
