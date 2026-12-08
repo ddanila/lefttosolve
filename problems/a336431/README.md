@@ -367,3 +367,35 @@ in this range supply enough primes for the same witness
 bound throughout the block. The exceptional kernel can vary
 between blocks, and the argument gives no pointwise
 conclusion for it or for kernels beyond the range.
+
+### Large prime cofactors cannot repeat in the short rough runs
+
+Use the [disjoint smooth bases for rough inputs](../../CANDIDATES.md#a336431-rough-exceptions-require-many-disjoint-prime-cofactor-runs).
+For a growing (Y) bounded by a fixed power of (log n),
+choose the bases (B=2^a5^b) from
+([sqrt n/Y,2sqrt n/Y)). The construction supplies
+(Omega(Ylog n)) distinct indices (0le klesqrt n/2)
+with (m=n-h(k)=Bq) and (gcd(q,10)=1).
+If (40n+9) is a nonresidue at the eligible primes through (Y)
+and there are fewer than two witnesses, every tested (q)
+except at most one is prime by the composite-cofactor argument.
+
+These primes are all distinct for sufficiently large (n).
+Indeed (h(k)=(5k^2-3k)/2le 5n/8) in the index range,
+so a prime cofactor satisfies
+[
+  p=q=m/B>3Ysqrt n/16.
+]
+If one such prime divides the differences at distinct indices
+(k,ell), it divides
+[
+  2(h(k)-h(ell))=(k-ell)(5(k+ell)-3).
+]
+The two factors are nonzero integers with absolute value
+at most (5sqrt n+3), which is smaller than (p) once
+(Y) is sufficiently large. This is impossible. Thus the
+prime-run condition requires (Omega(Ylog n)) distinct split
+primes in ((3Ysqrt n/16,Ysqrt n]), each tied to its own
+tested index. This rules out reuse of a prime across the
+bases. The number of primes in that interval remains too
+large for this count alone to contradict failure.
