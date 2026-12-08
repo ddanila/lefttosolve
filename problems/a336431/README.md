@@ -118,3 +118,46 @@ The union of all the intervals therefore has upper logarithmic
 density at most $2/(7\log 25)<0.09$. Covering every input needs
 more than these uniform size intervals, even before accounting
 for the residue classes with just one guaranteed witness.
+
+## Eventual heptagonal coverage under Dirichlet GRH
+
+The [reflection argument](../../CANDIDATES.md#a336431-reflection-gives-two-witnesses-in-coarse-bands-with-an-odd-factor)
+gives two witnesses for sufficiently large $B=Ap$, where $A\ge16$
+is a power of two, $p\le 2A$ is a prime other than two or five,
+and $D=40n+9$ is a nonzero square modulo $p$, provided
+\[
+\frac{17}{10}B^2\le n\le \frac{19}{10}B^2.
+\]
+A small split prime alone may miss this band. An interval of
+split primes lets us fit the band without tuning a prime power.
+
+Let $L=\log n$, and choose a power of two $A$ so that
+\[
+x=\frac{\sqrt{10n/19}}{A}\in[L^6,2L^6).
+\]
+The band then allows any prime in $(x,\lambda x]$ with
+$\lambda=\sqrt{19/17}>1$. These primes satisfy $p\le 2A$ for
+large $n$, since $A\asymp\sqrt n/L^6$.
+
+If $D$ is nonsquare, use the primitive quadratic character of
+$\mathbb Q(\sqrt D)$, with conductor at most $4D$. Under GRH
+for Dirichlet $L$-functions, the character-weighted prime sum
+on this interval is $O(\sqrt{x}\log^2(4Dx))=O(L^5)=o(x)$.
+Here the prime-power terms can be removed within the same
+error. The ordinary prime sum on the interval is
+$(\lambda-1)x+o(x)$, and primes dividing $D$ have total weight
+at most $\log D$. Adding the two prime sums therefore shows
+that the primes for which $D$ is a nonzero square have weight
+$(\lambda-1)x/2+o(x)$. If $D$ is square, every prime outside
+its divisors qualifies, giving at least the same lower bound.
+See [Montgomery and Vaughan, Theorem 13.7](https://personal.science.psu.edu/rcv4/personal/Publications/MNTI/17.0_pp_419_451_Conditional_estimates.pdf)
+for the conditional character-sum estimate.
+
+There are $\gg L^6/\log L$ qualifying primes. Each gives two
+distinct witnesses. A single witness with practical summand
+$m\le n$ can be shared by at most $L/\log x$ qualifying primes,
+since every such prime divides $m$ and exceeds $x$. Dividing
+the number of prime-witness pairs by this bound yields
+$\gg (\log n)^5$ distinct witnesses for all sufficiently large
+$n$, conditional on Dirichlet GRH. This leaves an effective
+finite cutoff and the unconditional heptagonal claim open.
