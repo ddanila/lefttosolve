@@ -312,6 +312,8 @@ Already proved in print or in Lean, or not a usable target.
 
 ## Finished
 
+The stopped watchers for MO 271362 and MO 474637 were reconciled after GitHub confirmed their recorded merges and pinned upstream main matched the checked proof blobs. The older attempts had different heads. MO 401778 was reconciled as closed after confirming the exact PR head and the shorter upstream proof.
+
 Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
