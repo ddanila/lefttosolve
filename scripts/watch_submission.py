@@ -311,7 +311,7 @@ class Watcher:
         self.run(['git', 'config', 'user.email', f'{user["id"]}+{self.login}@users.noreply.github.com'])
         self.run(['git', 'config', 'user.name', user.get('name') or self.login])
 
-    def fetch(self):
+    def fetch(self, *, check_only=False):
         if self.upstream_reference:
             try:
                 result = self.run(['gh', 'api', f'repos/{UPSTREAM}/git/ref/heads/main',
@@ -325,8 +325,14 @@ class Watcher:
                     if available.returncode == 0:
                         self.run(['git', 'update-ref', 'refs/remotes/upstream/main', head])
                         return True
-            return self.run(['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'],
-                            required=False, timeout=900).returncode == 0
+            command = ['git', 'fetch', '--no-tags', '--filter=blob:none']
+            if check_only:
+                command.extend(['--depth=1', '--refmap='])
+                return self.run(
+                    [*command, 'upstream', '+refs/heads/main:refs/remotes/upstream/main'],
+                    required=False, timeout=60,
+                ).returncode == 0
+            return self.run([*command, 'upstream', 'main'], required=False, timeout=900).returncode == 0
         return self.run(['git', 'fetch', 'upstream', 'main'], required=False, timeout=900).returncode == 0
 
     def fetch_after_check(self, deadline):
@@ -890,8 +896,11 @@ class Watcher:
             return 0
 
     def check_only(self):
+        # Keep shallow history separate from the checkout used to file PRs.
+        if self.upstream_reference:
+            self.platform = self.state / "check-only-platform"
         self.setup()
-        assert self.fetch(), 'Could not fetch upstream main'
+        assert self.fetch(check_only=True), 'Could not fetch upstream main'
         phase, details = self.observe()
         accepted, verdict = self.official_check()
         print(json.dumps(dict(id=self.id, target=phase, **details, accepted=accepted,
