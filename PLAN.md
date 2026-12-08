@@ -137,7 +137,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **MSE 4887134 — Exclude composite passes of the base-2 Fermat test.** Started: 2026-12-08 00:58 UTC. Box ends: 2026-12-08 03:58 UTC. [Notes](CANDIDATES.md#mse-4887134-small-factor-sieve).
+- **MSE 4887134 — Exclude composite passes of the base-2 Fermat test.** Started: 2026-12-08 00:58 UTC. Box ends: 2026-12-08 03:58 UTC. [Checked bounds](problems/mse-4887134/Minimum.lean).
 
 - Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^33. The progression scan excludes semiprimes with either factor in its checked box. The filtered split and finite verifier excluded valuation 32. The size-capped progression scan forces at least two factors above 13,835,058,042,397,261,825. Continue the valuation-33 sieve by isolated pairs and check any new factors at their exact valuations. Pair (2,0) returned 1 and pair (2,2) is running. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
 - Offline inputs: `problems/mse-4887134/split-gcd.cpp`, `problems/mse-4887134/Minimum.lean`, `CANDIDATES.md`
