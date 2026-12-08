@@ -372,3 +372,52 @@ constant, the quotient approaches a rational limit
 strictly from above, which excludes eventual integrality.
 The case with one growing prime and both fixed exponents
 growing was excluded in the quotient-9 argument above.
+
+### Uniform exponent bounds when both odd primes repeat
+
+For a quotient-4 solution in the same range, assume
+$b,c\ge2$ and recall $c\le b$, $A-1<q/2$ and $r<q^2$.
+The integer
+\[
+H=(A-1)q^2r^2-A(q-1)^2(r-1)^2
+\]
+is positive. Dividing by $(A-1)q^2r^2$ and using the
+quotient equation gives
+\[
+0<H<(A-1)\bigl(r^2q^{1-b}+q^2r^{1-c}\bigr)
+ <\tfrac12\bigl(q^{6-b}+q^{4-c}\bigr).
+\]
+Thus $c\ge4$ implies $b\le5$, and in particular $c\le5$.
+Also $q^{b-1}\mid\sigma(r^c)<2r^c<q^{2c+1}$, so
+$b\le2c+1$.
+
+If $c$ is even, $\sigma(r^c)$ is odd, so $b$ must be odd
+and the 2-adic valuation of $\sigma(q^b)$ is at least
+$\alpha+4$, where $A=2^\alpha$. For odd $b$ the valuation
+equals $v_2(q+1)+v_2(b+1)-1$. Since $q+1\le4A$, this
+forces $v_2(b+1)\ge3$, hence $b\ge7$. This contradicts
+$b\le5$ for both $c=2$ and $c=4$.
+
+If $c=5$, then $b=5$. The divisibility
+$r^4\mid\sigma(q^5)<2q^5$ yields $r^2<\sqrt2\,q^{5/2}$.
+Using this in the first upper bound on $H$, and using
+$r>q$, gives $H<(\sqrt2/2)q^{-1/2}+1/(2q)<1$,
+again impossible. The only remaining possibilities are
+therefore $c=3$ and $3\le b\le7$.
+
+There is also a short test for an individual $A,q,b$.
+Put $T=A/((A-1)R_q(b))$. If $T\le1$ it cannot equal
+$R_r(c)$. Otherwise the lower and upper bounds on
+$R_r(c)$ require
+\[
+1+\frac{2}{T-1}\le r<1+\frac{1}{\sqrt T-1}.
+\]
+This interval has width $1/(\sqrt T+1)<1/2$, so only the
+ceiling of its lower endpoint can be a candidate. Its
+upper endpoint can be tested using the exact rational
+inequality $T<(r/(r-1))^2$. An exact search using the
+weaker bounds $2\le b\le11$ and $2\le c\le\min(b,5)$
+checked 820,210 triples $(\alpha,q,b)$ for
+$2\le\alpha\le18$ and found no solutions with both odd
+primes repeated. The unrestricted exponent $\alpha$
+remains open.
