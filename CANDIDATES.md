@@ -114,6 +114,11 @@ both their lengths and edge coverage. The profile counts enumerate
 the targets. The [certificate archive](problems/alspach-824666/certificates.txt)
 contains all 692 decompositions, verified for cycle lengths and exact edge coverage.
 The [checker](problems/alspach-824666/check_certificates.py) reports coverage by order.
+The [direct Lean proof](problems/alspach-824666/Direct.lean) passed the
+official checker in 805 seconds with the permitted axioms. The upstream
+reduction route already has both child proofs. The direct proof is archived
+here as an independent certificate.
+
 The [search](problems/alspach-824666/search.cpp) starts with the required number
 of cycle incidences at each vertex and preserves those counts through swaps.
 Each input line lists the order and the four profile parameters `t f p k`.
