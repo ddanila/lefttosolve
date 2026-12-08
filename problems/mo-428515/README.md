@@ -26258,3 +26258,35 @@ and the common failing witness on 225 quartic or mixed
 test families with one through three upper triangular
 shifts. This argument still requires independent entries
 and a common triangular form over the coefficient ring.
+
+### Disjoint path segments give a class bound before reduction
+
+A longer path removes the precision loss altogether and
+works over any commutative coefficient ring. In the
+upper triangular shift setting put
+\(L=\sum_{c=1}^r(m_c-1)\). Then \(J^L=0\), so the group
+\(1+J\) has nilpotency class at most \(L-1\).
+
+If \(J^L\ne0\), take a length-\(L\) path with nonzero
+edge product and split its consecutive edges into
+segments of lengths \(m_c-1\). Within segment \(c\),
+toggle each chosen edge entry independently between zero
+and its original value. By upper triangularity, the
+entry of \(N_{m_c}(s_c x)\) between the endpoints depends
+only on the toggles within this segment. The alternating
+sum of that entry over its Boolean cube is the product
+of the segment edge entries times a unit from the
+diagonal of \(s_c\), by the leading coefficient argument
+above. This sum is nonzero, so some toggle assignment
+makes test \(c\) fail. The segments share at most
+endpoints, and their assignments use disjoint entries.
+Combining them gives a single element that fails all
+tests. For quartic covers this bounds the full group
+class by \(3r-1\).
+
+The shorter-path result retains the smaller class
+bound \(m-2\) after truncation. For a finite ring of
+precision \(P>B\), it also yields
+\(J^{k(m-1)}=0\) for
+\(k=\lceil P/(P-B)\rceil\), since products of \(k\)
+elements of \(J^{m-1}\) are divisible by \(2^{k(P-B)}\).
