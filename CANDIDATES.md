@@ -5358,6 +5358,54 @@ R, the number of concentrating charts is bounded
 independently of R. Existence of a concentrating
 chart is still an additional requirement.
 
+### Five connectors suffice to recover a chart for a large fixed-ratio group
+
+Suppose a group of more than 4N connectors has one
+ratio r in an admissible chart h. Choose a certifying
+triple with a noncollinear role and label its first
+two connectors so their T(r) points are distinct.
+For an unknown coefficient q, keep the roots of
+the triple's nonzero cubic and require the first
+two T(q) points to be distinct. For each surviving
+root the two anchors determine one candidate
+infinity line. The true chart and ratio pass these
+requirements.
+
+There are at most two other roots to handle.
+For any surviving candidate different from the true
+one, either it sends a point used by the group to
+infinity or it is finite on those points. In the
+latter case it cannot give q on the entire group:
+the overlap bound for two charts is only 4N.
+Thus for each unwanted candidate add a connector
+whose chosen triple fails the candidate's finiteness
+or ratio test. A candidate with the true infinity
+line and a different ratio already fails an anchor's
+ratio test. This gives at most five connectors that
+recover the true chart and ratio, with the anchors'
+distinctness condition imposed throughout. Equivalently
+one can impose the extra cubic incidence equations
+and discard roots at which any of the chosen points
+is sent to infinity or the anchors coincide.
+
+These conditions work over an algebraic closure, so
+the unique surviving root and infinity line are
+defined over the field of the chosen triple points.
+Two witnessed secants per point express those points
+rationally in at most sixty core labels. This gives
+a constant-size field of definition for each such
+chart, using its chosen witness pattern. Moreover a
+core label occurs on O(b³) connectors, so one can
+first forbid any label set F with
+O(|F|b³) < s−4N, where s is the original group
+size and the constant is the label-load bound.
+The group left after deleting connectors touching
+F still admits the same five-connector certificate.
+For s=Ω(b⁴/R) and subpolynomial R this yields
+Ω(b/R) certificates with pairwise disjoint core
+supports. This is a restriction on a chart once
+its ratio group exists.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
