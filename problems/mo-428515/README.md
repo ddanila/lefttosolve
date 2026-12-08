@@ -26779,3 +26779,36 @@ verify the mask with:
 scripts/capped.sh /tmp/check-six-cubic --arity-five-quotient \
   --verify-dual 9223372036855824384 < /tmp/cubic-4422.coords
 ```
+
+### The top polarization factors through the lower quotient in two witness cases
+
+With `--arity-five-quotient --check-top-factorization`,
+the checker first verifies that the intermediate
+arities did not change the imported quotient. It
+then compares the top polarization of each color word
+with the image of its normal form. Rotations and
+reversals have the same projected image, so one
+representative supplies the image for its orbit.
+
+There were no discrepancies for the 25,200 words
+of degree ten with counts \((3,3,2,2)\), or the
+207,900 words of degree twelve with counts
+\((4,4,2,2)\). In those cases the top-arity relation
+space is the image of an operator on just 64
+coordinates. This is a finite check for each
+composition, rather than a factorization theorem
+for other degrees or color multiplicities.
+
+### Two degree-fourteen projections vanish before the top arity
+
+The `--arity-five-quotient --screen-products` option
+stops relation generation at the imported arity-five
+quotient and tests all ordered pair lists there. If
+every target is already zero, the higher relations
+cannot restore a nonzero class. The degree-fourteen
+projections with counts \((5,5,2,2)\) and
+\((6,4,2,2)\) had no surviving seven-factor order
+among 1,701 and 1,050 orders respectively. Each
+lower quotient had dimension 64. These are
+negative results for the two projections and leave
+the exact degree-fourteen question open.

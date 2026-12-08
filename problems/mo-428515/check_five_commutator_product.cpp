@@ -128,9 +128,13 @@ std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
 int main(int argc, char** argv) {
     const bool load_contexts = argc >= 2 && std::string_view(argv[1]) == "--arity-five-quotient";
     const bool verify_dual = argc == 4 && load_contexts && std::string_view(argv[2]) == "--verify-dual";
-    if (argc != 1 && !(argc == 2 && load_contexts) && !verify_dual) {
+    const bool check_top = argc == 3 && load_contexts &&
+                           std::string_view(argv[2]) == "--check-top-factorization";
+    const bool screen_products = argc == 3 && load_contexts &&
+                                 std::string_view(argv[2]) == "--screen-products";
+    if (argc != 1 && !(argc == 2 && load_contexts) && !verify_dual && !check_top && !screen_products) {
         std::cerr << "Usage: " << argv[0]
-                  << " [--arity-five-quotient [--verify-dual MASK]]\n";
+                  << " [--arity-five-quotient [--verify-dual MASK | --check-top-factorization | --screen-products]]\n";
         return 2;
     }
     std::uint64_t dual_mask = 0;
@@ -229,6 +233,7 @@ int main(int argc, char** argv) {
     };
 
     int first_width = 3;
+    int imported_dimension = 0;
     if (load_contexts) {
         std::array<int, colors> counts{};
         for (auto& count : counts) std::cin >> count;
@@ -236,6 +241,11 @@ int main(int argc, char** argv) {
         if (!(std::cin >> dimension) || counts != multiplicities || dimension < 0 ||
             dimension > 64 * projection_blocks || dimension > static_cast<int>(words.size())) {
             std::cerr << "Invalid arity-five quotient header.\n";
+            return 2;
+        }
+        imported_dimension = dimension;
+        if (check_top && (degree <= 5 || dimension == 0 || dimension > 64)) {
+            std::cerr << "The top check needs degree above five and 1 to 64 imported coordinates.\n";
             return 2;
         }
         projection.resize(words.size());
@@ -268,10 +278,19 @@ int main(int argc, char** argv) {
             rank = words.size() - dimension;
             std::cout << "Through arity five: dimension " << dimension << std::endl;
         }
-        first_width = 6;
+        first_width = screen_products ? degree + 1 : 6;
     }
 
+    std::vector<std::uint64_t> top_images;
     for (int width = first_width; width <= degree; ++width) {
+        const bool record_top = check_top && width == degree;
+        if (record_top) {
+            if (words.size() - rank != static_cast<std::size_t>(imported_dimension)) {
+                std::cerr << "Intermediate arities changed the imported quotient.\n";
+                return 1;
+            }
+            top_images.resize(words.size());
+        }
         // A degree-seven calculation checks both one-letter contexts of arity six.
         if (width != 6 || degree < 7) {
             std::vector<std::vector<Shuffle>> shuffle_cache(1u << (width - 1));
@@ -307,6 +326,19 @@ int main(int argc, char** argv) {
                     for (const auto& shuffle : shuffles) {
                         toggle(row, context | (shuffle.apply(local) << shift));
                     }
+                    if (record_top) {
+                        // At the top arity there is no exterior context. Rotations and reversals
+                        // have the same image because intermediate arities left the quotient fixed.
+                        for (int direction : {1, -1}) {
+                            for (int offset = 0; offset < degree; ++offset) {
+                                Word rotated;
+                                for (int i = 0; i < degree; ++i) {
+                                    rotated[i] = word[(offset + direction * i + degree) % degree];
+                                }
+                                top_images[columns[encode(rotated)]] = row[0];
+                            }
+                        }
+                    }
                     if (verify_dual && row[0] != 0) {
                         std::cerr << "Dual mask failed a relation at arity " << width << ".\n";
                         return 1;
@@ -324,6 +356,35 @@ int main(int argc, char** argv) {
         if (projection.empty() && dimension <= 64 * projection_blocks && width < degree) {
             project_columns(dimension);
         }
+    }
+
+    if (check_top) {
+        std::array<std::uint64_t, 64> basis_images{};
+        std::uint64_t covered = 0;
+        for (std::size_t i = 0; i < words.size(); ++i) {
+            auto coordinate = projection[i][0];
+            if (std::has_single_bit(coordinate) && !(covered & coordinate)) {
+                basis_images[std::countr_zero(coordinate)] = top_images[i];
+                covered |= coordinate;
+            }
+        }
+        if (std::popcount(covered) != imported_dimension) {
+            std::cerr << "The imported coordinates do not contain the free basis.\n";
+            return 2;
+        }
+        int discrepancies = 0;
+        for (std::size_t i = 0; i < words.size(); ++i) {
+            std::uint64_t expected = 0;
+            auto bits = projection[i][0];
+            while (bits) {
+                expected ^= basis_images[std::countr_zero(bits)];
+                bits &= bits - 1;
+            }
+            discrepancies += expected != top_images[i];
+        }
+        std::cout << "Top factorization discrepancies: " << discrepancies
+                  << " of " << words.size() << '\n';
+        return discrepancies == 0 ? 0 : 1;
     }
 
     std::vector<std::array<int, 2>> pair_types;
@@ -387,6 +448,7 @@ int main(int argc, char** argv) {
     }
     std::cout << "Surviving orders: " << survivors << " of " << matched << '\n';
     if (verify_dual) return survivors > 0 ? 0 : 1;
+    if (screen_products) return 0;
     if constexpr (multiplicities == std::array{3, 3, 2, 2}) {
         return words.size() - rank == 61 && matched == 310 && survivors == 300 ? 0 : 1;
     }
