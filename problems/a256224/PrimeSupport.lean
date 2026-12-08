@@ -1,0 +1,437 @@
+import OMAStatements.S_oeis_a256224
+
+namespace A256224Audit
+
+/-- Conditions on the tail after the two initial values 1 and 2. -/
+structure Recurrence (a : ℕ → ℕ) : Prop where
+  injective : Function.Injective a
+  positive : ∀ i, 0 < a i
+  adjacent : ∀ i, (a i).Coprime (a (i+1))
+  shared : ∀ i, IsPrimePow ((a i).gcd (a (i+2)))
+  least : ∀ i m, 2 < m → (∀ j < i+2, a j ≠ m) →
+    IsPrimePow ((a i).gcd m) → (a (i+1)).Coprime m → a (i+2) ≤ m
+
+def Recurs (a : ℕ → ℕ) (p : ℕ) : Prop := ∀ n, ∃ i ≥ n, p ∣ a i
+
+variable {a : ℕ → ℕ}
+
+private theorem eventually_large (h : Recurrence a) (m : ℕ) :
+    ∃ B, ∀ i ≥ B, m < a i := by
+  obtain ⟨B, hB⟩ := ((Set.finite_le_nat m).preimage h.injective.injOn).bddAbove
+  refine ⟨B+1, fun i hi => ?_⟩
+  by_contra! hle
+  have it : i ≤ B := hB hle
+  omega
+
+private theorem prime_not_dvd_of_adjacent (h : Recurrence a) {p i : ℕ}
+    (hp : p.Prime) (hd : p ∣ a i) : ¬ p ∣ a (i+1) := by
+  intro hd'
+  have one := Nat.dvd_gcd hd hd'
+  rw [(h.adjacent i).gcd_eq_one] at one
+  exact hp.not_dvd_one one
+
+private theorem gcd_power {x p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hd : p ∣ x) :
+    IsPrimePow (x.gcd (p^e)) := by
+  apply (hp.isPrimePow.pow he).dvd (Nat.gcd_dvd_right _ _)
+  intro one
+  have common := Nat.dvd_gcd hd (dvd_pow_self p he)
+  rw [one] at common
+  exact hp.not_dvd_one common
+
+/-- One recurring prime forces every prime to recur. -/
+theorem all_primes_recur_of_one (h : Recurrence a) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (recur : Recurs a p) : Recurs a q := by
+  unfold Recurs
+  by_contra! missing
+  obtain ⟨B, hB⟩ := missing
+  let e := (∑ j ∈ Finset.range B, a j) + 2
+  let m := p^e * q
+  have ep : 0 < e := by dsimp [e]; omega
+  have bound : e < m := (Nat.lt_pow_self hp.one_lt).trans_le
+    (Nat.le_mul_of_pos_right _ hq.pos)
+  have qdvd : q ∣ m := dvd_mul_left q (p^e)
+  have fresh : ∀ j, a j ≠ m := by
+    intro j eq
+    by_cases hj : j < B
+    · have le : a j ≤ ∑ j ∈ Finset.range B, a j :=
+        Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hj)
+      change a j ≤ e-2 at le
+      omega
+    · exact hB j (by omega) (eq ▸ qdvd)
+  obtain ⟨N, hN⟩ := eventually_large h m
+  obtain ⟨k, hk, pk⟩ := recur (max B N)
+  have qk : (a k).Coprime q := (hq.coprime_iff_not_dvd.mpr (hB k (le_trans (le_max_left ..) hk))).symm
+  have qk' : (a (k+1)).Coprime q :=
+    (hq.coprime_iff_not_dvd.mpr (hB (k+1) (by omega))).symm
+  have pk' : (a (k+1)).Coprime (p^e) :=
+    ((hp.coprime_iff_not_dvd.mpr (prime_not_dvd_of_adjacent h hp pk)).pow_left e).symm
+  have shared' : IsPrimePow ((a k).gcd m) := by
+    dsimp [m]
+    rw [qk.symm.gcd_mul_right_cancel_right (p^e)]
+    exact gcd_power hp (by omega) pk
+  have small := h.least k m (by omega) (fun j _ => fresh j) shared' (pk'.mul_right qk')
+  exact (not_lt_of_ge small) (hN (k+2) (by omega))
+
+/-- The factor 2 must recur, so the recurrence has arbitrarily late multiples of every prime. -/
+theorem two_recurs (h : Recurrence a) : Recurs a 2 := by
+  unfold Recurs
+  by_contra! missing
+  obtain ⟨B, hB⟩ := missing
+  have none (p : ℕ) (hp : p.Prime) : ¬ Recurs a p := by
+    intro recurrence
+    obtain ⟨i, hi, hd⟩ := all_primes_recur_of_one h hp Nat.prime_two recurrence B
+    exact hB i hi hd
+  let M := (∑ j ∈ Finset.range B, a j) + 2
+  have small_primes : ∃ T, ∀ i ≥ T, ∀ p ≤ M, p.Prime → ¬ p ∣ a i := by
+    classical
+    have find_bound (p : ℕ) : ∃ T, ∀ i ≥ T, p.Prime → ¬ p ∣ a i := by
+      by_cases prime : p.Prime
+      · have absent := none p prime
+        unfold Recurs at absent
+        push Not at absent
+        obtain ⟨T, hT⟩ := absent
+        exact ⟨T, fun i hi _ => hT i hi⟩
+      · exact ⟨0, fun _ _ hp => (prime hp).elim⟩
+    choose bound hb using find_bound
+    let T := ∑ p ∈ Finset.range (M+1), bound p
+    refine ⟨T, fun i hi p hp prime => ?_⟩
+    have le : bound p ≤ T :=
+      Finset.single_le_sum (f := bound) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
+    exact hb p i (le.trans hi) prime
+  obtain ⟨T, hT⟩ := small_primes
+  obtain ⟨U, hU⟩ := eventually_large h 1
+  let i := max (max B T) U
+  have iB : B ≤ i := le_trans (le_max_left ..) (le_max_left ..)
+  have iT : T ≤ i := le_trans (le_max_right ..) (le_max_left ..)
+  have iU : U ≤ i := le_max_right .. 
+  let q := (a i).minFac
+  have hq : q.Prime := Nat.minFac_prime (by have := hU i iU; omega)
+  have qdvd : q ∣ a i := Nat.minFac_dvd _
+  have qM : M < q := by
+    by_contra! small
+    exact hT i iT q small hq qdvd
+  have even_unused {r : ℕ} (large : M < r) : ∀ j, a j ≠ r*2 := by
+    intro j eq
+    by_cases hj : j < B
+    · have le : a j ≤ ∑ j ∈ Finset.range B, a j :=
+        Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hj)
+      change a j ≤ M-2 at le
+      omega
+    · exact hB j (by omega) (eq ▸ dvd_mul_left 2 r)
+  have le1 : a (i+2) ≤ q*2 := by
+    have cx := (Nat.prime_two.coprime_iff_not_dvd.mpr (hB i iB)).symm
+    have cy := (Nat.prime_two.coprime_iff_not_dvd.mpr (hB (i+1) (by omega))).symm
+    have cyq := (hq.coprime_iff_not_dvd.mpr (prime_not_dvd_of_adjacent h hq qdvd)).symm
+    have shared : IsPrimePow ((a i).gcd (q*2)) := by
+      rw [cx.symm.gcd_mul_right_cancel_right q, Nat.gcd_eq_right qdvd]
+      exact hq.isPrimePow
+    exact h.least i _ (by have := hq.two_le; omega) (fun j _ => even_unused qM j)
+      shared (cyq.mul_right cy)
+  obtain ⟨r, hr, dvd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+  have hrx := dvd.trans (Nat.gcd_dvd_left _ _)
+  have hry := dvd.trans (Nat.gcd_dvd_right _ _)
+  have qr : q ≤ r := Nat.minFac_le_of_dvd hr.two_le hrx
+  have eq1 : a (i+2) = r := by
+    obtain ⟨c, eq⟩ := hry
+    have cp : 0 < c := by
+      by_contra! hz
+      have := h.positive (i+2)
+      simp [show c = 0 by omega] at eq
+      omega
+    have cle : c ≤ 2 := by
+      by_contra! hc
+      have mult := Nat.mul_le_mul_left r (show 3 ≤ c by omega)
+      nlinarith only [eq, le1, qr, hr.two_le, mult]
+    have cne : c ≠ 2 := by
+      intro two
+      rw [two] at eq
+      exact hB (i+2) (by omega) (eq ▸ dvd_mul_left 2 r)
+    rw [eq, show c = 1 by omega, mul_one]
+  have rM := qM.trans_le qr
+  have le2 : a (i+4) ≤ r*2 := by
+    have cy := (Nat.prime_two.coprime_iff_not_dvd.mpr (hB (i+3) (by omega))).symm
+    have cyq := (hr.coprime_iff_not_dvd.mpr
+      (prime_not_dvd_of_adjacent h hr (i := i+2) (by simp [eq1]))).symm
+    simpa [eq1] using h.least (i+2) (r*2) (by have := hr.two_le; omega)
+      (fun j _ => even_unused rM j) (by simpa [eq1] using hr.isPrimePow) (cyq.mul_right cy)
+  have dvd2 : r ∣ a (i+4) := by
+    have pp := h.shared (i+2)
+    rw [eq1] at pp
+    have factor := (Nat.dvd_prime hr).mp (Nat.gcd_dvd_left r (a (i+4)))
+    exact (factor.resolve_left pp.ne_one).symm ▸ Nat.gcd_dvd_right r (a (i+4))
+  obtain ⟨c, eq⟩ := dvd2
+  have cp : 0 < c := by
+    by_contra! hz
+    have := h.positive (i+4)
+    simp [show c = 0 by omega] at eq
+    omega
+  have cle : c ≤ 2 := by
+    by_contra! hc
+    have mult := Nat.mul_le_mul_left r (show 3 ≤ c by omega)
+    nlinarith only [eq, le2, hr.two_le, mult]
+  have cne : c ≠ 2 := by
+    intro two
+    rw [two] at eq
+    exact hB (i+4) (by omega) (eq ▸ dvd_mul_left 2 r)
+  have same : a (i+4) = a (i+2) := by rw [eq, eq1, show c = 1 by omega, mul_one]
+  have := h.injective same
+  omega
+
+theorem prime_power_occurs (h : Recurrence a) {p e : ℕ} (hp : p.Prime) (he : e ≠ 0)
+    (large : 2 < p^e) : ∃ i, a i = p^e := by
+  by_contra! missing
+  obtain ⟨B, hB⟩ := eventually_large h (p^e)
+  obtain ⟨i, hi, dvd⟩ := all_primes_recur_of_one h Nat.prime_two hp (two_recurs h) B
+  have coprime : (a (i+1)).Coprime (p^e) :=
+    ((hp.coprime_iff_not_dvd.mpr (prime_not_dvd_of_adjacent h hp dvd)).pow_left e).symm
+  have small := h.least i _ large (fun j _ => missing j) (gcd_power hp he dvd) coprime
+  exact (not_lt_of_ge small) (hB (i+2) (by omega))
+
+private theorem late_prime_power (h : Recurrence a) {p : ℕ} (hp : p.Prime) (B : ℕ) :
+    ∃ i ≥ B, ∃ e > 0, a i = p^e := by
+  let e := (∑ j ∈ Finset.range B, a j) + 2
+  have large : e < p^e := Nat.lt_pow_self hp.one_lt
+  have ep : 0 < e := by dsimp [e]; omega
+  have e2 : 2 ≤ e := by dsimp [e]; omega
+  obtain ⟨i, hi⟩ := prime_power_occurs h hp ep.ne' (by omega)
+  refine ⟨i, ?_, e, ep, hi⟩
+  by_contra! iB
+  have le : a i ≤ ∑ j ∈ Finset.range B, a j :=
+    Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr iB)
+  change a i ≤ e-2 at le
+  omega
+
+private theorem next_support_of_missing (h : Recurrence a) {p q e f i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0) (large : 2 < p^e*q^f)
+    (missing : ∀ j, a j ≠ p^e*q^f) (late : p^e*q^f < a (i+2))
+    (pdiv : p ∣ a i) (qfree : ¬ q ∣ a i) : q ∣ a (i+1) := by
+  by_contra qnext
+  have compatible := ((hp.coprime_iff_not_dvd.mpr
+    (prime_not_dvd_of_adjacent h hp pdiv)).pow_left e).symm.mul_right
+      ((hq.coprime_iff_not_dvd.mpr qnext).pow_left f).symm
+  have gcd : IsPrimePow ((a i).gcd (p^e*q^f)) := by
+    rw [((hq.coprime_iff_not_dvd.mpr qfree).pow_left f).gcd_mul_right_cancel_right (p^e)]
+    exact gcd_power hp he pdiv
+  exact (not_lt_of_ge (h.least i _ large (fun j _ => missing j) gcd compatible)) late
+
+/-- All values with exactly two prime factors in their support occur in the greedy tail. -/
+theorem two_prime_value_occurs (h : Recurrence a) {p q e f : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (different : p ≠ q) (he : e ≠ 0) (hf : f ≠ 0) :
+    ∃ i, a i = p^e*q^f := by
+  by_contra! missing
+  have pp : 1 < p^e := one_lt_pow₀ hp.one_lt he
+  have qp : 1 < q^f := one_lt_pow₀ hq.one_lt hf
+  have mul_lower := Nat.mul_le_mul (show 2 ≤ p^e by omega) (show 2 ≤ q^f by omega)
+  have large : 2 < p^e*q^f := by omega
+  obtain ⟨B, hB⟩ := eventually_large h (p^e*q^f)
+  obtain ⟨i, iB, k, hk, ai⟩ := late_prime_power h hp B
+  have qfree : ¬ q ∣ a i := by
+    rw [ai]
+    intro dvd
+    exact different (((Nat.dvd_prime hp).mp (hq.dvd_of_dvd_pow dvd)).resolve_left hq.ne_one).symm
+  let single := fun j => (p ∣ a j ∧ ¬ q ∣ a j) ∨ (q ∣ a j ∧ ¬ p ∣ a j)
+  have first : single i := Or.inl ⟨by rw [ai]; exact dvd_pow_self p hk.ne', qfree⟩
+  have step {j} (hj : i ≤ j) (prior : single j) : single (j+1) := by
+    have later := hB (j+2) (by omega)
+    rcases prior with ⟨pdiv, qfree⟩ | ⟨qdiv, pfree⟩
+    · exact Or.inr ⟨next_support_of_missing h hp hq he large missing later pdiv qfree,
+        prime_not_dvd_of_adjacent h hp pdiv⟩
+    · refine Or.inl ⟨?_, prime_not_dvd_of_adjacent h hq qdiv⟩
+      rw [Nat.mul_comm] at missing later large
+      exact next_support_of_missing h hq hp hf large missing later qdiv pfree
+  have all : ∀ j ≥ i, single j := by
+    intro j hj
+    induction j, hj using Nat.le_induction with
+    | base => exact first
+    | succ j hj prior => exact step hj prior
+  obtain ⟨r, hrange, hr⟩ := Nat.exists_infinite_primes (max p q + 1)
+  obtain ⟨j, ji, l, _, aj⟩ := late_prime_power h hr i
+  have not_dvd {x} (prime : x.Prime) (lt : x < r) : ¬ x ∣ a j := by
+    rw [aj]
+    intro dvd
+    have eq := ((Nat.dvd_prime hr).mp (prime.dvd_of_dvd_pow dvd)).resolve_left prime.ne_one
+    omega
+  rcases all j ji with hit | hit
+  · exact not_dvd hp (by omega) hit.1
+  · exact not_dvd hq (by omega) hit.1
+
+open OMA.S_oeis_a256224 (f)
+
+private noncomputable def term (n : ℕ) : ℕ := (f n).headD 0
+
+private def eligible (l : List ℕ) : Set ℕ :=
+  {m | m ∉ l ∧ IsPrimePow (Nat.gcd (l.getD 1 0) m) ∧ Nat.gcd (l.getD 0 0) m = 1}
+
+private theorem next_mem (l : List ℕ) (previous : 1 < l.getD 1 0)
+    (coprime : (l.getD 1 0).Coprime (l.getD 0 0)) :
+    sInf (eligible l) ∈ eligible l := by
+  apply Nat.sInf_mem
+  let p := (l.getD 1 0).minFac
+  let e := l.sum+2
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have pdvd : p ∣ l.getD 1 0 := Nat.minFac_dvd _
+  refine ⟨p^e, ?_⟩
+  change p^e ∉ l ∧ IsPrimePow ((l.getD 1 0).gcd (p^e)) ∧ (l.getD 0 0).Coprime (p^e)
+  refine ⟨?_, gcd_power hp (by dsimp [e]; omega) pdvd,
+    ((coprime.coprime_dvd_left pdvd).pow_left e).symm⟩
+  intro mem
+  have le := List.le_sum_of_mem mem
+  have lt : e < p^e := Nat.lt_pow_self hp.one_lt
+  change l.sum+2 < p^e at lt
+  omega
+
+private theorem length_f (n : ℕ) : (f n).length = n+3 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [f, List.length_cons, ih]
+
+private theorem term_cons (n : ℕ) : f (n+1) = term (n+1) :: f n := by
+  rw [term, f, List.headD_cons]
+
+private theorem head_as_getD (n : ℕ) : (f n).getD 0 0 = term n := by
+  cases n with
+  | zero => rfl
+  | succ n => rw [term_cons]; rfl
+
+private theorem second_as_term (n : ℕ) : (f (n+1)).getD 1 0 = term n := by
+  rw [term_cons]
+  change (f n).getD 0 0 = _
+  exact head_as_getD n
+
+private theorem term_step (n : ℕ) : term (n+1) = sInf (eligible (f n)) := by
+  rw [term, f, List.headD_cons]
+  rfl
+
+private theorem current_eligible (n : ℕ) :
+    1 < (f n).getD 1 0 ∧ 1 < term n ∧ (Nat.gcd ((f n).getD 1 0) (term n)) = 1 ∧
+      term (n+1) ∈ eligible (f n) := by
+  induction n with
+  | zero =>
+    refine ⟨by decide, by decide, by decide, ?_⟩
+    rw [term_step]
+    exact next_mem _ (by decide) (by decide)
+  | succ n ih =>
+    obtain ⟨_, large, _, mem⟩ := ih
+    change term (n+1) ∉ f n ∧ IsPrimePow (((f n).getD 1 0).gcd (term (n+1))) ∧
+      ((f n).getD 0 0).gcd (term (n+1)) = 1 at mem
+    rw [head_as_getD] at mem
+    have cop := mem.2.2
+    have big : 1 < term (n+1) :=
+      lt_of_lt_of_le mem.2.1.one_lt (Nat.le_of_dvd
+        (by
+          by_contra! hz
+          have zero : term (n+1) = 0 := by omega
+          rw [zero, Nat.gcd_zero_right] at cop
+          omega)
+        (Nat.gcd_dvd_right _ _))
+    refine ⟨by rwa [second_as_term], big, by simpa only [second_as_term] using cop, ?_⟩
+    rw [term_step]
+    apply next_mem
+    · rwa [second_as_term]
+    · change ((f (n+1)).getD 1 0).gcd ((f (n+1)).getD 0 0) = 1
+      simpa only [second_as_term, head_as_getD] using cop
+
+private theorem term_mem {j n : ℕ} (hj : j ≤ n) : term j ∈ f n := by
+  induction n with
+  | zero =>
+    have : j = 0 := by omega
+    subst j
+    simp [term, f]
+  | succ n ih =>
+    rw [term_cons]
+    rcases eq_or_lt_of_le hj with rfl | lt
+    · exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (ih (by omega))
+
+private theorem mem_terms {m n : ℕ} (mem : m ∈ f n) :
+    m = 1 ∨ m = 2 ∨ ∃ j ≤ n, term j = m := by
+  induction n with
+  | zero =>
+    simp [f] at mem
+    rcases mem with rfl | rfl | rfl
+    · exact Or.inr (Or.inr ⟨0, by omega, rfl⟩)
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inl rfl
+  | succ n ih =>
+    rw [term_cons] at mem
+    rcases List.mem_cons.mp mem with rfl | older
+    · exact Or.inr (Or.inr ⟨n+1, by omega, rfl⟩)
+    · rcases ih older with one | two | ⟨j, hj, eq⟩
+      · exact Or.inl one
+      · exact Or.inr (Or.inl two)
+      · exact Or.inr (Or.inr ⟨j, by omega, eq⟩)
+
+private theorem term_injective : Function.Injective term := by
+  intro i j eq
+  wlog le : i ≤ j generalizing i j
+  · exact (this eq.symm (by omega)).symm
+  rcases eq_or_lt_of_le le with same | lt
+  · exact same
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ j by omega)
+    rw [Nat.add_comm] at *
+    exact False.elim ((current_eligible k).2.2.2.1 (eq ▸ term_mem (by omega)))
+
+private theorem recurrence : Recurrence term := by
+  refine ⟨term_injective, fun i => by have := (current_eligible i).2.1; omega, ?_, ?_, ?_⟩
+  · intro i
+    have hi := (current_eligible i).2.2.2.2.2
+    simpa only [head_as_getD] using hi
+  · intro i
+    have hi := (current_eligible (i+1)).2.2.2.2.1
+    simpa only [second_as_term] using hi
+  · intro i m large fresh share coprime
+    rw [term_step]
+    apply Nat.sInf_le (s := eligible (f (i+1)))
+    change m ∉ f (i+1) ∧ IsPrimePow (((f (i+1)).getD 1 0).gcd m) ∧
+      ((f (i+1)).getD 0 0).gcd m = 1
+    rw [second_as_term, head_as_getD]
+    refine ⟨?_, share, coprime⟩
+    intro mem
+    rcases mem_terms mem with one | two | ⟨j, hj, eq⟩
+    · omega
+    · omega
+    · exact fresh j (by omega) eq
+
+private theorem term_at_later {n k : ℕ} (h : n ≤ k) :
+    ((f k).reverse)[n+2]? = some (term n) := by
+  induction k, h using Nat.le_induction with
+  | base =>
+    cases n with
+    | zero => rfl
+    | succ n =>
+      rw [term_cons, List.reverse_cons, List.getElem?_append_right]
+      · simp [List.length_reverse, length_f]
+      · simp [List.length_reverse, length_f]
+  | succ k le ih =>
+    rw [term_cons, List.reverse_cons, List.getElem?_append_left]
+    · exact ih
+    · simp [List.length_reverse, length_f]; omega
+
+private theorem value_of_term (n : ℕ) : OMA.S_oeis_a256224.a (n+3) = term n := by
+  rw [OMA.S_oeis_a256224.a, List.getD_eq_getElem?_getD]
+  simp [term_at_later (show n ≤ n+3 by omega)]
+
+/-- The actual A256224 sequence contains every prime power. -/
+theorem sequence_prime_power {p : ℕ} (hp : p.Prime) (e : ℕ) :
+    ∃ n ≥ 1, OMA.S_oeis_a256224.a n = p^e := by
+  by_cases large : 2 < p^e
+  · obtain ⟨n, hn⟩ := prime_power_occurs recurrence hp (by rintro rfl; simp at large) large
+    exact ⟨n+3, by omega, (value_of_term n).trans hn⟩
+  · have positive := pow_pos hp.pos e
+    have values : p^e = 1 ∨ p^e = 2 := by omega
+    rcases values with one | two
+    · exact ⟨1, by decide, by rw [one]; rfl⟩
+    · exact ⟨2, by decide, by rw [two]; rfl⟩
+
+/-- The actual A256224 sequence contains each value supported on two primes. -/
+theorem sequence_two_prime_value {p q e g : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (different : p ≠ q) (he : e ≠ 0) (hg : g ≠ 0) :
+    ∃ n ≥ 1, OMA.S_oeis_a256224.a n = p^e*q^g := by
+  obtain ⟨n, hn⟩ := two_prime_value_occurs recurrence hp hq different he hg
+  exact ⟨n+3, by omega, (value_of_term n).trans hn⟩
+
+#print axioms sequence_prime_power
+#print axioms sequence_two_prime_value
+
+end A256224Audit
