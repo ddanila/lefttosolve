@@ -3384,6 +3384,55 @@ grows. The single growing grid proves the superlinear
 line count above without a uniform crossing-degree
 claim as D grows.
 
+### A five-digit quartic level improves the construction exponent
+
+In dimension D consider the level sets of
+F(x)=Σᵢ xᵢ²(xᵢ²−4). Every real affine line meets each
+level in at most four points: along a nonconstant
+line the coefficient of the fourth power of its
+parameter is Σᵢ vᵢ⁴>0. Restrict the points to the
+five digits {−2,−1,0,1,2}. On this grid a level is
+specified by the number h of coordinates with digit
+±1, since those two digits contribute −3 and the
+other three contribute zero.
+
+In each coordinate an oriented four-term progression
+can be constant at any of the five digits, or can be
+one of the two consecutive increasing four-digit runs
+or their reversals. In two of the four moving choices
+the ±1 digits occur at the first and third positions.
+In the other two they occur at the second and fourth.
+The progression stays in a level exactly when the
+numbers of these two types of moving coordinates
+agree. Thus the count allowing constant progressions
+is the central coefficient of (5+2z+2z⁻¹)^D.
+
+For even D=2r, write aⱼ for the coefficients of the
+r-th power. Symmetry gives central coefficient
+Σⱼ aⱼ²≥9^D/(D+1) by Cauchy–Schwarz. Subtract the
+5^D constant progressions and choose one of the
+D+1 levels containing at least the average number
+of the remainder. Each line is counted exactly
+twice, in the two orientations, because the whole
+level has no five collinear points. This yields
+Ω(9^D/D²) distinct lines in a level of at most 5^D
+points. Exact enumeration of the coordinate runs in
+dimensions 2, 4 and 6 agreed with the coefficient
+formula.
+
+Project the selected level generically, assign
+private segment-witness endpoints, and pad and
+complete as for the grid. The core size b is at
+most 40·5^D. It is also exponential in D, since
+distinct lines consume disjoint pairs of outside
+points and there are Ω(9^D/D²) lines. Consequently,
+for this sequence of saturated examples the line
+count is Ω(b^(log₅ 9)/(log b)²), with exponent about
+1.365 in place of log₄ 6≈1.292. All exhibited lines
+are balanced and all their points have segment
+witnesses. The construction still falls below the
+sampled density exponent 8/5.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
