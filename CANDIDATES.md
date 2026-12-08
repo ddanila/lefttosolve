@@ -299,6 +299,35 @@ unequal factors, leaving zeros with
 M(p−1)=0 and semiprimes outside that
 range open.
 
+### Exact MO 336569 scan through ten million
+
+The [divisor sieve](problems/mo-336569/check_zeros.cpp)
+uses the identity
+S(n)=Σ_(d|n) μ(d)φ(d) M_d(n/d−1),
+where M_d is the Möbius prefix restricted
+to indices coprime to d. It processes
+squarefree d in the outer loop, accumulating
+the prefix once for its successive multiples.
+The work is O(X log² X) with the Euclidean
+gcd bound and the arrays use O(X) memory.
+
+Through ten million it found 1,152 zeros,
+the last at 9,843,619. Of the 188 zeros at
+products of two distinct primes, 186 have
+M(p−1)=0 for the smaller factor p. The
+exceptions are 276,383=479·577 with
+M(478)=−5 and 7,565,213=859·8807 with
+M(858)=−1. Independent direct summation
+matched all reported counts at eight
+cutoffs through 2,000, and the million
+cutoff reproduced the earlier 544 zeros.
+
+```sh
+mkdir -p .oma/mo-336569
+c++ -std=c++20 -O3 problems/mo-336569/check_zeros.cpp -o .oma/mo-336569/check-zeros
+scripts/capped.sh .oma/mo-336569/check-zeros 10000000
+```
+
 ### A069197 cycle characterization at 17:42 UTC
 
 Along the trajectory from (1, 4), consecutive terms stay coprime. A common divisor of y and (x+y)/d divides x+y and y, hence x. For a hypothetical period of length t, let d_i be the chosen divisor in {1, 2, 3} at each step. The integer numerator matrix for step i is the matrix with rows (0, d_i) and (1, 1). Let M be their ordered product and D the product of the divisors. A positive periodic pair gives M an eigenvalue D. Since det M = (−1)^t D, the second eigenvalue is (−1)^t and the trace must be D + (−1)^t. For positive pairs the eigenspace is one-dimensional, so a word passing the trace test gives at most one coprime starting pair. It is the positive pair proportional to (M₁₂, D−M₁₁). The candidate still has to satisfy the original priority rule for divisions by three and two at every step.
