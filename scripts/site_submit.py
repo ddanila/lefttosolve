@@ -24,7 +24,6 @@ Exit status: 0 every file was taken by the live site queue. Follow the submissio
 """
 import argparse
 import datetime as dt
-from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
 import json
@@ -36,6 +35,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+from retry_timing import retry_deadline
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lefttosolve.com'
@@ -168,24 +169,6 @@ def post(request):
         return None, detail
     except (OSError, ValueError, subprocess.SubprocessError) as problem:
         return None, str(problem)
-
-
-def retry_deadline(now, seconds, retry_after='', reset=''):
-    deadline = now + dt.timedelta(seconds=seconds)
-    try:
-        requested = (now + dt.timedelta(seconds=int(retry_after)) if retry_after.isascii()
-                     and retry_after.isdecimal() else parsedate_to_datetime(retry_after))
-        if requested.tzinfo is None:
-            requested = requested.replace(tzinfo=dt.timezone.utc)
-        deadline = max(deadline, requested)
-    except (ValueError, OverflowError):
-        pass
-    if reset.isascii() and reset.isdecimal():
-        try:
-            deadline = max(deadline, dt.datetime.fromtimestamp(int(reset), dt.timezone.utc))
-        except (ValueError, OverflowError, OSError):
-            pass
-    return deadline
 
 
 def pause_site_posts(seconds, retry_after='', reset=''):

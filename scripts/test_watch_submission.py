@@ -296,6 +296,21 @@ class SubmissionRecovery(unittest.TestCase):
         methods = [args[args.index('--method') + 1] for (args,), _ in watcher.run.call_args_list]
         self.assertEqual(methods, ['GET', 'POST', 'GET'])
 
+    def test_malformed_retry_headers_do_not_abort_reconciliation(self):
+        found = json.dumps([dict(number=77, head=dict(sha='new'))])
+        impossible = '9' * 400
+        watcher = self.creating([
+            (0, '[]'),
+            (1, f'HTTP/2 502\nRetry-After: {impossible}\n'
+                f'X-RateLimit-Remaining: 0\nX-RateLimit-Reset: {impossible}\n'
+                'Retry-After: 2400\n'),
+            (0, found),
+        ])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=1), 77)
+        self.sleep.assert_called_once_with(2400)
+        methods = [args[args.index('--method') + 1] for (args,), _ in watcher.run.call_args_list]
+        self.assertEqual(methods, ['GET', 'POST', 'GET'])
+
     def test_throttle_during_early_reconciliation_sets_shared_cooldown(self):
         found = json.dumps([dict(number=77, head=dict(sha='new'))])
         watcher = self.creating([

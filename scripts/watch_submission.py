@@ -25,7 +25,6 @@ Rules it follows (GOAL.md, LESSONS.md):
 """
 import argparse
 import datetime as dt
-from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
 import json
@@ -37,6 +36,8 @@ import shutil
 import subprocess
 import sys
 import time
+
+from retry_timing import retry_deadline
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = 'lefttosolve2/open-math-agents'
@@ -61,20 +62,14 @@ def github_timeout_output(value):
 def github_throttling(message):
     """Return a server-specified wait and whether the response indicates a throttle."""
     headers = dict(re.findall(r'^([\w-]+):[ \t]*([0-9]+)[ \t]*\r?$', message.lower(), re.M))
-    wait = int(headers.get('retry-after', 0))
-    retry_after = re.search(r'^retry-after:[ \t]*([^\r\n]+)', message, re.I | re.M)
-    if retry_after and not retry_after[1].strip().isdecimal():
-        try:
-            deadline = parsedate_to_datetime(retry_after[1].strip())
-            if deadline.tzinfo is None:
-                deadline = deadline.replace(tzinfo=dt.timezone.utc)
-            wait = max(wait, deadline.timestamp() - time.time())
-        except (ValueError, OverflowError):
-            pass
-    if headers.get('x-ratelimit-remaining') == '0':
-        wait = max(wait, int(headers.get('x-ratelimit-reset', 0)) - time.time())
-    limited = headers.get('x-ratelimit-remaining') == '0' or bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load',
-                             message, re.I))
+    at = dt.datetime.fromtimestamp(time.time(), dt.timezone.utc)
+    reset = headers.get('x-ratelimit-reset', '') if headers.get('x-ratelimit-remaining') == '0' else ''
+    deadline = retry_deadline(at, 0, reset=reset)
+    for value in re.findall(r'^retry-after:[ \t]*([^\r\n]+)', message, re.I | re.M):
+        deadline = max(deadline, retry_deadline(at, 0, retry_after=value.strip()))
+    wait = (deadline - at).total_seconds()
+    limited = headers.get('x-ratelimit-remaining') == '0' or bool(re.search(
+        r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load', message, re.I))
     return wait, limited
 
 

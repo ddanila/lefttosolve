@@ -33,7 +33,8 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling, github_timeout_output,
                               record_throttle, throttle_deadline)  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
-from site_submit import clean, pending_attempts, read_cooldown, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
+from retry_timing import retry_deadline  # noqa: E402
+from site_submit import clean, pending_attempts, read_cooldown, response_headers, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
 
 from wiki_leads import CACHE_DIRECTORY as WIKI_CACHE  # noqa: E402
 
