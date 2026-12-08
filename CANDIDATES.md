@@ -2998,6 +2998,19 @@ This follows by substituting $T_{k+1}/T_k=(s-k)^2(s+k+1)/(k+1)^3$ for $0\le k\le
 
 For $p\ge7$, set $Q=\sum_{s=1}^{p-1} A_s A_{p-s}/s^2$, $R=\sum_{s=1}^{p-1} A_s A_{p-s-1}/s^2$, and $T=\sum_{s=1}^{p-1} A_{s-1}A_{p-s-1}/s^2$ in $\mathbb F_p$. By reflection $s\mapsto p-s$, the two mixed moments coincide, and the H2 sum is $(4Q-4R+T)/25$. Direct integer evaluation verified the contiguous identity through $s=69$, and exact reduction confirmed $4Q-4R+T=0$ for primes 7 through 31. Proving cancellation for all primes remains open.
 
+A reflection removes the shifted indices from the moments. The [standard Apéry recurrence](https://oeis.org/A005258/internal) is
+$$
+(s+1)^2A_{s+1}=(11s^2+11s+3)A_s+s^2A_{s-1}.
+$$
+Modulo an odd prime $p$, the reflected sequence $B_s=(-1)^s A_{p-1-s}$ satisfies the same recurrence for $0\le s<p-1$, with the backward term omitted at $s=0$. Indeed the coefficient of $A_{p-s}$ vanishes at that endpoint. Also $B_0=A_{p-1}=1$ modulo $p$, since every term with $k>0$ has a factor $\binom{p-1+k}{k}$ divisible by $p$. As the leading coefficient is invertible up to $s=p-2$, one gets $B_s=A_s$ for all $0\le s<p$.
+
+Thus $25C_s C_{p-s}=(-1)^{s-1}(2A_s^2+3A_sA_{s-1}-2A_{s-1}^2)$ modulo $p$. Under $s\mapsto p-s$, the signed moment of $A_{s-1}^2$ is the negative of that of $A_s^2$. The remaining identity is
+$$
+4\sum_{s=1}^{p-1}\frac{(-1)^{s-1}A_s^2}{s^2}
++3\sum_{s=1}^{p-1}\frac{(-1)^{s-1}A_sA_{s-1}}{s^2}=0.
+$$
+Both the reflection and this cancellation were verified for every prime from 7 through 293. A rational telescoper search of quadratic forms in $(A_s,A_{s-1})$, with coefficients that are Laurent polynomials in $s$ of degrees from $-5$ to $7$, found no telescoper for this combination. Cancellation for arbitrary primes still needs a different argument.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
