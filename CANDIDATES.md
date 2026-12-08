@@ -4006,6 +4006,62 @@ a power loss. A construction with positive density
 would therefore need to leave this full product
 and separable-height setting.
 
+### A shared quadratic lift is subquadratic without product structure
+
+Let A and B be arbitrary finite sets of projected
+horizontal data at two outer layers, and let Z
+be the data at a fixed intermediate fraction
+0<λ<1. Use the same positive-definite quadratic
+form Q at all three layers, with an additive
+constant height offset at each. A lifted collinear
+triple with data a,z,b necessarily has
+
+    z=(1−λ)a+λb,   Q(b−a)=C,
+
+where C is determined by the height offsets and
+λ. This follows from the quadratic Jensen gap
+λ(1−λ)Q(b−a). The argument below also works if Q
+is replaced in this fixed-displacement condition
+by any strictly convex function.
+
+In the bipartite graph on A and B, put in the
+edge ab for each such triple, and color it by z.
+Each color class is a matching, since z and one
+endpoint determine the other. In fact it is
+induced. For two distinct pairs of color z write
+dᵢ=bᵢ−aᵢ, so aᵢ=z−λdᵢ and bᵢ=z+(1−λ)dᵢ.
+Each cross difference is a strict convex combination
+of the two distinct dᵢ. Hence its quadratic value is
+strictly less than C, and neither cross edge can
+occur. An integer check at λ=1/3 on a small planar
+grid verified the strict inequality on every
+pair of same-color edges.
+
+With |A|,|B|,|Z|≤N, the Ruzsa–Szemerédi theorem
+now gives o(N²) edges, independently of the data
+dimension. Explicitly, make the tripartite graph
+on A,B,Z with one triangle per colored edge and
+the two incident color edges. The triangles are
+edge-disjoint. Any additional triangle would give
+a cross edge inside the vertex set of a color
+matching, contrary to inducedness. Thus the
+graph has O(N²)=o(N³) triangles. Triangle removal
+says all triangles can be destroyed by deleting
+o(N²) edges, and each original triangle needs
+its own deletion.
+[Ruzsa–Szemerédi and triangle removal](https://renyi.hu/~miki/SimSzemSurvey.pdf#page=62)
+
+Every connector through these three specified
+layers contributes one such edge, and its fourth
+point does not affect the count. Therefore
+arbitrary layer point sets in the shared quadratic
+lift have o(b⁴) connectors whenever all three
+layers have O(b²) points. This removes the product
+and digit assumptions for that model. It does
+not extend directly to arbitrary saturated cores,
+where the common lift and fixed interpolation
+ratio are unavailable.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

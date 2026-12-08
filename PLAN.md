@@ -137,7 +137,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test non-product layer sets or nonseparable lifts. The product obstruction now also allows different digit sets and height functions at every position.
+- Offline action: For Erdős 101, test for an induced-matching or removal-lemma reduction without assuming a shared quadratic lift. That lift now gives o(b⁴) for arbitrary layer point sets, independently of dimension.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
