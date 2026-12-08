@@ -240,6 +240,56 @@ still does not guarantee eventual
 selection of each fixed missing
 positive integer.
 
+### The A357377 digit concatenation is normal in base ten
+
+The bound M_n=O(n log n) also controls
+frequencies, independent of how the
+greedy order distributes short words
+across term boundaries. Fix a word w
+of length k. In a uniform d-digit
+string, group potential start positions
+by their residue modulo k. The
+occurrence indicators within any one
+group are independent Bernoulli
+variables of mean 10^(−k), because
+their digit blocks are disjoint.
+The exponential binomial tail bound,
+applied to the k groups, gives an
+exceptional proportion at most
+O_k(exp(−c_k ε²d)) for strings whose
+frequency differs from 10^(−k) by
+more than ε, provided d is large
+compared with k/ε. Counting all
+10^d strings, even those with leading
+zero, bounds the number of such
+exceptional d-digit integers.
+
+In the first n positive terms,
+at most O(√M_n) terms have fewer
+than half log₁₀ M_n digits.
+For the remaining lengths take
+ε=A_k√(log log n/log n), with
+A_k large enough. The total count
+of exceptional integers up to M_n
+is then O_k(M_n/(log n)^3)=o(n).
+All these terms and the short ones
+account for o(n log n) digits.
+The overall concatenation has
+Θ(n log n) digits, since the
+terms are distinct and at least
+half exceed n/2. Internal occurrences
+in the remaining terms have the
+required frequency up to ε. The
+starts crossing term boundaries
+contribute only O_k(n), and a
+prefix ending inside a term differs
+by O(log n) digits from a full
+term prefix. Therefore every
+fixed word has limiting frequency
+10^(−k) in the concatenation.
+This frequency statement does not
+imply surjectivity of the term sequence.
+
 ### MO 336569 products with several large prime factors
 
 Fix m, let P be a squarefree product of k
