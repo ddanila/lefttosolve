@@ -298,6 +298,63 @@ over the exposed base-five residues. This is a
 power saving in the exceptional set, while still
 allowing unbounded sparse exceptions.
 
+### A power saving for every fixed representation threshold
+
+Let J=Ω(log T) be the number of bases chosen for
+one band [T,ρT), with successive base-five exponents
+separated by at least g. Choose the trim parameter
+and g so the conditional probability of a bad lift
+at any stage is at most p<1/4. For a fixed subset
+of stages, the probability they are all bad is
+at most p to the power of its size, by conditioning
+on the digits at successive stages. A union bound
+shows that the fraction of residues bad at half
+or more of the stages is at most 2^J p^(J/2).
+Thus, except for O(T^(1−δ)) integers in the band
+for some δ>0, at least J/2 bases each supply two
+valid representations.
+
+A representation with index k and positive
+practical summand m can occur at two selected
+bases Bᵢ,Bⱼ only if m is a multiple of their least
+common multiple. If j−i≥R, this common multiple
+is at least Bᵢ 5^(gR), by comparing the exponents
+of five. For fixed i,j there are at most
+O(√T·5^(−gR)) positive such summands below ρT.
+There are O(√T) possible heptagonal indices below
+ρT. Thus the number of integers with even one
+representation shared by two bases at distance
+at least R is O(T J² 5^(−gR)), by summing over
+base pairs. The count of positive multiples has
+no rounding error term.
+
+Outside these two exceptional sets, each
+representation occurs at no more than R of the
+bases, while the good bases supply at least J
+representation occurrences. So at least J/R
+distinct representations occur. For a fixed
+threshold L, take R=floor(J/(2L)) for large T.
+The resulting bound on the number of integers
+with fewer than L representations is a power
+saving on each band, hence also O_L(X^(1−δ_L))
+up to X for some δ_L>0. Taking L a small constant
+times √(log T) instead yields at least that many
+representations outside O(T exp(−c√(log T)))
+integers in the band. The factor J² is absorbed
+by the exponential margin.
+
+There is a specific limitation to demanding two
+good roots within one base for every integer.
+If n=h(k) with k positive and large, then for
+every base whose band I_B contains n, the index k
+is itself a root in the discarded end range.
+Indeed k/B lies between √(1−ε)+o(1) and
+√(1−ε/2)+o(1). Thus all such bases flag these
+heptagonal values as bad, even though a different
+root or a combination of bases may give enough
+actual representations. Pointwise coverage needs
+to use more than the all-roots-good condition.
+
 ### A336431 eventual coverage of explicit residue classes
 
 Fix an odd prime $p\ne5$. Every sufficiently large $n$ such that $40n+9$ is a square modulo $p$ has at least two representations. If the square is nonzero, it has at least four. In particular every sufficiently large integer congruent to 0 modulo 3 has two, and every sufficiently large integer congruent to 1 modulo 3 has four.

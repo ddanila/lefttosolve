@@ -426,5 +426,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, try to turn the conditional base-five sieve into pointwise coverage. It bounds integers with fewer than two representations by O(X^(1−δ)) for some δ>0.
+- Offline action: For A336431, test pointwise coverage using individual good roots from several bases. The power saving now applies to any fixed representation threshold, but the all-roots-good test always flags large heptagonal values.
 - Offline inputs: `CANDIDATES.md`
