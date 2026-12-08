@@ -292,3 +292,43 @@ independence claim to the determining coordinates. These
 motions preserve the other selected equations to first order
 when their supports are disjoint. They may change other
 incidences in the full configuration.
+
+### Packing independent ratio constraints
+
+The [robust sample bound](../../CANDIDATES.md#a-robust-determining-sample-must-satisfy-local-algebraic-relations)
+can supply a reconstruction certificate for each rich outside
+point while avoiding at most $L$ specified core labels and
+two specified reconstruction lines. The extra line exclusions
+remove at most two of the $\Theta(b^2)$ certificates for a
+point, since the argument takes one per line. The choices of
+those lines increase the union bound by only a polynomial
+factor. Thus the same sample rate
+$(K L\log b/b)^{1/4}$ works for $L\log b=o(b)$ and sufficiently
+large fixed $K$.
+
+Suppose $s$ connectors among $t$ outside points use one ratio
+in an admissible chart, and all their labeled points are rich
+in the configuration from which the sample was taken. Select
+connectors with disjoint outside point sets. A connector meets
+at most $4t$ others in the group, since each outside point is
+on at most $t-1$ distinct lines determined by two outside
+points. Greedy selection therefore supplies $\gg s/t$ candidates.
+
+Adjoin and fix the bounded number of core labels needed for
+a chart and ratio certificate. For the three labeled points
+on each selected connector, choose two reconstruction line
+certificates per point in sequence. Forbid the connector
+itself and, at the second choice for each point, its first
+reconstruction line. Also forbid the fixed certificate's
+labels and all sample labels used in previous choices. Each
+completed connector consumes at most 48 labels. The robust
+avoidance guarantee allows
+$\gg \min(L,s/t)$ connectors with mutually disjoint supports.
+The two-line argument gives two independent scalar equations
+in the sample per connector, including one row for collinearity
+and one additional row for the fixed ratio.
+
+In particular, when $s\gg tL$ this gives $\Omega(L)$ independent
+ratio rows in a sample of size $O(b^{3/4}(L\log b)^{1/4})$.
+The bound is conditional on a large equal-ratio group and
+does not exhaust the available sample dimension.
