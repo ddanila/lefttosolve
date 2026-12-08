@@ -3650,6 +3650,51 @@ b⁴. It leaves open a subquartic bound with a
 non-power saving and does not give a positive
 constant fraction of b⁴.
 
+### Quadratic coefficient classes reduce the loss from the quartic scale
+
+In each n-dimensional block take all M^n coordinatewise
+four-term progressions with digits in {0,…,q−1}. For
+a vector progression a+t v, the squared norm equals
+
+    ||a||² + 2t(a·v) + t²||v||².
+
+Each of the three integer coefficients has magnitude
+O(nq²). Partition the progressions by their coefficient
+triple and take the largest class, which has size at
+least c M^n/(n³q⁶) for an absolute c>0. At each position
+t every point used in this class is on the same sphere.
+This is the only within-position property needed for
+the shared-endpoint construction. An exact enumeration
+for (q,n)=(4,2),(5,3),(8,3) checked that evaluating each
+triple gives all four squared norms.
+
+Use the same class independently in both coordinate
+blocks. Each ordered pair of block progressions gives
+a distinct connector because the position coordinate
+distinguishes all four layers. The flags, witnesses,
+padding and completion are unchanged, with the
+position set Uₜ now given by the points attained in
+position t of the selected class. Thus the line count
+is at least c² M^(2n)/(n⁶q¹²), and b≤160q^n.
+
+Now let q=2^n and take n to infinity. Since M≥c' q²
+for an absolute c'>0,
+
+    M^(2n)/(n⁶q¹²) ≥ q^(4n) exp(−O(n)).
+
+The seed uses O(b²) outside points and each connector
+uses a distinct pair, so b is also at least
+q^n exp(−O(n)). Hence log b=Θ(n²), and the sequence of
+saturated examples has at least
+
+    b⁴ exp(−O(√(log b)))
+
+balanced four-point connectors. Since the saturated
+point count t is Θ(b²), this is also
+t² exp(−O(√(log t))). The argument gives a quantitative
+lower bound on the possible saving, while still allowing
+an o(t²) upper bound.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
