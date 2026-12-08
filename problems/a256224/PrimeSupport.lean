@@ -1,4 +1,4 @@
-import OMAStatements.S_oeis_a256224
+import OMAReductions.R_oeis_a256224_R1
 
 namespace A256224Audit
 
@@ -256,35 +256,14 @@ theorem two_prime_value_occurs (h : Recurrence a) {p q e f : ℕ}
   · exact not_dvd hq (by omega) hit.1
 
 open OMA.S_oeis_a256224 (f)
+open OMA.R_oeis_a256224_R1 (adm_nonempty inv a_inj)
 
 private noncomputable def term (n : ℕ) : ℕ := (f n).headD 0
 
 private def eligible (l : List ℕ) : Set ℕ :=
   {m | m ∉ l ∧ IsPrimePow (Nat.gcd (l.getD 1 0) m) ∧ Nat.gcd (l.getD 0 0) m = 1}
 
-private theorem next_mem (l : List ℕ) (previous : 1 < l.getD 1 0)
-    (coprime : (l.getD 1 0).Coprime (l.getD 0 0)) :
-    sInf (eligible l) ∈ eligible l := by
-  apply Nat.sInf_mem
-  let p := (l.getD 1 0).minFac
-  let e := l.sum+2
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have pdvd : p ∣ l.getD 1 0 := Nat.minFac_dvd _
-  refine ⟨p^e, ?_⟩
-  change p^e ∉ l ∧ IsPrimePow ((l.getD 1 0).gcd (p^e)) ∧ (l.getD 0 0).Coprime (p^e)
-  refine ⟨?_, gcd_power hp (by dsimp [e]; omega) pdvd,
-    ((coprime.coprime_dvd_left pdvd).pow_left e).symm⟩
-  intro mem
-  have le := List.le_sum_of_mem mem
-  have lt : e < p^e := Nat.lt_pow_self hp.one_lt
-  change l.sum+2 < p^e at lt
-  omega
-
-private theorem length_f (n : ℕ) : (f n).length = n+3 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [f, List.length_cons, ih]
+private theorem length_f (n : ℕ) : (f n).length = n+3 := (inv n).2.2.2.1
 
 private theorem term_cons (n : ℕ) : f (n+1) = term (n+1) :: f n := by
   rw [term, f, List.headD_cons]
@@ -303,46 +282,10 @@ private theorem term_step (n : ℕ) : term (n+1) = sInf (eligible (f n)) := by
   rw [term, f, List.headD_cons]
   rfl
 
-private theorem current_eligible (n : ℕ) :
-    1 < (f n).getD 1 0 ∧ 1 < term n ∧ (Nat.gcd ((f n).getD 1 0) (term n)) = 1 ∧
-      term (n+1) ∈ eligible (f n) := by
-  induction n with
-  | zero =>
-    refine ⟨by decide, by decide, by decide, ?_⟩
-    rw [term_step]
-    exact next_mem _ (by decide) (by decide)
-  | succ n ih =>
-    obtain ⟨_, large, _, mem⟩ := ih
-    change term (n+1) ∉ f n ∧ IsPrimePow (((f n).getD 1 0).gcd (term (n+1))) ∧
-      ((f n).getD 0 0).gcd (term (n+1)) = 1 at mem
-    rw [head_as_getD] at mem
-    have cop := mem.2.2
-    have big : 1 < term (n+1) :=
-      lt_of_lt_of_le mem.2.1.one_lt (Nat.le_of_dvd
-        (by
-          by_contra! hz
-          have zero : term (n+1) = 0 := by omega
-          rw [zero, Nat.gcd_zero_right] at cop
-          omega)
-        (Nat.gcd_dvd_right _ _))
-    refine ⟨by rwa [second_as_term], big, by simpa only [second_as_term] using cop, ?_⟩
-    rw [term_step]
-    apply next_mem
-    · rwa [second_as_term]
-    · change ((f (n+1)).getD 1 0).gcd ((f (n+1)).getD 0 0) = 1
-      simpa only [second_as_term, head_as_getD] using cop
-
-private theorem term_mem {j n : ℕ} (hj : j ≤ n) : term j ∈ f n := by
-  induction n with
-  | zero =>
-    have : j = 0 := by omega
-    subst j
-    simp [term, f]
-  | succ n ih =>
-    rw [term_cons]
-    rcases eq_or_lt_of_le hj with rfl | lt
-    · exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (ih (by omega))
+private theorem current_eligible (n : ℕ) : term (n+1) ∈ eligible (f n) := by
+  obtain ⟨_, _, _, _, _, previous, coprime⟩ := inv n
+  rw [term_step]
+  exact Nat.sInf_mem (adm_nonempty (f n) previous coprime)
 
 private theorem mem_terms {m n : ℕ} (mem : m ∈ f n) :
     m = 1 ∨ m = 2 ∨ ∃ j ≤ n, term j = m := by
@@ -361,37 +304,6 @@ private theorem mem_terms {m n : ℕ} (mem : m ∈ f n) :
       · exact Or.inl one
       · exact Or.inr (Or.inl two)
       · exact Or.inr (Or.inr ⟨j, by omega, eq⟩)
-
-private theorem term_injective : Function.Injective term := by
-  intro i j eq
-  wlog le : i ≤ j generalizing i j
-  · exact (this eq.symm (by omega)).symm
-  rcases eq_or_lt_of_le le with same | lt
-  · exact same
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ j by omega)
-    rw [Nat.add_comm] at *
-    exact False.elim ((current_eligible k).2.2.2.1 (eq ▸ term_mem (by omega)))
-
-private theorem recurrence : Recurrence term := by
-  refine ⟨term_injective, fun i => by have := (current_eligible i).2.1; omega, ?_, ?_, ?_⟩
-  · intro i
-    have hi := (current_eligible i).2.2.2.2.2
-    simpa only [head_as_getD] using hi
-  · intro i
-    have hi := (current_eligible (i+1)).2.2.2.2.1
-    simpa only [second_as_term] using hi
-  · intro i m large fresh share coprime
-    rw [term_step]
-    apply Nat.sInf_le (s := eligible (f (i+1)))
-    change m ∉ f (i+1) ∧ IsPrimePow (((f (i+1)).getD 1 0).gcd m) ∧
-      ((f (i+1)).getD 0 0).gcd m = 1
-    rw [second_as_term, head_as_getD]
-    refine ⟨?_, share, coprime⟩
-    intro mem
-    rcases mem_terms mem with one | two | ⟨j, hj, eq⟩
-    · omega
-    · omega
-    · exact fresh j (by omega) eq
 
 private theorem term_at_later {n k : ℕ} (h : n ≤ k) :
     ((f k).reverse)[n+2]? = some (term n) := by
@@ -412,6 +324,37 @@ private theorem value_of_term (n : ℕ) : OMA.S_oeis_a256224.a (n+3) = term n :=
   rw [OMA.S_oeis_a256224.a, List.getD_eq_getElem?_getD]
   simp [term_at_later (show n ≤ n+3 by omega)]
 
+private theorem term_injective : Function.Injective term := by
+  intro i j eq
+  have indexed : OMA.S_oeis_a256224.a (i+3) = OMA.S_oeis_a256224.a (j+3) := by
+    simpa only [value_of_term] using eq
+  have := a_inj (by omega) (by omega) indexed
+  omega
+
+private theorem recurrence : Recurrence term := by
+  refine ⟨term_injective, fun i => by
+    have lower := (inv i).2.2.2.2.1
+    rw [head_as_getD] at lower
+    omega, ?_, ?_, ?_⟩
+  · intro i
+    have hi := (current_eligible i).2.2
+    simpa only [head_as_getD] using hi
+  · intro i
+    have hi := (current_eligible (i+1)).2.1
+    simpa only [second_as_term] using hi
+  · intro i m large fresh share coprime
+    rw [term_step]
+    apply Nat.sInf_le (s := eligible (f (i+1)))
+    change m ∉ f (i+1) ∧ IsPrimePow (((f (i+1)).getD 1 0).gcd m) ∧
+      ((f (i+1)).getD 0 0).gcd m = 1
+    rw [second_as_term, head_as_getD]
+    refine ⟨?_, share, coprime⟩
+    intro mem
+    rcases mem_terms mem with one | two | ⟨j, hj, eq⟩
+    · omega
+    · omega
+    · exact fresh j (by omega) eq
+
 /-- The actual A256224 sequence contains every prime power. -/
 theorem sequence_prime_power {p : ℕ} (hp : p.Prime) (e : ℕ) :
     ∃ n ≥ 1, OMA.S_oeis_a256224.a n = p^e := by
@@ -431,7 +374,46 @@ theorem sequence_two_prime_value {p q e g : ℕ} (hp : p.Prime) (hq : q.Prime)
   obtain ⟨n, hn⟩ := two_prime_value_occurs recurrence hp hq different he hg
   exact ⟨n+3, by omega, (value_of_term n).trans hn⟩
 
+/-- A cardinality formulation of the verified portion of the surjectivity claim. -/
+theorem sequence_of_at_most_two_primes {m : ℕ} (hm : 0 < m) (small : m.primeFactors.card ≤ 2) :
+    ∃ n ≥ 1, OMA.S_oeis_a256224.a n = m := by
+  have reconstruct : (∏ p ∈ m.primeFactors, p ^ m.factorization p) = m := by
+    rw [← Nat.prod_factorization_eq_prod_primeFactors]
+    exact Nat.prod_factorization_pow_eq_self (Nat.ne_of_gt hm)
+  rcases Nat.lt_trichotomy m.primeFactors.card 1 with empty | one | two
+  · have eq := Finset.card_eq_zero.mp (show m.primeFactors.card = 0 by omega)
+    rw [eq, Finset.prod_empty] at reconstruct
+    exact ⟨1, by decide, reconstruct⟩
+  · obtain ⟨p, eq⟩ := Finset.card_eq_one.mp one
+    have p_mem : p ∈ m.primeFactors := by simp [eq]
+    rw [eq, Finset.prod_singleton] at reconstruct
+    obtain ⟨i, hi, value⟩ := sequence_prime_power (Nat.prime_of_mem_primeFactors p_mem) (m.factorization p)
+    exact ⟨i, hi, value.trans reconstruct⟩
+  · obtain ⟨p, q, distinct, eq⟩ :=
+      Finset.card_eq_two.mp (show m.primeFactors.card = 2 by omega)
+    have p_mem : p ∈ m.primeFactors := by simp [eq]
+    have q_mem : q ∈ m.primeFactors := by simp [eq]
+    rw [eq, Finset.prod_pair distinct] at reconstruct
+    obtain ⟨i, hi, value⟩ := sequence_two_prime_value (Nat.prime_of_mem_primeFactors p_mem)
+      (Nat.prime_of_mem_primeFactors q_mem) distinct
+      (by simpa only [← Nat.support_factorization, Finsupp.mem_support_iff] using p_mem)
+      (by simpa only [← Nat.support_factorization, Finsupp.mem_support_iff] using q_mem)
+    exact ⟨i, hi, value.trans reconstruct⟩
+
+/-- The existing tail obligation reduces to values with at least three prime divisors. -/
+theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
+    ∀ m : ℕ, 100 < m → 3 ≤ m.primeFactors.card → ∃ n ≥ 1, OMA.S_oeis_a256224.a n = m := by
+  constructor
+  · intro tail m large _
+    exact tail m large
+  · intro tail m large
+    by_cases small : m.primeFactors.card ≤ 2
+    · exact sequence_of_at_most_two_primes (by omega) small
+    · exact tail m large (by omega)
+
 #print axioms sequence_prime_power
+#print axioms sequence_of_at_most_two_primes
 #print axioms sequence_two_prime_value
+#print axioms tail_iff_at_least_three_primes
 
 end A256224Audit
