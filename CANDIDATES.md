@@ -3813,6 +3813,50 @@ stretched-exponential constant for this particular
 family, optimized over q and n. It does not bound
 configurations outside the shared paraboloid model.
 
+### Arbitrary real digits still lose a stretched-exponential factor
+
+Keep the four equally spaced positions of the
+paraboloid model, but let each data coordinate
+have any alphabet of q distinct real numbers, and
+allow a positive-definite quadratic form Q in the
+lift. The alphabets may differ by coordinate.
+Klotz's extremal theorem gives the same upper bound
+M=ceil(q²/3) for the number of oriented four-term
+progressions in each alphabet, including constants.
+An interval attains M, so changing the alphabet
+cannot improve the unrestricted progression count
+per coordinate.
+[Klotz, Arithmetic progressions in finite sets of real numbers](https://doi.org/10.1017/S0017089500001828)
+
+The lifted fourth point is collinear with the other
+three only when Q(v)=C, where v is the data step.
+Fix all coordinate progressions except one. Since
+Q is positive definite, as a function of the
+remaining signed step this equation is a genuine
+quadratic. It admits at most two steps, and for
+each step there are at most q starting digits.
+For data dimension 2n this gives the upper count
+
+    2q M^(2n−1).
+
+This argument requires no integrality or diagonal
+form. For two full blocks of size q^n and core
+size b=Θ(q^n), it gives a logarithmic loss from b⁴
+of at least
+
+    (2 log 3−o(1))n + log q − O(1)
+        ≥ (2√(2 log 3)−o(1))√(log b)
+
+when q tends to infinity. Bounded q again gives a
+power loss. Thus even allowing arbitrary real
+alphabets and positive-definite lifts cannot
+eliminate the stretched-exponential loss in this
+four-position product model. The coefficient is
+weaker than the integer-digit sharp coefficient:
+the present argument fixes only one step, whereas
+the sum-of-two-squares argument for the integer
+model controls two simultaneously.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

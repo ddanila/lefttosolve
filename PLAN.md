@@ -137,7 +137,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, seek a construction outside the shared paraboloid model or an upper bound applying to arbitrary saturated cores. The digit-and-step optimization within that model now has matching leading loss.
+- Offline action: For Erdős 101, seek a construction beyond four-position positive-definite lifts or an upper bound applying to arbitrary saturated cores. Even arbitrary real digits in that product model give a stretched-exponential loss.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
