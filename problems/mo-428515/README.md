@@ -26503,3 +26503,34 @@ The degree-six checker uses these representatives
 and recovers dimension 85, agreeing with the
 unrestricted Lie block calculation. The surviving
 triple product is unchanged.
+
+### Four disjoint commutator displacements survive in degree eight
+
+The [degree-eight checker](check_multilinear_cubic.cpp)
+uses the exact squarefree presentation and the dihedral
+representatives. The component on eight distinct labels
+has dimension 492. After arities three through eight
+the successive dimensions are
+\(13358,1689,514,514,513,492\). In particular all
+arity-six relations with contexts in this component
+already follow from the smaller arities.
+
+In the resulting quotient the product
+\[
+  [X_1,X_2][X_3,X_4][X_5,X_6][X_7,X_8]
+\]
+is nonzero. Taking \(g_i=1+X_i\) and representing the
+units by left multiplication gives a finite cubic
+action. The product of the displacements of the
+four corresponding group commutators is exactly
+the displayed degree-eight element. Each leading
+commutator has degree two, and any higher term in
+the product would exceed degree eight and repeat
+a label. This gives a witness using four disjoint
+pairs, alongside the earlier existence argument
+from the four-generator derived witness.
+
+```sh
+c++ -O3 -march=native -std=c++20 problems/mo-428515/check_multilinear_cubic.cpp -o /tmp/check-multilinear-cubic
+scripts/capped.sh /tmp/check-multilinear-cubic
+```
