@@ -1004,3 +1004,49 @@ coordinates. Fixing those core coordinates fixes both data
 in any deformation retaining the certified equalities; the
 remaining connectors can then be tested against a fixed ratio
 in a fixed chart.
+
+### Recovering a dense ratio configuration from a small coordinate set
+
+Fix a group of ordered connectors with common ratio $r$ in one
+admissible chart. Suppose its $t$ outside labels each occur in at
+least $d$ chosen triples, and take at most one triple per connector
+line. In affine coordinates the same scalar matrix $A(r)$ acts on
+both point-coordinate vectors. A row is the equation
+$W-(1-r)X-rY=0$ in one coordinate. Every row has three nonzero
+entries, every column has at least $d$ nonzero entries, and any
+two columns meet in at most one row because their points determine
+a unique connector line. The [Dvir–Saraf–Wigderson design-matrix
+rank bound, Theorem 1.3](https://arxiv.org/abs/1211.0330) gives
+$$
+\dim\ker A(r)\le \frac{6t}{d+6}.
+$$
+Choose that many free labels by column elimination. Both affine
+coordinates of every outside point are determined rationally by
+$r$, the chart, and the affine coordinates of the free labels.
+A fixed nonvanishing pivot minor supplies this reconstruction on
+a coordinate patch. In particular this counts the dimension of
+the outside realizations without a regularity assumption on the
+other incidence equations.
+
+Suppose also each of the $b$ retained core labels has at least
+$\delta b$ distinct companion core endpoints whose secants
+contain points in this same outside group. A set of
+$O(\delta^{-1}\log(b+1))$ core labels can be chosen to contain at
+least two companions for each label on distinct secants, provided
+the degree condition counts distinct secants as well. Choose one
+companion per secant, then sample the core uniformly: the
+probability of fewer than two chosen representatives for a
+specific label is less than $1/b$ for a sufficiently large
+constant in the sample size, or take all labels if that size
+exceeds $b$. Given the outside points, intersect the two
+witness secants through these known companions to recover each
+remaining core label rationally.
+
+The resulting dimension upper bound is
+$O(1+t/d+\delta^{-1}\log(b+1))$, including the two chart
+coordinates and the ratio. For $d=\Omega(t)$ and constant
+$\delta$, the bound is logarithmic in the core size. To use it
+on the extremal problem, the connector-degree pruning and the
+core companion condition must hold on the same retained
+pattern. Pruning the ratio triples alone guarantees no
+companion coverage for a given core label.
