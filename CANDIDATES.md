@@ -169,6 +169,77 @@ Three leaves from offsets 900 and 1,350 had no earlier exact PR or pending signe
 - **A069197 R1.H2** asks for nonperiodicity of the Collatz–Fibonacci recurrence from (1, 4), using division by three before division by two when both apply. In the exact recurrence from reduction blob `f44ed0c131`, all ordered pairs through index 200,000 were distinct. The maximum term length was 22,294 bits. The two endpoint residues modulo 1,000,000,007 were 124,119,953 and 719,514,601. The exact GitHub and receipt searches found no filing. The landed reduction turns eventual boundedness into a periodic pair, so an argument controlling the full orbit is still required. [OEIS A069197](https://oeis.org/A069197)
 - **A067129 R1.H2** has a useful parity restriction. For even k that is neither a square nor twice a square, σ(2k) is even. The two odd numbers k−3 and k+3 cannot both be squares, since their difference is six and every odd square is one modulo eight. Equality of the divisor sums would therefore force neither neighbor to be a square. This leaves the even-divisor-sum case. The exact leaf search found no proof, but an open reduction already targets the hypothesis. [Reduction PR #174333](https://github.com/lefttosolve2/open-math-agents/pull/174333)
 
+### A357377 grows at most logarithmically above its index scale
+
+Let M_n be the maximum through index n and
+let L be the length of the decimal history.
+There are at most L substrings of any fixed
+length. More precisely, for positive
+differences with d digits, the number
+forbidden is at most min(L,9·10^(d−1)).
+Each difference excludes at most two
+candidates for the next term.
+
+Write B=ceil(C(n+2)log(n+2)), for a large
+constant C, and inductively suppose M_n≤B.
+For candidates through B the differences
+are at most B and the history length is at
+most U=(n+1)(1+log₁₀ B). Let
+D=ceil(log₁₀(B+1)). Summing the digit
+bound first through floor(log₁₀ U) and
+then for longer strings gives at most
+
+    U(3+max(0,log₁₀(B/U)))
+
+forbidden positive differences. Indeed
+the first part sums to at most U and
+the number of remaining lengths is at
+most max(0,log₁₀(B/U))+2.
+Now B/U tends to C log 10 as n grows.
+For large C this ratio is larger than
+2(3+log₁₀(B/U)) plus n/U, with room
+to spare. The same choice works
+uniformly for all n: B/U is bounded
+below by a positive constant times
+C/(1+log C). Thus fewer than B
+candidates are either forbidden or
+already used, so the next term is
+at most B. This proves M_n=O(n log n)
+by induction.
+
+It follows that every finite decimal
+word appears in the history. For a
+fixed word of length k, a d-digit
+term avoiding it must avoid it on
+each of floor(d/k) disjoint k-digit
+blocks. The number of such terms is
+at most 10^d(1−10^(−k))^floor(d/k).
+Summed up to M, this is O_k(M^(1−δ_k))
+for δ_k>0. If the word were absent
+through index n, the n distinct
+positive terms would all belong to
+this smaller set with M=M_n, a
+contradiction for large n.
+
+The argument also gives a uniform
+growing length. Among integers up
+to M, the ones with fewer than
+(1/2)log₁₀ M digits number O(√M).
+For longer terms with length d,
+the block bound gives a factor at
+most exp(−c log M/(k·10^k)) for
+10^k≤log n/(log log n)^3 and M=M_n≥n.
+Summing the long lengths costs at
+most O(M) before that factor. The
+result is o(n), since M=O(n log n).
+Thus eventually every word up to
+floor(log₁₀(log n/(log log n)^3)) appears
+in the history. In particular adjacent
+differences are Ω(log n/(log log n)^3). This
+still does not guarantee eventual
+selection of each fixed missing
+positive integer.
+
 ### MO 336569 products with several large prime factors
 
 Fix m, let P be a squarefree product of k
