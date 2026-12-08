@@ -440,3 +440,47 @@ If it is odd and divisible by three, then
 $\|\log_2 p\|\ll\log p/\log n$ and the earlier $d=1$ bound
 covers it. Thus only resonances $m\equiv\eta\bmod2$ need remain
 in the exceptional list in the square-root range.
+
+### Rough runs with small ramified primes
+
+The prime-cofactor test can allow $40n+9$ to be zero modulo
+some of the small primes. Put $D=40n+9$ and suppose $D$ is
+never a nonzero square at an odd prime other than five up
+through $Y$. Use the same disjoint-base runs at
+$\sqrt n/Y\le B<2\sqrt n/Y$, with $Y$ growing and bounded
+by a fixed power of $\log n$. For each retained index write
+$m=n-h(k)=Bq$ with $\gcd(q,10)=1$.
+
+If $m$ is nonpractical, the cube-root classification from the
+[candidate notes](../../CANDIDATES.md#a336431-cube-root-bases-reduce-failure-to-one-large-prime)
+gives $q=up$ with $u<\sqrt m/B\le Y$ and
+$p>\sigma(Bu)+1>\sqrt m$ prime. Every prime $r\mid u$ is
+therefore at most $Y$, and
+\[
+D-(10k-3)^2=40m
+\]
+shows that $D$ is a square modulo $r$. By hypothesis this
+square must be zero, so $r\mid D$ and $10k\equiv3\bmod r$.
+For squarefree $D$, the right side has $r$-adic valuation
+exactly one: $D$ has valuation one and $(10k-3)^2$ is
+divisible by $r^2$. Thus $u$ is a squarefree divisor of the
+product of the primes dividing $D$ up through $Y$.
+
+In particular, when $D$ is squarefree and has exactly one such
+prime $r$, each failed cofactor is either $p$ or $rp$. The
+second possibility can occur only in one residue class of the
+run parameter $j$, because $k=k_0+2Bj$ and $r\nmid 20B$.
+More generally, with squarefree $D$, at any index avoiding
+$10k\equiv3\bmod r$ for every small prime $r\mid D$, every
+nonpractical cofactor must be prime. These restrictions retain
+the cube-root classification when a nonresidue-only test
+would discard the input.
+
+Across all runs, a failed index still requires a prime
+$p>\sqrt{3n/8}$ and $p\le n/B\le Y\sqrt n$. Each such prime
+accounts for at most two indices: the congruence in $k$ is
+quadratic and the interval $[0,\sqrt n/2]$ is shorter than $p$.
+Consequently a putative input with fewer than two
+representations still requires $\Omega(Y\log n)$ distinct
+large split primes, even with small ramified factors in $D$.
+This does not exclude the simultaneous cofactor conditions.
