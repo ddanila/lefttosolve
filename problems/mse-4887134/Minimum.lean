@@ -325,6 +325,93 @@ theorem three_factor_exponent {a b c k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 
   have indices := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp large
   omega
 
+/-- A second congruence sharpens the bound for exactly three factors. -/
+theorem three_factor_exponent_stronger {a b c k v : ℕ} (ha : 0 < a) (hab : a ≤ b) (hbc : b ≤ c)
+    (hv : 5 ≤ v)
+    (identity : (1 + 3*2^v*a)*(1 + 3*2^v*b)*(1 + 3*2^v*c) = 3*2^k + 1) :
+    9*v+1 ≤ 2*k := by
+  by_contra! hsmall
+  have hb : 0 < b := by omega
+  have hc : 0 < c := by omega
+  have bound := three_factor_exponent ha hb hc hv identity
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 4*v ≤ k by omega)
+  let q := 2^v
+  let s := 2^j
+  have hq : 0 < q := by dsimp [q]; positivity
+  have hs : 0 < s := by dsimp [s]; positivity
+  have qfactor : 2^(4*v+j) = q*q*q*q*s := by
+    rw [show 4*v+j = v+v+v+v+j by omega, pow_add, pow_add, pow_add, pow_add]
+  rw [qfactor] at identity
+  change (1+3*q*a)*(1+3*q*b)*(1+3*q*c) = _ at identity
+  let cross := a*b+a*c+b*c
+  have expanded : 3*q * (a+b+c + 3*q*cross + 9*q*q*(a*b*c)) = 3*(q*q*q*q*s) := by
+    dsimp [cross]
+    nlinarith only [identity]
+  have reduced : a+b+c + 3*q*cross + 9*q*q*(a*b*c) = q*q*q*s := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*q by positivity)
+    linear_combination expanded
+  have dq : q ∣ a+b+c := by
+    have extra : q ∣ 3*q*cross + 9*q*q*(a*b*c) := ⟨3*cross + 9*q*(a*b*c), by ring⟩
+    apply (Nat.dvd_add_iff_left extra).mpr
+    exact ⟨q*q*s, by rw [← add_assoc, reduced]; ring⟩
+  obtain ⟨t, ht⟩ := dq
+  have htpos : 0 < t := by
+    by_contra! hz
+    simp [show t = 0 by omega] at ht
+    omega
+  have eq : t + 3*cross + 9*q*(a*b*c) = q*q*s := by
+    apply Nat.eq_of_mul_eq_mul_left hq
+    rw [ht] at reduced
+    linear_combination reduced
+  have qlec : q ≤ 3*c := by
+    have := Nat.le_mul_of_pos_right q htpos
+    omega
+  have bsmall : 3*b < s := by
+    have ble : b ≤ a*b := Nat.le_mul_of_pos_left b ha
+    have mult : b*q ≤ (a*b)*(3*c) :=
+      (Nat.mul_le_mul_right q ble).trans (Nat.mul_le_mul_left (a*b) qlec)
+    have enough : (3*b)*q*q < s*q*q := by
+      have := Nat.mul_le_mul_left (3*q) mult
+      nlinarith only [this, eq, htpos, Nat.zero_le (3*cross)]
+    exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_right enough)
+  have tle : t ≤ s := by
+    have ha' := Nat.le_mul_of_pos_right a (Nat.mul_pos hb hc)
+    have hb' := Nat.le_mul_of_pos_left b (Nat.mul_pos ha hc)
+    have hc' := Nat.le_mul_of_pos_left c (Nat.mul_pos ha hb)
+    have small : q*t ≤ 3*(a*b*c) := by nlinarith only [ht, ha', hb', hc']
+    have enough : (q*t)*q ≤ (q*s)*q := by
+      have := Nat.mul_le_mul_right q small
+      nlinarith only [this, eq, htpos, Nat.zero_le (3*cross), Nat.zero_le (q*(a*b*c))]
+    exact Nat.le_of_mul_le_mul_left (Nat.le_of_mul_le_mul_right enough hq) hq
+  have ssle : s*s ≤ q := by
+    have le : 2^(j+j) ≤ 2^v := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [pow_add] at le
+    exact le
+  have tlt : t < q := lt_of_le_of_lt tle (Nat.pow_lt_pow_right (by decide) (by omega))
+  let r := 3*(a*a+a*b+b*b)
+  have rlt : r < q := by
+    have aa := Nat.mul_le_mul hab hab
+    have ab := Nat.mul_le_mul_right b hab
+    have square := Nat.mul_lt_mul_of_pos_right bsmall (show 0 < 3*b by positivity)
+    have square' := Nat.mul_lt_mul_of_pos_left bsmall hs
+    dsimp [r]
+    nlinarith only [aa, ab, square, square', ssle]
+  have rewrite_eq : t + 3*(a+b)*(q*t) + 9*q*(a*b*c) = r + q*q*s := by
+    have prod_eq := congrArg (fun x => 3*(a+b)*x) ht
+    dsimp [cross] at eq
+    dsimp [r]
+    nlinarith only [eq, prod_eq]
+  have exact_t : t = r := by
+    have mods := congrArg (fun x : ℕ => x % q) rewrite_eq
+    simpa [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_of_lt tlt, Nat.mod_eq_of_lt rlt] using mods
+  have three : 3 ∣ q*q*s := ⟨a*a+a*b+b*b + cross + 3*q*(a*b*c), by
+    rw [← eq, exact_t]
+    dsimp [r]
+    ring⟩
+  change 3 ∣ 2^v * 2^v * 2^j at three
+  rw [← pow_add, ← pow_add] at three
+  exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
+
 /-- The factor-size bound alone suffices when there are at least four factors. -/
 theorem four_factor_exponent {k v : ℕ} (size : (1 + 3*2^v)^4 ≤ 3*2^k + 1) :
     4*v+5 ≤ k := by
@@ -570,6 +657,7 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms semiprime_exponent
 #print axioms semiprime_exponent_stronger
 #print axioms three_factor_exponent
+#print axioms three_factor_exponent_stronger
 #print axioms four_factor_exponent
 
 #print axioms common_order
