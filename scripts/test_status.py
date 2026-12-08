@@ -640,6 +640,19 @@ class Unfiled(unittest.TestCase):
         self.assertTrue(actions[0].startswith(f'FILE NOW {proof}'))
         self.assertEqual(status.unfiled_actions(plan()), [])
 
+    def test_linked_checked_proof_with_a_display_name_keeps_its_handoff(self):
+        text = plan()+('\n## Checked, not filed\n\n'
+                       '| MO 484262 | [Proof](proofs/mo-484262.lean) | '
+                       'Next check via GitHub. Next check at 2026-12-02 14:01 UTC. |\n')
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            proof = Path(directory) / 'proofs/mo-484262.lean'
+            proof.parent.mkdir()
+            proof.touch()
+            [deferred] = status.unfiled_actions(text, at=NOON)
+            self.assertTrue(deferred.startswith('FILING DEFERRED mo-484262'))
+            [due] = status.unfiled_actions(text, at=NOON + dt.timedelta(minutes=1))
+            self.assertTrue(due.startswith('CHECK FILING mo-484262'))
+
     def test_a_checked_reduction_uses_the_signed_site_queue(self):
         reduction = sorted(status.ROOT.glob('reductions/*.lean'))[0].stem
         text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'

@@ -550,8 +550,16 @@ def background_filing(info, locally_checked=False):
 
 
 def checked_entries(text):
-    return re.findall(r'^\| *`?([\w.-]+)`? *\|([^\n]*)',
-                      section(text, 'Checked, not filed'), re.M)
+    entries = []
+    for label, row in re.findall(r'^\| *([^|\n]+?) *\|([^\n]*)',
+                                 section(text, 'Checked, not filed'), re.M):
+        if identifier := re.fullmatch(r'`?([\w.-]+)`?', label):
+            entries.append((identifier[1], row))
+            continue
+        paths = set(re.findall(r'\]\((?:proofs|reductions)/([\w.-]+)\.lean\)', row))
+        if len(paths) == 1:
+            entries.append((paths.pop(), row))
+    return entries
 
 
 def checked_rows(text):
