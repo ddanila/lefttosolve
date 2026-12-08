@@ -111,7 +111,6 @@ The 01:55 UTC upstream audit verified seven newly landed exact blobs and their m
 | Green 14 class 4 | reduction [#190943](https://github.com/lefttosolve2/open-math-agents/pull/190943) | `0b9d835513` | 1 | None recorded | Opened at 06:20:27 UTC with only the checked reduction blob `5465436087`. Five dependent watchers await their respective prerequisite merges. At 18:38 UTC the previous head had no check and the exact file was absent on main. Pushed one empty refresh and confirmed that the fork and PR heads agree. At 18:54 UTC the [workflow](https://github.com/lefttosolve2/open-math-agents/actions/runs/47686630280) had succeeded on the current head. The PR remains open awaiting the merger. |
 
 | [A381616 fourth range](proofs/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean) | proof [#224558](https://github.com/lefttosolve2/open-math-agents/pull/224558) | `ee82cf4f58` | 0 | None recorded | Watcher filed after #221557 landed. The 19:55 UTC audit verified the sole changed path and checked blob `1929ff4496` on the exact PR head. The 20:11 UTC check confirmed successful CI on that head. |
-| [A381616 fifth split](reductions/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean) | reduction [#224539](https://github.com/lefttosolve2/open-math-agents/pull/224539) | `6b704353d2` | 0 | None recorded | Watcher filed after #221557 landed. The 19:55 UTC audit verified the sole changed path and checked blob `ae33a5c0fb` on the exact PR head. The 20:11 UTC check confirmed successful CI on that head. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -305,6 +304,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A381616 fifth split](reductions/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean) | [#224539](https://github.com/lefttosolve2/open-math-agents/pull/224539) | Merged at 2026-12-08 03:45:55 UTC in `ee40678920`. The 03:58 UTC exact-path audit verified checked blob `ae33a5c0fb` on upstream main. |
 | [A323748 R1.H2.R1.H1](proofs/oeis-a323748.R1.H2.R1.H1.lean) | [#223599](https://github.com/lefttosolve2/open-math-agents/pull/223599) | Merged at 2026-12-08 01:18:59 UTC in `774e6e8900`. The 01:55 UTC audit verified exact blob `28608a4b48` on upstream main. [Site receipt 61565](https://lefttosolve.com/r/61565). |
 | [MO 471803](proofs/mo-471803.lean) | [#223183](https://github.com/lefttosolve2/open-math-agents/pull/223183) | Merged at 2026-12-08 01:02:18 UTC in `d616d64ec5`. The 01:55 UTC audit verified exact blob `80ece43536` on upstream main. [Site receipt 29141](https://lefttosolve.com/r/29141). |
 | [A360930 R1.H1](proofs/oeis-a360930.R1.H1.lean) | [#223096](https://github.com/lefttosolve2/open-math-agents/pull/223096) | Merged at 2026-12-08 00:54:43 UTC in `36b1e87320`. The 01:55 UTC audit verified exact blob `bda1549eff` on upstream main. [Site receipt 33166](https://lefttosolve.com/r/33166). |
