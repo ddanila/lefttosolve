@@ -532,3 +532,53 @@ Two such configurations with a shared chart can therefore give
 equal ratios identically. Any rank lower bound for the Erdős 101
 pattern must use its incidence structure to exclude enough of
 these forced equalities.
+
+### Incidence-preserving motions with a collinear boundary
+
+An incidence decomposition can turn the conditional Jacobian
+test into a lower bound. Use the full point configuration, with
+each line constraint written as collinearity of its incident
+points. Suppose a block of moving labels has the following
+boundary property. Every line constraint meeting the block has
+all of its labels outside the block on one common boundary line
+(B), with the possible exception of one common point (C).
+The chart and reference connector are held fixed and their
+defining labels lie outside the block.
+
+Let (eta) be a homogeneous linear form for (B), and take
+a homogeneous vector (c) representing (C). If the boundary
+has no exceptional point, choose any finite (C). Move the
+block by (T_epsilon=I+epsilon ceta) and leave all other
+labels fixed. The map is invertible for sufficiently small
+(epsilon). It fixes (B) pointwise and fixes (C)
+projectively. Thus each line constraint meeting the block is
+the projective image of its original line constraint, including
+the fixed boundary labels. Constraints disjoint from the block
+are unchanged. This gives a deformation of the full incidence
+configuration.
+
+For a connector wholly inside the block with finite normalized
+lifts (X,Y,W=(1-r)X+rY), write (h) for the fixed chart form,
+normalized so (h(X)=h(Y)=h(W)=1). After moving and renormalizing
+the three points, its new ratio is
+[
+  r_epsilon=r,
+  rac{1+epsilon h(c)eta(Y)}
+       {1+epsilon h(c)eta(W)}.
+]
+For (r
+otin{0,1}), its derivative is nonzero if (C) is
+finite and (eta(Y-X)
+e0). The latter condition says the
+connector direction differs from the direction of (B) when
+(B) is finite. If (B) is the line at infinity, this motion
+preserves the ratio.
+
+If several pairwise disjoint blocks each have this boundary
+property and each contains such a connector, the motions give
+a diagonal, nonsingular evaluation matrix for the differences
+between their connector ratios and the fixed reference ratio.
+This yields one additional rank per block on the incidence
+locus itself. The unresolved combinatorial step is to find
+enough blocks with the boundary property, or to replace it
+with a weaker condition in saturated configurations.
