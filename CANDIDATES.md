@@ -455,6 +455,43 @@ overlap. The two longer cycles have periods
 python3 problems/a069197/check_two_block_heights.py 1000000000
 ```
 
+### Large prime denominators are sparse in the A069197 two-block family
+
+At a primitive block boundary let
+r=(x−y)/V=p/q in lowest terms, where
+V=2x+3y. The gcd of x−y and V divides
+five, since V=5y+2(x−y) and x,y are
+coprime. Thus q is either V or V/5.
+The periodic block formula gives
+
+    18^a 9^b ≡ (−1)^b (mod q)
+
+for a,b the numbers of A and B blocks.
+In particular q is coprime to six. The
+congruence agrees with all 79 cycles in
+the height-one-billion check.
+
+At fixed V, the interval-cover argument
+bounds the cycle length in blocks by
+O(V^s), where 18^(−s)+9^(−s)=1.
+Consequently q≤X allows only O(X^(2s))
+different count pairs (a,b), each with
+a+b=O(X^s). For one such pair the
+nonzero integer 18^a9^b−(−1)^b has
+logarithmic size O(X^s). It has at most
+O(X^s/log X) distinct prime factors
+in [X/2,X]. Taking the union, at most
+O(X^(3s)/log X) primes in [X/2,X]
+can themselves be reduced denominators
+of two-block cycles. Here s≈0.275 and
+3s<1. The same count of eligible
+prime factors applies when q≤X
+is composite and has a prime factor
+in [X/2,X]. This restricts the possible
+invariants using only the two block
+counts. Denominators with smaller
+prime factors still need another bound.
+
 ### The priority rule classifies cycles with uninterrupted runs of threes
 
 After a divisor 1, the starting residues modulo three
