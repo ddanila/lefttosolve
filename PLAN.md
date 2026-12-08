@@ -146,8 +146,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening the next exact reuse lead.
 
-- Offline action: Screen exact reuse leads from the middle pages, prioritizing cases with small proofs that can reuse all their hypotheses. The three page-6 matches and bounded Robin item already have earlier receipts. The Erdős 723 all-pairs branch remains at the coverage gap in CANDIDATES.md.
-- Offline inputs: `.oma/wiki-leads/reuse-page6.json`, `CANDIDATES.md`
+- Offline action: Screen exact reuse leads from the middle pages, prioritizing cases with small proofs that can reuse all their hypotheses. The earlier receipts and the comparisons from pages 3 and 4 are recorded in CANDIDATES.md. Next compare the page-9 recurrence candidates using the exact definitions behind their shared proposition text.
+- Offline inputs: `.oma/wiki-leads/reuse-page9.json`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
