@@ -116,7 +116,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **MO 260700 — formalize the counterexample to one-way admissibility.** Started: 2026-12-08 22:53 UTC. Box ends: 2026-12-09 01:53 UTC. Half-time answer: yes, Lean checks the fully faithful inclusion of graded vector spaces into the triangulated homotopy category. Lean checks the complete counterexample at object universe 1 and morphism universe 0, with only the standard axioms. The stock guard rejects that concrete universe pair for the polymorphic declaration. The finite-dimensional version and existence of a Type 0 model now check. Next transport the triangulated and abelian structures to the small model and lift the object and morphism universes independently. [Lean file](problems/mo-260700/GradedComplexes.lean). Exact statement blob `8ba1a539bf508ba704da9a6d57531875d4ed6506`.
 
 
 
@@ -319,6 +318,8 @@ Already proved in print or in Lean, or not a usable target.
 | A321032, A188350, A370097, A093511, A263511, A264797, A272706, A273313 | Screened; proofs by others already merged |
 
 ## Finished
+
+- **MO 260700.** Disproof [#229858](https://github.com/lefttosolve2/open-math-agents/pull/229858) merged at 23:01:45 UTC. Upstream `b9daf23905` contains exact disproof blob `8e09476a07` and unchanged statement `8ba1a539bf`. The stock length tool counts 10,857 characters there and 15,324 for our independent universe-polymorphic disproof. Our construction uses the finite-dimensional homotopy category, transfers it through a small model and lifts the two universes independently. Lean accepted the exact type guard and reported only standard axioms. The shorter upstream disproof already covers the problem. [Local disproof](problems/mo-260700/Disproof.lean).
 
 The stopped watchers for MO 271362 and MO 474637 were reconciled after GitHub confirmed their recorded merges and pinned upstream main matched the checked proof blobs. The older attempts had different heads. MO 401778 was reconciled as closed after confirming the exact PR head and the shorter upstream proof.
 

@@ -251,12 +251,12 @@ private theorem vector_section {V W : FGModuleCat.{0} ℚ} (f : V ⟶ W) [Epi f]
   obtain ⟨s, hs⟩ := f.hom.hom.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
   exact ⟨FGModuleCat.ofHom s, FGModuleCat.hom_ext hs⟩
 
-private noncomputable def gradedSection {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
+noncomputable def gradedSection {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
     W ⟶ V := fun j =>
   letI := component_epi f j
   (vector_section (f j)).choose
 
-private theorem gradedSection_comp {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
+theorem gradedSection_comp {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
     gradedSection f ≫ f = 𝟙 W := by
   funext j
   let := component_epi f j
@@ -269,10 +269,12 @@ noncomputable def splitExact {S : ShortComplex GradedSpaces} (h : S.ShortExact) 
     (gradedSection_comp S.g) h.mono_f
 
 open Limits Pretriangulated in
-private theorem splitting_distinguished {S : ShortComplex HomotopySpaces} (s : S.Splitting) :
-    Triangle.mk S.f S.g 0 ∈ distinguishedTriangles (C := HomotopySpaces) := by
-  let T := binaryBiproductTriangle S.X₁ S.X₃
-  have e : Triangle.mk S.f S.g 0 ≅ T :=
+theorem splitting_distinguished {T : Type*} [Category T] [HasZeroObject T]
+    [Preadditive T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Additive]
+    [Pretriangulated T] {S : ShortComplex T} (s : S.Splitting) :
+    Triangle.mk S.f S.g 0 ∈ distinguishedTriangles (C := T) := by
+  let Tr := binaryBiproductTriangle S.X₁ S.X₃
+  have e : Triangle.mk S.f S.g 0 ≅ Tr :=
     Triangle.isoMk _ _ (Iso.refl _) s.isoBinaryBiproduct (Iso.refl _)
       (by
         change S.f ≫ biprod.lift s.r S.g = 𝟙 S.X₁ ≫ biprod.inl
@@ -286,7 +288,7 @@ private theorem splitting_distinguished {S : ShortComplex HomotopySpaces} (s : S
         change S.g ≫ 𝟙 S.X₃ = biprod.lift s.r S.g ≫ biprod.snd
         rw [Category.comp_id, biprod.lift_snd])
       (by
-        dsimp [T, binaryBiproductTriangle, Triangle.mk]
+        dsimp [Tr, binaryBiproductTriangle, Triangle.mk]
         simp)
   exact isomorphic_distinguished _ (binaryBiproductTriangle_distinguished _ _) _ e
 
