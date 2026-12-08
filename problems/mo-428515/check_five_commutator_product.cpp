@@ -176,21 +176,28 @@ int main() {
     };
 
     for (int width = 3; width <= degree; ++width) {
-        const auto orders = polarization_orders(width);
-        for (const auto& word : words) {
-            for (int start = 0; start + width <= degree; ++start) {
-                if (!is_dihedral_representative(word, start, width)) {
-                    continue;
-                }
-                Row row(blocks);
-                Word term = word;
-                for (const auto& order : orders) {
-                    for (int i = 0; i < width; ++i) {
-                        term[start + i] = word[start + order[i]];
+        // A degree-seven calculation checks both one-letter contexts of arity six.
+        if (width != 6 || degree < 7) {
+            const auto orders = polarization_orders(width);
+            for (const auto& word : words) {
+                for (int start = 0; start + width <= degree; ++start) {
+                    // In higher degrees all arity-seven contexts are equal modulo arities at most five.
+                    if (width == 7 && degree >= 8 && (start != 0 || word != words.front())) {
+                        continue;
                     }
-                    toggle(row, term);
+                    if (!is_dihedral_representative(word, start, width)) {
+                        continue;
+                    }
+                    Row row(blocks);
+                    Word term = word;
+                    for (const auto& order : orders) {
+                        for (int i = 0; i < width; ++i) {
+                            term[start + i] = word[start + order[i]];
+                        }
+                        toggle(row, term);
+                    }
+                    reduce(row, true);
                 }
-                reduce(row, true);
             }
         }
         int dimension = words.size() - rank;

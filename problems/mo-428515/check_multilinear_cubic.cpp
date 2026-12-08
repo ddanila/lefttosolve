@@ -7,7 +7,11 @@
 #include <numeric>
 #include <vector>
 
+#ifdef CHECK_ARITY_SIX_CONTEXT
+constexpr int degree = 7;
+#else
 constexpr int degree = 8;
+#endif
 using Word = std::array<int, degree>;
 using Row = std::vector<std::uint64_t>;
 std::array<int, degree + 1> factorial{1};
@@ -52,6 +56,10 @@ int main() {
         return false;
     };
 
+#ifdef CHECK_ARITY_SIX_CONTEXT
+    int rank_after_five = 0;
+    bool redundant_six = false;
+#endif
     // A row is a contextual polarization, using one representative per dihedral orbit.
     for (int length = 3; length <= degree; ++length) {
         std::vector<std::vector<int>> orders;
@@ -82,7 +90,18 @@ int main() {
             }
         } while (std::next_permutation(word.begin(), word.end()));
         std::cout << "Through arity " << length << ": dimension " << factorial[degree] - rank << std::endl;
+#ifdef CHECK_ARITY_SIX_CONTEXT
+        if (length == 5) rank_after_five = rank;
+        if (length == 6) {
+            redundant_six = rank == rank_after_five;
+            break;
+        }
+#endif
     }
+#ifdef CHECK_ARITY_SIX_CONTEXT
+    // At arity six the rank must match its value after arity five.
+    return redundant_six ? 0 : 1;
+#else
     Row target(blocks);
     for (int mask = 0; mask < (1 << (degree / 2)); ++mask) {
         Word word;
@@ -94,4 +113,5 @@ int main() {
     bool survives = eliminate(target, false);
     std::cout << "Product survives: " << survives << '\n';
     return factorial[degree] - rank == 492 && survives ? 0 : 1;
+#endif
 }
