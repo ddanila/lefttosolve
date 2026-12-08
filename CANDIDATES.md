@@ -5166,6 +5166,57 @@ cannot improve that quadratic bound for an
 individual pencil using only the core secant
 matching and saturation.
 
+### Few charts can concentrate a dense family into few ratios
+
+Let M be the number of distinct four-point connectors
+on an N-point outside set, with chosen triple roles
+on each connector. Fix an admissible chart. A ratio
+group of size s≥4N supplies Ω(s³) connector triples
+with a noncollinear role and two distinct T(r) points.
+To see this, fix the first connector. At most
+(N−1)/3 connectors share its X point, and the same
+bound holds for Y, since other connectors through
+one configuration point have disjoint remaining
+three points. At most N/4 connectors share its
+T(r), since T(r) is on the infinity line and hence
+outside the configuration. There are therefore
+Ω(s²) ordered pairs with distinct X, distinct Y,
+and distinct T(r). For each pair, a third connector
+that keeps both outer role triples collinear must
+choose X and Y on two prescribed lines. Each line
+contains at most four outside points, giving at
+most sixteen choices for the ordered endpoints and
+therefore at most sixteen third connectors. The
+remaining choices give the claimed Ω(s³) triples.
+
+Each such triple certifies at most three charts in
+total, by the cubic and the two distinct T(r) points.
+Suppose a chart covers at least δM connectors in at
+most R ratio groups, with 8NR≤δM. Discard its groups
+of size below 4N, losing at most δM/2 connectors.
+The retained groups give at least
+
+    Σ_g Ω(s_g³) ≥ c (δM)³/R²
+
+certifying triples by convexity. A triple cannot
+belong to two different groups in the same chart.
+Counting across all such charts and using the upper
+bound 3 binom(M,3) on chart-triple incidences gives
+O(R²/δ³) charts. Moreover, a single T(r) class
+contributes at most N/4 connectors to any ratio
+group, so R purely concurrent groups cover at most
+RN/4 connectors.
+
+For M=Ω(b⁴), N=O(b²), and R subpolynomial in b,
+the size condition holds for fixed δ. Therefore
+a chart concentrating enough lines into few ratios
+would have to contain many groups or connectors
+certified by nonconcurrent triples, and there are
+at most quadratically many candidate charts in R.
+This is a counting restriction on the proposed
+concentration. Existence of even one such chart
+still requires an argument using the core.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with

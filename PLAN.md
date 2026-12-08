@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test whether core witnesses force a repeated ratio in one of the projective charts from the connector determinant. The cubic and concurrence search covers every chart with a ratio group of at least 13 connectors. A matched saturated construction attains the quadratic bound for one direction. Look for an aggregate constraint across directions or for a reduction that uses nonconcurrent groups.
+- Offline action: For Erdős 101, test whether core witnesses force a repeated ratio in one of the projective charts from the connector determinant. The cubic and concurrence search covers every chart with a ratio group of at least 13 connectors. Purely concurrent groups cannot concentrate a dense family into few ratios. The cubic count bounds the number of concentrating charts. Look for a core-witness incidence that forces the nonconcurrent triples certifying such a chart.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
