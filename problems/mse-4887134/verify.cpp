@@ -1,5 +1,6 @@
 // Verify the finite data used to exclude minimum valuations through a supplied cutoff.
 #include <array>
+#include <charconv>
 #include <cstdlib>
 #include <iostream>
 #include <numeric>
@@ -60,12 +61,15 @@ int main(int argc, char **argv) {
         --two;
         --three;
         mpz_gcd(common.get_mpz_t(), two.get_mpz_t(), three.get_mpz_t());
-    } else if (argc == 3 && (std::string_view(argv[1]) == "30" || std::string_view(argv[1]) == "31")) {
-        cutoff = std::string_view(argv[1]) == "30" ? 30 : 31;
+    } else if (argc == 3) {
+        const std::string_view input = argv[1];
+        const auto end = input.data() + input.size();
+        const auto parsed = std::from_chars(input.data(), end, cutoff);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || cutoff < 30 || cutoff > 33) return 2;
         if (mpz_set_str(common.get_mpz_t(), argv[2], 10) != 0 || common <= 0) return 2;
         std::cout << "Checking factor data for the supplied valuation-" << cutoff << " product.\n";
     } else {
-        std::cerr << "Usage: verify [(30|31) SPLIT_PRODUCT]\n";
+        std::cerr << "Usage: verify [CUTOFF SPLIT_PRODUCT], with 30 <= CUTOFF <= 33\n";
         return 2;
     }
 

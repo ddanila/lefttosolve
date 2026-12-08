@@ -270,6 +270,21 @@ theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (aodd : Odd a)
   have three : 3 ∣ 2^j := ⟨a*t, by change s = 3*(a*t); rw [← cancel]; ring⟩
   exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
 
+/-- The multiplier search can use one residue class modulo eight for each h. -/
+theorem semiprime_multiplier_mod_eight {a t h q s : ℕ} (aodd : Odd a)
+    (qdiv : 8 ∣ q) (equality : t + h*q = 3*a*a) (product : 3*a*t = s+h) :
+    a % 8 = (s+h) % 8 := by
+  have multiplied := congrArg (fun x : ℕ => 3*a*x) equality
+  have formula : 9*a^3 = s+h + 3*a*h*q := by nlinarith only [multiplied, product]
+  have zero : q % 8 = 0 := Nat.mod_eq_zero_of_dvd qdiv
+  have mods := congrArg (fun x : ℕ => x % 8) formula
+  have reduced : (9*(a%8)^3) % 8 = (s+h) % 8 := by
+    simpa [Nat.add_mod, Nat.mul_mod, Nat.pow_mod, zero] using mods
+  obtain ⟨j, hj⟩ := aodd
+  have range := Nat.mod_lt a (by decide : 0 < 8)
+  have parity : (a % 8) % 2 = 1 := by omega
+  interval_cases a % 8 <;> norm_num at parity <;> exact reduced
+
 /-- Three factors congruent to 1 modulo 3·2^v force k ≥ 4v+4. -/
 theorem three_factor_exponent {a b c k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hv : 5 ≤ v)
@@ -985,6 +1000,7 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms factor_one_mod_three
 #print axioms semiprime_exponent
 #print axioms semiprime_exponent_stronger
+#print axioms semiprime_multiplier_mod_eight
 #print axioms three_factor_exponent
 #print axioms three_factor_exponent_stronger
 #print axioms four_factor_exponent
