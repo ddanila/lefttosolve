@@ -447,12 +447,43 @@ before them. The initial (1,3,3) or
 (1,2,3,3) preserves V. Trailing twos
 then change V by a positive multiple
 of y−x evaluated after the second 3,
-unless there are none. Interleaved twos
-can give either sign. This local split
-identifies the interval types that must
-balance in an exceptional cycle. It
-does not exclude such a balance along
-the trajectory from (1,4).
+unless there are none.
+
+If the two threes are separated, the
+only possible complete interval is
+(1,3,2,2,3). To see this, a first 3
+after (1,2) cannot be followed by 2.
+Immediately after that initial 2 the
+first entry is odd, while a subsequent
+3 can produce an odd-odd pair only
+from an even-odd pair. Thus the first
+3 must follow 1 immediately. Modulo three
+its input comes from equal nonzero
+residues at the initial 1, so its
+output has a nonzero first entry. If
+twos follow and a second 3 occurs
+before the next 1, the output's
+second entry must be zero modulo three.
+Indeed equal nonzero residues remain
+equal under 2, and opposite residues
+would require 3 immediately. From
+(nonzero,0), exactly two twos lead
+to the next possible 3. Immediately
+before it the first entry is odd
+because the preceding divisor was 2.
+Immediately after it the sum is odd,
+so no trailing 2 is possible. The
+interval has weight row (13/6,37/12)
+and strictly increases V. Direct
+iteration through all coprime starting
+pairs in the box through 500 agreed
+with this interleaved classification.
+
+This local split identifies which
+intervals must balance in an exceptional
+cycle. It leaves open whether that
+balance occurs along the trajectory
+from (1,4).
 
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
