@@ -1218,3 +1218,48 @@ $t-2$ at that prime. It follows that the rational matrix has
 rank at least $t-2$, contradicting the three affine coordinate
 vectors in its kernel. This supplies a direct obstruction
 without constructing the integer forest polynomial.
+
+### Recovering interior roles by a discrete Dirichlet system
+
+Order each triple so the role point $W$ lies between $X$ and
+$Y$, and suppose the common ratio satisfies $0<r<1$. Choose
+just one connector equation for each label that appears as a
+middle point. Direct two edges from such a label to the two
+outer labels in its chosen equation. The labels that never
+appear as middle points have no outgoing edges; let $B$ be
+their set.
+
+Every vertex can reach $B$ in a realization with distinct
+labels. Otherwise the directed graph contains a sink strongly
+connected component disjoint from $B$. Each of its coordinate
+functions is harmonic there with positive weights $1-r,r$.
+The maximum is attained on the component, and both successors
+of a maximizer must also attain it. Strong connectivity makes
+each coordinate constant on the component, contradicting
+distinctness of the labeled points. A component disjoint from
+$B$ has at least two vertices because its outgoing edges go
+to distinct labels other than their source.
+
+This reachability depends only on the chosen triples. Thus
+for every $z\in(0,1)$, regardless of whether all the original
+incidences are realizable at $z$, the chosen system with ratio
+$z$ has a unique solution for any coordinates assigned to $B$.
+For the homogeneous system with zero boundary data, a
+positive maximum or negative minimum would propagate along
+a path to $B$, a contradiction. Consequently the square
+matrix on the interior labels is invertible. Its entries
+are affine functions of $z$, so all interior coordinates are
+rational functions of $z$ and the boundary coordinates, with
+no pole in $(0,1)$. Their coefficients on the boundary data
+are nonnegative and sum to one by the same maximum principle
+and the constant solution.
+
+The unused connector rows give a smaller linear system on
+the boundary labels, with rational function coefficients in
+one variable. It has exactly the same kernel as the original
+ratio system after reconstructing the interior variables.
+For a fixed triple pattern this gives an alternative to
+forest minors that does not require connected role-pair
+graphs. It is most useful when comparatively few labels
+never occur as a middle point. Density alone has not yet
+given a bound on the size of that boundary.
