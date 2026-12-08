@@ -423,6 +423,104 @@ theorem four_factor_exponent {k v : ℕ} (size : (1 + 3*2^v)^4 ≤ 3*2^k + 1) :
   nlinarith only [size, pow_bound, positive, fourth_positive, Nat.zero_le (((2 : ℕ)^v)^2),
     Nat.zero_le (((2 : ℕ)^v)^3)]
 
+private theorem factor_list_residue (q : ℕ) (l : List ℕ) :
+    (l.map (fun a => 1 + 3*q*a)).prod ≡ 1 + 3*q*l.sum [MOD 3*q*q] := by
+  induction l with
+  | nil => simp [Nat.ModEq]
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons, List.sum_cons]
+    refine (Nat.ModEq.refl (1 + 3*q*a)).mul ih |>.trans ?_
+    have expand : (1 + 3*q*a)*(1 + 3*q*l.sum) =
+        (3*q*q)*(3*a*l.sum) + (1 + 3*q*(a+l.sum)) := by ring
+    rw [expand]
+    simp [Nat.ModEq]
+
+private theorem factor_list_size (m : ℕ) (l : List ℕ) (hne : l ≠ []) :
+    1 + m^l.length*l.prod ≤ (l.map (fun a => 1 + m*a)).prod := by
+  induction l with
+  | nil => contradiction
+  | cons a l ih =>
+    cases l with
+    | nil => simp
+    | cons b tail =>
+      have lower := ih (by simp)
+      simp only [List.map_cons, List.prod_cons, List.length_cons] at lower ⊢
+      rw [pow_succ]
+      have mult := Nat.mul_le_mul_left (1+m*a) lower
+      nlinarith only [mult, Nat.zero_le (m*a),
+        Nat.zero_le (m^(tail.length+1)*(b*tail.prod))]
+
+private theorem factor_list_sum (l : List ℕ) (positive : ∀ a ∈ l, 0 < a) :
+    0 < l.prod ∧ l.sum + 1 ≤ l.prod + l.length := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    obtain ⟨prodpos, sumle⟩ := ih (fun b hb => positive b (by simp [hb]))
+    have ha := positive a (by simp)
+    simp only [List.prod_cons, List.sum_cons, List.length_cons]
+    refine ⟨Nat.mul_pos ha prodpos, ?_⟩
+    obtain ⟨i, hi⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ha)
+    obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt prodpos)
+    rw [hi, hj]
+    rw [hj] at sumle
+    nlinarith only [sumle, Nat.zero_le (i*j)]
+
+/-- The factor congruence bounds the product of multipliers in terms of their count. -/
+theorem factor_count_bound {l : List ℕ} {k v : ℕ} (hne : l ≠ []) (hk : 2*v ≤ k)
+    (positive : ∀ a ∈ l, 0 < a)
+    (identity : (l.map (fun a => 1 + 3*2^v*a)).prod = 3*2^k + 1) :
+    (3*2^v)^l.length * (2^v + 1 - l.length) ≤ 3*2^k := by
+  let q := 2^v
+  have hq : 0 < 3*q := by dsimp [q]; positivity
+  have kmod : 3*2^k + 1 ≡ 1 [MOD 3*q*q] := by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
+    have expand : 3*2^(2*v+j) + 1 = (3*q*q)*2^j + 1 := by
+      rw [show 2*v+j = v+v+j by omega, pow_add, pow_add]
+      dsimp [q]
+      ring
+    rw [expand]
+    simp [Nat.ModEq]
+  have congr := (factor_list_residue q l).symm.trans (identity ▸ kmod)
+  have dvd := congr.symm.dvd'
+  simp only [Nat.add_sub_cancel_left] at dvd
+  have sumdvd : q ∣ l.sum := Nat.dvd_of_mul_dvd_mul_left hq (by simpa [Nat.mul_assoc] using dvd)
+  have sumpos : 0 < l.sum := by
+    cases l with
+    | nil => contradiction
+    | cons a tail =>
+      have := positive a (by simp)
+      simp only [List.sum_cons]
+      omega
+  have sum_lower := Nat.le_of_dvd sumpos sumdvd
+  have sum_upper := (factor_list_sum l positive).2
+  have prod_lower : q + 1 - l.length ≤ l.prod := by omega
+  have size := factor_list_size (3*q) l hne
+  change _ ≤ (l.map (fun a => 1 + 3*2^v*a)).prod at size
+  rw [identity] at size
+  have := Nat.mul_le_mul_left ((3*q)^l.length) prod_lower
+  change (3*q)^l.length * (q+1-l.length) ≤ 3*2^k
+  omega
+
+/-- The sum constraint strengthens the size bound for exactly four factors. -/
+theorem four_factor_exponent_stronger {l : List ℕ} {k v : ℕ} (count : l.length = 4)
+    (hk : 2*v ≤ k) (hv : 5 ≤ v) (positive : ∀ a ∈ l, 0 < a)
+    (identity : (l.map (fun a => 1 + 3*2^v*a)).prod = 3*2^k + 1) :
+    5*v+5 ≤ k := by
+  have hne : l ≠ [] := by rintro rfl; simp at count
+  have bound := factor_count_bound hne hk positive identity
+  rw [count] at bound
+  let q := 2^v
+  change (3*q)^4 * (q+1-4) ≤ 3*2^k at bound
+  have qlarge : 32 ≤ q := (show 2^5 ≤ 2^v from Nat.pow_le_pow_right (by decide) hv)
+  have strict : 16*q < 27*(q+1-4) := by omega
+  have mult := Nat.mul_lt_mul_of_pos_left strict (show 0 < 3*q^4 by positivity)
+  have large : 2^(5*v+4) < 2^k := by
+    rw [show 5*v+4 = v+v+v+v+v+4 by omega, pow_add, pow_add, pow_add, pow_add, pow_add]
+    change q*q*q*q*q*16 < _
+    nlinarith only [bound, mult]
+  have indices := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp large
+  omega
+
 theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
     (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
     orderOf (2 : ZMod p) ∣ k-v := by
@@ -659,6 +757,8 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms three_factor_exponent
 #print axioms three_factor_exponent_stronger
 #print axioms four_factor_exponent
+#print axioms factor_count_bound
+#print axioms four_factor_exponent_stronger
 
 #print axioms common_order
 
