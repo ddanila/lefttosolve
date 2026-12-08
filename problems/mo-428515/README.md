@@ -26974,3 +26974,38 @@ bracket distinct basis vectors. This avoids
 enumerating all leaf orders. For \((3,2,2,1)\) in
 degree eight, the resulting dimension one agrees
 with a separate enumeration of all 1,680 orders.
+
+### Seven disjoint commutator displacements survive in degree fourteen
+
+In the folded \((6,2,2,2,2)\) quotient, the mask
+\(2^{19}=524288\) annihilates all higher-arity rows.
+All eight disjoint word-index shards passed through
+arity fourteen. Each detected the same 3,456 orders
+among the 7,560 admissible targets. The first
+detected order uses the color pairs
+\((3,4),(0,4),(0,3),(0,2),(0,2),(0,1),(0,1)\).
+An independent expansion of the 128 orientations
+in the imported lower quotient confirms that its
+coordinate 19 is one.
+
+Since the folded map is a linear quotient of the
+exact squarefree norm quotient, the product on
+fourteen distinct labels survives there as well.
+Left multiplication gives a finite cubic action
+in which the product of seven group commutator
+displacements is nonzero. Any contribution from a
+higher displacement degree would repeat a label,
+so the degree-fourteen witness is the complete
+product. This rules out a seventh-power-zero
+bound on the commutator-displacement ideal.
+
+After building the folded checker and exporting
+the coordinates as above, all shards can be checked
+with the following loop.
+
+```sh
+for shard in 0 1 2 3 4 5 6 7; do
+  scripts/capped.sh /tmp/check-seven-cubic --arity-five-quotient \
+    --verify-dual 524288 --shard "$shard" 8 < /tmp/cubic-62222-folded.coords || exit 1
+done
+```
