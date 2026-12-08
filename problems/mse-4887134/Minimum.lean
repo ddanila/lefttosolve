@@ -521,6 +521,121 @@ theorem four_factor_exponent_stronger {l : List ℕ} {k v : ℕ} (count : l.leng
   have indices := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp large
   omega
 
+/-- The second congruence bounds the exponent for exactly four factors. -/
+theorem four_factor_second_congruence {a b c d k v : ℕ} (ha : 0 < a) (hab : a ≤ b)
+    (hbc : b ≤ c) (hcd : c ≤ d) (hv : 5 ≤ v)
+    (identity : (1+3*2^v*a)*(1+3*2^v*b)*(1+3*2^v*c)*(1+3*2^v*d) = 3*2^k+1) :
+    11*v+1 ≤ 2*k := by
+  by_contra! hsmall
+  let q := 2^v
+  have hq : 0 < q := by dsimp [q]; positivity
+  have hb : 0 < b := by omega
+  have hc : 0 < c := by omega
+  have hd : 0 < d := by omega
+  have size : (1+3*q)^4 ≤ 3*2^k+1 := by
+    change (1+3*q*a)*(1+3*q*b)*(1+3*q*c)*(1+3*q*d) = _ at identity
+    rw [← identity]
+    have lower (x : ℕ) (hx : 0 < x) : 1+3*q ≤ 1+3*q*x := by
+      have := Nat.le_mul_of_pos_right (3*q) hx
+      omega
+    rw [pow_succ, pow_succ, pow_succ, pow_one]
+    exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (lower a ha) (lower b hb))
+      (lower c hc)) (lower d hd)
+  have first := four_factor_exponent size
+  have prior := four_factor_exponent_stronger (l := [a,b,c,d]) rfl
+    (show 2*v ≤ k by omega) hv
+    (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> assumption)
+    (by simpa [Nat.mul_assoc] using identity)
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 5*v ≤ k by omega)
+  let s := 2^j
+  have hs : 0 < s := by dsimp [s]; positivity
+  have qfactor : 2^(5*v+j) = q*q*q*q*q*s := by
+    rw [show 5*v+j = v+v+v+v+v+j by omega, pow_add, pow_add, pow_add, pow_add, pow_add]
+  rw [qfactor] at identity
+  change (1+3*q*a)*(1+3*q*b)*(1+3*q*c)*(1+3*q*d) = _ at identity
+  let u := a+b+c
+  let e := a*b+a*c+b*c
+  let p := a*b*c
+  have expanded : 3*q * (u+d + 3*q*(e+d*u) + 9*q*q*(p+d*e) + 27*q*q*q*(p*d)) =
+      3*(q*q*q*q*q*s) := by
+    dsimp [u, e, p]
+    nlinarith only [identity]
+  have reduced : u+d + 3*q*(e+d*u) + 9*q*q*(p+d*e) + 27*q*q*q*(p*d) = q*q*q*q*s := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*q by positivity)
+    linear_combination expanded
+  have dq : q ∣ u+d := by
+    let extra := 3*(e+d*u) + 9*q*(p+d*e) + 27*q*q*(p*d)
+    have h : u+d+q*extra = q*q*q*q*s := by
+      dsimp [extra]
+      linear_combination reduced
+    exact (Nat.dvd_add_iff_left (dvd_mul_right q extra)).mpr
+      ⟨q*q*q*s, by rw [h]; ring⟩
+  obtain ⟨t, ht⟩ := dq
+  have htpos : 0 < t := by
+    by_contra! hz
+    simp [show t = 0 by omega, u] at ht
+    omega
+  have eq : t+3*(e+d*u)+9*q*(p+d*e)+27*q*q*(p*d) = q*q*q*s := by
+    apply Nat.eq_of_mul_eq_mul_left hq
+    rw [show u+d = q*t from ht] at reduced
+    linear_combination reduced
+  have qled : q ≤ 4*d := by
+    have := Nat.le_mul_of_pos_right q htpos
+    dsimp [u] at ht
+    omega
+  have c_le_p : c ≤ p := Nat.le_mul_of_pos_left c (Nat.mul_pos ha hb)
+  have csmall : 27*c < 4*s := by
+    have lower : c*q ≤ p*(4*d) :=
+      (Nat.mul_le_mul_right q c_le_p).trans (Nat.mul_le_mul_left p qled)
+    have mult := Nat.mul_le_mul_left (27*q*q) lower
+    have enough : (27*c)*q*q*q < (4*s)*q*q*q := by
+      nlinarith only [mult, eq, htpos, Nat.zero_le (3*(e+d*u)), Nat.zero_le (9*q*(p+d*e))]
+    exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_right enough))
+  have tle : t ≤ s := by
+    have ha' := Nat.le_mul_of_pos_right a (Nat.mul_pos hb (Nat.mul_pos hc hd))
+    have hb' := Nat.le_mul_of_pos_left b (Nat.mul_pos ha (Nat.mul_pos hc hd))
+    have hc' := Nat.le_mul_of_pos_left c (Nat.mul_pos ha (Nat.mul_pos hb hd))
+    have hd' := Nat.le_mul_of_pos_left d (Nat.mul_pos ha (Nat.mul_pos hb hc))
+    have small : q*t ≤ 4*(p*d) := by
+      dsimp [u, p] at *
+      nlinarith only [ht, ha', hb', hc', hd']
+    have mult := Nat.mul_le_mul_right (q*q) small
+    have enough : (q*t)*q*q ≤ (q*s)*q*q := by
+      nlinarith only [mult, eq, htpos, Nat.zero_le (3*(e+d*u)), Nat.zero_le (9*q*(p+d*e)),
+        Nat.zero_le (q*q*(p*d))]
+    exact Nat.le_of_mul_le_mul_left (Nat.le_of_mul_le_mul_right
+      (Nat.le_of_mul_le_mul_right enough hq) hq) hq
+  have ssle : s*s ≤ q := by
+    have le : 2^(j+j) ≤ 2^v := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [pow_add] at le
+    exact le
+  have tlt : t < q := lt_of_le_of_lt tle (Nat.pow_lt_pow_right (by decide) (by omega))
+  let r := 3*(a*a+b*b+c*c+e)
+  have rlt : r < q := by
+    have a_le_c := hab.trans hbc
+    have aa := Nat.mul_le_mul a_le_c a_le_c
+    have bb := Nat.mul_le_mul hbc hbc
+    have ab := Nat.mul_le_mul a_le_c hbc
+    have ac := Nat.mul_le_mul_right c a_le_c
+    have bc := Nat.mul_le_mul_right c hbc
+    have square := Nat.mul_le_mul csmall.le csmall.le
+    dsimp [r, e]
+    nlinarith only [aa, bb, ab, ac, bc, square, ssle, hq]
+  have rewrite_eq : t + 3*u*(q*t) + 9*q*(p+d*e) + 27*q*q*(p*d) = r + q*q*q*s := by
+    have prod_eq := congrArg (fun x => 3*u*x) ht
+    dsimp [r, u, e] at eq prod_eq ⊢
+    nlinarith only [eq, prod_eq]
+  have exact_t : t = r := by
+    have mods := congrArg (fun x : ℕ => x % q) rewrite_eq
+    simpa [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_of_lt tlt, Nat.mod_eq_of_lt rlt] using mods
+  have three : 3 ∣ q*q*q*s := ⟨a*a+b*b+c*c+e + (e+d*u) + 3*q*(p+d*e) + 9*q*q*(p*d), by
+    rw [← eq, exact_t]
+    dsimp [r]
+    ring⟩
+  change 3 ∣ 2^v * 2^v * 2^v * 2^j at three
+  rw [← pow_add, ← pow_add, ← pow_add] at three
+  exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
+
 theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
     (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
     orderOf (2 : ZMod p) ∣ k-v := by
@@ -759,6 +874,7 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms four_factor_exponent
 #print axioms factor_count_bound
 #print axioms four_factor_exponent_stronger
+#print axioms four_factor_second_congruence
 
 #print axioms common_order
 
