@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, bound the residual ratio Jacobian after eliminating the two affine-chart parameters. Seek rank from incidence-preserving motions in the determining sample. The collinear-boundary block construction supplies only a bounded number of independent rows in the dense regime.
+- Offline action: For Erdős 101, bound the residual ratio Jacobian after eliminating the two affine-chart parameters. Use the two-witness pullback to look for independent ratio loads modulo the remaining core incidence rows. Arbitrary projective motions on disjoint blocks contribute at most twice the number of core labels divided by the rich secant degree minus one, so the dense regime requires another source of rank.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
