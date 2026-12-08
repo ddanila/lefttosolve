@@ -30,6 +30,42 @@ theorem occurs_before_of_dvd_lt (h : Recurrence a) {i m : ℕ}
     ∃ j < i + 2, a j = m :=
   occurs_before_of_eligible_lt h hm hlt hshared ((h.adjacent (i + 1)).coprime_dvd_right hdvd)
 
+/-- A smaller value with support contained in the selected term's support
+has already occurred if it contains the connecting prime. -/
+theorem occurs_before_of_support_subset (h : Recurrence a) {i m p : ℕ}
+    (hm : 2 < m) (hlt : m < a (i + 2))
+    (subset : m.primeFactors ⊆ (a (i + 2)).primeFactors)
+    (hp : p.Prime) (hold : p ∣ a i) (hmdiv : p ∣ m) :
+    ∃ j < i + 2, a j = m := by
+  have hm0 : m ≠ 0 := by omega
+  have selected (q : ℕ) (hq : q.Prime) (hd : q ∣ m) : q ∣ a (i + 2) :=
+    (Nat.mem_primeFactors.mp (subset (Nat.mem_primeFactors.mpr ⟨hq, hd, hm0⟩))).2.1
+  obtain ⟨r, hr, unique⟩ := isPrimePow_iff_unique_prime_dvd.mp (h.shared i)
+  have heq : p = r := unique p ⟨hp, Nat.dvd_gcd hold (selected p hp hmdiv)⟩
+  apply occurs_before_of_eligible_lt h hm hlt
+  · apply isPrimePow_iff_unique_prime_dvd.mpr
+    refine ⟨p, ⟨hp, Nat.dvd_gcd hold hmdiv⟩, ?_⟩
+    intro q hq
+    have hd₁ := hq.2.trans (Nat.gcd_dvd_left _ _)
+    have hd₂ := hq.2.trans (Nat.gcd_dvd_right _ _)
+    exact (unique q ⟨hq.1, Nat.dvd_gcd hd₁ (selected q hq.1 hd₂)⟩).trans heq.symm
+  · by_contra hc
+    obtain ⟨q, hq, hd₁, hd₂⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
+    exact hq.not_dvd_one ((h.adjacent (i + 1)).gcd_eq_one ▸
+      Nat.dvd_gcd hd₁ (selected q hq hd₂))
+
+/-- Once an exact support occurs at a larger value, every smaller value
+with the same support has already occurred. -/
+theorem occurs_before_of_support_eq (h : Recurrence a) {i m : ℕ}
+    (hm : 2 < m) (hlt : m < a (i + 2))
+    (support : m.primeFactors = (a (i + 2)).primeFactors) :
+    ∃ j < i + 2, a j = m := by
+  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+  have hs : p ∈ (a (i + 2)).primeFactors := Nat.mem_primeFactors.mpr
+    ⟨hp, hd.trans (Nat.gcd_dvd_right _ _), (h.positive _).ne'⟩
+  exact occurs_before_of_support_subset h hm hlt (by rw [support]) hp
+    (hd.trans (Nat.gcd_dvd_left _ _)) (Nat.mem_primeFactors.mp (support.symm ▸ hs)).2.1
+
 private theorem eventually_large (h : Recurrence a) (m : ℕ) :
     ∃ B, ∀ i ≥ B, m < a i := by
   obtain ⟨B, hB⟩ := ((Set.finite_le_nat m).preimage h.injective.injOn).bddAbove
@@ -37,6 +73,16 @@ private theorem eventually_large (h : Recurrence a) (m : ℕ) :
   by_contra! hle
   have it : i ≤ B := hB hle
   omega
+
+/-- A missing value forces its exact support to disappear from the tail. -/
+theorem eventually_no_support_eq_of_missing (h : Recurrence a) {m : ℕ}
+    (hm : 2 < m) (missing : ∀ j, a j ≠ m) :
+    ∃ B, ∀ j ≥ B, (a j).primeFactors ≠ m.primeFactors := by
+  obtain ⟨B, large⟩ := eventually_large h m
+  refine ⟨B + 2, fun j hj support => ?_⟩
+  obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩
+  obtain ⟨k, _, hk⟩ := occurs_before_of_support_eq h hm (large (i + 2) (by omega)) support.symm
+  exact missing k hk
 
 /-- A missing value is ineligible at every sufficiently late step. -/
 theorem eventually_ineligible_of_missing (h : Recurrence a) {m : ℕ}
@@ -598,3 +644,5 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
 #print axioms tail_iff_at_least_three_primes
 
 end A256224Audit
+
+#print axioms A256224Audit.eventually_no_support_eq_of_missing
