@@ -276,6 +276,60 @@ The cycle construction does not show whether
 that orbit ever acquires such a tail or enters
 a cycle of another form.
 
+### The two-block A069197 family has sparse boundary states
+
+At a block boundary write V=2x+3y and r=(x−y)/V.
+Positive pairs have −1/3<r<1/2. The normalized
+updates send this interval into
+(1/27,1/12) for A and (−1/18,1/27) for B.
+The ranges are disjoint, and each map is injective.
+Consequently a given positive pair has at most one
+macro predecessor using either block, even before
+testing divisibility. Exact rational checks on all
+candidate ratios with invariant weights below 500
+confirmed the disjoint ranges.
+
+For a fixed V the positive integer pairs with
+that value are finite. A trajectory that can
+continue forever using just A and B therefore
+starts on a macro cycle at its first boundary:
+an earlier macro transient entering a cycle would
+give two distinct macro predecessors of its first
+cycle state.
+
+There is also a bound on how many boundary states
+can have a long macro history at fixed V. Set
+s>0 by 18^(−s)+9^(−s)=1. Compose the two
+interval maps, stopping a branch of the composition
+tree when its contraction factor first falls to
+1/V or below. Each terminal factor lies between
+1/(18V) and 1/V. The sum of their s-th powers
+is one, since replacing a node by its two children
+preserves that sum. Thus there are O(V^s) terminal
+intervals. Each has length below 1/V and can
+contain at most one grid ratio (x−y)/V.
+Every boundary with at least ceil(log₉ V) prior
+complete macro blocks belongs to one of these
+intervals, by following its history backwards
+from the most recent block.
+
+It follows that a finite macro run either exits
+within O(V^s) blocks or is periodic from its
+first boundary. Every longer run would revisit
+one of the O(V^s) history states. Summing over
+V≤5N also bounds positions on macro cycles of
+height at most N by O(N^(1+s)), including their
+at most four positions per block. This estimate
+is only for the two-block family.
+
+Exact replay of the enumeration through period 32
+found 117 cycles in this family. The only other
+cycles there are the fixed point (1,1) and the
+period-23 cycle containing (715,504). The latter
+shows that excluding indefinite A/B runs on the
+given orbit would still leave other possible
+cycle words.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
