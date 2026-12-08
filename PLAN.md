@@ -226,6 +226,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A336431](problems/a336431/GapFactorization.lean) | Lean checks the ramified-prime rule and that a prime other than five divides the differences at at most two indices in any interval shorter than the prime. | The rough-input proof still needs a pointwise contradiction to simultaneous large-prime cofactors across the disjoint smooth-base runs. Resume with a bound that exploits a relation between those runs. |
 | [A362729 R1.H2](problems/a362729/Moments.lean) | Lean checks the degree bound on paired root power sums and reduces the convolution congruence to a single coefficient conditional on the sharp convolution degree bound. | Started: 2026-12-08 21:22 UTC. Box ends: 2026-12-08 22:22 UTC. Half-time answer: no. Resume with an identity forcing the surviving coefficient of degree p+1 to vanish. |
 | [MO 428515](problems/mo-428515/README.md) | The folded degree-sixteen lower quotient has 1,824 surviving eight-factor orders. Mask 1 passed through arity 13 in shard 0 and through arity 12 in shards 1–4 before the runs were stopped. No full witness was verified. | Started: 2026-12-08 02:40 UTC. Box ends: 2026-12-08 14:40 UTC. Half-time answer: no. The finite characteristic-two cubic quotient does not yet yield a uniform bound on the residual congruence action in the original problem. Resume with a transfer argument controlling that action. |
 | [MSE 4887134](problems/mse-4887134/Minimum.lean) | The checked valuation sieve gives minimum valuation 33, the finite semiprime screen gives k ≥ 132, and Lean checks simultaneous base-2 and base-3 constraints on every prime-power factor. Valuation-33 pairs (2,0) and (2,2) returned 1. | Started: 2026-12-08 00:58 UTC. Box ends: 2026-12-08 03:58 UTC. Half-time answer: no. Parked at 02:28 UTC. The unbounded high-valuation candidate factor problem has no checker-sized argument. Stopped the two remaining in-flight pair computations (3,0) and (3,2) without a verdict. Resume with a uniform restriction on compatible minimum-valuation factors that covers unbounded valuations. |
@@ -456,5 +457,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, test pointwise coverage of genuinely rough discriminants. Smooth square divisors now work up to order n^(1/4), while the remaining prime cofactor runs have no forced small divisors.
-- Offline inputs: `CANDIDATES.md`
+- Offline action: For A256224, look for a constraint on eventual eligibility of a missing three-prime value using the checked one- and two-prime predecessor results.
+- Offline inputs: `problems/a256224/PrimeSupport.lean`, `CANDIDATES.md`

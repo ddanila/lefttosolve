@@ -61,6 +61,39 @@ theorem twice_difference (k l : ℤ) :
   rw [mul_sub, twice_offset, twice_offset]
   ring
 
+/-- A prime other than five cannot divide three differences on an interval
+shorter than the prime. -/
+theorem not_three_prime_divisible_differences {p : ℕ} [Fact p.Prime] {n a b c : ℤ}
+    (h5 : (5 : ZMod p) ≠ 0) (hab : a < b) (hbc : b < c) (hwidth : c - a < (p : ℤ))
+    (ha : (p : ℤ) ∣ n - offset a) (hb : (p : ℤ) ∣ n - offset b)
+    (hc : (p : ℤ) ∣ n - offset c) : False := by
+  have reflect {x y : ℤ} (hxy : x < y) (hyx : y - x < (p : ℤ))
+      (hx : (p : ℤ) ∣ n - offset x) (hy : (p : ℤ) ∣ n - offset y) :
+      5 * ((x : ZMod p) + (y : ZMod p)) - 3 = 0 := by
+    have hd := dvd_sub hx hy
+    have hdiff : (n - offset x) - (n - offset y) = offset y - offset x := by ring
+    rw [hdiff] at hd
+    have hm : (p : ℤ) ∣ (y - x) * (5 * (y + x) - 3) := by
+      rw [← twice_difference]
+      exact dvd_mul_of_dvd_right hd _
+    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hm
+    push_cast at hz
+    rcases mul_eq_zero.mp hz with h | h
+    · have hdiv : (p : ℤ) ∣ y - x :=
+        (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (by simpa only [Int.cast_sub] using h)
+      have hzero := Int.eq_zero_of_abs_lt_dvd hdiv (by rwa [abs_of_pos (sub_pos.mpr hxy)])
+      omega
+    · simpa only [add_comm] using h
+  have h₁ := reflect hab (by omega) ha hb
+  have h₂ := reflect (hab.trans hbc) hwidth ha hc
+  have hz : (5 : ZMod p) * ((c : ZMod p) - (b : ZMod p)) = 0 := by
+    linear_combination h₂ - h₁
+  have hdiv : (p : ℤ) ∣ c - b :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+      (by simpa only [Int.cast_sub] using (mul_eq_zero.mp hz).resolve_left h5)
+  have hzero := Int.eq_zero_of_abs_lt_dvd hdiv (by rw [abs_of_pos (sub_pos.mpr hbc)]; omega)
+  omega
+
 theorem offset_even_shift (k m : ℤ) :
     offset (k + 2 * m) - offset k ≡ m [ZMOD 2 * m] := by
   apply Int.modEq_iff_dvd.mpr
