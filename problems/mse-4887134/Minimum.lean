@@ -270,6 +270,72 @@ theorem semiprime_exponent_stronger {a b k v : ℕ} (ha : 0 < a) (aodd : Odd a)
   have three : 3 ∣ 2^j := ⟨a*t, by change s = 3*(a*t); rw [← cancel]; ring⟩
   exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow three)
 
+/-- Three factors congruent to 1 modulo 3·2^v force k ≥ 4v+4. -/
+theorem three_factor_exponent {a b c k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hv : 5 ≤ v)
+    (identity : (1 + 3*2^v*a)*(1 + 3*2^v*b)*(1 + 3*2^v*c) = 3*2^k + 1) :
+    4*v+4 ≤ k := by
+  let q := 2^v
+  have hql : 32 ≤ q := (show 2^5 ≤ 2^v from Nat.pow_le_pow_right (by decide) hv)
+  have hq : 0 < q := by omega
+  have hab : 0 < a*b := Nat.mul_pos ha hb
+  have hp : 0 < a*b*c := Nat.mul_pos hab hc
+  change (1+3*q*a)*(1+3*q*b)*(1+3*q*c) = _ at identity
+  let cross := a*b+a*c+b*c
+  have expanded : 3*q * (a+b+c + 3*q*cross + 9*q*q*(a*b*c)) = 3*2^k := by
+    dsimp [cross]
+    nlinarith only [identity]
+  have kweak : 2*v ≤ k := by
+    by_contra! lower
+    have le : 2^k ≤ q*q := by
+      change 2^k ≤ 2^v * 2^v
+      rw [← pow_add]
+      exact Nat.pow_le_pow_right (by decide) (by omega)
+    have big := Nat.le_mul_of_pos_right (9*q*q) hp
+    have strict : q < a+b+c + 3*q*cross + 9*q*q*(a*b*c) := by
+      nlinarith only [big, hql, Nat.zero_le (a+b+c), Nat.zero_le (3*q*cross)]
+    have mult := Nat.mul_lt_mul_of_pos_left strict (show 0 < 3*q by positivity)
+    nlinarith only [expanded, mult, le]
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show v ≤ k by omega)
+  have reduced : a+b+c + 3*q*cross + 9*q*q*(a*b*c) = 2^j := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*q by positivity)
+    rw [pow_add] at expanded
+    change 3*q * _ = 3*(q*2^j) at expanded
+    linear_combination expanded
+  have dj : q ∣ 2^j := pow_dvd_pow 2 (by omega)
+  have dq : q ∣ a+b+c := by
+    have extra : q ∣ 3*q*cross + 9*q*q*(a*b*c) := ⟨3*cross + 9*q*(a*b*c), by ring⟩
+    apply (Nat.dvd_add_iff_left extra).mpr
+    rwa [← add_assoc, reduced]
+  have sum_lower := Nat.le_of_dvd (show 0 < a+b+c by omega) dq
+  have pair_bound {x y : ℕ} (hx : 0 < x) (hy : 0 < y) : x+y ≤ x*y+1 := by
+    obtain ⟨u, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hx)
+    obtain ⟨w, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hy)
+    nlinarith only [Nat.zero_le (u*w)]
+  have product_lower : q ≤ a*b*c+2 := by
+    have first := pair_bound ha hb
+    have second := pair_bound hab hc
+    omega
+  have strict : 8*q < 9*(a*b*c) := by omega
+  have mult := Nat.mul_lt_mul_of_pos_left strict (show 0 < q*q by positivity)
+  have large : 2^(3*v+3) < 2^j := by
+    rw [show 3*v+3 = v+v+v+3 by omega, pow_add, pow_add, pow_add]
+    change q*q*q*8 < _
+    nlinarith only [mult, reduced, Nat.zero_le (a+b+c), Nat.zero_le (3*q*cross)]
+  have indices := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp large
+  omega
+
+/-- The factor-size bound alone suffices when there are at least four factors. -/
+theorem four_factor_exponent {k v : ℕ} (size : (1 + 3*2^v)^4 ≤ 3*2^k + 1) :
+    4*v+5 ≤ k := by
+  by_contra! h
+  have pow_bound : 2^k ≤ 2^(4*v+4) := Nat.pow_le_pow_right (by decide) (by omega)
+  rw [show 4*v+4 = v+v+v+v+4 by omega, pow_add, pow_add, pow_add, pow_add] at pow_bound
+  have positive : 0 < (2 : ℕ)^v := by positivity
+  have fourth_positive : 0 < ((2 : ℕ)^v)^4 := by positivity
+  nlinarith only [size, pow_bound, positive, fourth_positive, Nat.zero_le (((2 : ℕ)^v)^2),
+    Nat.zero_le (((2 : ℕ)^v)^3)]
+
 theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
     (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
     orderOf (2 : ZMod p) ∣ k-v := by
@@ -503,6 +569,8 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms factor_one_mod_three
 #print axioms semiprime_exponent
 #print axioms semiprime_exponent_stronger
+#print axioms three_factor_exponent
+#print axioms four_factor_exponent
 
 #print axioms common_order
 
