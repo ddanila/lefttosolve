@@ -130,3 +130,37 @@ excludes every odd square root with exactly three prime
 divisors, for all exponents. The unrestricted R2.H3
 obligation still includes square roots with four or more
 distinct prime divisors.
+
+## Exactly four primes, without a factor of three
+
+Write the ordered primes as $p<q<r<t$. The product of the
+four geometric limits is less than $3/2$ if $p\ge7$, since
+the largest possible product in that case occurs at
+$7,11,13,17$. It is also less than $3/2$ if $p=5$ and
+$q\ge17$, by using $5,17,19,23$. Thus $p=5$ and
+$q\in\{7,11,13\}$. Since $t>r$, the same limit test gives
+$$
+\frac54\frac q{q-1}\left(\frac r{r-1}\right)^2>\frac32.
+$$
+This bounds $r$ for each $q$.
+
+If the lower bound for $2G(5,1)G(q,1)G(r,1)$ exceeds
+$3+3/(5qr)^2$, adding the fourth prime only increases
+the normalized difference. For $q=7$ and $r=29,31$,
+the analogous strict lower bound with exponent two at
+$5$ was established above, so only exponent one at $5$
+needs to be kept for these pairs. The remaining triples
+have a rational upper bound $B<3/2$ for the product of
+the first three normalized geometric sums. For equality,
+$Bt/(t-1)>3/2$, which bounds $t$ by
+$(3/2)/(3/2-B)$.
+
+The [exact interval checker](check-four-primes.py) implements
+these bounds. For each of 558 remaining prime supports it
+partitions the four positive exponents into boxes. A box is
+excluded by evaluating the monotone normalized difference at
+its lower endpoint or its upper endpoint, using the exact
+geometric limit for any unbounded coordinate. It verifies
+1,449 excluded boxes without a finite exponent cutoff on any
+accepted box. This excludes the four-prime case without $3$
+by exact rational computation. It is not yet a Lean proof.
