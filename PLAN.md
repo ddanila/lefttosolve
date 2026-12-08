@@ -116,6 +116,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+- **A117339 source screen.** The landed reduction blob `69e4a53322254f678805d1aa4a03c30c8e112e01` leaves 40 multipliers in two hypotheses. Exact trial division found the requested return for all 645,280 eligible triples with `129 ≤ u+v ≤ 1000`, within 19 steps. Both exact receipt reads were clear and the title/body matches did not establish an exact proof filing. A December 4 registry entry points to a claimed proof of the root by Fengshi Zhan at pinned commit `bf55f6fe2a4aefb2d22c2c5e47a0df30bd5bc94f`. The current root proof lookup returned HTTP 429. Next check at 2026-12-08 23:25 UTC to establish whether the root already landed and inspect the cited proof for a reusable descent. [Registry entry](https://delphi.science/r/palomar/PALOMAR-2026-12-04-000023).
+
 
 
 
