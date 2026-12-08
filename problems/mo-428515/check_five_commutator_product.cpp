@@ -8,6 +8,10 @@
 #include <string_view>
 #include <vector>
 
+#ifdef __BMI2__
+#include <immintrin.h>
+#endif
+
 namespace {
 constexpr int colors = 4;
 #ifndef CUBIC_COLOR_MULTIPLICITIES
@@ -45,48 +49,53 @@ bool is_dihedral_representative(const Word& labels, int start, int width) {
     return true;
 }
 
-std::vector<Word> polarization_orders(int width) {
-    // Encode the concatenated increasing subsequences in four bits per index.
-    constexpr int index_bits = 4;
-    static_assert(degree * index_bits <= 64);
-    std::vector<std::uint64_t> assignments;
-    int assignment_count = 1;
-    for (int i = 0; i < width; ++i) {
-        assignment_count *= 3;
+std::uint64_t extract_bits(std::uint64_t packed, std::uint64_t mask) {
+#ifdef __BMI2__
+    return _pext_u64(packed, mask);
+#else
+    std::uint64_t result = 0;
+    for (std::uint64_t output = 1; mask; output <<= 1) {
+        auto bit = mask & (~mask + 1);
+        if (packed & bit) result |= output;
+        mask ^= bit;
     }
+    return result;
+#endif
+}
+
+struct Shuffle {
+    std::array<std::uint64_t, 3> masks;
+    int second_shift;
+    int third_shift;
+
+    std::uint64_t apply(std::uint64_t packed) const {
+        return (extract_bits(packed, masks[0]) << second_shift) |
+               (extract_bits(packed, masks[1]) << third_shift) |
+                extract_bits(packed, masks[2]);
+    }
+};
+
+std::vector<Shuffle> polarization_shuffles(int width) {
+    std::vector<Shuffle> shuffles;
+    int assignment_count = 1;
+    for (int i = 0; i < width; ++i) assignment_count *= 3;
     for (int code = 0; code < assignment_count; ++code) {
-        std::array<std::uint64_t, 3> subsequences{};
+        std::array<std::uint64_t, 3> masks{};
         std::array<int, 3> sizes{};
         int remaining = code;
         for (int i = 0; i < width; ++i) {
             int group = remaining % 3;
             remaining /= 3;
-            subsequences[group] = (subsequences[group] << index_bits) | i;
+            masks[group] |= 3ull << (2 * i);
             ++sizes[group];
         }
         if (*std::min_element(sizes.begin(), sizes.end()) != 0) {
-            std::uint64_t order = (subsequences[0] << (index_bits * sizes[1])) | subsequences[1];
-            assignments.push_back((order << (index_bits * sizes[2])) | subsequences[2]);
+            shuffles.push_back({masks, 2 * (sizes[1] + sizes[2]), 2 * sizes[2]});
         }
     }
-
-    std::sort(assignments.begin(), assignments.end());
-    std::vector<Word> orders;
-    for (auto first = assignments.begin(); first != assignments.end();) {
-        auto after = std::upper_bound(first, assignments.end(), *first);
-        if ((after - first) % 2 != 0) {
-            Word order{};
-            auto packed = *first;
-            for (int i = width - 1; i >= 0; --i) {
-                order[i] = packed & ((1u << index_bits) - 1);
-                packed >>= index_bits;
-            }
-            orders.push_back(order);
-        }
-        first = after;
-    }
-    return orders;
+    return shuffles;
 }
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -140,8 +149,8 @@ int main(int argc, char** argv) {
     };
     constexpr int projection_blocks = 8;
     std::vector<std::array<std::uint64_t, projection_blocks>> projection;
-    auto toggle = [&](Row& row, const Word& term) {
-        int column = columns[encode(term)];
+    auto toggle = [&](Row& row, int encoded_word) {
+        int column = columns[encoded_word];
         if (projection.empty()) {
             row[column / 64] ^= 1ull << (column % 64);
         } else {
@@ -214,7 +223,8 @@ int main(int argc, char** argv) {
     for (int width = first_width; width <= degree; ++width) {
         // A degree-seven calculation checks both one-letter contexts of arity six.
         if (width != 6 || degree < 7) {
-            const auto orders = polarization_orders(width);
+            const auto shuffles = polarization_shuffles(width);
+            const auto local_mask = (1ull << (2 * width)) - 1;
             for (const auto& word : words) {
                 for (int start = 0; start + width <= degree; ++start) {
                     // In higher degrees all arity-seven contexts are equal modulo arities at most five.
@@ -225,12 +235,12 @@ int main(int argc, char** argv) {
                         continue;
                     }
                     Row row(blocks);
-                    Word term = word;
-                    for (const auto& order : orders) {
-                        for (int i = 0; i < width; ++i) {
-                            term[start + i] = word[start + order[i]];
-                        }
-                        toggle(row, term);
+                    const int shift = 2 * (degree - start - width);
+                    const auto packed = static_cast<std::uint64_t>(encode(word));
+                    const auto local = (packed >> shift) & local_mask;
+                    const auto context = packed & ~(local_mask << shift);
+                    for (const auto& shuffle : shuffles) {
+                        toggle(row, context | (shuffle.apply(local) << shift));
                     }
                     reduce(row, true);
                 }
@@ -278,7 +288,7 @@ int main(int argc, char** argv) {
                 term[2 * i] = pairs[i][swap];
                 term[2 * i + 1] = pairs[i][1 - swap];
             }
-            toggle(target, term);
+            toggle(target, encode(term));
         }
         if (reduce(target, false)) {
             if (survivors == 0) {

@@ -26699,3 +26699,19 @@ c++ -O3 -march=native -std=c++20 -DCUBIC_COLOR_MULTIPLICITIES=4,4,2,2 \
 scripts/capped.sh python3 problems/mo-428515/cubic_color_contexts.py 4 4 2 2 --emit > /tmp/cubic-4422.coords
 scripts/capped.sh /tmp/check-six-cubic --arity-five-quotient < /tmp/cubic-4422.coords
 ```
+
+The completed \((5,4,2,1)\) degree-twelve projection
+ends at dimension 42. All 210 admissible six-factor
+orders vanish in this projection. The other
+multiplicities test different linear quotients.
+
+For larger arities the C++ checker packs the four
+colors into two bits per letter. Each ordered
+three-way assignment stores three bit masks. To
+construct a term, extract the three subsequences
+and concatenate their packed representations,
+keeping the left and right contexts in place.
+Repeated terms still cancel by XOR in the same row.
+Both the BMI2 extraction build and the portable
+bit-extraction build reproduce the degree-ten
+dimension and all 300 survivors.
