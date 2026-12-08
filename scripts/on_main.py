@@ -48,12 +48,12 @@ def bounded_read(args, timeout=15):
     return result.stdout if result.returncode == 0 else None
 
 
-def gh_json(path, timeout=15, *, allow_missing=False):
+def gh_json(path, timeout=15, *, allow_missing=False, fields=(), label="ON MAIN"):
     if cooldown := queue_cooldown(include_scan_failure=False):
-        print(f'ON MAIN: {path} deferred ({cooldown})', file=sys.stderr)
+        print(f'{label}: {path} deferred ({cooldown})', file=sys.stderr)
         return None
     try:
-        result = subprocess.run(['gh', 'api', '--include', path], capture_output=True,
+        result = subprocess.run(['gh', 'api', '--include', path, *fields], capture_output=True,
                                 text=True, timeout=timeout)
     except subprocess.TimeoutExpired as error:
         result = None
@@ -72,19 +72,20 @@ def gh_json(path, timeout=15, *, allow_missing=False):
         reason = f'timed out after {timeout}s'
     elif allow_missing and not (wait or limited) and re.match(r'^HTTP/\S+ 404\b', headers):
         return NOT_FOUND
-    elif result.returncode == 0:
+    elif not (wait or limited) and (result.returncode == 0 or
+                                    path == 'graphql' and re.match(r'^HTTP/\S+ 200\b', headers)):
         try:
             return json.loads(body)
         except ValueError:
             reason = 'unreadable JSON'
     else:
         reason = f'gh exit {result.returncode}'
-    fields = [line for line in headers.splitlines() if re.match(
+    diagnostics = [line for line in headers.splitlines() if re.match(
         r'^(?:HTTP/|retry-after:|x-ratelimit-(?:remaining|reset):|x-github-request-id:)',
         line, re.I)]
     if cooldown := queue_cooldown(include_scan_failure=False):
-        fields.append(cooldown)
-    print(f'ON MAIN: {path} ({", ".join([reason, *fields])})', file=sys.stderr)
+        diagnostics.append(cooldown)
+    print(f'{label}: {path} ({", ".join([reason, *diagnostics])})', file=sys.stderr)
     return None
 
 
