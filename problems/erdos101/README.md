@@ -1182,3 +1182,39 @@ one, respectively, is an algebraic integer. These restrictions
 may help screen fixed patterns with connected role graphs. The
 density and witness bounds so far do not imply that one of these
 graphs has at most two components.
+
+### Arithmetic restrictions from several role-pair graphs
+
+If the outside realization is noncollinear and all three
+role-pair graphs have at most two components, both $r$ and
+$1-r$ must be algebraic units. Indeed the three forest tests
+give integrality of $r$, $1/r$ and $1/(1-r)$. Since $1-r$
+is also integral, both elements are units in the ring of
+algebraic integers. In particular there is no rational
+admissible ratio for this pattern: rational algebraic units
+are $1$ and $-1$, and neither of those and its complement
+can both be units.
+
+For two good graphs the rational possibilities can be listed
+exactly as necessary conditions. If the good pair includes
+$XY$, the ratio is an integer. Requiring $1/r$ to be integral
+then forces $r=-1$, and requiring $1/(1-r)$ instead forces
+$r=2$. If the good graphs are $WX$ and $WY$, write the ratio
+in reduced form $a/b$ with $b>0$. Integrality of both reciprocals
+forces $|a|=|b-a|=1$, and therefore $r=1/2$. In each case the
+three labels form an arithmetic progression in some order.
+For the convention $0<r<1$, a good $XY$ graph alone rules out
+rational ratios. These tests are necessary conditions only;
+any listed ratio still has to satisfy the full connector and
+witness incidences.
+
+The same restrictions can be checked prime by prime. For a
+rational ratio $a/b$, multiply the connector matrix by $b$.
+At a prime dividing $a$, $b-a$, or $b$, its reduction is a
+nonzero scalar times the $WX$, $WY$, or $XY$ graph incidence
+matrix, respectively. If that graph has at most two
+components, a forest gives a unit minor of size at least
+$t-2$ at that prime. It follows that the rational matrix has
+rank at least $t-2$, contradicting the three affine coordinate
+vectors in its kernel. This supplies a direct obstruction
+without constructing the integer forest polynomial.
