@@ -3695,6 +3695,69 @@ t² exp(−O(√(log t))). The argument gives a quantitative
 lower bound on the possible saving, while still allowing
 an o(t²) upper bound.
 
+### A shared paraboloid lift needs only one step constraint
+
+Let U={0,…,q−1}^n. Use all (u,v)∈U×U at each
+position t∈{0,1,2,3}, with outside point
+
+    (u,v, ||u||²+||v||²−Ct², t, 0).
+
+Within a position this is the graph of a strictly
+convex quadratic, so no line there contains three
+points. Across positions a line has at most one
+point per position. For a coordinatewise progression
+(u,v)=(a,b)+t(r,s), its lifted points are collinear
+if ||r||²+||s||²=C, because this cancels the sole
+quadratic term in the lifted coordinate. Choose C
+to maximize the count of such progressions. There
+are M^(2n) in total over all C and at most
+2n(q−1)²+1 possible values of C. Hence one C gives
+at least M^(2n)/(2n(q−1)²+1) connectors. As before,
+the position coordinate makes this count injective.
+
+For the segment-witness case use flags (t,w),(t,−w)
+as before, and core data coordinates (2u,0) and
+(0,2v). Give their lifted coordinates respectively
+2||u||²−Ct² and 2||v||²−Ct². Their midpoint is the
+desired outside point. Each core group is itself a
+strictly convex paraboloid in its active data,
+and the flag argument excludes all unwanted secants
+and mixed lines. For the exterior variant instead
+use flags (t,w),(t,2w), data (u/2,0),(0,−v), and
+lifted coordinates (||u||²−Ct²)/2 and −||v||².
+Twice the first core point minus the second gives
+the outside point, so both witnesses extrapolate.
+Both flags in every pair have positive first
+off-spine coordinate, and the same independence of
+different w directions applies. In a generic rational
+projection chosen close to x=t and y equal to that
+off-spine coordinate minus 1/2, the entire core is
+above y=0 and the outside points are below. The
+connector lines stay below the core on its bounded
+x-range by an arbitrarily small perturbation.
+The exterior saturation completion can add all new
+core points above those finitely many connector
+lines by choosing them in a common open set.
+For the interior variant use the four padding disks
+to preserve balance as above.
+
+In the balanced interior case the core size after
+padding and completion is b=160q^n. Use q=3^n and
+M=ceil(q²/3), as given by the digit progression count.
+The lower bound simplifies to
+
+    b⁴ exp(−(4√(log 3)+o(1))√(log b)).
+
+Indeed the factor 3^(2n) bounds the loss in M^(2n)
+relative to q^(4n), and the number of possible step
+norms contributes at most O(nq²). The exterior
+version has the same asymptotic lower bound with
+a different constant multiplier in b=Θ(q^n).
+Direct step enumeration for small q and n checked
+the grouping count. Both hull cases still leave
+open whether a nonvanishing fraction of b⁴ can
+be attained.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
