@@ -2524,6 +2524,11 @@ The first moments also matched direct integer sums over offsets.
 
 The checker's `--moments` mode reproduces the table by
 integer addition over practical summands and admissible shifts.
+An independent smallest-prime-factor sieve matched the practical-number
+bitmap through ten million, with 829,157 practical numbers. An exact
+length-`2^25` transform modulo `469762049` then reproduced the ten-million
+moments. Its coefficients are bounded by 4,001 possible offsets, so
+the modular coefficients recover the integer counts without ambiguity.
 
 ```sh
 c++ -O3 -std=c++20 problems/a336431/check_representations.cpp -o check-representations
