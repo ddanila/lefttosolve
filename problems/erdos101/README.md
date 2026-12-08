@@ -582,3 +582,36 @@ This yields one additional rank per block on the incidence
 locus itself. The unresolved combinatorial step is to find
 enough blocks with the boundary property, or to replace it
 with a weaker condition in saturated configurations.
+
+### The collinear-boundary criterion has a packing obstruction
+
+In the pruned configuration, assume each retained core point
+lies on at least (d) distinct companion secants, each
+containing a second core point and a rich outside point.
+Assume each rich outside point lies on at least (d) distinct
+secants with two core endpoints. The collinear-boundary
+motions above then give only (O(b/d)) disjoint moving
+blocks, where (b) is the number of core labels.
+
+Indeed, an actually moving point lies outside the fixed
+boundary line (B) and differs from the possible fixed center
+(C). Any line through this moving point contains at most one
+point of (B). The only such line that can contain two distinct
+fixed points on (B\cup\{C\}) is the line through (C).
+To apply this observation, discard labels fixed by the motion
+from the moving block. A nonidentity map (I+epsilon ceta)
+has no other projectively fixed points, so these labels are
+all on (B\cup\{C\}). The boundary property persists.
+
+If a rich outside point moves, at least (d-1) of its
+witness secants must each contain a moving core endpoint.
+Endpoints chosen on distinct secants are distinct. If a
+core point moves and any of its rich companions moves, the
+same argument applies to that companion. Otherwise all of
+its rich companions are fixed, so at least (d-1) of its
+secants must contain a moving companion core point, again
+with distinct companions. Every block that moves a labeled
+point of a rich connector therefore contains at least (d-1)
+moving core labels. For (d=\Omega(b)), only a bounded
+number of disjoint blocks can contribute independent rows
+by this criterion.
