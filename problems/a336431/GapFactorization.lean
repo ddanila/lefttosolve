@@ -151,11 +151,10 @@ theorem offset_centered_lift_with_parity (b : ℕ) (r parity : ℤ) :
     dsimp only [l, period] at hLess ⊢
     omega
 
-theorem offset_bounded_lift_with_parity (b : ℕ) (r parity : ℤ) :
-    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] ∧
-      0 ≤ offset k ∧ 2 * offset k ≤ 5 * ((2 : ℤ) ^ b) ^ 2 + 3 * 2 ^ b := by
-  obtain ⟨k, hlo, hhi, hp, hr⟩ := offset_centered_lift_with_parity b r parity
-  refine ⟨k, hp, hr, ?_, ?_⟩
+private theorem offset_bounds_of_centered (M k : ℤ)
+    (hlo : -M ≤ k) (hhi : k < M) :
+    0 ≤ offset k ∧ 2 * offset k ≤ 5 * M ^ 2 + 3 * M := by
+  constructor
   · have hNonnegative : 0 ≤ k * (5 * k - 3) := by
       rcases le_or_gt k 0 with h | h
       · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
@@ -163,9 +162,15 @@ theorem offset_bounded_lift_with_parity (b : ℕ) (r parity : ℤ) :
     rw [← twice_offset] at hNonnegative
     omega
   · rw [twice_offset]
-    have hSquare : 0 ≤ ((2 : ℤ) ^ b - k) * (2 ^ b + k) :=
+    have hSquare : 0 ≤ (M - k) * (M + k) :=
       mul_nonneg (by omega) (by omega)
     nlinarith
+
+theorem offset_bounded_lift_with_parity (b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] ∧
+      0 ≤ offset k ∧ 2 * offset k ≤ 5 * ((2 : ℤ) ^ b) ^ 2 + 3 * 2 ^ b := by
+  obtain ⟨k, hlo, hhi, hp, hr⟩ := offset_centered_lift_with_parity b r parity
+  exact ⟨k, hp, hr, offset_bounds_of_centered _ _ hlo hhi⟩
 
 theorem offset_mod_five_pow_iff (b : ℕ) (k l : ℤ) :
     (offset k ≡ offset l [ZMOD 5 ^ b]) ↔ (k ≡ l [ZMOD 5 ^ b]) := by
@@ -283,6 +288,67 @@ theorem offset_lift_mixed_binary_quinary_unique (a b : ℕ) (r parity : ℤ) :
   have hBase : Nat.Coprime 2 5 := by decide
   apply (Int.modEq_and_modEq_iff_modEq_mul ?_).mp ⟨hIndex, hFive⟩
   simpa [Int.natAbs_pow] using (hBase.pow_left (a+1)).pow_right b
+
+theorem offset_bounded_mixed_lift (a b : ℕ) (r parity : ℤ) :
+    let M : ℤ := 2 ^ a * 5 ^ b
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD M] ∧
+      0 ≤ offset k ∧ 2 * offset k ≤ 5 * M ^ 2 + 3 * M := by
+  let M : ℤ := 2 ^ a * 5 ^ b
+  let period : ℤ := 2 * M
+  obtain ⟨k, hkParity, hk⟩ := offset_lift_mixed_binary_quinary a b r parity
+  let l := (k + M) % period - M
+  have hPos : 0 < M := by dsimp [M]; positivity
+  have hPerPos : 0 < period := by dsimp [period]; omega
+  have hSame : l ≡ k [ZMOD period] := by
+    apply Int.modEq_iff_dvd.mpr
+    refine ⟨(k + M) / period, ?_⟩
+    have h := Int.emod_add_mul_ediv (k + M) period
+    dsimp [l]
+    omega
+  have hTwo : (2 : ℤ) ^ (a+1) ∣ period := by
+    use 5 ^ b
+    dsimp [period, M]
+    rw [pow_succ]
+    ring
+  have hFive : (5 : ℤ) ^ b ∣ period := by
+    use 2 * 2 ^ a
+    dsimp [period, M]
+    ring
+  have hBinary := (offset_mod_two_pow_iff a l k).mpr (Or.inl (hSame.of_dvd hTwo))
+  have hQuinary := (offset_mod_five_pow_iff b l k).mpr (hSame.of_dvd hFive)
+  have hc : ((2 : ℤ) ^ a).natAbs.Coprime ((5 : ℤ) ^ b).natAbs := by
+    have hBase : Nat.Coprime 2 5 := by decide
+    simpa [Int.natAbs_pow] using (hBase.pow_left a).pow_right b
+  have hOffset := (Int.modEq_and_modEq_iff_modEq_mul hc).mp ⟨hBinary, hQuinary⟩
+  have hParity := hSame.of_dvd (show (2 : ℤ) ∣ period by exact ⟨M, rfl⟩)
+  have hLower := Int.emod_nonneg (k + M) hPerPos.ne'
+  have hUpper := Int.emod_lt_of_pos (k + M) hPerPos
+  change l % 2 = k % 2 at hParity
+  refine ⟨l, hParity.trans hkParity, hOffset.trans hk, offset_bounds_of_centered M l ?_ ?_⟩
+  · dsimp only [l]
+    omega
+  · dsimp only [l, period] at hUpper ⊢
+    omega
+
+theorem offset_injective : Function.Injective offset := by
+  intro k l he
+  have h := twice_difference k l
+  rw [he, sub_self, mul_zero] at h
+  rcases mul_eq_zero.mp h.symm with h | h <;> omega
+
+theorem two_positive_mixed_multiples (a b : ℕ) (n : ℤ)
+    (hn : 5 * ((2 : ℤ) ^ a * 5 ^ b) ^ 2 + 3 * (2 ^ a * 5 ^ b) < 2 * n) :
+    let M : ℤ := 2 ^ a * 5 ^ b
+    ∃ k l : ℤ, offset k ≠ offset l ∧
+      0 < n - offset k ∧ 0 < n - offset l ∧
+      M ∣ n - offset k ∧ M ∣ n - offset l := by
+  obtain ⟨k, hkParity, hkResidue, _, hkBound⟩ := offset_bounded_mixed_lift a b n 0
+  obtain ⟨l, hlParity, hlResidue, _, hlBound⟩ := offset_bounded_mixed_lift a b n 1
+  refine ⟨k, l, ?_, by omega, by omega,
+    Int.modEq_iff_dvd.mp hkResidue, Int.modEq_iff_dvd.mp hlResidue⟩
+  intro he
+  have h := offset_injective he
+  omega
 
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
