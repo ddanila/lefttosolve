@@ -26812,3 +26812,44 @@ among 1,701 and 1,050 orders respectively. Each
 lower quotient had dimension 64. These are
 negative results for the two projections and leave
 the exact degree-fourteen question open.
+
+### Degree fourteen needs more than four colors for this detector
+
+The recursive lower-arity calculation can avoid listing
+the entire color-word space. After imposing the suffix
+relations in a first-letter block, the smaller prefix
+kernel consists of its left-context relations and the
+pivot rows on the resulting free columns. Appending
+a letter to any of the smaller left-context relations
+still leaves a left context, so the new suffix quotient
+already kills it. Only the smaller pivot rows need
+to be extended on the right. This computes a compact
+set of transitions for adjoining letters, and can
+evaluate a pair product by applying two letter
+transitions per orientation. The streamed degree-ten
+and degree-twelve coordinates matched the previous
+implementation byte for byte.
+
+With this method, every degree-fourteen multiplicity
+partition into four positive counts of at most seven
+was screened. Every admissible product of seven
+distinct-color pairs was zero in the arity-five
+quotient. A count above seven forces a same-color
+pair, which vanishes. Fewer colors are also covered
+by merging colors after a four-color refinement.
+Thus four colors cannot detect the seven-factor
+product by this projection method.
+
+Five colors escape this obstruction. For
+\((4,3,3,2,2)\), the 25,225,200 color words leave an
+arity-five quotient of dimension 211. The recursive
+screen detects 56,216 of the 62,160 admissible orders
+there, including
+\((0,1),(0,1),(0,2),(0,2),(1,3),(2,4),(3,4)\).
+These are candidates in the lower quotient. The
+higher-arity relations must still be imposed before
+any of them gives a cubic-group witness.
+
+```sh
+python3 problems/mo-428515/cubic_color_contexts.py 4 3 3 2 2 --screen-products
+```
