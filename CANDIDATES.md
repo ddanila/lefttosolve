@@ -202,6 +202,80 @@ scripts/capped.sh .oma/a069197/check-cycles 32
 The finite scan leaves open later entry into one of these
 cycles and cycles of greater period.
 
+### Two blocks generate exponentially many A069197 cycles
+
+Let A be the divisor block (1,2,3,3) and B the block
+(1,3,3). Both block matrices preserve 2x+3y.
+Write pairs as x=W+3u, y=W−2u, so this invariant
+is 5W. In these coordinates the block updates are
+
+    A: u ↦ (W+u)/18,       B: u ↦ −u/9.
+
+For any finite word in these blocks containing A,
+let D=18^a9^b and e=(−1)^b, with a,b the block
+counts. Its normalized update on u/W is an affine
+map with slope e/D and constant term C/D for
+some integer C. Choose W=D−e and u=C. This is the
+fixed ratio of the word. Each cyclic rotation has
+the same W and an integer u by the same construction,
+and applying the next block sends one such fixed
+ratio to that for the rotated word. Thus all
+macro-boundary pairs are integral. Both normalized
+block maps send [−1/8,1/8] into itself and are
+contractions, so the fixed ratios lie there and
+the pairs are positive.
+
+It remains to check the actual priority rule, since
+a trace identity alone would allow spurious words.
+Here W is coprime to six. At the start of A the
+integrality of its output gives u≡−W mod 18.
+Thus x is even, y is odd, y≡0 mod 3 and x is
+nonzero modulo three. The first step has odd sum
+x+y, not divisible by three. The second sum x+2y
+is even and also avoids three. The third sum is
+(3x+4y)/2, divisible by three. The fourth sum
+is (3x+5y)/3, divisible by three because
+3x+5y=8W−u≡0 mod 9. These are precisely A's
+four priority steps.
+
+At the start of B, integrality gives 9|u.
+Moreover u must be odd: B preserves parity of
+u, and every run of B blocks ends cyclically at
+an A input, where u is odd. The first sum
+2W+u is then odd and nonzero modulo three.
+The next sum x+2y=3W−u is divisible by three.
+The third is (4x+5y)/3=(9W+2u)/3, again
+divisible by three. Thus B also follows priority.
+A common divisor of the starting pair divides
+5W and is coprime to six. Dividing by that
+common divisor preserves all branch decisions
+and gives a primitive positive pair.
+
+An aperiodic cyclic block word gives a primitive
+cycle, since each block contains exactly one
+divisor 1, which makes the parsing unique up
+to rotation. Different block necklaces therefore
+give different primitive cycles. Among the
+binary words of length m, at most
+Σ_{r≤m/2}2^r are repetitions of a shorter
+word. Hence there are Ω(2^m/m) primitive
+cycles of period at most 4m. Exact arithmetic
+checked all 2,036 mixed words through ten blocks.
+
+In particular A B^m has primitive period 4+3m,
+with the explicit coprime starting pair
+
+    x = (18·9^m + 2(−1)^m)/5,
+    y = (18·9^m − 3(−1)^m)/5.
+
+The invariant recovered at the block boundaries
+also gives a possible test for the orbit from
+(1,4): an infinite tail composed entirely of
+these blocks would be bounded and periodic.
+The cycle construction does not show whether
+that orbit ever acquires such a tail or enters
+a cycle of another form.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
