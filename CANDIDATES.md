@@ -272,6 +272,44 @@ give an infinite-time statement for any given
 integer pair and does not settle the orbit
 from (1,4).
 
+### Few A069197 starting pairs can stay inside a large box
+
+The prefix estimate also applies when the depth
+grows logarithmically with the box size. A divisor
+word of length 2j is determined by the starting
+pair modulo M=6^(2j+1). Indeed after i steps the
+difference between two congruent lifts is still
+divisible by 6^(2j+1−i). This supplies the same
+next divisor, and the division loses at most one
+power of six. A direct check at depth two
+confirmed the translation invariance for all
+31,104 primitive residue pairs at that modulus.
+
+Under the uniform law on primitive residue pairs
+modulo M, the probability of sum growth less than
+exp(γj) is O(exp(−cj)), by the preceding block
+argument. Each residue pair accounts for at most
+ceil(N/M)² starting pairs in [1,N]². Hence when
+M≤N the number of positive coprime starting pairs
+with that slow growth is O(N² exp(−cj)). This
+does not require a growing-modulus equidistribution
+estimate, since only an upper bound on the number
+of lifts of each bad residue is needed.
+
+Take j=floor(log N/(8 log 6)), so M≤6N^(1/4),
+and fix 0<γ<μ. Outside O(N^(2−δ)) starting pairs,
+the sum gains a factor at least N^η for some
+η>0. All such pairs with starting sum greater than
+2N^(1−η) must leave [1,N]² within 2j steps.
+There are O(N^(2−2η)) pairs below that starting
+sum. Thus for some absolute δ′>0 the number of
+coprime starting pairs whose entire trajectory
+stays in [1,N]² is O(N^(2−δ′)). In particular
+this bounds the total number of primitive cycle
+positions on cycles whose maximum entry is at
+most N. The all-time bounded orbit from (1,4)
+could still be one of the exceptions.
+
 ### A069197 connectivity for an infinite family of moduli
 
 The exact residue graph is strongly connected for every modulus \(6m\) with \(\gcd(m,6)=1\), including prime powers and products in the coprime factor.
