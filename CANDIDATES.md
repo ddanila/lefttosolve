@@ -3268,6 +3268,71 @@ bound based on those conditions alone. It leaves open
 a global obstruction involving a family in which every
 connector simultaneously has many crossing partners.
 
+### All coordinate connectors can have linearly many crossing partners
+
+For this variant put one projected grid near (R,0), for
+large R, with all coordinate directions having bounded
+slope and every pair of directions nonparallel. Make m
+copies by equally spaced rotations about the origin. To
+find crossings for a coordinate connector of direction
+vᵢ in the original copy, take one of its two interior
+grid points P. A transverse coordinate connector of
+direction vⱼ through P also belongs to this grid.
+
+Let nᵢ be a normal to the first line and J the
+quarter-turn about the origin, viewed as a linear map.
+In a copy rotated by θ, write the point of intersection
+with the first line as Rot_θ(P+u(θ)vⱼ). Then u(0)=0
+and differentiation of its defining line equation gives
+
+    u'(0) = −(nᵢ · JP)/(nᵢ · vⱼ).
+
+The denominator is nonzero. The numerator is nonzero
+for sufficiently large R, since JP=(0,R)+O(1) and a
+normal to a bounded-slope line has a nonzero vertical
+component. If P is an endpoint of the transverse
+connector, choose the sign of θ so u(θ) moves inward.
+If P is an interior point, either sign works. In
+both cases the intersection remains interior on the
+first connector by continuity. There is a fixed open
+interval of relative angles giving proper crossings.
+There are only finitely many connectors in the
+template, so the lengths of those intervals have a
+positive minimum depending only on the chosen grid.
+
+The equally spaced copies therefore give every
+connector Ω_D(m) crossing partners, one per other
+copy at most. Preserve these finitely many strict
+crossings while making independent small rational
+perturbations of the affine maps. The same polynomial
+avoidance eliminates mixed collinear triples. The
+selected crossings for any one connector are distinct:
+concurrence with the two lines from distinct partner
+copies is a nontrivial condition on their independent
+translations. Supply two segment witnesses with
+private core endpoints at every point as before.
+
+All coordinate connectors meet a fixed disk. Take
+four padding disks near (±T,0) and (0,±T) for large
+T. Every connector has one of these disks on each
+side, since one coordinate of any unit normal has
+absolute value at least 1/√2. Add e₀ core points to
+each disk, with e₀ the number of core vertices before
+padding. Complete to saturation with b=10e₀. Every
+coordinate connector is b/10-balanced, and all its
+points lie on D coordinate connectors. Its Ω_D(b)
+selected crossing partners have mutually disjoint
+supports and disjoint support from it. The finite
+avoidance at the two core insertion stages can keep
+the crossing locations off all core secants.
+
+Thus high minimum crossing degree and fixed minimum
+point degree can occur simultaneously throughout the
+family, including at exact saturation. The constructed
+family has Θ_D(b) connectors, so it leaves open the
+joint requirements on line count and geometry in the
+dense-family reduction.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
