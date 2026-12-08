@@ -146,9 +146,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening one-open frontier leaves.
 
-- Offline action: For A000330, use the fixed cubic congruence for the r=6, target 28 pair-sum search. The exact height-20,000 miss and the rootless-prime sieve are recorded in CANDIDATES.md. Test whether the sieve can increase the searched height or expose an obstruction.
-- Offline inputs: `.oma/a000330-screen/pair-sum.cpp`, `CANDIDATES.md`
-- Offline tools: `c++`, `python3`
+- Offline action: Screen the saved one-open frontier for a remaining finite certificate or direct reuse proof. A000330 target 28 has a verified triple, and its general height claim and square-order 8782 leaf remain open after the searches recorded in CANDIDATES.md.
+- Offline inputs: `.oma/wiki-leads/one-open-page5.json`, `CANDIDATES.md`
+- Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
