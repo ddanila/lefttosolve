@@ -1,4 +1,4 @@
-// Verify the finite four-generator cubic action in displacement degrees 0-8.
+// Verify a finite cubic action in the truncated displacement algebra.
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -9,8 +9,13 @@
 #include <vector>
 
 namespace {
+#ifdef CHECK_TRIPLE_PRODUCT
+constexpr int letters = 6;
+constexpr int max_degree = 6;
+#else
 constexpr int letters = 4;
 constexpr int max_degree = 8;
+#endif
 constexpr int support_count = 1 << letters;
 
 using Row = std::vector<std::uint64_t>;
@@ -108,6 +113,11 @@ public:
         }
         std::cout << '\n';
 
+        if constexpr (letters == 6) {
+            return std::ranges::equal(dimensions, std::array{1, 6, 36, 175, 650, 1695, 3241}) &&
+                   report_triple_product();
+        }
+
         std::vector<Polynomial> first;
         std::vector<std::string> first_names;
         for (int a = 0; a < letters; ++a) {
@@ -129,7 +139,7 @@ public:
         int rank = 0;
         for (std::size_t a = 0; a < second.size(); ++a) {
             for (std::size_t b = a + 1; b < second.size(); ++b) {
-                Row remainder = reduce_degree_eight(bracket(second[a], second[b], 4));
+                Row remainder = reduce_top_degree(bracket(second[a], second[b], 4));
                 eliminate(remainder, image, [&](int index) {
                     if (rank == 0) {
                         std::cout << "Surviving commutator: [" << second_names[a] << ','
@@ -142,10 +152,27 @@ public:
             }
         }
         std::cout << "Third derived image rank: " << rank << '\n';
-        return dimensions == std::array{1, 4, 16, 50, 114, 181, 201, 165, 116} && rank == 14;
+        return std::ranges::equal(dimensions, std::array{1, 4, 16, 50, 114, 181, 201, 165, 116}) &&
+               rank == 14;
     }
 
 private:
+    bool report_triple_product() const {
+        Polynomial terms;
+        for (int a : bracket({0}, {1}, 1)) {
+            for (int b : bracket({2}, {3}, 1)) {
+                for (int c : bracket({4}, {5}, 1)) {
+                    terms.push_back((a * powers[2] + b) * powers[2] + c);
+                }
+            }
+        }
+        Row remainder = reduce_top_degree(terms);
+        bool survives = std::any_of(remainder.begin(), remainder.end(),
+                                    [](std::uint64_t block) { return block != 0; });
+        std::cout << "Triple commutator product survives: " << survives << '\n';
+        return survives;
+    }
+
     std::array<int, max_degree + 1> powers{};
     std::array<int, max_degree + 1> offsets{};
     std::vector<int> degrees, supports, local_indices;
@@ -255,7 +282,7 @@ private:
         return terms;
     }
 
-    Row reduce_degree_eight(const Polynomial& terms) const {
+    Row reduce_top_degree(const Polynomial& terms) const {
         std::array<Row, support_count> components;
         for (int word : terms) {
             toggle_component(components, offsets[max_degree] + word);

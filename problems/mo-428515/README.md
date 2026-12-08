@@ -26396,3 +26396,43 @@ needed for the group bound and sharpness. The earlier
 derived-length-four cubic group shows why this argument
 cannot assume that the linear span of group displacements
 inherits the cube identity.
+
+### The triple commutator product can survive in a cubic matrix group
+
+Higher polarization of group displacement cubes gives
+a different family of relations from the associative
+cube law. Sum the cubes of the displacements of the
+ordered subproducts of \(g_1\cdots g_n\). Terms missing
+a factor cancel. In the first degree using all factors,
+a surviving permutation arises from cutting it into
+three nonempty increasing sequences, one for each
+displacement in the cube. For a permutation with \(d\)
+descents the coefficient modulo two is
+\(\binom{n-1-d}{2-d}\) for \(d\le2\), and zero otherwise.
+
+These relations allow substitutions of homogeneous
+group-induced Lie classes. The exact degree-six
+calculation with contextual relations and multilinear
+Lie block substitutions leaves 85 dimensions, and the
+triple commutator product survives. In contrast, the
+associative cubic identities kill it as above.
+
+The obstruction occurs in an actual finite cubic
+group. Run the existing truncated cubic checker in
+six-generator mode through degree six:
+
+```sh
+c++ -O3 -std=c++20 -DCHECK_TRIPLE_PRODUCT problems/mo-428515/check_four_generator_cubic.cpp -o /tmp/check-cubic-triple
+scripts/capped.sh /tmp/check-cubic-triple
+```
+
+The graded dimensions are \(1,6,36,175,650,1695,3241\).
+The degree-six leading product of the three
+displacements of \([g_1,g_2]\), \([g_3,g_4]\),
+and \([g_5,g_6]\) is nonzero in the quotient by all
+required word norm relations. The subword cutoff
+ensures the cubic displacement identity for every
+element of the generated group. Thus the associative
+commutator ideal cube argument cannot extend to all
+cubic group actions. It leaves open a different
+uniform bound on their derived length.
