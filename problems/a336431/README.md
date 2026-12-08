@@ -399,3 +399,44 @@ primes in ((3Ysqrt n/16,Ysqrt n]), each tied to its own
 tested index. This rules out reuse of a prime across the
 bases. The number of primes in that interval remains too
 large for this count alone to contradict failure.
+
+### A larger split-prime range with sparse exceptions
+
+The [explicit exponent mesh](../../CANDIDATES.md#a336431-an-explicit-growing-prime-range-from-the-coarse-reflection-band)
+gives an almost uniform improvement from a cube-root to a
+square-root power of the logarithm. Put
+[
+  Y=cleft(rac{log n}{loglog n}ight)^{1/2}
+]
+with a sufficiently small absolute constant (c>0). There is
+a set of (O(loglog n)) integers in ([3,Y]), defined
+solely by (n), such that a qualifying split prime outside
+that set gives two witnesses. Here qualifying means odd,
+different from five, and with (40n+9) a nonzero square
+modulo the prime.
+
+To prove this, use the same odd binary exponent (a),
+even odd-prime exponent (2e), and good reflection band.
+It suffices to find a hitting exponent
+(ele log n/(8log p)). This leaves (p^{2e}le n^{1/4}),
+so the binary part of the base has order at least (n^{1/4})
+and meets the practical-factor bound. As in the mesh argument,
+some (1le dle3) has (Delta=|dlog_2 p|le1/4).
+The positive multiples (e=jd) with
+(jlelfloor1/Deltafloor+1) meet the band and have
+(ele 6/Delta). If (dle2), the integer gap bound gives
+(Deltagg p^{-2}), making this exponent affordable
+throughout (ple Y) when (c) is small enough.
+
+The only remaining possibility is (d=3) and
+(|3log_2 p|lllog p/log n). If (m) is the nearest
+integer to (3log_2 p), exponentiating gives
+[
+  |p-2^{m/3}|ll Ylog Y/log n.
+]
+The right side tends to zero. For large (n) each such
+interval contains at most one integer, and there are only
+(O(log Y)=O(loglog n)) possible (m) in the range.
+Thus a counterexample can have a qualifying split prime
+below (Y) only in this sparse, explicitly searchable set.
+This restriction does not supply a split prime for each (n).
