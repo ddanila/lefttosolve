@@ -26,6 +26,40 @@ class AuditReads(unittest.TestCase):
         self.assertIn('FREE proofs/missing.lean: main has no file at this path', lines)
         self.assertIn('PRESENT statements/present.lean: upstream blob pinned-blob', lines)
 
+    def test_exact_audit_can_switch_transport_once(self):
+        path = 'statements/present.lean'
+        for preferred in ([], ['--git-head']):
+            with self.subTest(preferred=preferred), patch.object(
+                on_main.sys, 'argv', ['on_main.py', '--fallback', *preferred, path]
+            ), patch.object(
+                on_main, 'queue_cooldown', return_value=None
+            ), patch.object(
+                on_main, 'native_main_tree', return_value=None if preferred else ('head', 'tree', {})
+            ) as native, patch.object(
+                on_main, 'main_tree', return_value={} if preferred else None
+            ) as rest, patch('builtins.print') as output:
+                with self.assertRaises(SystemExit) as result:
+                    on_main.main()
+            self.assertEqual(result.exception.code, 0)
+            native.assert_called_once_with([path])
+            rest.assert_called_once()
+            self.assertTrue(any(f'FREE {path}:' in call.args[0] for call in output.call_args_list))
+
+    def test_exact_audit_never_falls_back_after_verified_absence_or_during_cooldown(self):
+        path = 'statements/missing.lean'
+        for tree, deadline, code in (({}, None, 0), (None, 'server cooldown', 1)):
+            with self.subTest(tree=tree), patch.object(
+                on_main.sys, 'argv', ['on_main.py', '--fallback', path]
+            ), patch.object(
+                on_main, 'queue_cooldown', side_effect=[None, deadline]
+            ), patch.object(
+                on_main, 'main_tree', return_value=tree
+            ), patch.object(on_main, 'native_main_tree') as native, patch('builtins.print'):
+                with self.assertRaises(SystemExit) as result:
+                    on_main.main()
+            self.assertEqual(result.exception.code, code)
+            native.assert_not_called()
+
     def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
         pinned = '0' * 40
         tree_sha = '1' * 40

@@ -306,6 +306,8 @@ def main():
     parser.add_argument('--batch', action='store_true')
     parser.add_argument('--git-head', action='store_true',
                         help='fetch a shallow upstream tree via native Git, without REST')
+    parser.add_argument('--fallback', action='store_true',
+                        help='try the other transport once if an exact live audit is unavailable')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
     parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
                         help='local checkout for pinned tree and blob reads without lazy fetching')
@@ -321,6 +323,8 @@ def main():
         parser.error('--snapshot requires a full commit SHA and cannot be combined with --batch')
     if args.git_head and (not args.paths or args.batch or args.snapshot):
         parser.error('--git-head requires explicit paths and a live audit')
+    if args.fallback and (not args.paths or args.snapshot):
+        parser.error('--fallback requires explicit paths and a live audit')
     if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
         print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
         sys.exit(1)
@@ -354,11 +358,21 @@ def main():
             if asked or path in tree:
                 print(describe_presence(path, tree, snapshot=True))
         return
-    if args.git_head:
-        pinned = native_main_tree(asked)
-        tree = pinned[2] if pinned is not None else None
-    else:
-        tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
+    transports = ('Git', 'REST') if args.git_head else ('REST', 'Git')
+    tree = None
+    for attempt, transport in enumerate(transports if args.fallback else transports[:1]):
+        if attempt:
+            if cooldown := queue_cooldown(include_scan_failure=False):
+                print(f'ON MAIN: {transport} fallback deferred ({cooldown})', file=sys.stderr)
+                break
+            print(f'ON MAIN: trying {transport} for the same exact paths', file=sys.stderr)
+        if transport == 'Git':
+            pinned = native_main_tree(asked)
+            tree = pinned[2] if pinned is not None else None
+        else:
+            tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
+        if tree is not None:
+            break
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
@@ -368,7 +382,7 @@ def main():
         if path in accepted_only and tree.get(path) != blob_id(ours):
             continue
         if line := judge(path, ours, tree, where,
-                         lambda sha: fetch_blob(sha, args.git_repo, local_only=args.git_head)):
+                         lambda sha: fetch_blob(sha, args.git_repo, local_only=transport == 'Git')):
             lines.append(line)
     for line in lines:
         print(line)
