@@ -517,6 +517,51 @@ This argument shrinks the pointwise gap to
 discriminants with large squarefree part and no
 small prime admitting a square residue.
 
+### A square divisor gives a shorter period and many representations
+
+Suppose q≥3 is coprime to ten,
+q² divides 40n+9, and q≤(n/2)^(1/6). Then all
+sufficiently large such n have at least two
+representations, and in fact Ω(q) uniformly.
+Choose the least power of two A with
+B=Aq²≥√(5n/9). Then B<2√(5n/9),
+and A≥q because q³≤√(n/2).
+The binary divisor sum is large enough to
+introduce all prime factors of q, so B is
+practical and σ(B)/B≥2−1/A≥9/5 for large n.
+In particular n≤Bσ(B).
+
+The congruence h(k)≡n modulo A has two
+index classes modulo 2A, with opposite parity.
+Modulo q², the discriminant identity says the
+same congruence is equivalent to q dividing
+10k−3, since q² divides 40n+9 and forty is
+invertible modulo q². Thus the odd part
+requires a congruence modulo q, not q².
+Combining gives two index classes modulo
+2Aq=2B/q. They stay distinct by parity.
+
+The interval |k|≤(11/20)√n lies strictly
+below h(k)=n for all sufficiently large n.
+It contains at least one representative
+of each class, since B/q< (2/3)√(5n/9)
+is less than its radius for q≥3. More
+generally each class contributes Ω(q)
+indices: the interval length divided by
+the period is at least a fixed positive
+constant times q, and is greater than one
+even at q=3. Each gives a positive multiple
+of B at most Bσ(B) and therefore a distinct
+practical representation. Exact checks
+recovered both centered roots on small
+square-divisor examples.
+
+This includes square divisors q² with q
+polynomial in n, past the growing-prime
+criterion for nonzero residues. It leaves
+open rough discriminants that have no square
+factor of a usable size.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
