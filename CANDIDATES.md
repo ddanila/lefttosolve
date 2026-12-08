@@ -2528,6 +2528,26 @@ enough in mean square. Indeed, the ratio for `√t` on
 include effects of both lower-order terms and arithmetic
 fluctuations. No second-moment asymptotic follows from these checks.
 
+The exact second moment can be written using practical-number pair
+counts. Let `C(Y,d)` count positive `q ≤ Y` for which both
+`q` and `q+d` are practical, with zero count when `Y < 1`.
+Then the off-diagonal part of the prefix second moment is
+twice the sum of `C(X−h(k), h(k)−h(l))` over `h(k)>h(l)`
+with `h(k)<X`. For a given positive difference `d`, all
+offset pairs can be obtained from the factorization
+`2d = a b`, where `a = k−l` and `b = 5(k+l)−3`.
+Enumerate signed divisors `a` with `b = 2d/a ≡ 2 mod 5`,
+then set `s = (b+3)/5` and keep `a ≡ s mod 2`.
+The original indices are `(s+a)/2` and `(s−a)/2`.
+In particular `a` and `b` have opposite parity, so the full
+power of two in `2d` must lie in just one factor. For each
+absolute value of `a` at most one sign gives the required
+residue of `b`. Thus the multiplicity of a difference is at
+most twice the divisor count of the odd part of `d`.
+The enumeration matched direct subtraction for every positive
+difference through 12,355 in the window `|k|, |l| ≤ 70`.
+
+
 
 
 
