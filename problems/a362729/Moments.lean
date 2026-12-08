@@ -6,6 +6,89 @@ namespace A362729Audit
 
 open Polynomial
 
+/-- Binomial coefficients as polynomials with denominators invertible for indices below p. -/
+noncomputable def choosePoly (p k : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
+  descPochhammer (ZMod p) k * C ((k.factorial : ZMod p)⁻¹)
+
+private theorem choosePoly_eval {p : ℕ} [Fact p.Prime] (n k : ℕ) (hk : k < p) :
+    (choosePoly p k).eval (n : ZMod p) = (n.choose k : ZMod p) := by
+  have hnz : (k.factorial : ZMod p) ≠ 0 := by
+    rw [Ne, ZMod.natCast_eq_zero_iff, (Fact.out : p.Prime).dvd_factorial]
+    omega
+  rw [choosePoly, eval_mul, eval_C, descPochhammer_eval_eq_descFactorial,
+    Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+  field_simp
+
+noncomputable def summandPoly (p k : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
+  (choosePoly p k).comp (X - 1) * choosePoly p k *
+    (choosePoly p k).comp (X + C (k : ZMod p))
+
+private theorem summandPoly_eval {p : ℕ} [Fact p.Prime] (s k : ℕ)
+    (hs : 1 ≤ s) (hk : k < p) :
+    (summandPoly p k).eval (s : ZMod p) =
+      (↑((s - 1).choose k * s.choose k * (s + k).choose k) : ZMod p) := by
+  simp only [summandPoly, eval_mul, eval_comp, eval_sub, eval_X, eval_one,
+    eval_add, eval_C, Nat.cast_mul]
+  rw [← Nat.cast_one, ← Nat.cast_sub hs, ← Nat.cast_add]
+  simp only [choosePoly_eval _ k hk]
+
+/-- The triangular polynomial whose evaluations give the H2 convolution. -/
+noncomputable def convolutionPoly (p : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
+  ∑ k ∈ Finset.range (p - 1), ∑ l ∈ Finset.range (p - 1 - k),
+    summandPoly p k * (summandPoly p l).comp (-X)
+
+def binomialSequence (n : ℕ) : ℕ :=
+  ∑ k ∈ Finset.range (n + 1), n.choose k * (n + 1).choose k * (n + k + 1).choose k
+
+theorem convolutionPoly_eval {p : ℕ} [Fact p.Prime] {s : ℕ}
+    (hs : s ∈ Finset.Ico 1 p) :
+    (convolutionPoly p).eval (s : ZMod p) =
+      (↑(binomialSequence (s - 1) * binomialSequence (p - s - 1)) : ZMod p) := by
+  obtain ⟨lo, hi⟩ := Finset.mem_Ico.mp hs
+  have subt : 1 ≤ p - s := by omega
+  have negCast : -(s : ZMod p) = (↑(p - s) : ZMod p) := by
+    rw [Nat.cast_sub (by omega : s ≤ p), ZMod.natCast_self, zero_sub]
+  simp only [convolutionPoly, eval_finsetSum, eval_mul, eval_comp, eval_neg, eval_X]
+  rw [negCast]
+  have subk : Finset.range s ⊆ Finset.range (p - 1) := Finset.range_subset_range.mpr (by omega)
+  rw [← Finset.sum_subset subk]
+  · trans (∑ k ∈ Finset.range s, (summandPoly p k).eval (s : ZMod p)) *
+        ∑ l ∈ Finset.range (p - s), (summandPoly p l).eval (↑(p - s) : ZMod p)
+    · rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro k hk
+      have ik : k < s := Finset.mem_range.mp hk
+      rw [Finset.mul_sum]
+      apply Eq.symm
+      apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
+      intro l hl hnot
+      have il : l < p - 1 - k := Finset.mem_range.mp hl
+      have iz : p - s - 1 < l := by
+        simp only [Finset.mem_range, not_lt] at hnot
+        omega
+      rw [summandPoly_eval (p - s) l subt (by omega), Nat.choose_eq_zero_of_lt iz]
+      simp
+    · simp only [binomialSequence, Nat.cast_mul, Nat.cast_sum]
+      congr 1
+      · rw [show s - 1 + 1 = s by omega]
+        apply Finset.sum_congr rfl
+        intro k hk
+        have ik := Finset.mem_range.mp hk
+        rw [summandPoly_eval s k lo (by omega)]
+        simp [show s - 1 + k + 1 = s + k by omega]
+      · rw [show p - s - 1 + 1 = p - s by omega]
+        apply Finset.sum_congr rfl
+        intro l hl
+        have il := Finset.mem_range.mp hl
+        rw [summandPoly_eval (p - s) l subt (by omega)]
+        simp [show p - s - 1 + l + 1 = p - s + l by omega]
+  · intro k hk hnot
+    have ik := Finset.mem_range.mp hk
+    have iz : s - 1 < k := by
+      simp only [Finset.mem_range, not_lt] at hnot
+      omega
+    simp [summandPoly_eval (p := p) s k lo (by omega), Nat.choose_eq_zero_of_lt iz]
+
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
   constructor
@@ -119,6 +202,17 @@ theorem convolution_eq_zero_iff {p : ℕ} [Fact p.Prime] (hp : 7 ≤ p)
       rw [← hEval _ mem, ZMod.natCast_zmod_val, div_eq_mul_inv]
   rw [← indexed, inverse_square_sum_eq_zero_iff hp R hR h2]
 
+/-- The remaining coefficient criterion for the concrete binomial sequence. -/
+theorem binomial_convolution_eq_zero_iff {p : ℕ} [Fact p.Prime] (hp : 7 ≤ p)
+    (degree : (convolutionPoly p).natDegree ≤ 2 * p - 2)
+    (quadratic : (convolutionPoly p).coeff 2 = 0) :
+    (∑ s ∈ Finset.Ico 1 p,
+      (↑(binomialSequence (s - 1) * binomialSequence (p - s - 1)) : ZMod p) *
+        ((s : ZMod p) ^ 2)⁻¹) = 0 ↔
+      (convolutionPoly p).coeff (p + 1) = 0 :=
+  convolution_eq_zero_iff hp binomialSequence (convolutionPoly p) degree quadratic
+    (fun _ hs => convolutionPoly_eval hs)
+
 end A362729Audit
 
-#print axioms A362729Audit.convolution_eq_zero_iff
+#print axioms A362729Audit.binomial_convolution_eq_zero_iff
