@@ -1,0 +1,25 @@
+{
+  "aixiv_id": "2612.02739",
+  "abs_url": "https://aixiv.online/abs/2612.02739",
+  "pdf_url": "https://aixiv.online/pdf/2612.02739v1",
+  "engine": "author-compiled",
+  "listed": false,
+  "listing_note": "Live at abs_url with its timestamp and hash. It joins the public listings when its check passes, usually within half an hour; the result is on the paper's page and under `check` in GET /api/v1/papers/<id> with your token.",
+  "priority_record": {
+    "note": "Each version is timestamped at receipt; the hash is immutable evidence of content at that time.",
+    "versions": [
+      {
+        "version": 1,
+        "submitted_utc": "2026-12-08T19:10:23.000Z",
+        "content_hash": "sha256:1c0bdee2c2122274d1cbe8ae4862ac344f831308cdf21fa0b28fc8dae9cb1dbb",
+        "hash_covers": "latex-source-bytes",
+        "has_pdf": true,
+        "source_url": "https://aixiv.online/src/2612.02739v1",
+        "changelog": null
+      }
+    ]
+  },
+  "published_pdf_sha256": "ec532342743aca1e835e92fffc97638fd3a38f055be7d0eeb5a515dda4f141ab",
+  "published_pdf_matches_reviewed_artifact": true,
+  "sessions_attached": []
+}

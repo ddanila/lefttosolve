@@ -24,6 +24,9 @@ The rest of this file documents A283508, the first problem solved here.
 
 ## A283508 publication manuscript
 
+Published as [aiXiv:2612.02739](https://aixiv.online/abs/2612.02739)
+on 8 December 2026; [published PDF](https://aixiv.online/pdf/2612.02739v1).
+
 The [six-page paper](papers/a283508/paper.pdf) presents the argument with
 complete proofs, a vector diagram, and the formalization scope. Its
 [self-contained LaTeX source](papers/a283508/paper.tex),
