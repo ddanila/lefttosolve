@@ -3053,6 +3053,14 @@ P(T)=P(z)(T')^2,\qquad 2q'T'=qT'',\qquad (Pq')'=q(z-T).
 $$
 Substitution and the chain rule therefore give $L[q\,y(T)]=q(L[y])(T)$. Multiplying by the derivative-zero factor $(z-\alpha)^p$ shows that $(z-\alpha)^{p-1}F_p(T(z))$ is another polynomial solution of degree at most $p-1$. The recurrence makes the polynomial solution space one-dimensional, so this equals $\lambda F_p(z)$, where $\lambda=(-\alpha)^{p-1}F_p(\beta)\ne0$. Exact finite-field evaluation verified this identity at the split primes below 100. How the symmetry acts on the primitives entering the weighted convolution remains open.
 
+The two symmetries give a joint coefficient normal form. Homogenize $F_p$ to the binary form $F(Z,W)$ of degree $d=p-1$. The reflection gives $F(-W,Z)=F(Z,W)$ and the second symmetry gives $F(\alpha Z+W,Z-\alpha W)=\lambda F(Z,W)$. Over an extension choose $\iota^2=-1$ and $\delta^2=\alpha^2+1$ and use
+$$
+U=\frac{\delta}{\alpha+\iota}(Z+\iota W),\qquad V=Z-\iota W.
+$$
+The first transformation acts by $(U,V)\mapsto(\iota U,-\iota V)$ and the second by $(U,V)\mapsto(\delta V,\delta U)$. Thus the coefficient of $U^jV^{d-j}$ vanishes unless $j\equiv d/2\bmod2$. Surviving coefficients satisfy $b_{d-j}=\tau b_j$ with $\tau=\lambda/\delta^d$ and $\tau^2=1$. The last assertion also follows by squaring the second matrix, whose square is $(\alpha^2+1)I$.
+
+Equivalently, on removing a factor $UV$ when $d/2$ is odd, the remaining polynomial is symmetric or antisymmetric in $U^2,V^2$. For the split primes below 84 the computed sign was $\tau=(-1)^{d/2}$. The sign pattern is numerical evidence only. The coefficient pairing itself holds for all $p\ge7$, including nonsplit primes over a splitting field. Relating this normal form to the moment with inverse-square weights remains open.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
