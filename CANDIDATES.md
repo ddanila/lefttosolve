@@ -1121,6 +1121,57 @@ conditions across the bases. It leaves open
 whether those conditions can all hold at a
 single n.
 
+### A336431 cube-root bases reduce failure to one large prime
+
+Let B=2^a5^b with a≥2 and B³≥n. Suppose
+m=n−h(k)=Bq is positive and gcd(q,10)=1.
+Process the prime powers of q in increasing
+order after the practical base B. No prime
+factor of q below 5 could fail the practical
+criterion, since σ(B)≥7. In particular any
+factor 3 commutes with the factor 5 in this
+order without affecting the criterion: the
+base 2^a admits 3, and after 3 it still
+admits 5. Thus the practical-extension test
+after B is equivalent to the usual ordered
+criterion.
+
+If the extension first fails at p, write Bu
+for the practical prefix at failure. Then
+p>σ(Bu)+1>Bu. If p occurred twice or had
+a later prime factor, m≥Bu p²>(Bu)³≥n,
+a contradiction. Hence q=up with p prime,
+and m=Bu p>(Bu)² gives
+
+    u < √m/B ≤ √n/B.
+
+Conversely, if q=up with p prime and
+p>σ(Bu)+1, then all factors of u precede p
+and Bq fails the criterion. In this case
+u<√n/B≤B for large n, so Bu itself is
+practical by the multiplication bound.
+An exact check verified the equivalence on
+6,088 smooth-base multiples, including
+the cases with a prime factor 3.
+
+For a new pointwise necessary condition,
+use Θ(log n) bases B in [n^(1/3),2n^(1/3))
+with distinct exponents of five, as in the
+preceding argument. The same root classes
+and filter q coprime to ten now give
+Ω(n^(1/6) log n) distinct indices. An n
+with fewer than two representations must
+have a prime p>√m in every corresponding
+difference m except at most one, with
+remaining cofactor Bu practical and its
+factor u<n^(1/6). This consequence needs
+no small-prime nonresidue hypothesis. At
+the larger bases B≥√n/Y it recovers the
+prime-cofactor runs under that hypothesis,
+because then u<Y. Turning the cube-root
+condition into a pointwise contradiction
+is still open.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
