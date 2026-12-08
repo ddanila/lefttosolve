@@ -235,3 +235,53 @@ is counted for only $O(1)$ primes, because they all divide its
 summand, which is at most $n$. Summing the exceptional bound
 over geometric blocks gives the asserted bound through $X$.
 This leaves the pointwise exceptional inputs open.
+
+### Products of primes and higher moments
+
+For any fixed $j\ge1$, the same argument gives at least
+\[
+c_j\,\frac{n^{j/(2(j+1))}}{(\log n)^j}
+\]
+distinct witnesses for all but
+$O_j(X^{1/2}(\log X)^{j+1})$ positive integers $n\le X$,
+with no GRH assumption.
+
+To keep the prime interval fixed throughout a block
+$N\le n\le\rho N$, choose $A$ so that
+\[
+x^j=\frac{\sqrt{10\rho N/19}}{A}
+ \in [4^{-j}N^{j/(2(j+1))},2\cdot4^{-j}N^{j/(2(j+1))}).
+\]
+Use primes in $(x,\mu x]$ with $\mu=(19/(17\rho))^{1/(2j)}>1$.
+Then every product $d$ of $j$ such primes puts $Ad$ in
+the reflection band for the entire block. The prime factors
+are less than $2A$, since $A\asymp_j N^{1/(2(j+1))}$ and the
+same displayed endpoint comparison as in the conditional
+construction applies with the additional factor $\sqrt\rho$
+in the lower bound on $A$.
+
+Set $k=j+1$ and expand the $2k$-th moment of the character
+sum over this prime interval. The tuples with all prime
+multiplicities even use at most $k$ distinct primes, and
+contribute $O_j(NP^k)$. For every other tuple the primitive
+character conductor is at most $(\mu x)^{2k}$. Excluding
+even-multiplicity primes by inclusion-exclusion costs at
+most a constant depending on $j$. The incomplete character
+sum is therefore $O_j(x^k\log x)=O_j(N^{1/2}\log N)$.
+After dividing by a constant times $P^{2k}$, the number
+of inputs with fewer than $P/4$ split primes is bounded by
+\[
+O_j(N/P^k+N^{1/2}\log N)
+ =O_j(N^{1/2}(\log N)^{j+1}).
+\]
+
+For each other input there are $\gg_j P^j$ suitable
+squarefree products. A witness can occur for only
+$O_j(1)$ products, because its summand has at most
+$\log(\rho N)/\log x=O_j(1)$ prime factors in the interval.
+This gives the stated witness count. The exceptional
+bounds sum over geometric blocks with no additional log
+factor. In particular, for any fixed $\varepsilon>0$, almost
+all inputs have $\gg_\varepsilon n^{1/2-\varepsilon}$
+witnesses with an exceptional count
+$O_\varepsilon(X^{1/2+\varepsilon})$.
