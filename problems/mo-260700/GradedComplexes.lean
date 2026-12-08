@@ -4,13 +4,13 @@ open CategoryTheory
 
 namespace MO260700
 
-abbrev GradedSpaces := ∀ _ : ℤ, ModuleCat ℚ
+abbrev GradedSpaces := ∀ _ : ℤ, ModuleCat.{0} ℚ
 instance : Preadditive GradedSpaces where
   homGroup V W := show AddCommGroup (∀ j, V j ⟶ W j) from inferInstance
   add_comp _ _ _ f f' g := funext fun j => Preadditive.add_comp _ _ _ (f j) (f' j) (g j)
   comp_add _ _ _ f g g' := funext fun j => Preadditive.comp_add _ _ _ (f j) (g j) (g' j)
 
-abbrev Complexes := CochainComplex (ModuleCat ℚ) ℤ
+abbrev Complexes := CochainComplex (ModuleCat.{0} ℚ) ℤ
 
 /-- View a graded vector space as a complex with zero differential. -/
 noncomputable def zeroDifferential : GradedSpaces ⥤ Complexes where
@@ -33,13 +33,13 @@ noncomputable instance : zeroDifferential.Full where
 instance : zeroDifferential.Additive where
   map_add := by intros; ext j x; rfl
 
-abbrev HomotopySpaces := HomotopyCategory (ModuleCat ℚ) (ComplexShape.up ℤ)
+abbrev HomotopySpaces := HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)
 
 noncomputable def inclusion : GradedSpaces ⥤ HomotopySpaces :=
   zeroDifferential ⋙ HomotopyCategory.quotient _ _
 
 instance : inclusion.Full := inferInstanceAs (zeroDifferential ⋙
-  HomotopyCategory.quotient (ModuleCat ℚ) (ComplexShape.up ℤ)).Full
+  HomotopyCategory.quotient (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Full
 
 instance : inclusion.Faithful where
   map_injective {V W} {f g} h := by
@@ -112,5 +112,117 @@ private theorem projection_incoming (C : Complexes) (j : ℤ) (x : C.X (j - 1)) 
     congrArg (fun f : C.X (j - 1) ⟶ C.X (j + 1) => f.hom x) square
   have hs := (exists_partialInverse (C.d (j - 1) j).hom).choose_spec x
   simp [projection, hz, hs]
+
+private theorem projection_on_cycle_idempotent (C : Complexes) (j : ℤ)
+    (x : C.X j) (hx : differential C j x = 0) :
+    projection C j (projection C j x) = projection C j x := by
+  have he : projection C j x =
+      x - (C.d (j - 1) j).hom ((exists_partialInverse (C.d (j - 1) j).hom).choose x) := by
+    simp [projection, hx]
+  conv_lhs => arg 2; rw [he]
+  rw [map_sub, projection_incoming, sub_zero]
+
+/-- Squaring makes the map a projection, since it is already idempotent on cycles. -/
+private noncomputable def cycleProjection (C : Complexes) (j : ℤ) :
+    C.X j →ₗ[ℚ] C.X j :=
+  (projection C j).comp (projection C j)
+
+private theorem cycleProjection_idempotent (C : Complexes) (j : ℤ) (x : C.X j) :
+    cycleProjection C j (cycleProjection C j x) = cycleProjection C j x := by
+  have h := projection_on_cycle_idempotent C j (projection C j x)
+    (differential_projection C j x)
+  change projection C j (projection C j (projection C j (projection C j x))) =
+    projection C j (projection C j x)
+  rw [h, h]
+
+private theorem projection_comp_d (C : Complexes) (i j : ℤ) (x : C.X i) :
+    projection C j ((C.d i j).hom x) = 0 := by
+  by_cases h : (ComplexShape.up ℤ).Rel i j
+  · have hi : i = j - 1 := by change i + 1 = j at h; omega
+    subst i
+    exact projection_incoming C j x
+  · rw [C.shape i j h]
+    simp
+
+private theorem d_comp_projection (C : Complexes) (i j : ℤ) (x : C.X i) :
+    (C.d i j).hom (projection C i x) = 0 := by
+  by_cases h : (ComplexShape.up ℤ).Rel i j
+  · change i + 1 = j at h
+    subst j
+    exact differential_projection C i x
+  · rw [C.shape i j h]
+    rfl
+
+private noncomputable def projectionMap (C : Complexes) : C ⟶ C where
+  f j := ModuleCat.ofHom (projection C j)
+  comm' i j _ := by
+    ext x
+    change (C.d i j).hom (projection C i x) = projection C j ((C.d i j).hom x)
+    rw [d_comp_projection, projection_comp_d]
+
+private noncomputable def splittingHomotopy (C : Complexes) :
+    Homotopy (𝟙 C) (projectionMap C) where
+  hom i j := if (ComplexShape.up ℤ).Rel j i then
+    ModuleCat.ofHom ((exists_partialInverse (C.d j i).hom).choose) else 0
+  zero i j hij := if_neg hij
+  comm j := by
+    have hn : (ComplexShape.up ℤ).Rel j (j + 1) := rfl
+    have hp : (ComplexShape.up ℤ).Rel (j - 1) j := by
+      change j - 1 + 1 = j
+      omega
+    rw [dNext_eq _ hn, prevD_eq _ hp, if_pos hn, if_pos hp]
+    ext x
+    change x = partialInverse C j (differential C j x) +
+      (C.d (j - 1) j).hom ((exists_partialInverse (C.d (j - 1) j).hom).choose x) +
+      projection C j x
+    simp only [projection, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply]
+    abel
+
+private noncomputable def projectedSpaces (C : Complexes) : GradedSpaces :=
+  fun j => ModuleCat.of ℚ (LinearMap.range (cycleProjection C j))
+
+private noncomputable def toProjected (C : Complexes) :
+    C ⟶ zeroDifferential.obj (projectedSpaces C) where
+  f j := ModuleCat.ofHom (cycleProjection C j).rangeRestrict
+  comm' i j _ := by
+    ext x
+    apply Subtype.ext
+    change 0 = projection C j (projection C j ((C.d i j).hom x))
+    rw [projection_comp_d, map_zero]
+
+private noncomputable def fromProjected (C : Complexes) :
+    zeroDifferential.obj (projectedSpaces C) ⟶ C where
+  f j := ModuleCat.ofHom (LinearMap.range (cycleProjection C j)).subtype
+  comm' i j _ := by
+    ext x
+    obtain ⟨y, hy⟩ := x.property
+    change (C.d i j).hom x.val = 0
+    rw [← hy]
+    exact d_comp_projection C i j (projection C i y)
+
+/-- Every cochain complex of rational vector spaces splits in the homotopy category. -/
+noncomputable def splitting (C : Complexes) :
+    HomotopyEquiv C (zeroDifferential.obj (projectedSpaces C)) where
+  hom := toProjected C
+  inv := fromProjected C
+  homotopyHomInvId := by
+    have h : toProjected C ≫ fromProjected C = projectionMap C ≫ projectionMap C := by
+      ext j x
+      rfl
+    rw [h]
+    exact ((splittingHomotopy C).symm.compLeftId (projectionMap C)).trans
+      (splittingHomotopy C).symm
+  homotopyInvHomId := by
+    have h : fromProjected C ≫ toProjected C = 𝟙 _ := by
+      ext j x
+      apply Subtype.ext
+      obtain ⟨y, hy⟩ := x.property
+      change cycleProjection C j x.val = x.val
+      rw [← hy, cycleProjection_idempotent]
+    rw [h]
+
+instance : inclusion.EssSurj where
+  mem_essImage Y :=
+    ⟨projectedSpaces Y.as, ⟨(HomotopyCategory.isoOfHomotopyEquiv (splitting Y.as)).symm⟩⟩
 
 end MO260700
