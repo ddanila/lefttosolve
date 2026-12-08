@@ -40,3 +40,6 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/mo-242299.R3.H1.R1.H1.R1.H1.lean` #224873, 2026-12-07 21:12 UTC, receipt 63002
 - `proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R3.H3.lean` #225481, 2026-12-07 23:38 UTC, receipt 63579
 - `proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R2.H3.R3.H1.R1.H2.lean` #225556, 2026-12-08 00:17 UTC, receipt 63665
+- `proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R2.H3.R3.H1.R1.H2.lean` #227020, 2026-12-08 10:30 UTC, receipt 63665 (replaces #225556, which never got a check)
+- `proofs/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean` #227040, 2026-12-08 10:40 UTC, receipt 64515
+- `reductions/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean` #227087, 2026-12-08 10:45 UTC, receipt 64516
