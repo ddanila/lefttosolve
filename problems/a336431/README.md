@@ -454,7 +454,8 @@ $m=n-h(k)=Bq$ with $\gcd(q,10)=1$.
 If $m$ is nonpractical, the cube-root classification from the
 [candidate notes](../../CANDIDATES.md#a336431-cube-root-bases-reduce-failure-to-one-large-prime)
 gives $q=up$ with $u<\sqrt m/B\le Y$ and
-$p>\sigma(Bu)+1>\sqrt m$ prime. Every prime $r\mid u$ is
+prime $p>\sigma(Bu)+1$. In particular $p>Bu$, so $p^2>m$.
+Every prime $r\mid u$ is
 therefore at most $Y$, and
 \[
 D-(10k-3)^2=40m
@@ -482,5 +483,8 @@ accounts for at most two indices: the congruence in $k$ is
 quadratic and the interval $[0,\sqrt n/2]$ is shorter than $p$.
 Consequently a putative input with fewer than two
 representations still requires $\Omega(Y\log n)$ distinct
-large split primes, even with small ramified factors in $D$.
-This does not exclude the simultaneous cofactor conditions.
+large primes at which $D$ is a square. At most two of these
+primes divide $D$, since three primes greater than $\sqrt{3n/8}$
+have product greater than $D$ for large $n$. Thus the same
+order of distinct nonzero split primes is required. The
+simultaneous cofactor conditions remain open.
