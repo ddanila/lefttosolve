@@ -722,3 +722,46 @@ two. All degrees in this subgraph are therefore at least three.
 Inductively no edge of the subgraph can be removed, regardless of
 which connector triples are marked. The degree test alone cannot
 isolate a ratio load at any retained outside point of this system.
+
+### Eliminating outside-point velocities with two witnesses
+
+For an outside point $P$, choose two distinct witness secants
+with core endpoints $A_1,B_1$ and $A_2,B_2$. Write
+$P=(1-\tau_i)A_i+\tau_i B_i$ on secant $i$ and use a nonzero
+normal covector $n_i$ to that secant. Linearizing the two
+witness collinearities gives
+\[
+n_i\,dP=n_i\big((1-\tau_i)dA_i+\tau_i dB_i\big),\qquad i=1,2.
+\]
+The two normals form a basis, since the two secants meet at $P$.
+Consequently any covector $\lambda$ on $dP$ can be pulled back
+to the core variables explicitly. Write
+$\lambda=\gamma_1 n_1+\gamma_2 n_2$ and assign
+$\gamma_i(1-\tau_i)n_i$ to $A_i$ and $\gamma_i\tau_i n_i$
+to $B_i$, adding coefficients at any shared labels.
+For segment witnesses the coefficients on each endpoint pair
+have a common sign relative to $\gamma_i$ and sum to $\gamma_i$.
+The same formula handles exterior witnesses with signed weights.
+
+Choose two witness equations for each outside point. Their
+Jacobian on outside variables is block diagonal with invertible
+two-by-two blocks. Pull back every remaining incidence and ratio
+row by the formula above, retaining its original core and chart
+terms. The rank of the full incidence matrix is twice the number
+of outside points plus the rank of the pulled-back incidence
+matrix. The same identity holds for the matrix augmented by
+ratio rows. Hence conditional rank can be computed exactly using
+only core and chart columns. The inputs needed for each row are
+the coordinates of its original points and their chosen
+witnesses. All additional witness incidences must be included
+among the remaining rows.
+
+In particular, for a connector whose three role points have
+disjoint witness endpoints, its two equations at a prescribed
+ratio have rank two after the witness rows alone. To see this,
+translate all four witness endpoints of its middle point by the
+same velocity, holding the other endpoints fixed. Both secants
+translate, so their intersection has that arbitrary velocity.
+This gives a two-dimensional image of the vector interpolation
+equation. The conditional rank on the full incidence locus still
+depends on the other pulled-back incidence rows.
