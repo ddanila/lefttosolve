@@ -711,39 +711,41 @@ This restriction is on the one-step relation. The example
 $27000$ has a repeated largest prime and its cofactor after
 removal fails the divisibility test.
 
-## Divisibility chains require superpolynomial support growth
+## Divisibility chains require stretched-exponential support growth
 
 Let $n_0\mid n_1\mid n_2\mid\cdots$ be a strict chain of
-solutions, and write $r_j=\omega(n_j)$ for the number of
-distinct prime factors. For every fixed $A>0$, such a chain
-satisfies $r_j/j^A\to\infty$. In particular, bounded additions
-of new primes per step cannot sustain a chain, even if a step
-also raises existing exponents.
+solutions and write $r_j=\omega(n_j)$. Then
+$r_j\ge\exp(c\sqrt j)$ for all sufficiently large $j$, with
+an absolute $c>0$. Thus bounded additions of new primes per
+step cannot sustain a chain, even if a step also raises old
+exponents.
 
-Each prime-power quotient $R_p(a)$ strictly increases with its
-exponent and is greater than one at the first positive exponent.
-The integral quotients on the chain therefore increase by at
-least one at each step. The quotient at index $j$ is at least
-$j+1$.
+Each local quotient $R_p(a)$ strictly increases with its exponent
+and is greater than one at the first positive exponent. The
+integral quotients on the chain therefore increase by at least
+one at every step. The quotient at index $j$ is at least $j+1$.
 
-For an elementary upper bound in terms of support, fix any
-$\varepsilon>0$. Choose a squarefree product $W$ of initial
-primes with $\delta=\varphi(W)/W<\varepsilon/4$. Such products
-have $\delta\to0$: the reciprocal finite Euler product for primes
-through $z$ is at least the harmonic sum through $z$, by expanding
-the geometric factors. There are at most $\delta x+W$ integers
-up to $x$ coprime to $W$, by counting complete residue blocks.
-Thus the $i$-th prime factor $q_i$ outside $W$ satisfies
-$q_i\ge(i-W)/\delta$. For all sufficiently large $i$,
-depending only on $W$, we have $q_i-1\ge i/(2\delta)$.
-Bound the primes dividing $W$ and the finitely many initial
-factors by a constant. Then the logarithm of the remaining
-quotient is at most
+For an upper bound, let $x=\max(3,r_j)$. The factors for primes
+greater than $x$ contribute only a bounded factor to the quotient,
+since each has logarithm at most $2/(p-1)$ and there are at most
+$r_j$ of them. For the other factors use
 $$
-2\sum_i \frac1{q_i-1}
- \le 4\delta\log(1+r_j)+O_W(1).
+\prod_{p\le x}(1-1/p)^{-1}=O(\log x).
 $$
-Consequently the quotient is $O_\varepsilon((1+r_j)^\varepsilon)$.
-Comparison with $j+1$, choosing $\varepsilon<1/A$, proves the
-support growth condition. The argument does not decide whether
-a chain with that growth exists.
+An elementary bound suffices here. For $s=1+1/\log x$, the product
+at exponent $s$ is at most $\zeta(s)\le1+\log x$. The change
+in the logarithm on moving from $s$ to $1$ is at most
+$$
+(s-1)\sum_{p\le x}\frac{\log p}{p-1}=O(1).
+$$
+Indeed, for $N=\lfloor x\rfloor$ the identity
+$\log(N!)=\sum_{d\le N}\Lambda(d)\lfloor N/d\rfloor$
+and $\lfloor N/d\rfloor\ge N/(2d)$ give
+$\sum_{p\le x}\log p/p\le2\log N$.
+Here $\Lambda$ is the von Mangoldt function, and the factorial
+identity follows by counting prime powers in the factors.
+
+Squaring the product bound gives a quotient of
+$O((\log(3+r_j))^2)$. Comparing with $j+1$ proves the claimed
+growth. Whether a divisibility chain with this growth exists
+remains open.
