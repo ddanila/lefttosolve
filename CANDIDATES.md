@@ -330,6 +330,65 @@ shows that excluding indefinite A/B runs on the
 given orbit would still leave other possible
 cycle words.
 
+### A069197 has polynomially many cycle positions by height
+
+Set s>0 by 18^(−s)+9^(−s)=1, and give
+blocks A and B cost factors 18 and 9.
+For X>1 traverse the binary word tree,
+stopping a word when its product D first
+reaches X. Terminal words have
+X≤D<18X. The masses D^(−s) sum to one
+because every split preserves mass.
+There are therefore Θ(X^s) terminal
+words. The same stopping count bounds
+the number of all words with D≤Y by
+O(Y^s): they are internal nodes of
+the full binary tree stopped at product
+greater than Y.
+
+A terminal word that repeats a shorter
+word has a root with cost at most
+√(18X). There are O(X^(s/2)) such
+roots and O(log X) possible repetition
+counts. Discarding these words and
+the single all-B terminal word leaves
+Ω(X^s) primitive terminal words with A.
+A necklace of m blocks has at most m
+terminal rotations, and gives a cycle
+with at least 3m distinct positions.
+The weight construction gives W=D±1.
+Each boundary pair has entries below
+(11/8)W. In each block the first
+divisor-1 step goes below 3W and the
+remaining steps never increase the
+maximum. Taking primitive parts only
+reduces the height. So all these cycles
+have height at most 54X+3.
+
+It follows that there are Ω(N^s)
+distinct primitive cycle positions
+of height at most N in the two-block
+family, and Ω(N^s/log N) cycles.
+Exact arithmetic replayed the terminal
+words that survive the discards at
+four thresholds through X=100,000,000.
+
+The orders are sharp for the counting
+parameter D. The O(X^s) count of
+words with D≤X bounds the number of
+cycles' positions up to a constant
+factor, by charging each necklace's
+positions to its rotations. For cycles
+with √X≤D≤X every necklace has
+Ω(log X) rotations. Smaller D contributes
+only O(X^(s/2)) cycles. This bounds the
+number of cycles with D≤X by
+O(X^s/log X). A large common factor
+in the unreduced pair may make the
+actual height much smaller than D,
+so this upper bound does not transfer
+directly to height.
+
 ### The priority rule classifies cycles with uninterrupted runs of threes
 
 After a divisor 1, the starting residues modulo three
