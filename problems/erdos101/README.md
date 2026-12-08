@@ -710,3 +710,15 @@ variable chart of rank two the residual rank is at least that
 number minus two. The peeling test is sufficient, and its
 checks depend only on the line incidences and selected triples.
 It leaves open how many rows a dense witness pattern supplies.
+
+The dense pruned incidence system already contains a subgraph on
+which neither rule can start. Keep its connector lines and the two
+witness lines for every retained outside point. Each connector has
+four points and each witness has at least one outside point and two
+core points. Each retained outside point lies on a connector and
+two distinct witnesses, while each retained core point belongs to
+at least three witness lines once the pruning threshold exceeds
+two. All degrees in this subgraph are therefore at least three.
+Inductively no edge of the subgraph can be removed, regardless of
+which connector triples are marked. The degree test alone cannot
+isolate a ratio load at any retained outside point of this system.
