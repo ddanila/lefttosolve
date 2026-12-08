@@ -3104,6 +3104,63 @@ with any prescribed fixed minimum point degree by
 choosing K accordingly. The extraction leaves the
 original o(b⁴) estimate open.
 
+### Dense connector families force many distinct crossings inside the hull
+
+On each balanced line choose two of its segment-witnessed
+outside points and draw the segment between them. The
+segments form a simple graph with Θ(b⁴) edges and O(b²)
+vertices, drawn inside the core hull. The crossing lemma
+gives Ω(b⁸) edge crossings after a sufficiently small
+generic perturbation of the vertices. A pair that was
+originally disjoint stays disjoint for sufficiently small
+perturbations, by compactness and finiteness. The
+original segments lie on distinct lines. The pairs that
+touch at an outside point number O(b⁶), since every
+outside point lies on O(b²) connectors. Hence Ω(b⁸)
+pairs cross properly in the original segments.
+[Crossing lemma and incidence bound](https://www.math.wm.edu/~ilya/szekely)
+
+Write L=Θ(b⁴) for the number of supporting lines. By
+Szemerédi–Trotter, the number of points on at least r of
+these lines is O(L²/r³+L/r) for r≥2. The maximum
+multiplicity is O(b²), since different connectors through
+one point have disjoint sets of outside points apart from
+the common point itself. Dyadic summation shows that
+points of multiplicity at least R support at most
+O(L²/R+Lb²) crossing pairs. Take R a sufficiently large
+constant. The remaining Ω(b⁸) pairs therefore give
+Ω(b⁸) distinct crossing locations, each of bounded
+multiplicity. At most O(b⁶) locations lie on a core
+secant, since each core secant meets each connector in
+at most one point. At most O(b⁷) pairs reuse a core
+label across their two supporting lines, because fixing
+one label leaves O(b³) lines. Thus Ω(b⁸) distinct
+proper crossing locations remain off all core secants
+and have disjoint witness supports on the crossing pair.
+
+These crossings also persist in a suitable small core
+sample. Fix one of the clean crossing pairs at each of
+the distinct locations above. Each pair survives sampling
+with probability p³². If Z counts the retained locations,
+E[Z]=Ω(b⁸p³²), and always Z≤Y², where Y is the retained
+line count. Use the preceding variance bounds and let G
+be the event that the line count, point count and balance
+satisfy the preceding sample estimates. Write μ=E[Y].
+Since P(Gᶜ)=o(1) and Var(Y)=o(μ²),
+
+    E[Y² 1_(Gᶜ)] ≤ 2 Var(Y) + 2 μ² P(Gᶜ) = o(μ²).
+
+Some sample in G therefore retains Ω(μ²) distinct
+crossings. Peeling a sufficiently small fixed fraction
+of its lines, by choosing the degree threshold constant
+small, loses at most that fraction times Y² crossing
+locations. At p=K b^(−1/6), taking K sufficiently large
+still achieves any prescribed fixed minimum point degree.
+The resulting sampled family has Ω(b^(8/3)) distinct
+proper crossings while meeting the point-count, core-size
+and balance bounds. The crossings supply constraints on
+the connector geometry but do not yet bound the line count.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
