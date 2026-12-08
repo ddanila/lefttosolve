@@ -5044,11 +5044,46 @@ three role sets collinear separately.
 
 In a set of distinct four-point connector lines with
 no five points collinear, a ratio group of size at
-least 17 has a noncollinear role triple. Otherwise
-each role would be supported on a line holding at
-most four configuration points. The two outer roles
-would supply at most 16 ordered pairs, each
-determining just one connector.
+least 13 has a noncollinear role triple. To prove
+this, suppose the three roles each lie on a support
+line. In the chart under consideration write
+z=(1−r)x+ry. If the two outer supports intersect
+at a finite point and are distinct, their direction
+vectors are independent. Then z determines both
+x and y, so there are at most four connectors.
+Coincident outer supports would give just one
+connector line.
+
+If the outer supports are parallel and distinct,
+the interpolated z lies on a fixed parallel line.
+Unless this is the middle support, there is at most
+one z and therefore at most four possible x,y pairs.
+Otherwise dilate the two scalar coordinates by
+1−r and r, respectively, and sort each of the
+two lists. The scalar coordinates of the resulting
+z values increase strictly along rows and columns
+of the pair grid. Pad its two dimensions to four
+with arbitrary distinct coordinates if needed, and
+partition the full 4-by-4 grid into increasing chains
+of lengths 7, 5, 3 and 1. Each chain contains at
+most four of the required middle coordinates, so
+the total is at most 4+4+3+1=12.
+
+This threshold for the support argument is sharp.
+Place four outer points at heights 0,1,2,3 on each
+of the vertical lines with horizontal coordinates
+0 and 2. At horizontal coordinate 1 use the four
+heights 1, 3/2, 2 and 5/2. Their interpolation
+with r=1/2 gives exactly twelve distinct lines,
+as checked with exact rational arithmetic.
+On each such line add a fourth point generically,
+avoiding all other connector lines and all existing
+pair lines except its own. This preserves the
+absence of five collinear points, since the base
+layers have four each and every other line meets
+each layer in at most one point. This example
+addresses only the support argument, without
+imposing a saturated core.
 
 If the points T(r) of such a group do not all
 coincide, there is a triple with both a noncollinear
@@ -5063,7 +5098,11 @@ line for every such group.
 
 The other groups have all T(r) equal to one point O.
 This point is among the pairwise connector
-intersections outside the configuration. For every
+intersections outside the configuration. It
+needs at least 13 incident connectors to support
+a large group, and each such group uses four
+distinct configuration points per connector, since
+its connectors intersect only at O. For every
 connector through O, its map r ↦ T(r) is a projectivity,
 so O fixes that connector's r uniquely for every
 admissible infinity line through O. Thus the group
@@ -5077,11 +5116,11 @@ of the ray. Exact rational arithmetic checked this
 for three rays in three such charts.
 
 This gives a finite search maximizing the number
-of connectors in ratio groups of size at least 17.
+of connectors in ratio groups of size at least 13.
 Include the cubic candidates, every admissible line
-through two distinct intersection points O, and one
+through two distinct eligible intersection points O, and one
 admissible representative through each O avoiding
-all other intersection points. If an optimal chart
+all other eligible intersection points. If an optimal chart
 is absent from the first two lists, it contains at
 most one intersection point O and every one of its
 large groups persists on the chosen representative
