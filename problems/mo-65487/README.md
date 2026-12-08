@@ -200,7 +200,7 @@ subsequence, an unbounded exponent of $3$ and every other
 prime tending to infinity. In particular there are only
 finitely many solutions at each fixed support size when
 the exponent of $3$ is bounded, including the case $3\nmid s$.
-This is a finiteness statement, not an effective cutoff.
+The interval procedure below makes this finiteness effective.
 
 There is also a uniform scale bound for this remaining
 regime. If $3^a$ exactly divides $s$ and $q$ is its smallest
@@ -214,3 +214,34 @@ $$
 Bernoulli's inequality yields $q<mL$. Thus the remaining
 unbounded regime has its smallest non-three prime between
 $L$ and $mL$.
+
+
+### A terminating exact search with bounded exponent of three
+
+Fix the prime count and either exclude $3$ or fix its exponent.
+Consider boxes in which each of the other prime and exponent
+coordinates is fixed or is an unbounded tail. Use increasing
+prime order to discard inconsistent boxes. For each coordinate
+pair $(p,a)$, $G(p,a)$ decreases with $p$ and increases with $a$.
+Its limit at $p=\infty$ is one, uniformly in $a$, and at a
+fixed prime with $a=\infty$ its limit is $p/(p-1)$. These
+give a rational lower and upper bound for the product.
+Bound $3/s^2$ separately and subtract the endpoints in
+opposite order. Discard a box when the resulting interval
+excludes zero; test a singleton directly.
+
+For each remaining box split an open coordinate into its
+lowest value and the remaining tail. Cycle through open
+coordinates so none can be left unchanged along an infinite
+branch. Whenever a coordinate remains open on such a branch
+its lower bound tends to infinity. The interval bounds
+therefore converge to the same limit, including the case of
+an unbounded prime paired with an unbounded exponent.
+At least one coordinate diverges, so the limiting equation is
+exactly the one above, and is impossible under the bound on
+the exponent of $3$. Thus every infinite branch would
+eventually be pruned. The tree is finitely branching, so by
+König's lemma it is finite. This yields an effective search
+for every fixed prime count and bound on the exponent of $3$,
+even though the proof gives no useful uniform complexity
+estimate.
