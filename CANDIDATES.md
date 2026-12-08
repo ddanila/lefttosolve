@@ -414,6 +414,47 @@ positions. Thus the number of cycles
 of height at most N in this family
 is O(N^(2s)/log N).
 
+### Exact height search for the A069197 two-block family
+
+The [height checker](problems/a069197/check_two_block_heights.py)
+uses the rational-spacing cover. In each
+terminal interval it finds the positive
+fraction of least denominator after shifting
+the interval by one. The continued-fraction
+recursion subtracts a common integer part
+and inverts the endpoints until the interval
+contains an integer. The least such integer
+minimizes both numerator and denominator.
+At each reverse step the new numerator and
+denominator are nonnegative linear
+combinations of the previous pair, so the
+simultaneous minimality propagates.
+
+The resulting fraction is the only possible
+one of denominator at most 5N in its
+terminal interval. The checker converts it
+back to a primitive pair, checks priority
+and height for every step of its possible
+block, then takes the cycles of the resulting
+successor graph. This enumerates the A/B family
+without traversing all integer pairs in the box.
+
+At height 20,000 it recovered the six A/B
+cycles from the full box check. At height
+one billion it found 79 cycles and 1,935
+positions. The periods through 32 match the
+earlier word search where their scopes
+overlap. The two longer cycles have periods
+34 and 42, with respective positions
+(151524449,353380471) and
+(122349499,285324701). Exact replay from
+(1,4) excluded all 1,935 positions through
+250,001 pairs.
+
+```sh
+python3 problems/a069197/check_two_block_heights.py 1000000000
+```
+
 ### The priority rule classifies cycles with uninterrupted runs of threes
 
 After a divisor 1, the starting residues modulo three
