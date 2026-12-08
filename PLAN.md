@@ -134,6 +134,9 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 ### Candidates with active work
 
 
+- **New statements at 22:33 UTC.** A combined GitHub GraphQL read returned HTTP 502 (request `A0E3:E4427:1518E8A:1ED4076:6B188584`). A shallow native Git fetch pinned `b8bfc3beea` and recovered the six exact statement blobs in one fetch. MO 432178 already has receipt #56759 and open PRs #229761 and #229758. MO 292843 and MO 341995 have receipts #69055 and #68901. A245219 has open PR #229717. An independent exact 2,000-term computation found a maximum at index 1969 within the interval between consecutive continued-fraction prefixes of lengths 80 and 81. MO 164844 cites the published Kirwan-map identity. A234962 asks for an unbounded prime-tree density limit, with no short proof route identified.
+
+
 - **Erdős 1052 wiki candidate 856381.** At pinned upstream `7029e4297c` the prerequisite blob `d3fe1ebb1d` is present and the exact proof and first child reduction are absent. The site had no exact receipt and the open title/body search found no PR for this leaf. The hash-verified cited proof `0ee804f1ce` eliminates exponents congruent to 401 modulo 802. The target H2 requires exponents outside that class and outside 409 modulo 818. The cited proof therefore supplies no route to this target. Three nearby leads have open title/body matches and two have earlier receipts.
 
 - **A300013 tail screen.** The exact merged reduction blob `7e7c4504c7` leaves the claim for every `n > 10000`. A positive count would give a prime `p < 2n` with `2n - p` prime, so the tail implies binary Goldbach for every even integer greater than 20,000. The separate bounded H1 proof is already open in #228365.
