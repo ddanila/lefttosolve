@@ -3758,6 +3758,61 @@ the grouping count. Both hull cases still leave
 open whether a nonvanishing fraction of b⁴ can
 be attained.
 
+### The shared paraboloid family has a matching leading loss
+
+Solymosi and Stojaković proved the same general
+n² exp(−O(√log n)) lower-bound scale without requiring
+a saturated secant core. Their even-k construction
+uses lattice spheres and a common step length.
+The shared lifted blocks above retain the scale
+while arranging that the exhibited lines avoid the
+core at exact saturation.
+[Solymosi–Stojaković, Many collinear k-tuples with no k+1 collinear points](https://arxiv.org/abs/1107.0327)
+
+For the particular equal-digit paraboloid family,
+one can also bound the number of its four-point
+connectors from above. Draw each of the 2n coordinate
+progressions independently and uniformly from its M
+types. For one coordinate the probability of any
+specific signed step is at most q/M=O(1/q).
+Condition on every step except the first two.
+To reach a specified full squared norm C, the
+two remaining steps must have squares summing to
+a specified integer h between zero and 2(q−1)²,
+or the event is empty. The number of ordered
+signed representations is at most q^o(1), from the
+sum-of-two-squares divisor bound for h>0 and the
+single representation for h=0. Thus the conditional
+probability of attaining C is at most q^(−2+o(1)),
+uniformly in n. This bounds the number of connectors
+by M^(2n) q^(−2+o(1)). The divisor bound is also
+used in Lemma 4 of the cited paper.
+
+Every four-point line on the original seed outside
+set meets all four position layers. Its data
+coordinates then form precisely one of the counted
+progressions and its lifted coordinate forces that
+same C. Generic saturation completion creates no
+new core-disjoint four-point line containing a new
+outside point. Consequently this upper count covers
+all core-disjoint four-point lines of these examples.
+
+When q tends to infinity, M=ceil(q²/3) gives
+log(q²/M)=log 3+o(1). Since b is a constant multiple
+of q^n in either hull case, the logarithmic loss from
+the b⁴ scale is at least
+
+    (2 log 3−o(1))n + (2−o(1))log q
+        ≥ (4√(log 3)−o(1))√(log b),
+
+by the arithmetic–geometric mean inequality. When q
+is bounded, the factor (M/q²)^(2n) instead gives a
+positive power loss. Together with q=3^n in the
+lower construction, this identifies the leading
+stretched-exponential constant for this particular
+family, optimized over q and n. It does not bound
+configurations outside the shared paraboloid model.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
