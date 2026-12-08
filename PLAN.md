@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, check whether the recovered core labels can be chosen inside a determining sample. A large equal-ratio group gives simultaneous rational recovery of order s/b^3 original core labels from the others by selecting disjoint dependency pivots.
+- Offline action: For Erdős 101, seek ratio constraints among coordinates of an incidence-minimal sample. The robust sample already survives arbitrary deletion of L labels using the original incidences, so recovering only order L sample labels via ratios does not improve the order of the dimension bound.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

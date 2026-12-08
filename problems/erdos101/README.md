@@ -453,3 +453,40 @@ chosen ones. For $t=O(b^2)$ and $s\gg b^3$, this eliminates
 both coordinates of $\Omega(s/b^3)$ original core labels.
 How these eliminations interact with the smaller determining
 sample remains open.
+
+### The robust sample already tolerates label deletion
+
+For the pruned configuration in which each retained core
+label has $\Omega(b)$ distinct companion secants through
+rich outside points, the robust sample can be made to
+recover the configuration after deleting any $L$ of its
+sampled labels. This statement uses the original
+incidences alone.
+
+Sample at rate $p=(K L\log b/b)^{1/4}$, as in the
+robust reconstruction argument. For each retained core
+label, select one companion endpoint on each of its
+distinct witness secants. Those endpoints are distinct,
+since a pair of core points determines the secant.
+The expected number of sampled companions is
+$\Omega(bp)$. When $L\log b=o(b)$, we have
+$L=o(bp)$, so a Chernoff bound and a union bound over
+the core labels give at least $L+2$ sampled companions
+for every retained label. This event holds simultaneously
+with the robust outside-point reconstruction event.
+
+After any deletion of at most $L$ sampled labels, first
+reconstruct the rich outside points using certificates that
+avoid the deleted labels. For each retained core label,
+at least two sampled companions remain on distinct secants.
+The recovered outside points and these companions determine
+both secants and thus their core intersection. In particular,
+if the original sample has $u$ labels, the retained pattern
+can already be reconstructed from any $u-L$ of them.
+
+As a result, finding $O(L)$ deletable labels by ratio
+equations at this sampling rate, by itself, does not improve
+the order of the dimension bound. An improvement must
+recover more labels under the same sampling rate or show
+that the extra equations constrain coordinates in a sample
+that is already minimal for the original incidences.
