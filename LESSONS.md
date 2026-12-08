@@ -549,6 +549,19 @@ When several prerequisites land together, each watcher needs a safe checker work
 
 Start with `python3 scripts/status.py --local-only`. For each due CHECK FILING item, use one targeted read of the recorded dependency. A queued rival calls for an exact-path receipt read. An unlanded reduction calls for checking its upstream path and exact blob. An uncertain GitHub write calls for the exact fork branch and head lookup. An uncertain site write calls for receipt reconciliation. If the read is unavailable or the dependency is still pending, record the missing evidence and next UTC check on that filing and continue OFFLINE WORK. Reuse an existing queue scan when it covers the required evidence. Honor the recorded cooldown before launching another full scan. During handoff, check that the standing fallback uses independent local inputs. If OFFLINE ACTIVE appears, the displayed OFFLINE WORK action is available while you recover the active step’s declared inputs or tools.
 
+A confirmed single-PR fork ref can briefly have an empty commit
+file list. On 8 December this left the MO 65487 R2.H1 proof on its
+verified fork branch before the PR was opened. The single sender
+now repeats that exact commit read once after two seconds when the
+first response confirms the expected parent and has an empty file
+list. It checks the shared cooldown before both the wait and the
+retry. If the file list is still missing, record the existing ref
+and verify the full one-file diff and parent with native Git. On
+the next due GitHub check, start with the all-state PR lookup for
+that ref. If main advanced, compare the pinned and current inputs
+and confirm the old base is an ancestor before using the existing
+branch or regenerating it from the current checker inputs.
+
 Recent merge samples can mix separate runs of PR numbers. On 8 December,
 the lower-quartile estimate fell from #229270 to #173739 while the
 same sample contained merges above #229500. The status tool flags a
