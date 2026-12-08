@@ -206,6 +206,50 @@ Write \(U(s),L(s)\) for these shears and let \(\Delta=\operatorname{diag}(2,1/2)
 
 For arbitrary vertices modulo 6m, follow a path modulo six to (1,1), and choose a path from (1,1) to the desired destination modulo six. The latter path acts invertibly modulo m, so first use the loops to reach its required input residue. This proves strong connectivity. Exact enumeration verified the conclusion for all nine primes from 5 through 31 and for m equal to 25, 49, 55 and 121. This excludes an infinite family of single-modulus invariants even with the division priorities present.
 
+### A336431 pentagonal companion and the interval gap
+
+The separate pentagonal target H2 is already merged
+as [PR #130280](https://github.com/lefttosolve2/open-math-agents/pull/130280).
+The 04:25 UTC PR read confirmed the merge. The live
+exact-path audit hit HTTP 429 before reading the blob.
+H2 is not a filing candidate.
+
+There is an independent short arithmetic argument for
+comparison with the heptagonal target. Write
+g(k)=k(3k−1)/2. For B=2^a3^b with a≥1, g hits every
+residue modulo B with an index |k|≤B. Modulo 2^a
+this follows by the binary induction used for
+heptagonal numbers. Modulo 3^b the difference
+g(k)−g(ℓ)=(k−ℓ)(3(k+ℓ)−1)/2 gives a bijection.
+The Chinese remainder theorem supplies an index
+modulo 2B, which can be centered. Such a B is
+practical, and every positive multiple through
+Bσ(B) is practical by the divisor-block argument.
+Thus it covers every integer in
+
+    ((3B²+B)/2, Bσ(B)].
+
+For S=2^m≥64 use the consecutive bases S, 9S/8,
+3S/2 and 27S/16, followed by 2S from the next
+scale. The lower endpoints of their coverage are
+bounded by (97/64)B². The corresponding lower
+bounds on σ(B)/B are 127/64, 65/24, 21/8 and
+70/27. Comparing each upper coefficient with
+(97/64) times the squared ratio of consecutive
+bases shows that all intervals overlap. This
+covers n≥6208. Bases 48 and 54 extend the
+coverage down to 3481. Direct divisor subset-sums
+found 579 practical numbers through 3480 and
+covered every integer in that finite range.
+
+The analogous heptagonal construction with
+B=2^a5^b reaches σ(B)/B<5/2, exactly the leading
+coefficient of the largest centered heptagonal
+index. It therefore lacks the fixed interval
+slack used here. That is the remaining obstacle
+to carrying the same pointwise argument over to
+H1.
+
 ### A336431 practical plus heptagonal representations
 
 The exact proof path had no open title/body search result and no pending receipt at 18:00 UTC. The cached landed reduction matches Git blob `81b44083b6e2cac14961b5664034c1ec20ee1b67`. The 18:00 UTC Contents lookup hit HTTP 429. At 18:05 UTC a native blobless Git fetch of upstream main pinned commit `c1b49a260c7592cbbfde7d727484c4a9c4f91b61`, which contains that exact reduction and lacks the proof path. At 18:16 UTC a live exact-path audit confirmed the same reduction and absence of the proof, and the exact receipt check remained clear. Refresh competition and upstream evidence before filing.
