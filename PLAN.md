@@ -146,6 +146,8 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **Additional wiki screen at 20:47 UTC.** Green14 item 954056, Total Coloring item 975370 and rational weak BSD item 978818 have open title matches #200833, #218334 and #226048. A357377 item 1038998 has a pending exact receipt #30710. The four adaptation downloads returned HTTP 503. Leave the existing filings in place.
+
 - **Wiki reuse screen at 20:45 UTC.** At pinned upstream `65b2af7883`, 469 current wiki targets had landed prerequisites and no direct proof. Of these, 210 already had a reduction and 259 had neither a first reduction nor a wiki submission timestamp. Those 259 still require a live competition check. Candidates 1034194, 1034885 and 1046367 declare their exact targets and have no pending site receipt. A332878 H1 and A338059 H1 have open exact-title matches #158228 and #166405 (file-list reads failed). A395523 H2 and A356430 H1 have verified exact proof paths in open #110854 and #180817. MO 107534 R2.H1 and arXiv 2608.04760 R2.H1 have open matches #209489 and #198691 with file lists unverified.
 
 - **MO 374016 R1.H1.R1.H2, wiki candidate 1223797.** At 20:42 UTC the exact declaration matched and the reduction prerequisite was present at upstream `48d7ed5ea7`. The initial proof path, site receipt and open PR searches were clear. The exact desk returned `not_found_or_solved` and granted no lease. A follow-up GitHub path read returned HTTP 429. Set the candidate aside until the desk shows the step open or upstream confirms its resolution.
