@@ -1,0 +1,101 @@
+"""Exact box search for four primes with a prescribed positive exponent of 3."""
+
+import argparse
+from fractions import Fraction
+from functools import cache
+from math import isqrt, prod
+
+
+@cache
+def next_prime(value):
+    candidate = value + 1
+    while any(candidate % divisor == 0 for divisor in range(2, isqrt(candidate) + 1)):
+        candidate += 1
+    return candidate
+
+
+@cache
+def geometric(prime, exponent):
+    if prime is None:
+        return Fraction(1)
+    if exponent is None:
+        return Fraction(prime, prime - 1)
+    power = prime ** (2 * exponent)
+    return Fraction(prime * power - 1, (prime - 1) * power)
+
+
+def ordered_minima(prime_box):
+    minima = []
+    for lower, upper in prime_box:
+        if minima:
+            lower = max(lower, next_prime(minima[-1]))
+        if upper is not None and lower > upper:
+            return None
+        minima.append(lower)
+    return minima
+
+
+def search(exponent_of_three):
+    scale = 3 ** (2 * exponent_of_three + 1)
+    q = next_prime(scale)
+    r = next_prime(q)
+    t = next_prime(r)
+    pending = [(((3, 3), (q, None), (r, None), (t, None)),
+                ((exponent_of_three, exponent_of_three), *((1, None),) * 3))]
+    nodes = 0
+    hits = []
+    while pending:
+        prime_box, exponent_box = pending.pop()
+        nodes += 1
+        prime_min = ordered_minima(prime_box)
+        if prime_min is None:
+            continue
+        _, prime_max = zip(*prime_box)
+        exp_min, exp_max = zip(*exponent_box)
+        lower = 2 * prod(map(geometric, prime_max, exp_min)) - 3 - Fraction(
+            3, prod(p ** (2 * a) for p, a in zip(prime_min, exp_min))
+        )
+        upper = 2 * prod(map(geometric, prime_min, exp_max)) - 3
+        if None not in prime_max and None not in exp_max:
+            upper -= Fraction(3, prod(p ** (2 * a) for p, a in zip(prime_max, exp_max)))
+        if lower > 0 or upper < 0:
+            continue
+
+        open_axes = []
+        for i, (p, a) in enumerate(zip(prime_min, exp_min)):
+            if prime_max[i] is None:
+                open_axes.append((geometric(p, a) - 1, i, True))
+            if exp_max[i] is None:
+                open_axes.append((geometric(p, None) - geometric(p, a), i, False))
+        if not open_axes:
+            if lower == 0:
+                hits.append(tuple(zip(prime_min, exp_min)))
+            continue
+
+        # On an infinite branch, each repeatedly split axis would have
+        # vanishing width. A bounded open axis with positive width cannot starve.
+        _, i, is_prime_axis = max(open_axes)
+        bounds = prime_box if is_prime_axis else exponent_box
+        value = prime_min[i] if is_prime_axis else exp_min[i]
+        fixed = list(bounds)
+        fixed[i] = (value, value)
+        tail = list(bounds)
+        tail[i] = (next_prime(value) if is_prime_axis else value + 1, None)
+        for option in (tail, fixed):
+            pending.append((tuple(option), exponent_box) if is_prime_axis else (prime_box, tuple(option)))
+    return nodes, hits
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('exponent_of_three', type=int)
+    args = parser.parse_args()
+    if args.exponent_of_three < 1:
+        parser.error('the exponent of three must be positive')
+    nodes, hits = search(args.exponent_of_three)
+    print(f'Checked {nodes} boxes. Solutions: {hits}')
+    return int(bool(hits))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

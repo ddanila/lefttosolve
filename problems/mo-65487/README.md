@@ -245,3 +245,11 @@ König's lemma it is finite. This yields an effective search
 for every fixed prime count and bound on the exponent of $3$,
 even though the proof gives no useful uniform complexity
 estimate.
+
+For exactly four primes including three, the
+[box checker](check-four-primes-with-three.py) implements the
+search for a prescribed positive exponent of three. It starts
+the other primes above $3^{2a+1}$ and enforces their increasing
+order in each box. The run with $a=1$ excluded all 118,649
+visited boxes. This check is exact and does not impose a
+finite cutoff on any of the other prime or exponent axes.
