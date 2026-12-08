@@ -99,3 +99,34 @@ $$
 The right side is positive, so a candidate needs a positive
 coefficient, an integral quotient, and an exact positive
 even power of $r$. The bounds do not yet exclude all $a$.
+
+### The largest prime also has exponent one
+
+With $Q=q^2$, the right side of the equation for $R$ is
+$$
+(q-1)\bigl((L-1)(q^2+q+1)+3(r-1)\bigr).
+$$
+Since $r>q$, the factor $q-1$ is coprime to $r$. If $c\ge2$,
+then $r^4\mid R$, so $r^4$ divides the bracket. But the
+bracket is positive and less than
+$r(r^2-r+1)+3r<r^4$, using $L<q<r$. This forces $c=1$.
+
+The original equality now reduces to
+$$
+(L-1)(q^2+q+1)(r^2+r+1)=Lq^2r^2+3.
+$$
+Since $9\mid L$, it requires
+$(q^2+q+1)(r^2+r+1)\equiv6\pmod9$. For a prime
+$p\ne3$, if $p\equiv1\pmod3$ then
+$p^2+p+1\equiv3\pmod9$, and if $p\equiv2\pmod3$
+then $p^2+p+1\equiv1\pmod3$. Two primes from the
+first class give product zero modulo nine, one from
+each class gives three, and two from the second class
+give a product coprime to three. Every case contradicts
+the required residue.
+
+Together with the case without a factor of three, this
+excludes every odd square root with exactly three prime
+divisors, for all exponents. The unrestricted R2.H3
+obligation still includes square roots with four or more
+distinct prime divisors.
