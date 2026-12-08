@@ -328,3 +328,42 @@ block. The exceptional count in that subclass is therefore
 $O_{j,\varepsilon}(X^{(1-\beta)/2+\varepsilon})$. This separates
 the scarcity of exceptional characters from repetition of
 one character along the sequence $dt^2$.
+
+### Pointwise coverage for small squarefree kernels
+
+Write $40n+9=d t^2$ as above. For any fixed $K>0$ and
+$\varepsilon>0$, all sufficiently large $n$ with
+$d\le(\log n)^K$ have $\gg_{K,\varepsilon}n^{1/2-\varepsilon}$
+distinct witnesses unconditionally.
+
+Use the product band with a fixed $j$ large enough that
+$j/(2(j+1))>1/2-\varepsilon$. Its primes are in
+$(x,\mu x]$ with $x\asymp_j n^{1/(2(j+1))}$. If $d>1$,
+the primitive character $\chi_d=(d/\cdot)$ has conductor $d$,
+which is at most $(\log x)^{K+1}$ for large $n$. The
+[Siegel–Walfisz theorem in character form](https://personal.science.psu.edu/rcv4/Bombieri.pdf)
+gives $o(x)$ for the $\chi_d$-weighted prime sum on this
+interval, uniformly in $d$. Removing primes dividing $t$
+costs at most $\log t$ in logarithmic weight. Hence
+$\gg_j x/\log x$ primes give a nonzero square for $40n+9$.
+The same is immediate for $d=1$ by the prime number theorem.
+The product and multiplicity argument now gives the claimed
+witness bound for every $n$ in the stated class.
+
+There is also a wider range with at most one possible
+exceptional kernel per geometric block. For fixed $j$ and
+$C>0$, consider $N\le n\le\rho N$ and
+$d\le Q=\exp(C\sqrt{\log N})$. In the common prime interval
+for the block, $\log x\asymp_j\log N$. The classical
+zero-free-region estimate gives a character prime sum
+$o(x/\log x)$, uniformly for conductors up to $Q$ after
+excluding the possible exceptional real character at that
+conductor bound. This is the estimate in
+[Equation (2.7) and the preceding Landau–Page discussion](https://link.springer.com/article/10.1007/s40993-017-0083-9).
+Landau–Page allows at most one such character, and the
+positive squarefree kernel determines its primitive
+character uniquely. Therefore all but possibly one kernel
+in this range supply enough primes for the same witness
+bound throughout the block. The exceptional kernel can vary
+between blocks, and the argument gives no pointwise
+conclusion for it or for kernels beyond the range.
