@@ -407,3 +407,49 @@ step eliminates both coordinates of one additional sample
 label. A dimension bound from this rule needs an incidence
 argument forcing many successful steps from a small initial
 set.
+
+### Many core labels admit simultaneous recovery
+
+Consider a fixed equal-ratio group of $s$ connectors on $t$
+outside points, with $b$ core labels. Use the matched witnesses
+and retain only connectors with distinct witness labels within
+each connector. For each connector designate one of the
+middle point's witness secants, and mark both of its endpoints
+as possible labels to recover. Fix the chart and ratio
+certificate, and omit connectors using its bounded set of
+labels. The matched witness bound makes this loss $O(b^3)$
+when $t=O(b^2)$.
+
+For a fixed core label and a fixed designated secant through
+it, at most $4t$ connectors can mark that label on that
+secant. The secant contains at most four outside points,
+and for each such middle point there are at most $t-1$
+connectors. Thus labels marked on only one distinct secant
+account for $O(bt)$ marked occurrences in total. A single
+label can be marked on at most $b-1$ distinct core secants,
+so it accounts for at most $O(bt)$ marked occurrences.
+When $s\gg bt+b^3$ with a sufficiently large implicit
+constant, at least $\Omega(s/(bt))$ labels must be marked
+on two or more distinct secants.
+
+For each such label $A$, choose two connectors marking
+it on distinct secants. In each connector, the four core
+labels witnessing $X$ and the four witnessing $Y$ determine
+the two outer points. With the chart and ratio fixed,
+these determine the middle point $W$ by interpolation.
+If the designated secant has partner $B$, then $A$ is on
+the known line $BW$. The two connectors recover $A$ as the
+intersection of their distinct designated secants.
+
+To recover many labels at once, join two candidate labels
+if one appears among the other labels needed for the
+other's recovery. Each label names only a bounded number
+of dependencies. Every induced subgraph of this conflict
+graph therefore has bounded average degree, so greedy
+deletion finds an independent subset of constant relative
+size. Freeze all labels outside that subset. Each chosen
+label is then recovered without knowing any of the other
+chosen ones. For $t=O(b^2)$ and $s\gg b^3$, this eliminates
+both coordinates of $\Omega(s/b^3)$ original core labels.
+How these eliminations interact with the smaller determining
+sample remains open.
