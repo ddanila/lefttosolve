@@ -3043,6 +3043,16 @@ $$
 $$
 The kernel satisfies $(X\partial_X+1)^2D_p=(X^{p-1}-Y^{p-1})/(X-Y)$ and is symmetric in $X,Y$. It has exactly a double factor $X-Y$: at $Y=1$, multiply by $X$ to get the finite dilogarithm $\sum_{s=1}^{p-1}X^s/s^2$. At $X=1$, its value and first derivative vanish by the finite-field power sums, and its second derivative is $\sum_{s=1}^{p-1}(1-1/s)=-1$. This gives a constant-term formulation with the diagonal double factor extracted. The remaining constant term has not been shown to vanish.
 
+The truncated Apéry generating polynomial has another exact symmetry. Write $F_p(z)=\sum_{n=0}^{p-1}A_nz^n$ and
+$$
+L[y]=(P(z)y')'-(3+z)y,\qquad P(z)=z(1-11z-z^2).
+$$
+The recurrence gives $L[F_p]=0$ modulo $p$. At the truncation boundary the coefficient at degree $p-1$ vanishes by the recurrence at $n=p-1$, and the degree-$p$ term has a factor $p^2$. Over a splitting field take $\alpha^2+11\alpha-1=0$ and $\beta=-1/\alpha$. For $T(z)=(\alpha z+1)/(z-\alpha)$ and $q=1/(z-\alpha)$ one has
+$$
+P(T)=P(z)(T')^2,\qquad 2q'T'=qT'',\qquad (Pq')'=q(z-T).
+$$
+Substitution and the chain rule therefore give $L[q\,y(T)]=q(L[y])(T)$. Multiplying by the derivative-zero factor $(z-\alpha)^p$ shows that $(z-\alpha)^{p-1}F_p(T(z))$ is another polynomial solution of degree at most $p-1$. The recurrence makes the polynomial solution space one-dimensional, so this equals $\lambda F_p(z)$, where $\lambda=(-\alpha)^{p-1}F_p(\beta)\ne0$. Exact finite-field evaluation verified this identity at the split primes below 100. How the symmetry acts on the primitives entering the weighted convolution remains open.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
