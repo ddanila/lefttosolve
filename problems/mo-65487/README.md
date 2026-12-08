@@ -43,3 +43,59 @@ triple in this subcase gives equality.
 This leaves the three-prime case containing $3$ and the cases
 with four or more distinct prime factors. The rational bounds
 above are exact. They have not yet been formalized in Lean.
+
+## Exactly three primes, with a factor of three
+
+Write $s=3^a q^b r^c$ with $3<q<r$ prime and positive
+exponents. Set $P=3^{2a}$, $Q=q^{2b}$, $R=r^{2c}$ and $L=3P$.
+Multiplying the two geometric-sum denominators gives
+$$
+(L-1)(qQ-1)(rR-1)=3(PQR+1)(q-1)(r-1).
+$$
+Equivalently, with $D=L(q+r-1)-qr$, it gives
+$$
+DQR=(L-1)(qQ+rR-1)+3(q-1)(r-1).
+$$
+In particular $D>0$.
+
+First $q>L$. If $q<L$, the two-prime contribution alone satisfies
+$$
+2G(3,a)G(q,b)-3
+ =\frac{(L-q)Q-(L-1)}{P(q-1)Q}.
+$$
+The numerator is
+$(L-q)(Q-1)-(q-1)\ge q(q-1)>0$ because $Q\ge q^2$.
+Thus the difference is at least $q/(PQ)>3/(PQR)$,
+and multiplying the geometric product by $G(r,c)>1$
+cannot produce the target equality. Equality $q=L$ is
+impossible since $a\ge1$ and $L$ is composite.
+
+Writing $u=q-L$ and $v=r-L$ now gives the sharper range
+$$
+0<u<v,\qquad uv<L(L-1),
+$$
+because $D=L(L-1)-uv$. In particular $q<2L$ and
+$r\le L+L(L-1)/2<L^2$ since $u\ge2$. Also
+$L\equiv3\pmod4$ and $u,v$ are both even, so
+$D\equiv2\pmod4$ and $D\ge2$.
+
+In fact the exponent $b$ of the smaller prime greater than
+three must equal one. If $b\ge2$, then $Q>L^4$ and $R\ge r^2$.
+Dividing the exact identity by $QR$ gives
+$$
+D<(L-1)q/R+(L-1)r/Q+3qr/(QR)
+  <1+1/L+3/L^4<2.
+$$
+The first bound uses $Lq<r^2$, the second uses $r<L^2$,
+and the third uses $q<r$. This contradicts $D\ge2$.
+
+It follows that for each fixed $a$, only the finitely many
+prime pairs above need to be tested, and for each pair the
+possible power $R$ is determined by
+$$
+\bigl(Dq^2-(L-1)r\bigr)R
+ = (L-1)(q^3-1)+3(q-1)(r-1).
+$$
+The right side is positive, so a candidate needs a positive
+coefficient, an integral quotient, and an exact positive
+even power of $r$. The bounds do not yet exclude all $a$.
