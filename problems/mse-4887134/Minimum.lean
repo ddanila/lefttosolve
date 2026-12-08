@@ -189,10 +189,9 @@ theorem semiprime_exponent {a b k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hv : 2 ≤
   have exponents := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp strict
   omega
 
-theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
-    (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1)
-    (hq : q ∣ 3 * 2^k + 1) (power : (2 : ZMod q)^(orderOf (2 : ZMod p)) = 1) :
-    q ∣ 3 * 2^v + 1 := by
+theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
+    (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
+    orderOf (2 : ZMod p) ∣ k-v := by
   let : Fact p.Prime := ⟨hp⟩
   have two : (2 : ZMod p) ≠ 0 := by
     intro h
@@ -204,10 +203,15 @@ theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v �
       ((ZMod.natCast_eq_zero_iff 3 p).mp h))
   have e : (2 : ZMod p)^k = 2^v :=
     mul_left_cancel₀ three ((power_relation next).trans (power_relation first).symm)
-  have old_pow : (2 : ZMod p)^(k-v) = 1 := by
-    apply mul_left_cancel₀ (pow_ne_zero v two)
-    rw [← pow_add, Nat.add_sub_of_le le, e, mul_one]
-  obtain ⟨j, hj⟩ := orderOf_dvd_iff_pow_eq_one.mpr old_pow
+  apply orderOf_dvd_iff_pow_eq_one.mpr
+  apply mul_left_cancel₀ (pow_ne_zero v two)
+  rw [← pow_add, Nat.add_sub_of_le le, e, mul_one]
+
+theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
+    (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1)
+    (hq : q ∣ 3 * 2^k + 1) (power : (2 : ZMod q)^(orderOf (2 : ZMod p)) = 1) :
+    q ∣ 3 * 2^v + 1 := by
+  obtain ⟨j, hj⟩ := power_index_class hp large le first next
   have new_pow : (2 : ZMod q)^(k-v) = 1 := by rw [hj, pow_mul, power, one_pow]
   have same : (2 : ZMod q)^k = 2^v := by
     calc
@@ -219,6 +223,89 @@ theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v �
   push_cast
   linear_combination h
 
+theorem multiplier_order {p q k v a j d : ℕ}
+    (hp : p.Prime) (p_large : 3 < p) (hq : q.Prime) (q_large : 3 < q)
+    (le : v ≤ k) (p_first : p ∣ 3 * 2^v + 1) (p_next : p ∣ 3 * 2^k + 1)
+    (q_next : q ∣ 3 * 2^k + 1) (q_eq : q = 3 * 2^v * a + 1)
+    (division : orderOf (2 : ZMod p) * j = d) (power : (2 : ZMod q)^d = 1) :
+    (a : ZMod q)^j = 1 := by
+  let : Fact q.Prime := ⟨hq⟩
+  have two : (2 : ZMod q) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ q ≤ 2) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 2 q).mp h))
+  have three : (3 : ZMod q) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ q ≤ 3) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 3 q).mp h))
+  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^v * a + 1) q).mpr (by rw [← q_eq])
+  push_cast at zero
+  have first : (3 : ZMod q) * 2^v * a = -1 := by linear_combination zero
+  have eq : (a : ZMod q) = 2^(k-v) := by
+    apply mul_left_cancel₀ (mul_ne_zero three (pow_ne_zero v two))
+    rw [first, mul_assoc, ← pow_add, Nat.add_sub_of_le le, power_relation q_next]
+  obtain ⟨i, hi⟩ := power_index_class hp p_large le p_first p_next
+  rw [eq, ← pow_mul, hi, mul_right_comm, division, pow_mul, power, one_pow]
+
+theorem factor_size_core {p x : ℕ} (hp : p.Prime) (large : 3 < p) (hx : 2 ≤ x)
+    (mod3 : x % 3 = 1) (pow_eq : (x : ZMod p)^6 = 1) : p ≤ x^2 := by
+  let : Fact p.Prime := ⟨hp⟩
+  have product : ((x : ZMod p)-1) * (x+1) * (x^2+x+1) * (x^2-x+1) = 0 := by
+    linear_combination pow_eq
+  have x_le_sq : x ≤ x^2 := by nlinarith
+  rcases mul_eq_zero.mp product with h | h
+  · rcases mul_eq_zero.mp h with h | h
+    · rcases mul_eq_zero.mp h with h | h
+      · have d : p ∣ x-1 := (ZMod.natCast_eq_zero_iff _ _).mp (by
+          rw [Nat.cast_sub (by omega), Nat.cast_one, h])
+        exact (Nat.le_of_dvd (by omega) d).trans (by omega)
+      · have d : p ∣ x+1 := (ZMod.natCast_eq_zero_iff _ _).mp (by push_cast; exact h)
+        exact (Nat.le_of_dvd (by omega) d).trans (by nlinarith)
+    · have d : p ∣ x^2+x+1 := (ZMod.natCast_eq_zero_iff _ _).mp (by push_cast; exact h)
+      have hd3 : 3 ∣ x^2+x+1 := by
+        apply Nat.dvd_of_mod_eq_zero
+        simp [Nat.add_mod, Nat.pow_mod, mod3]
+      obtain ⟨c, hc⟩ := hd3
+      rw [hc] at d
+      have dc := (hp.dvd_mul.mp d).resolve_left (fun h => by
+        have := Nat.le_of_dvd (by decide : 0 < 3) h
+        omega)
+      have cpos : 0 < c := by nlinarith
+      have ple := Nat.le_of_dvd cpos dc
+      nlinarith
+  · have d : p ∣ (x^2-x+1) := (ZMod.natCast_eq_zero_iff _ _).mp (by
+      push_cast [Nat.cast_sub x_le_sq]
+      exact h)
+    exact (Nat.le_of_dvd (by omega) d).trans (by omega)
+
+theorem factor_size {p v : ℕ} (hp : p.Prime) (large : 3 < p) (hv : 3 ≤ v)
+    (pow_eq : (2 : ZMod p)^(3 * 2^(v-1)) = 1) : p ≤ 2^(2^(v-1)) := by
+  let x := 2^(2^(v-2))
+  have even_exp : Even (2^(v-2)) := even_two.pow_of_ne_zero (by omega)
+  have mod3 : x % 3 = 1 := by
+    obtain ⟨t, ht⟩ := even_exp
+    have e : 2^(v-2) = 2*t := by omega
+    dsimp [x]
+    rw [e, pow_mul]
+    simp [Nat.pow_mod]
+  have xbig : 2 ≤ x := by
+    change 2 ≤ 2^(2^(v-2))
+    have positive : 0 < 2^(v-2) := by positivity
+    exact (show 2^1 ≤ _ from Nat.pow_le_pow_right (by decide) (by omega))
+  have exp : 2^(v-1) = 2^(v-2)*2 := by
+    rw [show v-1 = (v-2)+1 by omega, pow_succ]
+  have field_eq : (x : ZMod p)^6 = 1 := by
+    dsimp [x]
+    rw [Nat.cast_pow, Nat.cast_ofNat, ← pow_mul]
+    rw [exp] at pow_eq
+    convert pow_eq using 2; ring
+  have bound := factor_size_core hp large xbig mod3 field_eq
+  rw [exp, pow_mul]
+  exact bound
+
+#print axioms factor_size
+
+#print axioms multiplier_order
 #print axioms transfer_factor
 
 #print axioms factor_one_mod_three

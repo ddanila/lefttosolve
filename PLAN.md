@@ -129,7 +129,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A252668 range 2 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H2.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
 | A252668 range 3 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H3.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
 | A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
-| A381616 later ranges and splits | [Checked archive](problems/a381616/submission/sha256.txt) | At 19:55 UTC stage three was merged and stage four was filed as #224558 and #224539. Both stage-five watchers are running and waiting for the exact reduction from #224539 to land. |
+| A381616 later ranges and splits | [Checked archive](problems/a381616/submission/sha256.txt) | At 19:55 UTC stage three was merged and stage four was filed as #224558 and #224539. Both stage-five watchers are running and waiting for the exact reduction from #224539 to land. At 01:08 UTC native Git pinned `940de09949` and found both stage-four paths still absent, along with the A343017 statement and the A252668 four-range reduction. The staged submissions still need their prerequisites. |
 
 ## Checked, not filed
 
@@ -146,8 +146,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening one-open frontier leaves.
 
-- Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^29. Test whether the high-valuation factors force an incompatible exponent class. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
-- Offline inputs: `problems/mse-4887134/Minimum.lean`, `problems/mse-4887134/verify.cpp`, `CANDIDATES.md`
+- Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^30. The progression scan excludes semiprimes with either factor in its checked box. For the next step, test the split GCD computation at valuation 30 and check any new factors at their exact valuations. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
+- Offline inputs: `.oma/mse-4887134/split-gcd.cpp`, `problems/mse-4887134/Minimum.lean`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

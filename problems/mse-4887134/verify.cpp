@@ -1,4 +1,4 @@
-// Verify the finite data used to exclude minimum valuations through 28.
+// Verify the finite data used to exclude minimum valuations through 29.
 #include <array>
 #include <cstdlib>
 #include <iostream>
@@ -9,7 +9,7 @@
 
 namespace {
 
-constexpr unsigned cutoff = 28;
+constexpr unsigned cutoff = 29;
 constexpr unsigned long exponent = 3UL << (cutoff - 1);
 
 bool require(bool condition, const char *description) {
@@ -57,8 +57,8 @@ int main() {
     --three;
     mpz_gcd(common.get_mpz_t(), two.get_mpz_t(), three.get_mpz_t());
 
-    const std::array<unsigned long, 12> factors{
-        5, 7, 13, 17, 97, 193, 257, 769, 12289, 65537, 786433, 13631489,
+    const std::array<unsigned long, 13> factors{
+        5, 7, 13, 17, 97, 193, 257, 769, 12289, 65537, 786433, 13631489, 3221225473UL,
     };
     mpz_class product{1};
     for (auto p : factors) {
