@@ -138,7 +138,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, test for an obstruction using the simultaneous line-count and geometry scales. Rotated-grid completions realize linear minimum crossing degree throughout a family of only linear size.
+- Offline action: For Erdős 101, compare the sampled density scale with the superlinear saturated grid construction. The grid gives Ω(b^(log₄ 6)) balanced connectors, below the sampled requirement of order b^(8/5) when its core has size b.
 - Offline inputs: `CANDIDATES.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

@@ -3333,6 +3333,57 @@ family has Θ_D(b) connectors, so it leaves open the
 joint requirements on line count and geometry in the
 dense-family reduction.
 
+### Grid diagonals give superlinear families at saturation
+
+The projected grid has more four-point lines than its
+coordinate connectors. In the original grid a
+four-point line has primitive integer direction in
+{−1,0,1}^D. The four intersection points must occupy
+four consecutive lattice steps, since an active
+coordinate ranges over only four integers. Conversely,
+given a nonempty support of k coordinates, signs on that
+support up to a global reversal, and a fixed digit for
+each other coordinate, there is exactly one four-point
+line. Its active coordinates each run from one end of
+{0,1,2,3} to the other. The total is
+
+    Σ_(k=1)^D binom(D,k) 2^(k−1) 4^(D−k) = (6^D−4^D)/2.
+
+For a fixed grid point, separate its coordinates into
+outer digits {0,3} and inner digits {1,2}, of sizes h
+and D−h. Every nonempty subset of either class determines
+one four-point line through the point. In a line through
+the point all active digits must belong to just one of
+these classes, since reversal sends a step index i to
+3−i. Thus the exact point degree is 2^h+2^(D−h)−2.
+Direct integer enumeration for D=1,2,3,4 verified line
+counts 1, 10, 76, 520 and minimum degrees 1, 2, 4, 6.
+
+Project one grid generically to the plane. Give each
+outside point two segment witnesses with private core
+endpoints, pad in four distant disks and complete
+to saturation as above. There are b=40·4^D core points.
+All original grid lines remain balanced four-point
+connectors, and every grid point lies on Ω(b^(1/4))
+of them. The number of these balanced core-disjoint
+connectors is Ω(b^(log₄ 6)), equivalently
+Ω(t^((log₄ 6)/2)) at exact saturation.
+
+For fixed D, the many-crossings rotation construction
+also works with every four-point diagonal included.
+At an interior grid point on any such line, choose a
+transverse coordinate connector. A generic affine map
+gives nonparallel planar directions for these
+nonparallel rational directions. Rotate the template
+generically to avoid vertical directions, then translate
+it sufficiently far in the positive x-direction.
+The nonzero derivative argument applies to the finitely
+many connector directions. This gives linear crossing
+degree for the fixed template as the number of copies
+grows. The single growing grid proves the superlinear
+line count above without a uniform crossing-degree
+claim as D grows.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
