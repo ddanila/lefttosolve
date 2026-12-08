@@ -164,3 +164,53 @@ geometric limit for any unbounded coordinate. It verifies
 1,449 excluded boxes without a finite exponent cutoff on any
 accepted box. This excludes the four-prime case without $3$
 by exact rational computation. It is not yet a Lean proof.
+
+## Limits of the normalized equation at fixed support size
+
+Write the normalized equation as
+$$
+2\prod_{p\mid s}G(p,a_p)=3+3/s^2.
+$$
+Allow an exponent at a retained prime to tend to infinity,
+so its factor tends to $p/(p-1)$. Allow a prime itself to
+tend to infinity, so its factor tends to one uniformly in
+its exponent. In an unbounded sequence $s\to\infty$ with
+a fixed number of distinct primes, pass to a subsequence
+where each prime, in increasing order, is either constant
+or tends to infinity. For each constant prime do the same
+with its exponent. Let $n$ be the product of the constant
+primes with finite exponents and $I$ the set of constant
+primes with exponents tending to infinity. The limiting
+equation is
+$$
+2\sigma(n^2)\prod_{p\in I}p
+ =3n^2\prod_{p\in I}(p-1).
+$$
+The left side has 2-adic valuation one, since $n$ is odd
+and the divisor sum of its square is odd. If $I$ is empty
+the right side is odd, and if $|I|\ge2$ it is divisible
+by four. Thus $I=\{p\}$ with $p\equiv3\pmod4$. Reduction
+modulo $p$ forces $p=3$, since $p\nmid n$ and
+$p\nmid p-1$. The equation then reduces to $\sigma(n^2)=n^2$,
+so $n=1$.
+
+Consequently any unbounded family of solutions with a fixed
+number of distinct prime factors has, along the extracted
+subsequence, an unbounded exponent of $3$ and every other
+prime tending to infinity. In particular there are only
+finitely many solutions at each fixed support size when
+the exponent of $3$ is bounded, including the case $3\nmid s$.
+This is a finiteness statement, not an effective cutoff.
+
+There is also a uniform scale bound for this remaining
+regime. If $3^a$ exactly divides $s$ and $q$ is its smallest
+other prime, the two-prime lower-bound computation above
+still forces $q>L=3^{2a+1}$, regardless of how many other
+primes divide $s$. If there are $m$ other primes, geometric
+upper bounds give
+$$
+(1-1/q)^m<1-1/L.
+$$
+Bernoulli's inequality yields $q<mL$. Thus the remaining
+unbounded regime has its smallest non-three prime between
+$L$ and $mL$.
