@@ -23,6 +23,11 @@ noncomputable def summandPoly (p k : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
   (choosePoly p k).comp (X - 1) * choosePoly p k *
     (choosePoly p k).comp (X + C (k : ZMod p))
 
+private theorem choosePoly_degree {p : ℕ} [Fact p.Prime] (k : ℕ) :
+    (choosePoly p k).natDegree ≤ k := by
+  unfold choosePoly
+  exact natDegree_mul_le.trans (by simp [descPochhammer_natDegree])
+
 private theorem choosePoly_succ (p k : ℕ) [Fact p.Prime] :
     choosePoly p (k + 1) =
       choosePoly p k * (X - C (k : ZMod p)) * C ((↑(k + 1) : ZMod p)⁻¹) := by
@@ -322,6 +327,94 @@ theorem convolutionPoly_eval {p : ℕ} [Fact p.Prime] {s : ℕ}
       simp only [Finset.mem_range, not_lt] at hnot
       omega
     simp [summandPoly_eval (p := p) s k lo (by omega), Nat.choose_eq_zero_of_lt iz]
+
+/-- The immediate degree bound before the finite-field cancellations. -/
+theorem convolutionPoly_degree_le {p : ℕ} [Fact p.Prime] :
+    (convolutionPoly p).natDegree ≤ 3 * (p - 2) := by
+  have summandDegree (k : ℕ) : (summandPoly p k).natDegree ≤ 3 * k := by
+    have d₁ : ((choosePoly p k).comp (X - 1)).natDegree ≤ k := by
+      exact natDegree_comp_le.trans (by
+        rw [← C_1, natDegree_X_sub_C, mul_one]
+        exact choosePoly_degree k)
+    have d₂ : ((choosePoly p k).comp (X + C (k : ZMod p))).natDegree ≤ k := by
+      exact natDegree_comp_le.trans (by
+        rw [natDegree_X_add_C, mul_one]
+        exact choosePoly_degree k)
+    unfold summandPoly
+    apply natDegree_mul_le.trans
+    have d₀ := natDegree_mul_le (p := (choosePoly p k).comp (X - 1))
+      (q := choosePoly p k)
+    have h := choosePoly_degree (p := p) k
+    omega
+  unfold convolutionPoly triangle
+  apply natDegree_sum_le_of_forall_le
+  intro k hk
+  apply natDegree_sum_le_of_forall_le
+  intro l hl
+  have ik := Finset.mem_range.mp hk
+  have il := Finset.mem_range.mp hl
+  have d₂ : ((summandPoly p l).comp (-X)).natDegree ≤ 3 * l := by
+    exact natDegree_comp_le.trans (by simpa using summandDegree l)
+  have d₁ := summandDegree k
+  exact natDegree_mul_le.trans (by omega)
+
+private theorem sum_eval_low_degree_zero {p : ℕ} [Fact p.Prime]
+    (P : (ZMod p)[X]) (degree : P.natDegree < p - 1) :
+    (∑ x : ZMod p, P.eval x) = 0 := by
+  simp_rw [P.eval_eq_sum_range' degree]
+  rw [Finset.sum_comm]
+  apply Finset.sum_eq_zero
+  intro i hi
+  rw [← Finset.mul_sum]
+  have zero : ∑ x : ZMod p, x ^ i = 0 :=
+    FiniteField.sum_pow_lt_card_sub_one (ZMod p) i (by simpa only [ZMod.card] using Finset.mem_range.mp hi)
+  rw [zero, mul_zero]
+
+/-- The binomial weight in a shell annihilates sufficiently low-degree polynomials. -/
+theorem weighted_shell_sum_zero {p t : ℕ} [Fact p.Prime] (ht : t < p)
+    (V : (ZMod p)[X]) (hV : 3 * (p - t - 1) + V.natDegree < p - 1) :
+    (∑ k ∈ Finset.range (t + 1),
+      (↑((k + (p - t - 1)).choose (p - t - 1)) : ZMod p) ^ 3 * V.eval (k : ZMod p)) = 0 := by
+  let u := p - t - 1
+  let W := (choosePoly p u).comp (X + C (u : ZMod p))
+  have hu : u < p := by dsimp [u]; omega
+  have Wdeg : W.natDegree ≤ u := by
+    exact natDegree_comp_le.trans (by
+      rw [natDegree_X_add_C, mul_one]
+      exact choosePoly_degree u)
+  have degree : (W ^ 3 * V).natDegree < p - 1 := by
+    have hpw := natDegree_pow_le (p := W) (n := 3)
+    exact natDegree_mul_le.trans_lt (by omega)
+  have Wval (k : ℕ) : W.eval (k : ZMod p) = (↑((k + u).choose u) : ZMod p) := by
+    simp only [W, eval_comp, eval_add, eval_X, eval_C, ← Nat.cast_add]
+    exact choosePoly_eval (k + u) u hu
+  have reindex : (∑ x : ZMod p, (W ^ 3 * V).eval x) =
+      ∑ k ∈ Finset.range p, (W ^ 3 * V).eval (k : ZMod p) := by
+    refine Finset.sum_bij (fun x _ => x.val) ?_ ?_ ?_ ?_
+    · intro x _
+      exact Finset.mem_range.mpr (ZMod.val_lt x)
+    · intro x _ y _ eq
+      simpa only [ZMod.natCast_zmod_val] using
+        congrArg (fun n : ℕ => (n : ZMod p)) eq
+    · intro k hk
+      exact ⟨(k : ZMod p), Finset.mem_univ _, ZMod.val_cast_of_lt (Finset.mem_range.mp hk)⟩
+    · intro x _
+      rw [ZMod.natCast_zmod_val]
+  have whole : (∑ k ∈ Finset.range p, (W ^ 3 * V).eval (k : ZMod p)) = 0 :=
+    reindex.symm.trans (sum_eval_low_degree_zero _ degree)
+  rw [← whole, ← Finset.sum_subset (Finset.range_subset_range.mpr (by omega : t + 1 ≤ p))]
+  · simp only [eval_mul, eval_pow, Wval, u]
+  · intro k hk outside
+    have hi := Finset.mem_range.mp hk
+    have lo : t + 1 ≤ k := Nat.le_of_not_gt (fun h => outside (Finset.mem_range.mpr h))
+    have cast : (↑(k + u) : ZMod p) = (↑(k + u - p) : ZMod p) := by
+      rw [Nat.cast_sub (by dsimp [u]; omega : p ≤ k + u), ZMod.natCast_self, sub_zero]
+    have small : k + u - p < u := by omega
+    rw [eval_mul, eval_pow]
+    have zero : W.eval (k : ZMod p) = 0 := by
+      simp only [W, eval_comp, eval_add, eval_X, eval_C, ← Nat.cast_add]
+      rw [cast, choosePoly_eval _ u hu, Nat.choose_eq_zero_of_lt small, Nat.cast_zero]
+    simp [zero]
 
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
