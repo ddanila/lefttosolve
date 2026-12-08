@@ -1363,6 +1363,54 @@ bound in the number of eligible primes.
 It leaves the absence of eligible primes
 as a separate pointwise problem.
 
+### A336431 smooth bases cover examples with no split prime up to logarithmic size
+
+Take the product P of the odd primes up through
+Y other than five. For each of these primes,
+the map n ↦ 40n+9 is bijective modulo p.
+Choose a nonresidue and combine the prescribed
+classes to a residue r modulo P. Let A be the
+least power of two at least 2P. Choose a centered
+k with 5k+1=jA, so |j|≤3 and
+h(k+1)−h(k)=jA. Choose q in [A,A+P−1]
+with h(k)+Aq≡r modulo P. Then both q and
+q−j lie in [1,2A−1] for large P. Hence
+h(k)+Aq has two distinct practical-plus-heptagonal
+representations by the binary multiplication
+bound. Its size is between A² and 3A² for
+large P. Since log P=O(Y) by the elementary
+Chebyshev estimate, this produces infinitely
+many n whose discriminant is a nonresidue
+at every eligible prime up to c log n for an
+absolute c>0. Exact CRT checks produced
+examples for six cutoffs through Y=43.
+
+In fact the earlier smooth-base count applies
+to almost all such rough inputs, for every
+fixed representation threshold. In [X,2X]
+take Y=η log X with a small absolute η so
+P≤X^(1/2). Each eligible prime contributes
+(p−1)/2 residue classes, so the exact CRT
+density is ρ=∏_(p|P)(p−1)/(2p).
+Chebyshev's bound gives π(Y)=O(Y/log Y),
+hence ρ=exp(−O(Y/log Y))=X^(−o(1)).
+Full periods of length P inside the band
+supply at least (X−2P)ρ rough integers.
+For fixed L the smooth-base bound leaves
+at most O_L(X^(1−δ_L)) integers in the
+whole band with fewer than L representations.
+Dividing by the rough count shows the same
+failure has relative density tending to zero
+even within this logarithmically rough set.
+
+In particular, extending the split-prime
+criterion only to c log n for a sufficiently
+small fixed c would still leave infinitely
+many integers outside it. The binary and
+quinary bases can already handle many of
+those integers. Pointwise control of the
+remaining exceptional inputs is still needed.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
