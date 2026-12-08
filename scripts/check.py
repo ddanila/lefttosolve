@@ -1,4 +1,5 @@
 """Build the reference model, check the sole proof in isolation, and audit axioms."""
+import argparse
 import hashlib
 import json
 import os
@@ -31,6 +32,10 @@ def run(args, **kwargs):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only-a283508', action='store_true',
+                        help='check A283508, its A267623 equality, and reference models only')
+    args = parser.parse_args()
     os.chdir(ROOT)
     lake = find_tool('lake', ROOT) or str(Path.home()/'.elan/bin/lake')
     print(run([lake, 'build']))
@@ -112,6 +117,9 @@ def main():
     Path('reviews/reference-bridge-checks.txt').write_text(bridge_output.replace(tmp, '<isolated-check>'))
     print(proof_output)
     print(bridge_output)
+    if args.only_a283508:
+        print('PASS: A283508 isolated proof, reference bridge, simulations, and axiom audits.')
+        return
     print(run([sys.executable, str(ROOT/'problems/a267622/check.py')]))
     print(run([sys.executable, str(ROOT/'problems/a267623/check.py')]))
     print(run([sys.executable, str(ROOT/'problems/a267920/check.py')]))

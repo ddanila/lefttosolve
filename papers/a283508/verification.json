@@ -1,0 +1,78 @@
+{
+  "checked_at_utc": "2026-12-08T18:58:51.755085+00:00",
+  "formal_input_repository_commit": "6b19a19d84add326631e1ac8723590bc6ac627fb",
+  "repository": "https://github.com/ddanila/lefttosolve",
+  "command": "python3 scripts/check.py --only-a283508",
+  "scope": "All four A283508 claims, equality with A267623, reference-model bridge, locality/torus results, source hashes and independent simulations.",
+  "result": "passed",
+  "lean": "leanprover/lean4:v4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "theorem": "OMA.solution",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "validation": {
+    "neighborhoods": 32,
+    "table_terms": 127,
+    "max_step": 126,
+    "dense_radius": 253,
+    "independent_simulators_agree": true,
+    "fixed_configuration_from_step": 2,
+    "cyclic_size": 257,
+    "cyclic_terms": 127,
+    "cyclic_simulator_agrees": true,
+    "rule187_terms": 1001,
+    "rule187_simulator_agrees": true,
+    "standalone_mathlib_only": true,
+    "reference_state_consistency": true,
+    "isolated_followup_proof": true,
+    "official_checker": "accepted",
+    "statement_intentional_placeholders": 1,
+    "audited_theorems": 9,
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "source_hashes_verified": true
+  },
+  "input_sha256": {
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "lakefile.toml": "ecbfe1842ae9bb08b10bdee6816e1d1bec72b4ae6de7350b490b0ab61976c822",
+    "lake-manifest.json": "06b25f6c2876acc0dd6fd36e5f7272c26d7b8ade049ac591694a973165404c4a",
+    "A283508.lean": "719f34627e3532ade415b55095d1223150d413cbee6da041d3117f7e96fc795e",
+    "A283508/Basic.lean": "8d32b568a750558c269cb4ce743f9ae2905dd594efff82d6cca3bfff655909d3",
+    "A283508/Locality.lean": "b5db9f920f7f6634d0a8506b6354c71a1dbc01daa3fda0e18f8530b785769f24",
+    "A283508/Torus.lean": "862ad8f19957f2f6d2ec7aff0616324fb960aeb18b817be00df0510829b24483",
+    "statements/oeis-a283508.lean": "41b9b5ddced91483eff7ffd2faa972326e0b71f5086d138eea3f91b59b699285",
+    "proofs/oeis-a283508.lean": "94f8bcdcf0afde79daa4281f459da276b231475160dcbdad37e567f8c1b8e0fa",
+    "scripts/ReferenceBridge.lean": "815bf336be5df98b86061f51c6622587e07d9a7adfef2ee9c2297e139f12ef84",
+    "scripts/Checks.lean": "42659b17589e6e5c2f4cb2fd17090b7bc24c24dd23de8e9fb23872fbe9ea724e",
+    "scripts/validate.py": "3db4a4a0dd624827914256295912571dda1e04cc24478eeb4be2f7e5c408497a",
+    "sources/provenance.json": "00a11ae788eda9dc5d85021160226fe72b8009091d60d8f7ac87d51d7bbe2bac",
+    "reviews/validation.json": "82cffec9b4739e773b43723856089d67cf2044a450ddfbe4a153b796dbd09053",
+    "reviews/proof-checks.txt": "af941ee69dd7233461eab6de70b06fc5648471f014dc4ce4b1eb6f65ae9a5d5c",
+    "reviews/reference-bridge-checks.txt": "6e3be95716d6d5d7643beb5e74f830b75044f32138083d8e7ff7517a5a80d573"
+  },
+  "proof_record": "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231",
+  "proof_merged_at_utc": "2026-11-27T13:00:05Z",
+  "pdf_review": {
+    "pages": 6,
+    "all_pages_visually_reviewed": true,
+    "fonts_embedded": true,
+    "overfull_boxes": 0,
+    "undefined_references": 0,
+    "tagged_pdf": false
+  },
+  "broader_check_note": "The existing all-problem checker passed A283508 and later failed in the unrelated A267610 check. The new scoped mode reran the complete A283508 checks successfully; no all-repository pass is claimed.",
+  "aixiv_source_preflight": {
+    "ok": true,
+    "dry_run": true,
+    "engine": "pdflatex",
+    "message": "Validation and compilation succeeded. Re-send without dry_run to publish.",
+    "sessions_would_attach": []
+  },
+  "publication_checker_sha256": "65e4b93f3a2a9af05b1fb1baceedd937dd8cce09d096c8b0bfcf34ce33fb7aee"
+}

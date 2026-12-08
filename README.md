@@ -22,6 +22,15 @@ Layout:
 
 The rest of this file documents A283508, the first problem solved here.
 
+## A283508 publication manuscript
+
+The [six-page paper](papers/a283508/paper.pdf) presents the argument with
+complete proofs, a vector diagram, and the formalization scope. Its
+[self-contained LaTeX source](papers/a283508/paper.tex),
+[submission package](papers/a283508/README.md), and author-confirmed AI
+attribution are maintained together. Recheck this result alone with
+`python3 scripts/check.py --only-a283508`.
+
 ## A283508: Rule 643
 
 All four source conjectures (generating function, closed form, integer recurrence, and equality with A267623) are proved for the infinite-grid interpretation of the OEIS reference program. The project builds with **Lean 4.33.1** and the exact Mathlib revision used by formal-conjectures commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`.
