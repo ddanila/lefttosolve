@@ -485,6 +485,80 @@ theorem weighted_newton_shell_sum_zero {p t h : ℕ} [Fact p.Prime] (ht : t < p)
   simp_rw [← evaluations]
   exact weighted_shell_sum_zero ht V (by omega)
 
+/-- A sum of powers has the expected top term over a prime field. -/
+theorem prefix_power_sum_poly {p j : ℕ} [Fact p.Prime] (hj : j + 1 < p) :
+    ∃ Q : (ZMod p)[X], Q.natDegree ≤ j ∧
+      ∀ n : ℕ, (∑ i ∈ Finset.range n, (i : ZMod p) ^ j) =
+        (C ((↑(j + 1) : ZMod p)⁻¹) * X ^ (j + 1) + Q).eval (n : ZMod p) := by
+  classical
+  induction j using Nat.strong_induction_on with
+  | h j ih =>
+      have lower (i : ℕ) (hi : i < j) :=
+        ih i hi (by omega)
+      let Q (i : ℕ) : (ZMod p)[X] :=
+        if hi : i < j then Classical.choose (lower i hi) else 0
+      have Qspec (i : ℕ) (hi : i < j) :
+          (Q i).natDegree ≤ i ∧ ∀ n : ℕ, (∑ k ∈ Finset.range n, (k : ZMod p) ^ i) =
+            (C ((↑(i + 1) : ZMod p)⁻¹) * X ^ (i + 1) + Q i).eval (n : ZMod p) := by
+        simpa only [Q, dif_pos hi] using Classical.choose_spec (lower i hi)
+      let L : (ZMod p)[X] := ∑ i ∈ Finset.range j,
+        C ((j + 1).choose i : ZMod p) *
+          (C ((↑(i + 1) : ZMod p)⁻¹) * X ^ (i + 1) + Q i)
+      let c : ZMod p := (j + 1 : ℕ)
+      have nz : c ≠ 0 := by
+        intro z
+        have v := congrArg ZMod.val z
+        change (↑(j + 1) : ZMod p).val = (0 : ZMod p).val at v
+        rw [ZMod.val_cast_of_lt hj, ZMod.val_zero] at v
+        omega
+      refine ⟨-(C c⁻¹ * L), ?_, ?_⟩
+      · rw [natDegree_neg]
+        apply natDegree_mul_le.trans
+        simp only [natDegree_C, zero_add]
+        unfold L
+        apply natDegree_sum_le_of_forall_le
+        intro i hi
+        have il := Finset.mem_range.mp hi
+        apply natDegree_mul_le.trans
+        simp only [natDegree_C, zero_add]
+        refine (natDegree_add_le_of_le (m := j) (n := j) ?_ ?_).trans (max_self _).le
+        · exact natDegree_mul_le.trans (by simp; omega)
+        · exact (Qspec i il).1.trans (by omega)
+      · intro n
+        have step (i : ℕ) : ((i : ZMod p) + 1) ^ (j + 1) - (i : ZMod p) ^ (j + 1) =
+            c * (i : ZMod p) ^ j +
+              ∑ k ∈ Finset.range j, ((j + 1).choose k : ZMod p) * (i : ZMod p) ^ k := by
+          rw [add_pow]
+          simp only [one_pow, mul_one]
+          rw [Finset.sum_range_succ, Finset.sum_range_succ]
+          simp only [Nat.choose_self, Nat.cast_one, mul_one, Nat.choose_succ_self_right]
+          simp only [c, mul_comm, add_comm]
+          ring
+        have telescope : (∑ i ∈ Finset.range n,
+            (((i : ZMod p) + 1) ^ (j + 1) - (i : ZMod p) ^ (j + 1))) =
+            (n : ZMod p) ^ (j + 1) := by
+          induction n with
+          | zero => simp
+          | succ n ih =>
+              rw [Finset.sum_range_succ, ih, Nat.cast_succ]
+              ring
+        simp_rw [step] at telescope
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_comm] at telescope
+        simp_rw [← Finset.mul_sum] at telescope
+        have evalL : L.eval (n : ZMod p) =
+            ∑ k ∈ Finset.range j, ((j + 1).choose k : ZMod p) *
+              ∑ i ∈ Finset.range n, (i : ZMod p) ^ k := by
+          unfold L
+          simp only [eval_finsetSum, eval_mul, eval_C]
+          apply Finset.sum_congr rfl
+          intro k hk
+          rw [← (Qspec k (Finset.mem_range.mp hk)).2 n]
+        rw [← evalL] at telescope
+        simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X, eval_neg]
+        change _ = c⁻¹ * (n : ZMod p) ^ (j + 1) + -(c⁻¹ * L.eval (n : ZMod p))
+        rw [← sub_eq_add_neg, ← mul_sub, ← telescope, add_sub_cancel_right, ← mul_assoc, inv_mul_cancel₀ nz,
+          one_mul]
+
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
   constructor
