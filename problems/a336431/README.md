@@ -285,3 +285,46 @@ factor. In particular, for any fixed $\varepsilon>0$, almost
 all inputs have $\gg_\varepsilon n^{1/2-\varepsilon}$
 witnesses with an exceptional count
 $O_\varepsilon(X^{1/2+\varepsilon})$.
+
+### The exceptional set is supported on few squarefree kernels
+
+Keep the block $N\le n\le\rho N$ and the prime interval from the
+higher-moment argument. Write $40n+9=d t^2$ with $d$ squarefree.
+Both $d$ and $t$ are odd, and $d\equiv1\bmod4$. The character sum
+\[
+S_d=\sum_{x<p\le\mu x}(d/p)
+\]
+differs from $S(n)$ only at primes dividing $t$, of which there
+are $O_j(1)$ in the interval. Any input with fewer than $P/4$
+qualifying primes therefore has $|S_d|\ge P/3$ for large $N$.
+
+Set $r=2(j+1)$, so $x^r\asymp_j N$. In the expansion of $S_d^r$,
+the ordered tuples with a repeated prime contribute a total
+$O_j(P^{r-1})$. The other tuples give
+\[
+\sum_{q\le(\mu x)^r}^{*} a_q(d/q)
+\]
+over odd squarefree products of $r$ distinct primes. Each
+nonzero coefficient is $r!$ and $\sum_q|a_q|^2=O_j(P^r)$.
+As $d\equiv1\bmod4$, quadratic reciprocity gives $(d/q)=(q/d)$.
+For every exceptional kernel the displayed sum has absolute
+value $\gg_j P^r$.
+
+[Heath-Brown's quadratic large sieve, Theorem 1](https://matwbn.icm.edu.pl/ksiazki/aa/aa72/aa7234.pdf)
+bounds the sum of its squared absolute value over odd squarefree
+$d\le40\rho N+9$ by $O_{j,\eta}(N^{1+\eta}P^r)$ for any
+$\eta>0$. Hence the number of exceptional kernels is
+$O_{j,\eta}(N^{1+\eta}/P^r)$. Since
+$P^r\asymp_j N/(\log N)^r$, choosing a smaller $\eta$ absorbs
+the logarithm and gives $O_{j,\varepsilon}(N^\varepsilon)$
+exceptional kernels in the block for every $\varepsilon>0$.
+
+In particular, at most $O_{j,\varepsilon}(X^\varepsilon)$
+inputs through $X$ with squarefree $40n+9$ can fail the
+witness bound of the preceding section. More generally, if
+$d\ge n^\beta$ for fixed $0\le\beta\le1$, each exceptional
+kernel occurs for at most $O(N^{(1-\beta)/2})$ inputs in a
+block. The exceptional count in that subclass is therefore
+$O_{j,\varepsilon}(X^{(1-\beta)/2+\varepsilon})$. This separates
+the scarcity of exceptional characters from repetition of
+one character along the sequence $dt^2$.
