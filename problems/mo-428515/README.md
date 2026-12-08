@@ -27009,3 +27009,29 @@ for shard in 0 1 2 3 4 5 6 7; do
     --verify-dual 524288 --shard "$shard" 8 < /tmp/cubic-62222-folded.coords || exit 1
 done
 ```
+
+The independent full folded elimination has now
+completed. Its dimension stayed 23 through arity
+fourteen, so no additional relation in this projection
+cut down the folded arity-five quotient. It recovered
+all 5,904 surviving orders and the same mask
+\(524288\). The single-mask verification detects
+3,456 of those orders.
+
+### Some degree-sixteen bracket spans vanish in the lower quotient
+
+Exact balanced-span calculations give zero for the
+degree-sixteen multiplicities \((4,3,3,3,3)\) and
+\((4,4,4,2,2)\) already at arity five. Thus no leaf
+ordering in either five-color composition detects a
+fourth-derived displacement of degree sixteen.
+The other multidegrees and the exact multilinear
+case remain separate questions.
+
+The sparse calculation now drops zero-multiplicity
+colors from recursive states. This is an
+order-preserving renaming, so it leaves the pivot
+positions and the exported coordinates unchanged.
+The degree-ten coordinate file still agrees byte
+for byte, and the degree-eight balanced rank is one
+after permuting its color multiplicities.

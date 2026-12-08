@@ -48,9 +48,22 @@ class Quotient:
     normal: tuple
 
 
+@cache
+def color_layout(counts):
+    active = tuple(i for i, count in enumerate(counts) if count)
+    compact = tuple(counts[i] for i in active)
+    names = [0] * len(counts)
+    for index, color in enumerate(active):
+        names[color] = index
+    return active, compact, tuple(names)
+
+
 def project(word, counts):
     if not word:
         return 1
+    active, compact, names = color_layout(counts)
+    if len(active) != len(counts):
+        return project(tuple(names[color] for color in word), compact)
     state = quotient(counts)
     color = word[0]
     suffix_coordinates = project(word[1:], change_count(counts, color, -1))
@@ -65,6 +78,17 @@ def quotient(counts):
     n = sum(counts)
     if n == 0:
         return Quotient(((),), ((),), (), {}, (1,))
+
+    active, compact, _ = color_layout(counts)
+    if len(active) != len(counts):
+        # Order-preserving renaming keeps the pivot and coordinate order.
+        source = quotient(compact)
+        basis = tuple(tuple(active[i] for i in word) for word in source.basis)
+        columns = tuple(tuple(active[i] for i in word) for word in source.columns)
+        offsets = [0] * len(counts)
+        for i, color in enumerate(active):
+            offsets[color] = source.offsets[i]
+        return Quotient(basis, columns, tuple(offsets), source.pivots, source.normal)
 
     smaller = {color: quotient(change_count(counts, color, -1))
                for color, count in enumerate(counts) if count}
@@ -267,6 +291,24 @@ def balanced_span(counts):
     degree = sum(counts)
     if degree == 1:
         return (1,)
+
+    # Reuse the span for the same multiplicities with canonical color names.
+    colors = tuple(sorted((i for i, count in enumerate(counts) if count),
+                          key=lambda i: -counts[i]))
+    canonical = tuple(counts[i] for i in colors)
+    if canonical != counts:
+        source = balanced_span(canonical)
+        if not source:
+            return ()
+        basis = quotient(canonical).basis
+        images = [project(tuple(colors[i] for i in word), counts) for word in basis]
+        result = []
+        for coordinate in source:
+            value = 0
+            for i in set_bits(coordinate):
+                value ^= images[i]
+            result.append(value)
+        return tuple(result)
 
     pivots = {}
 
