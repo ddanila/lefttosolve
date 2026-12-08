@@ -871,7 +871,8 @@ def collect_frontier(at):
 def collect(*, frontier_only=False):
     at = dt.datetime.now(dt.timezone.utc)
     health = collect_frontier(at)
-    data = dict(checked_utc=at.isoformat(timespec='seconds'), platform=health)
+    data = dict(checked_utc=at.isoformat(timespec='seconds'), platform=health,
+                frontier_gateway_failure=SCAN_GATEWAY_FAILURE.is_set())
     if frontier_only:
         return dict(data, open_reachable=False, open=[], frontier_only=True,
                     queue_throttled=SCAN_THROTTLED.is_set(),
@@ -1186,12 +1187,14 @@ def github_retry_utc():
 
 def queue_cooldown(*, include_scan_failure=True, frontier_only=False):
     """Report the applicable GitHub deadline without a lock or network read."""
-    failure = FRONTIER_FAILURE if frontier_only else SCAN_FAILURE
-    retry_at, reason = max(
-        (throttle_deadline(SCAN_COOLDOWN), 'a shared GitHub cooldown'),
-        (throttle_deadline(failure) + SCAN_FAILURE_SECONDS if include_scan_failure else 0,
-         'an unsuccessful or incomplete live scan'),
-    )
+    deadlines = [(throttle_deadline(SCAN_COOLDOWN), 'a shared GitHub cooldown')]
+    if include_scan_failure:
+        deadlines.append((throttle_deadline(FRONTIER_FAILURE) + SCAN_FAILURE_SECONDS,
+                          'an unsuccessful or incomplete frontier lookup'))
+        if not frontier_only:
+            deadlines.append((throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS,
+                              'an unsuccessful or incomplete live scan'))
+    retry_at, reason = max(deadlines, key=lambda deadline: deadline[0])
     if retry_at > time.time():
         until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
         return f'deferred after {reason} until {until}'
@@ -1248,7 +1251,10 @@ def bounded_collect(seconds, *, frontier_only=False):
             return None, cooldown
         result, error = run_collector(seconds, frontier_only=True) if frontier_only else run_collector(seconds)
         if error is not None or (result is not None and incomplete_queue(result)):
-            failure = FRONTIER_FAILURE if frontier_only else SCAN_FAILURE
+            # A full scan begins with the same frontier query. If it failed there,
+            # defer both scan modes without imposing a cooldown on exact reads.
+            failed_frontier = frontier_only or (result and result.get('frontier_gateway_failure'))
+            failure = FRONTIER_FAILURE if failed_frontier else SCAN_FAILURE
             failure.touch()
         return result, error
 
