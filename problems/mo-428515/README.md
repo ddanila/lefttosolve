@@ -26961,3 +26961,16 @@ degree-fourteen mask `524288` is a candidate from
 the arity-five screen. Its higher-arity check uses
 eight shards, all of which must pass before it can
 serve as a certificate.
+
+The `--balanced-span` mode computes the span over
+all leaf orders of one multidegree. It splits the
+multiplicities between equal-size halves, recursively
+finds bases for their balanced-bracket images, and
+inserts the brackets of basis pairs. Bilinearity
+makes these rows span all images from the split.
+Swapping halves has the same bracket over
+\(\mathbb F_2\), and for equal halves it suffices to
+bracket distinct basis vectors. This avoids
+enumerating all leaf orders. For \((3,2,2,1)\) in
+degree eight, the resulting dimension one agrees
+with a separate enumeration of all 1,680 orders.

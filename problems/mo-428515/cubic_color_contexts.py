@@ -221,27 +221,70 @@ def screen_products(counts, pivots):
     print(f'Surviving orders: {survivors} of {examined}')
 
 
+def commutator_coordinates(left_counts, left, right_counts, right, word_image):
+    value = 0
+    if left and right:
+        left_basis = quotient(left_counts).basis
+        right_basis = quotient(right_counts).basis
+        for i in set_bits(left):
+            for j in set_bits(right):
+                value ^= word_image(left_basis[i], right_basis[j])
+    return value
+
+
 def balanced_bracket(leaves, colors):
     """Evaluate the balanced derived bracket in the arity-five quotient."""
     def bracket(left, right):
         left_counts, left_coordinates = left
         right_counts, right_coordinates = right
         counts = tuple(a + b for a, b in zip(left_counts, right_counts))
-        value = 0
-        if left_coordinates and right_coordinates:
-            left_basis = quotient(left_counts).basis
-            right_basis = quotient(right_counts).basis
-            for i in set_bits(left_coordinates):
-                a = left_basis[i]
-                for j in set_bits(right_coordinates):
-                    b = right_basis[j]
-                    value ^= project(a + b, counts) ^ project(b + a, counts)
+        value = commutator_coordinates(
+            left_counts, left_coordinates, right_counts, right_coordinates,
+            lambda a, b: project(a + b, counts) ^ project(b + a, counts),
+        )
         return counts, value
 
     level = [(tuple(int(i == color) for i in range(colors)), 1) for color in leaves]
     while len(level) > 1:
         level = [bracket(a, b) for a, b in zip(level[::2], level[1::2])]
     return level[0][1]
+
+
+def splits(counts, size):
+    if not counts:
+        if size == 0:
+            yield ()
+        return
+    lower = max(0, size - sum(counts[1:]))
+    for count in range(lower, min(counts[0], size) + 1):
+        for suffix in splits(counts[1:], size - count):
+            yield (count,) + suffix
+
+
+@cache
+def balanced_span(counts):
+    """Return a basis of all balanced-bracket images of this multidegree."""
+    degree = sum(counts)
+    if degree == 1:
+        return (1,)
+
+    pivots = {}
+
+    @lru_cache(maxsize=16384)
+    def word_image(a, b):
+        return project(a + b, counts) ^ project(b + a, counts)
+
+    for left_counts in splits(counts, degree // 2):
+        right_counts = tuple(total - left for total, left in zip(counts, left_counts))
+        if left_counts > right_counts:
+            continue
+        left = balanced_span(left_counts)
+        right = balanced_span(right_counts)
+        for i, a in enumerate(left):
+            for b in right[i + 1:] if left_counts == right_counts else right:
+                row = commutator_coordinates(left_counts, a, right_counts, b, word_image)
+                insert_row(row, pivots)
+    return tuple(pivots.values())
 
 
 def orbit_words(counts):
@@ -292,6 +335,8 @@ def main():
     mode.add_argument('--screen-products', action='store_true', help='test products in this quotient')
     mode.add_argument('--balanced-bracket', metavar='COLORS',
                       help='evaluate a balanced bracket with comma-separated color labels')
+    mode.add_argument('--balanced-span', action='store_true',
+                      help='compute the span of all balanced brackets of this multidegree')
     parser.add_argument('--fold-equal-colors', action='store_true',
                         help='identify permutations of colors with equal multiplicity')
     parser.add_argument('--top-block-rows', action='store_true',
@@ -323,6 +368,13 @@ def main():
         print(f'Arity-five bracket coordinates: {balanced_bracket(leaves, len(counts)):#x}')
         return
 
+
+    if options.balanced_span:
+        degree = sum(counts)
+        if degree & (degree - 1):
+            parser.error('the balanced span requires total degree a power of two')
+        print(f'Arity-five balanced span dimension: {len(balanced_span(counts))}')
+        return
 
     dimension = len(quotient(counts).basis)
     if options.emit:
