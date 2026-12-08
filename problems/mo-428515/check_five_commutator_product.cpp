@@ -216,14 +216,15 @@ std::vector<Shuffle> polarization_shuffles(int width, unsigned links) {
 
 int main(int argc, char** argv) {
     const bool load_contexts = argc >= 2 && std::string_view(argv[1]) == "--arity-five-quotient";
-    const bool verify_dual = argc == 4 && load_contexts && std::string_view(argv[2]) == "--verify-dual";
+    const bool verify_dual = (argc == 4 || (argc == 7 && std::string_view(argv[4]) == "--shard")) &&
+                             load_contexts && std::string_view(argv[2]) == "--verify-dual";
     const bool check_top = argc == 3 && load_contexts &&
                            std::string_view(argv[2]) == "--check-top-factorization";
     const bool screen_products = argc == 3 && load_contexts &&
                                  std::string_view(argv[2]) == "--screen-products";
     if (argc != 1 && !(argc == 2 && load_contexts) && !verify_dual && !check_top && !screen_products) {
         std::cerr << "Usage: " << argv[0]
-                  << " [--arity-five-quotient [--verify-dual MASK | --check-top-factorization | --screen-products]]\n";
+                  << " [--arity-five-quotient [--verify-dual MASK [--shard INDEX COUNT] | --check-top-factorization | --screen-products]]\n";
         return 2;
     }
     std::uint64_t dual_mask = 0;
@@ -234,6 +235,20 @@ int main(int argc, char** argv) {
             std::cerr << "Expected a nonzero unsigned decimal dual mask.\n";
             return 2;
         }
+    }
+    std::size_t shard = 0;
+    std::size_t shards = 1;
+    if (verify_dual && argc == 7) {
+        auto parse_size = [](std::string_view value, std::size_t& number) {
+            auto parsed = std::from_chars(value.begin(), value.end(), number);
+            return parsed.ec == std::errc{} && parsed.ptr == value.end();
+        };
+        if (!parse_size(argv[5], shard) || !parse_size(argv[6], shards) ||
+            shards == 0 || shard >= shards) {
+            std::cerr << "Shard index must be smaller than a positive shard count.\n";
+            return 2;
+        }
+        std::cout << "Verifying relation shard " << shard << " of " << shards << ".\n";
     }
     if (folded && !load_contexts) {
         std::cerr << "The folded mode requires an imported folded arity-five quotient.\n";
@@ -294,8 +309,14 @@ int main(int argc, char** argv) {
     };
     constexpr int projection_blocks = 8;
     std::vector<std::array<std::uint64_t, projection_blocks>> projection;
+    std::vector<std::uint8_t> dual_values;
     auto toggle = [&](Row& row, std::uint64_t encoded_word) {
-        int column = columns[word_key(encoded_word)];
+        const int key = word_key(encoded_word);
+        if (verify_dual) {
+            row[0] ^= dual_values[key];
+            return;
+        }
+        int column = columns[key];
         if (projection.empty()) {
             row[column / 64] ^= 1ull << (column % 64);
         } else {
@@ -379,8 +400,12 @@ int main(int argc, char** argv) {
                 std::cerr << "Dual mask does not fit the imported coordinates.\n";
                 return 2;
             }
-            for (auto& coordinate : projection) {
-                coordinate[0] = std::popcount(coordinate[0] & dual_mask) % 2;
+            // The one-bit verifier can index the functional directly by word key.
+            dual_values.resize(columns.size());
+            for (std::size_t key = 0; key < columns.size(); ++key) {
+                if (columns[key] >= 0) {
+                    dual_values[key] = std::popcount(projection[columns[key]][0] & dual_mask) % 2;
+                }
             }
             pivots = std::vector<Pivot>(1);
             rank = words.size() - 1;
@@ -411,7 +436,10 @@ int main(int argc, char** argv) {
             std::size_t cache_size = 0;
             constexpr std::size_t cache_budget = 256 * 1024 * 1024 / sizeof(Shuffle);
             const auto local_mask = (1ull << (color_bits * width)) - 1;
-            for (const auto& word : words) {
+            for (std::size_t word_index = shard; word_index < words.size();) {
+                const auto& word = words[word_index];
+                // A stride larger than the remainder finishes this shard without overflow.
+                word_index += std::min(shards, words.size() - word_index);
                 for (int start = 0; start + width <= degree; ++start) {
                     // In higher degrees all arity-seven contexts are equal modulo arities at most five.
                     if (width == 7 && degree >= 8 && (start != 0 || word != words.front())) {

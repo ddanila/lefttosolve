@@ -26940,3 +26940,24 @@ it certifies a larger derived length.
 python3 problems/mo-428515/cubic_color_contexts.py 3 2 2 1 \
   --balanced-bracket 0,1,0,2,0,1,2,3
 ```
+
+### Dual verification can be partitioned by word index
+
+A run with `--verify-dual MASK --shard INDEX COUNT`
+checks the rows whose canonical word index is
+congruent to `INDEX` modulo `COUNT`. It checks every
+context position and applicable arity for those words.
+All indices from zero through `COUNT - 1` must succeed
+with the same imported coordinates and mask to verify
+the whole certificate. Each run also checks the
+nonzero target, which is independent of the shard.
+
+The scalar verifier stores the functional directly
+by packed word key. There is no row elimination
+when a functional is supplied. The degree-ten
+mask `4503599627370496` passed all three shards and
+detected the same 160 orders in each. The folded
+degree-fourteen mask `524288` is a candidate from
+the arity-five screen. Its higher-arity check uses
+eight shards, all of which must pass before it can
+serve as a certificate.
