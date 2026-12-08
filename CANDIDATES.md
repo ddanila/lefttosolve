@@ -389,6 +389,31 @@ actual height much smaller than D,
 so this upper bound does not transfer
 directly to height.
 
+For actual height, a sharper upper bound than
+summing over the integer weights follows from
+rational spacing. Distinct primitive boundary
+pairs give distinct ratios (x−y)/V, because
+the ratio determines x:y and the coprime
+normalization is unique. At height N their
+denominators are at most 5N, so distinct
+ratios are separated by at least 1/(25N²).
+Stop each branch of the normalized interval
+map tree once its interval has length strictly
+below 1/(25N²). This needs O(N^(2s))
+terminal intervals, by the same weight-mass
+calculation. Every cyclic boundary has an
+infinite block history and hence belongs to
+one of them. Each interval contains at most
+one of the separated ratios. Counting the
+remaining positions within each block gives
+O(N^(2s)) actual cycle positions. Cycles
+of height at least √N have Ω(log N) blocks,
+since their height is below 3(D+1).
+The smaller cycles contribute only O(N^s)
+positions. Thus the number of cycles
+of height at most N in this family
+is O(N^(2s)/log N).
+
 ### The priority rule classifies cycles with uninterrupted runs of threes
 
 After a divisor 1, the starting residues modulo three
