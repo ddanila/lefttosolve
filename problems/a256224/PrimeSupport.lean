@@ -15,6 +15,21 @@ def Recurs (a : ℕ → ℕ) (p : ℕ) : Prop := ∀ n, ∃ i ≥ n, p ∣ a i
 
 variable {a : ℕ → ℕ}
 
+/-- A smaller eligible value has already appeared when the next term is chosen. -/
+theorem occurs_before_of_eligible_lt (h : Recurrence a) {i m : ℕ}
+    (hm : 2 < m) (hlt : m < a (i + 2))
+    (hshared : IsPrimePow ((a i).gcd m)) (hcoprime : (a (i + 1)).Coprime m) :
+    ∃ j < i + 2, a j = m := by
+  by_contra! hmissing
+  exact (not_le_of_gt hlt) (h.least i m hm hmissing hshared hcoprime)
+
+/-- A smaller divisor retaining the connecting prime must already occur. -/
+theorem occurs_before_of_dvd_lt (h : Recurrence a) {i m : ℕ}
+    (hm : 2 < m) (hlt : m < a (i + 2)) (hdvd : m ∣ a (i + 2))
+    (hshared : IsPrimePow ((a i).gcd m)) :
+    ∃ j < i + 2, a j = m :=
+  occurs_before_of_eligible_lt h hm hlt hshared ((h.adjacent (i + 1)).coprime_dvd_right hdvd)
+
 private theorem eventually_large (h : Recurrence a) (m : ℕ) :
     ∃ B, ∀ i ≥ B, m < a i := by
   obtain ⟨B, hB⟩ := ((Set.finite_le_nat m).preimage h.injective.injOn).bddAbove
@@ -212,7 +227,8 @@ private theorem next_support_of_missing (h : Recurrence a) {p q e f i : ℕ}
   have gcd : IsPrimePow ((a i).gcd (p^e*q^f)) := by
     rw [((hq.coprime_iff_not_dvd.mpr qfree).pow_left f).gcd_mul_right_cancel_right (p^e)]
     exact gcd_power hp he pdiv
-  exact (not_lt_of_ge (h.least i _ large (fun j _ => missing j) gcd compatible)) late
+  obtain ⟨j, _, hj⟩ := occurs_before_of_eligible_lt h large late gcd compatible
+  exact missing j hj
 
 /-- All values with exactly two prime factors in their support occur in the greedy tail. -/
 theorem two_prime_value_occurs (h : Recurrence a) {p q e f : ℕ}
