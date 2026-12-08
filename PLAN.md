@@ -138,6 +138,9 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **Recent-statement screen at 23:59 UTC.** At upstream `0713bc9635`, MO 440755, MO 300436, MO 413726 and MO 228526 already have hash-verified root proofs. Exact site receipts are pending for MO 180305, MO 397016, MO 418428, MO 448377, MO 229106, MO 320472, MO 360037, MO 479597 and MO 510324. The compare from `bcc0311233` listed five new statements. The two without pending receipts are MO 311106, whose weak realization requires a compact-resolvent proof, and A293979, whose statement is eventual periodicity for every starting value rather than for the listed orbit of 83. Neither has a checker-sized route identified. The frontier sample at 23:59 UTC was about #230084.
+
+
 - **Wiki reuse screen at 23:57 UTC.** At upstream `0713bc9635`, A384275 R1.H2 had its exact parent `ad7a9760ac` and no root proof, H2 proof or H2 child reduction. The site had no exact receipt and the all-state search found no H2 title or body match. The refreshed download 1052876 ends in the correct target wrapper but its core uses A356430's different recurrence, so the wrapper has no route to the unbounded fixed-point exclusion. A284145 and A284189 downloads 1038031 and 1038035 both invoke the permutation theorem for A372975's different array. A362726 downloads 1048551 and 1048552 both declare the existing H3 proof rather than the target H1 or H2. Earlier open filings already cover the exact A217494 and A217498 titles, and A217500 and A217621 have earlier receipts #30692 and #30693. A380494 has a landed child reduction [#222181](https://github.com/lefttosolve2/open-math-agents/pull/222181), so its old H2 adaptation needs a descendant audit. None of these downloads justified starting a Lean checker run.
 
 
