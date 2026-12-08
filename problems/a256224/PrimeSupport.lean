@@ -449,22 +449,23 @@ private theorem recurrence : Recurrence term := by
     · omega
     · exact fresh j (by omega) eq
 
+private theorem term_one_le_four : term 1 ≤ 4 := by
+  have mem : 4 ∈ eligible (f 0) := by
+    change 4 ∉ [3, 2, 1] ∧ IsPrimePow 2 ∧ (1 : ℕ) = 1
+    exact ⟨by decide, Nat.prime_two.isPrimePow, rfl⟩
+  rw [term_step 0]
+  exact Nat.sInf_le mem
+
 /-- The selected sequence term is at most the square of any still absent
 prime greater than the initial terms. -/
 theorem sequence_le_fresh_prime_sq {q i : ℕ} (hq : q.Prime) (hq4 : 4 ≤ q)
     (fresh : ∀ j < i + 2, ¬ q ∣ OMA.S_oeis_a256224.a (j + 3)) :
     OMA.S_oeis_a256224.a (i + 5) ≤ q ^ 2 := by
   have t0 : term 0 = 3 := rfl
-  have t1 : term 1 ≤ 4 := by
-    have mem : 4 ∈ eligible (f 0) := by
-      change 4 ∉ [3, 2, 1] ∧ IsPrimePow 2 ∧ (1 : ℕ) = 1
-      exact ⟨by decide, Nat.prime_two.isPrimePow, rfl⟩
-    rw [term_step 0]
-    exact Nat.sInf_le mem
   have h := le_fresh_prime_mul_max recurrence (i := i) hq
     (fun j hj => by simpa only [value_of_term] using fresh j hj)
   have bound : max (max (term 0) (term 1)) q = q := by
-    rw [max_eq_right (max_le (by omega) (t1.trans hq4))]
+    rw [max_eq_right (max_le (by omega) (term_one_le_four.trans hq4))]
   rw [bound] at h
   convert h using 1
   · exact value_of_term (i + 2)
@@ -490,6 +491,47 @@ theorem sequence_prime_factor_by_square {q : ℕ} (hq : q.Prime) (hq4 : 4 ≤ q)
     omega
   have cards := Finset.card_le_card_of_injOn _ maps inj
   simp at cards
+
+private theorem term_prime_le_nth (n p : ℕ) (hp : p.Prime) (hd : p ∣ term n) :
+    p ≤ Nat.nth Nat.Prime (max n 1) := by
+  have mono := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+  induction n using Nat.strong_induction_on generalizing p with
+  | h n ih =>
+    obtain h0 | h1 | h2 : n = 0 ∨ n = 1 ∨ 2 ≤ n := by omega
+    · subst n
+      simpa only [Nat.zero_max, Nat.nth_prime_one_eq_three] using Nat.le_of_dvd (by decide : 0 < 3) hd
+    · subst n
+      have hle := (Nat.le_of_dvd (recurrence.positive _) hd).trans term_one_le_four
+      have hne : p ≠ 4 := by rintro rfl; exact (by decide : ¬ Nat.Prime 4) hp
+      simp only [max_self, Nat.nth_prime_one_eq_three]
+      omega
+    · by_cases seen : ∃ j < n, p ∣ term j
+      · obtain ⟨j, hj, hjp⟩ := seen
+        exact (ih j hj p hp hjp).trans (mono.monotone (max_le_max_right _ hj.le))
+      · push Not at seen
+        obtain ⟨i, rfl⟩ : ∃ i, n = i + 2 := ⟨n-2, by omega⟩
+        obtain ⟨r, hr, hg⟩ := Nat.exists_prime_and_dvd (recurrence.shared i).ne_one
+        obtain ⟨_, least⟩ := fresh_prime_arrival recurrence hr hp
+          (hg.trans (Nat.gcd_dvd_left _ _)) (hg.trans (Nat.gcd_dvd_right _ _)) hd seen
+        rw [max_eq_left (show 1 ≤ i+2 by omega)]
+        apply least _ (Nat.prime_nth_prime _)
+        intro j hj hjd
+        have hle := ih j hj _ (Nat.prime_nth_prime _) hjd
+        exact (not_le_of_gt (mono (by omega : max j 1 < i + 2))) hle
+
+/-- Each selected term is at most the square of the correspondingly indexed
+prime, counting primes from index zero. -/
+theorem sequence_le_nth_prime_sq (i : ℕ) :
+    OMA.S_oeis_a256224.a (i + 5) ≤ Nat.nth Nat.Prime (i + 2) ^ 2 := by
+  let q := Nat.nth Nat.Prime (i + 2)
+  have mono := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+  have fresh (j : ℕ) (hj : j < i + 2) : ¬ q ∣ OMA.S_oeis_a256224.a (j + 3) := by
+    rw [value_of_term]
+    intro hd
+    exact (not_le_of_gt (mono (by omega : max j 1 < i+2)))
+      (term_prime_le_nth j q (Nat.prime_nth_prime _) hd)
+  exact sequence_le_fresh_prime_sq (Nat.prime_nth_prime _)
+    ((by omega : 4 ≤ (i+2)+2).trans (Nat.add_two_le_nth_prime _)) fresh
 
 /-- The actual A256224 sequence contains every prime power. -/
 theorem sequence_prime_power {p : ℕ} (hp : p.Prime) (e : ℕ) :
@@ -549,6 +591,7 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
 
 #print axioms fresh_prime_arrival
 #print axioms sequence_prime_factor_by_square
+#print axioms sequence_le_nth_prime_sq
 #print axioms sequence_prime_power
 #print axioms sequence_of_at_most_two_primes
 #print axioms sequence_two_prime_value
