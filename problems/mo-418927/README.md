@@ -533,3 +533,33 @@ $\delta$ can sharpen the bound individually. Thus the
 search for a largest prime power can discard candidates
 whose primes are too large relative to their cofactors,
 before solving the exact ratio equation.
+
+## Exact enumeration by the largest-prime cofactor
+
+For $n=mp$ with $p$ its largest prime and $p\nmid m$,
+put $S=\sigma(m)$ and $F=\varphi(m)$. The defining
+equation is $S(p+1)=kF(p-1)$ for some integer $k$.
+Thus every candidate comes from a positive divisor
+$g\mid 2S$ satisfying
+\[
+g\equiv-S\pmod F,\qquad p=1+\frac{2S}{g}.
+\]
+Conversely every such $g$ giving a prime greater than
+all prime factors of $m$ gives a solution $mp$.
+This replaces a search through all possible largest
+primes by a divisor enumeration for each cofactor.
+
+If the largest prime has exponent $a\ge2$, then
+$p^{a-1}\mid S$, since $p^{a-1}\mid\varphi(n)$ and
+$p\nmid\sigma(p^a)$. Factor $S$ and test its prime
+divisors greater than those of $m$, with exponents
+$2\le a\le1+v_p(S)$. If $p\ge5$ is repeated, at
+least one smaller prime is repeated as well. A
+squarefree cofactor has $S=\prod_{q\mid m}(q+1)$,
+whose factors are all strictly below $p$.
+
+The two branches of this cofactor search recovered all
+247 solutions through 200,000 from an independent divisor
+and totient sieve. The only one in that range with a
+repeated largest prime was $27000=2^3 3^3 5^3$, with
+quotient 13.
