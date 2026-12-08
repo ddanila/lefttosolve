@@ -235,3 +235,61 @@ all quotient-9 solutions on support $\{2,3,\ell\}$ for
 $\ell>3$. It excludes a three-prime infinite family in
 which the two fixed prime exponents and the third prime
 all tend to infinity.
+
+## Two growing odd primes
+
+If exactly one fixed prime exponent and both other primes
+grow in a three-prime solution family, its limiting quotient
+is $(p/(p-1))^2$. Integrality forces the fixed prime $p=2$
+and the eventual quotient is 4. Set $A=2^{a+1}$ and write
+$n=2^a q^b r^c$ with odd primes $q<r$. The quotient equation
+takes the form
+\[
+R_q(b)R_r(c)=A/(A-1).
+\]
+Since $R_r(c)>1$ and $R_q(b)\ge(q+1)/(q-1)$, this forces
+$q>2A-1$. Also $q<4A$, since for $q\ge4A$ the product is
+less than $(q/(q-1))^4<A/(A-1)$.
+
+A second bound is $r+1<q^2$. Indeed, $q\ge2A+1$, so
+\[
+\frac{A}{A-1}\left(\frac{q-1}{q}\right)^2
+ \ge \frac{(q-1)^3}{(q-3)q^2}
+ >1+\frac{3}{q^2}.
+\]
+Yet if $r\ge q^2-1$ then
+$R_r(c)<(1+1/(q^2-2))^2<1+3/q^2$ for $q\ge 11$.
+This contradicts the quotient equation using the upper
+bound $(q/(q-1))^2$ on $R_q(b)$.
+
+If $c\ge2$, the quotient equation in integral form gives
+$r^{c-1}\mid \sigma(q^b)$, since $r>A-1$ and $r$ does not
+divide $\sigma(r^c)$. Because
+$r^b\ge(q+2)^b>\sigma(q^b)$, we get $c\le b$.
+In particular $b=1$ implies $c=1$.
+
+If $c=1$ and $b\ge2$, the same argument gives
+$q^{b-1}\mid r+1$, so $r+1<q^2$ forces $b=2$.
+Write $r+1=tq$ in the quotient equation and cancel $q$.
+It becomes
+\[
+(A-1)(q^2+q+1)t=A(q-1)^2(tq-2).
+\]
+Reducing modulo $A$ gives $A\mid t$, because $q^2+q+1$
+is odd. Since $t<q<4A$, write $t=uA$ with $u\in\{1,2,3\}$.
+After canceling $A$, reduction modulo $q$ gives
+$q\mid u(A-1)+2$. The cases $u=1,2$ give a positive
+value smaller than $q$. The case $u=3$ gives $q=3A-1$,
+which violates $t<q$. Thus a simple factor at either
+growing prime forces both exponents to be one.
+
+For $b=c=1$ the remaining equation is
+\[
+(q-(2A-1))(r-(2A-1))=4A(A-1).
+\]
+This reduces that case to testing divisor pairs for each
+power of two $A$. If both exponents exceed one, we have
+$c\le b$, and at least one of $b,c$ is odd because the
+integral quotient equation requires
+$A\mid\sigma(q^b)\sigma(r^c)$. The existence of infinite
+families in these remaining ranges is open.
