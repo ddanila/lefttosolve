@@ -1222,6 +1222,55 @@ uniform polylogarithmic range. It leaves
 open whether every n has an admissible
 odd factor d in one of the bands.
 
+### A336431 an explicit growing-prime range from the coarse reflection band
+
+Let p≠2,5 be prime and suppose 40n+9 has a
+nonzero square root modulo p. It has two
+roots modulo every positive power of p by
+the elementary simple-root lift. Specialize
+the preceding reflection to B=2^a p^(2e),
+with a odd and e≥1. Then p^(2e)≡±1 modulo
+five and B≡2 or 3 modulo five. For large
+B the reflected index satisfies h(k)<0.91B².
+For A=2^a sufficiently large, σ(B)/B>1.99.
+Provided p≤2A, we can therefore use the
+full band
+
+    0.91B² ≤ n ≤ 1.99B².
+
+The band for log₂ B has length (1/2)log₂(1.99/0.91).
+Requiring a odd means reducing modulo 2. After
+dividing by 2 the band has length
+(1/4)log₂(1.99/0.91)>1/4. The attainable fractional
+parts of (log₂ B−1)/2 are e log₂ p modulo 1.
+
+Apply Dirichlet approximation with bound 4,
+giving 1≤d≤4 and 0<Δ=||d log₂ p||≤1/4.
+If 2^m is the closest power on this logarithmic
+scale, then |p^d−2^m|≥1 and the two integers are
+within a fixed factor. The mean-value inequality
+for log₂ gives Δ≥c₀p^(−d)≥c₀p^(−4).
+The exponents e=jd for
+1≤j≤floor(1/Δ)+1 traverse the circle with gaps
+at most Δ, in either direction. Some exponent
+therefore hits the band with e=O(p⁴), and the
+odd exponent a then supplies the integer part.
+A numerical check verified the gap bound for
+ten primes, including primes close to powers
+of two.
+
+If p≤c(log n/log log n)^(1/4) for a sufficiently
+small absolute c, then 2e log₂ p is less than
+(1/4)log₂ n for large n. This leaves a of order
+log n, so p≤2A and σ(B)/B>1.99 as required.
+Thus any such prime with a nonzero square
+residue guarantees two representations.
+This gives an explicit quarter-power exponent
+up to a log-log term without a lower bound
+for a linear form in two fixed logarithms.
+The zero-residue cases remain covered by
+the earlier polylogarithmic criterion.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
