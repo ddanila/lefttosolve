@@ -844,6 +844,35 @@ private theorem one_sub_pow_of_sq_zero {R : Type*} [CommRing R] (x : R) (square 
     rw [pow_succ, ih, Nat.cast_succ]
     linear_combination (n : R)*square
 
+private theorem prime_power_order_bound {p e b E : ℕ} (hp : p.Prime) (he : 0 < e)
+    (coprime : b.Coprime p) (notdvd : ¬ p ∣ E)
+    (passes : (b : ZMod (p^e))^E = 1) : (b : ZMod (p^e))^(p-1) = 1 := by
+  let u := ZMod.unitOfCoprime b (coprime.pow_right e)
+  have euler := congrArg (fun w : (ZMod (p^e))ˣ => (w : ZMod (p^e))) (ZMod.pow_totient u)
+  have totient : (b : ZMod (p^e))^(p^(e-1)*(p-1)) = 1 := by
+    simpa only [u, Units.val_pow_eq_pow_val, Units.val_one, ZMod.coe_unitOfCoprime,
+      Nat.totient_prime_pow hp he] using euler
+  have common := Nat.dvd_gcd (orderOf_dvd_iff_pow_eq_one.mpr passes)
+    (orderOf_dvd_iff_pow_eq_one.mpr totient)
+  have cancel := ((hp.coprime_iff_not_dvd.mpr notdvd).pow_left (e-1)).gcd_mul_left_cancel_right (p-1)
+  exact orderOf_dvd_iff_pow_eq_one.mp ((cancel ▸ common).trans (Nat.gcd_dvd_right E (p-1)))
+
+/-- Both Fermat quotients bound the multiplicity of a prime in a passing number. -/
+theorem simultaneous_prime_power_pass {p e k : ℕ} (hp : p.Prime) (large : 3 < p)
+    (he : 0 < e) (hk : k ≠ 0) (dvd : p^e ∣ 3*2^k+1)
+    (passes : (2 : ZMod (p^e))^(3*2^k) = 1) :
+    (2 : ZMod (p^e))^(p-1) = 1 ∧ (3 : ZMod (p^e))^(p-1) = 1 := by
+  have notdvd : ¬ p ∣ 3*2^k := by
+    intro h
+    have d := Nat.dvd_sub ((dvd_pow_self p (Nat.ne_of_gt he)).trans dvd) h
+    rw [Nat.add_sub_cancel_left] at d
+    exact hp.not_dvd_one d
+  have coprime (b : ℕ) (pos : 0 < b) (small : b ≤ 3) : b.Coprime p :=
+    (hp.coprime_iff_not_dvd.mpr (fun d => (not_le_of_gt large) ((Nat.le_of_dvd pos d).trans small))).symm
+  have three := base_three dvd ((even_two.pow_of_ne_zero hk : Even ((2 : ℕ)^k)).mul_left 3) passes
+  exact ⟨prime_power_order_bound hp he (coprime 2 (by decide) (by decide)) notdvd passes,
+    prime_power_order_bound hp he (coprime 3 (by decide) (by decide)) notdvd three⟩
+
 /-- A repeated prime forces its multiplier to fail the same Fermat test modulo p². -/
 theorem multiplier_power_at_square {p k v a : ℕ} (le : v ≤ k)
     (shape : p = 1 + 3*2^v*a) (dvd : p*p ∣ 3*2^k+1)
@@ -1209,6 +1238,7 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms factor_size
 
 #print axioms multiplier_order
+#print axioms simultaneous_prime_power_pass
 #print axioms multiplier_power_at_square
 #print axioms standard_factor_not_squared
 #print axioms power_three_multiplier_not_squared
