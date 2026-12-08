@@ -1172,6 +1172,56 @@ because then u<Y. Turning the cube-root
 condition into a pointwise contradiction
 is still open.
 
+### A336431 reflection gives two witnesses in coarse bands with an odd factor
+
+Let A≥16 be a power of two and let d>1 be
+coprime to ten, with all prime factors at most
+2A. Put B=Ad. The practical criterion applies
+to B since σ(A)+1=2A and later prefix sums
+only grow. Also σ(B)/B≥2−1/A≥31/16.
+Consequently every positive multiple of B
+through (19/10)B² is practical.
+
+Suppose 40n+9 has at least two square roots
+modulo d. The affine change k ↦ 10k−3 is
+invertible modulo d, and identifies the roots
+of h(k)≡n modulo d with these square roots.
+The binary congruence has exactly two classes
+modulo 2A. Hence there are at least four
+classes modulo 2B by the Chinese remainder
+theorem.
+
+Because B is coprime to five, choose
+j∈{−2,−1,1,2} so S=(3+2Bj)/5 is integral.
+The reflection k ↦ S−k preserves h(k)
+modulo B and acts on the classes modulo 2B
+without fixed points, since S is odd. Each
+orbit contains an index with centered
+absolute value at most B−|S|/2. This
+follows by covering the circle of length
+2B by arcs of that radius around 0 and S.
+The bound is at most 4B/5+3/10, and
+improves to 3B/5+3/10 for B≡2 or 3
+modulo five, when |j|=2.
+
+Thus for sufficiently large B the chosen
+index in every orbit has h(k) below
+(17/10)B², or below B² in the improved
+case. It follows that every n in the
+corresponding band up to (19/10)B² has
+at least two representations. Exact checks
+at seven choices of A,d verified the
+minima in 1,328 root sets.
+
+In particular d can be a prime as large
+as a constant times n^(1/4) when the band
+and p≤2A conditions hold. This gives
+pointwise coverage on those coarse bands
+from square residues far beyond the
+uniform polylogarithmic range. It leaves
+open whether every n has an admissible
+odd factor d in one of the bands.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
