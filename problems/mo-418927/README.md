@@ -293,3 +293,34 @@ $c\le b$, and at least one of $b,c$ is odd because the
 integral quotient equation requires
 $A\mid\sigma(q^b)\sigma(r^c)$. The existence of infinite
 families in these remaining ranges is open.
+
+### Exact divisor search when both odd exponents are one
+
+Write $A=2^\alpha$ and let $u,v$ be positive divisors with
+$uv=A(A-1)$. The exponent-one solutions are exactly the
+unordered pairs of primes
+\[
+q=2A-1+2u,\qquad r=2A-1+2v.
+\]
+There is no repeated-prime case in this formula: $A(A-1)$
+is not a square for $\alpha\ge2$, since $A-1\equiv3\bmod4$
+and $\gcd(A,A-1)=1$. For a fixed $\alpha$, enumerate the
+divisors $d$ of $A-1$ and the indices $0\le i\le\alpha$,
+then take $u=2^i d$, $v=A(A-1)/u$. Retain only $u<v$.
+
+Exact trial division gave the following counts. For each
+retained pair the quotient was checked by multiplying its
+three prime-power factors.
+
+| $\alpha$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Prime pairs | 1 | 4 | 2 | 1 | 4 | 0 | 3 | 4 | 2 | 6 | 14 | 0 | 3 | 7 | 4 |
+
+For the divisor $u=1$, the primes must be
+$2^{\alpha+1}+1$ and $2^{2\alpha+1}-1$. The first can be
+prime only if $\alpha+1$ is a power of two, since an odd
+factor of the exponent gives a geometric factorization.
+For example, $\alpha=15$ gives $(65537,2147483647)$.
+For $u=A$, the candidates are the twin pair $4A-3,4A-1$,
+of which the larger must be a Mersenne prime.
+Neither specialization establishes infinitude.
