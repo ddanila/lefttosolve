@@ -3947,6 +3947,65 @@ the additive layer offsets. It leaves open more
 general ways to embed four positions with few core
 vertices.
 
+### Layer-specific digit sets and convex heights still force a loss
+
+Allow each coordinate and position its own q-element
+alphabet and its own separable height function.
+Write the first three position values as 0<a<b and
+λ=a/b. In a coordinate let x and y be the first and
+third digits. The middle digit is (1−λ)x+λy.
+Order the q choices of x and y. Their q-by-q grid
+of middle values increases strictly along each row
+and column. Partition its index pairs into increasing
+chains of lengths 2q−1,2q−3,…,1 by repeatedly taking
+the first remaining row followed by the last remaining
+column and removing both. A chain contains at most q
+values from the prescribed middle alphabet. Thus
+there are at most
+
+    M=Σ_(j=1)^q min(q,2j−1)=ceil(3q²/4)
+
+admissible chains per coordinate, even without
+checking the fourth digit.
+
+Now fix all but one coordinate of the potential
+connector. For the remaining coordinate the first
+three lifted points can be collinear only when
+
+    H(x,y) = φ₁((1−λ)x+λy) − (1−λ)φ₀(x) − λφ₂(y)
+
+equals a prescribed constant, where φ₀,φ₁,φ₂ are
+the height functions at the three positions. If
+φ₁ is strictly convex, the graph of allowed (x,y)
+pairs contains no complete 2-by-2 rectangle. Indeed
+for x<x′ and y<y′ the cross difference
+
+    H(x,y)+H(x′,y′)−H(x,y′)−H(x′,y)
+
+is strictly positive. The endpoint functions cancel,
+and the remaining inequality is the strict increase
+of a convex increment of fixed length. Counting pairs
+of neighbors on the two sides gives
+Σᵢ binom(deg(i),2)≤binom(q,2), so Cauchy–Schwarz
+bounds the number of allowed pairs by O(q^(3/2)).
+No convexity is needed for either endpoint height
+function in this count. Exact tests on small integer
+alphabets verified the middle-value chain bound
+and the sign of the cross difference for φ₁(x)=x⁴.
+
+Hence in dimension 2n there are at most
+O(q^(3/2)M^(2n−1)) four-point connectors. For full
+product layers with b=Θ(q^n), this yields a
+stretched-exponential loss from b⁴, even when
+the digit sets and all separable height functions
+vary across the four positions. For growing q the
+logarithmic loss is at least
+(2√(log(4/3))−o(1))√(log b), by balancing the
+terms 2n log(4/3) and (1/2)log q. Bounded q gives
+a power loss. A construction with positive density
+would therefore need to leave this full product
+and separable-height setting.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
