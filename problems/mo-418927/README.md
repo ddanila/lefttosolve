@@ -664,3 +664,49 @@ This rules out an inductive construction that stays within
 the solutions at every such step. The argument leaves open
 constructions that change existing exponents or first pass
 through nonsolutions.
+
+### The exact extension test rules out repeated new largest primes
+
+For the same extension step, write
+$$
+U_p=\prod_{q<p,\ q\ {\rm prime}}\left(\frac{q}{q-1}\right)^2,
+\qquad
+D_{p,a}=\frac{\varphi(p^a)}
+                  {\gcd(\varphi(p^a),\sigma(p^a))}.
+$$
+For $p>2$ the cofactor quotient satisfies $C<U_p$, including
+when $m=1$. The extension requires $D_{p,a}\mid C$ and therefore
+$D_{p,a}<U_p$. Since $p\nmid \sigma(p^a)$, one also has
+$p^{a-1}\le D_{p,a}$. This makes the exact rational test finite:
+visit each prime $3\le p<15625$, start at $a=1$, and stop that
+prime when $p^{a-1}\ge U_p$. Update $U_p$ for the next prime
+by multiplication by $(p/(p-1))^2$.
+
+The test gives $p\le167$ for a simple extension. The only
+surviving case with $a\ge2$ is $(p,a)=(7,2)$, with
+$D_{7,2}=14$ and $U_7=225/16$. This case requires $C=14$
+and all of $2,3,5$ in the cofactor, since omitting any one
+makes the product bound less than $14$.
+
+To check the last case, the cofactor exponents would have
+to satisfy
+$$
+\prod_{q\in\{2,3,5\}}(1-q^{-a_q-1})=224/225.
+$$
+The following finite recursion returns no exponent tuple.
+For a remaining prime set $S$ and target $t<1$, use
+$1-\prod(1-u_q)\le\sum u_q$ to pick a prime $q$ with
+$q^{-a_q-1}\ge(1-t)/|S|$. Try each prime and each positive
+exponent satisfying that bound. Divide $t$ by its selected
+factor and recurse on $S\setminus\{q\}$. An empty set
+succeeds exactly at target $1$, and a nonempty set rejects
+targets at least $1$. All comparisons were evaluated as exact
+fractions.
+
+For $p=2$, the earlier prime-power classification gives only
+the simple extension from $m=1$. Thus if a solution remains
+a solution after removing its entire largest prime power,
+that prime occurs to the first power and is at most $167$.
+This restriction is on the one-step relation. The example
+$27000$ has a repeated largest prime and its cofactor after
+removal fails the divisibility test.
