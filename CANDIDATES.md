@@ -3901,6 +3901,52 @@ same integer alphabet in all four layers and does
 not cover different layer sets or non-product
 point configurations.
 
+### Separable strictly convex lifts have the same type of loss
+
+The one-coordinate counting argument extends beyond
+quadratics. In each coordinate use any alphabet of
+q real digits, shared across the four positions.
+Take a lifted coordinate F(x)+h(t), where
+F(x)=Σᵢ φᵢ(xᵢ) and each φᵢ is continuously
+differentiable and strictly convex. The layer height
+offset h is arbitrary. Write the first three position
+values as 0<a<b after translation. For a coordinate
+with first digit x and signed data step s, its
+contribution to the lifted collinearity condition is
+
+    gₓ(s) = φ(x+bs) − (b/a)φ(x+as) + (b/a−1)φ(x).
+
+Its derivative is b[φ′(x+bs)−φ′(x+as)], strictly
+positive for s>0 and strictly negative for s<0.
+After fixing all other coordinate chains, the
+collinearity condition therefore allows at most
+two values of s for each first digit. The fourth
+layer can only further restrict the choices.
+
+To bound the other coordinate chains, count just
+their first three digits in the fixed position
+ratio. For each middle digit of rank i, in an
+increasing chain either outer digit determines the
+other. There are at most min(i−1,q−i) such chains,
+and the same bound holds for decreasing chains.
+Including constants, the total is at most
+M=q+2Σᵢ min(i−1,q−i)=ceil(q²/2). Thus in dimension
+2n the connector count is at most 2qM^(2n−1).
+For b=Θ(q^n) this gives a loss from b⁴ of
+exp(−Ω(√(log b))) uniformly over q and n.
+For q growing, the logarithmic loss is at least
+(2√(2 log 2)−o(1))√(log b), by balancing the
+terms 2n log 2 and log q. Bounded q gives a power
+loss as before.
+
+This bound allows unequal layer positions and
+nonquadratic separable lifts at once. The proof uses
+a common digit alphabet across the positions and
+the same convex function at each position, up to
+the additive layer offsets. It leaves open more
+general ways to embed four positions with few core
+vertices.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
