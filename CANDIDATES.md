@@ -4119,6 +4119,56 @@ must distribute its lines across increasingly
 many ratios. The argument does not prove that
 such a distribution is impossible.
 
+### Quantitative bounds force many distinct affine ratios
+
+Keep the notation L=δN² in the fixed-ratio argument.
+The energy inequality gives E(Z)≥δ⁴N³. The polynomial
+Balog–Szemerédi–Gowers theorem therefore gives a
+subset T of size at least cδ^C N and doubling at
+most Cδ^(−C), for absolute constants, since
+|Z|≥δ^(4/3)N follows already from E(Z)≤|Z|³.
+The integral Freiman model and the Plünnecke–Ruzsa
+bounds give a density at least c'δ^K in an interval
+of size M with c'δ^K N≤M≤C'δ^(−K)N, for some
+absolute K. Reading a cyclic model as residues in
+an interval cannot create integer progressions
+that were absent in the cyclic model, and the
+Freiman isomorphism reflects the adjacent
+three-term equations of a five-term progression.
+[Polynomial Balog–Szemerédi–Gowers](https://arxiv.org/abs/2308.10245)
+[Ruzsa modelling and sumset estimates](https://people.maths.ox.ac.uk/greenbj/papers/additive-combinatorics.pdf#page=43)
+
+If δ<N^(−1/(2K)), its smallness already gives a
+power saving. Otherwise M≥c'√N. The theorem of
+Leng, Sah and Sawhney on five-term progressions
+now bounds c'δ^K by
+O(exp(−c(log log N)^γ)) for some c,γ>0. Therefore
+a single ratio contributes at most
+
+    O(N² exp(−c₁(log log N)^γ)).
+
+Using the stronger quasipolynomial Szemerédi
+bound from the September 2026 OpenAI preprint,
+the same deduction gives instead
+
+    O(N² exp(−c₂(log N)^η))
+
+for some c₂,η>0. Both conclusions are uniform
+in the ratio and the ambient dimension.
+[Leng–Sah–Sawhney, five-term progression bound](https://arxiv.org/abs/2312.10776)
+[OpenAI, Quasipolynomial Bounds for Arithmetic Progressions](https://github.com/openai/math/tree/main/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026)
+
+In particular, under the latter bound, a family of
+δ₀b⁴ four-point lines in a saturated core must use
+at least Ω_δ₀(exp(c₃(log b)^η)) distinct first-three
+ratios. The same lower bound applies to any subset
+containing a fixed positive fraction of those
+lines. Consequently it would suffice to find an
+affine chart in which a positive fraction of a
+hypothetical dense family uses fewer ratios than
+this threshold. The argument does not provide
+that chart.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
