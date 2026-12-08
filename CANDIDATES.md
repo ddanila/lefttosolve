@@ -3030,6 +3030,8 @@ $$
 $$
 That sum is zero, proving the degree bound. Together with the degree-two cancellation, this leaves only $[x^{p+1}]R_p=0$ to prove.
 
+The top shell $t=p-2$ also contributes nothing to the remaining coefficient. At every nonzero $s\in\mathbb F_p$, both summands $P_k(s)$ and $P_l(-s)$ can be nonzero only if $k,l<\min(s,p-s)$, using representatives $1\le s<p$. Since $2\min(s,p-s)-2\le p-3$, the whole shell vanishes there. It vanishes at zero as well, because $t>0$. Hence the shell polynomial $H_{p-2}(x)$ is divisible by $x^p-x$. The square-coefficient cancellation holds shell by shell for $t\ge1$: the two terms with a zero index contribute $2H_{t-1}/t$, exactly canceled by the terms with two positive indices. Write $H_{p-2}=(x^p-x)V$ with $\deg V\le p-2$ by the shell degree bound. Then $[x^2]H_{p-2}=-[x]V=0$, so $[x^{p+1}]H_{p-2}=[x]V=0$. Only the shells $\lceil(p+1)/3\rceil\le t\le p-3$ can contribute. Exact shell computation found nonzero terms within this range, so cancellation across those shells is still required.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
