@@ -2922,6 +2922,45 @@ strengthens the necessary consequence of density to
 reuse in all four roles. A fixed box still leaves
 room for fresh unused points on every extracted line.
 
+### The four grids can have balanced lines and segment witnesses
+
+The finite four-grid construction also realizes the
+two additional conditions in the balanced-line reduction.
+Choose four distinct numbers x₁ < x₂ < x₃ < x₄.
+For role i put its two classes of m core endpoints in
+small disks around (xᵢ,−1) and (xᵢ,1). On every carrier
+choose its grid point near (xᵢ,0) in the interior of
+the carrier segment. Since the xᵢ are distinct and
+the disks can be arbitrarily small, every cross-role
+connector is close to y=0 on any fixed bounded
+x-interval. The two extra points on each connector
+can be placed between its grid points. Use opposite
+rays when adding each fresh witness endpoint pair.
+All four points on each connector then have both
+witnesses as segments.
+
+Fix two open disks, one strictly above every connector
+and one strictly below every connector. After choosing
+the fresh witness endpoints, let e₀ be the number of
+core points so far. Add e₀ generic core points in
+each disk, avoiding all connectors and creating no
+new collinear triples. The finite exclusions in the
+grid construction and this padding allow rational
+coordinates. Apply the same saturation completion
+to this padded seed with e=3e₀ and b=2e. Each
+exhibited connector still has at least e₀=b/6 core
+points on each side. Padding adds no new outside
+points and does not change the order Θ(m⁴) of the
+core size.
+
+Consequently even a fixed complete four-grid pattern
+whose connectors are balanced and have segment
+witnesses at all four points cannot by itself
+contradict saturation. This construction still uses
+fresh extra points on different connectors. A
+stronger extraction would need to make those extra
+points recur across connectors.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
