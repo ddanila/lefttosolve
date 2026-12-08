@@ -146,9 +146,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening one-open frontier leaves.
 
-- Offline action: Screen the saved one-open frontier for exact finite or direct reuse cases. A332878 has a finite coverage argument and an earlier open PR on the exact leaf. A354532 has a finite obstruction for selected exponent classes and still needs an all-exponent argument.
-- Offline inputs: `.oma/wiki-leads/one-open-page4.json`, `CANDIDATES.md`
-- Offline tools: `python3`
+- Offline action: For A000330, use the fixed cubic congruence for the r=6, target 28 pair-sum search. The exact height-20,000 miss and the rootless-prime sieve are recorded in CANDIDATES.md. Test whether the sieve can increase the searched height or expose an obstruction.
+- Offline inputs: `.oma/a000330-screen/pair-sum.cpp`, `CANDIDATES.md`
+- Offline tools: `c++`, `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
