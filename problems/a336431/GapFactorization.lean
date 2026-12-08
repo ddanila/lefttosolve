@@ -114,6 +114,54 @@ theorem offset_lift_unique_with_parity (b : ℕ) (r parity : ℤ) :
     change (5 * (k + l)) % 2 = 3 % 2 at hOdd
     omega
 
+theorem offset_centered_lift_with_parity (b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, -(2 : ℤ) ^ b ≤ k ∧ k < (2 : ℤ) ^ b ∧
+      k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] := by
+  obtain ⟨k, hParity, hOffset⟩ := offset_lift_with_parity b r parity
+  let half : ℤ := 2 ^ b
+  let period : ℤ := 2 * half
+  let l := (k + half) % period - half
+  have hPos : 0 < half := by dsimp [half]; positivity
+  have hPeriod : period = (2 : ℤ) ^ (b + 1) := by
+    dsimp [period, half]
+    rw [pow_succ, mul_comm]
+  have hSame : l ≡ k [ZMOD period] := by
+    apply Int.modEq_iff_dvd.mpr
+    refine ⟨(k + half) / period, ?_⟩
+    have h := Int.emod_add_mul_ediv (k + half) period
+    dsimp [l]
+    omega
+  have hNonnegative := Int.emod_nonneg (k + half) (by omega : period ≠ 0)
+  have hLess := Int.emod_lt_of_pos (k + half) (by omega : 0 < period)
+  have hParity' := hSame.of_dvd (show (2 : ℤ) ∣ period by exact ⟨half, rfl⟩)
+  change l % 2 = k % 2 at hParity'
+  have hOffset' : offset l ≡ offset k [ZMOD 2 ^ b] := by
+    apply (offset_mod_two_pow_iff b l k).mpr
+    exact Or.inl (hPeriod ▸ hSame)
+  refine ⟨l, ?_, ?_, hParity'.trans hParity, hOffset'.trans hOffset⟩
+  · change -half ≤ l
+    dsimp only [l]
+    omega
+  · change l < half
+    dsimp only [l, period] at hLess ⊢
+    omega
+
+theorem offset_bounded_lift_with_parity (b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ b] ∧
+      0 ≤ offset k ∧ 2 * offset k ≤ 5 * ((2 : ℤ) ^ b) ^ 2 + 3 * 2 ^ b := by
+  obtain ⟨k, hlo, hhi, hp, hr⟩ := offset_centered_lift_with_parity b r parity
+  refine ⟨k, hp, hr, ?_, ?_⟩
+  · have hNonnegative : 0 ≤ k * (5 * k - 3) := by
+      rcases le_or_gt k 0 with h | h
+      · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
+      · exact mul_nonneg h.le (by omega)
+    rw [← twice_offset] at hNonnegative
+    omega
+  · rw [twice_offset]
+    have hSquare : 0 ≤ ((2 : ℤ) ^ b - k) * (2 ^ b + k) :=
+      mul_nonneg (by omega) (by omega)
+    nlinarith
+
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
       ∃ a s : ℤ, (s + a) % 2 = 0 ∧ a * (5 * s - 3) = 2 * d := by
