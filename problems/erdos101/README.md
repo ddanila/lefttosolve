@@ -1365,3 +1365,41 @@ the previous dimension estimate whenever $d-pd/4\ge2$.
 This permits concentrated labels in a small exceptional set
 and replaces the uniform maximum requirement by a condition
 on the distribution of per-label concentrations.
+
+### A ratio-free seed for outside coordinates
+
+If each of $t$ outside labels belongs to at least $d$ chosen
+connector triples on distinct lines, the outside positions have
+a determining seed of $O(t/\sqrt d)$ labels using just the
+collinearities. The same bound with $t$ replaced by $m_0$
+holds for the extra seed needed when $m_0$ labels initially
+remain unknown. This gives a reconstruction route when the
+ratio partition has too many classes to encode efficiently.
+
+Start a stage by exhausting the rule that determines a label
+from two distinct connector lines, each having two other
+known labels. If an unknown label remains, at least $d-1$
+of its triples each have at least one other unknown label.
+Their pairs of other labels are disjoint, since two lines
+through the target meet only there. Independently seed each
+of the $m$ unknown labels with probability
+$p=\min(1,4/\sqrt{d-1})$ when $d\ge2$. For one target label,
+the events that both other labels become known are independent
+across its $d-1$ pairs, and have probability at least $p^2$.
+When $p<1$, splitting the pairs into two groups shows that
+the chance of failing to complete a pair in either group is
+at most $2(1-p^2)^{\lfloor(d-1)/2\rfloor}<1/8$.
+Thus the expected number of labels still unknown after the
+new recovery steps is at most $m/8$. Markov's inequality
+gives a choice that uses at most $4pm$ seeds and reduces the
+unknown set to at most $m/2$: each of the two bad events
+has probability at most $1/4$. When $p=1$, seed all the
+remaining labels. The case $d=1$ also uses all of them.
+
+Sum over the geometrically shrinking unknown sets to obtain
+the stated seed bound. Each successful step is a rational
+intersection formula. Combining this with the known-outside
+core recovery bounds the dimension of the jointly pruned
+pattern by $O(1+t/\sqrt d+b/k)$ even with unrestricted ratios.
+In the dense regime this is comparable to the core size, so
+the sharper bounds from retained ratio classes still matter.
