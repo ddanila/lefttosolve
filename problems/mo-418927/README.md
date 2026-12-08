@@ -182,5 +182,56 @@ sides. Testing the 81 pairs $2\le\alpha,\beta\le10$ in
 the formula for $\ell$ gives the prime cases
 $(\alpha,\beta,\ell)=(2,2,5),(4,2,11),(6,4,71)$.
 So no infinite family of this type has a third prime
-of exponent one. Higher exponents of the growing
-prime remain to be treated.
+of exponent one. The argument below treats all higher exponents.
+
+### Higher exponents at the third prime
+
+In fact $2^a3^b\ell^c$ with $\ell>3$ prime and $a,b\ge1$
+cannot have quotient 9 for any $c\ge2$. With
+$A=2^\alpha$, $B=3^\beta$ as above, the equation is
+\[
+(A-1)(B-1)(\ell^{c+1}-1)
+ = AB\ell^{c-1}(\ell-1)^2.
+\]
+
+For $c=2$ cancel one factor $\ell-1$. The sum
+$\ell^2+\ell+1$ is odd and has 3-adic valuation at most
+one, as is seen by reducing modulo 9. Taking valuations
+at 2 gives $v_2(3^\beta-1)\ge\alpha+2$ and hence
+$2^\alpha\le\beta$. Taking valuations at 3 gives
+$\beta\le1+v_3(2^\alpha-1)\le2+v_3(\alpha)$. For
+$\alpha\ge2$ these bounds are incompatible.
+
+For $c\ge3$ let $U=\min(A,B)$ and $V=\max(A,B)$. The
+required factor $R_\ell(c)$ is $UV/((U-1)(V-1))$.
+Since $R_\ell(c)>R_\ell(1)=(\ell+1)/(\ell-1)$, we get
+\[
+\ell>\frac{2UV}{U+V-1}-1\ge U.
+\]
+Also $\ell<2U$. For $\ell\ge2U$ the upper bound
+$(\ell/(\ell-1))^2$ on $R_\ell(c)$ is at most
+$(2U/(2U-1))^2<U/(U-1)$, below the required factor.
+
+The original equation implies
+$\ell^{c-1}\mid(U-1)(V-1)$. Since $\ell>U$, it follows
+that $V\ge \ell^{c-1}+1>(U+1)^2$. Substituting this
+bound into the lower bound on $\ell$ gives
+$\ell>2U-3$. The only odd integer in this range below
+$2U$ is $2U-1$. For that value
+$R_\ell(1)=U/(U-1)$, so solving the quotient equation
+for $V$ gives
+\[
+V=\frac{\ell^{c+1}-1}{\ell^{c-1}-1}
+ =\ell^2+\frac{\ell^2-1}{\ell^{c-1}-1}.
+\]
+For $c\ge4$ the final fraction lies strictly between
+zero and one. For $c=3$ we obtain $V=\ell^2+1$.
+This even number is 2 modulo 8, so it is neither an odd
+power of three nor a power of two with exponent at least
+two.
+
+Together with the exponent-one enumeration, this gives
+all quotient-9 solutions on support $\{2,3,\ell\}$ for
+$\ell>3$. It excludes a three-prime infinite family in
+which the two fixed prime exponents and the third prime
+all tend to infinity.
