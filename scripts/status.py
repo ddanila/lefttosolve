@@ -646,6 +646,24 @@ def unboxed_actions(text, work, hours=3):
     return actions
 
 
+def research_note_actions(count, hours=3, limit=12):
+    """Research written into CANDIDATES.md is proof work without a time box: a screen is one entry per lead."""
+    if count <= limit:
+        return []
+    return [f'RESEARCH OUTSIDE A TIME BOX: {count} commits to CANDIDATES.md in the last {hours} hours. A screen is the six '
+            'checks and one entry per lead. Stop adding results there: pick the one lead with a route to a proof file, '
+            'give it an "In progress" entry with "Started:" and "Box ends:", and drop the others (GOAL.md)']
+
+
+def candidate_commits(hours=3):
+    try:
+        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--format=%H', '--', 'CANDIDATES.md'],
+                             capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return 0
+    return len(log.split())
+
+
 def watcher_retry_time(info, at, *deadlines):
     """Combine the saved watcher deadline with applicable plan and service deadlines."""
     deadlines = [deadline for deadline in deadlines if deadline is not None]
@@ -761,7 +779,8 @@ def plan_actions(at):
                                    github_retry=github_retry)
             + waiting_actions(text, at, github_retry=github_retry, receipt_retry=receipt_retry)
             + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
-            + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
+            + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
+            + research_note_actions(candidate_commits()))
 
 
 def separate_deferred(actions):

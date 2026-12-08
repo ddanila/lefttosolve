@@ -80,6 +80,12 @@ class FrontierHistoryTests(unittest.TestCase):
             self.assertEqual(status.frontier_history()[-1], (NOON, 123))
 
 
+class ResearchNoteTests(unittest.TestCase):
+    def test_a_few_screen_entries_are_fine_and_a_stream_of_them_is_flagged(self):
+        self.assertEqual(status.research_note_actions(12), [])
+        self.assertIn('RESEARCH OUTSIDE A TIME BOX: 40 commits', status.research_note_actions(40)[0])
+
+
 class ParkedWorkTests(unittest.TestCase):
     def test_final_proof_commit_can_park_the_problem(self):
         parked = '## Parked\n\n| [Test](problems/test/README.md) | Done for now |'
