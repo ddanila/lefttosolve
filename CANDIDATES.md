@@ -2507,10 +2507,13 @@ For `K = o(√X)` the same uniformity gives mean
 These are first-moment estimates. Pointwise coverage would
 require control of how the witnesses are distributed among inputs.
 
-A rounded FFT convolution of the exact practical-number indicator
-with the heptagonal-offset indicator gave the following prefix
-moments. The first moments matched the direct integer sum over
-offsets. Six individual coefficients also matched direct counts.
+The convolution of the exact practical-number indicator with the
+heptagonal-offset indicator gave the following prefix moments.
+An exact length-`2^21` number-theoretic transform modulo
+`998244353` reproduced both moments of the earlier rounded FFT.
+The padding prevents wraparound, and the number of possible
+offsets bounds each integer coefficient far below the modulus.
+The first moments also matched direct integer sums over offsets.
 
 | X | Sum of r(n) | Sum of r(n)² | Second moment divided by squared mean |
 | ---: | ---: | ---: | ---: |
