@@ -47,26 +47,58 @@ theorem gap_iff_signed_divisor_pair (d : ℤ) :
     have h : 5 * s - 3 = b := by dsimp [s]; omega
     exact ⟨a, s, by omega, by rwa [h]⟩
 
-theorem no_gap_two_mul_five_pow (j : ℕ) :
-    ¬ ∃ k l : ℤ, offset k - offset l = 2 * 5 ^ j := by
+theorem no_gap_odd_two_power_mul_five_pow (r j : ℕ) :
+    ¬ ∃ k l : ℤ, offset k - offset l = 2 ^ (2 * r + 1) * 5 ^ j := by
   rw [gap_iff_signed_divisor_pair]
   rintro ⟨a, b, hProduct, hResidue, hParity⟩
+  let m := 2 * r + 2
+  have hNat : a.natAbs * b.natAbs = 2 ^ m * 5 ^ j := by
+    have h : a * b = (2 : ℤ) ^ m * 5 ^ j := by
+      rw [hProduct]
+      dsimp [m]
+      rw [show 2 * r + 2 = (2 * r + 1) + 1 by omega, pow_succ]
+      ring
+    simpa [Int.natAbs_mul, Int.natAbs_pow] using congrArg Int.natAbs h
   have hb₅ : ¬ 5 ∣ b.natAbs := by
     intro hd
     have hz : (5 : ℤ) ∣ b := Int.natAbs_dvd_natAbs.mp hd
     obtain ⟨u, hu⟩ := hz
     omega
   have hcop := ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 5)).mpr hb₅).symm
-  have hdiv : b.natAbs ∣ 4 * 5 ^ j := by
-    have hz : b ∣ (4 : ℤ) * 5 ^ j := ⟨a, by linarith⟩
-    simpa [Int.natAbs_mul] using Int.natAbs_dvd_natAbs.mpr hz
-  have hfour := (hcop.pow_right j).dvd_of_dvd_mul_right hdiv
-  have hn := Nat.le_of_dvd (by decide : 0 < 4) hfour
-  have hLower : -4 ≤ b := by omega
-  have hUpper : b ≤ 4 := by omega
-  obtain rfl | rfl : b = 2 ∨ b = -3 := by omega
-  · norm_num at hParity hProduct
+  have hdiv : b.natAbs ∣ 2 ^ m * 5 ^ j := ⟨a.natAbs, by simpa [Nat.mul_comm] using hNat.symm⟩
+  obtain ⟨k, hk, hAbs⟩ :=
+    (Nat.dvd_prime_pow (by decide : Nat.Prime 2)).mp ((hcop.pow_right j).dvd_of_dvd_mul_right hdiv)
+  have ha : a.natAbs = 2 ^ (m - k) * 5 ^ j := by
+    rw [hAbs, show m = (m - k) + k by omega, pow_add] at hNat
+    apply Nat.eq_of_mul_eq_mul_right (by positivity : 0 < 2 ^ k)
+    simpa [Nat.add_sub_cancel_right, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using hNat
+  have hkCases : k = 0 ∨ k = m := by
+    by_contra hn
+    push Not at hn
+    have hbEven : b.natAbs % 2 = 0 := by
+      rw [hAbs, show k = (k - 1) + 1 by omega, pow_succ]
+      omega
+    have haEven : a.natAbs % 2 = 0 := by
+      rw [ha, show m - k = (m - k - 1) + 1 by omega, pow_succ]
+      rw [Nat.mul_assoc, Nat.mul_mod]
+      simp
     omega
-  · norm_num at hfour
+  have hSign : b = (2 : ℤ) ^ k ∨ b = -(2 : ℤ) ^ k := by
+    exact_mod_cast Int.natAbs_eq_iff.mp hAbs
+  rcases hkCases with rfl | rfl
+  · rcases hSign with rfl | rfl <;> norm_num at hResidue
+  · have hPow : (2 : ℤ) ^ m ≡ (-1 : ℤ) ^ (r + 1) [ZMOD 5] := by
+      have hk' : m = 2 * (r + 1) := by dsimp [m]; omega
+      rw [hk', pow_mul]
+      exact Int.ModEq.pow (r + 1) (by decide : (2 : ℤ) ^ 2 ≡ -1 [ZMOD 5])
+    have hPow' : (-1 : ℤ) ^ (r + 1) = 1 ∨ (-1 : ℤ) ^ (r + 1) = -1 := by
+      exact neg_one_pow_eq_or ℤ (r + 1)
+    change (2 : ℤ) ^ m % 5 = (-1 : ℤ) ^ (r + 1) % 5 at hPow
+    rcases hSign with he | he <;> rw [he] at hResidue <;>
+      rcases hPow' with hh | hh <;> rw [hh] at hPow <;> omega
+
+theorem no_gap_two_mul_five_pow (j : ℕ) :
+    ¬ ∃ k l : ℤ, offset k - offset l = 2 * 5 ^ j := by
+  simpa using no_gap_odd_two_power_mul_five_pow 0 j
 
 end Heptagonal
