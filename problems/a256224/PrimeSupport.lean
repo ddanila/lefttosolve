@@ -38,6 +38,16 @@ private theorem eventually_large (h : Recurrence a) (m : ℕ) :
   have it : i ≤ B := hB hle
   omega
 
+/-- A missing value is ineligible at every sufficiently late step. -/
+theorem eventually_ineligible_of_missing (h : Recurrence a) {m : ℕ}
+    (hm : 2 < m) (missing : ∀ j, a j ≠ m) :
+    ∃ B, ∀ i ≥ B, IsPrimePow ((a i).gcd m) → ¬ (a (i + 1)).Coprime m := by
+  obtain ⟨B, late⟩ := eventually_large h m
+  refine ⟨B, fun i hi shared coprime => ?_⟩
+  obtain ⟨j, _, hj⟩ := occurs_before_of_eligible_lt h hm
+    (late (i + 2) (by omega)) shared coprime
+  exact missing j hj
+
 private theorem prime_not_dvd_of_adjacent (h : Recurrence a) {p i : ℕ}
     (hp : p.Prime) (hd : p ∣ a i) : ¬ p ∣ a (i+1) := by
   intro hd'
