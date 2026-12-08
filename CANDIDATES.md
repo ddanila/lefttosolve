@@ -2520,6 +2520,16 @@ The first moments also matched direct integer sums over offsets.
 | 10,000 | 127,143 | 2,083,867 | 1.2891 |
 | 100,000 | 3,207,668 | 135,163,736 | 1.3137 |
 | 1,000,000 | 84,004,750 | 9,402,617,282 | 1.3324 |
+| 10,000,000 | 2,253,707,889 | 684,829,295,985 | 1.3483 |
+
+The checker's `--moments` mode reproduces the table by
+integer addition over practical summands and admissible shifts.
+
+```sh
+c++ -O3 -std=c++20 problems/a336431/check_representations.cpp -o check-representations
+./check-representations 10000000 --moments
+```
+
 
 The comparison value would be `9/8` if the leading
 `√n/log n` profile described the individual counts well
