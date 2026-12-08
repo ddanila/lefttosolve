@@ -1,7 +1,7 @@
 """Verify the stationary law and the eight-step lower log growth in A069197."""
 from collections import defaultdict
 from fractions import Fraction
-from math import gcd
+from math import gcd, isqrt
 
 
 STATES = [(a, b) for a in range(6) for b in range(6) if gcd(gcd(a, b), 6) == 1]
@@ -17,22 +17,43 @@ def successors(state):
     return divisor, [(b, c) for c in range(6) if (divisor * c - a - b) % 6 == 0]
 
 
-def multipliers(steps):
-    masses = defaultdict(Fraction)
+def block_paths(start, steps):
+    paths = defaultdict(Fraction)
 
-    def visit(state, matrix, denominator, weight, remaining):
+    def visit(state, matrix, denominator, remaining):
         a, b, c, d = matrix
         if remaining == 0:
-            masses[Fraction(min(a + c, b + d), denominator)] += weight
+            multiplier = Fraction(min(a + c, b + d), denominator)
+            paths[state, multiplier] += Fraction(1, denominator)
             return
         divisor, targets = successors(state)
         for target in targets:
             visit(target, (divisor * c, divisor * d, a + c, b + d),
-                  denominator * divisor, weight / divisor, remaining - 1)
+                  denominator * divisor, remaining - 1)
 
-    for state, weight in STATIONARY.items():
-        visit(state, (1, 0, 0, 1), 1, weight, steps)
-    return masses
+    visit(start, (1, 0, 0, 1), 1, steps)
+    return paths
+
+
+def verify_exponential_bound():
+    # A positive test vector in lexicographic state order.
+    vector = dict(zip(STATES, (
+        5625, 5625, 4844, 8005, 10000, 7557, 6614, 9072,
+        9653, 6640, 5786, 8476, 5176, 5176, 8476, 5786,
+        6640, 9653, 4844, 9072, 6614, 7557, 10000, 8005,
+    )))
+    scale = 100_000
+    for start in STATES:
+        weighted_sum = Fraction()
+        for (target, multiplier), mass in block_paths(start, 8).items():
+            upper = Fraction(
+                isqrt(scale * scale * multiplier.denominator // multiplier.numerator) + 1,
+                scale,
+            )
+            weighted_sum += mass * upper * vector[target]
+        assert weighted_sum <= Fraction(24, 25) * vector[start]
+    assert Fraction(max(vector.values()), min(vector.values())) < Fraction(21, 10)
+    assert Fraction(24, 25) ** 2 * Fraction(21, 20) < Fraction(99, 100) ** 2
 
 
 def log_between_one_and_two(value):
@@ -57,7 +78,10 @@ def log_bounds(value):
 
 
 def mean_bounds(steps):
-    masses = multipliers(steps)
+    masses = defaultdict(Fraction)
+    for start, weight in STATIONARY.items():
+        for (_, multiplier), mass in block_paths(start, steps).items():
+            masses[multiplier] += weight * mass
     assert sum(masses.values()) == 1
     lower = upper = Fraction()
     for multiplier, mass in masses.items():
@@ -78,4 +102,6 @@ if __name__ == '__main__':
     assert sum(STATIONARY.values()) == 1
     assert mean_bounds(2)[1] < Fraction(-15, 100)
     assert mean_bounds(8)[0] > Fraction(20, 100)
+    verify_exponential_bound()
     print('Stationarity verified. Two-step drift < -0.15; eight-step drift > 0.20.')
+    print('Eight-step weighted kernel bound verified: 24/25.')

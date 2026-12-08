@@ -714,32 +714,31 @@ eight-step transition paths, and bounds the
 logarithms by rational series with remainder
 bounds.
 
-The modulo-six chain is irreducible by the
-connectivity check and aperiodic from the
-self-loop at (1,1). Its eight-step kernel
-therefore has a simple eigenvalue 1. Weight
-each eight-step transition by exp(−s r),
-with r the block reward, keeping distinct
-paths with the same endpoints as separate
-terms. The derivative of the Perron
-eigenvalue at s=0 is −μ, as seen by
-multiplying the matrix derivative by the
-stationary row and constant column. For any
-0<γ<μ, a small positive s makes the weighted
-spectral radius times exp(sγ) strictly less
-than one. Markov's inequality then bounds
-the probability that the sum of the rewards
-over j blocks is below γj by O(exp(−cγj)),
-uniformly over the initial residue state.
-Actual sum growth dominates this reward
-pathwise.
+For an explicit tail bound, let T be the
+eight-step transition matrix weighted by the
+reciprocal square root of the lower multiplier
+of each path. The exact verifier gives a
+positive vector v with Tv≤(24/25)v and
+max v/min v<21/10. Each square root is bounded
+from above by an integer square-root computation
+on rationals, so rounding cannot invalidate the
+inequality. Iterating and applying Markov's
+inequality gives, for any initial residue state,
 
-Thus for each fixed j, the limiting proportion
-of positive coprime starting pairs in growing
-boxes whose sum grows by less than exp(γj)
-through 8j steps is exponentially small in j.
-The order of limits matters. This leaves the
-infinite-time orbit from (1,4) open.
+    P(sum grows by less than (21/20)^j through 8j steps)
+         ≤ (21/10)(99/100)^j.
+
+Indeed the expectation of the reciprocal
+square root of the product of the multipliers
+is at most (21/10)(24/25)^j, and
+(24/25)√(21/20)<99/100. The exact growth
+dominates the product pathwise.
+
+Thus for each fixed j the same bound holds
+for the limiting proportion in growing boxes
+of positive coprime starting pairs. The
+order of limits still leaves the infinite-time
+orbit from (1,4) open.
 
 ### Few A069197 starting pairs can stay inside a large box
 
@@ -756,27 +755,26 @@ confirmed the translation invariance for all
 
 Under the uniform law on primitive residue pairs
 modulo M, the probability of sum growth less than
-exp(γj) is O(exp(−cj)), by the preceding block
-argument. Each residue pair accounts for at most
-ceil(N/M)² starting pairs in [1,N]². Hence when
-M≤N the number of positive coprime starting pairs
-with that slow growth is O(N² exp(−cj)). This
-does not require a growing-modulus equidistribution
-estimate, since only an upper bound on the number
-of lifts of each bad residue is needed.
+(21/20)^j is at most (21/10)(99/100)^j. Each
+residue pair accounts for at most ceil(N/M)²
+starting pairs in [1,N]². Take
+j=floor((log₆ N−1)/8), so M≤N. Counting lifts
+of the bad residues bounds their number by
+O(N²(99/100)^j), with no growing-modulus
+equidistribution estimate needed.
 
-Take j=floor(log N/(32 log 6)), so M≤6N^(1/4),
-and fix 0<γ<μ. Outside O(N^(2−δ)) starting pairs,
-the sum gains a factor at least N^η for some
-η>0. All such pairs with starting sum greater than
-2N^(1−η) must leave [1,N]² within 8j steps.
-There are O(N^(2−2η)) pairs below that starting
-sum. Thus for some absolute δ′>0 the number of
+Every other pair with starting sum greater than
+2N/(21/20)^j leaves [1,N]² within 8j steps.
+There are O(N²/(21/20)^(2j)) pairs at or
+below that starting sum. The number of
 coprime starting pairs whose entire trajectory
-stays in [1,N]² is O(N^(2−δ′)). In particular
-this bounds the total number of primitive cycle
-positions on cycles whose maximum entry is at
-most N. The all-time bounded orbit from (1,4)
+stays in [1,N]² is therefore O(N^(2−δ)), with
+
+    δ = log(100/99)/(8 log 6).
+
+This also bounds the total number of primitive
+cycle positions on cycles whose maximum entry
+is at most N. The forward orbit from (1,4)
 could still be one of the exceptions.
 
 ### A069197 connectivity for an infinite family of moduli
