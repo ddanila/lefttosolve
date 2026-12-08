@@ -2507,6 +2507,25 @@ For `K = o(√X)` the same uniformity gives mean
 These are first-moment estimates. Pointwise coverage would
 require control of how the witnesses are distributed among inputs.
 
+A rounded FFT convolution of the exact practical-number indicator
+with the heptagonal-offset indicator gave the following prefix
+moments. The first moments matched the direct integer sum over
+offsets. Six individual coefficients also matched direct counts.
+
+| X | Sum of r(n) | Sum of r(n)² | Second moment divided by squared mean |
+| ---: | ---: | ---: | ---: |
+| 10,000 | 127,143 | 2,083,867 | 1.2891 |
+| 100,000 | 3,207,668 | 135,163,736 | 1.3137 |
+| 1,000,000 | 84,004,750 | 9,402,617,282 | 1.3324 |
+
+The comparison value would be `9/8` if the leading
+`√n/log n` profile described the individual counts well
+enough in mean square. Indeed, the ratio for `√t` on
+`0 ≤ t ≤ 1` is `(1/2)/(2/3)^2`. The finite ratios
+include effects of both lower-order terms and arithmetic
+fluctuations. No second-moment asymptotic follows from these checks.
+
+
 
 
 ### A069197 connectivity for every modulus
