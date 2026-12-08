@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, bound the residual ratio Jacobian after eliminating the two affine-chart parameters. Use the two-witness pullback to look for independent ratio loads modulo the remaining core incidence rows. Arbitrary projective motions on disjoint blocks contribute at most twice the number of core labels divided by the rich secant degree minus one, so the dense regime requires another source of rank.
+- Offline action: For Erdős 101, use the common core sample and the multi-ratio design-matrix reconstruction to constrain the vector of class ratios via the remaining witness incidences. The sample recovers any concentrating chart rationally when one retained class exceeds four times the number of outside labels. Joint pruning and the core seed reduce the fixed-pattern free coordinates to the class parameters plus a bounded number in the dense regime.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

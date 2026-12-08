@@ -1403,3 +1403,30 @@ core recovery bounds the dimension of the jointly pruned
 pattern by $O(1+t/\sqrt d+b/k)$ even with unrestricted ratios.
 In the dense regime this is comparable to the core size, so
 the sharper bounds from retained ratio classes still matter.
+
+
+### A common core sample recovers all concentrating charts rationally
+
+The [common core sampling argument](../../CANDIDATES.md#a-common-core-sample-determines-the-exceptional-charts-up-to-cubics)
+selects $O(b^{3/4})$ core labels independently of the chart.
+Its surviving connectors lose at most a prescribed $delta M/2$
+of the original $M$ connectors, and their points are rationally
+reconstructed over the field of the sampled core coordinates.
+
+For any admissible chart placing at least $delta M$ original
+connectors in at most $R$ ratio classes, at least $delta M/2$
+surviving connectors still lie in those classes. If
+$8NR<delta M$, one surviving class has more than $4N$
+connectors. The bounded rational certificate applies to that
+class over the field of the common sample. So the chart
+itself and its certified class ratio belong to the common
+sample field. All other surviving ratio values in that chart
+are then obtained by direct affine division over that field.
+
+In particular the cubic extension in the earlier bound is
+unnecessary when the numerical class size exceeds $4N$.
+This conclusion is simultaneous for the charts, although
+each chart can use its own certificate inside the same
+sampled connector set. Recovering a chart from the field
+does not ensure that a chart with the required concentration
+exists.
