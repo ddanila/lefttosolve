@@ -427,5 +427,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For A336431, test whether the short quadratic runs of prime cofactors forced by residual rough discriminants can be excluded pointwise. Any two composite cofactors after stripping powers of two and five suffice.
+- Offline action: For A336431, test pointwise coverage of genuinely rough discriminants. Smooth square divisors now work up to order n^(1/4), while the remaining prime cofactor runs have no forced small divisors.
 - Offline inputs: `CANDIDATES.md`

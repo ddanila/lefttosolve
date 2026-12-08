@@ -589,6 +589,49 @@ criterion for nonzero residues. It leaves
 open rough discriminants that have no square
 factor of a usable size.
 
+### Smooth square divisors extend the pointwise range
+
+The square-divisor argument requires the binary
+prefix to accommodate the prime factors of q,
+not its full product. More precisely, for each
+p dividing q let q_{<p} be the part of q supported
+on its smaller primes. Define
+
+    R(q) = max_(p|q) (p−1)/σ(q_{<p}²).
+
+The Stewart–Sierpiński criterion says that
+Aq² is practical for a power of two A if
+σ(A)≥R(q). Thus the earlier choice of A as the
+least power with Aq²≥√(5n/9) works whenever
+
+    q² max(16,R(q)) ≤ √(5n/9).
+
+This ensures A≥16, makes Aq² practical, and
+preserves the same shortened period and centered
+indices. Each such divisor again yields Ω(q)
+representations. In particular it suffices to
+replace R(q) by the largest prime divisor P(q).
+For fixed P(q), this extends the usable size of
+q from order n^(1/6) to order n^(1/4).
+Exact modular checks verified twelve centered
+witnesses with q beyond the earlier universal
+range.
+
+More generally, let U be the part of the square
+root of the largest square divisor of 40n+9
+supported on primes at most y, with y≥16.
+Put Q=(√(5n/9)/y)^(1/2). If U≤Q, use q=U.
+If U>Q, multiply its successive prime factors
+until just before crossing Q. This produces a
+divisor q in (Q/y,Q]. Whenever this choice gives
+q≥3, the sufficient smoothness condition holds.
+In particular, with fixed y and U growing, the
+number of representations is
+Ω(min(U,n^(1/4))), with constants depending on y.
+This leaves the case of discriminants that are
+squarefree or whose repeated primes are too large
+for the practical base.
+
 ### Residual A336431 exceptions force short runs of prime cofactors
 
 Suppose 40n+9 is a nonresidue at every odd prime
