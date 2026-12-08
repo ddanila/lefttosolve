@@ -42,7 +42,7 @@ def set_bits(value):
 @dataclass
 class Quotient:
     basis: tuple
-    columns: tuple
+    basis_slots: tuple
     offsets: tuple
     pivots: dict
     normal: tuple
@@ -74,29 +74,52 @@ def project(word, counts):
 
 
 @cache
+def append_images(counts, color):
+    """Project the right extension of each basis word by a single letter."""
+    if not any(counts):
+        return (1,)
+    target_counts = change_count(counts, color, 1)
+    active, _, names = color_layout(target_counts)
+    if len(active) != len(counts):
+        return append_images(tuple(counts[i] for i in active), names[color])
+
+    target = quotient(target_counts)
+    images = []
+    for first, suffix_index in quotient(counts).basis_slots:
+        suffix_counts = change_count(counts, first, -1)
+        value = 0
+        for index in set_bits(append_images(suffix_counts, color)[suffix_index]):
+            value ^= target.normal[target.offsets[first] + index]
+        images.append(value)
+    return tuple(images)
+
+
+@cache
 def quotient(counts):
     n = sum(counts)
     if n == 0:
-        return Quotient(((),), ((),), (), {}, (1,))
+        return Quotient(((),), (), (), {}, (1,))
 
     active, compact, _ = color_layout(counts)
     if len(active) != len(counts):
         # Order-preserving renaming keeps the pivot and coordinate order.
         source = quotient(compact)
         basis = tuple(tuple(active[i] for i in word) for word in source.basis)
-        columns = tuple(tuple(active[i] for i in word) for word in source.columns)
+        slots = tuple((active[first], index) for first, index in source.basis_slots)
         offsets = [0] * len(counts)
         for i, color in enumerate(active):
             offsets[color] = source.offsets[i]
-        return Quotient(basis, columns, tuple(offsets), source.pivots, source.normal)
+        return Quotient(basis, slots, tuple(offsets), source.pivots, source.normal)
 
     smaller = {color: quotient(change_count(counts, color, -1))
                for color, count in enumerate(counts) if count}
     offsets = [0] * len(counts)
     columns = []
+    column_slots = []
     for color, state in smaller.items():
         offsets[color] = len(columns)
         columns.extend((color,) + word for word in state.basis)
+        column_slots.extend((color, i) for i in range(len(state.basis)))
 
     def left_project(word):
         color = word[0]
@@ -116,7 +139,12 @@ def quotient(counts):
     # A previous relation with a left context still has a left context
     # after appending a letter. The left projection already kills it.
     for color, state in smaller.items():
-        extended = [left_project(word + (color,)) for word in state.columns]
+        previous = change_count(counts, color, -1)
+        extended = []
+        for first, occurrences in enumerate(previous):
+            if occurrences:
+                suffix = change_count(previous, first, -1)
+                extended.extend(value << offsets[first] for value in append_images(suffix, color))
         for relation in state.pivots.values():
             row = 0
             for i in set_bits(relation):
@@ -131,6 +159,7 @@ def quotient(counts):
             insert(row)
 
     basis = []
+    basis_slots = []
     normal = []
     for column, word in enumerate(columns):
         if column in pivots:
@@ -140,8 +169,9 @@ def quotient(counts):
         else:
             value = 1 << len(basis)
             basis.append(word)
+            basis_slots.append(column_slots[column])
         normal.append(value)
-    return Quotient(tuple(basis), tuple(columns), tuple(offsets), pivots, tuple(normal))
+    return Quotient(tuple(basis), tuple(basis_slots), tuple(offsets), pivots, tuple(normal))
 
 
 def reduce_row(value, pivots):

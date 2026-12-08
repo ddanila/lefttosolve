@@ -27094,3 +27094,28 @@ for counts in combinations_with_replacement(range(1, 9), 5):
 assert checked == 30
 PY
 ```
+
+### Cached right extension avoids reprojecting whole basis words
+
+A column of the initial left-block quotient is a
+first letter followed by a smaller free basis word.
+To append a letter on the right, it is enough to
+append it to that smaller basis word, then lift its
+coordinates into the first-letter block. Caching
+this transition by color counts and appended letter
+avoids reprojecting the whole word for each prefix
+pivot. The same transition is used recursively to
+compute right extension on the chosen free basis.
+
+A comparison against direct word projection agreed
+on 2,860 append coordinates, including extensions
+that introduce an absent color. The exported
+degree-ten coordinates also matched byte for byte.
+
+Eight-factor products can survive the lower quotient
+even though the balanced fourth-derived brackets
+vanish in the five-color sweep. The degree-sixteen
+\((6,3,3,2,2)\) screen retained 54,720 of 119,840
+orders, and \((6,2,2,2,2,2)\) retained 615,840 of
+630,000. These are arity-five survivors, so they do
+not yet give an eight-factor cubic witness.
