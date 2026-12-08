@@ -350,3 +350,28 @@ the parity valuation, one infinite exponent at $q$ or $r$
 contradicts reduction modulo that prime, and no infinite
 exponent contradicts parity. Thus the positive gap can be
 certified in finitely many exponent boxes.
+
+### The last prime is determined by the complementary divisor
+
+Fix a proper complementary divisor $n>1$ and write
+$A=2\sigma(n^2)/n^2$. If appending a new odd prime $t$
+can solve the equation, the prefix argument gives $A<3$.
+For any exponent at $t$, the normalized difference lies
+between
+$$
+F_1(t)=A(1+1/t+1/t^2)-3-3/(n^2t^2)
+\quad\text{and}\quad
+F_\infty(t)=A\,t/(t-1)-3.
+$$
+The upper bound is strict and decreases with $t$. Moreover
+$$
+F_1(t)-F_\infty(t+1)
+ =\frac{2\sigma(n^2)-3}{n^2t^2}>0.
+$$
+So equality requires $F_\infty(t)>0$ but
+$F_\infty(t+1)<0$. Hence $t$ is the largest integer
+strictly below $3n^2/E$, where $E=3n^2-2\sigma(n^2)$.
+The candidate is $(3n^2-1)\mathbin{//}E$, using integer division.
+Once it is fixed, the prime-power balance identity gives
+the unique candidate for its even power. This removes
+both last-factor axes from any box with a fixed prefix.

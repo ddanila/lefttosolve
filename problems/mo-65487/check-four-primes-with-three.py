@@ -55,6 +55,33 @@ def ordered_minima(prime_box):
     return minima
 
 
+
+def finish_largest_prime(primes, exponents, prime_bounds, exponent_bounds):
+    """Return the sole possible last factor after the first three are fixed."""
+    n_squared = prod(p ** (2 * a) for p, a in zip(primes, exponents))
+    divisor_sum = prod((p ** (2 * a + 1) - 1) // (p - 1) for p, a in zip(primes, exponents))
+    deficit = 3 * n_squared - 2 * divisor_sum
+    if deficit <= 0:
+        return None
+    candidate = (3 * n_squared - 1) // deficit
+    prime_min, prime_max = prime_bounds
+    if candidate < prime_min or (prime_max is not None and candidate != prime_max):
+        return None
+    power, remainder = divmod(2 * divisor_sum + 3 * (candidate - 1),
+                              3 * n_squared - deficit * candidate)
+    if remainder:
+        return None
+    exponent = 0
+    while power > 1 and power % (candidate * candidate) == 0:
+        power //= candidate * candidate
+        exponent += 1
+    exp_min, exp_max = exponent_bounds
+    if power == 1 and exponent >= exp_min and (exp_max is None or exponent <= exp_max):
+        if all(candidate % d for d in range(2, isqrt(candidate) + 1)):
+            return (*zip(primes, exponents), (candidate, exponent))
+    return None
+
+
 def search(exponent_of_three):
     scale = 3 ** (2 * exponent_of_three + 1)
     q = next_prime(scale)
@@ -83,17 +110,19 @@ def search(exponent_of_three):
         if lower > 0 or upper < 0:
             continue
 
+        if None not in prime_max[:-1] and None not in exp_max[:-1]:
+            hit = finish_largest_prime(prime_min[:-1], exp_min[:-1],
+                                       (prime_min[-1], prime_max[-1]), exponent_box[-1])
+            if hit is not None:
+                hits.append(hit)
+            continue
+
         open_axes = []
         for i, (p, a) in enumerate(zip(prime_min, exp_min)):
             if prime_max[i] is None:
                 open_axes.append((geometric(p, a) - 1, i, True))
             if exp_max[i] is None:
                 open_axes.append((geometric(p, None) - geometric(p, a), i, False))
-        if not open_axes:
-            if lower == 0:
-                hits.append(tuple(zip(prime_min, exp_min)))
-            continue
-
         # On an infinite branch, each repeatedly split axis would have
         # vanishing width. A bounded open axis with positive width cannot starve.
         _, i, is_prime_axis = max(open_axes)
