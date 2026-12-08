@@ -36,13 +36,16 @@ theorem minimum_even (m : ℕ) (positive : 0 < m) (even : 2 ∣ m) (l : List ℕ
   simp only [Nat.add_sub_cancel_left] at hd
   exact Nat.dvd_of_mul_dvd_mul_right positive (by simpa [Nat.mul_comm] using hd)
 
+theorem power_relation {p k : ℕ} (hN : p ∣ 3 * 2^k + 1) :
+    (3 : ZMod p) * 2^k = -1 := by
+  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^k + 1) p).mpr hN
+  push_cast at zero
+  linear_combination zero
+
 theorem base_three {p k d : ℕ} (hN : p ∣ 3 * 2^k + 1)
     (even : Even d) (base_two : (2 : ZMod p)^d = 1) :
     (3 : ZMod p)^d = 1 := by
-  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^k + 1) p).mpr hN
-  push_cast at zero
-  have relation : (3 : ZMod p) * 2^k = -1 := by
-    linear_combination zero
+  have relation := power_relation hN
   calc
     (3 : ZMod p)^d = 3^d * (2^d)^k := by simp [base_two]
     _ = (3 * 2^k)^d := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k d]
@@ -114,9 +117,7 @@ theorem factor_one_mod_three {p k : ℕ} (hp : p.Prime) (large : 3 < p)
     intro h
     exact (by omega : ¬ p ≤ 3) (Nat.le_of_dvd (by decide)
       ((ZMod.natCast_eq_zero_iff 3 p).mp h))
-  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^k + 1) p).mpr hN
-  push_cast at zero
-  have relation : (3 : ZMod p) * 2^k = -1 := by linear_combination zero
+  have relation := power_relation hN
   have mod4 : p % 4 = 1 := by omega
   have square_two : IsSquare (2 : ZMod p) :=
     (ZMod.exists_sq_eq_two_iff (by omega)).2 (Or.inl mod8)
@@ -187,6 +188,38 @@ theorem semiprime_exponent {a b k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hv : 2 ≤
       Nat.mul_le_mul_left q (show 3 ≤ q by omega)]
   have exponents := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp strict
   omega
+
+theorem transfer_factor {p q k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
+    (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1)
+    (hq : q ∣ 3 * 2^k + 1) (power : (2 : ZMod q)^(orderOf (2 : ZMod p)) = 1) :
+    q ∣ 3 * 2^v + 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  have two : (2 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have three : (3 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 3) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 3 p).mp h))
+  have e : (2 : ZMod p)^k = 2^v :=
+    mul_left_cancel₀ three ((power_relation next).trans (power_relation first).symm)
+  have old_pow : (2 : ZMod p)^(k-v) = 1 := by
+    apply mul_left_cancel₀ (pow_ne_zero v two)
+    rw [← pow_add, Nat.add_sub_of_le le, e, mul_one]
+  obtain ⟨j, hj⟩ := orderOf_dvd_iff_pow_eq_one.mpr old_pow
+  have new_pow : (2 : ZMod q)^(k-v) = 1 := by rw [hj, pow_mul, power, one_pow]
+  have same : (2 : ZMod q)^k = 2^v := by
+    calc
+      (2 : ZMod q)^k = 2^(v + (k-v)) := by rw [Nat.add_sub_of_le le]
+      _ = 2^v := by rw [pow_add, new_pow, mul_one]
+  have h := power_relation hq
+  rw [same] at h
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  push_cast
+  linear_combination h
+
+#print axioms transfer_factor
 
 #print axioms factor_one_mod_three
 #print axioms semiprime_exponent

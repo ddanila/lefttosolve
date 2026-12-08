@@ -586,6 +586,8 @@ For a semiprime at the common minimum `v`, write its factors as `1+3·2^v a` and
 
 Build and run the finite check with `c++ -O3 -std=c++17 problems/mse-4887134/verify.cpp -o /tmp/lts-proth-verify -lgmpxx -lgmp` and `scripts/capped.sh /tmp/lts-proth-verify`. The gcd check uses an exponent of 402,653,184 and took about two minutes. The finite data run and the Lean lemmas are separate checks. The unbounded high-valuation case remains open.
 
+In the semiprime case, a factor `p=3·2^v+1` whose order of 2 is `3·2^(v−1)` is impossible. The other factor `q` has the same valuation, so its order of 2 divides that exponent. The conditions `p | 3·2^v+1` and `p | 3·2^k+1` give `ord_p(2) | k−v`. The same power of 2 is then one modulo `q`, hence `q | 3·2^v+1=p` and `q=p`. For `v≥2`, the identity `p²=3·2^k+1` would give `2^k=2^(v+1)(1+3·2^(v−1))`, whose odd factor exceeds one. Lean checks the transfer of divisibility in `transfer_factor`.
+
 ### A362726 R1.H2 finite-field convolution
 
 Upstream `a36ecf54d7` has the exact reduction at blob `c3414838a59c` and no proof on the target path. The exact receipt read found no pending receipt. The all-state title search did not return this leaf. Using Lucas reduction on the third binomial factor, the exact sum vanished for all primes from 7 to 499. Dropping the lower cutoff gives residues 1, 1, and 3 at primes 2, 3, and 5, respectively. The previous desk worker reduced the sum to a combination of Apéry moments but reported that reflection and the Wronskian alone do not prove the required identity. An argument for the moments at arbitrary primes is the remaining screen question. [Exact leaf](https://lefttosolve.com/p/oeis-a362726.R1.H2) · [Desk notes](https://lefttosolve.com/api/desk/board?problem=oeis-a362726.R1.H2)
