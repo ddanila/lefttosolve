@@ -419,5 +419,36 @@ inequality $T<(r/(r-1))^2$. An exact search using the
 weaker bounds $2\le b\le11$ and $2\le c\le\min(b,5)$
 checked 820,210 triples $(\alpha,q,b)$ for
 $2\le\alpha\le18$ and found no solutions with both odd
-primes repeated. The unrestricted exponent $\alpha$
-remains open.
+primes repeated. The argument below excludes them for all $\alpha$.
+
+### The repeated odd primes are impossible
+
+In the remaining case $c=3$ and $3\le b\le7$, use
+\[
+q^{b-1}\mid \sigma(r^3)=(r+1)(r^2+1).
+\]
+The two factors have greatest common divisor dividing 2.
+Since $r+1<q^2\le q^{b-1}$, the full power $q^{b-1}$
+must divide $r^2+1$. As $r^2+1<q^4$, this leaves only
+$b=3$ or $b=4$.
+
+If $b=3$, then $r^2\mid \sigma(q^3)=(q+1)(q^2+1)$.
+Again the two factors have greatest common divisor
+dividing 2. Neither is large enough to contain $r^2$,
+since $r>q$ are distinct odd primes.
+
+If $b=4$, put $K=\sigma(q^4)/r^2$, which is a positive
+integer by $r^2\mid\sigma(q^4)$. From $q^3\mid r^2+1$
+we have $r^2\ge q^3-1$, so $K<2q^4/(q^3-1)<3q$.
+But modulo $q^3$,
+\[
+-K\equiv Kr^2=\sigma(q^4)\equiv1+q+q^2.
+\]
+The least nonnegative residue of $K$ would therefore
+be $q^3-q^2-q-1>3q$, a contradiction.
+
+Thus every quotient-4 solution in the two-growing-primes
+range has both odd primes simple. The divisor-pair equation
+is an exact characterization in that range. The existence
+of infinitely many powers of two producing a prime pair
+is still unresolved.
