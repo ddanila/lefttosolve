@@ -32,7 +32,7 @@ At 18:35 UTC the first exact-head GraphQL read for #222575, #222579 and #222581 
 
 At 21:54 UTC the exact MO 191889 R3 and R4 reads succeeded after the shared cooldown. PR #220152 covers the fixed cofactor within its filed H1 range. PR #220749 supplies a divisibility exclusion for certain products of three admissible primes. The local Gaussian residue sieve adds a linear test of the separate R5 condition.
 
-The upstream snapshot `a78f7169dc` contains the checked MO 210266 replacement, Weak BSD proof, and Erdős 101 R3 proof. It also contains different proofs for MO 38424 (`f0b2128783`), MO 302735 (`976965cef0`), MO 359178 (`fff4d80ee7`), and MO 334241 (`82e2ef0a75`). Compare proof lengths before considering replacement filings. The MO 334241 site still reports receipts #28960 and #29097 as queued.
+The upstream snapshot `a78f7169dc` contains the checked MO 210266 replacement, Weak BSD proof, and Erdős 101 R3 proof. It also contains different proofs for MO 38424 (`f0b2128783`), MO 302735 (`976965cef0`), MO 359178 (`fff4d80ee7`), and MO 334241 (`82e2ef0a75`). Compare proof lengths before considering replacement filings. The 23:36 UTC site read showed exact receipt paths and queued states for MO 65487 #69169, Lonely Runner #68508, A381616 #64515 and #67671, and MO 334241 #28960 and #29097. The pending GitHub checks follow the shared cooldown.
 
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 

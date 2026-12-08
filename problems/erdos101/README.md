@@ -1297,3 +1297,34 @@ use a growing number of ratios, including ratios occurring
 too sparsely for single-class joint pruning. The remaining
 obstacle is controlling $R$ or constraining the vector of
 class parameters using the other witness incidences.
+
+### Sampling ratio classes before reconstruction
+
+In a jointly pruned pattern, suppose every outside label occurs
+in at least $d$ chosen triples and at most $h$ of its incident
+triples belong to any single ratio class. There are $R$ classes
+and $t$ outside labels. Choose each class independently with
+probability $p$. At one label the retained degree divided by
+$h$ is a sum of independent variables in $[0,1]$ with mean
+at least $pd/h$. The multiplicative lower-tail bound gives
+probability at most $\exp(-pd/(8h))$ of retaining fewer than
+$pd/2$ triples at that label. If $pd/h\ge 8\log(4t)$, a union
+bound makes the probability of any degree failure at most
+$1/4$. The probability of choosing more than $2pR$ classes is
+at most $1/2$ by Markov's inequality. So a choice with both
+properties exists. Taking all classes is always available.
+
+Use only the sampled classes to build the design matrix,
+with rank deficiency $O(t/(pd))$. All the outside labels are
+recovered, so the existing core witnesses and its seed can be
+kept. Every discarded class ratio is then recovered from any
+one of its triples by affine division in the known chart.
+For core witness degree at least $k$, this bounds the full
+pattern's dimension by
+$$
+O\left(1+pR+\frac{t}{pd}+\frac{b}{k}\right).
+$$
+It is effective when each label's incidents are spread across
+classes, so $p$ can be small while preserving high degree.
+The outside-set bound on the total size of an individual ratio
+class does not by itself give the per-label bound $h$.
