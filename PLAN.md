@@ -146,8 +146,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 Screening one-open frontier leaves.
 
-- Offline action: For MSE 4887134, use the order constraints and the six possible small prime factors in CANDIDATES.md to test the remaining large-factor configurations. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
-- Offline inputs: `.oma/watch/oeis-a324274/platform/reductions/mse-4887134.R1.H2.R2.lean`, `CANDIDATES.md`
+- Offline action: For MSE 4887134, use the joint order constraint and the verified minimum-valuation bound in CANDIDATES.md. A counterexample must have every prime factor congruent to one modulo 3 times 2^29. Test whether the high-valuation factors force an incompatible exponent class. A000330 target 28 has a verified triple, and the general height claim and square-order 8782 leaf remain open.
+- Offline inputs: `problems/mse-4887134/Minimum.lean`, `problems/mse-4887134/verify.cpp`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

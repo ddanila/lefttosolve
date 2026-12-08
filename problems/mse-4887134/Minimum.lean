@@ -1,0 +1,198 @@
+import Mathlib
+
+namespace ProthFactorScreen
+
+theorem shifted_mul (m a b : ℕ) (even : 2 ∣ m) :
+    (1 + m * a) * (1 + m * b) ≡ 1 + m * (a + b) [MOD 2 * m] := by
+  obtain ⟨t, ht⟩ := even
+  have h : (1 + m * a) * (1 + m * b) = (2 * m) * (t * a * b) + (1 + m * (a + b)) := by
+    rw [ht]
+    ring
+  rw [h]
+  simp [Nat.ModEq]
+
+theorem prod_residue (m : ℕ) (even : 2 ∣ m) (l : List ℕ)
+    (h : ∀ a ∈ l, a ≡ 1 [MOD 2 * m] ∨ a ≡ 1 + m [MOD 2 * m]) :
+    l.prod ≡ 1 + m * (l.countP fun a => !(decide (a ≡ 1 [MOD 2 * m]))) [MOD 2 * m] := by
+  induction l with
+  | nil => simp [Nat.ModEq]
+  | cons a l ih =>
+    have tail := ih (fun b hb => h b (by simp [hb]))
+    have head := h a (by simp)
+    classical
+    by_cases ha : a ≡ 1 [MOD 2 * m]
+    · simpa [List.countP_cons, ha] using ha.mul tail
+    · have ha' := head.resolve_left ha
+      simpa [List.countP_cons, ha, Nat.add_comm] using
+        (ha'.mul tail).trans (by simpa using shifted_mul m 1 _ even)
+
+theorem minimum_even (m : ℕ) (positive : 0 < m) (even : 2 ∣ m) (l : List ℕ)
+    (h : ∀ a ∈ l, a ≡ 1 [MOD 2 * m] ∨ a ≡ 1 + m [MOD 2 * m])
+    (prod : l.prod ≡ 1 [MOD 2 * m]) :
+    2 ∣ (l.countP fun a => !(decide (a ≡ 1 [MOD 2 * m]))) := by
+  have hres := (prod_residue m even l h).symm.trans prod
+  rw [Nat.ModEq.comm] at hres
+  have hd := hres.dvd'
+  simp only [Nat.add_sub_cancel_left] at hd
+  exact Nat.dvd_of_mul_dvd_mul_right positive (by simpa [Nat.mul_comm] using hd)
+
+theorem base_three {p k d : ℕ} (hN : p ∣ 3 * 2^k + 1)
+    (even : Even d) (base_two : (2 : ZMod p)^d = 1) :
+    (3 : ZMod p)^d = 1 := by
+  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^k + 1) p).mpr hN
+  push_cast at zero
+  have relation : (3 : ZMod p) * 2^k = -1 := by
+    linear_combination zero
+  calc
+    (3 : ZMod p)^d = 3^d * (2^d)^k := by simp [base_two]
+    _ = (3 * 2^k)^d := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k d]
+    _ = 1 := by rw [relation, even.neg_one_pow]
+
+theorem order_divides {a k w m : ℕ} (odd : Odd m)
+    (power : a ∣ 2^w * m) (test : a ∣ 3 * 2^k) : a ∣ 3 * 2^w := by
+  have first : a ∣ Nat.gcd (3 * 2^k) (2^w * m) := Nat.dvd_gcd test power
+  have second : Nat.gcd (3 * 2^k) (2^w * m) ∣
+      Nat.gcd (3 * 2^k) (2^w) * Nat.gcd (3 * 2^k) m :=
+    gcd_mul_dvd_mul_gcd _ _ _
+  have third : Nat.gcd m (3 * 2^k) ∣ Nat.gcd m 3 * Nat.gcd m (2^k) :=
+    gcd_mul_dvd_mul_gcd _ _ _
+  have coprime : Nat.gcd m (2^k) = 1 := (odd.coprime_two_right.pow_right k).gcd_eq_one
+  rw [coprime, mul_one] at third
+  have right : Nat.gcd (3 * 2^k) m ∣ 3 := (by rw [Nat.gcd_comm]; exact third.trans (Nat.gcd_dvd_right _ _))
+  exact first.trans (second.trans (by
+    rw [mul_comm 3 (2^w)]
+    exact Nat.mul_dvd_mul (Nat.gcd_dvd_right _ _) right))
+
+theorem common_order {p k v m : ℕ} (hp : p.Prime) (large : 3 < p) (hv : 0 < v)
+    (factor : p - 1 = 2^v * m) (odd : Odd m) (hN : p ∣ 3 * 2^k + 1)
+    (test : (2 : ZMod p)^(3 * 2^k) = 1) :
+    let w := if 3 ≤ v then v - 1 else v
+    (2 : ZMod p)^(3 * 2^w) = 1 ∧ (3 : ZMod p)^(3 * 2^w) = 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let w := if 3 ≤ v then v - 1 else v
+  have pn : (2 : ZMod p) ≠ 0 := by
+    intro h
+    have d := (ZMod.natCast_eq_zero_iff 2 p).mp h
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide) d)
+  have reduced : (2 : ZMod p)^(2^w * m) = 1 := by
+    by_cases v3 : 3 ≤ v
+    · have h8 : 8 ∣ p - 1 := by
+        rw [factor]
+        exact (pow_dvd_pow 2 v3).trans (dvd_mul_right _ _)
+      have mod8 : p % 8 = 1 := by
+        obtain ⟨a, ha⟩ := h8
+        omega
+      have square : IsSquare (2 : ZMod p) :=
+        (ZMod.exists_sq_eq_two_iff (by omega)).2 (Or.inl mod8)
+      have hp2 : p / 2 = 2^w * m := by
+        change p / 2 = 2^(if 3 ≤ v then v - 1 else v) * m
+        rw [if_pos v3]
+        obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hv)
+        rw [pow_succ', mul_assoc] at factor
+        simpa [Nat.succ_sub_one] using (show p / 2 = 2^t * m by omega)
+      exact hp2 ▸ (ZMod.euler_criterion p pn).1 square
+    · change (2 : ZMod p)^(2^(if 3 ≤ v then v - 1 else v) * m) = 1
+      rw [if_neg v3, ← factor]
+      exact ZMod.pow_card_sub_one_eq_one pn
+  have h2 := orderOf_dvd_iff_pow_eq_one.mpr reduced
+  have ht := orderOf_dvd_iff_pow_eq_one.mpr test
+  have power : (2 : ZMod p)^(3 * 2^w) = 1 :=
+    orderOf_dvd_iff_pow_eq_one.mp (order_divides odd h2 ht)
+  have wpos : 0 < w := by dsimp [w]; split <;> omega
+  have ed : Even (3 * 2^w) := (even_two.pow_of_ne_zero (Nat.ne_of_gt wpos)).mul_left 3
+  exact ⟨power, base_three hN ed power⟩
+
+theorem factor_one_mod_three {p k : ℕ} (hp : p.Prime) (large : 3 < p)
+    (mod8 : p % 8 = 1) (hN : p ∣ 3 * 2^k + 1) : p % 3 = 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have two : (2 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 2 p).mp h))
+  have three : (3 : ZMod p) ≠ 0 := by
+    intro h
+    exact (by omega : ¬ p ≤ 3) (Nat.le_of_dvd (by decide)
+      ((ZMod.natCast_eq_zero_iff 3 p).mp h))
+  have zero := (ZMod.natCast_eq_zero_iff (3 * 2^k + 1) p).mpr hN
+  push_cast at zero
+  have relation : (3 : ZMod p) * 2^k = -1 := by linear_combination zero
+  have mod4 : p % 4 = 1 := by omega
+  have square_two : IsSquare (2 : ZMod p) :=
+    (ZMod.exists_sq_eq_two_iff (by omega)).2 (Or.inl mod8)
+  have square_minus : IsSquare (-1 : ZMod p) := ZMod.exists_sq_eq_neg_one_iff.2 (by omega)
+  have quotient : (3 : ZMod p) = -1 / 2^k := (eq_div_iff (pow_ne_zero _ two)).2 relation
+  have sym : legendreSym p 3 = 1 := by
+    apply (legendreSym.eq_one_iff' p (a := 3) three).2
+    change IsSquare (3 : ZMod p)
+    rw [quotient]
+    exact square_minus.div (square_two.pow _)
+  have recip : legendreSym 3 (p : ℤ) = 1 :=
+    (legendreSym.quadratic_reciprocity_one_mod_four mod4 (by decide : 3 ≠ 2)).trans sym
+  have castmod : ((p % 3 : ℕ) : ℤ) = (p : ℤ) % 3 := by omega
+  have sym_mod : legendreSym 3 ((p % 3 : ℕ) : ℤ) = 1 := by
+    rw [castmod]
+    exact (legendreSym.mod 3 (p : ℤ)).symm.trans recip
+  have possible : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2 := by omega
+  rcases possible with h | h | h
+  · rw [h] at sym_mod
+    exact False.elim ((by decide : legendreSym 3 0 ≠ 1) sym_mod)
+  · exact h
+  · rw [h] at sym_mod
+    exact False.elim ((by decide : legendreSym 3 2 ≠ 1) sym_mod)
+
+theorem semiprime_exponent {a b k v : ℕ} (ha : 0 < a) (hb : 0 < b) (hv : 2 ≤ v)
+    (identity : (1 + 3 * 2^v * a) * (1 + 3 * 2^v * b) = 3 * 2^k + 1) :
+    3*v + 2 ≤ k := by
+  let q := 2^v
+  have qpos : 0 < q := by dsimp [q]; positivity
+  have qlarge : 4 ≤ q := (show 2^2 ≤ 2^v from Nat.pow_le_pow_right (by decide) hv)
+  have product_pos : 1 ≤ a*b := Nat.mul_pos ha hb
+  have expanded : 3*q * (a + b + 3*q*(a*b)) = 3*2^k := by
+    change (1 + 3*q*a) * (1 + 3*q*b) = _ at identity
+    nlinarith only [identity]
+  have k_ge : v ≤ k := by
+    by_contra! h
+    have le : 2^k ≤ q := Nat.pow_le_pow_right (by decide) (by omega)
+    have big : 3*q ≤ 3*q*(a*b) := Nat.le_mul_of_pos_right _ product_pos
+    have mult : 3*q * (3*q) ≤ 3*q * (a + b + 3*q*(a*b)) :=
+      Nat.mul_le_mul_left _ (by omega)
+    nlinarith only [expanded, mult, qlarge, le]
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le k_ge
+  have positive : 0 < 3*q := by positivity
+  rw [pow_add] at expanded
+  have rhs_eq : 3 * (2^v * 2^t) = 3*q * 2^t := by unfold q; ring
+  rw [rhs_eq] at expanded
+  have sum_eq : a + b + 3*q*(a*b) = 2^t := Nat.eq_of_mul_eq_mul_left positive expanded
+  have t_ge : v ≤ t := by
+    by_contra! h
+    have le : 2^t ≤ q := Nat.pow_le_pow_right (by decide) (by omega)
+    have big : 3*q ≤ 3*q*(a*b) := Nat.le_mul_of_pos_right _ product_pos
+    omega
+  have qdvd : q ∣ a+b := by
+    have d : q ∣ 2^t := pow_dvd_pow 2 t_ge
+    rw [← sum_eq] at d
+    have extra : q ∣ 3*q*(a*b) := ⟨3*(a*b), by ring⟩
+    exact (Nat.dvd_add_iff_left extra).mpr d
+  have sum_lower : q ≤ a+b := Nat.le_of_dvd (by omega) qdvd
+  have product_lower : q ≤ a*b+1 := by
+    obtain ⟨x, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ha)
+    obtain ⟨y, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hb)
+    nlinarith only [sum_lower, Nat.zero_le (x*y)]
+  have strict : 2^(2*v+1) < 2^t := by
+    rw [show 2*v+1 = v+v+1 by omega, pow_succ, pow_add]
+    change q*q*2 < 2^t
+    have mul_bound := Nat.mul_le_mul_left (3*q) product_lower
+    nlinarith only [qpos, qlarge, sum_lower, sum_eq, mul_bound,
+      Nat.mul_le_mul_left q (show 3 ≤ q by omega)]
+  have exponents := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp strict
+  omega
+
+#print axioms factor_one_mod_three
+#print axioms semiprime_exponent
+
+#print axioms common_order
+
+#print axioms minimum_even
+
+end ProthFactorScreen
