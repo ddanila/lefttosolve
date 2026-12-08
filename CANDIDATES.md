@@ -3161,6 +3161,50 @@ proper crossings while meeting the point-count, core-size
 and balance bounds. The crossings supply constraints on
 the connector geometry but do not yet bound the line count.
 
+### Every retained connector can cross many partners with disjoint supports
+
+In the small core sample at p=K b^(−1/6), call two
+retained lines conflicting if their chosen core labels
+overlap. The same three overlap counts used for Var(Y)
+bound the expected number of conflicting pairs by
+O(b^(−1/3)μ²), where μ=E[Y]. By Markov's inequality,
+a sufficiently large fixed constant makes the probability
+of exceeding that bound as small as desired. Intersect
+this additional condition with the good sample event
+above. The estimate E[Y² 1_(Gᶜ)] still bounds the
+crossings lost to the bad samples. The new bad event has
+arbitrarily small fixed probability, so some good sample
+still retains at least γμ² selected crossings for a
+constant γ>0. Here crossings are the fixed clean pairs
+at distinct locations.
+
+Prune this sample in two ways. Delete any connector
+with fewer than aμ remaining selected crossing partners.
+Also delete any outside point lying on fewer than D
+remaining connectors, together with all its incident
+connectors. The first rule destroys at most aμY selected
+crossings in total. The second destroys at most DXY,
+since it removes at most D connectors per deleted point
+and each removed connector has at most Y crossing
+partners. On the good event Y≤2μ and X/μ=O(K⁻¹²).
+First take a sufficiently small in terms of γ and then
+K sufficiently large in terms of D and γ. The two
+rules destroy fewer than half the selected crossings.
+
+At termination every remaining outside point belongs
+to at least D connectors, and every remaining connector
+has Ω(μ) selected crossing partners. In the conflict
+graph induced on one connector's partners, there are
+Ω(μ) vertices and at most O(b^(−1/3)μ²) edges by the
+global conflict bound on the sample. The independent
+set bound n²/(2e+n), obtained by random ordering and
+Cauchy–Schwarz, gives Ω(b^(1/3)) pairwise nonconflicting
+partners. Their supports are also disjoint from the
+chosen connector, by the original crossing selection.
+Thus every remaining connector has a growing family
+of partners crossing it at distinct locations and
+using mutually disjoint core labels.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
