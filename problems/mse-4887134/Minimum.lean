@@ -767,6 +767,41 @@ theorem four_factor_second_congruence {a b c d k v : ℕ} (ha : 0 < a) (hab : a 
     (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> omega)
     grouped
 
+private theorem exponent_of_size {lower k bound : ℕ} (size : lower ≤ 3*2^k+1)
+    (strict : 3*2^bound+1 < lower) : bound+1 ≤ k := by
+  by_contra! h
+  have power : 2^k ≤ 2^bound := Nat.pow_le_pow_right (by decide) (by omega)
+  omega
+
+/-- After one factor, the verified finite screen makes every other factor exceed the cutoff. -/
+theorem screened_factor_count {k r : ℕ} (hr : 2 ≤ r)
+    (size : 206158430209 * 13835058042397261826^r ≤ 3*2^k+1) :
+    164 + 63*(r-2) ≤ k := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hr
+  have scale : 2^(63*j) ≤ (13835058042397261826 : ℕ)^j := by
+    rw [pow_mul]
+    exact Nat.pow_le_pow_left (by decide) j
+  have scale_pos : 0 < (2 : ℕ)^(63*j) := by positivity
+  have small : 3*2^(163+63*j)+1 < 206158430209 * 13835058042397261826^(2+j) := by
+    rw [pow_add 2, pow_add 13835058042397261826]
+    calc
+      _ ≤ (3*2^163+1)*2^(63*j) := by nlinarith only [scale_pos]
+      _ < (206158430209 * 13835058042397261826^2)*2^(63*j) :=
+        Nat.mul_lt_mul_of_pos_right (by decide) scale_pos
+      _ ≤ _ := by
+        rw [← Nat.mul_assoc]
+        exact Nat.mul_le_mul_left _ scale
+  have bound := exponent_of_size size small
+  omega
+
+set_option exponentiation.threshold 300 in
+theorem screened_small_factor_counts {k : ℕ} :
+    (206158430209 * 13835058042397261826^2 ≤ 3*2^k+1 → 164 ≤ k) ∧
+    (206158430209 * 13835058042397261826^3 ≤ 3*2^k+1 → 227 ≤ k) ∧
+    (206158430209 * 13835058042397261826^4 ≤ 3*2^k+1 → 291 ≤ k) := by
+  exact ⟨fun h => exponent_of_size h (by decide), fun h => exponent_of_size h (by decide),
+    fun h => exponent_of_size h (by decide)⟩
+
 theorem power_index_class {p k v : ℕ} (hp : p.Prime) (large : 3 < p) (le : v ≤ k)
     (first : p ∣ 3 * 2^v + 1) (next : p ∣ 3 * 2^k + 1) :
     orderOf (2 : ZMod p) ∣ k-v := by
@@ -1005,6 +1040,8 @@ theorem split_factor_orders {p : ℕ} (hp : p.Prime) (large : 3 < p) (x : ZMod p
 #print axioms three_factor_exponent_stronger
 #print axioms four_factor_exponent
 #print axioms factor_count_bound
+#print axioms screened_factor_count
+#print axioms screened_small_factor_counts
 #print axioms four_factor_exponent_stronger
 #print axioms four_factor_second_congruence
 #print axioms factor_count_second_congruence
