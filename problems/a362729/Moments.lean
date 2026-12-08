@@ -559,6 +559,49 @@ theorem prefix_power_sum_poly {p j : ℕ} [Fact p.Prime] (hj : j + 1 < p) :
         rw [← sub_eq_add_neg, ← mul_sub, ← telescope, add_sub_cancel_right, ← mul_assoc, inv_mul_cancel₀ nz,
           one_mul]
 
+/-- Pairing the two prefix sums in a shell cancels their degree-`j + 1` terms. -/
+theorem paired_prefix_power_sum_poly {p j : ℕ} [Fact p.Prime] (hj : j + 1 < p)
+    (t : ℕ) :
+    ∃ P : (ZMod p)[X], P.natDegree ≤ j ∧
+      ∀ k ≤ t, (∑ i ∈ Finset.range k, (i : ZMod p) ^ j) +
+        (-1 : ZMod p) ^ j * (∑ i ∈ Finset.range (t - k), (i : ZMod p) ^ j) =
+        P.eval (k : ZMod p) := by
+  obtain ⟨Q, hQ, evalQ⟩ := prefix_power_sum_poly hj
+  let c : (ZMod p)[X] := C ((↑(j + 1) : ZMod p)⁻¹)
+  let a : (ZMod p)[X] := C (t : ZMod p)
+  let s : (ZMod p)[X] := C ((-1 : ZMod p) ^ j)
+  have hc : c.natDegree = 0 := natDegree_C _
+  have hs : s.natDegree = 0 := natDegree_C _
+  have ha : (a - X).natDegree ≤ 1 :=
+    (natDegree_sub_le _ _).trans (by simp [a])
+  have hd : (X ^ (j + 1) - (X - a) ^ (j + 1)).natDegree ≤ j := by
+    exact Nat.le_of_lt_succ ((isMonicOfDegree_X_pow (R := ZMod p) (j + 1)).natDegree_sub_lt
+      (Nat.succ_ne_zero j) (by simpa [a] using (isMonicOfDegree_X_sub_one (t : ZMod p)).pow (j + 1)))
+  have sign : s * (a - X) ^ (j + 1) = -((X - a) ^ (j + 1)) := by
+    have swap : a - X = - (X - a) := by ring
+    rw [swap, neg_pow, pow_succ (-1)]
+    simp only [s, map_pow, map_neg, map_one, mul_neg_one]
+    rw [← mul_assoc, mul_neg, ← mul_pow]
+    simp
+  refine ⟨c * (X ^ (j + 1) - (X - a) ^ (j + 1)) + Q + s * Q.comp (a - X), ?_, ?_⟩
+  · have hcomp : (Q.comp (a - X)).natDegree ≤ j :=
+      natDegree_comp_le.trans (by simpa using Nat.mul_le_mul hQ ha)
+    have hmul {f g : (ZMod p)[X]} (hf : f.natDegree = 0) (hg : g.natDegree ≤ j) :
+        (f * g).natDegree ≤ j :=
+      natDegree_mul_le.trans (by simpa [hf] using hg)
+    exact (natDegree_add_le _ _).trans (max_le
+      ((natDegree_add_le _ _).trans (max_le (hmul hc hd) hQ)) (hmul hs hcomp))
+  · intro k hk
+    have he : (a - X).eval (k : ZMod p) = (↑(t - k) : ZMod p) := by
+      simp [a, Nat.cast_sub hk]
+    have hrewrite :
+        c * (X ^ (j + 1) - (X - a) ^ (j + 1)) + Q + s * Q.comp (a - X) =
+          (c * X ^ (j + 1) + Q) + s * (c * (a - X) ^ (j + 1) + Q.comp (a - X)) := by
+      rw [mul_add, mul_left_comm s c, sign]
+      ring
+    rw [hrewrite, evalQ, evalQ, eval_add, eval_mul]
+    simp only [s, c, eval_C, eval_add, eval_mul, eval_pow, eval_X, eval_comp, he]
+
 private theorem contributing_degree {p i : ℕ} (hp : 7 ≤ p) (hi : i < 2 * p - 1) :
     p - 1 ∣ i + (p - 3) ↔ i = 2 ∨ i = p + 1 := by
   constructor
