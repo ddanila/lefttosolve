@@ -317,3 +317,36 @@ gives $v_3(2\sigma(n^2)-3)=2$. These bounds apply to
 each full prime power separately, including the largest
 prime factor, but they do not independently bound the
 number of prime factors.
+
+## Bounding the next prime from a strict abundancy deficit
+
+For a proper initial prime-support subproduct $n$ of a
+hypothetical solution, define
+$$
+\epsilon=1-\frac{2\sigma(n^2)}{3n^2}>0.
+$$
+If the smallest remaining prime is $p$ and there are $m$
+remaining primes, the geometric limits bound their product
+by $(p/(p-1))^m$. To reach the target one needs
+$(1-1/p)^m<1-\epsilon$. Bernoulli's inequality yields
+$p<m/\epsilon$. This remains valid with any positive
+verified lower bound for $\epsilon$.
+
+In the four-prime case containing $3$, take the first two
+primes to be $3$ and $q$, with $L=3^{2a+1}$ and $q>L$.
+The bound $G(q,b)<q/(q-1)$ gives
+$$
+\epsilon>\frac{q-L}{L(q-1)}.
+$$
+Consequently the third prime satisfies
+$r<2L(q-1)/(q-L)$ uniformly in all other exponents.
+Together with $L<q<3L$, this bounds the first two non-three
+primes by explicit functions of $a$. To bound the fourth
+prime without fixing the exponents at $q,r$, one can compute
+a uniform gap below three for those two axes using exact
+intervals. A limiting normalized prefix equal to three is
+impossible for fixed $a$: two infinite exponents contradict
+the parity valuation, one infinite exponent at $q$ or $r$
+contradicts reduction modulo that prime, and no infinite
+exponent contradicts parity. Thus the positive gap can be
+certified in finitely many exponent boxes.
