@@ -100,3 +100,40 @@ the bounded one. This exact test gives the table below.
 | 3, 5 | 15 |
 | 3, 7 | None |
 | 5, 7 | 35 |
+
+## A fixed multiplier, one growing exponent and one growing prime
+
+Fix $M$ and a prime $p\nmid M$. Consider solutions of the
+form $Mp^a q^b$ along a sequence with $a\to\infty$ and a
+prime $q\nmid Mp$ tending to infinity. Put
+\[
+K=\frac{\sigma(M)}{\varphi(M)}\frac{p^2}{(p-1)^2}.
+\]
+The quotient for the sequence tends to $K$, since the
+$q^b$ factor lies between 1 and $(q/(q-1))^2$ uniformly
+in $b$. As the full quotient is integral, $K$ is an
+integer and the quotient eventually equals $K$.
+
+Set $T=p^{a+1}$. The factor from $Mp^a$ equals
+$K(1-1/T)$, so equality of the full quotient to $K$ is
+equivalent to
+\[
+(T-1)(q^{b+1}-1)=Tq^{b-1}(q-1)^2.
+\]
+If $b\ge2$, reduction modulo $q$ implies $q\mid T-1$.
+But at $b=1$ the unique real solution for $q>1$ is
+$q=2T-1$. The factor $(q+1)/(q-1)$ decreases strictly
+with $q$, while the prime-power factor increases with $b$.
+Thus $q\le T-1$ and $b\ge2$ would give a full quotient
+strictly greater than $K$. It follows that eventually
+$b=1$ and $q=2p^{a+1}-1$. Conversely, if $K$ is integral
+and $2p^{a+1}-1$ is prime and coprime to $M$, substituting
+this prime with exponent one gives quotient $K$.
+
+For example, $M=7$, $p=3$ gives $K=3$. The exponents
+$a=1,2,6,7$ give respectively the primes $17,53,4373,13121$
+and the solutions $357,3339,22315419,200869389$. For
+$M=62$, $p=5$ the same criterion gives $K=5$. These families
+still require a prime of the specified form. They do
+not cover sequences with several growing exponents or
+several growing primes.
