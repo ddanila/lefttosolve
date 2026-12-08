@@ -131,10 +131,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-> **A362729 R1.H2 — formalizing the convolution degree bound.** Started: 2026-12-08 21:22 UTC. Box ends: 2026-12-08 22:22 UTC. Half-time answer: no, the final coefficient identity remains open. [Lean development](problems/a362729/Moments.lean).
-
-- Offline action: For A362729 R1.H2, connect the explicit paired root powers to the coefficients of the monic shell product via Newton identities. The paired root power of order j now has degree at most j.
-- Offline inputs: `problems/a362729/Moments.lean`, `CANDIDATES.md`
+- Offline action: For Erdős 101, seek ratio constraints among coordinates of an incidence-minimal sample. The robust sample already survives arbitrary deletion of L labels using the original incidences, so recovering only order L sample labels via ratios does not improve the order of the dimension bound.
+- Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
@@ -225,6 +223,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A362729 R1.H2](problems/a362729/Moments.lean) | Lean checks the degree bound on paired root power sums and reduces the convolution congruence to a single coefficient conditional on the sharp convolution degree bound. | Started: 2026-12-08 21:22 UTC. Box ends: 2026-12-08 22:22 UTC. Half-time answer: no. Resume with an identity forcing the surviving coefficient of degree p+1 to vanish. |
 | [MO 428515](problems/mo-428515/README.md) | The folded degree-sixteen lower quotient has 1,824 surviving eight-factor orders. Mask 1 passed through arity 13 in shard 0 and through arity 12 in shards 1–4 before the runs were stopped. No full witness was verified. | Started: 2026-12-08 02:40 UTC. Box ends: 2026-12-08 14:40 UTC. Half-time answer: no. The finite characteristic-two cubic quotient does not yet yield a uniform bound on the residual congruence action in the original problem. Resume with a transfer argument controlling that action. |
 | [MSE 4887134](problems/mse-4887134/Minimum.lean) | The checked valuation sieve gives minimum valuation 33, the finite semiprime screen gives k ≥ 132, and Lean checks simultaneous base-2 and base-3 constraints on every prime-power factor. Valuation-33 pairs (2,0) and (2,2) returned 1. | Started: 2026-12-08 00:58 UTC. Box ends: 2026-12-08 03:58 UTC. Half-time answer: no. Parked at 02:28 UTC. The unbounded high-valuation candidate factor problem has no checker-sized argument. Stopped the two remaining in-flight pair computations (3,0) and (3,2) without a verdict. Resume with a uniform restriction on compatible minimum-valuation factors that covers unbounded valuations. |
 | [A376118 R3.H2](problems/a376118/README.md) | Lean verifies at most four terms below one trillion and excludes two representative 23-digit patterns using on-demand primality certificates. The numerical count and the landed lower bound agree. | Started: 2026-12-07 22:15 UTC. Box ends: 2026-12-08 01:15 UTC. Half-time answer: no. Parked at 22:54 UTC after the on-demand experiment. Both witness search and checked replay exceed the per-pattern budget by orders of magnitude. Resume with a substantially different verification method. The 22:30 UTC path check found prerequisite blob `87c5d185a3c5` and an absent target proof. |
