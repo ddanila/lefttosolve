@@ -556,9 +556,17 @@ For arbitrary vertices modulo 6m, follow a path modulo six to (1,1), and choose 
 
 The separate pentagonal target H2 is already merged
 as [PR #130280](https://github.com/lefttosolve2/open-math-agents/pull/130280).
-The 04:25 UTC PR read confirmed the merge. The live
-exact-path audit hit HTTP 429 before reading the blob.
-H2 is not a filing candidate.
+The 04:25 UTC PR read confirmed the merge. After
+the cooldown the 04:40 UTC exact-path audit verified
+blob `249a876f5add382f3d4879f310774c2e224af5fa`
+on upstream main. The merged Lean proof uses centered
+dyadic square-root lifting for 24n+1, an interval
+lemma that shifts the root away from multiples of
+three, and the practical multiplier lemma. The
+practical and binary-lift arguments are reusable.
+For H1 a shifted root of 40n+9 must land in the
+specific odd classes ±3 modulo ten, and the H2
+interval lemma supplies no such guarantee.
 
 There is an independent short arithmetic argument for
 comparison with the heptagonal target. Write
