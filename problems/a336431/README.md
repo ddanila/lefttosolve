@@ -176,3 +176,62 @@ In particular, for every fixed $\varepsilon>0$, Dirichlet GRH
 gives $\gg_\varepsilon n^{1/2-\varepsilon}$ witnesses for all
 sufficiently large $n$. An effective finite cutoff and the
 unconditional heptagonal claim remain open.
+
+## Unconditional exceptional-set bound from a fourth moment
+
+For all but $O(X^{1/2}(\log X)^2)$ positive integers $n\le X$,
+the number of heptagonal representations is
+$\gg n^{1/4}/\log n$. Use the same reflection band, but count
+exceptions to the existence of many primes rather than asking
+for prime distribution separately for every $n$.
+
+Fix $\rho=21/20<19/17$ and consider $N\le n\le\rho N$.
+Choose a power of two $A$ so that
+\[
+x=\frac{\sqrt{10\rho N/19}}{A}
+ \in [N^{1/4}/4,N^{1/4}/2).
+\]
+Set $y=\sqrt{10N/17}/A$. Then $y/x=\sqrt{19/(17\rho)}>1$
+is fixed. Every prime $p\in(x,y]$ satisfies $p\le2A$ and puts
+$B=Ap$ in the reflection band for every $n$ in the block.
+Let $P$ be the number of these primes, so
+$P\asymp N^{1/4}/\log N$ by the prime number theorem.
+
+Put $S(n)=\sum_{x<p\le y}(\frac{40n+9}{p})$. Expand
+$\sum_{N\le n\le\rho N}S(n)^4$ into ordered prime quadruples.
+If every prime appears with even multiplicity, the summand
+contributes at most $O(N)$ for each of $O(P^2)$ quadruples.
+Otherwise let $q>1$ be the product of primes occurring an
+odd number of times. Their symbol product is a primitive
+quadratic character modulo $q$. Each distinct prime with
+positive even multiplicity contributes the indicator that
+it does not divide $40n+9$. Inclusion-exclusion over these
+primes leaves a bounded number of sums along arithmetic
+progressions whose steps are coprime to $q$. Since $40$ is
+coprime to $q$, each is an incomplete primitive character
+sum along an invertible affine progression modulo $q$.
+
+Such a sum is $O(\sqrt q\log(2q))$. To see this, discard
+complete periods, use the primitive Gauss-sum bound $\sqrt q$
+for the discrete Fourier coefficients before normalization,
+and sum the geometric-series bounds for the Fourier transform
+of the remaining interval. As $q\le y^4$, the odd-multiplicity
+terms together are $O(P^4 N^{1/2}\log N)$. Thus
+\[
+\sum_{N\le n\le\rho N}S(n)^4
+ \ll NP^2+P^4N^{1/2}\log N.
+\]
+
+Only $O(1)$ primes in the interval divide $40n+9$, since each
+exceeds $N^{1/4}/4$. If fewer than $P/4$ primes give symbol
+$+1$, then $S(n)\le -P/2+O(1)$. The fourth moment shows that
+there are at most
+\[
+O(N/P^2+N^{1/2}\log N)=O(N^{1/2}(\log N)^2)
+\]
+such inputs in the block. Each remaining input has at least
+$P/4$ primes giving two witnesses by reflection. Each witness
+is counted for only $O(1)$ primes, because they all divide its
+summand, which is at most $n$. Summing the exceptional bound
+over geometric blocks gives the asserted bound through $X$.
+This leaves the pointwise exceptional inputs open.
