@@ -132,9 +132,47 @@ int main() {
         }
         return false;
     };
+    constexpr int projection_blocks = 8;
+    std::vector<std::array<std::uint64_t, projection_blocks>> projection;
     auto toggle = [&](Row& row, const Word& term) {
         int column = columns[encode(term)];
-        row[column / 64] ^= 1ull << (column % 64);
+        if (projection.empty()) {
+            row[column / 64] ^= 1ull << (column % 64);
+        } else {
+            for (int j = 0; j < blocks; ++j) {
+                row[j] ^= projection[column][j];
+            }
+        }
+    };
+    auto project_columns = [&](int dimension) {
+        // A pivot is a relation between its last column and earlier columns.
+        // Walk forward once to express every original column in the free basis.
+        const int projected_blocks = (dimension + 63) / 64;
+        projection.resize(words.size());
+        int free_index = 0;
+        for (int column = 0; column < static_cast<int>(words.size()); ++column) {
+            const auto& pivot = pivots[column];
+            auto& coordinate = projection[column];
+            if (pivot.words.empty()) {
+                coordinate[free_index / 64] = 1ull << (free_index % 64);
+                ++free_index;
+                continue;
+            }
+            for (int j = 0; j < static_cast<int>(pivot.words.size()); ++j) {
+                auto bits = pivot.words[j];
+                while (bits) {
+                    int earlier = 64 * (pivot.first_block + j) + std::countr_zero(bits);
+                    if (earlier < column) {
+                        for (int block = 0; block < projected_blocks; ++block) {
+                            coordinate[block] ^= projection[earlier][block];
+                        }
+                    }
+                    bits &= bits - 1;
+                }
+            }
+        }
+        pivots = std::vector<Pivot>(dimension);
+        blocks = projected_blocks;
     };
 
     for (int width = 3; width <= degree; ++width) {
@@ -155,7 +193,11 @@ int main() {
                 reduce(row, true);
             }
         }
-        std::cout << "Through arity " << width << ": dimension " << words.size() - rank << std::endl;
+        int dimension = words.size() - rank;
+        std::cout << "Through arity " << width << ": dimension " << dimension << std::endl;
+        if (projection.empty() && dimension <= 64 * projection_blocks && width < degree) {
+            project_columns(dimension);
+        }
     }
 
     std::vector<std::array<int, 2>> pair_types;

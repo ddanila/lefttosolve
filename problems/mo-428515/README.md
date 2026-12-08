@@ -26604,3 +26604,16 @@ only the occupied interval of each packed pivot row,
 so reducing a row skips all blocks below and above
 that interval. The degree-ten check still reproduces
 dimension 61 and 300 surviving orders.
+
+Between arities, once at most 512 free columns remain,
+the checker changes to coordinates in that quotient.
+Each stored pivot expresses its column as a sum of
+earlier columns, so one forward pass expresses every
+original column in the free basis. Later rows and the
+target products are mapped through these coordinates
+before further elimination. This is quotienting first
+by the accumulated relations, so the final rank and
+survival decisions are unchanged. The projected
+degree-ten run again found all 300 survivors, and the
+projected \((5,5,1,1)\) degree-twelve run again found
+dimension 29 and no survivor.
