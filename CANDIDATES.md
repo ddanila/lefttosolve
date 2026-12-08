@@ -3075,6 +3075,12 @@ $$
 $$
 This follows by expansion using $r^2=r+1$, and $Q(r)=11r-18=-(\alpha^2+1)/5$. Since $Q^m$ has degree at most $p-1$, multiplying by $(x-r)^{p-1}=\sum_{i=0}^{p-1}x^i r^{p-1-i}$ and taking the central coefficient gives $F_p(\alpha)=Q(r)^m$. Apply the same evaluation at $\beta=-1/\alpha$. It gives $\lambda=(-\alpha)^{p-1}F_p(\beta)=[-(\alpha^2+1)/5]^m$. Dividing by $\delta^{p-1}=(\alpha^2+1)^m$ proves the sign. Exact evaluation at both roots checked the singular formula at every split prime below 150. The weighted convolution still needs a cancellation argument.
 
+The symmetries and initial values alone do not imply the remaining moment. Over $\mathbb F_{19}$, take $\alpha=10$ and the coefficient vector in increasing degree
+$$
+(1,3,1,14,1,3,14,0,9,0,9,0,14,16,1,5,1,16,1).
+$$
+The associated polynomial $G$ satisfies $z^{18}G(-1/z)=G(z)$ and $(z-10)^{18}G((10z+1)/(z-10))=-G(z)$, with the same constant and linear coefficients as the Apéry polynomial. But the alternating moment $4U+3V$ on this vector is $18\ne0$. All three identities were checked by exact finite-field arithmetic. A proof by the symmetry route therefore needs an additional constraint, such as the full Apéry differential equation, beyond the two transformations and the first two coefficients.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
