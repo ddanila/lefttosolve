@@ -144,10 +144,10 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-Screening the next exact reuse lead.
+Screening one-open frontier leaves.
 
-- Offline action: Screen exact reuse leads from the middle pages, prioritizing cases with small proofs that can reuse all their hypotheses. The earlier receipts and the comparisons from pages 3 and 4 are recorded in CANDIDATES.md. The first page-9 recurrence comparisons are recorded. For A332878, test whether the least-unused-multiple rule forces infinitely many requests for some fixed power of two. The predecessor argument in CANDIDATES.md shows this suffices for full coverage.
-- Offline inputs: `.oma/watch/oeis-a324274/platform/statements/oeis-a332878.lean`, `CANDIDATES.md`
+- Offline action: Screen the saved one-open frontier for exact finite or direct reuse cases. A332878 has a finite coverage argument and an earlier open PR on the exact leaf. A354532 has a finite obstruction for selected exponent classes and still needs an all-exponent argument.
+- Offline inputs: `.oma/wiki-leads/one-open-page4.json`, `CANDIDATES.md`
 - Offline tools: `python3`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
