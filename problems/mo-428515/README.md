@@ -27035,3 +27035,62 @@ positions and the exported coordinates unchanged.
 The degree-ten coordinate file still agrees byte
 for byte, and the degree-eight balanced rank is one
 after permuting its color multiplicities.
+
+### Five displacement directions kill the leading fourth-derived term
+
+The arity-five balanced span is zero in every
+degree-sixteen multidegree with at most five colors.
+The exact sweep checks the 30 partitions into five
+positive multiplicities of at most eight. A
+multiplicity above eight forces an equal-color pair
+among the eight bottom brackets and hence a zero
+word. Fewer colors follow by splitting some labels
+into additional colors and then specializing them
+back. This is stronger than testing individual
+balanced brackets in a few balanced compositions.
+
+Let \(G\) have a cubic action in characteristic two,
+and let \(J\) be the displacement ideal in the image
+of its group algebra. Suppose \(J/J^2\) has dimension
+at most five. In a balanced fourth-derived group
+word the degree-sixteen term is the corresponding
+multilinear Lie bracket of sixteen first-degree
+displacements. Choose a basis of the first-degree
+space among the group displacements, which span it.
+Expanding multilinearly reduces the term to colored
+brackets on that basis. The contextual arity-three
+through arity-five identities apply also when
+several formal inputs represent the same group
+element, since the polarization uses distinct
+positions even when they have equal values.
+The sweep therefore kills every such term.
+
+Consequently \(G^{(4)}\) acts through \(1+J^{17}\).
+In particular, if \(J^{17}=0\), a faithful cubic
+action with at most five first-degree directions
+has derived length at most four. The calculation
+gives no blanket vanishing of the higher terms
+when \(J^{17}\) is nonzero, and gives no bound for
+an arbitrary number of first-degree directions.
+
+The finite sweep can be repeated from the checkout
+root with the following command.
+
+```sh
+python3 - <<'PY'
+import importlib.util
+from itertools import combinations_with_replacement
+
+spec = importlib.util.spec_from_file_location(
+    "contexts", "problems/mo-428515/cubic_color_contexts.py"
+)
+contexts = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(contexts)
+checked = 0
+for counts in combinations_with_replacement(range(1, 9), 5):
+    if sum(counts) == 16:
+        assert not contexts.balanced_span(counts[::-1]), counts
+        checked += 1
+assert checked == 30
+PY
+```
