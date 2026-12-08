@@ -290,6 +290,45 @@ fixed word has limiting frequency
 This frequency statement does not
 imply surjectivity of the term sequence.
 
+### Exact A357377 search through one million terms
+
+The [bitset checker](problems/a357377/check_prefix.cpp)
+tracks every used value and both signs
+of every forbidden difference up to a
+specified cap. When appending a digit,
+only substrings ending at the new digit
+can become newly forbidden. The rolling
+suffix supplies all such values with
+length at most the number of digits of
+the cap. Substrings with leading zeroes
+only repeat a shorter suffix. For a
+given preceding term, translating the
+signed forbidden bitmap aligns it with
+the bitmap of used candidate values.
+Scanning the remaining bits in numerical
+order gives the greedy term. If the
+cap is reached without an admissible
+term, the checker stops with an error.
+
+Direct string searches matched at
+thirteen cutoffs through index 800,
+including caps equal to the true
+running maximum. Through one million
+positive terms, the only fixed points
+are 1, 20, 24, 43 and 115, in addition
+to index zero. The final term was
+1,196,758, the maximum 1,788,261,
+and the least missing positive integer
+576,468. This extends the finite
+fixed-point check, with no assertion
+about later indices.
+
+```sh
+mkdir -p .oma/a357377
+c++ -std=c++20 -O3 problems/a357377/check_prefix.cpp -o .oma/a357377/check-prefix
+scripts/capped.sh .oma/a357377/check-prefix 1000000 4000000
+```
+
 ### MO 336569 products with several large prime factors
 
 Fix m, let P be a squarefree product of k
