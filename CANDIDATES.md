@@ -299,7 +299,7 @@ unequal factors, leaving zeros with
 M(p−1)=0 and semiprimes outside that
 range open.
 
-### Exact MO 336569 scan through ten million
+### Exact MO 336569 scan through one hundred million
 
 The [divisor sieve](problems/mo-336569/check_zeros.cpp)
 uses the identity
@@ -322,10 +322,19 @@ matched all reported counts at eight
 cutoffs through 2,000, and the million
 cutoff reproduced the earlier 544 zeros.
 
+Through one hundred million the same
+sieve found 3,164 zeros, ending at
+98,647,931. Among 518 distinct-prime
+semiprime zeros, just four had nonzero
+M(p−1) for the smaller factor. The
+additional exceptions are
+21,839,899=4397·4967 with M(4396)=−8
+and 77,026,699=7517·10247 with M(7516)=13.
+
 ```sh
 mkdir -p .oma/mo-336569
 c++ -std=c++20 -O3 problems/mo-336569/check_zeros.cpp -o .oma/mo-336569/check-zeros
-scripts/capped.sh .oma/mo-336569/check-zeros 10000000
+scripts/capped.sh .oma/mo-336569/check-zeros 100000000
 ```
 
 ### A069197 cycle characterization at 17:42 UTC
