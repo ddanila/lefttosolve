@@ -223,6 +223,41 @@ strictly positive values in separate
 families. The argument leaves open
 whether the zeros themselves are infinite.
 
+### MO 336569 parity excludes zeros on a positive proportion of inputs
+
+If n is odd, every gcd in S(n) is odd, so
+S(n) modulo two is the number of squarefree
+positive integers below n modulo two. If n
+is even, its parity is the number of odd
+squarefree integers below n modulo two,
+because just the odd r give odd gcds.
+
+Pair even arguments as (4k,4k+2) and odd
+arguments as (4k−1,4k+1). The even pair has
+different parities exactly when 4k+1 is
+squarefree. The odd pair has different
+parities exactly when 4k−1 is squarefree:
+the only other newly included term is 4k,
+whose Möbius value vanishes. Direct sums
+verified both comparisons through 2,400.
+
+Among integers in either odd class modulo
+four, the squarefree proportion is
+∏_(p odd)(1−1/p²)=8/π². Indeed excluding
+a finite list of odd prime squares gives
+the finite product by the Chinese
+remainder theorem, and the total remaining
+exclusion has limiting upper proportion at
+most a constant times the tail sum of
+1/p². Each pair that toggles contributes
+one argument of each parity for S.
+Consequently the lower density of odd
+S(n) is at least 4/π², and so is the lower
+density of even S(n). In particular the
+upper density of zeros is at most
+1−4/π². Parity does not distinguish an
+actual zero among the even values.
+
 ### A069197 cycle characterization at 17:42 UTC
 
 Along the trajectory from (1, 4), consecutive terms stay coprime. A common divisor of y and (x+y)/d divides x+y and y, hence x. For a hypothetical period of length t, let d_i be the chosen divisor in {1, 2, 3} at each step. The integer numerator matrix for step i is the matrix with rows (0, d_i) and (1, 1). Let M be their ordered product and D the product of the divisors. A positive periodic pair gives M an eigenvalue D. Since det M = (−1)^t D, the second eigenvalue is (−1)^t and the trace must be D + (−1)^t. For positive pairs the eigenspace is one-dimensional, so a word passing the trace test gives at most one coprime starting pair. It is the positive pair proportional to (M₁₂, D−M₁₁). The candidate still has to satisfy the original priority rule for divisions by three and two at every step.
