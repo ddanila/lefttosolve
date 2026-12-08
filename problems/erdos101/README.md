@@ -964,3 +964,43 @@ the field. Thus the incidence realization with those two data
 and its image in the determining sample have the same function
 field. This allows dimension estimates to use rational coordinates
 on the sample while recovering the actual chart and ratio.
+
+### A bounded rational certificate on the rank-two patch
+
+The rational recovery for a group of more than $4N$ connectors
+can use at most five connectors. Choose the independent pair
+$1,2$ and the index $k$ whose determinant has a simple root at
+the true ratio. These three connectors give at most three
+candidate ratios on the patch. For each of the at most two
+other roots over the algebraic closure, choose a connector from
+the full group on which its candidate chart fails admissibility
+or fails the common-ratio equation. If the root already fails
+on the initial three connectors, no additional label is needed.
+The large-group uniqueness theorem guarantees a failure for
+each rival. Retain the three initial connectors and the chosen
+witnesses to those failures.
+
+Taking the determinant gcd and removing forbidden factors for
+just this certificate leaves the true simple root. In
+particular, the recovery is rational over the field of the
+certificate coordinates alone, even if those coordinates
+generate a proper subfield of the full configuration field.
+The gcd can be calculated by Euclidean division of polynomials
+of degree at most three. For factor removal it suffices to
+compute the product of the forbidden factors modulo the gcd
+and repeatedly divide by their common gcd until it is constant.
+Thus the recovery requires only bounded-degree operations on
+a bounded number of coordinates, independent of the group
+size. The certificate is valid on its specified rank-two
+patch, where the chart is given by the cross product of the
+first two connector vectors.
+
+In the dense witness setting, retaining the two secants for
+each of the three role points of every certificate connector
+uses at most sixty core labels. On the nonvanishing minors
+where those intersections are defined, the chart and ratio
+are therefore rational functions of a bounded set of core
+coordinates. Fixing those core coordinates fixes both data
+in any deformation retaining the certified equalities; the
+remaining connectors can then be tested against a fixed ratio
+in a fixed chart.
