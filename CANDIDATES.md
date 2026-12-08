@@ -3570,6 +3570,86 @@ bound must use information that the sampling step
 discarded, or retain more of the original density
 Θ(b⁴).
 
+### Sharing core endpoints raises the construction toward the original scale
+
+Take the tuned q-digit progression types but divide the
+coordinates into two blocks of dimension n, a multiple
+of M. Independently in each block use every progression
+type exactly n/M times. For position t∈{0,1,2,3}, let
+Uₜ be the set of n-vectors with the resulting digit
+histogram at that position. Use every point
+(u,v,t,0) with u,v∈Uₜ as an outside point, where
+the final zero is in three additional coordinates.
+All the reordered progressions still give four-point
+lines, now with the position coordinate increasing
+from 0 to 3. No two assignments produce the same line,
+since each line has a unique point at each position.
+There are at least M^(2n)/(n+1)^(2M) such lines.
+
+In one position all outside points lie on one sphere
+in their data coordinates, since the histogram fixes
+the sum of squares. A line within this position has
+at most two points. A line through different positions
+has at most four, one per position. The quartic
+condition is no longer needed for the no-five property
+because the extra position coordinate supplies these
+four distinct layers.
+
+Use two pairs of core groups for each position t.
+For one pair choose a vector w=(1,j,j²), with a distinct
+integer j for each of the eight pairs. Put its left
+group at (2u,0,t,w) and its right group at
+(0,2v,t,−w), for u,v∈Uₜ. The outside point
+(u,v,t,0) is the midpoint of the secant joining its
+chosen left and right endpoints. Each outside point
+has two such witnesses, from its two pairs of groups.
+
+Within a core group the data points lie on a sphere,
+so no three are collinear. Each core group has a
+distinct flag (t,±w). A line through different flags
+can meet the outside spine {(t,0)} only for the two
+flags in an intended pair, then only at its matching
+position. Indeed the off-spine vectors in any two
+different pairs are linearly independent. There are
+no collinear triples of different core flags: for
+three different pairs their off-spine directions are
+linearly independent by the Vandermonde determinant,
+and a line through one opposite pair cannot contain
+a flag of another pair. A line through two core
+points of the same flag cannot contain a different
+flag. A line through two outside points cannot contain
+a core flag, since its flags lie on the spine. Thus
+there are no mixed lines of five points. Each core
+secant contains at most one outside point, and the
+only secants through an outside point are its two
+intended ones. The midpoint identity identifies the
+endpoints uniquely from u and v. An integer check
+of the sixteen flags confirmed the eight intended
+secant intersections and no collinear flag triple.
+
+A generic rational projection preserves all these
+collinearities and creates no new collinear triples.
+The four-point lines are core-disjoint because they
+join different positions on the flag spine. All their
+points have segment witnesses. Put optional balancing
+core points in four distant disks and complete to
+saturation as before. If aₜ=|Uₜ|, the seed has
+4Σₜ aₜ core points and Σₜ aₜ² outside points,
+so after padding and completion b=40Σₜ aₜ and
+the number of seed outside points is Θ(b²).
+In particular b≤160q^n. The line count therefore
+gives Ω_q(b^(2 log_q M)/(log b)^(2M)) along an
+infinite sequence. The logarithm conversion follows
+also from b growing exponentially in n, since the
+exhibited lines consume distinct outside point pairs
+and the seed has O(b²) points. For every ε>0 a
+sufficiently large fixed q gives Ω_ε(b^(4−ε))
+balanced core-disjoint four-point lines at exact
+saturation. This rules out a fixed power saving from
+b⁴. It leaves open a subquartic bound with a
+non-power saving and does not give a positive
+constant fraction of b⁴.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
