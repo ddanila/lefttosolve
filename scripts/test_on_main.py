@@ -1,4 +1,5 @@
 """No-network tests of the comparison with upstream main."""
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -84,6 +85,28 @@ class AuditReads(unittest.TestCase):
             ), patch.object(on_main, 'snapshot_tree', return_value=None) as local, patch('sys.stderr'):
                 self.assertIsNone(on_main.native_main_tree(['proofs/a.lean']))
                 self.assertEqual(local.called, tree_checked)
+
+    def test_native_snapshot_fetches_unique_blobs_and_records_missing_paths(self):
+        present = 'statements/present.lean'
+        missing = 'proofs/missing.lean'
+        sha = on_main.blob_id(OURS)
+        with patch.object(on_main, 'bounded_read', side_effect=[b'', OURS]) as read:
+            self.assertEqual(on_main.native_blobs('clone', [sha, sha]), {sha: OURS})
+        self.assertIn('--stdin', read.call_args_list[0].args[0])
+        self.assertEqual(read.call_args_list[0].kwargs['input'], (sha + '\n').encode())
+        with TemporaryDirectory() as parent:
+            dest = Path(parent) / 'snapshot'
+            on_main.save_native_snapshot(dest, 'head', 'root-tree', [present, missing],
+                                         {present: sha}, {sha: OURS})
+            self.assertEqual((dest / present).read_bytes(), OURS)
+            self.assertFalse((dest / missing).exists())
+            self.assertEqual(json.loads((dest / 'manifest.json').read_text()),
+                             dict(commit='head', tree='root-tree', paths={present: sha, missing: None}))
+
+    def test_native_snapshot_does_not_return_unverified_bytes(self):
+        sha = on_main.blob_id(OURS)
+        with patch.object(on_main, 'bounded_read', side_effect=[b'', b'wrong']), patch('sys.stderr'):
+            self.assertIsNone(on_main.native_blobs('clone', [sha]))
 
     def test_native_blob_read_does_not_fall_back_to_rest(self):
         with patch.object(on_main, 'bounded_read', return_value=None), patch.object(on_main, 'gh_json') as gh:

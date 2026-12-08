@@ -5,6 +5,7 @@
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
   python3 scripts/on_main.py --git-head PATH ...  # shallow Git tree audit, without REST
+  python3 scripts/on_main.py --git-head --save-blobs DIR PATH ...  # keep hash-verified input files
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
 
 Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
@@ -40,9 +41,9 @@ EXACT_FOLDERS = (*FOLDERS, 'statements')
 NOT_FOUND = object()
 
 
-def bounded_read(args, timeout=15):
+def bounded_read(args, timeout=15, *, input=None):
     try:
-        result = subprocess.run(args, capture_output=True, timeout=timeout)
+        result = subprocess.run(args, input=input, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return None
     return result.stdout if result.returncode == 0 else None
@@ -89,7 +90,39 @@ def gh_json(path, timeout=15, *, allow_missing=False, fields=(), label="ON MAIN"
     return None
 
 
-def native_main_tree(paths):
+def native_blobs(repo, hashes):
+    requested = sorted(set(hashes))
+    if not requested:
+        return {}
+    git = ['git', '--no-lazy-fetch', '-C', str(repo)]
+    sources = ('\n'.join(requested) + '\n').encode('ascii')
+    if bounded_read(git + ['-c', 'fetch.negotiationAlgorithm=noop', 'fetch', '--quiet',
+                           '--no-tags', '--no-write-fetch-head', '--filter=blob:none',
+                           f'https://github.com/{UPSTREAM}.git', '--stdin'],
+                    timeout=25, input=sources) is None:
+        print('ON MAIN: native Git blob fetch failed or exceeded 25 seconds', file=sys.stderr)
+        return None
+    data = {}
+    for sha in requested:
+        raw = bounded_read(git + ['cat-file', 'blob', sha])
+        if raw is None or blob_id(raw) != sha:
+            print(f'ON MAIN: could not verify native Git blob {sha}', file=sys.stderr)
+            return None
+        data[sha] = raw
+    return data
+
+
+def save_native_snapshot(destination, revision, tree_sha, paths, tree, blobs):
+    destination.mkdir(parents=True)
+    for path, sha in tree.items():
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(blobs[sha])
+    manifest = dict(commit=revision, tree=tree_sha, paths={path: tree.get(path) for path in paths})
+    (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
+def native_main_tree(paths, *, blob_cache=None):
     """Fetch one live tree without changing refs in the filing checkout."""
     with TemporaryDirectory(prefix='on-main-') as repo:
         git = ['git', '-C', repo]
@@ -107,6 +140,11 @@ def native_main_tree(paths):
             return None
         revision, tree_sha = (sha.decode('ascii') for sha in hashes)
         tree = snapshot_tree(repo, revision, paths)
+        if tree is not None and blob_cache is not None:
+            blobs = native_blobs(repo, tree.values())
+            if blobs is None:
+                return None
+            blob_cache.update(blobs)
     if tree is not None:
         print(f'ON MAIN: native Git verified upstream main at {revision}')
         return revision, tree_sha, tree
@@ -307,6 +345,8 @@ def main():
     parser.add_argument('--batch', action='store_true')
     parser.add_argument('--git-head', action='store_true',
                         help='fetch a shallow upstream tree via native Git, without REST')
+    parser.add_argument('--save-blobs', type=Path, metavar='DIR',
+                        help='save exact native Git files and their commit manifest to a new directory')
     parser.add_argument('--fallback', action='store_true',
                         help='try the other transport once if an exact live audit is unavailable')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
@@ -324,6 +364,8 @@ def main():
         parser.error('--snapshot requires a full commit SHA and cannot be combined with --batch')
     if args.git_head and (not args.paths or args.batch or args.snapshot):
         parser.error('--git-head requires explicit paths and a live audit')
+    if args.save_blobs and (not args.git_head or args.fallback or args.save_blobs.exists()):
+        parser.error('--save-blobs requires --git-head, explicit paths and a new directory')
     if args.fallback and (not args.paths or args.snapshot):
         parser.error('--fallback requires explicit paths and a live audit')
     if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
@@ -361,6 +403,7 @@ def main():
         return
     transports = ('Git', 'REST') if args.git_head else ('REST', 'Git')
     tree = None
+    blob_cache = {}
     for attempt, transport in enumerate(transports if args.fallback else transports[:1]):
         if attempt:
             if cooldown := queue_cooldown(include_scan_failure=False):
@@ -368,8 +411,14 @@ def main():
                 break
             print(f'ON MAIN: trying {transport} for the same exact paths', file=sys.stderr)
         if transport == 'Git':
-            pinned = native_main_tree(asked)
+            pinned = native_main_tree(asked, blob_cache=blob_cache) if args.save_blobs else native_main_tree(asked)
             tree = pinned[2] if pinned is not None else None
+            if pinned is not None and args.save_blobs:
+                try:
+                    save_native_snapshot(args.save_blobs, pinned[0], pinned[1], asked, tree, blob_cache)
+                except OSError as error:
+                    sys.exit(f'ON MAIN: could not save the verified snapshot: {error}')
+                print(f'ON MAIN: saved exact sources and manifest to {args.save_blobs}')
         else:
             tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
         if tree is not None:
@@ -377,13 +426,17 @@ def main():
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
+    def read_blob(sha):
+        if sha in blob_cache:
+            return blob_cache[sha]
+        return fetch_blob(sha, args.git_repo, local_only=transport == 'Git')
+
     lines = []
     for path, where in sorted(filed.items()):
         ours = (ROOT/path).read_bytes()
         if path in accepted_only and tree.get(path) != blob_id(ours):
             continue
-        if line := judge(path, ours, tree, where,
-                         lambda sha: fetch_blob(sha, args.git_repo, local_only=transport == 'Git')):
+        if line := judge(path, ours, tree, where, read_blob):
             lines.append(line)
     for line in lines:
         print(line)
