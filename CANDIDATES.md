@@ -4062,6 +4062,63 @@ not extend directly to arbitrary saturated cores,
 where the common lift and fixed interpolation
 ratio are unavailable.
 
+### No-five sets have few triples at any one affine ratio
+
+Let P be any N-point subset of a real vector space
+with no five collinear points. For a real λ∈(0,1),
+count triples of distinct points satisfying
+z=(1−λ)x+λy. This count is o(N²), uniformly in λ.
+The assertion also holds for three separate sets
+of size at most N if the middle set contains no
+five-term arithmetic progression.
+
+To see this, write A=(1−λ)P, B=λP, Z=P, or use
+the corresponding sets in the three-set version.
+Let L count a+b=z and E(T) count additive quadruples
+in T. Cauchy–Schwarz first over a and then over
+differences gives
+
+    L² ≤ |A| Σ_d r_(B−B)(d) r_(Z−Z)(d)
+       ≤ |A| √(E(B) E(Z)).
+
+Since E(B)≤N³, any L≥δN² forces E(Z)≥δ⁴N³.
+Balog–Szemerédi–Gowers then gives a subset T of Z
+of size Ω_δ(N) with doubling bounded in terms of δ.
+The finitely generated group spanned by T is
+torsion-free. Map it into the integers by a
+homomorphism injective on the finitely many
+pair sums of T. Such a map exists after choosing a
+free abelian basis and avoiding finitely many
+hyperplanes in the integer coefficients. This
+preserves the doubling bound and reflects the
+equations of an arithmetic progression.
+
+Ruzsa's modelling lemma puts a positive fraction
+of this integer set in a cyclic group of order
+O_δ(N) by a Freiman isomorphism of order at
+least two. Represent its residues in a consecutive
+integer interval. The set has positive density in
+that interval, so Szemerédi's theorem supplies a
+five-term progression for large N. Pull it back
+through the model and the integer map using the
+adjacent three-term equations. Its points remain
+distinct. This contradicts the middle set's
+five-term exclusion. All bounds depend on δ,
+with no dependence on λ or on the ambient
+dimension.
+[Balog–Szemerédi–Gowers and small doubling](https://ocw.mit.edu/courses/18-225-graph-theory-and-additive-combinatorics-fall-2023/resources/lecture-25-structure-of-set-addition-v-additive-energy-and-balog-szemeredi-gowers-theorem/)
+[Ruzsa modelling lemma](https://people.maths.ox.ac.uk/greenbj/papers/additive-combinatorics.pdf#page=43)
+
+Applied to the full outside point set of a
+saturated core, this rules out Ω(b⁴) four-point
+lines whose first three ordered points use only
+a bounded number of affine ratios. Every such
+line determines one triple, and there are
+O(b²) outside points. A hypothetical dense family
+must distribute its lines across increasingly
+many ratios. The argument does not prove that
+such a distribution is impossible.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
