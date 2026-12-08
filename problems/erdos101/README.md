@@ -1328,3 +1328,40 @@ It is effective when each label's incidents are spread across
 classes, so $p$ can be small while preserving high degree.
 The outside-set bound on the total size of an individual ratio
 class does not by itself give the per-label bound $h$.
+
+### Recovering labels that lose degree in the ratio sample
+
+The sampling step can tolerate a small set of poorly sampled
+labels. Let $d$ be the original minimum connector degree.
+After sampling classes with probability $p$, let $Q$ be the
+set of labels with sampled degree below $pd/2$. Suppose
+$|Q|\le pd/4$ and $d-|Q|\ge2$. Remove $Q$ from the sampled
+connector system. Each removed label can destroy at most one
+triple through any other fixed label, because a label pair
+determines a connector line. The remaining matrix therefore
+has minimum column degree at least $pd/4$. The same rank
+bound reconstructs those remaining outside labels from
+$O(t/(pd))$ free labels.
+
+To restore a label in $Q$, return to the original connectors
+through it. At most $|Q|-1$ of its connector triples meet
+another label of $Q$. At least two distinct connector lines
+are therefore known from their pairs of recovered labels.
+Their intersection recovers the missing label using only
+collinearity. This works even if neither connector belongs
+to a sampled class. The core seed and discarded ratios are
+recovered after all outside labels have been restored.
+
+For a nonuniform sampling criterion let $h_v$ be the maximum
+incidence count at label $v$ within one class. The lower-tail
+estimate gives
+$$
+\mathbb E |Q|\le\sum_v\exp(-pd/(8h_v)).
+$$
+If the sum is at most $pd/16$, Markov's inequality bounds the
+probability of $|Q|>pd/4$ by $1/4$. Together with the bound
+on the number of sampled classes this gives a sample achieving
+the previous dimension estimate whenever $d-pd/4\ge2$.
+This permits concentrated labels in a small exceptional set
+and replaces the uniform maximum requirement by a condition
+on the distribution of per-label concentrations.
