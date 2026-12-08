@@ -66,13 +66,15 @@ def polarized_orders(arity):
             yield order
 
 
-def group_displacement_relations(degree):
+def group_displacement_relations(degree, *, single_letters=False):
     columns = {word: i for i, word in enumerate(permutations(range(degree)))}
     pivots = {}
     for arity in range(3, degree + 1):
         orders = tuple(polarized_orders(arity))
         for cuts in combinations(range(degree + 1), arity + 1):
             start, end = cuts[0], cuts[-1]
+            if single_letters and end - start != arity:
+                continue
             for word in columns:
                 blocks = tuple(word[a:b] for a, b in zip(cuts, cuts[1:]))
                 if any(block[0] != min(block) for block in blocks):
@@ -108,7 +110,10 @@ def main():
     group_columns, group_rows = group_displacement_relations(6)
     if group_columns != degree6 or not reduce_row(triple_product, group_rows):
         raise SystemExit('The triple product unexpectedly vanished under the group relations.')
-    print(f'Group relations leave {len(group_columns) - len(group_rows)} columns in degree six.')
+    _, letter_rows = group_displacement_relations(6, single_letters=True)
+    if len(letter_rows) != len(group_rows):
+        raise SystemExit('Lie block substitutions increased the degree-six relation rank.')
+    print(f'Single-letter relations leave dimension {len(group_columns) - len(letter_rows)} in degree six.')
     print('The triple product survives those group relations.')
 
 
