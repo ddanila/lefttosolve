@@ -1172,6 +1172,42 @@ because then u<Y. Turning the cube-root
 condition into a pointwise contradiction
 is still open.
 
+### Rough inputs force many distinct large primes at intermediate scales
+
+Assume 40n+9 is a nonresidue at every eligible
+prime through Y. Choose any integer t≥1 with
+L=Y^t≤n^(1/6), and suppose L is growing.
+For the same disjoint-base construction,
+now use B in [√n/L,2√n/L). Since B³≥n,
+the cube-root classification applies to
+every nonpractical tested difference.
+It has the form m=Bup with p prime,
+p>√m, and u<√m/B≤L. Every prime factor
+of u exceeds Y, because a factor up to
+Y would give a square discriminant residue
+and gcd(u,10)=1. Thus u contains fewer
+than t prime factors counted with
+multiplicity. Each failed cofactor q=up
+has at most t prime factors, with all but
+the largest having product less than L.
+
+The filtered root classes give
+Ω(L log n) distinct indices in
+0≤k≤√n/2, as before. Here
+m=n−h(k)≥3n/8, so p>√m>√n/2.
+A given p can divide at most two of the
+tested differences. The degree-two
+congruence h(k)≡n modulo p has at most
+two roots, and the index interval is
+shorter than p. Therefore a rough n with
+fewer than two representations forces
+Ω(L log n) distinct primes in the
+interval (√(3n/8),√n L]. This tightens
+the earlier statement about distinct
+indices, which allowed repeated prime
+cofactors across different bases. It
+does not by itself rule out those primes.
+
 ### A336431 reflection gives two witnesses in coarse bands with an odd factor
 
 Let A≥16 be a power of two and let d>1 be
