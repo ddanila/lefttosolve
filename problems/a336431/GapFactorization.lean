@@ -187,6 +187,103 @@ theorem offset_mod_five_pow_iff (b : ℕ) (k l : ℤ) :
     rw [twice_difference]
     exact dvd_mul_of_dvd_left h _
 
+theorem offset_surjective_mod_five_pow (b : ℕ) (r : ℤ) :
+    ∃ k : ℤ, offset k ≡ r [ZMOD 5 ^ b] := by
+  let m : ℕ := 5 ^ b
+  have hm : 0 < (m : ℤ) := by dsimp [m]; positivity
+  let residue (x : ℤ) : Fin m :=
+    ⟨(x % m).toNat, by
+      have h := Int.emod_lt_of_pos x hm
+      omega⟩
+  let f (k : Fin m) : Fin m := residue (offset k.val)
+  have hInjective : Function.Injective f := by
+    intro k l he
+    have hVal := congrArg Fin.val he
+    change (offset k.val % m).toNat = (offset l.val % m).toNat at hVal
+    have h₁ := Int.emod_nonneg (offset k.val) hm.ne'
+    have h₂ := Int.emod_nonneg (offset l.val) hm.ne'
+    have hOffset : offset k.val ≡ offset l.val [ZMOD 5 ^ b] := by
+      change offset k.val % (m : ℤ) = offset l.val % (m : ℤ)
+      omega
+    have hIndex := (offset_mod_five_pow_iff b k.val l.val).mp hOffset
+    change (k.val : ℤ) % (m : ℤ) = (l.val : ℤ) % (m : ℤ) at hIndex
+    apply Fin.ext
+    have hkl := k.isLt
+    have hll := l.isLt
+    rw [Int.emod_eq_of_lt (by omega) (by omega),
+        Int.emod_eq_of_lt (by omega) (by omega)] at hIndex
+    omega
+  obtain ⟨k, hk⟩ := Finite.surjective_of_injective hInjective (residue r)
+  have hVal := congrArg Fin.val hk
+  change (offset k.val % m).toNat = (r % m).toNat at hVal
+  refine ⟨k.val, ?_⟩
+  change offset k.val % (m : ℤ) = r % (m : ℤ)
+  have h₁ := Int.emod_nonneg (offset k.val) hm.ne'
+  have h₂ := Int.emod_nonneg r hm.ne'
+  omega
+
+private theorem coprime_int_residue_lift (m n : ℕ) (hm : 0 < m) (hn : 0 < n)
+    (hc : m.Coprime n) (x y : ℤ) :
+    ∃ k : ℤ, k ≡ x [ZMOD m] ∧ k ≡ y [ZMOD n] := by
+  let x' := (x % m).toNat
+  let y' := (y % n).toNat
+  have hx : (x' : ℤ) ≡ x [ZMOD m] := by
+    have h := Int.emod_nonneg x (by omega : (m : ℤ) ≠ 0)
+    change ((x' : ℤ) % m) = x % m
+    dsimp [x']
+    rw [Int.toNat_of_nonneg h, Int.emod_emod]
+  have hy : (y' : ℤ) ≡ y [ZMOD n] := by
+    have h := Int.emod_nonneg y (by omega : (n : ℤ) ≠ 0)
+    change ((y' : ℤ) % n) = y % n
+    dsimp [y']
+    rw [Int.toNat_of_nonneg h, Int.emod_emod]
+  obtain ⟨k, hkx, hky⟩ := Nat.chineseRemainder hc x' y'
+  exact ⟨k, (Int.natCast_modEq_iff.mpr hkx).trans hx,
+    (Int.natCast_modEq_iff.mpr hky).trans hy⟩
+
+theorem offset_lift_mixed_binary_quinary (a b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ a * 5 ^ b] := by
+  obtain ⟨x, hxParity, hx⟩ := offset_lift_with_parity a r parity
+  obtain ⟨y, hy⟩ := offset_surjective_mod_five_pow b r
+  have hBase : Nat.Coprime 2 5 := by decide
+  obtain ⟨k, hkx, hky⟩ := coprime_int_residue_lift (2 ^ (a+1)) (5 ^ b)
+    (by positivity) (by positivity) ((hBase.pow_left _).pow_right _) x y
+  push_cast at hkx hky
+  have hEven : (2 : ℤ) ∣ 2 ^ (a+1) := by
+    rw [pow_succ]
+    exact dvd_mul_left _ _
+  have hParity := hkx.of_dvd hEven
+  change k % 2 = x % 2 at hParity
+  refine ⟨k, hParity.trans hxParity, ?_⟩
+  apply (Int.modEq_and_modEq_iff_modEq_mul ?_).mp
+  · exact ⟨((offset_mod_two_pow_iff a k x).mpr (Or.inl hkx)).trans hx,
+      ((offset_mod_five_pow_iff b k y).mpr hky).trans hy⟩
+  · simpa [Int.natAbs_pow] using (hBase.pow_left a).pow_right b
+
+theorem offset_lift_mixed_binary_quinary_unique (a b : ℕ) (r parity : ℤ) :
+    ∃ k : ℤ, k % 2 = parity % 2 ∧ offset k ≡ r [ZMOD 2 ^ a * 5 ^ b] ∧
+      ∀ l : ℤ, l % 2 = parity % 2 → offset l ≡ r [ZMOD 2 ^ a * 5 ^ b] →
+        k ≡ l [ZMOD 2 ^ (a+1) * 5 ^ b] := by
+  obtain ⟨k, hkParity, hk⟩ := offset_lift_mixed_binary_quinary a b r parity
+  refine ⟨k, hkParity, hk, ?_⟩
+  intro l hlParity hl
+  have h := hk.trans hl.symm
+  have hTwo := h.of_dvd (dvd_mul_right ((2 : ℤ) ^ a) (5 ^ b))
+  have hFive := (offset_mod_five_pow_iff b k l).mp
+    (h.of_dvd (dvd_mul_left ((5 : ℤ) ^ b) (2 ^ a)))
+  have hIndex : k ≡ l [ZMOD 2 ^ (a+1)] := by
+    rcases (offset_mod_two_pow_iff a k l).mp hTwo with hDirect | hReflect
+    · exact hDirect
+    · have hEven : (2 : ℤ) ∣ 2 ^ (a+1) := by
+        rw [pow_succ]
+        exact dvd_mul_left _ _
+      have hOdd := hReflect.of_dvd hEven
+      change (5 * (k + l)) % 2 = 3 % 2 at hOdd
+      omega
+  have hBase : Nat.Coprime 2 5 := by decide
+  apply (Int.modEq_and_modEq_iff_modEq_mul ?_).mp ⟨hIndex, hFive⟩
+  simpa [Int.natAbs_pow] using (hBase.pow_left (a+1)).pow_right b
+
 theorem gap_iff_factors (d : ℤ) :
     (∃ k l : ℤ, offset k - offset l = d) ↔
       ∃ a s : ℤ, (s + a) % 2 = 0 ∧ a * (5 * s - 3) = 2 * d := by
