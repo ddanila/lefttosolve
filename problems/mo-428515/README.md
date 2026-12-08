@@ -26914,3 +26914,29 @@ scripts/capped.sh python3 problems/mo-428515/cubic_color_contexts.py 6 2 2 2 2 \
   --emit --fold-equal-colors > /tmp/cubic-62222-folded.coords
 scripts/capped.sh /tmp/check-seven-cubic --arity-five-quotient < /tmp/cubic-62222-folded.coords
 ```
+
+### The sparse lower quotient can test balanced derived brackets
+
+The Python checker also evaluates a balanced bracket
+specified by its ordered leaf colors. At each internal
+node it multiplies the two smaller quotient vectors
+in both orders and adds the results in characteristic
+two. Each product is projected in its combined color
+multidegree, so the calculation can test a specified
+derived word without constructing its full polynomial
+or listing all words of that degree.
+
+For the known four-generator third-derived witness,
+the leaf sequence \(0,1,0,2,0,1,2,3\) gives nonzero
+arity-five coordinates `0x11428878c5`. Independent
+expansion of the whole bracket gives the same
+coordinates, and replacing the first pair by two
+copies of the same generator gives zero. At higher
+degrees this is a lower-quotient test. A nonzero
+result needs the remaining cubic relations before
+it certifies a larger derived length.
+
+```sh
+python3 problems/mo-428515/cubic_color_contexts.py 3 2 2 1 \
+  --balanced-bracket 0,1,0,2,0,1,2,3
+```

@@ -221,6 +221,29 @@ def screen_products(counts, pivots):
     print(f'Surviving orders: {survivors} of {examined}')
 
 
+def balanced_bracket(leaves, colors):
+    """Evaluate the balanced derived bracket in the arity-five quotient."""
+    def bracket(left, right):
+        left_counts, left_coordinates = left
+        right_counts, right_coordinates = right
+        counts = tuple(a + b for a, b in zip(left_counts, right_counts))
+        value = 0
+        if left_coordinates and right_coordinates:
+            left_basis = quotient(left_counts).basis
+            right_basis = quotient(right_counts).basis
+            for i in set_bits(left_coordinates):
+                a = left_basis[i]
+                for j in set_bits(right_coordinates):
+                    b = right_basis[j]
+                    value ^= project(a + b, counts) ^ project(b + a, counts)
+        return counts, value
+
+    level = [(tuple(int(i == color) for i in range(colors)), 1) for color in leaves]
+    while len(level) > 1:
+        level = [bracket(a, b) for a, b in zip(level[::2], level[1::2])]
+    return level[0][1]
+
+
 def orbit_words(counts):
     predecessors = [None] * len(counts)
     previous = {}
@@ -267,6 +290,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--emit', action='store_true', help='write coordinates for the C++ checker')
     mode.add_argument('--screen-products', action='store_true', help='test products in this quotient')
+    mode.add_argument('--balanced-bracket', metavar='COLORS',
+                      help='evaluate a balanced bracket with comma-separated color labels')
     parser.add_argument('--fold-equal-colors', action='store_true',
                         help='identify permutations of colors with equal multiplicity')
     parser.add_argument('--top-block-rows', action='store_true',
@@ -285,6 +310,19 @@ def main():
         parser.error('--fold-equal-colors requires --emit or --screen-products')
     if options.screen_products and sum(counts) % 2:
         parser.error('pair products require even degree')
+    if options.balanced_bracket:
+        try:
+            leaves = tuple(map(int, options.balanced_bracket.split(',')))
+        except ValueError:
+            parser.error('bracket colors must be comma-separated integers')
+        n = len(leaves)
+        if n < 2 or n & (n - 1) or len(leaves) != sum(counts) or (
+            tuple(leaves.count(i) for i in range(len(counts))) != counts
+        ):
+            parser.error('bracket length must be a power of two and match the color counts')
+        print(f'Arity-five bracket coordinates: {balanced_bracket(leaves, len(counts)):#x}')
+        return
+
 
     dimension = len(quotient(counts).basis)
     if options.emit:
