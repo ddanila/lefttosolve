@@ -52,6 +52,7 @@ SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 FRONTIER_FAILURE = ROOT/'.oma/status-frontier-failed'
 SCAN_FAILURE_SECONDS = 120
+SCAN_MAX_FAILURE_SECONDS = 900
 SCAN_REQUEST_TIMEOUT_SECONDS = 10
 SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
 SITE_RECEIPT_LOCK = ROOT/'.oma/site-receipts.lock'
@@ -1185,14 +1186,31 @@ def github_retry_utc():
     return None
 
 
+def scan_failure_delay(path):
+    try:
+        delay = int(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return SCAN_FAILURE_SECONDS
+    return max(SCAN_FAILURE_SECONDS, min(delay, SCAN_MAX_FAILURE_SECONDS))
+
+
+def record_scan_failure(path):
+    # A quiet period starts a new incident. The scan lock serializes updates.
+    last_failure = throttle_deadline(path)
+    delay = SCAN_FAILURE_SECONDS
+    if time.time() - last_failure < 2 * SCAN_MAX_FAILURE_SECONDS:
+        delay = min(2 * scan_failure_delay(path), SCAN_MAX_FAILURE_SECONDS)
+    path.write_text(str(delay))
+
+
 def queue_cooldown(*, include_scan_failure=True, frontier_only=False):
     """Report the applicable GitHub deadline without a lock or network read."""
     deadlines = [(throttle_deadline(SCAN_COOLDOWN), 'a shared GitHub cooldown')]
     if include_scan_failure:
-        deadlines.append((throttle_deadline(FRONTIER_FAILURE) + SCAN_FAILURE_SECONDS,
+        deadlines.append((throttle_deadline(FRONTIER_FAILURE) + scan_failure_delay(FRONTIER_FAILURE),
                           'an unsuccessful or incomplete frontier lookup'))
         if not frontier_only:
-            deadlines.append((throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS,
+            deadlines.append((throttle_deadline(SCAN_FAILURE) + scan_failure_delay(SCAN_FAILURE),
                               'an unsuccessful or incomplete live scan'))
     retry_at, reason = max(deadlines, key=lambda deadline: deadline[0])
     if retry_at > time.time():
@@ -1250,12 +1268,16 @@ def bounded_collect(seconds, *, frontier_only=False):
         if cooldown:
             return None, cooldown
         result, error = run_collector(seconds, frontier_only=True) if frontier_only else run_collector(seconds)
+        if result and result.get('platform', {}).get('frontier'):
+            FRONTIER_FAILURE.unlink(missing_ok=True)
         if error is not None or (result is not None and incomplete_queue(result)):
             # A full scan begins with the same frontier query. If it failed there,
             # defer both scan modes without imposing a cooldown on exact reads.
             failed_frontier = frontier_only or (result and result.get('frontier_gateway_failure'))
             failure = FRONTIER_FAILURE if failed_frontier else SCAN_FAILURE
-            failure.touch()
+            record_scan_failure(failure)
+        elif not frontier_only and result is not None:
+            SCAN_FAILURE.unlink(missing_ok=True)
         return result, error
 
 

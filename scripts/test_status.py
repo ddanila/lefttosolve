@@ -3,6 +3,7 @@ import datetime as dt
 import fcntl
 import json
 import os
+import time
 from subprocess import CompletedProcess, TimeoutExpired
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -341,6 +342,27 @@ class QueueScan(unittest.TestCase):
                 run.assert_called_once_with(1)
                 os.utime(failure, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))
+
+    def test_repeated_full_scan_failures_back_off_and_success_resets(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            failure = root/'failed'
+            with patch.multiple(status, SCAN_FAILURE=failure, FRONTIER_FAILURE=root/'frontier-failed',
+                                SCAN_LOCK=root/'scan.lock', SCAN_COOLDOWN=root/'throttled'), patch.object(
+                    status, 'run_collector', return_value=(None, 'timed out')) as run:
+                for delay in (120, 240, 480, 900, 900):
+                    self.assertEqual(status.bounded_collect(1), (None, 'timed out'))
+                    self.assertEqual(status.scan_failure_delay(failure), delay)
+                    self.assertIsNone(status.queue_cooldown(frontier_only=True))
+                    self.assertIsNone(status.queue_cooldown(include_scan_failure=False))
+                    expired = time.time() - delay - 1
+                    os.utime(failure, (expired, expired))
+                run.return_value = ({'open_reachable': True, 'open': []}, None)
+                status.bounded_collect(1)
+                self.assertFalse(failure.exists())
+                run.return_value = (None, 'timed out')
+                status.bounded_collect(1)
+                self.assertEqual(status.scan_failure_delay(failure), 120)
 
     def test_frontier_lookup_has_its_own_failure_cooldown(self):
         with TemporaryDirectory() as directory:
