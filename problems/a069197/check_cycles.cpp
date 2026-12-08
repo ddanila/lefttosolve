@@ -72,14 +72,58 @@ std::vector<std::array<unsigned, 3>> make_automaton() {
     return next;
 }
 
+void check_height(unsigned height) {
+    // A trajectory leaving the box cannot belong to a cycle confined to it.
+    const std::size_t width = height;
+    std::vector<std::uint8_t> visited(width * width);
+    std::vector<std::size_t> path;
+    unsigned cycles = 0;
+    for (unsigned a = 1; a <= height; ++a) {
+        for (unsigned b = 1; b <= height; ++b) {
+            std::size_t index = (a - 1) * width + (b - 1);
+            if (visited[index] != 0 || std::gcd(a, b) != 1) {
+                continue;
+            }
+            path.clear();
+            Integer x = a;
+            Integer y = b;
+            while (y <= height && visited[index] == 0) {
+                visited[index] = 1;
+                path.push_back(index);
+                const Integer sum = x + y;
+                x = y;
+                y = sum / divisor(sum);
+                index = (x - 1) * width + (y - 1);
+            }
+            if (y <= height && visited[index] == 1) {
+                ++cycles;
+                auto first = path.size();
+                do {
+                    --first;
+                } while (path[first] != index);
+                std::cout << "Cycle " << path.size() - first << ": " << x << ' ' << y << '\n';
+            }
+            for (auto item : path) {
+                visited[item] = 2;
+            }
+        }
+    }
+    std::cout << "Height " << height << ": " << cycles << " primitive cycles\n";
+}
+
 int main(int argc, char** argv) {
     unsigned bound = 0;
-    const std::string_view input = argc == 2 ? argv[1] : "";
+    const bool height_mode = argc == 3 && std::string_view(argv[1]) == "--height";
+    const std::string_view input = argc == 2 ? argv[1] : height_mode ? argv[2] : "";
     const auto parsed = std::from_chars(input.data(), input.data() + input.size(), bound);
     if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
-        bound == 0 || bound > 32) {
-        std::cerr << "Usage: check-cycles MAX_PERIOD (1 to 32)\n";
+        bound == 0 || (!height_mode && bound > 32)) {
+        std::cerr << "Usage: check-cycles MAX_PERIOD (1 to 32) or check-cycles --height MAX_ENTRY\n";
         return 2;
+    }
+    if (height_mode) {
+        check_height(bound);
+        return 0;
     }
     const auto automaton = make_automaton();
     std::vector<unsigned> word(bound + 1);

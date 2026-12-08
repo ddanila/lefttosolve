@@ -380,6 +380,29 @@ entries to be one. Thus any other exceptional
 cycle needs a divisor-1 interval that lacks
 the uninterrupted run structure above.
 
+The same enumerator also has a height-bounded mode
+that tests all positive coprime pairs in a box by
+following the exact recurrence. A step leaving the
+box excludes any cycle contained in that box on
+the current path. A repeated pair on the current
+path identifies a cycle, and joining a previously
+examined path cannot discover a new one. Thus this
+mode is exhaustive without a period cutoff.
+
+```sh
+scripts/capped.sh .oma/a069197/check-cycles --height 20000
+```
+
+The box through 20,000 contains exactly eight
+primitive cycles, with periods 1, 4, 7, 10, 11,
+13, 14 and 23. Their positions match the cycles
+inside the same box from the separate period-32
+search. Smaller bounds 1, 2, 63 and 1,000 also
+agreed. This rules out undiscovered long cycles
+inside this height range. It does not show that
+the orbit from (1,4) cannot return to a known
+cycle after leaving the box.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
