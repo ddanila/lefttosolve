@@ -1143,3 +1143,42 @@ In particular the bound is constant when $s=\Omega(N^2)$,
 $N=\Omega(b^2)$, and $w=\Omega(b)$. The seed is selected from
 the witness incidences of the pattern. It can be fixed across
 the coordinate patch for that pattern.
+
+### A role-pair graph can force the common ratio to be algebraic
+
+For a fixed triple pattern on $t$ outside labels, consider the
+matrix pencil $A(z)$ of the equations $W-(1-z)X-zY=0$.
+Its entries lie in $\mathbb Z[z]$ and have degree at most one.
+The three specializations $A(0)$, $A(1)$ and the coefficient of
+$z$ are signed incidence matrices of the graphs joining the
+role pairs $WX$, $WY$ and $XY$, respectively. Isolated labels
+count as components. If any one of these graphs has $c$
+components, a spanning forest supplies a $(t-c)$-square
+minor $P(z)$ that is nonzero as a polynomial. At zero or one
+the corresponding determinant is $\pm1$ after removing one
+vertex column per component. For the coefficient-matrix
+specialization, the leading coefficient is $\pm1$ by taking
+the same forest minor.
+
+At an admissible ratio that supports a noncollinear outside
+realization the kernel contains three independent vectors,
+namely constants and the two affine coordinate vectors. Thus
+if $c\le2$, the ratio is a root of $P$. The multiplicity of
+each admissible ratio as a root of $P$ is at least $3-c$:
+after invertible constant row operations over the algebraic
+closure, at least $3-c$ rows of the forest minor vanish there,
+so each contributes a linear factor to its determinant.
+Consequently the number of admissible ratios for this pattern
+is at most $\lfloor(t-c)/(3-c)\rfloor$. The root test is independent
+of the witness coordinates and applies even when those coordinates
+vary with the ratio.
+
+If the $XY$ graph gives the forest minor, the leading coefficient
+is a unit, so every such ratio is an algebraic integer.
+If the $WX$ or $WY$ graph gives the forest minor, its constant
+term after shifting the specialization to zero is a unit.
+In that case the reciprocal of the ratio, or of the ratio minus
+one, respectively, is an algebraic integer. These restrictions
+may help screen fixed patterns with connected role graphs. The
+density and witness bounds so far do not imply that one of these
+graphs has at most two components.
