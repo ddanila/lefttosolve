@@ -3061,10 +3061,24 @@ the leading constants scale as K¹⁶ and K⁴. Some sample
 attains that difference. The same deletion argument
 retains Ω(b^(4/3)) edges of minimum point degree D with
 all chosen witnesses supported on O(b^(5/6)) core labels.
-This version preserves segment incidence but its balance
-claim is still relative to the original core. Neither
-argument bounds the line count of the original family by
-o(b⁴).
+
+If the original lines are ε-balanced, sampled balance
+can be enforced simultaneously. For one of their open
+half-planes, expose the s sampled labels in order. Since
+s=o(b), the conditional probability of landing on that
+side at each draw is at least ε/2 for large b, even if
+every previous draw landed there. The side count
+therefore stochastically dominates a binomial variable
+with s trials and parameter ε/2. It is less than εs/4
+with probability exp(−Ω_ε(s)). Union over both sides
+of the O(b⁴) lines. The contribution of samples that
+fail to the expected edge-minus-point difference in
+absolute value is at most O(b⁴) times that exponentially
+small probability. Some balanced sample still attains a
+difference of Ω(b^(4/3)). This preserves segment incidence
+and makes the remaining lines ε/4-balanced in the sampled
+core. The extraction leaves the original o(b⁴) estimate
+open.
 
 ### Quantitative size of the extracted grids
 
