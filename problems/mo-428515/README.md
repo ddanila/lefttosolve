@@ -26070,3 +26070,38 @@ before reduction. This controls the number of square
 classes on the common kernel for this noncommuting case.
 The argument uses the common kernel to remove the
 quadratic correction without losing another binary digit.
+
+### Bounded commutator orders give a square bound on the full module
+
+Let \(A\) be a finite matrix 2-group over \(\mathbb Z/2^P\) covered
+by \(r\) shifted \(N_{2^e}\) tests, with \(e\ge1\). Suppose the
+commutators between a generating set for \(A\), and between
+those generators and the shifts, are congruent to one
+modulo four and have order dividing \(2^s\). The
+commutators themselves can be noncentral.
+
+For a nonidentity matrix \(D\equiv1\pmod4\), write
+\(D=1+2^d X\) with maximal \(d<P\). Its square satisfies
+\[
+  D^2-1=2^{d+1}X(1+2^{d-1}X).
+\]
+The last factor is invertible, since it is the identity
+modulo two. Thus squaring increases the displacement
+depth by exactly one until the matrix becomes the identity.
+In particular the assumed commutators vanish modulo
+\(2^{P-s}\). At that precision the image of \(A\) is abelian
+and centralizes the images of every shift. The norm tests
+descend by the ring reduction map.
+
+For \(P\ge s+e\), the commuting progression argument
+therefore bounds the size of the image of \(x\mapsto
+x^{2^{e-1}}\) modulo \(2^{P-s-e+1}\) on the full module.
+Its rank is less than \(\operatorname{HJ}(2^e,r)\), and its
+exponent divides \(2^e\operatorname{lcm}(1,\ldots,r)\).
+For quartics, this controls square classes modulo
+\(2^{P-s-1}\), which suffices for the degree-\(j\) mixed
+component when \(P\ge s+j+2\). The central-involution
+argument on the binary common kernel retains one more
+digit when \(s=1\). This full-module bound leaves open the
+case of commutators of unbounded order or nontrivial
+commutators modulo four.
