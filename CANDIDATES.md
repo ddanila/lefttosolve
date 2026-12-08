@@ -1079,6 +1079,48 @@ small primes removes the usual small-prime
 composite witnesses, so this reduction on its
 own does not exclude the runs.
 
+### A336431 rough exceptions require many disjoint prime-cofactor runs
+
+Keep the nonresidue hypothesis at the small primes
+up through Y from the preceding argument. Take
+Y growing and bounded by a fixed power of log n.
+For each exponent b with 5^b≤(√n/Y)^(1/2), choose
+a so B=2^a5^b is in [√n/Y,2√n/Y). There are
+Θ(log n) such bases, all with growing a. Take one
+root class k≡k₀ mod 2B in each base. The interval
+0≤k≤√n/2 gives Ω(Y) indices of that class per
+base, with positive difference n−h(k)=Bq.
+
+Here the cofactor polynomial is
+
+    q(j) = q(0) − (10k₀−3)j − 10Bj².
+
+In particular q(j)≡q(0)+3j modulo 10, since
+B is integral. Keep only the four residue classes
+of j modulo 10 for which q(j) is coprime to ten.
+There are still Ω(Y) indices per base. For these
+indices the valuations of n−h(k) at 2 and 5
+are exactly a and b. In particular runs from
+different b have disjoint indices, even if the
+unfiltered root classes overlap. Exact values
+checked this filter and disjointness on 25 test
+inputs with Y=11.
+
+As in the single-base argument, if q is composite,
+its least prime factor r exceeds Y. Then r≤B
+for large n, and q≤BY²<Br². The same two
+practical multiplication steps show that Bq is
+practical. Cases q=1 and prime q≤σ(B)+1
+also give a representation. Hence sufficiently
+large rough n with fewer than two representations
+must have prime q>σ(B)+1 at all but at most one
+of Ω(Y log n) distinct indices spread across
+Θ(log n) different exact quinary valuations.
+This imposes simultaneous prime-cofactor
+conditions across the bases. It leaves open
+whether those conditions can all hold at a
+single n.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
