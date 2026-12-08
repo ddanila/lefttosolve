@@ -137,3 +137,50 @@ $M=62$, $p=5$ the same criterion gives $K=5$. These families
 still require a prime of the specified form. They do
 not cover sequences with several growing exponents or
 several growing primes.
+
+## Two growing exponents with a simple third prime
+
+If both repeated prime exponents and the third prime grow
+along a three-prime solution family, its limiting quotient
+is $(pq/((p-1)(q-1)))^2$, where $p<q$ are the two fixed
+primes. An integer that is a rational square has an integer
+square root, so $(p-1)(q-1)\mid pq$. Neither $p$ nor $q$
+can divide $p-1$, which forces $p=2$. Then $q-1\mid 2$,
+so $q=3$ and the eventual quotient is 9.
+
+For $n=2^a3^b\ell$ with $\ell>3$ prime and $a,b\ge1$,
+the quotient equals 9 exactly for $n=30,264,61344$.
+Put $\alpha=a+1$, $\beta=b+1$, $A=2^\alpha$, $B=3^\beta$
+and $D=A+B-1$. The quotient equation becomes
+\[
+\ell+1=\frac{2AB}{D}.
+\]
+Thus $D=2^i3^j$ with $i\le\alpha+1$ and $j\le\beta$.
+Elementary lifting of exponents gives
+$2^{v_2(3^\beta-1)}\le4\beta$ and
+$3^{v_3(2^\alpha-1)}\le3\alpha$.
+
+- If $i<\alpha$ and $j<\beta$, the valuations of $D$
+  are those of $B-1$ at 2 and $A-1$ at 3. Thus
+  $D\le12\alpha\beta$. For $m=\max(\alpha,\beta)$
+  this gives $2^m\le12m^2$, hence $m\le10$.
+- If $i\ge\alpha$, then $A\mid B-1$. We cannot also
+  have $j\ge\beta$, since that would give $B\mid A-1$.
+  Hence $B\le D\le6\alpha2^\alpha$ and
+  $\beta\ge2^{\alpha-2}$. For $\alpha\ge5$ the inequality
+  $3^{2^{\alpha-2}}>6\alpha2^\alpha$ gives a contradiction.
+  Thus $\alpha\le4$ and $B\le384$, so $\beta\le5$.
+- If $j\ge\beta$, then $B\mid A-1$ and $i<\alpha$.
+  Hence $A\le D\le4\beta3^\beta$ and
+  $\alpha\ge3^{\beta-1}$. For $\beta\ge3$ the inequality
+  $2^{3^{\beta-1}}>4\beta3^\beta$ gives a contradiction.
+  Thus $\beta\le2$ and $A\le72$, so $\alpha\le6$.
+
+The three exponential inequalities follow from their
+first stated index and the increasing ratio of the two
+sides. Testing the 81 pairs $2\le\alpha,\beta\le10$ in
+the formula for $\ell$ gives the prime cases
+$(\alpha,\beta,\ell)=(2,2,5),(4,2,11),(6,4,71)$.
+So no infinite family of this type has a third prime
+of exponent one. Higher exponents of the growing
+prime remain to be treated.
