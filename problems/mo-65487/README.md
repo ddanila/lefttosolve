@@ -253,3 +253,36 @@ the other primes above $3^{2a+1}$ and enforces their increasing
 order in each box. The run with $a=1$ excluded all 118,649
 visited boxes. This check is exact and does not impose a
 finite cutoff on any of the other prime or exponent axes.
+
+### A modulo-nine filter for any solution divisible by three
+
+Write $s=3^a n$ with $a\ge1$ and $3\nmid n$.
+The equation requires
+$$
+(L-1)\sigma(n^2)=Ln^2+3,\qquad
+\sigma(n^2)\equiv -3\pmod L,\qquad L=3^{2a+1}.
+$$
+In particular $\sigma(n^2)\equiv6\pmod9$.
+If every prime of $n$ has exponent one, each prime-square
+divisor sum is either three modulo nine or one modulo three.
+Their product cannot be six modulo nine. Thus some prime of
+$n$ has exponent at least two, at every support size.
+
+More generally, for a prime $p\equiv2\pmod3$, its
+even-power divisor sum is one modulo three. For
+$p\equiv1\pmod3$, the sum is $2b+1$ modulo three.
+Therefore exactly one prime of $n$ has both $p\equiv1\pmod3$
+and $b\equiv1\pmod3$. For that prime the binomial expansion
+of $p^j=(1+(p-1))^j$ shows
+$\sigma(p^{2b})\equiv2b+1\pmod9$. Its exponent is therefore
+$1$ or $7$ modulo nine, since the total valuation is one.
+
+The four-prime box checker uses the full residue product
+modulo nine. A unit $p$ modulo nine has $p^6=1$ and a
+six-term geometric sum divisible by three. Appending
+eighteen terms leaves the sum unchanged modulo nine.
+Hence the residue table only needs $p\bmod9$ and
+$b\bmod9$. Allowing all unit or exponent residues for each
+unfixed coordinate gives a safe rejection test. With this
+filter the exponent-one run at three visits 116,365 boxes
+and again finds no solution.

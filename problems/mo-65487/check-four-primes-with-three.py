@@ -24,6 +24,26 @@ def geometric(prime, exponent):
     return Fraction(prime * power - 1, (prime - 1) * power)
 
 
+
+@cache
+def sigma_residues(prime, exponent):
+    units = (1, 2, 4, 5, 7, 8)
+    primes = units if prime is None else (prime,)
+    exponents = range(9) if exponent is None else (exponent,)
+    return {
+        sum(pow(p, j, 9) for j in range(2 * a + 1)) % 9
+        for p in primes for a in exponents
+    }
+
+
+def passes_mod_nine(prime_max, exponent_max):
+    products = {1}
+    for p, a in zip(prime_max[1:], exponent_max[1:]):
+        residues = sigma_residues(None if p is None else p % 9, None if a is None else a % 9)
+        products = {x * y % 9 for x in products for y in residues}
+    return 6 in products
+
+
 def ordered_minima(prime_box):
     minima = []
     for lower, upper in prime_box:
@@ -52,6 +72,8 @@ def search(exponent_of_three):
             continue
         _, prime_max = zip(*prime_box)
         exp_min, exp_max = zip(*exponent_box)
+        if not passes_mod_nine(prime_max, exp_max):
+            continue
         lower = 2 * prod(map(geometric, prime_max, exp_min)) - 3 - Fraction(
             3, prod(p ** (2 * a) for p, a in zip(prime_min, exp_min))
         )
