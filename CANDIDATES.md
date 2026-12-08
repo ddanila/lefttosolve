@@ -5265,6 +5265,54 @@ polynomial of degree at most two, as checked
 with exact rational arithmetic. This example
 tests only the cubic certificate.
 
+### A cubic chart and its conjugates give a common projective map
+
+Work with the reconstructed points over the sample field
+K. Suppose a concentrating chart has degree three over
+K and one of its ratio groups contains at least 4N
+connectors. Its ratio r generates the chart field,
+because a certifying triple recovers the chart from r.
+Its three field embeddings give three distinct ratios
+r₁,r₂,r₃ and corresponding distinct infinity lines
+h₁,h₂,h₃ over an algebraic closure of K. For every
+connector of the group, the ratio equalities persist
+under these embeddings. Each conjugate infinity line
+avoids the reconstructed points because their
+coordinates are in K and the original evaluations
+are nonzero.
+
+The three conjugate infinity lines cannot belong to
+one pencil. If they did, each connector would define
+on that pencil the map h ↦ λh(Y)/h(Z). It is either
+constant or a projectivity, as it is the quotient of
+two linear functions on a projective line. The three
+distinct values r₁,r₂,r₃ rule out the constant case.
+The images of the same three distinct pencil members
+determine a unique projectivity, so all connectors
+in the group would share their ratio throughout the
+pencil. A triple with a noncollinear role supplies a
+nonzero determinant polynomial over K of degree at
+most three, so it cannot share infinitely many
+distinct ratios. This proves that the hᵢ are linearly
+independent.
+
+Use the three hᵢ as homogeneous coordinate forms and
+let D=diag(1/r₁,1/r₂,1/r₃). In these coordinates the
+relations for each connector read
+
+    Z = λ D Y,    (1−λ)X = λ(D−I)Y.
+
+Consequently on the group the first endpoint and
+middle point are obtained projectively from the
+second endpoint by the same two maps D−I and D.
+They are invertible since none of rᵢ is 0 or 1.
+The determinant argument therefore constrains a
+large group in any genuinely cubic chart to one
+orbit pattern under a pair of projective maps.
+This leaves the degree-one and degree-two charts
+and the interaction between different ratio groups
+open.
+
 ### Quantitative size of the extracted grids
 
 For an r-part relation of fixed positive density d with
