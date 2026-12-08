@@ -205,16 +205,18 @@ bool read_integer(std::string_view text, long long &value) {
 
 int main(int argc, char **argv) {
     long long r, target, bound;
-    if (argc != 4 || !read_integer(argv[1], r) || !read_integer(argv[2], target) ||
+    long long inner = -1;
+    if ((argc != 4 && argc != 5) || !read_integer(argv[1], r) || !read_integer(argv[2], target) ||
         !read_integer(argv[3], bound) || r < 3 || r > 1000 || bound < 1 ||
-        bound > 5000000 || target < -1000000 || target > 1000000) {
-        std::cerr << "Usage: search R TARGET HEIGHT (3 <= R <= 1000, "
-                  << "|TARGET| <= 1000000, 1 <= HEIGHT <= 5000000)\n";
+        bound > 20000000 || target < -1000000 || target > 1000000 ||
+        (argc == 5 && (!read_integer(argv[4], inner) || inner < 0 || inner >= bound))) {
+        std::cerr << "Usage: search R TARGET HEIGHT [INNER_HEIGHT] (3 <= R <= 1000, "
+                  << "|TARGET| <= 1000000, 1 <= HEIGHT <= 20000000, 0 <= INNER_HEIGHT < HEIGHT)\n";
         return 2;
     }
     const int order = static_cast<int>(r - 2);
-    const long long modulus_limit = 2 * bound * order + 2;
-    if (modulus_limit > 20000002) {
+    const long long modulus_limit = (2 * bound * order + 2) / (order % 2 == 0 ? 2 : 1);
+    if (modulus_limit > 40000002) {
         std::cerr << "The order and height exceed the supported modulus bound.\n";
         return 2;
     }
@@ -234,12 +236,19 @@ int main(int argc, char **argv) {
     long long rejected = 0;
     long long tested = 0;
     for (long long s = -2 * bound; s <= 2 * bound; ++s) {
+        // By permutation symmetry, use a largest pair sum in absolute value.
+        // Since 2a = (a+b) + (a+c) - (b+c), a witness outside the inner
+        // box must have at least one pair sum of size ceil(2(inner+1)/3).
+        if (3 * std::abs(s) < 2 * (inner + 1)) continue;
         const long long divisor = order * s + 2;
         if (divisor == 0) {
             for (long long c = -bound; c <= bound; ++c) {
                 if (polynomial_times_six(r, s) + terms[c + bound] == 6 * target) {
-                    const long long a = s / 2;
-                    std::cout << a << ' ' << s - a << ' ' << c << '\n';
+                    // Here the pair contribution is independent of the split.
+                    const long long a = std::min(bound, s + bound);
+                    const long long b = s - a;
+                    if (std::max({std::abs(a), std::abs(b), std::abs(c)}) <= inner) continue;
+                    std::cout << a << ' ' << b << ' ' << c << '\n';
                     return 0;
                 }
             }
@@ -269,6 +278,7 @@ int main(int argc, char **argv) {
                 const auto a = (s + root) / 2;
                 const auto b = s - a;
                 if (std::abs(a) > bound || std::abs(b) > bound) continue;
+                if (std::max({std::abs(a), std::abs(b), std::abs(c)}) <= inner) continue;
                 if (terms[a + bound] + terms[b + bound] + terms[c + bound] != 6 * target)
                     std::abort();
                 std::cout << a << ' ' << b << ' ' << c << '\n';
@@ -281,6 +291,7 @@ int main(int argc, char **argv) {
         for (int x : roots.at(mod))
             if (inspect(residue(1LL * (x - 1) * inverse, mod))) return 0;
     }
-    std::cout << "No representation in the box. Rejected pair sums: " << rejected
+    std::cout << (inner < 0 ? "No representation in the box." : "No representation in the shell.")
+              << " Rejected pair sums: " << rejected
               << "; tested (s,c) pairs: " << tested << '\n';
 }
