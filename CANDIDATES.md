@@ -485,6 +485,70 @@ cycle. It leaves open whether that
 balance occurs along the trajectory
 from (1,4).
 
+### Exceptional A069197 cycles require an interval with at least three threes
+
+Suppose every interval between divisor-one steps
+has at most two threes. The preceding classification
+leaves neutral blocks A=(1,2,3,3), B=(1,3,3),
+positive intervals with at most one 3 or the
+separated block S=(1,3,2,2,3), and potential losses
+from a neutral block with trailing twos.
+
+Block B is made of three odd divisions, including
+the divisor 1, so it returns the primitive pair to
+its initial parity. Its initial sum is odd, so it
+cannot be followed by a 2. Thus the loss intervals
+are A with at least one trailing 2. Each such
+interval ends with parity (odd,even): the last 2
+leaves an odd first entry, and the next step is 1.
+From this parity a neutral A cannot begin, since
+its first 1 leaves parity (even,odd), unsuitable
+for its next 2. Neutral B preserves that parity.
+Consequently between any two consecutive loss
+intervals in a cycle there is a positive interval.
+
+Pair each loss with the last positive interval
+before it since the preceding loss, and include
+any intervening neutrals. These segments are
+disjoint. Each paired segment has a strict net
+gain, as follows. In A the difference of the
+output entries is (3x+2y)/18. A subsequent
+nonempty run of twos therefore loses at most
+(3x+2y)/36 from V, by the convex-combination
+formula. Relative to V this is at most 1/24.
+An interval with at most one 3 gains at least
+a factor 5/4, which more than pays for this loss.
+
+For S the gain is x/6+y/12. At any cyclic
+position x/y≥1/4, since the ratio update is
+d/(1+x/y) and all preceding ratios are at most
+3. Hence the relative gain from S is at least
+1/28. If one or more neutrals intervene before
+the loss, write the loss input as
+(W+3u,W−2u). Positivity at each neutral input
+gives −1/3<u/W<1/2. Either neutral map from
+the two-block construction sends this range
+to u/W≤1/12. The relative loss is at most
+(1+u/W)/36≤13/432, so the resulting factor is
+at least (29/28)(419/432)>1.
+
+If the loss immediately follows S, the pair
+after S is X=x/2+3y/4 and Y=7x/18+19y/36.
+Subtracting the loss bound (3X+2Y)/36 from
+the gain of S leaves (134x−11y)/1296>0,
+again by x/y≥1/4. The three numerical
+inequalities were checked in exact arithmetic.
+
+Any cycle with a positive or loss interval
+would now gain V over one turn, which is
+impossible. Thus a cycle containing divisor 1
+and having at most two threes per interval
+belongs to the A/B family. Together with the
+no-1 case, this means every exceptional cycle
+contains an interval with at least three
+threes. It still leaves open whether the
+initial trajectory enters such a cycle.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
