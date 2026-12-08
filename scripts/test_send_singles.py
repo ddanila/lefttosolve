@@ -235,7 +235,7 @@ class Filing(unittest.TestCase):
                   patch.object(send_singles.time, 'sleep') as sleep):
                 number, problem = self.file()
             self.assertIsNone(number)
-            self.assertIn('PR creation needs reconciliation', problem)
+            self.assertIn('PR creation needs reconciliation for owner:oma/mo-1-single at head', problem)
             self.assertIn(detail, problem)
             self.assertEqual(api.call_count, len(responses))
             sleep.assert_not_called()

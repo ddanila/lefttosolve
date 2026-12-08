@@ -143,13 +143,14 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', timeout=30)
     if opened:
         return opened['number'], ''
+    pending = f'PR creation needs reconciliation for {handle}:{branch} at {head}'
     if cooldown := queue_cooldown(include_scan_failure=False):
-        return None, f'PR creation needs reconciliation ({problem}; {cooldown})'
+        return None, f'{pending} ({problem}; {cooldown})'
     found, lookup_problem = api(lookup, attempts=1, timeout=30)
     if isinstance(found, list) and found:
         return found[0]['number'], 'reconciled after an uncertain create'
     detail = lookup_problem or ('no matching PR yet' if isinstance(found, list) else 'unexpected response')
-    return None, f'PR creation needs reconciliation ({problem}; {detail})'
+    return None, f'{pending} ({problem}; {detail})'
 
 
 def selected_paths(plan_rows):
