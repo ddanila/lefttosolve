@@ -386,6 +386,32 @@ class Watcher:
         self.run(['git', 'checkout', '--detach', 'upstream/main'])
         for directory in ('tools', 'data'):
             shutil.copytree(self.platform/directory, dest/directory)
+        if (dest/'tools/proof_checkout.py').is_file() and (dest/'tools/oma_stage.lean').is_file():
+            # The stock checker can restore just the transitive imports from HEAD.
+            # Keep its writes isolated from the checkout used to file the PR.
+            objects = self.run(['git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects']).stdout.strip()
+            revision = self.run(['git', 'rev-parse', 'upstream/main']).stdout.strip()
+            self.run(['git', 'init', '-q'], cwd=dest)
+            (dest/'.git/objects/info/alternates').write_text(objects+'\n')
+            self.run(['git', 'update-ref', '--no-deref', 'HEAD', revision], cwd=dest)
+            self.run(['git', 'remote', 'add', 'upstream', f'https://github.com/{UPSTREAM}.git'], cwd=dest)
+            self.run(['git', 'config', 'remote.upstream.promisor', 'true'], cwd=dest)
+            self.run(['git', 'config', 'remote.upstream.partialclonefilter', 'blob:none'], cwd=dest)
+            paths = self.run([sys.executable, '-I', 'tools/proof_checkout.py',
+                              '--prerequisites', self.proof], cwd=dest).stdout.splitlines()
+            if paths:
+                present = self.run(['git', '--literal-pathspecs', 'ls-tree', '-z', '--name-only',
+                                    'HEAD', '--', *paths], cwd=dest).stdout.split('\0')[:-1]
+                if present:
+                    self.run(['git', '--literal-pathspecs', 'restore', '--source=HEAD',
+                              '--worktree', '--', *present], cwd=dest)
+            statement = dest/self.statement
+            if not statement.exists() and self.statement_src and self.file_now:
+                statement.parent.mkdir(exist_ok=True)
+                shutil.copyfile(self.statement_src, statement)
+            (dest/self.proof).parent.mkdir(exist_ok=True)
+            shutil.copyfile(self.proof_src, dest/self.proof)
+            return dest
         for path in (self.statement, self.reduction):
             data = self.git_show(path) if path else None
             if data is None and path == self.statement and self.statement_src and self.file_now:
@@ -429,7 +455,8 @@ class Watcher:
         report = self.state/'proof-check.json'
         report.unlink(missing_ok=True)  # never accept a stale verdict
         started = now()
-        result = self.run([str(ROOT/'scripts/capped.sh'), 'bash', 'tools/check.sh', self.proof, str(report)],
+        git_source = ['env', 'OMA_CHECK_GIT_SOURCE=1'] if (dest/'.git').is_dir() else []
+        result = self.run([str(ROOT/'scripts/capped.sh'), *git_source, 'bash', 'tools/check.sh', self.proof, str(report)],
                           cwd=dest, timeout=3900, required=False)
         (self.state/'proof-check.log').write_text(result.stdout+result.stderr)
         verdict = json.loads(report.read_text()) if report.exists() else {}
