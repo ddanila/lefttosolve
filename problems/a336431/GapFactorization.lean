@@ -47,4 +47,26 @@ theorem gap_iff_signed_divisor_pair (d : ℤ) :
     have h : 5 * s - 3 = b := by dsimp [s]; omega
     exact ⟨a, s, by omega, by rwa [h]⟩
 
+theorem no_gap_two_mul_five_pow (j : ℕ) :
+    ¬ ∃ k l : ℤ, offset k - offset l = 2 * 5 ^ j := by
+  rw [gap_iff_signed_divisor_pair]
+  rintro ⟨a, b, hProduct, hResidue, hParity⟩
+  have hb₅ : ¬ 5 ∣ b.natAbs := by
+    intro hd
+    have hz : (5 : ℤ) ∣ b := Int.natAbs_dvd_natAbs.mp hd
+    obtain ⟨u, hu⟩ := hz
+    omega
+  have hcop := ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 5)).mpr hb₅).symm
+  have hdiv : b.natAbs ∣ 4 * 5 ^ j := by
+    have hz : b ∣ (4 : ℤ) * 5 ^ j := ⟨a, by linarith⟩
+    simpa [Int.natAbs_mul] using Int.natAbs_dvd_natAbs.mpr hz
+  have hfour := (hcop.pow_right j).dvd_of_dvd_mul_right hdiv
+  have hn := Nat.le_of_dvd (by decide : 0 < 4) hfour
+  have hLower : -4 ≤ b := by omega
+  have hUpper : b ≤ 4 := by omega
+  obtain rfl | rfl : b = 2 ∨ b = -3 := by omega
+  · norm_num at hParity hProduct
+    omega
+  · norm_num at hfour
+
 end Heptagonal
