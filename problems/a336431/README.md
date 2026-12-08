@@ -32,3 +32,32 @@ makes $(n-h(k))/B\le \sigma(B)+1$.
 
 These intervals certify one witness and leave gaps between
 successive powers of five.
+
+## Two witnesses on most residues, for every binary exponent
+
+More generally take $B=2^aQ$ with $a\ge 2$ and let
+$C=B-Q/2$. The same distance argument gives at least one centered
+index of absolute value at most $C$ in every residue class of
+$h(k)$ modulo $B$. Each residue has exactly one centered index
+of each parity. Since $Q$ is odd, $C$ is a half-integer and
+the centered interval contains exactly $Q$ indices with absolute
+value greater than $C$. No two of those indices can give the same
+residue, because at least one index in each residue lies within
+the cutoff. Therefore exactly $B-Q$ residue classes have both
+indices within the cutoff.
+
+For every integer $n$ in
+\[
+\frac{5C^2+3C}{2}<n\le B(\sigma(B)+1),
+\]
+both centered indices in those $B-Q$ classes give positive
+practical differences. Thus every complete block of $B$ consecutive
+integers in the interval has at least $B-Q$ integers with two
+witnesses. The other $Q$ classes still have at least one witness.
+
+For each fixed $a\ge 2$ these intervals are nonempty for sufficiently
+large $b$. With $\eta=2^{-a}$, the upper endpoint divided by $B^2$
+tends to $(5/2)(1-\eta/2)$ and the lower endpoint divided by $B^2$
+tends to $(5/2)(1-\eta/2)^2$. Their difference is positive. Taking
+larger fixed $a$ increases the guaranteed fraction $1-\eta$ inside
+each interval, while narrowing the interval as a fraction of $B^2$.
