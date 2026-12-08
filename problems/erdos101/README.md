@@ -375,3 +375,35 @@ most $2u-2m+O(R)$ coordinates, where $u$ is the original sample
 size and $m$ the number of selected connectors. The resulting
 bound still leaves a positive number of free coordinates in
 the available sample size range.
+
+### Recovering a shared sample label
+
+Disjoint supports are unnecessary if two reconstruction
+equations use the same moving label in different witness
+secants and all other labels in those equations are known.
+Let $A$ be the moving sampled point. For equation $i$, a
+remote point $P_i$ is reconstructed as $AB_i\cap S_i$,
+where $B_i$ is a fixed core partner and $S_i$ is its fixed
+other witness secant. Its reconstruction line joins $P_i$
+to a fixed remote point $C_i$. A fixed-ratio equation requires
+that line to contain the known point $W_i$, computed from
+the two outer points, the chart and the ratio.
+
+Assume $C_i\ne W_i$ and $S_i\ne C_iW_i$. Then $P_i$ must be
+the known intersection $S_i\cap C_iW_i$. Provided $B_i\ne P_i$,
+the equation thus places $A$ on the known line
+$B_i(S_i\cap C_iW_i)$. If the two resulting lines are distinct,
+their intersection determines $A$ rationally. In particular,
+if $B_1,B_2$ are distinct and $A,B_1,B_2$ are noncollinear,
+the two witness secants through $A$ give independent scalar
+constraints on its coordinates.
+
+This also gives an ordered reconstruction rule. Begin with
+some sampled labels fixed. Recover an unknown label when
+two equations satisfy the conditions above using only fixed
+or already recovered labels besides that label. Known labels
+may occur in arbitrarily many equations. Each successful
+step eliminates both coordinates of one additional sample
+label. A dimension bound from this rule needs an incidence
+argument forcing many successful steps from a small initial
+set.
