@@ -1310,6 +1310,59 @@ previous need to track possible overlap of the
 indices across these bases. The argument
 still requires the eligible primes to exist.
 
+### Combining eligible primes gives polynomially many representations
+
+Fix a positive integer j. Shrink the constant in
+the explicit prime range in terms of j and let r
+eligible primes in this range have nonzero square
+discriminant residues. For each j-element subset
+of the primes choose a modulus
+
+    B = 2^a ∏_(p in the subset) p^(2e_p),
+
+where a is odd and all odd powers are at least
+n^(1/(2j+1)). First choose their exponents by
+rounding upward to that lower bound. Now vary
+the exponent of one prime using its translated
+cyclic mesh. The sum of the odd logarithmic
+sizes before the mesh is
+(j/(2j+1)) log₂ n+O_j(log log n).
+Since j/(2j+1)<1/2, reducing the prime-range
+constant keeps this sum plus the mesh allowance
+below (1/2−ε_j)log₂ n for a fixed ε_j>0.
+Thus an odd a can hit the coarse band while
+2^a still grows as a positive power of n.
+
+The odd part of B is a nonzero square modulo
+five, so B has the improved reflection band.
+It is practical because the binary factor
+admits all the selected primes. The Chinese
+remainder theorem gives 2^j roots modulo
+the odd part, and hence 2^(j+1) classes modulo
+2B. The reflection pairs them and supplies
+one valid representation in each pair.
+Thus each subset gives at least 2^j distinct
+representations. Exact checks at bases with
+two and three eligible primes verified this
+root and witness count on 64 residue classes.
+
+A given practical summand can serve subsets
+whose union contains at most 2j primes.
+Otherwise the product of their prime powers
+is at least n and the summand is also even.
+It can therefore be counted for at most
+binom(2j,j) subsets. Overall there are at
+least
+
+    2^j binom(r,j) / binom(2j,j)
+
+distinct representations, and a single
+subset also gives the lower bound 2^j.
+For fixed j this gives a degree-j lower
+bound in the number of eligible primes.
+It leaves the absence of eligible primes
+as a separate pointwise problem.
+
 ### A069197 connectivity for every modulus
 
 The directed graph of possible transitions between primitive residue pairs is strongly connected for every modulus. Here each edge is realizable by a positive coprime lift. Different edges along a graph path may require different lifts, so connectivity rules out closed single-modulus residue sets as a way to separate the initial pair from a known primitive cycle.
