@@ -3061,6 +3061,20 @@ The first transformation acts by $(U,V)\mapsto(\iota U,-\iota V)$ and the second
 
 Equivalently, on removing a factor $UV$ when $d/2$ is odd, the remaining polynomial is symmetric or antisymmetric in $U^2,V^2$. For the split primes below 84 the computed sign was $\tau=(-1)^{d/2}$. The sign pattern is numerical evidence only. The coefficient pairing itself holds for all $p\ge7$, including nonsplit primes over a splitting field. Relating this normal form to the moment with inverse-square weights remains open.
 
+The sign in that normal form can be evaluated at the singular specialization. In fact $\tau=(-1/5)^{(p-1)/2}$ in $\mathbb F_p$, including when the two roots do not lie in $\mathbb F_p$. Put $m=(p-1)/2$. The constant-term formula and $\binom{p-1}{k}\equiv(-1)^k$ give
+$$
+F_p(z)=[x^{p-1}y^{p-1}]\big(xy-z(1+x)(1+y)(1+x+y)\big)^{p-1}.
+$$
+If the polynomial inside the power is $ay^2+by+c$, its coefficient of $y^{p-1}$ after raising to $p-1$ is $(b^2-4ac)^m$ modulo $p$. Expand both sides and use $\binom{p-1}{2j}=1$ and $\binom{m}{j}(-4)^j=\binom{2j}{j}$ in $\mathbb F_p$.
+
+At $z=\alpha$, take $r=(\alpha+8)/5$, so $r^2=r+1$. The discriminant is
+$$
+\big(x-\alpha(1+x)(x+2)\big)^2-4\alpha^2(1+x)^3
+  =(x-r)^2Q(x),
+\qquad Q(x)=(89-55r)x^2+(84-52r)x.
+$$
+This follows by expansion using $r^2=r+1$, and $Q(r)=11r-18=-(\alpha^2+1)/5$. Since $Q^m$ has degree at most $p-1$, multiplying by $(x-r)^{p-1}=\sum_{i=0}^{p-1}x^i r^{p-1-i}$ and taking the central coefficient gives $F_p(\alpha)=Q(r)^m$. Apply the same evaluation at $\beta=-1/\alpha$. It gives $\lambda=(-\alpha)^{p-1}F_p(\beta)=[-(\alpha^2+1)/5]^m$. Dividing by $\delta^{p-1}=(\alpha^2+1)^m$ proves the sign. Exact evaluation at both roots checked the singular formula at every split prime below 150. The weighted convolution still needs a cancellation argument.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
