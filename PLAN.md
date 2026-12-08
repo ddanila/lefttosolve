@@ -146,6 +146,9 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+
+- **Wiki competition screen at 21:49 UTC.** Exact site reads found pending receipts #66768 for A262976 H1, #43122 for A164735 H2, #65908 for A308394 H2, and #68576–#68577 for the two number-field weak BSD leaves. A300013 H1 has no pending site receipt but open PR #228365 adds the exact proof path. A329478 H1 and arXiv 2608.04760 R2.H1 have open exact-title PRs #228877 and #198691. The exact upstream proof paths are absent for those candidates. Leave the existing filings in place.
+
 - **Erdős 1052 wiki screen at 20:51 UTC.** Six leaves had landed prerequisites on the pinned tree. Item 852581 has earlier site receipt #53063. The other five adaptations returned HTTP 503. For item 852157 the live exact proof and next reduction were absent, and the prerequisite matched blob `a02dc2c004`. The hash-verified cited proof eliminates the congruence class `a mod 848 = 424`, while the target H2 assumes `a mod 848 ≠ 424` and asks for a bound in the remaining branch. A direct adaptation cannot discharge this target.
 
 - **Additional wiki screen at 20:47 UTC.** Green14 item 954056, Total Coloring item 975370 and rational weak BSD item 978818 have open title matches #200833, #218334 and #226048. A357377 item 1038998 has a pending exact receipt #30710. The four adaptation downloads returned HTTP 503. Leave the existing filings in place.
