@@ -3011,6 +3011,15 @@ $$
 $$
 Both the reflection and this cancellation were verified for every prime from 7 through 293. A rational telescoper search of quadratic forms in $(A_s,A_{s-1})$, with coefficients that are Laurent polynomials in $s$ of degrees from $-5$ to $7$, found no telescoper for this combination. Cancellation for arbitrary primes still needs a different argument.
 
+A second reduction works directly with the binomial summands. In $\mathbb F_p[x]$, put
+$$
+P_k(x)=\binom{x-1}{k}\binom{x}{k}\binom{x+k}{k},
+\qquad R_p(x)=\sum_{k+l\le p-2}P_k(x)P_l(-x).
+$$
+For $1\le s<p$, terms with $k\ge s$ or $l\ge p-s$ vanish at $x=s$, so $R_p(s)=C_sC_{p-s}$. The H2 sum is $\sum_{s\ne0}s^{p-3}R_p(s)$. Its degree is at most $4p-9$, so the finite-field power sums make it the negative of the sum of coefficients of $R_p$ in degrees $2,p+1,2p$.
+
+The degree-two coefficient vanishes identically in this construction. For $k\ge1$, the product formula gives $[x]P_k=-1/k$ and $[x^2]P_k=H_{k-1}/k$, where $H_j=\sum_{i=1}^j 1/i$. The latter follows because the logarithmic derivative of $P_k/x$ at zero is $-H_{k-1}$. The two terms where one index is zero give $2\sum_{k=1}^{p-2}H_{k-1}/k$. The terms where both indices are positive give its negative, by $\sum_{k+l=t}1/(kl)=2H_{t-1}/t$. This leaves just the coefficients in degrees $p+1$ and $2p$. Exact polynomial multiplication found each individually zero for all primes from 7 to 43. The argument for those two coefficients remains open.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
