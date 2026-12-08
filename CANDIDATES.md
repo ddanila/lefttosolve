@@ -258,6 +258,47 @@ upper density of zeros is at most
 1−4/π². Parity does not distinguish an
 actual zero among the even values.
 
+### MO 336569 a uniform semiprime bound from the Mertens function
+
+For distinct primes p<q, let M(x)=Σ_(r≤x)μ(r)
+and M_p(x)=Σ_(r≤x, p∤r)μ(r). The strict
+endpoint formula gives
+
+    S(pq)=M(pq−1)−(p−1)M_p(q−1)−(q−1)M(p−1).
+
+The q term has no further coprimality
+restriction because its index is strictly
+below p. Splitting M(x) by divisibility
+by p gives M_p(x)=M(x)+M_p(floor(x/p)).
+Thus M_p(q−1) is the sum of
+M(floor((q−1)/p^j)) over j≥0.
+Direct summation checked the formula
+on 190 pairs of primes.
+
+Let R(Y)=sup_(x≥Y) |M(x)|/x over
+integer arguments. For terms with
+floor((q−1)/p^j)≥√q, the sum of
+their arguments is at most 2q, so
+their absolute contribution is at
+most 2q R(√q). The remaining arguments
+sum to at most 2√q by geometric decay,
+and |M(x)|≤x there. Using
+|M(pq−1)|≤pq R(√q) yields
+
+    |S(pq)+(q−1)M(p−1)| / q
+        ≤ 3p R(√q)+2p/√q.
+
+In particular, when the right-hand
+side is less than 1−1/q, the integrality
+of M(p−1) shows that S(pq)=0 requires
+M(p−1)=0. This applies uniformly even
+when p grows, provided
+p R(√q)+p/√q→0. It isolates the
+obstruction for semiprimes with very
+unequal factors, leaving zeros with
+M(p−1)=0 and semiprimes outside that
+range open.
+
 ### A069197 cycle characterization at 17:42 UTC
 
 Along the trajectory from (1, 4), consecutive terms stay coprime. A common divisor of y and (x+y)/d divides x+y and y, hence x. For a hypothetical period of length t, let d_i be the chosen divisor in {1, 2, 3} at each step. The integer numerator matrix for step i is the matrix with rows (0, d_i) and (1, 1). Let M be their ordered product and D the product of the divisors. A positive periodic pair gives M an eigenvalue D. Since det M = (−1)^t D, the second eigenvalue is (−1)^t and the trace must be D + (−1)^t. For positive pairs the eigenspace is one-dimensional, so a word passing the trace test gives at most one coprime starting pair. It is the positive pair proportional to (M₁₂, D−M₁₁). The candidate still has to satisfy the original priority rule for divisions by three and two at every step.
