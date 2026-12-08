@@ -44,4 +44,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean` #227040, 2026-12-08 10:40 UTC, receipt 64515 (refreshed once at 11:30 UTC)
 - `reductions/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean` #227087, 2026-12-08 10:45 UTC, receipt 64516
 - `proofs/oeis-a381616.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean` #228911, 2026-12-08 19:17 UTC, receipt 67671 (refreshed at 19:32 and 20:33 UTC)
-- `proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H2.R1.H1.lean` #229267, 2026-12-08 20:41 UTC, receipt 68508
+- `proofs/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H2.R1.H1.lean` #229267, 2026-12-08 20:41 UTC, receipt 68508 (refreshed once at 20:56 UTC)
