@@ -46,7 +46,7 @@ At 18:35 UTC the first exact-head GraphQL read for #222575, #222579 and #222581 
 
 At 21:54 UTC the exact MO 191889 R3 and R4 reads succeeded after the shared cooldown. PR #220152 covers the fixed cofactor within its filed H1 range. PR #220749 supplies a divisibility exclusion for certain products of three admissible primes. The local Gaussian residue sieve adds a linear test of the separate R5 condition.
 
-The 04:55 UTC upstream audit matched four additional exact proof files. MO 210266 still has an open, checked replacement against the longer main proof. Five other shorter replacements remain in the site queue, and MO 334241 still has an earlier rival receipt. Next combined audit at 07:55 UTC.
+The upstream snapshot `a78f7169dc` contains the checked MO 210266 replacement, Weak BSD proof, and Erdős 101 R3 proof. It also contains different proofs for MO 38424 (`f0b2128783`), MO 302735 (`976965cef0`), MO 359178 (`fff4d80ee7`), and MO 334241 (`82e2ef0a75`). Compare proof lengths before considering replacement filings. The MO 334241 site still reports receipts #28960 and #29097 as queued.
 
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
