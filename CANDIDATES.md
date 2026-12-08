@@ -549,6 +549,54 @@ contains an interval with at least three
 threes. It still leaves open whether the
 initial trajectory enters such a cycle.
 
+### A069197 divisor counts certify a lower bound on weight growth
+
+For pairs with x/y in [1/4,3], put H=x+2y
+and keep V=2x+3y. The ratio update preserves
+this range, which contains (1,4). Over
+the range, V/H lies in [14/9,9/5].
+The divisor-1 step multiplies H by V/H.
+Divisor 2 preserves H, and divisor 3
+multiplies H by (2x+5y)/(3x+6y)≥11/15.
+Therefore an interval that starts with 1
+and contains t threes multiplies V by
+at least (980/729)(11/15)^t, by using
+the lower V/H at the end and upper V/H
+at the start.
+
+For a sequence of complete intervals,
+let n₀ and n₁ count intervals with zero
+and one 3, n_S count separated pairs
+of threes, and n_A count A with trailing
+twos. Let n_H count intervals with at
+least three threes and T_H count their
+threes with multiplicity. Applying the
+earlier sharper estimates outside the
+high intervals gives the multiplicative
+lower bound
+
+    V_end / V_start ≥
+      (3/2)^n₀ (5/4)^n₁ (29/28)^n_S (23/24)^n_A
+      (980/729)^n_H (11/15)^T_H.
+
+Neutral intervals contribute exactly one.
+In a cycle the product on the right
+must be at most one. For a forward
+trajectory, an unbounded product along
+prefixes would certify unbounded weight.
+
+Exact iteration through 100,000 steps
+from (1,4) gives the complete-interval
+counts (11352,12054,1537,194,3369,12242)
+in the listed order. Comparing the
+rational lower bound by integer powers
+gives V_end/V_start>2^6500. This is a
+finite certificate from the branch
+counts, with no cycle-period restriction
+on how the inequality can be used.
+The branch counts are not yet controlled
+at arbitrary times.
+
 ### A069197 residue-invariant obstruction at 17:43 UTC
 
 The exact recurrence preserves coprimality from (1, 4), but a single modulus coprime to six cannot separate it from the known primitive cycles by an invariant that is closed under the recurrence on all positive coprime pairs. This also covers any finite collection of such moduli by taking their least common multiple.
