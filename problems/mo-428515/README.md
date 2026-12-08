@@ -26577,3 +26577,15 @@ commutator-displacement ideal.
 c++ -O3 -march=native -std=c++20 problems/mo-428515/check_five_commutator_product.cpp -o /tmp/check-five-commutator-product
 scripts/capped.sh /tmp/check-five-commutator-product
 ```
+
+For higher arities, the checker generates the
+permutation coefficients directly by assigning each
+of the \(k\) labels to one of three ordered
+subsequences. It discards empty subsequences and
+concatenates each remaining assignment in the
+original order within each subsequence. An
+assignment is precisely a cut of the resulting
+permutation into three increasing blocks, so keeping
+orders with odd multiplicity gives the same rows
+as the descent formula. This uses \(3^k\) assignments
+in place of scanning \(k!\) permutations.

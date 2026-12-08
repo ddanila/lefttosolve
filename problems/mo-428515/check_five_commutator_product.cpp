@@ -4,7 +4,6 @@
 #include <bit>
 #include <cstdint>
 #include <iostream>
-#include <numeric>
 #include <vector>
 
 namespace {
@@ -40,20 +39,45 @@ bool is_dihedral_representative(const Word& labels, int start, int width) {
 }
 
 std::vector<Word> polarization_orders(int width) {
-    std::vector<Word> orders;
-    Word order;
-    std::iota(order.begin(), order.end(), 0);
-    do {
-        int descents = 0;
-        for (int i = 1; i < width; ++i) {
-            descents += order[i - 1] > order[i];
+    // Encode the concatenated increasing subsequences in four bits per index.
+    constexpr int index_bits = 4;
+    static_assert(degree * index_bits <= 64);
+    std::vector<std::uint64_t> assignments;
+    int assignment_count = 1;
+    for (int i = 0; i < width; ++i) {
+        assignment_count *= 3;
+    }
+    for (int code = 0; code < assignment_count; ++code) {
+        std::array<std::uint64_t, 3> subsequences{};
+        std::array<int, 3> sizes{};
+        int remaining = code;
+        for (int i = 0; i < width; ++i) {
+            int group = remaining % 3;
+            remaining /= 3;
+            subsequences[group] = (subsequences[group] << index_bits) | i;
+            ++sizes[group];
         }
-        // Parity of the number of cuts into three increasing subsequences.
-        if (descents == 2 || (descents == 1 && (width - 2) % 2) ||
-            (descents == 0 && ((width - 1) * (width - 2) / 2) % 2)) {
+        if (*std::min_element(sizes.begin(), sizes.end()) != 0) {
+            std::uint64_t order = (subsequences[0] << (index_bits * sizes[1])) | subsequences[1];
+            assignments.push_back((order << (index_bits * sizes[2])) | subsequences[2]);
+        }
+    }
+
+    std::sort(assignments.begin(), assignments.end());
+    std::vector<Word> orders;
+    for (auto first = assignments.begin(); first != assignments.end();) {
+        auto after = std::upper_bound(first, assignments.end(), *first);
+        if ((after - first) % 2 != 0) {
+            Word order{};
+            auto packed = *first;
+            for (int i = width - 1; i >= 0; --i) {
+                order[i] = packed & ((1u << index_bits) - 1);
+                packed >>= index_bits;
+            }
             orders.push_back(order);
         }
-    } while (std::next_permutation(order.begin(), order.begin() + width));
+        first = after;
+    }
     return orders;
 }
 }  // namespace
