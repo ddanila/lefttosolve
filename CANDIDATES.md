@@ -240,6 +240,40 @@ still does not guarantee eventual
 selection of each fixed missing
 positive integer.
 
+### A357377 shorter waiting bound for decimal words
+
+The prefix contains every word of length
+`floor(log₁₀(c log n / log log n))` for a sufficiently
+small absolute constant `c > 0` and all sufficiently large `n`.
+Consequently the next adjacent difference is
+`Ω(log n / log log n)`.
+
+For a fixed word of length `k`, split a uniform digit string
+into blocks of length `10^k + k - 1`. Within one block let
+`X` count occurrences at its first `10^k` positions.
+Then `E X = 1`. For two starts at distance `s < k`,
+the joint probability is zero for inconsistent overlaps and
+`10^{-(k+s)}` otherwise. There are at most `10^k` pairs
+at each distance, so the overlapping pairs add at most
+`2 Σ_{s≥1} 10^{-s} = 2/9` to `E X²`.
+The nonoverlapping pairs add at most 1 by independence.
+Thus `E X² ≤ 20/9`, and Cauchy–Schwarz gives
+`P(X > 0) ≥ 9/20`, uniformly in the word.
+
+By independence across blocks the fraction of length-`d`
+strings avoiding the word is at most
+`(11/20)^floor(d/(10^k+k-1))`. For integers with at
+least half `log₁₀ M_n` digits, the choice of `k` above
+makes this fraction `O((log n)^{-3})` for small enough
+`c`, uniformly in the word. Summing over lengths gives
+`O(M_n/(log n)^3)` such integers up to the running
+maximum. Including the `O(√M_n)` shorter terms still
+gives `o(n)` because `M_n = O(n log n)`. If any word
+were absent, all `n` distinct positive terms would
+avoid it individually. This contradicts the count.
+Padding a shorter word to length `k` shows it also
+occurs, ruling out all positive differences below `10^k`.
+
 ### The A357377 digit concatenation is normal in base ten
 
 The bound M_n=O(n log n) also controls
