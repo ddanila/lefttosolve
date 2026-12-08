@@ -893,3 +893,36 @@ in the determining sample and one scalar, with the chart
 already removed. The simple-root condition only eliminates
 that scalar. Independence of the remaining equations on the
 incidence component still needs to be established.
+
+### A large ratio group determines its admissible chart
+
+Suppose the same ordered connectors have a common ratio $s_1$
+in a chart $h_1$ and a common ratio $s_2$ in a distinct chart
+$h_2$. The two chart forms are linearly independent. Fix one of
+the eligible middle labels $W$ and choose a homogeneous lift for
+it. For any connector with that middle label, use the lift $V$
+of its second outer point scaled by $W=U+V$ as above. Then
+$$
+h_1(V)=s_1h_1(W),\qquad h_2(V)=s_2h_2(W).
+$$
+The solutions for $V$ lie on an affine line in the space of
+homogeneous lifts. Its projectivization lies on one projective
+line: the line spanned by one solution and the common kernel
+of $h_1,h_2$. Admissibility and distinct roles give
+$s_1\ne0$ and $h_1(W)\ne0$, so the affine line avoids zero and
+no two solutions are proportional. Each eligible label on its
+projectivization therefore determines at most one lift $V$ and
+one other outer point $[W-V]$. The no-five hypothesis gives
+at most four connectors for each $W$. Thus a group of more
+than $4N$ ordered connectors on $N$ eligible points has a
+unique admissible chart in which its ratios agree.
+
+This argument also gives a bound of $N$ connectors if there
+are three such charts whose forms are linearly independent.
+The three equations for $V$ then determine a single lift for
+each $W$. Neither count needs a regularity hypothesis on the
+incidence equations. For a group of size more than $4N$, the
+unique chart also has a rank-two chart block by the velocity
+count, so there is a simple determinant root on a rank-two
+patch. This removes ambiguity about the admissible branch
+for a large group at a fixed realization.
