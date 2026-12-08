@@ -113,7 +113,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A252668 range 2 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H2.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
 | A252668 range 3 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H3.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
 | A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
-| A381616 final range | [Checked archive](problems/a381616/submission/sha256.txt) | The seventh split merged in [#227087](https://github.com/lefttosolve2/open-math-agents/pull/227087). Competitor [#227644](https://github.com/lefttosolve2/open-math-agents/pull/227644) is open for the final H2 path. Check upstream and competition for H1 before filing. |
+| A381616 final range | [Checked archive](problems/a381616/submission/sha256.txt) | The seventh split merged in [#227087](https://github.com/lefttosolve2/open-math-agents/pull/227087). Competitor [#227644](https://github.com/lefttosolve2/open-math-agents/pull/227644) is open with the exact final H2 path at blob `b53df51419`. The hash-verified competing proof counts 442,449 characters and our archived blob `380c61a226` counts 318,834. Recheck length and the official checker against the landed proof before considering a replacement. The final H1 watcher is running the official checker. |
 
 ## Checked, not filed
 
