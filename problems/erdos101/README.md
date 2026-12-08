@@ -255,3 +255,40 @@ equalities are independent even along motions preserving each
 selected connector's internal witnessed incidences. The motions
 can change incidences involving other connectors. Independence
 on the full saturated-core incidence locus remains open.
+
+### Ratio constraints in the determining sample
+
+Use the [two-line reconstruction](../../CANDIDATES.md#the-determining-coordinates-have-bounded-degree-formulas)
+for an outside point $Z$. Suppose its two reconstruction lines
+are distinct, and the sampled supports of their defining remote
+points are disjoint from one another and from the supports of
+the two other labeled points $X,Y$ on a selected connector.
+Use the [clean-certificate conditions](../../CANDIDATES.md#a-robust-determining-sample-must-satisfy-local-algebraic-relations)
+so that moving a sampled endpoint for a remote point makes
+that point move along its other witness secant, which differs
+from its reconstruction line.
+
+Vary one such endpoint for the first reconstruction line. This
+pivots the line around its other remote point, giving a
+nonzero velocity for $Z$ along the second, fixed line.
+Varying an endpoint for the second reconstruction line gives
+a velocity along the first. The two velocities span the
+affine plane at $Z$. Neither variation moves $X$ or $Y$.
+In particular, at a fixed chart and coefficient $r$, the
+two scalar equations
+\[
+Z-(1-r)X-rY=0
+\]
+have rank two in a pair of sample coordinates. One equation
+can be taken normal to the connector, enforcing collinearity,
+and the other along the connector, enforcing the ratio.
+Thus the ratio supplies a second independent row in addition
+to the collinearity row on these clean reconstruction supports.
+
+With a fixed chart certificate and disjoint supports across
+the selected connectors, the corresponding square Jacobian
+has invertible two-by-two diagonal blocks. This transfers the
+independence claim to the determining coordinates. These
+motions preserve the other selected equations to first order
+when their supports are disjoint. They may change other
+incidences in the full configuration.

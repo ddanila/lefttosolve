@@ -129,7 +129,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
-- Offline action: For Erdős 101, check which of the independent projective motions for disjoint ratio constraints extend to the full saturated-core incidence locus. They preserve the selected connectors internally, with the chart held fixed.
+- Offline action: For Erdős 101, use the two independent sample-coordinate rows for clean fixed-ratio connectors to measure how many such rows can be packed in a common determining sample. Independence has been proved for selected disjoint supports, while the full incidence locus may impose further constraints.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
