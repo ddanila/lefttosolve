@@ -26513,7 +26513,9 @@ has dimension 492. After arities three through eight
 the successive dimensions are
 \(13358,1689,514,514,513,492\). In particular all
 arity-six relations with contexts in this component
-already follow from the smaller arities.
+already follow from the smaller arities. A separate run
+without rotation or reversal reduction reproduced all
+six dimensions and the nonzero product.
 
 In the resulting quotient the product
 \[
