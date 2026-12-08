@@ -225,4 +225,74 @@ instance : inclusion.EssSurj where
   mem_essImage Y :=
     ⟨projectedSpaces Y.as, ⟨(HomotopyCategory.isoOfHomotopyEquiv (splitting Y.as)).symm⟩⟩
 
+instance : Limits.HasFiniteProducts GradedSpaces :=
+  ⟨fun _ => Adjunction.hasLimitsOfShape_of_equivalence
+    (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor⟩
+
+noncomputable instance : Abelian GradedSpaces :=
+  abelianOfEquivalence (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor
+
+instance : inclusion.Additive := inferInstanceAs (zeroDifferential ⋙
+  HomotopyCategory.quotient (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)).Additive
+
+private theorem component_epi {V W : GradedSpaces} (f : V ⟶ W) [Epi f] (j : ℤ) :
+    Epi (f j) := by
+  let F := (piEquivalenceFunctorDiscrete ℤ (ModuleCat.{0} ℚ)).functor ⋙
+    (evaluation (Discrete ℤ) (ModuleCat.{0} ℚ)).obj ⟨j⟩
+  change Epi (F.map f)
+  infer_instance
+
+private theorem vector_section {V W : ModuleCat.{0} ℚ} (f : V ⟶ W) [Epi f] :
+    ∃ s : W ⟶ V, s ≫ f = 𝟙 W := by
+  have hf : Function.Surjective f.hom := (ModuleCat.epi_iff_surjective f).mp inferInstance
+  let : Module.Free ℚ W := Module.Free.of_divisionRing ℚ W
+  let : Module.Projective ℚ W := Module.Projective.of_free
+  obtain ⟨s, hs⟩ := f.hom.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
+  exact ⟨ModuleCat.ofHom s, ModuleCat.hom_ext hs⟩
+
+private noncomputable def gradedSection {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
+    W ⟶ V := fun j =>
+  letI := component_epi f j
+  (vector_section (f j)).choose
+
+private theorem gradedSection_comp {V W : GradedSpaces} (f : V ⟶ W) [Epi f] :
+    gradedSection f ≫ f = 𝟙 W := by
+  funext j
+  let := component_epi f j
+  exact (vector_section (f j)).choose_spec
+
+noncomputable def splitExact {S : ShortComplex GradedSpaces} (h : S.ShortExact) :
+    S.Splitting :=
+  letI := h.epi_g
+  ShortComplex.Splitting.ofExactOfSection S h.exact (gradedSection S.g)
+    (gradedSection_comp S.g) h.mono_f
+
+open Limits Pretriangulated in
+private theorem splitting_distinguished {S : ShortComplex HomotopySpaces} (s : S.Splitting) :
+    Triangle.mk S.f S.g 0 ∈ distinguishedTriangles (C := HomotopySpaces) := by
+  let T := binaryBiproductTriangle S.X₁ S.X₃
+  have e : Triangle.mk S.f S.g 0 ≅ T :=
+    Triangle.isoMk _ _ (Iso.refl _) s.isoBinaryBiproduct (Iso.refl _)
+      (by
+        change S.f ≫ biprod.lift s.r S.g = 𝟙 S.X₁ ≫ biprod.inl
+        rw [Category.id_comp]
+        apply biprod.hom_ext
+        · rw [Category.assoc, biprod.lift_fst, biprod.inl_fst]
+          exact s.f_r
+        · rw [Category.assoc, biprod.lift_snd, biprod.inl_snd]
+          exact S.zero)
+      (by
+        change S.g ≫ 𝟙 S.X₃ = biprod.lift s.r S.g ≫ biprod.snd
+        rw [Category.comp_id, biprod.lift_snd])
+      (by
+        dsimp [T, binaryBiproductTriangle, Triangle.mk]
+        simp)
+  exact isomorphic_distinguished _ (binaryBiproductTriangle_distinguished _ _) _ e
+
+open Pretriangulated in
+theorem splitExact_distinguished (S : ShortComplex GradedSpaces) (h : S.ShortExact) :
+    Triangle.mk (inclusion.map S.f) (inclusion.map S.g) 0 ∈
+      distinguishedTriangles (C := HomotopySpaces) :=
+  splitting_distinguished ((splitExact h).map inclusion)
+
 end MO260700
