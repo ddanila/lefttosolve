@@ -2983,6 +2983,21 @@ Upstream `a36ecf54d7` has the exact reduction at blob `c3414838a59c` and no proo
 
 The fresh ready leaf R1.H3.R1.H2 restates the exact same H2 proposition byte for byte in parent blob `6eb73c541b` at `d5770c096c`. With `c = A208675`, for `1 ≤ s < p` and odd prime `p`, reflecting the three binomials gives `c(p−s) ≡ ∑_{j=0}^s (−1)^j C(s+j−1,j) C(s+j,j) C(s,j) mod p`. Terms beyond `s` vanish because the reflected third factor is `C(s,j)`. This removes the variable upper limit `p−s` before expanding the product, while the all-prime weighted cancellation remains open. The exact H2 desk has an existing worker pursuing the finite-field and hypergeometric approach. [Desk](https://lefttosolve.com/api/desk/board?problem=oeis-a362726.R1.H3.R1.H2)
 
+### A362729 reduces to three standard Apéry moments
+
+At upstream 02106318b0 the A362729 H2 prerequisite is blob 65081ee937. The exact site and open PR searches found no filing. Let $A_s=\sum_k\binom{s}{k}^2\binom{s+k}{k}$ be the Apéry numbers for $\zeta(2)$ and let $C_s=c(s-1)$ for the sequence in the statement. There is an exact identity
+$$
+5C_s=2A_s-A_{s-1}\qquad(s\ge1).
+$$
+For $T_k=\binom{s}{k}^2\binom{s+k}{k}$, the summands of $C_s$ and $A_{s-1}$ are $T_k(s-k)/s$ and $T_k(s-k)^2/(s(s+k))$, respectively. Their linear combination in $2A_s-A_{s-1}-5C_s$ is
+$$
+T_k\,\frac{4(k^2+sk-s^2)}{s(s+k)}=G_{k+1}-G_k,
+\qquad G_k=-\frac{4k^3 T_k}{s^2(s+k)}.
+$$
+This follows by substituting $T_{k+1}/T_k=(s-k)^2(s+k+1)/(k+1)^3$ for $0\le k\le s$. The endpoint terms vanish at $k=0$ and $k=s+1$.
+
+For $p\ge7$, set $Q=\sum_{s=1}^{p-1} A_s A_{p-s}/s^2$, $R=\sum_{s=1}^{p-1} A_s A_{p-s-1}/s^2$, and $T=\sum_{s=1}^{p-1} A_{s-1}A_{p-s-1}/s^2$ in $\mathbb F_p$. By reflection $s\mapsto p-s$, the two mixed moments coincide, and the H2 sum is $(4Q-4R+T)/25$. Direct integer evaluation verified the contiguous identity through $s=69$, and exact reduction confirmed $4Q-4R+T=0$ for primes 7 through 31. Proving cancellation for all primes remains open.
+
 ### A256224 values supported on one or two primes
 
 At 01:58 UTC upstream had statement blob `3fe3272aacd365b69bade3d72be2869f928db713` and reduction blob `6f00680bd8eefa0b85196ebe5e317cbaeeec3301`, with no proof or pending exact-path receipt for H2. The [Lean audit](problems/a256224/PrimeSupport.lean) checks the exact recurrence, including the correspondence between its reversed list and the official sequence.
