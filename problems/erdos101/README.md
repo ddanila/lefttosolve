@@ -1263,3 +1263,37 @@ forest minors that does not require connected role-pair
 graphs. It is most useful when comparatively few labels
 never occur as a middle point. Density alone has not yet
 given a bound on the size of that boundary.
+
+### The dimension bound applies to multiple ratios in one chart
+
+The [additive-combinatorial bound for a single ratio](../../CANDIDATES.md#no-five-sets-have-few-triples-at-any-one-affine-ratio)
+rules out a fixed positive density of connectors at one ratio.
+The reconstruction bound can instead use all retained triples
+in one chart, grouped into $R$ ratio classes. Fix both the
+incidence pattern and the partition into ratio classes. The
+joint pruning proof uses degrees and witnesses only, so it
+still retains at least half the triples without assuming
+anything about their ratios or class sizes.
+
+Assign one parameter $r_j$ to each class. The scalar matrix
+on the surviving outside labels has a row
+$W-(1-r_j)X-r_jY=0$ for a connector in class $j$.
+The support conditions of the design-matrix rank theorem
+are unaffected by using different nondegenerate ratios.
+Hence the same number of free outside labels suffices.
+Choosing a pivot minor that is nonzero at the original
+realization gives rational recovery from the free coordinates
+and the class parameters on that minor's open patch. The
+core seed construction uses only the known outside positions
+and witness incidences, so it has the same size as before.
+
+This gives the fixed-pattern dimension bound
+$$
+O\left(1+R+\frac{N^2}{s}+\frac{b^2N}{sw}\right).
+$$
+For a positive-density connector family with $N=\Omega(b^2)$
+and $w=\Omega(b)$ it is $O(1+R)$. Thus the reconstruction can
+use a growing number of ratios, including ratios occurring
+too sparsely for single-class joint pruning. The remaining
+obstacle is controlling $R$ or constraining the vector of
+class parameters using the other witness incidences.
