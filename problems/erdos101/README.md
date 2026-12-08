@@ -577,3 +577,39 @@ companion core point. A block moving a labeled point of a rich
 connector thus contains at least $d-1$ moving core labels.
 For $d=\Omega(b)$ only a bounded number of disjoint blocks can
 contribute independent rows by this criterion.
+
+### Two concentric spheres give many connectors at one ratio
+
+For arbitrarily large $N$, a planar $N$-point set with no five
+collinear points can have $N^2\exp(-O(\sqrt{\log N}))$ four-point
+lines with equally spaced points. This limits what a fixed-ratio
+bound based solely on the outside set can prove.
+
+In dimension $d$, take the grid $\{3,6,\ldots,3M\}^d$.
+Its squared norms take at most $9dM^2$ integer values, so some
+sphere about the origin contains a set $A$ of at least
+$M^d/(9dM^2)$ grid points. For each unordered pair of distinct
+endpoints $x,y\in A$, put $u=(2x+y)/3$ and $v=(x+2y)/3$.
+Both are integer vectors in $[3,3M]^d$. Their squared norms agree,
+since $\|x\|^2=\|y\|^2$, and their common norm is strictly
+smaller than the endpoint norm by strict convexity of the squared
+norm. Pigeonholing over at most $9dM^2$ inner squared norms keeps
+at least $\binom{|A|}{2}/(9dM^2)$ pairs with one common inner
+sphere.
+
+Take $A$ and all the $u,v$ from these pairs. The union lies on two
+spheres, each meeting any line in at most two points. Each counted
+line therefore contains exactly the four indicated points. Distinct
+unordered pairs give distinct lines because the outer sphere meets
+each such line exactly at its endpoints. A generic linear map to
+the plane preserves all point distinctions and all noncollinear
+triples of this finite set. Each unwanted collapse or collinearity
+defines a proper polynomial zero set in the matrix entries.
+
+The resulting set has size $N\le (3M)^d$, while the number of
+counted lines is $\gg M^{2d}/(dM^2)^3$. Take $M=2^d$.
+Then $N\ge |A|$ gives $\log N=\Theta(d^2)$, and comparison
+with $(3M)^{2d}$ gives the claimed lower bound. A uniform power
+saving for equally spaced four-point lines therefore requires a
+hypothesis beyond the no-five condition. The small-core secant
+witness condition remains to be exploited.
