@@ -137,6 +137,23 @@ The original site receipt was still queued at 02:50 UTC.
 
 The stock checker accepted the reduction at blob
 `4bc6a1ba562494102d0718dc94389b99d5460ede` in 87.93 seconds with only
-`propext`, `Classical.choice`, and `Quot.sound`. The four child checks
-started sequentially under the 7 GiB cap. Their verdicts and logs are
-written to `.oma/a059958-split/stock-H{1,2,3,4}.{json,log}`.
+`propext`, `Classical.choice`, and `Quot.sound`. The child checks were scheduled serially. H1 stopped at 03:21 UTC when
+the stock checker's optional Bash timing logger hit an arithmetic error.
+It wrote no verdict and the remaining children did not start. Lean's RSS
+had reached about 12.6 GiB. This run does not establish that the 7 GiB
+budget is sufficient. An assembly-only probe still exceeded 80 seconds
+after assuming all 121 chunk results, with about 8.7 GiB RSS near timeout.
+A bounded direct replay tests the imported conjunction leaves without
+duplicating the arithmetic definitions.
+
+For this checker version the optional timing can be disabled without
+editing the checker. From the platform checkout, run:
+
+```sh
+bash -c 'unset EPOCHREALTIME; source "$0" "$@"' tools/check.sh \
+  proofs/PROBLEM.lean /absolute/path/to/verdict.json
+```
+
+This invocation reproduced the accepted verdict and axiom audit on the
+exact MO 252391 artifact. Keep the normal checker environment, including
+`OMA_FC`, and capture the process exit and verdict separately.
