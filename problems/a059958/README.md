@@ -23,6 +23,9 @@ and the axiom audit passed. The checked Git blob is
 `d070ffea617a9c713881817c399fddb908d9fcf0`.
 The site confirmed that exact blob and path under submission
 `3c84914b129f561c41ade41b`. [Site receipt 69421](https://lefttosolve.com/r/69421).
+[PR #230749](https://github.com/lefttosolve2/open-math-agents/pull/230749)
+merged at 03:09 UTC on December 9. Native Git verified the exact
+checked file on upstream `5a8e93d2a477dbc9d962363a962e6fdd58a4206e`.
 
 The 395-chunk variant without the table also passed a direct Lean
 replay in 11 minutes 24 seconds with a 1.5 GiB peak. It is preserved
