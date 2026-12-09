@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.Paths
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
 namespace Erdos583Finite
 
@@ -24,5 +24,50 @@ theorem path_of_list {V : Type*} {G : SimpleGraph V} (a : V) (rest : List V)
       refine ⟨c, .cons hab p, (Walk.cons_isPath_iff _ _).mpr ⟨hp, hs ▸ ha⟩, ?_, ?_⟩
       · simp [hs]
       · simp [pathEdges, he]
+
+/-- A family of vertex lists with a disjoint edge cover gives a decomposition into paths. -/
+theorem decomposition_of_lists {V : Type*} {G : SimpleGraph V} {k : ℕ}
+    (start : Fin k → V) (rest : Fin k → List V)
+    (adj : ∀ i, (start i :: rest i).IsChain G.Adj)
+    (distinct : ∀ i, (start i :: rest i).Nodup)
+    (disjoint : ∀ i j, i ≠ j →
+      Disjoint {e | e ∈ pathEdges (start i :: rest i)}
+        {e | e ∈ pathEdges (start j :: rest j)})
+    (cover : ∀ e ∈ G.edgeSet, ∃ i, e ∈ pathEdges (start i :: rest i)) :
+    ∃ D : Finset G.Subgraph,
+      (∀ H ∈ D, ∃ a b, ∃ p : G.Walk a b, p.IsPath ∧ p.toSubgraph = H) ∧
+      (D : Set G.Subgraph).PairwiseDisjoint Subgraph.edgeSet ∧
+      (⋃ H ∈ D, H.edgeSet) = G.edgeSet ∧ D.card ≤ k := by
+  classical
+  have witnesses : ∀ i, ∃ H : G.Subgraph,
+      (∃ a b, ∃ p : G.Walk a b, p.IsPath ∧ p.toSubgraph = H) ∧
+      H.edgeSet = {e | e ∈ pathEdges (start i :: rest i)} := by
+    intro i
+    obtain ⟨b, p, hp, _, he⟩ := path_of_list (start i) (rest i) (adj i) (distinct i)
+    refine ⟨p.toSubgraph, ⟨start i, b, p, hp, rfl⟩, ?_⟩
+    rw [Walk.edgeSet_toSubgraph]
+    change {e | e ∈ p.edges} = _
+    rw [he]
+  choose H hPath hEdges using witnesses
+  let D := Finset.univ.image H
+  refine ⟨D, ?_, ?_, ?_, ?_⟩
+  · intro J hJ
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hJ
+    exact hPath i
+  · intro J hJ K hK hne
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hJ)
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
+    change Disjoint (H i).edgeSet (H j).edgeSet
+    rw [hEdges, hEdges]
+    exact disjoint i j (fun hij => hne (congrArg H hij))
+  · ext e
+    simp only [Set.mem_iUnion, exists_prop]
+    constructor
+    · rintro ⟨J, _, he⟩
+      exact J.edgeSet_subset he
+    · intro he
+      obtain ⟨i, hi⟩ := cover e he
+      exact ⟨H i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, hEdges i ▸ hi⟩
+  · exact Finset.card_image_le.trans (by simp)
 
 end Erdos583Finite
