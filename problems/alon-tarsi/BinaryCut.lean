@@ -127,4 +127,49 @@ theorem even_cover_iff_labels {V E : Type*} [Fintype E] [DecidableEq V]
       by_contra! hab
       exact hn e (Prod.ext hab.1 hab.2)
 
+/-- The cut consists of edges with exactly one endpoint in the vertex set. -/
+def cut {V E : Type*} [DecidableEq V] (ends : E → Sym2 V)
+    (edges : Finset E) (U : Finset V) : Finset E :=
+  edges.filter fun e => (U.filter fun v => v ∈ ends e).card = 1
+
+/-- Summing vertex parity over one side cancels edges internal to that side. -/
+theorem sum_cut_eq_zero {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (h : E → Label) (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (parity : ∀ v ∈ U, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0) :
+    ∑ e ∈ cut ends edges U, h e = 0 := by
+  classical
+  calc
+    ∑ e ∈ cut ends edges U, h e =
+        ∑ e ∈ edges, ∑ v ∈ U, if v ∈ ends e then h e else 0 := by
+      rw [cut, Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro e he
+      rw [← Finset.sum_filter, Finset.sum_const]
+      let m := (U.filter fun v => v ∈ ends e).card
+      change (if m = 1 then h e else 0) = m • h e
+      have hm : m ≤ 2 := by
+        rw [← Sym2.card_toFinset_of_not_isDiag _ (loopless e he)]
+        apply Finset.card_le_card
+        intro v hv
+        exact Sym2.mem_toFinset.mpr (Finset.mem_filter.mp hv).2
+      have ht : ∀ m : Fin 3, ∀ a : Label, (if m.val = 1 then a else 0) = m.val • a := by
+        decide +kernel
+      exact ht ⟨m, by omega⟩ (h e)
+    _ = ∑ v ∈ U, ∑ e ∈ edges, if v ∈ ends e then h e else 0 := Finset.sum_comm
+    _ = 0 := by
+      apply Finset.sum_eq_zero
+      intro v hv
+      rw [← Finset.sum_filter]
+      exact parity v hv
+
+theorem labels_eq_on_two_edge_cut {V E : Type*} [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (h : E → Label) (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (parity : ∀ v ∈ U, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0)
+    {e f : E} (hef : e ≠ f) (hcut : cut ends edges U = {e, f}) : h e = h f := by
+  apply eq_of_sum_zero
+  have hz := sum_cut_eq_zero ends edges U h loopless parity
+  simpa [hcut, Finset.sum_insert, hef] using hz
+
 end OMA.AlonTarsi
