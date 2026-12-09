@@ -399,4 +399,85 @@ theorem forbidden_cuts_after_contraction {V E W : Type*}
   rw [cut_after_contraction ends edges f U loopless]
   exact forbidden _
 
+/-- Keep each vertex in U and identify all vertices outside U with one boundary vertex. -/
+def contractSide {V : Type*} [DecidableEq V] (U : Finset V) (v : V) :
+    Option {w : V // w ∈ U} :=
+  if hv : v ∈ U then some ⟨v, hv⟩ else none
+
+private theorem contractSide_eq_some {V : Type*} [DecidableEq V]
+    (U : Finset V) (v : {w : V // w ∈ U}) (w : V) :
+    contractSide U w = some v ↔ w = v.val := by
+  by_cases hw : w ∈ U
+  · simp [contractSide, hw, Subtype.ext_iff]
+  · have hne : w ≠ v.val := fun h => hw (h ▸ v.property)
+    simp [contractSide, hw, hne]
+
+private theorem cut_singleton {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (v : V)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    cut ends edges {v} = edges.filter (fun e => v ∈ ends e) := by
+  ext e
+  simp only [cut, Finset.mem_filter]
+  by_cases he : e ∈ edges
+  · simp only [he, true_and]
+    have hn := loopless e he
+    generalize ends e = z at hn ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      have hab : a ≠ b := by simpa only [Sym2.mk_isDiag_iff] using hn
+      rw [one_endpoint_iff _ hab]
+      simp only [Finset.mem_singleton, Sym2.mem_iff]
+      constructor
+      · rintro (⟨ha, _⟩ | ⟨hb, _⟩)
+        · exact Or.inl ha.symm
+        · exact Or.inr hb.symm
+      · rintro (rfl | rfl)
+        · exact Or.inl ⟨rfl, hab.symm⟩
+        · exact Or.inr ⟨rfl, hab⟩
+  · simp [he]
+
+/-- At each retained vertex the contraction keeps exactly the original incident edges. -/
+theorem incident_after_contractSide {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (v : {w : V // w ∈ U}) (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    (contractedEdges ends edges (contractSide U)).filter
+        (fun e => some v ∈ (ends e).map (contractSide U)) =
+      edges.filter (fun e => v.val ∈ ends e) := by
+  ext e
+  simp only [contractedEdges, Finset.mem_filter, Sym2.mem_map, contractSide_eq_some,
+    exists_eq_right]
+  constructor
+  · exact fun ⟨⟨he, _⟩, hv⟩ => ⟨he, hv⟩
+  · rintro ⟨he, hv⟩
+    refine ⟨⟨he, ?_⟩, hv⟩
+    have hn := loopless e he
+    generalize ends e = z at hn hv ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      simp only [Sym2.mem_iff] at hv
+      simp only [Sym2.map_mk, Sym2.mk_isDiag_iff] at hn ⊢
+      rcases hv with ha | hb
+      · intro hh
+        have hsome : contractSide U a = some v := (contractSide_eq_some U v a).mpr ha.symm
+        exact hn (ha.symm.trans ((contractSide_eq_some U v b).mp (hh.symm.trans hsome)).symm)
+      · intro hh
+        have hsome : contractSide U b = some v := (contractSide_eq_some U v b).mpr hb.symm
+        exact hn (((contractSide_eq_some U v a).mp (hh.trans hsome)).trans hb)
+
+/-- The boundary vertex has one incident edge for every original edge crossing U. -/
+theorem boundary_after_contractSide {V E : Type*} [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    (contractedEdges ends edges (contractSide U)).filter
+        (fun e => none ∈ (ends e).map (contractSide U)) =
+      cut ends edges Uᶜ := by
+  have hs := cut_singleton (fun e => (ends e).map (contractSide U))
+    (contractedEdges ends edges (contractSide U)) none
+    (fun e he => (Finset.mem_filter.mp he).2)
+  rw [← hs]
+  rw [cut_after_contraction ends edges (contractSide U) {none} loopless]
+  congr 1
+  ext v
+  by_cases hv : v ∈ U <;> simp [contractSide, hv]
+
 end OMA.AlonTarsi
