@@ -78,3 +78,13 @@ The next assembly supplies prime-list coverage for the four larger
 levels in 128-value intervals. It takes the four expensive search
 results as hypotheses so the assembly can be checked independently
 of the full arithmetic replay.
+
+The separate prime-coverage interval assembly reached level 22 before
+hitting 7 GiB in session 96295. The capped command was
+`lake env lean H1IntervalCasesFixed.lean`. Lean checked an
+alternative sieve that certifies composites from explicit proper
+divisors and verifies membership in the prime list for the
+remaining values. The complete candidate uses this sieve and the
+validated composite residue filter across 498 replay chunks. A
+635,883-byte source failed stock lint. The revised 481,398-byte
+source passed and is replaying under the 7 GiB cap.
