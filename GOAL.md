@@ -85,6 +85,7 @@ The site has its own signed queue, separate from GitHub pull requests. It receip
 - **Where our submissions stand, without any GitHub call:** `python3 scripts/site_submit.py --status`. Use it when the GitHub scan times out.
 - **The signing key.** The site checks the signature against the SSH keys on the GitHub account. Run `python3 scripts/site_submit.py --dry-run proofs/<any>.lean` once per machine. If there is no usable key, say so to Danila and keep filing by pull request; do not create or upload a key yourself.
 - The rule against filing before the prerequisite is on `main` applies here too until the platform says otherwise.
+- When recovering proof bytes from a receipt, archive or fork branch, rerun the official checker using the exact destination path and recovered bytes. For a reduction child, the path determines both the reduction import and the `H<n>` theorem target. A matching receipt hash proves which bytes were sent. The checker verifies that those bytes prove the target named by the path.
 - `scripts/site_submit.py` is a port of `site_send` in the platform's `tools/oma.sh`. When the site refuses what it sends, read that function upstream before anything else.
 
 **Receipt, then a single pull request in the same quarter of an hour (from 2026-12-06).** The solve goes to whoever is merged first, and neither a receipt nor a batch holds our place:
