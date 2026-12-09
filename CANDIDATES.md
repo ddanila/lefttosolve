@@ -3121,6 +3121,19 @@ First appearances of new primes give another source of occurrence certificates. 
 
 In the last half of an exact million-term scan, all 18,842 new primes first appeared paired with 2. In 9,435 of those windows the older predecessor was divisible by 3, and in the remaining 9,407 the intervening predecessor was divisible by 3. These windows therefore do not give certificates for supports containing both 2 and 3. For other supports containing 2 the unresolved step is to prove cofinal first appearances whose predecessor products avoid a prescribed set of odd primes.
 
+An exact ten-million-term scan found 337,482 first appearances of primes beyond the initial 2 and 3. Five paired with a prime other than 2. Every first-appearance window had a predecessor divisible by 3. For six windows that pair with 2, the selected values and the unions of predecessor prime factors larger than 3 are:
+
+| Index (zero-based) | Selected term | Factors larger than 3 |
+| ---: | ---: | --- |
+| 9,999,985 | 9,663,418 | 5, 7, 59, 281, 2729, 5437 |
+| 9,999,901 | 9,663,338 | 97, 49811, 3564817 |
+| 9,999,713 | 9,663,154 | 13, 149, 5521, 805033 |
+| 9,999,678 | 9,663,118 | 11, 31, 233, 1481, 146369 |
+| 9,999,108 | 9,662,566 | 19, 127139, 396061 |
+| 9,998,651 | 9,662,102 | 1117, 2029, 2381, 3191 |
+
+The six sets are pairwise disjoint and their minimum factors have product 1,471,921,165. An even value coprime to 3 that is absent before all six windows would have to contain a prime from each set, so it would be at least twice that product. Hence every positive even value below 9,662,102 and coprime to 3 occurs within the scanned prefix. The value 2 is initial. The scan independently cross-checked the first 3,000 greedy selections by testing smaller candidates and confirmed directly that every such even value below 9,661,354 was visited.
+
 ## Digit-based ready-leaf screen at 16:15 UTC on 7 December
 
 The pinned tree `f9690e27a8` had A380494's reduction at `26405d514a` with its bijectivity proof absent. Its site receipt check was clear but [#164026](https://github.com/lefttosolve2/open-math-agents/pull/164026) is open and changes that exact proof path, so leave it with its author.
