@@ -1,3 +1,4 @@
+import Mathlib.Data.Nat.BinaryRec
 import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Tactic
 
@@ -25,6 +26,42 @@ def possibleEdges (n : Nat) : List (Nat × Nat) :=
 
 def graphEdges (n mask : Nat) : List (Nat × Nat) :=
   (((possibleEdges n).zipIdx).filter fun entry => mask.testBit entry.2).map Prod.fst
+
+def encodeGraph (n : Nat) (adj : Nat × Nat → Bool) : Nat :=
+  ((possibleEdges n).map adj).foldr Nat.bit 0
+
+private theorem encode_bits (bits : List Bool) (i : Nat) :
+    (bits.foldr Nat.bit 0).testBit i = bits[i]?.getD false := by
+  induction bits generalizing i with
+  | nil => simp
+  | cons b bits ih =>
+    cases i with
+    | zero => simp
+    | succ i => simp [Nat.testBit_succ, Nat.bit_div_two, ih]
+
+theorem encodeGraph_bound (n : Nat) (adj : Nat × Nat → Bool) :
+    encodeGraph n adj < 2 ^ (possibleEdges n).length := by
+  have bound (bits : List Bool) : bits.foldr Nat.bit 0 < 2 ^ bits.length := by
+    induction bits with
+    | nil => decide
+    | cons b bits ih => simpa only [List.foldr_cons, List.length_cons,
+        Nat.bit_lt_two_pow_succ_iff] using ih
+  simpa [encodeGraph] using bound ((possibleEdges n).map adj)
+
+theorem mem_graphEdges_encode (n : Nat) (adj : Nat × Nat → Bool) (e : Nat × Nat) :
+    e ∈ graphEdges n (encodeGraph n adj) ↔ e ∈ possibleEdges n ∧ adj e = true := by
+  constructor
+  · intro h
+    obtain ⟨⟨edge, i⟩, hi, rfl⟩ := List.mem_map.mp h
+    obtain ⟨hm, bit⟩ := List.mem_filter.mp hi
+    have lookup := List.mk_mem_zipIdx_iff_getElem?.mp hm
+    simp [encodeGraph, encode_bits, List.getElem?_map, lookup] at bit
+    exact ⟨List.mem_iff_getElem?.mpr ⟨i, lookup⟩, bit⟩
+  · rintro ⟨hm, adjTrue⟩
+    obtain ⟨i, lookup⟩ := List.mem_iff_getElem?.mp hm
+    refine List.mem_map.mpr ⟨(e, i), List.mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
+    · exact List.mk_mem_zipIdx_iff_getElem?.mpr lookup
+    · simp [encodeGraph, encode_bits, List.getElem?_map, lookup, adjTrue]
 
 theorem graphEdges_nodup (n mask : Nat) : (graphEdges n mask).Nodup := by
   have unique : (possibleEdges n).Nodup :=
