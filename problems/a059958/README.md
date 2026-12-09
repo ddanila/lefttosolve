@@ -172,4 +172,7 @@ The generator now reproduces its exact blob and keeps the accepted
 reduction blob unchanged. Direct H2 blob `596344913720dd082663830783c53a4479c45459` passed
 in 375.68 seconds with only `propext`. Direct H3 blob
 `f3e085affba761b8765e39a7a1eada18726fda68` passed in 373.86 seconds
-with the same axiom audit. Direct H4 is running.
+with the same axiom audit. Direct H4 blob
+`fd74619d3ae3417d87bbfd46b760093a5855bd91` also passed in
+377.90 seconds with only `propext`. All four child files are now
+reproducible from the tracked generator and have passed the stock checker.
