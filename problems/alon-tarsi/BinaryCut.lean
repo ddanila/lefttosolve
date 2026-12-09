@@ -233,4 +233,129 @@ theorem even_cover_of_fundamental_cycles {V E : Type*}
     exact Prod.ext (by simpa only [sum_fst, Prod.fst_zero] using zero₁ v)
       (by simpa only [sum_snd, Prod.snd_zero] using zero₂ v)
 
+private theorem one_endpoint_iff {V : Type*} [DecidableEq V]
+    (U : Finset V) {a b : V} (hab : a ≠ b) :
+    (U.filter fun v => v ∈ s(a, b)).card = 1 ↔
+      (a ∈ U ∧ b ∉ U) ∨ (b ∈ U ∧ a ∉ U) := by
+  by_cases ha : a ∈ U <;> by_cases hb : b ∈ U
+  · have hs : (U.filter fun v => v ∈ s(a, b)) = {a, b} := by
+      ext v
+      simp only [Finset.mem_filter, Sym2.mem_iff, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · exact And.right
+      · rintro (rfl | rfl) <;> simp [ha, hb]
+    rw [hs]
+    simp [ha, hb, hab]
+  · have hs : (U.filter fun v => v ∈ s(a, b)) = {a} := by
+      ext v
+      simp only [Finset.mem_filter, Sym2.mem_iff, Finset.mem_singleton]
+      constructor
+      · rintro ⟨hv, rfl | rfl⟩
+        · rfl
+        · exact (hb hv).elim
+      · rintro rfl
+        exact ⟨ha, Or.inl rfl⟩
+    rw [hs]
+    simp [ha, hb]
+  · have hs : (U.filter fun v => v ∈ s(a, b)) = {b} := by
+      ext v
+      simp only [Finset.mem_filter, Sym2.mem_iff, Finset.mem_singleton]
+      constructor
+      · rintro ⟨hv, rfl | rfl⟩
+        · exact (ha hv).elim
+        · rfl
+      · rintro rfl
+        exact ⟨hb, Or.inr rfl⟩
+    rw [hs]
+    simp [ha, hb]
+  · have hs : (U.filter fun v => v ∈ s(a, b)) = ∅ := by
+      ext v
+      simp only [Finset.mem_filter, Sym2.mem_iff, Finset.notMem_empty, iff_false]
+      rintro ⟨hv, rfl | rfl⟩
+      · exact ha hv
+      · exact hb hv
+    rw [hs]
+    simp [ha, hb]
+
+/-- Every edge between partition parts is counted once at each end. -/
+theorem sum_part_cuts {V E I : Type*} [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
+    (ends : E → Sym2 V) (edges : Finset E) (part : V → I)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    (∑ i : I, (cut ends edges (Finset.univ.filter fun v => part v = i)).card) =
+      2 * (edges.filter fun e => ¬ ((ends e).map part).IsDiag).card := by
+  classical
+  calc
+    _ = ∑ i : I, ∑ e ∈ edges,
+        if ((Finset.univ.filter fun v => part v = i).filter
+            fun v => v ∈ ends e).card = 1 then 1 else 0 := by
+      simp [cut, Finset.sum_boole]
+    _ = ∑ e ∈ edges, ∑ i : I,
+        if ((Finset.univ.filter fun v => part v = i).filter
+            fun v => v ∈ ends e).card = 1 then 1 else 0 := Finset.sum_comm
+    _ = ∑ e ∈ edges, if ¬ ((ends e).map part).IsDiag then 2 else 0 := by
+      apply Finset.sum_congr rfl
+      intro e he
+      have hd := loopless e he
+      generalize h : ends e = z at *
+      induction z using Sym2.inductionOn with
+      | hf a b =>
+        have hab : a ≠ b := by simpa [Sym2.mk_isDiag_iff] using hd
+        simp only [one_endpoint_iff _ hab, Finset.mem_filter, Finset.mem_univ, true_and,
+          Sym2.map_mk, Sym2.mk_isDiag_iff]
+        by_cases hp : part a = part b
+        · simp [hp]
+        · have hs : (Finset.univ.filter fun i =>
+              (part a = i ∧ part b ≠ i) ∨ (part b = i ∧ part a ≠ i)) =
+                {part a, part b} := by
+            ext i
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+              Finset.mem_insert, Finset.mem_singleton]
+            constructor
+            · rintro (⟨ha, _⟩ | ⟨hb, _⟩)
+              · exact Or.inl ha.symm
+              · exact Or.inr hb.symm
+            · rintro (rfl | rfl)
+              · exact Or.inl ⟨rfl, Ne.symm hp⟩
+              · exact Or.inr ⟨rfl, hp⟩
+          simp [Finset.sum_boole, hs, hp]
+    _ = _ := by
+      rw [← Finset.sum_filter, Finset.sum_const]
+      simp [mul_comm]
+
+/-- Four edges across every proper part imply the spanning-tree packing count. -/
+theorem partition_count_of_four_cuts {V E I : Type*}
+    [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
+    (ends : E → Sym2 V) (edges : Finset E) (part : V → I)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (four : ∀ i, 4 ≤ (cut ends edges (Finset.univ.filter fun v => part v = i)).card) :
+    2 * Fintype.card I ≤ (edges.filter fun e => ¬ ((ends e).map part).IsDiag).card := by
+  have bound : 4 * Fintype.card I ≤
+      ∑ i : I, (cut ends edges (Finset.univ.filter fun v => part v = i)).card := by
+    simpa [mul_comm] using Finset.sum_le_sum (s := Finset.univ) (fun i _ => four i)
+  rw [sum_part_cuts ends edges part loopless] at bound
+  omega
+
+theorem spanning_tree_partition_bound {V E I : Type*}
+    [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
+    (ends : E → Sym2 V) (edges : Finset E) (part : V → I)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (surj : Function.Surjective part)
+    (four : ∀ U : Finset V, U.Nonempty → U ≠ Finset.univ →
+      4 ≤ (cut ends edges U).card) :
+    2 * (Fintype.card I - 1) ≤
+      (edges.filter fun e => ¬ ((ends e).map part).IsDiag).card := by
+  by_cases hn : Fintype.card I ≤ 1
+  · have hzero : Fintype.card I - 1 = 0 := by omega
+    simp [hzero]
+  · have : Nontrivial I := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    have h := partition_count_of_four_cuts ends edges part loopless (fun i => by
+      obtain ⟨v, hv⟩ := surj i
+      obtain ⟨j, hj⟩ := exists_ne i
+      obtain ⟨w, hw⟩ := surj j
+      refine four _ ⟨v, by simp [hv]⟩ ?_
+      intro heq
+      have hm : w ∈ Finset.univ.filter (fun v => part v = i) := by simp [heq]
+      exact hj (hw.symm.trans (Finset.mem_filter.mp hm).2))
+    omega
+
 end OMA.AlonTarsi
