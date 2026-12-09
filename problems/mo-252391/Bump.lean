@@ -28,4 +28,45 @@ theorem bump_lipschitz {c : ℂ} (b : ContDiffBump c) :
   · rw [image_eq_zero_of_notMem_tsupport hx, norm_zero]
     exact le_max_right _ _
 
+/-- A displacement of the center with support inside the bump ball. -/
+theorem exists_chart_homeomorph {c : ℂ} (b : ContDiffBump c) :
+    ∃ e : ℂ ≃ₜ ℂ, ContDiff ℝ (↑(⊤ : ℕ∞)) (e : ℂ → ℂ) ∧ e c ≠ c ∧ ∀ x ∉ Metric.ball c b.rOut, e x = x := by
+  obtain ⟨C, hC⟩ := bump_lipschitz b
+  let t : ℝ := (2 * ((C : ℝ) + 1))⁻¹
+  have ht : 0 < t := by dsimp [t]; positivity
+  have htC : t * (C : ℝ) ≤ (1 / 2 : ℝ) := by
+    have hpos : 0 < 2 * ((C : ℝ) + 1) := by positivity
+    change (2 * ((C : ℝ) + 1))⁻¹ * (C : ℝ) ≤ _
+    rw [inv_mul_eq_div]
+    exact (div_le_iff₀ hpos).2 (by linarith)
+  let f (z : ℂ) : ℂ := z + (↑(t * b z) : ℂ)
+  have hApprox : ApproximatesLinearOn f (ContinuousLinearEquiv.refl ℝ ℂ : ℂ →L[ℝ] ℂ)
+      Set.univ (1 / 2) := by
+    intro x _ y _
+    have hnorm := (lipschitzWith_iff_norm_sub_le.mp hC) x y
+    change ‖f x - f y - (x - y)‖ ≤ ((1 / 2 : ℝ≥0) : ℝ) * ‖x - y‖
+    have heq : f x - f y - (x - y) = (↑(t * (b x - b y)) : ℂ) := by
+      simp only [f, mul_sub, Complex.ofReal_sub]
+      abel
+    rw [heq, Complex.norm_real, norm_mul, Real.norm_eq_abs, abs_of_pos ht]
+    push_cast
+    calc
+      t * |b x - b y| ≤ t * ((C : ℝ) * ‖x - y‖) :=
+        mul_le_mul_of_nonneg_left hnorm ht.le
+      _ = (t * (C : ℝ)) * ‖x - y‖ := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right htC (norm_nonneg _)
+  let e := hApprox.toHomeomorph f (by right; norm_num)
+  refine ⟨e, ?_, ?_, ?_⟩
+  · change ContDiff ℝ (↑(⊤ : ℕ∞)) f
+    exact contDiff_id.add (Complex.ofRealCLM.contDiff.comp (contDiff_const.mul b.contDiff))
+  · change c + (↑(t * b c) : ℂ) ≠ c
+    rw [b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le), mul_one]
+    simpa using ht.ne'
+  · intro x hx
+    change x + (↑(t * b x) : ℂ) = x
+    have hb : b x = 0 := by
+      apply notMem_support.mp
+      rwa [b.support_eq]
+    simp [hb]
+
 end Mo252391
