@@ -1673,3 +1673,75 @@ bound. If $Q=O(b^3p)$, the bound rises to $\Omega(bp)$
 eliminations, of the same order as the sample size. The
 condition involves the distribution of opposite-secant pairs
 over the retained witnesses.
+
+### Secant capacity alone permits a cubic second moment
+
+Put the $b=2m$ core labels in pairs $(a_i,b_i)$. For every
+$i<j$, take two outside points,
+$$
+(a_i a_j)\cap(b_i b_j),\qquad
+(a_i b_j)\cap(b_i a_j).
+$$
+Every core secant between different pairs appears exactly once
+among the designated witnesses. For generic core coordinates,
+each outside point lies on only its two designated core secants.
+Indeed, for any other core secant, vary a witness endpoint that
+is outside that secant. The intersection moves along the other
+witness line, which differs from the proposed secant. The bad
+incidence is therefore a nonidentity polynomial condition. The
+outside points are distinct because their designated secants are
+distinct and there are no other secant incidences.
+
+The outside points can also be chosen with no collinear triple.
+Represent a proposed triple by its three edges on the core-pair
+indices, allowing both choices at one edge. If a pair index
+appears only once, vary one of its endpoints. This moves the one
+affected point along its other witness line. The unchanged points
+do not lie on that witness line by the preceding secant check.
+If there is no such pair index, at most three indices occur.
+A concrete specialization for three pairs is
+$$
+((190,734),(-602,860)),\quad
+((976,104),(892,-266)),\quad
+((-44,-901),(358,31)).
+$$
+Compute the six outside points by crossing homogeneous secant
+vectors. After normalizing each homogeneous vector to coprime
+integers, all twenty triple determinants are nonzero. The minimum
+absolute determinant is $14034506236328116$. Thus no triple gives
+an identically zero determinant. Generic rational coordinates
+satisfy all the finitely many nonvanishing conditions. Lines
+through two core points contain at most one outside point, so
+the resulting full configuration has no five collinear points.
+
+There are $t=m(m-1)$ outside points. For each of the $m$ original
+pairs, both outside points from every incident edge use its two
+labels on opposite witness secants. Hence
+$d_{a_i b_i}=2(m-1)$ and $Q\ge4m(m-1)^2=\Omega(b^3)$.
+There are no alternate witnesses at those points. This exhibits
+the large second moment under the secant and cardinality
+constraints. The absence of outside collinear triples leaves
+the dense-connector case open.
+
+### Independent witness choices and the incidence budget
+
+If point $P$ has $s_P$ eligible secants, fix an endpoint pair on
+each secant and independently choose two secants uniformly at
+$P$. Distinct secants through $P$ have disjoint core endpoints.
+An eligible opposite pair at $P$ is then chosen with probability
+$2/[s_P(s_P-1)]$. For a fixed label pair, the number of eligible
+outside points is $O(b)$ by the per-label secant capacity.
+Writing $q_{ab,P}$ for this probability, Cauchy–Schwarz gives
+$$
+\sum_{a<b}\left(\sum_Pq_{ab,P}\right)^2
+    =O\left(b\sum_P\frac{1}{s_P(s_P-1)}\right).
+$$
+Here each $P$ has $2s_P(s_P-1)$ eligible opposite pairs.
+Independence between points then gives
+$\mathbb E Q=O(t+b\sum_P1/[s_P(s_P-1)])$.
+
+The total secant incidence budget is $O(b^2)$. In the dense
+regime with $t=\Theta(b^2)$ this leaves a positive fraction
+of points with a bounded number of witnesses. Thus this
+estimate alone does not force the smaller moment needed
+for the stronger determinant count.
