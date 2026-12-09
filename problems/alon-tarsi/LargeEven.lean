@@ -640,4 +640,102 @@ theorem free_incidence_count {V E : Type*} (active : Finset V) (free : Finset E)
   exact ⟨fun v hv => ((Finset.sum_eq_sum_iff_of_le atLeast).mp hleft.symm v hv).symm,
     (Finset.sum_eq_sum_iff_of_le atMost).mp hright⟩
 
+/-- Move as far as the affine inequalities permit in one direction. The
+first newly tight row is found by minimizing slack over decreasing rows. -/
+theorem first_tight_row {K : Type*} (rows : Finset K)
+    (slack slope : K → ℚ) (feasible : ∀ k ∈ rows, 0 ≤ slack k)
+    (tangent : ∀ k ∈ rows, slack k = 0 → slope k = 0)
+    (decreasing : ∃ k ∈ rows, slope k < 0) :
+    ∃ t : ℚ, 0 < t ∧ (∀ k ∈ rows, 0 ≤ slack k + t * slope k) ∧
+      ∃ k ∈ rows, 0 < slack k ∧ slack k + t * slope k = 0 := by
+  classical
+  let falling := rows.filter fun k => slope k < 0
+  let step (k : K) := slack k / (-slope k)
+  have nonempty : falling.Nonempty := by
+    obtain ⟨k, hk, hs⟩ := decreasing
+    exact ⟨k, Finset.mem_filter.mpr ⟨hk, hs⟩⟩
+  obtain ⟨m, hm, least⟩ := Finset.exists_min_image falling step nonempty
+  have ⟨hmrows, hmslope⟩ := Finset.mem_filter.mp hm
+  have hmpos : 0 < slack m := by
+    refine lt_of_le_of_ne (feasible m hmrows) fun he => ?_
+    have hz := tangent m hmrows he.symm
+    linarith
+  have ratio (k : K) (hk : slope k < 0) : step k * (-slope k) = slack k :=
+    div_mul_cancel₀ _ (by linarith)
+  have ht : 0 < step m := div_pos hmpos (by linarith)
+  refine ⟨step m, ht, ?_, m, hmrows, hmpos, ?_⟩
+  · intro k hk
+    by_cases h : slope k < 0
+    · have hmin := least k (Finset.mem_filter.mpr ⟨hk, h⟩)
+      have hh := mul_le_mul_of_nonneg_right hmin (show 0 ≤ -slope k by linarith)
+      rw [ratio k h] at hh
+      linarith
+    · exact add_nonneg (feasible k hk) (mul_nonneg ht.le (le_of_not_gt h))
+  · have hh := ratio m hmslope
+    linarith
+
+/-- A two-sided nonzero direction in a bounded system produces two feasible
+points with strictly larger tight-row sets and reconstructs the old point. -/
+theorem split_at_new_tight_rows {K E : Type*} [Fintype E] (rows : Finset K)
+    (coeff : K → E → ℚ) (bound : K → ℚ) (x d : E → ℚ)
+    (feasible : ∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * x e)
+    (tangent : ∀ k ∈ rows, (∑ e, coeff k e * x e) = bound k →
+      ∑ e, coeff k e * d e = 0)
+    (falling : ∃ k ∈ rows, (∑ e, coeff k e * d e) < 0)
+    (rising : ∃ k ∈ rows, 0 < (∑ e, coeff k e * d e)) :
+    ∃ (a b : ℚ) (y z : E → ℚ), 0 < a ∧ 0 < b ∧ a + b = 1 ∧
+      (∀ e, x e = a * y e + b * z e) ∧
+      ∀ p ∈ ({y, z} : Set (E → ℚ)),
+        (∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * p e) ∧
+        rows.filter (fun k => (∑ e, coeff k e * x e) = bound k) ⊂
+          rows.filter (fun k => (∑ e, coeff k e * p e) = bound k) := by
+  classical
+  let slack (k : K) := (∑ e, coeff k e * x e) - bound k
+  let slope (k : K) := ∑ e, coeff k e * d e
+  have hs (k) (hk : k ∈ rows) : 0 ≤ slack k := sub_nonneg.mpr (feasible k hk)
+  have ht (k) (hk : k ∈ rows) (h : slack k = 0) : slope k = 0 :=
+    tangent k hk (sub_eq_zero.mp h)
+  obtain ⟨t, htp, htf, kt, hkt, hktp, hkte⟩ :=
+    first_tight_row rows slack slope hs ht falling
+  obtain ⟨u, hup, huf, ku, hku, hkup, hkue⟩ :=
+    first_tight_row rows slack (fun k => -slope k) hs
+      (fun k hk h => by simp [ht k hk h]) (by simpa only [Left.neg_neg_iff] using rising)
+  let point (r : ℚ) (e : E) := x e + r * d e
+  have value (r : ℚ) (k : K) :
+      (∑ e, coeff k e * point r e) - bound k = slack k + r * slope k := by
+    simp only [point, slack, slope, mul_add, Finset.sum_add_distrib,
+      mul_left_comm (coeff k _), ← Finset.mul_sum]
+    ring
+  have endpoint (r : ℚ) (hf : ∀ k ∈ rows, 0 ≤ slack k + r * slope k)
+      (k : K) (hk : k ∈ rows) (hp : 0 < slack k) (he : slack k + r * slope k = 0) :
+      (∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * point r e) ∧
+      rows.filter (fun k => (∑ e, coeff k e * x e) = bound k) ⊂
+        rows.filter (fun k => (∑ e, coeff k e * point r e) = bound k) := by
+    refine ⟨fun l hl => sub_nonneg.mp ((value r l).symm ▸ hf l hl), ?_⟩
+    apply Finset.ssubset_iff_subset_ne.mpr
+    refine ⟨?_, ?_⟩
+    · intro l hl
+      obtain ⟨hl, hz⟩ := Finset.mem_filter.mp hl
+      refine Finset.mem_filter.mpr ⟨hl, sub_eq_zero.mp ?_⟩
+      have hh : slack l = 0 := sub_eq_zero.mpr hz
+      simp [value, hh, ht l hl hh]
+    · intro hh
+      have hnew : k ∈ rows.filter (fun l => (∑ e, coeff l e * point r e) = bound l) :=
+        Finset.mem_filter.mpr ⟨hk, sub_eq_zero.mp ((value r k).trans he)⟩
+      have hold : k ∈ rows.filter (fun l => (∑ e, coeff l e * x e) = bound l) := hh.symm ▸ hnew
+      exact hp.ne' (sub_eq_zero.mpr (Finset.mem_filter.mp hold).2)
+  have hp : 0 < t + u := add_pos htp hup
+  refine ⟨u / (t + u), t / (t + u), point t, point (-u), div_pos hup hp,
+    div_pos htp hp, ?_, ?_, ?_⟩
+  · rw [← add_div, add_comm u t, div_self hp.ne']
+  · intro e
+    dsimp [point]
+    field_simp
+    ring
+  · intro p hp'
+    rcases hp' with (rfl | rfl | hfalse)
+    · exact endpoint t htf kt hkt hktp hkte
+    · exact endpoint (-u) (fun k hk => by simpa only [neg_mul, mul_neg] using huf k hk)
+        ku hku hkup (by simpa only [neg_mul, mul_neg] using hkue)
+
 end OMA.AlonTarsi
