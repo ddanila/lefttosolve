@@ -376,4 +376,79 @@ theorem tight_cut_saturates {I E : Type*} [Fintype I] [DecidableEq E]
     exact (sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
       fun e he => sub_nonneg.mpr (dominated e he)).mp hz e he)).symm
 
+/-- Gluing across the cut preserves the incident edge set on either side. -/
+theorem glued_filter_eq {E : Type*} [DecidableEq E] {F G A B : Finset E}
+    (hB : B ⊆ G) (agree : ∀ e ∈ F ∩ G, e ∈ A ↔ e ∈ B)
+    (p : E → Prop) [DecidablePred p] (hp : ∀ e, p e → e ∈ F) :
+    (A ∪ B).filter p = A.filter p := by
+  ext e
+  simp only [Finset.mem_filter, Finset.mem_union]
+  refine ⟨?_, fun h => ⟨Or.inl h.1, h.2⟩⟩
+  rintro ⟨he | he, h⟩
+  · exact ⟨he, h⟩
+  · exact ⟨(agree e (Finset.mem_inter.mpr ⟨hp e h, hB he⟩)).mpr he, h⟩
+
+/-- The expected edge loads of the union agree with the corresponding
+original family's loads, including on the shared edges. -/
+theorem glued_edge_load {I J E : Type*} [Fintype I] [Fintype J] [DecidableEq E]
+    (weight : I → J → ℚ) (a : I → ℚ)
+    (A : I → Finset E) (B : J → Finset E) (F G : Finset E)
+    (hB : ∀ j, B j ⊆ G) (marginal : ∀ i, ∑ j, weight i j = a i)
+    (agree : ∀ i j, weight i j ≠ 0 → ∀ e ∈ F ∩ G, e ∈ A i ↔ e ∈ B j)
+    (e : E) (he : e ∈ F) :
+    ∑ i, ∑ j, (if e ∈ A i ∪ B j then weight i j else 0) =
+      ∑ i, (if e ∈ A i then a i else 0) := by
+  classical
+  apply Finset.sum_congr rfl
+  intro i _
+  calc
+    _ = ∑ j, if e ∈ A i then weight i j else 0 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      by_cases hw : weight i j = 0
+      · simp [hw]
+      have hmem : e ∈ A i ∪ B j ↔ e ∈ A i := by
+        rw [Finset.mem_union]
+        exact ⟨fun h => h.elim id
+          (fun h => (agree i j hw e (Finset.mem_inter.mpr ⟨he, hB j h⟩)).mpr h), Or.inl⟩
+      simp only [hmem]
+    _ = _ := by by_cases h : e ∈ A i <;> simp [h, marginal]
+
+/-- Pair the two families by their shared edge, giving mismatched pairs zero weight.
+The union then has precisely the prescribed probability marginals for the
+edges on each side. -/
+theorem couple_join_unions {I J E : Type*} [Fintype I] [Fintype J] [DecidableEq E]
+    (A : I → Finset E) (B : J → Finset E) (F G : Finset E)
+    (a : I → ℚ) (b : J → ℚ) (left : I → E) (right : J → E) (mass : E → ℚ)
+    (apos : ∀ i, 0 < a i) (bpos : ∀ j, 0 < b j) (normal : ∑ i, a i = 1)
+    (hA : ∀ i, A i ⊆ F) (hB : ∀ j, B j ⊆ G)
+    (al : ∀ i, (F ∩ G) ∩ A i = {left i})
+    (br : ∀ j, (F ∩ G) ∩ B j = {right j})
+    (amass : ∀ e, ∑ i ∈ Finset.univ.filter (fun i => left i = e), a i = mass e)
+    (bmass : ∀ e, ∑ j ∈ Finset.univ.filter (fun j => right j = e), b j = mass e) :
+    ∃ c : I → J → ℚ, (∀ i j, 0 ≤ c i j) ∧ (∑ i, ∑ j, c i j) = 1 ∧
+      (∀ i j, c i j ≠ 0 → ∀ e ∈ F ∩ G, e ∈ A i ↔ e ∈ B j) ∧
+      (∀ e ∈ F, ∑ i, ∑ j, (if e ∈ A i ∪ B j then c i j else 0) =
+        ∑ i, if e ∈ A i then a i else 0) ∧
+      (∀ e ∈ G, ∑ i, ∑ j, (if e ∈ A i ∪ B j then c i j else 0) =
+        ∑ j, if e ∈ B j then b j else 0) := by
+  classical
+  obtain ⟨c, nonneg, paired, ml, mr⟩ := couple_on_tight_cut a b left right mass
+    apos bpos amass bmass
+  have agree (i j) (h : c i j ≠ 0) (e) (he : e ∈ F ∩ G) :
+      e ∈ A i ↔ e ∈ B j := by
+    have hh := paired i j h
+    have hs : (F ∩ G) ∩ A i = (F ∩ G) ∩ B j := by rw [al, br, hh]
+    have hm := Finset.ext_iff.mp hs e
+    have ⟨hf, hg⟩ := Finset.mem_inter.mp he
+    simpa [hf, hg] using hm
+  refine ⟨c, nonneg, by simp only [ml, normal], agree, ?_, ?_⟩
+  · intro e he
+    exact glued_edge_load c a A B F G hB ml agree e he
+  · intro e he
+    rw [Finset.sum_comm]
+    simpa only [Finset.union_comm] using glued_edge_load (fun j i => c i j) b B A G F
+      hA mr (fun j i h e he => (agree i j h e (by simpa only [Finset.inter_comm] using he)).symm)
+      e he
+
 end OMA.AlonTarsi
