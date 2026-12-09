@@ -1981,3 +1981,27 @@ derivative eliminates (v) even if all the ratio recovery maps
 already fix it. Disjointness gives independent coordinates within
 the samples but does not show that the transported determinant
 rows are independent on the current kernel.
+
+For the connector joining the two outside points from the same
+pair of heavy edges, there is an explicit row to test. In the
+moving projective frame of (a,b,c), write (d=(u:v:w))
+and a third reconstructed point (P=(p:q:r)). All of (u,v,w)
+are nonzero by general position of the four witnesses. The two
+outside points are (X=(u:0:w)) and (Y=(0:v:w)), so their
+connector contains (P) exactly when
+[
+  p/u+q/v-r/w=0.
+]
+At an incidence the differential, evaluated on a transported
+motion, is
+[
+  dp/u+dq/v-dr/w-p,du/u^2-q,dv/v^2+r,dw/w^2 .
+]
+The derivatives here include the motion of the frame. Fixing
+the frame coordinates of (P) and changing the three
+coordinates of (d) independently would give a nonzero row,
+but the reconstruction does not grant those independent
+motions. This test applies when both diagonal points of the
+same heavy pairs occur on the connector. To improve the
+global rank bound, one still needs either enough such
+connectors or a row for connectors between different pairs.
