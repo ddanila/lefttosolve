@@ -143,42 +143,86 @@ private lemma crosses_mk {V : Type} [DecidableEq V] {U : Finset V} {u v : V} :
   by_cases hu : u ∈ U <;> by_cases hv : v ∈ U <;>
     simp [crosses, Sym2.mk_isDiag_iff, hu, hv]
 
+open scoped Classical in
+private lemma incidence_sum_eq_crossing_add_internal {V : Type} [DecidableEq V]
+    (A : Finset (Sym2 V)) (U : Finset V) (hdiag : ∀ e ∈ A, ¬ e.IsDiag) :
+    (∑ v ∈ U, (A.filter (v ∈ ·)).card) =
+      (A.filter (crosses U)).card + 2 * (A.filter (fun e => ∀ v ∈ e, v ∈ U)).card := by
+  classical
+  let internal (e : Sym2 V) : Prop := ∀ v ∈ e, v ∈ U
+  change _ = _ + 2 * (A.filter internal).card
+  have count (p : Sym2 V → Prop) [DecidablePred p] :
+      (A.filter p).card = ∑ e ∈ A, if p e then 1 else 0 :=
+    (Finset.sum_boole (R := ℕ) p A).symm
+  simp only [count]
+  rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro e he
+  induction e using Sym2.ind with
+  | h a b =>
+    have hab : a ≠ b := by simpa [Sym2.mk_isDiag_iff] using hdiag _ he
+    have hind (v : V) : (if v ∈ s(a, b) then 1 else 0 : ℕ) =
+        (if v = a then 1 else 0) + (if v = b then 1 else 0) := by
+      by_cases hva : v = a
+      · simp [Sym2.mem_iff, hva, hab]
+      · by_cases hvb : v = b <;> simp [Sym2.mem_iff, hva, hvb, hab.symm]
+    have hint : internal s(a, b) ↔ a ∈ U ∧ b ∈ U := by
+      simp only [internal, Sym2.mem_iff]
+      constructor
+      · exact fun h => ⟨h a (Or.inl rfl), h b (Or.inr rfl)⟩
+      · rintro ⟨ha, hb⟩ _ (rfl | rfl) <;> assumption
+    simp_rw [hind, Finset.sum_add_distrib]
+    by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
+      simp [crosses_mk, ha, hb, hint]
+
 private lemma even_cut_of_even_incidence {V : Type} [DecidableEq V]
     (A : Finset (Sym2 V)) (U : Finset V) (hdiag : ∀ e ∈ A, ¬ e.IsDiag)
     (hdeg : ∀ v, Even (A.filter (v ∈ ·)).card) :
     Even (A.filter (crosses U)).card := by
-  classical
   have hsum : Even (∑ v ∈ U, (A.filter (v ∈ ·)).card) :=
     Finset.sum_induction _ Even (fun _ _ => Even.add) (by simp) (fun v _ => hdeg v)
-  let internal (e : Sym2 V) : Prop := ∀ v ∈ e, v ∈ U
-  have hcount : (∑ v ∈ U, (A.filter (v ∈ ·)).card) =
-      (A.filter (crosses U)).card + 2 * (A.filter internal).card := by
-    have count (p : Sym2 V → Prop) [DecidablePred p] :
-        (A.filter p).card = ∑ e ∈ A, if p e then 1 else 0 :=
-      (Finset.sum_boole (R := ℕ) p A).symm
-    simp only [count]
-    rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro e he
-    induction e using Sym2.ind with
-    | h a b =>
-      have hab : a ≠ b := by simpa [Sym2.mk_isDiag_iff] using hdiag _ he
-      have hind (v : V) : (if v ∈ s(a, b) then 1 else 0 : ℕ) =
-          (if v = a then 1 else 0) + (if v = b then 1 else 0) := by
-        by_cases hva : v = a
-        · simp [Sym2.mem_iff, hva, hab]
-        · by_cases hvb : v = b <;> simp [Sym2.mem_iff, hva, hvb, hab.symm]
-      have hint : internal s(a, b) ↔ a ∈ U ∧ b ∈ U := by
-        simp only [internal, Sym2.mem_iff]
-        constructor
-        · exact fun h => ⟨h a (Or.inl rfl), h b (Or.inr rfl)⟩
-        · rintro ⟨ha, hb⟩ _ (rfl | rfl) <;> assumption
-      simp_rw [hind, Finset.sum_add_distrib]
-      by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
-        simp [crosses_mk, ha, hb, hint]
-  rw [hcount, Nat.even_iff] at hsum
+  rw [incidence_sum_eq_crossing_add_internal A U hdiag, Nat.even_iff] at hsum
   rw [Nat.even_iff]
   omega
+
+open SimpleGraph
+
+-- Adapted from @maha1's walk-crossing lemma in the Fan–Raspaud R3.H1 proof.
+private lemma walk_crossing_edge {V : Type} [DecidableEq V] {G : SimpleGraph V}
+    {U : Finset V} {x y : V} (p : G.Walk x y) (hx : x ∈ U) (hy : y ∉ U) :
+    ∃ e ∈ p.edges, crosses U e := by
+  induction p with
+  | nil => exact absurd hx hy
+  | @cons a b c hab q ih =>
+    by_cases hb : b ∈ U
+    · obtain ⟨e, he, hc⟩ := ih hb hy
+      exact ⟨e, List.mem_cons_of_mem _ he, hc⟩
+    · exact ⟨s(a, b), List.mem_cons_self, crosses_mk.mpr (Or.inl ⟨hx, hb⟩)⟩
+
+private lemma cut_card_ne_one {V : Type} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hG : ∀ e ∈ G.edgeSet, ¬ G.IsBridge e) (U : Finset V) :
+    (G.edgeFinset.filter (crosses U)).card ≠ 1 := by
+  intro hcard
+  obtain ⟨e, he⟩ := Finset.card_eq_one.mp hcard
+  have hit : e ∈ G.edgeFinset.filter (crosses U) := by rw [he]; simp
+  have aux {a b : V} (h : s(a, b) = e) (ha : a ∈ U) (hb : b ∉ U) : False := by
+    have hmem : s(a, b) ∈ G.edgeFinset := by rw [h]; exact (Finset.mem_filter.mp hit).1
+    have hadj : G.Adj a b := mem_edgeFinset.mp hmem
+    have hp := hG s(a, b) hadj
+    rw [isBridge_iff_forall_walk_mem_edges] at hp
+    push Not at hp
+    obtain ⟨p, hp⟩ := hp
+    obtain ⟨f, hf, hc⟩ := walk_crossing_edge p ha hb
+    have hfc : f ∈ G.edgeFinset.filter (crosses U) :=
+      Finset.mem_filter.mpr ⟨mem_edgeFinset.mpr (p.edges_subset_edgeSet hf), hc⟩
+    rw [he, Finset.mem_singleton] at hfc
+    exact hp ((hfc.trans h.symm) ▸ hf)
+  induction e using Sym2.ind with
+  | h a b =>
+    rcases crosses_mk.mp (Finset.mem_filter.mp hit).2 with hab | hba
+    · exact aux rfl hab.1 hab.2
+    · exact aux Sym2.eq_swap hba.1 hba.2
+
 
 theorem simpleGraph_large_even_of_fractional_joins {V : Type} {I : Type*}
     [Fintype V] [DecidableEq V] [Fintype I] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -212,5 +256,44 @@ theorem simpleGraph_large_even_of_fractional_joins {V : Type} {I : Type*}
   refine ⟨A, hA, parity, size, fun U hU => ?_⟩
   have hh := hit ⟨U, hU⟩
   rwa [cut_inter A hA] at hh
+
+/-- Uniform capacity one third covers every cut with an odd number of
+odd-incidence vertices in a bridgeless graph. -/
+theorem thirds_feasible_for_odd_cuts {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hG : ∀ e ∈ G.edgeSet, ¬ G.IsBridge e)
+    (U : Finset V) (hU : Odd (U.filter fun v => Odd (G.edgeFinset.filter (v ∈ ·)).card).card) :
+    1 ≤ ∑ _e ∈ G.edgeFinset.filter (crosses U), (1 / 3 : ℚ) := by
+  classical
+  have hsum := (Finset.odd_sum_iff_odd_card_odd
+    (s := U) (fun v => (G.edgeFinset.filter (v ∈ ·)).card)).mpr hU
+  rw [incidence_sum_eq_crossing_add_internal G.edgeFinset U
+    (fun e he => G.not_isDiag_of_mem_edgeSet (mem_edgeFinset.mp he)), Nat.odd_iff] at hsum
+  have hn := cut_card_ne_one hG U
+  have hcard : 3 ≤ (G.edgeFinset.filter (crosses U)).card := by omega
+  have hcast : (3 : ℚ) ≤ ((G.edgeFinset.filter (crosses U)).card : ℚ) := by
+    exact_mod_cast hcard
+  rw [Finset.sum_const, nsmul_eq_mul]
+  linarith
+
+/-- The uniform-capacity case of the T-join dominant suffices for H1.
+The terminal set is encoded by the parity of the full incidence counts. -/
+theorem large_even_of_odd_cut_dominant {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (dominant :
+      (∀ U : Finset V, Odd (U.filter fun v => Odd (G.edgeFinset.filter (v ∈ ·)).card).card →
+        1 ≤ ∑ _e ∈ G.edgeFinset.filter (crosses U), (1 / 3 : ℚ)) →
+      ∃ (n : ℕ) (J : Fin n → Finset (Sym2 V)) (weight : Fin n → ℚ),
+        (∀ i, J i ⊆ G.edgeFinset) ∧ (∀ i, 0 < weight i) ∧ (∑ i, weight i = 1) ∧
+        (∀ e ∈ G.edgeFinset, ∑ i, (if e ∈ J i then weight i else 0) ≤ 1 / 3) ∧
+        ∀ i v, ((J i).filter (v ∈ ·)).card % 2 = (G.edgeFinset.filter (v ∈ ·)).card % 2)
+    (hG : ∀ e ∈ G.edgeSet, ¬ G.IsBridge e) :
+    ∃ A : Finset (Sym2 V), A ⊆ G.edgeFinset ∧
+      (∀ v, Even (A.filter (v ∈ ·)).card) ∧
+      2 * G.edgeFinset.card ≤ 3 * A.card ∧
+      ∀ U : Finset V, (G.edgeFinset.filter (crosses U)).card = 3 →
+        (A.filter (crosses U)).Nonempty := by
+  obtain ⟨n, J, weight, sub, positive, normal, capacity, parity⟩ :=
+    dominant (thirds_feasible_for_odd_cuts G hG)
+  exact simpleGraph_large_even_of_fractional_joins G J weight sub positive normal capacity parity
 
 end OMA.AlonTarsi
