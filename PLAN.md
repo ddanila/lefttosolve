@@ -116,6 +116,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+- **A220848 R1.H1.R1.H1.** Started: 2026-12-09 03:44 UTC. Box ends: 2026-12-09 04:44 UTC. Half-time answer: yes, the landed reduction contains the exact kernel certificate in its private corner lemma, and the standalone adaptation retains the author's credit. At `21653f2f15` native Git verified the statement `6eaf22772e`, parent `2c0c3a7d24` and target reduction `5ee161a366`; both filing paths were free. The exact all-state PR and site receipt screens were clear. The desk returned an unreadable response. Independent integer arithmetic found exactly the six eligible pairs within the box and verified the claimed inequality for all six. Stock checker input is `.oma/a220848-0343-prereqs/platform/proofs/oeis-a220848.R1.H1.R1.H1.lean`. Recheck the live paths and competition once the stock verdict arrives.
+
 
 
 
