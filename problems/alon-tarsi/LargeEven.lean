@@ -451,4 +451,49 @@ theorem couple_join_unions {I J E : Type*} [Fintype I] [Fintype J] [DecidableEq 
       hA mr (fun j i h e he => (agree i j h e (by simpa only [Finset.inter_comm] using he)).symm)
       e he
 
+/-- A terminal in a contracted graph represents an odd number of old
+terminals in its vertex fiber. -/
+theorem contracted_terminal_parity {V W : Type*} [Fintype V] [DecidableEq W]
+    (f : V → W) (terminal : V → ℕ) (U : Finset W) :
+    (∑ w ∈ U, (∑ v ∈ Finset.univ.filter (fun v => f v = w), terminal v) % 2) % 2 =
+      (∑ v ∈ Finset.univ.filter (fun v => f v ∈ U), terminal v) % 2 := by
+  rw [← Finset.sum_nat_mod]
+  congr 1
+  exact Finset.sum_fiberwise_eq_sum_filter _ _ _ _
+
+/-- An odd terminal cut in a contracted graph lifts to an odd terminal cut
+with the same edge indices and capacity in the original graph. -/
+theorem odd_cut_feasible_after_contraction {V W : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq W]
+    (ends : E → Sym2 V) (F : Finset E) (f : V → W)
+    (terminal : V → ℕ) (cap : E → ℚ)
+    (feasible : ∀ U : Finset V, (∑ v ∈ U, terminal v) % 2 = 1 →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), cap e)
+    (U : Finset W)
+    (oddCut : (∑ w ∈ U, (∑ v ∈ Finset.univ.filter (fun v => f v = w), terminal v) % 2)
+      % 2 = 1) :
+    1 ≤ ∑ e ∈ (F.filter (fun e => ¬ ((ends e).map f).IsDiag)).filter
+        (fun e => crosses U ((ends e).map f)), cap e := by
+  classical
+  let S := Finset.univ.filter (fun v => f v ∈ U)
+  have parity : (∑ v ∈ S, terminal v) % 2 = 1 := by
+    rwa [contracted_terminal_parity] at oddCut
+  have edges :
+      (F.filter (fun e => ¬ ((ends e).map f).IsDiag)).filter
+        (fun e => crosses U ((ends e).map f)) = F.filter (fun e => crosses S (ends e)) := by
+    ext e
+    simp only [Finset.mem_filter, and_assoc]
+    apply and_congr_right
+    intro _
+    generalize ends e = z
+    induction z using Sym2.ind with
+    | h a b =>
+      simp only [Sym2.map_mk, Sym2.mk_isDiag_iff, crosses_mk, S, Finset.mem_filter,
+        Finset.mem_univ, true_and]
+      by_cases h : f a = f b
+      · simp [h]
+      · simp [h]
+  rw [edges]
+  exact feasible S parity
+
 end OMA.AlonTarsi
