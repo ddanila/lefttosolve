@@ -151,8 +151,8 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 - **A059958 R1.H2.R1.H1.** Our single #231093 took over 30 minutes and was rejected; the step is settled by our merged four-way split (`reductions/oeis-a059958.R1.H2.R1.H1.R1` and its four proofs). #231093 closed 2026-12-09.
 - **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
-- **A005479 R1.H2.R2.H1.** [proofs/oeis-a005479.R1.H2.R2.H1.lean](proofs/oeis-a005479.R1.H2.R2.H1.lean) — someone else's proof merged first (found 2026-12-09); close any of our open pull requests for it.
-- **MO 38424.** [proofs/mo-38424.lean](proofs/mo-38424.lean) — someone else's proof merged first (found 2026-12-09); close any of our open pull requests for it.
+- **A005479 R1.H2.R2.H1.** Upstream `fbddc00ddc` contains proof blob `0a13615cdb`. The official counter gives 1,272 characters locally versus 804 upstream. The exact author-filtered PR search found no filing to close.
+- **MO 38424.** Upstream `fbddc00ddc` contains proof blob `f0b2128783`. The official counter gives 4,138 characters locally versus 3,580 upstream. Our only matching filing, [batch #199602](https://github.com/lefttosolve2/open-math-agents/pull/199602), closed on 6 December.
 - **MO 508907.** Upstream `fcc00cd405` has blob `32ea90247f` (11,884 counted characters versus our 17,589). Closed [PR #186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) after verifying ownership and the exact file path.
 - **A335319 R1.H2.** Upstream `fcc00cd405` has blob `ced47962d8` (20,100 counted characters versus our 57,328). Closed [PR #187469](https://github.com/lefttosolve2/open-math-agents/pull/187469) after verifying ownership and the exact file path.
 
