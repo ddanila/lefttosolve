@@ -170,5 +170,6 @@ limit. A full stock run of direct variant blob `44eea87f30` started at
 The full stock run of direct H1 accepted it with only `propext`.
 The generator now reproduces its exact blob and keeps the accepted
 reduction blob unchanged. Direct H2 blob `596344913720dd082663830783c53a4479c45459` passed
-in 375.68 seconds with only `propext`. Direct H3 is running and H4
-will follow under the same checker invocation.
+in 375.68 seconds with only `propext`. Direct H3 blob
+`f3e085affba761b8765e39a7a1eada18726fda68` passed in 373.86 seconds
+with the same axiom audit. Direct H4 is running.
