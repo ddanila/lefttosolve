@@ -227,6 +227,22 @@ theorem passes_rooted (s k : ℕ) :
 theorem grid_rooted (n : ℕ) : Rooted (grid n) :=
   (passes_rooted (side n) n).2.2
 
+theorem passes_keeps_vertical_boundary (s k : ℕ) {x y : ℕ}
+    (h : (boundary s).vertical x y = true) : (passes s k).vertical x y = true := by
+  induction k with
+  | zero => exact h
+  | succ k ih =>
+    rw [passes]
+    exact weave_keeps_vertical _ _ ih
+
+theorem passes_keeps_horizontal_boundary (s k : ℕ) {x y : ℕ}
+    (h : (boundary s).horizontal x y = true) : (passes s k).horizontal x y = true := by
+  induction k with
+  | zero => exact h
+  | succ k ih =>
+    rw [passes]
+    exact weave_keeps_horizontal _ _ ih
+
 /-- All segment endpoints lie in the square lattice, including its boundary. -/
 def WallsInSquare (s : ℕ) (g : Grid) : Prop :=
   (∀ x y, g.vertical x y = true → x ≤ s ∧ y < s) ∧
@@ -260,14 +276,16 @@ theorem passes_wallsInSquare (s k : ℕ) : WallsInSquare s (passes s k) := by
 theorem grid_wallsInSquare (n : ℕ) : WallsInSquare (side n) (grid n) :=
   passes_wallsInSquare (side n) n
 
-#print axioms grid_rooted
-#print axioms grid_wallsInSquare
 
 /-- Orient the walls upwards and to the right, and retain only unit
 segments inside the square. -/
-abbrev WallEdge (s : ℕ) (g : Grid) :=
-  {p : Fin (s+1) × Fin s // g.vertical p.1 p.2 = true} ⊕
+abbrev VerticalWall (s : ℕ) (g : Grid) :=
+  {p : Fin (s+1) × Fin s // g.vertical p.1 p.2 = true}
+
+abbrev HorizontalWall (s : ℕ) (g : Grid) :=
   {p : Fin s × Fin (s+1) // g.horizontal p.1 p.2 = true}
+
+abbrev WallEdge (s : ℕ) (g : Grid) := VerticalWall s g ⊕ HorizontalWall s g
 
 def wallStart {s : ℕ} {g : Grid} : WallEdge s g → ℕ × ℕ
   | .inl e => (e.val.1, e.val.2)
@@ -399,7 +417,6 @@ theorem incidence_nullity (source target : E → V) (root : V)
     at edgeRank
   omega
 
-#print axioms incidence_nullity
 
 end Incidence
 
@@ -462,8 +479,6 @@ theorem grid_incidence_nullity (n : ℕ) :
   obtain ⟨root, connected⟩ := grid_incidence_connected n
   simpa using incidence_nullity activeStart activeEnd root connected
 
-#print axioms grid_incidence_connected
-#print axioms grid_incidence_nullity
 
 /-- An active vertex is precisely one of the four possible endpoints counted
 by the wall-vertex predicate of the reduction. -/
@@ -553,8 +568,481 @@ theorem cellPotential_right_zero (vertical horizontal : ℕ → ℕ → A) (widt
     have step := cellPotential_step_y vertical horizontal left vertex width y
     rwa [ih, sub_zero, right] at step
 
-#print axioms cellPotential_right_zero
 
 end GridPotential
 
+section WallLabels
+
+private def endpointLoad {E V : Type} [Fintype E] [DecidableEq V]
+    (endpoint : E → V) (w : E → ZMod 2) (p : V) : ZMod 2 :=
+  ∑ e, if endpoint e = p then w e else 0
+
+def verticalLabel {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2) (x y : ℕ) : ZMod 2 :=
+  endpointLoad (fun e : VerticalWall s g => ((e.val.1 : ℕ), e.val.2.val + 1))
+    (fun e => w (.inl e)) (x,y)
+
+def horizontalLabel {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2) (x y : ℕ) : ZMod 2 :=
+  endpointLoad (fun e : HorizontalWall s g => (e.val.1.val + 1, (e.val.2 : ℕ)))
+    (fun e => w (.inr e)) (x,y)
+
+theorem verticalLabel_bottom {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2) (x : ℕ) :
+    verticalLabel w x 0 = 0 := by
+  simp [verticalLabel, endpointLoad, Prod.mk.injEq]
+
+theorem horizontalLabel_left {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2) (y : ℕ) :
+    horizontalLabel w 0 y = 0 := by
+  simp [horizontalLabel, endpointLoad, Prod.mk.injEq]
+
+private theorem incidence_eq_load {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    (p : ↥(activeVertices s g)) :
+    incidence activeStart activeEnd w p =
+      endpointLoad wallEnd w p.val - endpointLoad wallStart w p.val := by
+  simp only [incidence, LinearMap.sum_apply, LinearMap.smulRight_apply, Finset.sum_apply,
+    Pi.smul_apply, Pi.sub_apply, Pi.single_apply, smul_eq_mul, mul_sub, mul_ite, mul_one, mul_zero,
+    Finset.sum_sub_distrib, endpointLoad, Subtype.ext_iff, activeStart, activeEnd,
+    LinearMap.proj_apply, eq_comm]
+
+/-- At each active vertex the incidence map is the difference of incoming
+and outgoing labels in the two directions. -/
+theorem incidence_at {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    (p : ↥(activeVertices s g)) :
+    incidence activeStart activeEnd w p =
+      verticalLabel w p.val.1 p.val.2 - verticalLabel w p.val.1 (p.val.2 + 1) +
+      (horizontalLabel w p.val.1 p.val.2 - horizontalLabel w (p.val.1 + 1) p.val.2) := by
+  rcases p with ⟨⟨x,y⟩,hp⟩
+  rw [incidence_eq_load]
+  simp only [endpointLoad, Fintype.sum_sum_type, wallStart, wallEnd,
+    verticalLabel, horizontalLabel, Prod.mk.injEq, Nat.add_right_cancel_iff]
+  abel
+
+/-- Evaluating a vertical label at a drawn segment recovers its coefficient. -/
+theorem verticalLabel_at {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    (e : VerticalWall s g) :
+    verticalLabel w e.val.1.val (e.val.2.val+1) = w (.inl e) := by
+  unfold verticalLabel endpointLoad
+  rw [Finset.sum_eq_single e]
+  · simp
+  · intro f _ different
+    apply if_neg
+    intro eq
+    apply different
+    obtain ⟨hx,hy⟩ : f.val.1.val = e.val.1.val ∧ f.val.2.val = e.val.2.val := by simpa using eq
+    exact Subtype.ext (Prod.ext (Fin.ext hx) (Fin.ext hy))
+  · simp
+
+theorem horizontalLabel_at {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    (e : HorizontalWall s g) :
+    horizontalLabel w (e.val.1.val+1) e.val.2.val = w (.inr e) := by
+  unfold horizontalLabel endpointLoad
+  rw [Finset.sum_eq_single e]
+  · simp
+  · intro f _ different
+    apply if_neg
+    intro eq
+    apply different
+    obtain ⟨hx,hy⟩ : f.val.1.val = e.val.1.val ∧ f.val.2.val = e.val.2.val := by simpa using eq
+    exact Subtype.ext (Prod.ext (Fin.ext hx) (Fin.ext hy))
+  · simp
+
+theorem verticalLabel_gap {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    {x y : ℕ} (gap : g.vertical x y = false) : verticalLabel w x (y+1) = 0 := by
+  apply Finset.sum_eq_zero
+  intro e _
+  split
+  next eq =>
+    obtain ⟨hx, hy⟩ : (e.val.1 : ℕ) = x ∧ (e.val.2 : ℕ) = y := by simpa using eq
+    have wall := e.property
+    rw [hx, hy, gap] at wall
+    cases wall
+  next => rfl
+
+theorem horizontalLabel_gap {s : ℕ} {g : Grid} (w : WallEdge s g → ZMod 2)
+    {x y : ℕ} (gap : g.horizontal x y = false) : horizontalLabel w (x+1) y = 0 := by
+  apply Finset.sum_eq_zero
+  intro e _
+  split
+  next eq =>
+    obtain ⟨hx, hy⟩ : (e.val.1 : ℕ) = x ∧ (e.val.2 : ℕ) = y := by simpa using eq
+    have wall := e.property
+    rw [hx, hy, gap] at wall
+    cases wall
+  next => rfl
+
+/-- A kernel element obeys the signed vertex equation on the entire lattice.
+Outside the active vertices every incident label is zero. -/
+theorem kernel_vertex_equation {s : ℕ} {g : Grid} (bounds : WallsInSquare s g)
+    (w : (incidence (activeStart (s := s) (g := g)) activeEnd).ker) (x y : ℕ) :
+    verticalLabel w.val x (y+1) - verticalLabel w.val x y =
+      (-horizontalLabel w.val (x+1) y) - (-horizontalLabel w.val x y) := by
+  by_cases active : (x,y) ∈ activeVertices s g
+  · have eq := congrFun (LinearMap.mem_ker.mp w.property) (⟨(x,y), active⟩ : ↥(activeVertices s g))
+    rw [incidence_at] at eq
+    change verticalLabel w.val x y - verticalLabel w.val x (y+1) +
+      (horizontalLabel w.val x y - horizontalLabel w.val (x+1) y) = 0 at eq
+    linear_combination -eq
+  · have noWall := mt (mem_activeVertices bounds).mpr active
+    push Not at noWall
+    obtain ⟨vout, vin, hout, hin⟩ := noWall
+    have prevV : verticalLabel w.val x y = 0 := by
+      cases y with
+      | zero => exact verticalLabel_bottom _ _
+      | succ y => exact verticalLabel_gap _ (Bool.eq_false_iff.mpr (vin (by omega)))
+    have prevH : horizontalLabel w.val x y = 0 := by
+      cases x with
+      | zero => exact horizontalLabel_left _ _
+      | succ x => exact horizontalLabel_gap _ (Bool.eq_false_iff.mpr (hin (by omega)))
+    rw [prevV, prevH, verticalLabel_gap _ (Bool.eq_false_iff.mpr vout),
+      horizontalLabel_gap _ (Bool.eq_false_iff.mpr hout)]
+    simp
+
+
+end WallLabels
+
+section CellComponents
+
+variable {V : Type} (G : SimpleGraph V)
+
+/-- Potentials are constant across each edge of the cell graph. -/
+def EdgeConstants : Submodule (ZMod 2) (V → ZMod 2) where
+  carrier := {f | ∀ u v, G.Adj u v → f u = f v}
+  zero_mem' := fun _ _ _ => rfl
+  add_mem' hf hg := fun u v h => congrArg₂ (· + ·) (hf u v h) (hg u v h)
+  smul_mem' r _ hf := fun u v h => congrArg (r • ·) (hf u v h)
+
+theorem edgeConstant_eq_of_reachable (f : EdgeConstants G) {u v : V}
+    (walk : G.Reachable u v) : f.val u = f.val v := by
+  rw [SimpleGraph.reachable_iff_reflTransGen] at walk
+  induction walk with
+  | refl => rfl
+  | tail _ step ih => exact ih.trans (f.property _ _ step)
+
+/-- Gap-constant potentials are the functions on connected components. -/
+def componentEquiv : (G.ConnectedComponent → ZMod 2) ≃ₗ[ZMod 2] EdgeConstants G where
+  toFun f := ⟨f ∘ G.connectedComponentMk,
+    fun _ _ adj => congrArg f (SimpleGraph.ConnectedComponent.sound adj.reachable)⟩
+  invFun f := SimpleGraph.ConnectedComponent.lift f.val
+    (fun _ _ walk _ => edgeConstant_eq_of_reachable G f walk.reachable)
+  left_inv f := by
+    funext c
+    induction c using SimpleGraph.ConnectedComponent.ind
+    rfl
+  right_inv f := by
+    apply Subtype.ext
+    funext v
+    rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+theorem cellConstants_finrank (n : ℕ) :
+    Module.finrank (ZMod 2) (EdgeConstants (cells n)) = a n := by
+  classical
+  rw [← (componentEquiv (cells n)).finrank_eq, Module.finrank_fintype_fun_eq_card]
+  exact (Nat.card_eq_fintype_card).symm
+
+
+end CellComponents
+
+abbrev GridKernel (n : ℕ) :=
+  (incidence (activeStart (s := side n) (g := grid n)) activeEnd).ker
+
+/-- An even edge assignment extends uniquely to a potential by integrating
+along each row from the left exterior. -/
+def kernelPotential {n : ℕ} (w : GridKernel n) (x y : ℕ) : ZMod 2 :=
+  cellPotential (verticalLabel w.val) x y
+
+theorem kernelPotential_step_x {n : ℕ} (w : GridKernel n) (x y : ℕ) :
+    kernelPotential w (x+1) y - kernelPotential w x y = verticalLabel w.val x y :=
+  cellPotential_step_x _ _ _
+
+theorem kernelPotential_step_y {n : ℕ} (w : GridKernel n) (x y : ℕ) :
+    kernelPotential w x (y+1) - kernelPotential w x y = -horizontalLabel w.val x y := by
+  apply cellPotential_step_y _ (fun x y => -horizontalLabel w.val x y)
+  · intro j
+    simp [horizontalLabel_left]
+  · exact kernel_vertex_equation (grid_wallsInSquare n) w
+
+theorem kernelPotential_zero_left {n : ℕ} (w : GridKernel n) (y : ℕ) :
+    kernelPotential w 0 y = 0 := by
+  simp [kernelPotential, cellPotential]
+
+theorem kernelPotential_zero_bottom {n : ℕ} (w : GridKernel n) (x : ℕ) :
+    kernelPotential w x 0 = 0 := by
+  simp [kernelPotential, cellPotential, verticalLabel_bottom]
+
+theorem kernelPotential_zero_top {n : ℕ} (w : GridKernel n) (x : ℕ) :
+    kernelPotential w x (side n + 1) = 0 := by
+  unfold kernelPotential cellPotential
+  apply Finset.sum_eq_zero
+  intro i _
+  apply verticalLabel_gap
+  rw [Bool.eq_false_iff]
+  exact fun drawn => (lt_irrefl _ ((grid_wallsInSquare n).1 _ _ drawn).2)
+
+theorem kernelPotential_zero_right {n : ℕ} (w : GridKernel n) (y : ℕ) :
+    kernelPotential w (side n + 1) y = 0 := by
+  apply cellPotential_right_zero (verticalLabel w.val) (fun x y => -horizontalLabel w.val x y)
+  · intro j
+    simp [horizontalLabel_left]
+  · intro j
+    rw [horizontalLabel_gap, neg_zero]
+    rw [Bool.eq_false_iff]
+    exact fun drawn => (lt_irrefl _ ((grid_wallsInSquare n).2 _ _ drawn).1)
+  · exact verticalLabel_bottom _
+  · exact kernel_vertex_equation (grid_wallsInSquare n) w
+
+/-- The integrated values agree across every gap, so they descend to
+functions on the connected components of the cell graph. -/
+def kernelCells (n : ℕ) (w : GridKernel n) : EdgeConstants (cells n) := by
+  refine ⟨fun p => kernelPotential w (p.1.val+1) (p.2.val+1), ?_⟩
+  have oriented (a b : Fin (side n) × Fin (side n)) :
+      ((b.1.val = a.1.val+1 ∧ b.2 = a.2 ∧ (grid n).vertical b.1 b.2 = false) ∨
+       (b.2.val = a.2.val+1 ∧ b.1 = a.1 ∧ (grid n).horizontal b.1 b.2 = false)) →
+      kernelPotential w (a.1.val+1) (a.2.val+1) =
+        kernelPotential w (b.1.val+1) (b.2.val+1) := by
+    rintro (⟨hx, hy, gap⟩ | ⟨hy, hx, gap⟩)
+    · have step := kernelPotential_step_x w b.1.val (b.2.val+1)
+      rw [verticalLabel_gap _ gap] at step
+      simpa only [hx,hy] using (sub_eq_zero.mp step).symm
+    · have step := kernelPotential_step_y w (b.1.val+1) b.2.val
+      rw [horizontalLabel_gap _ gap, neg_zero] at step
+      simpa only [hx,hy] using (sub_eq_zero.mp step).symm
+  intro a b adj
+  rcases (SimpleGraph.fromRel_adj _ _ _).mp adj with ⟨_, forward | reverse⟩
+  · exact oriented a b forward
+  · exact (oriented b a reverse).symm
+
+theorem kernelCells_injective (n : ℕ) : Function.Injective (kernelCells n) := by
+  intro u v eq
+  have potential (x y : ℕ) (hx : x ≤ side n + 1) (hy : y ≤ side n + 1) :
+      kernelPotential u x y = kernelPotential v x y := by
+    by_cases xl : x = 0
+    · simp [xl, kernelPotential_zero_left]
+    by_cases xr : x = side n + 1
+    · simp [xr, kernelPotential_zero_right]
+    by_cases yb : y = 0
+    · simp [yb, kernelPotential_zero_bottom]
+    by_cases yt : y = side n + 1
+    · simp [yt, kernelPotential_zero_top]
+    let p : Fin (side n) × Fin (side n) :=
+      (⟨x - 1, by omega⟩, ⟨y - 1, by omega⟩)
+    have h := congrArg (fun f : EdgeConstants (cells n) => f.val p) eq
+    change kernelPotential u ((x-1)+1) ((y-1)+1) =
+      kernelPotential v ((x-1)+1) ((y-1)+1) at h
+    simpa [Nat.sub_add_cancel (by omega : 1 ≤ x), Nat.sub_add_cancel (by omega : 1 ≤ y)] using h
+  apply Subtype.ext
+  funext e
+  cases e with
+  | inl e =>
+    have hu := kernelPotential_step_x u e.val.1.val (e.val.2.val+1)
+    have hv := kernelPotential_step_x v e.val.1.val (e.val.2.val+1)
+    rw [verticalLabel_at] at hu hv
+    rw [← hu, ← hv, potential, potential] <;>
+      have := e.val.1.isLt <;> have := e.val.2.isLt <;> omega
+  | inr e =>
+    have hu := kernelPotential_step_y u (e.val.1.val+1) e.val.2.val
+    have hv := kernelPotential_step_y v (e.val.1.val+1) e.val.2.val
+    rw [horizontalLabel_at] at hu hv
+    apply neg_injective
+    change -u.val (.inr e) = -v.val (.inr e)
+    rw [← hu, ← hv, potential, potential] <;>
+      have := e.val.1.isLt <;> have := e.val.2.isLt <;> omega
+
+
+/-- Extend values on the cells by zero on the exterior. The cell at
+lattice coordinates `(x,y)` is accessed at `(x+1,y+1)`. -/
+def extendCells {s : ℕ} (f : Fin s × Fin s → ZMod 2) : ℕ → ℕ → ZMod 2
+  | x+1,y+1 => if hx : x < s then if hy : y < s then f (⟨x,hx⟩,⟨y,hy⟩) else 0 else 0
+  | _,_ => 0
+
+def verticalDifference {s : ℕ} (f : Fin s × Fin s → ZMod 2) (x y : ℕ) : ZMod 2 :=
+  extendCells f (x+1) (y+1) - extendCells f x (y+1)
+
+def horizontalDifference {s : ℕ} (f : Fin s × Fin s → ZMod 2) (x y : ℕ) : ZMod 2 :=
+  extendCells f (x+1) y - extendCells f (x+1) (y+1)
+
+theorem verticalDifference_gap {n x y : ℕ} (f : EdgeConstants (cells n))
+    (gap : (grid n).vertical x y = false) :
+    verticalDifference f.val x y = 0 := by
+  by_cases hy : y < side n
+  · by_cases hx : x ≤ side n
+    swap
+    · cases x with
+      | zero => omega
+      | succ i =>
+        have hi : ¬ i < side n := by omega
+        have hj : ¬ i+1 < side n := by omega
+        simp [verticalDifference, extendCells, hi, hj]
+    have notBoundary (h : x = 0 ∨ x = side n) : False := by
+      have drawn := passes_keeps_vertical_boundary (side n) n
+        (show (boundary (side n)).vertical x y = true by simp [boundary,h,hy])
+      change (grid n).vertical x y = true at drawn
+      simp [gap] at drawn
+    have xpos : 0 < x := Nat.pos_of_ne_zero (fun h => notBoundary (Or.inl h))
+    have xlt : x < side n := lt_of_le_of_ne hx (fun h => notBoundary (Or.inr h))
+    obtain ⟨i,rfl⟩ : ∃ i, x = i+1 := ⟨x-1, by omega⟩
+    have hi : i < side n := by omega
+    let a : Fin (side n) × Fin (side n) := (⟨i,hi⟩,⟨y,hy⟩)
+    let b : Fin (side n) × Fin (side n) := (⟨i+1,xlt⟩,⟨y,hy⟩)
+    have different : a ≠ b := by
+      intro eq
+      have h := congrArg (fun p : Fin (side n) × Fin (side n) => p.1.val) eq
+      simp [a,b] at h
+    have adj : (cells n).Adj a b := (SimpleGraph.fromRel_adj _ _ _).mpr
+      ⟨different, Or.inl (Or.inl ⟨rfl,rfl,gap⟩)⟩
+    simpa [verticalDifference, extendCells, hi, xlt, hy, a, b] using
+      sub_eq_zero.mpr (f.property a b adj).symm
+  · cases x <;> simp [verticalDifference, extendCells, hy]
+
+theorem horizontalDifference_gap {n x y : ℕ} (f : EdgeConstants (cells n))
+    (gap : (grid n).horizontal x y = false) :
+    horizontalDifference f.val x y = 0 := by
+  by_cases hx : x < side n
+  · by_cases hy : y ≤ side n
+    swap
+    · cases y with
+      | zero => omega
+      | succ i =>
+        have hi : ¬ i < side n := by omega
+        have hj : ¬ i+1 < side n := by omega
+        simp [horizontalDifference, extendCells, hi, hj]
+    have notBoundary (h : y = 0 ∨ y = side n) : False := by
+      have drawn := passes_keeps_horizontal_boundary (side n) n
+        (show (boundary (side n)).horizontal x y = true by simp [boundary,h,hx])
+      change (grid n).horizontal x y = true at drawn
+      simp [gap] at drawn
+    have ypos : 0 < y := Nat.pos_of_ne_zero (fun h => notBoundary (Or.inl h))
+    have ylt : y < side n := lt_of_le_of_ne hy (fun h => notBoundary (Or.inr h))
+    obtain ⟨i,rfl⟩ : ∃ i, y = i+1 := ⟨y-1, by omega⟩
+    have hi : i < side n := by omega
+    let a : Fin (side n) × Fin (side n) := (⟨x,hx⟩,⟨i,hi⟩)
+    let b : Fin (side n) × Fin (side n) := (⟨x,hx⟩,⟨i+1,ylt⟩)
+    have different : a ≠ b := by
+      intro eq
+      have h := congrArg (fun p : Fin (side n) × Fin (side n) => p.2.val) eq
+      simp [a,b] at h
+    have adj : (cells n).Adj a b := (SimpleGraph.fromRel_adj _ _ _).mpr
+      ⟨different, Or.inl (Or.inr ⟨rfl,rfl,gap⟩)⟩
+    simpa [horizontalDifference, extendCells, hi, ylt, hx, a, b] using
+      sub_eq_zero.mpr (f.property a b adj)
+  · cases y <;> simp [horizontalDifference, extendCells, hx]
+
+private def gradient {n : ℕ} (f : EdgeConstants (cells n)) :
+    WallEdge (side n) (grid n) → ZMod 2
+  | .inl e => verticalDifference f.val e.val.1.val e.val.2.val
+  | .inr e => horizontalDifference f.val e.val.1.val e.val.2.val
+
+private theorem gradient_vertical {n : ℕ} (f : EdgeConstants (cells n)) (x y : ℕ) :
+    verticalLabel (gradient f) x y = extendCells f.val (x+1) y - extendCells f.val x y := by
+  cases y with
+  | zero => simp [verticalLabel_bottom, extendCells]
+  | succ y =>
+    change verticalLabel (gradient f) x (y+1) = verticalDifference f.val x y
+    cases drawn : (grid n).vertical x y with
+    | false => rw [verticalLabel_gap _ drawn, verticalDifference_gap f drawn]
+    | true =>
+      obtain ⟨hx,hy⟩ := (grid_wallsInSquare n).1 _ _ drawn
+      let e : VerticalWall (side n) (grid n) := ⟨(⟨x,by omega⟩,⟨y,hy⟩),drawn⟩
+      exact verticalLabel_at (gradient f) e
+
+private theorem gradient_horizontal {n : ℕ} (f : EdgeConstants (cells n)) (x y : ℕ) :
+    horizontalLabel (gradient f) x y = extendCells f.val x y - extendCells f.val x (y+1) := by
+  cases x with
+  | zero => simp [horizontalLabel_left, extendCells]
+  | succ x =>
+    change horizontalLabel (gradient f) (x+1) y = horizontalDifference f.val x y
+    cases drawn : (grid n).horizontal x y with
+    | false => rw [horizontalLabel_gap _ drawn, horizontalDifference_gap f drawn]
+    | true =>
+      obtain ⟨hx,hy⟩ := (grid_wallsInSquare n).2 _ _ drawn
+      let e : HorizontalWall (side n) (grid n) := ⟨(⟨x,hx⟩,⟨y,by omega⟩),drawn⟩
+      exact horizontalLabel_at (gradient f) e
+
+/-- Differences of cell potentials satisfy the vertex equations. -/
+def cellsKernel (n : ℕ) (f : EdgeConstants (cells n)) : GridKernel n := by
+  refine ⟨gradient f, LinearMap.mem_ker.mpr ?_⟩
+  funext p
+  rw [incidence_at, gradient_vertical, gradient_vertical, gradient_horizontal, gradient_horizontal]
+  change _ = (0 : ZMod 2)
+  abel
+
+theorem kernelCells_surjective (n : ℕ) : Function.Surjective (kernelCells n) := by
+  intro f
+  refine ⟨cellsKernel n f, ?_⟩
+  have recover (x y : ℕ) :
+      kernelPotential (cellsKernel n f) x y = extendCells f.val x y := by
+    induction x with
+    | zero => simp [kernelPotential_zero_left, extendCells]
+    | succ x ih =>
+      have step := kernelPotential_step_x (cellsKernel n f) x y
+      change _ = verticalLabel (gradient f) x y at step
+      rw [ih, gradient_vertical] at step
+      exact sub_left_inj.mp step
+  apply Subtype.ext
+  funext p
+  change kernelPotential (cellsKernel n f) (p.1.val+1) (p.2.val+1) = f.val p
+  rw [recover]
+  simp [extendCells, p.1.isLt, p.2.isLt]
+
+
+theorem gridKernel_finrank (n : ℕ) :
+    Module.finrank (ZMod 2) (GridKernel n) = a n := by
+  classical
+  have eq := Fintype.card_congr (Equiv.ofBijective (kernelCells n)
+    ⟨kernelCells_injective n, kernelCells_surjective n⟩)
+  have left : Fintype.card (GridKernel n) = 2 ^ Module.finrank (ZMod 2) (GridKernel n) := by
+    rw [Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
+  have right : Fintype.card (EdgeConstants (cells n)) = 2 ^ a n := by
+    rw [Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card, cellConstants_finrank]
+  rw [left, right] at eq
+  exact (Nat.pow_right_injective (by decide : 1 < 2)) eq
+
+private theorem card_grid_filter (m n : ℕ) (P : ℕ × ℕ → Prop) [DecidablePred P] :
+    Fintype.card {p : Fin m × Fin n // P (p.1.val,p.2.val)} =
+      ((Finset.range m ×ˢ Finset.range n).filter P).card := by
+  let e : {p : Fin m × Fin n // P (p.1.val,p.2.val)} ≃
+      ↥((Finset.range m ×ˢ Finset.range n).filter P) := {
+    toFun p := ⟨(p.val.1.val,p.val.2.val), Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr p.val.1.isLt,
+        Finset.mem_range.mpr p.val.2.isLt⟩, p.property⟩⟩
+    invFun p :=
+      let bounds := Finset.mem_product.mp (Finset.mem_filter.mp p.property).1
+      ⟨(⟨p.val.1,Finset.mem_range.mp bounds.1⟩,⟨p.val.2,Finset.mem_range.mp bounds.2⟩),
+        (Finset.mem_filter.mp p.property).2⟩
+    left_inv _ := rfl
+    right_inv _ := rfl }
+  simpa using Fintype.card_congr e
+
+theorem gridEuler : OMA.R_oeis_a328078_R1_H3_R1.H1 := by
+  intro n
+  have size := grid_incidence_nullity n
+  rw [gridKernel_finrank, Fintype.card_sum,
+    card_grid_filter (side n + 1) (side n) (fun p => (grid n).vertical p.1 p.2 = true),
+    card_grid_filter (side n) (side n + 1) (fun p => (grid n).horizontal p.1 p.2 = true)] at size
+  have vertices :
+      activeVertices (side n) (grid n) =
+        ((Finset.range (side n + 1) ×ˢ Finset.range (side n + 1)).filter
+          (fun p => (grid n).vertical p.1 p.2 = true ∨
+            (0 < p.2 ∧ (grid n).vertical p.1 (p.2 - 1) = true) ∨
+            (grid n).horizontal p.1 p.2 = true ∨
+            (0 < p.1 ∧ (grid n).horizontal (p.1 - 1) p.2 = true))) := by
+    ext ⟨x,y⟩
+    rw [mem_activeVertices (grid_wallsInSquare n), Finset.mem_filter, Finset.mem_product,
+      Finset.mem_range, Finset.mem_range]
+    refine ⟨fun h => ⟨?_, h⟩, And.right⟩
+    rcases h with v | ⟨hy,v⟩ | h | ⟨hx,h⟩
+    · have b := (grid_wallsInSquare n).1 _ _ v
+      omega
+    · have b := (grid_wallsInSquare n).1 _ _ v
+      omega
+    · have b := (grid_wallsInSquare n).2 _ _ h
+      omega
+    · have b := (grid_wallsInSquare n).2 _ _ h
+      omega
+  rw [vertices] at size
+  dsimp only
+  omega
+
+
 end A328078Euler
+
+theorem OMA.solution : OMA.R_oeis_a328078_R1_H3_R1.H1 := A328078Euler.gridEuler
