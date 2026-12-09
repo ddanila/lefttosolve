@@ -208,6 +208,8 @@ Already proved in print or in Lean, or not a usable target.
 
 Inventory audit at 18:15 UTC on 2026-12-09: 167 of 207 tracked proofs were present at upstream snapshot `5f4875fc64`. Of the 40 absent paths, 29 appeared in the filing records. The remaining 11 were individually checked at live upstream `1144f9207c`. Ten are descendants of A237612 R1.H1 and A252668 R1.H1, whose direct proofs are on main at blobs `0111cc65bc` and `5791f034a7`. The remaining Erdős 101 R1.H2.R2.H2.R3.H2.R3.H3 path has open [PR #161589](https://github.com/lefttosolve2/open-math-agents/pull/161589/files) and [earliest receipt 65424](https://lefttosolve.com/r/65424).
 
+At 18:29 UTC the GitHub GraphQL multi-path audit returned HTTP 502. The offline replay reproduced the exact accepted Erdős 583 submission from tracked sources, with Git blob `6b326262c4` and SHA-256 `88247bc4e1bc177d971a8a0f409a937de8ceccae2545a70cd7a7af5863af28fb`. Run the same replay if a checker or receipt discrepancy requires reconstructing the file.
+
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
