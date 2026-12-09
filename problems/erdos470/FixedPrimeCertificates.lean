@@ -1,4 +1,5 @@
 import Mathlib.Data.List.Chain
+import Mathlib.Data.Nat.Log
 import Mathlib.NumberTheory.FactorisationProperties
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.Linarith
@@ -359,6 +360,116 @@ theorem checkFactoredCandidate_sound (xs : List (ℕ × ℕ)) {reserve : ℕ}
   exact pseudoperfect_of_checkExcess positive equality _ distinct
     (candidateDivisors_proper xs _) checked
 
+/-- A finite scan that stops at the first successful cutoff test. -/
+def scanUntil (stop : ℕ → Bool) : ℕ → ℕ → List ℕ
+  | 0, _ => []
+  | fuel + 1, start =>
+    if stop start then [] else start :: scanUntil stop fuel (start + 1)
+
+theorem mem_scanUntil_of_no_cutoff {stop : ℕ → Bool} {fuel start target : ℕ}
+    (lo : start ≤ target) (hi : target < start + fuel)
+    (continues : ∀ k, start ≤ k → k ≤ target → stop k = false) :
+    target ∈ scanUntil stop fuel start := by
+  induction fuel generalizing start with
+  | zero => omega
+  | succ fuel ih =>
+    rw [scanUntil, continues start le_rfl lo]
+    simp only [Bool.false_eq_true, if_false, List.mem_cons]
+    rcases eq_or_lt_of_le lo with eq | lt
+    · exact Or.inl eq.symm
+    · exact Or.inr (ih (by omega) (by omega) (fun k hk ht => continues k (by omega) ht))
+
+/-- The factor list contributes at least one power of the trial prime cutoff
+per remaining slot. -/
+theorem primePowerProduct_lower (xs : List (ℕ × ℕ)) {cutoff : ℕ} (hc : 2 ≤ cutoff)
+    (lower : ∀ x ∈ xs, cutoff ≤ x.1) (exponents : ∀ x ∈ xs, 0 < x.2) :
+    cutoff ^ xs.length ≤ (xs.map fun x => x.1 ^ x.2).prod := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    have hp := lower x (by simp)
+    have he := exponents x (by simp)
+    have head : cutoff ≤ x.1 ^ x.2 := hp.trans
+      (by simpa using Nat.pow_le_pow_right (show 0 < x.1 by omega) he)
+    have tail := ih (fun y hy => lower y (by simp [hy]))
+      (fun y hy => exponents y (by simp [hy]))
+    simpa only [List.map_cons, List.prod_cons, List.length_cons, pow_succ']
+      using Nat.mul_le_mul head tail
+
+/-- The two cutoff tests used when scanning the next prime. -/
+def scanPrimeCandidates (limit base baseSigma slots start : ℕ) : List ℕ :=
+  scanUntil (fun p => decide
+    (limit ≤ base * p ^ slots ∨ baseSigma * p ^ slots ≤ 2 * base * (p - 1) ^ slots))
+    limit start
+
+/-- An eligible prime head cannot be omitted by either prime cutoff test. -/
+theorem mem_scanPrimeCandidates {limit base start : ℕ} {head : ℕ × ℕ}
+    {tail : List (ℕ × ℕ)} (hbase : 0 < base) (hstart : 2 ≤ start)
+    (lo : start ≤ head.1)
+    (primes : ∀ x ∈ head :: tail, x.1.Prime)
+    (ordered : (head :: tail).Pairwise (fun x y => x.1 < y.1))
+    (exponents : ∀ x ∈ head :: tail, 0 < x.2)
+    (cop : Nat.Coprime base (((head :: tail).map fun x => x.1 ^ x.2).prod))
+    (within : base * (((head :: tail).map fun x => x.1 ^ x.2).prod) < limit)
+    (abundant : (base * (((head :: tail).map fun x => x.1 ^ x.2).prod)).Abundant) :
+    head.1 ∈ scanPrimeCandidates limit base (σ 1 base) (tail.length + 1) start := by
+  have lower {k : ℕ} (hk : k ≤ head.1) : ∀ x ∈ head :: tail, k ≤ x.1 := by
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hk
+    · exact hk.trans ((List.pairwise_cons.mp ordered).1 x hx).le
+  have floor := primePowerProduct_lower (head :: tail) (hstart.trans lo) (lower le_rfl) exponents
+  have head_lt : head.1 < limit := by
+    have le_pow : head.1 ≤ head.1 ^ (head :: tail).length := by
+      simpa using Nat.pow_le_pow_right (show 0 < head.1 by omega)
+        (show 1 ≤ (head :: tail).length by simp)
+    have le_total := Nat.le_mul_of_pos_left (((head :: tail).map fun x => x.1 ^ x.2).prod) hbase
+    exact (le_pow.trans (floor.trans le_total)).trans_lt within
+  unfold scanPrimeCandidates
+  apply mem_scanUntil_of_no_cutoff lo (by omega)
+  intro k hk hkhead
+  simp only [decide_eq_false_iff_not, not_or]
+  refine ⟨?_, ?_⟩
+  · have le := primePowerProduct_lower (head :: tail) (hstart.trans hk) (lower hkhead) exponents
+    exact not_le_of_gt ((Nat.mul_le_mul_left base le).trans_lt within)
+  · intro threshold
+    exact not_abundant_of_cutoff (head :: tail) (hstart.trans hk) primes ordered
+      (lower hkhead) cop threshold abundant
+
+/-- Exponents that leave room for the remaining prime factors. -/
+def scanExponentCandidates (limit base p slots : ℕ) : List ℕ :=
+  scanUntil (fun e => decide (limit ≤ base * p ^ e * p ^ slots)) (Nat.log p limit + 1) 1
+
+/-- The scan includes every positive exponent allowed by the size bound. -/
+theorem mem_scanExponentCandidates {limit base p e : ℕ} (tail : List (ℕ × ℕ))
+    (hbase : 0 < base) (hp : 2 ≤ p) (he : 0 < e)
+    (lower : ∀ x ∈ tail, p ≤ x.1) (exponents : ∀ x ∈ tail, 0 < x.2)
+    (within : base * p ^ e * (tail.map fun x => x.1 ^ x.2).prod < limit) :
+    e ∈ scanExponentCandidates limit base p tail.length := by
+  let factors := (tail.map fun x => x.1 ^ x.2).prod
+  have floor : p ^ tail.length ≤ factors := primePowerProduct_lower tail hp lower exponents
+  have factors_pos : 0 < factors := (pow_pos (by omega : 0 < p) _).trans_le floor
+  have e_le : e ≤ Nat.log p limit := by
+    apply Nat.le_log_of_pow_le (by omega)
+    exact ((Nat.le_mul_of_pos_left (p ^ e) hbase).trans
+      (Nat.le_mul_of_pos_right _ factors_pos)).trans (Nat.le_of_lt within)
+  unfold scanExponentCandidates
+  apply mem_scanUntil_of_no_cutoff he (by omega)
+  intro k _ hke
+  simp only [decide_eq_false_iff_not]
+  have hpow : p ^ k ≤ p ^ e := Nat.pow_le_pow_right (by omega) hke
+  have mul := Nat.mul_le_mul (Nat.mul_le_mul_left base hpow) floor
+  exact not_le_of_gt (mul.trans_lt within)
+
+/-- A partial product can be discarded if it is already nondeficient
+and at least one further factor is required. -/
+theorem primitive_prefix_deficient {base extra : ℕ} (hb : 0 < base) (he : 1 < extra)
+    (primitive : ∀ d ∈ (base * extra).properDivisors, d.Deficient) :
+    base.Deficient := by
+  apply primitive
+  exact Nat.mem_properDivisors.mpr
+    ⟨dvd_mul_right _ _, lt_mul_of_one_lt_right hb he⟩
+
 set_option maxRecDepth 2048
 
 theorem exceptional_case_1 : Nat.Pseudoperfect 26950082698045143 := by
@@ -495,6 +606,9 @@ theorem first_candidate_pseudoperfect : Nat.Pseudoperfect 75463982626851 := by
   have ordered : factors.Pairwise (fun x y => x.1 < y.1) := by decide
   exact checkFactoredCandidate_sound factors primes ordered checked
 
+#print axioms primitive_prefix_deficient
+#print axioms mem_scanExponentCandidates
+#print axioms mem_scanPrimeCandidates
 #print axioms first_candidate_pseudoperfect
 #print axioms checkFactoredCandidate_sound
 #print axioms pseudoperfect_of_checkExcess
