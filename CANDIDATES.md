@@ -15,7 +15,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| Erdős 396 R1.H2.R3.H2.R2.H2.R3.H3.R1.H2.R3.H1 | Dividing a positive multiple of a prime by that prime decreases its valuation by one. | Parent `d4867d26ab` is on the cached tree. Wiki adaptation [992095](https://wiki.lefttosolve.com/api/reuse/992095/proof) declares the exact H1 and reduces to Mathlib’s valuation product formula. The 23:29 UTC exact receipt was clear. All-state GitHub competition and the live desk still need checking before claiming and running Lean. |
 
 
 ## Research notes
