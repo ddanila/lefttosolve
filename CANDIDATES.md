@@ -30,8 +30,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | Problem | Claim | Known so far |
 | --- | --- | --- |
 
-| MO 355860 | Two-endpoint and interval Birkhoff spectra of fat Cantor sets | At upstream `bee32f8a42`, statement blob `877224a3b1` matched and the root proof was absent. The all-state title search found only merged statement #178457, and the exact site path had no pending receipt. Fuhrmann gives the full-interval witness and an example with a gap at zero. The first conjunct asks for exactly two endpoints. Each individual orbit has an interval of subsequential frequencies because its successive averages differ by at most `1/(n+1)`. Thus an endpoint-only witness would require every orbit average to converge to an endpoint. This leaves an all-orbits condition with no finite test or general construction identified in this screen. [Published interval and noninterval examples](https://arxiv.org/abs/2512.13309) |
-| MO 416674 | Indecomposable nonsplit torus with noncyclic rational points | At upstream `bee32f8a42`, statement blob `0b6797f2fe` matched and the root proof was absent. The all-state title search found only merged statement #177357, and the exact site path had no pending receipt. Speyer gives a rank-six lattice example from four cyclotomic blocks linked by congruences. In the coordinates `(a,b,c,u,v,z)`, the action sends the tuple to `(a+c,−c,b−c,c+v,c−b+v−u,−z−c−2v)`. Full notes: CANDIDATES-notes.md. |
 
 ## Research notes
 
