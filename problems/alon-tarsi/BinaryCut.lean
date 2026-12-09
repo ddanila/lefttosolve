@@ -777,4 +777,57 @@ theorem contracted_lt_of_identified_edge {V E W : Type*} [DecidableEq W]
   have hm : e ∈ contractedEdges ends edges k := by rwa [hEq]
   exact (Finset.mem_filter.mp hm).2 hdiag
 
+private theorem contractSide_lt_of_small_boundary {V E : Type*}
+    [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ i ∈ edges, ¬ (ends i).IsDiag)
+    (degree : ∀ v, (edges.filter (fun i => v ∈ ends i)).Nonempty →
+      3 ≤ (edges.filter (fun i => v ∈ ends i)).card)
+    (hne : (cut ends edges Uᶜ).Nonempty) (hsmall : (cut ends edges Uᶜ).card ≤ 2) :
+    (contractedEdges ends edges (contractSide U)).card < edges.card := by
+  let L := contractedEdges ends edges (contractSide U)
+  have hL : L ⊆ edges := Finset.filter_subset _ _
+  apply Finset.card_lt_card
+  apply Finset.ssubset_iff_subset_ne.mpr
+  refine ⟨hL, ?_⟩
+  intro hEq
+  have boundary := boundary_after_contractSide ends edges U loopless
+  obtain ⟨e, he⟩ := hne
+  rw [← boundary] at he
+  obtain ⟨heL, heNone⟩ := Finset.mem_filter.mp he
+  obtain ⟨v, hve, hvNone⟩ := Sym2.mem_map.mp heNone
+  have incident : (edges.filter (fun i => v ∈ ends i)).Nonempty :=
+    ⟨e, Finset.mem_filter.mpr ⟨hL heL, hve⟩⟩
+  have subset : edges.filter (fun i => v ∈ ends i) ⊆ cut ends edges Uᶜ := by
+    intro i hi
+    obtain ⟨hiE, hvi⟩ := Finset.mem_filter.mp hi
+    rw [← boundary]
+    apply Finset.mem_filter.mpr
+    exact ⟨by rwa [hEq], Sym2.mem_map.mpr ⟨v, hvi, hvNone⟩⟩
+  have hcount := Finset.card_le_card subset
+  have hdeg := degree v incident
+  omega
+
+/-- With small positive degrees removed, both sides of a two-edge cut have
+an internal edge that disappears from the opposite contraction. -/
+theorem contractedSides_lt_of_two_cut {V E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ i ∈ edges, ¬ (ends i).IsDiag)
+    (degree : ∀ v, (edges.filter (fun i => v ∈ ends i)).Nonempty →
+      3 ≤ (edges.filter (fun i => v ∈ ends i)).card)
+    (hcut : (cut ends edges U).card = 2) :
+    (contractedEdges ends edges (contractSide U)).card < edges.card ∧
+      (contractedEdges ends edges (contractSide Uᶜ)).card < edges.card := by
+  have symmetry : cut ends edges Uᶜ = cut ends edges U := by
+    rw [← contractedSides_inter ends edges Uᶜ loopless,
+      ← contractedSides_inter ends edges U loopless, compl_compl, Finset.inter_comm]
+  have hcomp : (cut ends edges Uᶜ).card = 2 := by rw [symmetry, hcut]
+  have hn : (cut ends edges U).Nonempty := Finset.card_pos.mp (by omega)
+  refine ⟨contractSide_lt_of_small_boundary ends edges U loopless degree
+      (Finset.card_pos.mp (by omega)) (by omega), ?_⟩
+  apply contractSide_lt_of_small_boundary ends edges Uᶜ loopless degree
+  · simpa only [compl_compl] using hn
+  · exact (by rw [compl_compl]; exact hcut.le)
+
 end OMA.AlonTarsi
