@@ -147,4 +147,50 @@ theorem transport_smooth
 
 end MetricCoefficients
 
+section Bilinear
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Pull a symmetric bilinear metric back to its three entries in a two-vector frame. -/
+theorem inner_in_frame (g : V →L[ℝ] V →L[ℝ] ℝ)
+    (hs : ∀ v w, g v w = g w v) (F : (ℝ × ℝ) ≃ₗ[ℝ] V) (x y u v : ℝ) :
+    g (F (x, y)) (F (u, v)) =
+      g (F (1, 0)) (F (1, 0)) * x * u + g (F (1, 0)) (F (0, 1)) * x * v +
+      g (F (1, 0)) (F (0, 1)) * y * u + g (F (0, 1)) (F (0, 1)) * y * v := by
+  have split (p q : ℝ) : F (p, q) = p • F (1, 0) + q • F (0, 1) := by
+    rw [← map_smul, ← map_smul, ← map_add]
+    simp
+  rw [split x y, split u v]
+  simp only [map_add, map_smul, add_apply, smul_apply,
+    smul_eq_mul, hs (F (0, 1)) (F (1, 0))]
+  ring
+
+/-- Extract the positive metric coefficients in a frame. -/
+noncomputable def frameCoefficients (g : V →L[ℝ] V →L[ℝ] ℝ)
+    (hs : ∀ v w, g v w = g w v) (hp : ∀ v ≠ 0, 0 < g v v)
+    (F : (ℝ × ℝ) ≃ₗ[ℝ] V) :
+    MetricCoefficients := by
+  let a := g (F (1, 0)) (F (1, 0))
+  let b := g (F (1, 0)) (F (0, 1))
+  let d := g (F (0, 1)) (F (0, 1))
+  have hpos := metric_pivots_pos a b d (by
+    intro x y hxy
+    have hne : F (x, y) ≠ 0 := fun h => hxy (F.injective (h.trans F.map_zero.symm))
+    have h := hp (F (x, y)) hne
+    rw [inner_in_frame g hs F] at h
+    convert h using 1
+    dsimp [a, b, d]
+    ring)
+  exact ⟨a, b, d, hpos.1, hpos.2⟩
+
+theorem frameCoefficients_inner (g : V →L[ℝ] V →L[ℝ] ℝ)
+    (hs : ∀ v w, g v w = g w v) (hp : ∀ v ≠ 0, 0 < g v v)
+    (F : (ℝ × ℝ) ≃ₗ[ℝ] V) (v w : ℝ × ℝ) :
+    (frameCoefficients g hs hp F).inner v w = g (F v) (F w) := by
+  revert v w
+  rintro ⟨x, y⟩ ⟨u, v⟩
+  exact (inner_in_frame g hs F x y u v).symm
+
+end Bilinear
+
 end Mo252391
