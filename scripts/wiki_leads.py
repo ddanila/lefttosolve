@@ -113,6 +113,14 @@ def screen_leads(payload, directory, repo, revision):
     for target, prerequisite, expected, adaptation in candidates:
         if not target or not prerequisite:
             continue
+        ancestor = Path(target).stem
+        ancestor_proof = None
+        while match := re.fullmatch(r'(.+)\.R[0-9]+\.H[0-9]+', ancestor):
+            ancestor = match[1]
+            candidate_path = f'proofs/{ancestor}.lean'
+            if candidate_path in paths:
+                ancestor_proof = candidate_path
+                break
         declaration = None
         foreign_statements = None
         if isinstance(adaptation, int) and expected:
@@ -135,6 +143,7 @@ def screen_leads(payload, directory, repo, revision):
             'prerequisite': prerequisite,
             'adaptation': adaptation,
             'proof_present': target in paths,
+            'ancestor_proof': ancestor_proof,
             'reduction_present': target in reduced,
             'prerequisite_present': prerequisite in paths,
             'declared_target': declaration,

@@ -53,7 +53,7 @@ class WikiLeadsTest(unittest.TestCase):
                 {'node': 'other.R1.H2', 'file': 'reductions/other.R1.lean', 'ready': False},
             ]}]}
             tree = ('reductions/demo.R1.lean\nreductions/demo.R1.H1.R2.lean\n'
-                    'proofs/demo.R1.H2.lean\n')
+                    'proofs/demo.R1.H2.lean\nproofs/demo.lean\n')
             with patch('wiki_leads.subprocess.run', side_effect=[
                 CompletedProcess([], 0, 'abc\n'),
                 CompletedProcess([], 0, tree),
@@ -62,6 +62,7 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertEqual(result['commit'], 'abc')
             first, second, third = result['candidates']
             self.assertFalse(first['proof_present'])
+            self.assertEqual(first['ancestor_proof'], 'proofs/demo.lean')
             self.assertTrue(first['reduction_present'])
             self.assertTrue(first['prerequisite_present'])
             self.assertFalse(first['declaration_matches'])
@@ -69,4 +70,5 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertTrue(second['proof_present'])
             self.assertIsNone(second['declaration_matches'])
             self.assertFalse(third['prerequisite_present'])
+            self.assertIsNone(third['ancestor_proof'])
             self.assertEqual(git.call_args.kwargs['env']['GIT_NO_LAZY_FETCH'], '1')
