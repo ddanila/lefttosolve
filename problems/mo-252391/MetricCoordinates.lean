@@ -83,4 +83,68 @@ theorem metric_factors_smooth
   intro z hz
   exact (Real.contDiffAt_sqrt (hdp z hz).ne').comp_contDiffWithinAt z (hpivot z hz)
 
+/-- Coefficients of a positive definite symmetric form in a real two-dimensional frame. -/
+structure MetricCoefficients where
+  a : ℝ
+  b : ℝ
+  d : ℝ
+  a_pos : 0 < a
+  pivot_pos : 0 < d - b ^ 2 / a
+
+namespace MetricCoefficients
+
+def inner (m : MetricCoefficients) (v w : ℝ × ℝ) : ℝ :=
+  m.a * v.1 * w.1 + m.b * v.1 * w.2 + m.b * v.2 * w.1 + m.d * v.2 * w.2
+
+noncomputable def coordinates (m : MetricCoefficients) : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) :=
+  triangularCoordinates (√m.a) (m.b / √m.a) (√(m.d - m.b ^ 2 / m.a))
+    (Real.sqrt_pos.2 m.a_pos).ne' (Real.sqrt_pos.2 m.pivot_pos).ne'
+
+theorem coordinates_inner (m : MetricCoefficients) (v w : ℝ × ℝ) :
+    (m.coordinates v).1 * (m.coordinates w).1 + (m.coordinates v).2 * (m.coordinates w).2 =
+      m.inner v w :=
+  metric_coordinates_inner m.a m.b m.d v.1 v.2 w.1 w.2 m.a_pos m.pivot_pos
+
+/-- Transport the same Euclidean coordinates from the source metric to the target metric. -/
+noncomputable def transport (source target : MetricCoefficients) :
+    (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) :=
+  source.coordinates.trans target.coordinates.symm
+
+@[simp] theorem transport_self (m : MetricCoefficients) (v : ℝ × ℝ) :
+    transport m m v = v := by simp [transport]
+
+theorem transport_inner (source target : MetricCoefficients) (v w : ℝ × ℝ) :
+    target.inner (transport source target v) (transport source target w) = source.inner v w := by
+  rw [← target.coordinates_inner, ← source.coordinates_inner]
+  simp [transport]
+
+/-- Metric-preserving transport varies smoothly with the two sets of coefficients and the vector. -/
+theorem transport_smooth
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : WithTop ℕ∞} {s : Set E} {source target : E → MetricCoefficients}
+    {v : E → ℝ × ℝ}
+    (hsa : ContDiffOn ℝ n (fun z => (source z).a) s)
+    (hsb : ContDiffOn ℝ n (fun z => (source z).b) s)
+    (hsd : ContDiffOn ℝ n (fun z => (source z).d) s)
+    (hta : ContDiffOn ℝ n (fun z => (target z).a) s)
+    (htb : ContDiffOn ℝ n (fun z => (target z).b) s)
+    (htd : ContDiffOn ℝ n (fun z => (target z).d) s)
+    (hv : ContDiffOn ℝ n v s) :
+    ContDiffOn ℝ n (fun z => transport (source z) (target z) (v z)) s := by
+  obtain ⟨hsa', hsb', hsd'⟩ :=
+    metric_factors_smooth hsa hsb hsd (fun z _ => (source z).a_pos)
+      (fun z _ => (source z).pivot_pos)
+  obtain ⟨hta', htb', htd'⟩ :=
+    metric_factors_smooth hta htb htd (fun z _ => (target z).a_pos)
+      (fun z _ => (target z).pivot_pos)
+  have hforward : ContDiffOn ℝ n (fun z => (source z).coordinates (v z)) s :=
+    (triangular_coordinates_smooth hsa' hsb' hsd' hv.fst hv.snd
+      (fun z _ => (Real.sqrt_pos.2 (source z).a_pos).ne')
+      (fun z _ => (Real.sqrt_pos.2 (source z).pivot_pos).ne')).1
+  exact (triangular_coordinates_smooth hta' htb' htd' hforward.fst hforward.snd
+    (fun z _ => (Real.sqrt_pos.2 (target z).a_pos).ne')
+    (fun z _ => (Real.sqrt_pos.2 (target z).pivot_pos).ne')).2
+
+end MetricCoefficients
+
 end Mo252391
