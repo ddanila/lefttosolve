@@ -19463,3 +19463,11 @@ scripts/capped.sh .oma/mo-347464-check 10000
 ### Erdős 470 prime-coordinate bound
 
 For H1 of the reduction at blob `c70b42b5dc`, the fixed part is `3³·7³·13²`, with abundancy ratio `(40/27)(400/343)(183/169)`. Each later prime power contributes strictly less than `p/(p−1)`. If the first of the four remaining primes is at least 59, their combined maximum is bounded by the factors for 59, 61, 67 and 71. The resulting total upper bound is `20886940460/10484665191 < 2`, excluding weirdness before any subset-sum search. The possible first primes are therefore 31, 37, 41, 43, 47 and 53. Fixing each first prime and using the next three primes starting at the proposed second leaves at most 11, 8, 6, 4, 3 and 1 possible second primes, respectively. The 33 surviving pairs still need an argument covering their exponents and the last two primes. [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/ebedc9b269/reductions/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H2.R2.H4.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.lean)
+
+The [exact branch checker](problems/erdos470/check_fixed_prime_branch.py) enumerates the whole bounded H1 branch. At each prefix it prunes when the product cannot stay below `10^21`, when even the maximal remaining abundancy factors cannot reach 2, or when a proper divisor is already nondeficient. At a complete factorization it tests the maximal proper divisors `n/p`. Every proper divisor divides one of these, and abundancy is monotone under divisibility, so this tests primitive abundance exactly.
+
+The branch contains 68,495 primitive abundant candidates. Greedy selection plus a bounded bitset represents the excess `σ(n)−2n` as a sum of distinct proper divisors for all but four. The checker verifies explicit representations for those four. Removing the excess divisors from the set of all proper divisors leaves sum `n`, so this computationally excludes weirdness for the entire branch. The enumeration and subset-sum certificates still need to be verified in Lean before filing.
+
+```sh
+scripts/capped.sh python3 problems/erdos470/check_fixed_prime_branch.py
+```
