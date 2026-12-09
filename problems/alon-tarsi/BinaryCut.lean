@@ -172,4 +172,65 @@ theorem labels_eq_on_two_edge_cut {V E : Type*} [DecidableEq V] [DecidableEq E]
   have hz := sum_cut_eq_zero ends edges U h loopless parity
   simpa [hcut, Finset.sum_insert, hef] using hz
 
+private theorem coordinate_of_fundamental_cycles {V E : Type*}
+    [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (tree : Finset E) (cycle : E → Finset E)
+    (contains : ∀ e ∉ tree, e ∈ cycle e)
+    (offTree : ∀ e ∉ tree, ∀ f ∈ cycle e, f = e ∨ f ∈ tree)
+    (even : ∀ e ∉ tree, ∀ v, Even ((cycle e).filter (fun f => v ∈ ends f)).card) :
+    ∃ h : E → ZMod 2, (∀ e ∉ tree, h e = 1) ∧
+      ∀ v, ∑ e ∈ Finset.univ.filter (fun e => v ∈ ends e), h e = 0 := by
+  let outside : Finset E := Finset.univ.filter (fun e => e ∉ tree)
+  let bit : E → E → ZMod 2 := fun c e => if e ∈ cycle c then 1 else 0
+  refine ⟨fun e => ∑ c ∈ outside, bit c e, ?_, ?_⟩
+  · intro e he
+    change (∑ c ∈ outside, bit c e) = 1
+    rw [Finset.sum_eq_single e]
+    · simp [bit, contains e he]
+    · intro c hc hce
+      have hct : c ∉ tree := (Finset.mem_filter.mp hc).2
+      have hm : e ∉ cycle c := by
+        intro hem
+        rcases offTree c hct e hem with hac | hat
+        · exact hce hac.symm
+        · exact he hat
+      simp [bit, hm]
+    · simp [outside, he]
+  · intro v
+    rw [Finset.sum_comm]
+    apply Finset.sum_eq_zero
+    intro c hc
+    have hct : c ∉ tree := (Finset.mem_filter.mp hc).2
+    have heq : (Finset.univ.filter (fun e => v ∈ ends e)) ∩ cycle c =
+        (cycle c).filter (fun e => v ∈ ends e) := by
+      ext e
+      simp [and_comm]
+    simpa [bit, Finset.sum_boole, ZMod.natCast_eq_zero_iff_even, heq] using even c hct v
+
+/-- Two disjoint trees give an even cover once their fundamental cycles are supplied. -/
+theorem even_cover_of_fundamental_cycles {V E : Type*}
+    [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (T : Fin 2 → Finset E) (C : Fin 2 → E → Finset E)
+    (disjoint : Disjoint (T 0) (T 1))
+    (contains : ∀ i e, e ∉ T i → e ∈ C i e)
+    (offTree : ∀ i e, e ∉ T i → ∀ f ∈ C i e, f = e ∨ f ∈ T i)
+    (even : ∀ i e, e ∉ T i → ∀ v, Even ((C i e).filter (fun f => v ∈ ends f)).card) :
+    ∃ D₁ D₂ : Finset E, (∀ v, Even (D₁.filter (fun e => v ∈ ends e)).card) ∧
+        (∀ v, Even (D₂.filter (fun e => v ∈ ends e)).card) ∧
+        ∀ e, e ∈ D₁ ∨ e ∈ D₂ := by
+  obtain ⟨h₁, out₁, zero₁⟩ :=
+    coordinate_of_fundamental_cycles ends (T 0) (C 0) (contains 0) (offTree 0) (even 0)
+  obtain ⟨h₂, out₂, zero₂⟩ :=
+    coordinate_of_fundamental_cycles ends (T 1) (C 1) (contains 1) (offTree 1) (even 1)
+  apply (even_cover_iff_labels ends).mpr
+  refine ⟨fun e => (h₁ e, h₂ e), ?_, ?_⟩
+  · intro e hz
+    by_cases h : e ∈ T 0
+    · have hnot : e ∉ T 1 := fun he => (Finset.disjoint_left.mp disjoint) h he
+      simpa [out₂ e hnot] using congrArg Prod.snd hz
+    · simpa [out₁ e h] using congrArg Prod.fst hz
+  · intro v
+    exact Prod.ext (by simpa only [sum_fst, Prod.fst_zero] using zero₁ v)
+      (by simpa only [sum_snd, Prod.snd_zero] using zero₂ v)
+
 end OMA.AlonTarsi
