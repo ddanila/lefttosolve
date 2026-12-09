@@ -1,3 +1,5 @@
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Complex.RealDeriv
@@ -30,7 +32,8 @@ theorem bump_lipschitz {c : ℂ} (b : ContDiffBump c) :
 
 /-- A displacement of the center with support inside the bump ball. -/
 theorem exists_chart_homeomorph {c : ℂ} (b : ContDiffBump c) :
-    ∃ e : ℂ ≃ₜ ℂ, ContDiff ℝ (↑(⊤ : ℕ∞)) (e : ℂ → ℂ) ∧ e c ≠ c ∧ ∀ x ∉ Metric.ball c b.rOut, e x = x := by
+    ∃ e : ℂ ≃ₜ ℂ, ContDiff ℝ (↑(⊤ : ℕ∞)) (e : ℂ → ℂ) ∧
+      ContDiff ℝ (↑(⊤ : ℕ∞)) (e.symm : ℂ → ℂ) ∧ e c ≠ c ∧ ∀ x ∉ Metric.ball c b.rOut, e x = x := by
   obtain ⟨C, hC⟩ := bump_lipschitz b
   let t : ℝ := (2 * ((C : ℝ) + 1))⁻¹
   have ht : 0 < t := by dsimp [t]; positivity
@@ -56,9 +59,35 @@ theorem exists_chart_homeomorph {c : ℂ} (b : ContDiffBump c) :
       _ = (t * (C : ℝ)) * ‖x - y‖ := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right htC (norm_nonneg _)
   let e := hApprox.toHomeomorph f (by right; norm_num)
-  refine ⟨e, ?_, ?_, ?_⟩
-  · change ContDiff ℝ (↑(⊤ : ℕ∞)) f
-    exact contDiff_id.add (Complex.ofRealCLM.contDiff.comp (contDiff_const.mul b.contDiff))
+  let g (z : ℂ) : ℂ := ↑(t * b z)
+  have hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g :=
+    Complex.ofRealCLM.contDiff.comp (contDiff_const.mul b.contDiff)
+  have hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f := contDiff_id.add hg
+  have hgLip : LipschitzWith (1 / 2) g := by
+    rw [show g = f - ⇑(ContinuousLinearEquiv.refl ℝ ℂ : ℂ →L[ℝ] ℂ) by
+      funext z
+      change g z = (z + g z) - z
+      abel]
+    simpa only [lipschitzOnWith_univ] using hApprox.lipschitzOnWith
+  refine ⟨e, hf, ?_, ?_, ?_⟩
+  · rw [contDiff_iff_contDiffAt]
+    intro y
+    let x := e.symm y
+    have hdg : HasFDerivAt g (fderiv ℝ g x) x :=
+      (hg.differentiable (by simp) x).hasFDerivAt
+    have hSmall : ‖-(fderiv ℝ g x)‖ < 1 := by
+      rw [norm_neg]
+      have h := norm_fderiv_le_of_lipschitz ℝ (x₀ := x) hgLip
+      exact h.trans_lt (by norm_num)
+    let L := ContinuousLinearEquiv.ofUnit (Units.oneSub (-(fderiv ℝ g x)) hSmall)
+    have hL : (L : ℂ →L[ℝ] ℂ) = ContinuousLinearMap.id ℝ ℂ + fderiv ℝ g x := by
+      change 1 - (-(fderiv ℝ g x)) = _
+      rw [sub_neg_eq_add]
+      rfl
+    have hdf : HasFDerivAt f (L : ℂ →L[ℝ] ℂ) x := by
+      rw [hL]
+      exact (hasFDerivAt_id x).add hdg
+    exact e.toOpenPartialHomeomorph.contDiffAt_symm (by simp) hdf hf.contDiffAt
   · change c + (↑(t * b c) : ℂ) ≠ c
     rw [b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le), mul_one]
     simpa using ht.ne'
