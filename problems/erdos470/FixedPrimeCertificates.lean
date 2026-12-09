@@ -45,6 +45,109 @@ theorem proper_divisors_deficient_iff {n : ℕ} (hn : 0 < n) :
     exact (deficient_index (Nat.pos_of_mem_properDivisors hd)).mpr
       (index.trans_lt ((deficient_index (h p hp dvd).pos).mp (h p hp dvd)))
 
+/-- A computable divisor sum for one prime power. -/
+def primePowerSum (p : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | e + 1 => p * primePowerSum p e + 1
+
+theorem primePowerSum_eq_sum (p e : ℕ) :
+    primePowerSum p e = ∑ i ∈ Finset.range (e + 1), p ^ i := by
+  induction e with
+  | zero => simp [primePowerSum]
+  | succ e ih =>
+    rw [primePowerSum, ih]
+    conv_rhs => rw [Finset.sum_range_succ']
+    simp only [pow_zero, pow_succ', Finset.mul_sum]
+
+/-- Divisor sums can be computed from an ordered list of prime powers without
+enumerating divisors of the product. -/
+theorem sigma_of_prime_powers (xs : List (ℕ × ℕ))
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun x y => x.1 < y.1)) :
+    σ 1 ((xs.map fun x => x.1 ^ x.2).prod) =
+      (xs.map fun x => primePowerSum x.1 x.2).prod := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    have hp := primes x (by simp)
+    have htail : ∀ y ∈ xs, Nat.Coprime (x.1 ^ x.2) (y.1 ^ y.2) := by
+      intro y hy
+      have hq := primes y (by simp [hy])
+      have hne := ne_of_lt ((List.pairwise_cons.mp ordered).1 y hy)
+      exact ((hp.coprime_iff_not_dvd.mpr fun dvd =>
+        hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp dvd)).pow_left _).pow_right _
+    have cop : Nat.Coprime (x.1 ^ x.2) ((xs.map fun y => y.1 ^ y.2).prod) := by
+      rw [Nat.coprime_list_prod_right_iff]
+      intro n hn
+      obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hn
+      exact htail y hy
+    simp only [List.map_cons, List.prod_cons]
+    rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime cop,
+      ArithmeticFunction.sigma_one_apply_prime_pow hp, ← primePowerSum_eq_sum,
+      ih (fun y hy => primes y (by simp [hy])) (List.pairwise_cons.mp ordered).2]
+
+/-- For every prime at least the trial cutoff, the cross-multiplied
+abundancy is strictly below the cutoff's geometric upper bound. -/
+theorem primePowerSum_bound {cutoff p : ℕ} (hc : 2 ≤ cutoff)
+    (hp : cutoff ≤ p) (e : ℕ) :
+    (cutoff - 1) * primePowerSum p e < cutoff * p ^ e := by
+  induction e with
+  | zero => simp [primePowerSum]; omega
+  | succ e ih =>
+    have step := Nat.mul_le_mul_left p (Nat.succ_le_of_lt ih)
+    rw [primePowerSum, pow_succ]
+    have hcut : cutoff - 1 + 1 = cutoff := by omega
+    nlinarith only [step, hcut, hp,
+      show (cutoff - 1) * (p * primePowerSum p e + 1) + 1 =
+        p * ((cutoff - 1) * primePowerSum p e) + cutoff by
+          calc
+            _ = p * ((cutoff - 1) * primePowerSum p e) + (cutoff - 1 + 1) := by ring
+            _ = _ := by rw [hcut]]
+
+/-- A single lower bound on the remaining primes bounds their combined
+divisor sum, with denominators cleared. -/
+theorem primePowerProduct_bound (xs : List (ℕ × ℕ)) {cutoff : ℕ} (hc : 2 ≤ cutoff)
+    (lower : ∀ x ∈ xs, cutoff ≤ x.1) :
+    (cutoff - 1) ^ xs.length * (xs.map fun x => primePowerSum x.1 x.2).prod ≤
+      cutoff ^ xs.length * (xs.map fun x => x.1 ^ x.2).prod := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    have head := (primePowerSum_bound hc (lower x (by simp)) x.2).le
+    have tail := ih (fun y hy => lower y (by simp [hy]))
+    simpa only [List.length_cons, List.map_cons, List.prod_cons, pow_succ',
+      mul_mul_mul_comm] using Nat.mul_le_mul head tail
+
+/-- The search may discard every continuation once the largest possible
+remaining abundancy factors cannot make the full number abundant. -/
+theorem not_abundant_of_cutoff (xs : List (ℕ × ℕ)) {base cutoff : ℕ} (hc : 2 ≤ cutoff)
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun x y => x.1 < y.1))
+    (lower : ∀ x ∈ xs, cutoff ≤ x.1)
+    (cop : Nat.Coprime base ((xs.map fun x => x.1 ^ x.2).prod))
+    (threshold : σ 1 base * cutoff ^ xs.length ≤ 2 * base * (cutoff - 1) ^ xs.length) :
+    ¬ (base * (xs.map fun x => x.1 ^ x.2).prod).Abundant := by
+  let factors := (xs.map fun x => x.1 ^ x.2).prod
+  let sums := (xs.map fun x => primePowerSum x.1 x.2).prod
+  let scale := (cutoff - 1) ^ xs.length
+  have scale_pos : 0 < scale := pow_pos (by omega) _
+  have product : scale * sums ≤ cutoff ^ xs.length * factors :=
+    primePowerProduct_bound xs hc lower
+  have bound : σ 1 base * sums ≤ 2 * (base * factors) := by
+    apply Nat.le_of_mul_le_mul_left _ scale_pos
+    calc
+      scale * (σ 1 base * sums) = σ 1 base * (scale * sums) := by ring
+      _ ≤ σ 1 base * (cutoff ^ xs.length * factors) := Nat.mul_le_mul_left _ product
+      _ = (σ 1 base * cutoff ^ xs.length) * factors := by ring
+      _ ≤ (2 * base * scale) * factors := Nat.mul_le_mul_right _ threshold
+      _ = scale * (2 * (base * factors)) := by ring
+  intro abundant
+  have gt := Nat.abundant_iff_sum_divisors.mp abundant
+  rw [← ArithmeticFunction.sigma_one_apply,
+    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime cop,
+    sigma_of_prime_powers xs primes ordered] at gt
+  exact (not_lt_of_ge bound) gt
+
 set_option maxRecDepth 2048
 
 theorem exceptional_case_1 : Nat.Pseudoperfect 26950082698045143 := by
@@ -167,6 +270,10 @@ theorem exceptional_case_4 : Nat.Pseudoperfect 1452078494981598393 := by
       exact Nat.mem_properDivisors.mpr ⟨by norm_num, by norm_num⟩
   · norm_num [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton]
 
+#print axioms not_abundant_of_cutoff
+#print axioms sigma_of_prime_powers
+#print axioms primePowerProduct_bound
+#print axioms primePowerSum_bound
 #print axioms pseudoperfect_of_excess
 #print axioms proper_divisors_deficient_iff
 #print axioms exceptional_case_1
