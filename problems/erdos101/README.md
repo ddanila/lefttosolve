@@ -1953,3 +1953,31 @@ samples. Their existence supplies many choices for the
 simultaneous ratio rank test. To infer a rank gain from that
 test, one still needs a bound on the intersection of the images
 of the different reconstruction derivatives.
+
+### What the sample comparison can distinguish
+
+Fix the seeds and a realization. Let (X) be the local incidence
+locus with the ratio equalities imposed. For a determining sample
+(i), let (P_i) project a realization to its sample coordinates,
+and let (Q_i) reconstruct the full realization by the chosen
+rational intersection formulas. Work on the patch where their
+denominators are nonzero. On (X), (Q_i P_i) is the identity.
+
+Let (T) be the tangent space obtained by linearizing the defining
+ideal of the germ of (X), and let (A_i) be the derivative of
+the ratio map composed with (Q_i). Differentiating the identity
+gives (D Q_i D P_i v = v) for all (v in T). In particular
+(D P_i) embeds (T) into the sample space. If (D r) denotes
+the derivative of the full ratio map, then
+(A_i(D P_i(T)) = D r(T)) for every (i).
+
+Thus valid ratio motions have the same image in every fully
+constrained sample. Any rank gain in the intersection test must
+come from eliminating spurious motions admitted by the partial
+sample equations. One concrete test is to take (v) in the
+current common kernel, transport it to each sample as (B_i v),
+and evaluate an unused witness determinant there. A nonzero
+derivative eliminates (v) even if all the ratio recovery maps
+already fix it. Disjointness gives independent coordinates within
+the samples but does not show that the transported determinant
+rows are independent on the current kernel.
