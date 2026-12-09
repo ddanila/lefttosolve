@@ -480,4 +480,108 @@ theorem boundary_after_contractSide {V E : Type*} [Fintype V] [DecidableEq V]
   ext v
   by_cases hv : v ∈ U <;> simp [contractSide, hv]
 
+private theorem mem_contractedSide {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) (e : E) :
+    e ∈ contractedEdges ends edges (contractSide U) ↔
+      e ∈ edges ∧ ∃ v ∈ U, v ∈ ends e := by
+  simp only [contractedEdges, Finset.mem_filter]
+  by_cases he : e ∈ edges
+  · simp only [he, true_and]
+    have hn := loopless e he
+    generalize ends e = z at hn ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      have hab : a ≠ b := by simpa only [Sym2.mk_isDiag_iff] using hn
+      simp only [Sym2.map_mk, Sym2.mk_isDiag_iff]
+      have hmem : (∃ v ∈ U, v ∈ s(a, b)) ↔ a ∈ U ∨ b ∈ U := by
+        simp only [Sym2.mem_iff]
+        constructor
+        · rintro ⟨v, hv, rfl | rfl⟩
+          · exact Or.inl hv
+          · exact Or.inr hv
+        · rintro (ha | hb)
+          · exact ⟨a, ha, Or.inl rfl⟩
+          · exact ⟨b, hb, Or.inr rfl⟩
+      rw [hmem]
+      by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
+        simp [contractSide, ha, hb, hab, Subtype.ext_iff]
+  · simp [he]
+
+private theorem contractedSides_inter {V E : Type*} [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    contractedEdges ends edges (contractSide U) ∩
+      contractedEdges ends edges (contractSide Uᶜ) = cut ends edges U := by
+  ext e
+  simp only [Finset.mem_inter, mem_contractedSide ends edges _ loopless,
+    cut, Finset.mem_filter, Finset.mem_compl]
+  by_cases he : e ∈ edges
+  · simp only [he, true_and]
+    have hn := loopless e he
+    generalize ends e = z at hn ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      have hab : a ≠ b := by simpa only [Sym2.mk_isDiag_iff] using hn
+      rw [one_endpoint_iff _ hab]
+      simp only [Sym2.mem_iff]
+      constructor
+      · rintro ⟨⟨_, h₁, rfl | rfl⟩, ⟨_, h₂, rfl | rfl⟩⟩
+        · exact (h₂ h₁).elim
+        · exact Or.inl ⟨h₁, h₂⟩
+        · exact Or.inr ⟨h₁, h₂⟩
+        · exact (h₂ h₁).elim
+      · rintro (⟨ha, hb⟩ | ⟨hb, ha⟩)
+        · exact ⟨⟨a, ha, Or.inl rfl⟩, ⟨b, hb, Or.inr rfl⟩⟩
+        · exact ⟨⟨b, hb, Or.inr rfl⟩, ⟨a, ha, Or.inl rfl⟩⟩
+  · simp [he]
+
+theorem glue_contractedSides {V E : Type*} [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (e f : E) (hef : e ≠ f) (separator : cut ends edges U = {e, f})
+    (hl hr : E → Label)
+    (hl_ne : ∀ i ∈ contractedEdges ends edges (contractSide U), hl i ≠ 0)
+    (hr_ne : ∀ i ∈ contractedEdges ends edges (contractSide Uᶜ), hr i ≠ 0)
+    (hl_parity : ∀ v, ∑ i ∈ (contractedEdges ends edges (contractSide U)).filter
+        (fun i => v ∈ (ends i).map (contractSide U)), hl i = 0)
+    (hr_parity : ∀ v, ∑ i ∈ (contractedEdges ends edges (contractSide Uᶜ)).filter
+        (fun i => v ∈ (ends i).map (contractSide Uᶜ)), hr i = 0) :
+    ∃ h : E → Label, (∀ i ∈ edges, h i ≠ 0) ∧
+      ∀ v, ∑ i ∈ edges.filter (fun i => v ∈ ends i), h i = 0 := by
+  classical
+  have symmetry : cut ends edges Uᶜ = cut ends edges U := by
+    rw [← contractedSides_inter ends edges Uᶜ loopless,
+      ← contractedSides_inter ends edges U loopless, compl_compl, Finset.inter_comm]
+  have hl_cut := hl_parity none
+  rw [boundary_after_contractSide ends edges U loopless, symmetry, separator,
+    Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hl_cut
+  have hr_cut := hr_parity none
+  rw [boundary_after_contractSide ends edges Uᶜ loopless, compl_compl, separator,
+    Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hr_cut
+  obtain ⟨h, hn, hp⟩ := glue_two_edges _ _ e f (fun v => edges.filter (fun i => v ∈ ends i))
+    ((contractedSides_inter ends edges U loopless).trans separator)
+    hl hr hl_ne hr_ne hl_cut hr_cut (fun v => by
+      by_cases hv : v ∈ U
+      · have hv' := hl_parity (some ⟨v, hv⟩)
+        rw [incident_after_contractSide ends edges U ⟨v, hv⟩ loopless] at hv'
+        exact Or.inl ⟨fun i hi => (mem_contractedSide ends edges U loopless i).mpr
+          ⟨(Finset.mem_filter.mp hi).1, v, hv, (Finset.mem_filter.mp hi).2⟩, hv'⟩
+      · have hvc : v ∈ Uᶜ := Finset.mem_compl.mpr hv
+        have hv' := hr_parity (some ⟨v, hvc⟩)
+        rw [incident_after_contractSide ends edges Uᶜ ⟨v, hvc⟩ loopless] at hv'
+        exact Or.inr ⟨fun i hi => (mem_contractedSide ends edges Uᶜ loopless i).mpr
+          ⟨(Finset.mem_filter.mp hi).1, v, hvc, (Finset.mem_filter.mp hi).2⟩, hv'⟩)
+  refine ⟨h, ?_, hp⟩
+  intro i hi
+  apply hn
+  obtain ⟨v, hv⟩ : ∃ v, v ∈ ends i := by
+    induction ends i using Sym2.inductionOn with
+    | hf a b => exact ⟨a, by simp⟩
+  apply Finset.mem_union.mpr
+  by_cases hu : v ∈ U
+  · exact Or.inl ((mem_contractedSide ends edges U loopless i).mpr ⟨hi, v, hu, hv⟩)
+  · exact Or.inr ((mem_contractedSide ends edges Uᶜ loopless i).mpr
+      ⟨hi, v, Finset.mem_compl.mpr hu, hv⟩)
+
 end OMA.AlonTarsi
