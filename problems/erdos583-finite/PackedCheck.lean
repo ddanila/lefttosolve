@@ -37,6 +37,25 @@ def vertexListEdges : List Nat → List (Nat × Nat)
   | u :: v :: rest => (min u v, max u v) :: vertexListEdges (v :: rest)
   | _ => []
 
+/-- The order-independent adjacency test on encoded edges supplies a path chain. -/
+theorem chain_of_vertexListEdges {R : Nat → Nat → Prop}
+    (symm : ∀ {u v}, R u v → R v u) (path : List Nat)
+    (valid : ∀ e ∈ vertexListEdges path, R e.1 e.2) : path.IsChain R := by
+  induction path with
+  | nil => exact List.IsChain.nil
+  | cons u tail ih =>
+    cases tail with
+    | nil => exact List.IsChain.singleton u
+    | cons v rest =>
+      simp only [vertexListEdges, List.mem_cons] at valid
+      apply List.isChain_cons_cons.mpr
+      refine ⟨?_, ih (fun e he => valid e (Or.inr he))⟩
+      have edge := valid _ (Or.inl rfl)
+      by_cases h : u ≤ v
+      · simpa [min_eq_left h, max_eq_right h] using edge
+      · have hv : v ≤ u := (Nat.le_of_lt (Nat.lt_of_not_ge h))
+        exact symm (by simpa [min_eq_right hv, max_eq_left hv] using edge)
+
 def reachStep (edges : List (Nat × Nat)) (reached : List Nat) : List Nat :=
   edges.foldl (fun acc (u, v) =>
     if reached.contains u && !acc.contains v then v :: acc
