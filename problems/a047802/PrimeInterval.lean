@@ -79,4 +79,36 @@ theorem prime_interval_of_dusart
     have hmul := mul_le_mul_of_nonneg_left (add_le_add_left hfrac 1) hxreal
     exact_mod_cast (show 50 * (p : ℝ) ≤ 51 * (x : ℝ) by linarith)
 
+theorem prime_interval_of_theta
+    (tail : ∀ t : ℝ, 396738 ≤ t → |Chebyshev.theta t - t| ≤ (9 / 1000 : ℝ) * t) :
+    ∀ x : ℕ, 3570 ≤ x → ∃ p : ℕ, p.Prime ∧ x < p ∧ 50 * p ≤ 51 * x := by
+  intro x hx
+  by_cases hb : x < 396738
+  · exact bounded_prime_interval hx hb
+  · let y : ℝ := (51 / 50 : ℝ) * x
+    have hx0 : (396738 : ℝ) ≤ x := by exact_mod_cast (show 396738 ≤ x by omega)
+    have hxy : (x : ℝ) ≤ y := by dsimp [y]; linarith
+    have hxθ := (abs_le.mp (tail x hx0)).2
+    have hyθ := (abs_le.mp (tail y (hx0.trans hxy))).1
+    have hθ : Chebyshev.theta x < Chebyshev.theta y := by
+      dsimp [y] at *
+      linarith
+    by_contra! hnone
+    have heq : Nat.primesLE ⌊y⌋₊ = Nat.primesLE x := by
+      ext p
+      simp only [Nat.mem_primesLE]
+      constructor
+      · rintro ⟨hle, hp⟩
+        refine ⟨?_, hp⟩
+        by_contra! hxp
+        have hcast : (p : ℝ) ≤ y :=
+          (Nat.cast_le.mpr hle).trans (Nat.floor_le (by linarith))
+        have hbound : 50 * p ≤ 51 * x := by
+          exact_mod_cast (show 50 * (p : ℝ) ≤ 51 * (x : ℝ) by dsimp [y] at hcast; linarith)
+        exact (not_lt_of_ge hbound) (hnone p hp hxp)
+      · rintro ⟨hle, hp⟩
+        exact ⟨hle.trans ((Nat.le_floor_iff (by linarith)).mpr hxy), hp⟩
+    rw [Chebyshev.theta_eq_sum_primesLE_log x, Chebyshev.theta_eq_sum_primesLE y, heq] at hθ
+    exact (lt_irrefl _) hθ
+
 end OMA.A047802
