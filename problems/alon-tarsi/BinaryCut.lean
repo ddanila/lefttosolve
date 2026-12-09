@@ -67,4 +67,64 @@ theorem glue_two_edges {E V : Type*} [DecidableEq E]
           Finset.sum_congr rfl fun i hi => onRight i (hs hi)
         _ = 0 := by rw [← map_sum, hz, map_zero]
 
+private theorem support_parity {E : Type*} (s : Finset E) (f : E → ZMod 2) :
+    (∑ e ∈ s, f e) = 0 ↔ Even (s.filter fun e => f e ≠ 0).card := by
+  have bit : ∀ a : ZMod 2, a = if a ≠ 0 then 1 else 0 := by decide
+  have hsum : (∑ e ∈ s, f e) = ∑ e ∈ s, (if f e ≠ 0 then 1 else 0) :=
+    Finset.sum_congr rfl fun e _ => bit (f e)
+  rw [hsum, Finset.sum_boole, ZMod.natCast_eq_zero_iff_even]
+
+private theorem sum_fst {E : Type*} (s : Finset E) (h : E → Label) :
+    (∑ e ∈ s, h e).1 = ∑ e ∈ s, (h e).1 :=
+  map_sum (AddMonoidHom.fst (ZMod 2) (ZMod 2)) h s
+
+private theorem sum_snd {E : Type*} (s : Finset E) (h : E → Label) :
+    (∑ e ∈ s, h e).2 = ∑ e ∈ s, (h e).2 :=
+  map_sum (AddMonoidHom.snd (ZMod 2) (ZMod 2)) h s
+
+/-- Binary flow coordinates give exactly the two even edge sets in the target. -/
+theorem even_cover_iff_labels {V E : Type*} [Fintype E] [DecidableEq V]
+    (ends : E → Sym2 V) :
+    (∃ D₁ D₂ : Finset E, (∀ v, Even (D₁.filter (fun e => v ∈ ends e)).card) ∧
+        (∀ v, Even (D₂.filter (fun e => v ∈ ends e)).card) ∧
+        ∀ e, e ∈ D₁ ∨ e ∈ D₂) ↔
+    (∃ h : E → Label, (∀ e, h e ≠ 0) ∧
+      ∀ v, ∑ e ∈ Finset.univ.filter (fun e => v ∈ ends e), h e = 0) := by
+  classical
+  constructor
+  · rintro ⟨D₁, D₂, even₁, even₂, cover⟩
+    let h : E → Label := fun e => (if e ∈ D₁ then 1 else 0, if e ∈ D₂ then 1 else 0)
+    refine ⟨h, ?_, ?_⟩
+    · intro e hz
+      rcases cover e with h₁ | h₂
+      · simpa [h, h₁] using congrArg Prod.fst hz
+      · simpa [h, h₂] using congrArg Prod.snd hz
+    · intro v
+      ext <;> simp only [sum_fst, sum_snd, Prod.fst_zero, Prod.snd_zero]
+      · apply (support_parity _ _).mpr
+        convert even₁ v using 2
+        ext e
+        by_cases he : e ∈ D₁ <;> simp [h, he]
+      · apply (support_parity _ _).mpr
+        convert even₂ v using 2
+        ext e
+        by_cases he : e ∈ D₂ <;> simp [h, he]
+  · rintro ⟨h, hn, hz⟩
+    refine ⟨Finset.univ.filter (fun e => (h e).1 ≠ 0),
+      Finset.univ.filter (fun e => (h e).2 ≠ 0), ?_, ?_, ?_⟩
+    · intro v
+      have hf := (support_parity _ _).mp
+        (show (∑ e ∈ Finset.univ.filter (fun e => v ∈ ends e), (h e).1) = 0 by
+          simpa [sum_fst] using congrArg Prod.fst (hz v))
+      simpa [Finset.filter_filter, and_comm] using hf
+    · intro v
+      have hf := (support_parity _ _).mp
+        (show (∑ e ∈ Finset.univ.filter (fun e => v ∈ ends e), (h e).2) = 0 by
+          simpa [sum_snd] using congrArg Prod.snd (hz v))
+      simpa [Finset.filter_filter, and_comm] using hf
+    · intro e
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      by_contra! hab
+      exact hn e (Prod.ext hab.1 hab.2)
+
 end OMA.AlonTarsi
