@@ -1,3 +1,4 @@
+import Mathlib.Data.List.Chain
 import Mathlib.NumberTheory.FactorisationProperties
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.Linarith
@@ -265,6 +266,99 @@ theorem not_abundant_of_cutoff (xs : List (ℕ × ℕ)) {base cutoff : ℕ} (hc 
     sigma_of_prime_powers xs primes ordered] at gt
   exact (not_lt_of_ge bound) gt
 
+private def mergeDescending : ℕ → List ℕ → List ℕ → List ℕ
+  | 0, xs, ys => xs ++ ys
+  | _ + 1, [], ys => ys
+  | _ + 1, xs, [] => xs
+  | fuel + 1, x :: xs, y :: ys =>
+    if y ≤ x then x :: mergeDescending fuel xs (y :: ys)
+    else y :: mergeDescending fuel (x :: xs) ys
+
+private theorem mem_mergeDescending {d : ℕ} (fuel : ℕ) (xs ys : List ℕ) :
+    d ∈ mergeDescending fuel xs ys ↔ d ∈ xs ∨ d ∈ ys := by
+  induction fuel generalizing xs ys with
+  | zero => simp [mergeDescending]
+  | succ fuel ih =>
+    cases xs with
+    | nil => simp [mergeDescending]
+    | cons x xs =>
+      cases ys with
+      | nil => simp [mergeDescending]
+      | cons y ys =>
+        simp only [mergeDescending]
+        split <;> simp [ih, or_assoc, or_left_comm]
+
+private def mergePrimePowers (p : ℕ) (tail : List ℕ) (exponents : List ℕ) : List ℕ :=
+  exponents.foldr (fun k rest =>
+    let scaled := tail.map fun d => p ^ k * d
+    mergeDescending (scaled.length + rest.length) scaled rest) []
+
+private theorem mem_mergePrimePowers {p d : ℕ} {tail exponents : List ℕ} :
+    d ∈ mergePrimePowers p tail exponents ↔
+      ∃ k ∈ exponents, ∃ q ∈ tail, p ^ k * q = d := by
+  induction exponents with
+  | nil => simp [mergePrimePowers]
+  | cons k ks ih =>
+    simp only [mergePrimePowers, List.foldr_cons, mem_mergeDescending, List.mem_map, List.mem_cons]
+    rw [← mergePrimePowers, ih]
+    aesop
+
+/-- Generate products of allowed powers by merging the scaled divisor lists. -/
+def factoredDivisors : List (ℕ × ℕ) → List ℕ
+  | [] => [1]
+  | (p, e) :: xs => mergePrimePowers p (factoredDivisors xs) (List.range (e + 1))
+
+private theorem factoredDivisors_dvd (xs : List (ℕ × ℕ)) {d : ℕ}
+    (member : d ∈ factoredDivisors xs) : d ∣ (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod := by
+  induction xs generalizing d with
+  | nil => simp [factoredDivisors] at member; simp [member]
+  | cons x xs ih =>
+    obtain ⟨p, e⟩ := x
+    simp only [factoredDivisors, mem_mergePrimePowers, List.mem_range] at member
+    obtain ⟨k, hk, q, hq, rfl⟩ := member
+    exact Nat.mul_dvd_mul (Nat.pow_dvd_pow p (by omega)) (ih hq)
+
+/-- The eligible divisors in descending order. The checker verifies strict decrease
+before checking subset sums. -/
+def candidateDivisors (xs : List (ℕ × ℕ)) (excess : ℕ) : List ℕ :=
+  let n := (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod
+  (factoredDivisors xs).filter fun d => 0 < d ∧ d < n ∧ d ≤ excess
+
+private theorem candidateDivisors_proper (xs : List (ℕ × ℕ)) (excess : ℕ) :
+    (candidateDivisors xs excess).toFinset ⊆ ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).properDivisors := by
+  intro d hd
+  simp only [candidateDivisors, List.mem_toFinset,
+    List.mem_filter, decide_eq_true_eq] at hd
+  exact Nat.mem_properDivisors.mpr ⟨factoredDivisors_dvd xs hd.1, hd.2.2.1⟩
+
+/-- Check the excess using the factorization, without enumerating all
+integers up to the candidate number. -/
+def checkFactoredCandidate (xs : List (ℕ × ℕ)) (reserve : ℕ) : Bool :=
+  let n := (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod
+  let sigma := (xs.map fun x : ℕ × ℕ => primePowerSum x.1 x.2).prod
+  let excess := sigma - 2 * n
+  let ds := candidateDivisors xs excess
+  decide (0 < n ∧ 2 * n ≤ sigma) && decide (ds.IsChain (· > ·)) &&
+    checkExcess reserve excess ds
+
+theorem checkFactoredCandidate_sound (xs : List (ℕ × ℕ)) {reserve : ℕ}
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun x y => x.1 < y.1))
+    (accepted : checkFactoredCandidate xs reserve = true) :
+    ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
+  simp only [checkFactoredCandidate, Bool.and_eq_true, decide_eq_true_eq] at accepted
+  obtain ⟨⟨⟨positive, abundant⟩, decreasing⟩, checked⟩ := accepted
+  have sigma := sigma_of_prime_powers xs primes ordered
+  have equality :
+      σ 1 ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) =
+        2 * (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod +
+          ((xs.map fun x : ℕ × ℕ => primePowerSum x.1 x.2).prod -
+            2 * (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) := by omega
+  have distinct := (List.isChain_iff_pairwise.mp decreasing).imp
+    (fun {_ _} h => ne_of_gt h)
+  exact pseudoperfect_of_checkExcess positive equality _ distinct
+    (candidateDivisors_proper xs _) checked
+
 set_option maxRecDepth 2048
 
 theorem exceptional_case_1 : Nat.Pseudoperfect 26950082698045143 := by
@@ -387,6 +481,22 @@ theorem exceptional_case_4 : Nat.Pseudoperfect 1452078494981598393 := by
       exact Nat.mem_properDivisors.mpr ⟨by norm_num, by norm_num⟩
   · norm_num [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton]
 
+set_option maxRecDepth 8192 in
+/-- A complete kernel replay on the first primitive abundant candidate
+of the fixed-prime branch. -/
+theorem first_candidate_pseudoperfect : Nat.Pseudoperfect 75463982626851 := by
+  let factors : List (ℕ × ℕ) :=
+    [(3, 3), (7, 3), (13, 2), (31, 1), (37, 1), (127, 1), (331, 1)]
+  have checked : checkFactoredCandidate factors 1000 = true := by decide +kernel
+  have primes : ∀ x ∈ factors, x.1.Prime := by
+    intro x h
+    simp only [factors, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  have ordered : factors.Pairwise (fun x y => x.1 < y.1) := by decide
+  exact checkFactoredCandidate_sound factors primes ordered checked
+
+#print axioms first_candidate_pseudoperfect
+#print axioms checkFactoredCandidate_sound
 #print axioms pseudoperfect_of_checkExcess
 #print axioms checkExcess_sound
 #print axioms subsetSumBits_sound
