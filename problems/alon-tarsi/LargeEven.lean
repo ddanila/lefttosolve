@@ -1249,4 +1249,163 @@ theorem fractional_support_direction {V : Type} {E : Type*}
     htwo (fun U _ => evenClosed U)
   exact signed_incidence_direction free active ends hcard sign hs hcancel
 
+private theorem crosses_compl {V : Type} [Fintype V] [DecidableEq V]
+    (U : Finset V) (e : Sym2 V) : crosses Uᶜ e ↔ crosses U e := by
+  induction e using Sym2.ind with
+  | h a b => simp only [crosses_mk, Finset.mem_compl, not_not, and_comm, or_comm]
+
+private theorem crosses_singleton {V : Type} [DecidableEq V]
+    (v : V) {e : Sym2 V} (nd : ¬ e.IsDiag) : crosses {v} e ↔ v ∈ e := by
+  induction e using Sym2.ind with
+  | h a b =>
+    rw [Sym2.mk_isDiag_iff] at nd
+    simp only [crosses_mk, Finset.mem_singleton, Sym2.mem_iff]
+    grind
+
+private theorem odd_filter_compl {V : Type} [Fintype V] [DecidableEq V]
+    (T : V → Prop) [DecidablePred T] (U : Finset V)
+    (even : Even (Finset.univ.filter T).card) (odd : Odd (U.filter T).card) :
+    Odd (Uᶜ.filter T).card := by
+  have partition : (U.filter T).card + (Uᶜ.filter T).card = (Finset.univ.filter T).card := by
+    have hu : U.filter T ∪ Uᶜ.filter T = Finset.univ.filter T := by
+      ext v
+      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_compl, Finset.mem_univ, true_and]
+      tauto
+    have hd : Disjoint (U.filter T) (Uᶜ.filter T) := by
+      rw [Finset.disjoint_left]
+      simp only [Finset.mem_filter, Finset.mem_compl]
+      tauto
+    rw [← Finset.card_union_of_disjoint hd, hu]
+  rw [Nat.even_iff] at even
+  rw [Nat.odd_iff] at odd ⊢
+  omega
+
+/-- Feasible bounded T-join capacities decompose into integral vectors and
+vectors having a tight odd cut with at least two vertices on each side. -/
+theorem join_convexHull_integral_or_tight {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (terminal : V → Prop) [DecidablePred terminal]
+    (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag)
+    (x : E → ℚ) (bounds : ∀ e, 0 ≤ x e ∧ x e ≤ 1)
+    (feasible : ∀ U : Finset V, Odd (U.filter terminal).card →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) :
+    x ∈ convexHull ℚ {p : E → ℚ |
+      (∀ e, 0 ≤ p e ∧ p e ≤ 1) ∧
+      (∀ U : Finset V, Odd (U.filter terminal).card →
+        1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), p e) ∧
+      ((∀ e ∈ F, p e = 0 ∨ p e = 1) ∨ ∃ U : Finset V,
+        Odd (U.filter terminal).card ∧ 2 ≤ U.card ∧ 2 ≤ Uᶜ.card ∧
+        ∑ e ∈ F.filter (fun e => crosses U (ends e)), p e = 1)} := by
+  classical
+  let rows := (Finset.univ : Finset (Sum (E × Bool) (Finset V))).filter fun k =>
+    match k with | .inl _ => True | .inr U => Odd (U.filter terminal).card
+  let coeff (k : Sum (E × Bool) (Finset V)) (e : E) : ℚ :=
+    match k with
+    | .inl (a, s) => if e = a then (if s then -1 else 1) else 0
+    | .inr U => if e ∈ F ∧ crosses U (ends e) then 1 else 0
+  let limit (k : Sum (E × Bool) (Finset V)) : ℚ :=
+    match k with | .inl (_, s) => if s then -1 else 0 | .inr _ => 1
+  have evalBox (a : E) (s : Bool) (p : E → ℚ) :
+      ∑ e, coeff (.inl (a, s)) e * p e = (if s then -1 else 1) * p a := by
+    simp [coeff, ite_mul, Finset.sum_ite_eq']
+  have evalCut (U : Finset V) (p : E → ℚ) :
+      ∑ e, coeff (.inr U) e * p e = ∑ e ∈ F.filter (fun e => crosses U (ends e)), p e := by
+    simp only [coeff, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
+    congr 1
+    ext e
+    simp
+  have system (p : E → ℚ) :
+      (∀ k ∈ rows, limit k ≤ ∑ e, coeff k e * p e) ↔
+      (∀ e, 0 ≤ p e ∧ p e ≤ 1) ∧
+      (∀ U : Finset V, Odd (U.filter terminal).card →
+        1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), p e) := by
+    constructor
+    · intro h
+      refine ⟨fun e => ⟨?_, ?_⟩, fun U ho => ?_⟩
+      · simpa [evalBox, limit] using h (.inl (e, false)) (by simp [rows])
+      · simpa [evalBox, limit] using h (.inl (e, true)) (by simp [rows])
+      · simpa [evalCut, limit] using h (.inr U) (by simp [rows, ho])
+    · rintro ⟨hb, hc⟩ (⟨e, s⟩ | U) hk
+      · cases s <;> simp [evalBox, limit, (hb e).1, (hb e).2]
+      · simpa [evalCut, limit] using hc U (by simpa [rows] using hk)
+  have parity : Even (Finset.univ.filter terminal).card := by
+    by_contra h
+    have hh := feasible Finset.univ (Nat.not_even_iff_odd.mp h)
+    have hc : F.filter (fun e => crosses Finset.univ (ends e)) = ∅ := by
+      apply Finset.filter_eq_empty_iff.mpr
+      intro e _
+      induction ends e using Sym2.ind
+      simp [crosses_mk]
+    rw [hc, Finset.sum_empty] at hh
+    norm_num at hh
+  apply mem_convexHull_of_tight_row_directions rows coeff limit
+  · intro p hf hg
+    obtain ⟨bp, fp⟩ := (system p).mp hf
+    have hn : ¬ (∀ e ∈ F, p e = 0 ∨ p e = 1) := fun h => hg ⟨bp, fp, Or.inl h⟩
+    push Not at hn
+    obtain ⟨e, he, hp0, hp1⟩ := hn
+    obtain ⟨d, hdn, ds, dt⟩ := fractional_support_direction ends F p terminal loopless
+      (fun e _ => bp e) fp ⟨e, he, lt_of_le_of_ne (bp e).1 (fun h => hp0 h.symm),
+        lt_of_le_of_ne (bp e).2 hp1⟩
+    have single (v : V) (hv : terminal v)
+        (ht : ∑ e ∈ F.filter (fun e => crosses {v} (ends e)), p e = 1) :
+        ∑ e ∈ F.filter (fun e => crosses {v} (ends e)), d e = 0 := by
+      have filters : F.filter (fun e => crosses {v} (ends e)) = F.filter (fun e => v ∈ ends e) := by
+        ext e
+        simp only [Finset.mem_filter]
+        exact and_congr_right (fun he => crosses_singleton v (loopless e he))
+      rw [filters] at ht ⊢
+      have hd := dt v hv ht
+      simp only [ite_mul, one_mul, zero_mul, ← Finset.sum_filter] at hd
+      rw [← hd]
+      apply Finset.sum_subset
+      · exact fun e he => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp he).2⟩
+      · intro e he hf
+        exact ds e (fun h => hf (Finset.mem_filter.mpr ⟨h.1, (Finset.mem_filter.mp he).2⟩))
+    obtain ⟨j, hj⟩ : ∃ j, d j ≠ 0 := by
+      by_contra! h
+      exact hdn (funext h)
+    refine ⟨d, ?_, ?_, ?_⟩
+    · rintro (⟨a, s⟩ | U) hk ht
+      · have hb : (if s then -1 else 1 : ℚ) * p a = (if s then -1 else 0) := by
+          simpa only [evalBox, limit] using ht
+        have hd : d a = 0 := ds a (by cases s <;> simp at hb <;> simp [hb])
+        simp [evalBox, hd]
+      · have ho : Odd (U.filter terminal).card := by simpa [rows] using hk
+        have hcut : ∑ e ∈ F.filter (fun e => crosses U (ends e)), p e = 1 := by
+          simpa only [evalCut, limit] using ht
+        have small : U.card < 2 ∨ Uᶜ.card < 2 := by
+          by_contra! hw
+          exact hg ⟨bp, fp, Or.inr ⟨U, ho, hw.1, hw.2, hcut⟩⟩
+        have oneSide (S : Finset V) (hS : S.card < 2) (hO : Odd (S.filter terminal).card) :
+            ∃ v, terminal v ∧ S = {v} := by
+          have hp : 0 < (S.filter terminal).card := hO.pos
+          have hl := Finset.card_filter_le S terminal
+          obtain ⟨v, rfl⟩ := Finset.card_eq_one.mp (show S.card = 1 by omega)
+          obtain ⟨w, hw⟩ := Finset.card_pos.mp hp
+          obtain ⟨hmem, hterm⟩ := Finset.mem_filter.mp hw
+          have heq : w = v := Finset.mem_singleton.mp hmem
+          exact ⟨v, heq ▸ hterm, rfl⟩
+        rw [evalCut]
+        rcases small with hs | hs
+        · obtain ⟨v, hv, rfl⟩ := oneSide U hs ho
+          exact single v hv hcut
+        · obtain ⟨v, hv, hcomp⟩ := oneSide Uᶜ hs (odd_filter_compl terminal U parity ho)
+          have heq : F.filter (fun e => crosses U (ends e)) =
+              F.filter (fun e => crosses {v} (ends e)) := by
+            rw [← hcomp]
+            ext e
+            simp only [Finset.mem_filter, crosses_compl]
+          rw [heq] at hcut ⊢
+          exact single v hv hcut
+    · by_cases h : d j < 0
+      · exact ⟨.inl (j, false), by simp [rows], by simpa [evalBox] using h⟩
+      · exact ⟨.inl (j, true), by simp [rows], by
+          simpa [evalBox] using (lt_of_le_of_ne (le_of_not_gt h) (fun h => hj h.symm))⟩
+    · by_cases h : 0 < d j
+      · exact ⟨.inl (j, false), by simp [rows], by simpa [evalBox] using h⟩
+      · exact ⟨.inl (j, true), by simp [rows], by
+          simpa [evalBox] using (lt_of_le_of_ne (le_of_not_gt h) hj)⟩
+  · exact (system x).mpr ⟨bounds, feasible⟩
+
 end OMA.AlonTarsi
