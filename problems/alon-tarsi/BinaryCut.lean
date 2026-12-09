@@ -1049,4 +1049,100 @@ theorem labeling_of_four_connected_base {E : Type*} [DecidableEq E]
   intro V _ _ ends edges
   exact all (Fintype.card V) V ends edges rfl
 
+def edgeStep {V E : Type*} (ends : E → Sym2 V) (T : Finset E) (x y : V) : Prop :=
+  ∃ e ∈ T, ends e = s(x, y)
+
+private def vertexBit {V : Type*} [DecidableEq V] (w x : V) : ZMod 2 :=
+  if w = x then 1 else 0
+
+private def edgeBit {E : Type*} [DecidableEq E] (e i : E) : ZMod 2 :=
+  if i = e then 1 else 0
+
+private theorem bit_add_self (x : ZMod 2) : x + x = 0 :=
+  (by decide : ∀ x : ZMod 2, x + x = 0) x
+
+private theorem edgeBit_boundary {V E : Type*} [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (e : E) (x y : V) (hxy : x ≠ y) (he : ends e = s(x, y)) (w : V) :
+    (∑ i ∈ Finset.univ.filter (fun i => w ∈ ends i), edgeBit e i) =
+      vertexBit w x + vertexBit w y := by
+  simp only [edgeBit, Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ, true_and,
+    he, Sym2.mem_iff]
+  by_cases hx : w = x <;> by_cases hy : w = y
+  · exact (hxy (hx.symm.trans hy)).elim
+  · simp [vertexBit, hx, hxy]
+  · simp [vertexBit, hy, Ne.symm hxy]
+  · simp [vertexBit, hx, hy]
+
+private theorem walk_boundary {V E : Type*} [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (T : Finset E) (loopless : ∀ e ∈ T, ¬ (ends e).IsDiag)
+    {x y : V} (reach : Relation.ReflTransGen (edgeStep ends T) x y) :
+    ∃ h : E → ZMod 2, (∀ e ∉ T, h e = 0) ∧
+      ∀ w, (∑ i ∈ Finset.univ.filter (fun i => w ∈ ends i), h i) =
+        vertexBit w x + vertexBit w y := by
+  induction reach with
+  | refl => exact ⟨fun _ => 0, by simp, fun w => by simp [bit_add_self]⟩
+  | @tail a b _ step ih =>
+    obtain ⟨h, hn, hboundary⟩ := ih
+    obtain ⟨e, heT, he⟩ := step
+    have hab : a ≠ b := by simpa only [he, Sym2.mk_isDiag_iff] using loopless e heT
+    refine ⟨fun i => h i + edgeBit e i, ?_, ?_⟩
+    · intro i hi
+      have hne : i ≠ e := fun hEq => hi (hEq.symm ▸ heT)
+      simp [hn i hi, edgeBit, hne]
+    · intro w
+      rw [Finset.sum_add_distrib, hboundary, edgeBit_boundary ends e a b hab he]
+      rw [← add_assoc, add_assoc (vertexBit w x), bit_add_self, add_zero]
+
+/-- Adding an off-tree edge to a walk in the tree gives an even edge set,
+with the walk counted modulo two to cancel any repeated traversals. -/
+theorem fundamental_cycle_of_reach {V E : Type*}
+    [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (T : Finset E) (loopless : ∀ e ∈ T, ¬ (ends e).IsDiag)
+    (connected : ∀ x y, Relation.ReflTransGen (edgeStep ends T) x y)
+    (e : E) (heT : e ∉ T) (heLoop : ¬ (ends e).IsDiag) :
+    ∃ C : Finset E, e ∈ C ∧ (∀ f ∈ C, f = e ∨ f ∈ T) ∧
+      ∀ w, Even ((C.filter fun f => w ∈ ends f).card) := by
+  obtain ⟨x, y, he⟩ : ∃ x y : V, ends e = s(x, y) := by
+    induction ends e using Sym2.inductionOn with
+    | hf x y => exact ⟨x, y, rfl⟩
+  have hxy : x ≠ y := by simpa only [he, Sym2.mk_isDiag_iff] using heLoop
+  obtain ⟨h, hzero, hboundary⟩ := walk_boundary ends T loopless (connected x y)
+  let g : E → ZMod 2 := fun f => h f + edgeBit e f
+  refine ⟨Finset.univ.filter (fun f => g f ≠ 0), ?_, ?_, ?_⟩
+  · apply Finset.mem_filter.mpr
+    exact ⟨Finset.mem_univ _, by simp [g, hzero e heT, edgeBit]⟩
+  · intro f hf
+    by_contra! hbad
+    exact (Finset.mem_filter.mp hf).2 (by simp [g, hzero f hbad.2, edgeBit, hbad.1])
+  · intro w
+    have hp : (∑ f ∈ Finset.univ.filter (fun f => w ∈ ends f), g f) = 0 := by
+      change (∑ f ∈ Finset.univ.filter (fun f => w ∈ ends f), (h f + edgeBit e f)) = 0
+      rw [Finset.sum_add_distrib, hboundary, edgeBit_boundary ends e x y hxy he, bit_add_self]
+    simpa [Finset.filter_filter, and_comm] using (support_parity _ g).mp hp
+
+/-- The base-case even cover only needs disjoint connected spanning edge sets. -/
+theorem even_cover_of_disjoint_connected {V E : Type*}
+    [Fintype E] [DecidableEq E] [DecidableEq V]
+    (ends : E → Sym2 V) (T : Fin 2 → Finset E)
+    (loopless : ∀ e : E, ¬ (ends e).IsDiag)
+    (disjoint : Disjoint (T 0) (T 1))
+    (connected : ∀ i x y, Relation.ReflTransGen (edgeStep ends (T i)) x y) :
+    ∃ D₁ D₂ : Finset E, (∀ v, Even (D₁.filter (fun e => v ∈ ends e)).card) ∧
+        (∀ v, Even (D₂.filter (fun e => v ∈ ends e)).card) ∧
+        ∀ e, e ∈ D₁ ∨ e ∈ D₂ := by
+  classical
+  have witnesses : ∀ i e, ∃ C : Finset E, e ∉ T i →
+      e ∈ C ∧ (∀ f ∈ C, f = e ∨ f ∈ T i) ∧
+      ∀ w, Even ((C.filter fun f => w ∈ ends f).card) := by
+    intro i e
+    by_cases he : e ∈ T i
+    · exact ⟨∅, fun hn => (hn he).elim⟩
+    · obtain ⟨C, hC⟩ := fundamental_cycle_of_reach ends (T i)
+        (fun f _ => loopless f) (connected i) e he (loopless e)
+      exact ⟨C, fun _ => hC⟩
+  choose C hC using witnesses
+  exact even_cover_of_fundamental_cycles ends T C disjoint
+    (fun i e he => (hC i e he).1) (fun i e he => (hC i e he).2.1)
+    (fun i e he => (hC i e he).2.2)
+
 end OMA.AlonTarsi
