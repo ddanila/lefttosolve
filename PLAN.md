@@ -138,6 +138,9 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **A380494 descendant screen at 00:00 UTC.** Upstream `0713bc9635` contains the exact reduction `85792b034b` from [#222181](https://github.com/lefttosolve2/open-math-agents/pull/222181) and lacks both direct child proofs and their first child reductions. Both site receipt reads were clear and the all-state search did not identify exact child filings. H1 needs ordered occurrence indices for primes through 113. The existing scan reached the occurrence of 89, and even the 29.7-billion-term run did not reach 97. H2 still quantifies over all sufficiently large consecutive primes, so a finite scan cannot discharge it. [Open #229030](https://github.com/lefttosolve2/open-math-agents/pull/229030) changes only the parallel R2 reduction. Its exact source read returned HTTP 502 (request `BA14:F2C03:3744E7:520E8F:6B189A27`). No checker-sized route for either child has been identified.
+
+
 - **Recent-statement screen at 23:59 UTC.** At upstream `0713bc9635`, MO 440755, MO 300436, MO 413726 and MO 228526 already have hash-verified root proofs. Exact site receipts are pending for MO 180305, MO 397016, MO 418428, MO 448377, MO 229106, MO 320472, MO 360037, MO 479597 and MO 510324. The compare from `bcc0311233` listed five new statements. The two without pending receipts are MO 311106, whose weak realization requires a compact-resolvent proof, and A293979, whose statement is eventual periodicity for every starting value rather than for the listed orbit of 83. Neither has a checker-sized route identified. The frontier sample at 23:59 UTC was about #230084.
 
 
