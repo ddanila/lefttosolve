@@ -1475,3 +1475,35 @@ $O(b^{3/4}(\log b)^{1/4})$, this gives a sublinear bound on the
 locally free class ratios even if the partition has many more
 classes. It leaves open whether the realizable ratio patterns admit
 enough connectors to attain positive density.
+
+### Comparing the equations from different witness samples
+
+Use the same fixed seeds and ratio coordinates for every sample.
+For sample $i$, write $A_i=D_zF_i$ and $B_i=D_rG_i$ at the
+realization. An infinitesimal change $v$ of the ratios that
+satisfies all the linearized equations obeys
+$v=A_iB_i v$ for every $i$. In particular,
+$$
+v\in\bigcap_i\operatorname{im}A_i.
+$$
+For two samples, this intersection has dimension
+$\operatorname{rank}A_1+\operatorname{rank}A_2-
+\operatorname{rank}[A_1\ \ A_2]$. Thus the gain from the second
+sample can be detected from the ratio recovery maps alone whenever
+their images are sufficiently different.
+
+There is also an exact rank test using both reconstructions. Let
+the columns of $U$ be a basis of the intersection above, of
+dimension $m$. Every common kernel vector is $Uy$ for a unique $y$.
+Stack the blocks $U-A_iB_iU$ to form $T$. Then the rank of the
+stacked ratio Jacobians is exactly $R-m+\operatorname{rank}T$.
+This test uses at most the number of unfixed sample coordinates
+of the smallest sample as its column count.
+
+Disjoint sample labels alone give no improvement in this
+linear-algebra argument. For instance, two distinct sample
+coordinates can both reconstruct as $r_1$ with each inverse
+ratio map $z\mapsto(z,0)$. Both resulting equation systems
+then impose just $r_2=0$. A further geometric argument needs
+to force different images of the recovery derivatives or
+a nonzero restricted block in $T$.

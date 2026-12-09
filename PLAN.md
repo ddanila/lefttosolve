@@ -121,7 +121,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, look for additional rank from distinct common samples or witness certificates. The fixed-pattern reconstruction now supplies explicit equations with Jacobian rank at least the number of ratio classes minus the number of unfixed sample coordinates. Determine whether two choices of sample or witness certificate give independent equations beyond that bound.
+- Offline action: For Erdős 101, use the fixed-pattern rank test for several common samples. It reduces the stacked witness equations to the intersection of the images of their ratio recovery derivatives. Look for an incidence property forcing that intersection to shrink or forcing a nonzero block in the restricted rank test.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
