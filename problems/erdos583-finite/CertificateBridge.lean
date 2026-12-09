@@ -126,4 +126,58 @@ theorem liftCover {n : Nat} {G : SimpleGraph (Fin n)} (paths : List (List Nat))
     obtain ⟨e', he', eq⟩ := List.mem_map.mp hm
     exact ⟨j, (Sym2.map.injective Fin.val_injective eq) ▸ he'⟩
 
+/-- The mask of a graph on bounded vertices, without loop or reverse-edge duplicates. -/
+noncomputable def maskOf {n : Nat} (G : SimpleGraph (Fin n)) : Nat := by
+  classical
+  exact encodeGraph n fun (u, v) =>
+    if hu : u < n then
+      if hv : v < n then decide (G.Adj ⟨u, hu⟩ ⟨v, hv⟩) else false
+    else false
+
+theorem mem_maskOf_edges {n : Nat} (G : SimpleGraph (Fin n)) (u v : Fin n) :
+    (u.val, v.val) ∈ graphEdges n (maskOf G) ↔ u < v ∧ G.Adj u v := by
+  classical
+  rw [maskOf, mem_graphEdges_encode]
+  simp [possibleEdges, u.isLt, v.isLt]
+
+theorem maskOf_cover {n : Nat} (G : SimpleGraph (Fin n)) (e : Sym2 (Fin n)) :
+    e ∈ G.edgeSet ↔ Sym2.map Fin.val e ∈
+      (graphEdges n (maskOf G)).map (fun p => s(p.1, p.2)) := by
+  induction e using Sym2.ind with
+  | _ u v =>
+    constructor
+    · intro adj
+      change G.Adj u v at adj
+      by_cases h : u < v
+      · exact List.mem_map.mpr ⟨(u.val, v.val), (mem_maskOf_edges G u v).mpr ⟨h, adj⟩, rfl⟩
+      · have hv : v < u := lt_of_le_of_ne (le_of_not_gt h) (Ne.symm adj.ne)
+        exact List.mem_map.mpr ⟨(v.val, u.val),
+          (mem_maskOf_edges G v u).mpr ⟨hv, adj.symm⟩, Sym2.eq_swap⟩
+    · intro mem
+      obtain ⟨⟨a, b⟩, hab, eq⟩ := List.mem_map.mp mem
+      change s(a, b) = s(u.val, v.val) at eq
+      rcases (Sym2.mk_eq_mk_iff (p := (a,b)) (q := (u.val,v.val))).mp eq with same | swap
+      · cases same
+        exact (mem_maskOf_edges G u v).mp hab |>.2
+      · change (a,b) = (v.val,u.val) at swap
+        cases swap
+        exact ((mem_maskOf_edges G v u).mp hab |>.2).symm
+
+/-- An accepted row with a witness proves the formal graph decomposition bound. -/
+theorem liftCheckedRow {n : Nat} (G : SimpleGraph (Fin n)) (row : List Char)
+    (accepted : checkRow n (maskOf G) row = true)
+    (nonempty : (decodePaths row).isEmpty = false) :
+    ∃ D : Finset G.Subgraph,
+      (∀ H ∈ D, ∃ a b, ∃ p : G.Walk a b, p.IsPath ∧ p.toSubgraph = H) ∧
+      (D : Set G.Subgraph).PairwiseDisjoint Subgraph.edgeSet ∧
+      (⋃ H ∈ D, H.edgeSet) = G.edgeSet ∧ D.card ≤ n / 2 := by
+  obtain ⟨count, valid, perm⟩ := checkRow_edges accepted nonempty
+  have unique := perm.nodup_iff.mpr (graphEdges_nodup n (maskOf G))
+  have covers (e : Sym2 (Fin n)) : e ∈ G.edgeSet ↔
+      Sym2.map Fin.val e ∈ ((decodePaths row).flatMap vertexListEdges).map
+        (fun p => s(p.1, p.2)) :=
+    (maskOf_cover G e).trans ((perm.map _).mem_iff.symm)
+  obtain ⟨D, paths, disjoint, cover, bound⟩ := liftCover (decodePaths row) valid unique covers
+  exact ⟨D, paths, disjoint, cover, bound.trans count⟩
+
 end Erdos583Finite
