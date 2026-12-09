@@ -133,18 +133,12 @@ private theorem prime_not_dvd_of_adjacent (h : Recurrence a) {p i : ℕ}
   rw [(h.adjacent i).gcd_eq_one] at one
   exact hp.not_dvd_one one
 
-/-- A pair term larger than a missing three-prime value must have the
-third prime in exactly one of its two predecessors. -/
-theorem pair_window_of_missing_lt (h : Recurrence a) {m p q r i : ℕ}
+/-- A larger pair term certifies occurrence of a three-prime value
+whenever the third prime is absent from both predecessors. -/
+theorem occurs_before_if_pair_without_third (h : Recurrence a) {m p q r i : ℕ}
     (hm : 2 < m) (support : m.primeFactors = {p, q, r})
-    (hr : r.Prime) (missing : ∀ j, a j ≠ m) (large : m < a (i+2))
-    (chosen : (a (i+2)).primeFactors = {p, q}) :
-    (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
-  by_cases old : r ∣ a i
-  · exact Or.inl ⟨old, prime_not_dvd_of_adjacent h hr old⟩
-  right
-  refine ⟨?_, old⟩
-  by_contra next
+    (large : m < a (i+2)) (chosen : (a (i+2)).primeFactors = {p, q})
+    (old : ¬ r ∣ a i) (next : ¬ r ∣ a (i+1)) : ∃ j < i+2, a j = m := by
   have pair_dvd (s : ℕ) (hs : s = p ∨ s = q) : s ∣ a (i+2) :=
     (Nat.mem_primeFactors.mp (chosen.symm ▸ (by simpa using hs :
       s ∈ ({p, q} : Finset ℕ)))).2.1
@@ -176,7 +170,21 @@ theorem pair_window_of_missing_lt (h : Recurrence a) {m p q r i : ℕ}
     by_contra hcop
     obtain ⟨s, hs, si, sm⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
     exact (prime_not_dvd_of_adjacent h hs si) (pair_dvd s (pair_of_dvd hs sm si next))
-  obtain ⟨j, _, hj⟩ := occurs_before_of_eligible_lt h hm large eligible coprime
+  exact occurs_before_of_eligible_lt h hm large eligible coprime
+
+/-- A pair term larger than a missing three-prime value must have the
+third prime in exactly one of its two predecessors. -/
+theorem pair_window_of_missing_lt (h : Recurrence a) {m p q r i : ℕ}
+    (hm : 2 < m) (support : m.primeFactors = {p, q, r})
+    (hr : r.Prime) (missing : ∀ j, a j ≠ m) (large : m < a (i+2))
+    (chosen : (a (i+2)).primeFactors = {p, q}) :
+    (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
+  by_cases old : r ∣ a i
+  · exact Or.inl ⟨old, prime_not_dvd_of_adjacent h hr old⟩
+  right
+  refine ⟨?_, old⟩
+  by_contra next
+  obtain ⟨j, _, hj⟩ := occurs_before_if_pair_without_third h hm support large chosen old next
   exact missing j hj
 
 /-- Every sufficiently late pair term has the same predecessor constraint. -/
@@ -710,6 +718,32 @@ theorem sequence_le_nth_prime_sq (i : ℕ) :
   exact sequence_le_fresh_prime_sq (Nat.prime_nth_prime _)
     ((by omega : 4 ≤ (i+2)+2).trans (Nat.add_two_le_nth_prime _)) fresh
 
+/-- Missing companions of a fixed pair give a product lower bound on
+the predecessor window of a sufficiently large pair term. -/
+theorem sequence_missing_companion_product_le {p q : ℕ} (R : Finset ℕ)
+    (missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j ≥ 1, OMA.S_oeis_a256224.a j ≠ m) :
+    ∃ M, ∀ i ≥ 2, M < OMA.S_oeis_a256224.a (i+5) →
+      (OMA.S_oeis_a256224.a (i+5)).primeFactors = {p, q} →
+      (∏ r ∈ R, r) ≤ (Nat.nth Nat.Prime i)^2 * (Nat.nth Nat.Prime (i+1))^2 := by
+  have tail_missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j, term j ≠ m := by
+    intro r hr
+    obtain ⟨prime, m, hm, support, absent⟩ := missing r hr
+    exact ⟨prime, m, hm, support, fun j => value_of_term j ▸ absent (j+3) (by omega)⟩
+  obtain ⟨M, covers⟩ := large_pair_window_collects_missing recurrence R tail_missing
+  refine ⟨M, fun i hi large chosen => ?_⟩
+  rw [show i+5 = (i+2)+3 by omega, value_of_term] at large chosen
+  let window := term i * term (i+1)
+  have divides : (∏ r ∈ R, r) ∣ window :=
+    (Finset.prod_dvd_prod_of_subset R window.primeFactors id (covers i large chosen)).trans
+      window.prod_primeFactors_dvd
+  have bound (j : ℕ) (hj : 2 ≤ j) : term j ≤ (Nat.nth Nat.Prime j)^2 := by
+    have known := sequence_le_nth_prime_sq (j-2)
+    rwa [show j-2+5 = j+3 by omega, show j-2+2 = j by omega, value_of_term] at known
+  exact (Nat.le_of_dvd (Nat.mul_pos (recurrence.positive _) (recurrence.positive _)) divides).trans
+    (Nat.mul_le_mul (bound i hi) (bound (i+1) (by omega)))
+
 /-- The actual A256224 sequence contains every prime power. -/
 theorem sequence_prime_power {p : ℕ} (hp : p.Prime) (e : ℕ) :
     ∃ n ≥ 1, OMA.S_oeis_a256224.a n = p^e := by
@@ -779,6 +813,8 @@ end A256224Audit
 #print axioms A256224Audit.eventually_no_support_eq_of_missing
 #print axioms A256224Audit.all_values_of_support_iff_cofinal_connections
 #print axioms A256224Audit.late_pair_window_of_missing
+#print axioms A256224Audit.occurs_before_if_pair_without_third
 #print axioms A256224Audit.large_pair_window_collects_missing
 #print axioms A256224Audit.late_pair_window_collects_missing
 #print axioms A256224Audit.missing_companions_card_le
+#print axioms A256224Audit.sequence_missing_companion_product_le
