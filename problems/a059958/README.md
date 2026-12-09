@@ -104,6 +104,17 @@ exact path and both hashes. [Site receipt 69516](https://lefttosolve.com/r/69516
 GitHub rejected the same H1 blob with `timeout: over 30 minutes`.
 The original head was `c03c99508bd4dd13a03777a4f9040bc37c502656`.
 Lean ran for 1,800.37 seconds and the full checker took 1,826.83 seconds.
-The planned performance comparison uses three representative replay chunks
-to compare array access to the existing list threshold rows.
+Three identical replay chunks took 26.30 seconds with list thresholds and
+25.52 seconds with array thresholds. The roughly 3% gain on this sample
+provides too little margin for the GitHub runner.
+
+For a split, keep the already checked prime coverage, tables, and search
+tree joins in a reduction. Cut the four expensive search trees at nodes
+of at most 1,100,000 tested quotients. The exact counts for levels 11–14
+are 82,778, 27,034, 290,690, and 4,393,267. Greedy assignment by decreasing
+subtree size yields four groups with 1,244,855, 1,183,337, 1,181,394, and
+1,184,183 quotients. Each group can be a conjunction of the corresponding
+search results, with the reduction reconstructing the four certificates
+and reusing `checkedCases` for the whole H1 claim. The split still needs
+official checker runs for the reduction and all four leaves.
 [Exact CI job](https://github.com/lefttosolve2/open-math-agents/actions/runs/48208717701/job/147979147955)
