@@ -45,8 +45,12 @@ def fetch(endpoint):
     return None, diagnostic
 
 
-def read_leads(directory, kind, *, local_only=False):
-    cache = directory / f'{kind}.json'
+def read_leads(directory, kind, *, local_only=False, offset=0):
+    if offset < 0:
+        raise ValueError('offset must be nonnegative')
+    suffix = f'-{offset}' if offset else ''
+    cache = directory / f'{kind}{suffix}.json'
+    endpoint = ENDPOINTS[kind] + (f'&offset={offset}' if offset else '')
     cooldown = directory / 'retry-after'
     now = dt.datetime.now(dt.timezone.utc)
     diagnostic = {}
@@ -60,7 +64,7 @@ def read_leads(directory, kind, *, local_only=False):
             else:
                 retry = read_cooldown(cooldown, now)
                 if retry is None:
-                    payload, diagnostic = fetch(ENDPOINTS[kind])
+                    payload, diagnostic = fetch(endpoint)
                     retry_after = diagnostic.get('retry-after', '')
                     exhausted = diagnostic.get('x-ratelimit-remaining') == '0'
                     if payload is None or retry_after or exhausted:
@@ -159,10 +163,13 @@ if __name__ == '__main__':
     parser.add_argument('--local-only', action='store_true', help='read the saved list without a network request')
     parser.add_argument('--screen-tree', type=Path, metavar='REPO',
                         help='annotate leads using a local platform repository and cached adaptations')
+    parser.add_argument('--offset', type=int, default=0, help='start at a later result in the list')
     parser.add_argument('--revision', default='refs/remotes/upstream/main',
                         help='local revision used by --screen-tree')
     args = parser.parse_args()
-    report = read_leads(CACHE_DIRECTORY, args.list, local_only=args.local_only)
+    if args.offset < 0:
+        parser.error('--offset must be nonnegative')
+    report = read_leads(CACHE_DIRECTORY, args.list, local_only=args.local_only, offset=args.offset)
     if args.screen_tree and report['source'] != 'unavailable':
         try:
             report['screening'] = screen_leads(report['leads'], CACHE_DIRECTORY,

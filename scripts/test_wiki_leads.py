@@ -32,6 +32,26 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertEqual(offline['leads'], leads)
             self.assertEqual(json.loads((directory / 'reuse.json').read_text())['leads'], leads)
 
+    def test_later_page_keeps_its_own_cache_and_shares_cooldown(self):
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            first = {'offset': 0, 'candidates': [{'openId': 1}]}
+            later = {'offset': 50, 'candidates': [{'openId': 51}]}
+            with patch('wiki_leads.fetch', side_effect=[
+                (first, {'http_status': '200'}),
+                (later, {'http_status': '200'}),
+                (None, {'http_status': '429', 'retry-after': '600'}),
+            ]) as fetch:
+                read_leads(directory, 'reuse')
+                read_leads(directory, 'reuse', offset=50)
+                fallback = read_leads(directory, 'reuse', offset=50)
+                first_cache = read_leads(directory, 'reuse')
+            self.assertEqual(fetch.call_count, 3)
+            self.assertEqual(fetch.call_args.args, ('reuse?ok=1&offset=50',))
+            self.assertEqual(fallback['leads'], later)
+            self.assertEqual(first_cache['leads'], first)
+            self.assertEqual(first_cache['next_retry_utc'], fallback['next_retry_utc'])
+
     def test_offline_without_saved_list_uses_no_network(self):
         with TemporaryDirectory() as folder, patch('wiki_leads.fetch') as fetch:
             self.assertEqual(read_leads(Path(folder), 'ready', local_only=True),
