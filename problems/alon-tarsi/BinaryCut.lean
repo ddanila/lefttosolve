@@ -972,4 +972,81 @@ theorem contract_without_boundary {V E : Type*} [Fintype V] [DecidableEq V]
   · intro h hp
     exact remove_isolated_boundary _ _ root isolated h hp
 
+/-- Empty cuts can be split until each surviving piece has at least four
+edges across every nonempty proper vertex subset. -/
+theorem labeling_of_four_connected_base {E : Type*} [DecidableEq E]
+    (base : ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (ends : E → Sym2 V) (edges : Finset E),
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, U.Nonempty → U ≠ Finset.univ → 4 ≤ (cut ends edges U).card) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0) :
+    ∀ (V : Type u) [Fintype V] [DecidableEq V] (ends : E → Sym2 V) (edges : Finset E),
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, (cut ends edges U).Nonempty → 4 ≤ (cut ends edges U).card) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0 := by
+  let P (n : ℕ) : Prop := ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (ends : E → Sym2 V) (edges : Finset E), Fintype.card V = n →
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, (cut ends edges U).Nonempty → 4 ≤ (cut ends edges U).card) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0
+  have step (n : ℕ) (ih : ∀ m < n, P m) : P n := by
+    intro V _ _ ends edges hn loopless large
+    classical
+    have recurse (U : Finset V) (root : U) (proper : U ≠ Finset.univ)
+        (empty : cut ends edges Uᶜ = ∅) :
+        ∃ h : E → Label, (∀ e ∈ contractedEdges ends edges (contractSide U), h e ≠ 0) ∧
+          ∀ v, ∑ e ∈ (contractedEdges ends edges (contractSide U)).filter
+            (fun e => v ∈ (ends e).map (contractSide U)), h e = 0 := by
+      let C := contractedEdges ends edges (contractSide U)
+      let projected := fun e => (ends e).map (contractSide U)
+      let drop := fun x : Option U => x.getD root
+      obtain ⟨hl, lift⟩ := contract_without_boundary ends edges U root loopless empty
+      have unchanged : contractedEdges projected C drop = C :=
+        Finset.filter_true_of_mem hl
+      have smaller : Fintype.card U < n := by
+        rw [Fintype.card_coe, ← hn, ← Finset.card_univ]
+        exact Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr
+          ⟨Finset.subset_univ _, proper⟩)
+      have big' (A : Finset U)
+          (hA : (cut (fun e => (projected e).map drop) C A).Nonempty) :
+          4 ≤ (cut (fun e => (projected e).map drop) C A).card := by
+        have htrans := cut_after_contraction projected C drop A
+          (fun e he => (Finset.mem_filter.mp he).2)
+        rw [unchanged] at htrans
+        rw [htrans] at hA ⊢
+        rw [cut_after_contraction ends edges (contractSide U) _ loopless] at hA ⊢
+        exact large _ hA
+      obtain ⟨h, hne, hp⟩ := ih _ smaller U
+        (fun e => (projected e).map drop) C rfl hl big'
+      exact ⟨h, hne, lift h hp⟩
+    by_cases split : ∃ U : Finset V, U.Nonempty ∧ U ≠ Finset.univ ∧ cut ends edges U = ∅
+    · obtain ⟨U, hU, hproper, hempty⟩ := split
+      have hc : Uᶜ.Nonempty := by
+        by_contra! h
+        have he : Uᶜ = ∅ := h
+        exact hproper (by simpa using congrArg (fun s : Finset V => sᶜ) he)
+      have hcproper : Uᶜ ≠ Finset.univ := by
+        obtain ⟨a, ha⟩ := hU
+        intro h
+        exact (Finset.mem_compl.mp (show a ∈ Uᶜ by rw [h]; simp)) ha
+      have symmetry : cut ends edges Uᶜ = cut ends edges U := by
+        rw [← contractedSides_inter ends edges Uᶜ loopless,
+          ← contractedSides_inter ends edges U loopless, compl_compl, Finset.inter_comm]
+      obtain ⟨a, ha⟩ := hU
+      obtain ⟨b, hb⟩ := hc
+      obtain ⟨hl, hln, hlp⟩ := recurse U ⟨a, ha⟩ hproper (symmetry.trans hempty)
+      obtain ⟨hr, hrn, hrp⟩ := recurse Uᶜ ⟨b, hb⟩ hcproper (by simpa only [compl_compl] using hempty)
+      exact glue_contractedSides ends edges U loopless (Or.inl hempty) hl hr hln hrn hlp hrp
+    · apply base V ends edges loopless
+      intro U hU hproper
+      apply large U
+      by_contra! h
+      exact split ⟨U, hU, hproper, h⟩
+  have all : ∀ n, P n := fun n => Nat.strong_induction_on n step
+  intro V _ _ ends edges
+  exact all (Fintype.card V) V ends edges rfl
+
 end OMA.AlonTarsi
