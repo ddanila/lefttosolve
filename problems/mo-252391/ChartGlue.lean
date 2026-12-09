@@ -77,4 +77,36 @@ theorem smooth_chart_glue
         hfix _ hnot, q.left_inv hys]
     · exact piecewise_eq_of_notMem _ _ _ hys
 
+/-- A chart displacement is a smooth permutation on the modeled manifold. -/
+theorem exists_smooth_chart_perm
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace H] [TopologicalSpace M] [T2Space M] [ChartedSpace H M]
+    {I : ModelWithCorners ℝ E H} {n : WithTop ℕ∞}
+    (q : OpenPartialHomeomorph M E) (e : E ≃ₜ E) {K : Set E} {x : M}
+    (hx : x ∈ q.source) (hmove : e (q x) ≠ q x)
+    (hK : IsCompact K) (hKt : K ⊆ q.target) (hfix : ∀ z ∉ K, e z = z)
+    (hq : ContMDiffOn I 𝓘(ℝ, E) n q q.source)
+    (hqinv : ContMDiffOn 𝓘(ℝ, E) I n q.symm q.target)
+    (he : ContDiff ℝ n (e : E → E)) (hei : ContDiff ℝ n (e.symm : E → E)) :
+    ∃ a : Equiv.Perm M, ContMDiff I I n a ∧ ContMDiff I I n a.symm ∧
+      a x ≠ x ∧ ∀ y ∉ q.symm '' K, a y = y := by
+  classical
+  have ht := mapsTo_of_fixed_off e.toEquiv hKt hfix
+  have hfixi := inverse_fixed_off e.toEquiv hfix
+  have hti := mapsTo_of_fixed_off e.symm.toEquiv hKt hfixi
+  let a := chartPerm q e.toEquiv ht hti
+  refine ⟨a, smooth_chart_glue q e hK hKt hfix hq hqinv he,
+    smooth_chart_glue q e.symm hK hKt hfixi hq hqinv hei, ?_, ?_⟩
+  · intro hm
+    change q.source.piecewise (fun z => q.symm (e (q z))) id x = x at hm
+    rw [piecewise_eq_of_mem _ _ _ hx] at hm
+    have htarget : e (q x) ∈ q.target := ht (q.mapsTo hx)
+    exact hmove ((q.right_inv htarget).symm.trans (congrArg q hm))
+  · intro y hy
+    change q.source.piecewise (fun z => q.symm (e (q z))) id y = y
+    by_cases hys : y ∈ q.source
+    · have hnot : q y ∉ K := fun h => hy ⟨q y, h, q.left_inv hys⟩
+      rw [piecewise_eq_of_mem _ _ _ hys, hfix _ hnot, q.left_inv hys]
+    · exact piecewise_eq_of_notMem _ _ _ hys
+
 end Mo252391
