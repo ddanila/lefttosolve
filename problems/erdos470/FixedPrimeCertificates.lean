@@ -863,6 +863,36 @@ theorem checkFixedPrimeCandidate_sound (xs : List (ℕ × ℕ))
     · exact exceptional_case_4
   · exact checkFactoredCandidateReserves_sound xs primes ordered checked
 
+/-- Verify a supplied excess representation using the factorization and
+divisibility tests on the witness entries. -/
+def checkExcessWitness (xs : List (ℕ × ℕ)) (witness : List ℕ) : Bool :=
+  let n := (xs.map fun x => x.1 ^ x.2).prod
+  let sigma := (xs.map fun x => primePowerSum x.1 x.2).prod
+  decide (0 < n ∧ sigma = 2 * n + witness.sum) &&
+    decide witness.Nodup &&
+    witness.all fun d => d < n ∧ n % d = 0
+
+theorem checkExcessWitness_sound (xs : List (ℕ × ℕ)) (witness : List ℕ)
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun a b => a.1 < b.1))
+    (accepted : checkExcessWitness xs witness = true) :
+    ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
+  simp only [checkExcessWitness, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at accepted
+  obtain ⟨⟨⟨positive, equality⟩, distinct⟩, proper⟩ := accepted
+  refine pseudoperfect_of_excess positive ?_ witness.toFinset ?_ (List.sum_toFinset _ distinct)
+  rw [sigma_of_prime_powers xs primes ordered]
+  simpa only [List.map_id_fun', id_eq] using equality
+  intro d hd
+  obtain ⟨lt, mod⟩ := proper d (List.mem_toFinset.mp hd)
+  exact Nat.mem_properDivisors.mpr ⟨Nat.dvd_of_mod_eq_zero mod, lt⟩
+
+/-- The first candidate also passes a direct replay of its excess witness. -/
+theorem first_candidate_witness :
+    checkExcessWitness [(3, 3), (7, 3), (13, 2), (31, 1), (37, 1), (127, 1), (331, 1)]
+      [347760288603, 28295456553, 764742069, 12212109, 248031, 6253,
+        3, 7, 9, 13, 21, 27, 37, 39, 49, 63, 91, 93, 111, 117] = true := by
+  decide +kernel
+
 /-- All that remains to exclude weirdness in the fixed branch is the
 finite Boolean replay over the verified candidate enumeration. -/
 theorem fixedPrimeBranch_not_weird
@@ -889,6 +919,8 @@ theorem first_enumerated_replay :
       (fixedPrimeCandidates.take 1).all
         checkFixedPrimeCandidate = true := by decide +kernel
 
+#print axioms first_candidate_witness
+#print axioms checkExcessWitness_sound
 #print axioms first_enumerated_replay
 #print axioms fixedPrimeBranch_not_weird
 #print axioms mem_fixedPrimeCandidates
