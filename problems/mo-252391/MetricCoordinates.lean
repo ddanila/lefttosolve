@@ -306,6 +306,39 @@ theorem chartMetric_smooth (c : M) :
     rw [dif_pos hx]
     rfl
 
+/-- The lift of a smooth base map is smooth on the tangent trivialization. -/
+theorem tangent_chart_lift_smooth (c : M) (f : M → M)
+    (hf : ContMDiff model model ∞ f)
+    (hmap : Set.MapsTo f (trivializationAt ℂ (TangentSpace model) c).baseSet
+      (trivializationAt ℂ (TangentSpace model) c).baseSet) :
+    let e := trivializationAt ℂ (TangentSpace model) c
+    let r := Complex.equivRealProdCLM
+    ContMDiffOn (model.prod model) (model.prod model) ∞
+      (fun z : TangentBundle model M => e.toOpenPartialHomeomorph.symm
+        (f z.proj, r.symm (MetricCoefficients.transport (chartMetric g c z.proj)
+          (chartMetric g c (f z.proj)) (r (e z).2)))) e.source := by
+  let e := trivializationAt ℂ (TangentSpace model) c
+  let r := Complex.equivRealProdCLM
+  have hp : ContMDiffOn (model.prod model) model ∞
+      (TotalSpace.proj : TangentBundle model M → M) e.source :=
+    contMDiffOn_proj (TangentSpace model)
+  have hpm : Set.MapsTo (TotalSpace.proj : TangentBundle model M → M) e.source e.baseSet :=
+    fun _ hz => e.mem_source.mp hz
+  have hf' := hf.comp_contMDiffOn hp
+  have hfm : Set.MapsTo (fun z : TangentBundle model M => f z.proj) e.source e.baseSet :=
+    hmap.comp hpm
+  have hv : ContMDiffOn (model.prod model) model ∞
+      (fun z : TangentBundle model M => (e z).2) e.source :=
+    contMDiff_snd.comp_contMDiffOn e.contMDiffOn
+  have hv' := r.toContinuousLinearMap.contDiff.contMDiff.comp_contMDiffOn hv
+  obtain ⟨ha, hb, hd⟩ := chartMetric_smooth g c
+  have htransport := MetricCoefficients.transport_smooth
+    (ha.comp hp hpm) (hb.comp hp hpm) (hd.comp hp hpm)
+    (ha.comp hf' hfm) (hb.comp hf' hfm) (hd.comp hf' hfm) hv'
+  have hpair := hf'.prodMk (r.symm.toContinuousLinearMap.contDiff.contMDiff.comp_contMDiffOn
+    htransport)
+  exact e.contMDiffOn_symm.comp hpair (fun _ hz => e.mem_target.mpr (hfm hz))
+
 end TangentFrame
 
 end Mo252391
