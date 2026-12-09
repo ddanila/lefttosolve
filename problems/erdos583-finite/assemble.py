@@ -63,9 +63,9 @@ theorem OMA.solution : OMA.R_Erdos583_erdos_583_R3_H2_R1.H1 := by
   obtain ⟨k, hk⟩ := even
   have cases : n = 2 ∨ n = 4 ∨ n = 6 := by omega
   rcases cases with rfl | rfl | rfl
-  · exact Erdos583Finite.table2 mask bound
-  · exact Erdos583Finite.table4 mask bound
-  · exact Erdos583Finite.table6 mask bound
+  · simpa only [Nat.zero_add] using Erdos583Finite.table2 mask bound
+  · simpa only [Nat.zero_add] using Erdos583Finite.table4 mask bound
+  · simpa only [Nat.zero_add] using Erdos583Finite.table6 mask bound
 
 """.strip())
 
