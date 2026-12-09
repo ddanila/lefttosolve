@@ -525,6 +525,77 @@ def enumerateSuffix (limit : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List (
         else []
     else []
 
+/-- The state of the search immediately before choosing its final prime. -/
+structure FinalPrimePrefix where
+  factors : List (ℕ × ℕ)
+  base : ℕ
+  baseSigma : ℕ
+  start : ℕ
+  deriving DecidableEq
+
+private def FinalPrimePrefix.prepend (state : FinalPrimePrefix) (factor : ℕ × ℕ) :
+    FinalPrimePrefix :=
+  { state with factors := factor :: state.factors }
+
+/-- Run the original scans up to the final slot, retaining the inputs
+for each independent final-prime search. -/
+def enumerateFinalPrefixes (limit : ℕ) : ℕ → ℕ → ℕ → ℕ → List FinalPrimePrefix
+  | 0, base, baseSigma, start => [⟨[], base, baseSigma, start⟩]
+  | slots + 1, base, baseSigma, start =>
+    if baseSigma < 2 * base then
+      (scanPrimeCandidates limit base baseSigma (slots + 2) start).flatMap fun p =>
+        if 2 ≤ p ∧ p.minFac = p then
+          (scanExponentCandidates limit base p (slots + 1)).flatMap fun e =>
+            (enumerateFinalPrefixes limit slots (base * p ^ e)
+              (baseSigma * primePowerSum p e) (p + 1)).map fun state => state.prepend (p, e)
+        else []
+    else []
+
+/-- Every original candidate decomposes into an enumerated prefix state
+and a member of its final-prime search. -/
+theorem mem_enumerateFinalPrefixes {limit slots base baseSigma start : ℕ}
+    {xs : List (ℕ × ℕ)}
+    (member : xs ∈ enumerateSuffix limit (slots + 1) base baseSigma start) :
+    ∃ state ∈ enumerateFinalPrefixes limit slots base baseSigma start,
+      ∃ last : ℕ × ℕ, xs = state.factors ++ [last] ∧
+        [last] ∈ enumerateSuffix limit 1 state.base state.baseSigma state.start := by
+  induction slots generalizing base baseSigma start xs with
+  | zero =>
+    have length : xs.length = 1 := by
+      by_cases deficient : baseSigma < 2 * base
+      · simp only [enumerateSuffix, Nat.reduceAdd, if_pos deficient, List.mem_flatMap] at member
+        obtain ⟨p, _, found⟩ := member
+        split at found
+        · obtain ⟨e, _, result⟩ := List.mem_flatMap.mp found
+          obtain ⟨tail, ht, rfl⟩ := List.mem_map.mp result
+          split at ht
+          · simp only [List.mem_singleton] at ht
+            subst tail
+            rfl
+          · simp at ht
+        · simp at found
+      · simp [enumerateSuffix, deficient] at member
+    obtain ⟨last, rfl⟩ := List.length_eq_one_iff.mp length
+    exact ⟨⟨[], base, baseSigma, start⟩, by simp [enumerateFinalPrefixes], last, rfl, member⟩
+  | succ slots ih =>
+    by_cases deficient : baseSigma < 2 * base
+    · simp only [enumerateSuffix, if_pos deficient, List.mem_flatMap] at member
+      obtain ⟨p, hp, found⟩ := member
+      split at found
+      next prime =>
+        obtain ⟨e, he, result⟩ := List.mem_flatMap.mp found
+        obtain ⟨tail, ht, rfl⟩ := List.mem_map.mp result
+        obtain ⟨state, hs, last, eq, checked⟩ := ih ht
+        refine ⟨state.prepend (p, e), ?_, last, ?_, checked⟩
+        · simp only [enumerateFinalPrefixes, if_pos deficient, List.mem_flatMap]
+          refine ⟨p, hp, ?_⟩
+          rw [if_pos prime]
+          exact List.mem_flatMap.mpr ⟨e, he, List.mem_map.mpr ⟨state, hs, rfl⟩⟩
+        · rw [eq]
+          rfl
+      next => simp at found
+    · simp [enumerateSuffix, deficient] at member
+
 /-- Enumerate one-slot continuations whose final prime lies in the
 half-open interval `[lo, hi)`. -/
 def enumerateFinalInterval (limit base baseSigma lo hi : ℕ) : List (List (ℕ × ℕ)) :=
@@ -611,6 +682,24 @@ theorem mem_finalInterval_cover {limit base baseSigma start width count p e : �
     omega
   exact ⟨i, index, mem_enumerateFinalInterval (Nat.le_add_right _ _)
     (by omega) (by omega) member⟩
+
+/-- The immediate cutoffs can discharge a prefix before replay. -/
+def FinalPrimePrefix.active (state : FinalPrimePrefix) (limit : ℕ) : Bool :=
+  decide (state.baseSigma < 2 * state.base ∧ state.base * state.start < limit ∧
+    2 * state.base * (state.start - 1) < state.baseSigma * state.start)
+
+theorem FinalPrimePrefix.active_of_member {state : FinalPrimePrefix} {limit : ℕ}
+    {last : ℕ × ℕ}
+    (member : [last] ∈ enumerateSuffix limit 1 state.base state.baseSigma state.start) :
+    state.active limit = true := by
+  by_cases deficient : state.baseSigma < 2 * state.base
+  · apply decide_eq_true
+    refine ⟨deficient, ?_⟩
+    by_contra! cutoff
+    obtain ⟨i, hi, _⟩ := mem_finalInterval_cover (width := 1) (count := 0)
+      Nat.one_pos (by simp only [Nat.mul_zero, Nat.add_zero]; omega) member
+    omega
+  · simp [enumerateSuffix, deficient] at member
 
 /-- Every factorization within the size bound whose full product is
 primitive abundant occurs in the enumeration. -/
@@ -1032,6 +1121,39 @@ theorem fixedPrimeBranch_not_weird
   exact weird.2 (checkFixedPrimeCandidate_sound _ primes ordered
     (List.all_eq_true.mp checked _ candidate))
 
+/-- Pseudoperfectness proofs for the individual final-prime searches
+suffice to exclude weirdness across the fixed-prime branch. -/
+theorem fixedPrimeBranch_not_weird_of_prefixes
+    (checked : ∀ state ∈ enumerateFinalPrefixes (10 ^ 21) 3 (27 * 343 * 169)
+        (40 * 400 * 183) 31, state.active (10 ^ 21) = true → ∀ last,
+      [last] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start →
+      let factors := fixedPrimePrefix ++ state.factors ++ [last]
+      checkMaximalDeficiency factors = true →
+      (∀ x ∈ factors, x.1.Prime) →
+      factors.Pairwise (fun a b => a.1 < b.1) →
+      ((factors.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect)
+    (tail : List (ℕ × ℕ)) (length : tail.length = 4)
+    (lower : ∀ x ∈ tail, 31 ≤ x.1)
+    (exponents : ∀ x ∈ tail, 0 < x.2)
+    (primes : ∀ x ∈ fixedPrimePrefix ++ tail, x.1.Prime)
+    (ordered : (fixedPrimePrefix ++ tail).Pairwise (fun a b => a.1 < b.1))
+    (within : (((fixedPrimePrefix ++ tail).map fun x => x.1 ^ x.2).prod) < 10 ^ 21)
+    (primitive : ∀ d ∈ (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).properDivisors,
+      d.Deficient) :
+    ¬ (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Weird := by
+  intro weird
+  have candidate := mem_fixedPrimeCandidates tail length lower exponents primes ordered
+    within weird.1 primitive
+  obtain ⟨enumerated, deficient⟩ := List.mem_filter.mp candidate
+  obtain ⟨suffix, fromSearch, equal⟩ := List.mem_map.mp enumerated
+  have sameTail : suffix = tail := (List.append_right_inj _).mp equal
+  subst suffix
+  obtain ⟨state, found, last, eq, member⟩ := mem_enumerateFinalPrefixes (slots := 3) fromSearch
+  apply weird.2
+  rw [eq, ← List.append_assoc] at deficient primes ordered ⊢
+  exact checked state found (FinalPrimePrefix.active_of_member member)
+    last member deficient primes ordered
+
 set_option maxRecDepth 16384 in
 /-- Replay the check for the first candidate from the verified enumeration. -/
 theorem first_enumerated_replay :
@@ -1049,6 +1171,9 @@ theorem first_enumerated_replay :
 #print axioms checkMaximalDeficiency_of_primitive
 #print axioms mem_enumerateSuffix
 #print axioms mem_finalInterval_cover
+#print axioms mem_enumerateFinalPrefixes
+#print axioms FinalPrimePrefix.active_of_member
+#print axioms fixedPrimeBranch_not_weird_of_prefixes
 #print axioms primitive_prefix_deficient
 #print axioms mem_scanExponentCandidates
 #print axioms mem_scanPrimeCandidates
