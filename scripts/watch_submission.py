@@ -478,6 +478,12 @@ class Watcher:
         verdict = json.loads(report.read_text()) if report.exists() else {}
         if result.returncode == 75 and result.stderr.startswith('capped.sh: not started.'):
             verdict = dict(verdict='deferred', reason=result.stderr.strip())
+        elif not verdict:
+            termination = (f'signal {-result.returncode}' if result.returncode < 0
+                           else f'exit status {result.returncode}')
+            verdict = dict(verdict='fault',
+                           reason=f'Checker ended with {termination} without writing a verdict. '
+                                  f'See {self.state / "proof-check.log"}')
         record = dict(started_utc=started.isoformat(), finished_utc=now().isoformat(), returncode=result.returncode,
                       tools_tree=self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip(),
                       proof_sha256=sha(self.proof_src.read_bytes()),
