@@ -567,7 +567,7 @@ def checked_rows(text):
 
 
 def filing_check_time(row):
-    retry = re.search(r'Next check at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC\b', row)
+    retry = re.search(r'Next check at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?) UTC\b', row)
     if retry:
         try:
             return dt.datetime.fromisoformat(retry[1]).replace(tzinfo=dt.timezone.utc)
@@ -627,7 +627,9 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                               'Continue independent work')
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
-                    detail = (f'Its {kind} is checked. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. '
+                    precision = 'seconds' if retry_at.second else 'minutes'
+                    timestamp = retry_at.isoformat(sep=' ', timespec=precision).removesuffix('+00:00')
+                    detail = (f'Its {kind} is checked. Next check at {timestamp} UTC. '
                               'Continue independent work while the check is deferred')
                 elif retry_at:
                     label = 'CHECK FILING'

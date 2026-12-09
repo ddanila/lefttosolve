@@ -701,6 +701,17 @@ class Unfiled(unittest.TestCase):
                     self.assertNotIn('scripts/site_submit.py', due)
                     self.assertEqual(status.separate_deferred([due]), ([due], []))
 
+    def test_plan_check_keeps_seconds_until_the_deadline(self):
+        proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
+        text = plan()+f'\n## Checked, not filed\n\n| `{proof}` | Next check at 2026-12-02 14:01:41 UTC. |\n'
+        deadline = NOON + dt.timedelta(minutes=1, seconds=41)
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            [deferred] = status.unfiled_actions(text, at=deadline - dt.timedelta(seconds=1))
+            self.assertTrue(deferred.startswith(f'FILING DEFERRED {proof}'))
+            self.assertIn('14:01:41 UTC', deferred)
+            [due] = status.unfiled_actions(text, at=deadline)
+            self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
+
     def test_receipt_cooldown_delays_only_checks_that_require_receipts(self):
         proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
         row = f'| `{proof}` | Next check at 2026-12-02 14:01 UTC.'
