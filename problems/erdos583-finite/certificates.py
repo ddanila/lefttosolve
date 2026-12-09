@@ -75,11 +75,36 @@ def representatives(order):
     assert covered == witnesses.keys()
 
 
+PACKED_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+
+def packed_rows(order):
+    """Emit ten characters per mask, using 6 as a path break and 7 as padding."""
+    witnesses = dict(certificates(order))
+    for graph in range(1 << (order * (order - 1) // 2)):
+        witness = witnesses.get(graph, ())
+        fields = [vertex for path in witness for vertex in (*path, 6)]
+        if fields:
+            fields.pop()
+        assert len(fields) <= 20
+        fields.extend([7] * (20 - len(fields)))
+        yield "".join(
+            PACKED_ALPHABET[lo + 8 * hi] for lo, hi in zip(fields[::2], fields[1::2])
+        )
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--representatives", action="store_true", help="emit one graph per relabeling class")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--packed", action="store_true", help="emit dense packed tables")
+    mode.add_argument("--representatives", action="store_true", help="emit one graph per relabeling class")
     args = parser.parse_args()
     generate = representatives if args.representatives else certificates
     for order in (2, 4, 6):
+        if args.packed:
+            rows = list(packed_rows(order))
+            for offset in range(0, len(rows), 64):
+                print("".join(rows[offset : offset + 64]))
+            continue
         for graph, witness in generate(order):
             print(json.dumps((order, graph, witness), separators=(",", ":")))
