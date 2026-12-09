@@ -72,7 +72,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-- **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Upstream `5f4875fc64` now carries the exact non-residual child proof at `proofs/oeis-a014197.R1.H1.R5.H1.lean`, blob `f2bbe639cb`.
+- **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Upstream `5f4875fc64` now carries the exact non-residual child proof at `proofs/oeis-a014197.R1.H1.R5.H1.lean`, blob `f2bbe639cb`. The same snapshot has the R2.H1 and R4.H1 proofs at blobs `73b14a20fa` and `487adcc3b8`. The two residual H2s remain separate targets.
 
 
 
@@ -154,7 +154,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 ## Skipped
 
 - **A059958 R1.H2.R1.H1.** Our single #231093 took over 30 minutes and was rejected; the step is settled by our merged four-way split (`reductions/oeis-a059958.R1.H2.R1.H1.R1` and its four proofs). #231093 closed 2026-12-09.
-- **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — someone else's proof merged first (found 2026-12-09); close any of our open pull requests for it.
+- **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
 - **A005479 R1.H2.R2.H1.** [proofs/oeis-a005479.R1.H2.R2.H1.lean](proofs/oeis-a005479.R1.H2.R2.H1.lean) — someone else's proof merged first (found 2026-12-09); close any of our open pull requests for it.
 - **MO 38424.** [proofs/mo-38424.lean](proofs/mo-38424.lean) — someone else's proof merged first (found 2026-12-09); close any of our open pull requests for it.
 - **MO 508907.** Upstream `fcc00cd405` has blob `32ea90247f` (11,884 counted characters versus our 17,589). Closed [PR #186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) after verifying ownership and the exact file path.
