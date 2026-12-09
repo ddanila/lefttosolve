@@ -21,12 +21,17 @@ def decodePaths (row : List Char) : List (List Nat) :=
   splitPaths (row.flatMap fun c => let n := decodeChar c; [n % 8, n / 8]) []
 
 def possibleEdges (n : Nat) : List (Nat × Nat) :=
-  (List.range n).flatMap fun u => (List.range n).filterMap fun v =>
-    if u < v then some (u, v) else none
+  ((List.range n).product (List.range n)).filter fun (u, v) => u < v
 
 def graphEdges (n mask : Nat) : List (Nat × Nat) :=
-  ((possibleEdges n).zipIdx).filterMap fun (edge, i) =>
-    if mask.testBit i then some edge else none
+  (((possibleEdges n).zipIdx).filter fun entry => mask.testBit entry.2).map Prod.fst
+
+theorem graphEdges_nodup (n mask : Nat) : (graphEdges n mask).Nodup := by
+  have unique : (possibleEdges n).Nodup :=
+    (List.nodup_range.product List.nodup_range).filter _
+  unfold graphEdges
+  apply List.Sublist.nodup (List.filter_sublist.map Prod.fst)
+  simpa only [List.zipIdx_map_fst] using unique
 
 def vertexListEdges : List Nat → List (Nat × Nat)
   | u :: v :: rest => (min u v, max u v) :: vertexListEdges (v :: rest)
@@ -65,8 +70,7 @@ def checkBlock (n offset : Nat) (data : String) : Bool :=
 /-- A positive row with a nonempty witness lists every graph edge exactly once. -/
 theorem checkRow_edges {n mask : Nat} {row : List Char}
     (checked : checkRow n mask row = true)
-    (nonempty : (decodePaths row).isEmpty = false)
-    (unique : (graphEdges n mask).Nodup) :
+    (nonempty : (decodePaths row).isEmpty = false) :
     (decodePaths row).length ≤ n / 2 ∧
     (∀ path ∈ decodePaths row, 2 ≤ path.length ∧ (∀ v ∈ path, v < n) ∧ path.Nodup) ∧
     ((decodePaths row).flatMap vertexListEdges).Perm (graphEdges n mask) := by
@@ -77,7 +81,7 @@ theorem checkRow_edges {n mask : Nat} {row : List Char}
   · intro path hp
     obtain ⟨⟨size, bounds⟩, distinct⟩ := valid path hp
     exact ⟨size, bounds, distinct⟩
-  · obtain ⟨l, perm, sublist⟩ := List.subperm_iff.mp (unique.subperm cover)
+  · obtain ⟨l, perm, sublist⟩ := List.subperm_iff.mp ((graphEdges_nodup n mask).subperm cover)
     have equal : (graphEdges n mask).length = l.length := length.symm.trans perm.length_eq.symm
     rw [sublist.eq_of_length equal]
     exact perm.symm
