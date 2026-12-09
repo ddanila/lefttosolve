@@ -907,4 +907,69 @@ theorem labeling_of_large_cut_base {E : Type*} [DecidableEq E]
   have all : ∀ n, P n := fun n => Nat.strong_induction_on n step
   exact all edges.card V ends edges rfl
 
+/-- The extra boundary vertex of an empty-cut contraction has no incident edges.
+It can be mapped to any retained vertex without changing incidence on the surviving edges. -/
+theorem remove_isolated_boundary {W E : Type*} [DecidableEq W]
+    (ends : E → Sym2 (Option W)) (edges : Finset E) (root : W)
+    (isolated : ∀ i ∈ edges, none ∉ ends i)
+    (h : E → Label)
+    (parity : ∀ w : W, ∑ i ∈ edges.filter
+      (fun i => w ∈ (ends i).map (fun x => x.getD root)), h i = 0) :
+    ∀ v : Option W, ∑ i ∈ edges.filter (fun i => v ∈ ends i), h i = 0 := by
+  intro v
+  cases v with
+  | none =>
+    apply Finset.sum_eq_zero
+    intro i hi
+    obtain ⟨he, hn⟩ := Finset.mem_filter.mp hi
+    exact (isolated i he hn).elim
+  | some w =>
+    have same : edges.filter (fun i => w ∈ (ends i).map (fun x => x.getD root)) =
+        edges.filter (fun i => some w ∈ ends i) := by
+      ext i
+      simp only [Finset.mem_filter]
+      refine and_congr_right fun hi => ?_
+      rw [Sym2.mem_map]
+      constructor
+      · rintro ⟨x, hx, hEq⟩
+        cases x with
+        | none => exact (isolated i hi hx).elim
+        | some a =>
+          change a = w at hEq
+          simpa only [hEq] using hx
+      · intro hx
+        exact ⟨some w, hx, rfl⟩
+    rw [← same]
+    exact parity w
+
+theorem contract_without_boundary {V E : Type*} [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V) (root : U)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (empty : cut ends edges Uᶜ = ∅) :
+    let k := contractSide U
+    let C := contractedEdges ends edges k
+    (∀ i ∈ C, ¬ (((ends i).map k).map (fun x => x.getD root)).IsDiag) ∧
+    (∀ h : E → Label,
+      (∀ w : U, ∑ i ∈ C.filter (fun i => w ∈ ((ends i).map k).map
+        (fun x => x.getD root)), h i = 0) →
+      ∀ w : Option U, ∑ i ∈ C.filter (fun i => w ∈ (ends i).map k), h i = 0) := by
+  dsimp only
+  have isolated (i : E) (hi : i ∈ contractedEdges ends edges (contractSide U)) :
+      none ∉ (ends i).map (contractSide U) := by
+    intro hn
+    have hm : i ∈ (contractedEdges ends edges (contractSide U)).filter
+        (fun e => none ∈ (ends e).map (contractSide U)) := Finset.mem_filter.mpr ⟨hi, hn⟩
+    rw [boundary_after_contractSide ends edges U loopless, empty] at hm
+    exact Finset.notMem_empty i hm
+  constructor
+  · intro i hi
+    have hnd := (Finset.mem_filter.mp hi).2
+    have hn := isolated i hi
+    generalize (ends i).map (contractSide U) = z at hnd hn ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      cases a <;> cases b <;> simp_all [Sym2.mem_iff, Sym2.mk_isDiag_iff, Sym2.map_mk]
+  · intro h hp
+    exact remove_isolated_boundary _ _ root isolated h hp
+
 end OMA.AlonTarsi
