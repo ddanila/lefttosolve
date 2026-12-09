@@ -1281,4 +1281,40 @@ theorem disjoint_bases_of_dual_intersection {E : Type*} [Finite E] (M : Matroid 
   obtain ⟨B, hB', hdis⟩ := (Matroid.dual_indep_iff_exists hI.subset_ground).mp hId
   exact ⟨I, B, hB, hB', hdis⟩
 
+open scoped Matroid
+open Set ENat
+
+private theorem delete_rank_eq_of_notMem {E : Type*} (M : Matroid E) {e : E}
+    {X : Set E} (h : e ∉ X) : (M ＼ {e}).eRk X = M.eRk X := by
+  obtain ⟨I, hI⟩ := (M ＼ {e}).exists_isBasis' X
+  have hI' := Matroid.delete_isBasis'_iff.mp hI
+  rw [sdiff_singleton_eq_self h] at hI'
+  rw [hI.eRk_eq_encard, hI'.eRk_eq_encard]
+
+private theorem contract_rank_add_one {E : Type*} (M : Matroid E) {e : E}
+    (he : M.IsNonloop e) (X : Set E) (hX : X ⊆ (M ／ {e}).E) :
+    (M ／ {e}).eRk X + 1 = M.eRk (insert e X) := by
+  obtain ⟨I, hI⟩ := (M ／ {e}).exists_isBasis X hX
+  have hsingle : M.Indep ({e} : Set E) := Matroid.indep_singleton.mpr he
+  have hJ := hsingle.union_isBasis_union_of_contract_isBasis hI
+  have hnot : e ∉ I := by
+    have hg := hI.indep.subset_ground
+    rw [Matroid.contract_ground] at hg
+    exact fun h => (hg h).2 (Set.mem_singleton e)
+  rw [← Set.union_singleton, hJ.eRk_eq_encard, hI.eRk_eq_encard,
+    Set.union_singleton, Set.encard_insert_of_notMem hnot, add_comm]
+
+/-- The arithmetic rank interface used by the same-ground deletion–contraction proof. -/
+theorem intersection_rank_steps {E : Type*} (M : Matroid E) [M.RankFinite]
+    {e : E} (he : M.IsNonloop e) {X Y : Set E}
+    (hX : X ⊆ (M ／ {e}).E) (hY : e ∉ Y) :
+    ((M ／ {e}).eRk X).toNat + 1 = (M.eRk (insert e X)).toNat ∧
+    ((M ＼ {e}).eRk Y).toNat = (M.eRk Y).toNat := by
+  have h := congrArg ENat.toNat (contract_rank_add_one M he X hX)
+  have hfin : (M ／ {e}).eRk X ≠ ⊤ := Matroid.eRk_ne_top_iff.mpr
+    ((M ／ {e}).isRkFinite_set X)
+  rw [ENat.toNat_add hfin (show (1 : ℕ∞) ≠ ⊤ by simp)] at h
+  exact ⟨by simpa using h,
+    congrArg ENat.toNat (delete_rank_eq_of_notMem M hY)⟩
+
 end OMA.AlonTarsi
