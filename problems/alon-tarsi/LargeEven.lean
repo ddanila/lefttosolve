@@ -1408,4 +1408,117 @@ theorem join_convexHull_integral_or_tight {V : Type} {E : Type*}
           simpa [evalBox] using (lt_of_le_of_ne (le_of_not_gt h) hj)⟩
   · exact (system x).mpr ⟨bounds, feasible⟩
 
+/-- If every odd terminal cut meets the available edges, their binary
+incidence vectors span the terminal indicator, yielding a T-join. -/
+theorem join_of_odd_cut_hits {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (terminal : V → Prop)
+    [DecidablePred terminal] (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag)
+    (hits : ∀ U : Finset V, Odd (U.filter terminal).card →
+      (F.filter (fun e => crosses U (ends e))).Nonempty) :
+    ∃ J ⊆ F, ∀ v, ((J.filter (fun e => v ∈ ends e)).card % 2) =
+      if terminal v then 1 else 0 := by
+  classical
+  let unit (v : V) : V → ZMod 2 := Pi.single v 1
+  let col (e : F) : V → ZMod 2 := fun v => if v ∈ ends e.val then 1 else 0
+  let target : V → ZMod 2 := fun v => if terminal v then 1 else 0
+  have bits : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
+  have targetSum : (∑ v ∈ Finset.univ.filter terminal, unit v) = target := by
+    funext v
+    simp [unit, target, Pi.single_apply]
+  let S := Submodule.span (ZMod 2) (Set.range col)
+  have htarget : target ∈ S := by
+    by_contra hn
+    obtain ⟨L, nonzero, vanishes⟩ := Submodule.exists_le_ker_of_notMem hn
+    let U := Finset.univ.filter fun v => L (unit v) = 1
+    have hl (v) : L (unit v) = if v ∈ U then 1 else 0 := by
+      rcases bits (L (unit v)) with h | h <;> simp [U, h]
+    have hsum : L target = (((U.filter terminal).card : ℕ) : ZMod 2) := by
+      rw [← targetSum, map_sum]
+      simp_rw [hl, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+      congr 2
+      ext v
+      simp [and_comm]
+    have ho : Odd (U.filter terminal).card := by
+      have hh := (bits (L target)).resolve_left nonzero
+      rw [hsum] at hh
+      exact Nat.odd_iff.mpr ((ZMod.natCast_eq_natCast_iff' _ 1 2).mp hh)
+    obtain ⟨e, he⟩ := hits U ho
+    obtain ⟨heF, heU⟩ := Finset.mem_filter.mp he
+    have hz : L (col ⟨e, heF⟩) = 0 := vanishes (Submodule.subset_span ⟨⟨e, heF⟩, rfl⟩)
+    have hnd := loopless e heF
+    have hc : col ⟨e, heF⟩ = unit (ends e).out.1 + unit (ends e).out.2 := by
+      have h := (ends e).out_eq
+      have hab : (ends e).out.1 ≠ (ends e).out.2 := by
+        intro heq
+        exact hnd (h ▸ Sym2.mk_isDiag_iff.mpr heq)
+      funext v
+      change (if v ∈ ends e then (1 : ZMod 2) else 0) = _
+      have mem : v ∈ ends e ↔ v = (ends e).out.1 ∨ v = (ends e).out.2 := by
+        exact (Iff.of_eq (congrArg (fun z : Sym2 V => v ∈ z) h.symm)).trans Sym2.mem_iff
+      simp only [mem, unit, Pi.single_apply, Pi.add_apply]
+      by_cases ha : v = (ends e).out.1
+      · simp [ha, hab]
+      · by_cases hb : v = (ends e).out.2 <;> simp [ha, hb, Ne.symm hab]
+    have hcut := (ends e).out_eq.symm ▸ heU
+    rw [crosses_mk] at hcut
+    rw [hc, map_add, hl, hl] at hz
+    rcases hcut with ⟨ha, hb⟩ | ⟨hb, ha⟩ <;> simp [ha, hb] at hz
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp htarget
+  let J := F.filter fun e => ∃ h : e ∈ F, c ⟨e, h⟩ = 1
+  refine ⟨J, Finset.filter_subset _ _, fun v => ?_⟩
+  have hcoeff (e : F) : c e = if e.val ∈ J then 1 else 0 := by
+    rcases bits (c e) with h | h <;> simp [J, h, e.property]
+  have sumV := congrFun hc v
+  have sumV' : ∑ e : F, c e * (if v ∈ ends e.val then 1 else 0) = target v := by
+    simpa [col, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using sumV
+  simp_rw [hcoeff, ite_mul, one_mul, zero_mul] at sumV'
+  have sumCast : (∑ e : F, (if e.val ∈ J then if v ∈ ends e.val then (1 : ZMod 2) else 0 else 0)) =
+      (((J.filter (fun e => v ∈ ends e)).card : ℕ) : ZMod 2) := by
+    calc
+      _ = ∑ e ∈ F, (if e ∈ J then if v ∈ ends e then (1 : ZMod 2) else 0 else 0) :=
+        Finset.sum_coe_sort F _
+      _ = ∑ e ∈ J.filter (fun e => v ∈ ends e), (1 : ZMod 2) := by
+        rw [← Finset.sum_filter, ← Finset.sum_filter]
+        congr 1
+        ext e
+        simp only [Finset.mem_filter]
+        exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨Finset.filter_subset _ _ h.1, h.1⟩, h.2⟩⟩
+      _ = _ := by simp
+  rw [sumCast] at sumV'
+  by_cases ht : terminal v
+  · have hh : (((J.filter (fun e => v ∈ ends e)).card : ℕ) : ZMod 2) = (1 : ℕ) := by
+      simpa [target, ht] using sumV'
+    simpa [ht] using (ZMod.natCast_eq_natCast_iff' _ 1 2).mp hh
+  · have hh : (((J.filter (fun e => v ∈ ends e)).card : ℕ) : ZMod 2) = (0 : ℕ) := by
+      simpa [target, ht] using sumV'
+    simpa [ht] using (ZMod.natCast_eq_natCast_iff' _ 0 2).mp hh
+
+theorem join_dominated_by_integral_capacity {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (x : E → ℚ) (terminal : V → Prop)
+    [DecidablePred terminal] (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag)
+    (integral : ∀ e ∈ F, x e = 0 ∨ x e = 1)
+    (feasible : ∀ U : Finset V, Odd (U.filter terminal).card →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) :
+    ∃ J ⊆ F, (∀ e ∈ J, x e = 1) ∧
+      ∀ v, (J.filter (fun e => v ∈ ends e)).card % 2 = if terminal v then 1 else 0 := by
+  classical
+  let P := F.filter fun e => x e = 1
+  have hits (U : Finset V) (hU : Odd (U.filter terminal).card) :
+      (P.filter (fun e => crosses U (ends e))).Nonempty := by
+    by_contra hn
+    have hz : (∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) = 0 := by
+      apply Finset.sum_eq_zero
+      intro e he
+      obtain ⟨heF, heU⟩ := Finset.mem_filter.mp he
+      refine (integral e heF).resolve_right fun hu => hn ?_
+      exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨heF, hu⟩, heU⟩⟩
+    have hh := feasible U hU
+    linarith
+  obtain ⟨J, hJ, parity⟩ := join_of_odd_cut_hits ends P terminal
+    (fun e he => loopless e (Finset.mem_filter.mp he).1) hits
+  exact ⟨J, hJ.trans (Finset.filter_subset _ _),
+    fun e he => (Finset.mem_filter.mp (hJ he)).2, parity⟩
+
 end OMA.AlonTarsi
