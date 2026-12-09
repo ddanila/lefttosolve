@@ -88,6 +88,49 @@ private theorem earlier_entry {e : ℕ × ℕ × ℕ} {t : ℕ} (he : e ∈ st t
     · obtain ⟨s, hs, hval⟩ := ih he
       exact ⟨s, by omega, hval⟩
 
+private theorem val_le_of_radical_dvd {m t : ℕ} (hm : 0 < m)
+    (fresh : ∀ s < t, val s ≠ m) (dvd : UniqueFactorizationMonoid.radical m ∣ val t) :
+    val t ≤ m := by
+  unfold val next
+  apply Nat.sInf_le
+  change 0 < m ∧ (∀ e ∈ st t, e.2.2 ≠ m) ∧
+    ∀ e ∈ st t, onLine (e.1, e.2.1) (pos t) → Nat.Coprime m e.2.2
+  refine ⟨hm, ?_, ?_⟩
+  · intro e he
+    obtain ⟨s, hs, rfl⟩ := earlier_entry he
+    exact fresh s hs
+  · intro e he line
+    have coprime : Nat.Coprime (val t) e.2.2 :=
+      (next_spec (st t) (pos t) (st_positive t)).2.2 e he line
+    exact ((coprime.of_dvd_left dvd).pow_left m).of_dvd_left
+      (Nat.dvd_radical_pow_self hm.ne')
+
+/-- Surjectivity onto positive integers is equivalent to cofinal occurrence of
+multiples of each positive squarefree integer. -/
+theorem positive_surjectivity_iff_squarefree_multiples :
+    (∀ m : ℕ, 0 < m → ∃ t, val t = m) ↔
+      (∀ d : ℕ, 0 < d → Squarefree d → ∀ N, ∃ t ≥ N, d ∣ val t) := by
+  constructor
+  · intro surj d hd _ N
+    let B := (Finset.range N).sup val
+    obtain ⟨t, ht⟩ := surj (d * (B + 1)) (by positivity)
+    refine ⟨t, ?_, ht ▸ dvd_mul_right d (B + 1)⟩
+    by_contra! h
+    have hle : val t ≤ B := Finset.le_sup (f := val) (Finset.mem_range.mpr h)
+    have hmul := Nat.le_mul_of_pos_left (B + 1) hd
+    omega
+  · intro cofinal m hm
+    by_contra! missing
+    have finite : Set.Finite {t : ℕ | val t ≤ m} :=
+      (Set.finite_Iic m).preimage val_injective.injOn
+    obtain ⟨N, hN⟩ := finite.bddAbove
+    have hrad : 0 < UniqueFactorizationMonoid.radical m :=
+      Nat.pos_of_ne_zero (UniqueFactorizationMonoid.squarefree_radical (a := m)).ne_zero
+    obtain ⟨t, ht, dvd⟩ := cofinal _ hrad
+      (UniqueFactorizationMonoid.squarefree_radical (a := m)) (N + 1)
+    have hle := hN (val_le_of_radical_dvd hm (fun s _ => missing s) dvd)
+    omega
+
 private theorem val_le_prime {t p : ℕ} (hp : p.Prime)
     (fresh : ∀ s < t, ¬ p ∣ val s) : val t ≤ p := by
   unfold val next
@@ -339,6 +382,7 @@ theorem prime_power_appears_early {p : ℕ} (hp : p.Prime) (e : ℕ) :
     exact congrArg spaced (by omega)
   · simp [I, Finset.card_image_of_injective _ spaced_injective, K, m]
 
+#print axioms positive_surjectivity_iff_squarefree_multiples
 #print axioms prime_unique_on_line
 #print axioms prime_power_appears_early
 #print axioms prime_power_of_separated_cells
