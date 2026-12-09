@@ -55,6 +55,73 @@ theorem dvd_differences_mul (q : R) (e n : ℕ) (f g : ℕ → R)
       rw [differences_shift]
       exact h a (b + 1) (by omega) (x + 1) y
 
+theorem differences_succ (n : ℕ) (f : ℕ → R) :
+    differences (n + 1) f = diff (differences n f) := by
+  induction n generalizing f with
+  | zero => rfl
+  | succ n ih =>
+    change differences (n + 1) (diff f) = diff (differences n (diff f))
+    exact ih (diff f)
+
+theorem differences_const_succ (n : ℕ) (c : R) :
+    differences (n + 1) (fun _ => c) = fun _ => 0 := by
+  induction n with
+  | zero =>
+    funext j
+    simp [differences, diff]
+  | succ n ih =>
+    rw [differences_succ, ih]
+    funext j
+    simp [diff]
+
+/-- In the product rule for an affine factor, only two terms survive. -/
+theorem differences_affine_mul (n : ℕ) (a q : R) (f : ℕ → R) (j : ℕ) :
+    differences (n + 1) (fun x => (a + q * (x : R)) * f x) j =
+      (a + q * ((j + (n + 1) : ℕ) : R)) * differences (n + 1) f j +
+        ((n + 1 : ℕ) : R) * q * differences n f j := by
+  induction n generalizing j with
+  | zero =>
+    simp only [differences, diff, Nat.cast_add, Nat.cast_one, Nat.zero_add]
+    ring
+  | succ n ih =>
+    rw [differences_succ]
+    unfold diff
+    rw [ih (j + 1), ih j]
+    have h₁ : differences (n + 1) f (j + 1) - differences (n + 1) f j =
+        differences (n + 1 + 1) f j := by exact congrFun (differences_succ (n + 1) f).symm j
+    have h₂ : differences n f (j + 1) - differences n f j =
+        differences (n + 1) f j := by exact congrFun (differences_succ n f).symm j
+    rw [← h₁]
+    conv_lhs =>
+      rw [show differences n f (j + 1) =
+          (differences n f (j + 1) - differences n f j) + differences n f j by ring, h₂]
+    push_cast
+    ring
+
+/-- An inverse of an affine sequence has order-`n` differences divisible by
+the `n`-th power of its slope. -/
+theorem dvd_differences_of_affine_inverse (a q : R) (f : ℕ → R)
+    (inverse : ∀ j : ℕ, (a + q * (j : R)) * f j = 1) :
+    ∀ n j, q ^ n ∣ differences n f j := by
+  intro n
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    intro j
+    have product : (fun x : ℕ => (a + q * (x : R)) * f x) = fun _ => 1 :=
+      funext inverse
+    have zero : differences (n + 1) (fun _ : ℕ => (1 : R)) j = 0 := by
+      rw [differences_const_succ]
+    rw [← product, differences_affine_mul] at zero
+    obtain ⟨c, hc⟩ := ih j
+    refine ⟨-((n + 1 : ℕ) : R) * c * f (j + (n + 1)), ?_⟩
+    have cancel := congrArg (fun x => f (j + (n + 1)) * x) zero
+    simp only [mul_add, mul_zero] at cancel
+    rw [← mul_assoc, mul_comm (f (j + (n + 1))),
+      inverse, one_mul, hc] at cancel
+    rw [pow_succ]
+    linear_combination cancel
+
 /-- Pointwise congruences are preserved by every finite difference. -/
 theorem dvd_differences_sub (d : R) (n : ℕ) (f g : ℕ → R)
     (h : ∀ j, d ∣ f j - g j) :
@@ -82,6 +149,24 @@ theorem dvd_differences_mul_pow (q : R) (f g : ℕ → R)
   intro a b hab x y
   rw [← hab, pow_add]
   exact mul_dvd_mul (hf a x) (hg b y)
+
+theorem dvd_differences_prod_pow {ι : Type*} (q : R) (indices : Finset ι)
+    (f : ι → ℕ → R) (hf : ∀ i ∈ indices, ∀ n j, q ^ n ∣ differences n (f i) j) :
+    ∀ n j, q ^ n ∣ differences n (fun x => ∏ i ∈ indices, f i x) j := by
+  classical
+  induction indices using Finset.induction_on with
+  | empty =>
+    intro n j
+    cases n with
+    | zero => simp
+    | succ n => simp only [Finset.prod_empty, differences_const_succ, dvd_zero]
+  | insert i indices hi ih =>
+    simp only [Finset.prod_insert hi]
+    apply dvd_differences_mul_pow
+    · exact hf i (Finset.mem_insert_self i indices)
+    · apply ih
+      intro k hk
+      exact hf k (Finset.mem_insert_of_mem hk)
 
 /-- If the multiplier in a first-order recurrence has enough divisibility
 in all its differences, the solution gains a power at least every two steps. -/
