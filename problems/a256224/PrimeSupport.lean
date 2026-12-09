@@ -133,6 +133,53 @@ private theorem prime_not_dvd_of_adjacent (h : Recurrence a) {p i : ℕ}
   rw [(h.adjacent i).gcd_eq_one] at one
   exact hp.not_dvd_one one
 
+/-- If a three-prime value is missing, every sufficiently late term with
+exactly two of those primes has the third prime in exactly one of its two
+predecessors. -/
+theorem late_pair_window_of_missing (h : Recurrence a) {m p q r : ℕ}
+    (hm : 2 < m) (support : m.primeFactors = {p, q, r})
+    (hr : r.Prime) (missing : ∀ j, a j ≠ m) :
+    ∃ B, ∀ i ≥ B, (a (i+2)).primeFactors = {p, q} →
+      (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
+  obtain ⟨B, late⟩ := eventually_ineligible_of_missing h hm missing
+  refine ⟨B, fun i hi chosen => ?_⟩
+  by_cases old : r ∣ a i
+  · exact Or.inl ⟨old, prime_not_dvd_of_adjacent h hr old⟩
+  right
+  refine ⟨?_, old⟩
+  by_contra next
+  have pair_dvd (s : ℕ) (hs : s = p ∨ s = q) : s ∣ a (i+2) :=
+    (Nat.mem_primeFactors.mp (chosen.symm ▸ (by simpa using hs :
+      s ∈ ({p, q} : Finset ℕ)))).2.1
+  have pair_of_dvd {s n : ℕ} (hs : s.Prime) (sm : s ∣ m) (sn : s ∣ n)
+      (free : ¬ r ∣ n) : s = p ∨ s = q := by
+    have mem : s ∈ ({p, q, r} : Finset ℕ) :=
+      support ▸ Nat.mem_primeFactors.mpr ⟨hs, sm, by omega⟩
+    rcases (by simpa using mem : s = p ∨ s = q ∨ s = r) with hp | hq | heq
+    · exact Or.inl hp
+    · exact Or.inr hq
+    · exact False.elim (free (heq ▸ sn))
+  have eligible : IsPrimePow ((a i).gcd m) := by
+    obtain ⟨s, ⟨hs, sdvd⟩, unique⟩ :=
+      isPrimePow_iff_unique_prime_dvd.mp (h.shared i)
+    have hsPair : s ∈ ({p, q} : Finset ℕ) :=
+      chosen ▸ Nat.mem_primeFactors.mpr
+        ⟨hs, sdvd.trans (Nat.gcd_dvd_right _ _), (h.positive _).ne'⟩
+    have hsm : s ∣ m := by
+      apply (Nat.mem_primeFactors.mp ?_).2.1
+      rw [support]
+      rcases (by simpa using hsPair : s = p ∨ s = q) with eq | eq <;> simp [eq]
+    refine isPrimePow_iff_unique_prime_dvd.mpr ⟨s, ⟨hs, ?_⟩, ?_⟩
+    · exact Nat.dvd_gcd (sdvd.trans (Nat.gcd_dvd_left _ _)) hsm
+    · intro u hu
+      have ui := hu.2.trans (Nat.gcd_dvd_left _ _)
+      have um := hu.2.trans (Nat.gcd_dvd_right _ _)
+      exact unique u ⟨hu.1, Nat.dvd_gcd ui (pair_dvd u (pair_of_dvd hu.1 um ui old))⟩
+  apply late i hi eligible
+  by_contra hcop
+  obtain ⟨s, hs, si, sm⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+  exact (prime_not_dvd_of_adjacent h hs si) (pair_dvd s (pair_of_dvd hs sm si next))
+
 private theorem gcd_power {x p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hd : p ∣ x) :
     IsPrimePow (x.gcd (p^e)) := by
   apply (hp.isPrimePow.pow he).dvd (Nat.gcd_dvd_right _ _)
@@ -679,3 +726,4 @@ end A256224Audit
 
 #print axioms A256224Audit.eventually_no_support_eq_of_missing
 #print axioms A256224Audit.all_values_of_support_iff_cofinal_connections
+#print axioms A256224Audit.late_pair_window_of_missing
