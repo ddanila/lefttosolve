@@ -851,6 +851,28 @@ def fixedPrimeCandidates : List (List (ℕ × ℕ)) :=
   ((enumerateSuffix (10 ^ 21) 4 (27 * 343 * 169) (40 * 400 * 183) 31).map
     (fixedPrimePrefix ++ ·)).filter checkMaximalDeficiency
 
+/-- The eligible full factorizations for one final-prime search. -/
+def FinalPrimePrefix.candidates (state : FinalPrimePrefix) : List (List (ℕ × ℕ)) :=
+  ((enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start).map
+    (fun last => fixedPrimePrefix ++ state.factors ++ last)).filter checkMaximalDeficiency
+
+theorem FinalPrimePrefix.mem_candidates {state : FinalPrimePrefix} {last : ℕ × ℕ}
+    (member : [last] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ state.factors ++ [last]) = true) :
+    fixedPrimePrefix ++ state.factors ++ [last] ∈ state.candidates :=
+  List.mem_filter.mpr ⟨List.mem_map.mpr ⟨[last], member, rfl⟩, deficient⟩
+
+/-- An empty replay excludes all eligible candidates for its listed states. -/
+theorem FinalPrimePrefix.no_candidate_of_empty_batch (states : List FinalPrimePrefix)
+    (empty : states.all (fun state => state.candidates.isEmpty) = true)
+    {state : FinalPrimePrefix} (found : state ∈ states) {last : ℕ × ℕ}
+    (member : [last] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ state.factors ++ [last]) = true) :
+    False := by
+  have candidate := state.mem_candidates member deficient
+  rw [List.isEmpty_iff.mp (List.all_eq_true.mp empty state found)] at candidate
+  exact List.not_mem_nil candidate
+
 private theorem factorProducts_coprime_of_append (front tail : List (ℕ × ℕ))
     (primes : ∀ x ∈ front ++ tail, x.1.Prime)
     (ordered : (front ++ tail).Pairwise (fun a b => a.1 < b.1)) :
@@ -1172,6 +1194,7 @@ theorem first_enumerated_replay :
 #print axioms mem_enumerateSuffix
 #print axioms mem_finalInterval_cover
 #print axioms mem_enumerateFinalPrefixes
+#print axioms FinalPrimePrefix.no_candidate_of_empty_batch
 #print axioms FinalPrimePrefix.active_of_member
 #print axioms fixedPrimeBranch_not_weird_of_prefixes
 #print axioms primitive_prefix_deficient

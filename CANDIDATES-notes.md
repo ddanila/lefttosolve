@@ -19503,3 +19503,15 @@ The monolithic local replay reached its 180-second diagnostic timeout. Splitting
 The checked prefix decomposition identifies the state immediately before the final prime for every candidate in the original enumeration. A new branch theorem combines pseudoperfectness proofs for those states with the existing primitive-abundant coverage proof. A compiled Lean count found 11,524 prefix states, of which 8,667 pass the immediate final-prime cutoffs. The 2,233 groups in the Python witness export therefore cannot by themselves serve as the list of states to verify. The remaining active states need empty-search certificates as well as a proof that the replay covers the prefix enumeration.
 
 Compiled Lean enumeration of the surviving states confirmed that 2,233 are nonempty and contain 68,495 primitive abundant candidates, matching the Python totals. The run took 53.94 seconds including elaboration. The other 6,434 active states were empty in this diagnostic. The next step is to generate replay batches from the enumerated state list, including those empty states, and check membership coverage in the kernel.
+
+The active-state manifest now comes from a tracked Lean exporter. It has 8,667 distinct rows, SHA-256 `80297d969c53e87c169738e90bb0a4081a8370b426f6f004ca6684f867d34309`. The candidate count agrees with the Python witness export for every prefix. To regenerate it and check the first four empty states, use the pinned Lean and Mathlib paths and run:
+
+```sh
+export LEAN_PATH=".oma:$LEAN_PATH"
+scripts/capped.sh lean -M4096 -o .oma/FixedPrimeCertificates.olean problems/erdos470/FixedPrimeCertificates.lean
+scripts/capped.sh lean -M4096 --run problems/erdos470/ExportFinalPrefixes.lean > .oma/erdos470-states.jsonl
+python3 problems/erdos470/generate_empty_replay.py .oma/erdos470-states.jsonl 0 4 > .oma/EmptyFinalPrefixes.lean
+scripts/capped.sh lean -j1 -M4096 .oma/EmptyFinalPrefixes.lean
+```
+
+The first batch of four passed in 12.60 seconds at 3,863,976 KiB peak RSS, and the final four passed in 1.10 seconds at 1,858,700 KiB. The first 32 together stalled near 4 GiB. The checked empty-batch theorem connects a successful batch to the exclusion of every eligible candidate for its listed states. An assembly step still needs to certify that the batches cover all active states and to split expensive empty searches by their final-prime intervals.
