@@ -28,3 +28,27 @@ The 395-chunk variant without the table also passed a direct Lean
 replay in 11 minutes 24 seconds with a 1.5 GiB peak. It is preserved
 in commit `e7be86db`. The original tactic-based split exceeded
 the stock checker's 30-minute limit.
+
+## Earlier-witness sibling H1
+
+The exact desk granted `oeis-a059958.R1.H2.R1.H1` at 01:07 UTC.
+The proof and its first reduction were absent from upstream
+`a42fe36a7c` and the exact queue had no receipt. The same pinned
+parent supplies fifteen witness bounds. Seven cases need only
+the smallest possible product of the required number of primes.
+The other eight require 4,794,664 quotient checks in total, with
+4,393,267 at the largest level and an exclusive prime cutoff of
+1825 there.
+
+Lean checked the generic prime cutoff, the reduction from a bounded
+Boolean search to overshoot exclusion, and the separate multiplier
+loop equality. The scratch check for one theorem assembling all
+fifteen levels, with the largest four search results as hypotheses,
+hit the 7 GiB cap after 74 seconds. It ran from the pinned
+formal-conjectures checkout with `scripts/capped.sh timeout 180`
+and `lake env lean H1Small.lean`. The replacement separates
+the level proofs into sequential declarations.
+
+An independent stock run also accepted the previously archived
+395-chunk H2 variant in 10 minutes 25 seconds. The filed H2 bytes
+remain the earlier stock-accepted variant recorded above.

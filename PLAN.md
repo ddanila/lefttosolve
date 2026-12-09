@@ -112,6 +112,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 ## In progress
 
 
+- **A059958 R1.H2.R1.H1 bounded overshoot search.** Started: 2026-12-09 01:07 UTC. Box ends: 2026-12-09 04:07 UTC. At upstream `a42fe36a7c` the exact parent `b8d508954554bbba9d39d0d481867810149f8d3b` is present and neither the proof nor its R1 reduction is on main. The exact receipt read was clear and the desk granted the exact step with zero other workers. Lean verified the generic finite support bound and the transfer from a successful Boolean search to the overshoot exclusion, and separately checked the custom multiplier loop. Seven of the fifteen levels are ruled out by the primorial bound. The other eight total 4,794,664 quotients, with 4,393,267 at the largest level. The combined assembly of primorial, small, and assumed large cases hit the 7 GiB cap. The sequential per-level assembly and Boolean pruning equivalence are checking in session 41595. Next desk heartbeat at 2026-12-09 01:14 UTC. [Notes](problems/a059958/README.md).
+
+
 
 
 
