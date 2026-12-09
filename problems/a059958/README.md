@@ -99,3 +99,11 @@ The stock checker accepted the same H1 blob in 26 minutes
 23 seconds. The site accepted submission
 `c9a46835ddb525d2547c3f12`, and the live queue confirmed the
 exact path and both hashes. [Site receipt 69516](https://lefttosolve.com/r/69516)
+
+
+GitHub rejected the same H1 blob with `timeout: over 30 minutes`.
+The original head was `c03c99508bd4dd13a03777a4f9040bc37c502656`.
+Lean ran for 1,800.37 seconds and the full checker took 1,826.83 seconds.
+The planned performance comparison uses three representative replay chunks
+to compare array access to the existing list threshold rows.
+[Exact CI job](https://github.com/lefttosolve2/open-math-agents/actions/runs/48208717701/job/147979147955)
