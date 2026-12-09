@@ -27,12 +27,13 @@ def emit():
                 if dependency not in MODULES:
                     imports.add(dependency)
         sources.append("\n".join(line for line in lines if not line.startswith("import ")))
-    for dependency in sorted(imports):
+    print(f"import {PARENT}")
+    for dependency in sorted(imports - {PARENT}):
         print(f"import {dependency}")
     print("\n/-! Finite graph decompositions for Erdős problem 583. -/\n")
     for source in sources:
         print(source)
-    print("namespace Erdos583Finite\nset_option maxHeartbeats 0\nset_option maxRecDepth 10000\n")
+    print("namespace Erdos583Finite\n")
     for n in (2, 4, 6):
         rows = [sum(digit << (3 * i) for i, digit in enumerate([*digits, 1]))
                 for digits in certificate_digits(n)]
@@ -41,6 +42,8 @@ def emit():
             block = rows[offset:offset + 64]
             name = f"b{n}_{offset}"
             names.append(name)
+            print("set_option maxHeartbeats 0 in")
+            print("set_option maxRecDepth 10000 in")
             print(f"private theorem {name} : CheckedRange {n} {offset} {len(block)} :=")
             print(f"  checkedBlock [{','.join(map(str, block))}] (by decide +kernel)")
         print(f"private theorem table{n} : CheckedRange {n} 0 {len(rows)} :=\n  {join(names)}\n")
@@ -57,7 +60,6 @@ theorem OMA.solution : OMA.R_Erdos583_erdos_583_R3_H2_R1.H1 := by
   · exact Erdos583Finite.table4 mask bound
   · exact Erdos583Finite.table6 mask bound
 
-#print axioms OMA.solution
 """.strip())
 
 
