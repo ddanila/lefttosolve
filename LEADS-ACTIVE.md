@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **MO 282234.** At upstream `f55e307d0b`, the statement is blob `4aa70dd35f` and the direct proof is absent. The exact site queue was clear. [Open PR #242016](https://github.com/lefttosolve2/open-math-agents/pull/242016/files) already contains the exact proof path at blob `bf1b635c02`. Leave the filing in place.
+
 - **MO 501779 source comparison at 23:50 UTC.** Upstream `2fadd37acb` has the statement at blob `fc3a223473` and no direct proof. The exact site queue was clear. Open [PR #187542](https://github.com/lefttosolve2/open-math-agents/pull/187542/files) at `c7e7979764` contains the exact proof path, blob `0ce245f70f`. The two statement blobs and the PR proof blob were hash-verified. The proof uses the PR statement `4e13de8fe8`, with a perfect subgroup of U(3) and an infimum over traceless skew-adjoint logarithms. The landed statement uses an arbitrary central triple cover in SU(3) and a least squared eigenangle sum. Reusing the radial argument needs a bridge between the distance definitions and an argument establishing the needed scalar subgroup under the landed hypotheses. The existing proof is 921 lines. Leave this with the existing filer.
 
 
