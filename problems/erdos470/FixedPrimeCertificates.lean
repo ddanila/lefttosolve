@@ -566,6 +566,52 @@ theorem mem_enumerateFinalInterval {limit base baseSigma start lo hi p e : ℕ}
     next => simp at candidate
   · simp [enumerateSuffix, deficient] at member
 
+/-- A cutoff at the end of a finite interval cover makes every one-slot
+candidate belong to one of the covered intervals. -/
+theorem mem_finalInterval_cover {limit base baseSigma start width count p e : ℕ}
+    (width_pos : 0 < width)
+    (cutoff : let stop := start + width * count
+      limit ≤ base * stop ∨ baseSigma * stop ≤ 2 * base * (stop - 1))
+    (member : [(p, e)] ∈ enumerateSuffix limit 1 base baseSigma start) :
+    ∃ i < count, [(p, e)] ∈ enumerateFinalInterval limit base baseSigma
+      (start + width * i) (start + width * (i + 1)) := by
+  obtain ⟨q, scanned, candidate⟩ : ∃ q,
+      q ∈ scanPrimeCandidates limit base baseSigma 1 start ∧
+        [(p, e)] ∈ (if 2 ≤ q ∧ q.minFac = q then
+          (scanExponentCandidates limit base q 0).flatMap fun f =>
+            (enumerateSuffix limit 0 (base * q ^ f)
+              (baseSigma * primePowerSum q f) (q + 1)).map fun xs => (q, f) :: xs
+        else []) := by
+    by_cases deficient : baseSigma < 2 * base
+    · simpa only [enumerateSuffix, Nat.reduceAdd, if_pos deficient, List.mem_flatMap] using member
+    · simp [enumerateSuffix, deficient] at member
+  have pq : q = p := by
+    split at candidate
+    · obtain ⟨_, _, result⟩ := List.mem_flatMap.mp candidate
+      obtain ⟨_, _, eq⟩ := List.mem_map.mp result
+      exact congrArg Prod.fst (List.cons.inj eq).1
+    · simp at candidate
+  subst q
+  obtain ⟨lower, _, continues⟩ := scanUntil_bounds scanned
+  have upper : p < start + width * count := by
+    by_contra! beyond
+    have disabled := continues (start + width * count) (Nat.le_add_right _ _) beyond
+    exact (of_decide_eq_false disabled) (by simpa only [pow_one] using cutoff)
+  let i := (p - start) / width
+  have left : width * i ≤ p - start := Nat.mul_div_le _ _
+  have right : p - start < width * (i + 1) := by
+    rw [Nat.mul_succ]
+    have remainder := Nat.mod_lt (p - start) width_pos
+    have split := Nat.mod_add_div (p - start) width
+    change (p - start) % width + width * i = p - start at split
+    omega
+  have index : i < count := by
+    by_contra! beyond
+    have := Nat.mul_le_mul_left width beyond
+    omega
+  exact ⟨i, index, mem_enumerateFinalInterval (Nat.le_add_right _ _)
+    (by omega) (by omega) member⟩
+
 /-- Every factorization within the size bound whose full product is
 primitive abundant occurs in the enumeration. -/
 theorem mem_enumerateSuffix (xs : List (ℕ × ℕ)) {limit base start : ℕ}
@@ -1002,6 +1048,7 @@ theorem first_enumerated_replay :
 #print axioms maximalDivisorSums_spec
 #print axioms checkMaximalDeficiency_of_primitive
 #print axioms mem_enumerateSuffix
+#print axioms mem_finalInterval_cover
 #print axioms primitive_prefix_deficient
 #print axioms mem_scanExponentCandidates
 #print axioms mem_scanPrimeCandidates
