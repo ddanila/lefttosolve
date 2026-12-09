@@ -57,3 +57,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/oeis-a059958.R1.H2.R1.H1.R1.H3.lean` #233361, 2026-12-09 05:25 UTC, receipt 70401
 - `proofs/oeis-a059958.R1.H2.R1.H1.R1.H4.lean` #233368, 2026-12-09 05:26 UTC, receipt 70402
 - `reductions/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H2.R1.H2.R1.lean` #233413, 2026-12-09 05:29 UTC, receipt 70457
+- `proofs/oeis-a276830.R1.H1.lean` #236554, 2026-12-09 10:50 UTC, no receipt (replaces #188196, which never got a check)
