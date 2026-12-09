@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, analyze geometric connectors that meet two heavy opposite-secant classes. Abstract four-matchings on the paired-core indices give clean, pair-disjoint connectors of positive density with the cubic moment intact after richness pruning, so a bound needs a planar collinearity constraint.
+- Offline action: For Erdős 101, use the split into singly and doubly heavy points. Shared-center heavy wedges affect only a negligible set. A singly heavy point has a light complementary pair, and a doubly heavy point is one of two diagonal intersections with a harmonic relation on the heavy-pair lines.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

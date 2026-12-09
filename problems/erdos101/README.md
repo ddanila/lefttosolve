@@ -1876,3 +1876,39 @@ the usual richness pruning allow the heavy case. These
 abstract connectors impose no collinearity in the planar
 paired-core construction. A further argument must use the
 geometry of the connector lines.
+
+### Disjoint heavy pairs at all but a negligible set of points
+
+At the threshold $bp$, the heavy-pair graph has maximum
+degree $O(1/p)$ and therefore $O(b/p^2)$ wedges. If an outside
+point uses two heavy opposite pairs with a common label
+$a$, the two other labels $b,c$ are endpoints of the same
+witness secant. Thus the point lies on $bc$. Each wedge can
+occur this way at at most two outside points. Removing all
+points with such a wedge costs $O(b/p^2)=o(b^2)$ points and
+$o(t^2)$ connector lines at the sampling rate above.
+
+At every remaining heavy point, the heavy opposite pairs
+form a matching of size one or two on its four witness labels.
+If there is just one heavy pair, its complementary opposite
+pair is light. If the point has two heavy pairs $ab$ and
+$cd$, they specify its support. The point is one of
+$X=ac\cap bd$ and $Y=ad\cap bc$. Thus a pair of disjoint
+heavy edges accounts for at most two doubly heavy points.
+
+These two possible points have a fixed projective relation.
+With $Z=ab\cap cd$, the line $XY$ meets each heavy-pair line
+at the harmonic conjugate of $Z$ with respect to its two
+endpoints. In fact no three of the four witness labels are
+collinear, since that would make their witness intersection
+a core label. Send the four labels to
+$(1:0:0),(0:1:0),(0:0:1),(1:1:1)$. Then
+$Z=(1:1:0)$, $X=(1:0:1)$, $Y=(0:1:1)$, and
+$XY$ meets $ab$ at $(1:-1:0)$ and $cd$ at $(1:1:2)$.
+The line coordinates on the two heavy-pair lines give
+cross ratio $-1$ in each case.
+
+This reduction leaves a singly heavy case with light
+complements and a doubly heavy case with a fixed harmonic
+relation. It gives the same split after discarding a
+negligible fraction of a dense connector family.
