@@ -654,7 +654,7 @@ theorem free_incidence_count {V E : Type*} (active : Finset V) (free : Finset E)
     (atLeast : ∀ v ∈ active, 2 ≤ (free.filter (inc v)).card)
     (atMost : ∀ e ∈ free, (active.filter (fun v => inc v e)).card ≤ 2) :
     active.card < free.card ∨
-      (∀ v ∈ active, (free.filter (inc v)).card = 2) ∧
+      active.card = free.card ∧ (∀ v ∈ active, (free.filter (inc v)).card = 2) ∧
       ∀ e ∈ free, (active.filter (fun v => inc v e)).card = 2 := by
   have counts : ∑ v ∈ active, (free.filter (inc v)).card =
       ∑ e ∈ free, (active.filter (fun v => inc v e)).card := by
@@ -677,8 +677,9 @@ theorem free_incidence_count {V E : Type*} (active : Finset V) (free : Finset E)
   have hright : ∑ e ∈ free, (active.filter (fun v => inc v e)).card = ∑ _e ∈ free, 2 := by
     simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
     omega
-  exact ⟨fun v hv => ((Finset.sum_eq_sum_iff_of_le atLeast).mp hleft.symm v hv).symm,
-    (Finset.sum_eq_sum_iff_of_le atMost).mp hright⟩
+  refine ⟨by omega, fun v hv => ((Finset.sum_eq_sum_iff_of_le atLeast).mp hleft.symm v hv).symm, ?_⟩
+  exact
+    (Finset.sum_eq_sum_iff_of_le atMost).mp hright
 
 /-- Move as far as the affine inequalities permit in one direction. The
 first newly tight row is found by minimizing slack over decreasing rows. -/
@@ -1135,5 +1136,117 @@ theorem simple_incidence_signs {V : Type} {E : Type*} [DecidableEq V]
   refine ⟨sign, hsign, fun e he => ?_⟩
   obtain ⟨a, b, hn, hh⟩ := endpoints e he
   exact ⟨a, b, hn, hh, cancel a b ⟨e, he, hh⟩⟩
+
+/-- A nonintegral feasible capacity vector admits a nonzero direction
+vanishing on all tight singleton terminal cuts. -/
+theorem fractional_support_direction {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (x : E → ℚ) (terminal : V → Prop)
+    [DecidablePred terminal]
+    (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag)
+    (bounds : ∀ e ∈ F, 0 ≤ x e ∧ x e ≤ 1)
+    (feasible : ∀ U : Finset V, Odd (U.filter terminal).card →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e)
+    (fractional : ∃ e ∈ F, 0 < x e ∧ x e < 1) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e, ¬ (e ∈ F ∧ 0 < x e ∧ x e < 1) → d e = 0) ∧
+      ∀ v, terminal v → (∑ e ∈ F.filter (fun e => v ∈ ends e), x e) = 1 →
+        ∑ e, (if v ∈ ends e then 1 else 0 : ℚ) * d e = 0 := by
+  classical
+  let free := F.filter fun e => 0 < x e ∧ x e < 1
+  let incident (v : V) := F.filter (fun e => v ∈ ends e)
+  let freeAt (v : V) := free.filter (fun e => v ∈ ends e)
+  let active := Finset.univ.filter fun v =>
+    terminal v ∧ (∑ e ∈ incident v, x e) = 1 ∧ (freeAt v).Nonempty
+  have memFree (e) : e ∈ free ↔ e ∈ F ∧ 0 < x e ∧ x e < 1 :=
+    Finset.mem_filter
+  have memActive (v) : v ∈ active ↔
+      terminal v ∧ (∑ e ∈ incident v, x e) = 1 ∧ (freeAt v).Nonempty := by
+    simp [active]
+  suffices H : ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ v ∈ active, ∑ e, (if v ∈ ends e then 1 else 0 : ℚ) * d e = 0 by
+    obtain ⟨d, hn, supp, hv⟩ := H
+    refine ⟨d, hn, fun e he => supp e (fun h => he ((memFree e).mp h)), ?_⟩
+    intro v hterm ht
+    by_cases h : (freeAt v).Nonempty
+    · exact hv v ((memActive v).mpr ⟨hterm, ht, h⟩)
+    · apply Finset.sum_eq_zero
+      intro e _
+      by_cases hi : v ∈ ends e
+      · have he : e ∉ free := fun hf => h ⟨e, Finset.mem_filter.mpr ⟨hf, hi⟩⟩
+        simp [supp e he]
+      · simp [hi]
+  have atLeast (v) (hv : v ∈ active) : 2 ≤ (freeAt v).card := by
+    obtain ⟨_, ht, hn⟩ := (memActive v).mp hv
+    by_contra! hsmall
+    have hc : (freeAt v).card = 1 := by
+      have hp := Finset.card_pos.mpr hn
+      omega
+    obtain ⟨f, hf⟩ := Finset.card_eq_one.mp hc
+    have hf' : f ∈ freeAt v := by simp [hf]
+    obtain ⟨hff, hvf⟩ := Finset.mem_filter.mp hf'
+    obtain ⟨hfF, hfp, hfl⟩ := (memFree f).mp hff
+    have hfi : f ∈ incident v := Finset.mem_filter.mpr ⟨hfF, hvf⟩
+    have hunit := fractional_neighbor_excludes_unit (incident v) x
+      (fun e he => (bounds e (Finset.mem_filter.mp he).1).1) ht hfi hfp hfl
+    have hsum : ∑ e ∈ incident v, x e = x f := by
+      rw [← Finset.sum_singleton (f := x) (a := f)]
+      symm
+      apply Finset.sum_subset (Finset.singleton_subset_iff.mpr hfi)
+      intro e he hne
+      obtain ⟨heF, hve⟩ := Finset.mem_filter.mp he
+      by_contra! hz
+      have ⟨hp, hl⟩ := bounds e heF
+      have hefree := (memFree e).mpr ⟨heF, lt_of_le_of_ne hp (fun h => hz h.symm),
+        lt_of_le_of_ne hl (hunit e he)⟩
+      exact hne (hf ▸ (Finset.mem_filter.mpr ⟨hefree, hve⟩ : e ∈ freeAt v))
+    linarith
+  have twoEndpoints (e) (he : e ∈ free) :
+      ∃ a b : V, a ≠ b ∧ ends e = s(a, b) := by
+    have hloop := loopless e ((memFree e).mp he).1
+    generalize ends e = z at hloop ⊢
+    induction z using Sym2.ind with
+    | h a b => exact ⟨a, b, fun h => hloop (Sym2.mk_isDiag_iff.mpr h), rfl⟩
+  have subsetPair (e) (a b : V) (h : ends e = s(a, b)) :
+      active.filter (fun v => v ∈ ends e) ⊆ {a, b} := by
+    intro v hv
+    simpa [h, Sym2.mem_iff] using (Finset.mem_filter.mp hv).2
+  have atMost (e) (he : e ∈ free) : (active.filter (fun v => v ∈ ends e)).card ≤ 2 := by
+    obtain ⟨a, b, hab, hs⟩ := twoEndpoints e he
+    exact (Finset.card_le_card (subsetPair e a b hs)).trans (by simp [hab])
+  rcases free_incidence_count active free (fun v e => v ∈ ends e) atLeast atMost with
+    hlt | ⟨hcard, htwo, hedge⟩
+  · exact supported_direction_of_card_lt free active (fun v e => if v ∈ ends e then 1 else 0) hlt
+  by_cases distinct : Set.InjOn ends (free : Set E)
+  swap
+  · unfold Set.InjOn at distinct
+    push Not at distinct
+    obtain ⟨a, ha, b, hb, hs, hab⟩ := distinct
+    obtain ⟨d, hn, hd, hc⟩ := parallel_incidence_direction free ends ha hb hab hs
+    exact ⟨d, hn, hd, fun v _ => hc v⟩
+  have endsActive (e) (he : e ∈ free) :
+      ∃ a b : active, a ≠ b ∧ ends e = s(a.val, b.val) := by
+    obtain ⟨a, b, hab, hs⟩ := twoEndpoints e he
+    have heq : active.filter (fun v => v ∈ ends e) = {a, b} :=
+      Finset.eq_of_subset_of_card_le (subsetPair e a b hs) (by rw [hedge e he]; simp [hab])
+    have ha : a ∈ active := (Finset.mem_filter.mp (heq.symm ▸ (by simp : a ∈ ({a,b} : Finset V)))).1
+    have hb : b ∈ active := (Finset.mem_filter.mp (heq.symm ▸ (by simp : b ∈ ({a,b} : Finset V)))).1
+    exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h), hs⟩
+  have hain : active.Nonempty := by
+    obtain ⟨e, he, hp, hl⟩ := fractional
+    obtain ⟨a, _, _⟩ := endsActive e ((memFree e).mpr ⟨he, hp, hl⟩)
+    exact ⟨a.val, a.property⟩
+  have evenClosed (U : Finset V) (hU : U ⊆ active) (closed : ∀ e ∈ free, ¬ crosses U (ends e)) :
+      Even U.card := by
+    apply even_closed_fractional_component ends F x terminal U bounds feasible
+      (fun v hv => ((memActive v).mp (hU hv)).1) (fun v hv => ((memActive v).mp (hU hv)).2.1)
+    · intro v hv
+      obtain ⟨e, he⟩ := ((memActive v).mp (hU hv)).2.2
+      obtain ⟨hef, hv⟩ := Finset.mem_filter.mp he
+      obtain ⟨heF, hp, hl⟩ := (memFree e).mp hef
+      exact ⟨e, Finset.mem_filter.mpr ⟨heF, hv⟩, hp, hl⟩
+    · exact fun e he hp hl => closed e ((memFree e).mpr ⟨he, hp, hl⟩)
+  obtain ⟨sign, hs, hcancel⟩ := simple_incidence_signs free active ends hain distinct endsActive
+    htwo (fun U _ => evenClosed U)
+  exact signed_incidence_direction free active ends hcard sign hs hcancel
 
 end OMA.AlonTarsi
