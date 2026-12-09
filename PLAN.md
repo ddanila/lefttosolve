@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, analyze dense connectors that meet two heavy opposite-secant classes. A dense subfamily with three light points per line already gives the stronger determinant count, using light points as remote witnesses for both light and heavy targets. The other case requires quadratically many pairs of disjoint heavy classes to meet.
+- Offline action: For Erdős 101, analyze geometric connectors that meet two heavy opposite-secant classes. Abstract four-matchings on the paired-core indices give clean, pair-disjoint connectors of positive density with the cubic moment intact after richness pruning, so a bound needs a planar collinearity constraint.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

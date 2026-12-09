@@ -1845,3 +1845,34 @@ $O(b^2)$ connectors, since one outside point in each
 class fixes the line. The dense heavy case therefore requires
 $\Omega(b^2)$ distinct pairs of heavy classes to meet on
 connectors. Their core labels are disjoint by cleanliness.
+
+### Abstract clean connector counts allow cubic heavy overlap
+
+Keep one outside label for each edge of the complete graph
+on the $m$ paired-core indices. For edge ${i,j}$ use the
+support ${a_i,b_i,a_j,b_j}$ and the witness secants $a_ia_j$
+and $b_ib_j$. These secants are distinct across the outside
+labels. The pair ${a_i,b_i}$ has opposite-secant multiplicity
+$m-1$, so $Q\ge m(m-1)^2=\Omega(b^3)$ for $b=2m$.
+
+Declare an abstract connector to consist of four outside
+labels whose edges form a matching. Its witnesses use sixteen
+distinct core labels. There are $105\binom{m}{8}$ such
+matchings. Greedily select them so that no two selected
+connectors share two outside labels. A selection excludes at
+most $6\binom{t-2}{2}$ further choices, since one of its six
+pairs of outside labels must occur in every excluded choice.
+This gives $\Omega(m^4)=\Omega(t^2)$ selected connectors with
+the same disjoint-support and pair-capacity conditions as
+the geometric problem.
+
+Deleting outside labels of small positive connector degree
+preserves a dense subfamily by the usual pruning count.
+In the resulting system the retained $t'=\Omega(m^2)$ labels
+still contribute two paired-core multiplicities each. The
+sum of squares over the $m$ paired-core pairs is at least
+$(2t')^2/m=\Omega(b^3)$. Thus abstract connector counts and
+the usual richness pruning allow the heavy case. These
+abstract connectors impose no collinearity in the planar
+paired-core construction. A further argument must use the
+geometry of the connector lines.
