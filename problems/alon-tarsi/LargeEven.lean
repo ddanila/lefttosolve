@@ -566,24 +566,21 @@ theorem split_feasible_point {K E : Type*} [Fintype E] (rows : Finset K)
       dsimp [slack, slope] at up
       linarith
 
-/-- If there are more free variables than active rows, there is a nonzero
-rational direction supported on the free variables and vanishing on those rows. -/
-theorem supported_direction_of_card_lt {E K : Type*} [Fintype E] [DecidableEq E]
-    (free : Finset E) (active : Finset K) (coeff : K → E → ℚ)
-    (hlt : active.card < free.card) :
+private noncomputable def activeLinearMap {E K : Type*}
+    (free : Finset E) (active : Finset K) (coeff : K → E → ℚ) :
+    (free → ℚ) →ₗ[ℚ] (active → ℚ) :=
+  LinearMap.pi fun k => ∑ e : free, coeff k.val e.val • LinearMap.proj e
+
+private theorem supported_direction_of_not_injective {E K : Type*} [Fintype E]
+    [DecidableEq E] (free : Finset E) (active : Finset K) (coeff : K → E → ℚ)
+    (hn : ¬ Function.Injective (activeLinearMap free active coeff)) :
     ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
       ∀ k ∈ active, ∑ e, coeff k e * d e = 0 := by
   classical
-  let L : (free → ℚ) →ₗ[ℚ] (active → ℚ) :=
-    LinearMap.pi fun k => ∑ e : free, coeff k.val e.val • LinearMap.proj e
-  have hn : ¬ Function.Injective L := by
-    intro hi
-    have hc := LinearMap.finrank_le_finrank_of_injective hi
-    simpa [Module.finrank_pi, Fintype.card_coe] using (not_le_of_gt hlt) (by
-      simpa [Module.finrank_pi] using hc)
+  let L := activeLinearMap free active coeff
   obtain ⟨x, y, heq, hne⟩ := Function.not_injective_iff.mp hn
   let v : free → ℚ := x - y
-  have hv : L v = 0 := by simp [v, heq]
+  have hv : L v = 0 := by simp [v, L, heq]
   let d (e : E) : ℚ := if he : e ∈ free then v ⟨e, he⟩ else 0
   refine ⟨d, ?_, fun e he => by simp [d, he], ?_⟩
   · intro hd
@@ -594,7 +591,7 @@ theorem supported_direction_of_card_lt {E K : Type*} [Fintype E] [DecidableEq E]
   · intro k hk
     have hh := congrFun hv (⟨k, hk⟩ : active)
     have hh' : (∑ e : free, coeff k e.val * v e) = 0 := by
-      simpa [L] using hh
+      simpa [L, activeLinearMap] using hh
     calc
       _ = ∑ e ∈ free, coeff k e * d e := by
         symm
@@ -605,6 +602,49 @@ theorem supported_direction_of_card_lt {E K : Type*} [Fintype E] [DecidableEq E]
         intro e _
         simp [d, e.property]
       _ = 0 := hh'
+
+/-- More free variables than active rows force a nonzero supported direction. -/
+theorem supported_direction_of_card_lt {E K : Type*} [Fintype E] [DecidableEq E]
+    (free : Finset E) (active : Finset K) (coeff : K → E → ℚ)
+    (hlt : active.card < free.card) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ k ∈ active, ∑ e, coeff k e * d e = 0 := by
+  apply supported_direction_of_not_injective free active coeff
+  intro hi
+  have hc := LinearMap.finrank_le_finrank_of_injective hi
+  exact (not_le_of_gt hlt) (by simpa [Module.finrank_pi] using hc)
+
+/-- In equal dimensions, a nonzero relation among the active rows also
+forces a nonzero supported direction. -/
+theorem supported_direction_of_row_relation {E K : Type*} [Fintype E] [DecidableEq E]
+    (free : Finset E) (active : Finset K) (coeff : K → E → ℚ)
+    (hcard : active.card = free.card) (relation : active → ℚ) (hr : relation ≠ 0)
+    (annihilates : ∀ e : free, ∑ k : active, relation k * coeff k.val e.val = 0) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ k ∈ active, ∑ e, coeff k e * d e = 0 := by
+  classical
+  apply supported_direction_of_not_injective free active coeff
+  let L := activeLinearMap free active coeff
+  intro hi
+  have dim : Module.finrank ℚ (free → ℚ) = Module.finrank ℚ (active → ℚ) := by
+    simpa [Module.finrank_pi] using hcard.symm
+  have surj : Function.Surjective L :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank dim).mp hi
+  obtain ⟨k, hk⟩ : ∃ k, relation k ≠ 0 := by
+    by_contra! h
+    exact hr (funext h)
+  obtain ⟨v, hv⟩ := surj (Pi.single k 1)
+  have hz : (∑ j : active, relation j * L v j) = 0 := by
+    simp only [L, activeLinearMap, LinearMap.pi_apply, LinearMap.sum_apply,
+      LinearMap.smul_apply, LinearMap.proj_apply, smul_eq_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_eq_zero
+    intro e _
+    simp_rw [← mul_assoc, ← Finset.sum_mul, annihilates e, zero_mul]
+  rw [hv] at hz
+  have hsum : (∑ j : active, relation j * (Pi.single k (1 : ℚ) : active → ℚ) j) = relation k := by
+    simp [Pi.single_apply, mul_ite, Finset.sum_ite_eq']
+  exact hk (hsum.symm.trans hz)
 
 /-- If active vertices each touch at least two free edges, and each free edge
 touches at most two active vertices, either there are more free edges than
@@ -865,5 +905,31 @@ theorem even_closed_fractional_component {V : Type} {E : Type*} [DecidableEq V]
   have hz : (∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) = 0 :=
     Finset.sum_eq_zero zero
   linarith
+
+/-- A nonzero vertex sign assignment that cancels at each free edge gives
+a perturbation in the equal-cardinality case. Signs may vanish outside a
+single bipartite component. -/
+theorem signed_incidence_direction {V E : Type*} [Fintype E] [DecidableEq E] [DecidableEq V]
+    (free : Finset E) (active : Finset V) (ends : E → Sym2 V)
+    (hcard : active.card = free.card) (sign : active → ℚ) (hne : sign ≠ 0)
+    (endpointSign : ∀ e ∈ free, ∃ a b : active, a ≠ b ∧ ends e = s(a.val, b.val) ∧
+      sign a + sign b = 0) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ v ∈ active, ∑ e, (if v ∈ ends e then 1 else 0 : ℚ) * d e = 0 := by
+  classical
+  apply supported_direction_of_row_relation free active
+    (fun v e => if v ∈ ends e then 1 else 0) hcard sign hne
+  intro e
+  obtain ⟨a, b, hab, hend, hsign⟩ := endpointSign e.val e.property
+  have split (v : active) :
+      sign v * (if v.val ∈ ends e.val then 1 else 0 : ℚ) =
+        (if v = a then sign v else 0) + (if v = b then sign v else 0) := by
+    have ha : v.val = a.val ↔ v = a := Subtype.ext_iff.symm
+    have hb : v.val = b.val ↔ v = b := Subtype.ext_iff.symm
+    by_cases h : v = a
+    · simp [hend, Sym2.mem_iff, h, hab]
+    · by_cases h' : v = b <;> simp [hend, Sym2.mem_iff, ha, hb, h, h', Ne.symm hab]
+  simp_rw [split, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  exact hsign
 
 end OMA.AlonTarsi
