@@ -19452,3 +19452,10 @@ For a missing value `m`, the Lean audit now also bounds any collection of cells 
 ### MO 347464 reciprocal-sum collision search
 
 Open [PR #240772](https://github.com/lefttosolve2/open-math-agents/pull/240772/files) contains the exact H1 proof path, blob `14b0848c38`. For H2, sort within and between the pairs so that `a≤b`, `c≤d` and `a≤c`. If `a=c`, cancellation gives `b=d`. Otherwise write `A=a²−1`, `B=b²−1`, `C=c²−1`, `D=d²−1`, `K=AC` and `δ=C−A`. The reciprocal-sum equality gives `B=KD/(K−δD)`, requiring `D<K/δ`. Since `D≥C`, this also gives `C<2A`. Thus for each fixed minimum there are only finitely many `c,d` to check and no need to bound or enumerate `b` separately. An exact integer-division and square-root search checked 18,668,472 pairs for even minima from 2 through 1000 and found no collision. The factorization `(δB+K)(K−δD)=K²` gives an equivalent divisor search. H2 still needs an argument for larger minima. [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/c2e1508aa7/reductions/mo-347464.R1.lean)
+
+The [standalone C++ checker](problems/mo-347464/check_collisions.cpp) reproduced the Python count and extended the search to all even minima through 10,000. It examined 20,118,036,418 pairs with no collision. The 128-bit numerator and corrected integer square root keep each acceptance test exact.
+
+```sh
+c++ -std=c++20 -O3 -Wall -Wextra -Werror problems/mo-347464/check_collisions.cpp -o .oma/mo-347464-check
+scripts/capped.sh .oma/mo-347464-check 10000
+```
