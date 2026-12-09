@@ -970,4 +970,100 @@ theorem even_cycle_sign {n : ℕ} (even : Even n) (a b : Fin n)
   simp only [Nat.even_iff]
   split <;> split <;> norm_num at * <;> omega
 
+/-- A cycle embedded in a graph of degree at most two uses all neighbors of
+every vertex in its image. -/
+theorem cycle_embedding_neighbor_lift {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {n : ℕ} (f : (SimpleGraph.cycleGraph (n + 3)) →g G)
+    (inj : Function.Injective f)
+    (degree : ∀ i, G.degree (f i) ≤ 2) {i : Fin (n + 3)} {v : V}
+    (adj : G.Adj (f i) v) :
+    ∃ j, (SimpleGraph.cycleGraph (n + 3)).Adj i j ∧ f j = v := by
+  classical
+  let C := SimpleGraph.cycleGraph (n + 3)
+  let emb : Fin (n + 3) ↪ V := ⟨f, inj⟩
+  have sub : (C.neighborFinset i).map emb ⊆ G.neighborFinset (f i) := by
+    intro w hw
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hw
+    change f j ∈ G.neighborFinset (f i)
+    simpa only [SimpleGraph.mem_neighborFinset] using f.map_adj
+      (show C.Adj i j by simpa only [SimpleGraph.mem_neighborFinset] using hj)
+  have eq : (C.neighborFinset i).map emb = G.neighborFinset (f i) := by
+    apply Finset.eq_of_subset_of_card_le sub
+    rw [Finset.card_map, ← SimpleGraph.degree, ← SimpleGraph.degree]
+    rw [SimpleGraph.cycleGraph_degree_three_le]
+    exact degree i
+  have hw : v ∈ (C.neighborFinset i).map emb := by
+    rw [eq]
+    simpa only [SimpleGraph.mem_neighborFinset] using adj
+  obtain ⟨j, hj, he⟩ := Finset.mem_map.mp hw
+  exact ⟨j, by simpa only [SimpleGraph.mem_neighborFinset] using hj, he⟩
+
+/-- Extend alternating signs around an embedded even cycle by zero off its
+image. At degree at most two, every graph edge has opposite endpoint signs. -/
+theorem signs_of_even_cycle_embedding {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {n : ℕ} (f : (SimpleGraph.cycleGraph (n + 3)) →g G)
+    (inj : Function.Injective f)
+    (even : Even (n + 3)) (degree : ∀ i, G.degree (f i) ≤ 2) :
+    ∃ sign : V → ℚ, sign ≠ 0 ∧ ∀ u v, G.Adj u v → sign u + sign v = 0 := by
+  classical
+  let sign (v : V) : ℚ := if h : ∃ i, f i = v then
+    (if Even (Classical.choose h).val then 1 else -1) else 0
+  have at_image (i : Fin (n + 3)) :
+      sign (f i) = if Even i.val then 1 else -1 := by
+    let h : ∃ j, f j = f i := ⟨i, rfl⟩
+    dsimp only [sign]
+    rw [dif_pos h, inj (Classical.choose_spec h)]
+  refine ⟨sign, ?_, ?_⟩
+  · intro h
+    have hz := congrFun h (f 0)
+    rw [at_image] at hz
+    norm_num at hz
+  · intro u v huv
+    by_cases hu : ∃ i, f i = u
+    · obtain ⟨i, rfl⟩ := hu
+      obtain ⟨j, hj, rfl⟩ := cycle_embedding_neighbor_lift f inj degree huv
+      simpa only [at_image] using even_cycle_sign even i j hj
+    · have hv : ¬∃ j, f j = v := by
+        rintro ⟨j, rfl⟩
+        obtain ⟨i, _, he⟩ := cycle_embedding_neighbor_lift f inj degree huv.symm
+        exact hu ⟨i, he⟩
+      simp [sign, hu, hv]
+
+/-- A nonempty two-regular simple graph whose closed vertex sets are even
+admits a nonzero sign assignment cancelling on all edges. -/
+theorem degree_two_signs {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (degree : ∀ v, G.degree v = 2)
+    (evenClosed : ∀ U : Finset V, U.Nonempty →
+      (∀ u ∈ U, ∀ v, G.Adj u v → v ∈ U) → Even U.card) :
+    ∃ sign : V → ℚ, sign ≠ 0 ∧ ∀ u v, G.Adj u v → sign u + sign v = 0 := by
+  classical
+  have cycles : G.IsCycles := by
+    intro v _
+    simpa [← SimpleGraph.coe_neighborFinset] using degree v
+  let v : V := Classical.choice inferInstance
+  have neigh : (G.neighborSet v).Nonempty := by
+    apply Set.nonempty_of_ncard_ne_zero
+    rw [← SimpleGraph.coe_neighborFinset, Set.ncard_coe_finset, ← SimpleGraph.degree, degree]
+    decide
+  obtain ⟨p, hp, _⟩ := cycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
+    (c := G.connectedComponentMk v) (v := v) (by simp) neigh
+  let n := p.length - 3
+  have length_eq : p.length = n + 3 := by
+    have := hp.three_le_length
+    dsimp [n]
+    omega
+  obtain ⟨f⟩ := (SimpleGraph.cycleGraph_isContained_iff (G := G)
+    (n := n + 3) (by omega)).mpr ⟨v, p, hp, length_eq⟩
+  let U := Finset.univ.image f
+  have hU : U.Nonempty := ⟨f 0, Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩⟩
+  have hd : ∀ i, G.degree (f i) ≤ 2 := fun i => (degree _).le
+  have closed (u) (hu : u ∈ U) (w) (huw : G.Adj u w) : w ∈ U := by
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨j, _, hj⟩ := cycle_embedding_neighbor_lift f.toHom f.injective hd huw
+    exact Finset.mem_image.mpr ⟨j, Finset.mem_univ _, hj⟩
+  have he := evenClosed U hU closed
+  have hcard : U.card = n + 3 := by
+    exact (Finset.card_image_of_injective Finset.univ f.injective).trans (by simp)
+  exact signs_of_even_cycle_embedding f.toHom f.injective (hcard ▸ he) hd
+
 end OMA.AlonTarsi
