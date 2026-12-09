@@ -932,4 +932,42 @@ theorem signed_incidence_direction {V E : Type*} [Fintype E] [DecidableEq E] [De
   simp_rw [split, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
   exact hsign
 
+/-- Parallel fractional edges already give a direction, independently of
+the other incidences of their endpoints. -/
+theorem parallel_incidence_direction {V E : Type*}
+    [Fintype E] [DecidableEq E] [DecidableEq V]
+    (free : Finset E) (ends : E → Sym2 V) {a b : E} (ha : a ∈ free) (hb : b ∈ free)
+    (hne : a ≠ b) (same : ends a = ends b) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ v, ∑ e, (if v ∈ ends e then 1 else 0 : ℚ) * d e = 0 := by
+  let d (e : E) : ℚ := (if e = a then 1 else 0) - (if e = b then 1 else 0)
+  refine ⟨d, ?_, ?_, ?_⟩
+  · intro h
+    have hh := congrFun h a
+    norm_num [d, hne] at hh
+  · intro e he
+    have nea : e ≠ a := fun h => he (h.symm ▸ ha)
+    have neb : e ≠ b := fun h => he (h.symm ▸ hb)
+    simp [d, nea, neb]
+  · intro v
+    simp only [d, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, if_true, same, sub_self]
+
+/-- On an even cyclic index set, neighboring indices have opposite signs. -/
+theorem even_cycle_sign {n : ℕ} (even : Even n) (a b : Fin n)
+    (adj : (SimpleGraph.cycleGraph n).Adj a b) :
+    (if Even a.val then (1 : ℚ) else -1) + (if Even b.val then (1 : ℚ) else -1) = 0 := by
+  rw [SimpleGraph.cycleGraph_adj'] at adj
+  have parity (u v : Fin n) (h : (u - v).val = 1) : u.val % 2 ≠ v.val % 2 := by
+    rw [Fin.val_sub] at h
+    have hh := congrArg (fun k : ℕ => k % 2) h
+    change ((n - v.val + u.val) % n) % 2 = 1 % 2 at hh
+    rw [Nat.mod_mod_of_dvd _ (even_iff_two_dvd.mp even)] at hh
+    have hn := Nat.even_iff.mp even
+    have hv := v.isLt
+    omega
+  have hp : a.val % 2 ≠ b.val % 2 := adj.elim (parity a b) fun h => (parity b a h).symm
+  simp only [Nat.even_iff]
+  split <;> split <;> norm_num at * <;> omega
+
 end OMA.AlonTarsi
