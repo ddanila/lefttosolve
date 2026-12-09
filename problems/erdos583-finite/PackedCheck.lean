@@ -1,4 +1,3 @@
-import Mathlib.Data.List.Sort
 import Mathlib.Tactic
 
 namespace Erdos583Finite
@@ -47,10 +46,10 @@ def checkRow (n mask : Nat) (row : List Char) : Bool :=
   let paths := decodePaths row
   if paths.isEmpty then !connectedMask n edges
   else
+    let used := paths.flatMap vertexListEdges
     paths.length ≤ n / 2 &&
     paths.all (fun path => 2 ≤ path.length && path.all (· < n) && decide path.Nodup) &&
-    (paths.flatMap vertexListEdges).mergeSort
-      (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 ≤ b.2)) == edges
+    used.length == edges.length && edges.all used.contains
 
 def checkBlock (n offset : Nat) (data : String) : Bool :=
   let chars := data.toList
