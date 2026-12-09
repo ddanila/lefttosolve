@@ -1317,4 +1317,32 @@ theorem intersection_rank_steps {E : Type*} (M : Matroid E) [M.RankFinite]
   exact ⟨by simpa using h,
     congrArg ENat.toNat (delete_rank_eq_of_notMem M hY)⟩
 
+private theorem nat_le_of_rank_sums {a b c d : ℕ∞}
+    (ha : a ≠ ⊤) (hb : b ≠ ⊤) (hc : c ≠ ⊤) (hd : d ≠ ⊤)
+    (h : a + b ≤ c + d) : a.toNat + b.toNat ≤ c.toNat + d.toNat := by
+  have hn := ENat.toNat_le_toNat h (by simp [hc, hd])
+  simpa only [ENat.toNat_add ha hb, ENat.toNat_add hc hd] using hn
+
+theorem intersection_rank_submod {E : Type*} (M : Matroid E) [M.RankFinite]
+    (X Y : Set E) :
+    (M.eRk (X ∩ Y)).toNat + (M.eRk (X ∪ Y)).toNat ≤
+      (M.eRk X).toNat + (M.eRk Y).toNat := by
+  have finiteRank (S : Set E) : M.eRk S ≠ ⊤ :=
+    Matroid.eRk_ne_top_iff.mpr (M.isRkFinite_set S)
+  exact nat_le_of_rank_sums (finiteRank _) (finiteRank _) (finiteRank _) (finiteRank _)
+    (M.eRk_submod X Y)
+
+theorem common_indep_rank_bound {E : Type*} {M N : Matroid E}
+    {I : Set E} (hM : M.Indep I) (hN : N.Indep I) (X : Set E) :
+    I.encard ≤ M.eRk X + N.eRk (N.E \ X) := by
+  calc
+    I.encard = ((I ∩ X) ∪ (I \ X)).encard := by rw [inter_union_sdiff]
+    _ ≤ (I ∩ X).encard + (I \ X).encard := Set.encard_union_le _ _
+    _ ≤ M.eRk X + N.eRk (N.E \ X) := by
+      have hleft := hM.subset (show I ∩ X ⊆ I from inter_subset_left)
+      have hright := hN.subset (show I \ X ⊆ I from sdiff_subset)
+      rw [← hleft.eRk_eq_encard, ← hright.eRk_eq_encard]
+      exact add_le_add (M.eRk_mono inter_subset_right)
+        (N.eRk_mono fun x hx => ⟨hN.subset_ground hx.1, hx.2⟩)
+
 end OMA.AlonTarsi
