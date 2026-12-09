@@ -1,3 +1,4 @@
+import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Tactic
 
 namespace Erdos583Finite
@@ -56,5 +57,32 @@ def checkBlock (n offset : Nat) (data : String) : Bool :=
   chars.length % 10 == 0 &&
     (List.range (chars.length / 10)).all fun i =>
       checkRow n (offset + i) ((chars.drop (10 * i)).take 10)
+
+/-- A positive row with a nonempty witness lists every graph edge exactly once. -/
+theorem checkRow_edges {n mask : Nat} {row : List Char}
+    (checked : checkRow n mask row = true)
+    (nonempty : (decodePaths row).isEmpty = false)
+    (unique : (graphEdges n mask).Nodup) :
+    (decodePaths row).length ≤ n / 2 ∧
+    (∀ path ∈ decodePaths row, 2 ≤ path.length ∧ (∀ v ∈ path, v < n) ∧ path.Nodup) ∧
+    ((decodePaths row).flatMap vertexListEdges).Perm (graphEdges n mask) := by
+  simp only [checkRow, nonempty, Bool.false_eq_true, if_false, Bool.and_eq_true,
+    decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.contains_iff_mem] at checked
+  obtain ⟨⟨⟨count, valid⟩, length⟩, cover⟩ := checked
+  refine ⟨count, ?_, ?_⟩
+  · intro path hp
+    obtain ⟨⟨size, bounds⟩, distinct⟩ := valid path hp
+    exact ⟨size, bounds, distinct⟩
+  · obtain ⟨l, perm, sublist⟩ := List.subperm_iff.mp (unique.subperm cover)
+    have equal : (graphEdges n mask).length = l.length := length.symm.trans perm.length_eq.symm
+    rw [sublist.eq_of_length equal]
+    exact perm.symm
+
+/-- An accepted block verifies each of its fixed-width rows. -/
+theorem checkBlock_row {n offset i : Nat} {data : String}
+    (checked : checkBlock n offset data = true) (index : i < data.toList.length / 10) :
+    checkRow n (offset + i) ((data.toList.drop (10 * i)).take 10) = true := by
+  simp only [checkBlock, Bool.and_eq_true, List.all_eq_true] at checked
+  exact checked.2 _ (List.mem_range.mpr index)
 
 end Erdos583Finite
