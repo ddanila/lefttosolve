@@ -66,3 +66,15 @@ that loop plus the composite residue mask modulo 10403, and 94.0
 with the revised loop and direct square roots. Lean verified the
 revised loop equals the original. The composite mask's validity
 proof is separate from the benchmark.
+
+Lean verified all eleven small or primorial cases together and
+checked the composite quadratic-residue mask in eleven independent
+intervals. A header-only run of the benchmark took 15.0 seconds.
+Subtracting this setup from the composite-mask benchmark gives
+about 11.3 seconds of work for its three chunks. The whole-search
+runtime still needs a full replay, since chunk shapes vary.
+
+The next assembly supplies prime-list coverage for the four larger
+levels in 128-value intervals. It takes the four expensive search
+results as hypotheses so the assembly can be checked independently
+of the full arithmetic replay.
