@@ -25,6 +25,30 @@ theorem align_labels (a b : Label) (ha : a ≠ 0) (hb : b ≠ 0) :
 private theorem eq_of_sum_zero (a b : Label) (h : a + b = 0) : a = b :=
   (by decide +kernel : ∀ a b : Label, a + b = 0 → a = b) a b h
 
+private theorem glue_aligned {E V : Type*} [DecidableEq E]
+    (left right : Finset E) (incidence : V → Finset E) (hl hr : E → Label)
+    (hl_ne : ∀ i ∈ left, hl i ≠ 0) (hr_ne : ∀ i ∈ right, hr i ≠ 0)
+    (agree : ∀ i ∈ left ∩ right, hl i = hr i)
+    (localParity : ∀ v, (incidence v ⊆ left ∧ ∑ i ∈ incidence v, hl i = 0) ∨
+      (incidence v ⊆ right ∧ ∑ i ∈ incidence v, hr i = 0)) :
+    ∃ h : E → Label, (∀ i ∈ left ∪ right, h i ≠ 0) ∧
+      ∀ v, ∑ i ∈ incidence v, h i = 0 := by
+  let h : E → Label := fun i => if i ∈ left then hl i else hr i
+  have onLeft (i : E) (hi : i ∈ left) : h i = hl i := by simp [h, hi]
+  have onRight (i : E) (hi : i ∈ right) : h i = hr i := by
+    by_cases hli : i ∈ left
+    · exact (onLeft i hli).trans (agree i (Finset.mem_inter.mpr ⟨hli, hi⟩))
+    · simp [h, hli]
+  refine ⟨h, ?_, ?_⟩
+  · intro i hi
+    rcases Finset.mem_union.mp hi with hi | hi
+    · exact onLeft i hi ▸ hl_ne i hi
+    · exact onRight i hi ▸ hr_ne i hi
+  · intro v
+    rcases localParity v with ⟨hs, hz⟩ | ⟨hs, hz⟩
+    · exact (Finset.sum_congr rfl fun i hi => onLeft i (hs hi)).trans hz
+    · exact (Finset.sum_congr rfl fun i hi => onRight i (hs hi)).trans hz
+
 /-- A two-edge separator can be glued when each original incidence set is retained
 on one side and the two local labelings are even on that incidence set. -/
 theorem glue_two_edges {E V : Type*} [DecidableEq E]
@@ -47,25 +71,12 @@ theorem glue_two_edges {E V : Type*} [DecidableEq E]
     · obtain rfl := Finset.mem_singleton.mp hi
       rw [← eq_of_sum_zero _ _ hl_cut, ← eq_of_sum_zero _ _ hr_cut]
       exact hT.symm
-  let h : E → Label := fun i => if i ∈ left then hl i else T (hr i)
-  have onLeft (i : E) (hi : i ∈ left) : h i = hl i := by simp [h, hi]
-  have onRight (i : E) (hi : i ∈ right) : h i = T (hr i) := by
-    by_cases hli : i ∈ left
-    · rw [onLeft i hli, agree i (Finset.mem_inter.mpr ⟨hli, hi⟩)]
-    · simp [h, hli]
-  refine ⟨h, ?_, ?_⟩
-  · intro i hi
-    rcases Finset.mem_union.mp hi with hi | hi
-    · exact onLeft i hi ▸ hl_ne i hi
-    · rw [onRight i hi]
-      exact hT_ne _ (hr_ne i hi)
-  · intro v
-    rcases localParity v with ⟨hs, hz⟩ | ⟨hs, hz⟩
-    · exact (Finset.sum_congr rfl fun i hi => onLeft i (hs hi)).trans hz
-    · calc
-        ∑ i ∈ incidence v, h i = ∑ i ∈ incidence v, T (hr i) :=
-          Finset.sum_congr rfl fun i hi => onRight i (hs hi)
-        _ = 0 := by rw [← map_sum, hz, map_zero]
+  apply glue_aligned left right incidence hl (T ∘ hr) hl_ne
+    (fun i hi => hT_ne _ (hr_ne i hi)) agree
+  intro v
+  rcases localParity v with ⟨hs, hz⟩ | ⟨hs, hz⟩
+  · exact Or.inl ⟨hs, hz⟩
+  · exact Or.inr ⟨hs, by simp only [Function.comp_apply, ← map_sum, hz, map_zero]⟩
 
 private theorem support_parity {E : Type*} (s : Finset E) (f : E → ZMod 2) :
     (∑ e ∈ s, f e) = 0 ↔ Even (s.filter fun e => f e ≠ 0).card := by
@@ -539,7 +550,7 @@ private theorem contractedSides_inter {V E : Type*} [Fintype V] [DecidableEq V] 
 theorem glue_contractedSides {V E : Type*} [Fintype V] [DecidableEq V] [DecidableEq E]
     (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
     (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
-    (e f : E) (hef : e ≠ f) (separator : cut ends edges U = {e, f})
+    (separator : cut ends edges U = ∅ ∨ ∃ e f : E, e ≠ f ∧ cut ends edges U = {e, f})
     (hl hr : E → Label)
     (hl_ne : ∀ i ∈ contractedEdges ends edges (contractSide U), hl i ≠ 0)
     (hr_ne : ∀ i ∈ contractedEdges ends edges (contractSide Uᶜ), hr i ≠ 0)
@@ -553,25 +564,39 @@ theorem glue_contractedSides {V E : Type*} [Fintype V] [DecidableEq V] [Decidabl
   have symmetry : cut ends edges Uᶜ = cut ends edges U := by
     rw [← contractedSides_inter ends edges Uᶜ loopless,
       ← contractedSides_inter ends edges U loopless, compl_compl, Finset.inter_comm]
-  have hl_cut := hl_parity none
-  rw [boundary_after_contractSide ends edges U loopless, symmetry, separator,
-    Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hl_cut
-  have hr_cut := hr_parity none
-  rw [boundary_after_contractSide ends edges Uᶜ loopless, compl_compl, separator,
-    Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hr_cut
-  obtain ⟨h, hn, hp⟩ := glue_two_edges _ _ e f (fun v => edges.filter (fun i => v ∈ ends i))
-    ((contractedSides_inter ends edges U loopless).trans separator)
-    hl hr hl_ne hr_ne hl_cut hr_cut (fun v => by
-      by_cases hv : v ∈ U
-      · have hv' := hl_parity (some ⟨v, hv⟩)
-        rw [incident_after_contractSide ends edges U ⟨v, hv⟩ loopless] at hv'
-        exact Or.inl ⟨fun i hi => (mem_contractedSide ends edges U loopless i).mpr
-          ⟨(Finset.mem_filter.mp hi).1, v, hv, (Finset.mem_filter.mp hi).2⟩, hv'⟩
-      · have hvc : v ∈ Uᶜ := Finset.mem_compl.mpr hv
-        have hv' := hr_parity (some ⟨v, hvc⟩)
-        rw [incident_after_contractSide ends edges Uᶜ ⟨v, hvc⟩ loopless] at hv'
-        exact Or.inr ⟨fun i hi => (mem_contractedSide ends edges Uᶜ loopless i).mpr
-          ⟨(Finset.mem_filter.mp hi).1, v, hvc, (Finset.mem_filter.mp hi).2⟩, hv'⟩)
+  let L := contractedEdges ends edges (contractSide U)
+  let R := contractedEdges ends edges (contractSide Uᶜ)
+  let incident := fun v : V => edges.filter (fun i => v ∈ ends i)
+  have overlap : L ∩ R = cut ends edges U := contractedSides_inter ends edges U loopless
+  have localParity (v : V) :
+      (incident v ⊆ L ∧ ∑ i ∈ incident v, hl i = 0) ∨
+      (incident v ⊆ R ∧ ∑ i ∈ incident v, hr i = 0) := by
+    by_cases hv : v ∈ U
+    · have hv' := hl_parity (some ⟨v, hv⟩)
+      rw [incident_after_contractSide ends edges U ⟨v, hv⟩ loopless] at hv'
+      exact Or.inl ⟨fun i hi => (mem_contractedSide ends edges U loopless i).mpr
+        ⟨(Finset.mem_filter.mp hi).1, v, hv, (Finset.mem_filter.mp hi).2⟩, hv'⟩
+    · have hvc : v ∈ Uᶜ := Finset.mem_compl.mpr hv
+      have hv' := hr_parity (some ⟨v, hvc⟩)
+      rw [incident_after_contractSide ends edges Uᶜ ⟨v, hvc⟩ loopless] at hv'
+      exact Or.inr ⟨fun i hi => (mem_contractedSide ends edges Uᶜ loopless i).mpr
+        ⟨(Finset.mem_filter.mp hi).1, v, hvc, (Finset.mem_filter.mp hi).2⟩, hv'⟩
+  have merged : ∃ h : E → Label, (∀ i ∈ L ∪ R, h i ≠ 0) ∧
+      ∀ v, ∑ i ∈ incident v, h i = 0 := by
+    rcases separator with hempty | ⟨e, f, hef, hpair⟩
+    · apply glue_aligned L R incident hl hr hl_ne hr_ne _ localParity
+      intro i hi
+      rw [overlap, hempty] at hi
+      exact (Finset.notMem_empty i hi).elim
+    · have hl_cut := hl_parity none
+      rw [boundary_after_contractSide ends edges U loopless, symmetry, hpair,
+        Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hl_cut
+      have hr_cut := hr_parity none
+      rw [boundary_after_contractSide ends edges Uᶜ loopless, compl_compl, hpair,
+        Finset.sum_insert (by simpa using hef), Finset.sum_singleton] at hr_cut
+      exact glue_two_edges L R e f incident (overlap.trans hpair)
+        hl hr hl_ne hr_ne hl_cut hr_cut localParity
+  obtain ⟨h, hn, hp⟩ := merged
   refine ⟨h, ?_, hp⟩
   intro i hi
   apply hn
