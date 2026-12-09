@@ -16,9 +16,12 @@ class Sieve:
             sum(1 << t for t in self.times if not self.good(speed, t))
             for speed in range(self.modulus)
         ]
-        self.order = sorted(
-            self.times, key=lambda t: sum(self.bad[speed] >> t & 1 for speed in self.choices)
-        )
+        # Bit s in a time's mask marks a speed that excludes that time.
+        self.by_time = [
+            sum(1 << speed for speed in self.choices if self.bad[speed] >> t & 1)
+            for t in self.times
+        ]
+        self.order = sorted(self.times, key=lambda t: self.by_time[t].bit_count())
 
     def good(self, speed, time):
         residue = speed * time % self.modulus
@@ -55,9 +58,10 @@ class Sieve:
             if (cost := int(s % 2 == 0)) <= budget
             and gains[s] + (paid if cost else free)[2] >= outstanding
         ]
+        candidate_mask = sum(1 << speed for speed in candidates)
         pivot = min(
             (t for t in self.order if left >> t & 1),
-            key=lambda t: sum(self.bad[s] >> t & 1 for s in candidates),
+            key=lambda t: (self.by_time[t] & candidate_mask).bit_count(),
         )
         return pivot, free[:2], paid[:2], [s for s in candidates if self.bad[s] >> pivot & 1]
 
