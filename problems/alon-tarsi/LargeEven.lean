@@ -566,4 +566,78 @@ theorem split_feasible_point {K E : Type*} [Fintype E] (rows : Finset K)
       dsimp [slack, slope] at up
       linarith
 
+/-- If there are more free variables than active rows, there is a nonzero
+rational direction supported on the free variables and vanishing on those rows. -/
+theorem supported_direction_of_card_lt {E K : Type*} [Fintype E] [DecidableEq E]
+    (free : Finset E) (active : Finset K) (coeff : K → E → ℚ)
+    (hlt : active.card < free.card) :
+    ∃ d : E → ℚ, d ≠ 0 ∧ (∀ e ∉ free, d e = 0) ∧
+      ∀ k ∈ active, ∑ e, coeff k e * d e = 0 := by
+  classical
+  let L : (free → ℚ) →ₗ[ℚ] (active → ℚ) :=
+    LinearMap.pi fun k => ∑ e : free, coeff k.val e.val • LinearMap.proj e
+  have hn : ¬ Function.Injective L := by
+    intro hi
+    have hc := LinearMap.finrank_le_finrank_of_injective hi
+    simpa [Module.finrank_pi, Fintype.card_coe] using (not_le_of_gt hlt) (by
+      simpa [Module.finrank_pi] using hc)
+  obtain ⟨x, y, heq, hne⟩ := Function.not_injective_iff.mp hn
+  let v : free → ℚ := x - y
+  have hv : L v = 0 := by simp [v, heq]
+  let d (e : E) : ℚ := if he : e ∈ free then v ⟨e, he⟩ else 0
+  refine ⟨d, ?_, fun e he => by simp [d, he], ?_⟩
+  · intro hd
+    apply hne
+    funext e
+    have hh := congrFun hd e.val
+    simpa [d, e.property, v, sub_eq_zero] using hh
+  · intro k hk
+    have hh := congrFun hv (⟨k, hk⟩ : active)
+    have hh' : (∑ e : free, coeff k e.val * v e) = 0 := by
+      simpa [L] using hh
+    calc
+      _ = ∑ e ∈ free, coeff k e * d e := by
+        symm
+        exact Finset.sum_subset (Finset.subset_univ _) (fun e _ he => by simp [d, he])
+      _ = ∑ e : free, coeff k e.val * v e := by
+        rw [← Finset.sum_coe_sort free]
+        apply Finset.sum_congr rfl
+        intro e _
+        simp [d, e.property]
+      _ = 0 := hh'
+
+/-- If active vertices each touch at least two free edges, and each free edge
+touches at most two active vertices, either there are more free edges than
+active vertices or all those incidence bounds are equalities. -/
+theorem free_incidence_count {V E : Type*} (active : Finset V) (free : Finset E)
+    (inc : V → E → Prop) [∀ v e, Decidable (inc v e)]
+    (atLeast : ∀ v ∈ active, 2 ≤ (free.filter (inc v)).card)
+    (atMost : ∀ e ∈ free, (active.filter (fun v => inc v e)).card ≤ 2) :
+    active.card < free.card ∨
+      (∀ v ∈ active, (free.filter (inc v)).card = 2) ∧
+      ∀ e ∈ free, (active.filter (fun v => inc v e)).card = 2 := by
+  have counts : ∑ v ∈ active, (free.filter (inc v)).card =
+      ∑ e ∈ free, (active.filter (fun v => inc v e)).card := by
+    calc
+      _ = ∑ v ∈ active, ∑ e ∈ free, (if inc v e then 1 else 0 : ℕ) :=
+        Finset.sum_congr rfl fun v _ => (Finset.sum_boole (R := ℕ) (inc v) free).symm
+      _ = ∑ e ∈ free, ∑ v ∈ active, (if inc v e then 1 else 0 : ℕ) := Finset.sum_comm
+      _ = _ := Finset.sum_congr rfl fun e _ =>
+        Finset.sum_boole (R := ℕ) (fun v => inc v e) active
+  have low : 2 * active.card ≤ ∑ v ∈ active, (free.filter (inc v)).card := by
+    simpa [mul_comm] using Finset.sum_le_sum (s := active) atLeast
+  have high : ∑ e ∈ free, (active.filter (fun v => inc v e)).card ≤ 2 * free.card := by
+    simpa [mul_comm] using Finset.sum_le_sum (s := free) atMost
+  by_cases hlt : active.card < free.card
+  · exact Or.inl hlt
+  right
+  have hleft : ∑ v ∈ active, (free.filter (inc v)).card = ∑ _v ∈ active, 2 := by
+    simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+    omega
+  have hright : ∑ e ∈ free, (active.filter (fun v => inc v e)).card = ∑ _e ∈ free, 2 := by
+    simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+    omega
+  exact ⟨fun v hv => ((Finset.sum_eq_sum_iff_of_le atLeast).mp hleft.symm v hv).symm,
+    (Finset.sum_eq_sum_iff_of_le atMost).mp hright⟩
+
 end OMA.AlonTarsi
