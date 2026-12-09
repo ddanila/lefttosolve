@@ -67,6 +67,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+> **MO 489870 — paper argument for the Dwork identity.** Started: 2026-12-09 23:51 UTC. Box ends: 2026-12-10 02:51 UTC. The [proof outline](problems/mo-489870/README.md) establishes the uniform finite-difference estimate and handles the sign at 2. Next formalization step is the iterated difference product rule and the valuation bound in Lean 4.33.1 against upstream statement blob `3f650a647c` at `f55e307d0b`. Refresh exact competition evidence before filing.
+
 
 - **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Upstream `5f4875fc64` now carries the exact non-residual child proof at `proofs/oeis-a014197.R1.H1.R5.H1.lean`, blob `f2bbe639cb`. The same snapshot has the R2.H1 and R4.H1 proofs at blobs `73b14a20fa` and `487adcc3b8`. The two residual H2s remain separate targets.
 
