@@ -1,5 +1,6 @@
 """Generate path-decomposition witnesses for connected graphs on 2, 4 and 6 vertices."""
 
+from argparse import ArgumentParser
 from functools import cache
 from itertools import combinations, permutations
 import json
@@ -53,7 +54,32 @@ def certificates(order):
         yield graph, witness
 
 
+def representatives(order):
+    edges = list(combinations(range(order), 2))
+    edge_bit = {edge: 1 << i for i, edge in enumerate(edges)}
+    relabelings = [
+        [edge_bit[tuple(sorted((permutation[u], permutation[v])))] for u, v in edges]
+        for permutation in permutations(range(order))
+    ]
+    witnesses = dict(certificates(order))
+    covered = set()
+    for graph, witness in witnesses.items():
+        if graph in covered:
+            continue
+        indices = [i for i in range(len(edges)) if graph & (1 << i)]
+        orbit = {sum(relabeling[i] for i in indices) for relabeling in relabelings}
+        assert orbit <= witnesses.keys()
+        assert orbit.isdisjoint(covered)
+        covered.update(orbit)
+        yield graph, witness
+    assert covered == witnesses.keys()
+
+
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--representatives", action="store_true", help="emit one graph per relabeling class")
+    args = parser.parse_args()
+    generate = representatives if args.representatives else certificates
     for order in (2, 4, 6):
-        for graph, witness in certificates(order):
+        for graph, witness in generate(order):
             print(json.dumps((order, graph, witness), separators=(",", ":")))
