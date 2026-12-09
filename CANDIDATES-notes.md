@@ -19579,3 +19579,14 @@ For the cyclic ordering `σ`, the complement of the length-`k` window at `i` is 
 The [Lean complement proof](problems/walecki/Complement.lean) now checks against statement blob `91a8cb45023fa76d4db5a5af2d9e681397532fa1` under Lean 4.33.1. It proves the exact window identity, preservation of unique cycle membership, and the original statement conditional on the lower uniformities. The last theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. This is a local helper, with no official proof submission. To reuse it for a reduction, connect the singleton and landed graph cases to the conditional theorem and keep the open target `3 ≤ k ≤ n/2` explicit.
 
 The checked bridge now proves the singleton case directly and states the remaining inputs separately: the landed graph case and the range `3 ≤ k ≤ n/2`. The combined theorem was checked against the same pinned definitions and has only the three standard axioms. The open lower range still needs a mathematical proof.
+
+The restriction to `3 ≤ k ≤ n/2` is already stated by [Meszka and Rosa](https://ajc.maths.uq.edu.au/pdf/45/ajc_v45_p291.pdf#page=2). Our contribution here is the Lean verification against the platform definitions. The general existence result cited by [Maheri and Elia, §I-B and Lemma 1](https://arxiv.org/html/2504.18434v1) concerns Berge cycles, whose edges need only contain the two adjoining vertices. The distinction matters for their prime-order construction too. In zero-based labels for `n=7, k=3`, the generator with representative `{0,1,3}` and first gap 1 yields the displayed order `0,1,…,6` and edges given by translates of `{0,1,3}`. The actual first length-three window is `{0,1,2}`, which is outside that translation orbit. Thus their Lemma 1 does not provide the required tight-cycle construction.
+
+An independent exact-cover search using the platform's consecutive-window convention produced these cyclic permutations. Each row is a cycle, and the windows across rows cover every three-set exactly once. These orders are established in the literature; the search is an independent replay with concrete certificates.
+
+```text
+n=7
+0123456 0134625 0235146 0412635 0361524
+n=8
+01234567 01346275 02351674 02541637 01427356 03621745 04371526
+```
