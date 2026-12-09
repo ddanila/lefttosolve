@@ -1,0 +1,15 @@
+# OEIS A059958 finite overshoot check
+
+The exact H2 target is `OMA.R_oeis_a059958_R1_H2_R1.H2`. Its parent reduction has Git blob `b8d508954554bbba9d39d0d481867810149f8d3b`. The finite search visits 2,643,081 nodes and checks 1,310,494 quotients. Twelve verified square-residue tables reduce the number of square-root checks to 349.
+
+## Memory-limited replays
+
+Run from the prepared Lean directory `.oma/a059958-preflight/lean` with that directory and the pinned Mathlib libraries on `LEAN_PATH`. The scope memory cap was 7 GiB in each run.
+
+| Replay | Peak | Outcome |
+| --- | --- | --- |
+| Single `decide +kernel` on the original search under `scripts/capped.sh` | 7 GiB | Killed after about 37 seconds. |
+| `../../../scripts/capped.sh timeout 180 lean Shardsschema.lean` | 7 GiB | The kernel killed the tactic-based assembly at 00:40 UTC. Explicit joins checked the assembly with the chunk results supplied as assumptions. |
+| `../../../scripts/capped.sh timeout 1800 env LEAN_NUM_THREADS=4 lean Joinsproof.lean` | 7 GiB | The kernel killed the replay of the 203 chunk theorems after 4 minutes 5 seconds at 00:45 UTC. Submission blob `b6ad9c6b48e4e9a04acaf50a6b80377e01bc2d70`. |
+
+Lean 4.33.1 elaborates eligible theorem bodies asynchronously. The next variant uses private definitions for the closed chunk proofs so their elaboration runs synchronously. Each chunk has at most 6,000 candidate quotients.
