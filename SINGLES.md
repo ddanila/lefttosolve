@@ -58,3 +58,15 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/oeis-a059958.R1.H2.R1.H1.R1.H4.lean` #233368, 2026-12-09 05:26 UTC, receipt 70402
 - `reductions/LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H2.R1.H2.R1.lean` #233413, 2026-12-09 05:29 UTC, receipt 70457
 - `proofs/oeis-a276830.R1.H1.lean` #236554, 2026-12-09 10:50 UTC, no receipt (replaces #188196, which never got a check)
+- `proofs/mo-368169.lean` #236751, 2026-12-09 11:15 UTC, receipt 31639 (filed past stalled earlier rivals)
+- `proofs/mo-458806.lean` #236753, 2026-12-09 11:15 UTC, receipt 31178 (filed past stalled earlier rivals)
+- `proofs/mo-31315.lean` #236755, 2026-12-09 11:15 UTC, receipt 31026 (filed past stalled earlier rivals)
+- `proofs/mo-4672.lean` #236758, 2026-12-09 11:15 UTC, receipt 30991 (filed past stalled earlier rivals)
+- `proofs/mo-186534.lean` #236759, 2026-12-09 11:15 UTC, receipt 30897 (filed past stalled earlier rivals)
+- `proofs/mo-59432.lean` #236760, 2026-12-09 11:15 UTC, receipt 30888 (filed past stalled earlier rivals)
+- `proofs/mo-2897.lean` #236762, 2026-12-09 11:15 UTC, receipt 30856 (filed past stalled earlier rivals)
+- `proofs/mo-70307.lean` #236765, 2026-12-09 11:15 UTC, receipt 30820 (filed past stalled earlier rivals)
+- `proofs/mo-44068.lean` #236766, 2026-12-09 11:15 UTC, receipt 30797 (filed past stalled earlier rivals)
+- `proofs/mo-48669.lean` #236768, 2026-12-09 11:15 UTC, receipt 30798 (filed past stalled earlier rivals)
+- `proofs/mo-420694.lean` #236770, 2026-12-09 11:15 UTC, receipt 30256 (filed past stalled earlier rivals)
+- `proofs/mo-400612.lean` #236772, 2026-12-09 11:15 UTC, receipt 29152 (filed past stalled earlier rivals)
