@@ -351,6 +351,44 @@ theorem fresh_prime_arrival (h : Recurrence a) {p q i : ℕ}
   rw [heq] at hle
   exact Nat.le_of_mul_le_mul_left hle hp.pos
 
+/-- A new prime attaches to the smallest prime divisor of the older term. -/
+theorem fresh_prime_arrival_minFac (h : Recurrence a) {q i : ℕ}
+    (hq : q.Prime) (hqnext : q ∣ a (i + 2))
+    (fresh : ∀ j < i + 2, ¬ q ∣ a j) :
+    a (i + 2) = (a i).minFac * q := by
+  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+  have hold := hd.trans (Nat.gcd_dvd_left _ _)
+  have hnext := hd.trans (Nat.gcd_dvd_right _ _)
+  obtain ⟨value, _⟩ := fresh_prime_arrival h hp hq hold hnext hqnext fresh
+  have nonunit : a i ≠ 1 := fun eq => hp.not_dvd_one (eq ▸ hold)
+  have bound := le_mul_fresh_prime h (Nat.minFac_prime nonunit) hq
+    (Nat.minFac_dvd (a i)) fresh
+  have least := Nat.minFac_le_of_dvd hp.two_le hold
+  exact le_antisymm bound (value ▸ Nat.mul_le_mul_right q least)
+
+/-- The first appearance of a prime certifies smaller earlier multiples
+whose only possible shared prime is the smallest factor of the older term. -/
+theorem occurs_before_fresh_prime (h : Recurrence a) {q e k i : ℕ}
+    (hq : q.Prime) (hqnext : q ∣ a (i + 2))
+    (fresh : ∀ j < i + 2, ¬ q ∣ a j)
+    (he : e ≠ 0) (coprime : (a i * a (i + 1)).Coprime k)
+    (small : 2 < (a i).minFac ^ e * k)
+    (lt : (a i).minFac ^ e * k < (a i).minFac * q) :
+    ∃ j < i + 2, a j = (a i).minFac ^ e * k := by
+  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (h.shared i).ne_one
+  have hold := hd.trans (Nat.gcd_dvd_left _ _)
+  have nonunit : a i ≠ 1 := fun eq => hp.not_dvd_one (eq ▸ hold)
+  have prime := Nat.minFac_prime nonunit
+  have min_dvd := Nat.minFac_dvd (a i)
+  have old := coprime.coprime_dvd_left (Nat.dvd_mul_right (a i) (a (i + 1)))
+  have mid := coprime.coprime_dvd_left (Nat.dvd_mul_left (a (i + 1)) (a i))
+  refine occurs_before_of_eligible_lt h small ?_ ?_ ?_
+  · rw [fresh_prime_arrival_minFac h hq hqnext fresh]
+    exact lt
+  · rw [old.symm.gcd_mul_right_cancel_right]
+    exact gcd_power prime he min_dvd
+  · exact (((h.adjacent i).symm.coprime_dvd_right min_dvd).pow_right e).mul_right mid
+
 /-- A prime already present cannot exceed a fresh prime unless it occurs
 in one of the initial terms. -/
 theorem old_prime_le_of_fresh (h : Recurrence a) {p q i : ℕ}
@@ -931,6 +969,8 @@ theorem tail_iff_at_least_three_primes : OMA.R_oeis_a256224_R1.H2 ↔
     · exact tail m large (by omega)
 
 #print axioms fresh_prime_arrival
+#print axioms fresh_prime_arrival_minFac
+#print axioms occurs_before_fresh_prime
 #print axioms sequence_prime_factor_by_square
 #print axioms sequence_le_nth_prime_sq
 #print axioms sequence_prime_power
