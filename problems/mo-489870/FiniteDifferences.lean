@@ -22,6 +22,18 @@ theorem differences_add (n : ℕ) (f g : ℕ → R) :
       ring
     simp only [differences, h, ih]
 
+theorem differences_sub (n : ℕ) (f g : ℕ → R) :
+    differences n (fun j => f j - g j) =
+      fun j => differences n f j - differences n g j := by
+  induction n generalizing f g with
+  | zero => rfl
+  | succ n ih =>
+    have h : diff (fun j => f j - g j) = fun j => diff f j - diff g j := by
+      funext j
+      unfold diff
+      ring
+    simp only [differences, h, ih]
+
 theorem differences_shift (n : ℕ) (f : ℕ → R) :
     differences n (fun j => f (j + 1)) = fun j => differences n f (j + 1) := by
   induction n generalizing f with
@@ -190,5 +202,80 @@ theorem dvd_differences_of_recurrence (q : R) (f h : ℕ → R)
       exact (pow_dvd_pow q hsum).trans (by
         rw [pow_add]
         exact mul_dvd_mul ha hb)
+
+end DworkFiniteDifferences
+
+namespace DworkFiniteDifferences
+
+open Finset
+
+variable (p : ℕ) [Fact p.Prime]
+
+noncomputable def factor (r j : ℕ) : ℤ_[p] := (r : ℤ_[p]) + (p : ℤ_[p]) * (j : ℤ_[p])
+
+theorem factor_norm {r : ℕ} (hr : r ∈ Ico 1 p) (j : ℕ) :
+    ‖factor p r j‖ = 1 := by
+  apply PadicInt.isUnit_iff.mp
+  by_contra hn
+  have hk : factor p r j ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) := by
+    rw [PadicInt.ker_toZMod]
+    exact hn
+  have hcast : (r : ZMod p) = 0 := by
+    simpa [RingHom.mem_ker, factor] using hk
+  have heq := congrArg ZMod.val hcast
+  rw [ZMod.val_cast_of_lt (mem_Ico.mp hr).2, ZMod.val_zero] at heq
+  have := (mem_Ico.mp hr).1
+  omega
+
+noncomputable def blockInverse (j : ℕ) : ℤ_[p] :=
+  ∏ r ∈ Ico 1 p, (factor p r j).inv
+
+theorem dvd_differences_blockInverse :
+    ∀ n j, (p : ℤ_[p]) ^ n ∣ differences n (blockInverse p) j := by
+  apply dvd_differences_prod_pow
+  intro r hr
+  apply dvd_differences_of_affine_inverse
+  intro j
+  exact PadicInt.mul_inv (factor_norm p hr j)
+
+theorem blockInverse_mod (j : ℕ) :
+    PadicInt.toZMod (blockInverse p j) = (-1 : ZMod p) := by
+  have h : (∏ r ∈ Ico 1 p, factor p r j) * blockInverse p j = 1 := by
+    unfold blockInverse
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_eq_one
+    intro r hr
+    exact PadicInt.mul_inv (factor_norm p hr j)
+  have mapped := congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p) h
+  have reduce : PadicInt.toZMod (∏ r ∈ Ico 1 p, factor p r j) = (-1 : ZMod p) := by
+    simp [factor]
+  rw [map_mul, reduce, map_one, neg_one_mul] at mapped
+  simpa using congrArg Neg.neg mapped
+
+theorem multiplier_zero (j : ℕ) : (p : ℤ_[p]) ∣ -1 - blockInverse p j := by
+  rw [← Ideal.mem_span_singleton, ← PadicInt.maximalIdeal_eq_span_p, ← PadicInt.ker_toZMod,
+    RingHom.mem_ker]
+  simp [blockInverse_mod]
+
+theorem dvd_multiplier (n j : ℕ) :
+    (p : ℤ_[p]) ^ max 1 n ∣ differences n (fun x => -1 - blockInverse p x) j := by
+  cases n with
+  | zero =>
+    simpa [differences] using multiplier_zero p j
+  | succ n =>
+    rw [differences_sub, differences_const_succ]
+    simpa [Nat.max_eq_right (Nat.succ_pos n)] using dvd_differences_blockInverse p (n + 1) j
+
+noncomputable def signedBlock : ℕ → ℤ_[p]
+  | 0 => -1
+  | j + 1 => -(blockInverse p j * signedBlock j)
+
+theorem dvd_differences_signedBlock :
+    ∀ n j, (p : ℤ_[p]) ^ ((n + 1) / 2) ∣ differences n (signedBlock p) j := by
+  apply dvd_differences_of_recurrence (h := fun j => -1 - blockInverse p j)
+  · funext j
+    simp only [diff, signedBlock]
+    ring
+  · exact dvd_multiplier p
 
 end DworkFiniteDifferences
