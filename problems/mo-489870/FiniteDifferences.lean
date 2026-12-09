@@ -278,4 +278,66 @@ theorem dvd_differences_signedBlock :
     ring
   · exact dvd_multiplier p
 
+private theorem factorial_interval (a t : ℕ) :
+    (a + t).factorial = a.factorial * ∏ r ∈ Ico 1 (t + 1), (a + r) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [← Nat.add_assoc, Nat.factorial_succ, ih, prod_Ico_succ_top (a := 1) (b := t + 1) (by omega)]
+    ac_rfl
+
+theorem factorial_blocks (l : ℕ) :
+    (p * l).factorial =
+      p ^ l * l.factorial * ∏ j ∈ range l, ∏ r ∈ Ico 1 p, (p * j + r) := by
+  induction l with
+  | zero => simp
+  | succ l ih =>
+    obtain ⟨t, ht⟩ := Nat.exists_eq_succ_of_ne_zero (Fact.out : p.Prime).ne_zero
+    have split : (p * (l + 1)).factorial =
+        (p * l).factorial * (∏ r ∈ Ico 1 p, (p * l + r)) * (p * (l + 1)) := by
+      conv_lhs => rw [Nat.mul_succ, factorial_interval, ht, prod_Ico_succ_top (by omega)]
+      rw [Nat.mul_succ, ht]
+      simp only [Nat.succ_eq_add_one]
+      ac_rfl
+    rw [split, ih, pow_succ, Nat.factorial_succ, prod_range_succ]
+    ac_rfl
+
+theorem signedBlock_mul_blocks (l : ℕ) :
+    signedBlock p l * (∏ j ∈ range l, ∏ r ∈ Ico 1 p, factor p r j) =
+      (-1 : ℤ_[p]) ^ (l + 1) := by
+  induction l with
+  | zero => simp [signedBlock]
+  | succ l ih =>
+    have cancel : blockInverse p l * (∏ r ∈ Ico 1 p, factor p r l) = 1 := by
+      unfold blockInverse
+      rw [← prod_mul_distrib]
+      exact prod_eq_one fun r hr => PadicInt.inv_mul (factor_norm p hr l)
+    rw [signedBlock, prod_range_succ, pow_succ, ← ih]
+    calc
+      -(blockInverse p l * signedBlock p l) *
+          ((∏ j ∈ range l, ∏ r ∈ Ico 1 p, factor p r j) *
+            ∏ r ∈ Ico 1 p, factor p r l) =
+          signedBlock p l * (∏ j ∈ range l, ∏ r ∈ Ico 1 p, factor p r j) *
+            (blockInverse p l * ∏ r ∈ Ico 1 p, factor p r l) * (-1) := by ring
+      _ = _ := by rw [cancel, mul_one]
+
+theorem signedBlock_eq_factorial (l : ℕ) :
+    (signedBlock p l : ℚ_[p]) =
+      (-1 : ℚ_[p]) ^ (l + 1) * ((p : ℚ_[p]) ^ l * (l.factorial : ℚ_[p]) /
+        ((p * l).factorial : ℚ_[p])) := by
+  have blocks := congrArg (PadicInt.Coe.ringHom : ℤ_[p] →+* ℚ_[p]) (signedBlock_mul_blocks p l)
+  simp only [map_mul, map_prod, map_pow, map_neg, map_one, factor, map_add, map_natCast] at blocks
+  have factorial := congrArg (fun x : ℕ => (x : ℚ_[p])) (factorial_blocks p l)
+  push_cast at factorial
+  rw [← mul_div_assoc]
+  apply (eq_div_iff (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))).mpr
+  rw [factorial]
+  have commute : (∏ j ∈ range l, ∏ r ∈ Ico 1 p, ((p : ℚ_[p]) * (j : ℚ_[p]) + (r : ℚ_[p]))) =
+      ∏ j ∈ range l, ∏ r ∈ Ico 1 p, ((r : ℚ_[p]) + (p : ℚ_[p]) * (j : ℚ_[p])) := by
+    simp only [add_comm]
+  rw [commute]
+  change (signedBlock p l : ℚ_[p]) * _ = _
+  change (signedBlock p l : ℚ_[p]) * _ = _ at blocks
+  linear_combination ((p : ℚ_[p]) ^ l * (l.factorial : ℚ_[p])) * blocks
+
 end DworkFiniteDifferences
