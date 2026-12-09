@@ -133,16 +133,13 @@ private theorem prime_not_dvd_of_adjacent (h : Recurrence a) {p i : ℕ}
   rw [(h.adjacent i).gcd_eq_one] at one
   exact hp.not_dvd_one one
 
-/-- If a three-prime value is missing, every sufficiently late term with
-exactly two of those primes has the third prime in exactly one of its two
-predecessors. -/
-theorem late_pair_window_of_missing (h : Recurrence a) {m p q r : ℕ}
+/-- A pair term larger than a missing three-prime value must have the
+third prime in exactly one of its two predecessors. -/
+theorem pair_window_of_missing_lt (h : Recurrence a) {m p q r i : ℕ}
     (hm : 2 < m) (support : m.primeFactors = {p, q, r})
-    (hr : r.Prime) (missing : ∀ j, a j ≠ m) :
-    ∃ B, ∀ i ≥ B, (a (i+2)).primeFactors = {p, q} →
-      (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
-  obtain ⟨B, late⟩ := eventually_ineligible_of_missing h hm missing
-  refine ⟨B, fun i hi chosen => ?_⟩
+    (hr : r.Prime) (missing : ∀ j, a j ≠ m) (large : m < a (i+2))
+    (chosen : (a (i+2)).primeFactors = {p, q}) :
+    (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
   by_cases old : r ∣ a i
   · exact Or.inl ⟨old, prime_not_dvd_of_adjacent h hr old⟩
   right
@@ -175,10 +172,65 @@ theorem late_pair_window_of_missing (h : Recurrence a) {m p q r : ℕ}
       have ui := hu.2.trans (Nat.gcd_dvd_left _ _)
       have um := hu.2.trans (Nat.gcd_dvd_right _ _)
       exact unique u ⟨hu.1, Nat.dvd_gcd ui (pair_dvd u (pair_of_dvd hu.1 um ui old))⟩
-  apply late i hi eligible
-  by_contra hcop
-  obtain ⟨s, hs, si, sm⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
-  exact (prime_not_dvd_of_adjacent h hs si) (pair_dvd s (pair_of_dvd hs sm si next))
+  have coprime : (a (i+1)).Coprime m := by
+    by_contra hcop
+    obtain ⟨s, hs, si, sm⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+    exact (prime_not_dvd_of_adjacent h hs si) (pair_dvd s (pair_of_dvd hs sm si next))
+  obtain ⟨j, _, hj⟩ := occurs_before_of_eligible_lt h hm large eligible coprime
+  exact missing j hj
+
+/-- Every sufficiently late pair term has the same predecessor constraint. -/
+theorem late_pair_window_of_missing (h : Recurrence a) {m p q r : ℕ}
+    (hm : 2 < m) (support : m.primeFactors = {p, q, r})
+    (hr : r.Prime) (missing : ∀ j, a j ≠ m) :
+    ∃ B, ∀ i ≥ B, (a (i+2)).primeFactors = {p, q} →
+      (r ∣ a i ∧ ¬ r ∣ a (i+1)) ∨ (r ∣ a (i+1) ∧ ¬ r ∣ a i) := by
+  obtain ⟨B, large⟩ := eventually_large h m
+  exact ⟨B, fun i hi chosen =>
+    pair_window_of_missing_lt h hm support hr missing (large (i+2) (by omega)) chosen⟩
+
+/-- A finite collection of missing companion primes must all divide the
+product of the two predecessors once the pair term is large enough. -/
+theorem large_pair_window_collects_missing (h : Recurrence a) {p q : ℕ} (R : Finset ℕ)
+    (missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j, a j ≠ m) :
+    ∃ M, ∀ i, M < a (i+2) → (a (i+2)).primeFactors = {p, q} →
+      R ⊆ (a i * a (i+1)).primeFactors := by
+  induction R using Finset.induction_on with
+  | empty => exact ⟨0, fun _ _ _ => Finset.empty_subset _⟩
+  | @insert r R hr ih =>
+    obtain ⟨hp, m, hm, support, absent⟩ := missing r (Finset.mem_insert_self _ _)
+    obtain ⟨M, rest⟩ := ih (fun s hs => missing s (Finset.mem_insert_of_mem hs))
+    refine ⟨max m M, fun i large chosen s mem => ?_⟩
+    rcases Finset.mem_insert.mp mem with rfl | inRest
+    · refine Nat.mem_primeFactors.mpr ⟨hp, ?_, Nat.mul_ne_zero
+        (h.positive _).ne' (h.positive _).ne'⟩
+      rcases pair_window_of_missing_lt h hm support hp absent
+          ((le_max_left _ _).trans_lt large) chosen with old | next
+      · exact old.1.trans (Nat.dvd_mul_right _ _)
+      · exact next.1.trans (Nat.dvd_mul_left _ _)
+    · exact rest i ((le_max_right _ _).trans_lt large) chosen inRest
+
+theorem late_pair_window_collects_missing (h : Recurrence a) {p q : ℕ} (R : Finset ℕ)
+    (missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j, a j ≠ m) :
+    ∃ B, ∀ i ≥ B, (a (i+2)).primeFactors = {p, q} →
+      R ⊆ (a i * a (i+1)).primeFactors := by
+  obtain ⟨M, covers⟩ := large_pair_window_collects_missing h R missing
+  obtain ⟨B, large⟩ := eventually_large h M
+  exact ⟨B, fun i hi chosen => covers i (large (i+2) (by omega)) chosen⟩
+
+/-- Cofinal pair terms with bounded predecessor support bound the number of
+distinct missing companion primes. -/
+theorem missing_companions_card_le (h : Recurrence a) {p q K : ℕ} (R : Finset ℕ)
+    (missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j, a j ≠ m)
+    (windows : ∀ B, ∃ i ≥ B, (a (i+2)).primeFactors = {p, q} ∧
+      (a i * a (i+1)).primeFactors.card ≤ K) :
+    R.card ≤ K := by
+  obtain ⟨B, covers⟩ := late_pair_window_collects_missing h R missing
+  obtain ⟨i, hi, pair, bound⟩ := windows B
+  exact (Finset.card_le_card (covers i hi pair)).trans bound
 
 private theorem gcd_power {x p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hd : p ∣ x) :
     IsPrimePow (x.gcd (p^e)) := by
@@ -727,3 +779,6 @@ end A256224Audit
 #print axioms A256224Audit.eventually_no_support_eq_of_missing
 #print axioms A256224Audit.all_values_of_support_iff_cofinal_connections
 #print axioms A256224Audit.late_pair_window_of_missing
+#print axioms A256224Audit.large_pair_window_collects_missing
+#print axioms A256224Audit.late_pair_window_collects_missing
+#print axioms A256224Audit.missing_companions_card_le
