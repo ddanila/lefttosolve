@@ -1,6 +1,10 @@
+import Mathlib.Geometry.Manifold.Algebra.Structures
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
+
+open scoped Manifold ContDiff
 
 namespace Mo252391
 
@@ -57,32 +61,34 @@ noncomputable def triangularCoordinates (a b d : ℝ) (ha : a ≠ 0) (hd : d ≠
 /-- Smooth inputs give smooth forward and inverse triangular coordinate formulas. -/
 theorem triangular_coordinates_smooth
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : WithTop ℕ∞} {s : Set E} {a b d x y : E → ℝ}
-    (ha : ContDiffOn ℝ n a s) (hb : ContDiffOn ℝ n b s) (hd : ContDiffOn ℝ n d s)
-    (hx : ContDiffOn ℝ n x s) (hy : ContDiffOn ℝ n y s)
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞} {s : Set M} {a b d x y : M → ℝ}
+    (ha : ContMDiffOn I 𝓘(ℝ, ℝ) n a s) (hb : ContMDiffOn I 𝓘(ℝ, ℝ) n b s) (hd : ContMDiffOn I 𝓘(ℝ, ℝ) n d s)
+    (hx : ContMDiffOn I 𝓘(ℝ, ℝ) n x s) (hy : ContMDiffOn I 𝓘(ℝ, ℝ) n y s)
     (han : ∀ z ∈ s, a z ≠ 0) (hdn : ∀ z ∈ s, d z ≠ 0) :
-    ContDiffOn ℝ n (fun z => (a z * x z + b z * y z, d z * y z)) s ∧
-    ContDiffOn ℝ n (fun z => ((x z - b z * (y z / d z)) / a z, y z / d z)) s := by
-  have hdiv := hy.div hd hdn
-  exact ⟨((ha.mul hx).add (hb.mul hy)).prodMk (hd.mul hy),
-    ((hx.sub (hb.mul hdiv)).div ha han).prodMk hdiv⟩
+    ContMDiffOn I 𝓘(ℝ, ℝ × ℝ) n (fun z => (a z * x z + b z * y z, d z * y z)) s ∧
+    ContMDiffOn I 𝓘(ℝ, ℝ × ℝ) n (fun z => ((x z - b z * (y z / d z)) / a z, y z / d z)) s := by
+  have hdiv := hy.div₀ hd hdn
+  exact ⟨((ha.mul hx).add (hb.mul hy)).prodMk_space (hd.mul hy),
+    ((hx.sub (hb.mul hdiv)).div₀ ha han).prodMk_space hdiv⟩
 
 /-- Smooth positive metrics have smooth triangular factors. -/
 theorem metric_factors_smooth
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : WithTop ℕ∞} {s : Set E} {a b d : E → ℝ}
-    (ha : ContDiffOn ℝ n a s) (hb : ContDiffOn ℝ n b s) (hd : ContDiffOn ℝ n d s)
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞} {s : Set M} {a b d : M → ℝ}
+    (ha : ContMDiffOn I 𝓘(ℝ, ℝ) n a s) (hb : ContMDiffOn I 𝓘(ℝ, ℝ) n b s) (hd : ContMDiffOn I 𝓘(ℝ, ℝ) n d s)
     (hap : ∀ z ∈ s, 0 < a z) (hdp : ∀ z ∈ s, 0 < d z - b z ^ 2 / a z) :
-    ContDiffOn ℝ n (fun z => √(a z)) s ∧
-    ContDiffOn ℝ n (fun z => b z / √(a z)) s ∧
-    ContDiffOn ℝ n (fun z => √(d z - b z ^ 2 / a z)) s := by
-  have hsqrt : ContDiffOn ℝ n (fun z => √(a z)) s := by
+    ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => √(a z)) s ∧
+    ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => b z / √(a z)) s ∧
+    ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => √(d z - b z ^ 2 / a z)) s := by
+  have hsqrt : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => √(a z)) s := by
     intro z hz
-    exact (Real.contDiffAt_sqrt (hap z hz).ne').comp_contDiffWithinAt z (ha z hz)
-  have hpivot := hd.sub ((hb.pow 2).div ha (fun z hz => (hap z hz).ne'))
-  refine ⟨hsqrt, hb.div hsqrt (fun z hz => (Real.sqrt_pos.2 (hap z hz)).ne'), ?_⟩
+    exact (Real.contDiffAt_sqrt (hap z hz).ne').contMDiffAt.comp_contMDiffWithinAt z (ha z hz)
+  have hpivot := hd.sub ((hb.pow 2).div₀ ha (fun z hz => (hap z hz).ne'))
+  refine ⟨hsqrt, hb.div₀ hsqrt (fun z hz => (Real.sqrt_pos.2 (hap z hz)).ne'), ?_⟩
   intro z hz
-  exact (Real.contDiffAt_sqrt (hdp z hz).ne').comp_contDiffWithinAt z (hpivot z hz)
+  exact (Real.contDiffAt_sqrt (hdp z hz).ne').contMDiffAt.comp_contMDiffWithinAt z (hpivot z hz)
 
 /-- Coefficients of a positive definite symmetric form in a real two-dimensional frame. -/
 structure MetricCoefficients where
@@ -122,27 +128,30 @@ theorem transport_inner (source target : MetricCoefficients) (v w : ℝ × ℝ) 
 /-- Metric-preserving transport varies smoothly with the two sets of coefficients and the vector. -/
 theorem transport_smooth
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : WithTop ℕ∞} {s : Set E} {source target : E → MetricCoefficients}
-    {v : E → ℝ × ℝ}
-    (hsa : ContDiffOn ℝ n (fun z => (source z).a) s)
-    (hsb : ContDiffOn ℝ n (fun z => (source z).b) s)
-    (hsd : ContDiffOn ℝ n (fun z => (source z).d) s)
-    (hta : ContDiffOn ℝ n (fun z => (target z).a) s)
-    (htb : ContDiffOn ℝ n (fun z => (target z).b) s)
-    (htd : ContDiffOn ℝ n (fun z => (target z).d) s)
-    (hv : ContDiffOn ℝ n v s) :
-    ContDiffOn ℝ n (fun z => transport (source z) (target z) (v z)) s := by
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞} {s : Set M} {source target : M → MetricCoefficients}
+    {v : M → ℝ × ℝ}
+    (hsa : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (source z).a) s)
+    (hsb : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (source z).b) s)
+    (hsd : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (source z).d) s)
+    (hta : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (target z).a) s)
+    (htb : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (target z).b) s)
+    (htd : ContMDiffOn I 𝓘(ℝ, ℝ) n (fun z => (target z).d) s)
+    (hv : ContMDiffOn I 𝓘(ℝ, ℝ × ℝ) n v s) :
+    ContMDiffOn I 𝓘(ℝ, ℝ × ℝ) n (fun z => transport (source z) (target z) (v z)) s := by
   obtain ⟨hsa', hsb', hsd'⟩ :=
     metric_factors_smooth hsa hsb hsd (fun z _ => (source z).a_pos)
       (fun z _ => (source z).pivot_pos)
   obtain ⟨hta', htb', htd'⟩ :=
     metric_factors_smooth hta htb htd (fun z _ => (target z).a_pos)
       (fun z _ => (target z).pivot_pos)
-  have hforward : ContDiffOn ℝ n (fun z => (source z).coordinates (v z)) s :=
-    (triangular_coordinates_smooth hsa' hsb' hsd' hv.fst hv.snd
+  have hforward : ContMDiffOn I 𝓘(ℝ, ℝ × ℝ) n (fun z => (source z).coordinates (v z)) s :=
+    (triangular_coordinates_smooth hsa' hsb' hsd' ((ContinuousLinearMap.fst ℝ ℝ ℝ).contDiff.contMDiff.comp_contMDiffOn hv)
+      ((ContinuousLinearMap.snd ℝ ℝ ℝ).contDiff.contMDiff.comp_contMDiffOn hv)
       (fun z _ => (Real.sqrt_pos.2 (source z).a_pos).ne')
       (fun z _ => (Real.sqrt_pos.2 (source z).pivot_pos).ne')).1
-  exact (triangular_coordinates_smooth hta' htb' htd' hforward.fst hforward.snd
+  exact (triangular_coordinates_smooth hta' htb' htd' ((ContinuousLinearMap.fst ℝ ℝ ℝ).contDiff.contMDiff.comp_contMDiffOn hforward)
+    ((ContinuousLinearMap.snd ℝ ℝ ℝ).contDiff.contMDiff.comp_contMDiffOn hforward)
     (fun z _ => (Real.sqrt_pos.2 (target z).a_pos).ne')
     (fun z _ => (Real.sqrt_pos.2 (target z).pivot_pos).ne')).2
 
@@ -273,6 +282,29 @@ theorem tangent_metric_entry_smooth (c : M) (u v : ℂ) :
     intro x hx
     exact congrArg Prod.snd (e.apply_mk_symm hx w)
   exact (hsection u).inner_bundle (hsection v)
+
+/-- Use the chart metric inside the trivialization, with the Euclidean metric outside. -/
+noncomputable def chartMetric (c x : M) : MetricCoefficients := by
+  classical
+  exact if hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet then
+    frameCoefficients (g.inner x) (g.symm x) (g.pos x) (tangentFrame c x hx)
+  else ⟨1, 0, 1, by norm_num, by norm_num⟩
+
+theorem chartMetric_smooth (c : M) :
+    let U := (trivializationAt ℂ (TangentSpace model) c).baseSet
+    ContMDiffOn model 𝓘(ℝ, ℝ) ∞ (fun x => (chartMetric g c x).a) U ∧
+    ContMDiffOn model 𝓘(ℝ, ℝ) ∞ (fun x => (chartMetric g c x).b) U ∧
+    ContMDiffOn model 𝓘(ℝ, ℝ) ∞ (fun x => (chartMetric g c x).d) U := by
+  let u := Complex.equivRealProdCLM.symm (1, 0)
+  let v := Complex.equivRealProdCLM.symm (0, 1)
+  refine ⟨(tangent_metric_entry_smooth g c u u).congr ?_,
+    (tangent_metric_entry_smooth g c u v).congr ?_,
+    (tangent_metric_entry_smooth g c v v).congr ?_⟩
+  all_goals
+    intro x hx
+    unfold chartMetric
+    rw [dif_pos hx]
+    rfl
 
 end TangentFrame
 
