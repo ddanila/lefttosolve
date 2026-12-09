@@ -121,7 +121,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, examine overlap counts for sampled witness certificates. Lower-tail concentration and an average conflict bound now give logarithmically many independent determinants at the smaller sampling rate. Determine which overlap types dominate the bound and whether the witness geometry permits sharper counts.
+- Offline action: For Erdős 101, examine one- and two-label overlaps in the witness certificates. Counting certificates by their two remote outside points gives order at least √(b log b) independent determinants at the smaller sampling rate. The remaining conflict bound is dominated by overlaps of one or two core labels.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

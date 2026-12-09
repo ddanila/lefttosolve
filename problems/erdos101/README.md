@@ -1544,7 +1544,7 @@ witness determinants on the common-kernel vectors. The
 contribution comes from collinearities with disjoint recovery
 supports, so it survives restriction to the sample coordinates.
 
-### Logarithmically many eliminations at the smaller sampling rate
+### Independent eliminations at the smaller sampling rate
 
 Keep the pruned dense clean family and its eight-label certificates.
 Write $t=\Theta(b^2)$ for the number of retained outside points
@@ -1563,16 +1563,31 @@ as in the common sample argument. [Frieze and Karoński, Theorem 30.13](https://
 
 Choose one sampled certificate uniformly and independently from each
 group, conditional on the sample. Count pairs of chosen certificates
-that share a label. Across all outside points, a label belongs to
-$O(b^3)$ original certificates. A fixed five-label set belongs
-to $O(b^2)$, because it occurs in only $O(1)$ certificates
-per point. There are $O(b^4)$ original certificates in total.
-Hence there are $O(b^7)$ pairs with an overlap of one to four
-labels and $O(b^6)$ pairs with an overlap of five or more.
-Their union sizes are at least twelve and eight, respectively.
-The expected number of these pairs whose two certificates are
-both sampled is at most $O(b^7p^{12}+b^6p^8)$.
+that share a label. A certificate uses the chosen supports of
+two distinct remote outside points. A fixed pair of remote
+points specifies the clean line and leaves at most two choices
+for the point being reconstructed.
 
+A remote outside point has $O(b^2)$ choices with no support
+label prescribed, $O(b)$ with one or two labels prescribed,
+and $O(1)$ with three or four. The last bound holds because
+three labels include a full chosen secant and that secant
+supports at most two outside points. Splitting a prescribed
+label set between the two remote points therefore bounds
+the number of certificates containing a fixed set of size
+$1$ or $2$ by $O(b^3)$, of size $3$ or $4$ by $O(b^2)$,
+of size $5$ or $6$ by $O(b)$, and of size $7$ or $8$ by $O(1)$.
+
+There are $O(b^4)$ original certificates. Each contains
+only a bounded number of subsets. The pair counts in the
+four overlap ranges above are thus bounded by $O(b^7)$,
+$O(b^6)$, $O(b^5)$, and $O(b^4)$, respectively. Their union
+sizes are at least $14,12,10,8$, respectively. The expected
+number of overlapping pairs whose certificates are both
+sampled is at most
+$$
+O(b^7p^{14}+b^6p^{12}+b^5p^{10}+b^4p^8).
+$$
 Restricted to pairs at the same outside point, the corresponding
 expectation is $O(b^5p^{12}+b^4p^8)$, by the per-point overlap
 counts. Markov's inequality and the simultaneous lower bound
@@ -1583,10 +1598,13 @@ count by at least $(c b^2p^8)^2$, since each pair uses choices
 from distinct groups. A second application of Markov's inequality
 fixes choices with
 $$
-O(b^4/\log b)\quad\text{conflicts between distinct points},
+O(b^3p^{-2})\quad\text{conflicts between distinct points},
 \qquad
 O(b^2/\log b)\quad\text{conflicts within points}.
 $$
+For the first bound, the four terms after division are
+$b^3p^{-2},b^2p^{-4},bp^{-6},p^{-8}$, and the first dominates
+since $bp^2$ tends to infinity.
 
 Exclude from determinant selection all lines through a point
 with an internal conflict. Also exclude lines containing a pair
@@ -1602,10 +1620,10 @@ determinants from the robust sample argument. Join two lines in
 a graph whenever their reconstruction supports share a sampled
 label. Each conflicting pair of distinct outside points accounts
 for at most $O(t^2)$ such edges. Sharing the same outside point
-accounts for at most $O(t^3)$ edges overall. The graph therefore
-has $O(t^4/\log b)$ edges. Its independent set bound
-$N^2/(N+2E)$ gives $\Omega(\log b)$ pairwise disjoint determinants.
-Each eliminates one sample coordinate with nonzero coefficient,
-as in the preceding section. Thus the logarithmic rank gain also
+accounts for at most $O(t^3)$ edges overall. The graph therefore has $O(t^2b^3p^{-2}+t^3)$ edges.
+Its independent set bound $N^2/(N+2E)$ gives
+$\Omega(bp^2)=\Omega(\sqrt{b\log b})$ pairwise disjoint
+determinants. Each eliminates one sample coordinate with nonzero
+coefficient, as in the preceding section. Thus this rank gain
 holds with a determining sample of size
 $O(b^{3/4}(\log b)^{1/4})$.
