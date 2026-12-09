@@ -207,6 +207,8 @@ Inventory audit at 22:42 UTC on 2026-12-09: 180 of 209 tracked proof paths were 
 
 At 18:29 UTC the GitHub GraphQL multi-path audit returned HTTP 502. The offline replay reproduced the exact accepted Erdős 583 submission from tracked sources, with Git blob `6b326262c4` and SHA-256 `88247bc4e1bc177d971a8a0f409a937de8ceccae2545a70cd7a7af5863af28fb`. Run the same replay if a checker or receipt discrepancy requires reconstructing the file. At 18:30 UTC the bounded native Git audit verified upstream `54d1fc13c5`: the Erdős 583, A182167 and A276830 proof paths and the A343017 statement were still absent. The native result establishes file presence only. Existing receipt and CI deadlines still apply.
 
+At 22:44 UTC the exact A397826 H1 scan received HTTP 429 on the GitHub Contents route with request ID `AEBF:142798:1621D6:213C9E:6B19D9D9` and 4,970 primary requests remaining. The shared GitHub retry deadline is 22:59:41 UTC. The cached tree still supports the local lead screen, which found no route to the unbounded primorial claim. Wiki discovery has its own cooldown through 22:46:10 UTC after two HTTP 503 responses with `Retry-After: 120`.
+
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
