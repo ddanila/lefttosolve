@@ -358,4 +358,45 @@ theorem spanning_tree_partition_bound {V E I : Type*}
       exact hj (hw.symm.trans (Finset.mem_filter.mp hm).2))
     omega
 
+/-- The nonloop edges after identifying vertices according to a map. -/
+def contractedEdges {V E W : Type*} [DecidableEq W]
+    (ends : E → Sym2 V) (edges : Finset E) (f : V → W) : Finset E :=
+  edges.filter fun e => ¬ ((ends e).map f).IsDiag
+
+/-- A cut after contraction is the original cut of the inverse image. -/
+theorem cut_after_contraction {V E W : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq W]
+    (ends : E → Sym2 V) (edges : Finset E) (f : V → W) (U : Finset W)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag) :
+    cut (fun e => (ends e).map f) (contractedEdges ends edges f) U =
+      cut ends edges (Finset.univ.filter fun v => f v ∈ U) := by
+  ext e
+  simp only [cut, contractedEdges, Finset.mem_filter]
+  by_cases he : e ∈ edges
+  · simp only [he, true_and]
+    have hn := loopless e he
+    generalize ends e = z at hn ⊢
+    induction z using Sym2.inductionOn with
+    | hf a b =>
+      have hab : a ≠ b := by simpa only [Sym2.mk_isDiag_iff] using hn
+      simp only [one_endpoint_iff _ hab, Finset.mem_filter,
+        Finset.mem_univ, true_and, Sym2.map_mk, Sym2.mk_isDiag_iff]
+      by_cases h : f a = f b
+      · simp [h]
+      · exact (and_iff_right h).trans (one_endpoint_iff U h)
+  · simp [he]
+
+/-- Contracting and dropping loops preserves any forbidden cut cardinalities. -/
+theorem forbidden_cuts_after_contraction {V E W : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq W]
+    (ends : E → Sym2 V) (edges : Finset E) (f : V → W)
+    (loopless : ∀ e ∈ edges, ¬ (ends e).IsDiag)
+    (forbidden : ∀ U : Finset V,
+      (cut ends edges U).card ≠ 1 ∧ (cut ends edges U).card ≠ 3)
+    (U : Finset W) :
+    (cut (fun e => (ends e).map f) (contractedEdges ends edges f) U).card ≠ 1 ∧
+    (cut (fun e => (ends e).map f) (contractedEdges ends edges f) U).card ≠ 3 := by
+  rw [cut_after_contraction ends edges f U loopless]
+  exact forbidden _
+
 end OMA.AlonTarsi
