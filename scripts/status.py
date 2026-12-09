@@ -673,7 +673,7 @@ def research_note_actions(count, hours=3, limit=12):
     """Research written into CANDIDATES.md is proof work without a time box: a screen is one entry per lead."""
     if count <= limit:
         return []
-    return [f'RESEARCH OUTSIDE A TIME BOX: {count} commits to CANDIDATES.md in the last {hours} hours. A screen is the six '
+    return [f'RESEARCH OUTSIDE A TIME BOX: {count} commits adding lines to CANDIDATES.md in the last {hours} hours. A screen is the six '
             'checks and one entry per lead. Stop adding results there: pick the one lead with a route to a proof file, '
             'give it an "In progress" entry with "Started:" and "Box ends:", and drop the others (GOAL.md)']
 
@@ -706,11 +706,12 @@ def candidate_text():
 
 def candidate_commits(hours=3):
     try:
-        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--format=%H', '--', 'CANDIDATES.md'],
+        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--format=', '--numstat', '--', 'CANDIDATES.md'],
                              capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
     except (subprocess.TimeoutExpired, OSError):
         return 0
-    return len(log.split())
+    additions = (line.split("\t", 1)[0] for line in log.splitlines())
+    return sum(count.isdecimal() and int(count) > 0 for count in additions)
 
 
 def watcher_retry_time(info, at, *deadlines):
