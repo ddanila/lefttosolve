@@ -1,0 +1,5 @@
+# Erdős 5 sieve adaptation
+
+The checked [R1.H1.R1.H2 proof](../../proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard.R1.H1.R1.H2.lean) uses Left to Solve wiki adaptation 1000839 of the [landed measure-variant proof](https://github.com/lefttosolve2/open-math-agents/blob/1a6c937364b71edcd74d25f35431fd7518557c19/proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R1.H2.lean). The adaptation changes the target import and declaration and preserves the source link. [License](LICENSE) · [Upstream notice](NOTICE)
+
+The stock checker accepted proof blob `fa845ff7b9caa2190f3501f01c8b881fbaa73718` at platform commit `679604ac18d66967a381c1e89c5b0d2c67712bf9` against reduction blob `06e00d84e74ce532381ae2ff2afa001007b8b731`. The axiom audit reported `propext`, `Classical.choice`, and `Quot.sound`. The proof formalizes the covering lemma used by Banks, Freiberg and Maynard. The sibling prime-production step remains open. [Banks–Freiberg–Maynard, §5](https://arxiv.org/html/1404.5094v2)
