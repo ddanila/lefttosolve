@@ -157,18 +157,28 @@ theorem fastSieveAt_false_of_branches (p fuel budget left : ℕ)
 
 def fastSieve (p even odd : ℕ) : Bool := fastSieveAt p 5 4 (anchorMask p even odd)
 
+theorem normalized_of_masks_no_cover (p even : ℕ) (hc : Nat.Coprime 8 p)
+    (helt : even < 8 * p) (he8 : 8 ∣ even) (hep : even % p = 1)
+    (hno : ∀ odd ∈ speedPool p, odd % 8 = 1 →
+      ¬MaskCoverPossible (sieveBytes p) (tableMask p) evenCost (speedList p)
+        5 4 (anchorMask p even odd)) :
+    NormalizedCase p := by
+  apply normalized_of_no_cover p even hc helt he8 hep
+  intro odd hodd hmod used hsub hcard hcost hcover
+  apply hno odd hodd hmod
+  refine ⟨used, fun s hs => (mem_speedList p s).mpr (hsub hs), hcard, hcost, ?_⟩
+  rw [anchorMask_set]
+  intro t ht
+  obtain ⟨s, hs, hbad⟩ := hcover t ht
+  exact ⟨s, hs, by simpa [tableMask_eq p s (hsub hs), badMask_set] using hbad⟩
+
 theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
     (helt : even < 8 * p) (he8 : 8 ∣ even) (hep : even % p = 1)
     (hfalse : ∀ odd ∈ speedPool p, odd % 8 = 1 → fastSieve p even odd = false) :
     NormalizedCase p := by
-  apply normalized_of_no_cover p even hc helt he8 hep
-  intro odd hodd hmod used hsub hcard hcost hcover
-  have hc' : Covers (fun s => maskSet (8 * sieveBytes p) (tableMask p s))
-      (maskSet (8 * sieveBytes p) (anchorMask p even odd)) used := by
-    rw [anchorMask_set]
-    intro t ht
-    obtain ⟨s, hs, hbad⟩ := hcover t ht
-    exact ⟨s, hs, by simpa [tableMask_eq p s (hsub hs), badMask_set] using hbad⟩
+  apply normalized_of_masks_no_cover p even hc helt he8 hep
+  intro odd hodd hmod
+  rintro ⟨used, hchoices, hcard, hcost, hcover⟩
   have htrue : fastSieve p even odd = true := by
     unfold fastSieve fastSieveAt
     exact maskCoverSearch_complete (sieveBytes p) (tableMask p) evenCost
@@ -177,7 +187,7 @@ theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
       (fun left s hs => getSieveGain_prepare p (speedList p) (tableMask p) left s
         ((mem_speedList p s).mp hs))
       (maskBound_valid p (tableMask p)) 5 4 (anchorMask p even odd) used
-      (fun s hs => (mem_speedList p s).mpr (hsub hs)) hcard hcost hc'
+      hchoices hcard hcost hcover
   rw [hfalse odd hodd hmod] at htrue
   contradiction
 

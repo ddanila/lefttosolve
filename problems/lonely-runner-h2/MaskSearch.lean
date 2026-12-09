@@ -1,5 +1,4 @@
-import Mask
-import Search
+import Certificate
 
 namespace LonelyRunnerSieve
 
@@ -107,32 +106,13 @@ theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices
       have hit : t ∈ maskSet (8 * bytes) left := by
         have htest := List.find?_some hfind
         simpa [mem_maskSet, Bool.and_eq_true_iff] using htest
-      obtain ⟨s, hs, hbad⟩ := hcovers t hit
-      have hcost : cost s + (∑ r ∈ used.erase s, cost r) = ∑ r ∈ used, cost r := by
-        rw [← Finset.sum_insert (Finset.notMem_erase s used), Finset.insert_erase hs]
-      have hcard := Finset.card_erase_add_one hs
-      have hwithin : cost s ≤ budget := by omega
-      have hremain : (used.erase s).card ≤ fuel := by omega
-      have hmoney : (∑ r ∈ used.erase s, cost r) ≤ budget - cost s := by omega
-      have hother (r) (hr : r ∈ used.erase s) : r ∈ choices :=
-        hchoices r (Finset.mem_of_mem_erase hr)
-      have hrest : Covers (fun r => maskSet (8 * bytes) (bad r))
-          (maskSet (8 * bytes) (maskDiff left (bad s))) (used.erase s) := by
-        rw [maskSet_diff]
-        intro q hq
-        obtain ⟨hql, hqs⟩ := Finset.mem_sdiff.mp hq
-        obtain ⟨r, hr, hqr⟩ := hcovers q hql
-        exact ⟨r, Finset.mem_erase.mpr ⟨fun e => hqs (e ▸ hqr), hr⟩, hqr⟩
-      have hgain : countBytes (left &&& bad s) bytes +
-          (∑ r ∈ used.erase s, countBytes (left &&& bad r) bytes) =
-          ∑ r ∈ used, countBytes (left &&& bad r) bytes := by
-        rw [← Finset.sum_insert (f := fun r => countBytes (left &&& bad r) bytes)
-          (Finset.notMem_erase s used), Finset.insert_erase hs]
-      have hlarge := hbound left fuel (budget - cost s) (used.erase s) hother hremain hmoney
-      have hall : countBytes left bytes ≤ countBytes (left &&& bad s) bytes +
-          bound (prepare left) fuel (budget - cost s) := by omega
-      have hbit := ((mem_maskSet _ _ _).mp hbad).2
-      have htail := ih _ _ _ hother hremain hmoney hrest
+      obtain ⟨s, hs, child, hchild, hsize, hcost, hrest⟩ :=
+        maskCover_split bytes bad cost choices (fun price => bound (prepare left) fuel (budget - price))
+          fuel budget left t hit (fun price => hbound left fuel (budget - price))
+          ⟨used, hchoices, hfuel, hbudget, hcovers⟩
+      simp only [eligibleSpeeds, List.mem_filter, Bool.and_eq_true_iff, decide_eq_true_eq] at hs
+      obtain ⟨hchoice, ⟨hwithin, hbit⟩, hall⟩ := hs
+      have htail := ih _ _ _ hchild hsize hcost hrest
       have hallow : (if cost s = 0 then bound (prepare left) fuel budget else
           if cost s = 1 then bound (prepare left) fuel (budget - 1) else
           bound (prepare left) fuel (budget - cost s)) = bound (prepare left) fuel (budget - cost s) := by
@@ -142,7 +122,7 @@ theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices
       apply List.any_eq_true.mpr
       refine ⟨(budget - cost s, maskDiff left (bad s)), ?_, htail⟩
       apply List.mem_filterMap.mpr
-      refine ⟨s, hchoices s hs, ?_⟩
-      simp [hwithin, hbit, hall, hallow, hget left s (hchoices s hs)]
+      refine ⟨s, hchoice, ?_⟩
+      simp [hwithin, hbit, hall, hallow, hget left s hchoice]
 
 end LonelyRunnerSieve
