@@ -1912,3 +1912,44 @@ This reduction leaves a singly heavy case with light
 complements and a doubly heavy case with a fixed harmonic
 relation. It gives the same split after discarding a
 negligible fraction of a dense connector family.
+
+### A determining sample can avoid a prescribed small fraction of the core
+
+Work after joint pruning, so every retained outside point
+lies on at least $\eta t$ clean lines and every retained core
+label has at least $\kappa b$ distinct witnessed companion
+secants. Fix a forbidden set $F$ of at most $c b$ core labels,
+where $c>0$ is small in terms of the pruning constants.
+
+For an outside point $P$ and a core label $a$, at most $2(b-1)$
+incident lines through $P$ have a remote point whose support
+uses $a$. Indeed each such remote point determines at most one
+line through $P$, and per-label secant capacity bounds their
+number. Discarding all such lines for labels in $F$ costs
+$O(b|F|)$ lines at each $P$. For small enough $c$, there are
+still $\Omega(b^2)$ incident lines with all their remote
+supports outside $F$.
+
+Choose the eight-label certificates for $P$ from those lines
+and sample only from the core outside $F$. Certificate size,
+multiplicity, and overlap bounds are unchanged, and the number
+of available certificates at each $P$ still has order $b^2$.
+The common sample argument therefore gives two reconstructed
+lines through every outside point at the same sample size
+$O(b^{3/4}(\log b)^{1/4})$.
+
+For a core label $a$, at most $|F|$ distinct companion secants
+can lose all their companion labels to $F$, since the secants
+through $a$ are disjoint away from $a$. At least $\kappa b-|F|$
+distinct companions remain available, including for $a\in F$.
+The same sample hits two of them for every core label. Their
+already reconstructed outside witnesses then determine the
+core label. Thus the small sample determines the entire retained
+configuration while avoiding the prescribed set.
+
+Iterating with the union of the previous samples as $F$ gives
+$\Omega((b/\log b)^{1/4})$ pairwise disjoint small determining
+samples. Their existence supplies many choices for the
+simultaneous ratio rank test. To infer a rank gain from that
+test, one still needs a bound on the intersection of the images
+of the different reconstruction derivatives.

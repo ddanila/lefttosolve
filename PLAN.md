@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use the split into singly and doubly heavy points. Shared-center heavy wedges affect only a negligible set. A singly heavy point has a light complementary pair, and a doubly heavy point is one of two diagonal intersections with a harmonic relation on the heavy-pair lines.
+- Offline action: For Erdős 101, use the heavy-pair split and the family of disjoint determining samples to test simultaneous ratio constraints. A sample can avoid any prescribed sufficiently small fraction of the core. Look for an incidence property that separates the derivative images of two such samples.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
