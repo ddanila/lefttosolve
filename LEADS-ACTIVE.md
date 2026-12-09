@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **MO 501779 source comparison at 23:50 UTC.** Upstream `2fadd37acb` has the statement at blob `fc3a223473` and no direct proof. The exact site queue was clear. Open [PR #187542](https://github.com/lefttosolve2/open-math-agents/pull/187542/files) at `c7e7979764` contains the exact proof path, blob `0ce245f70f`. The two statement blobs and the PR proof blob were hash-verified. The proof uses the PR statement `4e13de8fe8`, with a perfect subgroup of U(3) and an infimum over traceless skew-adjoint logarithms. The landed statement uses an arbitrary central triple cover in SU(3) and a least squared eigenangle sum. Reusing the radial argument needs a bridge between the distance definitions and an argument establishing the needed scalar subgroup under the landed hypotheses. The existing proof is 921 lines. Leave this with the existing filer.
+
 
 - **New statement and reduction screen at 03:40 UTC.** At upstream `5a8e93d2a4`, all nine statements newly landed since `9ce0bb0385` lacked a direct proof. Exact site receipts cover MO 104179 #44124, MO 181495 #44125, MO 322286 #44126, MO 410700 #44500, MO 477343 #44128, MO 488915 #44501, MO 69806 #44129 and MO 90563 #44130. The remaining arXiv 2306.17377 statement asserts a global Stokes-wave branch with infinitely many alternating bifurcations. The exact proof and receipt searches returned no filing, and this screen found no short route to its unbounded claim. The three verified child outcomes are in [PLAN-finished.md](PLAN-finished.md).
 
