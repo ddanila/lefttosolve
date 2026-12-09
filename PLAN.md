@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use the dense clean connector condition to control the moment of opposite-secant pair multiplicities. Generic paired-core configurations realize the largest moment with unique witnesses and no five collinear points, but they have no outside collinear triples. The secant capacity and choice count alone are insufficient.
+- Offline action: For Erdős 101, use quantitative connector richness to control the moment of opposite-secant pair multiplicities. Fixed-dimensional translated grids preserve the largest moment even when every outside point lies on any prescribed constant number of clean connectors. The open case requires connector degree of order the outside population after pruning.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

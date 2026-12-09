@@ -1745,3 +1745,57 @@ regime with $t=\Theta(b^2)$ this leaves a positive fraction
 of points with a bounded number of witnesses. Thus this
 estimate alone does not force the smaller moment needed
 for the stronger determinant count.
+
+### Large overlap with a prescribed constant connector degree
+
+For a fixed positive integer $d$, take the paired-core
+configuration above and translate copies by $Au$ for
+$u\in\{0,1,2,3\}^d$, where $A:\mathbb R^d\to\mathbb R^2$
+is a generic linear map. Use the same translation for the
+core and outside points of each copy. Write $k=4^d$ for the
+number of copies.
+
+A line through two copies of one base point contains no
+copy of a different base point for generic $A$. For distinct
+base points $x,y$ and distinct indices $u,v$, the determinant
+of $A(v-u)$ and $y-x+A(w-u)$ has a nonzero linear term in $A$.
+Within one base point's copies, generic $A$ preserves the
+grid's exact collinearities. Any grid line has at most four
+points, since a coordinate that varies on that line has only
+four possible values. For five copies of distinct base points,
+some triple is noncollinear at $A=0$, so generic $A$ excludes
+their collinearity as well.
+
+The outside points still have exactly two witnesses. For a
+base outside point $P$ on a secant $ab$, write
+$P=(1-r)a+rb$. The translated triple with indices $w,u,v$,
+respectively, can be identically collinear in $A$ only if
+$w=(1-r)u+rv$. If $u\ne v$, this would force $r$ into a finite
+set of rational ratios fixed by the grid. Generic base
+coordinates avoid these ratios, since varying an endpoint
+on the other witness secant moves $P$ along $ab$. If $u=v$,
+the identity forces $w=u=v$. An outside point that is off a
+base secant stays off the corresponding translated secant
+for generic $A$ by the specialization $A=0$. Secants between
+two copies of the same core point were covered by the
+repeated-base-point argument.
+
+Each outside point now lies on at least $d$ clean core-disjoint
+four-point lines, from the coordinate directions in its grid
+of copies. Each such line uses four different copies and
+therefore disjoint core labels in its witnesses. The base
+outside set has no collinear triple, so every outside line
+with at least three points comes from one base point's grid.
+Thus for fixed $d$ the total connector count is linear in
+the outside point count. The moment becomes $kQ$, still
+cubic in the total core size for fixed $d$. This shows that
+a prescribed constant lower bound on every outside point's
+connector degree is compatible with the worst-case moment.
+
+For the three-pair coordinates above, take $d=2$ and let the
+columns of $A$ be $(104729,24709)$ and $(-92983,110731)$.
+An exact integer cross-product enumeration gave 96 core
+points, 96 outside points, and 60 core-disjoint four-point
+lines. Every outside point had two witness secants and lay
+on at least two of these lines. The maximum line occupancy
+was four.
