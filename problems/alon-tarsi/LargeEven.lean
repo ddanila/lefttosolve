@@ -496,4 +496,74 @@ theorem odd_cut_feasible_after_contraction {V W : Type} {E : Type*}
   rw [edges]
   exact feasible S parity
 
+/-- A direction tangent to the tight rows can be followed a positive
+distance in both directions while preserving every finite inequality. -/
+theorem finite_row_perturbation {K : Type*} (rows : Finset K)
+    (slack slope : K → ℚ) (feasible : ∀ k ∈ rows, 0 ≤ slack k)
+    (tangent : ∀ k ∈ rows, slack k = 0 → slope k = 0) :
+    ∃ eps : ℚ, 0 < eps ∧ ∀ k ∈ rows, eps * |slope k| ≤ slack k := by
+  classical
+  induction rows using Finset.induction_on with
+  | empty => exact ⟨1, by norm_num, by simp⟩
+  | @insert k rows hk ih =>
+    obtain ⟨eps, heps, hb⟩ := ih
+      (fun l hl => feasible l (Finset.mem_insert_of_mem hl))
+      (fun l hl => tangent l (Finset.mem_insert_of_mem hl))
+    by_cases hz : slack k = 0
+    · refine ⟨eps, heps, ?_⟩
+      intro l hl
+      rcases Finset.mem_insert.mp hl with rfl | hl
+      · simp [tangent l (Finset.mem_insert_self _ _) hz, hz]
+      · exact hb l hl
+    have hs : 0 < slack k := lt_of_le_of_ne (feasible k (Finset.mem_insert_self _ _)) (Ne.symm hz)
+    have hd : 0 < |slope k| + 1 := by positivity
+    let d := slack k / (|slope k| + 1)
+    have hdp : 0 < d := div_pos hs hd
+    refine ⟨min eps d, lt_min heps hdp, ?_⟩
+    intro l hl
+    rcases Finset.mem_insert.mp hl with rfl | hl
+    · calc
+        min eps d * |slope l| ≤ d * |slope l| :=
+          mul_le_mul_of_nonneg_right (min_le_right _ _) (abs_nonneg _)
+        _ ≤ d * (|slope l| + 1) := mul_le_mul_of_nonneg_left (by linarith) hdp.le
+        _ = slack l := div_mul_cancel₀ _ hd.ne'
+    · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (abs_nonneg _)).trans (hb l hl)
+
+/-- A finite system of rational linear inequalities cannot have an extreme
+point admitting a nonzero direction that vanishes on all its tight rows. -/
+theorem split_feasible_point {K E : Type*} [Fintype E] (rows : Finset K)
+    (coeff : K → E → ℚ) (bound : K → ℚ) (x d : E → ℚ)
+    (feasible : ∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * x e)
+    (tangent : ∀ k ∈ rows, (∑ e, coeff k e * x e) = bound k →
+      ∑ e, coeff k e * d e = 0)
+    (nonzero : d ≠ 0) :
+    ∃ y z : E → ℚ, y ≠ z ∧ (∀ e, x e = (y e + z e) / 2) ∧
+      ∀ k ∈ rows, bound k ≤ (∑ e, coeff k e * y e) ∧
+        bound k ≤ (∑ e, coeff k e * z e) := by
+  let slack (k : K) := (∑ e, coeff k e * x e) - bound k
+  let slope (k : K) := ∑ e, coeff k e * d e
+  obtain ⟨eps, heps, hbound⟩ := finite_row_perturbation rows slack slope
+    (fun k hk => sub_nonneg.mpr (feasible k hk))
+    (fun k hk h => tangent k hk (sub_eq_zero.mp h))
+  refine ⟨fun e => x e + eps * d e, fun e => x e - eps * d e, ?_, ?_, ?_⟩
+  · intro he
+    apply nonzero
+    funext e
+    have hh := congrFun he e
+    change x e + eps * d e = x e - eps * d e at hh
+    have hzero : eps * d e = 0 := by linarith
+    exact (mul_eq_zero.mp hzero).resolve_left heps.ne'
+  · intro e
+    ring
+  · intro k hk
+    have up := (mul_le_mul_of_nonneg_left (le_abs_self (slope k)) heps.le).trans (hbound k hk)
+    have dn := (mul_le_mul_of_nonneg_left (neg_le_abs (slope k)) heps.le).trans (hbound k hk)
+    constructor
+    · simp only [mul_add, Finset.sum_add_distrib, mul_left_comm (coeff k _), ← Finset.mul_sum]
+      dsimp [slack, slope] at dn
+      linarith
+    · simp only [mul_sub, Finset.sum_sub_distrib, mul_left_comm (coeff k _), ← Finset.mul_sum]
+      dsimp [slack, slope] at up
+      linarith
+
 end OMA.AlonTarsi
