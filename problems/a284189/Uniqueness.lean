@@ -88,8 +88,9 @@ private theorem earlier_entry {e : ℕ × ℕ × ℕ} {t : ℕ} (he : e ∈ st t
     · obtain ⟨s, hs, hval⟩ := ih he
       exact ⟨s, by omega, hval⟩
 
-private theorem val_le_of_radical_dvd {m t : ℕ} (hm : 0 < m)
-    (fresh : ∀ s < t, val s ≠ m) (dvd : UniqueFactorizationMonoid.radical m ∣ val t) :
+private theorem val_le_of_coprime {m t : ℕ} (hm : 0 < m)
+    (fresh : ∀ s < t, val s ≠ m)
+    (clear : ∀ s < t, onLine (pos s) (pos t) → Nat.Coprime m (val s)) :
     val t ≤ m := by
   unfold val next
   apply Nat.sInf_le
@@ -100,10 +101,18 @@ private theorem val_le_of_radical_dvd {m t : ℕ} (hm : 0 < m)
     obtain ⟨s, hs, rfl⟩ := earlier_entry he
     exact fresh s hs
   · intro e he line
-    have coprime : Nat.Coprime (val t) e.2.2 :=
-      (next_spec (st t) (pos t) (st_positive t)).2.2 e he line
-    exact ((coprime.of_dvd_left dvd).pow_left m).of_dvd_left
-      (Nat.dvd_radical_pow_self hm.ne')
+    obtain ⟨s, hs, rfl⟩ := earlier_entry he
+    exact clear s hs line
+
+private theorem val_le_of_radical_dvd {m t : ℕ} (hm : 0 < m)
+    (fresh : ∀ s < t, val s ≠ m) (dvd : UniqueFactorizationMonoid.radical m ∣ val t) :
+    val t ≤ m := by
+  apply val_le_of_coprime hm fresh
+  intro s hs line
+  have coprime : Nat.Coprime (val t) (val s) :=
+    (next_spec (st t) (pos t) (st_positive t)).2.2 _ (earlier_mem hs) line
+  exact ((coprime.of_dvd_left dvd).pow_left m).of_dvd_left
+    (Nat.dvd_radical_pow_self hm.ne')
 
 /-- A missed positive integer bounds the number of earlier entries carrying
 all of its prime factors. -/
@@ -214,17 +223,9 @@ theorem prime_appears_early {p : ℕ} (hp : p.Prime) : ∃ t < p, val t = p := b
 private theorem val_le_prime_power {t p e : ℕ} (hp : p.Prime)
     (fresh : ∀ s < t, val s ≠ p^e)
     (clear : ∀ s < t, onLine (pos s) (pos t) → ¬ p ∣ val s) : val t ≤ p^e := by
-  unfold val next
-  apply Nat.sInf_le
-  change 0 < p^e ∧ (∀ x ∈ st t, x.2.2 ≠ p^e) ∧
-    ∀ x ∈ st t, onLine (x.1, x.2.1) (pos t) → Nat.Coprime (p^e) x.2.2
-  refine ⟨pow_pos hp.pos _, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨s, hs, rfl⟩ := earlier_entry hx
-    exact fresh s hs
-  · intro x hx line
-    obtain ⟨s, hs, rfl⟩ := earlier_entry hx
-    exact (hp.coprime_iff_not_dvd.mpr (clear s hs line)).pow_left e
+  apply val_le_of_coprime (pow_pos hp.pos _) fresh
+  intro s hs line
+  exact (hp.coprime_iff_not_dvd.mpr (clear s hs line)).pow_left e
 
 theorem prime_multiple_bounded_before_power {t p e : ℕ} (hp : p.Prime)
     (fresh : ∀ s < t, val s ≠ p^e) (hdiv : p ∣ val t) : val t ≤ p^e := by
@@ -247,40 +248,17 @@ private theorem card_blocked_by_label {α : Type*} [DecidableEq α] (I B : Finse
 
 private def diffLabel (i : ℕ) : ℤ := ((pos i).1 : ℤ) - (pos i).2
 
-/-- Enough cells meeting distinct rows, columns, and both kinds of diagonals force a prime power to occur. -/
-private theorem prime_power_of_separated_cells {p e cutoff : ℕ} (hp : p.Prime) (I : Finset ℕ)
+/-- If a value is missing, each earlier entry sharing one of its prime
+factors can block at most four cells with pairwise distinct line labels. -/
+theorem separated_cells_bound_of_missing {m cutoff : ℕ} (hm : 0 < m) (I : Finset ℕ)
     (early : ∀ i ∈ I, i < cutoff)
     (rows : Set.InjOn (fun i => (pos i).1) I) (cols : Set.InjOn (fun i => (pos i).2) I)
     (diags : Set.InjOn diffLabel I) (antis : Set.InjOn (fun i => (pos i).1+(pos i).2) I)
-    (many : p^e + 4*((p^e-1)/p) ≤ I.card) : ∃ t < cutoff, val t = p^e := by
+    (missing : ∀ t < cutoff, val t ≠ m) :
+    I.card ≤ m - 1 + 4 * ((Finset.range cutoff).filter
+      (fun j => ¬ Nat.Coprime m (val j))).card := by
   classical
-  by_contra! missing
-  let B := (Finset.range cutoff).filter fun j => p ∣ val j
-  have B_spec {i} (hi : i ∈ B) : i < cutoff ∧ p ∣ val i := by
-    simpa [B] using hi
-  have B_card : B.card ≤ (p^e-1)/p := by
-    let T := (Finset.range ((p^e-1)/p+1)).erase 0
-    have card : T.card = (p^e-1)/p := by simp [T]
-    rw [← card]
-    apply Finset.card_le_card_of_injOn (fun i => val i / p)
-    · intro i hi
-      obtain ⟨ic, dvd⟩ := B_spec hi
-      have le := prime_multiple_bounded_before_power hp (fun j hj => missing j (hj.trans ic)) dvd
-      have ne := missing i ic
-      have lt : val i ≤ p^e-1 := by omega
-      have div_le := Nat.div_le_div_right (c := p) lt
-      have pos : 0 < val i := (next_spec (st i) (pos i) (st_positive i)).1
-      have qp : val i = val i / p * p := (Nat.div_mul_cancel dvd).symm
-      have nonzero : val i / p ≠ 0 := by
-        intro hz
-        rw [hz, zero_mul] at qp
-        omega
-      simp only [T, Finset.mem_coe, Finset.mem_erase, Finset.mem_range]
-      exact ⟨nonzero, by omega⟩
-    · intro i hi j hj eq
-      apply val_injective
-      change val i / p = val j / p at eq
-      rw [← Nat.div_mul_cancel (B_spec hi).2, ← Nat.div_mul_cancel (B_spec hj).2, eq]
+  let B := (Finset.range cutoff).filter fun j => ¬ Nat.Coprime m (val j)
   let R := I.filter fun i => (pos i).1 ∈ B.image fun j => (pos j).1
   let C := I.filter fun i => (pos i).2 ∈ B.image fun j => (pos j).2
   let D := I.filter fun i => diffLabel i ∈ B.image diffLabel
@@ -310,17 +288,18 @@ private theorem prime_power_of_separated_cells {p e cutoff : ℕ} (hp : p.Prime)
       exact Finset.mem_union_left _ (Finset.mem_union_right _
         (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, eq⟩⟩))
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨ii, Finset.mem_image.mpr ⟨j, hj, anti⟩⟩)
-  have free_card : F.card ≤ p^e-1 := by
-    let T := (Finset.range (p^e)).erase 0
-    have card : T.card = p^e-1 := by
-      simp [T, pow_pos hp.pos e]
+  have free_card : F.card ≤ m-1 := by
+    let T := (Finset.range (m)).erase 0
+    have card : T.card = m-1 := by
+      simp [T, hm]
     rw [← card]
     apply Finset.card_le_card_of_injOn val _ val_injective.injOn
     intro i hi
     have ic := early i (Finset.mem_sdiff.mp hi).1
-    have le := val_le_prime_power hp (fun j hj => missing j (hj.trans ic)) (t := i) (e := e) (by
-      intro j hj line dvd
-      exact clear hi (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hj.trans ic), dvd⟩) line)
+    have le := val_le_of_coprime hm (fun j hj => missing j (hj.trans ic)) (t := i) (by
+      intro j hj line
+      by_contra hn
+      exact clear hi (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hj.trans ic), hn⟩) line)
     have ne := missing i ic
     have pos : 0 < val i := (next_spec (st i) (pos i) (st_positive i)).1
     simp only [T, Finset.mem_coe, Finset.mem_erase, Finset.mem_range]
@@ -331,6 +310,40 @@ private theorem prime_power_of_separated_cells {p e cutoff : ℕ} (hp : p.Prime)
     · exact Finset.mem_union_right _ h
     · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hi, h⟩)
   have total := (Finset.card_le_card all).trans (Finset.card_union_le F blocked)
+  change I.card ≤ m - 1 + 4 * B.card
+  omega
+
+/-- Enough cells meeting distinct rows, columns, and both kinds of diagonals force a prime power to occur. -/
+private theorem prime_power_of_separated_cells {p e cutoff : ℕ} (hp : p.Prime) (I : Finset ℕ)
+    (early : ∀ i ∈ I, i < cutoff)
+    (rows : Set.InjOn (fun i => (pos i).1) I) (cols : Set.InjOn (fun i => (pos i).2) I)
+    (diags : Set.InjOn diffLabel I) (antis : Set.InjOn (fun i => (pos i).1+(pos i).2) I)
+    (many : p^e + 4*((p^e-1)/p) ≤ I.card) : ∃ t < cutoff, val t = p^e := by
+  classical
+  by_contra! missing
+  let B := (Finset.range cutoff).filter fun j => p ∣ val j
+  have B_card : B.card ≤ (p^e-1)/p := by
+    by_cases he : e = 0
+    · subst e
+      exfalso
+      have bound := separated_cells_bound_of_missing (m := 1) (by decide)
+        I early rows cols diags antis (by simpa using missing)
+      have hz : I.card ≤ 0 := by simpa using bound
+      have hp : 1 ≤ I.card := by simpa using many
+      exact (by decide : ¬ 1 ≤ 0) (hp.trans hz)
+    · have hrad : UniqueFactorizationMonoid.radical (p ^ e) = p := by
+        simpa using UniqueFactorizationMonoid.radical_pow_of_prime hp.prime he
+      simpa [B, hrad] using card_radical_multiples_of_missing (pow_pos hp.pos _) missing
+  have blockers : ((Finset.range cutoff).filter
+      (fun j => ¬ Nat.Coprime (p^e) (val j))).card ≤ B.card := by
+    apply Finset.card_le_card
+    intro j hj
+    obtain ⟨hj, hn⟩ := Finset.mem_filter.mp hj
+    refine Finset.mem_filter.mpr ⟨hj, ?_⟩
+    by_contra hd
+    exact hn ((hp.coprime_iff_not_dvd.mpr hd).pow_left e)
+  have bound := separated_cells_bound_of_missing (pow_pos hp.pos _) I early rows cols
+    diags antis missing
   have pp : 0 < p^e := pow_pos hp.pos _
   omega
 
@@ -417,6 +430,7 @@ theorem prime_power_appears_early {p : ℕ} (hp : p.Prime) (e : ℕ) :
     exact congrArg spaced (by omega)
   · simp [I, Finset.card_image_of_injective _ spaced_injective, K, m]
 
+#print axioms separated_cells_bound_of_missing
 #print axioms card_radical_multiples_of_missing
 #print axioms positive_surjectivity_iff_squarefree_multiples
 #print axioms prime_unique_on_line
