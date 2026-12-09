@@ -240,6 +240,64 @@ theorem missing_companions_card_le (h : Recurrence a) {p q K : ℕ} (R : Finset 
   obtain ⟨i, hi, pair, bound⟩ := windows B
   exact (Finset.card_le_card (covers i hi pair)).trans bound
 
+/-- A pair exit certifies occurrence of a smaller three-prime value
+if the companion prime is absent from both earlier terms. -/
+theorem occurs_before_of_pair_exit (h : Recurrence a) {p q r m i : ℕ}
+    (hp : p.Prime) (hm : 2 < m) (support : m.primeFactors = {p, q, r})
+    (large : m < a (i+2)) (old : p ∣ a i)
+    (qold : ¬ q ∣ a i) (qnext : ¬ q ∣ a (i+1))
+    (rold : ¬ r ∣ a i) (rnext : ¬ r ∣ a (i+1)) :
+    ∃ j < i+2, a j = m := by
+  have classify {u n : ℕ} (hu : u.Prime) (um : u ∣ m) (un : u ∣ n)
+      (qn : ¬ q ∣ n) (rn : ¬ r ∣ n) : u = p := by
+    have mem : u ∈ ({p, q, r} : Finset ℕ) :=
+      support ▸ Nat.mem_primeFactors.mpr ⟨hu, um, by omega⟩
+    rcases (by simpa using mem : u = p ∨ u = q ∨ u = r) with ep | eq | er
+    · exact ep
+    · exact False.elim (qn (eq ▸ un))
+    · exact False.elim (rn (er ▸ un))
+  have pm : p ∣ m := by
+    apply (Nat.mem_primeFactors.mp ?_).2.1
+    rw [support]
+    simp
+  have shared : IsPrimePow ((a i).gcd m) := by
+    refine isPrimePow_iff_unique_prime_dvd.mpr ⟨p, ⟨hp, Nat.dvd_gcd old pm⟩, ?_⟩
+    intro u hu
+    exact classify hu.1 (hu.2.trans (Nat.gcd_dvd_right _ _))
+      (hu.2.trans (Nat.gcd_dvd_left _ _)) qold rold
+  have coprime : (a (i+1)).Coprime m := by
+    by_contra hc
+    obtain ⟨u, up, ui, um⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
+    exact prime_not_dvd_of_adjacent h hp old ((classify up um ui qnext rnext) ▸ ui)
+  exact occurs_before_of_eligible_lt h hm large shared coprime
+
+/-- Leaving an alternating prime pair also forces every missing
+companion prime into the same predecessor window. -/
+theorem large_pair_exit_collects_missing (h : Recurrence a) {p q : ℕ}
+    (hp : p.Prime) (R : Finset ℕ)
+    (missing : ∀ r ∈ R, r.Prime ∧ ∃ m, 2 < m ∧
+      m.primeFactors = {p, q, r} ∧ ∀ j, a j ≠ m) :
+    ∃ M, ∀ i, M < a (i+2) → p ∣ a i → ¬ q ∣ a i → ¬ q ∣ a (i+1) →
+      R ⊆ (a i * a (i+1)).primeFactors := by
+  induction R using Finset.induction_on with
+  | empty => exact ⟨0, fun _ _ _ _ _ => Finset.empty_subset _⟩
+  | @insert r R hr ih =>
+    obtain ⟨prime, m, hm, support, absent⟩ := missing r (Finset.mem_insert_self _ _)
+    obtain ⟨M, rest⟩ := ih (fun s hs => missing s (Finset.mem_insert_of_mem hs))
+    refine ⟨max m M, fun i large old qold qnext s mem => ?_⟩
+    rcases Finset.mem_insert.mp mem with same | inRest
+    · subst s
+      refine Nat.mem_primeFactors.mpr ⟨prime, ?_, Nat.mul_ne_zero
+        (h.positive _).ne' (h.positive _).ne'⟩
+      by_cases rold : r ∣ a i
+      · exact rold.trans (Nat.dvd_mul_right _ _)
+      by_cases rnext : r ∣ a (i+1)
+      · exact rnext.trans (Nat.dvd_mul_left _ _)
+      obtain ⟨j, _, hj⟩ := occurs_before_of_pair_exit h hp hm support
+        ((le_max_left _ _).trans_lt large) old qold qnext rold rnext
+      exact False.elim (absent j hj)
+    · exact rest i ((le_max_right _ _).trans_lt large) old qold qnext inRest
+
 private theorem gcd_power {x p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hd : p ∣ x) :
     IsPrimePow (x.gcd (p^e)) := by
   apply (hp.isPrimePow.pow he).dvd (Nat.gcd_dvd_right _ _)
@@ -478,6 +536,57 @@ private theorem late_prime_power (h : Recurrence a) {p : ℕ} (hp : p.Prime) (B 
     Finset.single_le_sum (f := a) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr iB)
   change a i ≤ e-2 at le
   omega
+
+/-- Every fixed pair has arbitrarily late exits from alternating
+divisibility to a term containing neither prime. -/
+theorem pair_exits_cofinal (h : Recurrence a) {p q : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (distinct : p ≠ q) :
+    ∀ B, ∃ i ≥ B,
+      ((p ∣ a i ∧ ¬ q ∣ a i) ∨ (q ∣ a i ∧ ¬ p ∣ a i)) ∧
+      ¬ p ∣ a (i+1) ∧ ¬ q ∣ a (i+1) := by
+  intro B
+  obtain ⟨j, jB, e, positive, aj⟩ := late_prime_power h hp B
+  have hit : p ∣ a j := by rw [aj]; exact dvd_pow_self p positive.ne'
+  have qfree : ¬ q ∣ a j := by
+    rw [aj]
+    intro divides
+    exact distinct (((Nat.dvd_prime hp).mp (hq.dvd_of_dvd_pow divides)).resolve_left hq.ne_one).symm
+  obtain ⟨s, greater, hs⟩ := Nat.exists_infinite_primes (max p q + 1)
+  obtain ⟨u, uj, k, _, au⟩ := late_prime_power h hs j
+  have free {v : ℕ} (hv : v.Prime) (small : v < s) : ¬ v ∣ a u := by
+    rw [au]
+    intro divides
+    have eq := ((Nat.dvd_prime hs).mp (hv.dvd_of_dvd_pow divides)).resolve_left hv.ne_one
+    omega
+  have exit : ∃ n, j ≤ n ∧ ¬ p ∣ a n ∧ ¬ q ∣ a n :=
+    ⟨u, uj, free hp (by omega), free hq (by omega)⟩
+  let t := Nat.find exit
+  have ht := Nat.find_spec exit
+  change j ≤ t ∧ ¬ p ∣ a t ∧ ¬ q ∣ a t at ht
+  have jt : j < t := by
+    by_contra! le
+    have eq : t = j := by omega
+    exact ht.2.1 (eq.symm ▸ hit)
+  have visited (n : ℕ) (jn : j ≤ n) (nt : n < t) : p ∣ a n ∨ q ∣ a n := by
+    by_contra! none
+    have le : t ≤ n := Nat.find_min' exit ⟨jn, none⟩
+    omega
+  let i := t-1
+  have nxt : i+1 = t := by dsimp [i]; omega
+  have ji : j ≤ i := by dsimp [i]; omega
+  have it : i < t := by dsimp [i]; omega
+  have one : ¬ (p ∣ a i ∧ q ∣ a i) := by
+    rintro ⟨ip, iq⟩
+    by_cases start : i = j
+    · exact qfree (start ▸ iq)
+    have predecessor : i-1+1 = i := by omega
+    rcases visited (i-1) (by omega) (by omega) with pp | pq
+    · exact prime_not_dvd_of_adjacent h hp pp (predecessor.symm ▸ ip)
+    · exact prime_not_dvd_of_adjacent h hq pq (predecessor.symm ▸ iq)
+  refine ⟨i, jB.trans ji, ?_, nxt.symm ▸ ht.2⟩
+  rcases visited i ji it with ip | iq
+  · exact Or.inl ⟨ip, fun iq => one ⟨ip, iq⟩⟩
+  · exact Or.inr ⟨iq, fun ip => one ⟨ip, iq⟩⟩
 
 private theorem next_support_of_missing (h : Recurrence a) {p q e f i : ℕ}
     (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0) (large : 2 < p^e*q^f)
@@ -818,3 +927,7 @@ end A256224Audit
 #print axioms A256224Audit.late_pair_window_collects_missing
 #print axioms A256224Audit.missing_companions_card_le
 #print axioms A256224Audit.sequence_missing_companion_product_le
+#print axioms A256224Audit.large_pair_exit_collects_missing
+#print axioms A256224Audit.pair_exits_cofinal
+
+#print axioms A256224Audit.occurs_before_of_pair_exit
