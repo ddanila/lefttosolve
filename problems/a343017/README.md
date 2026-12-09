@@ -230,5 +230,13 @@ A disk quota prevented the initial checker from building the
 statement. The accepted retry used the same checker and pinned
 dependency commit with a separate writable build directory.
 
-The watcher will recheck the proof against the merged statement
-before filing the proof PR.
+The statement landed from PR #124734 at blob
+`78de8e9a1faff141787cb1cd7b9d22935e49b0f1`. The filing watcher
+stopped when Lake tried to clone Mathlib into an existing directory.
+The recovery used the pinned Formal Conjectures checkout at
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53` with its populated
+Mathlib cache, under the checker lock and 7 GiB cap. The stock
+checker accepted proof blob `6b544884244ec095b00a1d629cbd7993e71b5290`
+against the landed statement in 14.36 seconds. The declaration guard
+passed and the axiom audit reported `propext`, `Classical.choice`,
+and `Quot.sound`.
