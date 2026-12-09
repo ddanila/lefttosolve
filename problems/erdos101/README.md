@@ -1627,3 +1627,49 @@ determinants. Each eliminates one sample coordinate with nonzero
 coefficient, as in the preceding section. Thus this rank gain
 holds with a determining sample of size
 $O(b^{3/4}(\log b)^{1/4})$.
+
+### The remaining overlap cost is controlled by opposite secant pairs
+
+For an unordered pair of core labels $\{a,b\}$, let $d_{ab}$
+count the outside points whose chosen support uses $a$ and $b$
+on opposite secants. Set $Q=\sum_{a<b}d_{ab}^2$. A fixed remote
+outside point appears in $O(t)$ certificates, since its second
+remote point specifies the line and leaves at most two targets.
+Therefore at most $O(t d_{ab})$ certificates contain this pair
+on opposite secants of one remote point.
+
+Consider certificate pairs whose overlap is exactly two labels.
+If those labels belong to different remote points in at least
+one certificate, the prescribed labels admit $O(b^2)$
+possibilities for that certificate. If the labels form a chosen
+secant in either certificate, one remote point has $O(1)$
+possibilities and its companion has $O(t)$, giving the same
+bound. Counting from the other certificate gives $O(b^6)$ pairs
+in these two cases. The remaining pairs have the labels on
+opposite secants of one remote point in both certificates.
+Their number is $O(t^2Q)$ by the preceding count.
+
+Keep the sampling rate $p=(K\log b/b)^{1/4}$. Exact one-label
+overlaps have union size fifteen. The safe two-label overlaps
+and the opposite-secant pairs both have union size fourteen.
+Dividing the sampled pair expectations by the squared lower
+bound on the number of sampled certificates per group gives
+$$
+O(b^3/p + b^2/p^2 + Q/p^2)
+$$
+chosen conflicts from overlaps of one or two labels. The
+higher-overlap terms are bounded by $O(b^2/p^4+b/p^6+p^{-8})$
+as above, and all are smaller than $b^3/p$. The count of
+internal conflicts remains $O(b^2/\log b)$.
+
+The same determinant conflict graph therefore gives
+$$
+\Omega\left(\frac{b^4}{b^3/p+Q/p^2}\right)
+$$
+independent scalar eliminations. Each outside support contributes
+four opposite-secant pairs, so $\sum d_{ab}=4t$ and
+$Q=O(b^3)$ by the per-label capacity. This recovers the earlier
+bound. If $Q=O(b^3p)$, the bound rises to $\Omega(bp)$
+eliminations, of the same order as the sample size. The
+condition involves the distribution of opposite-secant pairs
+over the retained witnesses.
