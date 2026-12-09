@@ -1066,4 +1066,74 @@ theorem degree_two_signs {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V
     exact (Finset.card_image_of_injective Finset.univ f.injective).trans (by simp)
   exact signs_of_even_cycle_embedding f.toHom f.injective (hcard ▸ he) hd
 
+/-- The simple graph obtained when free edges have distinct endpoint pairs.
+Each active vertex has one neighbor per incident free edge. -/
+theorem simple_incidence_signs {V : Type} {E : Type*} [DecidableEq V]
+    (free : Finset E) (active : Finset V) (ends : E → Sym2 V)
+    (nonempty : active.Nonempty)
+    (distinct : Set.InjOn ends (free : Set E))
+    (endpoints : ∀ e ∈ free, ∃ a b : active, a ≠ b ∧ ends e = s(a.val, b.val))
+    (two : ∀ v ∈ active, (free.filter (fun e => v ∈ ends e)).card = 2)
+    (evenClosed : ∀ U : Finset V, U.Nonempty → U ⊆ active →
+      (∀ e ∈ free, ¬ crosses U (ends e)) → Even U.card) :
+    ∃ sign : active → ℚ, sign ≠ 0 ∧
+      ∀ e ∈ free, ∃ a b : active, a ≠ b ∧ ends e = s(a.val, b.val) ∧ sign a + sign b = 0 := by
+  classical
+  let G : SimpleGraph active :=
+    { Adj := fun a b => ∃ e ∈ free, ends e = s(a.val, b.val)
+      symm := ⟨by rintro a b ⟨e, he, hs⟩; exact ⟨e, he, hs.trans Sym2.eq_swap⟩⟩
+      loopless := ⟨by
+        rintro a ⟨e, he, hs⟩
+        obtain ⟨b, c, hn, hb⟩ := endpoints e he
+        have hdiag : (ends e).IsDiag := by simp [hs]
+        have hbc : b.val = c.val := by simpa [hb, Sym2.mk_isDiag_iff] using hdiag
+        exact hn (Subtype.ext hbc)⟩ }
+  let : Nonempty active := nonempty.to_subtype
+  let : DecidableRel G.Adj := Classical.decRel _
+  have degree (a : active) : G.degree a = 2 := by
+    rw [SimpleGraph.degree, ← two a.val a.property]
+    let edge (b : active) (hb : b ∈ G.neighborFinset a) : E :=
+      Classical.choose ((G.mem_neighborFinset a b).mp hb)
+    have edge_spec (b) (hb : b ∈ G.neighborFinset a) :
+        edge b hb ∈ free ∧ ends (edge b hb) = s(a.val, b.val) :=
+      Classical.choose_spec ((G.mem_neighborFinset a b).mp hb)
+    refine Finset.card_bij edge (fun b hb => ?_) (fun b hb c hc he => ?_) (fun e he => ?_)
+    · exact Finset.mem_filter.mpr ⟨(edge_spec b hb).1,
+        (edge_spec b hb).2.symm ▸ Sym2.mem_mk_left _ _⟩
+    · have hbc : s(a.val, b.val) = s(a.val, c.val) := by
+        rw [← (edge_spec b hb).2, ← (edge_spec c hc).2, he]
+      rcases (Sym2.mk_eq_mk_iff (p := (a.val, b.val)) (q := (a.val, c.val))).mp hbc with h | h
+      · exact Subtype.ext (congrArg Prod.snd h)
+      · exact Subtype.ext ((congrArg Prod.snd h).trans (congrArg Prod.fst h))
+    · obtain ⟨hf, hi⟩ := Finset.mem_filter.mp he
+      obtain ⟨b, c, _, hh⟩ := endpoints e hf
+      rw [hh, Sym2.mem_iff] at hi
+      have lift (z : active) (hz : ends e = s(a.val, z.val)) :
+          ∃ b, ∃ hb : b ∈ G.neighborFinset a, edge b hb = e := by
+        have hn := (G.mem_neighborFinset a z).mpr (show G.Adj a z from ⟨e, hf, hz⟩)
+        exact ⟨z, hn, distinct (edge_spec z hn).1 hf ((edge_spec z hn).2.trans hz.symm)⟩
+      rcases hi with h | h
+      · exact lift c (by simpa only [h] using hh)
+      · exact lift b ((hh.trans Sym2.eq_swap).trans (by rw [h]))
+  have evenGraph (U : Finset active) (hn : U.Nonempty)
+      (hc : ∀ u ∈ U, ∀ v, G.Adj u v → v ∈ U) : Even U.card := by
+    let image := U.map ⟨Subtype.val, Subtype.val_injective⟩
+    have him : image ⊆ active := by
+      intro v hv
+      obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp hv
+      exact u.property
+    have noCross (e) (he : e ∈ free) : ¬ crosses image (ends e) := by
+      obtain ⟨a, b, _, h⟩ := endpoints e he
+      have ha : a.val ∈ image ↔ a ∈ U := by simp [image]
+      have hb : b.val ∈ image ↔ b ∈ U := by simp [image]
+      rw [h, crosses_mk, ha, hb]
+      rintro (⟨hau, hbu⟩ | ⟨hbu, hau⟩)
+      · exact hbu (hc a hau b ⟨e, he, h⟩)
+      · exact hau (hc b hbu a ⟨e, he, h.trans Sym2.eq_swap⟩)
+    simpa [image] using evenClosed image hn.map him noCross
+  obtain ⟨sign, hsign, cancel⟩ := degree_two_signs G degree evenGraph
+  refine ⟨sign, hsign, fun e he => ?_⟩
+  obtain ⟨a, b, hn, hh⟩ := endpoints e he
+  exact ⟨a, b, hn, hh, cancel a b ⟨e, he, hh⟩⟩
+
 end OMA.AlonTarsi
