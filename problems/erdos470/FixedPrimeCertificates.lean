@@ -1280,6 +1280,46 @@ theorem pseudoperfect_of_witness_batch {α : Type} (rows : List α)
   obtain ⟨row, member, rfl⟩ := List.mem_map.mp covered
   exact checkExcessWitness_sound _ _ primes ordered (List.all_eq_true.mp accepted row member)
 
+/-- Witness rows for all consecutive final-prime intervals of one prefix. -/
+structure FinalPrimeWitnessCover where
+  state : FinalPrimePrefix
+  width : ℕ
+  intervals : List (List ((ℕ × ℕ) × List ℕ))
+
+private def FinalPrimeWitnessCover.factors (cover : FinalPrimeWitnessCover)
+    (row : (ℕ × ℕ) × List ℕ) : List (ℕ × ℕ) :=
+  fixedPrimePrefix ++ cover.state.factors ++ [row.1]
+
+def FinalPrimeWitnessCover.check (cover : FinalPrimeWitnessCover) : Bool :=
+  let state := cover.state
+  let stop := state.start + cover.width * cover.intervals.length
+  decide (0 < cover.width ∧
+    (10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1))) &&
+    cover.intervals.zipIdx.all fun (rows, i) =>
+      decide (rows.map cover.factors = state.intervalCandidates cover.width i) &&
+        rows.all fun row => checkExcessWitness (cover.factors row) row.2
+
+theorem FinalPrimeWitnessCover.sound (cover : FinalPrimeWitnessCover)
+    (checked : cover.check = true)
+    (last : ℕ × ℕ)
+    (member : [last] ∈ enumerateSuffix (10 ^ 21) 1 cover.state.base
+      cover.state.baseSigma cover.state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ cover.state.factors ++ [last]) = true)
+    (primes : ∀ x ∈ fixedPrimePrefix ++ cover.state.factors ++ [last], x.1.Prime)
+    (ordered : (fixedPrimePrefix ++ cover.state.factors ++ [last]).Pairwise
+      (fun a b => a.1 < b.1)) :
+    (((fixedPrimePrefix ++ cover.state.factors ++ [last]).map
+      fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
+  simp only [FinalPrimeWitnessCover.check, Bool.and_eq_true, decide_eq_true_eq] at checked
+  obtain ⟨i, hi, covered⟩ := mem_finalInterval_cover checked.1.1 checked.1.2 member
+  have indexed : (cover.intervals[i], i) ∈ cover.intervals.zipIdx :=
+    List.mk_mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem hi)
+  have replay := List.all_eq_true.mp checked.2 _ indexed
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at replay
+  apply pseudoperfect_of_witness_batch _ cover.factors Prod.snd replay.2 _ _ primes ordered
+  rw [replay.1]
+  exact List.mem_filter.mpr ⟨List.mem_map.mpr ⟨[last], covered, rfl⟩, deficient⟩
+
 /-- The first candidate also passes a direct replay of its excess witness. -/
 theorem first_candidate_witness :
     checkExcessWitness [(3, 3), (7, 3), (13, 2), (31, 1), (37, 1), (127, 1), (331, 1)]
@@ -1362,6 +1402,7 @@ theorem first_enumerated_replay :
 #print axioms first_candidate_witness
 #print axioms checkExcessWitness_sound
 #print axioms pseudoperfect_of_witness_batch
+#print axioms FinalPrimeWitnessCover.sound
 #print axioms first_enumerated_replay
 #print axioms fixedPrimeBranch_not_weird
 #print axioms mem_fixedPrimeCandidates
