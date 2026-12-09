@@ -1472,4 +1472,63 @@ theorem disjoint_bases_of_rank_lower_bound {E : Type*} [Finite E] (M : Matroid E
   apply disjoint_bases_of_dual_intersection M lower
   simpa using finite_intersection_witness M M✶ (by simp)
 
+private noncomputable def vertexVector {V : Type*} [DecidableEq V] (x : V) : V → ℚ :=
+  Pi.single x 1
+
+private noncomputable def edgeVector {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (e : E) : V → ℚ :=
+  vertexVector (ends e).out.1 - vertexVector (ends e).out.2
+
+private theorem edgeVector_eq_or_neg {V E : Type*} [DecidableEq V]
+    {ends : E → Sym2 V} {e : E} {x y : V} (h : ends e = s(x, y)) :
+    edgeVector ends e = vertexVector x - vertexVector y ∨
+      edgeVector ends e = -(vertexVector x - vertexVector y) := by
+  have hp : s((ends e).out.1, (ends e).out.2) = s(x, y) := (ends e).out_eq.trans h
+  rcases (Sym2.mk_eq_mk_iff (p := (ends e).out) (q := (x, y))).mp hp with he | he
+  · exact Or.inl (by simp [edgeVector, he])
+  · exact Or.inr (by simp [edgeVector, he])
+
+/-- An incidence difference is in the edge span precisely when its endpoints
+belong to the same component. Edge identities remain distinct in the family. -/
+theorem incidence_span_iff_component {V E : Type*} [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (Y : Finset E) (x y : V) :
+    vertexVector x - vertexVector y ∈ Submodule.span ℚ (edgeVector ends '' (Y : Set E)) ↔
+      (Quotient.mk _ x : EdgeComponents ends Y) = Quotient.mk _ y := by
+  classical
+  let S := Submodule.span ℚ (edgeVector ends '' (Y : Set E))
+  let part : V → EdgeComponents ends Y := Quotient.mk _
+  change vertexVector x - vertexVector y ∈ S ↔ part x = part y
+  constructor
+  · intro hm
+    by_contra hxy
+    let L : (V → ℚ) →ₗ[ℚ] ℚ :=
+      ∑ v ∈ Finset.univ.filter (fun v => part v = part x), LinearMap.proj v
+    have eval (z : V) : L (vertexVector z) = if part z = part x then 1 else 0 := by
+      simp [L, vertexVector, Pi.single_apply, Finset.sum_ite_eq']
+    have hker : S ≤ LinearMap.ker L := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨e, he, rfl⟩
+      have hh : ends e = s((ends e).out.1, (ends e).out.2) := (ends e).out_eq.symm
+      have hpart : part (ends e).out.1 = part (ends e).out.2 :=
+        Quotient.sound (Relation.EqvGen.rel _ _ ⟨e, he, hh⟩)
+      simp [LinearMap.mem_ker, edgeVector, eval, hpart]
+    have hz := LinearMap.mem_ker.mp (hker hm)
+    simp [eval, Ne.symm hxy] at hz
+  · intro h
+    change (Quotient.mk _ x : EdgeComponents ends Y) = Quotient.mk _ y at h
+    have hr : Relation.EqvGen (edgeStep ends Y) x y := Quotient.exact h
+    clear h
+    induction hr with
+    | rel a b hab =>
+      obtain ⟨e, he, hend⟩ := hab
+      have hm : edgeVector ends e ∈ S := Submodule.subset_span ⟨e, he, rfl⟩
+      rcases edgeVector_eq_or_neg hend with hpos | hneg
+      · rwa [hpos] at hm
+      · simpa [hneg] using S.neg_mem hm
+    | refl a => simp
+    | symm a b _ ih => simpa using S.neg_mem ih
+    | trans a b c _ _ ih₁ ih₂ =>
+      convert S.add_mem ih₁ ih₂ using 1
+      abel
+
 end OMA.AlonTarsi
