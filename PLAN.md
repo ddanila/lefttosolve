@@ -136,6 +136,8 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **A059958 sibling H1 numeric screen at 00:27 UTC.** Enumerated increasing prime supports of the required size at each of the fifteen exact witness bounds in `b8d5089545`. For a bound `m` and support size `k`, every prime is at most `m*(m+1)` divided by the product of the first `k-1` primes. Checked each allowed support product and multiplier by exact integer square root of `4*product*multiplier+1`. No square occurred. Seven levels are excluded by the primorial bound alone. The deepest level, 23 below the level-22 witness, accounts for 4,393,267 candidate quotients. A checker-sized certificate for all levels still needs a faster inner test or a different decomposition. The active Lean run remains H2 only.
+
 - **Other upstream changes at 00:01 UTC.** MO 310182's statement and proof both landed in the latest delta. MO 243771's Wilson reflection and midpoint exact-title proof PRs [#230290](https://github.com/lefttosolve2/open-math-agents/pull/230290) and [#230281](https://github.com/lefttosolve2/open-math-agents/pull/230281) are already open. Leave those filings in place.
 
 
