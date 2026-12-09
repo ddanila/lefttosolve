@@ -19,6 +19,123 @@ theorem pseudoperfect_of_excess {n excess : ℕ} (hn : 0 < n)
   have split := Finset.sum_sdiff (f := fun d : ℕ => d) proper
   omega
 
+/-- Bit i records whether the processed divisors contain a subset of sum i.
+The modulus discards bits above the requested bound. -/
+def subsetSumBits (bound : ℕ) : List ℕ → ℕ
+  | [] => 1
+  | d :: ds =>
+    let bits := subsetSumBits bound ds
+    if d ≤ bound then (bits ||| (bits <<< d)) % 2 ^ (bound + 1) else bits
+
+theorem subsetSumBits_sound {bound target : ℕ} (ds : List ℕ) (distinct : ds.Nodup)
+    (accepted : (subsetSumBits bound ds).testBit target = true) :
+    ∃ witness ⊆ ds.toFinset, ∑ d ∈ witness, d = target := by
+  induction ds generalizing target with
+  | nil =>
+    have zero := Nat.testBit_one_eq_true_iff_self_eq_zero.mp accepted
+    exact ⟨∅, Finset.empty_subset _, by simp [zero]⟩
+  | cons d ds ih =>
+    obtain ⟨hfresh, htail⟩ := List.nodup_cons.mp distinct
+    have old {k : ℕ} (ok : (subsetSumBits bound ds).testBit k = true) :
+        ∃ witness ⊆ (d :: ds).toFinset, ∑ a ∈ witness, a = k := by
+      obtain ⟨witness, contained, sum⟩ := ih htail ok
+      refine ⟨witness, ?_, sum⟩
+      intro a ha
+      exact List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
+    by_cases kept : d ≤ bound
+    · simp only [subsetSumBits, if_pos kept, Nat.testBit_mod_two_pow, Nat.testBit_or,
+        Nat.testBit_shiftLeft, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at accepted
+      rcases accepted.2 with earlier | ⟨fits, shifted⟩
+      · exact old earlier
+      · obtain ⟨witness, contained, sum⟩ := ih htail shifted
+        have fresh : d ∉ witness := fun hd => hfresh (List.mem_toFinset.mp (contained hd))
+        refine ⟨insert d witness, ?_, ?_⟩
+        · intro a ha
+          rw [Finset.mem_insert] at ha
+          rcases ha with rfl | ha
+          · simp
+          · exact List.mem_toFinset.mpr
+              (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
+        · rw [Finset.sum_insert fresh, sum]
+          omega
+    · exact old (by simpa only [subsetSumBits, if_neg kept] using accepted)
+
+/-- A set bit at the excess is enough to rule out weirdness. -/
+theorem pseudoperfect_of_excess_bit {n excess : ℕ} (hn : 0 < n)
+    (hsigma : σ 1 n = 2 * n + excess)
+    (ds : List ℕ) (distinct : ds.Nodup) (proper : ds.toFinset ⊆ n.properDivisors)
+    (accepted : (subsetSumBits excess ds).testBit excess = true) : n.Pseudoperfect := by
+  obtain ⟨witness, contained, sum⟩ := subsetSumBits_sound ds distinct accepted
+  exact pseudoperfect_of_excess hn hsigma witness (contained.trans proper) sum
+
+/-- Greedily use divisors above the reserve, leaving the smaller divisors
+for an exact subset-sum check. -/
+def greedyRemainder (reserve target : ℕ) : List ℕ → ℕ
+  | [] => target
+  | d :: ds => greedyRemainder reserve
+      (if reserve < d ∧ d ≤ target then target - d else target) ds
+
+private theorem greedyRemainder_sound (ds : List ℕ) (distinct : ds.Nodup) (reserve target : ℕ) :
+    ∃ large ⊆ ds.toFinset, (∀ d ∈ large, reserve < d) ∧
+      (∑ d ∈ large, d) + greedyRemainder reserve target ds = target := by
+  induction ds generalizing target with
+  | nil => exact ⟨∅, Finset.empty_subset _, by simp [greedyRemainder]⟩
+  | cons d ds ih =>
+    obtain ⟨fresh, tail⟩ := List.nodup_cons.mp distinct
+    by_cases take : reserve < d ∧ d ≤ target
+    · obtain ⟨large, contained, above, sum⟩ := ih tail (target - d)
+      have hd : d ∉ large := fun h => fresh (List.mem_toFinset.mp (contained h))
+      refine ⟨insert d large, ?_, ?_, ?_⟩
+      · intro a ha
+        rcases Finset.mem_insert.mp ha with rfl | ha
+        · simp
+        · exact List.mem_toFinset.mpr
+            (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
+      · intro a ha
+        rcases Finset.mem_insert.mp ha with rfl | ha
+        · exact take.1
+        · exact above a ha
+      · rw [Finset.sum_insert hd, greedyRemainder, if_pos take]
+        omega
+    · obtain ⟨large, contained, above, sum⟩ := ih tail target
+      refine ⟨large, ?_, above, by simpa only [greedyRemainder, if_neg take] using sum⟩
+      intro a ha
+      exact List.mem_toFinset.mpr
+        (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
+
+/-- The checker never constructs a bitset larger than the chosen reserve. -/
+def checkExcess (reserve target : ℕ) (ds : List ℕ) : Bool :=
+  let remainder := greedyRemainder reserve target ds
+  decide (remainder ≤ reserve) &&
+    (subsetSumBits remainder (ds.filter fun d => d ≤ reserve)).testBit remainder
+
+theorem checkExcess_sound {reserve target : ℕ} (ds : List ℕ) (distinct : ds.Nodup)
+    (accepted : checkExcess reserve target ds = true) :
+    ∃ witness ⊆ ds.toFinset, ∑ d ∈ witness, d = target := by
+  obtain ⟨large, large_sub, large_above, total⟩ :=
+    greedyRemainder_sound ds distinct reserve target
+  simp only [checkExcess, Bool.and_eq_true, decide_eq_true_eq] at accepted
+  obtain ⟨small, small_sub, small_sum⟩ :=
+    subsetSumBits_sound _ (distinct.filter _) accepted.2
+  have small_mem {d : ℕ} (hd : d ∈ small) : d ∈ ds ∧ d ≤ reserve := by
+    simpa only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq] using small_sub hd
+  have disjoint : Disjoint large small := Finset.disjoint_left.mpr
+    (fun d hd hs => (not_le_of_gt (large_above d hd)) (small_mem hs).2)
+  refine ⟨large ∪ small, ?_, ?_⟩
+  · intro d hd
+    exact (Finset.mem_union.mp hd).elim (fun hl => large_sub hl)
+      (fun hs => List.mem_toFinset.mpr (small_mem hs).1)
+  · rw [Finset.sum_union disjoint, small_sum]
+    exact total
+
+/-- A successful greedy-and-bitset check certifies a non-weird candidate. -/
+theorem pseudoperfect_of_checkExcess {n excess reserve : ℕ} (hn : 0 < n)
+    (hsigma : σ 1 n = 2 * n + excess)
+    (ds : List ℕ) (distinct : ds.Nodup) (proper : ds.toFinset ⊆ n.properDivisors)
+    (accepted : checkExcess reserve excess ds = true) : n.Pseudoperfect := by
+  obtain ⟨witness, contained, sum⟩ := checkExcess_sound ds distinct accepted
+  exact pseudoperfect_of_excess hn hsigma witness (contained.trans proper) sum
+
 /-- Checking deficiency of maximal proper divisors suffices. -/
 theorem proper_divisors_deficient_iff {n : ℕ} (hn : 0 < n) :
     (∀ d ∈ n.properDivisors, d.Deficient) ↔
@@ -270,6 +387,10 @@ theorem exceptional_case_4 : Nat.Pseudoperfect 1452078494981598393 := by
       exact Nat.mem_properDivisors.mpr ⟨by norm_num, by norm_num⟩
   · norm_num [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton]
 
+#print axioms pseudoperfect_of_checkExcess
+#print axioms checkExcess_sound
+#print axioms subsetSumBits_sound
+#print axioms pseudoperfect_of_excess_bit
 #print axioms not_abundant_of_cutoff
 #print axioms sigma_of_prime_powers
 #print axioms primePowerProduct_bound
