@@ -37,17 +37,57 @@ theorem {name}_interval_{i} :
     print(f"\n#print axioms {name}_no_candidate")
 
 
+def divisor_cutoff_rows(empty):
+    for factors, base, sigma, start, _ in empty:
+        stop = (10**21 + base - 1) // base
+        for p, exponent in [(3, 3), (7, 3), (13, 2)] + list(map(tuple, factors)):
+            smaller_sum = sum(p**k for k in range(exponent))
+            value = sigma // (smaller_sum + p**exponent) * smaller_sum
+            if max(2 * (base // p) - value, 0) * (stop - 1) <= value:
+                pairs = ", ".join(f"({q}, {e})" for q, e in factors)
+                yield f"(⟨[{pairs}], {base}, {sigma}, {start}⟩, {p}, {value}, {stop})"
+                break
+
+
+def emit_divisor_cutoff_replay(offset, rows):
+    print("import FixedPrimeCertificates\n\nopen Erdos470Audit")
+    for start in range(0, len(rows), 32):
+        batch = ",\n  ".join(rows[start:start + 32])
+        name = f"cutoffRows_{offset + start}"
+        print(f"""
+def {name} : List (FinalPrimePrefix × ℕ × ℕ × ℕ) :=
+  [{batch}]
+
+set_option maxRecDepth 16384 in
+theorem {name}_checked :
+    {name}.all (fun (state, d, value, stop) => state.checkDivisorCutoff d value stop) =
+      true := by decide +kernel
+
+#print axioms {name}_checked
+""")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=argparse.FileType("r"))
     parser.add_argument("offset", type=int, help="first row among the empty searches, starting at zero")
     parser.add_argument("count", type=int, help="number of empty searches to replay")
-    parser.add_argument("--interval-width", type=int, help="split a single empty search into prime intervals")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--divisor-cutoff", action="store_true",
+                       help="select only searches with a divisor cutoff and emit arithmetic checks")
+    modes.add_argument("--interval-width", type=int, help="split a single empty search into prime intervals")
     args = parser.parse_args()
     if args.offset < 0 or args.count <= 0:
         parser.error("offset must be nonnegative and count must be positive")
 
     empty = [row for row in map(json.loads, args.manifest) if row[-1] == 0]
+    if args.divisor_cutoff:
+        rows = list(divisor_cutoff_rows(empty))
+        batch = rows[args.offset:args.offset + args.count]
+        if len(batch) != args.count:
+            parser.error(f"requested slice exceeds the {len(rows)} divisor-cutoff searches")
+        emit_divisor_cutoff_replay(args.offset, batch)
+        return
     batch = empty[args.offset:args.offset + args.count]
     if len(batch) != args.count:
         parser.error(f"requested slice exceeds the {len(empty)} empty searches")

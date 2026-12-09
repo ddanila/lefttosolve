@@ -637,15 +637,11 @@ theorem mem_enumerateFinalInterval {limit base baseSigma start lo hi p e : ℕ}
     next => simp at candidate
   · simp [enumerateSuffix, deficient] at member
 
-/-- A cutoff at the end of a finite interval cover makes every one-slot
-candidate belong to one of the covered intervals. -/
-theorem mem_finalInterval_cover {limit base baseSigma start width count p e : ℕ}
-    (width_pos : 0 < width)
-    (cutoff : let stop := start + width * count
-      limit ≤ base * stop ∨ baseSigma * stop ≤ 2 * base * (stop - 1))
+private theorem finalPrime_bounds {limit base baseSigma start stop p e : ℕ}
+    (starts : start ≤ stop)
+    (cutoff : limit ≤ base * stop ∨ baseSigma * stop ≤ 2 * base * (stop - 1))
     (member : [(p, e)] ∈ enumerateSuffix limit 1 base baseSigma start) :
-    ∃ i < count, [(p, e)] ∈ enumerateFinalInterval limit base baseSigma
-      (start + width * i) (start + width * (i + 1)) := by
+    start ≤ p ∧ p < stop ∧ 0 < e := by
   obtain ⟨q, scanned, candidate⟩ : ∃ q,
       q ∈ scanPrimeCandidates limit base baseSigma 1 start ∧
         [(p, e)] ∈ (if 2 ≤ q ∧ q.minFac = q then
@@ -656,18 +652,28 @@ theorem mem_finalInterval_cover {limit base baseSigma start width count p e : �
     by_cases deficient : baseSigma < 2 * base
     · simpa only [enumerateSuffix, Nat.reduceAdd, if_pos deficient, List.mem_flatMap] using member
     · simp [enumerateSuffix, deficient] at member
-  have pq : q = p := by
-    split at candidate
-    · obtain ⟨_, _, result⟩ := List.mem_flatMap.mp candidate
-      obtain ⟨_, _, eq⟩ := List.mem_map.mp result
-      exact congrArg Prod.fst (List.cons.inj eq).1
-    · simp at candidate
-  subst q
-  obtain ⟨lower, _, continues⟩ := scanUntil_bounds scanned
-  have upper : p < start + width * count := by
+  split at candidate
+  · obtain ⟨f, exponent, result⟩ := List.mem_flatMap.mp candidate
+    obtain ⟨_, _, eq⟩ := List.mem_map.mp result
+    obtain ⟨pq, ef⟩ := Prod.mk.inj (List.cons.inj eq).1
+    subst p
+    subst e
+    obtain ⟨lower, _, continues⟩ := scanUntil_bounds scanned
+    refine ⟨lower, ?_, (scanUntil_bounds exponent).1⟩
     by_contra! beyond
-    have disabled := continues (start + width * count) (Nat.le_add_right _ _) beyond
-    exact (of_decide_eq_false disabled) (by simpa only [pow_one] using cutoff)
+    exact (of_decide_eq_false (continues stop starts beyond)) (by simpa only [pow_one] using cutoff)
+  · simp at candidate
+
+/-- A cutoff at the end of a finite interval cover makes every one-slot
+candidate belong to one of the covered intervals. -/
+theorem mem_finalInterval_cover {limit base baseSigma start width count p e : ℕ}
+    (width_pos : 0 < width)
+    (cutoff : let stop := start + width * count
+      limit ≤ base * stop ∨ baseSigma * stop ≤ 2 * base * (stop - 1))
+    (member : [(p, e)] ∈ enumerateSuffix limit 1 base baseSigma start) :
+    ∃ i < count, [(p, e)] ∈ enumerateFinalInterval limit base baseSigma
+      (start + width * i) (start + width * (i + 1)) := by
+  obtain ⟨lower, upper, _⟩ := finalPrime_bounds (Nat.le_add_right _ _) cutoff member
   let i := (p - start) / width
   have left : width * i ≤ p - start := Nat.mul_div_le _ _
   have right : p - start < width * (i + 1) := by
@@ -773,6 +779,36 @@ def maximalDivisorSums : List (ℕ × ℕ) → List (ℕ × ℕ)
     (if e = 0 then [] else [(p, primePowerSum p (e - 1) * tailSigma)]) ++
       (maximalDivisorSums xs).map fun (q, sum) => (q, primePowerSum p e * sum)
 
+private theorem mem_maximalDivisorSums_append (front back : List (ℕ × ℕ)) {p value : ℕ}
+    (member : (p, value) ∈ maximalDivisorSums front) :
+    (p, value * (back.map fun x => primePowerSum x.1 x.2).prod) ∈
+      maximalDivisorSums (front ++ back) := by
+  induction front generalizing p value with
+  | nil => simp [maximalDivisorSums] at member
+  | cons x xs ih =>
+    obtain ⟨q, e⟩ := x
+    simp only [List.cons_append, maximalDivisorSums, List.mem_append, List.mem_map] at member ⊢
+    rcases member with head | ⟨⟨r, sum⟩, hmem, eq⟩
+    · left
+      split at head
+      · simp at head
+      · rename_i he
+        simp only [if_neg he, List.mem_singleton, Prod.mk.injEq] at head ⊢
+        obtain ⟨rfl, rfl⟩ := head
+        rw [List.map_append, List.prod_append, Nat.mul_assoc]
+        exact ⟨rfl, rfl⟩
+    · right
+      simp only [Prod.mk.injEq] at eq
+      obtain ⟨rfl, rfl⟩ := eq
+      exact ⟨(r, sum * _), ih hmem, by simp [Nat.mul_assoc]⟩
+
+private theorem primePowerSum_ge_power (p e : ℕ) : p ^ e ≤ primePowerSum p e := by
+  induction e with
+  | zero => simp [primePowerSum]
+  | succ e ih =>
+    rw [pow_succ', primePowerSum]
+    exact (Nat.mul_le_mul_left p ih).trans (Nat.le_add_right _ _)
+
 theorem maximalDivisorSums_spec (xs : List (ℕ × ℕ)) {p value : ℕ}
     (primes : ∀ x ∈ xs, x.1.Prime)
     (ordered : xs.Pairwise (fun a b => a.1 < b.1))
@@ -850,6 +886,74 @@ def fixedPrimePrefix : List (ℕ × ℕ) := [(3, 3), (7, 3), (13, 2)]
 def fixedPrimeCandidates : List (List (ℕ × ℕ)) :=
   ((enumerateSuffix (10 ^ 21) 4 (27 * 343 * 169) (40 * 400 * 183) 31).map
     (fixedPrimePrefix ++ ·)).filter checkMaximalDeficiency
+
+/-- If a divisor obtained by removing a prefix prime is already nondeficient
+after adjoining any eligible final prime, the prefix search is empty. -/
+theorem FinalPrimePrefix.no_candidate_of_divisor_cutoff (state : FinalPrimePrefix)
+    (d value stop : ℕ)
+    (base_eq : ((fixedPrimePrefix ++ state.factors).map fun x => x.1 ^ x.2).prod = state.base)
+    (divides : d ∣ state.base)
+    (divisor : (d, value) ∈ maximalDivisorSums (fixedPrimePrefix ++ state.factors))
+    (starts : state.start ≤ stop)
+    (cutoff : 10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1))
+    (overlap : (2 * (state.base / d) - value) * (stop - 1) ≤ value)
+    {p e : ℕ}
+    (member : [(p, e)] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ state.factors ++ [(p, e)]) = true) :
+    False := by
+  obtain ⟨_, upper, exponent⟩ := finalPrime_bounds starts cutoff member
+  obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
+  have found := mem_maximalDivisorSums_append (fixedPrimePrefix ++ state.factors) [(p, k + 1)] divisor
+  have strict := List.all_eq_true.mp deficient _ found
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
+    decide_eq_true_eq] at strict
+  have product : (((fixedPrimePrefix ++ state.factors) ++ [(p, k + 1)]).map
+      fun x => x.1 ^ x.2).prod = state.base * p ^ (k + 1) := by
+    rw [List.map_append, List.prod_append, base_eq]
+    simp
+  change value * primePowerSum p (k + 1) <
+    2 * ((((fixedPrimePrefix ++ state.factors) ++ [(p, k + 1)]).map
+      fun x => x.1 ^ x.2).prod / d) at strict
+  rw [product, Nat.mul_comm state.base, Nat.mul_div_assoc _ divides,
+    Nat.mul_comm (p ^ (k + 1))] at strict
+  have power := primePowerSum_ge_power p k
+  have sum : (p + 1) * p ^ k ≤ primePowerSum p (k + 1) := by
+    rw [primePowerSum_eq_sum, Finset.sum_range_succ, ← primePowerSum_eq_sum, pow_succ',
+      Nat.add_mul, Nat.one_mul]
+    omega
+  have le := Nat.mul_le_mul_left value sum
+  have gap := (Nat.mul_le_mul_left (2 * (state.base / d) - value)
+    (show p ≤ stop - 1 by omega)).trans overlap
+  have small : 2 * (state.base / d) * p ≤ value * (p + 1) := by
+    by_cases h : value ≤ 2 * (state.base / d)
+    · have eq := Nat.sub_add_cancel h
+      rw [← eq, Nat.add_mul]
+      rw [Nat.mul_succ]
+      nlinarith
+    · have t := Nat.mul_le_mul_right p (show 2 * (state.base / d) ≤ value by omega)
+      exact t.trans (Nat.mul_le_mul_left _ (Nat.le_succ _))
+  have large := Nat.mul_le_mul_right (p ^ k) small
+  rw [pow_succ'] at strict
+  exact (not_lt_of_ge ((by simpa only [Nat.mul_assoc] using large :
+    2 * (state.base / d * (p * p ^ k)) ≤ value * ((p + 1) * p ^ k)).trans le)) strict
+
+/-- The arithmetic premises for a divisor-cutoff certificate. -/
+def FinalPrimePrefix.checkDivisorCutoff (state : FinalPrimePrefix) (d value stop : ℕ) : Bool :=
+  let factors := fixedPrimePrefix ++ state.factors
+  decide (((factors.map fun x => x.1 ^ x.2).prod = state.base) ∧ d ∣ state.base ∧
+    (d, value) ∈ maximalDivisorSums factors ∧ state.start ≤ stop ∧
+    (10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1)) ∧
+    (2 * (state.base / d) - value) * (stop - 1) ≤ value)
+
+theorem FinalPrimePrefix.no_candidate_of_checked_divisor (state : FinalPrimePrefix)
+    {d value stop p e : ℕ} (checked : state.checkDivisorCutoff d value stop = true)
+    (member : [(p, e)] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ state.factors ++ [(p, e)]) = true) :
+    False := by
+  simp only [FinalPrimePrefix.checkDivisorCutoff, decide_eq_true_eq] at checked
+  obtain ⟨base, divides, divisor, starts, cutoff, overlap⟩ := checked
+  exact state.no_candidate_of_divisor_cutoff d value stop base divides divisor starts cutoff
+    overlap member deficient
 
 /-- The eligible full factorizations for one final-prime search. -/
 def FinalPrimePrefix.candidates (state : FinalPrimePrefix) : List (List (ℕ × ℕ)) :=
@@ -1220,6 +1324,7 @@ theorem first_enumerated_replay :
 #print axioms mem_enumerateFinalPrefixes
 #print axioms FinalPrimePrefix.no_candidate_of_empty_batch
 #print axioms FinalPrimePrefix.no_candidate_of_empty_intervals
+#print axioms FinalPrimePrefix.no_candidate_of_checked_divisor
 #print axioms FinalPrimePrefix.active_of_member
 #print axioms fixedPrimeBranch_not_weird_of_prefixes
 #print axioms primitive_prefix_deficient
