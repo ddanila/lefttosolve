@@ -677,4 +677,104 @@ theorem restore_degree_two {V E : Type*} [DecidableEq V] [DecidableEq E]
     rw [hpair]
     exact parity w
 
+/-- The vertex map that identifies a degree-two vertex with one of its neighbors. -/
+def identifyVertex {V : Type*} [DecidableEq V] (v a w : V) : V :=
+  if w = v then a else w
+
+theorem restore_after_identification {V E : Type*} [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (v a b : V) (e f : E)
+    (hev : ends e = s(v, a)) (hfv : ends f = s(v, b))
+    (hea : e ∈ edges) (hfa : f ∈ edges) (hef : e ≠ f)
+    (hva : v ≠ a) (hvb : v ≠ b)
+    (loopless : ∀ i ∈ edges, ¬ (ends i).IsDiag)
+    (onlyTwo : ∀ i ∈ edges, v ∈ ends i → i = e ∨ i = f)
+    (h : E → Label)
+    (nonzero : ∀ i ∈ contractedEdges ends edges (identifyVertex v a), h i ≠ 0)
+    (parity : ∀ w,
+      ∑ i ∈ (contractedEdges ends edges (identifyVertex v a)).filter
+        (fun i => w ∈ (ends i).map (identifyVertex v a)), h i = 0) :
+    ∃ h' : E → Label, (∀ i ∈ edges, h' i ≠ 0) ∧
+      ∀ w, ∑ i ∈ edges.filter (fun i => w ∈ ends i), h' i = 0 := by
+  let base := (edges.erase e).erase f
+  let k := identifyVertex v a
+  let contracted := contractedEdges ends edges k
+  have fixed (i : E) (hi : i ∈ base) : (ends i).map k = ends i := by
+    have hm := Finset.mem_erase.mp hi
+    have hm' := Finset.mem_erase.mp hm.2
+    have hmapped : (ends i).map k = (ends i).map id := by
+      apply Sym2.map_congr
+      intro w hw
+      have hne : w ≠ v := by
+        intro h
+        subst w
+        exact (onlyTwo i hm'.2 hw).elim hm'.1 hm.1
+      simp [k, identifyVertex, hne]
+    simpa [Sym2.map_id] using hmapped
+  have atE : (ends e).map k = s(a, a) := by
+    rw [hev, Sym2.map_mk]
+    simp [k, identifyVertex, hva.symm]
+  have atF : (ends f).map k = s(a, b) := by
+    rw [hfv, Sym2.map_mk]
+    simp [k, identifyVertex, hvb.symm]
+  have reduced : contracted = if a = b then base else insert f base := by
+    ext i
+    simp only [contracted, contractedEdges, Finset.mem_filter]
+    by_cases hie : i = e
+    · subst i
+      by_cases h : a = b <;> simp [h, base, atE, hef]
+    · by_cases hif : i = f
+      · subst i
+        by_cases h : a = b <;> simp [h, base, atF, hfa]
+      · by_cases hi : i ∈ edges
+        · have hb : i ∈ base := by simp [base, hie, hif, hi]
+          simp [fixed i hb, loopless i hi, hi]
+          split <;> simp [hb, hif]
+        · by_cases h : a = b <;> simp [h, base, hi, hif]
+  let value : Label := if a = b then (1, 0) else h f
+  have hvalue : value ≠ 0 := by
+    by_cases hEq : a = b
+    · simp [value, hEq, Prod.ext_iff]
+    · have hmem : f ∈ contracted := by rw [reduced, if_neg hEq]; simp
+      simpa [value, hEq] using nonzero f hmem
+  apply restore_degree_two ends edges v a b e f hev hfv hea hfa hef hva hvb h value hvalue
+  · intro i hi
+    apply nonzero i
+    change i ∈ contracted
+    rw [reduced]
+    split <;> simp [show i ∈ base from hi]
+  · intro w
+    have parity' := parity w
+    change (∑ i ∈ contracted.filter (fun i => w ∈ (ends i).map k), h i) = 0 at parity'
+    have hbase : base.filter (fun i => w ∈ (ends i).map k) =
+        base.filter (fun i => w ∈ ends i) := by
+      ext i
+      simp only [Finset.mem_filter]
+      by_cases hi : i ∈ base <;> simp [hi, fixed]
+    change (∑ i ∈ base.filter (fun i => w ∈ ends i), h i) + _ = 0
+    rw [reduced] at parity'
+    by_cases hEq : a = b
+    · rw [if_pos hEq, hbase] at parity'
+      simpa [hEq] using parity'
+    · have hf : f ∉ base := by simp [base]
+      rw [if_neg hEq, Finset.sum_filter, Finset.sum_insert hf, ← Finset.sum_filter,
+        hbase, atF, add_comm] at parity'
+      have hxor : (w = a ∨ w = b) ↔ (w = a ∧ w ≠ b) ∨ (w = b ∧ w ≠ a) := by
+        constructor
+        · rintro (ha | hb)
+          · exact Or.inl ⟨ha, fun hb => hEq (ha.symm.trans hb)⟩
+          · exact Or.inr ⟨hb, fun ha => hEq (ha.symm.trans hb)⟩
+        · tauto
+      simpa only [value, if_neg hEq, Sym2.mem_iff, hxor] using parity'
+
+theorem contracted_lt_of_identified_edge {V E W : Type*} [DecidableEq W]
+    (ends : E → Sym2 V) (edges : Finset E) (k : V → W)
+    (e : E) (he : e ∈ edges) (hdiag : ((ends e).map k).IsDiag) :
+    (contractedEdges ends edges k).card < edges.card := by
+  apply Finset.card_lt_card
+  apply Finset.ssubset_iff_subset_ne.mpr
+  refine ⟨Finset.filter_subset _ _, ?_⟩
+  intro hEq
+  have hm : e ∈ contractedEdges ends edges k := by rwa [hEq]
+  exact (Finset.mem_filter.mp hm).2 hdiag
+
 end OMA.AlonTarsi
