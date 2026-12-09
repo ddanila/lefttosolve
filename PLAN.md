@@ -130,7 +130,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use the heavy-pair split and the family of disjoint determining samples to test simultaneous ratio constraints. Use the shared tangent image calculation in the proof notes. Seek an unused witness determinant whose derivative on the transported common-kernel vectors is nonzero, first for doubly heavy points coming from different pairs of heavy edges. The same-pair connectors number only $O(b^2/p^2)$.
+- Offline action: For Erdős 101, use the heavy-pair split and the family of disjoint determining samples to test simultaneous ratio constraints. Use the shared tangent image calculation in the proof notes. Seek an unused witness determinant whose derivative on the transported common-kernel vectors is nonzero, first for doubly heavy points coming from different pairs of heavy edges. The same-pair connectors number only $O(b^2/p^2)$. Use the three-connector row in the proof notes to eliminate the reconstructed point before testing the remote velocities.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.

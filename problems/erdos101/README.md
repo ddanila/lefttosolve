@@ -2034,3 +2034,30 @@ reconstructed points. Since the clean witness supports are
 disjoint, each term can be evaluated from its own four core
 velocities. The unresolved step is finding a normal mismatch on
 the actual common kernel after transport.
+
+### Eliminate the point from three connector equations
+
+Suppose three distinct clean connectors pass through one outside
+point \(P\), and use two remote points \(X_j,Y_j\) on connector
+\(j\) to define its line. Let \(P=(1-r_j)X_j+r_jY_j\) in the
+affine chart, and let \(n_j\) be a nonzero normal to that line.
+For an infinitesimal motion put
+\[
+  h_j=n_j\cdot\bigl((1-r_j)\dot X_j+r_j\dot Y_j\bigr).
+\]
+The three linearized incidences require \(n_j\cdot\dot P=h_j\).
+The first two normals are independent, so restricting to the
+first two incidences fixes \(\dot P\). The remaining incidence
+then reduces to the following scalar row on the remote points:
+\[
+  \det(n_2,n_3) h_1+\det(n_3,n_1) h_2+\det(n_1,n_2) h_3=0.
+\]
+Indeed the three coefficients give a dependence among the
+normals and the last coefficient is nonzero. This is the row to
+evaluate when the first two connectors are the reconstruction
+certificate for \(P\) and the third is an unused witness. It
+requires only six remote velocities, with no derivative of
+\(P\)'s intersection formula. Every coefficient is nonzero
+because the three lines through \(P\) have distinct directions.
+An independence proof still has to control the six velocities
+as functions of the allowed ratio motion.
