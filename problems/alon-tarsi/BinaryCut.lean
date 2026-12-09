@@ -1261,4 +1261,24 @@ theorem packing_rank_lower_bound {V E : Type}
   rw [Nat.card_eq_fintype_card]
   omega
 
+/-- The two-base packing condition can be consumed through intersection with
+the dual matroid, with no separate matroid-union construction. -/
+theorem disjoint_bases_of_dual_intersection {E : Type*} [Finite E] (M : Matroid E)
+    (lower : ∀ X ⊆ M.E, M.eRank + M.eRank ≤ M.eRk X + M.eRk X + (M.E \ X).encard)
+    (witness : ∃ I X : Set E, X ⊆ M.E ∧ M.Indep I ∧ M✶.Indep I ∧
+      I.encard = M.eRk X + M✶.eRk (M.E \ X)) :
+    ∃ B₁ B₂ : Set E, M.IsBase B₁ ∧ M.IsBase B₂ ∧ Disjoint B₁ B₂ := by
+  obtain ⟨I, X, hX, hI, hId, hcard⟩ := witness
+  have dualRank := M.eRk_dual_add_eRank (M.E \ X) Set.sdiff_subset
+  rw [Set.sdiff_sdiff_right_self, Set.inter_eq_right.mpr hX] at dualRank
+  have upper : M.eRank + M.eRank ≤ I.encard + M.eRank := by
+    calc
+      _ ≤ M.eRk X + M.eRk X + (M.E \ X).encard := lower X hX
+      _ = I.encard + M.eRank := by rw [add_assoc, ← dualRank, ← add_assoc, ← hcard]
+  have hrank : M.eRank ≤ I.encard :=
+    (ENat.add_le_add_iff_right ((Matroid.eRank_ne_top_iff M).mpr inferInstance)).mp upper
+  have hB : M.IsBase I := hI.isBase_of_eRk_ge (Set.toFinite _) (by rwa [hI.eRk_eq_encard])
+  obtain ⟨B, hB', hdis⟩ := (Matroid.dual_indep_iff_exists hI.subset_ground).mp hId
+  exact ⟨I, B, hB, hB', hdis⟩
+
 end OMA.AlonTarsi
