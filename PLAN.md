@@ -51,7 +51,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Staged file | Waiting for |
 | --- | --- | --- |
-| [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else. The locked watcher is live. At 22:24 UTC upstream still lacked the statement and #124734 remained open at `8605912702`. |
+| [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else. The locked watcher is live. On 2026-12-09 at 17:10 UTC, #124734 remained open at `8605912702`. Snapshot `a01396dac0` lacks the statement, and the live watcher was in `waiting_for_statement`. |
 
 ## Checked, not filed
 
