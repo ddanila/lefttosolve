@@ -148,4 +148,83 @@ theorem scale_odd_anchor (p y : ℕ) (hc : Nat.Coprime 8 p) (hy : ¬2 ∣ y) :
   rw [Nat.mul_mod, u.property.1, Nat.mod_mod]
   exact hs
 
+def NormalizedCase (p : ℕ) : Prop :=
+  ∀ z : Fin 7 → ℕ,
+    (∀ i, z i < 8 * p ∧ 1 ≤ z i % p ∧ z i % p ≤ p / 2) →
+    (Finset.univ.filter fun i => 2 ∣ z i).card ≤ 5 →
+    (∃ i, 8 ∣ z i ∧ z i % p = 1) →
+    (∃ j, z j % 8 = 1) →
+    ∃ t, ∀ i, Good p t (z i)
+
+private theorem coprime_two_of_mul_mod_eight (u y : ℕ)
+    (h : (u * y) % 8 = 1) : Nat.Coprime 2 u := by
+  apply Nat.prime_two.coprime_iff_not_dvd.mpr
+  intro hu
+  have hd := dvd_mul_of_dvd_left hu y
+  have hr := (Nat.dvd_mod_iff (by decide : 2 ∣ 8)).mpr hd
+  rw [h] at hr
+  exact (by decide : ¬2 ∣ 1) hr
+
+theorem normalized_implies (p : ℕ) (hp : p.Prime) (hc : Nat.Coprime 8 p)
+    (y : Fin 7 → ℕ) (hy : ∀ i, y i % p ≠ 0)
+    (he : (Finset.univ.filter fun i => 2 ∣ y i).card ≤ 5)
+    (ha : ∃ i, 8 ∣ y i) (hs : NormalizedCase p) : ∃ t, ∀ i, Good p t (y i) := by
+  have hd2 : 2 ∣ 8 * p := dvd_mul_of_dvd_left (by decide : 2 ∣ 8) _
+  have hd8 : 8 ∣ 8 * p := dvd_mul_right 8 p
+  have hdp : p ∣ 8 * p := dvd_mul_left p 8
+  obtain ⟨i, hi⟩ := ha
+  obtain ⟨u, hu8, hui⟩ := scale_even_anchor p (y i) hp hc (hy i)
+  have hcu := coprime_two_of_mul_mod_eight u 1 (by simpa using hu8)
+  have hpu : ¬p ∣ u := by
+    intro hd
+    have hz := Nat.mod_eq_zero_of_dvd (dvd_mul_of_dvd_left hd (y i))
+    omega
+  let w (k : Fin 7) := normalize p (u * y k)
+  have hw (k : Fin 7) : w k < 8 * p ∧ 1 ≤ w k % p ∧ w k % p ≤ p / 2 := by
+    apply normalize_bounds p _ hp.pos
+    intro hz
+    exact (hp.dvd_mul.mp (Nat.dvd_of_mod_eq_zero hz)).elim hpu
+      (fun h => hy k (Nat.mod_eq_zero_of_dvd h))
+  have hwe (k : Fin 7) : 2 ∣ w k ↔ 2 ∣ y k := by
+    dsimp only [w]
+    rw [dvd_normalize p 2 _ hp.pos hd2, ← dvd_reduce p 2 (u * y k) hd2]
+    exact dvd_scale p 2 u (y k) hd2 hcu
+  have hw8 : 8 ∣ w i :=
+    (dvd_normalize p 8 _ hp.pos hd8).mpr (dvd_mul_of_dvd_right hi u)
+  have hwi : w i % p = 1 := by
+    have hr : u * y i % (8 * p) % p = 1 :=
+      (Nat.mod_mod_of_dvd _ hdp).trans hui
+    have hp2 := hp.two_le
+    dsimp only [w, normalize]
+    rw [if_pos (hr.symm ▸ (show 1 ≤ p / 2 by omega)), hr]
+  have hwcard : (Finset.univ.filter fun k => 2 ∣ w k).card ≤ 5 := by
+    rw [Finset.filter_congr (fun k _ => hwe k)]
+    exact he
+  obtain ⟨j, hj⟩ : ∃ j, ¬2 ∣ w j := by
+    by_contra! h
+    rw [Finset.filter_true_of_mem (fun k _ => h k)] at hwcard
+    simp at hwcard
+  obtain ⟨v, hvp, hv8⟩ := scale_odd_anchor p (w j) hc hj
+  let z (k : Fin 7) := v * w k % (8 * p)
+  have hzp (k : Fin 7) : z k % p = w k % p := by
+    dsimp [z]
+    rw [Nat.mod_mod_of_dvd _ hdp]
+    have hvk : (v * w k) % p = (1 * w k) % p := hvp.mul_right (w k)
+    simpa only [one_mul] using hvk
+  have hz (k : Fin 7) : z k < 8 * p ∧ 1 ≤ z k % p ∧ z k % p ≤ p / 2 := by
+    rw [hzp]
+    exact ⟨Nat.mod_lt _ (by have := hp.pos; omega : 0 < 8 * p), (hw k).2⟩
+  have hzcard : (Finset.univ.filter fun k => 2 ∣ z k).card ≤ 5 := by
+    rw [Finset.filter_congr (fun k _ =>
+      dvd_scale p 2 v (w k) hd2 (coprime_two_of_mul_mod_eight v (w j) hv8))]
+    exact hwcard
+  have hzi : 8 ∣ z i ∧ z i % p = 1 :=
+    ⟨(dvd_reduce p 8 _ hd8).mpr (dvd_mul_of_dvd_right hw8 v), (hzp i).trans hwi⟩
+  have hzj : z j % 8 = 1 := (Nat.mod_mod_of_dvd _ hd8).trans hv8
+  obtain ⟨t, ht⟩ := hs z hz hzcard ⟨i, hzi⟩ ⟨j, hzj⟩
+  refine ⟨t * v * u, fun k => ?_⟩
+  have hgood := (good_scale p t v (w k)).mp (ht k)
+  have hgood' := (good_normalize p (t * v) (u * y k) hp.pos).mp hgood
+  exact (good_scale p (t * v) u (y k)).mp ((good_reduce p (t * v) _).mpr hgood')
+
 end LonelyRunnerSieve
