@@ -88,6 +88,20 @@ class ResearchNoteTests(unittest.TestCase):
         self.assertIn('RESEARCH OUTSIDE A TIME BOX: 40 commits', status.research_note_actions(40)[0])
 
 
+class CandidateFileTests(unittest.TestCase):
+    QUEUE = '# Q\n\n## Ready\n\n| Problem | Claim |\n| --- | --- |\n{}\n## Leads to screen\n\n| Problem | Claim |\n| --- | --- |\n| MO 1 | x |\n'
+
+    def test_a_short_queue_with_a_ready_row_is_fine(self):
+        self.assertEqual(status.candidate_file_actions(self.QUEUE.format('| A1 | y |')), [])
+
+    def test_an_empty_ready_table_is_flagged(self):
+        self.assertIn('READY QUEUE EMPTY', status.candidate_file_actions(self.QUEUE.format(''))[0])
+
+    def test_a_large_file_is_flagged(self):
+        text = self.QUEUE.format('| A1 | y |') + 'x' * 200_000
+        self.assertIn('CANDIDATES.md IS 200 KB', status.candidate_file_actions(text)[0])
+
+
 class ParkedWorkTests(unittest.TestCase):
     def test_final_proof_commit_can_park_the_problem(self):
         parked = '## Parked\n\n| [Test](problems/test/README.md) | Done for now |'
@@ -874,9 +888,14 @@ class Unfiled(unittest.TestCase):
 
 
 class SiteReceipts(unittest.TestCase):
+    def enter(self, manager):  # TestCase.enterContext needs Python 3.11
+        value = manager.__enter__()
+        self.addCleanup(manager.__exit__, None, None, None)
+        return value
+
     def setUp(self):
-        directory = Path(self.enterContext(TemporaryDirectory()))
-        self.enterContext(patch.multiple(status, SITE_RECEIPT_LOCK=directory / 'receipt.lock',
+        directory = Path(self.enter(TemporaryDirectory()))
+        self.enter(patch.multiple(status, SITE_RECEIPT_LOCK=directory / 'receipt.lock',
                                          SITE_RECEIPT_COOLDOWN=directory / 'receipt-retry'))
 
     def test_concurrent_lookup_defers_without_calling_curl(self):
