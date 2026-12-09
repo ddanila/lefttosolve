@@ -26,6 +26,11 @@ import send_singles as singles
 
 UP = singles.UPSTREAM
 MESSAGE = 'Trigger the check'
+REFRESH_MESSAGES = {
+    MESSAGE,
+    'Refresh for the merger rescan (no content change)',
+    'Re-trigger the check now that the statement is on main (no content change)',
+}
 
 
 def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes):
@@ -135,7 +140,7 @@ def main():
                     print(f'#{number} {path}: head unreadable ({problem}); schedule an exact recheck')
                     continue
                 cursor = commit
-                while cursor['message'] == MESSAGE and len(cursor['parents']) == 1:
+                while cursor['message'] in REFRESH_MESSAGES and len(cursor['parents']) == 1:
                     refreshes += 1
                     if refreshes == 2:
                         break
