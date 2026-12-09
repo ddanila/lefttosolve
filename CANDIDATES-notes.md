@@ -19592,3 +19592,7 @@ n=8
 ```
 
 [Small.lean](problems/walecki/Small.lean) certifies both cycle lists in Lean 4.33.1 against the pinned platform statement. It verifies each ordering is bijective and checks existence and uniqueness over all finite subsets using kernel evaluation. The two theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+### A047802 R1.H2.R1 prime-interval inputs
+
+The finite H1 already has [open exact PR #241444](https://github.com/lefttosolve2/open-math-agents/pull/241444) at head `98da8aa99f`, authored by the reduction author. The site listed no pending receipts for H1–H3. H3 of [merged reduction #236815](https://github.com/lefttosolve2/open-math-agents/pull/236815) asks for `x < p ≤ 51x/50` for integer `x ≥ 3570`. Dusart's earlier bound starts at 3275 and gives a relative increment `1/(2 log² x)`, below 2% since `log x > 5`. This avoids the bridge to the later 396,738 cutoff on paper. Independently, sieving through 400,000 and repeatedly choosing the largest prime `p ≤ floor(51x/50)` gives a 244-prime ladder from 3570 to 399,989. Each rung certifies the entire integer interval from its preceding rung through `p-1`. I found no checked version of the required Dusart estimate in the cached Mathlib number theory tree. [Dusart bound as stated by Axler](https://www.kurims.kyoto-u.ac.jp/EMIS/journals/INTEGERS/papers/q22/q22.pdf#page=12)
