@@ -15,7 +15,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| Tarski exponential field R1.H2 | A nonempty exponential-polynomial zero set has a witness at a regular zero of a square system. | The refreshed wiki lists adaptation [1042391](https://wiki.lefttosolve.com/api/reuse/1042391/proof). The 28,146-byte download declares the exact H2 and credits a landed proof at blob `97a1a1da12`. Its target reduction is `65fe3cac52` at `fcfc25f0ed`. The 22:51 UTC exact receipt search was clear. The source diff confirms that the adaptation changes only the reduction import and theorem target and adds attribution. The two upstream H2 definitions are textually identical. A singular input `(exp x - 1)^2` at zero has the required regular witness `exp x - 1`. The 22:55 UTC wiki frontier showed the leaf open and unclaimed, with no failure entries. Check all-state competition after 22:59:41 UTC, then claim and check cached blob `08c5e48626` if clear. |
 
 
 ## Research notes
