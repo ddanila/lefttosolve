@@ -38,14 +38,21 @@ def emit():
         rows = [sum(digit << (3 * i) for i, digit in enumerate([*digits, 1]))
                 for digits in certificate_digits(n)]
         names = []
-        for offset in range(0, len(rows), 64):
-            block = rows[offset:offset + 64]
-            name = f"b{n}_{offset}"
+        for start in range(0, len(rows), 1024):
+            stop = min(start + 1024, len(rows))
+            name = f"g{n}_{start}"
             names.append(name)
             print("set_option maxHeartbeats 0 in")
             print("set_option maxRecDepth 10000 in")
-            print(f"private theorem {name} : CheckedRange {n} {offset} {len(block)} :=")
-            print(f"  checkedBlock [{','.join(map(str, block))}] (by decide +kernel)")
+            print(f"private theorem {name} : CheckedRange {n} {start} {stop - start} := by")
+            blocks = []
+            for offset in range(start, stop, 64):
+                block = rows[offset:offset + 64]
+                block_name = f"b{offset}"
+                blocks.append(block_name)
+                print(f"  have {block_name} : CheckedRange {n} {offset} {len(block)} :=")
+                print(f"    checkedBlock [{','.join(map(str, block))}] (by decide +kernel)")
+            print(f"  exact {join(blocks)}")
         print(f"private theorem table{n} : CheckedRange {n} 0 {len(rows)} :=\n  {join(names)}\n")
     print("""
 end Erdos583Finite
