@@ -105,6 +105,41 @@ private theorem val_le_of_radical_dvd {m t : ℕ} (hm : 0 < m)
     exact ((coprime.of_dvd_left dvd).pow_left m).of_dvd_left
       (Nat.dvd_radical_pow_self hm.ne')
 
+/-- A missed positive integer bounds the number of earlier entries carrying
+all of its prime factors. -/
+theorem card_radical_multiples_of_missing {m N : ℕ} (hm : 0 < m)
+    (missing : ∀ t < N, val t ≠ m) :
+    ((Finset.range N).filter
+      (fun t => UniqueFactorizationMonoid.radical m ∣ val t)).card ≤
+        (m - 1) / UniqueFactorizationMonoid.radical m := by
+  let d := UniqueFactorizationMonoid.radical m
+  let I := (Finset.range N).filter (fun t => d ∣ val t)
+  let q (t : ℕ) := val t / d
+  have hd : 0 < d :=
+    Nat.pos_of_ne_zero (UniqueFactorizationMonoid.squarefree_radical (a := m)).ne_zero
+  have inj : Set.InjOn q I := by
+    intro s hs t ht eq
+    have ds := (Finset.mem_filter.mp (Finset.mem_coe.mp hs)).2
+    have dt := (Finset.mem_filter.mp (Finset.mem_coe.mp ht)).2
+    apply val_injective
+    change val s / d = val t / d at eq
+    calc
+      val s = val s / d * d := (Nat.div_mul_cancel ds).symm
+      _ = val t / d * d := by rw [eq]
+      _ = val t := Nat.div_mul_cancel dt
+  have subset : I.image q ⊆ Finset.Icc 1 ((m - 1) / d) := by
+    intro x hx
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨htN, dvd⟩ := Finset.mem_filter.mp ht
+    have lt := Finset.mem_range.mp htN
+    have hle := val_le_of_radical_dvd hm (fun s hs => missing s (hs.trans lt)) dvd
+    have hlt := lt_of_le_of_ne hle (missing t lt)
+    have hpos : 0 < val t := (next_spec (st t) (pos t) (st_positive t)).1
+    exact Finset.mem_Icc.mpr
+      ⟨Nat.div_pos (Nat.le_of_dvd hpos dvd) hd, Nat.div_le_div_right (by omega)⟩
+  have bound := Finset.card_le_card subset
+  simpa [I, Finset.card_image_of_injOn inj] using bound
+
 /-- Surjectivity onto positive integers is equivalent to cofinal occurrence of
 multiples of each positive squarefree integer. -/
 theorem positive_surjectivity_iff_squarefree_multiples :
@@ -382,6 +417,7 @@ theorem prime_power_appears_early {p : ℕ} (hp : p.Prime) (e : ℕ) :
     exact congrArg spaced (by omega)
   · simp [I, Finset.card_image_of_injective _ spaced_injective, K, m]
 
+#print axioms card_radical_multiples_of_missing
 #print axioms positive_surjectivity_iff_squarefree_multiples
 #print axioms prime_unique_on_line
 #print axioms prime_power_appears_early
