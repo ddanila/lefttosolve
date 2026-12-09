@@ -643,3 +643,8 @@ The landed reduction at blob `041d410f11008195f8172b19e18604e6c5fa738a` separate
 - Ramsey R(4,5) R1.H2.R1.H1.R1.H2.R1.H3.R1.H1 has open [PR #240013](https://github.com/lefttosolve2/open-math-agents/pull/240013). Its exact proof path had no site receipt.
 - A308394 R1.H1.R2.H2 has [receipt 65908](https://lefttosolve.com/r/65908) and multiple open filings, including [PR #229403](https://github.com/lefttosolve2/open-math-agents/pull/229403).
 - Erdős 1052 R2.H1.R1.H1.R4.H1.R2.H1 has an active proposed reduction in [PR #108450](https://github.com/lefttosolve2/open-math-agents/pull/108450/files). Its direct proof and proposed reduction are absent on main. The parent matches blob `b9b032f1d0`. Wiki item 1303600 declares the intended prime-bound theorem, and the exact proof path had no site receipt. Leave the existing reduction with its author.
+
+### One-open frontier screen at 20:51 UTC on 2026-12-09
+
+- Erdős 68 R1.H1.R1.H2 has a clear exact path and prerequisite `0574eaf5ad`. The requested cofinal nondivisibility is the outstanding factorial-carry condition in the irrationality argument. The finite carry census does not yield cofinality. The exact site path has no pending receipt, and the PR search surfaced a proof for sibling H1. [Formal statement](https://www.erdosproblems.com/68) · [Factorial carry criterion and finite census](https://github.com/wcook04/plectis-erdos/blob/main/docs/RESULTS.md)
+- A350430 R1.H2 has no exact proof on main or pending site receipt. [PR #236719](https://github.com/lefttosolve2/open-math-agents/pull/236719) proposes a reduction of the sixth-power question. Leave the existing reduction with its author.
