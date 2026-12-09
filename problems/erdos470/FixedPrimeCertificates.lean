@@ -886,6 +886,18 @@ theorem checkExcessWitness_sound (xs : List (ℕ × ℕ)) (witness : List ℕ)
   obtain ⟨lt, mod⟩ := proper d (List.mem_toFinset.mp hd)
   exact Nat.mem_properDivisors.mpr ⟨Nat.dvd_of_mod_eq_zero mod, lt⟩
 
+/-- A batch whose factor lists cover a candidate proves pseudoperfectness
+for that candidate once every supplied witness passes replay. -/
+theorem pseudoperfect_of_witness_batch {α : Type} (rows : List α)
+    (factors : α → List (ℕ × ℕ)) (witness : α → List ℕ)
+    (accepted : rows.all (fun row => checkExcessWitness (factors row) (witness row)) = true)
+    (xs : List (ℕ × ℕ)) (covered : xs ∈ rows.map factors)
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun a b => a.1 < b.1)) :
+    ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
+  obtain ⟨row, member, rfl⟩ := List.mem_map.mp covered
+  exact checkExcessWitness_sound _ _ primes ordered (List.all_eq_true.mp accepted row member)
+
 /-- The first candidate also passes a direct replay of its excess witness. -/
 theorem first_candidate_witness :
     checkExcessWitness [(3, 3), (7, 3), (13, 2), (31, 1), (37, 1), (127, 1), (331, 1)]
@@ -921,6 +933,7 @@ theorem first_enumerated_replay :
 
 #print axioms first_candidate_witness
 #print axioms checkExcessWitness_sound
+#print axioms pseudoperfect_of_witness_batch
 #print axioms first_enumerated_replay
 #print axioms fixedPrimeBranch_not_weird
 #print axioms mem_fixedPrimeCandidates

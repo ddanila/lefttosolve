@@ -1,5 +1,7 @@
 """Check the Erdős 470 branch with fixed factors 3³, 7³, and 13²."""
 
+import argparse
+import json
 from math import isqrt
 
 LIMIT = 10**21
@@ -16,14 +18,8 @@ WITNESSES = {
     1452078494981598393: [24667105423779, 354863008773, 11325352311,
                           53195233, 1181817, 1281, 13, 7],
 }
-unresolved = []
-witnesses_used = set()
-count = 0
 
-
-def certify(n, sigma, factors):
-    global count
-    count += 1
+def find_witness(n, sigma, factors):
     excess = sigma - 2 * n
     divisors = [1]
     for p, power, _, _ in factors:
@@ -34,28 +30,31 @@ def certify(n, sigma, factors):
     divisors.sort(reverse=True)
     for reserve in (0, 100, 1000, 10000, 100000, 1000000):
         remaining = excess
+        selected = []
         for d in divisors:
             if d <= reserve:
                 break
             if d <= remaining:
+                selected.append(d)
                 remaining -= d
             if remaining == 0:
-                return
+                return selected
         if remaining <= reserve:
             mask = (1 << (remaining + 1)) - 1
             sums = 1
+            history = []
             for d in divisors:
                 if d <= remaining:
+                    history.append((d, sums))
                     sums = (sums | (sums << d)) & mask
             if sums >> remaining:
-                return
-    witness = WITNESSES.get(n)
-    if (witness is not None and sum(witness) == excess
-            and len(set(witness)) == len(witness)
-            and all(0 < d < n and n % d == 0 for d in witness)):
-        witnesses_used.add(n)
-        return
-    unresolved.append((n, excess))
+                # Walk back through the bitsets to recover distinct summands.
+                for d, earlier in reversed(history):
+                    if not ((earlier >> remaining) & 1):
+                        selected.append(d)
+                        remaining -= d
+                return selected
+    return WITNESSES.get(n)
 
 
 def search(n, sigma, slots, p, factors):
@@ -64,7 +63,7 @@ def search(n, sigma, slots, p, factors):
             sigma // total * previous < 2 * (n // q)
             for q, _, total, previous in factors
         ):
-            certify(n, sigma, factors)
+            yield n, sigma, factors
         return
     if sigma >= 2 * n:
         return
@@ -74,8 +73,8 @@ def search(n, sigma, slots, p, factors):
         if all(p % d for d in range(3, isqrt(p) + 1, 2)):
             power, total, previous = p, 1 + p, 1
             while n * power * p**(slots - 1) < LIMIT:
-                search(n * power, sigma * total, slots - 1, p + 2,
-                       factors + [(p, power, total, previous)])
+                yield from search(n * power, sigma * total, slots - 1, p + 2,
+                                  factors + [(p, power, total, previous)])
                 # At any larger exponent this partial product is already
                 # a nondeficient proper divisor.
                 if sigma * total >= 2 * n * power:
@@ -85,7 +84,37 @@ def search(n, sigma, slots, p, factors):
         p += 2
 
 
-search(27 * 343 * 169, 40 * 400 * 183, 4, 31, FIXED)
-print(f"{count} primitive abundant; {len(unresolved)} unresolved")
-if unresolved or witnesses_used != WITNESSES.keys():
-    raise SystemExit(f"unresolved cases: {unresolved[:10]}; witnesses used: {witnesses_used}")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--witnesses", action="store_true", help="emit certificate rows as JSON Lines")
+    args = parser.parse_args()
+    count = 0
+    unresolved = []
+    witnesses_used = set()
+    for n, sigma, factors in search(27 * 343 * 169, 40 * 400 * 183, 4, 31, FIXED):
+        count += 1
+        witness = find_witness(n, sigma, factors)
+        if (witness is None or sum(witness) != sigma - 2 * n
+                or len(set(witness)) != len(witness)
+                or not all(0 < d < n and n % d == 0 for d in witness)):
+            unresolved.append((n, sigma - 2 * n))
+            continue
+        if witness is WITNESSES.get(n):
+            witnesses_used.add(n)
+        if args.witnesses:
+            powers = []
+            for p, power, _, _ in factors:
+                exponent = 0
+                while power > 1:
+                    power //= p
+                    exponent += 1
+                powers.append((p, exponent))
+            print(json.dumps([powers, witness], separators=(",", ":")))
+    if not args.witnesses:
+        print(f"{count} primitive abundant; {len(unresolved)} unresolved")
+    if unresolved or witnesses_used != WITNESSES.keys():
+        raise SystemExit(f"unresolved cases: {unresolved[:10]}; witnesses used: {witnesses_used}")
+
+
+if __name__ == "__main__":
+    main()
