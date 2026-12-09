@@ -23,6 +23,18 @@ theorem occurs_before_of_eligible_lt (h : Recurrence a) {i m : ℕ}
   by_contra! hmissing
   exact (not_le_of_gt hlt) (h.least i m hm hmissing hshared hcoprime)
 
+/-- Distinct smaller eligible values consume distinct earlier terms. -/
+theorem smaller_eligible_card_le (h : Recurrence a) {i : ℕ} (C : Finset ℕ)
+    (eligible : ∀ m ∈ C, 2 < m ∧ m < a (i+2) ∧
+      IsPrimePow ((a i).gcd m) ∧ (a (i+1)).Coprime m) :
+    C.card ≤ i+2 := by
+  have seen : C ⊆ (Finset.range (i+2)).image a := by
+    intro m hm
+    obtain ⟨small, large, shared, coprime⟩ := eligible m hm
+    obtain ⟨j, hj, eq⟩ := occurs_before_of_eligible_lt h small large shared coprime
+    exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr hj, eq⟩
+  exact (Finset.card_le_card seen).trans ((Finset.card_image_le).trans (Finset.card_range _).le)
+
 /-- A smaller divisor retaining the connecting prime must already occur. -/
 theorem occurs_before_of_dvd_lt (h : Recurrence a) {i m : ℕ}
     (hm : 2 < m) (hlt : m < a (i + 2)) (hdvd : m ∣ a (i + 2))
@@ -588,18 +600,27 @@ theorem pair_exits_cofinal (h : Recurrence a) {p q : ℕ}
   · exact Or.inl ⟨ip, fun iq => one ⟨ip, iq⟩⟩
   · exact Or.inr ⟨iq, fun ip => one ⟨ip, iq⟩⟩
 
-private theorem next_support_of_missing (h : Recurrence a) {p q e f i : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0) (large : 2 < p^e*q^f)
-    (missing : ∀ j, a j ≠ p^e*q^f) (late : p^e*q^f < a (i+2))
-    (pdiv : p ∣ a i) (qfree : ¬ q ∣ a i) : q ∣ a (i+1) := by
-  by_contra qnext
+/-- An absent prime can be paired with any prime in the older term to
+certify that smaller values have already occurred. -/
+theorem occurs_before_of_absent_prime_pair (h : Recurrence a) {p q e f i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0) (small : 2 < p^e*q^f)
+    (large : p^e*q^f < a (i+2)) (pdiv : p ∣ a i)
+    (qfree : ¬ q ∣ a i) (qnext : ¬ q ∣ a (i+1)) :
+    ∃ j < i+2, a j = p^e*q^f := by
   have compatible := ((hp.coprime_iff_not_dvd.mpr
     (prime_not_dvd_of_adjacent h hp pdiv)).pow_left e).symm.mul_right
       ((hq.coprime_iff_not_dvd.mpr qnext).pow_left f).symm
   have gcd : IsPrimePow ((a i).gcd (p^e*q^f)) := by
     rw [((hq.coprime_iff_not_dvd.mpr qfree).pow_left f).gcd_mul_right_cancel_right (p^e)]
     exact gcd_power hp he pdiv
-  obtain ⟨j, _, hj⟩ := occurs_before_of_eligible_lt h large late gcd compatible
+  exact occurs_before_of_eligible_lt h small large gcd compatible
+
+private theorem next_support_of_missing (h : Recurrence a) {p q e f i : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (he : e ≠ 0) (large : 2 < p^e*q^f)
+    (missing : ∀ j, a j ≠ p^e*q^f) (late : p^e*q^f < a (i+2))
+    (pdiv : p ∣ a i) (qfree : ¬ q ∣ a i) : q ∣ a (i+1) := by
+  by_contra qnext
+  obtain ⟨j, _, hj⟩ := occurs_before_of_absent_prime_pair h hp hq he large late pdiv qfree qnext
   exact missing j hj
 
 /-- All values with exactly two prime factors in their support occur in the greedy tail. -/
@@ -931,3 +952,5 @@ end A256224Audit
 #print axioms A256224Audit.pair_exits_cofinal
 
 #print axioms A256224Audit.occurs_before_of_pair_exit
+#print axioms A256224Audit.smaller_eligible_card_le
+#print axioms A256224Audit.occurs_before_of_absent_prime_pair
