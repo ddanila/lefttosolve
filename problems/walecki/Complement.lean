@@ -94,4 +94,33 @@ theorem all_uniformities
     refine ⟨m, σ, ?_⟩
     simpa [Nat.sub_sub_self hkn.le] using decomposition_complement (Nat.sub_le n k) σ hc
 
+theorem singleton_uniformity (n : ℕ) :
+    ∃ (m : ℕ) (σ : Fin m → Equiv.Perm (Fin n)),
+      ∀ s : Finset (Fin n), s.card = 1 → ∃! c : Fin m, s ∈ tightCycleEdges 1 (σ c) := by
+  classical
+  refine ⟨1, fun _ => Equiv.refl _, ?_⟩
+  intro s hs
+  obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp hs
+  refine ⟨0, ?_, fun c _ => Subsingleton.elim c 0⟩
+  apply Finset.mem_image.mpr
+  refine ⟨i, Finset.mem_univ _, ?_⟩
+  ext x
+  simp [window, Nat.mod_eq_of_lt i.isLt]
+
+theorem from_graph_and_lower_uniformities
+    (graph : ∀ n : ℕ, 2 < n → n ∣ n.choose 2 →
+      ∃ (m : ℕ) (σ : Fin m → Equiv.Perm (Fin n)),
+        ∀ s : Finset (Fin n), s.card = 2 → ∃! c : Fin m, s ∈ tightCycleEdges 2 (σ c))
+    (lower : ∀ n k : ℕ, 3 ≤ k → k < n → k ≤ n / 2 → n ∣ n.choose k →
+      ∃ (m : ℕ) (σ : Fin m → Equiv.Perm (Fin n)),
+        ∀ s : Finset (Fin n), s.card = k → ∃! c : Fin m, s ∈ tightCycleEdges k (σ c)) :
+    type_of% @OMA.S_wp_walescki_s_theorem_for_hypergraphs.main := by
+  apply all_uniformities
+  intro n k hk hkn hhalf hd
+  rcases k with _ | _ | _ | k
+  · omega
+  · exact singleton_uniformity n
+  · exact graph n hkn hd
+  · exact lower n _ (by omega) hkn hhalf hd
+
 end OMA.WaleckiComplement
