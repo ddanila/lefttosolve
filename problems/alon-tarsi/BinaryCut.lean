@@ -609,4 +609,72 @@ theorem glue_contractedSides {V E : Type*} [Fintype V] [DecidableEq V] [Decidabl
   · exact Or.inr ((mem_contractedSide ends edges Uᶜ loopless i).mpr
       ⟨hi, v, Finset.mem_compl.mpr hu, hv⟩)
 
+private theorem label_add_self (x : Label) : x + x = 0 :=
+  (by decide +kernel : ∀ x : Label, x + x = 0) x
+
+/-- Restore the two incident edges of a suppressed vertex. The reduced parity
+sum includes the replacement edge exactly when its endpoints differ. -/
+theorem restore_degree_two {V E : Type*} [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (edges : Finset E) (v a b : V) (e f : E)
+    (hev : ends e = s(v, a)) (hfv : ends f = s(v, b))
+    (hea : e ∈ edges) (hfa : f ∈ edges) (hef : e ≠ f)
+    (hva : v ≠ a) (hvb : v ≠ b)
+    (h : E → Label) (value : Label) (value_ne : value ≠ 0)
+    (nonzero : ∀ i ∈ (edges.erase e).erase f, h i ≠ 0)
+    (parity : ∀ w : V,
+      (∑ i ∈ ((edges.erase e).erase f).filter (fun i => w ∈ ends i), h i) +
+        (if (w = a ∧ w ≠ b) ∨ (w = b ∧ w ≠ a) then value else 0) = 0) :
+    ∃ h' : E → Label, (∀ i ∈ edges, h' i ≠ 0) ∧
+      ∀ w, ∑ i ∈ edges.filter (fun i => w ∈ ends i), h' i = 0 := by
+  let h' : E → Label := fun i => if i = e ∨ i = f then value else h i
+  refine ⟨h', ?_, ?_⟩
+  · intro i hi
+    by_cases hif : i = e ∨ i = f
+    · simpa [h', hif] using value_ne
+    · simpa [h', hif] using nonzero i
+        (Finset.mem_erase.mpr ⟨fun h => hif (Or.inr h),
+          Finset.mem_erase.mpr ⟨fun h => hif (Or.inl h), hi⟩⟩)
+  · intro w
+    let S := edges.filter (fun i => w ∈ ends i)
+    have hS : (S.erase e).erase f = ((edges.erase e).erase f).filter (fun i => w ∈ ends i) := by
+      ext i
+      simp only [S, Finset.mem_erase, Finset.mem_filter]
+      tauto
+    have insertContribution (s : Finset E) (i : E) :
+        (∑ j ∈ s, h' j) = (∑ j ∈ s.erase i, h' j) + if i ∈ s then h' i else 0 := by
+      by_cases hi : i ∈ s
+      · rw [if_pos hi, Finset.sum_erase_add _ _ hi]
+      · simp [hi]
+    change (∑ i ∈ S, h' i) = 0
+    rw [insertContribution S e, insertContribution (S.erase e) f, hS]
+    have same : (∑ i ∈ ((edges.erase e).erase f).filter (fun i => w ∈ ends i), h' i) =
+        ∑ i ∈ ((edges.erase e).erase f).filter (fun i => w ∈ ends i), h i := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      simp only [Finset.mem_filter, Finset.mem_erase] at hi
+      simp [h', hi.1.1, hi.1.2.1]
+    rw [same]
+    have heS : e ∈ S ↔ w = v ∨ w = a := by simp [S, hea, hev, Sym2.mem_iff]
+    have hfS : f ∈ S.erase e ↔ w = v ∨ w = b := by
+      simp [S, hfa, hfv, hef.symm, Sym2.mem_iff]
+    simp only [heS, hfS, h', true_or, if_true, or_true]
+    rw [add_assoc]
+    have hpair : (if w = v ∨ w = b then value else 0) +
+        (if w = v ∨ w = a then value else 0) =
+          if (w = a ∧ w ≠ b) ∨ (w = b ∧ w ≠ a) then value else 0 := by
+      by_cases hw : w = v
+      · subst w
+        simp [hva, hvb, label_add_self]
+      · by_cases ha : w = a
+        · rw [if_pos (Or.inr ha)]
+          by_cases hb : w = b
+          · rw [if_pos (Or.inr hb), if_neg (by tauto), label_add_self]
+          · rw [if_neg (by tauto), if_pos (Or.inl ⟨ha, hb⟩), zero_add]
+        · rw [if_neg (by tauto : ¬ (w = v ∨ w = a))]
+          by_cases hb : w = b
+          · rw [if_pos (Or.inr hb), if_pos (Or.inr ⟨hb, ha⟩), add_zero]
+          · rw [if_neg (by tauto), if_neg (by tauto), zero_add]
+    rw [hpair]
+    exact parity w
+
 end OMA.AlonTarsi
