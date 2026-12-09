@@ -2002,6 +2002,10 @@ the frame coordinates of (P) and changing the three
 coordinates of (d) independently would give a nonzero row,
 but the reconstruction does not grant those independent
 motions. This test applies when both diagonal points of the
-same heavy pairs occur on the connector. To improve the
-global rank bound, one still needs either enough such
-connectors or a row for connectors between different pairs.
+same heavy pairs occur on the connector. There are only
+\(O(b/p)\) heavy edges and at most one such connector
+per pair of heavy edges. Hence these connectors number at most
+\(O(b^2/p^2)=o(b^4)\) at the sampling rate above. A dense
+family can avoid them entirely. A global rank argument needs
+a witness row for connectors whose outside points come from
+different pairs of heavy edges.
