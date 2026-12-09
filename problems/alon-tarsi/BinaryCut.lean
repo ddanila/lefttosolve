@@ -1345,4 +1345,131 @@ theorem common_indep_rank_bound {E : Type*} {M N : Matroid E}
       exact add_le_add (M.eRk_mono inter_subset_right)
         (N.eRk_mono fun x hx => ⟨hN.subset_ground hx.1, hx.2⟩)
 
+/-- If there is no shared nonloop, the partition into loops of the first
+matroid and the remaining ground elements certifies the empty witness. -/
+theorem intersection_witness_of_no_common_nonloop {E : Type*}
+    (M N : Matroid E) (hground : M.E = N.E)
+    (hloop : ∀ e ∈ M.E, M.IsLoop e ∨ N.IsLoop e) :
+    ∃ I X : Set E, X ⊆ M.E ∧ M.Indep I ∧ N.Indep I ∧
+      I.encard = M.eRk X + N.eRk (N.E \ X) := by
+  have hX : M.loops ⊆ M.E := M.closure_subset_ground _
+  have hN : N.E \ M.loops ⊆ N.loops := by
+    intro e he
+    exact (hloop e (hground.symm ▸ he.1)).resolve_left he.2
+  refine ⟨∅, M.loops, hX, M.empty_indep, N.empty_indep, ?_⟩
+  rw [(Matroid.eRk_eq_zero_iff hX).mpr Subset.rfl,
+    (Matroid.eRk_eq_zero_iff sdiff_subset).mpr hN]
+  simp
+
+/-- Submodularity uncrosses the deletion and contraction partitions. -/
+theorem intersection_uncross {E : Type*} (M N : Matroid E)
+    [M.RankFinite] [N.RankFinite] {e : E} {C D : Set E}
+    (heC : e ∉ C) (heD : e ∉ D) :
+    (M.eRk (C ∩ D)).toNat + (N.eRk (N.E \ (C ∩ D))).toNat +
+      ((M.eRk (insert e (C ∪ D))).toNat +
+        (N.eRk (N.E \ insert e (C ∪ D))).toNat) ≤
+    (M.eRk D).toNat + (N.eRk (N.E \ insert e D)).toNat +
+      ((M.eRk (insert e C)).toNat + (N.eRk (N.E \ C)).toNat) := by
+  have hM := intersection_rank_submod M (insert e C) D
+  rw [insert_inter_of_notMem heD, insert_union] at hM
+  have hN := intersection_rank_submod N (N.E \ C) (N.E \ insert e D)
+  have hInter : (N.E \ C) ∩ (N.E \ insert e D) =
+      N.E \ insert e (C ∪ D) := by
+    ext x
+    simp only [mem_inter_iff, mem_sdiff, mem_insert_iff, mem_union]
+    tauto
+  have hUnion : (N.E \ C) ∪ (N.E \ insert e D) =
+      N.E \ (C ∩ D) := by
+    ext x
+    simp only [mem_inter_iff, mem_sdiff, mem_insert_iff, mem_union]
+    by_cases h : x = e
+    · subst x
+      simp [heC]
+    · simp only [h, false_or]
+      tauto
+  rw [hInter, hUnion] at hN
+  omega
+
+/-- Same-ground finite matroid intersection, by deletion and contraction.
+The rank comparison follows Nelson's intersection argument. -/
+theorem finite_intersection_witness {E : Type*} [Finite E]
+    (M N : Matroid E) (hground : M.E = N.E) :
+    ∃ I X : Set E, X ⊆ M.E ∧ M.Indep I ∧ N.Indep I ∧
+      I.encard = M.eRk X + N.eRk (N.E \ X) := by
+  classical
+  by_cases hloop : ∀ e ∈ M.E, M.IsLoop e ∨ N.IsLoop e
+  · exact intersection_witness_of_no_common_nonloop M N hground hloop
+  push Not at hloop
+  obtain ⟨e, he, heM, heN⟩ := hloop
+  have he' : e ∈ N.E := hground ▸ he
+  have nm := (Matroid.not_isLoop_iff he).mp heM
+  have nn := (Matroid.not_isLoop_iff he').mp heN
+  have hdlt : (M ＼ {e}).E.ncard < M.E.ncard := by
+    rw [Matroid.delete_ground]
+    apply Set.ncard_lt_ncard _ (Set.toFinite _)
+    exact ssubset_of_subset_of_ne sdiff_subset (fun h => (show e ∉ M.E \ {e} by simp) (h.symm ▸ he))
+  have hclt : (M ／ {e}).E.ncard < M.E.ncard := by
+    simpa only [Matroid.contract_ground, Matroid.delete_ground] using hdlt
+  obtain ⟨Id, D, hD, hdM, hdN, hd⟩ :=
+    finite_intersection_witness (M ＼ {e}) (N ＼ {e}) (by simp [hground])
+  obtain ⟨Ic, C, hC, hcM, hcN, hc⟩ :=
+    finite_intersection_witness (M ／ {e}) (N ／ {e}) (by simp [hground])
+  have cM := nm.contractElem_indep_iff.mp hcM
+  have cN := nn.contractElem_indep_iff.mp hcN
+  have hCs : C ⊆ M.E \ {e} := by simpa only [Matroid.contract_ground] using hC
+  have hDs : D ⊆ M.E \ {e} := by simpa only [Matroid.delete_ground] using hD
+  have hCsub := hCs.trans sdiff_subset
+  have hDsub := hDs.trans sdiff_subset
+  have heC : e ∉ C := fun h => (hCs h).2 (mem_singleton e)
+  have heD : e ∉ D := fun h => (hDs h).2 (mem_singleton e)
+  have deleteCompl : (N ＼ {e}).E \ D = N.E \ insert e D := by
+    ext x
+    simp only [Matroid.delete_ground, mem_sdiff, mem_singleton_iff, mem_insert_iff]
+    tauto
+  have contractCompl : insert e ((N ／ {e}).E \ C) = N.E \ C := by
+    ext x
+    simp only [Matroid.contract_ground, mem_insert_iff, mem_sdiff, mem_singleton_iff]
+    by_cases h : x = e
+    · subst x
+      simp [he', heC]
+    · simp [h]
+  have finiteRank (P : Matroid E) (S : Set E) : P.eRk S ≠ ⊤ :=
+    Matroid.eRk_ne_top_iff.mpr (P.isRkFinite_set S)
+  have hdNat := congrArg ENat.toNat hd
+  rw [ENat.toNat_add (finiteRank _ _) (finiteRank _ _), deleteCompl,
+    delete_rank_eq_of_notMem M heD, delete_rank_eq_of_notMem N (by simp)] at hdNat
+  have hcNat := congrArg ENat.toNat hc
+  rw [ENat.toNat_add (finiteRank _ _) (finiteRank _ _)] at hcNat
+  have hcRankM := (intersection_rank_steps M nm hC heC).1
+  have hcRankN := (intersection_rank_steps N nn
+    (show (N ／ {e}).E \ C ⊆ (N ／ {e}).E from sdiff_subset) heC).1
+  rw [contractCompl] at hcRankN
+  by_contra hn
+  have strict (I X : Set E) (hX : X ⊆ M.E) (hiM : M.Indep I) (hiN : N.Indep I) :
+      I.encard.toNat < (M.eRk X).toNat + (N.eRk (N.E \ X)).toNat := by
+    have hle := common_indep_rank_bound hiM hiN X
+    have hne : I.encard ≠ M.eRk X + N.eRk (N.E \ X) :=
+      fun h => hn ⟨I, X, hX, hiM, hiN, h⟩
+    have hfin : M.eRk X + N.eRk (N.E \ X) ≠ ⊤ :=
+      by simp [finiteRank]
+    have hI : I.encard ≠ ⊤ := encard_ne_top_iff.mpr (Set.toFinite _)
+    have hlt := lt_of_le_of_ne (ENat.toNat_le_toNat hle hfin) (fun h => hne (by
+      have hc := congrArg (fun n : ℕ => (n : ℕ∞)) h
+      simpa only [ENat.natCast_toNat hI, ENat.natCast_toNat hfin] using hc))
+    simpa only [ENat.toNat_add (finiteRank _ _) (finiteRank _ _)] using hlt
+  have sd := strict Id (C ∩ D) (inter_subset_left.trans hCsub) hdM.of_delete hdN.of_delete
+  have sc := strict (insert e Ic) (insert e (C ∪ D))
+    (insert_subset he (union_subset hCsub hDsub)) cM.2 cN.2
+  rw [encard_insert_of_notMem cM.1, ENat.toNat_add (encard_ne_top_iff.mpr (Set.toFinite _)) (by simp)] at sc
+  simp only [ENat.toNat_one] at sc
+  have hu := intersection_uncross M N heC heD
+  omega
+termination_by M.E.ncard
+
+theorem disjoint_bases_of_rank_lower_bound {E : Type*} [Finite E] (M : Matroid E)
+    (lower : ∀ X ⊆ M.E, M.eRank + M.eRank ≤ M.eRk X + M.eRk X + (M.E \ X).encard) :
+    ∃ B₁ B₂ : Set E, M.IsBase B₁ ∧ M.IsBase B₂ ∧ Disjoint B₁ B₂ := by
+  apply disjoint_bases_of_dual_intersection M lower
+  simpa using finite_intersection_witness M M✶ (by simp)
+
 end OMA.AlonTarsi
