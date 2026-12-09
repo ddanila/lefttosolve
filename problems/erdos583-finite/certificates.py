@@ -6,6 +6,18 @@ from itertools import combinations, permutations
 import json
 
 
+def component_of_zero(edges, graph):
+    reached = {0}
+    while True:
+        expanded = reached | {
+            v for i, edge in enumerate(edges) if graph & (1 << i)
+            for u, v in (edge, edge[::-1]) if u in reached
+        }
+        if expanded == reached:
+            return reached
+        reached = expanded
+
+
 def certificates(order):
     edges = list(combinations(range(order), 2))
     edge_bit = {edge: 1 << i for i, edge in enumerate(edges)}
@@ -33,16 +45,7 @@ def certificates(order):
         return None
 
     for graph in range(1 << len(edges)):
-        reached = {0}
-        while True:
-            expanded = reached | {
-                v for i, edge in enumerate(edges) if graph & (1 << i)
-                for u, v in (edge, edge[::-1]) if u in reached
-            }
-            if expanded == reached:
-                break
-            reached = expanded
-        if len(reached) != order:
+        if len(component_of_zero(edges, graph)) != order:
             continue
         witness = partition(graph, order // 2)
         assert witness is not None, (order, graph)
@@ -79,12 +82,19 @@ PACKED_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 
 
 def packed_rows(order):
-    """Emit ten characters per mask, using 6 as a path break and 7 as padding."""
+    """Emit ten characters per mask, with a leading 6 marking a disconnected cut."""
     witnesses = dict(certificates(order))
-    for graph in range(1 << (order * (order - 1) // 2)):
-        witness = witnesses.get(graph, ())
-        fields = [vertex for path in witness for vertex in (*path, 6)]
-        if fields:
+    edges = list(combinations(range(order), 2))
+    for graph in range(1 << len(edges)):
+        witness = witnesses.get(graph)
+        if witness is None:
+            cut = component_of_zero(edges, graph)
+            assert 0 < len(cut) < order
+            assert all((u in cut) == (v in cut)
+                       for i, (u, v) in enumerate(edges) if graph & (1 << i))
+            fields = [6, *sorted(cut)]
+        else:
+            fields = [vertex for path in witness for vertex in (*path, 6)]
             fields.pop()
         assert len(fields) <= 20
         fields.extend([7] * (20 - len(fields)))

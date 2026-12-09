@@ -93,23 +93,24 @@ theorem chain_of_vertexListEdges {R : Nat → Nat → Prop}
       · have hv : v ≤ u := (Nat.le_of_lt (Nat.lt_of_not_ge h))
         exact symm (by simpa [min_eq_right hv, max_eq_left hv] using edge)
 
-def reachStep (edges : List (Nat × Nat)) (reached : List Nat) : List Nat :=
-  edges.foldl (fun acc (u, v) =>
-    if reached.contains u && !acc.contains v then v :: acc
-    else if reached.contains v && !acc.contains u then u :: acc
-    else acc) reached
+def isCutRow (row : List Char) : Bool :=
+  row.head?.any fun c => decodeChar c % 8 == 6
 
-def connectedMask (n : Nat) (edges : List (Nat × Nat)) : Bool :=
-  let reached := (reachStep edges)^[n] [0]
-  (List.range n).all reached.contains
+def decodeCut (row : List Char) : List Nat :=
+  (row.flatMap fun c => let n := decodeChar c; [n % 8, n / 8]).filter (· < 6)
+
+def checkCut (n : Nat) (edges : List (Nat × Nat)) (cut : List Nat) : Bool :=
+  (List.range n).any cut.contains &&
+    (List.range n).any (fun v => !cut.contains v) &&
+    edges.all (fun (u, v) => cut.contains u == cut.contains v)
 
 def checkRow (n mask : Nat) (row : List Char) : Bool :=
   let edges := graphEdges n mask
-  let paths := decodePaths row
-  if paths.isEmpty then !connectedMask n edges
+  if isCutRow row then checkCut n edges (decodeCut row)
   else
+    let paths := decodePaths row
     let used := paths.flatMap vertexListEdges
-    paths.length ≤ n / 2 &&
+    !paths.isEmpty && paths.length ≤ n / 2 &&
     paths.all (fun path => 2 ≤ path.length && path.all (· < n) && decide path.Nodup) &&
     used.length == edges.length && edges.all used.contains
 
@@ -123,16 +124,16 @@ def checkBlock (n offset : Nat) (data : String) : Bool :=
   let chars := data.toList
   chars.length % 10 == 0 && checkRows n offset (chars.length / 10) chars
 
-/-- A positive row with a nonempty witness lists every graph edge exactly once. -/
+/-- A positive row with a path witness lists every graph edge exactly once. -/
 theorem checkRow_edges {n mask : Nat} {row : List Char}
     (checked : checkRow n mask row = true)
-    (nonempty : (decodePaths row).isEmpty = false) :
+    (pathRow : isCutRow row = false) :
     (decodePaths row).length ≤ n / 2 ∧
     (∀ path ∈ decodePaths row, 2 ≤ path.length ∧ (∀ v ∈ path, v < n) ∧ path.Nodup) ∧
     ((decodePaths row).flatMap vertexListEdges).Perm (graphEdges n mask) := by
-  simp only [checkRow, nonempty, Bool.false_eq_true, if_false, Bool.and_eq_true,
+  simp only [checkRow, pathRow, Bool.false_eq_true, if_false, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.contains_iff_mem] at checked
-  obtain ⟨⟨⟨count, valid⟩, length⟩, cover⟩ := checked
+  obtain ⟨⟨⟨⟨_, count⟩, valid⟩, length⟩, cover⟩ := checked
   refine ⟨count, ?_, ?_⟩
   · intro path hp
     obtain ⟨⟨size, bounds⟩, distinct⟩ := valid path hp

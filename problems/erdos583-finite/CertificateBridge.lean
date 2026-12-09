@@ -163,15 +163,43 @@ theorem maskOf_cover {n : Nat} (G : SimpleGraph (Fin n)) (e : Sym2 (Fin n)) :
         cases swap
         exact ((mem_maskOf_edges G v u).mp hab |>.2).symm
 
-/-- An accepted row with a witness proves the formal graph decomposition bound. -/
+/-- A checked cut row cannot occur for a connected input graph. -/
+theorem connected_row_is_path {n : Nat} {G : SimpleGraph (Fin n)} (connected : G.Connected)
+    (row : List Char) (accepted : checkRow n (maskOf G) row = true) :
+    isCutRow row = false := by
+  by_contra h
+  have cutRow : isCutRow row = true := Bool.eq_true_of_not_eq_false h
+  let cut := decodeCut row
+  have check : checkCut n (graphEdges n (maskOf G)) cut = true := by
+    simpa [checkRow, cutRow, cut] using accepted
+  simp only [checkCut, Bool.and_eq_true, List.any_eq_true, List.all_eq_true,
+    List.mem_range, beq_iff_eq] at check
+  obtain ⟨⟨⟨u, hu, inside⟩, ⟨v, hv, outside⟩⟩, closed⟩ := check
+  have same {a b : Fin n} (adj : G.Adj a b) :
+      cut.contains a.val = cut.contains b.val := by
+    rcases lt_or_gt_of_ne adj.ne with less | greater
+    · exact closed _ ((mem_maskOf_edges G a b).mpr ⟨less, adj⟩)
+    · exact (closed _ ((mem_maskOf_edges G b a).mpr ⟨greater, adj.symm⟩)).symm
+  have follows {a b : Fin n} (walk : G.Walk a b) :
+      cut.contains a.val = cut.contains b.val := by
+    induction walk with
+    | nil => rfl
+    | cons adj _ ih => exact (same adj).trans ih
+  obtain ⟨walk⟩ := connected.preconnected ⟨u, hu⟩ ⟨v, hv⟩
+  have eq := follows walk
+  change cut.contains u = cut.contains v at eq
+  rw [← eq, inside] at outside
+  contradiction
+
+/-- An accepted row with path witnesses proves the formal graph decomposition bound. -/
 theorem liftCheckedRow {n : Nat} (G : SimpleGraph (Fin n)) (row : List Char)
     (accepted : checkRow n (maskOf G) row = true)
-    (nonempty : (decodePaths row).isEmpty = false) :
+    (pathRow : isCutRow row = false) :
     ∃ D : Finset G.Subgraph,
       (∀ H ∈ D, ∃ a b, ∃ p : G.Walk a b, p.IsPath ∧ p.toSubgraph = H) ∧
       (D : Set G.Subgraph).PairwiseDisjoint Subgraph.edgeSet ∧
       (⋃ H ∈ D, H.edgeSet) = G.edgeSet ∧ D.card ≤ n / 2 := by
-  obtain ⟨count, valid, perm⟩ := checkRow_edges accepted nonempty
+  obtain ⟨count, valid, perm⟩ := checkRow_edges accepted pathRow
   have unique := perm.nodup_iff.mpr (graphEdges_nodup n (maskOf G))
   have covers (e : Sym2 (Fin n)) : e ∈ G.edgeSet ↔
       Sym2.map Fin.val e ∈ ((decodePaths row).flatMap vertexListEdges).map
