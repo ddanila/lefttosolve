@@ -1507,3 +1507,39 @@ ratio map $z\mapsto(z,0)$. Both resulting equation systems
 then impose just $r_2=0$. A further geometric argument needs
 to force different images of the recovery derivatives or
 a nonzero restricted block in $T$.
+
+### Disjoint witness determinants reduce the ratio recovery space
+
+The [robust sample construction](../../CANDIDATES.md#a-robust-determining-sample-must-satisfy-local-algebraic-relations)
+gives $e=\Omega(L)$ determinants that vanish on the retained
+pattern and have pairwise disjoint supports in a sample of
+$O(b^{3/4}(L\log b)^{1/4})$ core labels. Each determinant solves
+for one scalar sample coordinate with nonzero coefficient at
+the realization. The formula uses only the other coordinates
+in its support.
+
+Use this sample as one of the samples in the ratio rank test.
+If any selected coordinate belongs to the fixed seeds, discard
+that determinant. Write $e'$ for the remaining count and $q$
+for the number of unfixed sample coordinates. The remaining
+determinants solve $e'$ distinct unfixed coordinates
+simultaneously. In the dense regime the fixed seed has $O(1)$
+coordinates, so $e'\ge e-O(1)$.
+
+Write $C$ for the Jacobian of these determinants with respect
+to the $q$ unfixed coordinates and $A$ for the ratio recovery
+derivative on those coordinates. The eliminated coordinate
+columns give a diagonal minor of size $e'$. Consequently the
+infinitesimal ratio vectors lie in $A(\ker C)$, a space of
+dimension at most $q-e'$. Equivalently, composing the ratio
+recovery map with the simultaneous rational elimination
+expresses the ratios using at most $q-e'$ scalar sample
+parameters on this patch.
+
+This space can replace $\operatorname{im}A$ in the intersection
+test. In the exact stacked rank test, also include the blocks
+$C B U$, where $B$ is the derivative sending ratio changes to
+the $q$ unfixed sample coordinates. These blocks impose the
+witness determinants on the common-kernel vectors. The
+contribution comes from collinearities with disjoint recovery
+supports, so it survives restriction to the sample coordinates.
