@@ -221,6 +221,8 @@ At 23:42 UTC native Git fetched upstream `4b8a9da722`. It still contains 180 of 
 
 At 23:45 UTC the frontier-only scan observed the merger near #237909. Exact checks found all ten tracked MO singles #236753, #236755, #236758, #236759, #236760, #236762, #236765, #236766, #236768 and #236772 still open, with successful GitHub check rollups on each current head. Keep them in the merge queue without a CI refresh.
 
+At 23:48 UTC the refreshed upstream tree `2fadd37acb` still contained 180 of 210 tracked proof paths. None of the 42 new commits changed a tracked proof path or its blob. The existing receipt and PR schedules still apply.
+
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
