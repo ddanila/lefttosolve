@@ -830,4 +830,81 @@ theorem contractedSides_lt_of_two_cut {V E : Type*}
   · simpa only [compl_compl] using hn
   · exact (by rw [compl_compl]; exact hcut.le)
 
+universe u
+
+/-- It suffices to construct binary flows in graphs whose nonempty cuts have size at least four. -/
+theorem labeling_of_large_cut_base {E : Type*} [DecidableEq E]
+    (base : ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (ends : E → Sym2 V) (edges : Finset E),
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, (cut ends edges U).Nonempty → 4 ≤ (cut ends edges U).card) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0) :
+    ∀ (V : Type u) [Fintype V] [DecidableEq V] (ends : E → Sym2 V) (edges : Finset E),
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, (cut ends edges U).card ≠ 1 ∧ (cut ends edges U).card ≠ 3) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0 := by
+  let P (n : ℕ) : Prop := ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (ends : E → Sym2 V) (edges : Finset E), edges.card = n →
+      (∀ e ∈ edges, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V, (cut ends edges U).card ≠ 1 ∧ (cut ends edges U).card ≠ 3) →
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends e), h e = 0
+  have step (n : ℕ) (ih : ∀ m < n, P m) : P n := by
+    intro V _ _ ends edges hn loopless forbidden
+    classical
+    have recurse {W : Type u} [Fintype W] [DecidableEq W] (k : V → W)
+        (smaller : (contractedEdges ends edges k).card < edges.card) :
+        ∃ h : E → Label, (∀ e ∈ contractedEdges ends edges k, h e ≠ 0) ∧
+          ∀ v, ∑ e ∈ (contractedEdges ends edges k).filter
+            (fun e => v ∈ (ends e).map k), h e = 0 := by
+      exact ih _ (by rwa [← hn]) W (fun e => (ends e).map k)
+        (contractedEdges ends edges k) rfl (fun e he => (Finset.mem_filter.mp he).2)
+        (fun U => forbidden_cuts_after_contraction ends edges k loopless forbidden U)
+    by_cases htwo : ∃ v, (edges.filter (fun e => v ∈ ends e)).card = 2
+    · obtain ⟨v, hv⟩ := htwo
+      obtain ⟨e, f, hef, hpair⟩ := Finset.card_eq_two.mp hv
+      have he : e ∈ edges.filter (fun i => v ∈ ends i) := by rw [hpair]; simp
+      have hf : f ∈ edges.filter (fun i => v ∈ ends i) := by rw [hpair]; simp
+      obtain ⟨heE, hev⟩ := Finset.mem_filter.mp he
+      obtain ⟨hfE, hfv⟩ := Finset.mem_filter.mp hf
+      obtain ⟨a, ha⟩ := Sym2.mem_iff_exists.mp hev
+      obtain ⟨b, hb⟩ := Sym2.mem_iff_exists.mp hfv
+      have hva : v ≠ a := by simpa only [ha, Sym2.mk_isDiag_iff] using loopless e heE
+      have hvb : v ≠ b := by simpa only [hb, Sym2.mk_isDiag_iff] using loopless f hfE
+      have onlyTwo (i : E) (hi : i ∈ edges) (hvi : v ∈ ends i) : i = e ∨ i = f := by
+        have hm : i ∈ edges.filter (fun j => v ∈ ends j) := Finset.mem_filter.mpr ⟨hi, hvi⟩
+        rwa [hpair, Finset.mem_insert, Finset.mem_singleton] at hm
+      have smaller : (contractedEdges ends edges (identifyVertex v a)).card < edges.card := by
+        apply contracted_lt_of_identified_edge ends edges _ e heE
+        simp [ha, Sym2.map_mk, Sym2.mk_isDiag_iff, identifyVertex, hva.symm]
+      obtain ⟨h, hz, hp⟩ := recurse (identifyVertex v a) smaller
+      exact restore_after_identification ends edges v a b e f ha hb heE hfE hef
+        hva hvb loopless onlyTwo h hz hp
+    · have degree (v : V) (hpos : (edges.filter (fun i => v ∈ ends i)).Nonempty) :
+          3 ≤ (edges.filter (fun i => v ∈ ends i)).card := by
+        have h1 := (forbidden {v}).1
+        rw [cut_singleton ends edges v loopless] at h1
+        have h2 : (edges.filter (fun i => v ∈ ends i)).card ≠ 2 := fun h => htwo ⟨v, h⟩
+        have hp := Finset.card_pos.mpr hpos
+        omega
+      by_cases hcut : ∃ U : Finset V, (cut ends edges U).card = 2
+      · obtain ⟨U, hU⟩ := hcut
+        obtain ⟨e, f, hef, hpair⟩ := Finset.card_eq_two.mp hU
+        obtain ⟨smallerL, smallerR⟩ := contractedSides_lt_of_two_cut ends edges U loopless degree hU
+        obtain ⟨hl, hln, hlp⟩ := recurse (contractSide U) smallerL
+        obtain ⟨hr, hrn, hrp⟩ := recurse (contractSide Uᶜ) smallerR
+        exact glue_contractedSides ends edges U loopless (Or.inr ⟨e, f, hef, hpair⟩)
+          hl hr hln hrn hlp hrp
+      · apply base V ends edges loopless
+        intro U hU
+        have hp := Finset.card_pos.mpr hU
+        obtain ⟨h1, h3⟩ := forbidden U
+        have h2 : (cut ends edges U).card ≠ 2 := fun h => hcut ⟨U, h⟩
+        omega
+  intro V _ _ ends edges
+  have all : ∀ n, P n := fun n => Nat.strong_induction_on n step
+  exact all edges.card V ends edges rfl
+
 end OMA.AlonTarsi
