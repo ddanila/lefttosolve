@@ -52,11 +52,15 @@ def checkRow (n mask : Nat) (row : List Char) : Bool :=
     paths.all (fun path => 2 ≤ path.length && path.all (· < n) && decide path.Nodup) &&
     used.length == edges.length && edges.all used.contains
 
+def checkRows (n offset : Nat) : Nat → List Char → Bool
+  | 0, _ => true
+  | count + 1, chars =>
+    checkRow n offset (chars.take 10) &&
+      checkRows n (offset + 1) count (chars.drop 10)
+
 def checkBlock (n offset : Nat) (data : String) : Bool :=
   let chars := data.toList
-  chars.length % 10 == 0 &&
-    (List.range (chars.length / 10)).all fun i =>
-      checkRow n (offset + i) ((chars.drop (10 * i)).take 10)
+  chars.length % 10 == 0 && checkRows n offset (chars.length / 10) chars
 
 /-- A positive row with a nonempty witness lists every graph edge exactly once. -/
 theorem checkRow_edges {n mask : Nat} {row : List Char}
@@ -78,11 +82,25 @@ theorem checkRow_edges {n mask : Nat} {row : List Char}
     rw [sublist.eq_of_length equal]
     exact perm.symm
 
+private theorem checkRows_row {n offset count i : Nat} {chars : List Char}
+    (checked : checkRows n offset count chars = true) (index : i < count) :
+    checkRow n (offset + i) ((chars.drop (10 * i)).take 10) = true := by
+  induction count generalizing offset i chars with
+  | zero => omega
+  | succ count ih =>
+    simp only [checkRows, Bool.and_eq_true] at checked
+    cases i with
+    | zero => simpa using checked.1
+    | succ i =>
+      have step := ih checked.2 (show i < count by omega)
+      rw [List.drop_drop] at step
+      simpa [Nat.mul_succ, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using step
+
 /-- An accepted block verifies each of its fixed-width rows. -/
 theorem checkBlock_row {n offset i : Nat} {data : String}
     (checked : checkBlock n offset data = true) (index : i < data.toList.length / 10) :
     checkRow n (offset + i) ((data.toList.drop (10 * i)).take 10) = true := by
-  simp only [checkBlock, Bool.and_eq_true, List.all_eq_true] at checked
-  exact checked.2 _ (List.mem_range.mpr index)
+  simp only [checkBlock, Bool.and_eq_true] at checked
+  exact checkRows_row checked.2 index
 
 end Erdos583Finite
