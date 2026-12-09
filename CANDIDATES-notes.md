@@ -19590,3 +19590,5 @@ n=7
 n=8
 01234567 01346275 02351674 02541637 01427356 03621745 04371526
 ```
+
+[Small.lean](problems/walecki/Small.lean) certifies both cycle lists in Lean 4.33.1 against the pinned platform statement. It verifies each ordering is bijective and checks existence and uniqueness over all finite subsets using kernel evaluation. The two theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
