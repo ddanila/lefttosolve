@@ -1521,4 +1521,151 @@ theorem join_dominated_by_integral_capacity {V : Type} {E : Type*}
   exact ⟨J, hJ.trans (Finset.filter_subset _ _),
     fun e he => (Finset.mem_filter.mp (hJ he)).2, parity⟩
 
+private def joinSide {V : Type} [DecidableEq V] (U : Finset V) (v : V) :
+    Option {u : V // u ∈ U} := if h : v ∈ U then some ⟨v, h⟩ else none
+
+private theorem joinSide_some {V : Type} [DecidableEq V] (U : Finset V)
+    (a : {u : V // u ∈ U}) (v : V) : joinSide U v = some a ↔ v = a.val := by
+  by_cases hv : v ∈ U
+  · simp [joinSide, hv, Subtype.ext_iff]
+  · have hn : v ≠ a.val := fun h => hv (h ▸ a.property)
+    simp [joinSide, hv, hn]
+
+private def joinSideEdges {V : Type} {E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (F : Finset E) (U : Finset V) : Finset E :=
+  F.filter fun e => ¬ ((ends e).map (joinSide U)).IsDiag
+
+private theorem mem_joinSideEdges {V : Type} {E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (F : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag) (e : E) :
+    e ∈ joinSideEdges ends F U ↔ e ∈ F ∧ ∃ v ∈ U, v ∈ ends e := by
+  simp only [joinSideEdges, Finset.mem_filter]
+  apply and_congr_right
+  intro he
+  have hn := loopless e he
+  generalize ends e = z at hn ⊢
+  induction z using Sym2.ind with
+  | h a b =>
+    rw [Sym2.mk_isDiag_iff] at hn
+    simp only [Sym2.map_mk, Sym2.mk_isDiag_iff, Sym2.mem_iff]
+    have hmem : (∃ v ∈ U, v = a ∨ v = b) ↔ a ∈ U ∨ b ∈ U := by
+      exact ⟨by rintro ⟨v, hv, rfl | rfl⟩ <;> tauto,
+        by rintro (ha | hb); exact ⟨a, ha, Or.inl rfl⟩; exact ⟨b, hb, Or.inr rfl⟩⟩
+    rw [hmem]
+    by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
+      simp [joinSide, ha, hb, hn, Subtype.ext_iff]
+
+private theorem joinSide_boundary {V : Type} {E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (F : Finset E) (U : Finset V) :
+    (joinSideEdges ends F U).filter (fun e => none ∈ (ends e).map (joinSide U)) =
+      F.filter (fun e => crosses U (ends e)) := by
+  ext e
+  simp only [joinSideEdges, Finset.mem_filter, and_assoc]
+  apply and_congr_right
+  intro _
+  induction ends e using Sym2.ind with
+  | h a b =>
+    simp only [Sym2.map_mk, Sym2.mk_isDiag_iff, Sym2.mem_iff, crosses_mk]
+    by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;> simp [joinSide, ha, hb]
+
+private theorem joinSide_incident {V : Type} {E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (U : Finset V) (a : {u : V // u ∈ U})
+    (J : Finset E) :
+    J.filter (fun e => some a ∈ (ends e).map (joinSide U)) =
+      J.filter (fun e => a.val ∈ ends e) := by
+  ext e
+  simp [Sym2.mem_map, joinSide_some]
+
+private theorem joinSide_union_inter {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (U : Finset V)
+    (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag) :
+    joinSideEdges ends F U ∪ joinSideEdges ends F Uᶜ = F ∧
+    joinSideEdges ends F U ∩ joinSideEdges ends F Uᶜ =
+      F.filter (fun e => crosses U (ends e)) := by
+  constructor
+  · ext e
+    simp only [Finset.mem_union, mem_joinSideEdges ends F _ loopless, Finset.mem_compl]
+    refine ⟨by tauto, fun he => ?_⟩
+    let a := (ends e).out.1
+    have ha : a ∈ ends e := (ends e).out_eq ▸ Sym2.mem_mk_left _ _
+    by_cases hu : a ∈ U
+    · exact Or.inl ⟨he, a, hu, ha⟩
+    · exact Or.inr ⟨he, a, hu, ha⟩
+  · ext e
+    simp only [Finset.mem_inter, mem_joinSideEdges ends F _ loopless, Finset.mem_compl,
+      Finset.mem_filter]
+    by_cases he : e ∈ F
+    · simp only [he, true_and]
+      induction ends e using Sym2.ind with
+      | h a b =>
+        rw [crosses_mk]
+        simp only [Sym2.mem_iff]
+        constructor
+        · rintro ⟨⟨v, hv, rfl | rfl⟩, ⟨w, hw, rfl | rfl⟩⟩ <;> tauto
+        · rintro (h | h)
+          · exact ⟨⟨a, h.1, Or.inl rfl⟩, ⟨b, h.2, Or.inr rfl⟩⟩
+          · exact ⟨⟨b, h.1, Or.inr rfl⟩, ⟨a, h.2, Or.inl rfl⟩⟩
+    · simp [he]
+
+private def fiberTerminal {V W : Type} [Fintype V] [DecidableEq W]
+    (f : V → W) (T : V → Prop) [DecidablePred T] (w : W) : Prop :=
+  Odd (Finset.univ.filter (fun v => f v = w ∧ T v)).card
+
+private instance {V W : Type} [Fintype V] [DecidableEq W]
+    (f : V → W) (T : V → Prop) [DecidablePred T] : DecidablePred (fiberTerminal f T) :=
+  fun w => inferInstanceAs (Decidable (Odd (Finset.univ.filter (fun v => f v = w ∧ T v)).card))
+
+private theorem fiberTerminal_odd_cut {V W : Type} [Fintype V] [DecidableEq W]
+    (f : V → W) (T : V → Prop) [DecidablePred T] (U : Finset W) :
+    Odd (U.filter (fiberTerminal f T)).card ↔
+      Odd ((Finset.univ.filter (fun v => f v ∈ U)).filter T).card := by
+  classical
+  let indicator (v : V) : ℕ := if T v then 1 else 0
+  have count (S : Finset V) : ∑ v ∈ S, indicator v = (S.filter T).card :=
+    Finset.sum_boole (R := ℕ) T S
+  have hf (w : W) :
+      (Finset.univ.filter (fun v => f v = w)).filter T =
+        Finset.univ.filter (fun v => f v = w ∧ T v) := by
+    ext v
+    simp
+  have localParity (w : W) :
+      (∑ v ∈ Finset.univ.filter (fun v => f v = w), indicator v) % 2 =
+        if fiberTerminal f T w then 1 else 0 := by
+    rw [count, hf]
+    by_cases h : fiberTerminal f T w
+    · exact (Nat.odd_iff.mp h).trans (if_pos h).symm
+    · have he := Nat.even_iff.mp (Nat.not_odd_iff_even.mp h)
+      simpa only [if_neg h] using he
+  rw [Nat.odd_iff, Nat.odd_iff]
+  have h := contracted_terminal_parity f indicator U
+  simp_rw [localParity] at h
+  rw [count, Finset.sum_boole] at h
+  exact Iff.of_eq (congrArg (· = 1) h)
+
+private theorem joinSide_fiberTerminal {V : Type} [Fintype V] [DecidableEq V]
+    (U : Finset V) (T : V → Prop) [DecidablePred T] (a : {v : V // v ∈ U}) :
+    fiberTerminal (joinSide U) T (some a) ↔ T a.val := by
+  classical
+  by_cases h : T a.val
+  · have eq : Finset.univ.filter (fun v => joinSide U v = some a ∧ T v) = {a.val} := by
+      ext v
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, joinSide_some, Finset.mem_singleton]
+      exact ⟨And.left, fun he => ⟨he, he.symm ▸ h⟩⟩
+    simp [fiberTerminal, eq, h]
+  · have eq : Finset.univ.filter (fun v => joinSide U v = some a ∧ T v) = ∅ := by
+      apply Finset.filter_eq_empty_iff.mpr
+      intro v _ hv
+      exact h ((joinSide_some U a v).mp hv.1 ▸ hv.2)
+    simp [fiberTerminal, eq, h]
+
+private theorem joinSide_boundary_terminal {V : Type} [Fintype V] [DecidableEq V]
+    (U : Finset V) (T : V → Prop) [DecidablePred T] :
+    fiberTerminal (joinSide U) T none ↔ Odd (Uᶜ.filter T).card := by
+  unfold fiberTerminal
+  have he : Finset.univ.filter (fun v => joinSide U v = none ∧ T v) = Uᶜ.filter T := by
+    ext v
+    by_cases hv : v ∈ U <;> simp [joinSide, hv]
+  rw [he]
+
 end OMA.AlonTarsi
