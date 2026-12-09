@@ -389,6 +389,74 @@ theorem gluedTangentMap_smooth (c : M) (f : M → M) {K : Set M}
     filter_upwards [hopen.mem_nhds hp] with w hw
     exact gluedTangentMap_fixed g c f w (hfix _ hw)
 
+/-- The identity on a fiber, reindexed along an equality of its base point. -/
+noncomputable def fiberIdentity {x y : M} (h : x = y) : TangentSpace model x ≃ₗ[ℝ] TangentSpace model y := by
+  subst y
+  exact LinearEquiv.refl ℝ _
+
+theorem fiberIdentity_inner {x y : M} (h : x = y) (v w : TangentSpace model x) :
+    g.inner y (fiberIdentity h v) (fiberIdentity h w) = g.inner x v w := by
+  subst y
+  rfl
+
+omit [IsManifold model ∞ M] in
+theorem fiberIdentity_total {x y : M} (h : x = y) (v : TangentSpace model x) :
+    (⟨y, fiberIdentity h v⟩ : TangentBundle model M) = ⟨x, v⟩ := by
+  subst y
+  rfl
+
+/-- Fiberwise implementation of the glued chart lift. -/
+noncomputable def gluedFiber (c : M) (f : M → M)
+    (hmap : Set.MapsTo f (trivializationAt ℂ (TangentSpace model) c).baseSet
+      (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (hfix : ∀ x ∉ (trivializationAt ℂ (TangentSpace model) c).baseSet, f x = x)
+    (x : M) : TangentSpace model x ≃ₗ[ℝ] TangentSpace model (f x) := by
+  classical
+  exact if hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet then
+    tangentTransport g c x (f x) hx (hmap hx)
+  else fiberIdentity (hfix x hx).symm
+
+theorem gluedFiber_inner (c : M) (f : M → M) (hmap hfix)
+    (x : M) (v w : TangentSpace model x) :
+    g.inner (f x) (gluedFiber g c f hmap hfix x v) (gluedFiber g c f hmap hfix x w) =
+      g.inner x v w := by
+  classical
+  unfold gluedFiber
+  split
+  · exact tangentTransport_inner g c x (f x) _ _ v w
+  · exact fiberIdentity_inner g _ v w
+
+theorem gluedTangentMap_apply (c : M) (f : M → M) (hmap hfix)
+    (z : TangentBundle model M) :
+    gluedTangentMap g c f z = ⟨f z.proj, gluedFiber g c f hmap hfix z.proj z.2⟩ := by
+  classical
+  obtain ⟨x, v⟩ := z
+  let e := trivializationAt ℂ (TangentSpace model) c
+  by_cases hx : x ∈ e.baseSet
+  · have hs : (⟨x, v⟩ : TangentBundle model M) ∈ e.source := e.mem_source.mpr hx
+    unfold gluedTangentMap gluedFiber chartMetric
+    rw [Set.piecewise_eq_of_mem _ _ _ hs, dif_pos hx, dif_pos (hmap hx), dif_pos hx]
+    rw [← e.mk_symm (hmap hx)]
+    rfl
+  · have hs : (⟨x, v⟩ : TangentBundle model M) ∉ e.source := fun h => hx (e.mem_source.mp h)
+    unfold gluedTangentMap gluedFiber
+    rw [Set.piecewise_eq_of_notMem _ _ _ hs, dif_neg hx]
+    exact (fiberIdentity_total (hfix x hx).symm v).symm
+
+/-- A base permutation and dependent fiber equivalences give a total-space permutation. -/
+noncomputable def totalPermutation (f : Equiv.Perm M)
+    (L : ∀ x, TangentSpace model x ≃ₗ[ℝ] TangentSpace model (f x)) :
+    Equiv.Perm (TangentBundle model M) :=
+  let t : TangentBundle model M ≃ Σ x : M, TangentSpace model x :=
+    ⟨fun z => ⟨z.proj, z.2⟩, fun z => ⟨z.1, z.2⟩, fun ⟨_, _⟩ => rfl, fun ⟨_, _⟩ => rfl⟩
+  t.trans ((Equiv.sigmaCongr f (fun x => (L x).toEquiv)).trans t.symm)
+
+omit [IsManifold model ∞ M] in
+theorem totalPermutation_apply (f : Equiv.Perm M)
+    (L : ∀ x, TangentSpace model x ≃ₗ[ℝ] TangentSpace model (f x))
+    (z : TangentBundle model M) :
+    totalPermutation f L z = ⟨f z.proj, L z.proj z.2⟩ := rfl
+
 end TangentFrame
 
 end Mo252391
