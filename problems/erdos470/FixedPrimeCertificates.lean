@@ -873,6 +873,30 @@ theorem FinalPrimePrefix.no_candidate_of_empty_batch (states : List FinalPrimePr
   rw [List.isEmpty_iff.mp (List.all_eq_true.mp empty state found)] at candidate
   exact List.not_mem_nil candidate
 
+/-- The eligible full factorizations for one bounded final-prime search. -/
+def FinalPrimePrefix.intervalCandidates (state : FinalPrimePrefix) (width i : ℕ) :
+    List (List (ℕ × ℕ)) :=
+  ((enumerateFinalInterval (10 ^ 21) state.base state.baseSigma (state.start + width * i)
+    (state.start + width * (i + 1))).map
+    (fun last => fixedPrimePrefix ++ state.factors ++ last)).filter checkMaximalDeficiency
+
+/-- Empty intervals with a verified cutoff exclude the entire prefix state. -/
+theorem FinalPrimePrefix.no_candidate_of_empty_intervals (state : FinalPrimePrefix)
+    {width count : ℕ} (width_pos : 0 < width)
+    (cutoff : let stop := state.start + width * count
+      10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1))
+    (empty : ∀ i < count, (state.intervalCandidates width i).isEmpty = true)
+    (last : ℕ × ℕ)
+    (member : [last] ∈ enumerateSuffix (10 ^ 21) 1 state.base state.baseSigma state.start)
+    (deficient : checkMaximalDeficiency (fixedPrimePrefix ++ state.factors ++ [last]) = true) :
+    False := by
+  obtain ⟨i, hi, covered⟩ := mem_finalInterval_cover width_pos cutoff member
+  have candidate : fixedPrimePrefix ++ state.factors ++ [last] ∈
+      state.intervalCandidates width i :=
+    List.mem_filter.mpr ⟨List.mem_map.mpr ⟨[last], covered, rfl⟩, deficient⟩
+  rw [List.isEmpty_iff.mp (empty i hi)] at candidate
+  exact List.not_mem_nil candidate
+
 private theorem factorProducts_coprime_of_append (front tail : List (ℕ × ℕ))
     (primes : ∀ x ∈ front ++ tail, x.1.Prime)
     (ordered : (front ++ tail).Pairwise (fun a b => a.1 < b.1)) :
@@ -1195,6 +1219,7 @@ theorem first_enumerated_replay :
 #print axioms mem_finalInterval_cover
 #print axioms mem_enumerateFinalPrefixes
 #print axioms FinalPrimePrefix.no_candidate_of_empty_batch
+#print axioms FinalPrimePrefix.no_candidate_of_empty_intervals
 #print axioms FinalPrimePrefix.active_of_member
 #print axioms fixedPrimeBranch_not_weird_of_prefixes
 #print axioms primitive_prefix_deficient
