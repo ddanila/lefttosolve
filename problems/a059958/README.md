@@ -94,3 +94,8 @@ The complete H1 source at blob
 Lean after 26 minutes 19 seconds with peak memory of 2.4 GiB.
 The printed axioms were `propext`, `Classical.choice`, and
 `Quot.sound`. The stock checker is replaying the same bytes.
+
+The stock checker accepted the same H1 blob in 26 minutes
+23 seconds. The site accepted submission
+`c9a46835ddb525d2547c3f12`, and the live queue confirmed the
+exact path and both hashes. [Site receipt 69516](https://lefttosolve.com/r/69516)
