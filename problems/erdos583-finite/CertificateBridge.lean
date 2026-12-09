@@ -41,4 +41,89 @@ theorem liftPath {n : Nat} {G : SimpleGraph (Fin n)} {path : List Nat}
     rwa [hlift]
   · rw [← pathEdges_map, hlift, vertexListEdges_unordered]
 
+/-- Edges cannot occur in two different indexed paths of a duplicate-free cover. -/
+theorem disjoint_encoded_paths (paths : List (List Nat))
+    (unique : (paths.flatMap vertexListEdges).Nodup)
+    (i j : Fin paths.length) (different : i ≠ j) :
+    List.Disjoint (vertexListEdges paths[i]) (vertexListEdges paths[j]) := by
+  have pairwise := (List.nodup_flatMap.mp unique).2
+  rcases lt_or_gt_of_ne different with less | greater
+  · exact List.pairwise_iff_getElem.mp pairwise i j i.isLt j.isLt less
+  · exact (List.pairwise_iff_getElem.mp pairwise j i j.isLt i.isLt greater).symm
+
+private theorem encoded_edge_order (path : List Nat) (p : Nat × Nat)
+    (hp : p ∈ vertexListEdges path) : p.1 ≤ p.2 := by
+  induction path with
+  | nil => simp [vertexListEdges] at hp
+  | cons a tail ih =>
+    cases tail with
+    | nil => simp [vertexListEdges] at hp
+    | cons b rest =>
+      simp only [vertexListEdges, List.mem_cons] at hp
+      rcases hp with rfl | hp
+      · exact le_trans (min_le_left _ _) (le_max_left _ _)
+      · exact ih hp
+
+/-- Lift an exact numeric edge cover to a graph decomposition. -/
+theorem liftCover {n : Nat} {G : SimpleGraph (Fin n)} (paths : List (List Nat))
+    (valid : ∀ path ∈ paths, 2 ≤ path.length ∧ (∀ v ∈ path, v < n) ∧ path.Nodup)
+    (unique : (paths.flatMap vertexListEdges).Nodup)
+    (covers : ∀ e : Sym2 (Fin n), e ∈ G.edgeSet ↔
+      Sym2.map Fin.val e ∈ (paths.flatMap vertexListEdges).map (fun p => s(p.1, p.2))) :
+    ∃ D : Finset G.Subgraph,
+      (∀ H ∈ D, ∃ a b, ∃ p : G.Walk a b, p.IsPath ∧ p.toSubgraph = H) ∧
+      (D : Set G.Subgraph).PairwiseDisjoint Subgraph.edgeSet ∧
+      (⋃ H ∈ D, H.edgeSet) = G.edgeSet ∧ D.card ≤ paths.length := by
+  classical
+  have indexed : ∀ i : Fin paths.length, ∃ (start : Fin n) (rest : List (Fin n)),
+      (start :: rest).IsChain G.Adj ∧ (start :: rest).Nodup ∧
+      (pathEdges (start :: rest)).map (Sym2.map Fin.val) =
+        (vertexListEdges paths[i]).map (fun p => s(p.1, p.2)) := by
+    intro i
+    obtain ⟨len, bounds, distinct⟩ := valid paths[i] (List.getElem_mem i.isLt)
+    have hvalid : ∀ e ∈ vertexListEdges paths[i], ∀ (hu : e.1 < n) (hv : e.2 < n),
+        G.Adj ⟨e.1, hu⟩ ⟨e.2, hv⟩ := by
+      intro e he hu hv
+      apply (covers s(⟨e.1, hu⟩, ⟨e.2, hv⟩)).mpr
+      exact List.mem_map.mpr ⟨e, List.mem_flatMap.mpr ⟨paths[i], List.getElem_mem i.isLt, he⟩, rfl⟩
+    obtain ⟨lifted, hlift, hdistinct, hadj, hedges⟩ := liftPath bounds distinct hvalid
+    cases lifted with
+    | nil =>
+      simp at hlift
+      change 2 ≤ (paths[i.val]'i.isLt).length at len
+      simp [hlift] at len
+    | cons start rest => exact ⟨start, rest, hadj, hdistinct, hedges⟩
+  choose start rest adj distinct edges using indexed
+  apply decomposition_of_lists start rest adj distinct
+  · intro i j hne
+    refine Set.disjoint_left.mpr ?_
+    intro e hi hj
+    have mapped_i := List.mem_map_of_mem hi (f := Sym2.map Fin.val)
+    have mapped_j := List.mem_map_of_mem hj (f := Sym2.map Fin.val)
+    rw [edges i] at mapped_i
+    rw [edges j] at mapped_j
+    obtain ⟨p, hp, he⟩ := List.mem_map.mp mapped_i
+    obtain ⟨q, hq, hf⟩ := List.mem_map.mp mapped_j
+    have eq : p = q := by
+      have hporder := encoded_edge_order _ _ hp
+      have hqorder := encoded_edge_order _ _ hq
+      rcases Sym2.mk_eq_mk_iff.mp (he.trans hf.symm) with eq | swap
+      · exact eq
+      · have fst := congrArg Prod.fst swap
+        have snd := congrArg Prod.snd swap
+        change p.1 = q.2 at fst
+        change p.2 = q.1 at snd
+        exact Prod.ext (by omega) (by omega)
+    exact (disjoint_encoded_paths paths unique i j hne) hp (eq ▸ hq)
+  · intro e he
+    obtain ⟨p, hp, hpmap⟩ := List.mem_map.mp ((covers e).mp he)
+    obtain ⟨path, hpath, hp⟩ := List.mem_flatMap.mp hp
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hpath
+    let j : Fin paths.length := ⟨i, hi⟩
+    have hm : Sym2.map Fin.val e ∈ (pathEdges (start j :: rest j)).map (Sym2.map Fin.val) := by
+      rw [edges j]
+      exact List.mem_map.mpr ⟨p, hp, hpmap⟩
+    obtain ⟨e', he', eq⟩ := List.mem_map.mp hm
+    exact ⟨j, (Sym2.map.injective Fin.val_injective eq) ▸ he'⟩
+
 end Erdos583Finite
