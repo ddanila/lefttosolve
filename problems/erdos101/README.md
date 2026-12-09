@@ -1956,50 +1956,50 @@ of the different reconstruction derivatives.
 
 ### What the sample comparison can distinguish
 
-Fix the seeds and a realization. Let (X) be the local incidence
+Fix the seeds and a realization. Let $X$ be the local incidence
 locus with the ratio equalities imposed. For a determining sample
-(i), let (P_i) project a realization to its sample coordinates,
-and let (Q_i) reconstruct the full realization by the chosen
+$i$, let $P_i$ project a realization to its sample coordinates,
+and let $Q_i$ reconstruct the full realization by the chosen
 rational intersection formulas. Work on the patch where their
-denominators are nonzero. On (X), (Q_i P_i) is the identity.
+denominators are nonzero. On $X$, $Q_iP_i$ is the identity.
 
-Let (T) be the tangent space obtained by linearizing the defining
-ideal of the germ of (X), and let (A_i) be the derivative of
-the ratio map composed with (Q_i). Differentiating the identity
-gives (D Q_i D P_i v = v) for all (v in T). In particular
-(D P_i) embeds (T) into the sample space. If (D r) denotes
+Let $T$ be the tangent space obtained by linearizing the defining
+ideal of the germ of $X$, and let $A_i$ be the derivative of
+the ratio map composed with $Q_i$. Differentiating the identity
+gives $D Q_i D P_i v=v$ for all $v\in T$. In particular
+$D P_i$ embeds $T$ into the sample space. If $D r$ denotes
 the derivative of the full ratio map, then
-(A_i(D P_i(T)) = D r(T)) for every (i).
+(A_i(D P_i$T$) = D r$T$) for every $i$.
 
 Thus valid ratio motions have the same image in every fully
 constrained sample. Any rank gain in the intersection test must
 come from eliminating spurious motions admitted by the partial
-sample equations. One concrete test is to take (v) in the
-current common kernel, transport it to each sample as (B_i v),
+sample equations. One concrete test is to take $v$ in the
+current common kernel, transport it to each sample as $B_i v$,
 and evaluate an unused witness determinant there. A nonzero
-derivative eliminates (v) even if all the ratio recovery maps
+derivative eliminates $v$ even if all the ratio recovery maps
 already fix it. Disjointness gives independent coordinates within
 the samples but does not show that the transported determinant
 rows are independent on the current kernel.
 
 For the connector joining the two outside points from the same
 pair of heavy edges, there is an explicit row to test. In the
-moving projective frame of (a,b,c), write (d=(u:v:w))
-and a third reconstructed point (P=(p:q:r)). All of (u,v,w)
+moving projective frame of $a,b,c$, write $d=(u:v:w)$
+and a third reconstructed point $P=(p:q:r)$. All of $u,v,w$
 are nonzero by general position of the four witnesses. The two
-outside points are (X=(u:0:w)) and (Y=(0:v:w)), so their
-connector contains (P) exactly when
-[
+outside points are $X=(u:0:w)$ and $Y=(0:v:w)$, so their
+connector contains $P$ exactly when
+\[
   p/u+q/v-r/w=0.
-]
+\]
 At an incidence the differential, evaluated on a transported
 motion, is
-[
-  dp/u+dq/v-dr/w-p,du/u^2-q,dv/v^2+r,dw/w^2 .
-]
+\[
+  dp/u+dq/v-dr/w-p\,du/u^2-q\,dv/v^2+r\,dw/w^2 .
+\]
 The derivatives here include the motion of the frame. Fixing
-the frame coordinates of (P) and changing the three
-coordinates of (d) independently would give a nonzero row,
+the frame coordinates of $P$ and changing the three
+coordinates of $d$ independently would give a nonzero row,
 but the reconstruction does not grant those independent
 motions. This test applies when both diagonal points of the
 same heavy pairs occur on the connector. There are only
@@ -2009,3 +2009,28 @@ per pair of heavy edges. Hence these connectors number at most
 family can avoid them entirely. A global rank argument needs
 a witness row for connectors whose outside points come from
 different pairs of heavy edges.
+
+For a general clean connector, write its three outside points
+as \(P_j=(a_j\times b_j)\times(c_j\times d_j)\), with the
+witnesses ordered by secant. Homogeneous lifts may be chosen
+smoothly on an affine chart. The derivative of the connector
+determinant is
+\[
+  \det(\dot P_1,P_2,P_3)+\det(P_1,\dot P_2,P_3)
+  +\det(P_1,P_2,\dot P_3).
+\]
+There is a useful scalar form at a collinearity. In an affine
+chart normalize each lift to have last coordinate one. Write
+\(P_3=(1-r)P_1+rP_2\), and let
+\(\ell(V)=\det(P_1,P_2,V)\). Then the derivative is
+\[
+  \ell\bigl(\dot P_3-(1-r)\dot P_1-r\dot P_2\bigr).
+\]
+This follows by substitution and alternation. A change of the
+ratio alone contributes a multiple of \(P_2-P_1\) and vanishes
+under \(\ell\). Thus a witness row on a transported motion only
+detects a mismatch in the normal velocities of the three
+reconstructed points. Since the clean witness supports are
+disjoint, each term can be evaluated from its own four core
+velocities. The unresolved step is finding a normal mismatch on
+the actual common kernel after transport.
