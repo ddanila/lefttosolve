@@ -101,6 +101,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
+- **A393710 R1.H1.R1.H1.** The stock checker accepted [the Burgess estimate proof](proofs/oeis-a393710.R1.H1.R1.H1.lean), blob `e39dfc6744`, with standard axioms. The adaptation preserves the attribution in landed Pollack proof `d062df3bd0`. At 03:31 UTC upstream `65151c142a` retained all three exact prerequisites, lacked both filing paths, and matched the stock checker blob. The all-state exact PR and site receipt checks found no competing filing. The desk returned `not_found_or_solved` twice, while the live problem page showed the exact proof stub and upstream still lacked the proof. Owner is this checkout. Send through the signed site queue and verify the outcome before any fallback. Next check at 2026-12-09 03:32 UTC.
+
 For a deferred filing, record the owner, the site attempt and exact path/blob or the GitHub fork branch and head, the last verified result, and the next check in UTC. Write the deadline as “Next check at YYYY-MM-DD HH:MM UTC” so the status report can show when filing or receipt reconciliation is due. Update the same row as evidence changes.
 
 | Problem | Proof | Prerequisite on `main` | Notes |
@@ -113,7 +115,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-- **A393710 R1.H1.R1.H1.** Started: 2026-12-09 03:29 UTC. Box ends: 2026-12-09 04:29 UTC. Half-time answer: yes, the Burgess divisor-sum estimate is identical after whitespace normalization to the landed Erdős 1141 Pollack H1, and H2 also matches its corresponding Pollack hypothesis. At upstream `65151c142a`, the exact target reduction is `88fdea3b39` and the H1 proof and child reduction paths were free. Exact site and all-state PR screens found no filing. The desk returned `not_found_or_solved` despite the free paths, so recheck the platform before filing. The checker is running the exact import and theorem substitution in `.oma/a393710-0329-prereqs/platform/proofs/oeis-a393710.R1.H1.R1.H1.lean`. The deposited reference is [Pollack's paper](https://doi.org/10.1090/proc/13432); the formal proof comes from landed blob `d062df3bd0` with its existing attribution.
 
 
 
