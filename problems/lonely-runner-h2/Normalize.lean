@@ -227,4 +227,16 @@ theorem normalized_implies (p : ℕ) (hp : p.Prime) (hc : Nat.Coprime 8 p)
   have hgood' := (good_normalize p (t * v) (u * y k) hp.pos).mp hgood
   exact (good_scale p (t * v) u (y k)).mp ((good_reduce p (t * v) _).mpr hgood')
 
+-- The residue tuple from the upstream problem is only needed to exclude zero residues.
+theorem sorted_residues_of_normalized (p : ℕ) (hp : p.Prime) (hc : Nat.Coprime 8 p)
+    (hs : NormalizedCase p) (a : Fin 7 → ℕ) (hfirst : a 0 = 1) (hmono : Monotone a)
+    (y : Fin 7 → ℕ) (hresidue : ∀ i, y i % p = a i)
+    (he : (Finset.univ.filter fun i => 2 ∣ y i).card ≤ 5)
+    (ha : ∃ i, 8 ∣ y i) : ∃ t, ∀ i, Good p t (y i) := by
+  apply normalized_implies p hp hc y _ he ha hs
+  intro i
+  rw [hresidue i]
+  have hi := hmono (Fin.zero_le i)
+  omega
+
 end LonelyRunnerSieve

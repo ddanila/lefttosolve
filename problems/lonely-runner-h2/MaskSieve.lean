@@ -51,6 +51,7 @@ structure SieveGains where
   entries : List (ℕ × ℕ)
   oddTop : List ℕ
   evenTop : List ℕ
+  deriving DecidableEq
 
 def getSieveGain (state : SieveGains) (s : ℕ) : ℕ := state.table[s]?.getD 0
 
@@ -113,19 +114,48 @@ theorem maskBound_valid (p : ℕ) (bad : ℕ → ℕ)
   rw [getSieveGain_prepare p _ _ _ _ ((mem_speedList p s).mp hs)]
   rfl
 
-private def timeOrder (p : ℕ) (bad : ℕ → ℕ) : List ℕ :=
+def timeOrder (p : ℕ) (bad : ℕ → ℕ) : List ℕ :=
   let choices := speedList p
   let ranks := (List.range (4 * p + 1)).map fun t =>
     (t, (choices.filter fun s => (bad s).testBit t).length)
   (ranks.mergeSort fun a b => a.2 ≤ b.2).map Prod.fst
 
-def fastSieve (p even odd : ℕ) : Bool :=
+def fastSieveAt (p fuel budget left : ℕ) : Bool :=
   let bytes := sieveBytes p
   let choices := speedList p
   let table := maskTable p
   let bad := fun s => table[s]?.getD 0
   maskCoverSearch bytes bad evenCost choices (timeOrder p bad)
-    (prepareSieveGains p choices bad) getSieveGain maskBound 5 4 (anchorMask p even odd)
+    (prepareSieveGains p choices bad) getSieveGain maskBound fuel budget left
+
+def fastSieveStep (p fuel budget left : ℕ) : MaskStep :=
+  let bytes := sieveBytes p
+  let choices := speedList p
+  let table := maskTable p
+  let bad := fun s => table[s]?.getD 0
+  maskCoverStep bytes bad evenCost choices (timeOrder p bad)
+    (prepareSieveGains p choices bad) getSieveGain maskBound fuel budget left
+
+theorem fastSieveAt_succ (p fuel budget left : ℕ) :
+    fastSieveAt p (fuel + 1) budget left =
+      match fastSieveStep p fuel budget left with
+      | .done result => result
+      | .branches children => children.any fun (remaining, next) =>
+        fastSieveAt p fuel remaining next := by
+  unfold fastSieveAt fastSieveStep
+  rw [maskCoverSearch]
+  rfl
+
+theorem fastSieveAt_false_of_branches (p fuel budget left : ℕ)
+    (children : List (ℕ × ℕ)) (hstep : fastSieveStep p fuel budget left = .branches children)
+    (hchildren : ∀ child ∈ children, fastSieveAt p fuel child.1 child.2 = false) :
+    fastSieveAt p (fuel + 1) budget left = false := by
+  rw [fastSieveAt_succ, hstep]
+  apply List.any_eq_false.mpr
+  rintro ⟨remaining, next⟩ hmem
+  simp [hchildren (remaining, next) hmem]
+
+def fastSieve (p even odd : ℕ) : Bool := fastSieveAt p 5 4 (anchorMask p even odd)
 
 theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
     (helt : even < 8 * p) (he8 : 8 ∣ even) (hep : even % p = 1)
@@ -140,7 +170,7 @@ theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
     obtain ⟨s, hs, hbad⟩ := hcover t ht
     exact ⟨s, hs, by simpa [tableMask_eq p s (hsub hs), badMask_set] using hbad⟩
   have htrue : fastSieve p even odd = true := by
-    unfold fastSieve
+    unfold fastSieve fastSieveAt
     exact maskCoverSearch_complete (sieveBytes p) (tableMask p) evenCost
       (speedList p) (timeOrder p (tableMask p))
       (prepareSieveGains p (speedList p) (tableMask p)) getSieveGain maskBound
@@ -150,5 +180,16 @@ theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
       (fun s hs => (mem_speedList p s).mpr (hsub hs)) hcard hcost hc'
   rw [hfalse odd hodd hmod] at htrue
   contradiction
+
+def FastCase (p even : ℕ) : Prop :=
+  (speedList p).all (fun odd => decide (odd % 8 ≠ 1) || !fastSieve p even odd) = true
+
+theorem normalized_of_fastCase (p even : ℕ) (hc : Nat.Coprime 8 p)
+    (helt : even < 8 * p) (he8 : 8 ∣ even) (hep : even % p = 1)
+    (hcase : FastCase p even) : NormalizedCase p := by
+  apply normalized_of_fastSieve_false p even hc helt he8 hep
+  intro odd hodd hmod
+  have h := List.all_eq_true.mp hcase odd ((mem_speedList p odd).mpr hodd)
+  simpa [hmod] using h
 
 end LonelyRunnerSieve

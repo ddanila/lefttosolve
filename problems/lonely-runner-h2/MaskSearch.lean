@@ -3,32 +3,47 @@ import Search
 
 namespace LonelyRunnerSieve
 
+inductive MaskStep where
+  | done (result : Bool)
+  | branches (children : List (ℕ × ℕ))
+  deriving DecidableEq
+
+def maskCoverStep (bytes : ℕ) (bad cost : ℕ → ℕ) (choices order : List ℕ)
+    {State : Type} (prepare : ℕ → State) (getGain : State → ℕ → ℕ)
+    (bound : State → ℕ → ℕ → ℕ) (fuel budget left : ℕ) : MaskStep :=
+  let outstanding := countBytes left bytes
+  if outstanding = 0 then .done true
+  else if fuel = 0 then
+    .done (choices.any fun s =>
+      decide (cost s ≤ budget) && countBytes (maskDiff left (bad s)) bytes == 0)
+  else
+    let state := prepare left
+    if bound state (fuel + 1) budget < outstanding then .done false
+    else
+      match order.find? (fun t => decide (t < 8 * bytes) && left.testBit t) with
+      | none => .done true
+      | some t =>
+        let boundOdd := bound state fuel budget
+        let boundEven := bound state fuel (budget - 1)
+        .branches (choices.filterMap fun s =>
+          let price := cost s
+          let allowance := if price = 0 then boundOdd else if price = 1 then boundEven
+            else bound state fuel (budget - price)
+          if decide (price ≤ budget) && (bad s).testBit t &&
+              decide (outstanding ≤ getGain state s + allowance) then
+            some (budget - price, maskDiff left (bad s))
+          else none)
+
 def maskCoverSearch (bytes : ℕ) (bad cost : ℕ → ℕ) (choices order : List ℕ)
     {State : Type} (prepare : ℕ → State) (getGain : State → ℕ → ℕ)
     (bound : State → ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ → Bool
   | 0, _, left => countBytes left bytes == 0
   | fuel + 1, budget, left =>
-    let outstanding := countBytes left bytes
-    if outstanding = 0 then true
-    else if fuel = 0 then
-      choices.any fun s => decide (cost s ≤ budget) && countBytes (maskDiff left (bad s)) bytes == 0
-    else
-      let state := prepare left
-      if bound state (fuel + 1) budget < outstanding then false
-      else
-        match order.find? (fun t => decide (t < 8 * bytes) && left.testBit t) with
-        | none => true
-        | some t =>
-          let boundOdd := bound state fuel budget
-          let boundEven := bound state fuel (budget - 1)
-          choices.any fun s =>
-            let price := cost s
-            let allowance := if price = 0 then boundOdd else if price = 1 then boundEven
-              else bound state fuel (budget - price)
-            decide (price ≤ budget) && (bad s).testBit t &&
-              decide (outstanding ≤ getGain state s + allowance) &&
-              maskCoverSearch bytes bad cost choices order prepare getGain bound fuel
-                (budget - price) (maskDiff left (bad s))
+    match maskCoverStep bytes bad cost choices order prepare getGain bound fuel budget left with
+    | .done result => result
+    | .branches children => children.any fun (remaining, next) =>
+      maskCoverSearch bytes bad cost choices order prepare getGain bound fuel remaining next
+
 
 theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices order : List ℕ)
     {State : Type} (prepare : ℕ → State) (getGain : State → ℕ → ℕ)
@@ -58,16 +73,16 @@ theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices
     simp only [gainEq] at hcover
     rw [← countBytes_eq_card] at hcover
     have htotal := hbound left (fuel + 1) budget used hchoices hfuel hbudget
-    rw [maskCoverSearch]
+    rw [maskCoverSearch, maskCoverStep]
     dsimp only
-    split
-    · rfl
-    split
-    next hone =>
+    by_cases hout : countBytes left bytes = 0
+    · simp [hout]
+    rw [if_neg hout]
+    by_cases hone : fuel = 0
+    · rw [if_pos hone]
       have hn : (maskSet (8 * bytes) left).Nonempty := by
         apply Finset.nonempty_iff_ne_empty.mpr
         intro he
-        rename_i hout
         apply hout
         simp [countBytes_eq_card, he]
       obtain ⟨t, ht⟩ := hn
@@ -85,10 +100,10 @@ theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices
         simpa [hre] using hqr
       apply List.any_eq_true.mpr
       exact ⟨s, hchoices s hs, by simp [hsbudget, countBytes_eq_card, hdiff]⟩
-    rw [if_neg (not_lt.mpr (hcover.trans htotal))]
-    split
-    · rfl
-    next t hfind =>
+    rw [if_neg hone, if_neg (not_lt.mpr (hcover.trans htotal))]
+    cases hfind : order.find? (fun t => decide (t < 8 * bytes) && left.testBit t) with
+    | none => rfl
+    | some t =>
       have hit : t ∈ maskSet (8 * bytes) left := by
         have htest := List.find?_some hfind
         simpa [mem_maskSet, Bool.and_eq_true_iff] using htest
@@ -118,13 +133,16 @@ theorem maskCoverSearch_complete (bytes : ℕ) (bad cost : ℕ → ℕ) (choices
           bound (prepare left) fuel (budget - cost s) := by omega
       have hbit := ((mem_maskSet _ _ _).mp hbad).2
       have htail := ih _ _ _ hother hremain hmoney hrest
-      refine List.any_eq_true.mpr ⟨s, hchoices s hs, ?_⟩
       have hallow : (if cost s = 0 then bound (prepare left) fuel budget else
           if cost s = 1 then bound (prepare left) fuel (budget - 1) else
           bound (prepare left) fuel (budget - cost s)) = bound (prepare left) fuel (budget - cost s) := by
         split <;> rename_i h
         · simp [h]
         · split <;> simp_all only
-      simp [hwithin, hbit, hall, htail, hallow, hget left s (hchoices s hs)]
+      apply List.any_eq_true.mpr
+      refine ⟨(budget - cost s, maskDiff left (bad s)), ?_, htail⟩
+      apply List.mem_filterMap.mpr
+      refine ⟨s, hchoices s hs, ?_⟩
+      simp [hwithin, hbit, hall, hallow, hget left s (hchoices s hs)]
 
 end LonelyRunnerSieve
