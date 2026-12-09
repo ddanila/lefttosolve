@@ -296,4 +296,84 @@ theorem large_even_of_odd_cut_dominant {V : Type} [Fintype V] [DecidableEq V]
     dominant (thirds_feasible_for_odd_cuts G hG)
   exact simpleGraph_large_even_of_fractional_joins G J weight sub positive normal capacity parity
 
+/-- Couple two decompositions along their chosen crossing edge.
+The two distributions assign the same total weight to each crossing edge. -/
+theorem couple_on_tight_cut {I J E : Type*} [Fintype I] [Fintype J] [DecidableEq E]
+    (a : I → ℚ) (b : J → ℚ) (left : I → E) (right : J → E) (mass : E → ℚ)
+    (apos : ∀ i, 0 < a i) (bpos : ∀ j, 0 < b j)
+    (amass : ∀ e, ∑ i ∈ Finset.univ.filter (fun i => left i = e), a i = mass e)
+    (bmass : ∀ e, ∑ j ∈ Finset.univ.filter (fun j => right j = e), b j = mass e) :
+    ∃ c : I → J → ℚ,
+      (∀ i j, 0 ≤ c i j) ∧ (∀ i j, c i j ≠ 0 → left i = right j) ∧
+      (∀ i, ∑ j, c i j = a i) ∧ (∀ j, ∑ i, c i j = b j) := by
+  classical
+  have lp (i : I) : 0 < mass (left i) := by
+    rw [← amass]
+    exact Finset.sum_pos' (fun k _ => (apos k).le)
+      ⟨i, by simp, apos i⟩
+  have rp (j : J) : 0 < mass (right j) := by
+    rw [← bmass]
+    exact Finset.sum_pos' (fun k _ => (bpos k).le)
+      ⟨j, by simp, bpos j⟩
+  let c (i : I) (j : J) := if left i = right j then a i * b j / mass (left i) else 0
+  refine ⟨c, ?_, ?_, ?_, ?_⟩
+  · intro i j
+    by_cases h : left i = right j
+    · simp [c, h, div_nonneg (mul_nonneg (apos i).le (bpos j).le) (rp j).le]
+    · simp [c, h]
+  · intro i j h
+    by_contra hn
+    exact h (by simp [c, hn])
+  · intro i
+    simp only [c, eq_comm (a := left i), ← Finset.sum_filter, ← Finset.sum_div,
+      ← Finset.mul_sum, bmass]
+    exact mul_div_cancel_right₀ _ (lp i).ne'
+  · intro j
+    have hc (i : I) :
+        c i j = if left i = right j then a i * b j / mass (right j) else 0 := by
+      by_cases h : left i = right j <;> simp [c, h]
+    simp only [hc, ← Finset.sum_filter, ← Finset.sum_div, ← Finset.sum_mul, amass]
+    exact mul_div_cancel_left₀ _ (rp j).ne'
+
+/-- If the capacities on a cut sum to one, every positive-weight join that
+must meet the cut uses one edge there, and every capacity is saturated. -/
+theorem tight_cut_saturates {I E : Type*} [Fintype I] [DecidableEq E]
+    (weight : I → ℚ) (J : I → Finset E) (cut : Finset E) (cap : E → ℚ)
+    (pos : ∀ i, 0 < weight i) (normal : ∑ i, weight i = 1)
+    (tight : ∑ e ∈ cut, cap e = 1) (meets : ∀ i, (cut ∩ J i).Nonempty)
+    (dominated : ∀ e ∈ cut, ∑ i, (if e ∈ J i then weight i else 0) ≤ cap e) :
+    (∀ i, (cut ∩ J i).card = 1) ∧
+      ∀ e ∈ cut, ∑ i, (if e ∈ J i then weight i else 0) = cap e := by
+  classical
+  let m (e : E) := ∑ i, if e ∈ J i then weight i else 0
+  have exchange : ∑ e ∈ cut, m e = ∑ i, weight i * ((cut ∩ J i).card : ℚ) := by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  have low (i : I) : (1 : ℚ) ≤ (cut ∩ J i).card := by
+    exact_mod_cast Finset.card_pos.mpr (meets i)
+  have lower : 1 ≤ ∑ e ∈ cut, m e := by
+    rw [exchange, ← normal]
+    exact Finset.sum_le_sum fun i _ => by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left (low i) (pos i).le
+  have upper : ∑ e ∈ cut, m e ≤ 1 := by
+    rw [← tight]
+    exact Finset.sum_le_sum dominated
+  have exactSum := le_antisymm upper lower
+  constructor
+  · intro i
+    have nonneg (k : I) : 0 ≤ weight k * (((cut ∩ J k).card : ℚ) - 1) :=
+      mul_nonneg (pos k).le (sub_nonneg.mpr (low k))
+    have hz : ∑ k, weight k * (((cut ∩ J k).card : ℚ) - 1) = 0 := by
+      simp only [mul_sub, mul_one, Finset.sum_sub_distrib, ← exchange, exactSum, normal, sub_self]
+    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun k _ => nonneg k).mp hz i (Finset.mem_univ i)
+    have hcard := sub_eq_zero.mp ((mul_eq_zero.mp hi).resolve_left (pos i).ne')
+    exact_mod_cast hcard
+  · intro e he
+    have hz : ∑ e ∈ cut, (cap e - m e) = 0 := by
+      rw [Finset.sum_sub_distrib, tight, exactSum, sub_self]
+    exact (sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
+      fun e he => sub_nonneg.mpr (dominated e he)).mp hz e he)).symm
+
 end OMA.AlonTarsi
