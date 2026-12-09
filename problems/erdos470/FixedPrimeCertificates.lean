@@ -21,13 +21,16 @@ theorem pseudoperfect_of_excess {n excess : ℕ} (hn : 0 < n)
   have split := Finset.sum_sdiff (f := fun d : ℕ => d) proper
   omega
 
-/-- Bit i records whether the processed divisors contain a subset of sum i.
-The modulus discards bits above the requested bound. -/
-def subsetSumBits (bound : ℕ) : List ℕ → ℕ
+private def subsetSumBitsMasked (bound mask : ℕ) : List ℕ → ℕ
   | [] => 1
   | d :: ds =>
-    let bits := subsetSumBits bound ds
-    if d ≤ bound then (bits ||| (bits <<< d)) % 2 ^ (bound + 1) else bits
+    let bits := subsetSumBitsMasked bound mask ds
+    if d ≤ bound then (bits ||| (bits <<< d)) &&& mask else bits
+
+/-- Bit i records whether the processed divisors contain a subset of sum i.
+The mask is computed once and discards bits above the requested bound. -/
+def subsetSumBits (bound : ℕ) (ds : List ℕ) : ℕ :=
+  subsetSumBitsMasked bound ((1 <<< (bound + 1)) - 1) ds
 
 theorem subsetSumBits_sound {bound target : ℕ} (ds : List ℕ) (distinct : ds.Nodup)
     (accepted : (subsetSumBits bound ds).testBit target = true) :
@@ -45,11 +48,15 @@ theorem subsetSumBits_sound {bound target : ℕ} (ds : List ℕ) (distinct : ds.
       intro a ha
       exact List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
     by_cases kept : d ≤ bound
-    · simp only [subsetSumBits, if_pos kept, Nat.testBit_mod_two_pow, Nat.testBit_or,
-        Nat.testBit_shiftLeft, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at accepted
-      rcases accepted.2 with earlier | ⟨fits, shifted⟩
-      · exact old earlier
-      · obtain ⟨witness, contained, sum⟩ := ih htail shifted
+    · have mask_eq : (1 <<< (bound + 1)) - 1 = 2 ^ (bound + 1) - 1 := by
+        rw [Nat.shiftLeft_eq, Nat.one_mul]
+      simp only [subsetSumBits, subsetSumBitsMasked, if_pos kept, mask_eq,
+        Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one,
+        Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at accepted
+      rcases accepted.1 with earlier | ⟨fits, shifted⟩
+      · exact old (by simpa only [subsetSumBits, mask_eq] using earlier)
+      · obtain ⟨witness, contained, sum⟩ := ih htail
+          (by simpa only [subsetSumBits, mask_eq] using shifted)
         have fresh : d ∉ witness := fun hd => hfresh (List.mem_toFinset.mp (contained hd))
         refine ⟨insert d witness, ?_, ?_⟩
         · intro a ha
@@ -60,7 +67,7 @@ theorem subsetSumBits_sound {bound target : ℕ} (ds : List ℕ) (distinct : ds.
               (List.mem_cons_of_mem _ (List.mem_toFinset.mp (contained ha)))
         · rw [Finset.sum_insert fresh, sum]
           omega
-    · exact old (by simpa only [subsetSumBits, if_neg kept] using accepted)
+    · exact old (by simpa only [subsetSumBits, subsetSumBitsMasked, if_neg kept] using accepted)
 
 /-- A set bit at the excess is enough to rule out weirdness. -/
 theorem pseudoperfect_of_excess_bit {n excess : ℕ} (hn : 0 < n)
@@ -337,21 +344,21 @@ private theorem candidateDivisors_proper (xs : List (ℕ × ℕ)) (excess : ℕ)
 
 /-- Check the excess using the factorization, without enumerating all
 integers up to the candidate number. -/
-def checkFactoredCandidate (xs : List (ℕ × ℕ)) (reserve : ℕ) : Bool :=
+def checkFactoredCandidateReserves (xs : List (ℕ × ℕ)) (reserves : List ℕ) : Bool :=
   let n := (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod
   let sigma := (xs.map fun x : ℕ × ℕ => primePowerSum x.1 x.2).prod
   let excess := sigma - 2 * n
   let ds := candidateDivisors xs excess
   decide (0 < n ∧ 2 * n ≤ sigma) && decide (ds.IsChain (· > ·)) &&
-    checkExcess reserve excess ds
+    reserves.any fun reserve => checkExcess reserve excess ds
 
-theorem checkFactoredCandidate_sound (xs : List (ℕ × ℕ)) {reserve : ℕ}
+theorem checkFactoredCandidateReserves_sound (xs : List (ℕ × ℕ)) {reserves : List ℕ}
     (primes : ∀ x ∈ xs, x.1.Prime)
     (ordered : xs.Pairwise (fun x y => x.1 < y.1))
-    (accepted : checkFactoredCandidate xs reserve = true) :
+    (accepted : checkFactoredCandidateReserves xs reserves = true) :
     ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
-  simp only [checkFactoredCandidate, Bool.and_eq_true, decide_eq_true_eq] at accepted
-  obtain ⟨⟨⟨positive, abundant⟩, decreasing⟩, checked⟩ := accepted
+  simp only [checkFactoredCandidateReserves, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at accepted
+  obtain ⟨⟨⟨positive, abundant⟩, decreasing⟩, ⟨reserve, _, checked⟩⟩ := accepted
   have sigma := sigma_of_prime_powers xs primes ordered
   have equality :
       σ 1 ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) =
@@ -362,6 +369,16 @@ theorem checkFactoredCandidate_sound (xs : List (ℕ × ℕ)) {reserve : ℕ}
     (fun {_ _} h => ne_of_gt h)
   exact pseudoperfect_of_checkExcess positive equality _ distinct
     (candidateDivisors_proper xs _) checked
+
+def checkFactoredCandidate (xs : List (ℕ × ℕ)) (reserve : ℕ) : Bool :=
+  checkFactoredCandidateReserves xs [reserve]
+
+theorem checkFactoredCandidate_sound (xs : List (ℕ × ℕ)) {reserve : ℕ}
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun x y => x.1 < y.1))
+    (accepted : checkFactoredCandidate xs reserve = true) :
+    ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect :=
+  checkFactoredCandidateReserves_sound xs primes ordered accepted
 
 /-- A finite scan that stops at the first successful cutoff test. -/
 def scanUntil (stop : ℕ → Bool) : ℕ → ℕ → List ℕ
@@ -829,23 +846,22 @@ def checkFixedPrimeCandidate (xs : List (ℕ × ℕ)) : Bool :=
   let n := (xs.map fun x => x.1 ^ x.2).prod
   decide (n ∈ [26950082698045143, 44143050654022355217,
     23402337571366299, 1452078494981598393]) ||
-    [0, 100, 1000, 10000, 100000, 1000000].any (checkFactoredCandidate xs)
+    checkFactoredCandidateReserves xs [0, 100, 1000, 10000, 100000, 1000000]
 
 theorem checkFixedPrimeCandidate_sound (xs : List (ℕ × ℕ))
     (primes : ∀ x ∈ xs, x.1.Prime)
     (ordered : xs.Pairwise (fun a b => a.1 < b.1))
     (accepted : checkFixedPrimeCandidate xs = true) :
     ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
-  simp only [checkFixedPrimeCandidate, Bool.or_eq_true, decide_eq_true_eq,
-    List.any_eq_true] at accepted
-  rcases accepted with exception | ⟨reserve, _, checked⟩
+  simp only [checkFixedPrimeCandidate, Bool.or_eq_true, decide_eq_true_eq] at accepted
+  rcases accepted with exception | checked
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at exception
     rcases exception with h | h | h | h <;> rw [h]
     · exact exceptional_case_1
     · exact exceptional_case_2
     · exact exceptional_case_3
     · exact exceptional_case_4
-  · exact checkFactoredCandidate_sound xs primes ordered checked
+  · exact checkFactoredCandidateReserves_sound xs primes ordered checked
 
 /-- All that remains to exclude weirdness in the fixed branch is the
 finite Boolean replay over the verified candidate enumeration. -/
@@ -866,6 +882,14 @@ theorem fixedPrimeBranch_not_weird
   exact weird.2 (checkFixedPrimeCandidate_sound _ primes ordered
     (List.all_eq_true.mp checked _ candidate))
 
+set_option maxRecDepth 16384 in
+/-- Replay the check for the first candidate from the verified enumeration. -/
+theorem first_enumerated_replay :
+    (fixedPrimeCandidates.take 1).length = 1 ∧
+      (fixedPrimeCandidates.take 1).all
+        checkFixedPrimeCandidate = true := by decide +kernel
+
+#print axioms first_enumerated_replay
 #print axioms fixedPrimeBranch_not_weird
 #print axioms mem_fixedPrimeCandidates
 #print axioms maximalDivisorSums_spec
