@@ -1543,3 +1543,69 @@ the $q$ unfixed sample coordinates. These blocks impose the
 witness determinants on the common-kernel vectors. The
 contribution comes from collinearities with disjoint recovery
 supports, so it survives restriction to the sample coordinates.
+
+### Logarithmically many eliminations at the smaller sampling rate
+
+Keep the pruned dense clean family and its eight-label certificates.
+Write $t=\Theta(b^2)$ for the number of retained outside points
+and split the certificates at each point into two groups of
+size $\Theta(b^2)$. Sample each core label with probability
+$p=(K\log b/b)^{1/4}$. For a group, the number of fully sampled
+certificates has mean $\mu=\Theta(b^2p^8)$. Its Janson dependency
+sum is $O(b^3p^{12}+b^2p^8)$ by the overlap counts in the
+[common sample argument](../../CANDIDATES.md#a-common-sample-determines-every-rich-outside-point).
+The lower-tail bound with deviation $\mu/2$ gives failure
+probability $\exp(-\Omega(\min(b^2p^8,bp^4)))$. For a sufficiently
+large fixed $K$, simultaneously every group has at least
+$c b^2p^8$ sampled certificates with probability tending to one.
+The companion secants for core recovery also meet the sample
+as in the common sample argument. [Frieze and Karoński, Theorem 30.13](https://www.math.cmu.edu/~af1p/BOOK.pdf#page=637)
+
+Choose one sampled certificate uniformly and independently from each
+group, conditional on the sample. Count pairs of chosen certificates
+that share a label. Across all outside points, a label belongs to
+$O(b^3)$ original certificates. A fixed five-label set belongs
+to $O(b^2)$, because it occurs in only $O(1)$ certificates
+per point. There are $O(b^4)$ original certificates in total.
+Hence there are $O(b^7)$ pairs with an overlap of one to four
+labels and $O(b^6)$ pairs with an overlap of five or more.
+Their union sizes are at least twelve and eight, respectively.
+The expected number of these pairs whose two certificates are
+both sampled is at most $O(b^7p^{12}+b^6p^8)$.
+
+Restricted to pairs at the same outside point, the corresponding
+expectation is $O(b^5p^{12}+b^4p^8)$, by the per-point overlap
+counts. Markov's inequality and the simultaneous lower bound
+on sampled counts give a sample of size $O(bp)$ with both pair
+counts at most constant multiples of their expectations. For
+that sample, choosing the certificates divides each expected
+count by at least $(c b^2p^8)^2$, since each pair uses choices
+from distinct groups. A second application of Markov's inequality
+fixes choices with
+$$
+O(b^4/\log b)\quad\text{conflicts between distinct points},
+\qquad
+O(b^2/\log b)\quad\text{conflicts within points}.
+$$
+
+Exclude from determinant selection all lines through a point
+with an internal conflict. Also exclude lines containing a pair
+of points with a conflict, and lines used as reconstruction
+lines. These deletions cost $O(b^4/\log b)+O(t)$ lines in total. In this count,
+each point lies on $O(t)$ lines, and each pair of distinct points
+lies on at most one. All retained points remain recoverable from
+the sample because the two reconstruction lines at any one
+point are distinct even if their certificates overlap.
+
+On the remaining $\Theta(t^2)$ lines, take the three-point
+determinants from the robust sample argument. Join two lines in
+a graph whenever their reconstruction supports share a sampled
+label. Each conflicting pair of distinct outside points accounts
+for at most $O(t^2)$ such edges. Sharing the same outside point
+accounts for at most $O(t^3)$ edges overall. The graph therefore
+has $O(t^4/\log b)$ edges. Its independent set bound
+$N^2/(N+2E)$ gives $\Omega(\log b)$ pairwise disjoint determinants.
+Each eliminates one sample coordinate with nonzero coefficient,
+as in the preceding section. Thus the logarithmic rank gain also
+holds with a determining sample of size
+$O(b^{3/4}(\log b)^{1/4})$.

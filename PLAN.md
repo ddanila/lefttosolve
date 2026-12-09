@@ -121,7 +121,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use the disjoint witness determinants with the fixed-pattern rank test. They cut the available directions for each robust sample by one scalar per determinant outside the fixed seed. Seek a common sample that obtains this rank gain at the smaller sampling rate, or enough distinct witness patterns to force a further rank gain.
+- Offline action: For Erdős 101, examine overlap counts for sampled witness certificates. Lower-tail concentration and an average conflict bound now give logarithmically many independent determinants at the smaller sampling rate. Determine which overlap types dominate the bound and whether the witness geometry permits sharper counts.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
