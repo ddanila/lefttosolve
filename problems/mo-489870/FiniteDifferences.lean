@@ -10,6 +10,53 @@ def differences : ℕ → (ℕ → R) → ℕ → R
   | 0, f => f
   | n + 1, f => differences n (diff f)
 
+theorem differences_eq_iterate (n : ℕ) (f : ℕ → R) :
+    differences n f = (fwdDiff 1)^[n] f := by
+  induction n generalizing f with
+  | zero => rfl
+  | succ n ih =>
+    rw [differences, Function.iterate_succ_apply, ih]
+    rfl
+
+theorem differences_map {S : Type*} [CommRing S] (φ : R →+* S) (n : ℕ) (f : ℕ → R) :
+    differences n (fun j => φ (f j)) = fun j => φ (differences n f j) := by
+  induction n generalizing f with
+  | zero => rfl
+  | succ n ih =>
+    have step : diff (fun j => φ (f j)) = fun j => φ (diff f j) := by
+      funext j
+      simp only [diff, map_sub]
+    simp only [differences, step, ih]
+
+theorem differences_eq_sum (n : ℕ) (f : ℕ → R) :
+    differences n f 0 =
+      ∑ j ∈ Finset.range (n + 1), (-1 : R) ^ (n - j) * (n.choose j : R) * f j := by
+  rw [differences_eq_iterate, fwdDiff_iter_eq_sum_shift]
+  simp
+
+theorem newton (l : ℕ) (f : ℕ → R) :
+    f l = ∑ n ∈ Finset.range (l + 1), (l.choose n : R) * differences n f 0 := by
+  simpa [differences_eq_iterate, nsmul_eq_mul] using
+    (shift_eq_sum_fwdDiff_iter 1 f l 0)
+
+theorem newton_divided_difference {K : Type*} [Field K] [CharZero K]
+    (l : ℕ) (f : ℕ → K) :
+    (f (l + 1) - f 0) / ((l + 1 : ℕ) : K) =
+      ∑ n ∈ Finset.range (l + 1), (l.choose n : K) *
+        (differences (n + 1) f 0 / ((n + 1 : ℕ) : K)) := by
+  rw [newton (l + 1) f, Finset.sum_range_succ']
+  simp only [Nat.choose_zero_right, Nat.cast_one, differences, one_mul, add_sub_cancel_right,
+    Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro n hn
+  have choose := congrArg (fun x : ℕ => (x : K)) (Nat.add_one_mul_choose_eq l n)
+  push_cast at choose
+  have hl : ((l : K) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero l
+  have hn' : ((n : K) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+  push_cast
+  field_simp
+  linear_combination -(differences n (diff f) 0) * choose
+
 theorem differences_add (n : ℕ) (f g : ℕ → R) :
     differences n (fun j => f j + g j) =
       fun j => differences n f j + differences n g j := by
@@ -339,5 +386,24 @@ theorem signedBlock_eq_factorial (l : ℕ) :
   change (signedBlock p l : ℚ_[p]) * _ = _
   change (signedBlock p l : ℚ_[p]) * _ = _ at blocks
   linear_combination ((p : ℚ_[p]) ^ l * (l.factorial : ℚ_[p])) * blocks
+
+theorem signedBlock_difference_sum (n : ℕ) :
+    ((differences n (signedBlock p) 0 : ℤ_[p]) : ℚ_[p]) =
+      (-1 : ℚ_[p]) ^ (n + 1) *
+        ∑ j ∈ range (n + 1), (n.choose j : ℚ_[p]) *
+          ((p : ℚ_[p]) ^ j * (j.factorial : ℚ_[p]) / ((p * j).factorial : ℚ_[p])) := by
+  change PadicInt.Coe.ringHom (differences n (signedBlock p) 0) = _
+  rw [← congrFun (differences_map PadicInt.Coe.ringHom n (signedBlock p)) 0]
+  rw [differences_eq_sum, mul_sum]
+  apply sum_congr rfl
+  intro j hj
+  change (-1 : ℚ_[p]) ^ (n - j) * (n.choose j : ℚ_[p]) *
+    (signedBlock p j : ℚ_[p]) = _
+  rw [signedBlock_eq_factorial]
+  have h : n - j + (j + 1) = n + 1 := by
+    have := mem_range.mp hj
+    omega
+  rw [← h, pow_add]
+  ring
 
 end DworkFiniteDifferences
