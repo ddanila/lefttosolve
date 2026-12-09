@@ -157,3 +157,10 @@ bash -c 'unset EPOCHREALTIME; source "$0" "$@"' tools/check.sh \
 This invocation reproduced the accepted verdict and axiom audit on the
 exact MO 252391 artifact. Keep the normal checker environment, including
 `OMA_FC`, and capture the process exit and verdict separately.
+
+On the exact imported H1, destructing and rebuilding the conjunction
+with its own assumptions took 6.61 seconds. Replaying only the first
+four leaves and assuming the rest took 27.52 seconds. The full direct
+variant passed platform lint but exceeded a three-minute diagnostic
+limit. A full stock run of direct variant blob `44eea87f30` started at
+03:24 UTC with the optional timing disabled.
