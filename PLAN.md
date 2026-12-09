@@ -72,7 +72,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-- **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Exact main, GitHub and receipt reads showed no filing, but the desk returned `not_found_or_solved` for the exact child, including with `kind=known`. Recheck eligibility before taking it. This lemma covers the non-residual case only.
+- **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Upstream `5f4875fc64` now carries the exact non-residual child proof at `proofs/oeis-a014197.R1.H1.R5.H1.lean`, blob `f2bbe639cb`.
 
 
 
