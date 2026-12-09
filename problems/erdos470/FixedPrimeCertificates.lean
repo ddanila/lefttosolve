@@ -550,6 +550,143 @@ theorem mem_enumerateSuffix (xs : List (ℕ × ℕ)) {limit base start : ℕ}
     rw [if_pos (Nat.prime_def_minFac.mp hp)]
     exact List.mem_flatMap.mpr ⟨x.2, exponentMem, List.mem_map.mpr ⟨xs, tailMem, by cases x; rfl⟩⟩
 
+/-- For each prime occurring with positive exponent, compute the divisor
+sum after dividing the product by that prime. -/
+def maximalDivisorSums : List (ℕ × ℕ) → List (ℕ × ℕ)
+  | [] => []
+  | (p, e) :: xs =>
+    let tailSigma := (xs.map fun x => primePowerSum x.1 x.2).prod
+    (if e = 0 then [] else [(p, primePowerSum p (e - 1) * tailSigma)]) ++
+      (maximalDivisorSums xs).map fun (q, sum) => (q, primePowerSum p e * sum)
+
+theorem maximalDivisorSums_spec (xs : List (ℕ × ℕ)) {p value : ℕ}
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun a b => a.1 < b.1))
+    (member : (p, value) ∈ maximalDivisorSums xs) :
+    let n := (xs.map fun x => x.1 ^ x.2).prod
+    p.Prime ∧ p ∣ n ∧ σ 1 (n / p) = value := by
+  induction xs generalizing p value with
+  | nil => simp [maximalDivisorSums] at member
+  | cons x xs ih =>
+    obtain ⟨q, e⟩ := x
+    let tail := (xs.map fun x => x.1 ^ x.2).prod
+    have hq : q.Prime := primes (q, e) (by simp)
+    have tailPrimes : ∀ y ∈ xs, y.1.Prime := fun y hy => primes y (by simp [hy])
+    have tailOrdered := (List.pairwise_cons.mp ordered).2
+    have cop : Nat.Coprime (q ^ e) tail :=
+      head_coprime_factorProduct (q, e) xs primes ordered
+    change p.Prime ∧ p ∣ q ^ e * tail ∧ σ 1 (q ^ e * tail / p) = value
+    simp only [maximalDivisorSums, List.mem_append, List.mem_map] at member
+    rcases member with head | ⟨⟨r, sum⟩, hmem, eq⟩
+    · split at head
+      · simp at head
+      · rename_i he
+        simp only [List.mem_singleton, Prod.mk.injEq] at head
+        obtain ⟨rfl, rfl⟩ := head
+        obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
+        have reduced : (p ^ (k + 1) * tail) / p = p ^ k * tail := by
+          rw [pow_succ', mul_assoc, Nat.mul_div_cancel_left _ hq.pos]
+        have copReduced : Nat.Coprime (p ^ k) tail :=
+          cop.of_dvd_left (Nat.pow_dvd_pow p (by omega))
+        refine ⟨hq, ⟨p ^ k * tail, by rw [pow_succ', mul_assoc]⟩, ?_⟩
+        rw [reduced, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime copReduced,
+          ArithmeticFunction.sigma_one_apply_prime_pow hq, ← primePowerSum_eq_sum,
+          sigma_of_prime_powers xs tailPrimes tailOrdered]
+        simp
+    · simp only [Prod.mk.injEq] at eq
+      obtain ⟨rfl, rfl⟩ := eq
+      obtain ⟨hr, dvd, sigma⟩ := ih tailPrimes tailOrdered hmem
+      have reducedCop : Nat.Coprime (q ^ e) (tail / r) :=
+        cop.of_dvd_right (Nat.div_dvd_of_dvd dvd)
+      refine ⟨hr, dvd_mul_of_dvd_right dvd _, ?_⟩
+      rw [Nat.mul_div_assoc _ dvd, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime reducedCop,
+        ArithmeticFunction.sigma_one_apply_prime_pow hq, ← primePowerSum_eq_sum, sigma]
+
+/-- Test the deficiency of the maximal proper divisors using only the factor list. -/
+def checkMaximalDeficiency (xs : List (ℕ × ℕ)) : Bool :=
+  let n := (xs.map fun x => x.1 ^ x.2).prod
+  (maximalDivisorSums xs).all fun (p, value) => value < 2 * (n / p)
+
+theorem checkMaximalDeficiency_of_primitive (xs : List (ℕ × ℕ))
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun a b => a.1 < b.1))
+    (primitive : ∀ d ∈ ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).properDivisors, d.Deficient) :
+    checkMaximalDeficiency xs = true := by
+  let n := (xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod
+  have positive : 0 < n := by
+    apply List.prod_pos_iff_forall_pos_nat.mpr
+    intro x h
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.mp h
+    exact pow_pos (primes y hy).pos _
+  apply List.all_eq_true.mpr
+  intro x hx
+  obtain ⟨p, value⟩ := x
+  obtain ⟨prime, dvd, sigma⟩ := maximalDivisorSums_spec xs primes ordered hx
+  have deficient := (proper_divisors_deficient_iff positive).mp primitive p prime dvd
+  change σ 1 (n / p) = value at sigma
+  change decide (value < 2 * (n / p)) = true
+  rw [ArithmeticFunction.sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self] at sigma
+  unfold Nat.Deficient at deficient
+  exact decide_eq_true (by omega)
+
+/-- The fixed prefix of the four-slot branch. -/
+def fixedPrimePrefix : List (ℕ × ℕ) := [(3, 3), (7, 3), (13, 2)]
+
+/-- The abundant continuations satisfying the maximal-proper-divisor filter. -/
+def fixedPrimeCandidates : List (List (ℕ × ℕ)) :=
+  ((enumerateSuffix (10 ^ 21) 4 (27 * 343 * 169) (40 * 400 * 183) 31).map
+    (fixedPrimePrefix ++ ·)).filter checkMaximalDeficiency
+
+private theorem factorProducts_coprime_of_append (front tail : List (ℕ × ℕ))
+    (primes : ∀ x ∈ front ++ tail, x.1.Prime)
+    (ordered : (front ++ tail).Pairwise (fun a b => a.1 < b.1)) :
+    Nat.Coprime ((front.map fun x : ℕ × ℕ => x.1 ^ x.2).prod)
+      ((tail.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) := by
+  induction front with
+  | nil => simp
+  | cons x front ih =>
+    have head := head_coprime_factorProduct x (front ++ tail) primes ordered
+    have tailDvd : (tail.map fun x : ℕ × ℕ => x.1 ^ x.2).prod ∣
+        ((front ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod := by
+      rw [List.map_append, List.prod_append]
+      exact dvd_mul_left _ _
+    exact (head.of_dvd_right tailDvd).mul_left
+      (ih (fun y hy => primes y (by simp [hy])) (List.pairwise_cons.mp ordered).2)
+
+/-- The filtered fixed-prime enumeration covers every primitive abundant
+factorization in the specified branch. -/
+theorem mem_fixedPrimeCandidates (tail : List (ℕ × ℕ)) (length : tail.length = 4)
+    (lower : ∀ x ∈ tail, 31 ≤ x.1)
+    (exponents : ∀ x ∈ tail, 0 < x.2)
+    (primes : ∀ x ∈ fixedPrimePrefix ++ tail, x.1.Prime)
+    (ordered : (fixedPrimePrefix ++ tail).Pairwise (fun a b => a.1 < b.1))
+    (within : (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod) < 10 ^ 21)
+    (abundant : (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Abundant)
+    (primitive : ∀ d ∈ (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).properDivisors,
+      d.Deficient) :
+    fixedPrimePrefix ++ tail ∈ fixedPrimeCandidates := by
+  have cop := factorProducts_coprime_of_append fixedPrimePrefix tail primes ordered
+  have sum : σ 1 (27 * 343 * 169) = 40 * 400 * 183 := by
+    change σ 1 ((fixedPrimePrefix.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) = _
+    rw [sigma_of_prime_powers fixedPrimePrefix]
+    · decide
+    · intro x hx
+      simp only [fixedPrimePrefix, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl <;> norm_num
+    · decide
+  have product : (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod) =
+      (27 * 343 * 169) * ((tail.map fun x : ℕ × ℕ => x.1 ^ x.2).prod) := by
+    rw [List.map_append, List.prod_append]
+    rfl
+  have mem := mem_enumerateSuffix tail (base := 27 * 343 * 169) (start := 31) (by decide)
+    (by decide) lower (fun x hx => primes x (by simp [hx]))
+    (ordered.sublist (List.sublist_append_right fixedPrimePrefix tail)) exponents
+    cop (product ▸ within) (product ▸ abundant) (product ▸ primitive)
+  rw [length, sum] at mem
+  exact List.mem_filter.mpr
+    ⟨List.mem_map.mpr ⟨tail, mem, rfl⟩,
+      checkMaximalDeficiency_of_primitive (fixedPrimePrefix ++ tail) primes ordered primitive⟩
+
 set_option maxRecDepth 2048
 
 theorem exceptional_case_1 : Nat.Pseudoperfect 26950082698045143 := by
@@ -686,6 +823,53 @@ theorem first_candidate_pseudoperfect : Nat.Pseudoperfect 75463982626851 := by
   have ordered : factors.Pairwise (fun x y => x.1 < y.1) := by decide
   exact checkFactoredCandidate_sound factors primes ordered checked
 
+/-- Replay the bounded greedy-and-bitset verifier, using the four explicit
+certificates for its exceptions. -/
+def checkFixedPrimeCandidate (xs : List (ℕ × ℕ)) : Bool :=
+  let n := (xs.map fun x => x.1 ^ x.2).prod
+  decide (n ∈ [26950082698045143, 44143050654022355217,
+    23402337571366299, 1452078494981598393]) ||
+    [0, 100, 1000, 10000, 100000, 1000000].any (checkFactoredCandidate xs)
+
+theorem checkFixedPrimeCandidate_sound (xs : List (ℕ × ℕ))
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun a b => a.1 < b.1))
+    (accepted : checkFixedPrimeCandidate xs = true) :
+    ((xs.map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
+  simp only [checkFixedPrimeCandidate, Bool.or_eq_true, decide_eq_true_eq,
+    List.any_eq_true] at accepted
+  rcases accepted with exception | ⟨reserve, _, checked⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at exception
+    rcases exception with h | h | h | h <;> rw [h]
+    · exact exceptional_case_1
+    · exact exceptional_case_2
+    · exact exceptional_case_3
+    · exact exceptional_case_4
+  · exact checkFactoredCandidate_sound xs primes ordered checked
+
+/-- All that remains to exclude weirdness in the fixed branch is the
+finite Boolean replay over the verified candidate enumeration. -/
+theorem fixedPrimeBranch_not_weird
+    (checked : fixedPrimeCandidates.all checkFixedPrimeCandidate = true)
+    (tail : List (ℕ × ℕ)) (length : tail.length = 4)
+    (lower : ∀ x ∈ tail, 31 ≤ x.1)
+    (exponents : ∀ x ∈ tail, 0 < x.2)
+    (primes : ∀ x ∈ fixedPrimePrefix ++ tail, x.1.Prime)
+    (ordered : (fixedPrimePrefix ++ tail).Pairwise (fun a b => a.1 < b.1))
+    (within : (((fixedPrimePrefix ++ tail).map fun x => x.1 ^ x.2).prod) < 10 ^ 21)
+    (primitive : ∀ d ∈ (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).properDivisors,
+      d.Deficient) :
+    ¬ (((fixedPrimePrefix ++ tail).map fun x : ℕ × ℕ => x.1 ^ x.2).prod).Weird := by
+  intro weird
+  have candidate := mem_fixedPrimeCandidates tail length lower exponents primes ordered
+    within weird.1 primitive
+  exact weird.2 (checkFixedPrimeCandidate_sound _ primes ordered
+    (List.all_eq_true.mp checked _ candidate))
+
+#print axioms fixedPrimeBranch_not_weird
+#print axioms mem_fixedPrimeCandidates
+#print axioms maximalDivisorSums_spec
+#print axioms checkMaximalDeficiency_of_primitive
 #print axioms mem_enumerateSuffix
 #print axioms primitive_prefix_deficient
 #print axioms mem_scanExponentCandidates
