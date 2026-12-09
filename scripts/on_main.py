@@ -294,7 +294,7 @@ def judge(path, ours, tree, where, fetch):
     if path not in tree:
         return None
     if tree[path] == blob_id(ours):
-        return f'LANDED {path}: our exact file is on main. Move its row to "Finished" in PLAN.md'
+        return f'LANDED {path}: our exact file is on main. Move its row to PLAN-finished.md'
     label = f' ({where})' if where else ''
     if not path.startswith('proofs/'):
         return (f'CLOSE {path}{label}: main already has a different file at this path and only proofs can be '
