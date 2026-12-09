@@ -88,3 +88,9 @@ remaining values. The complete candidate uses this sieve and the
 validated composite residue filter across 498 replay chunks. A
 635,883-byte source failed stock lint. The revised 481,398-byte
 source passed and is replaying under the 7 GiB cap.
+
+The complete H1 source at blob
+`3bd7a3fa31b8c2ad0534a91dd337bf894bc0ffa8` was accepted by
+Lean after 26 minutes 19 seconds with peak memory of 2.4 GiB.
+The printed axioms were `propext`, `Classical.choice`, and
+`Quot.sound`. The stock checker is replaying the same bytes.
