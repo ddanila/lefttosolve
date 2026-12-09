@@ -87,8 +87,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use the heavy-pair split and the family of disjoint determining samples to test simultaneous ratio constraints. Use the shared tangent image calculation in the proof notes. Seek an unused witness determinant whose derivative on the transported common-kernel vectors is nonzero, first for doubly heavy points coming from different pairs of heavy edges. The same-pair connectors number only $O(b^2/p^2)$. Use the three-connector row in the proof notes to eliminate the reconstructed point before testing the remote velocities.
-- Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
 
@@ -212,6 +210,8 @@ Already proved in print or in Lean, or not a usable target.
 
 
 ## Offline fallback
+
+Inventory audit on 2026-12-09: of 206 tracked proof paths, 39 were absent from upstream snapshot `a01396dac0`. Every absent path already has a reference in the filing inventory or its problem notes. A reference is a lead for checking the filing state, not evidence that the file has been published.
 
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
