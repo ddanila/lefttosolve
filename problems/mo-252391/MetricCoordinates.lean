@@ -31,4 +31,56 @@ theorem metric_coordinates_inner (a b d x y u v : ℝ)
       ring
     _ = _ := by rw [hs, hs']; ring
 
+/-- Triangular coordinates with nonzero diagonal entries form a linear equivalence. -/
+noncomputable def triangularCoordinates (a b d : ℝ) (ha : a ≠ 0) (hd : d ≠ 0) :
+    (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) where
+  toFun z := (a * z.1 + b * z.2, d * z.2)
+  invFun z := ((z.1 - b * (z.2 / d)) / a, z.2 / d)
+  map_add' x y := by apply Prod.ext <;> simp <;> ring
+  map_smul' c z := by apply Prod.ext <;> simp <;> ring
+  left_inv z := by
+    apply Prod.ext
+    · dsimp
+      field_simp [ha, hd]
+      ring
+    · dsimp
+      field_simp [hd]
+  right_inv z := by
+    apply Prod.ext
+    · dsimp
+      field_simp [ha, hd]
+      ring
+    · dsimp
+      field_simp [hd]
+
+/-- Smooth inputs give smooth forward and inverse triangular coordinate formulas. -/
+theorem triangular_coordinates_smooth
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : WithTop ℕ∞} {s : Set E} {a b d x y : E → ℝ}
+    (ha : ContDiffOn ℝ n a s) (hb : ContDiffOn ℝ n b s) (hd : ContDiffOn ℝ n d s)
+    (hx : ContDiffOn ℝ n x s) (hy : ContDiffOn ℝ n y s)
+    (han : ∀ z ∈ s, a z ≠ 0) (hdn : ∀ z ∈ s, d z ≠ 0) :
+    ContDiffOn ℝ n (fun z => (a z * x z + b z * y z, d z * y z)) s ∧
+    ContDiffOn ℝ n (fun z => ((x z - b z * (y z / d z)) / a z, y z / d z)) s := by
+  have hdiv := hy.div hd hdn
+  exact ⟨((ha.mul hx).add (hb.mul hy)).prodMk (hd.mul hy),
+    ((hx.sub (hb.mul hdiv)).div ha han).prodMk hdiv⟩
+
+/-- Smooth positive metrics have smooth triangular factors. -/
+theorem metric_factors_smooth
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : WithTop ℕ∞} {s : Set E} {a b d : E → ℝ}
+    (ha : ContDiffOn ℝ n a s) (hb : ContDiffOn ℝ n b s) (hd : ContDiffOn ℝ n d s)
+    (hap : ∀ z ∈ s, 0 < a z) (hdp : ∀ z ∈ s, 0 < d z - b z ^ 2 / a z) :
+    ContDiffOn ℝ n (fun z => √(a z)) s ∧
+    ContDiffOn ℝ n (fun z => b z / √(a z)) s ∧
+    ContDiffOn ℝ n (fun z => √(d z - b z ^ 2 / a z)) s := by
+  have hsqrt : ContDiffOn ℝ n (fun z => √(a z)) s := by
+    intro z hz
+    exact (Real.contDiffAt_sqrt (hap z hz).ne').comp_contDiffWithinAt z (ha z hz)
+  have hpivot := hd.sub ((hb.pow 2).div ha (fun z hz => (hap z hz).ne'))
+  refine ⟨hsqrt, hb.div hsqrt (fun z hz => (Real.sqrt_pos.2 (hap z hz)).ne'), ?_⟩
+  intro z hz
+  exact (Real.contDiffAt_sqrt (hdp z hz).ne').comp_contDiffWithinAt z (hpivot z hz)
+
 end Mo252391
