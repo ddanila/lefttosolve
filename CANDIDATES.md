@@ -16,6 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | Problem | Claim | Known so far |
 | --- | --- | --- |
 | Erdős 396 R2.H2.R3.H2.R4.H2.R1.H2.R4.H1 | Lift a base-prime carry from the quotient to the original integer. | Cached parent `50fce88364`. Wiki adaptation [993632](https://wiki.lefttosolve.com/api/reuse/993632/proof) at blob `49fa26d908` declares the exact H1 and expands the residue of `p*q+i`. A bounded integer replay checked the implication. Exact site queue was clear and the desk granted a lease, which was released while GitHub is deferred. Check all-state competition after 23:37:03 UTC, then reacquire and run the stock checker if clear. |
+| Erdős 396 R2.H2.R3.H2.R4.H2.R1.H2.R4.H3 | A prime factor of a central binomial coefficient gives a carry. | The target matches wiki adaptation [993634](https://wiki.lefttosolve.com/api/reuse/993634/proof), which uses Mathlib’s binomial valuation formula. Exact arithmetic verified the implication through `q=100` for the first six primes. The exact site queue was clear and the desk granted a lease, which was released while GitHub is deferred. Check all-state competition after 23:37:03 UTC. |
 
 
 ## Research notes
