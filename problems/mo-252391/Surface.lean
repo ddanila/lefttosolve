@@ -1,18 +1,5 @@
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.FDeriv.Const
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Geometry.Manifold.Algebra.Structures
-import Mathlib.Geometry.Manifold.Algebra.LieGroup
-import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
+import OMAStatements.S_mo_252391
+
 
 open Function
 open scoped NNReal
@@ -773,6 +760,58 @@ theorem exists_good_lift (c : M) :
     rw [hFi]
     exact gluedTangentMap_smooth g c f.symm hK.isClosed hsub hfixi hfi hmi
 
+omit [T2Space M] in
+theorem goodLift_one : GoodLift g 1 := by
+  refine ⟨contMDiff_id, contMDiff_id, fun x => LinearEquiv.refl ℝ _, ?_, ?_⟩
+  · intro z
+    cases z
+    rfl
+  · intros
+    rfl
+
+omit [T2Space M] in
+theorem goodLift_mul {a b : Equiv.Perm M × Equiv.Perm (TangentBundle model M)}
+    (ha : GoodLift g a) (hb : GoodLift g b) : GoodLift g (a * b) := by
+  obtain ⟨haBase, haTotal, La, haLift, haMetric⟩ := ha
+  obtain ⟨hbBase, hbTotal, Lb, hbLift, hbMetric⟩ := hb
+  refine ⟨haBase.comp hbBase, haTotal.comp hbTotal,
+    fun x => (Lb x).trans (La (b.1 x)), ?_, ?_⟩
+  · intro z
+    change a.2 (b.2 z) = ⟨a.1 (b.1 z.proj), La (b.1 z.proj) (Lb z.proj z.2)⟩
+    rw [hbLift, haLift]
+  · intro x v w
+    change g.inner (a.1 (b.1 x)) (La (b.1 x) (Lb x v)) (La (b.1 x) (Lb x w)) =
+      g.inner x v w
+    rw [haMetric, hbMetric]
+
+def liftGroup : Subgroup (Equiv.Perm M × Equiv.Perm (TangentBundle model M)) where
+  carrier := {a | GoodLift g a ∧ GoodLift g a⁻¹}
+  one_mem' := ⟨goodLift_one g, by simpa using goodLift_one g⟩
+  mul_mem' {a b} ha hb := ⟨goodLift_mul g ha.1 hb.1, by
+    rw [mul_inv_rev]
+    exact goodLift_mul g hb.2 ha.2⟩
+  inv_mem' {a} ha := ⟨ha.2, by simpa using ha.1⟩
+
 end LiftGenerators
 
 end Mo252391
+open OMA.S_mo_252391 Mo252391
+open scoped Manifold ContDiff
+
+theorem OMA.solution : type_of% @OMA.S_mo_252391.main := by
+  intro M _ _ _ _ _ _ _ _ _ _ _ g
+  let G := liftGroup g × Multiplicative ℤ
+  have : Infinite G := Infinite.of_injective
+    (fun z : Multiplicative ℤ => ((1 : liftGroup g), z)) (fun _ _ h => congrArg Prod.snd h)
+  let base : G →* Equiv.Perm M :=
+    { toFun := fun a => a.1.val.1, map_one' := rfl, map_mul' := fun _ _ => rfl }
+  let total : G →* Equiv.Perm (TangentBundle realModel M) :=
+    { toFun := fun a => a.1.val.2, map_one' := rfl, map_mul' := fun _ _ => rfl }
+  have hgood (a : G) : GoodLift g a.1.val := a.1.property.1
+  choose L hL hMetric using fun a : G => (hgood a).2.2
+  let action : OrthogonalTangentAction M g G :=
+    ⟨base, total, L, hL, fun a => (hgood a).1, fun a => (hgood a).2.1, hMetric⟩
+  refine ⟨G, inferInstance, inferInstance, action, ?_⟩
+  intro p
+  obtain ⟨a, ha, hai, hmove⟩ := exists_good_lift g p
+  exact ⟨(⟨a, ha, hai⟩, 1), hmove⟩
