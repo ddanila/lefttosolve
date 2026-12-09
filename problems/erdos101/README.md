@@ -1430,3 +1430,48 @@ each chart can use its own certificate inside the same
 sampled connector set. Recovering a chart from the field
 does not ensure that a chart with the required concentration
 exists.
+
+### Witness reconstruction gives equations among the class ratios
+
+Fix an affine chart and a retained incidence pattern on which both
+reconstructions apply. Fix the outside pivot minor, the core recovery
+seed, and the common sample with its witness certificates. Work near
+the realization where the pivot minor and the denominators of the
+intersection and ratio formulas are nonzero.
+
+Write $r=(r_1,\ldots,r_R)$ for the class ratios and $u$ for the scalar
+coordinates of the outside and core seeds. The design matrix and
+core recovery express the coordinates of the common sample as
+$G(u,r)$. Conversely, given the common sample coordinates $z$,
+the witness certificates recover the outside points, and one chosen
+triple in each class gives its ratio by affine division. Write the
+resulting rational map as $F(z)$. Every realization of the retained
+pattern satisfies
+$$
+E(u,r)=r-F(G(u,r))=0.
+$$
+This uses the remaining witness incidences through the recovery
+formulas in $F$. Clearing denominators gives polynomial equations
+with the same Jacobian rank at the realization.
+
+Hold $u$ fixed. If the common sample has $q$ scalar coordinates
+that are not already among the fixed seeds, then
+$$
+D_r E=I_R-D_z F\,D_r G,
+\qquad
+\operatorname{rank} D_r E\ge R-q.
+$$
+Indeed, the second term has rank at most $q$. Every vector in
+the kernel of $D_r E$ belongs to the image of that term.
+In particular, when $R>q$, a nonzero minor of size $R-q$ selects
+independent ratio equations and the ratio coordinates they eliminate.
+The implicit function theorem then expresses those coordinates
+locally in terms of at most $q$ other class ratios for all nearby
+realizations with the same seed. The argument works at the chosen
+realization and uses the same fixed pattern throughout.
+
+For a densely pruned pattern with the common core sample of size
+$O(b^{3/4}(\log b)^{1/4})$, this gives a sublinear bound on the
+locally free class ratios even if the partition has many more
+classes. It leaves open whether the realizable ratio patterns admit
+enough connectors to attain positive density.
