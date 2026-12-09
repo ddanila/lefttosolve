@@ -399,6 +399,27 @@ theorem mem_scanUntil_of_no_cutoff {stop : ℕ → Bool} {fuel start target : �
     · exact Or.inl eq.symm
     · exact Or.inr (ih (by omega) (by omega) (fun k hk ht => continues k (by omega) ht))
 
+private theorem scanUntil_bounds {stop : ℕ → Bool} {fuel start target : ℕ}
+    (member : target ∈ scanUntil stop fuel start) :
+    start ≤ target ∧ target < start + fuel ∧
+      ∀ k, start ≤ k → k ≤ target → stop k = false := by
+  induction fuel generalizing start with
+  | zero => simp [scanUntil] at member
+  | succ fuel ih =>
+    cases h : stop start with
+    | true => simp [scanUntil, h] at member
+    | false =>
+      rw [scanUntil, h] at member
+      simp only [Bool.false_eq_true, if_false, List.mem_cons] at member
+      rcases member with rfl | tail
+      · refine ⟨le_rfl, by omega, fun k hlo hhi => ?_⟩
+        simpa [le_antisymm hhi hlo] using h
+      · obtain ⟨lo, hi, continues⟩ := ih tail
+        refine ⟨by omega, by omega, fun k hk ht => ?_⟩
+        by_cases eq : k = start
+        · simpa [eq] using h
+        · exact continues k (by omega) ht
+
 /-- The factor list contributes at least one power of the trial prime cutoff
 per remaining slot. -/
 theorem primePowerProduct_lower (xs : List (ℕ × ℕ)) {cutoff : ℕ} (hc : 2 ≤ cutoff)
@@ -503,6 +524,47 @@ def enumerateSuffix (limit : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List (
               (baseSigma * primePowerSum p e) (p + 1)).map fun xs => (p, e) :: xs
         else []
     else []
+
+/-- Enumerate one-slot continuations whose final prime lies in the
+half-open interval `[lo, hi)`. -/
+def enumerateFinalInterval (limit base baseSigma lo hi : ℕ) : List (List (ℕ × ℕ)) :=
+  if baseSigma < 2 * base then
+    (scanUntil (fun p => decide
+      (limit ≤ base * p ^ 1 ∨ baseSigma * p ^ 1 ≤ 2 * base * (p - 1) ^ 1))
+      (hi - lo) lo).flatMap fun p =>
+      if 2 ≤ p ∧ p.minFac = p then
+        (scanExponentCandidates limit base p 0).flatMap fun e =>
+          (enumerateSuffix limit 0 (base * p ^ e)
+            (baseSigma * primePowerSum p e) (p + 1)).map fun xs => (p, e) :: xs
+      else []
+  else []
+
+/-- A final-prime interval retains every original candidate in its range. -/
+theorem mem_enumerateFinalInterval {limit base baseSigma start lo hi p e : ℕ}
+    (starts : start ≤ lo) (lower : lo ≤ p) (upper : p < hi)
+    (member : [(p, e)] ∈ enumerateSuffix limit 1 base baseSigma start) :
+    [(p, e)] ∈ enumerateFinalInterval limit base baseSigma lo hi := by
+  by_cases deficient : baseSigma < 2 * base
+  · simp only [enumerateSuffix, Nat.reduceAdd, if_pos deficient, List.mem_flatMap] at member
+    obtain ⟨q, scanned, candidate⟩ := member
+    split at candidate
+    next prime =>
+      obtain ⟨f, exponent, result⟩ := List.mem_flatMap.mp candidate
+      obtain ⟨xs, suffix, eq⟩ := List.mem_map.mp result
+      simp only [List.cons.injEq, Prod.mk.injEq] at eq
+      obtain ⟨⟨hp, he⟩, ht⟩ := eq
+      subst p
+      subst e
+      subst xs
+      have bounds := scanUntil_bounds scanned
+      simp only [enumerateFinalInterval, if_pos deficient, List.mem_flatMap]
+      refine ⟨q, ?_, ?_⟩
+      · apply mem_scanUntil_of_no_cutoff (fuel := hi - lo) lower (by omega)
+        exact fun k hk ht => bounds.2.2 k (starts.trans hk) ht
+      · rw [if_pos prime]
+        exact List.mem_flatMap.mpr ⟨f, exponent, List.mem_map.mpr ⟨[], suffix, rfl⟩⟩
+    next => simp at candidate
+  · simp [enumerateSuffix, deficient] at member
 
 /-- Every factorization within the size bound whose full product is
 primitive abundant occurs in the enumeration. -/
