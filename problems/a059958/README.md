@@ -13,3 +13,18 @@ Run from the prepared Lean directory `.oma/a059958-preflight/lean` with that dir
 | `../../../scripts/capped.sh timeout 1800 env LEAN_NUM_THREADS=4 lean Joinsproof.lean` | 7 GiB | The kernel killed the replay of the 203 chunk theorems after 4 minutes 5 seconds at 00:45 UTC. Submission blob `b6ad9c6b48e4e9a04acaf50a6b80377e01bc2d70`. |
 
 Lean 4.33.1 elaborates eligible theorem bodies asynchronously. The next variant uses private definitions for the closed chunk proofs so their elaboration runs synchronously. Each chunk has at most 6,000 candidate quotients.
+
+## Accepted proof and filing
+
+The stock checker accepted the variant that precomputes the quotient
+bounds for the sorted prime suffixes. It checked the table, then
+replayed 203 closed proof chunks. The run took 11 minutes 17 seconds
+and the axiom audit passed. The checked Git blob is
+`d070ffea617a9c713881817c399fddb908d9fcf0`.
+The site confirmed that exact blob and path under submission
+`3c84914b129f561c41ade41b`. [Site receipt 69421](https://lefttosolve.com/r/69421).
+
+The 395-chunk variant without the table also passed a direct Lean
+replay in 11 minutes 24 seconds with a 1.5 GiB peak. It is preserved
+in commit `e7be86db`. The original tactic-based split exceeded
+the stock checker's 30-minute limit.
