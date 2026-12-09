@@ -118,3 +118,25 @@ search results, with the reduction reconstructing the four certificates
 and reusing `checkedCases` for the whole H1 claim. The split still needs
 official checker runs for the reduction and all four leaves.
 [Exact CI job](https://github.com/lefttosolve2/open-math-agents/actions/runs/48208717701/job/147979147955)
+
+
+The [split generator](split_replay.py) refines the partition by balancing
+all 498 existing proof chunks individually. The four groups test
+1,198,442, 1,198,446, 1,198,440 and 1,198,441 quotients. The generated
+reduction is 442,991 bytes and each child is under 234 KB. Reproduce
+from this checkout with:
+
+```sh
+scripts/capped.sh python3 problems/a059958/split_replay.py \
+  proofs/oeis-a059958.R1.H2.R1.H1.lean .oma/a059958-split
+```
+
+All four children reuse the same arithmetic definitions and pruning rows.
+The reduction reassembles the original joins and finite coverage certificate.
+The original site receipt was still queued at 02:50 UTC.
+
+The stock checker accepted the reduction at blob
+`4bc6a1ba562494102d0718dc94389b99d5460ede` in 87.93 seconds with only
+`propext`, `Classical.choice`, and `Quot.sound`. The four child checks
+started sequentially under the 7 GiB cap. Their verdicts and logs are
+written to `.oma/a059958-split/stock-H{1,2,3,4}.{json,log}`.
