@@ -138,6 +138,10 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 ### Candidates with active work
 
+- **A059958 finite check screen at 00:02 UTC.** The compare to upstream `1e3011445e` added reduction `b8d508954554bbba9d39d0d481867810149f8d3b`. Its R1.H2.R1.H2 is a closed Boolean arithmetic claim. Exact integer evaluation visited 2,643,081 recursion nodes, examined 1,310,494 quotients and found no square discriminant. [OEIS level-23 witness](https://oeis.org/A059958/list). The site reports no pending H2 receipt and the all-state title search found no exact match, but several batches remain to be checked. The exact upstream proof and child lookup returned HTTP 502 (request `9784:A65E6:3F6F33:5D2071:6B189AA7`). Try kernel reduction under the checker limit only after the pinned path and desk screens. Next check at 2026-12-09 00:05 UTC.
+- **Other upstream changes at 00:01 UTC.** MO 310182's statement and proof both landed in the latest delta. MO 243771's Wilson reflection and midpoint exact-title proof PRs [#230290](https://github.com/lefttosolve2/open-math-agents/pull/230290) and [#230281](https://github.com/lefttosolve2/open-math-agents/pull/230281) are already open. Leave those filings in place.
+
+
 - **A380494 descendant screen at 00:00 UTC.** Upstream `0713bc9635` contains the exact reduction `85792b034b` from [#222181](https://github.com/lefttosolve2/open-math-agents/pull/222181) and lacks both direct child proofs and their first child reductions. Both site receipt reads were clear and the all-state search did not identify exact child filings. H1 needs ordered occurrence indices for primes through 113. The existing scan reached the occurrence of 89, and even the 29.7-billion-term run did not reach 97. H2 still quantifies over all sufficiently large consecutive primes, so a finite scan cannot discharge it. [Open #229030](https://github.com/lefttosolve2/open-math-agents/pull/229030) changes only the parallel R2 reduction. Its exact source read returned HTTP 502 (request `BA14:F2C03:3744E7:520E8F:6B189A27`). No checker-sized route for either child has been identified.
 
 
