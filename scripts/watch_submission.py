@@ -325,13 +325,22 @@ class Watcher:
                                    '--jq', '.object.sha'], required=False, timeout=20)
             except subprocess.TimeoutExpired:
                 result = None
-            if result is not None and result.returncode == 0:
-                head = result.stdout.strip()
-                if re.fullmatch(r'[0-9a-f]{40}', head):
-                    available = self.run(['git', '--no-lazy-fetch', 'cat-file', '-e', f'{head}^{{commit}}'], required=False)
-                    if available.returncode == 0:
-                        self.run(['git', 'update-ref', 'refs/remotes/upstream/main', head])
-                        return True
+            head = result.stdout.strip() if result is not None and result.returncode == 0 else ''
+            if not re.fullmatch(r'[0-9a-f]{40}', head):
+                try:
+                    remote = self.run(['git', 'ls-remote', '--exit-code', 'upstream', 'refs/heads/main'],
+                                      required=False, timeout=15)
+                except subprocess.TimeoutExpired:
+                    remote = None
+                match = (re.fullmatch(r'([0-9a-f]{40})\trefs/heads/main\n?', remote.stdout)
+                         if remote is not None and remote.returncode == 0 else None)
+                head = match[1] if match else ''
+            if head:
+                available = self.run(['git', '--no-lazy-fetch', 'cat-file', '-e', f'{head}^{{commit}}'],
+                                     required=False)
+                if available.returncode == 0:
+                    self.run(['git', 'update-ref', 'refs/remotes/upstream/main', head])
+                    return True
             command = ['git', 'fetch', '--no-tags', '--filter=blob:none']
             if check_only:
                 command.extend(['--depth=1', '--refmap='])

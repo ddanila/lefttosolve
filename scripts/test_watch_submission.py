@@ -458,6 +458,17 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertEqual(watcher.run.call_args.args[0],
                          ['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'])
 
+    def test_reference_fetch_reuses_native_head_during_api_outage(self):
+        head = 'b' * 40
+        watcher = self.creating([(1, 'HTTP 502'), (0, f'{head}\trefs/heads/main\n'), (0, ''), (0, '')])
+        watcher.upstream_reference = True
+        self.assertTrue(watcher.fetch())
+        calls = watcher.run.call_args_list
+        self.assertEqual(calls[1].args[0], ['git', 'ls-remote', '--exit-code', 'upstream', 'refs/heads/main'])
+        self.assertEqual(calls[2].args[0], ['git', '--no-lazy-fetch', 'cat-file', '-e', f'{head}^{{commit}}'])
+        self.assertEqual(calls[3].args[0], ['git', 'update-ref', 'refs/remotes/upstream/main', head])
+        self.assertEqual(len(calls), 4)
+
 
     def test_standalone_reference_fetch_pins_shallow_upstream_main(self):
         watcher = self.creating([(0, 'a' * 40), (1, ''), (0, '')])
