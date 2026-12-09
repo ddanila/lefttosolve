@@ -1531,4 +1531,191 @@ theorem incidence_span_iff_component {V E : Type*} [Fintype V] [DecidableEq V]
       convert S.add_mem ih₁ ih₂ using 1
       abel
 
+theorem incidence_span_finrank {V E : Type*} [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (Y : Finset E) :
+    Module.finrank ℚ (Submodule.span ℚ (edgeVector ends '' (Y : Set E))) =
+      Fintype.card V - Nat.card (EdgeComponents ends Y) := by
+  classical
+  let C := EdgeComponents ends Y
+  let part : V → C := Quotient.mk _
+  obtain ⟨root, hr⟩ := (show Function.Surjective part from Quotient.mk_surjective).hasRightInverse
+  let R := Set.range root
+  let W := {v : V // v ∉ R}
+  let b : W → V → ℚ := fun v => vertexVector v.val - vertexVector (root (part v.val))
+  let restrict : (V → ℚ) →ₗ[ℚ] (W → ℚ) :=
+    LinearMap.pi fun w => LinearMap.proj w.val
+  have hb : LinearIndependent ℚ b := by
+    apply LinearIndependent.of_comp restrict
+    convert Pi.linearIndependent_single_one W ℚ using 1
+    ext v w
+    have hn : w.val ≠ root (part v.val) := fun h => w.property ⟨_, h.symm⟩
+    have he : w.val = v.val ↔ w = v := Subtype.ext_iff.symm
+    simp [restrict, b, vertexVector, Pi.single_apply, hn, he, eq_comm]
+  have hspan : Submodule.span ℚ (Set.range b) =
+      Submodule.span ℚ (edgeVector ends '' (Y : Set E)) := by
+    apply le_antisymm
+    · apply Submodule.span_le.mpr
+      rintro _ ⟨v, rfl⟩
+      exact (incidence_span_iff_component ends Y _ _).mpr (hr (part v.val)).symm
+    · let S := Submodule.span ℚ (Set.range b)
+      have hd (v : V) : vertexVector v - vertexVector (root (part v)) ∈ S := by
+        by_cases hv : v ∈ R
+        · obtain ⟨c, rfl⟩ := hv
+          simp [hr c]
+        · exact Submodule.subset_span ⟨⟨v, hv⟩, rfl⟩
+      apply Submodule.span_le.mpr
+      rintro _ ⟨e, he, rfl⟩
+      let x := (ends e).out.1
+      let y := (ends e).out.2
+      have hxy : part x = part y :=
+        Quotient.sound (Relation.EqvGen.rel _ _ ⟨e, he, (ends e).out_eq.symm⟩)
+      change vertexVector x - vertexVector y ∈ S
+      have hm := S.sub_mem (hd x) (hd y)
+      rw [hxy] at hm
+      convert hm using 1
+      abel
+  let : Fintype C := Fintype.ofSurjective part Quotient.mk_surjective
+  let : Fintype R := Fintype.ofFinite R
+  let : Fintype W := Fintype.ofFinite W
+  have hcard : Fintype.card R = Fintype.card C :=
+    Fintype.card_congr (Equiv.ofInjective root hr.injective).symm
+  rw [← hspan, finrank_span_eq_card hb, Nat.card_eq_fintype_card]
+  change Fintype.card {v : V // ¬v ∈ R} = _
+  rw [Fintype.card_subtype_compl, hcard]
+
+private theorem independent_family_finrank {E W : Type*} [Finite E]
+    [AddCommGroup W] [Module ℚ W] {f : E → W} {I : Set E}
+    (hI : LinearIndepOn ℚ f I) :
+    Module.finrank ℚ (Submodule.span ℚ (f '' I)) = I.ncard := by
+  classical
+  let : Fintype I := Fintype.ofFinite I
+  have hr : Set.range (fun i : I => f i) = f '' I := by
+    ext x
+    exact ⟨fun ⟨i, hi⟩ => ⟨i, i.property, hi⟩, fun ⟨i, hi, hx⟩ => ⟨⟨i, hi⟩, hx⟩⟩
+  rw [← hr, finrank_span_eq_card hI, Set.ncard_def, ← ENat.card_coe_set_eq, ENat.card_eq_coe_fintype_card, ENat.toNat_natCast]
+
+private noncomputable def vectorFamilyMatroid {E W : Type*} [Finite E]
+    [AddCommGroup W] [Module ℚ W] [FiniteDimensional ℚ W] (f : E → W) : Matroid E :=
+  (IndepMatroid.ofFinite (Set.toFinite Set.univ) (LinearIndepOn ℚ f)
+    (by simp) (by intro I J h hsub; exact h.mono hsub) (by
+      intro I J hI hJ hlt
+      by_contra! h
+      have hspan : Submodule.span ℚ (f '' J) ≤ Submodule.span ℚ (f '' I) := by
+        apply Submodule.span_le.mpr
+        rintro _ ⟨e, he, rfl⟩
+        by_cases hei : e ∈ I
+        · exact Submodule.subset_span ⟨e, hei, rfl⟩
+        · by_contra hn
+          exact h e he hei ((linearIndepOn_insert hei).mpr ⟨hI, hn⟩)
+      have hd := Submodule.finrank_mono hspan
+      rw [independent_family_finrank hI, independent_family_finrank hJ] at hd
+      omega)
+    (by intro I _; exact Set.subset_univ I)).matroid
+
+private theorem vectorFamilyMatroid_rank {E W : Type*} [Finite E]
+    [AddCommGroup W] [Module ℚ W] [FiniteDimensional ℚ W] (f : E → W) (X : Set E) :
+    (vectorFamilyMatroid f).eRk X = (Module.finrank ℚ (Submodule.span ℚ (f '' X)) : ℕ∞) := by
+  obtain ⟨I, hI⟩ := (vectorFamilyMatroid f).exists_isBasis' X
+  have hIX := hI.subset
+  have hl : LinearIndepOn ℚ f I := hI.indep
+  have hs : Submodule.span ℚ (f '' X) = Submodule.span ℚ (f '' I) := by
+    refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_mono (Set.image_mono hIX))
+    rintro _ ⟨e, he, rfl⟩
+    by_cases hei : e ∈ I
+    · exact Submodule.subset_span ⟨e, hei, rfl⟩
+    · by_contra hn
+      have hind : (vectorFamilyMatroid f).Indep (insert e I) :=
+        (linearIndepOn_insert hei).mpr ⟨hl, hn⟩
+      exact hei (hI.eq_of_subset_indep hind (subset_insert _ _) (insert_subset he hIX) ▸
+        mem_insert e I)
+  rw [hI.eRk_eq_encard, hs, independent_family_finrank hl, Set.Finite.cast_ncard_eq (Set.toFinite I)]
+
+theorem tree_packing_of_partitions (V E : Type)
+    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (ends : E → Sym2 V)
+    (partitions : ∀ (I : Type) [Fintype I] [DecidableEq I] (part : V → I),
+      Function.Surjective part → 2 * (Fintype.card I - 1) ≤
+        (Finset.univ.filter fun e => ¬ ((ends e).map part).IsDiag).card) :
+    ∃ T : Fin 2 → Finset E, Disjoint (T 0) (T 1) ∧
+      ∀ i x y, Relation.ReflTransGen (edgeStep ends (T i)) x y := by
+  classical
+  let M := vectorFamilyMatroid (edgeVector ends)
+  let C := EdgeComponents ends (Finset.univ : Finset E)
+  let part : V → C := Quotient.mk _
+  have surj : Function.Surjective part := Quotient.mk_surjective
+  let : Fintype C := Fintype.ofSurjective part surj
+  have inside (e : E) : ((ends e).map part).IsDiag := by
+    have hh := (ends e).out_eq
+    have hhmap : (ends e).map part = s(part (ends e).out.1, part (ends e).out.2) :=
+      congrArg (Sym2.map part) hh.symm
+    rw [hhmap, Sym2.mk_isDiag_iff]
+    exact Quotient.sound (Relation.EqvGen.rel _ _ ⟨e, Finset.mem_univ _, hh.symm⟩)
+  have hc : Fintype.card C ≤ 1 := by
+    have h := partitions C part surj
+    simp [inside] at h
+    omega
+  have : Subsingleton C := Fintype.card_le_one_iff_subsingleton.mp hc
+  have hRank : M.eRank = ((Fintype.card V - 1 : ℕ) : ℕ∞) := by
+    rw [Matroid.eRank_def]
+    change (vectorFamilyMatroid (edgeVector ends)).eRk Set.univ = _
+    rw [vectorFamilyMatroid_rank, ← Finset.coe_univ, incidence_span_finrank,
+      Nat.card_eq_fintype_card]
+    congr 1
+    by_cases h : Nonempty V
+    · have : Nonempty C := ⟨part (Classical.choice h)⟩
+      have hp : 0 < Fintype.card C := Fintype.card_pos
+      change Fintype.card V - Fintype.card C = Fintype.card V - 1
+      omega
+    · have : IsEmpty V := not_nonempty_iff.mp h
+      simp
+  have hY (Y : Finset E) : M.eRk (Y : Set E) =
+      ((Fintype.card V - Nat.card (EdgeComponents ends Y) : ℕ) : ℕ∞) := by
+    exact (vectorFamilyMatroid_rank _ _).trans (congrArg (fun n : ℕ => (n : ℕ∞))
+      (incidence_span_finrank ends Y))
+  obtain ⟨B, D, hB, hD, hdis⟩ := disjoint_bases_of_rank_lower_bound M (by
+    intro X _
+    let Y := X.toFinset
+    have hYX : (Y : Set E) = X := Set.coe_toFinset X
+    have hg : M.E = Set.univ := rfl
+    rw [hRank, ← hYX, hY, hg, ← Finset.coe_univ, ← Finset.coe_sdiff, Set.encard_coe_eq_coe_finsetCard]
+    exact_mod_cast (show
+      (Fintype.card V - 1) + (Fintype.card V - 1) ≤
+        (Fintype.card V - Nat.card (EdgeComponents ends Y)) +
+          (Fintype.card V - Nat.card (EdgeComponents ends Y)) + (Finset.univ \ Y).card by
+      simpa only [two_mul] using packing_rank_lower_bound ends Y partitions))
+  have connected (I : Set E) (hI : M.IsBase I) (x y : V) :
+      Relation.ReflTransGen (edgeStep ends I.toFinset) x y := by
+    have hr := hI.eRk_eq_eRank
+    rw [← M.eRk_eq_eRank (Set.subset_univ M.E)] at hr
+    change (vectorFamilyMatroid (edgeVector ends)).eRk I =
+      (vectorFamilyMatroid (edgeVector ends)).eRk Set.univ at hr
+    rw [vectorFamilyMatroid_rank, vectorFamilyMatroid_rank] at hr
+    have hs := Submodule.eq_of_le_of_finrank_eq
+      (Submodule.span_mono (Set.image_mono (Set.subset_univ I))) (by exact_mod_cast hr)
+    have hm := (incidence_span_iff_component ends Finset.univ x y).mpr
+      (show part x = part y from Subsingleton.elim _ _)
+    rw [Finset.coe_univ, ← hs, ← Set.coe_toFinset I] at hm
+    have heq := (incidence_span_iff_component ends I.toFinset x y).mp hm
+    have hr' : Relation.EqvGen (edgeStep ends I.toFinset) x y := Quotient.exact heq
+    clear heq hm
+    induction hr' with
+    | rel a b h => exact Relation.ReflTransGen.single h
+    | refl a => exact Relation.ReflTransGen.refl
+    | symm a b _ ih =>
+      have : Std.Symm (edgeStep ends I.toFinset) := ⟨by
+        rintro u v ⟨e, he, hend⟩
+        exact ⟨e, he, hend.trans Sym2.eq_swap⟩⟩
+      exact Std.Symm.symm _ _ ih
+    | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  refine ⟨![B.toFinset, D.toFinset], ?_, ?_⟩
+  · simpa [← Finset.disjoint_coe] using hdis
+  · intro i
+    fin_cases i
+    · exact connected B hB
+    · exact connected D hD
+
+theorem alon_tarsi_h2 : type_of% (alon_tarsi_h2_of_tree_packing
+    (fun V E _ _ _ _ ends _ => tree_packing_of_partitions V E ends)) := alon_tarsi_h2_of_tree_packing
+  (fun V E _ _ _ _ ends _ => tree_packing_of_partitions V E ends)
+
 end OMA.AlonTarsi
