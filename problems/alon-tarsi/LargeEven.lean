@@ -738,4 +738,77 @@ theorem split_at_new_tight_rows {K E : Type*} [Fintype E] (rows : Finset K)
     · exact endpoint (-u) (fun k hk => by simpa only [neg_mul, mul_neg] using huf k hk)
         ku hku hkup (by simpa only [neg_mul, mul_neg] using hkue)
 
+/-- If every feasible point outside the generating set has a two-sided
+direction along its tight rows, the generating set spans all feasible points
+by finite rational convex combinations. -/
+theorem mem_convexHull_of_tight_row_directions {K E : Type*} [Fintype E]
+    (rows : Finset K) (coeff : K → E → ℚ) (bound : K → ℚ)
+    (generators : Set (E → ℚ))
+    (direction : ∀ x : E → ℚ, (∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * x e) →
+      x ∉ generators → ∃ d : E → ℚ,
+        (∀ k ∈ rows, (∑ e, coeff k e * x e) = bound k → ∑ e, coeff k e * d e = 0) ∧
+        (∃ k ∈ rows, (∑ e, coeff k e * d e) < 0) ∧
+        (∃ k ∈ rows, 0 < (∑ e, coeff k e * d e))) :
+    ∀ x : E → ℚ, (∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * x e) →
+      x ∈ convexHull ℚ generators := by
+  classical
+  let tight (x : E → ℚ) := rows.filter fun k => (∑ e, coeff k e * x e) = bound k
+  let remaining (x : E → ℚ) := rows.card - (tight x).card
+  have decrease {x y : E → ℚ} (h : tight x ⊂ tight y) : remaining y < remaining x := by
+    have hl := Finset.card_lt_card h
+    have hb := Finset.card_le_card (Finset.filter_subset _ rows :
+      tight y ⊆ rows)
+    change (tight y).card ≤ rows.card at hb
+    dsimp [remaining]
+    omega
+  have aux (n : ℕ) : ∀ x : E → ℚ, remaining x = n →
+      (∀ k ∈ rows, bound k ≤ ∑ e, coeff k e * x e) → x ∈ convexHull ℚ generators := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro x hx feasible
+      by_cases hg : x ∈ generators
+      · exact subset_convexHull ℚ generators hg
+      obtain ⟨d, ht, hl, hr⟩ := direction x feasible hg
+      obtain ⟨a, b, y, z, ha, hb, hab, combine, endpoints⟩ :=
+        split_at_new_tight_rows rows coeff bound x d feasible ht hl hr
+      have hy := endpoints y (by simp)
+      have hz := endpoints z (by simp)
+      have hY := ih (remaining y) (hx ▸ decrease hy.2) y rfl hy.1
+      have hZ := ih (remaining z) (hx ▸ decrease hz.2) z rfl hz.1
+      have hmem := convex_convexHull ℚ generators hY hZ ha.le hb.le hab
+      convert hmem using 1
+      funext e
+      exact combine e
+  intro x hx
+  exact aux (remaining x) x rfl hx
+
+/-- Keep only positive coefficients in the finite rational decomposition. -/
+theorem positive_convex_family {E : Type*} {S : Set (E → ℚ)} {x : E → ℚ}
+    (hx : x ∈ convexHull ℚ S) :
+    ∃ (I : Type) (_ : Fintype I) (w : I → ℚ) (p : I → E → ℚ),
+      (∀ i, 0 < w i) ∧ (∑ i, w i = 1) ∧ (∀ i, p i ∈ S) ∧
+        ∀ e, (∑ i, w i * p i e) = x e := by
+  classical
+  obtain ⟨I, fintype, w, p, nonneg, normal, hp, hx⟩ :=
+    mem_convexHull_iff_exists_fintype.mp hx
+  let support := Finset.univ.filter fun i => 0 < w i
+  have zero_outside (i : I) (hi : i ∉ support) : w i = 0 := by
+    have h := fun hpos : 0 < w i => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpos⟩)
+    exact le_antisymm (le_of_not_gt h) (nonneg i)
+  refine ⟨support, inferInstance, fun i => w i.val, fun i => p i.val, ?_, ?_,
+    fun i => hp i.val, ?_⟩
+  · intro i
+    exact (Finset.mem_filter.mp i.property).2
+  · rw [Finset.sum_coe_sort, Finset.sum_subset (Finset.subset_univ support)
+      (fun i _ hi => zero_outside i hi)]
+    exact normal
+  · intro e
+    calc
+      _ = ∑ i ∈ support, w i * p i e :=
+        Finset.sum_coe_sort support (fun i => w i * p i e)
+      _ = ∑ i, w i * p i e :=
+        Finset.sum_subset (Finset.subset_univ support)
+          (fun i _ hi => by rw [zero_outside i hi, zero_mul])
+      _ = x e := by simpa using congrFun hx e
+
 end OMA.AlonTarsi
