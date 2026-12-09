@@ -71,6 +71,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+- **Erdős 583 R3.H2.R1.H1 — finite graph base.** Started: 2026-12-09 17:19 UTC. Box ends: 2026-12-09 20:19 UTC. The landed parent blob is `1f1324717d`; its finite child is absent at `a01396dac0`. The current desk read listed no team or notes for the exact child and the only all-state search result was a closed batch without the exact file. The existing exhaustive path-mask search covers all connected labeled graphs on two, four and six vertices. Use a Boolean decomposition certificate over edge masks and prove that its path masks lift to the parent’s `IsPathSubgraph` and `IsDecomposition`. Half-time answer: due at 18:49 UTC.
+
 
 
 - **New reduction screen at 04:03 UTC.** Verified six exact prerequisite blobs at upstream `b2a91489dd`. A083863 R2.H1 and A269361 R1.H1.R2.H1 already have proofs embedded in their reductions and exact open PRs #232154 and #232134. The other sampled leaves cover an unbounded recurrence tail, chess endgames, fourth-power representations, an exponential-sum estimate and a finite incidence theorem with unbounded size. The exact sources and manifest are cached under `.oma/reduction-screen-0403.DRFNdZ/inputs`. The second sample at `e56a049180` contains an exported `H1_proof` in A014197 R5 (prerequisite blob `350fa0577b`). Exact main, GitHub and receipt reads showed no filing, but the desk returned `not_found_or_solved` for the exact child, including with `kind=known`. Recheck eligibility before taking it. This lemma covers the non-residual case only.
