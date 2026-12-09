@@ -52,3 +52,17 @@ the level proofs into sequential declarations.
 An independent stock run also accepted the previously archived
 395-chunk H2 variant in 10 minutes 25 seconds. The filed H2 bytes
 remain the earlier stock-accepted variant recorded above.
+
+The sequential case assembly `H1SplitCases.lean` and the explicitly
+instantiated `H1CaseProbe.lean` were each killed at 7 GiB, after about
+77 and 68 seconds in their capped scopes. The smaller
+`H1CaseOnly1.lean` verifies the first case. Lean also checked that
+prime-list coverage can be certified by short independent intervals.
+
+Three identical large-level chunks account for 35,935 candidate
+quotients. Capped runs including setup took 32.0 seconds with the
+original cached loop, 29.4 with the revised Boolean loop, 26.4 with
+that loop plus the composite residue mask modulo 10403, and 94.0
+with the revised loop and direct square roots. Lean verified the
+revised loop equals the original. The composite mask's validity
+proof is separate from the benchmark.
