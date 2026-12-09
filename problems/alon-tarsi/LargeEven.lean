@@ -73,4 +73,144 @@ theorem select_sparse_triple_transversal {I E C : Type*} [Fintype I] [DecidableE
   have hn : (3 : ℚ) * (join i).card ≤ ground.card := by linarith
   exact_mod_cast hn
 
+private theorem filter_sdiff_eq {E : Type*} [DecidableEq E] (A B : Finset E)
+    (p : E → Prop) [DecidablePred p] :
+    (A \ B).filter p = A.filter p \ B.filter p := by
+  ext e
+  simp only [Finset.mem_filter, Finset.mem_sdiff]
+  tauto
+
+private theorem matching_parity_complement {E : Type*} [DecidableEq E] {A B : Finset E}
+    (hB : B ⊆ A) (p : E → Prop) [DecidablePred p]
+    (hp : (B.filter p).card % 2 = (A.filter p).card % 2) :
+    Even ((A \ B).filter p).card := by
+  rw [filter_sdiff_eq, Finset.card_sdiff_of_subset (Finset.filter_subset_filter _ hB),
+    Nat.even_iff]
+  have hle := Finset.card_le_card (Finset.filter_subset_filter p hB)
+  omega
+
+/-- Turn the fractional join certificate into the required large complement.
+The cut parity hypothesis is only needed for complements and three-edge cuts. -/
+theorem large_even_of_fractional_joins {V E I C : Type*} [DecidableEq E] [Fintype I]
+    (F : Finset E) (incident : V → E → Prop) [∀ v, DecidablePred (incident v)]
+    (cut : C → Finset E) (J : I → Finset E) (weight : I → ℚ)
+    (sub : ∀ i, J i ⊆ F) (positive : ∀ i, 0 < weight i)
+    (normal : ∑ i, weight i = 1)
+    (capacity : ∀ e ∈ F, ∑ i, (if e ∈ J i then weight i else 0) ≤ 1 / 3)
+    (joinParity : ∀ i v, ((J i).filter (incident v)).card % 2 =
+      (F.filter (incident v)).card % 2)
+    (cutSub : ∀ c, cut c ⊆ F) (triple : ∀ c, (cut c).card = 3)
+    (cutParity : ∀ A ⊆ F, (∀ v, Even (A.filter (incident v)).card) →
+      ∀ c, Even (cut c ∩ A).card) :
+    ∃ A ⊆ F, (∀ v, Even (A.filter (incident v)).card) ∧
+      2 * F.card ≤ 3 * A.card ∧ ∀ c, (cut c ∩ A).Nonempty := by
+  classical
+  have parity (i : I) (v : V) : Even ((F \ J i).filter (incident v)).card :=
+    matching_parity_complement (sub i) _ (joinParity i v)
+  have cutSplit (c : C) (i : I) :
+      cut c ∩ (F \ J i) = cut c \ (cut c ∩ J i) := by
+    ext e
+    simp only [Finset.mem_inter, Finset.mem_sdiff]
+    exact ⟨fun h => ⟨h.1, fun hj => h.2.2 hj.2⟩,
+      fun h => ⟨h.1, cutSub c h.1, fun hj => h.2 ⟨h.1, hj⟩⟩⟩
+  have meets (c : C) (i : I) : (cut c ∩ J i).Nonempty := by
+    have hc := cutParity (F \ J i) Finset.sdiff_subset (parity i) c
+    rw [cutSplit, Finset.card_sdiff_of_subset Finset.inter_subset_left, triple,
+      Nat.even_iff] at hc
+    exact Finset.card_pos.mp (by omega)
+  obtain ⟨i, hi, hit⟩ := select_sparse_triple_transversal weight F J cut
+    positive normal sub capacity cutSub triple meets
+  refine ⟨F \ J i, Finset.sdiff_subset, parity i, ?_, ?_⟩
+  · rw [Finset.card_sdiff_of_subset (sub i)]
+    have hc := Finset.card_le_card (sub i)
+    omega
+  · intro c
+    apply Finset.card_pos.mp
+    rw [cutSplit, Finset.card_sdiff_of_subset Finset.inter_subset_left, triple, hit]
+    decide
+
+-- Cut-counting proofs adapted from @zepedroc’s Left to Solve reduction, blob 6d0850cea9.
+-- Copyright 2026 Guillaume Baud and the Left to Solve contributors.
+-- Licensed under the Apache License, Version 2.0 (see LICENSE).
+private def crosses {V : Type} [DecidableEq V] (U : Finset V) (e : Sym2 V) : Prop :=
+  ¬ (e.map (fun v => decide (v ∈ U))).IsDiag
+
+private instance {V : Type} [DecidableEq V] (U : Finset V) : DecidablePred (crosses U) :=
+  fun e => inferInstanceAs (Decidable (¬ (e.map (fun v => decide (v ∈ U))).IsDiag))
+
+private lemma crosses_mk {V : Type} [DecidableEq V] {U : Finset V} {u v : V} :
+    crosses U s(u, v) ↔ (u ∈ U ∧ v ∉ U) ∨ (v ∈ U ∧ u ∉ U) := by
+  by_cases hu : u ∈ U <;> by_cases hv : v ∈ U <;>
+    simp [crosses, Sym2.mk_isDiag_iff, hu, hv]
+
+private lemma even_cut_of_even_incidence {V : Type} [DecidableEq V]
+    (A : Finset (Sym2 V)) (U : Finset V) (hdiag : ∀ e ∈ A, ¬ e.IsDiag)
+    (hdeg : ∀ v, Even (A.filter (v ∈ ·)).card) :
+    Even (A.filter (crosses U)).card := by
+  classical
+  have hsum : Even (∑ v ∈ U, (A.filter (v ∈ ·)).card) :=
+    Finset.sum_induction _ Even (fun _ _ => Even.add) (by simp) (fun v _ => hdeg v)
+  let internal (e : Sym2 V) : Prop := ∀ v ∈ e, v ∈ U
+  have hcount : (∑ v ∈ U, (A.filter (v ∈ ·)).card) =
+      (A.filter (crosses U)).card + 2 * (A.filter internal).card := by
+    have count (p : Sym2 V → Prop) [DecidablePred p] :
+        (A.filter p).card = ∑ e ∈ A, if p e then 1 else 0 :=
+      (Finset.sum_boole (R := ℕ) p A).symm
+    simp only [count]
+    rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro e he
+    induction e using Sym2.ind with
+    | h a b =>
+      have hab : a ≠ b := by simpa [Sym2.mk_isDiag_iff] using hdiag _ he
+      have hind (v : V) : (if v ∈ s(a, b) then 1 else 0 : ℕ) =
+          (if v = a then 1 else 0) + (if v = b then 1 else 0) := by
+        by_cases hva : v = a
+        · simp [Sym2.mem_iff, hva, hab]
+        · by_cases hvb : v = b <;> simp [Sym2.mem_iff, hva, hvb, hab.symm]
+      have hint : internal s(a, b) ↔ a ∈ U ∧ b ∈ U := by
+        simp only [internal, Sym2.mem_iff]
+        constructor
+        · exact fun h => ⟨h a (Or.inl rfl), h b (Or.inr rfl)⟩
+        · rintro ⟨ha, hb⟩ _ (rfl | rfl) <;> assumption
+      simp_rw [hind, Finset.sum_add_distrib]
+      by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
+        simp [crosses_mk, ha, hb, hint]
+  rw [hcount, Nat.even_iff] at hsum
+  rw [Nat.even_iff]
+  omega
+
+theorem simpleGraph_large_even_of_fractional_joins {V : Type} {I : Type*}
+    [Fintype V] [DecidableEq V] [Fintype I] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (J : I → Finset (Sym2 V)) (weight : I → ℚ)
+    (sub : ∀ i, J i ⊆ G.edgeFinset) (positive : ∀ i, 0 < weight i)
+    (normal : ∑ i, weight i = 1)
+    (capacity : ∀ e ∈ G.edgeFinset, ∑ i, (if e ∈ J i then weight i else 0) ≤ 1 / 3)
+    (joinParity : ∀ i v, ((J i).filter (v ∈ ·)).card % 2 =
+      (G.edgeFinset.filter (v ∈ ·)).card % 2) :
+    ∃ A : Finset (Sym2 V), A ⊆ G.edgeFinset ∧
+      (∀ v, Even (A.filter (v ∈ ·)).card) ∧
+      2 * G.edgeFinset.card ≤ 3 * A.card ∧
+      ∀ U : Finset V, (G.edgeFinset.filter (crosses U)).card = 3 →
+        (A.filter (crosses U)).Nonempty := by
+  classical
+  let C := {U : Finset V // (G.edgeFinset.filter (crosses U)).card = 3}
+  let cuts (c : C) := G.edgeFinset.filter (crosses c.val)
+  have cut_inter (A : Finset (Sym2 V)) (hA : A ⊆ G.edgeFinset) (c : C) :
+      cuts c ∩ A = A.filter (crosses c.val) := by
+    ext e
+    simp only [cuts, Finset.mem_inter, Finset.mem_filter]
+    exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨hA h.1, h.2⟩, h.1⟩⟩
+  obtain ⟨A, hA, parity, size, hit⟩ :=
+    large_even_of_fractional_joins G.edgeFinset (fun v e => v ∈ e) cuts J weight
+      sub positive normal capacity joinParity (fun _ => Finset.filter_subset _ _)
+      (fun c => c.property) (by
+        intro A hA hpar c
+        rw [cut_inter A hA c]
+        exact even_cut_of_even_incidence A c.val
+          (fun e he => G.not_isDiag_of_mem_edgeSet (SimpleGraph.mem_edgeFinset.mp (hA he))) hpar)
+  refine ⟨A, hA, parity, size, fun U hU => ?_⟩
+  have hh := hit ⟨U, hU⟩
+  rwa [cut_inter A hA] at hh
+
 end OMA.AlonTarsi

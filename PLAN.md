@@ -67,7 +67,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 > **Alon–Tarsi large even subgraph H1.** Started: 2026-12-09 22:07 UTC. Box ends: 2026-12-09 23:07 UTC. Half-time answer: no, the fractional T-join decomposition remains to be formalized. [Lean development](problems/alon-tarsi/LargeEven.lean).
 
-The parent reduction at upstream `02030730cb` has blob `6d0850cea9`. Its sibling H2 is queued under receipt 74356. The H1 receipt check was clear and the PR search returned only a different branch of the reduction. Lean verifies the selection of a join of size at most one third that crosses every designated three-edge cut exactly once, given positive weights and edge capacities of one third. Next, connect vertex parity to the three-edge cut constraints and the complement, then address existence of the fractional T-join family.
+The parent reduction at upstream `02030730cb` has blob `6d0850cea9`. Its sibling H2 is queued under receipt 74356. The H1 receipt check was clear and the PR search returned only a different branch of the reduction. Lean verifies that a fractional family of T-joins with edge capacities of one third gives the target large even subgraph and hits every three-edge cut. The remaining step is to construct that family for a bridgeless graph.
 
 
 
