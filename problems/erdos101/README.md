@@ -1799,3 +1799,49 @@ points, 96 outside points, and 60 core-disjoint four-point
 lines. Every outside point had two witness secants and lay
 on at least two of these lines. The maximum line occupancy
 was four.
+
+### Light remote points suffice for the smaller overlap bound
+
+Fix the chosen witnesses, let $p=(K\log b/b)^{1/4}$, and
+call a core pair heavy when its opposite-secant multiplicity
+exceeds $bp$. Call an outside point light when none of the
+four opposite pairs in its support is heavy. Suppose a dense
+family of clean connectors has at least three light points
+on each line.
+
+Apply the usual low-degree and core-companion pruning to
+this family. It preserves a positive fraction of the lines
+and the three-light condition. For every retained target,
+each incident line now has at least two light remote points.
+Build the eight-label certificates using only such remote
+points. The target itself can be heavy. Its two recovered
+lines still determine its coordinates.
+
+In the two-label overlap count, only opposite pairs in the
+supports of the remote points can contribute the quadratic
+moment term. If $d^{\mathrm{light}}_{ab}$ counts just the
+light points, then
+$$
+\sum_{a<b}(d^{\mathrm{light}}_{ab})^2
+\le bp\sum_{a<b}d^{\mathrm{light}}_{ab}
+\le 4bpt=O(b^3p).
+$$
+All the other overlap and reconstruction estimates remain
+valid because the new certificate family uses a subset
+of the eligible choices, with one certificate per retained
+line through each target. Consequently this subfamily has
+$\Omega(bp)$ independent scalar eliminations at the smaller
+sample size, even if its heavy target points contribute a
+large moment to the full outside set.
+
+If a dense clean family has only $o(b^4)$ lines with at
+least three light points, it has $\Omega(b^4)$ lines with
+at least two heavy points. Assign one heavy core pair to
+each heavy outside point. For a fixed core label $a$,
+$\sum_b d_{ab}=O(b)$ by the per-label capacity, so the
+graph of heavy core pairs has maximum degree $O(1/p)$.
+Each pair of assigned heavy classes can support at most
+$O(b^2)$ connectors, since one outside point in each
+class fixes the line. The dense heavy case therefore requires
+$\Omega(b^2)$ distinct pairs of heavy classes to meet on
+connectors. Their core labels are disjoint by cleanliness.

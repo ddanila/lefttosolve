@@ -124,7 +124,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 
 
-- Offline action: For Erdős 101, use quantitative connector richness to control the moment of opposite-secant pair multiplicities. Fixed-dimensional translated grids preserve the largest moment even when every outside point lies on any prescribed constant number of clean connectors. The open case requires connector degree of order the outside population after pruning.
+- Offline action: For Erdős 101, analyze dense connectors that meet two heavy opposite-secant classes. A dense subfamily with three light points per line already gives the stronger determinant count, using light points as remote witnesses for both light and heavy targets. The other case requires quadratically many pairs of disjoint heavy classes to meet.
 - Offline inputs: `CANDIDATES.md`, `problems/erdos101/README.md`
 
 Local status checks PATH and the installed directories for the version in `lean-toolchain`. On the current proof host, the cached Lake executable is in `~/.cache/lefttosolve-lean/lean-4.33.1-linux/bin`. Add that directory to PATH when invoking Lake directly in the proof shell.
