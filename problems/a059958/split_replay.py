@@ -12,10 +12,10 @@ MODULE = "R_oeis_a059958_R1_H2_R1_H1_R1"
 OPTIONS = "set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
 LEVELS = (11, 12, 13, 14)
 CHECK = re.compile(
-    r"(?P<block>" + re.escape(OPTIONS)
+    re.escape(OPTIONS)
     + r"private def (?P<name>check(?P<level>\d+)_\d+) : "
     + r"(?P<claim>fastCached wheel cap\d+ \(rows\d+\.drop (?P<index>\d+)\) "
-    + r"(?P<remaining>\d+) (?P<product>\d+) = true) := by decide \+kernel\n)"
+    + r"(?P<remaining>\d+) (?P<product>\d+) = true) := by decide \+kernel\n"
 )
 
 
@@ -23,7 +23,6 @@ CHECK = re.compile(
 class Check:
     name: str
     claim: str
-    block: str
     weight: int
 
 
@@ -56,7 +55,7 @@ def divide(source):
         for match in matches:
             weight = tested_quotients(primes, bound, int(match["index"]),
                                       int(match["remaining"]), int(match["product"]))
-            checks.append(Check(match["name"], match["claim"], match["block"], weight))
+            checks.append(Check(match["name"], match["claim"], weight))
         static[level], certificates[level] = CHECK.sub("", section).split(
             OPTIONS + f"private theorem cert{level}", 1)
     if len(checks) != 498:
@@ -100,19 +99,12 @@ def generate(source, output):
     (reduction_dir / f"{TARGET}.R1.lean").write_text(reduction, encoding="utf-8")
     proof_dir = output / "proofs"
     proof_dir.mkdir(parents=True, exist_ok=True)
-    computation = re.findall(
-        r"^private def (?:nonsquare|mask\d+|fast|wheelMask|wheel|checkMultipliers|fastCached)\b"
-        r".*?(?=^\s*(?:private|set_option|#print|open)\b|\Z)",
-        common, re.MULTILINE | re.DOTALL)
-    if len(computation) != 18:
-        raise ValueError(f"Expected 18 computational definitions, found {len(computation)}")
-    rows = "\n".join(part.split(OPTIONS + "private def rowsOk", 1)[0]
-                     for part in static.values())
     for i, group in enumerate(groups, 1):
-        proof = f"import OMAReductions.{MODULE}\n\n" + "\n".join(computation) + rows
-        proof += "\n" + "\n".join(check.block for check in group)
-        names = ",\n    ".join(check.name for check in group)
-        proof += f"\n{OPTIONS}theorem OMA.solution : {namespace}.H{i} :=\n  ⟨{names}⟩\n"
+        proof = f"import OMAReductions.{MODULE}\n\n"
+        proof += f"{OPTIONS}theorem OMA.solution : {namespace}.H{i} := by\n"
+        # Refine the conjunction before checking each exact imported equation.
+        goals = ", ".join(["?_"] * len(group))
+        proof += f"  refine ⟨{goals}⟩\n  all_goals decide +kernel\n"
         (proof_dir / f"{TARGET}.R1.H{i}.lean").write_text(proof, encoding="utf-8")
     return totals
 

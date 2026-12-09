@@ -123,7 +123,7 @@ official checker runs for the reduction and all four leaves.
 The [split generator](split_replay.py) refines the partition by balancing
 all 498 existing proof chunks individually. The four groups test
 1,198,442, 1,198,446, 1,198,440 and 1,198,441 quotients. The generated
-reduction is 442,991 bytes and each child is under 234 KB. Reproduce
+reduction is 442,991 bytes and each direct child is under 1 KB. Reproduce
 from this checkout with:
 
 ```sh
@@ -131,7 +131,7 @@ scripts/capped.sh python3 problems/a059958/split_replay.py \
   proofs/oeis-a059958.R1.H2.R1.H1.lean .oma/a059958-split
 ```
 
-All four children reuse the same arithmetic definitions and pruning rows.
+All four children apply the kernel checks directly to the imported conjunction leaves.
 The reduction reassembles the original joins and finite coverage certificate.
 The original site receipt was still queued at 02:50 UTC.
 
@@ -164,3 +164,7 @@ four leaves and assuming the rest took 27.52 seconds. The full direct
 variant passed platform lint but exceeded a three-minute diagnostic
 limit. A full stock run of direct variant blob `44eea87f30` started at
 03:24 UTC with the optional timing disabled.
+The full stock run of direct H1 accepted it with only `propext`.
+The generator now reproduces its exact blob and keeps the accepted
+reduction blob unchanged. Direct H2–H4 are running serially under
+the same checker invocation.
