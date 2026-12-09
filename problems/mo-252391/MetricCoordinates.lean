@@ -339,6 +339,56 @@ theorem tangent_chart_lift_smooth (c : M) (f : M → M)
     htransport)
   exact e.contMDiffOn_symm.comp hpair (fun _ hz => e.mem_target.mpr (hfm hz))
 
+/-- Chart transport above the base map, with the identity outside the chart. -/
+noncomputable def gluedTangentMap (c : M) (f : M → M) :
+    TangentBundle model M → TangentBundle model M := by
+  classical
+  let e := trivializationAt ℂ (TangentSpace model) c
+  let r := Complex.equivRealProdCLM
+  exact e.source.piecewise (fun z => e.toOpenPartialHomeomorph.symm
+    (f z.proj, r.symm (MetricCoefficients.transport (chartMetric g c z.proj)
+      (chartMetric g c (f z.proj)) (r (e z).2)))) id
+
+theorem gluedTangentMap_fixed (c : M) (f : M → M)
+    (z : TangentBundle model M) (hz : f z.proj = z.proj) :
+    gluedTangentMap g c f z = z := by
+  classical
+  let e := trivializationAt ℂ (TangentSpace model) c
+  by_cases hs : z ∈ e.source
+  · unfold gluedTangentMap
+    rw [Set.piecewise_eq_of_mem _ _ _ hs, hz, MetricCoefficients.transport_self]
+    simp only [ContinuousLinearEquiv.symm_apply_apply]
+    have h := e.toOpenPartialHomeomorph.left_inv hs
+    rw [← e.mk_proj_snd hs]
+    exact h
+  · unfold gluedTangentMap
+    rw [Set.piecewise_eq_of_notMem _ _ _ hs]
+    rfl
+
+/-- A base map fixed off a closed subset of the chart has a globally smooth tangent lift. -/
+theorem gluedTangentMap_smooth (c : M) (f : M → M) {K : Set M}
+    (hK : IsClosed K)
+    (hsub : K ⊆ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (hfix : ∀ x ∉ K, f x = x) (hf : ContMDiff model model ∞ f)
+    (hmap : Set.MapsTo f (trivializationAt ℂ (TangentSpace model) c).baseSet
+      (trivializationAt ℂ (TangentSpace model) c).baseSet) :
+    ContMDiff (model.prod model) (model.prod model) ∞ (gluedTangentMap g c f) := by
+  classical
+  let e := trivializationAt ℂ (TangentSpace model) c
+  intro z
+  by_cases hs : z ∈ e.source
+  · have hloc := tangent_chart_lift_smooth g c f hf hmap z hs
+    refine (hloc.contMDiffAt (e.open_source.mem_nhds hs)).congr_of_eventuallyEq ?_
+    filter_upwards [e.open_source.mem_nhds hs] with w hw
+    unfold gluedTangentMap
+    rw [Set.piecewise_eq_of_mem _ _ _ hw]
+  · have hp : z.proj ∈ Kᶜ := fun h => hs (e.mem_source.mpr (hsub h))
+    have hopen : IsOpen ((TotalSpace.proj : TangentBundle model M → M) ⁻¹' Kᶜ) :=
+      hK.isOpen_compl.preimage (FiberBundle.continuous_proj ℂ (TangentSpace model))
+    refine contMDiffAt_id.congr_of_eventuallyEq ?_
+    filter_upwards [hopen.mem_nhds hp] with w hw
+    exact gluedTangentMap_fixed g c f w (hfix _ hw)
+
 end TangentFrame
 
 end Mo252391
