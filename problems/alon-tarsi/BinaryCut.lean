@@ -1145,4 +1145,82 @@ theorem even_cover_of_disjoint_connected {V E : Type*}
     (fun i e he => (hC i e he).1) (fun i e he => (hC i e he).2.1)
     (fun i e he => (hC i e he).2.2)
 
+theorem cut_eq_decide_map {V E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (edges : Finset E) (U : Finset V)
+    (loopless : ∀ i ∈ edges, ¬ (ends i).IsDiag) :
+    cut ends edges U = edges.filter (fun i => ¬ ((ends i).map (fun v => decide (v ∈ U))).IsDiag) := by
+  ext i
+  simp only [cut, Finset.mem_filter]
+  refine and_congr_right fun hi => ?_
+  have hd := loopless i hi
+  generalize ends i = z at hd ⊢
+  induction z using Sym2.inductionOn with
+  | hf a b =>
+    have hab : a ≠ b := by simpa only [Sym2.mk_isDiag_iff] using hd
+    rw [one_endpoint_iff _ hab]
+    by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;>
+      simp [Sym2.map_mk, Sym2.mk_isDiag_iff, ha, hb]
+
+private theorem map_edge_filter {E : Type*} (edges : Finset E)
+    (p : E → Prop) [DecidablePred p] :
+    (Finset.univ.filter (fun e : edges => p e.val)).map (Function.Embedding.subtype _) =
+      edges.filter p := by
+  ext i
+  simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+    Function.Embedding.subtype_apply]
+  constructor
+  · rintro ⟨⟨j, hj⟩, hp, rfl⟩
+    exact ⟨hj, hp⟩
+  · rintro ⟨hi, hp⟩
+    exact ⟨⟨i, hi⟩, hp, rfl⟩
+
+/-- The upstream H2 conclusion follows from the partition-to-packing assertion. -/
+theorem alon_tarsi_h2_of_tree_packing
+    (packing : ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+      (ends : E → Sym2 V), (∀ e, ¬ (ends e).IsDiag) →
+      (∀ (I : Type) [Fintype I] [DecidableEq I] (part : V → I), Function.Surjective part →
+        2 * (Fintype.card I - 1) ≤
+          (Finset.univ.filter fun e => ¬ ((ends e).map part).IsDiag).card) →
+      ∃ T : Fin 2 → Finset E, Disjoint (T 0) (T 1) ∧
+        ∀ i x y, Relation.ReflTransGen (edgeStep ends (T i)) x y) :
+    ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+      (ends : E → Sym2 V), (∀ e, ¬ (ends e).IsDiag) →
+      (∀ U : Finset V,
+        let n := (Finset.univ.filter
+          (fun e => ¬ ((ends e).map (fun v => decide (v ∈ U))).IsDiag)).card
+        n ≠ 1 ∧ n ≠ 3) →
+      ∃ D₁ D₂ : Finset E, (∀ v, Even (D₁.filter (fun e => v ∈ ends e)).card) ∧
+        (∀ v, Even (D₂.filter (fun e => v ∈ ends e)).card) ∧
+        ∀ e, e ∈ D₁ ∨ e ∈ D₂ := by
+  intro V E _ _ _ _ ends loopless forbidden
+  classical
+  have base (W : Type) [Fintype W] [DecidableEq W]
+      (ends' : E → Sym2 W) (edges : Finset E)
+      (loopless' : ∀ e ∈ edges, ¬ (ends' e).IsDiag)
+      (four : ∀ U : Finset W, U.Nonempty → U ≠ Finset.univ → 4 ≤ (cut ends' edges U).card) :
+      ∃ h : E → Label, (∀ e ∈ edges, h e ≠ 0) ∧
+        ∀ v, ∑ e ∈ edges.filter (fun e => v ∈ ends' e), h e = 0 := by
+    let endsOn : edges → Sym2 W := fun e => ends' e.val
+    have ndOn (e : edges) : ¬ (endsOn e).IsDiag := loopless' e.val e.property
+    obtain ⟨T, hd, hc⟩ := packing W edges endsOn ndOn (fun I _ _ part surj => by
+      have bound := spanning_tree_partition_bound ends' edges part loopless' surj four
+      have hmap := map_edge_filter edges (fun e => ¬ ((ends' e).map part).IsDiag)
+      rw [← hmap, Finset.card_map] at bound
+      exact bound)
+    obtain ⟨lab, hne, hsum⟩ := (even_cover_iff_labels endsOn).mp
+      (even_cover_of_disjoint_connected endsOn T ndOn hd hc)
+    let h : E → Label := fun e => if he : e ∈ edges then lab ⟨e, he⟩ else 0
+    refine ⟨h, fun e he => ?_, fun w => ?_⟩
+    · simpa [h, he] using hne ⟨e, he⟩
+    · rw [← map_edge_filter edges (fun i => w ∈ ends' i)]
+      rw [Finset.sum_subtype_map_embedding (f := lab) (fun i _ => by simp [h, i.property])]
+      exact hsum w
+  apply (even_cover_iff_labels ends).mpr
+  obtain ⟨h, hne, hp⟩ := labeling_of_large_cut_base
+    (labeling_of_four_connected_base base) V ends Finset.univ (fun e _ => loopless e)
+    (fun U => by
+      rw [cut_eq_decide_map ends Finset.univ U (fun e _ => loopless e)]
+      exact forbidden U)
+  exact ⟨h, fun e => hne e (Finset.mem_univ e), hp⟩
+
 end OMA.AlonTarsi
