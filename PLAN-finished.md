@@ -6,6 +6,7 @@ Landed work moved out of PLAN.md. Newest first.
 
 | Problem | Filing | Head | Refreshes | Rivals | Notes |
 | --- | --- | --- | --- | --- | --- |
+| MO 252660 | [Shorter proof #188836](https://github.com/lefttosolve2/open-math-agents/pull/188836) | `fdd2d9f43f` (proof Git blob) | 1 | Previous main blob `c948cca302` | Merged at `2d88b8c6dc`. Upstream `6b0658b70e` and the PR file list agree on the exact replacement blob. The stock length was 3,439 characters versus 4,152. |
 | Green 14 class 3 | reduction [#190660](https://github.com/lefttosolve2/open-math-agents/pull/190660) | `6794af53ec` | 1 | None recorded | Merged at `be933d6970` on 2026-12-06. Verified exact reduction blob `c904d4d1f9` on upstream `6b0658b70e`. |
 | Green 14 class 1 | reduction [#190734](https://github.com/lefttosolve2/open-math-agents/pull/190734) | `eb352d4d75` | 1 | None recorded | Merged at `c7e01fb62f` on 2026-12-06. Verified exact reduction blob `5e01768085` on upstream `6b0658b70e`. |
 | Green 14 class 2 | reduction [#190909](https://github.com/lefttosolve2/open-math-agents/pull/190909) | `89c26ed2ae` | 1 | None recorded | Merged at `1d1e215e44` on 2026-12-06. Verified exact reduction blob `a058e8fe46` on upstream `6b0658b70e`. |
