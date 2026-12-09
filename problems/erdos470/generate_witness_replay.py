@@ -6,11 +6,42 @@ import json
 from pathlib import Path
 
 
-def emit_group(prefix, states, witnesses, width, batch_size, module_dir, batches_per_module):
+def emit_split_batch(batch, rendered):
+    declarations = []
+    names = []
+    for index, (data, count) in enumerate(rendered):
+        name = f"{batch}_cover_{index}"
+        names.append(name)
+        declarations.append(f"def {name} : FinalPrimeWitnessCover := {data}\n")
+        for i in range(count):
+            declarations.append(f"""set_option maxRecDepth 16384 in
+theorem {name}_interval_{i} :
+    {name}.checkInterval {i} ({name}.intervals[{i}]'(by decide)) = true := by decide +kernel
+""")
+        cases = "\n".join(f"  · exact {name}_interval_{i}" for i in range(count))
+        declarations.append(f"""theorem {name}_checked : {name}.check = true := by
+  apply {name}.check_of_intervals (by decide +kernel)
+  intro i hi
+  change i < {count} at hi
+  interval_cases i
+{cases}
+""")
+    proof = ", ".join(f"{name}_checked" for name in names)
+    declarations.append(f"""def {batch} : List FinalPrimeWitnessCover := [{", ".join(names)}]
+
+theorem {batch}_checked : {batch}.all FinalPrimeWitnessCover.check = true := by
+  simp only [{batch}, List.all_cons, List.all_nil, Bool.and_eq_true]
+  exact ⟨{proof}, True.intro⟩
+""")
+    return "\n".join(declarations)
+
+
+def emit_group(prefix, states, witnesses, width, batch_size, module_dir, batches_per_module, split_batches):
     p, e = prefix[0]
     namespace = "WitnessReplay_" + "_".join(f"{q}_{k}" for q, k in prefix)
     extra = f" && decide (state.factors.take {len(prefix)} = {prefix})" if len(prefix) > 1 else ""
-    header = f"""import FixedPrimeCertificates
+    interval_import = "\nimport Mathlib.Tactic.IntervalCases" if split_batches else ""
+    header = f"""import FixedPrimeCertificates{interval_import}
 
 namespace {namespace}
 
@@ -29,10 +60,12 @@ private theorem appendChecks (left right : List FinalPrimeWitnessCover)
     for offset in range(0, len(states), batch_size):
         batch = f"witnessBatch_{offset}"
         batches.append(batch)
-        data = ",\n  ".join(
-            render_state(state, witnesses[tuple(map(tuple, state[0]))], width)
-            for state in states[offset:offset + batch_size]
-        )
+        rendered = [render_state(state, witnesses[tuple(map(tuple, state[0]))], width)
+                    for state in states[offset:offset + batch_size]]
+        if offset in split_batches:
+            declarations.append(emit_split_batch(batch, rendered))
+            continue
+        data = ",\n  ".join(row for row, _ in rendered)
         declarations.append(f"""set_option maxRecDepth 16384 in
 def {batch} : List FinalPrimeWitnessCover := [{data}]
 
@@ -95,7 +128,7 @@ def render_state(state, witnesses, width):
             raise ValueError(f"final prime {p} lies outside the cutoff for {factors}")
         intervals[(p - start) // width].append(f"(({p}, {e}), {witness})")
     data = ", ".join(f"[{', '.join(rows)}]" for rows in intervals)
-    return f"⟨⟨{list(map(tuple, factors))}, {base}, {sigma}, {start}⟩, {width}, [{data}]⟩"
+    return f"⟨⟨{list(map(tuple, factors))}, {base}, {sigma}, {start}⟩, {width}, [{data}]⟩", len(intervals)
 
 
 def main():
@@ -110,6 +143,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--module-dir", type=Path, help="write separate replay modules and an assembly file")
     parser.add_argument("--batches-per-module", type=int, default=8)
+    parser.add_argument("--split-batch", type=int, action="append", default=[],
+                        help="prove intervals separately for the batch at this zero-based state offset")
     args = parser.parse_args()
     if min(args.width, args.batch_size, args.batches_per_module) <= 0:
         parser.error("width, batch size, and batches per module must be positive")
@@ -121,6 +156,9 @@ def main():
     if not states:
         parser.error("prefix has no active states in the manifest")
 
+    if any(i < 0 or i >= len(states) or i % args.batch_size for i in args.split_batch):
+        parser.error("--split-batch must name a batch offset in the selected states")
+
     witnesses = defaultdict(list)
     for factors, witness in map(json.loads, args.witnesses):
         if list(map(tuple, factors[3:3 + size])) == prefix:
@@ -129,7 +167,7 @@ def main():
     if set(witnesses) - keys:
         parser.error("witnesses contain a prefix absent from the manifest")
     emit_group(prefix, states, witnesses, args.width, args.batch_size,
-               args.module_dir, args.batches_per_module)
+               args.module_dir, args.batches_per_module, args.split_batch)
 
 
 if __name__ == "__main__":

@@ -1290,14 +1290,35 @@ private def FinalPrimeWitnessCover.factors (cover : FinalPrimeWitnessCover)
     (row : (ℕ × ℕ) × List ℕ) : List (ℕ × ℕ) :=
   fixedPrimePrefix ++ cover.state.factors ++ [row.1]
 
-def FinalPrimeWitnessCover.check (cover : FinalPrimeWitnessCover) : Bool :=
+def FinalPrimeWitnessCover.checkBounds (cover : FinalPrimeWitnessCover) : Bool :=
   let state := cover.state
   let stop := state.start + cover.width * cover.intervals.length
   decide (0 < cover.width ∧
-    (10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1))) &&
-    cover.intervals.zipIdx.all fun (rows, i) =>
-      decide (rows.map cover.factors = state.intervalCandidates cover.width i) &&
-        rows.all fun row => checkExcessWitness (cover.factors row) row.2
+    (10 ^ 21 ≤ state.base * stop ∨ state.baseSigma * stop ≤ 2 * state.base * (stop - 1)))
+
+def FinalPrimeWitnessCover.checkInterval (cover : FinalPrimeWitnessCover) (i : ℕ)
+    (rows : List ((ℕ × ℕ) × List ℕ)) : Bool :=
+  decide (rows.map cover.factors = cover.state.intervalCandidates cover.width i) &&
+    rows.all fun row => checkExcessWitness (cover.factors row) row.2
+
+def FinalPrimeWitnessCover.check (cover : FinalPrimeWitnessCover) : Bool :=
+  cover.checkBounds && cover.intervals.zipIdx.all
+    (fun (rows, i) => cover.checkInterval i rows)
+
+theorem FinalPrimeWitnessCover.check_of_intervals (cover : FinalPrimeWitnessCover)
+    (bounds : cover.checkBounds = true)
+    (intervals : ∀ i (hi : i < cover.intervals.length),
+      cover.checkInterval i cover.intervals[i] = true) :
+    cover.check = true := by
+  simp only [FinalPrimeWitnessCover.check, Bool.and_eq_true]
+  refine ⟨bounds, List.all_eq_true.mpr ?_⟩
+  intro row member
+  obtain ⟨rows, i⟩ := row
+  have atIndex := List.mk_mem_zipIdx_iff_getElem?.mp member
+  have hi : i < cover.intervals.length := List.getElem?_eq_some_iff.mp atIndex |>.1
+  have eq : cover.intervals[i] = rows :=
+    Option.some.inj ((List.getElem?_eq_getElem hi).symm.trans atIndex)
+  exact eq ▸ intervals i hi
 
 theorem FinalPrimeWitnessCover.sound (cover : FinalPrimeWitnessCover)
     (checked : cover.check = true)
@@ -1310,12 +1331,14 @@ theorem FinalPrimeWitnessCover.sound (cover : FinalPrimeWitnessCover)
       (fun a b => a.1 < b.1)) :
     (((fixedPrimePrefix ++ cover.state.factors ++ [last]).map
       fun x : ℕ × ℕ => x.1 ^ x.2).prod).Pseudoperfect := by
-  simp only [FinalPrimeWitnessCover.check, Bool.and_eq_true, decide_eq_true_eq] at checked
-  obtain ⟨i, hi, covered⟩ := mem_finalInterval_cover checked.1.1 checked.1.2 member
+  simp only [FinalPrimeWitnessCover.check, Bool.and_eq_true] at checked
+  have bounds := checked.1
+  simp only [FinalPrimeWitnessCover.checkBounds, decide_eq_true_eq] at bounds
+  obtain ⟨i, hi, covered⟩ := mem_finalInterval_cover bounds.1 bounds.2 member
   have indexed : (cover.intervals[i], i) ∈ cover.intervals.zipIdx :=
     List.mk_mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem hi)
   have replay := List.all_eq_true.mp checked.2 _ indexed
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at replay
+  simp only [FinalPrimeWitnessCover.checkInterval, Bool.and_eq_true, decide_eq_true_eq] at replay
   apply pseudoperfect_of_witness_batch _ cover.factors Prod.snd replay.2 _ _ primes ordered
   rw [replay.1]
   exact List.mem_filter.mpr ⟨List.mem_map.mpr ⟨[last], covered, rfl⟩, deficient⟩
@@ -1403,6 +1426,7 @@ theorem first_enumerated_replay :
 #print axioms checkExcessWitness_sound
 #print axioms pseudoperfect_of_witness_batch
 #print axioms FinalPrimeWitnessCover.sound
+#print axioms FinalPrimeWitnessCover.check_of_intervals
 #print axioms first_enumerated_replay
 #print axioms fixedPrimeBranch_not_weird
 #print axioms mem_fixedPrimeCandidates
