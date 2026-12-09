@@ -1668,4 +1668,283 @@ private theorem joinSide_boundary_terminal {V : Type} [Fintype V] [DecidableEq V
     by_cases hv : v ∈ U <;> simp [joinSide, hv]
   rw [he]
 
+private def DominatesJoins {V : Type} {E : Type*} [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (T : V → Prop) [DecidablePred T]
+    (x : E → ℚ) : Prop :=
+  ∃ (I : Type) (_ : Fintype I) (J : I → Finset E) (w : I → ℚ),
+    (∀ i, J i ⊆ F) ∧ (∀ i, 0 < w i) ∧ (∑ i, w i = 1) ∧
+    (∀ e ∈ F, ∑ i, (if e ∈ J i then w i else 0) ≤ x e) ∧
+    ∀ i v, (J i |>.filter (fun e => v ∈ ends e)).card % 2 = if T v then 1 else 0
+
+private theorem joinSide_crossing_choice {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (T : V → Prop) [DecidablePred T]
+    (U : Finset V) (x : E → ℚ)
+    (tight : ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e = 1)
+    (boundary : Odd (Uᶜ.filter T).card)
+    {I : Type} [Fintype I] (J : I → Finset E) (w : I → ℚ)
+    (sub : ∀ i, J i ⊆ joinSideEdges ends F U) (pos : ∀ i, 0 < w i)
+    (normal : ∑ i, w i = 1)
+    (dom : ∀ e ∈ joinSideEdges ends F U, ∑ i, (if e ∈ J i then w i else 0) ≤ x e)
+    (parity : ∀ i v, ((J i).filter (fun e => v ∈ (ends e).map (joinSide U))).card % 2 =
+      if fiberTerminal (joinSide U) T v then 1 else 0) :
+    ∃ choice : I → E,
+      (∀ i, F.filter (fun e => crosses U (ends e)) ∩ J i = {choice i}) ∧
+      ∀ e, (∑ i ∈ Finset.univ.filter (fun i => choice i = e), w i) =
+        if e ∈ F.filter (fun e => crosses U (ends e)) then x e else 0 := by
+  classical
+  let C := F.filter (fun e => crosses U (ends e))
+  have Csub : C ⊆ joinSideEdges ends F U := by
+    change F.filter (fun e => crosses U (ends e)) ⊆ _
+    rw [← joinSide_boundary]
+    exact Finset.filter_subset _ _
+  have meets (i : I) : (C ∩ J i).Nonempty := by
+    have same : joinSideEdges ends (J i) U = J i := by
+      exact Finset.filter_eq_self.mpr fun e he => (Finset.mem_filter.mp (sub i he)).2
+    have h := parity i none
+    rw [if_pos ((joinSide_boundary_terminal U T).mpr boundary), ← same,
+      joinSide_boundary] at h
+    have hEq : C ∩ J i = (J i).filter (fun e => crosses U (ends e)) := by
+      ext e
+      simp only [C, Finset.mem_inter, Finset.mem_filter]
+      exact ⟨fun h => ⟨h.2, h.1.2⟩,
+        fun h => ⟨⟨(Finset.mem_filter.mp (sub i h.1)).1, h.2⟩, h.1⟩⟩
+    rw [hEq]
+    exact Finset.card_pos.mp (by omega)
+  obtain ⟨single, saturated⟩ := tight_cut_saturates w J C x pos normal tight meets
+    (fun e he => dom e (Csub he))
+  choose choice hchoice using fun i => Finset.card_eq_one.mp (single i)
+  refine ⟨choice, hchoice, fun e => ?_⟩
+  change (∑ i ∈ Finset.univ.filter (fun i => choice i = e), w i) = (if e ∈ C then x e else 0)
+  rw [Finset.sum_filter]
+  by_cases he : e ∈ C
+  · rw [if_pos he, ← saturated e he]
+    apply Finset.sum_congr rfl
+    intro i _
+    have hmem : choice i = e ↔ e ∈ J i := by
+      have hh := Finset.ext_iff.mp (hchoice i) e
+      simpa [he, eq_comm] using hh.symm
+    rw [if_congr hmem rfl rfl]
+  · have hn (i : I) : choice i ≠ e := by
+      intro h
+      have hmem : e ∈ C ∩ J i := by rw [hchoice i, h]; simp
+      exact he (Finset.mem_inter.mp hmem).1
+    simp [he, hn]
+
+private theorem glue_domination_across_tight_cut {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (T : V → Prop) [DecidablePred T]
+    (U : Finset V) (x : E → ℚ) (loopless : ∀ e ∈ F, ¬ (ends e).IsDiag)
+    (tight : ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e = 1)
+    (oddU : Odd (U.filter T).card) (oddComp : Odd (Uᶜ.filter T).card)
+    (left : DominatesJoins (fun e => (ends e).map (joinSide U)) (joinSideEdges ends F U)
+      (fiberTerminal (joinSide U) T) x)
+    (right : DominatesJoins (fun e => (ends e).map (joinSide Uᶜ)) (joinSideEdges ends F Uᶜ)
+      (fiberTerminal (joinSide Uᶜ) T) x) :
+    DominatesJoins ends F T x := by
+  classical
+  let L := joinSideEdges ends F U
+  let R := joinSideEdges ends F Uᶜ
+  let C := F.filter (fun e => crosses U (ends e))
+  obtain ⟨union, inter⟩ := joinSide_union_inter ends F U loopless
+  obtain ⟨I, _, A, a, hA, pa, na, ba, Ta⟩ := left
+  obtain ⟨K, _, B, b, hB, pb, nb, bb, Tb⟩ := right
+  obtain ⟨p, hp, mp⟩ := joinSide_crossing_choice ends F T U x tight oddComp A a hA pa na ba Ta
+  have Ccomp : F.filter (fun e => crosses Uᶜ (ends e)) = C := by
+    simp only [C, crosses_compl]
+  obtain ⟨q, hq, mq⟩ := joinSide_crossing_choice ends F T Uᶜ x
+    (Ccomp.symm ▸ tight) (by simpa using oddU) B b hB pb nb bb Tb
+  rw [Ccomp] at hq mq
+  obtain ⟨w, nw, nsum, agree, lm, rm⟩ :=
+    couple_join_unions A B L R a b p q (fun e => if e ∈ C then x e else 0) pa pb na hA hB
+      (fun i => inter.symm ▸ hp i) (fun j => inter.symm ▸ hq j) mp mq
+  let S := (Finset.univ : Finset (I × K)).filter fun i => 0 < w i.1 i.2
+  have zero (i : I × K) (hi : i ∉ S) : w i.1 i.2 = 0 := by
+    exact le_antisymm (le_of_not_gt (fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)))
+      (nw _ _)
+  have extend (g : I × K → ℚ) (hg : ∀ i ∉ S, g i = 0) :
+      ∑ i : S, g i.val = ∑ i : I, ∑ j : K, g (i, j) :=
+    (Finset.sum_coe_sort S g).trans ((Finset.sum_subset (Finset.subset_univ S)
+      (fun i _ hi => hg i hi)).trans (Fintype.sum_prod_type g))
+  have incidentSide (W : Finset V) (v : V) (hv : v ∈ W) (e : E) (he : e ∈ F)
+      (hi : v ∈ ends e) : e ∈ joinSideEdges ends F W :=
+    (mem_joinSideEdges ends F W loopless e).mpr ⟨he, v, hv, hi⟩
+  have restore (W : Finset V) (v : V) (hv : v ∈ W)
+      (P Q : Finset E) (QF : Q ⊆ F)
+      (fix : ∀ e ∈ Q, e ∈ joinSideEdges ends F W → e ∈ P) :
+      (P ∪ Q).filter (fun e => v ∈ ends e) = P.filter (fun e => v ∈ ends e) := by
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_union]
+    exact ⟨fun ⟨h, hi⟩ => ⟨h.elim id fun he => fix e he (incidentSide W v hv e (QF he) hi), hi⟩,
+      fun h => ⟨Or.inl h.1, h.2⟩⟩
+  refine ⟨S, inferInstance, fun i => A i.val.1 ∪ B i.val.2, fun i => w i.val.1 i.val.2,
+    ?_, fun i => (Finset.mem_filter.mp i.property).2, ?_, ?_, ?_⟩
+  · intro i
+    exact union ▸ Finset.union_subset_union (hA _) (hB _)
+  · exact (extend (fun i => w i.1 i.2) zero).trans nsum
+  · intro e he
+    have hh := extend (fun i => if e ∈ A i.1 ∪ B i.2 then w i.1 i.2 else 0)
+      (fun i hi => by simp [zero i hi])
+    change (∑ i : S, (fun j : I × K => if e ∈ A j.1 ∪ B j.2 then w j.1 j.2 else 0) i.val) ≤ x e
+    rw [hh]
+    have hm : e ∈ L ∪ R := union.symm ▸ he
+    rcases Finset.mem_union.mp hm with hl | hr
+    · exact (lm e hl).trans_le (ba e hl)
+    · exact (rm e hr).trans_le (bb e hr)
+  · intro i v
+    let j := i.val
+    have hpw := (Finset.mem_filter.mp i.property).2
+    have con := agree j.1 j.2 hpw.ne'
+    change ((A j.1 ∪ B j.2).filter (fun e => v ∈ ends e)).card % 2 = _
+    by_cases hv : v ∈ U
+    · have hfix (e) (he : e ∈ B j.2) (hl : e ∈ L) : e ∈ A j.1 :=
+        (con e (Finset.mem_inter.mpr ⟨hl, hB _ he⟩)).mpr he
+      rw [restore U v hv _ _ ((hB _).trans (Finset.filter_subset _ _)) hfix,
+        ← joinSide_incident ends U ⟨v, hv⟩ (A j.1), Ta,
+        if_congr (joinSide_fiberTerminal U T ⟨v, hv⟩) rfl rfl]
+    · have hc : v ∈ Uᶜ := Finset.mem_compl.mpr hv
+      have hfix (e) (he : e ∈ A j.1) (hr : e ∈ R) : e ∈ B j.2 :=
+        (con e (Finset.mem_inter.mpr ⟨hA _ he, hr⟩)).mp he
+      rw [Finset.union_comm, restore Uᶜ v hc _ _ ((hA _).trans (Finset.filter_subset _ _)) hfix,
+        ← joinSide_incident ends Uᶜ ⟨v, hc⟩ (B j.2), Tb,
+        if_congr (joinSide_fiberTerminal Uᶜ T ⟨v, hc⟩) rfl rfl]
+
+private theorem convex_dominatesJoins {V : Type} {E : Type*} [DecidableEq V] [DecidableEq E]
+    (ends : E → Sym2 V) (F : Finset E) (T : V → Prop) [DecidablePred T] :
+    Convex ℚ {x : E → ℚ | DominatesJoins ends F T x} := by
+  intro x hx y hy a b ha hb hab
+  by_cases haz : a = 0
+  · have hbo : b = 1 := by linarith
+    simpa [haz, hbo] using hy
+  by_cases hbz : b = 0
+  · have hao : a = 1 := by linarith
+    simpa [hbz, hao] using hx
+  obtain ⟨I, _, A, w, hA, pw, nw, dw, parA⟩ := hx
+  obtain ⟨K, _, B, z, hB, pz, nz, dz, parB⟩ := hy
+  let J := Sum.elim A B
+  let weight := Sum.elim (fun i => a * w i) (fun j => b * z j)
+  refine ⟨I ⊕ K, inferInstance, J, weight, ?_, ?_, ?_, ?_, ?_⟩
+  · rintro (i | j)
+    · exact hA i
+    · exact hB j
+  · rintro (i | j)
+    · exact mul_pos (lt_of_le_of_ne ha (Ne.symm haz)) (pw i)
+    · exact mul_pos (lt_of_le_of_ne hb (Ne.symm hbz)) (pz j)
+  · rw [Fintype.sum_sum_type]
+    simp only [weight, Sum.elim_inl, Sum.elim_inr, ← Finset.mul_sum, nw, nz, mul_one]
+    exact hab
+  · intro e he
+    rw [Fintype.sum_sum_type]
+    have hl := mul_le_mul_of_nonneg_left (dw e he) ha
+    have hr := mul_le_mul_of_nonneg_left (dz e he) hb
+    rw [Finset.mul_sum] at hl hr
+    simp only [J, weight, Sum.elim_inl, Sum.elim_inr]
+    convert add_le_add hl hr using 2 <;> first | rfl | (
+      apply Finset.sum_congr rfl
+      intro i _
+      split <;> simp_all)
+  · rintro (i | j) v
+    · exact parA i v
+    · exact parB j v
+
+private theorem joinSide_feasible {V : Type} {E : Type*}
+    [Fintype V] [DecidableEq V]
+    (ends : E → Sym2 V) (F : Finset E) (T : V → Prop) [DecidablePred T]
+    (U : Finset V) (x : E → ℚ)
+    (feasible : ∀ S : Finset V, Odd (S.filter T).card →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses S (ends e)), x e)
+    (W : Finset (Option {v : V // v ∈ U}))
+    (odd : Odd (W.filter (fiberTerminal (joinSide U) T)).card) :
+    1 ≤ ∑ e ∈ (joinSideEdges ends F U).filter
+      (fun e => crosses W ((ends e).map (joinSide U))), x e := by
+  classical
+  let indicator (v : V) : ℕ := if T v then 1 else 0
+  have count (S : Finset V) : ∑ v ∈ S, indicator v = (S.filter T).card :=
+    Finset.sum_boole (R := ℕ) T S
+  apply odd_cut_feasible_after_contraction ends F (joinSide U) indicator x
+  · intro S h
+    rw [count] at h
+    exact feasible S (Nat.odd_iff.mpr h)
+  · rw [contracted_terminal_parity, count]
+    exact Nat.odd_iff.mp ((fiberTerminal_odd_cut (joinSide U) T W).mp odd)
+
+/-- A checked bounded rational form of the T-join dominant theorem. -/
+private theorem bounded_join_dominant {E : Type*} [Fintype E] [DecidableEq E] :
+    ∀ (V : Type) [Fintype V] [DecidableEq V] (ends : E → Sym2 V) (F : Finset E)
+      (T : V → Prop) [DecidablePred T] (x : E → ℚ),
+      (∀ e ∈ F, ¬ (ends e).IsDiag) → (∀ e, 0 ≤ x e ∧ x e ≤ 1) →
+      (∀ U : Finset V, Odd (U.filter T).card →
+        1 ≤ ∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) →
+      DominatesJoins ends F T x := by
+  intro V _ _ ends F T _ x loopless bounds feasible
+  classical
+  have evenT : Even (Finset.univ.filter T).card := by
+    by_contra hn
+    have h := feasible Finset.univ (Nat.not_even_iff_odd.mp hn)
+    have he : F.filter (fun e => crosses Finset.univ (ends e)) = ∅ := by
+      apply Finset.filter_eq_empty_iff.mpr
+      intro e _
+      induction ends e using Sym2.ind
+      simp [crosses_mk]
+    rw [he, Finset.sum_empty] at h
+    norm_num at h
+  have hull := join_convexHull_integral_or_tight ends F T loopless x bounds feasible
+  refine (convexHull_min ?_ (convex_dominatesJoins ends F T)) hull
+  intro z hz
+  obtain ⟨hb, hf, integral | ⟨U, odd, hU, hC, tight⟩⟩ := hz
+  · obtain ⟨J, hJ, ones, parity⟩ := join_dominated_by_integral_capacity ends F z T
+      loopless integral hf
+    refine ⟨Unit, inferInstance, fun _ => J, fun _ => 1,
+      fun _ => hJ, by simp, by simp, ?_, fun _ => parity⟩
+    intro e he
+    by_cases hm : e ∈ J
+    · simp [hm, ones e hm]
+    · simp [hm, (hb e).1]
+  · have decrease (S : Finset V) (hS : 2 ≤ Sᶜ.card) :
+        Fintype.card (Option {v : V // v ∈ S}) < Fintype.card V := by
+      rw [Fintype.card_option, Fintype.card_coe]
+      rw [Finset.card_compl] at hS
+      omega
+    have hleft := decrease U hC
+    have hright := decrease Uᶜ (by simpa using hU)
+    have contracted (S : Finset V) :
+        ∀ e ∈ joinSideEdges ends F S, ¬ ((ends e).map (joinSide S)).IsDiag :=
+      fun e he => (Finset.mem_filter.mp he).2
+    have left := bounded_join_dominant (Option {v : V // v ∈ U})
+      (fun e => (ends e).map (joinSide U)) (joinSideEdges ends F U)
+      (fiberTerminal (joinSide U) T) z (contracted U) hb (joinSide_feasible ends F T U z hf)
+    have right := bounded_join_dominant (Option {v : V // v ∈ Uᶜ})
+      (fun e => (ends e).map (joinSide Uᶜ)) (joinSideEdges ends F Uᶜ)
+      (fiberTerminal (joinSide Uᶜ) T) z (contracted Uᶜ) hb (joinSide_feasible ends F T Uᶜ z hf)
+    exact glue_domination_across_tight_cut ends F T U z loopless tight odd
+      (odd_filter_compl T U evenT odd) left right
+termination_by V inst => @Fintype.card V inst
+decreasing_by all_goals first | simpa using hleft | simpa using hright
+
+theorem bridgeless_large_even {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (bridgeless : ∀ e ∈ G.edgeSet, ¬ G.IsBridge e) :
+    ∃ A : Finset (Sym2 V), A ⊆ G.edgeFinset ∧
+      (∀ v, Even (A.filter (v ∈ ·)).card) ∧
+      2 * G.edgeFinset.card ≤ 3 * A.card ∧
+      ∀ U : Finset V, (G.edgeFinset.filter (crosses U)).card = 3 →
+        (A.filter (crosses U)).Nonempty := by
+  classical
+  let T (v : V) : Prop := Odd (G.edgeFinset.filter (v ∈ ·)).card
+  obtain ⟨I, _, J, w, sub, pos, normal, cap, parity⟩ :=
+    bounded_join_dominant V id G.edgeFinset T (fun _ => 1 / 3)
+      (fun e he => G.not_isDiag_of_mem_edgeSet (mem_edgeFinset.mp he))
+      (by intro; norm_num) (thirds_feasible_for_odd_cuts G bridgeless)
+  apply simpleGraph_large_even_of_fractional_joins G J w sub pos normal cap
+  intro i v
+  have hp := parity i v
+  simp only [id_eq] at hp
+  rw [hp]
+  change (if T v then 1 else 0) = (G.edgeFinset.filter (v ∈ ·)).card % 2
+  by_cases h : T v
+  · rw [if_pos h]
+    exact (Nat.odd_iff.mp h).symm
+  · rw [if_neg h]
+    exact (Nat.even_iff.mp (Nat.not_odd_iff_even.mp h)).symm
+
 end OMA.AlonTarsi
