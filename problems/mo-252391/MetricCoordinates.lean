@@ -256,6 +256,24 @@ theorem tangentTransport_reverse (c x y : M)
     tangentTransport g c y x hy hx (tangentTransport g c x y hx hy v) = v := by
   simp [tangentTransport, MetricCoefficients.transport]
 
+/-- The metric evaluated on two constant chart vectors is smooth on the chart. -/
+theorem tangent_metric_entry_smooth (c : M) (u v : ℂ) :
+    let e := trivializationAt ℂ (TangentSpace model) c
+    ContMDiffOn model 𝓘(ℝ, ℝ) ∞
+      (fun x => g.inner x (e.symm x u) (e.symm x v)) e.baseSet := by
+  let e := trivializationAt ℂ (TangentSpace model) c
+  let : RiemannianBundle (TangentSpace model : M → Type) := ⟨g.toRiemannianMetric⟩
+  let : IsContMDiffRiemannianBundle model ∞ ℂ (TangentSpace model : M → Type) :=
+    inferInstanceAs (let : RiemannianBundle (TangentSpace model : M → Type) :=
+      ⟨g.toRiemannianMetric⟩; IsContMDiffRiemannianBundle model ∞ ℂ (TangentSpace model : M → Type))
+  have hsection (w : ℂ) : ContMDiffOn model (model.prod 𝓘(ℝ, ℂ)) ∞
+      (fun x => (⟨x, e.symm x w⟩ : TangentBundle model M)) e.baseSet := by
+    apply (e.contMDiffOn_section_baseSet_iff).mpr
+    apply (contMDiffOn_const (c := w)).congr
+    intro x hx
+    exact congrArg Prod.snd (e.apply_mk_symm hx w)
+  exact (hsection u).inner_bundle (hsection v)
+
 end TangentFrame
 
 end Mo252391
