@@ -551,6 +551,41 @@ def enumerateFinalPrefixes (limit : ℕ) : ℕ → ℕ → ℕ → ℕ → List 
         else []
     else []
 
+/-- The factor choices for the next step of the prefix enumeration. -/
+def prefixPrimePowers (limit slots base baseSigma start : ℕ) : List (ℕ × ℕ) :=
+  if baseSigma < 2 * base then
+    (scanPrimeCandidates limit base baseSigma (slots + 2) start).flatMap fun p =>
+      if 2 ≤ p ∧ p.minFac = p then
+        (scanExponentCandidates limit base p (slots + 1)).map fun e => (p, e)
+      else []
+  else []
+
+/-- Continue the prefix enumeration once its first factor is fixed. -/
+def prefixesAfterFactor (limit slots base baseSigma : ℕ) (factor : ℕ × ℕ) :
+    List FinalPrimePrefix :=
+  (enumerateFinalPrefixes limit slots (base * factor.1 ^ factor.2)
+    (baseSigma * primePowerSum factor.1 factor.2) (factor.1 + 1)).map
+      fun state => state.prepend factor
+
+/-- Each prefix belongs to the group for one of the checked first-factor choices. -/
+theorem mem_prefixesAfterFactor {limit slots base baseSigma start : ℕ} {state : FinalPrimePrefix}
+    (member : state ∈ enumerateFinalPrefixes limit (slots + 1) base baseSigma start) :
+    ∃ factor ∈ prefixPrimePowers limit slots base baseSigma start,
+      state ∈ prefixesAfterFactor limit slots base baseSigma factor := by
+  by_cases deficient : baseSigma < 2 * base
+  · simp only [enumerateFinalPrefixes, if_pos deficient, List.mem_flatMap] at member
+    obtain ⟨p, scanned, found⟩ := member
+    split at found
+    next prime =>
+      obtain ⟨e, exponent, result⟩ := List.mem_flatMap.mp found
+      refine ⟨(p, e), ?_, result⟩
+      simp only [prefixPrimePowers, if_pos deficient, List.mem_flatMap]
+      exact ⟨p, scanned, by
+        rw [if_pos prime]
+        exact List.mem_map.mpr ⟨e, exponent, rfl⟩⟩
+    next => simp at found
+  · simp [enumerateFinalPrefixes, deficient] at member
+
 /-- Every original candidate decomposes into an enumerated prefix state
 and a member of its final-prime search. -/
 theorem mem_enumerateFinalPrefixes {limit slots base baseSigma start : ℕ}
@@ -1304,6 +1339,19 @@ theorem fixedPrimeBranch_not_weird_of_prefixes
   exact checked state found (FinalPrimePrefix.active_of_member member)
     last member deficient primes ordered
 
+/-- To cover all active states it suffices to cover the states grouped
+by each possible first factor. -/
+theorem fixedActivePrefixes_covered {covered : FinalPrimePrefix → Prop}
+    (groups : ∀ factor ∈ prefixPrimePowers (10 ^ 21) 2 (27 * 343 * 169)
+        (40 * 400 * 183) 31,
+      ∀ state ∈ prefixesAfterFactor (10 ^ 21) 2 (27 * 343 * 169) (40 * 400 * 183) factor,
+        state.active (10 ^ 21) = true → covered state)
+    {state : FinalPrimePrefix}
+    (member : state ∈ enumerateFinalPrefixes (10 ^ 21) 3 (27 * 343 * 169) (40 * 400 * 183) 31)
+    (active : state.active (10 ^ 21) = true) : covered state := by
+  obtain ⟨factor, choice, found⟩ := mem_prefixesAfterFactor (slots := 2) member
+  exact groups factor choice state found active
+
 set_option maxRecDepth 16384 in
 /-- Replay the check for the first candidate from the verified enumeration. -/
 theorem first_enumerated_replay :
@@ -1322,6 +1370,7 @@ theorem first_enumerated_replay :
 #print axioms mem_enumerateSuffix
 #print axioms mem_finalInterval_cover
 #print axioms mem_enumerateFinalPrefixes
+#print axioms fixedActivePrefixes_covered
 #print axioms FinalPrimePrefix.no_candidate_of_empty_batch
 #print axioms FinalPrimePrefix.no_candidate_of_empty_intervals
 #print axioms FinalPrimePrefix.no_candidate_of_checked_divisor
