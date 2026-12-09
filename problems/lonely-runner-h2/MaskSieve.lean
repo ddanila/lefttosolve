@@ -46,38 +46,72 @@ theorem tableMask_eq (p s : ℕ) (hs : s ∈ speedPool p) :
   have hlt : s < 8 * p := Finset.mem_range.mp (Finset.mem_filter.mp hs).1
   simp [tableMask, maskTable, hlt]
 
-private def pickPrices (gains : List (ℕ × ℕ)) (fuel budget : ℕ) : ℕ × ℕ :=
-  let odds := (gains.filter fun g => g.1 == 0).map Prod.snd
-  let evens := ((gains.filter fun g => g.1 == 1).map Prod.snd).mergeSort (· ≥ ·)
-  let best := (odds ++ evens.take budget).mergeSort (· ≥ ·)
+structure SieveGains where
+  table : Array ℕ
+  entries : List (ℕ × ℕ)
+  oddTop : List ℕ
+  evenTop : List ℕ
+
+def getSieveGain (state : SieveGains) (s : ℕ) : ℕ := state.table[s]?.getD 0
+
+private def insertTop : ℕ → ℕ → List ℕ → List ℕ
+  | 0, _, _ => []
+  | _ + 1, gain, [] => [gain]
+  | cap + 1, gain, g :: gs =>
+    if g ≤ gain then gain :: (g :: gs).take cap else g :: insertTop cap gain gs
+
+def prepareSieveGains (p : ℕ) (choices : List ℕ) (bad : ℕ → ℕ) (left : ℕ) : SieveGains :=
+  let table := Array.ofFn (fun s : Fin (8 * p) => countBytes (left &&& bad s) (sieveBytes p))
+  let entries := choices.map fun s => (evenCost s, table[s]?.getD 0)
+  let tops := entries.foldl (fun (odds, evens) (c, g) =>
+    if c = 0 then (insertTop 6 g odds, evens) else (odds, insertTop 6 g evens)) ([], [])
+  ⟨table, entries, tops.1, tops.2⟩
+
+theorem getSieveGain_prepare (p : ℕ) (choices : List ℕ) (bad : ℕ → ℕ)
+    (left s : ℕ) (hs : s ∈ speedPool p) :
+    getSieveGain (prepareSieveGains p choices bad left) s =
+      countBytes (left &&& bad s) (sieveBytes p) := by
+  have hlt : s < 8 * p := Finset.mem_range.mp (Finset.mem_filter.mp hs).1
+  simp [getSieveGain, prepareSieveGains, hlt]
+
+private def pickPrices (state : SieveGains) (fuel budget : ℕ) : ℕ × ℕ :=
+  let best := (state.oddTop ++ state.evenTop.take budget).mergeSort (· ≥ ·)
   let base := best[fuel]?.getD 0
-  (base, evens[budget]?.getD 0 - base)
+  (base, state.evenTop[budget]?.getD 0 - base)
 
-def maskBound (bytes : ℕ) (choices : List ℕ) (bad : ℕ → ℕ)
-    (left fuel budget : ℕ) : ℕ :=
-  let gains := choices.map fun s => (evenCost s, countBytes (left &&& bad s) bytes)
-  let (a, b) := pickPrices gains fuel budget
-  a * fuel + b * budget + (gains.map fun (c, g) => g - (a + b * c)).sum
+def maskBound (state : SieveGains) (fuel budget : ℕ) : ℕ :=
+  let (a, b) := pickPrices state fuel budget
+  a * fuel + b * budget + (state.entries.map fun (c, g) => g - (a + b * c)).sum
 
-theorem maskBound_valid (bytes : ℕ) (choices : List ℕ) (hd : choices.Nodup)
-    (bad : ℕ → ℕ) (left fuel budget : ℕ) (used : Finset ℕ)
-    (hchoices : ∀ s ∈ used, s ∈ choices) (hfuel : used.card ≤ fuel)
+theorem maskBound_valid (p : ℕ) (bad : ℕ → ℕ)
+    (left fuel budget : ℕ) (used : Finset ℕ)
+    (hchoices : ∀ s ∈ used, s ∈ speedList p) (hfuel : used.card ≤ fuel)
     (hbudget : (∑ s ∈ used, evenCost s) ≤ budget) :
-    (∑ s ∈ used, countBytes (left &&& bad s) bytes) ≤
-      maskBound bytes choices bad left fuel budget := by
-  let gains := choices.map fun s => (evenCost s, countBytes (left &&& bad s) bytes)
-  let a := (pickPrices gains fuel budget).1
-  let b := (pickPrices gains fuel budget).2
-  let decode := maskSet (8 * bytes)
+    (∑ s ∈ used, countBytes (left &&& bad s) (sieveBytes p)) ≤
+      maskBound (prepareSieveGains p (speedList p) bad left) fuel budget := by
+  let state := prepareSieveGains p (speedList p) bad left
+  let a := (pickPrices state fuel budget).1
+  let b := (pickPrices state fuel budget).2
+  let decode := maskSet (8 * sieveBytes p)
   have heq (s : ℕ) :
-      gain (decode ∘ bad) (decode left) s = countBytes (left &&& bad s) bytes := by
+      gain (decode ∘ bad) (decode left) s = countBytes (left &&& bad s) (sieveBytes p) := by
     rw [countBytes_eq_card, maskSet_and]
     rfl
-  have hb := priceBound_valid (decode ∘ bad) evenCost choices.toFinset
+  have hd : (speedList p).Nodup := List.Nodup.filter _ List.nodup_range
+  have hb := priceBound_valid (decode ∘ bad) evenCost (speedList p).toFinset
     (fun _ _ _ => a) (fun _ _ _ => b) (decode left) fuel budget used
     (fun s hs => Finset.mem_toList.mpr (List.mem_toFinset.mpr (hchoices s hs))) hfuel hbudget
   simp only [priceBound, heq, List.sum_toFinset _ hd] at hb
-  simpa only [maskBound, List.map_map, Function.comp_def, gains, a, b] using hb
+  change _ ≤ a * fuel + b * budget + (state.entries.map _).sum
+  convert hb using 2
+  apply congrArg List.sum
+  change List.map _ (List.map _ (speedList p)) = _
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro s hs
+  change getSieveGain state s - _ = _
+  rw [getSieveGain_prepare p _ _ _ _ ((mem_speedList p s).mp hs)]
+  rfl
 
 private def timeOrder (p : ℕ) (bad : ℕ → ℕ) : List ℕ :=
   let choices := speedList p
@@ -88,9 +122,10 @@ private def timeOrder (p : ℕ) (bad : ℕ → ℕ) : List ℕ :=
 def fastSieve (p even odd : ℕ) : Bool :=
   let bytes := sieveBytes p
   let choices := speedList p
-  let bad := tableMask p
+  let table := maskTable p
+  let bad := fun s => table[s]?.getD 0
   maskCoverSearch bytes bad evenCost choices (timeOrder p bad)
-    (maskBound bytes choices bad) 5 4 (anchorMask p even odd)
+    (prepareSieveGains p choices bad) getSieveGain maskBound 5 4 (anchorMask p even odd)
 
 theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
     (helt : even < 8 * p) (he8 : 8 ∣ even) (hep : even % p = 1)
@@ -98,15 +133,20 @@ theorem normalized_of_fastSieve_false (p even : ℕ) (hc : Nat.Coprime 8 p)
     NormalizedCase p := by
   apply normalized_of_no_cover p even hc helt he8 hep
   intro odd hodd hmod used hsub hcard hcost hcover
-  have hd : (speedList p).Nodup := List.Nodup.filter _ List.nodup_range
   have hc' : Covers (fun s => maskSet (8 * sieveBytes p) (tableMask p s))
       (maskSet (8 * sieveBytes p) (anchorMask p even odd)) used := by
     rw [anchorMask_set]
     intro t ht
     obtain ⟨s, hs, hbad⟩ := hcover t ht
     exact ⟨s, hs, by simpa [tableMask_eq p s (hsub hs), badMask_set] using hbad⟩
-  have htrue : fastSieve p even odd = true :=
-    maskCoverSearch_complete _ _ _ _ _ _ (maskBound_valid _ _ hd _) 5 4 _ used
+  have htrue : fastSieve p even odd = true := by
+    unfold fastSieve
+    exact maskCoverSearch_complete (sieveBytes p) (tableMask p) evenCost
+      (speedList p) (timeOrder p (tableMask p))
+      (prepareSieveGains p (speedList p) (tableMask p)) getSieveGain maskBound
+      (fun left s hs => getSieveGain_prepare p (speedList p) (tableMask p) left s
+        ((mem_speedList p s).mp hs))
+      (maskBound_valid p (tableMask p)) 5 4 (anchorMask p even odd) used
       (fun s hs => (mem_speedList p s).mpr (hsub hs)) hcard hcost hc'
   rw [hfalse odd hodd hmod] at htrue
   contradiction
