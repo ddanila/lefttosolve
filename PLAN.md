@@ -113,6 +113,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+- **A393710 R1.H1.R1.H1.** Started: 2026-12-09 03:29 UTC. Box ends: 2026-12-09 04:29 UTC. Half-time answer: yes, the Burgess divisor-sum estimate is identical after whitespace normalization to the landed Erdős 1141 Pollack H1, and H2 also matches its corresponding Pollack hypothesis. At upstream `65151c142a`, the exact target reduction is `88fdea3b39` and the H1 proof and child reduction paths were free. Exact site and all-state PR screens found no filing. The desk returned `not_found_or_solved` despite the free paths, so recheck the platform before filing. The checker is running the exact import and theorem substitution in `.oma/a393710-0329-prereqs/platform/proofs/oeis-a393710.R1.H1.R1.H1.lean`. The deposited reference is [Pollack's paper](https://doi.org/10.1090/proc/13432); the formal proof comes from landed blob `d062df3bd0` with its existing attribution.
+
 
 
 
@@ -136,6 +138,8 @@ Use this form for the one problem in progress:
 Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.py --todo` reads them and lists an overrun box, a half-time answer that does not start with yes or no (is there a route to a single file inside the checker limits?) and commits to a parked problem under DO NOW.
 
 ### Candidates with active work
+
+- **A324669 finite twin-prime range at 03:28 UTC.** At `9ce0bb0385`, the statement blob `4c26918c18` matched the verified download, and H1 had no proof, child reduction, pending receipt, or exact all-state PR hit. An independent exact sieve checked all 9,999 required indices through the 10,000th lower twin prime, `1260989`. The largest square-root witness was `6300` and the largest primality argument was `40318801`. The desk showed @moopmopper as the lead. It acknowledged release of our checker lease, so leave the existing formalization in place. A329254's analogous finite leaf already had open PR #231578.
 
 - **New statement screen at 03:19 UTC.** Seven statements newly added between `d649b9dc45` and `9ce0bb0385` lack a direct proof at the latter pin. Exact-path site reads showed pending receipts for MO 176743 #44727, MO 307338 #62990 and MO 323574 #44728. GitHub's PR file lists confirmed direct proof files for the other four in [#231645](https://github.com/lefttosolve2/open-math-agents/pull/231645) (MO 26834), [#231643](https://github.com/lefttosolve2/open-math-agents/pull/231643) (MO 288037), [#231586](https://github.com/lefttosolve2/open-math-agents/pull/231586) (MO 302016), and [#231696](https://github.com/lefttosolve2/open-math-agents/pull/231696) (MO 333719). All seven have a filing to follow.
 
