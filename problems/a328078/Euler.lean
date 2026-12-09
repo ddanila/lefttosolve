@@ -227,6 +227,334 @@ theorem passes_rooted (s k : ℕ) :
 theorem grid_rooted (n : ℕ) : Rooted (grid n) :=
   (passes_rooted (side n) n).2.2
 
+/-- All segment endpoints lie in the square lattice, including its boundary. -/
+def WallsInSquare (s : ℕ) (g : Grid) : Prop :=
+  (∀ x y, g.vertical x y = true → x ≤ s ∧ y < s) ∧
+  (∀ x y, g.horizontal x y = true → x < s ∧ y ≤ s)
+
+theorem weave_wallsInSquare (g : Grid) (s d : ℕ) (upright : Bool)
+    (bounds : WallsInSquare s g) : WallsInSquare s (weave s d upright g) := by
+  cases upright with
+  | false =>
+    refine ⟨bounds.1, fun x y drawn => ?_⟩
+    simp only [weave, Bool.false_eq_true, if_false, Bool.or_eq_true, Bool.and_eq_true,
+      decide_eq_true_eq] at drawn
+    rcases drawn with old | ⟨⟨⟨_, hy, _⟩, hx⟩, _⟩
+    · exact bounds.2 x y old
+    · exact ⟨hx, hy.le⟩
+  | true =>
+    refine ⟨fun x y drawn => ?_, bounds.2⟩
+    simp only [weave, if_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at drawn
+    rcases drawn with old | ⟨⟨⟨_, hx, _⟩, hy⟩, _⟩
+    · exact bounds.1 x y old
+    · exact ⟨hx.le, hy⟩
+
+theorem passes_wallsInSquare (s k : ℕ) : WallsInSquare s (passes s k) := by
+  induction k with
+  | zero =>
+    constructor <;> intro x y h <;> simp [passes, boundary] at h <;> omega
+  | succ k ih =>
+    rw [passes]
+    exact weave_wallsInSquare _ _ _ _ ih
+
+theorem grid_wallsInSquare (n : ℕ) : WallsInSquare (side n) (grid n) :=
+  passes_wallsInSquare (side n) n
+
 #print axioms grid_rooted
+#print axioms grid_wallsInSquare
+
+/-- Orient the walls upwards and to the right, and retain only unit
+segments inside the square. -/
+abbrev WallEdge (s : ℕ) (g : Grid) :=
+  {p : Fin (s+1) × Fin s // g.vertical p.1 p.2 = true} ⊕
+  {p : Fin s × Fin (s+1) // g.horizontal p.1 p.2 = true}
+
+def wallStart {s : ℕ} {g : Grid} : WallEdge s g → ℕ × ℕ
+  | .inl e => (e.val.1, e.val.2)
+  | .inr e => (e.val.1, e.val.2)
+
+def wallEnd {s : ℕ} {g : Grid} : WallEdge s g → ℕ × ℕ
+  | .inl e => (e.val.1, e.val.2.val + 1)
+  | .inr e => (e.val.1.val + 1, e.val.2)
+
+/-- The finite incidence matrix only needs vertices incident to a wall. -/
+def activeVertices (s : ℕ) (g : Grid) : Finset (ℕ × ℕ) :=
+  (Finset.univ.image (wallStart (s := s) (g := g))) ∪
+  (Finset.univ.image (wallEnd (s := s) (g := g)))
+
+def activeStart {s : ℕ} {g : Grid} (e : WallEdge s g) : ↥(activeVertices s g) :=
+  ⟨wallStart e, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ e))⟩
+
+def activeEnd {s : ℕ} {g : Grid} (e : WallEdge s g) : ↥(activeVertices s g) :=
+  ⟨wallEnd e, Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ e))⟩
+
+theorem wall_edge_adj {s : ℕ} {g : Grid} (e : WallEdge s g) :
+    (wallGraph g).Adj (wallStart e) (wallEnd e) := by
+  cases e with
+  | inl edge => exact vertical_adj g edge.property
+  | inr edge => exact horizontal_adj g edge.property
+
+theorem wall_adj_of_inSquare {s : ℕ} {g : Grid} (bounds : WallsInSquare s g)
+    {u v : ℕ × ℕ} (adj : (wallGraph g).Adj u v) :
+    ∃ e : WallEdge s g, (wallStart e = u ∧ wallEnd e = v) ∨
+      (wallStart e = v ∧ wallEnd e = u) := by
+  have oriented (a b : ℕ × ℕ) :
+      ((b = (a.1, a.2 + 1) ∧ g.vertical a.1 a.2 = true) ∨
+       (b = (a.1 + 1, a.2) ∧ g.horizontal a.1 a.2 = true)) →
+       ∃ e : WallEdge s g, wallStart e = a ∧ wallEnd e = b := by
+    rintro (⟨rfl, wall⟩ | ⟨rfl, wall⟩)
+    · obtain ⟨hx, hy⟩ := bounds.1 _ _ wall
+      exact ⟨.inl ⟨(⟨a.1, by omega⟩, ⟨a.2, hy⟩), wall⟩, rfl, rfl⟩
+    · obtain ⟨hx, hy⟩ := bounds.2 _ _ wall
+      exact ⟨.inr ⟨(⟨a.1, hx⟩, ⟨a.2, by omega⟩), wall⟩, rfl, rfl⟩
+  rcases (SimpleGraph.fromRel_adj _ _ _).mp adj with ⟨_, forward | reverse⟩
+  · obtain ⟨e, he⟩ := oriented u v forward
+    exact ⟨e, Or.inl he⟩
+  · obtain ⟨e, he⟩ := oriented v u reverse
+    exact ⟨e, Or.inr he⟩
+
+section Incidence
+
+variable {V E : Type} [Fintype E] [DecidableEq E] [Fintype V] [DecidableEq V]
+
+/-- The oriented incidence map sends each edge coefficient to opposite
+contributions at its two endpoints. -/
+def incidence (source target : E → V) : (E → ZMod 2) →ₗ[ZMod 2] (V → ZMod 2) :=
+  ∑ e, (LinearMap.proj e).smulRight (Pi.single (target e) 1 - Pi.single (source e) 1)
+
+def vertexSum : (V → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+  ∑ v, LinearMap.proj v
+
+omit [Fintype V] in
+theorem incidence_single (source target : E → V) (e : E) :
+    incidence source target (Pi.single e 1) =
+      Pi.single (target e) 1 - Pi.single (source e) 1 := by
+  simp [incidence, LinearMap.sum_apply, LinearMap.smulRight_apply, Pi.single_apply]
+
+omit [DecidableEq E] in
+theorem vertexSum_incidence (source target : E → V) (weight : E → ZMod 2) :
+    vertexSum (incidence source target weight) = 0 := by
+  rw [incidence, LinearMap.sum_apply, map_sum]
+  apply Finset.sum_eq_zero
+  intro e _
+  simp [vertexSum, LinearMap.sum_apply, LinearMap.smulRight_apply, Pi.single_apply,
+    Finset.sum_sub_distrib]
+
+/-- The edge relation includes both directions through `fromRel`. -/
+def incidenceGraph (source target : E → V) : SimpleGraph V :=
+  SimpleGraph.fromRel fun a b => ∃ e, source e = a ∧ target e = b
+
+omit [Fintype V] in
+theorem endpoint_difference_mem_range (source target : E → V) {a b : V}
+    (walk : (incidenceGraph source target).Reachable a b) :
+    Pi.single b (1 : ZMod 2) - Pi.single a 1 ∈ LinearMap.range (incidence source target) := by
+  rw [SimpleGraph.reachable_iff_reflTransGen] at walk
+  induction walk with
+  | refl => simp
+  | @tail b c _ adj ih =>
+    have step : Pi.single c (1 : ZMod 2) - Pi.single b 1 ∈
+        LinearMap.range (incidence source target) := by
+      rcases (SimpleGraph.fromRel_adj _ _ _).mp adj with ⟨_, ⟨e, he₁, he₂⟩ | ⟨e, he₁, he₂⟩⟩
+      · exact ⟨Pi.single e 1, by rw [incidence_single, he₁, he₂]⟩
+      · exact ⟨-Pi.single e 1, by rw [map_neg, incidence_single, he₁, he₂, neg_sub]⟩
+    convert (LinearMap.range (incidence source target)).add_mem step ih using 1
+    abel
+
+/-- In a rooted connected graph, any loading with total zero can be
+assembled from paths leading from the root to individual vertices. -/
+theorem incidence_range_eq_ker (source target : E → V) (root : V)
+    (connected : ∀ v, (incidenceGraph source target).Reachable root v) :
+    LinearMap.range (incidence source target) = (vertexSum (V := V)).ker := by
+  apply le_antisymm
+  · rintro _ ⟨weight, rfl⟩
+    exact LinearMap.mem_ker.mpr (vertexSum_incidence source target weight)
+  · intro w hw
+    have total : ∑ v, w v = 0 := by
+      simpa [vertexSum, LinearMap.sum_apply] using LinearMap.mem_ker.mp hw
+    have indicators : (∑ v, w v • Pi.single v (1 : ZMod 2)) = w := by
+      ext v
+      simp [Finset.sum_apply, Pi.single_apply, mul_ite]
+    have expand :
+        (∑ v, w v • (Pi.single v (1 : ZMod 2) - Pi.single root 1)) = w := by
+      simp_rw [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul]
+      rw [total, zero_smul, sub_zero, indicators]
+    rw [← expand]
+    exact Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _
+      (endpoint_difference_mem_range source target (connected v))
+
+/-- The nullity of a connected graph's incidence map is its edge count
+minus its vertex count plus one, expressed without truncated subtraction. -/
+theorem incidence_nullity (source target : E → V) (root : V)
+    (connected : ∀ v, (incidenceGraph source target).Reachable root v) :
+    Module.finrank (ZMod 2) (incidence source target).ker + Fintype.card V =
+      Fintype.card E + 1 := by
+  have onto : Function.Surjective (vertexSum (V := V)) :=
+    fun z => ⟨Pi.single root z, by simp [vertexSum, LinearMap.sum_apply, Pi.single_apply]⟩
+  have rank : Module.finrank (ZMod 2) (vertexSum (V := V)).range = 1 := by
+    rw [LinearMap.range_eq_top.mpr onto, finrank_top, Module.finrank_self]
+  have sumRank := (vertexSum (V := V)).finrank_range_add_finrank_ker
+  have edgeRank := (incidence source target).finrank_range_add_finrank_ker
+  rw [rank, Module.finrank_fintype_fun_eq_card] at sumRank
+  rw [incidence_range_eq_ker source target root connected, Module.finrank_fintype_fun_eq_card]
+    at edgeRank
+  omega
+
+#print axioms incidence_nullity
+
+end Incidence
+
+/-- Adjacency of the finite wall graph agrees with adjacency in the lattice. -/
+theorem active_adj_of_wall_adj {s : ℕ} {g : Grid} (bounds : WallsInSquare s g)
+    {u v : ↥(activeVertices s g)} (adj : (wallGraph g).Adj u.val v.val) :
+    (incidenceGraph activeStart activeEnd).Adj u v := by
+  obtain ⟨e, he | he⟩ := wall_adj_of_inSquare bounds adj
+  · exact (SimpleGraph.fromRel_adj _ _ _).mpr
+      ⟨fun eq => adj.ne (congrArg Subtype.val eq),
+        Or.inl ⟨e, Subtype.ext he.1, Subtype.ext he.2⟩⟩
+  · exact (SimpleGraph.fromRel_adj _ _ _).mpr
+      ⟨fun eq => adj.ne (congrArg Subtype.val eq),
+        Or.inr ⟨e, Subtype.ext he.1, Subtype.ext he.2⟩⟩
+
+/-- A wall walk between active vertices lifts to the finite incidence graph. -/
+theorem active_reachable_of_wall {s : ℕ} {g : Grid} (bounds : WallsInSquare s g)
+    {u v : ↥(activeVertices s g)} (path : (wallGraph g).Reachable u.val v.val) :
+    (incidenceGraph activeStart activeEnd).Reachable u v := by
+  have lift {b : ℕ × ℕ} (walk : Relation.ReflTransGen (wallGraph g).Adj u.val b) :
+      ∀ hb : b ∈ activeVertices s g,
+        (incidenceGraph activeStart activeEnd).Reachable u ⟨b,hb⟩ := by
+    induction walk with
+    | refl => intro _; exact SimpleGraph.Reachable.rfl
+    | @tail a b _ step ih =>
+      intro hb
+      have ha : a ∈ activeVertices s g := by
+        obtain ⟨e, he | he⟩ := wall_adj_of_inSquare bounds step
+        · exact he.1 ▸ (activeStart e).property
+        · exact he.2 ▸ (activeEnd e).property
+      exact (ih ha).trans
+        (active_adj_of_wall_adj bounds (u := ⟨a,ha⟩) (v := ⟨b,hb⟩) step).reachable
+  exact lift ((SimpleGraph.reachable_iff_reflTransGen _ _).mp path) v.property
+
+/-- The active vertices of the Conant grid form one finite component. -/
+theorem grid_incidence_connected (n : ℕ) :
+    ∃ root : ↥(activeVertices (side n) (grid n)),
+      ∀ v, (incidenceGraph activeStart activeEnd).Reachable root v := by
+  have positive : 0 < side n := by simp [side]
+  let e : WallEdge (side n) (grid n) :=
+    .inr ⟨(⟨0,positive⟩,⟨0,by omega⟩), (passes_rooted (side n) n).1 0 positive⟩
+  refine ⟨activeStart e, fun v => active_reachable_of_wall (grid_wallsInSquare n) ?_⟩
+  change (wallGraph (grid n)).Reachable (0,0) v.val
+  have fromRoot (edge : WallEdge (side n) (grid n)) :
+      (wallGraph (grid n)).Reachable (0,0) (wallStart edge) := by
+    cases edge with
+    | inl edge => exact (grid_rooted n).1 _ _ edge.property
+    | inr edge => exact (grid_rooted n).2 _ _ edge.property
+  rcases Finset.mem_union.mp v.property with start | finish
+  · obtain ⟨edge, _, he⟩ := Finset.mem_image.mp start
+    exact he ▸ fromRoot edge
+  · obtain ⟨edge, _, he⟩ := Finset.mem_image.mp finish
+    exact he ▸ (fromRoot edge).trans (wall_edge_adj edge).reachable
+
+theorem grid_incidence_nullity (n : ℕ) :
+    Module.finrank (ZMod 2)
+      (incidence (activeStart (s := side n) (g := grid n)) activeEnd).ker +
+      (activeVertices (side n) (grid n)).card =
+    Fintype.card (WallEdge (side n) (grid n)) + 1 := by
+  obtain ⟨root, connected⟩ := grid_incidence_connected n
+  simpa using incidence_nullity activeStart activeEnd root connected
+
+#print axioms grid_incidence_connected
+#print axioms grid_incidence_nullity
+
+/-- An active vertex is precisely one of the four possible endpoints counted
+by the wall-vertex predicate of the reduction. -/
+theorem mem_activeVertices {s : ℕ} {g : Grid} (bounds : WallsInSquare s g)
+    {x y : ℕ} :
+    (x,y) ∈ activeVertices s g ↔
+      g.vertical x y = true ∨ (0 < y ∧ g.vertical x (y-1) = true) ∨
+      g.horizontal x y = true ∨ (0 < x ∧ g.horizontal (x-1) y = true) := by
+  constructor
+  · intro mem
+    rcases Finset.mem_union.mp mem with start | finish
+    · obtain ⟨edge, _, he⟩ := Finset.mem_image.mp start
+      cases edge with
+      | inl e =>
+        simp only [wallStart, Prod.mk.injEq] at he
+        rw [← he.1, ← he.2]
+        exact Or.inl e.property
+      | inr e =>
+        simp only [wallStart, Prod.mk.injEq] at he
+        rw [← he.1, ← he.2]
+        exact Or.inr (Or.inr (Or.inl e.property))
+    · obtain ⟨edge, _, he⟩ := Finset.mem_image.mp finish
+      cases edge with
+      | inl e =>
+        simp only [wallEnd, Prod.mk.injEq] at he
+        rw [← he.1, ← he.2]
+        exact Or.inr (Or.inl ⟨by omega, by simpa using e.property⟩)
+      | inr e =>
+        simp only [wallEnd, Prod.mk.injEq] at he
+        rw [← he.1, ← he.2]
+        exact Or.inr (Or.inr (Or.inr ⟨by omega, by simpa using e.property⟩))
+  · rintro (v | ⟨hy, v⟩ | h | ⟨hx, h⟩)
+    · obtain ⟨hx, hy⟩ := bounds.1 _ _ v
+      let e : WallEdge s g := .inl ⟨(⟨x, by omega⟩, ⟨y, hy⟩), v⟩
+      exact (activeStart e).property
+    · obtain ⟨hx, below⟩ := bounds.1 _ _ v
+      let e : WallEdge s g := .inl ⟨(⟨x, by omega⟩, ⟨y-1, below⟩), v⟩
+      have eq : wallEnd e = (x,y) := by simp [e, wallEnd, Nat.sub_add_cancel (by omega : 1 ≤ y)]
+      exact eq ▸ (activeEnd e).property
+    · obtain ⟨hx, hy⟩ := bounds.2 _ _ h
+      let e : WallEdge s g := .inr ⟨(⟨x, hx⟩, ⟨y, by omega⟩), h⟩
+      exact (activeStart e).property
+    · obtain ⟨before, hy⟩ := bounds.2 _ _ h
+      let e : WallEdge s g := .inr ⟨(⟨x-1,before⟩, ⟨y, by omega⟩), h⟩
+      have eq : wallEnd e = (x,y) := by simp [e, wallEnd, Nat.sub_add_cancel (by omega : 1 ≤ x)]
+      exact eq ▸ (activeEnd e).property
+
+section GridPotential
+
+variable {A : Type} [AddCommGroup A]
+
+/-- Integrate vertical edge labels from the left exterior. -/
+def cellPotential (vertical : ℕ → ℕ → A) (x y : ℕ) : A :=
+  ∑ i ∈ Finset.range x, vertical i y
+
+theorem cellPotential_step_x (vertical : ℕ → ℕ → A) (x y : ℕ) :
+    cellPotential vertical (x+1) y - cellPotential vertical x y = vertical x y := by
+  simp [cellPotential, Finset.sum_range_succ]
+
+/-- The vertex equations telescope to recover the horizontal edge label.
+The shift by one puts the exterior at row and column zero. -/
+theorem cellPotential_step_y (vertical horizontal : ℕ → ℕ → A)
+    (left : ∀ y, horizontal 0 y = 0)
+    (vertex : ∀ x y, vertical x (y+1) - vertical x y =
+      horizontal (x+1) y - horizontal x y) (x y : ℕ) :
+    cellPotential vertical x (y+1) - cellPotential vertical x y = horizontal x y := by
+  induction x with
+  | zero => simp [cellPotential, left]
+  | succ x ih =>
+    calc
+      _ = (cellPotential vertical x (y+1) - cellPotential vertical x y) +
+          (vertical x (y+1) - vertical x y) := by
+            simp only [cellPotential, Finset.sum_range_succ]
+            abel
+      _ = _ := by rw [ih, vertex]; abel
+
+/-- At the right exterior the integrated potential stays zero from row to row. -/
+theorem cellPotential_right_zero (vertical horizontal : ℕ → ℕ → A) (width : ℕ)
+    (left : ∀ y, horizontal 0 y = 0) (right : ∀ y, horizontal width y = 0)
+    (bottom : ∀ x, vertical x 0 = 0)
+    (vertex : ∀ x y, vertical x (y+1) - vertical x y =
+      horizontal (x+1) y - horizontal x y) (y : ℕ) :
+    cellPotential vertical width y = 0 := by
+  induction y with
+  | zero => simp [cellPotential, bottom]
+  | succ y ih =>
+    have step := cellPotential_step_y vertical horizontal left vertex width y
+    rwa [ih, sub_zero, right] at step
+
+#print axioms cellPotential_right_zero
+
+end GridPotential
 
 end A328078Euler
