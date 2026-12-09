@@ -15,6 +15,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| Erdős 1052 R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R2.H1.R2.H1.R1.H2 | Screen the advertised wiki adaptation | Live reuse item 859079 was available at 20:46 UTC. The pinned tree showed a parent reduction and neither an exact proof nor a descendant reduction. Compare the exact target before running the checker. |
 
 
 ## Research notes
