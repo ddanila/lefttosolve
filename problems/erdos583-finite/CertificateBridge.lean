@@ -165,7 +165,7 @@ theorem maskOf_cover {n : Nat} (G : SimpleGraph (Fin n)) (e : Sym2 (Fin n)) :
 
 /-- A checked cut row cannot occur for a connected input graph. -/
 theorem connected_row_is_path {n : Nat} {G : SimpleGraph (Fin n)} (connected : G.Connected)
-    (row : List Char) (accepted : checkRow n (maskOf G) row = true) :
+    (row : List Nat) (accepted : checkRow n (maskOf G) row = true) :
     isCutRow row = false := by
   by_contra h
   have cutRow : isCutRow row = true := Bool.eq_true_of_not_eq_false h
@@ -192,7 +192,7 @@ theorem connected_row_is_path {n : Nat} {G : SimpleGraph (Fin n)} (connected : G
   contradiction
 
 /-- An accepted row with path witnesses proves the formal graph decomposition bound. -/
-theorem liftCheckedRow {n : Nat} (G : SimpleGraph (Fin n)) (row : List Char)
+theorem liftCheckedRow {n : Nat} (G : SimpleGraph (Fin n)) (row : List Nat)
     (accepted : checkRow n (maskOf G) row = true)
     (pathRow : isCutRow row = false) :
     ∃ D : Finset G.Subgraph,

@@ -81,8 +81,8 @@ def representatives(order):
 PACKED_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 
-def packed_rows(order):
-    """Emit ten characters per mask, with a leading 6 marking a disconnected cut."""
+def certificate_digits(order):
+    """Use a leading 6 to mark a disconnected cut."""
     witnesses = dict(certificates(order))
     edges = list(combinations(range(order), 2))
     for graph in range(1 << len(edges)):
@@ -97,6 +97,11 @@ def packed_rows(order):
             fields = [vertex for path in witness for vertex in (*path, 6)]
             fields.pop()
         assert len(fields) <= 20
+        yield fields
+
+
+def packed_rows(order):
+    for fields in certificate_digits(order):
         fields.extend([7] * (20 - len(fields)))
         yield "".join(
             PACKED_ALPHABET[lo + 8 * hi] for lo, hi in zip(fields[::2], fields[1::2])
@@ -106,11 +111,16 @@ def packed_rows(order):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--numeric", action="store_true", help="emit base-eight rows as decimal integers")
     mode.add_argument("--packed", action="store_true", help="emit dense packed tables")
     mode.add_argument("--representatives", action="store_true", help="emit one graph per relabeling class")
     args = parser.parse_args()
     generate = representatives if args.representatives else certificates
     for order in (2, 4, 6):
+        if args.numeric:
+            for digits in certificate_digits(order):
+                print(sum(digit << (3 * i) for i, digit in enumerate([*digits, 1])))
+            continue
         if args.packed:
             rows = list(packed_rows(order))
             for offset in range(0, len(rows), 64):

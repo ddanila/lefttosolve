@@ -8,7 +8,7 @@ namespace Erdos583Finite
 /-- The finite upstream hypothesis follows from a verified row for each in-range mask. -/
 theorem finiteBase
     (table : ∀ n : Nat, 0 < n → n ≤ 6 → Even n → ∀ mask : Nat,
-      mask < 2 ^ (possibleEdges n).length → ∃ row : List Char, checkRow n mask row = true) :
+      mask < 2 ^ (possibleEdges n).length → ∃ row : List Nat, checkRow n mask row = true) :
     OMA.R_Erdos583_erdos_583_R3_H2_R1.H1 := by
   intro n hn G connected even _
   obtain ⟨v⟩ := connected.nonempty

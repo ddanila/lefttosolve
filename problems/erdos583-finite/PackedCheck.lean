@@ -18,8 +18,16 @@ private def splitPaths : List Nat → List Nat → List (List Nat)
     else if current.isEmpty then splitPaths xs []
     else current.reverse :: splitPaths xs []
 
-def decodePaths (row : List Char) : List (List Nat) :=
-  splitPaths (row.flatMap fun c => let n := decodeChar c; [n % 8, n / 8]) []
+def rowDigits (row : List Char) : List Nat :=
+  row.flatMap fun c => let n := decodeChar c; [n % 8, n / 8]
+
+/-- Decode base-eight digits with a leading 1 as the end marker. -/
+def unpackNumber : Nat → Nat → List Nat
+  | 0, _ => []
+  | fuel + 1, value =>
+    if value ≤ 1 then [] else value % 8 :: unpackNumber fuel (value / 8)
+
+def decodePaths (row : List Nat) : List (List Nat) := splitPaths row []
 
 def possibleEdges (n : Nat) : List (Nat × Nat) :=
   ((List.range n).product (List.range n)).filter fun (u, v) => u < v
@@ -93,18 +101,17 @@ theorem chain_of_vertexListEdges {R : Nat → Nat → Prop}
       · have hv : v ≤ u := (Nat.le_of_lt (Nat.lt_of_not_ge h))
         exact symm (by simpa [min_eq_right hv, max_eq_left hv] using edge)
 
-def isCutRow (row : List Char) : Bool :=
-  row.head?.any fun c => decodeChar c % 8 == 6
+def isCutRow (row : List Nat) : Bool :=
+  row.head?.any (· == 6)
 
-def decodeCut (row : List Char) : List Nat :=
-  (row.flatMap fun c => let n := decodeChar c; [n % 8, n / 8]).filter (· < 6)
+def decodeCut (row : List Nat) : List Nat := row.filter (· < 6)
 
 def checkCut (n : Nat) (edges : List (Nat × Nat)) (cut : List Nat) : Bool :=
   (List.range n).any cut.contains &&
     (List.range n).any (fun v => !cut.contains v) &&
     edges.all (fun (u, v) => cut.contains u == cut.contains v)
 
-def checkRow (n mask : Nat) (row : List Char) : Bool :=
+def checkRow (n mask : Nat) (row : List Nat) : Bool :=
   let edges := graphEdges n mask
   if isCutRow row then checkCut n edges (decodeCut row)
   else
@@ -117,7 +124,7 @@ def checkRow (n mask : Nat) (row : List Char) : Bool :=
 def checkRows (n offset : Nat) : Nat → List Char → Bool
   | 0, _ => true
   | count + 1, chars =>
-    checkRow n offset (chars.take 10) &&
+    checkRow n offset (rowDigits (chars.take 10)) &&
       checkRows n (offset + 1) count (chars.drop 10)
 
 def checkBlock (n offset : Nat) (data : String) : Bool :=
@@ -125,7 +132,7 @@ def checkBlock (n offset : Nat) (data : String) : Bool :=
   chars.length % 10 == 0 && checkRows n offset (chars.length / 10) chars
 
 /-- A positive row with a path witness lists every graph edge exactly once. -/
-theorem checkRow_edges {n mask : Nat} {row : List Char}
+theorem checkRow_edges {n mask : Nat} {row : List Nat}
     (checked : checkRow n mask row = true)
     (pathRow : isCutRow row = false) :
     (decodePaths row).length ≤ n / 2 ∧
@@ -145,7 +152,7 @@ theorem checkRow_edges {n mask : Nat} {row : List Char}
 
 private theorem checkRows_row {n offset count i : Nat} {chars : List Char}
     (checked : checkRows n offset count chars = true) (index : i < count) :
-    checkRow n (offset + i) ((chars.drop (10 * i)).take 10) = true := by
+    checkRow n (offset + i) (rowDigits ((chars.drop (10 * i)).take 10)) = true := by
   induction count generalizing offset i chars with
   | zero => omega
   | succ count ih =>
@@ -160,7 +167,7 @@ private theorem checkRows_row {n offset count i : Nat} {chars : List Char}
 /-- An accepted block verifies each of its fixed-width rows. -/
 theorem checkBlock_row {n offset i : Nat} {data : String}
     (checked : checkBlock n offset data = true) (index : i < data.toList.length / 10) :
-    checkRow n (offset + i) ((data.toList.drop (10 * i)).take 10) = true := by
+    checkRow n (offset + i) (rowDigits ((data.toList.drop (10 * i)).take 10)) = true := by
   simp only [checkBlock, Bool.and_eq_true] at checked
   exact checkRows_row checked.2 index
 
