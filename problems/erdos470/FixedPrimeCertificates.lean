@@ -178,6 +178,19 @@ theorem primePowerSum_eq_sum (p e : ℕ) :
     conv_rhs => rw [Finset.sum_range_succ']
     simp only [pow_zero, pow_succ', Finset.mul_sum]
 
+private theorem head_coprime_factorProduct (x : ℕ × ℕ) (xs : List (ℕ × ℕ))
+    (primes : ∀ y ∈ x :: xs, y.1.Prime)
+    (ordered : (x :: xs).Pairwise (fun a b => a.1 < b.1)) :
+    Nat.Coprime (x.1 ^ x.2) ((xs.map fun y => y.1 ^ y.2).prod) := by
+  rw [Nat.coprime_list_prod_right_iff]
+  intro n hn
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hn
+  have hp := primes x (by simp)
+  have hq := primes y (by simp [hy])
+  have hne := ne_of_lt ((List.pairwise_cons.mp ordered).1 y hy)
+  exact ((hp.coprime_iff_not_dvd.mpr fun dvd =>
+    hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp dvd)).pow_left _).pow_right _
+
 /-- Divisor sums can be computed from an ordered list of prime powers without
 enumerating divisors of the product. -/
 theorem sigma_of_prime_powers (xs : List (ℕ × ℕ))
@@ -189,17 +202,7 @@ theorem sigma_of_prime_powers (xs : List (ℕ × ℕ))
   | nil => simp
   | cons x xs ih =>
     have hp := primes x (by simp)
-    have htail : ∀ y ∈ xs, Nat.Coprime (x.1 ^ x.2) (y.1 ^ y.2) := by
-      intro y hy
-      have hq := primes y (by simp [hy])
-      have hne := ne_of_lt ((List.pairwise_cons.mp ordered).1 y hy)
-      exact ((hp.coprime_iff_not_dvd.mpr fun dvd =>
-        hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp dvd)).pow_left _).pow_right _
-    have cop : Nat.Coprime (x.1 ^ x.2) ((xs.map fun y => y.1 ^ y.2).prod) := by
-      rw [Nat.coprime_list_prod_right_iff]
-      intro n hn
-      obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hn
-      exact htail y hy
+    have cop := head_coprime_factorProduct x xs primes ordered
     simp only [List.map_cons, List.prod_cons]
     rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime cop,
       ArithmeticFunction.sigma_one_apply_prime_pow hp, ← primePowerSum_eq_sum,
@@ -470,6 +473,83 @@ theorem primitive_prefix_deficient {base extra : ℕ} (hb : 0 < base) (he : 1 < 
   exact Nat.mem_properDivisors.mpr
     ⟨dvd_mul_right _ _, lt_mul_of_one_lt_right hb he⟩
 
+/-- Enumerate increasing prime-power continuations, pruning nondeficient
+prefixes and using both the size and abundancy cutoffs. -/
+def enumerateSuffix (limit : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List (ℕ × ℕ))
+  | 0, base, baseSigma, _ => if 2 * base < baseSigma then [[]] else []
+  | slots + 1, base, baseSigma, start =>
+    if baseSigma < 2 * base then
+      (scanPrimeCandidates limit base baseSigma (slots + 1) start).flatMap fun p =>
+        if 2 ≤ p ∧ p.minFac = p then
+          (scanExponentCandidates limit base p slots).flatMap fun e =>
+            (enumerateSuffix limit slots (base * p ^ e)
+              (baseSigma * primePowerSum p e) (p + 1)).map fun xs => (p, e) :: xs
+        else []
+    else []
+
+/-- Every factorization within the size bound whose full product is
+primitive abundant occurs in the enumeration. -/
+theorem mem_enumerateSuffix (xs : List (ℕ × ℕ)) {limit base start : ℕ}
+    (hbase : 0 < base) (hstart : 2 ≤ start)
+    (lower : ∀ x ∈ xs, start ≤ x.1)
+    (primes : ∀ x ∈ xs, x.1.Prime)
+    (ordered : xs.Pairwise (fun x y => x.1 < y.1))
+    (exponents : ∀ x ∈ xs, 0 < x.2)
+    (cop : Nat.Coprime base ((xs.map fun x => x.1 ^ x.2).prod))
+    (within : base * ((xs.map fun x => x.1 ^ x.2).prod) < limit)
+    (abundant : (base * ((xs.map fun x => x.1 ^ x.2).prod)).Abundant)
+    (primitive : ∀ d ∈ (base * ((xs.map fun x => x.1 ^ x.2).prod)).properDivisors,
+      d.Deficient) :
+    xs ∈ enumerateSuffix limit xs.length base (σ 1 base) start := by
+  induction xs generalizing base start with
+  | nil =>
+    have h : 2 * base < σ 1 base := by
+      simpa [ArithmeticFunction.sigma_one_apply] using Nat.abundant_iff_sum_divisors.mp abundant
+    simp [enumerateSuffix, h]
+  | cons x xs ih =>
+    let tailProduct := (xs.map fun y => y.1 ^ y.2).prod
+    have low := lower x (by simp)
+    have hp := primes x (by simp)
+    have he := exponents x (by simp)
+    have tailPrimes : ∀ y ∈ xs, y.1.Prime := fun y hy => primes y (by simp [hy])
+    have tailExponents : ∀ y ∈ xs, 0 < y.2 := fun y hy => exponents y (by simp [hy])
+    have tailLower : ∀ y ∈ xs, x.1 + 1 ≤ y.1 :=
+      fun y hy => (List.pairwise_cons.mp ordered).1 y hy
+    have tailOrder := (List.pairwise_cons.mp ordered).2
+    have copHead : Nat.Coprime base (x.1 ^ x.2) :=
+      cop.of_dvd_right (dvd_mul_right _ _)
+    have copTail : Nat.Coprime base tailProduct :=
+      cop.of_dvd_right (dvd_mul_left _ _)
+    have headTail := head_coprime_factorProduct x xs primes ordered
+    have product : base * (((x :: xs).map fun y => y.1 ^ y.2).prod) =
+        (base * x.1 ^ x.2) * tailProduct := by simp [tailProduct, mul_assoc]
+    have extra : 1 < ((x :: xs).map fun y => y.1 ^ y.2).prod := by
+      have bound := primePowerProduct_lower (x :: xs) hstart lower exponents
+      have size : start ≤ start ^ (x :: xs).length := by
+        simpa using Nat.pow_le_pow_right (show 0 < start by omega)
+          (show 1 ≤ (x :: xs).length by simp)
+      omega
+    have deficient := primitive_prefix_deficient hbase extra primitive
+    have hSigma : σ 1 base < 2 * base := by
+      rw [ArithmeticFunction.sigma_one_apply,
+        Nat.sum_divisors_eq_sum_properDivisors_add_self]
+      unfold Nat.Deficient at deficient
+      omega
+    have headMem := mem_scanPrimeCandidates hbase hstart low primes ordered exponents
+      cop within abundant
+    have exponentMem := mem_scanExponentCandidates xs hbase hp.two_le he
+      (fun y hy => (List.pairwise_cons.mp ordered).1 y hy |>.le) tailExponents (product ▸ within)
+    have tailMem := ih (base := base * x.1 ^ x.2) (start := x.1 + 1)
+      (Nat.mul_pos hbase (pow_pos hp.pos _)) (by omega) tailLower tailPrimes tailOrder tailExponents
+      (copTail.mul_left headTail) (product ▸ within) (product ▸ abundant) (product ▸ primitive)
+    rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime copHead,
+      ArithmeticFunction.sigma_one_apply_prime_pow hp, ← primePowerSum_eq_sum] at tailMem
+    rw [List.length_cons, enumerateSuffix, if_pos hSigma]
+    apply List.mem_flatMap.mpr
+    refine ⟨x.1, headMem, ?_⟩
+    rw [if_pos (Nat.prime_def_minFac.mp hp)]
+    exact List.mem_flatMap.mpr ⟨x.2, exponentMem, List.mem_map.mpr ⟨xs, tailMem, by cases x; rfl⟩⟩
+
 set_option maxRecDepth 2048
 
 theorem exceptional_case_1 : Nat.Pseudoperfect 26950082698045143 := by
@@ -606,6 +686,7 @@ theorem first_candidate_pseudoperfect : Nat.Pseudoperfect 75463982626851 := by
   have ordered : factors.Pairwise (fun x y => x.1 < y.1) := by decide
   exact checkFactoredCandidate_sound factors primes ordered checked
 
+#print axioms mem_enumerateSuffix
 #print axioms primitive_prefix_deficient
 #print axioms mem_scanExponentCandidates
 #print axioms mem_scanPrimeCandidates
