@@ -811,4 +811,59 @@ theorem positive_convex_family {E : Type*} {S : Set (E → ℚ)} {x : E → ℚ}
           (fun i _ hi => by rw [zero_outside i hi, zero_mul])
       _ = x e := by simpa using congrFun hx e
 
+/-- A tight vertex incident to a fractional edge cannot also touch a
+unit-capacity edge. -/
+theorem fractional_neighbor_excludes_unit {E : Type*} [DecidableEq E]
+    (incident : Finset E) (x : E → ℚ) (nonneg : ∀ e ∈ incident, 0 ≤ x e)
+    (tight : ∑ e ∈ incident, x e = 1) {f : E} (hf : f ∈ incident)
+    (hfp : 0 < x f) (hfl : x f < 1) :
+    ∀ e ∈ incident, x e ≠ 1 := by
+  intro e he hunit
+  have hne : f ≠ e := fun h => by rw [h, hunit] at hfl; exact (lt_irrefl _ hfl)
+  have he' : e ∈ incident.erase f := Finset.mem_erase.mpr ⟨hne.symm, he⟩
+  have hl : x e ≤ ∑ j ∈ incident.erase f, x j :=
+    Finset.single_le_sum (fun j hj => nonneg j (Finset.mem_of_mem_erase hj)) he'
+  have hs := Finset.sum_erase_add _ x hf
+  linarith
+
+/-- A closed set of tight terminals that touch fractional edges has even
+cardinality. Every crossing edge must have zero capacity, so an odd
+cardinality would contradict the cut inequality. -/
+theorem even_closed_fractional_component {V : Type} {E : Type*} [DecidableEq V]
+    (ends : E → Sym2 V) (F : Finset E) (x : E → ℚ) (terminal : V → Prop)
+    [DecidablePred terminal] (U : Finset V)
+    (bounds : ∀ e ∈ F, 0 ≤ x e ∧ x e ≤ 1)
+    (feasible : ∀ S : Finset V, Odd (S.filter terminal).card →
+      1 ≤ ∑ e ∈ F.filter (fun e => crosses S (ends e)), x e)
+    (allTerminal : ∀ v ∈ U, terminal v)
+    (tight : ∀ v ∈ U, (∑ e ∈ F.filter (fun e => v ∈ ends e), x e) = 1)
+    (touches : ∀ v ∈ U, ∃ e ∈ F.filter (fun e => v ∈ ends e), 0 < x e ∧ x e < 1)
+    (closed : ∀ e ∈ F, 0 < x e → x e < 1 → ¬ crosses U (ends e)) :
+    Even U.card := by
+  classical
+  have zero (e : E) (he : e ∈ F.filter (fun e => crosses U (ends e))) : x e = 0 := by
+    obtain ⟨heF, hecut⟩ := Finset.mem_filter.mp he
+    have inside : ∃ v ∈ U, v ∈ ends e := by
+      generalize ends e = s at hecut ⊢
+      induction s using Sym2.ind with
+      | h a b =>
+        rcases crosses_mk.mp hecut with h | h
+        · exact ⟨a, h.1, Sym2.mem_mk_left _ _⟩
+        · exact ⟨b, h.1, Sym2.mem_mk_right _ _⟩
+    obtain ⟨v, hv, hve⟩ := inside
+    obtain ⟨f, hf, hfp, hfl⟩ := touches v hv
+    have hunit := fractional_neighbor_excludes_unit (F.filter (fun e => v ∈ ends e)) x
+      (fun j hj => (bounds j (Finset.mem_filter.mp hj).1).1) (tight v hv) hf hfp hfl
+      e (Finset.mem_filter.mpr ⟨heF, hve⟩)
+    by_contra hn
+    obtain ⟨hle, hge⟩ := bounds e heF
+    exact closed e heF (lt_of_le_of_ne hle (fun hz => hn hz.symm)) (lt_of_le_of_ne hge hunit) hecut
+  by_contra hU
+  have hodd : Odd U.card := Nat.not_even_iff_odd.mp hU
+  have hf : U.filter terminal = U := Finset.filter_eq_self.mpr allTerminal
+  have hh := feasible U (by rwa [hf])
+  have hz : (∑ e ∈ F.filter (fun e => crosses U (ends e)), x e) = 0 :=
+    Finset.sum_eq_zero zero
+  linarith
+
 end OMA.AlonTarsi
