@@ -1,3 +1,4 @@
+import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
 
@@ -149,7 +150,7 @@ end MetricCoefficients
 
 section Bilinear
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 
 /-- Pull a symmetric bilinear metric back to its three entries in a two-vector frame. -/
 theorem inner_in_frame (g : V →L[ℝ] V →L[ℝ] ℝ)
@@ -192,5 +193,69 @@ theorem frameCoefficients_inner (g : V →L[ℝ] V →L[ℝ] ℝ)
   exact (inner_in_frame g hs F x y u v).symm
 
 end Bilinear
+
+end Mo252391
+
+open Bundle
+open scoped Manifold ContDiff
+
+namespace Mo252391
+
+noncomputable abbrev model : ModelWithCorners ℝ ℂ ℂ := 𝓘(ℝ, ℂ)
+
+section TangentFrame
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] [IsManifold model ∞ M]
+
+/-- The two real coordinates in the tangent-bundle trivialization centered at `c`. -/
+noncomputable def tangentFrame (c x : M)
+    (hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet) :
+    (ℝ × ℝ) ≃ₗ[ℝ] TangentSpace model x :=
+  Complex.equivRealProdCLM.symm.toLinearEquiv.trans
+    ((trivializationAt ℂ (TangentSpace model) c).linearEquivAt ℝ x hx).symm
+
+variable (g : ContMDiffRiemannianMetric model ∞ ℂ (TangentSpace model : M → Type))
+
+/-- Transport via the metric coordinates of one tangent-bundle trivialization. -/
+noncomputable def tangentTransport (c x y : M)
+    (hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (hy : y ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet) :
+    TangentSpace model x ≃ₗ[ℝ] TangentSpace model y :=
+  let Fx := tangentFrame c x hx
+  let Fy := tangentFrame c y hy
+  let mx := frameCoefficients (g.inner x) (g.symm x) (g.pos x) Fx
+  let my := frameCoefficients (g.inner y) (g.symm y) (g.pos y) Fy
+  Fx.symm.trans ((mx.transport my).trans Fy)
+
+theorem tangentTransport_inner (c x y : M)
+    (hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (hy : y ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (v w : TangentSpace model x) :
+    g.inner y (tangentTransport g c x y hx hy v) (tangentTransport g c x y hx hy w) =
+      g.inner x v w := by
+  let Fx := tangentFrame c x hx
+  let Fy := tangentFrame c y hy
+  let mx := frameCoefficients (g.inner x) (g.symm x) (g.pos x) Fx
+  let my := frameCoefficients (g.inner y) (g.symm y) (g.pos y) Fy
+  change g.inner y (Fy (mx.transport my (Fx.symm v))) (Fy (mx.transport my (Fx.symm w))) = _
+  rw [← frameCoefficients_inner (g.inner y) (g.symm y) (g.pos y) Fy]
+  change my.inner _ _ = _
+  rw [MetricCoefficients.transport_inner, frameCoefficients_inner]
+  simp
+
+@[simp] theorem tangentTransport_self (c x : M)
+    (hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (v : TangentSpace model x) :
+    tangentTransport g c x x hx hx v = v := by
+  simp [tangentTransport]
+
+theorem tangentTransport_reverse (c x y : M)
+    (hx : x ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (hy : y ∈ (trivializationAt ℂ (TangentSpace model) c).baseSet)
+    (v : TangentSpace model x) :
+    tangentTransport g c y x hy hx (tangentTransport g c x y hx hy v) = v := by
+  simp [tangentTransport, MetricCoefficients.transport]
+
+end TangentFrame
 
 end Mo252391
