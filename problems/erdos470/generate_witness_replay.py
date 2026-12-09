@@ -12,7 +12,7 @@ def emit_split_batch(batch, rendered):
     for index, (data, count) in enumerate(rendered):
         name = f"{batch}_cover_{index}"
         names.append(name)
-        declarations.append(f"def {name} : FinalPrimeWitnessCover := {data}\n")
+        declarations.append(f"set_option maxRecDepth 16384 in\ndef {name} : FinalPrimeWitnessCover := {data}\n")
         for i in range(count):
             declarations.append(f"""set_option maxRecDepth 16384 in
 theorem {name}_interval_{i} :
