@@ -20743,3 +20743,19 @@ minus the probability of distinct baskets and a first-basket
 loss or tie, now under the c+1 policy. In particular adjacent
 optimal expected values differ by at most one. A sign estimate
 for the relevant probability difference is still required.
+
+Optimizing the swap bound over *all* source-optimal policies
+does not give a universal sign. In a second dynamic program,
+at each basket choice keep only the actions attaining the
+original optimal score and maximize the relabelled gain among
+those actions. Track the signed difference and whether the
+marked coin went to the other basket; at a leaf use half the
+change in absolute difference. In units of total payoff over
+all `2^(n-1)` continuations, the resulting best lower bounds
+for preferred minus other central opening at n=13 through 22
+are −7, −193, 46, 572, 1287, 1509, 4842, −3606, 23700, 16213.
+The actual gaps at the three negative cases are 132, 44 and
+4058. Thus tie-breaking among optimal source policies alone
+cannot certify the comparison even on those three checked
+instances. A successful policy construction would need to
+change decisions beyond simply swapping coin names.
