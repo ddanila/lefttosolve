@@ -312,3 +312,13 @@ which forces 7 as the third odd prime power.
 Lean verifies the exact exponent one of 7. The full file passed
 locally at 7,073,956 KiB. Valuation twelve remains open in the branch
 starting with 3, 5 and 7.
+
+Lean links the remaining valuation-twelve branch to the filtered
+reserved search seeded by 4096, 3, 5 and 7. After those powers the
+two-adic cost budget is seven, and the ratio bound with the reserved
+power of 17 rules out fourth odd powers of 71 or larger. The whole
+replay terminated without a certificate. Standalone kernel replays
+with fourth powers 31, 37, 43, 61 and 67 were empty. The replays with
+fourth powers 13 and 19 terminated before producing certificates.
+The complete file with the seeded reduction and fourth-power cutoff
+passed locally at 7,285,556 KiB.

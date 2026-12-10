@@ -2342,4 +2342,122 @@ theorem valuation_twelve_seven_exponent_one {n : ℕ} (hn : n ≠ 0)
     (by decide : 2 ≤ 8) hmin
   exact Bool.noConfusion (valuation_twelve_after_three_five_no_seven.symm.trans he)
 
+theorem valuation_twelve_enters_final_search {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    searchReservedWhere (fun x => x % 3 == 1) 17 289 9
+      (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = true := by
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have h17 := (valuation_twelve_forced_primes hn hval hbalance).1
+  have hval3 := valuation_twelve_three_exponent_one hn hval hbalance
+  have h3 : 3 ∈ n.primeFactors.erase 2 := by
+    refine Finset.mem_erase.mpr ⟨by decide, ?_⟩
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval3]
+  have hval5 := valuation_twelve_five_exponent_one hn hval hbalance
+  have h5 : 5 ∈ ((n.primeFactors.erase 2).erase 3) := by
+    refine Finset.mem_erase.mpr ⟨by decide, Finset.mem_erase.mpr ⟨by decide, ?_⟩⟩
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval5]
+  have hval7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have h7 : 7 ∈ (((n.primeFactors.erase 2).erase 3).erase 5) := by
+    refine Finset.mem_erase.mpr ⟨by decide, Finset.mem_erase.mpr
+      ⟨by decide, Finset.mem_erase.mpr ⟨by decide, ?_⟩⟩⟩
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval7]
+  let primes := (((n.primeFactors.erase 2).erase 3).erase 5).erase 7
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  let xs := powers.sort
+  have hsub : primes ⊆ n.primeFactors :=
+    (Finset.erase_subset _ _).trans ((Finset.erase_subset _ _).trans
+      ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _)))
+  have hinj : Set.InjOn power primes := (exactPowerInjective hn).mono hsub
+  have hmin : ∀ p ∈ primes, 8 ≤ power p := by
+    intro p hp
+    obtain ⟨hne7, hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne5, hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne3, hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne2, hp⟩ := Finset.mem_erase.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hp2 := hprime.two_le
+    have hp8 : 8 ≤ p := by
+      by_contra! hsmall
+      have hbad : p = 4 ∨ p = 6 := by omega
+      rcases hbad with rfl | rfl <;> norm_num at hprime
+    exact hp8.trans (Nat.le_self_pow
+      (hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)).ne' _)
+  have hused : ∀ p ∈ primes, p ∉ ([7,5,3,2] : List ℕ) := by
+    intro p hp
+    obtain ⟨hne7, hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne5, hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne3, hp⟩ := Finset.mem_erase.mp hp
+    have hne2 := (Finset.mem_erase.mp hp).1
+    simp [hne2, hne3, hne5, hne7]
+  have hslots : primes.card ≤ 9 := by
+    have hc : (n.primeFactors.erase 2).card ≤ 12 := by
+      simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
+        (by omega) (by omega) hbalance
+    have he := Finset.card_erase_of_mem h3
+    have he5 := Finset.card_erase_of_mem h5
+    have he7 := Finset.card_erase_of_mem h7
+    change ((((n.primeFactors.erase 2).erase 3).erase 5).erase 7).card ≤ 9
+    omega
+  have hseed : (ratio 4096 * ratio 3 * ratio 5 * ratio 7) * (∏ p ∈ primes, ratio (power p)) = 2 := by
+    have he := ratio_balance_of_factorization hn hbalance
+    let f := fun p : ℕ => ratio (p ^ n.factorization p)
+    rw [← Finset.mul_prod_erase _ f h2, ← Finset.mul_prod_erase _ f h3, ← Finset.mul_prod_erase _ f h5,
+      ← Finset.mul_prod_erase _ f h7] at he
+    simpa [f, power, primes, hval, hval3, hval5, hval7, mul_assoc] using he
+  have hbudget : (xs.map oddCost).sum ≤ 7 := by
+    change (powers.sort.map oddCost).sum ≤ 7
+    rw [← List.sum_toFinset oddCost (Finset.sort_nodup powers _),
+      Finset.sort_toFinset, Finset.sum_image hinj]
+    have hc := remaining_cost_after_three_le hn h3 hval3 hbalance
+    rw [← Finset.add_sum_erase _ _ h5, ← Finset.add_sum_erase _ _ h7] at hc
+    norm_num [hval, hval5, hval7, oddCost] at hc
+    change 1 + (3 + ∑ p ∈ primes, oddCost (power p)) ≤ 11 at hc
+    omega
+  have h17' : 17 ∈ primes := Finset.mem_erase.mpr ⟨by decide, Finset.mem_erase.mpr
+      ⟨by decide, Finset.mem_erase.mpr ⟨by decide, h17⟩⟩⟩
+  have hr : power 17 ∈ xs :=
+    (powers.mem_sort (· ≤ ·)).mpr (Finset.mem_image.mpr ⟨17, h17', rfl⟩)
+  have hlow : 289 ≤ power 17 :=
+    pow_le_pow_right₀ (by decide : 1 ≤ (17 : ℕ)) (valuation_twelve_seventeen_repeats hn hval hbalance)
+  refine sortedPowerSubset_apply hn hsub hmin hused hslots hseed
+    (conclusion := fun ys => ys = xs →
+      searchReservedWhere (fun x => x % 3 == 1) 17 289 9
+        (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = true) ?_ rfl
+  intro ys hlen hmin' hincr hpowers hbases hused' hbalance' he
+  subst ys
+  refine searchReservedWhere_complete (by decide : 1 < 17) (by decide : 0 < 289) 9
+    (by norm_num [ratio]) (by decide : 2 ≤ 8) hlen hmin' hincr hpowers hbases hused'
+    ?_ hbalance' hbudget hr (exactPowerBase hn (hsub h17')) hlow
+  intro x hx
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+  have hp' := (Finset.mem_erase.mp hp).2
+  obtain ⟨hne5, hp''⟩ := Finset.mem_erase.mp hp'
+  have hne3 := (Finset.mem_erase.mp hp'').1
+  simp [power, valuation_twelve_remaining_power_mod_three hn hval hbalance (hsub hp) hne3 hne5]
+
+theorem valuation_twelve_fourth_below_seventy_one {x reserved : ℕ} {xs : List ℕ}
+    (hincr : (x :: xs).Pairwise (· < ·))
+    (hbudget : ((x :: xs).map oddCost).sum ≤ 7)
+    (hreserved : reserved ∈ x :: xs) (hlower : 289 ≤ reserved)
+    (hbalance : (ratio 4096 * ratio 3 * ratio 5 * ratio 7) *
+      ((x :: xs).map ratio).prod = 2) :
+    x < 71 := by
+  by_contra! hge
+  have hmin : ∀ y ∈ x :: xs, 71 ≤ y := by
+    intro y hy
+    rcases List.mem_cons.mp hy with rfl | hy
+    · exact hge
+    · exact hge.trans ((List.pairwise_cons.mp hincr).1 y hy).le
+  have hlen := (length_le_oddCost (x :: xs)).trans hbudget
+  have htest := reserved_cutoff_test (by unfold ratio; positivity)
+    (by decide : 0 < 71) hmin hreserved hlower hlen hbalance
+  norm_num [ratio] at htest
+
 end Erdos1052.PrimeSupportBound
