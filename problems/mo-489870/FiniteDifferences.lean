@@ -406,4 +406,55 @@ theorem signedBlock_difference_sum (n : ℕ) :
   rw [← h, pow_add]
   ring
 
+open Filter Topology
+
+noncomputable def dividedCoefficient (n : ℕ) : ℚ_[p] :=
+  ((differences (n + 1) (signedBlock p) 0 : ℤ_[p]) : ℚ_[p]) / ((n + 1 : ℕ) : ℚ_[p])
+
+theorem norm_inv_natCast_le (n : ℕ) (hn : n ≠ 0) :
+    ‖(n : ℚ_[p])⁻¹‖ ≤ (n : ℝ) := by
+  rw [norm_inv, Padic.norm_eq_zpow_neg_valuation (Nat.cast_ne_zero.mpr hn),
+    Padic.valuation_natCast, zpow_neg, inv_inv, zpow_natCast]
+  exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (pow_padicValNat_dvd (p := p) (n := n))
+
+theorem norm_dividedCoefficient_le (n : ℕ) :
+    ‖dividedCoefficient p n‖ ≤ (2 * (((n + 2) / 2 : ℕ) : ℝ)) *
+      ((p : ℝ)⁻¹) ^ ((n + 2) / 2) := by
+  obtain ⟨c, hc⟩ := dvd_differences_signedBlock p (n + 1) 0
+  rw [dividedCoefficient, hc, PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast,
+    div_eq_mul_inv, norm_mul, norm_mul, norm_pow, Padic.norm_p]
+  have hc' : ‖(c : ℚ_[p])‖ ≤ 1 := c.property
+  have hn : ‖((n + 1 : ℕ) : ℚ_[p])⁻¹‖ ≤ 2 * (((n + 2) / 2 : ℕ) : ℝ) := by
+    refine (norm_inv_natCast_le p (n + 1) (by omega)).trans ?_
+    exact_mod_cast (show n + 1 ≤ 2 * ((n + 2) / 2) by omega)
+  calc
+    _ ≤ ((p : ℝ)⁻¹) ^ ((n + 2) / 2) * 1 * (2 * (((n + 2) / 2 : ℕ) : ℝ)) := by gcongr
+    _ = _ := by ring
+
+theorem summable_norm_dividedCoefficient :
+    Summable (fun n => ‖dividedCoefficient p n‖) := by
+  let r := Real.sqrt ((p : ℝ)⁻¹)
+  have hr₀ : 0 ≤ r := Real.sqrt_nonneg _
+  have hr₁ : r < 1 := by
+    dsimp [r]
+    rw [Real.sqrt_lt' zero_lt_one, one_pow]
+    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt)
+  have square : r ^ 2 = (p : ℝ)⁻¹ := Real.sq_sqrt (by positivity)
+  have hnorm : ‖r‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_nonneg hr₀]
+  have summableBound : Summable (fun n : ℕ => ((n : ℝ) + 2) * r ^ n) := by
+    simpa [add_mul] using
+      ((summable_pow_mul_geometric_of_norm_lt_one 1 hnorm).add
+        ((summable_geometric_of_norm_lt_one hnorm).mul_left (2 : ℝ)))
+  refine summableBound.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
+  refine (norm_dividedCoefficient_le p n).trans ?_
+  rw [← square, ← pow_mul]
+  apply mul_le_mul
+  · exact_mod_cast (show 2 * ((n + 2) / 2) ≤ n + 2 by omega)
+  · exact pow_le_pow_of_le_one hr₀ hr₁.le (by omega)
+  · positivity
+  · positivity
+
+theorem summable_dividedCoefficient : Summable (dividedCoefficient p) :=
+  (summable_norm_dividedCoefficient p).of_norm
+
 end DworkFiniteDifferences
