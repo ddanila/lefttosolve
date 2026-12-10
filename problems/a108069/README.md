@@ -138,5 +138,49 @@ upper interval are its endpoints. This leaves an equal
 product of lengths three and five in which the triple
 starts at a multiple of 5.
 
+### A valuation obstruction for lengths two and four
+
+For `(v_1,v_2)=(2,4)`, if `u_1≤6` then the known
+classifications leave `u_1=3`. The higher upper pair must
+therefore be 2,3 or 14,15. The first is too far left to be
+preceded by an upper block of length four, and the second
+has primes in the four preceding positions.
+
+If `u_1≥7`, then `u_2≤6` by the prime obstruction at 7.
+By the length inequality `u_2≥5`, and Pintér's Theorem 1.2
+excludes length five since its only solution with length
+four uses overlapping blocks. This leaves `u_2=6`.
+The high pair contains only one even number, so its
+valuation of at least `v₂(7!)=4` forces a multiple of 16.
+The lower upper block has length four and valuation of
+at least `v₂(6!)=4`. Without a multiple of 8 its
+valuation is at most three, because its two even entries
+contribute at most two and one. The combined interval
+contains only six consecutive numbers and cannot contain
+two distinct multiples of 8. This excludes (2,4).
+[Pintér, arXiv preprint](https://arxiv.org/abs/2612.14525)
+
+### Further restrictions on the seven-entry interval
+
+For `(v_1,v_2)=(2,5)`, the case `u_1≤6` again forces
+`u_1=3`. The higher upper pair 2,3 is too far left and
+14,15 has a prime in the five preceding positions.
+Thus `u_1≥7` and the obstruction at 7 gives `u_2=6`.
+The higher pair contains a multiple t of 16. If it is
+(t,t+1), the preceding five entries have valuation
+three, too small for a block of length six. Hence it is
+(t−1,t) and the remaining equality matches the five
+entries t−6 through t−2 to a block of length six.
+
+For `(v_1,v_2)=(4,3)`, if `u_2≥6` then the strict
+ratio inequality gives `u_1≥9`, so the prime obstruction
+at 7 forces `u_2=6`. MacLeod and Barrodale's Theorem 4
+then fixes the lower upper triple at 8,9,10, putting
+the prime 11 in the higher upper block. If `u_2=4`,
+Boyd and Kisilevsky leave the same three starts as above,
+and the only disjoint one starts at 55, putting 59 in
+the higher upper block. Thus only `u_2=5` remains.
+[MacLeod and Barrodale](https://doi.org/10.4153/CMB-1970-052-8)
+
 The outstanding upper length patterns for a gap of eight
-are therefore (2,4), (2,5), (3,3), (3,4) and (4,3).
+are (2,5), (3,3), (3,4) and (4,3).
