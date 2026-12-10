@@ -21254,3 +21254,29 @@ larger index to the smaller strictly decreases the product
 whenever the resulting pair remains sorted. These give
 necessary conditions for the remaining triple of sorted
 representations but do not cover wider prime gaps.
+
+The landed R2.H1 and R2.H2, together with the parity check in
+R2's `no_triple`, exclude a triple having either upper-index
+block of length one. Thus three sorted representations require
+three larger indices spanning at least four. Since these lie
+in [P,Q−1], the A108069 bound holds for every represented t
+with Q−P<=4, extending the twin-prime case.
+
+There is also a wider-gap criterion when all smaller indices
+are at most floor(sqrt(P)); for example, this follows from
+`t <= P! * floor(sqrt(P))!`. Suppose Q−P<=8 and there are
+three sorted representations. Their two disjoint upper blocks
+each have length v between 2 and 5, and consist of numbers
+strictly above P. The corresponding lower block of length u
+has factors at most sqrt(P), so its equal product forces
+u>2v. In particular its 2-adic valuation is at least that of
+`(2v+1)!`. For v=2,3,4,5 these lower bounds are 3,4,7,8.
+A block of the respective length avoiding multiples of 8 has
+valuation at most 2,3,3,4, since multiples of 4 contribute
+two and the other even entries contribute one. Therefore both
+disjoint upper blocks must contain multiples of 8. Their entire
+span fits within seven consecutive entries after P, where
+there is at most one multiple of 8. This contradiction proves
+the four-representation bound under the stated size and gap
+conditions. The all-argument R2.H3 still needs a replacement
+for those conditions.
