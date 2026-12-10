@@ -296,3 +296,33 @@ bound over dyadic intervals gives the estimate. The
 argument leaves open collisions with much smaller
 second indices, including the general case where
 the argument is divisible by P exactly once.
+
+## An infinite family with exactly four representations
+
+For integers a≥1 and k≥2, let
+`b=(a+1)(a+2)···(a+k)`. Then
+`a!*b! = (a+k)!*(b−1)!`. Both resulting sorted pairs are
+strictly off the diagonal: the last two factors alone give
+`b≥(a+k−1)(a+k)>a+k+1`.
+
+Any third sorted representation would make a triple with an
+upper block of length one, since the two known larger
+indices are consecutive and the larger index uniquely
+determines the smaller one. The landed R2.H1 and R2.H2
+exclude that triple. If both upper blocks had length one,
+they would each equal a product of at least two consecutive
+integers and would therefore be even, impossible for
+consecutive integers. Thus there are exactly four ordered
+representations for every argument in this family.
+
+The parameters (a,k) give distinct arguments, because the
+two sorted pairs recover a and a+k. The number of arguments
+from this family whose largest index is at most M is
+`sqrt(M)+O(M^(1/3) log M)`. For k=2 the condition
+`(a+1)(a+2)≤M` gives `sqrt(M)+O(1)` choices. For k≥3,
+each factor is greater than a, so `a<M^(1/k)≤M^(1/3)`,
+and each factor is at least two, so `k≤log₂ M`.
+
+This settles exact attainment at infinitely many arguments.
+The unresolved upper bound concerns triples with both
+upper block lengths at least two.
