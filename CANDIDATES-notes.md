@@ -19342,6 +19342,8 @@ For the subbranch `n ≡ 11 mod 12`, the full signed integer condition strengthe
 
 Run `python3 problems/mse-2615963/check_signed_bounds.py` to reproduce the upward-rounded reciprocal bounds and the finite residue checks for the product identities. The arithmetic replay does not formalize the field-sum argument. At 17:17 UTC the shared GitHub API cooldown remained active and the native fetch failed or exceeded its 25-second deadline. The exact H3 landing check remains due. Next check via GitHub. Next check at 2026-12-10 17:23 UTC.
 
+For the other branch with `n ≡ −1 mod 3`, namely `n ≡ 5 mod 12`, the same product argument works modulo 9. The relation `s_q ≡ −q mod 3` means that the product of signs is `(−1)^(k+1)` and all `x_q ≡ 1 mod 3`, so `I+k−1≡0 mod 9`. Positive and negative primes are respectively 2 and 1 mod 3. In each class greedily match an unused prime `5≤r<5000` with the least unused prime of that class `q>r` with `r ∣ q−s_q`, sieving through 20,000,000. After deleting the larger members the first 630,000 primes in the two classes give rounded reciprocal bounds 0.96959678444592 and 0.86471965355379. These force `I=0`. Since each `x_q` is odd, their sum 1 also forces odd `k`. Thus **`k≡1 mod 18` through 630,000 prime factors**, and this branch requires at least 19 factors.
+
 The simultaneous signed conditions remain open in general. The pinned tree lacked H3 and the exact receipt lookup was clear. [Original question](https://math.stackexchange.com/questions/2615963/a-congruence-involving-chebyshev-polynomials) · [Pinned reduction](https://github.com/lefttosolve2/open-math-agents/blob/a4e0dbf7e55f94fb328a79f9f6263d1c1ff13182/reductions/mse-2615963.R1.lean)
 
 ### A004290 repunit-divisor families

@@ -70,9 +70,16 @@ def main():
     for count in range(7217, 7521, 16):
         assert 3 * (negative_three[count - 2] + 1) < SCALE
 
+    positive_mod_three = prefixes(flags, 3, 2, 630_000, sign=1)
+    negative_mod_three = prefixes(flags, 3, 1, 630_000, sign=-1)
+    assert positive_mod_three[-1] == 96959678444592
+    assert negative_mod_three[-1] == 86471965355379
+    assert 1155 * max(positive_mod_three[-1], negative_mod_three[-1]) < 1154 * SCALE
+
+    check_product_congruence(3)
     check_product_congruence(4)
     check_product_congruence(12)
-    print("Verified the rounded reciprocal bounds and product identities modulo 16 and 144.")
+    print("Verified the rounded reciprocal bounds and product identities modulo 9, 16 and 144.")
 
 
 if __name__ == "__main__":
