@@ -264,6 +264,16 @@ The theorem `real_zero_bound_prime_square` now checks all
 of Lemma 3.3 given the prime-modulus estimate from
 Bennett et al. That estimate remains an analytic input.
 
+[A394500ProgressionEstimate.lean](A394500ProgressionEstimate.lean)
+checks the arithmetic in Campbell's Lemma 3.4. It bounds
+the normalized exceptional-zero contribution, converts the
+three error terms into positivity of the theta sum for the
+specified progression, and extracts a prime from the sum.
+It also proves that a prime at most the earlier primorial
+is strictly below it for `q≥5`. The progression estimate,
+prime-modulus zero bound and uniform numerical cutoff are
+still inputs to this route.
+
 [The polynomial tail lemma](A394500PolynomialTail.lean)
 gives an alternative formal route. Bertrand's postulate
 contributes a prime between `floor(n/2)` and n at each
