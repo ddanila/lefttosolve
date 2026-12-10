@@ -2,7 +2,7 @@
 
 Moved from PLAN.md on 2026-12-09.
 
-- **A249609 binary parity.** At upstream `c6e778012e`, R2 blob `a028a3b827` leaves H2 as the existence of an even-popcount binomial coefficient at an index from 9 to half the row. The site exact-path check was clear and the open GitHub title/body search returned no matches. Exact enumeration of the H2 premises for `18 ≤ n < 2^22` found 16,066 qualifying rows. Every row had a witness, and the largest first witness index was 23 at row 886,953. This rules out a uniform cutoff at 22 and leaves the unbounded step open.
+- **A249609 binary parity.** At upstream `c6e778012e`, R2 blob `a028a3b827` leaves H2 as the existence of an even-popcount binomial coefficient at an index from 9 to half the row. The site exact-path check was clear and the open GitHub title/body search returned no matches. The [exact enumerator](problems/a249609/check_h2.py) found 64,879 qualifying rows for `18 ≤ n < 2^24`. Every row had a witness, and the largest first witness index was 25 at row 12,183,305. This rules out a uniform cutoff at 24 and leaves the unbounded step open.
 
 - **Wiki ready-list recovery at 00:38 UTC.** The live list returned HTTP 200 after the earlier 503 cooldown. The refreshed A336431 adaptation 1115125 still uses the Pisano-period theorem from A395523, and A384275 item 1125919 still uses the A356430 recurrence. A362729 item 1121333 proves H2 in its wrapper although the ready list names H1, whose parent blob is `d8ef45883b` at `c6e778012e`. A254639 item 1103602 still opens A254680. All four files downloaded successfully. These refreshed IDs carry the same target or source mismatches.
 
