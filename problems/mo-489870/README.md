@@ -2,6 +2,24 @@
 
 The argument below targets statement blob `3f650a647cd54b87dc3e6775f0e869d447f4aea5` at upstream `f55e307d0b`. The [complete Lean proof](../../proofs/mo-489870.lean) passed the stock checker and was filed as [receipt 74725](https://lefttosolve.com/r/74725). [MathOverflow question](https://mathoverflow.net/questions/489870)
 
+## Normalization of Dwork’s constant
+
+Write `B_(mp)` for the coefficient of `t^(mp)` in
+`exp(πt) exp(-πt^p)`, with `π^(p-1) = -p`. The two exponential
+factors contribute degrees `pℓ` and `p(m-ℓ)` for `0 ≤ ℓ ≤ m`.
+After dividing by `π^m` their product contributes
+`(-1)^m p^ℓ / ((pℓ)! (m-ℓ)!)`. Multiplying by
+`(-1)^(m-1) (m-1)!` gives exactly the statement's `dworkTerm p (m-1)`.
+The MathOverflow question uses twice the sum of these terms.
+
+Let `Γ_p` denote Morita’s function. Its integer product formula identifies
+`gammaAtBlock p l` with `Γ_p(1+pl)`. Thus the checked limit identifies
+Dwork’s `γ` with `-2p` times the difference-quotient limit of
+`1/Γ_p` at 1 along `1+p^(k+1)`. In derivative notation this is
+`γ = -2p (1/Γ_p)'(1) = 2p Γ_p'(1)`, using `Γ_p(1) = -1`.
+The Lean statement expresses the identity through the specified sequence
+of difference quotients. [MathOverflow normalization](https://mathoverflow.net/questions/489870/a-constant-appearing-in-dworks-work-on-the-bessel-equation?r=31)
+
 ## A uniform estimate for the Newton coefficients
 
 Work in the valuation ring of `ℚ_[p]`. Put
