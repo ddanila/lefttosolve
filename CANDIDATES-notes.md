@@ -20917,3 +20917,19 @@ can drop all of them. Reapplying this rule after shrinking a
 pool gives a certifiable prescreen before trying combinations of
 congruence classes. It does not impose a global period bound.
 [Existing parity reduction and sieve results](https://github.com/idealombrer/erdos-273-covering-pm1)
+
+The [exact period checker](problems/erdos273/check_period_bound.py)
+now excludes **every common period L through 100,000**. The reciprocal
+mass test leaves nine candidate periods. In each, assign every
+admissible modulus to one of the two covers: unused moduli can be
+added to either cover with arbitrary residues. For each labeling of
+the fourteen smallest moduli, join coprime pairs on the same side.
+Their classes intersect in exactly L/(ab) residues regardless of the
+class choices. A forest of these edges gives a lower bound on the
+duplicate coverage. At a residue belonging to r of the classes,
+the induced forest has at most r−1 edges. Summing this inequality
+bounds the combined excess of the two covers below by the edge
+weights. Maximizing the forest weight for each labeling and then
+minimizing over labelings still exceeds the available slack for
+all nine periods. This bounds the search from below and leaves
+larger periods undecided.
