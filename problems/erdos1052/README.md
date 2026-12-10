@@ -223,11 +223,11 @@ certified that search as empty, ruling out valuation nine. The
 complete file peaked at 5,218,172 KiB. Valuations ten and higher remain
 open in this analysis.
 
-For valuation ten, (2^{10}+1=5^2\cdot41) forces the exact power of 5
+For valuation ten, `2^10 + 1 = 5^2 × 41` forces the exact power of 5
 to be at least 25 and forces 41 to divide the odd part. Lean extended
 the support bound through valuation eleven and checked that a
 hypothetical valuation-ten solution enters the reserved search with at
 most ten odd prime powers and a two-adic cost budget of eleven. The
-whole kernel replay reserving 5 terminated before producing a
-certificate. The checked reduction makes the empty-search result an
+whole kernel replays reserving 5 and 41 both terminated before
+producing a certificate. The checked reduction makes the empty-search result an
 explicit hypothesis. The complete file peaked at 5,203,400 KiB.
