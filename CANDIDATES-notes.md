@@ -21173,3 +21173,28 @@ through step 43 is 944,852,449,160. Direct unreduced iteration
 agreed with the modular prefix result for the first 1,000
 offsets through depth eight. The existing even-numerator
 lemma gives eventual integrality throughout this finite range.
+
+The residue argument also identifies the infinite odd itineraries
+over the 2-adic integers. On branch r=1 or 3, write x=r+4q
+and define T(x)=q(r+4q). For each infinite sequence of branch
+residues there is exactly one odd 2-adic starting value: the
+finite branch strings determine nested residue classes, and
+the modulus grows by four at each additional step. Conversely
+the nested classes give an orbit with those residues. The
+restriction x=45 mod 144 fixes the first two branch residues
+to 1,3 in the 2-adic component.
+
+If an ordinary positive counterexample had an eventually
+periodic branch sequence, then two of its tail orbit points
+would have identical infinite itineraries. The uniqueness
+above would make them equal in the 2-adic integers and hence
+as ordinary integers, contradicting strict growth. This rules
+out all eventually periodic residue patterns, including ones
+that switch forever. On the other hand, every finite
+continuation of 1,3 occurs for infinitely many positive
+starts in the progression: its single 2-adic residue
+condition is compatible by CRT with x=0 mod 9. There is
+therefore no uniform bound on the waiting time to the first
+even numerator. The open question is whether an aperiodic
+2-adic itinerary corresponds to a positive integer in the
+restricted progression whose entire orbit stays odd.
