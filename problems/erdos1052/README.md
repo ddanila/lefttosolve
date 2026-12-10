@@ -171,3 +171,11 @@ prime's maximum ratio and solves a final reserved slot by rational
 division. The exploratory whole-search kernel replays terminated
 without a certificate. The checked completeness proof is retained
 separately from the concrete replay.
+
+The reserved search now checks a truncated two-adic cost for every
+candidate and uses the remaining cost budget to tighten the slot bound.
+Lean proved that the integer balance leaves at most six such units
+after accounting for the exact prime power 3. With this pruning the
+kernel certified the empty reserved search at 4,184,028 KiB. Passing
+the sorted odd factor list of a hypothetical solution into the reserved
+completeness theorem is the remaining integration step.

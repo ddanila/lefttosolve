@@ -1075,23 +1075,44 @@ theorem reserved_test_le_ceiling {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRati
       (by simpa [mul_assoc] using he))
   · exact hc
 
+/-- Truncate the two-adic cost at three for inexpensive kernel pruning. -/
+def oddCost (x : ℕ) : ℕ := if x % 8 = 7 then 3 else if x % 4 = 3 then 2 else 1
+
+theorem two_pow_oddCost_dvd {x : ℕ} (hx : Odd x) : 2 ^ oddCost x ∣ x + 1 := by
+  have hm := Nat.odd_iff.mp hx
+  unfold oddCost
+  split_ifs with h8 h4 <;> norm_num <;> omega
+
+private theorem length_le_oddCost (xs : List ℕ) : xs.length ≤ (xs.map oddCost).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+      have hx : 1 ≤ oddCost x := by unfold oddCost; split_ifs <;> decide
+      simp only [List.length_cons, List.map_cons, List.sum_cons]
+      omega
+
 /-- Search while a power of the designated base still has to appear. -/
-def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → Bool
-  | 0, _, _, _ => false
-  | slots + 1, prefixRatio, minimum, used =>
+def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ → Bool
+  | 0, _, _, _, _ => false
+  | slots + 1, prefixRatio, minimum, used, budget =>
       if prefixRatio < 2 then
         if slots = 0 then
           let x := Nat.floor (prefixRatio / (2 - prefixRatio))
           decide (minimum ≤ x ∧ lower ≤ x ∧ prefixRatio * ratio x = 2 ∧
-            x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac = base ∧ x.minFac ∉ used)
-        else (List.range' minimum (reservedCeiling prefixRatio lower slots + 1 - minimum)).any fun x =>
-          if 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ slots) ∧
-              x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used then
+            x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac = base ∧ x.minFac ∉ used ∧
+            oddCost x ≤ budget)
+        else
+          let remaining := min slots (budget - 1)
+          (List.range' minimum (reservedCeiling prefixRatio lower remaining + 1 - minimum)).any fun x =>
+          if 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ remaining) ∧
+              x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧
+              oddCost x ≤ budget then
             if x.minFac = base then
               decide (lower ≤ x) &&
                 !(search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).isEmpty
             else
               searchReserved base lower slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)
+                (budget - oddCost x)
           else false
       else false
 
@@ -1103,10 +1124,11 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
     (hbases : xs.Pairwise fun x y => x.minFac ≠ y.minFac)
     (hused : ∀ x ∈ xs, x.minFac ∉ used)
     (hbalance : prefixRatio * (xs.map ratio).prod = 2)
+    {budget : ℕ} (hbudget : (xs.map oddCost).sum ≤ budget)
     {reserved : ℕ} (hreserved : reserved ∈ xs)
     (hbase : reserved.minFac = base) (hlower : lower ≤ reserved) :
-    searchReserved base lower slots prefixRatio minimum used = true := by
-  induction slots generalizing prefixRatio minimum used xs with
+    searchReserved base lower slots prefixRatio minimum used budget = true := by
+  induction slots generalizing prefixRatio minimum used xs budget with
   | zero =>
       have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
       simp [hnil] at hreserved
@@ -1135,9 +1157,15 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
             rcases List.mem_cons.mp hy with rfl | hy
             · exact le_rfl
             · exact (hlater y hy).le
-          have htest := reserved_cutoff_test hprefix.le xpos hall hreserved hlower hlen hbalance
+          let remaining := min slots (budget - 1)
+          have hlenEff : (x :: xs).length ≤ remaining + 1 := by
+            have he := (length_le_oddCost (x :: xs)).trans hbudget
+            simp only [List.length_cons] at he hlen ⊢
+            dsimp [remaining]
+            omega
+          have htest := reserved_cutoff_test hprefix.le xpos hall hreserved hlower hlenEff hbalance
           have hcap := reserved_test_le_ceiling hprefix.le hp xpos hlowerPos
-            (cutoff_test hprefix.le xpos hall hlen hbalance) (by simpa using htest)
+            (cutoff_test hprefix.le xpos hall hlenEff hbalance) (by simpa using htest)
           have hchoice := primePower_log_test (hpowers x (by simp))
           have hfresh := hused x (by simp)
           have hprefix' : 0 < prefixRatio * ratio x := mul_pos hprefix (by linarith)
@@ -1147,6 +1175,9 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
           have hused' : ∀ y ∈ xs, y.minFac ∉ x.minFac :: used := fun y hy => by
             have hne := (List.pairwise_cons.mp hbases).1 y hy
             simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])
+          simp only [List.map_cons, List.sum_cons] at hbudget
+          have hcost : oddCost x ≤ budget := by omega
+          have hrestBudget : (xs.map oddCost).sum ≤ budget - oddCost x := by omega
           by_cases hzero : slots = 0
           · have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
             subst xs
@@ -1156,12 +1187,13 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
             have hxres : reserved = x := by simpa using hreserved
             subst reserved
             subst base
-            simp [searchReserved, hp, hzero, hfloor, hx, hlower, heq, hchoice, hfresh]
+            simp [searchReserved, hp, hzero, hfloor, hx, hlower, heq, hchoice, hfresh, hcost]
           · simp only [searchReserved, if_pos hp, if_neg hzero, List.any_eq_true]
+            dsimp [remaining] at hcap
             refine ⟨x, List.mem_range'_1.mpr ⟨hx, by omega⟩, ?_⟩
-            have htest' : 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ slots) ∧
-                x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used :=
-              ⟨by simpa using htest, hchoice, hfresh⟩
+            have htest' : 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ remaining) ∧
+                x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧ oddCost x ≤ budget :=
+              ⟨by simpa using htest, hchoice, hfresh, hcost⟩
             rw [if_pos htest']
             rcases List.mem_cons.mp hreserved with he | hmem
             · subst reserved
@@ -1175,6 +1207,43 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
             · have hne : x.minFac ≠ base := hbase ▸ (List.pairwise_cons.mp hbases).1 reserved hmem
               rw [if_neg hne]
               exact ih hprefix' (by omega) hlen' hmin' (List.pairwise_cons.mp hincr).2
-                hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance' hmem
+                hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance' hrestBudget hmem
+
+theorem valuation_seven_remaining_cost_le {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (∑ p ∈ (n.primeFactors.erase 2).erase 3, oddCost (p ^ n.factorization p)) ≤ 6 := by
+  let primes := (n.primeFactors.erase 2).erase 3
+  let power := fun p : ℕ => p ^ n.factorization p
+  let summand := fun p : ℕ => power p + 1
+  have h3 := (valuation_seven_forced_primes hn hval hbalance).1
+  have h3val := valuation_seven_three_exponent_one hn hval hbalance
+  have hdiv : 2 ^ (∑ p ∈ primes, oddCost (power p)) ∣ ∏ p ∈ primes, summand p := by
+    rw [← Finset.prod_pow_eq_pow_sum]
+    apply Finset.prod_dvd_prod_of_dvd
+    intro p hp
+    have hmem := Finset.mem_erase.mp (Finset.mem_erase.mp hp).2
+    exact two_pow_oddCost_dvd ((Nat.prime_of_mem_primeFactors hmem.2).odd_of_ne_two hmem.1).pow
+  have hfour : (2 : ℕ)^2 ∣ summand 3 := by norm_num [summand, power, h3val]
+  have hdiv' := mul_dvd_mul hfour hdiv
+  rw [← pow_add] at hdiv'
+  change 2 ^ (2 + ∑ p ∈ primes, oddCost (power p)) ∣
+    summand 3 * ∏ p ∈ (n.primeFactors.erase 2).erase 3, summand p at hdiv'
+  rw [Finset.mul_prod_erase _ summand h3] at hdiv'
+  have hfull := hdiv'.trans (Finset.prod_dvd_prod_of_subset _ _ summand (Finset.erase_subset _ _))
+  change 2 ^ (2 + ∑ p ∈ primes, oddCost (power p)) ∣
+    ∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1) at hfull
+  rw [hbalance] at hfull
+  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2*n ≠ 0)).mp hfull
+  rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
+    Nat.prime_two.factorization_self, hval] at hv
+  change (∑ p ∈ primes, oddCost (power p)) ≤ 6
+  omega
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_seven_reserved_search :
+    searchReserved 43 1849 6 (ratio 128 * ratio 3) 5 [3,2] 6 = false := by
+  decide +kernel
 
 end Erdos1052.PrimeSupportBound
