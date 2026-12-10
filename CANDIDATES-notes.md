@@ -20759,3 +20759,48 @@ The actual gaps at the three negative cases are 132, 44 and
 cannot certify the comparison even on those three checked
 instances. A successful policy construction would need to
 change decisions beyond simply swapping coin names.
+
+### Erdős 1152 divided differences and best constrained error
+
+The finite-test reduction `R1.H2.R1` admits a converse at the
+level of each row. Fix its nodes s, degree cap d, compact K of
+positive measure, and continuous f. If the best uniform error on
+K among degree-at-most-d polynomials interpolating s exceeds e,
+then there is a test of exactly the form required by H2 at that
+row. The existing annihilation argument proves the reverse
+implication.
+
+If d+2 is at most |s| and interpolation is inconsistent, take
+d+1 nodes, interpolate them uniquely, then add a node on which
+the polynomial fails. Use those d+2 points as both u and t.
+Their top divided difference is nonzero and the error weight
+outside u is zero. If interpolation is consistent and d+2 is at
+most |s|, the unique interpolant can be tested using d+1 nodes
+and a point of K where its error exceeds e.
+
+Otherwise fix one interpolant P₀ of degree at most d and write the
+family as P₀+Q R, where Q is the node polynomial and deg R is
+at most d−|s|. The coefficient space for R has dimension
+m=d−|s|+1. A finite set of points of K outside s already detects
+error greater than e: start with m distinct such points, whose
+Vandermonde evaluation is invertible, so the feasible coefficient
+set for a bound e at those points is compact. If every finite
+extension were feasible, the finite intersection property would
+produce a fit on all of K. If m=0, one point detects the error.
+
+On the finite set where the bound fails, finite-dimensional
+sup-norm duality supplies a signed linear functional annihilating
+the vectors (Q(x)x^j) for 0<=j<m. Normalize its absolute weights
+to sum to one and maximize the pairing with f−P₀. An extreme
+optimizer has support at most m+1: after fixing the signs, a
+larger support permits a nonzero perturbation preserving the m
+annihilation equations and the normalization. Its support is
+also at least m+1 by the Vandermonde independence of at most
+m distinct points with Q(x) nonzero. Add these m+1 points to s.
+The restricted top divided-difference weights on the new
+points span the one-dimensional space of annihilators there,
+and applying the same weights to P₀ gives zero. Scaling the
+dual inequality therefore gives the exact certificate in H2,
+with u=s and |t|=d+2. The argument reduces the search for finite
+tests to the core analytic task of producing one f with a
+positive best-error gap along late rows on every such K.
