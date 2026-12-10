@@ -20137,3 +20137,59 @@ indices leaves an odd factor for an even base. Each further
 doubling contributes one. The valuation formula was checked
 for every odd base from 3 to 301 and each multiple of 3
 through 200, excluding another 4,400 pairs by odd valuation.
+
+#### Square-term theorems settle all even degrees
+
+For odd r = 2m − 1 the root formula gives
+Gᵣ(y)/y = U₂ₘ(y,1)/y = Uₘ(y² − 2,1). A collision with
+G₂(x) requires this term to be square. The earlier product
+argument already excludes degrees divisible by four, so it
+suffices to treat m ≥ 2 here. The disjointness question
+uses y ≥ 3: base 2 has Gⱼ(2) = j + 1 and explicitly
+intersects other tracks.
+
+For odd y, put P = y² − 2. Ribenboim's Theorem U1 for
+odd relatively prime P,Q with positive discriminant
+restricts square indices at Q = 1 to 1, 2, 3, 6, 12.
+Index 2 would require P square, and index 3 would require
+P² − 1 square, both between consecutive squares. Index 6
+requires 3 dividing P, which is impossible from y² modulo 3.
+Index 12 requires Q congruent to −1 modulo 120.
+[Theorem U1](https://publi.math.unideb.hu/paper/512/download/10_5486_PMD_1999_1988.pdf#page=5).
+
+For even y ≥ 4, set T = (y² − 2)/2 and D = T² − 1.
+The Pell fundamental solution in Z[√D] is T + √D,
+since the coefficient of √D is already 1. Its m-th
+power has coefficient Uₘ(2T,1). The quartic Pell equation
+X² − DY⁴ = 1 thus has the solution with Y = 1 at index 1.
+Togbé–Voutier–Walsh Theorem 1.1 permits a second solution
+only at index 2, except for D = 1785 or 28560. The first
+exception would require T² = 1786, and the second T = 169
+would require y² = 340. At index 2 the coefficient is 2T,
+which is y² − 2 and is not square.
+[Theorem 1.1](https://www.impan.pl/shop/en/publication/transaction/download/product/82163#page=2).
+
+These two arguments exclude a degree-two collision with
+every higher even degree for every base y ≥ 3. The parameter
+identity and square tests were replayed on 24,402 pairs.
+
+#### Odd degrees for odd bases
+
+For j = 2r + 1, use Gⱼ + 1 =
+(Gᵣ − Gᵣ₋₁)(Gᵣ₊₁ + Gᵣ). The factors are coprime:
+reducing the second modulo the first gives yGᵣ, and
+the first is coprime to both Gᵣ and y by the recurrence.
+The sequence Cᵣ = Gᵣ − Gᵣ₋₁, starting at C₀ = 1,
+C₁ = y − 1, is the odd-index first Lehmer sequence with
+parameters R = y − 2 and Q = −1 at index 2r + 1.
+For odd y and nonsquare R, McDaniel's Lemma 6(i) excludes
+a square at each index 2r + 1 ≥ 5. For odd square R,
+the sequence agrees at odd indices with the first Lucas
+sequence with P = √R and Q = −1. Theorem U1 then permits
+only odd square indices 1 and 3. Degree 3 itself was
+excluded by the direct factorization above.
+[McDaniel, Lemma 6](https://matwbn.icm.edu.pl/ksiazki/cm/cm66/cm6619.pdf#page=5).
+
+The factorization and odd-base square tests were replayed
+on 12,450 pairs. For degree-two collisions this leaves the
+odd-degree tracks with even base y ≥ 4.
