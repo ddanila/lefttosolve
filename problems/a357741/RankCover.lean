@@ -1,6 +1,7 @@
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Insert
 import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Data.Nat.Factors
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Set.Card
 
@@ -59,6 +60,42 @@ theorem semiprime_card_eq_rank (x : ℕ) :
   congr 1
   ext n
   simp [isSemiprime_iff]
+
+theorem isSemiprime_prod_iff_length (row : List ℕ)
+    (primes : ∀ p ∈ row, p.Prime) :
+    isSemiprime row.prod ↔ row.length = 2 := by
+  constructor
+  · intro hs
+    obtain ⟨p, q, hp, hq, he⟩ := (isSemiprime_iff _).mp hs
+    have canonical := Nat.primeFactorsList_unique rfl primes
+    have pair : List.Perm [p, q] row.prod.primeFactorsList := by
+      apply Nat.primeFactorsList_unique
+      · simpa using he.symm
+      · simp only [List.mem_cons, List.not_mem_nil, or_false]
+        intro x hx
+        rcases hx with rfl | rfl
+        · exact hp
+        · exact hq
+    exact (canonical.trans pair.symm).length_eq
+  · intro len
+    obtain ⟨p, q, rfl⟩ := List.length_eq_two.mp len
+    exact (isSemiprime_iff _).mpr ⟨p, q, primes p (by simp), primes q (by simp), by simp⟩
+
+/-- Verify a segment using products of certified prime factors in interval order. -/
+theorem interval_card_of_factors {lo hi : ℕ} (rows : List (List ℕ))
+    (products : rows.map List.prod = List.range' (lo + 1) (hi - lo))
+    (primes : ∀ p ∈ rows.flatten, p.Prime) :
+    ((Finset.Ioc lo hi).filter isSemiprime).card =
+      rows.countP (fun row => decide (row.length = 2)) := by
+  rw [Nat.Ioc_eq_range']
+  change ((List.range' (lo + 1) (hi - lo)).filter
+    (fun n => decide (isSemiprime n))).length = _
+  rw [← List.countP_eq_length_filter, ← products, List.countP_map]
+  apply List.countP_congr
+  intro row mem
+  simp only [Function.comp_apply, decide_eq_true_eq]
+  exact isSemiprime_prod_iff_length row
+    (fun p hp => primes p (List.mem_flatten.mpr ⟨row, mem, hp⟩))
 
 /-- A rank inequality excludes a whole interval; the two singleton cases
 record a composite index or a candidate. -/
