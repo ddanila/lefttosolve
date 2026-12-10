@@ -75,6 +75,46 @@ at least one residual to be practical. Counting simultaneous
 prime conditions leaves open whether any exceptions persist
 above the required cutoff.
 
+## Eventual coverage from one odd prime
+
+Fix an odd prime q. Every sufficiently large n for which
+`8n+1` is a nonzero square modulo q has a representation.
+The threshold here may depend on q.
+
+Choose a real `δ` with `0<δ<2/(q−1)`. For sufficiently
+large a and b, `d=2^b q^a` is practical and
+`σ(d)≥(2+δ)d`. Indeed, start with the practical base
+`2^b` with `q≤2^(b+1)` and multiply by q repeatedly.
+The divisor sum ratio is
+`(2−2^(−b))(1+1/q+⋯+1/q^a)`, which tends to `2q/(q−1)`
+as both exponents grow.
+
+For all sufficiently large n we can choose such a and b with
+`sqrt(n/(2+δ))≤d≤sqrt(n/2)`. To see this, take logarithms
+to base 2. The resulting interval for `b+a log₂(q)` has
+fixed positive length. Since `log₂(q)` is irrational,
+a finite set of exponents a above any prescribed lower
+bound has fractional parts dense enough to hit every
+interval of that length modulo 1. Choose one of these a
+and translate by an integer b. As the interval moves to
+the right, b eventually exceeds its prescribed lower bound.
+
+The square root of `8n+1` lifts from q to `q^a`, since
+the derivative of the square at a nonzero root is invertible
+modulo q. Thus `(4k−1)^2=8H(k)+1` gives a root of
+`H(k)≡n` modulo `q^a`. Combine it with the unique root
+modulo `2^b` and take `0≤k<d`. Then `H(k)<2d²≤n` and
+`(n−H(k))/d≤n/d≤(2+δ)d≤σ(d)`, so the multiplier lemma
+makes the positive residual practical.
+
+This gives eventual coverage on full residue classes and
+a necessary condition on any unbounded sequence of
+exceptions. For each fixed finite set of odd primes, once
+n is sufficiently large, an exception must avoid being a
+nonzero square at every prime in that set. To reach the
+exact cutoff by this route requires uniform control of a
+suitable modulus and its size as n varies.
+
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
 and `twoPrac` in the exact upstream parent.
