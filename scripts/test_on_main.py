@@ -120,6 +120,34 @@ class AuditReads(unittest.TestCase):
             self.assertEqual(json.loads((dest / 'manifest.json').read_text()),
                              dict(commit='head', tree='root-tree', paths={present: sha, missing: None}))
 
+    def test_checker_bundle_uses_the_same_native_snapshot(self):
+        path = 'reductions/parent.R1.lean'
+        with TemporaryDirectory() as temporary:
+            sources = [path, *on_main.CHECKER_FILES]
+            for missing in (None, 'tools/oma_guard.lean'):
+                with self.subTest(missing=missing):
+                    dest = Path(temporary) / ('incomplete' if missing else 'bundle')
+                    argv = ['on_main.py', '--git-head', '--save-blobs', str(dest), '--checker-files', path]
+                    blobs = {on_main.blob_id(p.encode()): p.encode() for p in sources if p != missing}
+                    tree = {value.decode(): sha for sha, value in blobs.items()}
+                    def read(paths, *, blob_cache):
+                        self.assertEqual(paths, sources)
+                        blob_cache.update(blobs)
+                        return 'commit', 'tree', tree
+                    with patch.object(on_main.sys, 'argv', argv), patch.object(
+                        on_main, 'native_main_tree', side_effect=read
+                    ), patch('builtins.print'), self.assertRaises(SystemExit) as result:
+                        on_main.main()
+                    if missing:
+                        self.assertIn(missing, result.exception.code)
+                        self.assertFalse(dest.exists())
+                    else:
+                        self.assertEqual(result.exception.code, 0)
+                        manifest = json.loads((dest / 'manifest.json').read_text())
+                        self.assertEqual(manifest['commit'], 'commit')
+                        self.assertEqual(manifest['paths'], tree)
+                        self.assertEqual((dest / 'tools/oma_guard.lean').read_text(), 'tools/oma_guard.lean')
+
     def test_native_snapshot_does_not_return_unverified_bytes(self):
         sha = on_main.blob_id(OURS)
         with patch.object(on_main, 'bounded_read', side_effect=[b'', b'wrong']), patch('sys.stderr'):

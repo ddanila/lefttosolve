@@ -6,6 +6,7 @@
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
   python3 scripts/on_main.py --git-head PATH ...  # shallow Git tree audit, without REST
   python3 scripts/on_main.py --git-head --save-blobs DIR PATH ...  # keep hash-verified input files
+  python3 scripts/on_main.py --git-head --save-blobs DIR --checker-files PATH ...
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
 
 Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
@@ -38,6 +39,10 @@ UPSTREAM = 'lefttosolve2/open-math-agents'
 SITE = 'https://lefttosolve.com'
 FOLDERS = ('proofs', 'reductions')
 EXACT_FOLDERS = (*FOLDERS, 'statements')
+CHECKER_FILES = (
+    'data/catalog.json', 'tools/check.sh', 'tools/lint.py', 'tools/large_proofs.txt',
+    'tools/oma_audit.lean', 'tools/oma_guard.lean', 'tools/oma_stage.lean', 'tools/proof_checkout.py',
+)
 NOT_FOUND = object()
 
 
@@ -347,6 +352,8 @@ def main():
                         help='fetch a shallow upstream tree via native Git, without REST')
     parser.add_argument('--save-blobs', type=Path, metavar='DIR',
                         help='save exact native Git files and their commit manifest to a new directory')
+    parser.add_argument('--checker-files', action='store_true',
+                        help='include the stock proof checker, its helpers, and the catalog from the saved commit')
     parser.add_argument('--fallback', action='store_true',
                         help='try the other transport once if an exact live audit is unavailable')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
@@ -366,6 +373,8 @@ def main():
         parser.error('--git-head requires explicit paths and a live audit')
     if args.save_blobs and (not args.git_head or args.fallback or args.save_blobs.exists()):
         parser.error('--save-blobs requires --git-head, explicit paths and a new directory')
+    if args.checker_files and not args.save_blobs:
+        parser.error('--checker-files requires --save-blobs')
     if args.fallback and (not args.paths or args.snapshot):
         parser.error('--fallback requires explicit paths and a live audit')
     if not (args.snapshot or args.git_head or args.fallback):
@@ -373,6 +382,7 @@ def main():
             print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
             sys.exit(1)
     asked = args.paths
+    native_paths = [*asked, *CHECKER_FILES] if args.checker_files else asked
     requests, accepted = {}, {}
     if asked:
         filed = {path: '' for path in asked if path.split('/')[0] in FOLDERS}
@@ -414,11 +424,13 @@ def main():
         if attempt:
             print(f'ON MAIN: trying {transport} for the same exact paths', file=sys.stderr)
         if transport == 'Git':
-            pinned = native_main_tree(asked, blob_cache=blob_cache) if args.save_blobs else native_main_tree(asked)
+            pinned = native_main_tree(native_paths, blob_cache=blob_cache) if args.save_blobs else native_main_tree(asked)
             tree = pinned[2] if pinned is not None else None
             if pinned is not None and args.save_blobs:
+                if args.checker_files and (missing := set(CHECKER_FILES) - tree.keys()):
+                    sys.exit(f'ON MAIN: checker bundle incomplete: {", ".join(sorted(missing))}')
                 try:
-                    save_native_snapshot(args.save_blobs, pinned[0], pinned[1], asked, tree, blob_cache)
+                    save_native_snapshot(args.save_blobs, pinned[0], pinned[1], native_paths, tree, blob_cache)
                 except OSError as error:
                     sys.exit(f'ON MAIN: could not save the verified snapshot: {error}')
                 print(f'ON MAIN: saved exact sources and manifest to {args.save_blobs}')
