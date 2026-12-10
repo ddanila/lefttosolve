@@ -264,6 +264,8 @@ At 04:04 UTC the native tree at `d1c4fd3f61` contained 180 of 214 tracked proof 
 
 At 17:13 UTC native Git verified all 31 proof paths missing at cached upstream `c96f13d8a0` were still absent at live commit `e550e7b493`. Ten are descendants covered by landed ancestors, and A383586 R1.H3 has no corresponding hypothesis. Of the 20 remaining paths, the exact site lookup found 17 receipts by @ddanila and one by @ttoino. The two paths with no receipt are the Erdős 101 targets tracked against competing PRs #157131 and #161229. This audit yielded no new filing.
 
+The offset-300 screen checked the exact A087665 R2 parent and absent H2 proof at cached upstream `c96f13d8a0`. The [odd-branch density argument](problems/a087665/README.md) proves eventual integer hitting for a relative density-one subset of the target progression. It leaves individual exceptional starts unresolved, so this leaf has no identified route to a submission.
+
 - Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 300 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
