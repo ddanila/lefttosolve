@@ -19707,3 +19707,39 @@ p. Every other odd prime power contributes odd part 1.
 Thus the pending small-support branch with a repeated odd prime can
 restrict attention to residuals with exactly two distinct prime factors.
 This argument is on paper and has not been formalized in Lean.
+
+#### Squarefree two-prime residual with a repeated residual prime
+
+Suppose `m=pr` for distinct odd primes and p has exponent `e≥2` in n.
+The odd-part product forces `oddPart(p^e+1)=r), so
+`r≥(p²+1)/2>p`. The exponent of r in n is one, since a repeated r
+would force the unused odd part p to exceed r. Because p repeats in n
+but occurs once in m, it divides `2^a+1`.
+
+If `oddPart(r+1)=p`, then `r≡-1 (mod p)`. Put `u=v₂(p^e+1)`.
+The relation `2^u r=p^e+1` gives `2^u≡-1 (mod p)`. For odd e,
+the odd factor `(p^e+1)/(p+1)>1` must equal r, so `p+1=2^u`.
+This would give `2^u≡1 (mod p)`. For even e, u=1, forcing p=3.
+Now `r+1=3(3^(e-1)+1)/2` has odd part 3, so `3^(e-1)+1` is a
+power of two. This forces e=2 by the repeated-prime inequality,
+and r=5. The two odd parts already account for all of m. Every other
+odd prime would be Mersenne and divide `2^a+1`, which would force it
+to equal the already present prime 3. Therefore `2^a+1=3` and n=90,
+which directly satisfies the unitary divisor sum.
+
+If `oddPart(r+1)=1`, write `r=2^s-1`. The exponent e cannot be
+even, since `r=(p^e+1)/2≡1 (mod 4)` for even e but a Mersenne prime
+is 3 modulo 4. For odd e, the same odd quotient argument makes p a
+Mersenne prime. Since p divides `2^a+1`, it is 3. Exactly one other
+prime q must contribute odd part 3, and its exponent is one because
+a repeated prime power has odd part at least 5. Thus `q=3·2^v-1`
+for some `v≥1`, and there are no other odd primes. Taking powers
+of two in the balance gives `a+1=2+s+v`. The residual factorization
+gives `2^a+1=3^(e-1)q`, and `r=(3^e+1)/4) gives
+`2^s=(3^e+5)/4`. Substitution yields
+`2^(v-1)(3^e-5)=3^(e-1)+1`, impossible for e≥3.
+
+Consequently this squarefree residual subcase has the unique solution
+n=90. The cases where neither residual prime repeats and where m
+itself has a repeated prime still need arguments. This classification
+has not been formalized in Lean.
