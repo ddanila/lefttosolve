@@ -713,3 +713,16 @@ At 02:53 UTC the native tree at `b18baeba59` had the prerequisite
 but open [PR #242365](https://github.com/lefttosolve2/open-math-agents/pull/242365)
 at `846c8e1ab9` changes the exact H1 proof path. Leave the existing
 filing in place.
+
+### A338103 R1.H2.R1.H2
+
+The one-open screen at upstream `b1a46a7624` found prerequisite `c4314b51d6`
+and an absent exact proof. The exact site queue was empty, and the title
+search found filings for the parent and sibling H1. The five settled
+registries had no match. An exhaustive integer enumeration checked all
+11,250 eligible inputs from 10,001 through 25,000. The power bound
+`(4^k)^2 ≤ 14n` follows from Cauchy–Schwarz and makes that finite check
+complete. The leaf asks for the unbounded tail of Sun's strong 1-2-3
+conjecture. No proof route for nonnegative coordinates at arbitrary
+inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
+[Strong 1-2-3 conjecture](https://oeis.org/A338096).
