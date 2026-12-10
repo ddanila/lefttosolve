@@ -1,7 +1,30 @@
+import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Insert
+import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Nat.Prime.Defs
 
 namespace SemiprimeRankCover
+
+/-- The rank through an endpoint is the rank at the anchor plus the
+count in the half-open interval after the anchor. -/
+theorem rank_eq_anchor_add_interval (qualifies : ℕ → Prop) [DecidablePred qualifies]
+    {anchor endpoint : ℕ} (h : anchor ≤ endpoint) :
+    ((Finset.Iic endpoint).filter qualifies).card =
+      ((Finset.Iic anchor).filter qualifies).card +
+        ((Finset.Ioc anchor endpoint).filter qualifies).card := by
+  let before := (Finset.Iic anchor).filter qualifies
+  let after := (Finset.Ioc anchor endpoint).filter qualifies
+  have split : (Finset.Iic endpoint).filter qualifies = before ∪ after := by
+    ext x
+    simp only [before, after, Finset.mem_union, Finset.mem_filter,
+      Finset.mem_Iic, Finset.mem_Ioc]
+    by_cases hx : qualifies x <;> (simp only [hx, and_true, and_false, or_false]; try omega)
+  have separate : Disjoint before after := by
+    rw [Finset.disjoint_left]
+    intro x hbefore hafter
+    simp only [before, after, Finset.mem_filter, Finset.mem_Iic, Finset.mem_Ioc] at *
+    omega
+  rw [split, Finset.card_union_of_disjoint separate]
 
 /-- A rank inequality excludes a whole interval; the two singleton cases
 record a composite index or a candidate. -/
@@ -491,5 +514,43 @@ theorem window_sound (rank : ℕ → ℕ) (mono : Monotone rank)
     windowCandidates windowCells _ checkpoints windowCovered (by omega) (by omega) prime fixed
   intro cell member
   exact of_decide_eq_true (List.all_eq_true.mp windowValid cell member)
+
+/-- The window can use one absolute rank and subsequent interval counts. -/
+theorem window_sound_from_anchor (qualifies : ℕ → Prop) [DecidablePred qualifies]
+    {anchor anchorRank q : ℕ}
+    (initial : ((Finset.Iic anchor).filter qualifies).card = anchorRank)
+    (checkpointAfter : ∀ cell ∈ windowCells, match cell with
+      | .above lo _ _ => anchor ≤ 7 * lo
+      | .below _ hi _ => anchor ≤ 7 * hi
+      | _ => True)
+    (checkpoints : ∀ cell ∈ windowCells, cell.exactRank
+      (fun x => anchorRank + ((Finset.Ioc anchor (7 * x)).filter qualifies).card))
+    (prime : q.Prime) (lower : 44666835097 ≤ 7 * q) (upper : 7 * q ≤ 44714948774)
+    (fixed : ((Finset.Iic (7 * q)).filter qualifies).card = q) :
+    q ∈ windowCandidates := by
+  let rank := fun x => ((Finset.Iic x).filter qualifies).card
+  have mono : Monotone rank := by
+    intro x y hxy
+    apply Finset.card_le_card
+    intro n hn
+    simp only [Finset.mem_filter, Finset.mem_Iic] at hn ⊢
+    exact ⟨hn.1.trans hxy, hn.2⟩
+  apply window_sound rank mono _ prime lower upper fixed
+  intro cell member
+  have ha := checkpointAfter cell member
+  have hc := checkpoints cell member
+  cases cell with
+  | above lo hi r =>
+      change anchor ≤ 7 * lo at ha
+      change rank (7 * lo) = r
+      exact (rank_eq_anchor_add_interval qualifies ha).trans
+        ((congrArg (· + _) initial).trans hc)
+  | below lo hi r =>
+      change anchor ≤ 7 * hi at ha
+      change rank (7 * hi) = r
+      exact (rank_eq_anchor_add_interval qualifies ha).trans
+        ((congrArg (· + _) initial).trans hc)
+  | composite _ _ => trivial
+  | candidate _ => trivial
 
 end SemiprimeRankCover
