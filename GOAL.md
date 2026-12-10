@@ -12,6 +12,9 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 
 A 502 leaves the cause unknown. Use the failing response to diagnose it. A 403 or 429 with zero primary quota indicates primary exhaustion. A secondary-limit message indicates secondary throttling. Honor any retry deadline and record evidence of service overload when the response reports it. A timeout or server failure stops further requests in the active scan. If a frontier-only run fails, or the full scan hits a gateway error or per-request timeout during its frontier lookup, both scan modes pause because both start with that query. The pause starts at two minutes and doubles on repeated failures up to fifteen minutes. A failure during PR detail collection pauses only full scans. Use the saved frontier for queue context and keep exact filing checks on their own schedules. Wiki lead discovery uses its own cooldown and saved lists.
 
+To check a cached one-open page for current prerequisite, proof and reduction paths during wiki downtime, run `python3 scripts/wiki_leads.py one-open --local-only --offset OFFSET --screen-tree ../open-math-agents --include-unadapted` with a saved offset. These path checks are inputs to the six screens. Refresh exact filing evidence before submitting.
+
+
 Keep a source audit or proof outline under “Offline fallback” that can run from tracked files without the Lean toolchain or an ignored cache. If the active proof and first fallback are unavailable, take that step before reevaluating the goal. Record the first UTC observation, alternatives tried, and the condition for resuming if the dependency still prevents all work.
 
 Use the [submission outage runbook](LESSONS.md#submission-outage-runbook) for the exact commands.

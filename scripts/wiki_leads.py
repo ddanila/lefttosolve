@@ -87,7 +87,7 @@ def read_leads(directory, kind, *, local_only=False, offset=0):
     return {'source': 'cache', **diagnostic, **record}
 
 
-def screen_leads(payload, directory, repo, revision):
+def screen_leads(payload, directory, repo, revision, *, include_unadapted=False):
     """Compare lead paths with one local Git tree and inspect saved adaptations."""
     env = {**os.environ, 'GIT_NO_LAZY_FETCH': '1'}
 
@@ -111,7 +111,7 @@ def screen_leads(payload, directory, repo, revision):
     candidates += [
         (f"proofs/{leaf['node']}.lean", leaf.get('file'), leaf.get('name'), leaf.get('reuseOpenId'))
         for row in payload.get('items', []) for leaf in row.get('leaves', [])
-        if leaf.get('ready') and leaf.get('node')
+        if leaf.get('node') and (leaf.get('ready') or include_unadapted)
     ]
     screened = []
     for target, prerequisite, expected, adaptation in candidates:
@@ -163,6 +163,8 @@ if __name__ == '__main__':
     parser.add_argument('--local-only', action='store_true', help='read the saved list without a network request')
     parser.add_argument('--screen-tree', type=Path, metavar='REPO',
                         help='annotate leads using a local platform repository and cached adaptations')
+    parser.add_argument('--include-unadapted', action='store_true',
+                        help='include frontier leaves without a ready adaptation in tree screening')
     parser.add_argument('--offset', type=int, default=0, help='start at a later result in the list')
     parser.add_argument('--revision', default='refs/remotes/upstream/main',
                         help='local revision used by --screen-tree')
@@ -173,7 +175,8 @@ if __name__ == '__main__':
     if args.screen_tree and report['source'] != 'unavailable':
         try:
             report['screening'] = screen_leads(report['leads'], CACHE_DIRECTORY,
-                                               args.screen_tree, args.revision)
+                                               args.screen_tree, args.revision,
+                                               include_unadapted=args.include_unadapted)
         except (OSError, subprocess.SubprocessError) as error:
             report['screening'] = {'error': type(error).__name__}
             print(json.dumps(report))

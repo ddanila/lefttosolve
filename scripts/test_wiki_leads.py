@@ -92,3 +92,12 @@ class WikiLeadsTest(unittest.TestCase):
             self.assertFalse(third['prerequisite_present'])
             self.assertIsNone(third['ancestor_proof'])
             self.assertEqual(git.call_args.kwargs['env']['GIT_NO_LAZY_FETCH'], '1')
+            with patch('wiki_leads.subprocess.run', side_effect=[
+                CompletedProcess([], 0, 'abc\n'),
+                CompletedProcess([], 0, tree),
+            ]):
+                result = screen_leads(payload, directory, directory, 'HEAD',
+                                      include_unadapted=True)
+            unadapted = result['candidates'][-1]
+            self.assertEqual(unadapted['target'], 'proofs/other.R1.H2.lean')
+            self.assertIsNone(unadapted['adaptation'])

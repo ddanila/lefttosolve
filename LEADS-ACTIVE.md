@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **A398540 recurrence coefficient theorem.** The cached reduction matches upstream blob `17356cb1f3`, unchanged through `5dc6c8747f`. It includes a written complex-analytic argument for H2, and H1 already has a landed proof. The exact H2 queue has [receipt #63238](https://lefttosolve.com/r/63238) and [receipt #64411](https://lefttosolve.com/r/64411). Leave the existing formalizations in the queue.
+
 - **A203533 valuation count R1.H2.** At upstream `d88e122e88` the exact parent blob `2fa52b00e6` bounds a superfactorial valuation by counting pairs of terms whose sum is divisible by powers of odd primes. The exact site queue was clear. [Open batch #219912](https://github.com/lefttosolve2/open-math-agents/pull/219912/files) at `90b47f4180` contains a competing split at blob `72a00c8c54` and its first child proof at `39571cd933`. Leave the split and common child with the existing filer.
 
 - **A362729 convolution modulo `p`.** At upstream `fbcab554a2`, the exact parent blob `d8ef45883b` asks H1 for the vanishing convolution weighted by inverse squares. The site queue was clear. [Open PR #228159](https://github.com/lefttosolve2/open-math-agents/pull/228159/files) at `4a39aafc1f` contains the exact H1 proof blob `dd2c41bc8d`. Wiki candidate 1114781 overlaps this filing. The 00:13 UTC GitHub GraphQL check-rollup lookup returned HTTP 502, so the current CI result is unverified. The exact REST path and head evidence already establish the existing filing.
