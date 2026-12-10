@@ -40,3 +40,8 @@ has not been formalized in Lean.
 ratio bound, its product form, an explicit finite cutoff inequality,
 and the two-factor identity in Lean 4.33.1. Connecting the search tree
 and its computed output to the unitary-perfect statement remains open.
+
+The same Lean file now defines a finite candidate interval at each
+prefix. Its membership theorem shows that any sorted completion of the
+unitary ratio balance passes the cutoff and belongs to that interval.
+It also proves that the last slot is uniquely determined.
