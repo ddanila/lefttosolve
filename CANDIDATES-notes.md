@@ -20480,7 +20480,7 @@ needed here.
 
 ### A254631 positivity and multiplicity
 
-The exact integer convolution used for A254639 verifies positivity and the two-representation threshold through 2,500,000, covering both assertions in the [platform statement](https://lefttosolve.com/p/oeis-a254631). The exact site receipt query was clear. GitHub search surfaced batch #243956 with an A254631 R1 reduction in its title. The Contents route returned HTTP 429 with request ID `B0A4:171274:3B914C4:5975FCD:6B1AE0BC` and 4,930 primary requests remaining. The finite check does not supply an all-argument proof or verify the batch's contents. Next check via GitHub. Next check at 2026-12-10 17:42 UTC.
+The exact integer convolution used for A254639 verifies positivity and the two-representation threshold through 2,500,000, covering both assertions in the [platform statement](https://lefttosolve.com/p/oeis-a254631). The exact site receipt query was clear. GitHub search surfaced batch #243956 with an A254631 R1 reduction in its title. The Contents route returned HTTP 429 with request ID `B0A4:171274:3B914C4:5975FCD:6B1AE0BC` and 4,930 primary requests remaining. The finite check does not supply an all-argument proof or verify the batch's contents. Native Git at 17:39 UTC failed or exceeded its 25-second deadline. Cached upstream `c96f13d8a0` contains reduction blob `58cf9788e1`. The live reduction and batch check remains due via GitHub at 2026-12-10 17:42 UTC.
 
 ### Union of degenerate graphs, one-open leaf
 

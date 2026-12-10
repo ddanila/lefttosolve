@@ -24,6 +24,26 @@ int main() {
         }
     }
     std::cout << "Checked both A254631 inequalities through argument " << limit << '\n';
+    std::vector<int> boundary(limit + 1);
+    for (int x = 0; x * (x + 1) / 2 <= limit; ++x) {
+        const int offset = x * (x + 1) / 2;
+        for (int y = 0; offset + y * (3 * y + 2) <= limit; ++y)
+            ++boundary[offset + y * (3 * y + 2)];
+    }
+    std::vector<int> no_cone, one_cone;
+    for (int m = 0; m <= limit; ++m) {
+        const int cone = counts[m] - boundary[m];
+        assert(cone >= 0);
+        if (cone == 0) no_cone.push_back(m);
+        if (cone == 1) one_cone.push_back(m);
+    }
+    assert((no_cone == std::vector<int>{0, 3, 5, 10, 15, 33}));
+    assert((one_cone == std::vector<int>{
+        1, 2, 4, 6, 8, 12, 13, 17, 19, 20, 25, 26, 28, 30, 31, 35,
+        39, 48, 50, 59, 88, 105, 110, 158, 208
+    }));
+    std::cout << "Checked open-sector exceptions through argument " << limit << '\n';
+
     std::vector<int> witness(target + 1);
     for (int m = 1; m <= limit; ++m) {
         const int count = counts[m];

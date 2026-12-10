@@ -191,3 +191,23 @@ infinity. The theorem uses an ineffective lower bound, so this
 argument supplies no explicit threshold for checking the exact
 cutoff at argument 35.
 [Duke and Schulze-Pillot, Theorem 3 and corollary](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf)
+
+### Extending open-sector counts along square classes
+
+Write `24m+19=s*t^2` with `s` squarefree and `t>0`. Then
+`t` is coprime to 6 and `t^2=1 mod 24`, hence `s=24j+19`
+for some nonnegative `j`. Multiplying an open-sector triple
+for `s` by `t` and changing the sign of `V` if needed to
+restore its residue modulo 3 gives an open-sector triple for
+`24m+19`. The map is injective, so any lower bound at the
+squarefree kernel applies throughout that square class.
+
+The extended checker now subtracts the `z=0` contribution
+from its convolution. That contribution is exactly the affine
+boundary in the diagonal coordinates. The largest checked
+argument with zero open-sector triples is 33, and the largest
+with only one is 208. In particular every square class whose
+squarefree kernel is `24j+19` with `209<=j<=2500000` has at
+least two representations at every argument, including those
+above the original numerical range. The finite computation
+gives no explicit bound for squarefree kernels beyond that range.
