@@ -261,3 +261,37 @@ Bertrand's postulate gives `C<2G`, so `K+G≤5G²` and
 bound holds whenever `45G log G≤log P`, with G=Q−P.
 In particular gaps up to `log P/(45 log log P)` are
 covered for sufficiently large P. Larger gaps remain.
+
+## Collision-free region near the diagonal
+
+Let P be the largest prime divisor of a represented argument,
+Q=P+G the next prime, and let L≥2 be a lower bound for all its
+smaller factorial indices. There is at most one sorted
+representation if
+`G*(Q−L) ≤ L log L`.
+Indeed, a collision gives an upper block of length v<G
+and a lower block of length u>v. Every upper factor is
+less than Q and every lower factor is greater than L.
+Equality of the block products would then require
+`L^(v+1) < Q^v`, giving
+`log L < v log(Q/L) ≤ G*(Q−L)/L`, a contradiction.
+For an argument n, one sufficient condition for the index
+bound is `n≥(Q−1)!*L!`, since each larger factorial
+index is at most Q−1.
+
+In particular, suppose the argument is divisible by P².
+Bertrand's postulate gives Q<2P, so neither factorial
+can contribute more than one factor of P. Both indices
+are therefore at least P. Taking L=P shows there are
+at most two ordered representations whenever
+`G²≤P log P`.
+
+The number of primes P up to X that can escape this
+last criterion is `O(sqrt(X/log X))). In a dyadic
+interval [Y,2Y] the gaps telescope to at most 4Y
+by Bertrand's postulate, and each escaping gap is
+larger than `sqrt(Y log Y)`. Summing the resulting
+bound over dyadic intervals gives the estimate. The
+argument leaves open collisions with much smaller
+second indices, including the general case where
+the argument is divisible by P exactly once.
