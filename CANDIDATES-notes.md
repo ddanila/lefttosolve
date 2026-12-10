@@ -21009,3 +21009,17 @@ earlier core moduli left the original eleven labelings. These
 tests concern the upper-bound model only. The actual residue
 classes must satisfy additional simultaneous coverage constraints,
 so the remaining branches need a residue-sensitive argument.
+
+Exact residue enumeration rules out 720,720. For each of the
+eleven surviving core labelings, calculate the maximum union
+of the assigned core classes on each side. When adding modulus
+d, translations by the lcm M of previous moduli preserve all
+previous residues and act on the new residue in orbits modulo
+gcd(d,M). It therefore suffices to try residues from 0 through
+gcd(d,M)−1 at that step. Bitsets count the exact union on the
+core period. The maxima on the two sides are independent upper
+bounds, and the original predecessor bounds continue to cap
+every later class. All eleven cases then violate a weighted
+capacity inequality. This excludes every common half-cover
+period through 720,720. It does not bound the period of an
+arbitrary solution from above.
