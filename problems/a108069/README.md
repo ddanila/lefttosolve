@@ -73,7 +73,7 @@ Mordell's full solution of this equation gives only y=2 and
 y=14 for positive products, neither in the required residue
 classes. Thus the case of two blocks of length two is excluded
 with no bound on the indices.
-[Mordell's solution as catalogued by OEIS A120436](https://oeis.org/A120436)
+[Mordell, 1963](https://msp.org/pjm/1963/13-4/pjm-v13-n4-p26-s.pdf)
 
 ## The four-representation bound for prime gaps through six
 
@@ -108,3 +108,35 @@ Together with the exclusion of (2,2), these cases establish
 the bound of four ordered representations whenever the gap
 following P is at most six. Larger prime gaps remain.
 [Boyd and Kisilevsky, 1972](https://msp.org/pjm/1972/40-1/pjm-v40-n1-p04-p.pdf)
+
+## Restrictions for a prime gap of eight
+
+For `v_2=2` and `v_1∈{4,5}`, the ratio inequality gives
+`u_1≥7`, and the prime obstruction at 7 gives `u_2≤6`.
+The two-factor product cannot match lengths four, five or
+six by the square identity, Pintér's Theorem 1.1 and
+MacLeod–Barrodale's Theorem 7, respectively. If it matches
+length three, Mordell leaves just the upper pair 2,3 or
+14,15. The former overlaps its lower triple, and the latter
+puts 17 into the higher upper block. This excludes both
+patterns, conditional on Pintér's preprint classification for
+length five.
+[MacLeod and Barrodale](https://doi.org/10.4153/CMB-1970-052-8)
+[Pintér, arXiv preprint](https://arxiv.org/abs/2612.14525)
+
+For `v_1=v_2=3`, the ratio inequality gives `u_1>u_2≥4`.
+If `u_2≥6`, both lower products are divisible by 9. Each
+upper triple has exactly one multiple of 3, so each would
+then contain a multiple of 9, an impossibility in six
+consecutive entries. If `u_2=4`, the Boyd–Kisilevsky
+classification again leaves only lower upper triples
+starting at 2, 4 or 55. The first two overlap, and the
+last forces the prime 59 into the higher upper triple.
+Thus `u_2=5`. Both lower products are divisible by 5,
+so the only possible multiples of 5 in the combined
+upper interval are its endpoints. This leaves an equal
+product of lengths three and five in which the triple
+starts at a multiple of 5.
+
+The outstanding upper length patterns for a gap of eight
+are therefore (2,4), (2,5), (3,3), (3,4) and (4,3).
