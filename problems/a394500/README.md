@@ -251,6 +251,16 @@ there are 1666 prime bases and 105294867894 reduced classes.
 Per-residue Lean tables would exceed the checker source limit.
 [Campbell, Lemma 2.5 and Proposition 3.5](https://arxiv.org/abs/2609.14714v2)
 
+[A394500QuadraticConductor.lean](A394500QuadraticConductor.lean)
+checks the conductor step in Campbell's Lemma 3.3. A unit
+that is 1 modulo q has q-th power 1 modulo `q²`. An odd
+q-th power fixes any quadratic character, so the character
+is trivial on the reduction kernel. Lean concludes that
+a nonprincipal real character of odd prime-square level
+has conductor q. This supplies the conductor for the
+exceptional-zero estimate; the estimate itself remains
+an analytic input.
+
 [The polynomial tail lemma](A394500PolynomialTail.lean)
 gives an alternative formal route. Bertrand's postulate
 contributes a prime between `floor(n/2)` and n at each
