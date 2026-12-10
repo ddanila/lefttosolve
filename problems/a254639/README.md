@@ -91,3 +91,8 @@ and (M(13M+1)/2), and their number exceeds (kM(13M+1)/2) by direct
 expansion. Thus some argument at most (k(91k+7)/2) has more than (k)
 representations. Finding an argument with exactly (k) remains the
 open requirement.
+
+The same run verifies the two [A254631](https://oeis.org/A254631)
+inequalities through argument 2,500,000. Every tested argument has a
+representation, and every tested argument greater than 35 has at least
+two. These are separate assertions from the A254639 witness claim.

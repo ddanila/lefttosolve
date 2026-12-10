@@ -16,6 +16,14 @@ int main() {
         for (int m = offset; m <= limit; ++m)
             counts[m] += pairs[m - offset];
     }
+    for (int m = 0; m <= limit; ++m) {
+        const int required = m > 35 ? 2 : 1;
+        if (counts[m] < required) {
+            std::cerr << "A254631 fails at " << m << " with count " << counts[m] << '\n';
+            return 1;
+        }
+    }
+    std::cout << "Checked both A254631 inequalities through argument " << limit << '\n';
     std::vector<int> witness(target + 1);
     for (int m = 1; m <= limit; ++m) {
         const int count = counts[m];
