@@ -200,3 +200,20 @@ computations and analytic estimates above establish that
 input mathematically. They still need a kernel-checked
 implementation before this bridge can be used in a
 submission.
+
+[The polynomial tail lemma](A394500PolynomialTail.lean)
+gives an alternative formal route. Bertrand's postulate
+contributes a prime between `floor(n/2)` and n at each
+induction step, proving that the earlier primorial
+eventually dominates `B*q^k+q²` for any given natural
+constants B and k. Lean checks the explicit
+`polynomialCutoff B k` and the implication
+`exact_H4_of_polynomial_cover` with standard axioms.
+To replay that implication, also compile this module as
+`A394500PolynomialTail.olean` on `LEAN_PATH`.
+
+This route requires a formal uniform polynomial prime
+bound for all reduced square classes and kernel-checked
+tables up to its cutoff. The residue-one form of Linnik's
+theorem upstream does not supply the required arbitrary
+reduced classes.
