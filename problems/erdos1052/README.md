@@ -129,4 +129,7 @@ showing that some odd prime power must be 3 modulo 4. Otherwise the
 increasing odd powers are bounded below by the progression
 5, 9, 13, and so on, and even seven corresponding ratios have product
 less than the required 128/65. The factor that is 3 modulo 4 spends
-two valuation units. The resulting six-slot odd-only replay is running.
+two valuation units. The reduced replay returned only `[3,5,7,13]`.
+Lean checked the full classification: valuation six forces
+`n=64·3·5·7·13=87360`. The complete file peaked at 7,321,228 KiB,
+below 7 GiB.

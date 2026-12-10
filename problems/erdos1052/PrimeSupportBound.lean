@@ -740,7 +740,7 @@ theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorizati
   by_cases hex : ∃ p ∈ primes, 4 ∣ power p + 1
   · obtain ⟨p, hp, hd⟩ := hex
     simpa [hval] using odd_support_card_le_of_four_dvd hn hp hd hbalance
-  push_neg at hex
+  push Not at hex
   have hmod : ∀ x ∈ xs, x % 4 = 1 := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
@@ -780,5 +780,55 @@ theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorizati
   norm_num [ratio] at hxbal
   exfalso
   linarith [hub.trans_lt hnum]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_six_odd_search : search 6 (ratio 64) 3 [2] = [[3,5,7,13]] := by
+  decide +kernel
+
+theorem eq_87360_of_valuation_six {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 6)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n = 87360 := by
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  let primes := n.primeFactors.erase 2
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  have hinj : Set.InjOn power primes :=
+    (exactPowerInjective hn).mono (Finset.erase_subset _ _)
+  have heq : ratio 64 * ∏ p ∈ primes, ratio (power p) = 2 := by
+    have hr := ratio_balance_of_factorization hn hbalance
+    rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
+    simpa [power, primes, hval] using hr
+  have hmem : powers.sort ∈ search 6 (ratio 64) 3 [2] := by
+    apply sortedPowerSubset_mem_search hn (Finset.erase_subset _ _) (by decide)
+    · intro p hp
+      obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+      have hp2 := (Nat.prime_of_mem_primeFactors hp).two_le
+      have he := (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
+        (Nat.dvd_of_mem_primeFactors hp)
+      have hle : p ≤ power p := Nat.le_self_pow he.ne' p
+      omega
+    · intro p hp
+      simpa using (Finset.mem_erase.mp hp).1
+    · norm_num [ratio]
+    · exact valuation_six_odd_card_le hn hval hbalance
+    · exact heq
+  rw [valuation_six_odd_search] at hmem
+  have hlist : powers.sort = [3,5,7,13] := by simpa using hmem
+  have hproduct : powers.sort.prod = ∏ p ∈ primes, power p := by
+    calc
+      powers.sort.prod = ∏ x ∈ powers.sort.toFinset, x := by
+        simpa using (List.prod_toFinset id (Finset.sort_nodup powers (· ≤ ·))).symm
+      _ = ∏ p ∈ primes, power p := by
+        rw [Finset.sort_toFinset, Finset.prod_image hinj]
+  have hn_eq := Nat.prod_primeFactors_pow_factorization hn
+  rw [← Finset.mul_prod_erase _ (fun p => p ^ n.factorization p) h2, hval] at hn_eq
+  change n = 2 ^ 6 * ∏ p ∈ primes, power p at hn_eq
+  rw [← hproduct, hlist] at hn_eq
+  norm_num at hn_eq
+  exact hn_eq
 
 end Erdos1052.PrimeSupportBound
