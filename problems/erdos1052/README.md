@@ -240,3 +240,11 @@ through ten: under the integer unitary balance the only possibilities
 are 6, 60, 90 and 87,360. The complete file peaked at 5,822,584 KiB.
 Valuations eleven and higher remain open
 in this analysis.
+
+For valuation eleven, `2^11 + 1 = 3 × 683` forces both primes into
+the odd part. Lean reduces this case to the reserved search for powers
+of 683 with at most eleven odd prime powers and a two-adic cost budget
+of twelve.
+The whole kernel replay terminated before producing an empty-search
+certificate. The complete file with the checked reduction peaked at
+5,929,900 KiB.

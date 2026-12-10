@@ -1761,4 +1761,38 @@ theorem classify_through_valuation_ten {n : ℕ} (hn : n ≠ 0)
   · exact False.elim (not_valuation_nine hn hbalance h)
   · exact False.elim (not_valuation_ten hn hbalance h)
 
+theorem valuation_eleven_forced_primes {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 11)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    3 ∈ n.primeFactors.erase 2 ∧ 683 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^11 + 1 = 2049 by decide] at hd
+  have he : 2049 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact ⟨Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨Nat.prime_three, (by decide : 3 ∣ 2049).trans he, hn⟩⟩,
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 683 ∣ 2049).trans he, hn⟩⟩⟩
+
+theorem valuation_eleven_enters_reserved_search {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 11)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    searchReserved 683 683 11 (ratio 2048) 3 [2] 12 = true := by
+  have hbase := (valuation_eleven_forced_primes hn hval hbalance).2
+  have h683 := (show Nat.Prime 683 by norm_num).factorization_pos_of_dvd hn
+    (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp hbase).2)
+  have hmin : ∀ p ∈ n.primeFactors.erase 2, 3 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hp2 := hprime.two_le
+    have he := hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+    exact (show 3 ≤ p by omega).trans (Nat.le_self_pow he.ne' p)
+  have hslots : (n.primeFactors.erase 2).card ≤ 11 := by
+    simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+      (by omega) (by omega) hbalance
+  have hfound := oddPowers_reserved_search hn (by omega) (by decide : 2 ≤ 3) hmin
+    hslots hbase (by decide : 0 < 683) (Nat.le_self_pow h683.ne' _) hbalance
+  simpa [hval] using hfound
+
 end Erdos1052.PrimeSupportBound
