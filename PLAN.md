@@ -71,7 +71,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Resume with the existing sliced verifier to advance the formal tail boundary without rechecking the existing tables. The exact parent blob is `9be479cf298b`. The [mathematical proof](problems/a394500/README.md) covers the entire tail. Lean 4.33.1 checked the generated certificates through base 59, the unconditional representation when `59# ∤ n` for `n ≥ 3786`, and all four H4 implications in the residue bridge with standard axioms. Lean checks the exact H4 implication from Campbell's strict least-prime bound for q ≥ 61. The paper's finite bound through q=14347 would require over 105 billion reduced classes with per-residue tables. Lean checks the conductor and L-function transfer for real nonprincipal characters modulo an odd prime square, including Campbell Lemma 3.3 conditional on the prime-modulus zero estimate. Lean also checks the progression-theta positivity criterion of Campbell Lemma 3.4 and extraction of a prime strictly below the primorial when the estimates apply. The next step is to certify the uniform numerical cutoff and assess the remaining analytic inputs at half time.
 
 
 
@@ -115,6 +114,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 
 ## Parked
+
+- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Parked at 19:24 UTC. **No** checker-sized route at half time. Lean checks the finite certificates through base 59, the conductor and L-function transfer, the progression-theta criterion, the uniform numerical cutoff from q=14369 conditional on the explicit theta lower bound, and the exact H4 bridge against parent blob `9be479cf298b`. The unresolved inputs are a compact intermediate-range certificate and formal proofs of the explicit progression, ordinary theta, and prime-modulus zero estimates. The [proof notes](problems/a394500/README.md) record the mathematical result and checked modules.
 
 
 Each of these stopped at one named obstacle. Parked means stopped: no proof work and no commits, except to file something already checked. To resume, first write the new idea for the obstacle here and move the problem to "In progress" with a new time box.

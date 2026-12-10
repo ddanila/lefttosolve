@@ -274,6 +274,17 @@ is strictly below it for `q≥5`. The progression estimate,
 prime-modulus zero bound and uniform numerical cutoff are
 still inputs to this route.
 
+[A394500AnalyticCutoff.lean](A394500AnalyticCutoff.lean)
+checks Campbell's numerical conditions uniformly for
+`q≥14369`, assuming `θ(q)≥0.985q` and taking x to be
+the earlier primorial. It proves the bound for `log x`
+and bounds each of the three normalized error terms by
+one tenth. The proof uses a finite exponential-series
+bound at 14369 and elementary inequalities for larger q.
+The explicit ordinary theta lower bound, progression
+estimate, and prime-modulus zero estimate remain analytic
+inputs.
+
 [The polynomial tail lemma](A394500PolynomialTail.lean)
 gives an alternative formal route. Bertrand's postulate
 contributes a prime between `floor(n/2)` and n at each
