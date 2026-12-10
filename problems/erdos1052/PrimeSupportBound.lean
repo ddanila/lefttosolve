@@ -748,9 +748,9 @@ private theorem modFour_product_le (xs : List ℕ) {minimum : ℕ} (hm : 0 < min
       exact (mul_le_mul_of_nonneg_left htail (by unfold ratio; positivity)).trans
         (mul_le_mul_of_nonneg_right hfirst (spacedProduct_nonneg _ _))
 
-/-- At valuations six through nine, some odd prime power consumes two valuation units. -/
-theorem odd_support_card_le_of_valuation_six_to_nine {n : ℕ} (hn : n ≠ 0)
-    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 9)
+/-- At valuations six through eleven, some odd prime power consumes two valuation units. -/
+theorem odd_support_card_le_of_valuation_six_to_eleven {n : ℕ} (hn : n ≠ 0)
+    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 11)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ n.factorization 2 := by
   let primes := n.primeFactors.erase 2
@@ -785,9 +785,9 @@ theorem odd_support_card_le_of_valuation_six_to_nine {n : ℕ} (hn : n ≠ 0)
     omega
   have hinj : Set.InjOn power primes :=
     (exactPowerInjective hn).mono (Finset.erase_subset _ _)
-  have hlen : xs.length ≤ 10 := by
+  have hlen : xs.length ≤ 12 := by
     simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj]
-      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 10 by omega)
+      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 12 by omega)
   have hub := modFour_product_le xs (minimum := 5) (by decide) (by decide) hmin hmod
     powers.sortedLT_sort.pairwise
   have hnum : spacedProduct 5 xs.length < (128 : ℚ) / 65 := by
@@ -818,25 +818,25 @@ theorem odd_support_card_le_of_valuation_six_to_nine {n : ℕ} (hn : n ≠ 0)
 theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 6 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_nine hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
     (by omega) (by omega) hbalance
 
 theorem valuation_seven_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 7)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 7 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_nine hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
     (by omega) (by omega) hbalance
 
 theorem valuation_eight_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 8)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 8 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_nine hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
     (by omega) (by omega) hbalance
 
 theorem valuation_nine_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 9)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 9 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_nine hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
     (by omega) (by omega) hbalance
 
 set_option maxHeartbeats 0 in
@@ -1699,5 +1699,48 @@ theorem not_valuation_nine {n : ℕ} (hn : n ≠ 0)
   have hh : searchReserved 3 27 9 (ratio 512) 5 [2] 10 = true := by
     simpa [hval] using hfound
   exact Bool.noConfusion (valuation_nine_reserved_search.symm.trans hh)
+
+theorem valuation_ten_forced_factors {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 10)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ≤ n.factorization 5 ∧ 41 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^10 + 1 = 1025 by decide] at hd
+  have he : 1025 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact ⟨((show Nat.Prime 5 by norm_num).pow_dvd_iff_le_factorization hn).mp
+      ((by decide : (5 : ℕ)^2 ∣ 1025).trans he),
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 41 ∣ 1025).trans he, hn⟩⟩⟩
+
+theorem not_valuation_ten_of_reserved_search
+    (valuation_ten_reserved_search : searchReserved 5 25 10 (ratio 1024) 3 [2] 11 = false)
+    {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 2 ≠ 10 := by
+  intro hval
+  have h5 := (valuation_ten_forced_factors hn hval hbalance).1
+  have hp5 : Nat.Prime 5 := by norm_num
+  have hd5 := (hp5.pow_dvd_iff_le_factorization hn).mpr h5
+  have hbase : 5 ∈ n.primeFactors.erase 2 :=
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨hp5, (by decide : (5 : ℕ) ∣ 5^2).trans hd5, hn⟩⟩
+  have hlow : 25 ≤ (5 : ℕ) ^ n.factorization 5 :=
+    pow_le_pow_right₀ (by decide : 1 ≤ (5 : ℕ)) h5
+  have hmin : ∀ p ∈ n.primeFactors.erase 2, 3 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hp2 := hprime.two_le
+    have he := hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+    exact (show 3 ≤ p by omega).trans (Nat.le_self_pow he.ne' p)
+  have hslots : (n.primeFactors.erase 2).card ≤ 10 := by
+    simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+      (by omega) (by omega) hbalance
+  have hfound := oddPowers_reserved_search hn (by omega) (by decide : 2 ≤ 3) hmin
+    hslots hbase (by decide : 0 < 25) hlow hbalance
+  have hh : searchReserved 5 25 10 (ratio 1024) 3 [2] 11 = true := by
+    simpa [hval] using hfound
+  exact Bool.noConfusion (valuation_ten_reserved_search.symm.trans hh)
 
 end Erdos1052.PrimeSupportBound
