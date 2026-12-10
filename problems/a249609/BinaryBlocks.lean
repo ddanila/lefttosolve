@@ -199,4 +199,141 @@ theorem bitCount_row_period {width period divisor : ℕ}
     rw [widened_base]
     omega
 
+/-- Normalize from the least significant coefficient. Each output stores the
+adjusted signed coefficient and its outgoing borrow flag. -/
+def signedBlocks : List ℤ → ℤ → List (ℤ × ℕ) × ℤ
+  | [], carry => ([], carry)
+  | coefficient :: coefficients, carry =>
+    let adjusted := coefficient + carry
+    let borrow : ℕ := if adjusted < 0 then 1 else 0
+    let (tail, finalCarry) := signedBlocks coefficients (- (borrow : ℤ))
+    ((adjusted, borrow) :: tail, finalCarry)
+
+private def evalCoefficients (base : ℤ) : List ℤ → ℤ
+  | [] => 0
+  | coefficient :: coefficients => coefficient + base * evalCoefficients base coefficients
+
+private def signedDigit (base : ℤ) (entry : ℤ × ℕ) : ℤ :=
+  entry.1 + (entry.2 : ℤ) * base
+
+private theorem signedBlocks_value (base : ℤ) (coefficients : List ℤ) (carry : ℤ) :
+    evalCoefficients base ((signedBlocks coefficients carry).1.map (signedDigit base)) +
+        (signedBlocks coefficients carry).2 * base ^ coefficients.length =
+      evalCoefficients base coefficients + carry := by
+  induction coefficients generalizing carry with
+  | nil => simp [signedBlocks, evalCoefficients]
+  | cons coefficient coefficients ih =>
+      let borrow : ℕ := if coefficient + carry < 0 then 1 else 0
+      have ht := ih (- (borrow : ℤ))
+      change signedDigit base (coefficient + carry, borrow) + base *
+          evalCoefficients base ((signedBlocks coefficients (-(borrow : ℤ))).1.map (signedDigit base)) +
+          (signedBlocks coefficients (-(borrow : ℤ))).2 * base ^ (coefficients.length + 1) =
+        coefficient + base * evalCoefficients base coefficients + carry
+      unfold signedDigit at ht ⊢
+      rw [pow_succ]
+      linear_combination base * ht
+
+private theorem signedBlocks_bounds {base : ℤ}
+    (coefficients : List ℤ) (hcoefficients : ∀ c ∈ coefficients, 1 - base ≤ c ∧ c < base)
+    (carry : ℤ) (hcarry : -1 ≤ carry ∧ carry ≤ 0) :
+    (∀ entry ∈ (signedBlocks coefficients carry).1,
+      0 ≤ signedDigit base entry ∧ signedDigit base entry < base ∧ entry.2 ≤ 1) ∧
+    (-1 ≤ (signedBlocks coefficients carry).2 ∧ (signedBlocks coefficients carry).2 ≤ 0) := by
+  induction coefficients generalizing carry with
+  | nil => simpa [signedBlocks]
+  | cons coefficient coefficients ih =>
+      have hc := hcoefficients coefficient (by simp)
+      have ht := fun c (hm : c ∈ coefficients) => hcoefficients c (by simp [hm])
+      simp only [signedBlocks]
+      split
+      · rename_i hnegative
+        have htail := ih ht (-1) (by omega)
+        refine ⟨?_, htail.2⟩
+        intro entry he
+        rcases List.mem_cons.mp he with he | he
+        · subst entry
+          simp [signedDigit]
+          omega
+        · exact htail.1 _ he
+      · rename_i hnonnegative
+        have htail := ih ht 0 (by omega)
+        refine ⟨?_, htail.2⟩
+        intro entry he
+        rcases List.mem_cons.mp he with he | he
+        · subst entry
+          simp [signedDigit]
+          omega
+        · exact htail.1 _ he
+
+private theorem signedBlocks_length (coefficients : List ℤ) (carry : ℤ) :
+    (signedBlocks coefficients carry).1.length = coefficients.length := by
+  induction coefficients generalizing carry with
+  | nil => rfl
+  | cons coefficient coefficients ih =>
+      simp [signedBlocks, ih]
+
+private theorem evalCoefficients_bound {base : ℤ} (hbase : 0 < base) (digits : List ℤ)
+    (hdigits : ∀ digit ∈ digits, digit < base) :
+    evalCoefficients base digits < base ^ digits.length := by
+  induction digits with
+  | nil => simp [evalCoefficients]
+  | cons digit digits ih =>
+      have hd := hdigits digit (by simp)
+      have ht := ih (fun d hm => hdigits d (by simp [hm]))
+      have hm := mul_le_mul_of_nonneg_left (show evalCoefficients base digits ≤
+        base ^ digits.length - 1 by omega) hbase.le
+      simp only [evalCoefficients, List.length_cons, pow_succ]
+      nlinarith only [hd, hm]
+
+/-- A nonnegative polynomial value has no final borrow after normalization. -/
+theorem signedBlocks_normalized {base : ℤ} (hbase : 0 < base)
+    (coefficients : List ℤ) (hcoefficients : ∀ c ∈ coefficients, 1 - base ≤ c ∧ c < base)
+    (hvalue : 0 ≤ evalCoefficients base coefficients) :
+    evalCoefficients base ((signedBlocks coefficients 0).1.map (signedDigit base)) =
+      evalCoefficients base coefficients := by
+  have hb := signedBlocks_bounds coefficients hcoefficients 0 (by omega)
+  have he := signedBlocks_value base coefficients 0
+  have hl := evalCoefficients_bound hbase _ (fun d hm => by
+    obtain ⟨entry, hentry, rfl⟩ := List.mem_map.mp hm
+    exact (hb.1 entry hentry).2.1)
+  rw [List.length_map, signedBlocks_length] at hl
+  have hzero : (signedBlocks coefficients 0).2 = 0 := by
+    have hc : (signedBlocks coefficients 0).2 = -1 ∨ (signedBlocks coefficients 0).2 = 0 := by
+      omega
+    rcases hc with hneg | hzero
+    · rw [hneg, neg_one_mul] at he
+      omega
+    · exact hzero
+  simpa [hzero] using he
+
+private theorem foldl_reverse_eval (base : ℕ) (digits : List ℕ) (seed : ℕ) :
+    (↑(digits.reverse.foldl (fun value digit => value * base + digit) seed) : ℤ) =
+      evalCoefficients base (digits.map Int.ofNat) +
+        (seed : ℤ) * (base : ℤ) ^ digits.length := by
+  induction digits with
+  | nil => simp [evalCoefficients]
+  | cons digit digits ih =>
+      simp only [List.reverse_cons, List.foldl_append, List.foldl_cons, List.foldl_nil,
+        Nat.cast_add, Nat.cast_mul, ih, List.map_cons, evalCoefficients, List.length_cons, pow_succ]
+      ring_nf
+      rfl
+
+/-- The nonnegative polynomial value can be packed as natural digits. -/
+theorem signedBlocks_pack {base : ℕ} (hbase : 0 < base)
+    (coefficients : List ℤ)
+    (hcoefficients : ∀ c ∈ coefficients, 1 - (base : ℤ) ≤ c ∧ c < base)
+    (hvalue : 0 ≤ evalCoefficients base coefficients) :
+    (((signedBlocks coefficients 0).1.map fun entry => (signedDigit base entry).toNat).reverse.foldl
+        (fun value digit => value * base + digit) 0 : ℕ) =
+      (evalCoefficients base coefficients).toNat := by
+  have hb := (signedBlocks_bounds coefficients hcoefficients 0 (by omega)).1
+  have hmap : (((signedBlocks coefficients 0).1.map fun entry => (signedDigit base entry).toNat).map
+      Int.ofNat) = (signedBlocks coefficients 0).1.map (signedDigit base) := by
+    rw [List.map_map]
+    exact List.map_congr_left (fun entry he => Int.toNat_of_nonneg (hb entry he).1)
+  apply Int.ofNat_inj.mp
+  rw [foldl_reverse_eval, hmap, Nat.cast_zero, zero_mul, add_zero,
+    signedBlocks_normalized (by exact_mod_cast hbase) coefficients hcoefficients hvalue,
+    Int.toNat_of_nonneg hvalue]
+
 end A249609
