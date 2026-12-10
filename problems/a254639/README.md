@@ -114,3 +114,23 @@ weighted sum is −1 in both cases. The boundary correction changes from
 the unrestricted count is again 24 but the weighted sum is 3. The residue conditions were checked over all residues
 modulo 8 and the inverse transformation against every integral
 diagonal-form representation for arguments 0 through 199.
+
+For A254631, the exact diagonal-form test is to count integral triples
+(U^2+V^2+3X^2=24m+19) with (X>0), (Uequiv0pmod3) and
+(Vequiv1pmod3), lying either in (U>|V|) or on (V=U+4) with
+(Uge0). The open cone gives (Z>0), while the affine boundary gives
+(Z=-1). The parity and divisibility needed to invert the coordinates
+follow from the equation. This criterion matched direct enumeration
+for arguments 0 through 299.
+
+The equation and residue conditions have a local solution at every
+prime. At 2 set (U=V=2). The quotient ((24m+11)/3) is 1 modulo 8,
+so it has an odd square root in the 2-adic integers. At 3 set
+(U=X=0) and lift the square root (Vequiv1pmod3) of (24m+19).
+At an odd prime other than 3, set (X=1). Every residue is a sum of
+two squares because the set of squares and its translate reflected
+about a specified residue each have ((p+1)/2) elements. The derivative
+with respect to (X) is 6, so the resulting solution lifts. This
+isolates the global question: an integral representation must lie in
+the required cone or on its specified boundary. Local solvability
+alone leaves that requirement open.
