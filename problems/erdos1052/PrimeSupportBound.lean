@@ -110,6 +110,14 @@ theorem mem_nextPowers_of_balance {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRat
     ⟨Finset.mem_Icc.mpr ⟨hx, cutoff_le_ceiling hprefix hlt xpos htest⟩, htest⟩
 
 /-- Generate increasing prime-power suffixes, excluding already used prime bases. -/
+theorem primePower_log_test {x : ℕ} (h : IsPrimePow x) :
+    x.minFac ^ Nat.log x.minFac x = x := by
+  have hp := Nat.minFac_prime (show x ≠ 1 by have := h.two_le; omega)
+  have he := h.minFac_pow_factorization_eq
+  have hlog : Nat.log x.minFac x = x.factorization x.minFac :=
+    (congrArg (Nat.log x.minFac) he.symm).trans (Nat.log_pow hp.one_lt _)
+  rw [hlog, he]
+
 def search : ℕ → ℚ → ℕ → List ℕ → List (List ℕ)
   | 0, prefixRatio, _, _ => if prefixRatio = 2 then [[]] else []
   | slots + 1, prefixRatio, minimum, used =>
@@ -118,7 +126,7 @@ def search : ℕ → ℚ → ℕ → List ℕ → List (List ℕ)
       else
         (List.range (cutoffCeiling prefixRatio (slots + 1) + 1)).flatMap fun x =>
           if minimum ≤ x ∧ 2 ≤ prefixRatio * ratio x ^ (slots + 1) ∧
-              x.minFac ^ x.factorization x.minFac = x ∧ x.minFac ∉ used then
+              x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used then
             (search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).map (x :: ·)
           else []
 
@@ -166,8 +174,7 @@ theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixR
                 · exact (hlater y hy).le) hlen hbalance
           obtain ⟨hbounds, htest⟩ := Finset.mem_filter.mp hnext
           have hcap := (Finset.mem_Icc.mp hbounds).2
-          have hchoice : x.minFac ^ x.factorization x.minFac = x :=
-            (hpowers x (by simp)).minFac_pow_factorization_eq
+          have hchoice := primePower_log_test (hpowers x (by simp))
           have hfresh := hused x (by simp)
           have hrec : xs ∈ search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used) :=
             ih (mul_pos hprefix (by linarith)) (by omega) (by simpa using hlen)
@@ -268,5 +275,40 @@ theorem sortedPowers_prod {n : ℕ} (hn : n ≠ 0) : (sortedPowers n).prod = n :
     _ = n := by
       rw [Finset.sort_toFinset, Finset.prod_image hinj]
       exact (Nat.prod_primeFactors_pow_factorization hn).symm
+
+/-- A fixed cutoff for the first prime power in a sorted completion. -/
+theorem first_lt_of_cutoff {threshold slots x : ℕ} (ht : 0 < threshold)
+    (hcut : ratio threshold ^ slots < 2) {xs : List ℕ}
+    (hlen : (x :: xs).length ≤ slots) (horder : (x :: xs).Pairwise (· < ·))
+    (hbalance : ((x :: xs).map ratio).prod = 2) : x < threshold := by
+  by_contra! hge
+  have hall : ∀ y ∈ x :: xs, threshold ≤ y := by
+    intro y hy
+    rcases List.mem_cons.mp hy with rfl | hy
+    · exact hge
+    · exact hge.trans ((List.pairwise_cons.mp horder).1 y hy).le
+  have h := cutoff_test (prefixRatio := 1) (by norm_num)
+    ht (xs := x :: xs) hall hlen (by simpa using hbalance)
+  simp only [one_mul] at h
+  exact (not_lt_of_ge h) hcut
+
+theorem six_slot_first {x : ℕ} {xs : List ℕ} (hx : IsPrimePow x)
+    (hlen : (x :: xs).length ≤ 6) (horder : (x :: xs).Pairwise (· < ·))
+    (hbalance : ((x :: xs).map ratio).prod = 2) :
+    x ∈ ({2, 3, 4, 5, 7, 8} : Finset ℕ) := by
+  have hsmall := first_lt_of_cutoff (threshold := 9) (by decide)
+    (by norm_num [ratio]) hlen horder hbalance
+  have hlarge := hx.two_le
+  interval_cases x <;> try decide
+  exact False.elim ((by decide : ¬ (6 : ℕ).minFac ^ Nat.log (6 : ℕ).minFac 6 = 6)
+    (primePower_log_test hx))
+
+def evenBranch (first slots : ℕ) : List (List ℕ) :=
+  ((search slots (ratio first) (first + 1) [first.minFac]).map (first :: ·)).filter
+    (fun xs => xs.any fun x => x % 2 == 0)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem six_slot_branch_eight : evenBranch 8 5 = [] := by decide +kernel
 
 end Erdos1052.PrimeSupportBound

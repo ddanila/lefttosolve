@@ -65,3 +65,10 @@ count is within the slot bound. Lean also verifies that their product
 recovers the number. The upstream reduction
 `Erdos1052.erdos_1052.R1.H2.R1.H1.R1` already exports
 `prod_eq_two_mul`, the integer balance needed for this bridge.
+
+For six slots Lean proves that the only possible first powers are
+2, 3, 4, 5, 7 and 8. The search now tests prime powers by the integer
+logarithm of the smallest prime factor, with a proof that this accepts
+every prime power. Compiled evaluation reproduced all four results
+across the six branches. The branch starting at 8 was empty and passed
+`decide +kernel`; kernel replay of the other branches is running.
