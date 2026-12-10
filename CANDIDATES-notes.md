@@ -21320,3 +21320,38 @@ A direct replay through n=100 checked the path lengths,
 injective vertex sequences, and exact edge partition. The
 degree-two case is now reducible to elementary finite-index
 identities; the full R3.H1 still ranges over every fixed degree.
+
+### Erdős 940 local solvability and the counting threshold
+
+The cached large-integers reduction R1.H3.R1 has blob
+`8263e37e2c`. Its remaining leaf asks for arbitrarily large
+nonrepresentable integers for every r>=5. No fixed modulus can
+exclude a whole residue class, even using just two positive
+r-full summands. For each prime power dividing the modulus,
+a target that is a unit is a sum of that unit and zero. A
+nonunit is a sum of 1 and another unit. For a required unit
+a, choose U=a and V=a^(-1) in that local ring; then
+`U^(r+1)*V^r=a`. For a required zero choose U=0 and V=1.
+Use CRT separately for U and V on each summand, and take
+positive integer representatives. The resulting two numbers
+are r-full and have the prescribed sum modulo the modulus.
+Increasing a representative by multiples of the modulus
+gives arbitrarily large represented integers in the class.
+
+The naive tuple count already exceeds the available integers
+at r=5, even using only the two primes 2 and 3 for the
+non-fifth-power parts. Use distinct cores `2^i*3^j` with
+i,j in {0,6,7,8,9}, and multiply each by arbitrary fifth powers.
+The cores are distinct modulo fifth-power scaling, so the
+number of these summands up to X is `C*X^(1/5)+O(1)`, with
+C the product of `1+sum p^(-k/5)` over p=2,3 and k=6,...,9.
+For p=2 the first two summands each exceed 3/8, and for p=3
+they each exceed 1/5. For the last two use p^(-2) as a lower
+bound. This gives `C>73/20` and `(73/20)^5>600`.
+Taking five distinct allowed summands at most X/5 gives
+asymptotically `C^5*X/(5*5!)>X` candidate subsets with sum
+at most X. Thus a proof by counting needs effective control
+of collisions or additional global restrictions. The density
+bound for fewer than r summands does not address this
+critical number of summands.
+[Problem and history of the counting approach](https://www.erdosproblems.com/940)
