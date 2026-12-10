@@ -696,4 +696,89 @@ theorem valuation_six_forced_primes {n : ℕ} (hn : n ≠ 0)
     Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
       ⟨by norm_num, (by decide : 13 ∣ 65).trans he, hn⟩⟩⟩
 
+private def spacedProduct (minimum : ℕ) : ℕ → ℚ
+  | 0 => 1
+  | k + 1 => ratio minimum * spacedProduct (minimum + 4) k
+
+private theorem spacedProduct_nonneg (minimum k : ℕ) : 0 ≤ spacedProduct minimum k := by
+  induction k generalizing minimum with
+  | zero => simp [spacedProduct]
+  | succ k ih => exact mul_nonneg (by unfold ratio; positivity) (ih _)
+
+private theorem modFour_product_le (xs : List ℕ) {minimum : ℕ} (hm : 0 < minimum)
+    (hm4 : minimum % 4 = 1) (hmin : ∀ x ∈ xs, minimum ≤ x)
+    (hmod : ∀ x ∈ xs, x % 4 = 1) (hs : xs.Pairwise (· < ·)) :
+    (xs.map ratio).prod ≤ spacedProduct minimum xs.length := by
+  induction xs generalizing minimum with
+  | nil => simp [spacedProduct]
+  | cons x xs ih =>
+      have hx := hmin x (by simp)
+      have hx4 := hmod x (by simp)
+      have htmin : ∀ y ∈ xs, minimum + 4 ≤ y := by
+        intro y hy
+        have hxy := (List.pairwise_cons.mp hs).1 y hy
+        have hy4 := hmod y (by simp [hy])
+        omega
+      have htail := ih (minimum := minimum + 4) (by omega) (by omega) htmin
+        (fun y hy => hmod y (by simp [hy])) (List.pairwise_cons.mp hs).2
+      have hfirst := ratio_le_of_le hm hx
+      simp only [List.map_cons, List.prod_cons, List.length_cons, spacedProduct]
+      exact (mul_le_mul_of_nonneg_left htail (by unfold ratio; positivity)).trans
+        (mul_le_mul_of_nonneg_right hfirst (spacedProduct_nonneg _ _))
+
+/-- The seven-slot bound at valuation six can be reduced to six odd slots. -/
+theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ 6 := by
+  let primes := n.primeFactors.erase 2
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  let xs := powers.sort
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  by_cases hex : ∃ p ∈ primes, 4 ∣ power p + 1
+  · obtain ⟨p, hp, hd⟩ := hex
+    simpa [hval] using odd_support_card_le_of_four_dvd hn hp hd hbalance
+  push_neg at hex
+  have hmod : ∀ x ∈ xs, x % 4 = 1 := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    have hmem := Finset.mem_erase.mp hp
+    have hodd : Odd (power p) :=
+      ((Nat.prime_of_mem_primeFactors hmem.2).odd_of_ne_two hmem.1).pow
+    have hm := Nat.odd_iff.mp hodd
+    have hnot := hex p hp
+    omega
+  have hmin : ∀ x ∈ xs, 5 ≤ x := by
+    intro x hx
+    have hm := hmod x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    have hmem := Finset.mem_erase.mp hp
+    have hp2 := (Nat.prime_of_mem_primeFactors hmem.2).two_le
+    have he := (Nat.prime_of_mem_primeFactors hmem.2).factorization_pos_of_dvd hn
+      (Nat.dvd_of_mem_primeFactors hmem.2)
+    have hle : p ≤ power p := Nat.le_self_pow he.ne' p
+    omega
+  have hinj : Set.InjOn power primes :=
+    (exactPowerInjective hn).mono (Finset.erase_subset _ _)
+  have hlen : xs.length ≤ 7 := by
+    simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj, hval]
+      using odd_support_card_le hn hbalance
+  have hub := modFour_product_le xs (minimum := 5) (by decide) (by decide) hmin hmod
+    powers.sortedLT_sort.pairwise
+  have hnum : spacedProduct 5 xs.length < (128 : ℚ) / 65 := by
+    generalize xs.length = k at hlen ⊢
+    interval_cases k <;> norm_num [spacedProduct, ratio]
+  have hr := ratio_balance_of_factorization hn hbalance
+  rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
+  have hxbal : ratio 64 * (xs.map ratio).prod = 2 := by
+    change ratio 64 * (powers.sort.map ratio).prod = 2
+    rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
+      Finset.prod_image hinj]
+    simpa [power, primes, hval] using hr
+  norm_num [ratio] at hxbal
+  exfalso
+  linarith [hub.trans_lt hnum]
+
 end Erdos1052.PrimeSupportBound

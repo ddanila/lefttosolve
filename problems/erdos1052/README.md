@@ -123,3 +123,10 @@ unitary balance when `a>0`. At valuation six the factors 5 and 13 are
 therefore mandatory. This gives fixed prime bases for a more targeted
 valuation-six replay. The full Lean development checked at 7,230,348
 KiB after adding these lemmas.
+
+Valuation six has at most six odd prime factors. Lean proves this by
+showing that some odd prime power must be 3 modulo 4. Otherwise the
+increasing odd powers are bounded below by the progression
+5, 9, 13, and so on, and even seven corresponding ratios have product
+less than the required 128/65. The factor that is 3 modulo 4 spends
+two valuation units. The resulting six-slot odd-only replay is running.
