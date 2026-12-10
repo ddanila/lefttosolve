@@ -536,4 +536,39 @@ theorem power_initial_columns (e : ℕ) (he : 5 ≤ e) :
         rw [hstep, ih (e - 24) (by omega) (by omega)]
         omega
 
+private theorem ninth_column_period (e : ℕ) (he : 17 ≤ e) :
+    bitCount ((2 ^ (e + 216)).choose 9) % 2 = bitCount ((2 ^ e).choose 9) % 2 := by
+  have hb : (2 : ℕ) ^ 17 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hbi : (2 : ℤ) ^ 17 ≤ 2 ^ e := by exact_mod_cast hb
+  have hkn : 9 ≤ 2 ^ e + 0 := by omega
+  have hc : ∀ c ∈ fallingCoefficients 0 9, 1 - (2 : ℤ) ^ 17 ≤ c ∧ c < 2 ^ 17 := by decide
+  simpa using bitCount_choose_period (period := 108) (divisor := 2835) (shift := 7)
+    hkn (by decide) (by decide) (by decide) (fun c hm => by have := hc c hm; omega)
+
+def ninthSurvivors : List ℕ := [89, 113, 137, 209]
+
+set_option maxRecDepth 8192 in
+/-- Among power-of-two rows that pass columns two through eight, column nine
+leaves four exponent classes modulo 216. -/
+theorem power_ninth_column (e : ℕ) (he : 17 ≤ e) (hr : e % 24 = 17) :
+    bitCount ((2 ^ e).choose 9) % 2 = 1 ↔ e % 216 ∈ ninthSurvivors := by
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+      by_cases hs : e < 216
+      · have certificate : ∀ t : Fin 9,
+            bitCount ((2 ^ (17 + 24 * t.val)).descFactorial 9 / Nat.factorial 9) % 2 = 1 ↔
+              17 + 24 * t.val ∈ ninthSurvivors := by decide +kernel
+        have ht : e / 24 < 9 := by omega
+        have heq : 17 + 24 * (e / 24) = e := by omega
+        have h := certificate ⟨e / 24, ht⟩
+        change bitCount ((2 ^ (17 + 24 * (e / 24))).descFactorial 9 / Nat.factorial 9) % 2 = 1 ↔
+          17 + 24 * (e / 24) ∈ ninthSurvivors at h
+        rw [heq, ← Nat.choose_eq_descFactorial_div_factorial] at h
+        simpa [Nat.mod_eq_of_lt hs] using h
+      · have ht : 17 ≤ e - 216 := by omega
+        have hstep := ninth_column_period (e - 216) ht
+        rw [show e - 216 + 216 = e by omega] at hstep
+        rw [hstep, ih (e - 216) (by omega) ht (by omega),
+          show (e - 216) % 216 = e % 216 by omega]
+
 end A249609
