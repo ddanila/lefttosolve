@@ -249,15 +249,20 @@ private theorem exactPowerInjective {n : ℕ} (hn : n ≠ 0) :
 def sortedPowers (n : ℕ) : List ℕ :=
   (n.primeFactors.image fun p => p ^ n.factorization p).sort
 
-private theorem sortedPowerSubset_mem_search {n slots minimum : ℕ} (hn : n ≠ 0)
+private theorem sortedPowerSubset_apply {n slots minimum : ℕ} (hn : n ≠ 0)
     {primes : Finset ℕ} (hsubset : primes ⊆ n.primeFactors)
-    (hmin : 2 ≤ minimum) (hminimum : ∀ p ∈ primes, minimum ≤ p)
+    (hminimum : ∀ p ∈ primes, minimum ≤ p)
     {used : List ℕ} (hused : ∀ p ∈ primes, p ∉ used)
-    {prefixRatio : ℚ} (hpos : 0 < prefixRatio)
+    {prefixRatio : ℚ}
     (hslots : primes.card ≤ slots)
-    (hbalance : prefixRatio * (∏ p ∈ primes, ratio (p ^ n.factorization p)) = 2) :
-    (primes.image fun p => p ^ n.factorization p).sort ∈
-      search slots prefixRatio minimum used := by
+    (hbalance : prefixRatio * (∏ p ∈ primes, ratio (p ^ n.factorization p)) = 2)
+    {conclusion : List ℕ → Prop}
+    (solve : ∀ xs : List ℕ, xs.length ≤ slots → (∀ x ∈ xs, minimum ≤ x) →
+      xs.Pairwise (· < ·) → (∀ x ∈ xs, IsPrimePow x) →
+      (xs.Pairwise fun x y => x.minFac ≠ y.minFac) →
+      (∀ x ∈ xs, x.minFac ∉ used) → prefixRatio * (xs.map ratio).prod = 2 →
+      conclusion xs) :
+    conclusion (primes.image fun p => p ^ n.factorization p).sort := by
   let power := fun p : ℕ => p ^ n.factorization p
   let powers := primes.image power
   have hbase (p : ℕ) (hp : p ∈ primes) : (power p).minFac = p :=
@@ -279,8 +284,8 @@ private theorem sortedPowerSubset_mem_search {n slots minimum : ℕ} (hn : n ≠
     rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
       Finset.prod_image hinj]
     exact hbalance
-  change powers.sort ∈ search slots prefixRatio minimum used
-  refine search_complete slots hpos hmin ?_ ?_ powers.sortedLT_sort.pairwise hpowers ?_ ?_ heq
+  change conclusion powers.sort
+  refine solve _ ?_ ?_ powers.sortedLT_sort.pairwise hpowers ?_ ?_ heq
   · simpa [powers, Finset.length_sort, Finset.card_image_of_injOn hinj] using hslots
   · intro x hx
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
@@ -292,6 +297,19 @@ private theorem sortedPowerSubset_mem_search {n slots minimum : ℕ} (hn : n ≠
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
     rw [hbase p hp]
     exact hused p hp
+
+private theorem sortedPowerSubset_mem_search {n slots minimum : ℕ} (hn : n ≠ 0)
+    {primes : Finset ℕ} (hsubset : primes ⊆ n.primeFactors)
+    (hmin : 2 ≤ minimum) (hminimum : ∀ p ∈ primes, minimum ≤ p)
+    {used : List ℕ} (hused : ∀ p ∈ primes, p ∉ used)
+    {prefixRatio : ℚ} (hpos : 0 < prefixRatio)
+    (hslots : primes.card ≤ slots)
+    (hbalance : prefixRatio * (∏ p ∈ primes, ratio (p ^ n.factorization p)) = 2) :
+    (primes.image fun p => p ^ n.factorization p).sort ∈
+      search slots prefixRatio minimum used := by
+  apply sortedPowerSubset_apply hn hsubset hminimum hused hslots hbalance
+  intro xs hlen hmin' hincr hpow hbases hused' hbalance'
+  exact search_complete slots hpos hmin hlen hmin' hincr hpow hbases hused' hbalance'
 
 theorem sortedPowers_mem_search {n slots : ℕ} (hn : n ≠ 0)
     (hslots : n.primeFactors.card ≤ slots)
@@ -1483,5 +1501,71 @@ theorem valuation_eight_after_three_thirteen :
     searchReserved 257 257 6 (ratio 256 * ratio 3 * ratio 13) 14 [13,3,2] 6 = false := by
   decide +kernel
 end ValuationEightAfterThreeCertificates
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_eight_reserved_search :
+    searchReserved 257 257 8 (ratio 256) 3 [2] 9 = false := by decide +kernel
+
+theorem not_valuation_eight {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 2 ≠ 8 := by
+  intro hval
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  let primes := n.primeFactors.erase 2
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  let xs := powers.sort
+  have hsub : primes ⊆ n.primeFactors := Finset.erase_subset _ _
+  have hinj : Set.InjOn power primes := (exactPowerInjective hn).mono hsub
+  have h257 := valuation_eight_forced_prime hn hval hbalance
+  have hpowMem : power 257 ∈ xs :=
+    (powers.mem_sort (· ≤ ·)).mpr (Finset.mem_image.mpr ⟨257,h257,rfl⟩)
+  have hc : 0 < n.factorization 257 :=
+    (show Nat.Prime 257 by norm_num).factorization_pos_of_dvd hn
+      (Nat.dvd_of_mem_primeFactors (hsub h257))
+  have hlower : 257 ≤ power 257 := Nat.le_self_pow hc.ne' _
+  have hmin : ∀ p ∈ primes, 3 ≤ p := by
+    intro p hp
+    obtain ⟨hne, hp'⟩ := Finset.mem_erase.mp hp
+    have := (Nat.prime_of_mem_primeFactors hp').two_le
+    omega
+  have hused : ∀ p ∈ primes, p ∉ ([2] : List ℕ) := by
+    intro p hp
+    simpa using (Finset.mem_erase.mp hp).1
+  have hseed : ratio 256 * ∏ p ∈ primes, ratio (power p) = 2 := by
+    have hr := ratio_balance_of_factorization hn hbalance
+    rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
+    simpa [power, primes, hval] using hr
+  have hcost : (∑ p ∈ primes, oddCost (power p)) ≤ 9 := by
+    have hd : 2 ^ (∑ p ∈ primes, oddCost (power p)) ∣
+        ∏ p ∈ primes, (p ^ n.factorization p + 1) := by
+      rw [← Finset.prod_pow_eq_pow_sum]
+      apply Finset.prod_dvd_prod_of_dvd
+      intro p hp
+      have h := Finset.mem_erase.mp hp
+      exact two_pow_oddCost_dvd ((Nat.prime_of_mem_primeFactors h.2).odd_of_ne_two h.1).pow
+    have hf := hd.trans (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
+    rw [hbalance] at hf
+    have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2*n ≠ 0)).mp hf
+    simpa [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn,
+      Nat.prime_two.factorization_self, hval] using hv
+  have hbudget : (xs.map oddCost).sum ≤ 9 := by
+    change (powers.sort.map oddCost).sum ≤ 9
+    rw [← List.sum_toFinset oddCost (Finset.sort_nodup powers _),
+      Finset.sort_toFinset, Finset.sum_image hinj]
+    exact hcost
+  have hfound : searchReserved 257 257 8 (ratio 256) 3 [2] 9 = true := by
+    refine sortedPowerSubset_apply hn hsub hmin hused
+      (valuation_eight_odd_card_le hn hval hbalance) hseed
+      (conclusion := fun ys => ys = xs → searchReserved 257 257 8 (ratio 256) 3 [2] 9 = true) ?_ rfl
+    intro ys hlen hmin' hincr hpowers hbases hused' hbalance' he
+    subst ys
+    exact searchReserved_complete (by decide : 1 < 257) (by decide : 0 < 257) 8
+      (by norm_num [ratio]) (by decide : 2 ≤ 3) hlen hmin' hincr hpowers hbases hused'
+      hbalance' hbudget hpowMem (exactPowerBase hn (hsub h257)) hlower
+  exact Bool.noConfusion (valuation_eight_reserved_search.symm.trans hfound)
 
 end Erdos1052.PrimeSupportBound

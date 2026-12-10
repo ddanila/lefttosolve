@@ -208,3 +208,9 @@ the required prime power at each prefix: its ratio cannot exceed
 `2 / prefixRatio`, and the resulting lower bound rounds up to the
 next power of the required prime. Lean proved this tightening safe.
 The full valuation-eight replay with the tightened bound is running.
+
+The dynamic lower bound brought the full valuation-eight kernel replay
+within budget. Lean verified that every hypothetical valuation-eight
+solution enters the empty reserved search and therefore ruled out the
+valuation. The complete file peaked at 5,175,012 KiB. Valuations above
+eight and the unbounded frontier still require separate arguments.
