@@ -20097,3 +20097,31 @@ Vₛ(y) is divisible by y for odd s.
 An exact replay verified the four full residue cycles and
 3,008 cases of the companion prime obstruction for bases
 through 200 and half-degrees below 201.
+
+The first Lucas sequence also supplies independent
+2-adic obstructions. Let U₀ = 0, U₁ = 1 with the same
+recurrence, so that Gᵣ = Uᵣ₊₁. For odd r put
+m = (r + 1)/2. A collision now requires U₂ₘ/y to be square.
+The identity U₂ₘ = UₘVₘ follows directly from the
+characteristic roots.
+
+If y is even, write m = 2ᵗu with u odd. Iterated doubling
+gives U₂ₘ/y = Uᵤ(Vᵤ/y) times the product of V₂ⁱᵘ for
+1 ≤ i ≤ t. The first two factors are odd by the recurrence
+modulo 2 and the odd-index normalization modulo y².
+Each factor in the product has 2-adic valuation one:
+V₂ⱼ = Vⱼ² − 2 and all Vⱼ are even. Thus the valuation
+of U₂ₘ/y is exactly t, ruling out every m with odd
+2-adic valuation.
+
+If y is odd, m is even, and 3 does not divide m, then
+Vₘ is odd by its period-three recurrence modulo 2. The
+identity Vₘ² − (y² − 4)Uₘ² = 4 shows that Vₘ is coprime
+to Uₘ and hence to Uₘ/y, which is an integer for even m.
+Thus Vₘ would itself have to be square. But it equals
+Vₘ⧸₂² − 2, strictly between consecutive squares. This
+rules out the indicated m for every odd y.
+
+An exact replay for 2 ≤ y ≤ 300 and 1 ≤ m ≤ 200 checked
+the even-base valuation formula and excluded 10,050
+even-base pairs and 9,983 odd-base pairs by these tests.
