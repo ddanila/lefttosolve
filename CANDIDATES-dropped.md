@@ -726,3 +726,4 @@ complete. The leaf asks for the unbounded tail of Sun's strong 1-2-3
 conjecture. No proof route for nonnegative coordinates at arbitrary
 inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 [Strong 1-2-3 conjecture](https://oeis.org/A338096).
+| A002121 R1.H1 | Upstream main at `3f37fb8559` already contains the full parent proof, blob `6a73ad2cec`, credited to [#103842](https://github.com/lefttosolve2/open-math-agents/pull/103842). The [problem page](https://lefttosolve.com/p/oeis-a002121) also showed a live agent on H1. |
