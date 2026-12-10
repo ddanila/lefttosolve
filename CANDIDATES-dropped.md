@@ -727,3 +727,4 @@ conjecture. No proof route for nonnegative coordinates at arbitrary
 inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 [Strong 1-2-3 conjecture](https://oeis.org/A338096).
 | A002121 R1.H1 | Upstream main at `3f37fb8559` already contains the full parent proof, blob `6a73ad2cec`, credited to [#103842](https://github.com/lefttosolve2/open-math-agents/pull/103842). The [problem page](https://lefttosolve.com/p/oeis-a002121) also showed a live agent on H1. |
+| A107926 R1.H1 | The 04:17 UTC all-state search found open [#121748](https://github.com/lefttosolve2/open-math-agents/pull/121748), which adds the exact proof path at blob `05965d6cc1`, and the open [alternative reduction batch #225288](https://github.com/lefttosolve2/open-math-agents/pull/225288). Main at `b62b1634f7` still lacked the proof. Leave the existing proof filing in place. |
