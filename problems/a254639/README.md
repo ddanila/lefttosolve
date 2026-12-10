@@ -70,3 +70,24 @@ The original nonnegative indices give a positive odd `X`, a positive
 `Y≡1 mod 3`, and `Z≡−1 mod 3` with `Z≥−1`. Any argument using a
 ternary representation formula must retain these residue and sign
 restrictions to recover the exact count.
+
+For each triangular contribution (T_x), set (s=3(m-T_x)+2).
+Every pair of positive integers (A,B) with (A^2+B^2=s) has both
+coordinates coprime to 3. Let (R(s)) count such ordered pairs and let
+(W(s)) sum (chi_3(A)chi_3(B)) over them, where (chi_3) is
+(+1) on residue 1 and (-1) on residue 2. Interchanging the
+coordinates shows that the contribution with (Y>0) and (Z>0) is
+((R(s)-W(s))/4). Add one precisely when (s-1) is the square of a
+positive integer congruent to 1 modulo 3, for the case (Z=-1).
+The binary-square formula matched direct enumeration at every
+argument from 0 through 1,500. An ordinary sum-of-two-squares formula
+supplies (R(s)). A proof via this route also needs control of the
+weighted term and the boundary contribution.
+
+A separate counting argument proves unboundedness quantitatively.
+For any positive integer (k), take (M=7k) and all triples of indices
+from 0 through (M), excluding the origin. Their values lie between 1
+and (M(13M+1)/2), and their number exceeds (kM(13M+1)/2) by direct
+expansion. Thus some argument at most (k(91k+7)/2) has more than (k)
+representations. Finding an argument with exactly (k) remains the
+open requirement.
