@@ -13,26 +13,27 @@ a prime because every factor of the lower product is at most
 c≤d. The last upper index b and the cutoff d can thus be
 enumerated inside a single prime gap.
 
-For each upper product B, the possible right endpoints c
-are divisors of B at most d. Starting at c and dividing
-by consecutive decreasing factors either reaches 1 in the
-quotient, producing the unique a≥1, or encounters a
-nondivisor or exhausts the allowed factors. This enumerates
+For an upper block of length v with product B, the matching
+lower block has length u>v because its factors are all
+smaller. Every block of length u has product divisible by u!,
+so the search for u starts at v+1 and stops at the first
+failure of this divisibility. For any surviving u, its product
+is strictly increasing in its last endpoint c. Binary search
+checks for equality on the interval from the larger of u+1
+and the largest prime factor of B through d. This enumerates
 all collisions without building factorials or scanning the
-whole grid of pairs. Any counterexample must appear either
-as a sorted pair with at least two collision partners or as
-a diagonal pair with enough partners to exceed four ordered
-pairs.
+whole grid of pairs. Any counterexample would require a
+sorted pair with at least two collision partners.
 
-Run `python3 problems/a108069/check_blocks.py 10000` from the
-repository root. Through index 10,000, the scan considered
-56,971 blocks with no prime and found 132 collisions.
-Each pair has at most one partner, and every colliding
-pair is off the diagonal. Thus all arguments below
-`10001!` have at most four representations. The collision
-set was independently compared with direct factorial-product
-grouping through index 150. The unbounded upper bound
-requires control across arbitrary prime gaps.
+Run `python3 problems/a108069/check_blocks.py 250000` from the
+repository root. Through index 250,000, the scan considered
+2,173,539 blocks with no prime and found 597 collisions.
+Each pair has at most one partner, and every colliding pair
+is off the diagonal. Thus all arguments below `250001!`
+have at most four representations. The collision set was
+independently compared with direct factorial-product grouping
+through index 250. The unbounded upper bound requires control
+across arbitrary prime gaps.
 
 ## Restrictions on three sorted representations
 

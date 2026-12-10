@@ -1,8 +1,9 @@
 """Find collisions of sorted positive factorial pairs in a bounded index range."""
 
 import argparse
+from bisect import bisect_left
 from collections import defaultdict
-from math import isqrt
+from math import isqrt, prod
 
 
 def smallest_prime_factors(limit):
@@ -21,37 +22,45 @@ def collisions(limit):
     blocks = 0
     for b in range(2, limit + 1):
         product = 1
-        exponents = defaultdict(int)
+        minimum_factorial = 1
+        largest_prime = 1
         for d in range(b - 1, 0, -1):
             entry = d + 1
             if factors[entry] == entry:
                 break
             product *= entry
+            minimum_factorial *= b - d + 1
             while entry > 1:
                 p = factors[entry]
-                exponents[p] += 1
+                largest_prime = max(largest_prime, p)
                 entry //= p
             blocks += 1
-            if max(exponents) > d:
+            # A matching lower block is longer and contains a multiple
+            # of every prime factor of the upper product.
+            if product % minimum_factorial or largest_prime > d:
                 continue
-            endpoints = [1]
-            for p, exponent in exponents.items():
-                powers = [p**i for i in range(exponent + 1)]
-                endpoints = [
-                    value * power
-                    for value in endpoints
-                    for power in powers
-                    if value * power <= d
-                ]
-            for c in endpoints:
-                a = c
-                remaining = product
-                while a > 1 and remaining % a == 0:
-                    remaining //= a
-                    a -= 1
-                    if remaining == 1:
-                        matches.add(((a, b), (c, d)))
-                        break
+            # Every product of length u is divisible by u!, so the
+            # first missing factorial factor ends the length search.
+            length = b - d + 1
+            quotient = product // minimum_factorial
+            while length < d:
+                first_endpoint = max(largest_prime, length + 1)
+                if first_endpoint > d:
+                    break
+
+                def interval_product(endpoint):
+                    return prod(range(endpoint - length + 1, endpoint + 1))
+
+                offset = bisect_left(
+                    range(first_endpoint, d + 1), product, key=interval_product
+                )
+                c = first_endpoint + offset
+                if c <= d and interval_product(c) == product:
+                    matches.add(((c - length, b), (c, d)))
+                length += 1
+                if quotient % length:
+                    break
+                quotient //= length
     return blocks, matches
 
 
