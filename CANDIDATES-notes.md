@@ -20974,3 +20974,18 @@ The new checker excludes all periods below 332,640. At 277,200
 it forces 49,232 overlaps against 47,908 slack. At the first
 surviving period, 332,640, it forces 59,296 overlaps against
 61,883 slack.
+
+Keeping a separate overlap-adjusted capacity for each side
+excludes the previous survivor 332,640. After fixing the core
+labeling, a modulus contributes at most its residue count
+minus its guaranteed predecessor overlap on the chosen side.
+For weights `left+right=32`, the total weighted capacity is
+bounded above by the weighted fixed capacities plus, for each
+remaining modulus, the larger of its two weighted contributions.
+A pair of covers would require at least `32*L` for every
+nonnegative choice of weights. The exact checker enumerates all
+integer weights from zero through 32 and finds a violated bound
+for every core labeling at every period below 720,720. The
+first surviving period for this bound is 720,720. Considering
+three predecessors without the separate capacity constraints
+did not improve the exclusion at 332,640.

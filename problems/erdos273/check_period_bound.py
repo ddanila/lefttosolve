@@ -1,9 +1,9 @@
-"""Exclude two disjoint shifted-prime half-covers with period below 332,640."""
+"""Exclude two disjoint shifted-prime half-covers with period below 720,720."""
 
 from itertools import combinations
 from math import gcd, isqrt, lcm
 
-LIMIT = 332_639
+LIMIT = 720_719
 
 
 def admissible_moduli(limit):
@@ -36,21 +36,38 @@ def best_overlap(choices, side):
     return next((weight for weight, members in choices if members & side == members), 0)
 
 
-def minimum_overlap(period, pool):
+def weighted_exclusion(period, pool):
     core_size = min(14, len(pool))
     bounds = predecessor_bounds(period, pool, core_size)
-    best = period * len(pool)
+    masses = [period // d for d in pool]
+    weights = (16, 0, 32, *range(1, 16), *range(17, 32))
     # The last core modulus can be fixed on one side by exchange symmetry.
     for coloring in range(1 << (core_size - 1)):
-        loss = 0
+        fixed = [0, 0]
+        optional = []
         for j, choices in enumerate(bounds):
+            mass = masses[j]
             if j < core_size:
-                side = coloring if coloring & (1 << j) else ~coloring
-                loss += best_overlap(choices, side)
+                side = (coloring >> j) & 1
+                fixed[side] += mass - best_overlap(choices, coloring if side else ~coloring)
             else:
-                loss += min(best_overlap(choices, coloring), best_overlap(choices, ~coloring))
-        best = min(best, loss)
-    return best
+                optional.append((
+                    mass - best_overlap(choices, ~coloring),
+                    mass - best_overlap(choices, coloring),
+                ))
+        # Both sides must cover period residues. A weighted sum below
+        # 32*period excludes the labeling even if every optional modulus
+        # is credited to its best side for this choice of weights.
+        for right in weights:
+            left = 32 - right
+            capacity = left * fixed[0] + right * fixed[1] + sum(
+                max(left * a, right * b) for a, b in optional
+            )
+            if capacity < 32 * period:
+                break
+        else:
+            return False
+    return True
 
 
 def main():
@@ -64,9 +81,7 @@ def main():
         if slack < 0:
             continue
         pool = [d for d in moduli if period % d == 0]
-        loss = minimum_overlap(period, pool)
-        print(f"{period}: slack={slack}, forced overlap={loss}")
-        if loss <= slack:
+        if not weighted_exclusion(period, pool):
             raise SystemExit(f"period {period} survived")
     print(f"Excluded all common periods through {LIMIT}")
 
