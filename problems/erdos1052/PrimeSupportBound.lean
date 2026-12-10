@@ -180,4 +180,93 @@ theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixR
           refine ⟨x, List.mem_range.mpr (by omega), ?_⟩
           simpa [hx, htest, hchoice, hfresh] using hrec
 
+/-- Convert the integer unitary-divisor balance into the search's rational balance. -/
+theorem ratio_balance_of_factorization {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (∏ p ∈ n.primeFactors, ratio (p ^ n.factorization p)) = 2 := by
+  have hnum :
+      (∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ) : ℚ) + 1)) =
+        2 * (n : ℚ) := by
+    exact_mod_cast hbalance
+  have hden :
+      (∏ p ∈ n.primeFactors, ((p ^ n.factorization p : ℕ) : ℚ)) = (n : ℚ) := by
+    exact_mod_cast (Nat.prod_primeFactors_pow_factorization hn).symm
+  have heq : ∀ p ∈ n.primeFactors, ratio (p ^ n.factorization p) =
+      (((p ^ n.factorization p : ℕ) : ℚ) + 1) /
+        ((p ^ n.factorization p : ℕ) : ℚ) := by
+    intro p hp
+    have hp' := (Nat.prime_of_mem_primeFactors hp).ne_zero
+    have hpow : ((p ^ n.factorization p : ℕ) : ℚ) ≠ 0 := by
+      exact_mod_cast pow_ne_zero (n.factorization p) hp'
+    unfold ratio
+    field_simp
+  rw [Finset.prod_congr rfl heq, Finset.prod_div_distrib, hnum, hden]
+  exact mul_div_cancel_right₀ _ (by exact_mod_cast hn)
+
+/-- The smallest prime divisor of a positive power of a prime is its base. -/
+theorem minFac_prime_power {p e : ℕ} (hp : p.Prime) (he : e ≠ 0) :
+    (p ^ e).minFac = p := by
+  have hpone : p ^ e ≠ 1 := (one_lt_pow₀ hp.one_lt he).ne'
+  exact (Nat.prime_dvd_prime_iff_eq (Nat.minFac_prime hpone) hp).mp
+    ((Nat.minFac_prime hpone).dvd_of_dvd_pow (Nat.minFac_dvd _))
+
+private theorem exactPowerBase {n p : ℕ} (hn : n ≠ 0) (hp : p ∈ n.primeFactors) :
+    (p ^ n.factorization p).minFac = p :=
+  minFac_prime_power (Nat.prime_of_mem_primeFactors hp)
+    (((Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
+      (Nat.dvd_of_mem_primeFactors hp)).ne')
+
+private theorem exactPowerInjective {n : ℕ} (hn : n ≠ 0) :
+    Set.InjOn (fun p => p ^ n.factorization p) n.primeFactors := by
+  intro p hp q hq he
+  simpa [exactPowerBase hn hp, exactPowerBase hn hq] using congrArg Nat.minFac he
+
+/-- The sorted exact prime powers, in the order used by the search. -/
+def sortedPowers (n : ℕ) : List ℕ :=
+  (n.primeFactors.image fun p => p ^ n.factorization p).sort
+
+theorem sortedPowers_mem_search {n slots : ℕ} (hn : n ≠ 0)
+    (hslots : n.primeFactors.card ≤ slots)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    sortedPowers n ∈ search slots 1 2 [] := by
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := n.primeFactors.image power
+  have hbase (p : ℕ) (hp : p ∈ n.primeFactors) : (power p).minFac = p :=
+    exactPowerBase hn hp
+  have hinj : Set.InjOn power n.primeFactors := exactPowerInjective hn
+  have hpowers : ∀ x ∈ powers.sort, IsPrimePow x := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    exact ⟨p, n.factorization p, (Nat.prime_of_mem_primeFactors hp).prime,
+      (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
+        (Nat.dvd_of_mem_primeFactors hp), rfl⟩
+  have hnodup : (powers.sort.map Nat.minFac).Nodup := by
+    apply List.Nodup.map_on _ (Finset.sort_nodup powers _)
+    intro x hx y hy he
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hy)
+    simpa [hbase p hp, hbase q hq] using congrArg power (by simpa [hbase p hp, hbase q hq] using he : p = q)
+  have heq : ((powers.sort).map ratio).prod = 2 := by
+    rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
+      Finset.prod_image hinj]
+    exact ratio_balance_of_factorization hn hbalance
+  change powers.sort ∈ search slots 1 2 []
+  refine search_complete slots (by norm_num) (by decide) ?_ ?_ powers.sortedLT_sort.pairwise hpowers ?_
+    (by simp) (by simpa using heq)
+  · simpa [powers, Finset.length_sort, Finset.card_image_of_injOn hinj] using hslots
+  · exact fun x hx => (hpowers x hx).two_le
+  · exact List.pairwise_map.mp hnodup
+
+theorem sortedPowers_prod {n : ℕ} (hn : n ≠ 0) : (sortedPowers n).prod = n := by
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := n.primeFactors.image power
+  have hinj : Set.InjOn power n.primeFactors := exactPowerInjective hn
+  change powers.sort.prod = n
+  calc
+    powers.sort.prod = ∏ x ∈ powers.sort.toFinset, x := by
+      simpa using (List.prod_toFinset id (Finset.sort_nodup powers (· ≤ ·))).symm
+    _ = n := by
+      rw [Finset.sort_toFinset, Finset.prod_image hinj]
+      exact (Nat.prod_primeFactors_pow_factorization hn).symm
+
 end Erdos1052.PrimeSupportBound

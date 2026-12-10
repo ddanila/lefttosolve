@@ -56,4 +56,12 @@ The first six-slot kernel replay (`lean KernelSearch.lean`) was stopped
 after sampled RSS reached 13,240,204 KiB. It tested membership in a
 finite interval for each candidate. The revised search checks the
 equivalent inequalities directly, and Lean verified that the
-completeness proof still holds. The revised kernel replay is running.
+completeness proof still holds. The revised replay also terminated with exit 143 and produced no certificate.
+
+
+The exact prime powers of a nonzero number satisfying the integer
+unitary balance now provably enter the search whenever the prime-factor
+count is within the slot bound. Lean also verifies that their product
+recovers the number. The upstream reduction
+`Erdos1052.erdos_1052.R1.H2.R1.H1.R1` already exports
+`prod_eq_two_mul`, the integer balance needed for this bridge.
