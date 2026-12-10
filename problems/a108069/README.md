@@ -184,3 +184,31 @@ the higher upper block. Thus only `u_2=5` remains.
 
 The outstanding upper length patterns for a gap of eight
 are (2,5), (3,3), (3,4) and (4,3).
+
+## Finiteness of exceptions at gap eight
+
+In the outstanding pattern `(v_1,v_2)=(3,4)), Pintér's
+classification of lengths four and five excludes `u_2=5`
+by disjointness. Thus `u_2≥6`, and the ratio inequality
+gives `u_1≥5`. If `u_1≥6`, both upper blocks must have
+valuation at least four. A block of length three or four
+avoiding multiples of 8 has valuation at most three,
+so each must contain a multiple of 8. The combined
+interval has only seven entries. Hence `u_1=5` and the
+higher upper block gives an equality of lengths three
+and five.
+
+Every remaining pattern therefore includes an equality
+between disjoint blocks of lengths three and five, or
+between lengths five and six. Hajdu and Tijdeman's
+Theorem 10.1 gives finiteness for such block pairs because
+the smaller length does not divide twice the larger one.
+A fixed matching pair pins down one of the larger factorial
+indices. Consequently the largest prime divisor P belongs
+to a finite set. For fixed P, all indices are bounded by
+the next prime, so only finitely many represented arguments
+can be exceptions. This proves eventual validity at gap
+eight, using the classifications cited above. The theorem
+does not give a list of the relevant integral points or
+a cutoff ready for verification.
+[Hajdu and Tijdeman, Theorem 10.1](https://doi.org/10.1112/jlms.12746)
