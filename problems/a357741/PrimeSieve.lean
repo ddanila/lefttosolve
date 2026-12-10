@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.SDiff
 import Mathlib.Data.Nat.Prime.Defs
@@ -135,6 +136,37 @@ theorem count_initial (limit : ℕ) : count 2 limit = limit - 1 := by
     exact Or.inr (Nat.minFac_prime (by omega)).two_le
   simp [count, allKept, Nat.card_Icc]
 
+theorem count_detects_prime {p : ℕ} (hp : 2 ≤ p) :
+    count p (p - 1) < count p p ↔ p.Prime := by
+  have member (n : ℕ) :
+      n ∈ kept p p \ kept p (p - 1) ↔ n = p ∧ p.Prime := by
+    simp only [Finset.mem_sdiff, kept, Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨⟨hn, hnp⟩, hs⟩, hn'⟩
+      have eq : n = p := by
+        by_contra! h
+        exact hn' ⟨⟨hn, by omega⟩, hs⟩
+      subst n
+      exact ⟨rfl, hs.elim id
+        (fun h => Nat.prime_def_minFac.2 ⟨hp, le_antisymm (Nat.minFac_le (by omega)) h⟩)⟩
+    · rintro ⟨rfl, h⟩
+      exact ⟨⟨⟨hp, le_rfl⟩, Or.inl h⟩, fun h' => by omega⟩
+  have card := Finset.card_sdiff_of_subset (kept_mono_limit p (show p - 1 ≤ p by omega))
+  change (kept p p \ kept p (p - 1)).card = count p p - count p (p - 1) at card
+  by_cases prime : p.Prime
+  · have eq : kept p p \ kept p (p - 1) = {p} := by
+      ext n
+      simp [member, prime]
+    rw [eq, Finset.card_singleton] at card
+    simp only [prime, iff_true]
+    omega
+  · have eq : kept p p \ kept p (p - 1) = ∅ := by
+      ext n
+      simp [member, prime]
+    rw [eq, Finset.card_empty] at card
+    simp only [prime, iff_false]
+    omega
+
 theorem kept_primes {cutoff limit : ℕ} (bound : limit.sqrt < cutoff) :
     kept cutoff limit = (Finset.Icc 2 limit).filter Nat.Prime := by
   ext n
@@ -146,5 +178,163 @@ theorem kept_primes {cutoff limit : ℕ} (bound : limit.sqrt < cutoff) :
     have small : n.minFac ≤ limit.sqrt := Nat.le_sqrt.mpr (by
       simpa only [pow_two] using (Nat.minFac_sq_le_self (by omega) hp).trans hn.2)
     omega
+
+/-- The table stores all small keys and all large floor quotients. -/
+def IsKey (limit value : ℕ) : Prop :=
+  value ≤ limit.sqrt ∨ ∃ i : ℕ, 0 < i ∧ value = limit / i
+
+theorem key_div {limit value p : ℕ} (key : IsKey limit value) (hp : 0 < p) :
+    IsKey limit (value / p) := by
+  rcases key with small | ⟨i, hi, rfl⟩
+  · exact Or.inl ((Nat.div_le_self value p).trans small)
+  · exact Or.inr ⟨i * p, Nat.mul_pos hi hp, Nat.div_div_eq_div_mul _ _ _⟩
+
+private theorem large_key {limit value : ℕ} (key : IsKey limit value)
+    (large : limit.sqrt < value) :
+    limit / value ≤ limit.sqrt ∧ limit / (limit / value) = value := by
+  have positive : 0 < value := by omega
+  have bounded : limit / value ≤ limit.sqrt := by
+    by_contra! h
+    have product := Nat.mul_le_mul (show limit.sqrt + 1 ≤ limit / value by omega)
+      (show limit.sqrt + 1 ≤ value by omega)
+    exact (Nat.not_lt_of_ge (product.trans (Nat.div_mul_le_self limit value)))
+      (Nat.lt_succ_sqrt limit)
+  obtain ⟨i, hi, eq⟩ := key.resolve_left (by omega)
+  have ile : i ≤ limit / value := (Nat.le_div_iff_mul_le positive).2 (by
+    simpa [eq, Nat.mul_comm] using Nat.div_mul_le_self limit i)
+  apply And.intro bounded
+  apply le_antisymm
+  · calc
+      limit / (limit / value) ≤ limit / i := Nat.div_le_div_left ile hi
+      _ = value := eq.symm
+  · exact (Nat.le_div_iff_mul_le (hi.trans_le ile)).2 (by
+      simpa [Nat.mul_comm] using Nat.div_mul_le_self limit value)
+
+structure Table where
+  small : Array ℕ
+  large : Array ℕ
+
+namespace Table
+
+def build (limit : ℕ) (value : ℕ → ℕ) : Table :=
+  ⟨Array.ofFn (fun i : Fin (limit.sqrt + 1) => value i),
+   Array.ofFn (fun i : Fin (limit.sqrt + 1) => value (limit / i))⟩
+
+def read (table : Table) (limit value : ℕ) : ℕ :=
+  if value ≤ limit.sqrt then table.small[value]! else table.large[limit / value]!
+
+theorem read_build {limit value : ℕ} (key : IsKey limit value) (f : ℕ → ℕ) :
+    (build limit f).read limit value = f value := by
+  by_cases small : value ≤ limit.sqrt
+  · simp only [read, if_pos small, build]
+    rw [getElem!_pos _ _ (by simpa using Nat.lt_succ_of_le small), Array.getElem_ofFn]
+  · obtain ⟨index, eq⟩ := large_key key (by omega)
+    simp only [read, if_neg small, build]
+    rw [getElem!_pos _ _ (by simpa using Nat.lt_succ_of_le index), Array.getElem_ofFn]
+    simpa only using congrArg f eq
+
+/-- Rebuild the table after one prime, reading every value from the old
+snapshot. Composite steps keep the entire snapshot. -/
+def step (limit p : ℕ) (table : Table) : Table :=
+  if table.read limit (p - 1) < table.read limit p then
+    build limit fun v =>
+      if p * p ≤ v then
+        table.read limit v - (table.read limit (v / p) - table.read limit (p - 1))
+      else table.read limit v
+  else table
+
+theorem step_correct {limit p : ℕ} (hp : 2 ≤ p) (hmax : p ≤ limit.sqrt)
+    (table : Table) (correct : ∀ v, IsKey limit v → table.read limit v = count p v)
+    {v : ℕ} (key : IsKey limit v) :
+    (step limit p table).read limit v = count (p + 1) v := by
+  have primeTest : table.read limit (p - 1) < table.read limit p ↔ p.Prime := by
+    rw [correct _ (Or.inl (by omega)), correct _ (Or.inl hmax)]
+    exact count_detects_prime hp
+  by_cases prime : p.Prime
+  · rw [step, if_pos (primeTest.2 prime), read_build key]
+    by_cases square : p * p ≤ v
+    · rw [if_pos square, correct _ key, correct _ (key_div key prime.pos),
+        correct _ (Or.inl (by omega)), count_step prime]
+      exact (Nat.le_div_iff_mul_le prime.pos).2
+        ((Nat.mul_le_mul_right p (Nat.sub_le p 1)).trans square)
+    · rw [if_neg square, correct _ key, count_below_square (by simpa [pow_two] using square)]
+  · rw [step, if_neg (mt primeTest.1 prime), correct _ key, count_skip prime]
+
+def run (limit : ℕ) : ℕ → Table
+  | 0 => build limit (fun v => v - 1)
+  | steps + 1 => step limit (steps + 2) (run limit steps)
+
+theorem run_correct {limit steps : ℕ} (bound : steps ≤ limit.sqrt - 1) {v : ℕ}
+    (key : IsKey limit v) :
+    (run limit steps).read limit v = count (steps + 2) v := by
+  induction steps generalizing v with
+  | zero => rw [run, read_build key, count_initial]
+  | succ steps ih =>
+      rw [run, step_correct (by omega) (by omega) _ (fun x hx => ih (by omega) hx) key]
+
+theorem final_read {limit v : ℕ} (positive : 0 < limit) (key : IsKey limit v) :
+    (run limit (limit.sqrt - 1)).read limit v =
+      ((Finset.Icc 2 v).filter Nat.Prime).card := by
+  have hroot : 1 ≤ limit.sqrt := Nat.le_sqrt.mpr (by omega)
+  have size : v ≤ limit := by
+    rcases key with h | ⟨i, hi, rfl⟩
+    · exact h.trans (Nat.sqrt_le_self _)
+    · exact Nat.div_le_self _ _
+  rw [run_correct (le_refl _) key, count, kept_primes]
+  have hmono : v.sqrt ≤ limit.sqrt := Nat.sqrt_le_sqrt size
+  omega
+
+end Table
+
+private theorem prime_interval_count {p v : ℕ} (hp : 2 ≤ p) (h : p - 1 ≤ v) :
+    ((Finset.Icc 2 v).filter Nat.Prime).card -
+      ((Finset.Icc 2 (p - 1)).filter Nat.Prime).card =
+      ((Finset.Icc p v).filter Nat.Prime).card := by
+  have subset : (Finset.Icc 2 (p - 1)).filter Nat.Prime ⊆
+      (Finset.Icc 2 v).filter Nat.Prime := by
+    intro q hq
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hq ⊢
+    exact ⟨⟨hq.1.1, hq.1.2.trans h⟩, hq.2⟩
+  rw [← Finset.card_sdiff_of_subset subset]
+  congr 1
+  ext q
+  simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨⟨hq, hqv⟩, prime⟩, missing⟩
+    refine ⟨⟨?_, hqv⟩, prime⟩
+    by_contra! hlt
+    exact missing ⟨⟨hq, by omega⟩, prime⟩
+  · rintro ⟨⟨hqp, hqv⟩, prime⟩
+    exact ⟨⟨⟨hp.trans hqp, hqv⟩, prime⟩, fun h => by omega⟩
+
+/-- Count factorizations with ordered prime factors using the final sieve
+table. The prime test is the jump in the prime count at p. -/
+def semiprimeCount (limit : ℕ) : ℕ :=
+  let table := Table.run limit (limit.sqrt - 1)
+  ∑ p ∈ Finset.Icc 2 limit.sqrt,
+    if table.read limit (p - 1) < table.read limit p then
+      table.read limit (limit / p) - table.read limit (p - 1)
+    else 0
+
+theorem semiprimeCount_eq_sum {limit : ℕ} (positive : 0 < limit) :
+    semiprimeCount limit =
+      ∑ p ∈ (Finset.Icc 2 limit.sqrt).filter Nat.Prime,
+        ((Finset.Icc p (limit / p)).filter Nat.Prime).card := by
+  classical
+  rw [semiprimeCount, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro p member
+  obtain ⟨hp, hmax⟩ := Finset.mem_Icc.1 member
+  have endpoint : p ≤ limit / p := (Nat.le_div_iff_mul_le (by omega)).2 (Nat.le_sqrt.1 hmax)
+  rw [Table.final_read positive (Or.inl (by omega)),
+    Table.final_read positive (Or.inl hmax),
+    Table.final_read positive (Or.inr ⟨p, by omega, rfl⟩)]
+  have detect : ((Finset.Icc 2 (p - 1)).filter Nat.Prime).card <
+      ((Finset.Icc 2 p).filter Nat.Prime).card ↔ p.Prime := by
+    rw [← Nat.sub_pos_iff_lt, prime_interval_count hp (Nat.sub_le _ _)]
+    by_cases h : p.Prime <;> simp [Finset.filter_singleton, h]
+  by_cases prime : p.Prime
+  · rw [if_pos (detect.2 prime), if_pos prime, prime_interval_count hp (by omega)]
+  · rw [if_neg (mt detect.1 prime), if_neg prime]
 
 end SemiprimePrimeSieve
