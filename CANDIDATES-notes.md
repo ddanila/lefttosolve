@@ -19873,3 +19873,36 @@ the premises had a witness. The largest first witness was index
 `n = 2^e + d` with `24 ≤ e ≤ 512` and `0 ≤ d < 256`
 found witnesses for all 307 qualifying rows, with largest first
 witness 23 at `(e,d) = (209,0)`. These sweeps do not settle H2.
+
+The apparent periods have an elementary explanation. Fix `k` and
+write `P(X) = X(X-1)···(X-k+1)`, `k! = 2^v q` with `q` odd,
+and `B = 2^e`. Choose `B > 2 + max |coefficient of P|` and
+`B ≥ k`. Normalizing the signed coefficients of `P(B)` from low
+to high base-`B` positions gives digits `c + βB`, where the
+adjusted coefficient `c` and borrow flag `β ∈ {0,1}` are then
+independent of `e`. The top borrow vanishes since `P(B) ≥ 0`.
+
+Now divide these digits by `q` from high to low. If the incoming
+remainder is `r`, the dividend at the current position is
+`(r + β)B + c`. Take `T > 0` with `2^T ≡ 1 mod q`. At
+`e+2T`, every remainder is the same, by induction over positions.
+The corresponding quotient digit changes from `d` to
+`d + B A (1+2^T)`, where `A = (r+β)(2^T-1)/q`. This integer
+satisfies `0 ≤ A < 2^T` since `r < q` and `β ≤ 1`. Its two
+copies occupy disjoint binary blocks above `d < B`, so their
+contributions to popcount parity cancel. The parity of the full
+quotient is unchanged. Dividing by the remaining `2^v` only
+shifts its binary digits. Thus `2T` is a period for the
+binomial popcount parity above the coefficient bound.
+
+Run `scripts/capped.sh python3 problems/a249609/check_power_periods.py`
+to combine these periods and check the residue classes for indices
+2 through 8. The only surviving class is `e ≡ 17 mod 24` once
+`e ≥ 14`; none of the admissible smaller exponents 5 through 13
+passes. This gives an all-exponent classification of the premises
+for the power-of-two rows. The block evaluator agreed with direct
+binomial popcounts in 720 comparisons. With `--max-index 19`,
+113 classes modulo 6,123,600 remain for `e ≥ 55`. The periodicity
+argument is on paper and the residue computation is in Python.
+H2 still requires witnesses for the remaining classes and the
+non-power-of-two rows.
