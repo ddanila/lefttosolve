@@ -30,3 +30,39 @@ progression reaches an integer. The exact leaf still requires
 ruling out every exceptional positive integer. The odd fixed
 point 5 shows why a general density argument alone cannot
 exclude exceptional integers.
+
+## Bounds on exceptional starts and hitting times
+
+The residue count also bounds the number of possible exceptions
+up to X by `O(sqrt(X))`. Choose k so that `4^k ≤ X < 4^(k+1)`.
+Every exception lies in one of the `2^(k−2)` surviving residue
+classes modulo `9·4^k`. Each class contains at most one start up
+to X since `X < 4·4^k < 9·4^k`.
+
+There is a separate exact density for the time to reach an
+integer. For an even numerator m greater than 6, put
+`e=v₂(m−6)`. If e=1 then m is already divisible by 4. For
+e≥2 write `m=6+4u`; then `F(m)−6=2u(5+2u)`, so e drops
+by exactly one. The integer is reached after exactly e−1 more
+steps. All numerators on the target progression start at least
+45 and increase, so m=6 cannot occur.
+
+After the two forced odd branches, the second iterate is
+uniform modulo every power of 2 in relative natural density.
+Indeed, for each residue modulo `2^j), the two branch
+permutations give one inverse residue modulo `16·2^j`, and
+the modulus 9 is independent by the Chinese remainder theorem.
+More generally, prescribing j odd branches from that point
+costs a factor `4^(−j)` per word and leaves the next iterate
+uniform modulo each power of 2.
+
+For L≥1 consider the L states with indices 2 through L+1,
+inclusive. The density of starts with no integer in these
+states is `(L+2)/2^(L+1)`. The all-odd case contributes
+`2^(−L)`. If the first even state follows j odd states,
+where `0 ≤ j < L`, the target time is missed precisely when
+`v₂(m−6) ≥ L−j+1`. Its density, including the j preceding
+odd states, is `2^(−j) · 2^(−(L−j+1)) = 2^(−L−1)`.
+Sum over j. This counts both odd survivors and half-integer
+states without making an assumption about independence of
+integer iterates.
