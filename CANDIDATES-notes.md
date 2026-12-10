@@ -20711,3 +20711,14 @@ achieves the pathwise upper bound without knowing future turns.
 This gives an exact terminal formula from the binomial
 distribution of r. The proof still needs a comparison in
 states where either basket can win, including the opening.
+
+The [reproducible opening checker](problems/a391791/check_openings.cpp)
+uses the fixed-winner continuation as an affine boundary condition
+and retains only nonnegative differences where the final winner can
+still change. It matches all six earlier full-table results and
+verifies the unique prescribed opening through n=22. At n=19,20,21,22
+the centered scores are 26480204, 58424250, 128335988 and 280822266.
+In a fixed-winner state the affine offset is the sum of the two
+child offsets plus `2^(k-1)*(greatest-least)`. This evaluates the
+boundary without generating binomial weights. The exact finite
+result supplies no uniform comparison of the opening choices.
