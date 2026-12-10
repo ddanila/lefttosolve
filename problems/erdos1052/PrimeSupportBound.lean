@@ -534,4 +534,123 @@ theorem not_valuation_four {n : ℕ} (hn : n ≠ 0)
     valuation_four_odd_search] at hmem
   exact List.not_mem_nil hmem
 
+/-- If one odd factor contributes four, it consumes two valuation units. -/
+theorem odd_support_card_le_of_four_dvd {n p : ℕ} (hn : n ≠ 0)
+    (hp : p ∈ n.primeFactors.erase 2) (hfour : 4 ∣ p ^ n.factorization p + 1)
+    (hbalance : (∏ q ∈ n.primeFactors, (q ^ n.factorization q + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ n.factorization 2 := by
+  let oddPrimes := n.primeFactors.erase 2
+  let other := oddPrimes.erase p
+  have hd : 2 ^ other.card ∣ ∏ q ∈ other, (q ^ n.factorization q + 1) := by
+    rw [← Finset.prod_const]
+    apply Finset.prod_dvd_prod_of_dvd
+    intro q hq
+    have hmem := Finset.mem_erase.mp (Finset.mem_erase.mp hq).2
+    have hodd : Odd (q ^ n.factorization q) :=
+      ((Nat.prime_of_mem_primeFactors hmem.2).odd_of_ne_two hmem.1).pow
+    exact even_iff_two_dvd.mp (by simpa using hodd.add_odd odd_one)
+  have hd' := mul_dvd_mul hfour hd
+  change 2 ^ 2 * 2 ^ other.card ∣
+    (p ^ n.factorization p + 1) * (∏ q ∈ oddPrimes.erase p, (q ^ n.factorization q + 1)) at hd'
+  rw [← pow_add, Finset.mul_prod_erase _ (fun q => q ^ n.factorization q + 1) hp] at hd'
+  have hfull := hd'.trans (Finset.prod_dvd_prod_of_subset _ _ _
+    (Finset.erase_subset 2 n.primeFactors))
+  rw [hbalance] at hfull
+  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp hfull
+  rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
+    Nat.prime_two.factorization_self] at hv
+  change 2 + (oddPrimes.erase p).card ≤ _ at hv
+  rw [Finset.card_erase_of_mem hp] at hv
+  have hpos : 0 < oddPrimes.card := Finset.card_pos.mpr ⟨p, hp⟩
+  change 2 + (oddPrimes.card - 1) ≤ 1 + n.factorization 2 at hv
+  change oddPrimes.card ≤ n.factorization 2
+  omega
+
+section ValuationFiveCertificates
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem valuation_five_after_three :
+    search 4 (ratio 32 * ratio 3) 4 [3,2] = [] := by decide +kernel
+theorem valuation_five_after_five :
+    search 5 (ratio 32 * ratio 5) 6 [5,2] = [] := by decide +kernel
+theorem valuation_five_after_seven :
+    search 5 (ratio 32 * ratio 7) 8 [7,2] = [] := by decide +kernel
+
+end ValuationFiveCertificates
+
+private theorem valuation_five_three_impossible {n : ℕ} (hn : n ≠ 0)
+    (h2 : 2 ∈ n.primeFactors) (h3 : 3 ∈ n.primeFactors.erase 2)
+    (hval : n.factorization 2 = 5) (hval3 : n.factorization 3 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    False := by
+  let primes := (n.primeFactors.erase 2).erase 3
+  have hcard := odd_support_card_le_of_four_dvd hn h3
+    (by norm_num [hval3]) hbalance
+  have hslots : primes.card ≤ 4 := by
+    dsimp [primes]
+    rw [Finset.card_erase_of_mem h3]
+    omega
+  have hmin : ∀ p ∈ primes, 4 ≤ p := by
+    intro p hp
+    have ⟨hne3, hp'⟩ := Finset.mem_erase.mp hp
+    have ⟨hne2, hmem⟩ := Finset.mem_erase.mp hp'
+    have := (Nat.prime_of_mem_primeFactors hmem).two_le
+    omega
+  have hused : ∀ p ∈ primes, p ∉ ([3,2] : List ℕ) := by
+    intro p hp
+    have ⟨hne3, hp'⟩ := Finset.mem_erase.mp hp
+    have ⟨hne2, _⟩ := Finset.mem_erase.mp hp'
+    simp [hne2, hne3]
+  have hseed : (ratio 32 * ratio 3) * ∏ p ∈ primes, ratio (p ^ n.factorization p) = 2 := by
+    have he := ratio_balance_of_factorization hn hbalance
+    rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2,
+      ← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h3] at he
+    simpa [primes, hval, hval3, mul_assoc] using he
+  have hmem := sortedPowerSubset_mem_search hn
+    ((Finset.erase_subset 3 _).trans (Finset.erase_subset 2 _))
+    (by decide : 2 ≤ 4) hmin hused (by norm_num [ratio]) hslots hseed
+  rw [valuation_five_after_three] at hmem
+  exact List.not_mem_nil hmem
+
+theorem not_valuation_five {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 2 ≠ 5 := by
+  intro hval
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  let xs := ((n.primeFactors.erase 2).image fun p => p ^ n.factorization p).sort
+  have hmem : xs ∈ search 6 (ratio 32) 3 [2] := by
+    simpa [xs, hval] using oddPowers_mem_search hn h2 hbalance
+  rw [show 6 = 5 + 1 by rfl, search] at hmem
+  simp only [if_neg (show ratio 32 ≠ 2 by norm_num [ratio]),
+    if_neg (show ¬ 2 < ratio 32 by norm_num [ratio]), if_neg (by decide : (5 : ℕ) ≠ 0),
+    List.mem_flatMap] at hmem
+  obtain ⟨x, _, hchoice⟩ := hmem
+  split_ifs at hchoice with htest
+  · obtain ⟨hmin, hratio, hpower, hused⟩ := htest
+    have hsmall : x < 9 := by
+      by_contra! hge
+      have hh := ratio_le_of_le (x := 9) (by decide) hge
+      have hp := pow_le_pow_left₀ (show 0 ≤ ratio x by unfold ratio; positivity) hh 6
+      have hbad := hratio.trans (mul_le_mul_of_nonneg_left hp (by unfold ratio; positivity))
+      norm_num [ratio] at hbad
+    interval_cases x
+    · obtain ⟨tail, _, he⟩ := List.mem_map.mp hchoice
+      have hthree : 3 ∈ xs := by rw [← he]; simp
+      obtain ⟨p, hp, heq⟩ := Finset.mem_image.mp ((Finset.mem_sort (· ≤ ·)).mp hthree)
+      have hp3 : p = 3 := by
+        simpa [exactPowerBase hn (Finset.mem_erase.mp hp).2, Nat.prime_three.minFac_eq] using congrArg Nat.minFac heq
+      subst p
+      have hval3 : n.factorization 3 = 1 := Nat.pow_right_injective (by decide : 2 ≤ 3) (by simpa using heq)
+      exact valuation_five_three_impossible hn h2 hp hval hval3 hbalance
+    · exact hused (by decide)
+    · simpa [(show Nat.Prime 5 by norm_num).minFac_eq, valuation_five_after_five] using hchoice
+    · exact (by decide : ¬ (6 : ℕ).minFac ^ Nat.log (6 : ℕ).minFac 6 = 6) hpower
+    · simpa [(show Nat.Prime 7 by norm_num).minFac_eq, valuation_five_after_seven] using hchoice
+    · exact hused (by decide)
+  · simp at hchoice
+
 end Erdos1052.PrimeSupportBound

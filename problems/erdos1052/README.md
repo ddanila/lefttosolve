@@ -111,3 +111,9 @@ list, but the combined exploratory run peaked at 8,090,104 KiB.
 The unrestricted six-slot replay with one Lean worker passed at
 12,458,048 KiB. Both exceed the platform budget, so neither replay
 is included in the checker-sized file.
+
+Valuation five now has a checker-sized proof. The first odd power
+must be 3, 5 or 7. When it is 3, its divisor-sum factor is 4 and
+uses two units of the valuation, so only four further odd powers
+can occur. The kernel checked all three branches and the proof
+combining them. The full file peaked at 7,214,484 KiB.
