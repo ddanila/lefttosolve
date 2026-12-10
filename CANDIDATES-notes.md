@@ -21050,3 +21050,24 @@ A linear sieve through 5,000,000 found no numerical prime
 failure, using floating point for the logarithmic comparison.
 This is a screening result only and gives no chain bound.
 [Original conjecture](https://oeis.org/A064097)
+
+The same bound has an exact tree formulation. Start with one
+root for each prime factor of m, counted with multiplicity.
+Every odd prime occurrence p has children given by the prime
+factors of p−1, again with multiplicity. Occurrences of 2 are
+leaves. If L is the leaf count and O the odd-node count, the
+recurrence gives `a(m)=L+O`. Telescoping the products of child
+labels gives `m=2^L * product_{odd nodes p} p/(p-1)`.
+For odd m each leaf belongs to a unique odd parent, so
+`E=L-O=sum_{odd nodes p}(v₂(p−1)−1)`.
+
+With C and c as above, the desired bound is exactly
+`E + C*sum_{odd nodes p} log(p/(p-1)) >= c*(L+1)`.
+A step p=2q+1 adds one leaf and one odd node without adding
+to E. Its logarithmic contribution can be small, explaining
+why bounding just the recursion depth is insufficient. Every
+extra factor of 2 at an odd node contributes one full unit to
+E, while smaller odd labels contribute through the logarithmic
+term. An exact rational replay verified the node count and
+telescoping product through 1,000. The remaining task is a
+uniform lower bound on the two contributions together.
