@@ -43,7 +43,7 @@ Then `a_1<a_2<a_3≤b_3<b_2<b_1`. Put
 Taking logarithms of each block identity gives
 `u_i/v_i = log(G_i)/log(g_i)`, where G_i and g_i are the
 geometric means of the upper and lower blocks. The means
-satisfy `G_1>G_2>g_2>g_1>1), so
+satisfy `G_1>G_2>g_2>g_1>1`, so
 `u_1/v_1 > u_2/v_2 > 1`. In particular
 `v_2*u_1 ≥ v_1*u_2+1`. The two required lower block lengths
 cannot be bounded independently.
@@ -66,8 +66,45 @@ a multiple of 8 because `v₂(u_1!)≥3` and the pair has only
 one even entry. The lower upper pair then has valuation
 exactly one. Its lower match must be a triple, since four
 consecutive integers have valuation at least three. If x is
-the middle of that triple, x is even with `x≡2 (mod 4)), and
+the middle of that triple, x is even with `x≡2 (mod 4)`, and
 `x(x²−1)=y(y+1)`. The upper multiple of 8 must be y+2 or
 y+3, so the necessary congruence is `y≡6 or 21 (mod 24)`.
-This leaves a specific integral-point equation for the
-two-block-length-two case.
+Mordell's full solution of this equation gives only y=2 and
+y=14 for positive products, neither in the required residue
+classes. Thus the case of two blocks of length two is excluded
+with no bound on the indices.
+[Mordell's solution as catalogued by OEIS A120436](https://oeis.org/A120436)
+
+## The four-representation bound for prime gaps through six
+
+Let P be the largest prime divisor of a represented argument
+greater than one, and Q the next prime. Every larger factorial
+index lies in `[P,Q−1]`. The checked R2.H1 and R2.H2 exclude
+triples with either upper block of length one. Thus if
+`Q−P≤6`, the only possible pairs of upper lengths are
+(2,2), (3,2) and (2,3).
+
+A product of four consecutive positive integers starting at w
+is `A²−1` for `A=w(w+3)+1`. It lies strictly between
+`(A−1)A` and `A(A+1)`, so a match between lengths two and
+four is impossible. Also, when the upper lengths sum to five,
+the prime obstruction with p=5 gives `min(u_1,u_2)≤4`.
+
+- For (3,2), the ratio inequality gives `u_1≥5`, so
+  `u_2∈{3,4}`. Length four is impossible by the square
+  identity. By Mordell, the lower upper pair must then be
+  2,3 or 14,15. The first is too far left to match a disjoint
+  lower triple. The second puts 17 in the higher upper
+  triple, violating the absence of primes.
+- For (2,3), if `u_2≥5`, then `u_1≥4` by the strict
+  ratio inequality and `u_1≤4` by the prime obstruction.
+  That again gives the impossible lengths two and four.
+  So `u_2=4`. Boyd and Kisilevsky's classification leaves
+  the lower upper triple starting at 2, 4 or 55. The first
+  two overlap their matching blocks of length four. The
+  last puts the prime 59 in the higher upper pair.
+
+Together with the exclusion of (2,2), these cases establish
+the bound of four ordered representations whenever the gap
+following P is at most six. Larger prime gaps remain.
+[Boyd and Kisilevsky, 1972](https://msp.org/pjm/1972/40-1/pjm-v40-n1-p04-p.pdf)
