@@ -21280,3 +21280,23 @@ there is at most one multiple of 8. This contradiction proves
 the four-representation bound under the stated size and gap
 conditions. The all-argument R2.H3 still needs a replacement
 for those conditions.
+
+The short-gap argument extends to a parameterized criterion.
+Let r>=2. If Q−P<=2^(r+1) and every smaller index is at
+most `P^(1/r)`, then the four-representation bound holds.
+As above, the two upper blocks in any triple have length
+v>=2, and each matching lower block has length u>r*v.
+An upper block avoiding multiples of `2^(r+1)` has
+valuation at most `r*ceil(v/2)`. The matching lower block
+has valuation at least
+`floor((r*v+1)/2)+floor((r*v+1)/4)`.
+The latter exceeds the former when `r*(v−2)>2), by bounding
+the first floor below by r*v/2 and the second by (r*v−2)/4.
+For v=2 the lower bound is `r+floor((2r+1)/4)>r`.
+The only remaining pair is r=2,v=3, where the absence of
+a multiple of eight gives upper valuation at most three,
+while the lower valuation is at least four. Thus each of
+the two disjoint upper blocks contains a multiple of
+`2^(r+1)`. The interval of at most `2^(r+1)−1` entries
+after P cannot contain two of them. As before, a sufficient
+size condition on t is `t <= P! * floor(P^(1/r))!`.
