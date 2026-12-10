@@ -6,7 +6,9 @@ Where to look:
 
 - [GOAL.md](GOAL.md): the goal and the standing rules for picking, proving and publishing.
 - [PLAN.md](PLAN.md): current status. Open pull requests, the one problem in progress, and parked, skipped and finished problems.
-- [LESSONS.md](LESSONS.md): rules learned from earlier submissions, with the history behind each.
+- [LESSONS.md](LESSONS.md): rules learned from earlier submissions, short. The stories behind them are in [LESSONS-history.md](LESSONS-history.md).
+- [RUNBOOK.md](RUNBOOK.md): exact commands for filing when the site or GitHub is failing.
+- [CANDIDATES.md](CANDIDATES.md): the short queue of problems to pick from. Read with `grep` only, never whole: [CANDIDATES-notes.md](CANDIDATES-notes.md) (old research notes), [CANDIDATES-dropped.md](CANDIDATES-dropped.md) (dropped leads), [PLAN-finished.md](PLAN-finished.md) (landed work), [LESSONS-history.md](LESSONS-history.md).
 - `problems/<id>/README.md`: the argument, checks and sources for one problem.
 
 Layout:
@@ -14,7 +16,7 @@ Layout:
 - `statements/`, `proofs/` and `reductions/` hold files in the platform's format.
 - `problems/` holds one working directory per problem or audit.
 - `scripts/status.py` prints our open pull requests, rivals and platform health. Its live scan has a 55-second deadline, configurable with `--queue-timeout SECONDS`. It defers overlapping scans and pauses live scans in the same checkout for 15 minutes after GitHub reports throttling. A failed, timed-out, or incomplete scan defers another full scan for two minutes.
-- Start with `python3 scripts/status.py --local-only` for local actions, filing owners, and any queue cooldown. See the [submission outage runbook](LESSONS.md#submission-outage-runbook).
+- Start with `python3 scripts/status.py --local-only` for local actions, filing owners, and any queue cooldown. See the [submission outage runbook](RUNBOOK.md).
 - Use `python3 scripts/on_main.py EXACT_PATH ...` for a due upstream dependency, and `--snapshot FULL_COMMIT` for local screening from a cached revision during an outage.
 - Use `python3 scripts/site_submit.py --status --handle ddanila` for independent site account history. `LEFTTOSOLVE_HANDLE` can supply the same account for history and signed submissions.
 - Use `python3 scripts/site_submit.py --verify-attempt ATTEMPT SUBMISSION` to check exact receipts after an interrupted site write. Record the verified outcome before archiving the attempt.

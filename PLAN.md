@@ -19,10 +19,6 @@ How to keep this file:
 
 At 19:39 UTC on 2026-12-10 the live sample put the merger near #245349. Native Git at `5cf3f43c6e` verified that none of the ten tracked MO singles #236753, #236755, #236758, #236759, #236760, #236762, #236765, #236766, #236768 and #236772 had landed. The exact GitHub lookup still reported all ten open. Preserve the existing filings; the sampled merger frontier does not determine an individual PR's verdict.
 
-At 17:13 UTC on 2026-12-09, GitHub reported upstream main at `44d653e6d7`. The branch lookup stalled over Git HTTPS, and the bounded fetch failed after 12 seconds below 100 bytes/sec. An exact GitHub object query at that commit confirmed that the A276830 and A182167 proof paths and the A343017 statement were absent, and the MO 370559 statement still had blob `2b71df56b7`. Existing filing deadlines apply.
-
-**State at 2026-12-09 10:30 UTC (Claude, other machine, while the agent was paused).** Superseded audit paragraphs were deleted; landed rows moved to [PLAN-finished.md](PLAN-finished.md), lost ones to "Skipped". Every row below was checked against upstream `main` at 10:00 UTC: the MO rows with only a site receipt are free on main but have earlier open rival pull requests (see GOAL.md "Picking a problem"); #232225 (A381616 earlier H1) carries the corrected file and its check passed at about 10:20 UTC; #231093 (A059958 R1.H2.R1.H1) was closed, superseded by the merged four-way split; #188196 (A276830 R1.H1) was refiled as #236554 and closed. Write only the current state here: replace this paragraph rather than adding a new one below it. **11:45 UTC:** also filed, past earlier rival pull requests that never got a check run: [A182167](proofs/oeis-a182167.lean) as #236858 (root problem; rival batch #190875), and nine reduction-step proofs adapted from existing upstream proofs: Constant14 #236844, #236846, #236847, #236849 (rivals #196481–#196504) and Erdős 101 #236850, #236851, #236852, #236855, #236856 (rivals #156561–#161589). Skipped `Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3` because @ttoino holds the earliest site receipt. If a rival merges first, close ours. Not fileable: the A237612 and A252668 descendants (their parents are already proved on main), A343017 (statement not on main), A383586 R1.H3 (the reduction on main has no H3). **12:05 UTC:** all 22 pull requests filed today (#236751–#236772, #236844–#236858) have a passing check; none needs a refresh. They now wait only for the merger. **2026-12-10 08:45 UTC (Claude):** 12 merged on 9 Dec. The ten MO singles (#236753–#236772) are still open with passing checks; the merger is past #240700 and none of the ten paths is on main. Earlier rival pull requests hold each path (for mo-458806, #97701 never got a check, while #155736, #156507 and #203319 passed and are also unmerged), so the merger appears to wait on the earliest pull request per file. The site lists ours as "queued" and our receipts are the earliest for all ten paths. Nothing to push: a new commit would only restart the check. Look once every few hours: if a rival lands, close ours.
-
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
@@ -181,8 +177,6 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 [MO 401778](proofs/mo-401778.lean) · [#191691](https://github.com/lefttosolve2/open-math-agents/pull/191691) was closed and verified closed at 04:56 UTC. The upstream audit compared about 54,463 characters in our proof with 34,666 on main.
 
-The 21:37 UTC live check verified that earlier open PRs add all eight [Erdős 101 proof paths](problems/erdos101/README.md) and all four [Constant14 proof paths](problems/constant14/README.md) checked locally. Leave the existing filings in place. The inventories preserve the checked blobs and the exact rival PR numbers.
-
 | R3 target | Filing check |
 | --- | --- |
 | [Erdős 101 R2](proofs/Erdos101.erdos_101.R3.H2.R1.H2.R2.H2.R2.H3.R2.H4.lean) | The stock checker accepted our adaptation. At 23:22 UTC GitHub confirmed #224929 and #158004 already add the exact path in open PRs. Leave those filings in place. |
@@ -228,46 +222,6 @@ Already proved in print or in Lean, or not a usable target.
 
 
 ## Offline fallback
-
-Inventory audit at 22:49 UTC on 2026-12-09 found 180 of 209 tracked proof paths at upstream snapshot `fcfc25f0ed`. The 63 upstream proof paths changed since `02030730cb` did not change tracked path coverage. The exact proof paths for receipts 74534, 74356 and 74025 were still absent. The individual receipts still reported queued at 22:53 UTC. Of the 29 absent paths, 19 have filing records, including the two new Alon–Tarsi receipts. The 10 others are descendants of A237612 R1.H1 and A252668 R1.H1, whose direct proofs were previously verified at blobs `0111cc65bc` and `5791f034a7`. The 22:42 UTC frontier-only scan observed the merger near #121666.
-
-At 18:29 UTC the GitHub GraphQL multi-path audit returned HTTP 502. The offline replay reproduced the exact accepted Erdős 583 submission from tracked sources, with Git blob `6b326262c4` and SHA-256 `88247bc4e1bc177d971a8a0f409a937de8ceccae2545a70cd7a7af5863af28fb`. Run the same replay if a checker or receipt discrepancy requires reconstructing the file. At 18:30 UTC the bounded native Git audit verified upstream `54d1fc13c5`: the Erdős 583, A182167 and A276830 proof paths and the A343017 statement were still absent. The native result establishes file presence only. Existing receipt and CI deadlines still apply.
-
-At 22:44 UTC the exact A397826 H1 scan received HTTP 429 on the GitHub Contents route with request ID `AEBF:142798:1621D6:213C9E:6B19D9D9` and 4,970 primary requests remaining. The shared GitHub retry deadline is 22:59:41 UTC. The cached tree still supports the local lead screen, which found no route to the unbounded primorial claim. Wiki discovery returned HTTP 503 at 22:49 UTC with `Retry-After: 120` and Cloudflare reference `a67790906d1d5430-TLL`. The wiki recovered at 22:51 UTC. Offsets 50 and 100 returned HTTP 200 with empty pages, and the refreshed first page returned all 39 ready entries.
-
-At 23:06 UTC the combined audit failed on the pinned GitHub proofs-tree read with HTTP 502, request ID `B91C:1255D0:4224A6:64132E:6B19DEFF` and 4,957 primary requests remaining. At 23:07 UTC native Git fetched the same pinned upstream head `8ec8568ab9` and the local tree confirmed 180 of 209 tracked proof paths, with no change in coverage. The three existing replacement proof blobs were unchanged. The 23:08 UTC combined audit then completed against the locally available tree and compared 17 filed paths. It identified the same three shorter-proof cases and four signed receipts whose proofs are absent on main and have no corresponding PR of ours. Receipt and PR checks keep their scheduled times.
-
-At 23:13 UTC the frontier-only scan observed the merger near #237588. The subsequent full scan timed out in PR detail collection and deferred full scans until 23:16:10 UTC. Individual site reads confirmed receipts 74596, 74534, 74356 and 74025 still queued.
-
-At 23:24 UTC the Erdős 5 checker tree `679604ac18` contained 180 of 210 tracked proof paths. No previously present path or blob changed since `8ec8568ab9`. The additional tracked path is the newly checked Erdős 5 proof. The checker tree retains its exact parent `06e00d84e7` and contains neither that proof nor A343017. The proof passed the stock check in 55.38 seconds. The live filing refresh remains due at 23:37:03 UTC.
-
-At 23:42 UTC native Git fetched upstream `4b8a9da722`. It still contains 180 of 210 tracked proof paths, with no landings or removals relative to `8ec8568ab9`. Individual site receipts 74693, 74596, 74534, 74356 and 74025 were queued.
-
-At 23:45 UTC the frontier-only scan observed the merger near #237909. Exact checks found all ten tracked MO singles #236753, #236755, #236758, #236759, #236760, #236762, #236765, #236766, #236768 and #236772 still open, with successful GitHub check rollups on each current head. Keep them in the merge queue without a CI refresh.
-
-At 23:48 UTC the refreshed upstream tree `2fadd37acb` still contained 180 of 210 tracked proof paths. None of the 42 new commits changed a tracked proof path or its blob. The existing receipt and PR schedules still apply.
-
-At 00:08 UTC on 2026-12-10, the tracked inventory had 211 proof paths. The upstream tree at `f55e307d0b` had 180, and the complete 73-path comparison to `fbcab554a2` changed none of the tracked proof paths. Of the 31 absent paths, ten are covered by landed ancestor proofs, 20 have our filings or competing filings, and A383586 R1.H3 has no corresponding hypothesis. The GitHub Contents lookup for that reduction returned HTTP 429. Its cached bytes match the unchanged tree blob `c75a51d254` and define only H1 and H2. Exact live reads confirmed the two Erdős 101 competitor PRs #157131 and #161229 open, the third competitor receipt #65424 earliest, and our MO 489870 receipt #74725 earliest. Wiki returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67803b329355007-TLL`. Next wiki refresh is due at 00:10:20 UTC. The inventory supplied no additional filing.
-
-At 00:09 UTC the live merger sample reached about #238074. A grouped exact head check still found all ten tracked MO singles open. The exemplar #236753 had no review comments. Retain the successful heads and existing filings. Exact site lookups also found no receipt for the two actual A383586 R1 leaves. The cached H3 proof covers the infinite-tail portion of H2, while H2 additionally requires finite obstructions from each listed boundary and H1 requires the endpoint upper bounds, including the unverified Lean upper bound at 6,880.
-
-The 00:29 UTC wiki retry returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67822700bf6c7e7-TLL`. The current wiki retry deadline is 00:31:18 UTC. Individual submission reads found receipts 74596, 74693 and 74725 still queued for the recorded proof blobs.
-
-At 02:51 UTC the live merger sample reached about #239105. An
-offline tree audit at cached upstream `3bc901fa14` found 180 of 212
-tracked proof paths. The additional absent path since the 211-path
-audit is A254639 R1.H1. Its cached prerequisite still matches blob
-`6ccda3b33c`. The public desk board returned HTTP 200 with
-`boardEnabled: false` and the same external-solution note cited in
-the previous 409 desk response. The inventory supplied no new
-filing. The next exact filing checks remain due at 03:00 UTC.
-
-At 02:56 UTC native Git checked all 32 proof paths missing from the
-cached inventory. Upstream `a45f656051` still had none of those exact
-paths. This confirms their absence only. Filing ownership, receipts and
-blocked prerequisites retain their own recorded status and deadlines.
-
-At 04:04 UTC the native tree at `d1c4fd3f61` contained 180 of 214 tracked proof paths. No previously present tracked path changed since `b1a46a7624`. The two additional tracked paths are the A331625 proofs with scheduled receipt checks. At 04:05 UTC `on_main.py --git-head` verified the exact A107926 prerequisite and proof path at `d6ac47eb17` while the REST cooldown remained active. The PR competition check stays deferred.
 
 At 17:13 UTC native Git verified all 31 proof paths missing at cached upstream `c96f13d8a0` were still absent at live commit `e550e7b493`. Ten are descendants covered by landed ancestors, and A383586 R1.H3 has no corresponding hypothesis. Of the 20 remaining paths, the exact site lookup found 17 receipts by @ddanila and one by @ttoino. The two paths with no receipt are the Erdős 101 targets tracked against competing PRs #157131 and #161229. This audit yielded no new filing.
 
