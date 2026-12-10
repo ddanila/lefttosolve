@@ -117,3 +117,9 @@ must be 3, 5 or 7. When it is 3, its divisor-sum factor is 4 and
 uses two units of the valuation, so only four further odd powers
 can occur. The kernel checked all three branches and the proof
 combining them. The full file peaked at 7,214,484 KiB.
+
+Lean now proves that `2^a+1` divides the odd part directly from the
+unitary balance when `a>0`. At valuation six the factors 5 and 13 are
+therefore mandatory. This gives fixed prime bases for a more targeted
+valuation-six replay. The full Lean development checked at 7,230,348
+KiB after adding these lemmas.

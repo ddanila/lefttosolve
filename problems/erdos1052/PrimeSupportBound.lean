@@ -647,10 +647,53 @@ theorem not_valuation_five {n : ℕ} (hn : n ≠ 0)
       have hval3 : n.factorization 3 = 1 := Nat.pow_right_injective (by decide : 2 ≤ 3) (by simpa using heq)
       exact valuation_five_three_impossible hn h2 hp hval hval3 hbalance
     · exact hused (by decide)
-    · simpa [(show Nat.Prime 5 by norm_num).minFac_eq, valuation_five_after_five] using hchoice
+    · simp [(show Nat.Prime 5 by norm_num).minFac_eq, valuation_five_after_five] at hchoice
     · exact (by decide : ¬ (6 : ℕ).minFac ^ Nat.log (6 : ℕ).minFac 6 = 6) hpower
-    · simpa [(show Nat.Prime 7 by norm_num).minFac_eq, valuation_five_after_seven] using hchoice
+    · simp [(show Nat.Prime 7 by norm_num).minFac_eq, valuation_five_after_seven] at hchoice
     · exact hused (by decide)
   · simp at hchoice
+
+/-- The factor from the exact power of two must divide the odd part. -/
+theorem two_power_succ_dvd_odd_part {n : ℕ} (hn : n ≠ 0)
+    (hval : 0 < n.factorization 2)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
+  let a := n.factorization 2
+  let m := ∏ p ∈ n.primeFactors.erase 2, p ^ n.factorization p
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    exact hval.ne'
+  have hn_eq : n = 2 ^ a * m := by
+    rw [Nat.prod_primeFactors_pow_factorization hn,
+      ← Finset.mul_prod_erase _ (fun p => p ^ n.factorization p) h2]
+  have hd : 2 ^ a + 1 ∣ 2 * n := by
+    rw [← hbalance, ← Finset.mul_prod_erase _ (fun p => p ^ n.factorization p + 1) h2]
+    exact dvd_mul_right _ _
+  have hcop : Nat.Coprime (2 ^ a + 1) 2 := by
+    apply Nat.Coprime.symm
+    rw [Nat.prime_two.coprime_iff_not_dvd, ← even_iff_two_dvd, Nat.even_iff]
+    have he : 2 ^ a % 2 = 0 :=
+      Nat.even_iff.mp ((show Even (2 : ℕ) by decide).pow_of_ne_zero hval.ne')
+    omega
+  have hm : 2 ^ a + 1 ∣ m := by
+    apply (hcop.mul_right (hcop.pow_right a)).dvd_of_dvd_mul_right
+    simpa [hn_eq, mul_assoc, mul_comm, mul_left_comm] using hd
+  change 2 ^ a + 1 ∣ n / 2 ^ a
+  rw [hn_eq, Nat.mul_div_cancel_left _ (by positivity)]
+  exact hm
+
+/-- At valuation six the odd part must contain both prime factors of 65. -/
+theorem valuation_six_forced_primes {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 6)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    5 ∈ n.primeFactors.erase 2 ∧ 13 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^6 + 1 = 65 by decide] at hd
+  have he : 65 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact ⟨Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 5 ∣ 65).trans he, hn⟩⟩,
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 13 ∣ 65).trans he, hn⟩⟩⟩
 
 end Erdos1052.PrimeSupportBound
