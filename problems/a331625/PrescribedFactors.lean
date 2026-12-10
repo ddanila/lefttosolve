@@ -55,7 +55,7 @@ theorem exists_prescribed_factors {h K : ℕ} (hK : 0 < K) (p : Fin h → ℕ)
 /-- Use a fixed family of distinct primes above the block length for every
 exponent, so the modulus is a power of an exponent-independent base. -/
 theorem exists_fixed_base {h : ℕ} (hh : 0 < h) :
-    ∃ (p : Fin h → ℕ) (B : ℕ), 1 < B ∧
+    ∃ (p : Fin h → ℕ) (B : ℕ), 1 < B ∧ h < B ∧
       (∀ t, (p t).Prime ∧ h < p t) ∧ Function.Injective p ∧
       (∀ K > 0, ∃ a < B ^ K, ∀ b : ℕ, ∀ t : Fin h,
         p t ^ K ∣ a + B ^ K * b + t.val ∧ ∀ u : Fin h, u ≠ t → ¬ p u ∣ a + B ^ K * b + t.val) ∧
@@ -70,10 +70,13 @@ theorem exists_fixed_base {h : ℕ} (hh : 0 < h) :
     intro s t he
     have hv := (Nat.nth_strictMono Nat.infinite_setOfPred_prime).injective he
     exact Fin.ext (Nat.add_left_cancel hv)
-  refine ⟨p, B, ?_, fun t => ⟨hp t, hlarge t⟩, hinj, ?_, ?_⟩
+  refine ⟨p, B, ?_, ?_, fun t => ⟨hp t, hlarge t⟩, hinj, ?_, ?_⟩
   · have hd : p ⟨0, hh⟩ ∣ B := Finset.dvd_prod_of_mem p (Finset.mem_univ _)
     have hpos : 0 < B := Finset.prod_pos (fun t _ => (hp t).pos)
     exact (hp ⟨0, hh⟩).one_lt.trans_le (Nat.le_of_dvd hpos hd)
+  · have hd : p ⟨0, hh⟩ ∣ B := Finset.dvd_prod_of_mem p (Finset.mem_univ _)
+    have hpos : 0 < B := Finset.prod_pos (fun t _ => (hp t).pos)
+    exact (hlarge ⟨0, hh⟩).trans_le (Nat.le_of_dvd hpos hd)
   · intro K hK
     simpa [B, Finset.prod_pow] using exists_prescribed_factors hK p hp hlarge hinj
   · intro q hq hdiff
