@@ -70,7 +70,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**A357741 R2.H2.R1.H2 — prove the quotient-seven window from the monotone rank cover.** Started: 2026-12-10 04:47 UTC. Box ends: 2026-12-10 07:47 UTC. Half-time answer: pending. The exact leaf has no earlier PR or receipt and the desk granted the lease. The numerical checker covers the finite target and the local library and settled-file screens found no exact proof. Native commit `3c42523dc1` verified the prerequisite `43780db8dd`. Lean verified the interval-cover bridge and all 738 cells in 2.42 seconds with the standard axioms. The bridge is conditional on exact checkpoint ranks. Next prove the smallest-prime-factor sieve update and test an exact rank replay under the checker cap. [Numerical inputs](problems/a357741/check_rank_windows.cpp).
+**A357741 R2.H2.R1.H2 — prove the quotient-seven window from the monotone rank cover.** Started: 2026-12-10 04:47 UTC. Box ends: 2026-12-10 07:47 UTC. Half-time answer: pending. The exact leaf has no earlier PR or receipt and the desk granted the lease. The numerical checker covers the finite target and the local library and settled-file screens found no exact proof. Native commit `3c42523dc1` verified the prerequisite `43780db8dd`. Lean verified the interval-cover bridge and all 738 cells in 2.42 seconds with the standard axioms. The bridge is conditional on exact checkpoint ranks. Lean now verifies the smallest-prime-factor sieve update, including its initial count, skipped steps and final prime set. Next connect the finite floor-quotient table to this invariant and benchmark one exact rank replay under the checker cap. [Numerical inputs](problems/a357741/check_rank_windows.cpp).
 
 
 
