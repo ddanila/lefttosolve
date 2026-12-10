@@ -229,7 +229,7 @@ At 00:08 UTC on 2026-12-10, the tracked inventory had 211 proof paths. The upstr
 
 At 00:09 UTC the live merger sample reached about #238074. A grouped exact head check still found all ten tracked MO singles open. The exemplar #236753 had no review comments. Retain the successful heads and existing filings. Exact site lookups also found no receipt for the two actual A383586 R1 leaves. The cached H3 proof covers the infinite-tail portion of H2, while H2 additionally requires finite obstructions from each listed boundary and H1 requires the endpoint upper bounds, including the unverified Lean upper bound at 6,880.
 
-The 00:10 UTC wiki retry returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67806c8cf287121-TLL`. The current wiki retry deadline is 00:12:26 UTC.
+The 00:12 UTC wiki retry returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67809e12ecd3469-TLL`. The current wiki retry deadline is 00:14:32 UTC. Individual submission reads found receipts 74596, 74693 and 74725 still queued for the recorded proof blobs.
 
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
