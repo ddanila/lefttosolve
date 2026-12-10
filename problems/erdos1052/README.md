@@ -159,7 +159,7 @@ ratio for `max(next, 1849)` in one reserved slot. Lean proved this
 pruning inequality. The exact Python search returned no completions:
 
 ```sh
-scripts/capped.sh python3 problems/erdos1052/check_valuation_seven.py
+scripts/capped.sh python3 problems/erdos1052/check_reserved_valuation.py
 ```
 
 This excludes valuation seven computationally. Replaying the focused
@@ -181,3 +181,15 @@ reserved search hypotheses, so its empty result excludes valuation seven
 in Lean. The combined theorem classifies every positive valuation
 through seven: under the integer unitary balance the only possibilities
 are 6, 60, 90 and 87,360. The complete file peaked at 4,131,516 KiB.
+
+For valuation eight, Lean proved that 257 is mandatory, at most
+eight odd prime powers occur, and their first power is 3, 5, 7 or 9.
+The kernel checked the empty branches starting at 5, 7 and 9.
+The branch starting at 3 still needs a smaller replay. The full
+valuation-eight replay terminated without a certificate, while the
+accepted Lean file peaked at 4,146,028 KiB. The exact Python search
+reports no completions with the same mandatory prime and slot bound:
+
+```sh
+scripts/capped.sh python3 problems/erdos1052/check_reserved_valuation.py 8
+```

@@ -730,9 +730,9 @@ private theorem modFour_product_le (xs : List ℕ) {minimum : ℕ} (hm : 0 < min
       exact (mul_le_mul_of_nonneg_left htail (by unfold ratio; positivity)).trans
         (mul_le_mul_of_nonneg_right hfirst (spacedProduct_nonneg _ _))
 
-/-- At valuations six and seven, some odd prime power consumes two valuation units. -/
-theorem odd_support_card_le_of_valuation_six_or_seven {n : ℕ} (hn : n ≠ 0)
-    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 7)
+/-- At valuations six through eight, some odd prime power consumes two valuation units. -/
+theorem odd_support_card_le_of_valuation_six_to_eight {n : ℕ} (hn : n ≠ 0)
+    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 8)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ n.factorization 2 := by
   let primes := n.primeFactors.erase 2
@@ -767,9 +767,9 @@ theorem odd_support_card_le_of_valuation_six_or_seven {n : ℕ} (hn : n ≠ 0)
     omega
   have hinj : Set.InjOn power primes :=
     (exactPowerInjective hn).mono (Finset.erase_subset _ _)
-  have hlen : xs.length ≤ 8 := by
+  have hlen : xs.length ≤ 9 := by
     simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj]
-      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 8 by omega)
+      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 9 by omega)
   have hub := modFour_product_le xs (minimum := 5) (by decide) (by decide) hmin hmod
     powers.sortedLT_sort.pairwise
   have hnum : spacedProduct 5 xs.length < (128 : ℚ) / 65 := by
@@ -800,13 +800,19 @@ theorem odd_support_card_le_of_valuation_six_or_seven {n : ℕ} (hn : n ≠ 0)
 theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 6 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_or_seven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eight hn
     (by omega) (by omega) hbalance
 
 theorem valuation_seven_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 7)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 7 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_or_seven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eight hn
+    (by omega) (by omega) hbalance
+
+theorem valuation_eight_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 8)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ 8 := by
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_eight hn
     (by omega) (by omega) hbalance
 
 set_option maxHeartbeats 0 in
@@ -1352,5 +1358,46 @@ theorem classify_through_valuation_seven {n : ℕ} (hn : n ≠ 0)
   · exact False.elim (not_valuation_five hn hbalance h)
   · exact Or.inr (Or.inr (Or.inr (eq_87360_of_valuation_six hn h hbalance)))
   · exact False.elim (not_valuation_seven hn hbalance h)
+
+theorem valuation_eight_forced_prime {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 8)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    257 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^8 + 1 = 257 by decide] at hd
+  have he : 257 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr ⟨by norm_num, he, hn⟩⟩
+
+theorem valuation_eight_first_options {x reserved : ℕ} {xs : List ℕ}
+    (hmin : 3 ≤ x) (hodd : Odd x)
+    (hlen : (x :: xs).length ≤ 8) (hs : (x :: xs).Pairwise (· < ·))
+    (hr : reserved ∈ x :: xs) (hlower : 257 ≤ reserved)
+    (hbalance : ratio 256 * ((x :: xs).map ratio).prod = 2) :
+    x ∈ ({3,5,7,9} : Finset ℕ) := by
+  have hsmall : x < 11 := by
+    by_contra! hge
+    have hall : ∀ y ∈ x :: xs, 11 ≤ y := by
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | hy
+      · exact hge
+      · exact hge.trans ((List.pairwise_cons.mp hs).1 y hy).le
+    have ht := reserved_cutoff_test (prefixRatio := ratio 256) (by unfold ratio; positivity)
+      (by decide : 0 < 11) hall hr hlower hlen hbalance
+    norm_num [ratio] at ht
+  have hparity := Nat.odd_iff.mp hodd
+  interval_cases x <;> first | decide | omega
+
+section ValuationEightCertificates
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem valuation_eight_after_nine :
+    searchReserved 257 257 7 (ratio 256 * ratio 9) 10 [3,2] 8 = false := by decide +kernel
+theorem valuation_eight_after_seven :
+    searchReserved 257 257 7 (ratio 256 * ratio 7) 8 [7,2] 6 = false := by decide +kernel
+theorem valuation_eight_after_five :
+    searchReserved 257 257 7 (ratio 256 * ratio 5) 6 [5,2] 8 = false := by decide +kernel
+end ValuationEightCertificates
 
 end Erdos1052.PrimeSupportBound
