@@ -40,7 +40,40 @@ If `H(k+m)<n`, the quotient at that next root is
 `u−(4k+2m−1)`. For an odd u this is a positive even
 integer below 8m, and the same argument with base 2m
 gives a representation. Any exception therefore has
-`n≤H(k+m)`.
+`n≤H(k+m)`, and hence `u≤4k+2m−1<6m`. This rules
+out `u=3p` with `p>2m`, leaving only `u=p`.
+
+## A second power-of-two scale
+
+For `m≥2` put `h=m/2`. The other index in `[0,m−1]`
+congruent to k modulo h is `k′=k+εh`, where `ε=1`
+if `k<h` and `ε=−1` otherwise. Its residual is
+`n−H(k′)=hv`, with
+
+```
+v = 2u − ε(4k+2εh−1).
+```
+
+Here v is odd and `0<v<16m`, since `0≤H(k′)<2m²≤n`.
+For an exception, v must have a prime factor `p′>2h=m`,
+by the same practical multiplier argument at base h.
+Thus `v=cp′` for an odd `c<16`. At fixed m, ε and c,
+the pair of primes `(p,p′)` determines u and v, then k
+by the displayed equation, and finally n. The shell
+therefore has at most `16π(6m)π(16m)` exceptions,
+which is `O(m²/(log m)²)`.
+
+Summing over the powers of two gives
+`O(X/(log X)²)` exceptions up to X. The shells with
+`m≤X^(1/4)` contribute `O(X^(1/2))` by their sizes,
+and the larger shells have `log m≥(log X)/4` and
+`Σm²=O(X)`.
+
+For an exact cutoff, one route is to use more hexagonal
+indices congruent to k at smaller powers of two and force
+at least one residual to be practical. Counting simultaneous
+prime conditions leaves open whether any exceptions persist
+above the required cutoff.
 
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
