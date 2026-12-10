@@ -20240,3 +20240,32 @@ Together with the published square-term theorems above,
 the only remaining degree-two comparisons are odd degrees
 above 65 with even base. The broader disjointness conjecture
 also asks about collisions where both degrees exceed two.
+
+#### Comparisons between degrees n and kn
+
+For y ≥ 3 and k ≥ 2, put P = Vₖ(y) = Gₖ(y) − Gₖ₋₂(y)
+and c = Gₖ₋₂(y). The sequence Hₙ = Gₖₙ(y) obeys the
+same recurrence with parameter P as Gₙ(P), by taking
+k-th powers of the characteristic roots. The initial values
+H₀ = 1 and H₁ = P + c give
+
+    Gₖₙ(y) = Gₙ(P) + c Gₙ₋₁(P).
+
+For n ≥ 2, differentiating the generating function
+1/(1 − xs + s²) with respect to x gives
+Gₙ′(x) = Σ_{i=0}^{n−1} Gᵢ(x)Gₙ₋₁₋ᵢ(x). The identity
+GₐGᵦ = Gₐ₊ᵦ + Gₐ₋₁Gᵦ₋₁, with G₋₁ = 0, makes
+this derivative at least nGₙ₋₁(x) on x ≥ 2. All the
+G terms are positive there, and Gₙ₋₁ is strictly increasing
+for n ≥ 2, again by the derivative formula. Integrating
+on [P,P+1] gives Gₙ(P+1) − Gₙ(P) > nGₙ₋₁(P).
+
+Consequently, whenever n ≥ c the value Gₖₙ(y) lies strictly
+between Gₙ(P) and Gₙ(P+1), ruling out a collision at any
+integer base x ≥ 3. In particular k = 2 gives c = 1 and
+excludes every collision between degree n and degree 2n,
+with no base or degree cutoff. The identity and interval
+inequalities were replayed for bases 3 through 80, multipliers
+2 through 8 and smaller degrees 2 through 100, including
+12,970 comparisons satisfying n ≥ c.
+[Recurrence and conjecture](https://arxiv.org/html/2603.17434v2).
