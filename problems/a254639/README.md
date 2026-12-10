@@ -285,3 +285,20 @@ form enumeration agreed with the formula for m=0 through
 make the size of the main term computable at individual
 arguments, but do not supply the missing effective sector
 error bound.
+
+### Approximate occurrence of every large count
+
+Fix the squarefree kernel 19 and let p run through primes greater
+than 3. Then `m=19(p²−1)/24` is an integer. The four reduced
+primitive forms of discriminant −228 are (1,0,57), (2,2,29),
+(3,0,19), and (6,6,11). The class-number formula above gives
+`R(19p²)=8(p+1−χ(p))`, where χ(p) is the Kronecker symbol
+(−228/p). The sector estimate therefore gives
+`A254631(m)=p/4+O(p^(1−2/175+ε))` for every ε>0.
+
+By the prime number theorem the least prime p at least 4k
+satisfies p=4k+o(k). Choosing ε<2/175 gives an attained
+representation count k+o(k) at an argument asymptotic to
+`(38/3)k²`. This proves relative approximation for every large
+target k. To prove exact occurrence, a further argument must
+control the individual sector counts at integer scale.
