@@ -185,13 +185,18 @@ representative bound, and turns the congruence into a
 positive nonsquarefree difference. Its exact H4 implication
 uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
-The input `ResidueCover` is the remaining obligation:
-for each reduced residue below q², supply a prime
-representative with room for a positive multiple of q².
-The external computations and analytic estimates above
-establish that input mathematically. They still need a
-kernel-checked implementation before this bridge can
-be used in a submission. A single kernel computation for
-all six small tables was stopped after exceeding the 7 GiB
-checker limit. Separate certificates for each prime base
-remain a possible way to check those small tables.
+[A394500SmallCover.lean](A394500SmallCover.lean) checks every
+reduced square class for the six prime bases below 17,
+using separate lemmas and primality certificates. Lean
+`-j1` peaked at 1,700,924 KiB for this module. To replay,
+compile it as `A394500SmallCover.olean` and place that
+directory on `LEAN_PATH` alongside the exact upstream
+reduction modules before checking `ResidueBridge.lean`.
+
+The composed H4 implication uses only the standard axioms.
+Its remaining input is `LargeResidueCover`, the prime
+representative bound for bases at least 17. The external
+computations and analytic estimates above establish that
+input mathematically. They still need a kernel-checked
+implementation before this bridge can be used in a
+submission.

@@ -1,4 +1,5 @@
 import Mathlib
+import A394500SmallCover
 import OMAReductions.R_oeis_a394500_R1_H2_R1_H2_R1
 
 namespace A394500
@@ -8,6 +9,19 @@ def ResidueCover : Prop :=
   ∀ q a : ℕ, q.Prime → a < q ^ 2 → ¬ q ∣ a →
     ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
       p + q ^ 2 ≤ max 3786 (primorial (q - 1))
+
+/-- Above the six small bases the earlier prime product is the target bound. -/
+def LargeResidueCover : Prop :=
+  ∀ q a : ℕ, 17 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+    ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1)
+
+theorem cover_of_large (h : LargeResidueCover) : ResidueCover := by
+  intro q a hq ha hc
+  by_cases hq17 : 17 ≤ q
+  · obtain ⟨p, hp, hm, hb⟩ := h q a hq17 hq ha hc
+    exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
+  · obtain ⟨p, hp, hm, hb⟩ := cover_small q a hq (by omega) ha hc
+    exact ⟨p, hp, hm, hb.trans (le_max_left _ _)⟩
 
 theorem exists_least_missing_prime {n : ℕ} (hn : 0 < n) :
     ∃ q : ℕ, q.Prime ∧ ¬ q ∣ n ∧ ∀ r < q, r.Prime → r ∣ n := by
@@ -57,3 +71,9 @@ theorem A394500.exact_H4_of_cover (h : A394500.ResidueCover) :
   intro n hn _
   exact A394500.representation_of_cover h (by omega)
 #print axioms A394500.exact_H4_of_cover
+
+theorem A394500.exact_H4_of_large_cover (h : A394500.LargeResidueCover) :
+    OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 :=
+  A394500.exact_H4_of_cover (A394500.cover_of_large h)
+
+#print axioms A394500.exact_H4_of_large_cover
