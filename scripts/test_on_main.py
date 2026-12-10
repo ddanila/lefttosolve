@@ -46,20 +46,37 @@ class AuditReads(unittest.TestCase):
             rest.assert_called_once()
             self.assertTrue(any(f'FREE {path}:' in call.args[0] for call in output.call_args_list))
 
-    def test_exact_audit_never_falls_back_after_verified_absence_or_during_cooldown(self):
+    def test_exact_audit_never_falls_back_after_verified_absence(self):
         path = 'statements/missing.lean'
-        for tree, deadline, code in (({}, None, 0), (None, 'server cooldown', 1)):
-            with self.subTest(tree=tree), patch.object(
-                on_main.sys, 'argv', ['on_main.py', '--fallback', path]
+        with patch.object(on_main.sys, 'argv', ['on_main.py', '--fallback', path]), patch.object(
+            on_main, 'queue_cooldown', return_value=None
+        ), patch.object(
+            on_main, 'main_tree', return_value={}
+        ), patch.object(on_main, 'native_main_tree') as native, patch('builtins.print'):
+            with self.assertRaises(SystemExit) as result:
+                on_main.main()
+        self.assertEqual(result.exception.code, 0)
+        native.assert_not_called()
+
+    def test_native_audit_remains_available_during_rest_cooldown(self):
+        path = 'statements/missing.lean'
+        for flags, result_tree, code in (
+            (['--git-head'], ('head', 'tree', {}), 0),
+            (['--fallback'], ('head', 'tree', {}), 0),
+            (['--git-head', '--fallback'], None, 1),
+        ):
+            with self.subTest(flags=flags), patch.object(
+                on_main.sys, 'argv', ['on_main.py', *flags, path]
             ), patch.object(
-                on_main, 'queue_cooldown', side_effect=[None, deadline]
+                on_main, 'queue_cooldown', return_value='server cooldown'
             ), patch.object(
-                on_main, 'main_tree', return_value=tree
-            ), patch.object(on_main, 'native_main_tree') as native, patch('builtins.print'):
+                on_main, 'native_main_tree', return_value=result_tree
+            ) as native, patch.object(on_main, 'main_tree') as rest, patch('builtins.print'):
                 with self.assertRaises(SystemExit) as result:
                     on_main.main()
             self.assertEqual(result.exception.code, code)
-            native.assert_not_called()
+            native.assert_called_once_with([path])
+            rest.assert_not_called()
 
     def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
         pinned = '0' * 40

@@ -368,9 +368,10 @@ def main():
         parser.error('--save-blobs requires --git-head, explicit paths and a new directory')
     if args.fallback and (not args.paths or args.snapshot):
         parser.error('--fallback requires explicit paths and a live audit')
-    if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
-        print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
-        sys.exit(1)
+    if not (args.snapshot or args.git_head or args.fallback):
+        if cooldown := queue_cooldown(include_scan_failure=not args.paths):
+            print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
+            sys.exit(1)
     asked = args.paths
     requests, accepted = {}, {}
     if asked:
@@ -405,10 +406,12 @@ def main():
     tree = None
     blob_cache = {}
     for attempt, transport in enumerate(transports if args.fallback else transports[:1]):
-        if attempt:
+        # A GitHub API cooldown applies to REST requests, not the native Git fetch.
+        if transport == 'REST' and args.fallback:
             if cooldown := queue_cooldown(include_scan_failure=False):
-                print(f'ON MAIN: {transport} fallback deferred ({cooldown})', file=sys.stderr)
-                break
+                print(f'ON MAIN: REST deferred ({cooldown})', file=sys.stderr)
+                continue
+        if attempt:
             print(f'ON MAIN: trying {transport} for the same exact paths', file=sys.stderr)
         if transport == 'Git':
             pinned = native_main_tree(asked, blob_cache=blob_cache) if args.save_blobs else native_main_tree(asked)

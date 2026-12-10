@@ -16,6 +16,8 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | Problem | Claim | Known so far |
 | --- | --- | --- |
 
+| A107926 R1.H1 | Congruence rule for prime pairs with smaller prime at least five. | Native Git at `d6ac47eb17` verified parent `6e6c7068b8` and an absent proof. The public queue was clear, and the desk granted the exact lease. All 8,054 eligible pairs with center at most 500 passed a numerical check. For residues modulo three, neither prime can vanish, so the two residues force the stated equivalence. All-state PR search is due when the GitHub API cooldown ends at 04:17:22 UTC. [OEIS](https://oeis.org/A107926). |
+
 
 ## Research notes
 
