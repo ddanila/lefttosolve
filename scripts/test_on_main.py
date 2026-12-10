@@ -42,7 +42,7 @@ class AuditReads(unittest.TestCase):
                 with self.assertRaises(SystemExit) as result:
                     on_main.main()
             self.assertEqual(result.exception.code, 0)
-            native.assert_called_once_with([path])
+            native.assert_called_once_with([path], git_repo=on_main.ROOT.parent / 'open-math-agents', blob_cache=None)
             rest.assert_called_once()
             self.assertTrue(any(f'FREE {path}:' in call.args[0] for call in output.call_args_list))
 
@@ -75,7 +75,7 @@ class AuditReads(unittest.TestCase):
                 with self.assertRaises(SystemExit) as result:
                     on_main.main()
             self.assertEqual(result.exception.code, code)
-            native.assert_called_once_with([path])
+            native.assert_called_once_with([path], git_repo=on_main.ROOT.parent / 'open-math-agents', blob_cache=None)
             rest.assert_not_called()
 
     def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
@@ -99,9 +99,31 @@ class AuditReads(unittest.TestCase):
                                         ([b'', b'', b'0' * 40 + b'\n' + b'1' * 40], True)):
             with self.subTest(responses=responses), patch.object(
                 on_main, 'bounded_read', side_effect=responses
-            ), patch.object(on_main, 'snapshot_tree', return_value=None) as local, patch('sys.stderr'):
-                self.assertIsNone(on_main.native_main_tree(['proofs/a.lean']))
+            ), patch.object(on_main, 'snapshot_tree', return_value=None) as local, patch.object(on_main, 'reuse_live_git_tree', return_value=None), patch('sys.stderr'):
+                self.assertIsNone(on_main.native_main_tree(['proofs/a.lean'], git_repo=Path('clone')))
                 self.assertEqual(local.called, tree_checked)
+
+    def test_reuse_tree_requires_objects_for_exact_live_ref(self):
+        pinned = '0' * 40
+        root = '1' * 40
+        path = 'proofs/a.lean'
+        with TemporaryDirectory() as repo, patch.object(
+            on_main, 'bounded_read',
+            side_effect=[f'{pinned}\trefs/heads/main\n'.encode(), root.encode()],
+        ) as read, patch.object(on_main, 'snapshot_tree', return_value={}) as local, patch('builtins.print'):
+            self.assertEqual(on_main.reuse_live_git_tree(Path(repo), [path]), (pinned, root, {}))
+        self.assertIn('ls-remote', read.call_args_list[0].args[0])
+        self.assertIn(f'{pinned}^{{tree}}', read.call_args_list[1].args[0])
+        local.assert_called_once_with(Path(repo), pinned, [path])
+
+    def test_reuse_tree_defers_if_live_commit_is_missing_locally(self):
+        pinned = '0' * 40
+        with TemporaryDirectory() as repo, patch.object(
+            on_main, 'bounded_read',
+            side_effect=[f'{pinned}\trefs/heads/main\n'.encode(), None],
+        ), patch.object(on_main, 'snapshot_tree') as local:
+            self.assertIsNone(on_main.reuse_live_git_tree(Path(repo), ['proofs/a.lean']))
+        local.assert_not_called()
 
     def test_native_snapshot_fetches_unique_blobs_and_records_missing_paths(self):
         present = 'statements/present.lean'
@@ -130,7 +152,7 @@ class AuditReads(unittest.TestCase):
                     argv = ['on_main.py', '--git-head', '--save-blobs', str(dest), '--checker-files', path]
                     blobs = {on_main.blob_id(p.encode()): p.encode() for p in sources if p != missing}
                     tree = {value.decode(): sha for sha, value in blobs.items()}
-                    def read(paths, *, blob_cache):
+                    def read(paths, *, blob_cache, git_repo):
                         self.assertEqual(paths, sources)
                         blob_cache.update(blobs)
                         return 'commit', 'tree', tree

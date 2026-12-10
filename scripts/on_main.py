@@ -127,7 +127,38 @@ def save_native_snapshot(destination, revision, tree_sha, paths, tree, blobs):
     (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
-def native_main_tree(paths, *, blob_cache=None):
+def reuse_live_git_tree(repo, paths, *, blob_cache=None):
+    """Reuse local objects only at the exact commit advertised by upstream."""
+    if not repo.is_dir():
+        return None
+    remote = bounded_read(['git', 'ls-remote', '--exit-code',
+                           f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
+                          timeout=10)
+    match = re.fullmatch(rb'([0-9a-f]{40})\trefs/heads/main\n?', remote or b'')
+    if match is None:
+        return None
+    revision = match[1].decode('ascii')
+    git = ['git', '--no-lazy-fetch', '-C', str(repo)]
+    root = bounded_read(git + ['rev-parse', '--verify', f'{revision}^{{tree}}'])
+    tree_sha = (root or b'').strip()
+    if not re.fullmatch(rb'[0-9a-f]{40}', tree_sha):
+        return None
+    tree = snapshot_tree(repo, revision, paths)
+    if tree is None:
+        return None
+    if blob_cache is not None:
+        blobs = {}
+        for sha in set(tree.values()):
+            raw = bounded_read(git + ['cat-file', 'blob', sha])
+            if raw is None or blob_id(raw) != sha:
+                return None
+            blobs[sha] = raw
+        blob_cache.update(blobs)
+    print(f'ON MAIN: native Git verified upstream main at {revision} using local objects')
+    return revision, tree_sha.decode('ascii'), tree
+
+
+def native_main_tree(paths, *, blob_cache=None, git_repo=None):
     """Fetch one live tree without changing refs in the filing checkout."""
     with TemporaryDirectory(prefix='on-main-') as repo:
         git = ['git', '-C', repo]
@@ -138,7 +169,8 @@ def native_main_tree(paths, *, blob_cache=None):
                                f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
                         timeout=25) is None:
             print('ON MAIN: native Git fetch failed or exceeded 25 seconds', file=sys.stderr)
-            return None
+            return (reuse_live_git_tree(git_repo, paths, blob_cache=blob_cache)
+                    if git_repo is not None else None)
         refs = bounded_read(git + ['rev-parse', 'FETCH_HEAD^{commit}', 'FETCH_HEAD^{tree}'])
         hashes = (refs or b'').split()
         if len(hashes) != 2 or any(not re.fullmatch(rb'[0-9a-f]{40}', sha) for sha in hashes):
@@ -424,7 +456,8 @@ def main():
         if attempt:
             print(f'ON MAIN: trying {transport} for the same exact paths', file=sys.stderr)
         if transport == 'Git':
-            pinned = native_main_tree(native_paths, blob_cache=blob_cache) if args.save_blobs else native_main_tree(asked)
+            pinned = native_main_tree(native_paths, git_repo=args.git_repo,
+                                      blob_cache=blob_cache if args.save_blobs else None)
             tree = pinned[2] if pinned is not None else None
             if pinned is not None and args.save_blobs:
                 if args.checker_files and (missing := set(CHECKER_FILES) - tree.keys()):
