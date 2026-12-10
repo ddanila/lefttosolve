@@ -35,3 +35,8 @@ residual primes, up to four outside contributors, and possibly an
 unrepeated outside 3. Consequently that branch cannot give a new solution. The
 case with more outside contributors still needs a bound. The enumerator
 has not been formalized in Lean.
+
+[PrimeSupportBound.lean](PrimeSupportBound.lean) checks the decreasing
+ratio bound, its product form, an explicit finite cutoff inequality,
+and the two-factor identity in Lean 4.33.1. Connecting the search tree
+and its computed output to the unitary-perfect statement remains open.
