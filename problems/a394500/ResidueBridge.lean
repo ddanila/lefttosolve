@@ -5,6 +5,7 @@ import A394500Cover29
 import A394500Cover31
 import A394500Cover37
 import A394500PolynomialTail
+import A394500ExplicitTail
 import OMAReductions.R_oeis_a394500_R1_H2_R1_H2_R1
 
 namespace A394500
@@ -112,3 +113,28 @@ theorem A394500.exact_H4_of_polynomial_cover {B k : ℕ}
   · exact initial q a hq41 (lt_of_not_ge hcut) hq ha hc
 
 #print axioms A394500.exact_H4_of_polynomial_cover
+
+/-- The explicit Bach–Sorenson bound suffices for H4 with the checked small tables. -/
+theorem A394500.exact_H4_of_explicit_prime_bound
+    (bound : ∀ m a : ℕ, 3 ≤ m → m.Coprime a →
+      ∃ p : ℕ, p.Prime ∧ p ≡ a [MOD m] ∧
+        (p : ℝ) ≤ 2 * ((m : ℝ) * Real.log (m : ℝ)) ^ 2) :
+    OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
+  apply A394500.exact_H4_of_large_cover
+  intro q a hq41 hq ha hc
+  have hq2 : 3 ≤ q ^ 2 := by nlinarith
+  have hcop := (hq.coprime_iff_not_dvd.mpr hc).pow_left 2
+  obtain ⟨p, hp, hm, hb⟩ := bound (q ^ 2) a hq2 hcop
+  have hb' : (p : ℝ) ≤ 2 * ((q : ℝ) ^ 2 * Real.log ((q : ℝ) ^ 2)) ^ 2 := by
+    simpa only [Nat.cast_pow] using hb
+  refine ⟨p, hp, (show p % q ^ 2 = a % q ^ 2 from hm).trans (Nat.mod_eq_of_lt ha), ?_⟩
+  have hprim := A394500.explicit_primorial_bound (q - 1) (by omega)
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ q)] at hprim
+  calc
+    p + q ^ 2 ≤ 32 * q ^ 5 + q ^ 2 :=
+      Nat.add_le_add_right (A394500.bound_of_log_square hq.pos hb') _
+    _ ≤ 32 * q ^ 5 + q ^ 5 := Nat.add_le_add_left (Nat.pow_le_pow_right hq.pos (by decide)) _
+    _ = 33 * q ^ 5 := by ring
+    _ ≤ primorial (q - 1) := hprim
+
+#print axioms A394500.exact_H4_of_explicit_prime_bound

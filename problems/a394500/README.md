@@ -242,3 +242,27 @@ bound for all reduced square classes and kernel-checked
 tables up to its cutoff. The residue-one form of Linnik's
 theorem upstream does not supply the required arbitrary
 reduced classes.
+
+## Exact H4 from an explicit prime bound
+
+[A394500ExplicitTail.lean](A394500ExplicitTail.lean) checks
+`33*(n+1)^5 ≤ primorial n` for every n≥40. The base range
+uses `primorial 40`; the induction uses a prime between
+`floor(n/2)` and n from Bertrand's postulate. It also
+checks that the bound `2*(m log m)^2` at modulus m=q²
+implies `p≤32*q^5`. This leaves room for q² below the
+earlier primorial for every q≥41.
+
+The theorem `exact_H4_of_explicit_prime_bound` checks the
+exact H4 implication with standard axioms. The finite
+certificates already cover every smaller prime base, so
+this route has a single remaining Lean premise: the explicit
+prime bound in every reduced residue class. Bach and
+Sorenson prove the bound assuming GRH for Dirichlet
+L-functions. GRH and their implication to the bound are
+external to this Lean proof. The separate unconditional
+mathematical proof above uses different estimates.
+[Bach and Sorenson, 1996](https://doi.org/10.1090/S0025-5718-96-00763-6)
+
+To replay the new implication, also compile the module as
+`A394500ExplicitTail.olean` on `LEAN_PATH`.
