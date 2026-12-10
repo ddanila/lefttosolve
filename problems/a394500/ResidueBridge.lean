@@ -73,7 +73,7 @@ private theorem representation_of_least_missing_prime {n q : ℕ}
     (hsmall : ∀ r < q, r.Prime → r ∣ n)
     (cover : ∀ a < q ^ 2, ¬ q ∣ a →
       ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
-        p + q ^ 2 ≤ max 3786 (primorial (q - 1))) :
+        p < max 3786 (primorial (q - 1))) :
     ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
   have hprimorial : primorial (q - 1) ∣ n := by
     unfold primorial
@@ -91,15 +91,14 @@ private theorem representation_of_least_missing_prime {n q : ℕ}
     rw [Nat.mod_mod_of_dvd n (by simp [pow_two] : q ∣ q ^ 2)] at hd
     exact hd
   obtain ⟨p, hp, hmod, hbound⟩ := cover (n % q ^ 2) (Nat.mod_lt n hq2) ha
-  have hle : p + q ^ 2 ≤ n :=
-    hbound.trans (max_le hn (Nat.le_of_dvd (by omega : 0 < n) hprimorial))
-  have hpn : p ≤ n := by omega
+  have hlt : p < n :=
+    hbound.trans_le (max_le hn (Nat.le_of_dvd (by omega : 0 < n) hprimorial))
+  have hpn : p ≤ n := hlt.le
   have hdiv : q ^ 2 ∣ n - p := by
     rw [← Int.natCast_dvd_natCast, Int.ofNat_sub hpn]
     exact (show p ≡ n [MOD q ^ 2] from hmod).dvd
   refine ⟨n - p, p, ?_, ?_, hp, Nat.sub_add_cancel hpn⟩
-  · have := pow_pos hq.pos 2
-    omega
+  · exact Nat.sub_pos_of_lt hlt
   · intro hs
     exact (Nat.squarefree_iff_prime_squarefree.mp hs q hq) (by simpa [pow_two] using hdiv)
 
@@ -107,7 +106,10 @@ theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ 
     ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
   obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
   exact representation_of_least_missing_prime hn hq hqn hsmall
-    (fun a ha hc => cover q a hq ha hc)
+    (fun a ha hc => by
+      obtain ⟨p, hp, hm, hb⟩ := cover q a hq ha hc
+      have hq2 := pow_pos hq.pos 2
+      exact ⟨p, hp, hm, by omega⟩)
 
 /-- The finite certificates settle every sufficiently large n outside multiples of 59#. -/
 theorem representation_of_not_dvd_primorial {n : ℕ} (hn : 3786 ≤ n)
@@ -124,7 +126,34 @@ theorem representation_of_not_dvd_primorial {n : ℕ} (hn : 3786 ≤ n)
     · intro r hr
       obtain ⟨hrange, hrp⟩ := Finset.mem_filter.mp hr
       exact hsmall r (by have := Finset.mem_range.mp hrange; omega) hrp
-  exact representation_of_least_missing_prime hn hq hqn hsmall (fun a ha hc => cover_checked q a hq hlt ha hc)
+  exact representation_of_least_missing_prime hn hq hqn hsmall (fun a ha hc => by
+    obtain ⟨p, hp, hm, hb⟩ := cover_checked q a hq hlt ha hc
+    have hq2 := pow_pos hq.pos 2
+    exact ⟨p, hp, hm, by omega⟩)
+
+/-- A prime below the primorial suffices: the congruence supplies the square gap. -/
+theorem exact_H4_of_prime_lt_primorial
+    (bound : ∀ q a : ℕ, 61 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+      ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p < primorial (q - 1)) :
+    OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
+  intro n hn _
+  by_cases hd : primorial 59 ∣ n
+  · obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
+    have hq61 : 61 ≤ q := by
+      by_contra! hlt
+      have hq59 : q ≤ 59 := by
+        by_contra! hgt
+        have heq : q = 60 := by omega
+        subst q
+        norm_num at hq
+      exact hqn ((hq.dvd_primorial_iff.mpr hq59).trans hd)
+    apply representation_of_least_missing_prime (by omega) hq hqn hsmall
+    intro a ha hc
+    obtain ⟨p, hp, hm, hb⟩ := bound q a hq61 hq ha hc
+    exact ⟨p, hp, hm, hb.trans_le (le_max_right _ _)⟩
+  · exact representation_of_not_dvd_primorial (by omega) hd
+
+#print axioms exact_H4_of_prime_lt_primorial
 
 #print axioms representation_of_not_dvd_primorial
 
