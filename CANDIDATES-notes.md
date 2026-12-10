@@ -20480,7 +20480,17 @@ needed here.
 
 ### A254631 positivity and multiplicity
 
-The exact integer convolution used for A254639 verifies positivity and the two-representation threshold through 2,500,000, covering both assertions in the [platform statement](https://lefttosolve.com/p/oeis-a254631). The exact site receipt query was clear. GitHub search surfaced batch #243956 with an A254631 R1 reduction in its title. The Contents route returned HTTP 429 with request ID `B0A4:171274:3B914C4:5975FCD:6B1AE0BC` and 4,930 primary requests remaining. The finite check does not supply an all-argument proof or verify the batch's contents. Native Git at 17:39 UTC failed or exceeded its 25-second deadline. Cached upstream `c96f13d8a0` contains reduction blob `58cf9788e1`. The live reduction and batch check remains due via GitHub at 2026-12-10 17:42 UTC.
+The exact convolution verifies both inequalities through 2,500,000.
+The native main ref at 17:40 UTC was `9eb13f2da731de0c6da0d7fd11b5d4d9fc393957`.
+A raw read at that exact commit verified the landed reduction
+blob `58cf9788e1d80d86dc2b382c235da215a9e8a12f`. It splits
+positivity (H1) and multiplicity beyond 35 (H2). The two child
+proof paths returned 404 and the root proof read returned 429.
+The reduction is verified independently of batch #243956.
+Refresh root, child and competition evidence if a complete proof
+is ready to file. The eventual-growth proof remains informal
+and its ineffective threshold leaves the exact platform claims open.
+[Landed reduction](https://github.com/lefttosolve2/open-math-agents/blob/9eb13f2da731de0c6da0d7fd11b5d4d9fc393957/reductions/oeis-a254631.R1.lean)
 
 ### Union of degenerate graphs, one-open leaf
 
