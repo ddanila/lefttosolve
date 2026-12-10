@@ -15,7 +15,7 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| Erdős 982 R1.H2.R1.H2 | Exclude the generated configuration for convex polygons with `2m` vertices, `m ≥ 7`. | At 16:56 UTC the exact proof path was free on upstream main, parent blob `1bbd8cd6c8` was present, and no receipt was pending. The two open search hits #110235 and #227561 lack this path. The ready list gave no adaptation. Still needs a proof-route and desk screen. |
+| Erdős 982 R1.H2.R1.H2 | Exclude the generated configuration for convex polygons with `2m` vertices, `m ≥ 7`. | At 16:56 UTC the exact proof path was free on upstream main, parent blob `1bbd8cd6c8` was present, and no receipt was pending. The two open search hits #110235 and #227561 lack this path. The sibling reduction R1.H2.R2 gives a real-coordinate route via a diameter and the bipartite graph of radius labels on one side. H1 bounds the edge count strictly below the number of labels, while H2 asks for a candidate with at least as many edges as labels. At this check both sibling proof paths were absent on main and had no pending receipt. The [rational-coordinate theorem](https://hexagonmath.org/pdf/2612.00264v1#page=1) gives a separate result, but perturbing a real configuration to rational coordinates can split equal distances and invalidate the counterexample hypotheses. No proof route for the full leaf passed screening. |
 
 
 
