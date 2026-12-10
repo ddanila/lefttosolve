@@ -18,3 +18,9 @@ A Lean proof would need to prove the truncation and counting identities
 before checking a finite certificate. The earlier desk response reported
 the leaf solved elsewhere pending review. At 00:31 UTC on December 10 the
 public exact-path receipt check returned no pending receipt.
+
+[Bounds.lean](Bounds.lean) proves that the exact upstream count is unchanged
+when the three ranges are capped at `min m (sqrt (2*m))`, `min m (sqrt m)`
+and `min m (sqrt m)`. It was checked with Lean 4.33.1 against the exact
+statement bytes. The next equality can count each `(y,z)` pair once using a
+square test for the triangular summand.
