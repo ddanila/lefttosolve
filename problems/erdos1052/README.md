@@ -5,7 +5,7 @@ distinct prime bases, include a power of 2 and satisfy
 (prod_i (1+1/X_i)=2). Conversely, these conditions give an even unitary
 perfect number (prod_i X_i).
 
-Run `scripts/capped.sh python3 problems/erdos1052/check_prime_count.py 7`
+Run `scripts/capped.sh python3 problems/erdos1052/check_prime_count.py 8`
 from the repository root. The bound includes the prime 2. Sorting the
 exact prime powers gives a unique search order. If the running product is
 (A<2), there are at most (k) slots left, and the next power is (X),
@@ -28,10 +28,10 @@ first is smaller, so it suffices to enumerate divisors of `ND` through
 its integer square root. Every prime divisor of `ND` comes from one
 of the already selected powers, one of their successors, or 2.
 
-The complete search at seven factors returns (6,60,90,87360). Only 90
+The complete search at eight factors returns (6,60,90,87360). Only 90
 has a repeated odd prime. In the two-prime residual branch with at most
-three outside contributors, there are at most six odd primes: the two
-residual primes, up to three outside contributors, and possibly an
+four outside contributors, there are at most seven odd primes: the two
+residual primes, up to four outside contributors, and possibly an
 unrepeated outside 3. Consequently that branch cannot give a new solution. The
 case with more outside contributors still needs a bound. The enumerator
 has not been formalized in Lean.
