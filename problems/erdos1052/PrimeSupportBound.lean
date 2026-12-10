@@ -421,4 +421,36 @@ theorem eq_six_or_ninety_of_valuation_one {n : ℕ} (hn : n ≠ 0)
       (show (2 : ℕ)^2 ∣ 60 by decide)
     omega
 
+set_option maxHeartbeats 0 in
+theorem four_slot_even_search :
+    (search 4 1 2 []).filter (fun xs => xs.any fun x => x % 2 == 0) =
+      [[2,3], [2,5,9], [3,4,5]] := by decide +kernel
+
+theorem eq_sixty_of_valuation_two {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 2)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n = 60 := by
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have hcard := odd_support_card_le hn hbalance
+  rw [Finset.card_erase_of_mem h2, hval] at hcard
+  have hmem := sortedPowers_mem_search hn (slots := 4) (by omega) hbalance
+  have hpow : 4 ∈ sortedPowers n := by
+    unfold sortedPowers
+    apply (Finset.mem_sort (· ≤ ·)).mpr
+    exact Finset.mem_image.mpr ⟨2, h2, by norm_num [hval]⟩
+  have hall : sortedPowers n ∈
+      (search 4 1 2 []).filter (fun xs => xs.any fun x => x % 2 == 0) := by
+    exact List.mem_filter.mpr ⟨hmem, List.any_eq_true.mpr ⟨4, hpow, by decide⟩⟩
+  rw [four_slot_even_search] at hall
+  have hprod := sortedPowers_prod hn
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hall
+  rcases hall with h | h | h
+  · rw [h] at hpow
+    contradiction
+  · rw [h] at hpow
+    contradiction
+  · simpa [h] using hprod.symm
+
 end Erdos1052.PrimeSupportBound

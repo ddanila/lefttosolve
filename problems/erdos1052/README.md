@@ -89,3 +89,9 @@ the branch starting at 2: the number of odd primes is at most
 `n.factorization 2 + 1`. Lean kernel-checked the resulting three-slot
 search at 6,862,664 KiB and proved that valuation one forces n=6 or
 n=90 under the integer unitary balance.
+
+Valuation two allows at most four prime factors. The complete Lean
+four-slot replay peaked at 6,881,652 KiB and returned the same three
+even lists as the three-slot replay. Only the list for n=60 contains
+the exact power 4. Lean therefore proves n=60 under the integer
+unitary balance and valuation-two assumption.
