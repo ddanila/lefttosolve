@@ -20577,3 +20577,28 @@ Therefore every fixed `K` is eventually exceeded by `Y_n`,
 and `L_n/a_n -> infinity`. This excludes recurring bounded
 lcm ratios even when the ratio product is unbounded. It leaves
 the divergent-lcm case and gives no complete proof of R2.H1.
+
+### A066023 cyclotomic factor screen
+
+Native Git verified at `d0295e8a4d6cc2f87080fdfd3674ff43403fc390`
+that both the root proof and R2.H2 proof paths are absent. An
+indexed platform excerpt includes Lean text but does not establish
+a landed proof. [Platform problem](https://lefttosolve.com/p/oeis-a066023)
+
+For `n>50`, let `Q=(n^7+1)/(n+1)`. If Q is a prime power, the
+R2.H2 interval `n<m<n^3` contains no witness. The prime dividing Q
+cannot divide `n+1` unless it is 7, by reducing the alternating
+sum for Q at `n=-1`. When `7|Q`, one has `n=-1 mod 7` and
+the lifting-the-exponent lemma gives `v_7(Q)=1`; Q itself is
+larger than 7. Thus in the prime-power case the prime is
+different from 7 and n has order 14 modulo Q. The seven roots of
+`x^7=-1 mod Q` are exactly the odd powers of n, by the root bound
+modulo the prime and uniqueness of simple-root lifting.
+Their least representatives are `n,n^3,n^5,Q-1,Q-n^2,Q-n^4,2Q-n^6`.
+For `n>50`, Q lies strictly between
+`(1-1/n)*n^6` and `n^6`; all seven representatives lie between
+0 and Q, and none lies strictly between n and its cube.
+The same list excludes roots using a single odd exponent
+across the entire cyclotomic modulus. The remaining case requires
+mixed roots across factors, with the possible special factor 7.
+[Sequence and conjecture](https://oeis.org/A066023)
