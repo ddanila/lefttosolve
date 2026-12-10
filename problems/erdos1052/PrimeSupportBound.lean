@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Nat.Factorization.PrimePow
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Rat.Floor
 
 namespace Erdos1052.PrimeSupportBound
 
@@ -830,5 +834,96 @@ theorem eq_87360_of_valuation_six {n : ℕ} (hn : n ≠ 0)
   rw [← hproduct, hlist] at hn_eq
   norm_num at hn_eq
   exact hn_eq
+
+theorem valuation_seven_forced_primes {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    3 ∈ n.primeFactors.erase 2 ∧ 43 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^7 + 1 = 129 by decide] at hd
+  have he : 129 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact ⟨Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 3 ∣ 129).trans he, hn⟩⟩,
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 43 ∣ 129).trans he, hn⟩⟩⟩
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem valuation_seven_seeded_search :
+    search 4 (ratio 128 * ratio 3 * ratio 43) 5 [43,3,2] = [] := by decide +kernel
+
+/-- At valuation seven, at least one of the forced odd primes must repeat. -/
+theorem valuation_seven_one_repeats {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ≤ n.factorization 3 ∨ 2 ≤ n.factorization 43 := by
+  obtain ⟨h3, h43⟩ := valuation_seven_forced_primes hn hval hbalance
+  have h3p := (Finset.mem_erase.mp h3).2
+  have h43p := (Finset.mem_erase.mp h43).2
+  have h3pos := Nat.prime_three.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors h3p)
+  have h43pos := (show Nat.Prime 43 by norm_num).factorization_pos_of_dvd hn
+    (Nat.dvd_of_mem_primeFactors h43p)
+  by_contra! h
+  have h3v : n.factorization 3 = 1 := by omega
+  have h43v : n.factorization 43 = 1 := by omega
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have h43' : 43 ∈ (n.primeFactors.erase 2).erase 3 := Finset.mem_erase.mpr ⟨by decide, h43⟩
+  let primes := ((n.primeFactors.erase 2).erase 3).erase 43
+  have hsub : primes ⊆ n.primeFactors :=
+    (Finset.erase_subset _ _).trans ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
+  have hd : 2 ^ primes.card ∣ ∏ p ∈ primes, (p ^ n.factorization p + 1) := by
+    rw [← Finset.prod_const]
+    apply Finset.prod_dvd_prod_of_dvd
+    intro p hp
+    have hmem := Finset.mem_erase.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).2
+    have hodd : Odd (p ^ n.factorization p) :=
+      ((Nat.prime_of_mem_primeFactors hmem.2).odd_of_ne_two hmem.1).pow
+    exact even_iff_two_dvd.mp (by simpa using hodd.add_odd odd_one)
+  have hd3 : (2 : ℕ)^2 ∣ 3 ^ n.factorization 3 + 1 := by norm_num [h3v]
+  have hd43 : (2 : ℕ)^2 ∣ 43 ^ n.factorization 43 + 1 := by norm_num [h43v]
+  have hd' := mul_dvd_mul hd3 (mul_dvd_mul hd43 hd)
+  rw [← pow_add, ← pow_add] at hd'
+  change 2 ^ (2 + (2 + primes.card)) ∣ (3 ^ n.factorization 3 + 1) *
+    ((43 ^ n.factorization 43 + 1) * (∏ p ∈ ((n.primeFactors.erase 2).erase 3).erase 43,
+      (p ^ n.factorization p + 1))) at hd'
+  let summand := fun p : ℕ => p ^ n.factorization p + 1
+  rw [Finset.mul_prod_erase _ summand h43', Finset.mul_prod_erase _ summand h3] at hd'
+  have hfull := hd'.trans (Finset.prod_dvd_prod_of_subset _ _ summand (Finset.erase_subset _ _))
+  rw [hbalance] at hfull
+  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2*n ≠ 0)).mp hfull
+  rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
+    Nat.prime_two.factorization_self, hval] at hv
+  have hslots : primes.card ≤ 4 := by omega
+  have hmin : ∀ p ∈ primes, 5 ≤ p := by
+    intro p hp
+    have hs := Finset.mem_erase.mp hp
+    have ht := Finset.mem_erase.mp hs.2
+    have hu := Finset.mem_erase.mp ht.2
+    have hprime := Nat.prime_of_mem_primeFactors hu.2
+    have := hprime.two_le
+    by_contra! hb
+    have he : p = 4 := by omega
+    subst p
+    norm_num at hprime
+  have hused : ∀ p ∈ primes, p ∉ ([43,3,2] : List ℕ) := by
+    intro p hp
+    have hs := Finset.mem_erase.mp hp
+    have ht := Finset.mem_erase.mp hs.2
+    have hu := Finset.mem_erase.mp ht.2
+    simp [hs.1, ht.1, hu.1]
+  have hseed : (ratio 128 * ratio 3 * ratio 43) *
+      ∏ p ∈ primes, ratio (p ^ n.factorization p) = 2 := by
+    have he := ratio_balance_of_factorization hn hbalance
+    let f := fun p : ℕ => ratio (p ^ n.factorization p)
+    rw [← Finset.mul_prod_erase _ f h2, ← Finset.mul_prod_erase _ f h3,
+        ← Finset.mul_prod_erase _ f h43'] at he
+    simpa [f, primes, hval, h3v, h43v, mul_assoc] using he
+  have hmem := sortedPowerSubset_mem_search hn hsub (by decide : 2 ≤ 5)
+    hmin hused (by norm_num [ratio]) hslots hseed
+  rw [valuation_seven_seeded_search] at hmem
+  exact List.not_mem_nil hmem
 
 end Erdos1052.PrimeSupportBound

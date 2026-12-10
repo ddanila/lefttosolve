@@ -133,3 +133,14 @@ two valuation units. The reduced replay returned only `[3,5,7,13]`.
 Lean checked the full classification: valuation six forces
 `n=64·3·5·7·13=87360`. The complete file peaked at 7,321,228 KiB,
 below 7 GiB.
+
+At valuation seven, `2^7+1=129` forces 3 and 43 to divide n.
+Lean excludes the case where both occur to exponent one: their two
+divisor-sum factors each consume two valuation units, leaving four
+slots, and the seeded kernel search is empty. At least one of the
+two primes must repeat.
+
+Replacing the umbrella Mathlib import with the modules used by this
+file reduced the peak RSS for the complete local replay to 4,074,220
+KiB. This measurement is for the local Lean file. The platform
+import closure may use more memory.
