@@ -1,9 +1,9 @@
-"""Exclude two disjoint shifted-prime half-covers with period at most 100,000."""
+"""Exclude two disjoint shifted-prime half-covers with period below 166,320."""
 
 from itertools import combinations
 from math import gcd, isqrt
 
-LIMIT = 100_000
+LIMIT = 166_319
 
 
 def admissible_moduli(limit):
@@ -16,7 +16,12 @@ def admissible_moduli(limit):
     return [d for d in range(2, limit + 1) if prime[2 * d + 1]]
 
 
-def minimum_forest_loss(period, moduli):
+def minimum_forest_loss(period, pool):
+    moduli = pool[:14]
+    attachments = [
+        [(i, period // (a * d)) for i, a in enumerate(moduli) if gcd(a, d) == 1]
+        for d in pool[len(moduli):]
+    ]
     # Coprime congruences meet in exactly period/(a*b) residues.
     edges = sorted(
         ((period // (a * b), i, j)
@@ -42,6 +47,17 @@ def minimum_forest_loss(period, moduli):
             if left != right:
                 parents[left] = right
                 loss += weight
+        # Each remaining modulus can be added as a leaf. Its best edge
+        # on either side is at least the smaller of the two best weights.
+        for options in attachments:
+            best_by_side = [0, 0]
+            for i, weight in options:
+                side = (coloring >> i) & 1
+                if best_by_side[side] == 0:
+                    best_by_side[side] = weight
+                if all(best_by_side):
+                    loss += min(best_by_side)
+                    break
         best = min(best, loss)
     return best
 
@@ -57,7 +73,7 @@ def main():
         if slack < 0:
             continue
         pool = [d for d in moduli if period % d == 0]
-        loss = minimum_forest_loss(period, pool[:14])
+        loss = minimum_forest_loss(period, pool)
         print(f"{period}: slack={slack}, forced overlap={loss}")
         if loss <= slack:
             raise SystemExit(f"period {period} survived")

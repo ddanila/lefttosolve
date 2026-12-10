@@ -20933,3 +20933,15 @@ weights. Maximizing the forest weight for each labeling and then
 minimizing over labelings still exceeds the available slack for
 all nine periods. This bounds the search from below and leaves
 larger periods undecided.
+
+Extending the same exact screen excludes all L below 166,320.
+For each labeling of the small-modulus forest, a remaining
+modulus can be attached as a leaf to its best coprime neighbor
+on whichever side receives it. Taking the smaller of the two
+best weights gives a valid lower bound independent of the leaf's
+side. Distinct leaf attachments preserve acyclicity. At the
+first surviving period, 166,320, the strengthened loss bound is
+26,512 residues against a slack of 27,579. Increasing the labeled
+core from fourteen to eighteen did not change that result for
+this period. A finer overlap estimate or separate feasibility
+test is needed there.
