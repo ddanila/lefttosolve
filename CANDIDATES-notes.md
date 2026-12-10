@@ -20193,3 +20193,22 @@ excluded by the direct factorization above.
 The factorization and odd-base square tests were replayed
 on 12,450 pairs. For degree-two collisions this leaves the
 odd-degree tracks with even base y ≥ 4.
+
+For even y and j = 2r + 1, the coprime factors
+Cᵣ = Gᵣ − Gᵣ₋₁ and Dᵣ₊₁ = Gᵣ₊₁ + Gᵣ are both odd.
+Iterating the two-term recurrence modulo 16 from
+(G₀,G₁) = (1,y), until each even-base residue returns to
+its starting state, shows that both factors can be square
+only for r ≡ 3 mod 4, or for r ≡ 0 mod 4 with 8 dividing y.
+Equivalently the odd degree must be 7 modulo 8, or
+1 modulo 8 with 8 dividing the base.
+
+The two smallest surviving odd degrees, 7 and 9, are
+also impossible. Degree 7 has the factor D₄ and degree 9
+has C₄. They are the respective plus and minus instances of
+F = y⁴ ± y³ − 3y² ∓ 2y + 1. Put s = y² ± y/2 − 2,
+an integer for even y. Then F − s² = 3y²/4 − 3 and
+(s + 1)² − F = 5y²/4 ± y + 1. Both are positive for
+even y ≥ 4, so neither factor is square. The complete
+modulo-16 cycles and the square bounds for 4 ≤ y ≤ 10,000
+were checked independently.
