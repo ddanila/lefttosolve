@@ -1,4 +1,5 @@
 import Mathlib
+import Mathlib.NumberTheory.Padics.MahlerBasis
 
 namespace DworkFiniteDifferences
 
@@ -406,7 +407,7 @@ theorem signedBlock_difference_sum (n : ℕ) :
   rw [← h, pow_add]
   ring
 
-open Filter Topology
+open Filter Topology PadicInt
 
 noncomputable def dividedCoefficient (n : ℕ) : ℚ_[p] :=
   ((differences (n + 1) (signedBlock p) 0 : ℤ_[p]) : ℚ_[p]) / ((n + 1 : ℕ) : ℚ_[p])
@@ -456,5 +457,50 @@ theorem summable_norm_dividedCoefficient :
 
 theorem summable_dividedCoefficient : Summable (dividedCoefficient p) :=
   (summable_norm_dividedCoefficient p).of_norm
+
+theorem signedBlock_quotient_limit :
+    Tendsto (fun k : ℕ =>
+      ((signedBlock p (p ^ k) : ℚ_[p]) - (signedBlock p 0 : ℚ_[p])) / (p : ℚ_[p]) ^ k)
+      atTop (𝓝 (∑' n, (-1 : ℚ_[p]) ^ n * dividedCoefficient p n)) := by
+  let : IsBoundedSMul ℤ_[p] ℚ_[p] := .of_norm_smul_le fun r x => by
+    change ‖(r : ℚ_[p]) * x‖ ≤ ‖(r : ℚ_[p])‖ * ‖x‖
+    exact (norm_mul _ _).le
+  let G : C(ℤ_[p], ℚ_[p]) := mahlerSeries (dividedCoefficient p)
+  have hc := (summable_dividedCoefficient p).tendsto_atTop_zero
+  have hzero : Tendsto (fun k : ℕ => (p : ℤ_[p]) ^ k) atTop (𝓝 0) := by
+    apply tendsto_pow_atTop_nhds_zero_of_norm_lt_one
+    rw [PadicInt.norm_p]
+    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt)
+  have hinput : Tendsto (fun k : ℕ => ((p ^ k - 1 : ℕ) : ℤ_[p])) atTop (𝓝 (-1)) := by
+    convert hzero.sub tendsto_const_nhds (b := (1 : ℤ_[p])) using 1
+    · funext k
+      rw [Nat.cast_sub (Nat.one_le_pow k p (Fact.out : p.Prime).pos), Nat.cast_pow, Nat.cast_one]
+    · simp
+  have hvalue : G (-1) = ∑' n, (-1 : ℚ_[p]) ^ n * dividedCoefficient p n := by
+    change mahlerSeries (dividedCoefficient p) (-1) = _
+    rw [mahlerSeries_apply hc]
+    congr 1
+    funext n
+    rw [mahler_apply, Ring.choose_neg', Ring.multichoose_one]
+    rw [← Int.cast_negOnePow_natCast, ← zsmul_eq_mul]
+    simp [Units.smul_def, Algebra.smul_def]
+  rw [← hvalue]
+  refine (G.continuous.tendsto (-1) |>.comp hinput).congr' (Eventually.of_forall fun k => ?_)
+  change G ((p ^ k - 1 : ℕ) : ℤ_[p]) = _
+  have hk : p ^ k - 1 + 1 = p ^ k :=
+    Nat.sub_add_cancel (Nat.one_le_pow k p (Fact.out : p.Prime).pos)
+  change mahlerSeries (dividedCoefficient p) ((p ^ k - 1 : ℕ) : ℤ_[p]) = _
+  rw [mahlerSeries_apply_nat hc le_rfl]
+  have invert := newton_divided_difference (p ^ k - 1) (fun j => (signedBlock p j : ℚ_[p]))
+  rw [hk, Nat.cast_pow] at invert
+  dsimp only
+  rw [invert, hk]
+  apply sum_congr rfl
+  intro n hn
+  simp only [nsmul_eq_mul, dividedCoefficient]
+  have hmap := congrFun (differences_map (PadicInt.Coe.ringHom : ℤ_[p] →+* ℚ_[p])
+    (n + 1) (signedBlock p)) 0
+  exact congrArg (fun z : ℚ_[p] => ((p ^ k - 1).choose n : ℚ_[p]) *
+    (z / ((n + 1 : ℕ) : ℚ_[p]))) hmap.symm
 
 end DworkFiniteDifferences
