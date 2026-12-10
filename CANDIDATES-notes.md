@@ -20212,3 +20212,31 @@ an integer for even y. Then F − s² = 3y²/4 − 3 and
 even y ≥ 4, so neither factor is square. The complete
 modulo-16 cycles and the square bounds for 4 ≤ y ≤ 10,000
 were checked independently.
+
+#### All odd degrees through 65
+
+The [exact verifier](problems/arxiv-2603.17434/check_degree_two.py)
+extends this exclusion to every odd degree from 3 to 65,
+for all even bases y ≥ 4. It first verifies the modulo-16
+index restriction over a complete recurrence period for
+every even residue. For each surviving degree it sets y = 2x
+and takes the even-degree factor F of Gⱼ(2x) + 1.
+
+The polynomial S formed from the highest terms of the
+formal square root of F has rational coefficients. Let L
+be their common denominator. At an integer x, the only
+possible integer strictly within 1/L of S(x) is S(x) itself.
+The verifier certifies S − 1/L > 0, places F strictly
+between (S − 1/L)² and (S + 1/L)², and certifies F ≠ S²
+on an unbounded interval. Each certificate expands the
+relevant difference at the left endpoint and checks for
+a positive constant and nonnegative higher coefficients.
+The complementary finite interval is checked by modular
+square rejection followed by exact integer square roots.
+A separate direct search agreed on all 79,968 even-base
+and odd-degree pairs with 4 ≤ y ≤ 5,000 and 3 ≤ j ≤ 65.
+
+Together with the published square-term theorems above,
+the only remaining degree-two comparisons are odd degrees
+above 65 with even base. The broader disjointness conjecture
+also asks about collisions where both degrees exceed two.
