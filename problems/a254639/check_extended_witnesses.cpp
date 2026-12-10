@@ -1,0 +1,36 @@
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+int main() {
+    constexpr int limit = 2'500'000;
+    constexpr int target = 1000;
+    std::vector<int> pairs(limit + 1);
+    for (int y = 0; y * (3 * y + 2) <= limit; ++y)
+        for (int z = 0; y * (3 * y + 2) + z * (3 * z - 2) <= limit; ++z)
+            ++pairs[y * (3 * y + 2) + z * (3 * z - 2)];
+    std::vector<int> counts(limit + 1);
+    for (int x = 0; x * (x + 1) / 2 <= limit; ++x) {
+        const int offset = x * (x + 1) / 2;
+        for (int m = offset; m <= limit; ++m)
+            counts[m] += pairs[m - offset];
+    }
+    std::vector<int> witness(target + 1);
+    for (int m = 1; m <= limit; ++m) {
+        const int count = counts[m];
+        if (count > 0 && count <= target && witness[count] == 0) witness[count] = m;
+    }
+    assert(witness[100] == 20476);
+    for (int count = 1; count <= target; ++count) {
+        if (witness[count] == 0) {
+            std::cerr << "No witness for " << count << " through " << limit << '\n';
+            return 1;
+        }
+    }
+    const int maximum_witness = *std::max_element(witness.begin(), witness.end());
+    std::cout << "Found all counts through " << target << " by argument "
+              << maximum_witness << '\n';
+    for (int count : {160, 200, 300, 400, 500, 750, 1000})
+        std::cout << count << ' ' << witness[count] << '\n';
+}

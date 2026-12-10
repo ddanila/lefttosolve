@@ -54,3 +54,19 @@ check was still running when that sample was taken.
 The full proof of H1 passed kernel checking against the exact upstream
 statement and reduction under Lean 4.33.1. The axiom audit reported
 `propext`, `Classical.choice` and `Quot.sound`. The unbounded H2 remains open.
+
+## Extended finite screen
+
+The integer convolution in [check_extended_witnesses.cpp](check_extended_witnesses.cpp)
+finds all counts from 1 through 1,000 by argument 1,701,877. The least
+argument for count 1,000 is 1,494,842. An independent check counted its
+admissible pairs using the triangular discriminant `8r+1`. Build with
+`g++ -O3 problems/a254639/check_extended_witnesses.cpp -o /tmp/lts-a254639`
+and run `/tmp/lts-a254639`. This extends the finite witness range.
+
+Completing squares rewrites the count as representations of `24m+19`
+by `3X²+8Y²+8Z²`, with `X=2x+1`, `Y=3y+1` and `Z=3z−1`.
+The original nonnegative indices give a positive odd `X`, a positive
+`Y≡1 mod 3`, and `Z≡−1 mod 3` with `Z≥−1`. Any argument using a
+ternary representation formula must retain these residue and sign
+restrictions to recover the exact count.
