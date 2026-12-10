@@ -322,3 +322,12 @@ with fourth powers 31, 37, 43, 61 and 67 were empty. The replays with
 fourth powers 13 and 19 terminated before producing certificates.
 The complete file with the seeded reduction and fourth-power cutoff
 passed locally at 7,285,556 KiB.
+
+At valuation twelve, a fourth power of 13 forces another power of
+at least 103 whose successor supplies a factor of 13. A fourth
+power of 19 forces another power of at least 97 whose successor
+supplies a factor of 7. Lean obtains each witness from prime
+divisibility of the balance and the modulo-three restriction on
+the later powers. These conditions narrow the two unresolved
+branches.
+The complete file passed locally at 7,129,112 KiB.

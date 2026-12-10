@@ -2460,4 +2460,83 @@ theorem valuation_twelve_fourth_below_seventy_one {x reserved : ℕ} {xs : List 
     (by decide : 0 < 71) hmin hreserved hlower hlen hbalance
   norm_num [ratio] at htest
 
+private theorem prime_dvd_other_contribution {n r : ℕ} (hr : Nat.Prime r)
+    (hd : r ∣ n)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n)
+    (excluded : Finset ℕ)
+    (hexcluded : ∀ p ∈ excluded, ¬r ∣ p ^ n.factorization p + 1) :
+    ∃ p ∈ n.primeFactors, p ∉ excluded ∧ r ∣ p ^ n.factorization p + 1 := by
+  have hfull : r ∣ ∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1) := by
+    rw [hbalance]
+    exact hd.trans (dvd_mul_left n 2)
+  let f := fun p : ℕ => p ^ n.factorization p + 1
+  have hex (s : Finset ℕ) (hs : r ∣ ∏ p ∈ s, f p) : ∃ p ∈ s, r ∣ f p := by
+    induction s using Finset.induction_on with
+    | empty => exact False.elim (hr.not_dvd_one (by simpa using hs))
+    | @insert p s hp ih =>
+        rw [Finset.prod_insert hp] at hs
+        rcases hr.dvd_mul.mp hs with hd | hd
+        · exact ⟨p, Finset.mem_insert_self _ _, hd⟩
+        · obtain ⟨q, hq, hd⟩ := ih hd
+          exact ⟨q, Finset.mem_insert_of_mem hq, hd⟩
+  obtain ⟨p, hp, hpd⟩ := hex n.primeFactors hfull
+  exact ⟨p, hp, fun he => hexcluded p he hpd, hpd⟩
+
+theorem valuation_twelve_thirteen_companion {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12) (h13 : n.factorization 13 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    ∃ p ∈ n.primeFactors, 103 ≤ p ^ n.factorization p ∧
+      13 ∣ p ^ n.factorization p + 1 := by
+  have hp13 : Nat.Prime 13 := by norm_num
+  have hd13 : 13 ∣ n := by
+    simpa using (hp13.pow_dvd_iff_le_factorization hn).mpr (show 1 ≤ n.factorization 13 by omega)
+  have he : ∀ p ∈ ({2,3,5,7,13} : Finset ℕ), ¬13 ∣ p ^ n.factorization p + 1 := by
+    intro p hp
+    simp at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [hval, h13, valuation_twelve_three_exponent_one hn hval hbalance,
+        valuation_twelve_five_exponent_one hn hval hbalance,
+        valuation_twelve_seven_exponent_one hn hval hbalance]
+  obtain ⟨p, hp, hne, hpd⟩ := prime_dvd_other_contribution hp13 hd13 hbalance _ he
+  simp at hne
+  have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hp hne.2.1 hne.2.2.1
+  have hodd : Odd (p ^ n.factorization p) := ((Nat.prime_of_mem_primeFactors hp).odd_of_ne_two hne.1).pow
+  have hparity := Nat.odd_iff.mp hodd
+  have hne25 : p ^ n.factorization p ≠ 25 := by
+    intro hpow
+    have hb := exactPowerBase hn hp
+    rw [hpow, show (25 : ℕ).minFac = 5 by decide +kernel] at hb
+    exact hne.2.2.1 hb.symm
+  exact ⟨p, hp, by omega, hpd⟩
+
+theorem valuation_twelve_nineteen_seven_companion {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12) (h19 : n.factorization 19 = 1)
+    (hno13 : ∀ p ∈ n.primeFactors, p ^ n.factorization p ≠ 13)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    ∃ p ∈ n.primeFactors, 97 ≤ p ^ n.factorization p ∧
+      7 ∣ p ^ n.factorization p + 1 := by
+  have h7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have hp7 : Nat.Prime 7 := by norm_num
+  have hd7 : 7 ∣ n := by
+    simpa using (hp7.pow_dvd_iff_le_factorization hn).mpr (show 1 ≤ n.factorization 7 by omega)
+  have he : ∀ p ∈ ({2,3,5,7,19} : Finset ℕ), ¬7 ∣ p ^ n.factorization p + 1 := by
+    intro p hp
+    simp at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [hval, h19, h7, valuation_twelve_three_exponent_one hn hval hbalance,
+        valuation_twelve_five_exponent_one hn hval hbalance]
+  obtain ⟨p, hp, hne, hpd⟩ := prime_dvd_other_contribution hp7 hd7 hbalance _ he
+  simp at hne
+  have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hp hne.2.1 hne.2.2.1
+  have hprime := Nat.prime_of_mem_primeFactors hp
+  have hodd : Odd (p ^ n.factorization p) := (hprime.odd_of_ne_two hne.1).pow
+  have hparity := Nat.odd_iff.mp hodd
+  have hne55 : p ^ n.factorization p ≠ 55 := by
+    intro hpow
+    have hpp : IsPrimePow 55 := ⟨p, n.factorization p, hprime.prime,
+      hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp), hpow⟩
+    exact (by decide +kernel : (55 : ℕ).minFac ^ Nat.log (55 : ℕ).minFac 55 ≠ 55)
+      (primePower_log_test hpp)
+  exact ⟨p, hp, by have := hno13 p hp; omega, hpd⟩
+
 end Erdos1052.PrimeSupportBound
