@@ -20683,3 +20683,31 @@ complement for every t in this family, whether or not t is prime.
 For d=3 and x=3a the family is `t=3a^2+a+3` for `a>=1`.
 The construction does not cover all prime t, so the exact H1
 remains open and the leaf stays out of Ready.
+
+### A391791 two-basket opening screen
+
+Native Git verified at `9eb13f2da731de0c6da0d7fd11b5d4d9fc393957`
+that both the root proof and R1.H2 proof paths are absent.
+The hash-verified R1 parent `687c6571993a` asks for the prescribed
+opening to be optimal for every n>12.
+
+For k remaining coins S and signed basket difference d, subtract
+the fixed total T from twice the expectation, retaining the
+scale 2^k. The resulting integer F has terminal value |d| and
+recurs as the sum of the two separate maxima over c in S of
+`F(S\{c},d+c)` and `F(S\{c},d-c)`. A subset table using only
+nonnegative differences of the parity of the assigned total
+verified the prescribed opening as uniquely optimal at each
+n=13 through 18. The scaled centered scores in order were
+201352, 462498, 1053818, 2384712, 5349880 and 11934480.
+
+When |d| is at least the sum of the remaining coins, the leading
+basket wins for every continuation. In those states the exact
+strategy is largest remaining coin when the leading basket is
+chosen and smallest otherwise. For any fixed sequence of basket
+choices, this strategy assigns the largest r coins to the
+leading basket, where r is its number of turns. It therefore
+achieves the pathwise upper bound without knowing future turns.
+This gives an exact terminal formula from the binomial
+distribution of r. The proof still needs a comparison in
+states where either basket can win, including the opening.
