@@ -19965,3 +19965,34 @@ The separate monotonicity step H2 has landed. Native upstream
 is open with another proof at the same path. The H1 prerequisite
 at the pinned local tree has blob `44f4873d0f`.
 [Problem statement](https://www.erdosproblems.com/120).
+
+### arXiv 2603.17434 R3.H2.R1.H2
+
+The non-prime-power step has prerequisite `3db671eed9` at
+`c749c7bf51`. The exact proof was absent on main and the site
+queue had no pending receipt. The all-state title search found
+only the closed parent reduction and prime-power sibling.
+
+A complementary-root argument proves the target whenever
+there are at most four roots of unity modulo n. Let a be an
+interior root and b = n − a. If both divide n² − 1, then
+gcd(a,b) = gcd(a,n) = 1, so ab divides n² − 1. Since
+ab ≡ −1 modulo n, the positive quotient (n² − 1)/(ab) is
+1 modulo n. But ab > n − 1 for the interior pair, so the
+quotient is less than n + 1 and must equal 1. This is
+impossible since ab ≤ n²/4 < n² − 1. Thus the trivial
+pair {1,n−1} can contribute two elements and each other
+pair at most one. For n ≥ 3 there is no fixed root under
+a ↦ n − a: a fixed root would have a = n/2 coprime to n,
+which forces n = 2.
+
+Chinese remaindering gives the four-root case for odd n
+with exactly two distinct prime factors, including arbitrary
+positive exponents. It also covers n = 2m with m odd and
+exactly two distinct prime factors, and n = 4p^e for odd
+prime p and e ≥ 1. An independent exhaustive run through
+n = 5,000 checked complementary exclusion and the resulting
+bound. Of the 2,163 four-root moduli, 2,138 had two elements
+and 25 had three. Moduli with eight or more roots still need
+an argument coupling different complementary pairs.
+[Source and root counts](https://arxiv.org/html/2603.17434v2).
