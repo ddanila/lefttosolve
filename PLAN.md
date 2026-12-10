@@ -68,7 +68,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **Erdős 1052 — valuation-eleven replay split.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the branch starting at 5 or later checked locally. Split the remaining branch starting at 3 at second powers 5, 7, 11, 13, 17 and 19. The exact ratio cutoff excludes second powers of 23 or more. Check whether the resulting certificates fit together within the memory limit. [Notes](problems/erdos1052/README.md).
+> **Erdős 1052 — valuation eleven excluded in Lean.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the divisibility exclusion for exact power 5 closes the largest branch and the full proof checks locally. The complete file peaked above the platform checker budget. Check smaller certificate modules and investigate valuation twelve. [Notes](problems/erdos1052/README.md).
 
 
 

@@ -261,3 +261,13 @@ below 2. Thus the second odd power must be one of 5, 7, 11, 13, 17
 and 19.
 The complete file passed locally and peaked at 8,028,936 KiB,
 above the 7 GiB checker budget.
+
+The separate kernel replays for second powers 7, 11, 13, 17 and 19
+were empty. The standalone replay for second power 5 terminated.
+The balance rules out that case directly: the factors `2^11 + 1`
+and `5 + 1` would make its left side divisible by 9, contradicting
+the exact exponent one of 3. With the prefix 2048 and 3, the kernel
+certified the remaining search starting at six as empty.
+Lean links this certificate to the balance and rules out valuation
+eleven. The full file passed at 7,948,956 KiB, above the platform
+checker budget. Valuations twelve and higher remain open here.

@@ -1289,15 +1289,13 @@ theorem searchReserved_complete {base lower : ℕ} (hbasePos : 1 < base)
               exact ih hprefix' (by omega) hlen' hmin' (List.pairwise_cons.mp hincr).2
                 hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance' hrestBudget hmem
 
-theorem valuation_seven_remaining_cost_le {n : ℕ} (hn : n ≠ 0)
-    (hval : n.factorization 2 = 7)
+private theorem remaining_cost_after_three_le {n : ℕ} (hn : n ≠ 0)
+    (h3 : 3 ∈ n.primeFactors.erase 2) (h3val : n.factorization 3 = 1)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
-    (∑ p ∈ (n.primeFactors.erase 2).erase 3, oddCost (p ^ n.factorization p)) ≤ 6 := by
+    (∑ p ∈ (n.primeFactors.erase 2).erase 3, oddCost (p ^ n.factorization p)) ≤ n.factorization 2 - 1 := by
   let primes := (n.primeFactors.erase 2).erase 3
   let power := fun p : ℕ => p ^ n.factorization p
   let summand := fun p : ℕ => power p + 1
-  have h3 := (valuation_seven_forced_primes hn hval hbalance).1
-  have h3val := valuation_seven_three_exponent_one hn hval hbalance
   have hdiv : 2 ^ (∑ p ∈ primes, oddCost (power p)) ∣ ∏ p ∈ primes, summand p := by
     rw [← Finset.prod_pow_eq_pow_sum]
     apply Finset.prod_dvd_prod_of_dvd
@@ -1316,9 +1314,17 @@ theorem valuation_seven_remaining_cost_le {n : ℕ} (hn : n ≠ 0)
   rw [hbalance] at hfull
   have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2*n ≠ 0)).mp hfull
   rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
-    Nat.prime_two.factorization_self, hval] at hv
-  change (∑ p ∈ primes, oddCost (power p)) ≤ 6
+    Nat.prime_two.factorization_self] at hv
+  change (∑ p ∈ primes, oddCost (power p)) ≤ n.factorization 2 - 1
   omega
+
+theorem valuation_seven_remaining_cost_le {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (∑ p ∈ (n.primeFactors.erase 2).erase 3, oddCost (p ^ n.factorization p)) ≤ 6 := by
+  simpa [hval] using remaining_cost_after_three_le hn
+    (valuation_seven_forced_primes hn hval hbalance).1
+    (valuation_seven_three_exponent_one hn hval hbalance) hbalance
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
@@ -1834,5 +1840,137 @@ theorem valuation_eleven_three_exponent_one {n : ℕ} (hn : n ≠ 0)
   have he := valuation_eleven_enters_reserved_search_at_minimum hn hval hbalance
     (by decide : 2 ≤ 5) hmin
   exact Bool.noConfusion (valuation_eleven_first_at_least_five.symm.trans he)
+
+theorem valuation_eleven_five_exponent_ne_one {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 11)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 5 ≠ 1 := by
+  intro h5val
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have h5 : 5 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [h5val]
+  have hsub : ({2,5} : Finset ℕ) ⊆ n.primeFactors := by
+    intro p hp
+    simp at hp
+    rcases hp with rfl | rfl
+    · exact h2
+    · exact h5
+  have hd := Finset.prod_dvd_prod_of_subset _ _ (fun p => p ^ n.factorization p + 1) hsub
+  rw [hbalance] at hd
+  norm_num [Finset.prod_insert, hval, h5val] at hd
+  have hv := (Nat.prime_three.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp
+    ((by decide : (3 : ℕ)^2 ∣ 12294).trans hd)
+  rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
+    show (2 : ℕ).factorization 3 = 0 by decide +kernel,
+    valuation_eleven_three_exponent_one hn hval hbalance] at hv
+  omega
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_eleven_after_three_no_five :
+    searchReserved 683 683 10 (ratio 2048 * ratio 3) 6 [3,2] 10 = false := by decide +kernel
+
+theorem not_valuation_eleven {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 2 ≠ 11 := by
+  intro hval
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  obtain ⟨h3, h683⟩ := valuation_eleven_forced_primes hn hval hbalance
+  have hval3 := valuation_eleven_three_exponent_one hn hval hbalance
+  let primes := (n.primeFactors.erase 2).erase 3
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  let xs := powers.sort
+  have hsub : primes ⊆ n.primeFactors :=
+    (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
+  have hpowMem {x : ℕ} (hx : x ∈ xs) : ∃ p ∈ primes, power p = x :=
+    Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+  have hinj : Set.InjOn power primes := (exactPowerInjective hn).mono hsub
+  have hmin : ∀ x ∈ xs, 6 ≤ x := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := hpowMem hx
+    obtain ⟨hne3, hp'⟩ := Finset.mem_erase.mp hp
+    obtain ⟨hne2, hmem⟩ := Finset.mem_erase.mp hp'
+    have hprime := Nat.prime_of_mem_primeFactors hmem
+    have hp2 := hprime.two_le
+    have hp5 : 5 ≤ p := by
+      by_contra! h
+      have : p = 4 := by omega
+      subst p
+      norm_num at hprime
+    have hp5pow := hp5.trans (Nat.le_self_pow
+      (hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hmem)).ne' _)
+    change 5 ≤ power p at hp5pow
+    have hne5 : power p ≠ 5 := by
+      intro hpow
+      have hb := exactPowerBase hn hmem
+      change (power p).minFac = p at hb
+      rw [hpow, show (5 : ℕ).minFac = 5 by decide +kernel] at hb
+      subst p
+      have he := Nat.pow_right_injective (by decide : 2 ≤ 5)
+        (show (5 : ℕ)^n.factorization 5 = 5^1 from hpow)
+      exact valuation_eleven_five_exponent_ne_one hn hval hbalance he
+    omega
+  have hpowers : ∀ x ∈ xs, IsPrimePow x := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := hpowMem hx
+    have hp' := Nat.prime_of_mem_primeFactors (hsub hp)
+    exact ⟨p, n.factorization p, hp'.prime,
+      hp'.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors (hsub hp)), rfl⟩
+  have hbases : xs.Pairwise (fun x y => x.minFac ≠ y.minFac) := by
+    apply List.pairwise_map.mp
+    apply List.Nodup.map_on _ (Finset.sort_nodup powers _)
+    intro x hx y hy he
+    obtain ⟨p, hp, rfl⟩ := hpowMem hx
+    obtain ⟨q, hq, rfl⟩ := hpowMem hy
+    change (power p).minFac = (power q).minFac at he
+    have hpq : p = q := by
+      simpa [power, exactPowerBase hn (hsub hp), exactPowerBase hn (hsub hq)] using he
+    exact congrArg power hpq
+  have hused : ∀ x ∈ xs, x.minFac ∉ ([3,2] : List ℕ) := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := hpowMem hx
+    obtain ⟨hne3, hp'⟩ := Finset.mem_erase.mp hp
+    have hne2 := (Finset.mem_erase.mp hp').1
+    simp [power, exactPowerBase hn (hsub hp), hne2, hne3]
+  have hslots : xs.length ≤ 10 := by
+    have hc : (n.primeFactors.erase 2).card ≤ 11 := by
+      simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+        (by omega) (by omega) hbalance
+    have he := Finset.card_erase_of_mem h3
+    have hxp : xs.length = primes.card := by
+      simp [xs, powers, Finset.length_sort, Finset.card_image_of_injOn hinj]
+    rw [hxp]
+    change ((n.primeFactors.erase 2).erase 3).card ≤ 10
+    omega
+  have hseed : (ratio 2048 * ratio 3) * (xs.map ratio).prod = 2 := by
+    change (ratio 2048 * ratio 3) * (powers.sort.map ratio).prod = 2
+    rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _),
+      Finset.sort_toFinset, Finset.prod_image hinj]
+    have he := ratio_balance_of_factorization hn hbalance
+    let f := fun p : ℕ => ratio (p ^ n.factorization p)
+    rw [← Finset.mul_prod_erase _ f h2, ← Finset.mul_prod_erase _ f h3] at he
+    simpa [f, power, primes, hval, hval3, mul_assoc] using he
+  have hbudget : (xs.map oddCost).sum ≤ 10 := by
+    change (powers.sort.map oddCost).sum ≤ 10
+    rw [← List.sum_toFinset oddCost (Finset.sort_nodup powers _),
+      Finset.sort_toFinset, Finset.sum_image hinj]
+    simpa [hval] using remaining_cost_after_three_le hn h3 hval3 hbalance
+  have h683' : 683 ∈ primes := Finset.mem_erase.mpr ⟨by decide, h683⟩
+  have hr : power 683 ∈ xs :=
+    (powers.mem_sort (· ≤ ·)).mpr (Finset.mem_image.mpr ⟨683, h683', rfl⟩)
+  have hlow : 683 ≤ power 683 :=
+    Nat.le_self_pow ((Nat.prime_of_mem_primeFactors (hsub h683')).factorization_pos_of_dvd
+      hn (Nat.dvd_of_mem_primeFactors (hsub h683'))).ne' _
+  have hfound := searchReserved_complete (base := 683) (lower := 683)
+    (by decide) (by decide) 10 (by norm_num [ratio]) (by decide : 2 ≤ 6) hslots hmin
+    powers.sortedLT_sort.pairwise hpowers hbases hused hseed hbudget hr
+    (exactPowerBase hn (hsub h683')) hlow
+  exact Bool.noConfusion (valuation_eleven_after_three_no_five.symm.trans hfound)
 
 end Erdos1052.PrimeSupportBound
