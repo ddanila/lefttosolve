@@ -20831,3 +20831,33 @@ formal proof of those inputs was identified here, so the leaf
 stays out of Ready.
 [Gu, Theorem 1 and Proposition 10](https://hexagonmath.org/pdf/2612.00277v1)
 [Independent claim and formalization inventory](https://erdosproblems.ai/wiki/problems/polynomials/E1152)
+
+The Zenodo Lean archive was retrieved and inspected without running
+its build. Its SHA-256 is
+`f4dd82480c10ad5bfc6c5f2eca9ab7de34ff50f83a750956fde6d6dec6e96285`.
+`Main.lean` exports the Baire conclusion from `LocalAmplification`.
+The expanded statement in `checks/Statement.lean` exposes three
+mathematical hypotheses beyond the sublinear degree excess:
+
+- Remez's sharp Chebyshev bound on measurable subsets.
+- A cardinal-growth cover of the above-minimum region, giving
+  exponentially large Lagrange cardinal polynomials on sets
+  whose omitted measure tends to zero after avoiding any finite
+  set of previously assigned nodes.
+- Local amplification on the complementary region, uniformly
+  controlling the measure of the bounded part for all admissible
+  interpolants on arbitrarily short intervals.
+
+The source uses rows numbered from zero with n+1 nodes. Its
+natural-degree bound is n+1+r_n, so it matches the platform
+after shifting the row index by one. The December preprint's
+Sections 7–8 use only the local amplification input for the global
+argument: a finite disjoint interval selection forces a fixed
+measure loss, the degree bound controls the number of boundary
+points of simultaneous sublevel sets, and a finite Lagrange
+correction establishes the open sets for Baire. Those steps
+already have corresponding source files in the archive. The
+meaningful unchecked bridge is now the three analytic hypotheses
+above, especially the minimum-potential region; reimplementing
+the global Baire argument would leave that bridge open.
+[Zenodo source archive](https://doi.org/10.5281/zenodo.22549777)
