@@ -201,6 +201,13 @@ together. Peak RSS was 4,678,048 KiB under Lean `-j1`. Build
 the module as `A394500MediumCover.olean` alongside the small
 cover module before replaying the bridge.
 
+[A394500Cover29.lean](A394500Cover29.lean) checks the next
+square modulus in slices of at most 120 residues. This
+brings peak RSS down to 2,553,336 KiB from over 8 million
+KiB for the single-table attempt. Compile it after the
+medium cover as `A394500Cover29.olean` before replaying
+the bridge.
+
 The composed H4 implication uses only the standard axioms.
 Its remaining input is `LargeResidueCover`, the prime
 representative bound for bases at least 29. The external
