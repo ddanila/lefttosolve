@@ -164,3 +164,10 @@ scripts/capped.sh python3 problems/erdos1052/check_valuation_seven.py
 
 This excludes valuation seven computationally. Replaying the focused
 search and its empty result in the Lean kernel remains open.
+
+The focused search now has a Lean implementation and a checked
+completeness theorem. It bounds the candidate range using the reserved
+prime's maximum ratio and solves a final reserved slot by rational
+division. The exploratory whole-search kernel replays terminated
+without a certificate. The checked completeness proof is retained
+separately from the concrete replay.

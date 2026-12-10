@@ -1052,4 +1052,129 @@ theorem reserved_cutoff_test {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRatio)
     ((mul_le_mul_of_nonneg_left hremaining (by unfold ratio; positivity)).trans
       (mul_le_mul_of_nonneg_right hlarge (by unfold ratio; positivity))) hprefix
 
+/-- The ceiling improves when the reserved power alone cannot close the balance. -/
+def reservedCeiling (prefixRatio : ℚ) (lower slots : ℕ) : ℕ :=
+  let adjusted := prefixRatio * ratio lower
+  if adjusted < 2 then
+    min (cutoffCeiling prefixRatio (slots + 1)) (cutoffCeiling adjusted slots)
+  else cutoffCeiling prefixRatio (slots + 1)
+
+theorem reserved_test_le_ceiling {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRatio)
+    (hlt : prefixRatio < 2) {x lower slots : ℕ} (hx : 0 < x) (hlower : 0 < lower)
+    (hordinary : 2 ≤ prefixRatio * ratio x ^ (slots + 1))
+    (hreserved : 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ slots)) :
+    x ≤ reservedCeiling prefixRatio lower slots := by
+  have hc := cutoff_le_ceiling hprefix hlt hx hordinary
+  dsimp only [reservedCeiling]
+  split_ifs with h
+  · have hh := ratio_le_of_le hlower (le_max_right x lower)
+    have hpow : 0 ≤ ratio x ^ slots := by unfold ratio; positivity
+    have he := hreserved.trans (mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right hh hpow) hprefix)
+    exact le_min hc (cutoff_le_ceiling (by unfold ratio; positivity) h hx
+      (by simpa [mul_assoc] using he))
+  · exact hc
+
+/-- Search while a power of the designated base still has to appear. -/
+def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → Bool
+  | 0, _, _, _ => false
+  | slots + 1, prefixRatio, minimum, used =>
+      if prefixRatio < 2 then
+        if slots = 0 then
+          let x := Nat.floor (prefixRatio / (2 - prefixRatio))
+          decide (minimum ≤ x ∧ lower ≤ x ∧ prefixRatio * ratio x = 2 ∧
+            x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac = base ∧ x.minFac ∉ used)
+        else (List.range' minimum (reservedCeiling prefixRatio lower slots + 1 - minimum)).any fun x =>
+          if 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ slots) ∧
+              x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used then
+            if x.minFac = base then
+              decide (lower ≤ x) &&
+                !(search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).isEmpty
+            else
+              searchReserved base lower slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)
+          else false
+      else false
+
+theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slots : ℕ)
+    {prefixRatio : ℚ} (hprefix : 0 < prefixRatio)
+    {minimum : ℕ} (hminimum : 2 ≤ minimum) {used xs : List ℕ}
+    (hlen : xs.length ≤ slots) (hmin : ∀ x ∈ xs, minimum ≤ x)
+    (hincr : xs.Pairwise (· < ·)) (hpowers : ∀ x ∈ xs, IsPrimePow x)
+    (hbases : xs.Pairwise fun x y => x.minFac ≠ y.minFac)
+    (hused : ∀ x ∈ xs, x.minFac ∉ used)
+    (hbalance : prefixRatio * (xs.map ratio).prod = 2)
+    {reserved : ℕ} (hreserved : reserved ∈ xs)
+    (hbase : reserved.minFac = base) (hlower : lower ≤ reserved) :
+    searchReserved base lower slots prefixRatio minimum used = true := by
+  induction slots generalizing prefixRatio minimum used xs with
+  | zero =>
+      have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
+      simp [hnil] at hreserved
+  | succ slots ih =>
+      cases xs with
+      | nil => simp at hreserved
+      | cons x xs =>
+          have hx := hmin x (by simp)
+          have xpos : 0 < x := by omega
+          have hr : 1 < ratio x := by unfold ratio; linarith [show 0 < 1 / (x : ℚ) by positivity]
+          have htailRatio : 1 ≤ (xs.map ratio).prod := by
+            apply List.one_le_prod
+            simp only [List.mem_map]
+            rintro _ ⟨y, _, rfl⟩
+            unfold ratio
+            linarith [show 0 ≤ 1 / (y : ℚ) by positivity]
+          have hbalance' : prefixRatio * ratio x * (xs.map ratio).prod = 2 := by
+            simpa [mul_assoc] using hbalance
+          have hp : prefixRatio < 2 := by
+            have hh := mul_le_mul_of_nonneg_left htailRatio (show 0 ≤ prefixRatio * ratio x by positivity)
+            rw [mul_one, hbalance'] at hh
+            exact (lt_mul_of_one_lt_right hprefix hr).trans_le hh
+          have hlater := (List.pairwise_cons.mp hincr).1
+          have hall : ∀ y ∈ x :: xs, x ≤ y := by
+            intro y hy
+            rcases List.mem_cons.mp hy with rfl | hy
+            · exact le_rfl
+            · exact (hlater y hy).le
+          have htest := reserved_cutoff_test hprefix.le xpos hall hreserved hlower hlen hbalance
+          have hcap := reserved_test_le_ceiling hprefix.le hp xpos hlowerPos
+            (cutoff_test hprefix.le xpos hall hlen hbalance) (by simpa using htest)
+          have hchoice := primePower_log_test (hpowers x (by simp))
+          have hfresh := hused x (by simp)
+          have hprefix' : 0 < prefixRatio * ratio x := mul_pos hprefix (by linarith)
+          have hlen' : xs.length ≤ slots := by simp at hlen; omega
+          have hmin' : ∀ y ∈ xs, x + 1 ≤ y := fun y hy => by have := hlater y hy; omega
+          have hpow' : ∀ y ∈ xs, IsPrimePow y := fun y hy => hpowers y (by simp [hy])
+          have hused' : ∀ y ∈ xs, y.minFac ∉ x.minFac :: used := fun y hy => by
+            have hne := (List.pairwise_cons.mp hbases).1 y hy
+            simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])
+          by_cases hzero : slots = 0
+          · have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
+            subst xs
+            have heq : prefixRatio * ratio x = 2 := by simpa using hbalance
+            have hfloor : Nat.floor (prefixRatio / (2 - prefixRatio)) = x := by
+              rw [← final_power_eq hp xpos heq, Nat.floor_natCast]
+            have hxres : reserved = x := by simpa using hreserved
+            subst reserved
+            subst base
+            simp [searchReserved, hp, hzero, hfloor, hx, hlower, heq, hchoice, hfresh]
+          · simp only [searchReserved, if_pos hp, if_neg hzero, List.any_eq_true]
+            refine ⟨x, List.mem_range'_1.mpr ⟨hx, by omega⟩, ?_⟩
+            have htest' : 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ slots) ∧
+                x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used :=
+              ⟨by simpa using htest, hchoice, hfresh⟩
+            rw [if_pos htest']
+            rcases List.mem_cons.mp hreserved with he | hmem
+            · subst reserved
+              rw [if_pos hbase]
+              have hrec := search_complete slots hprefix' (by omega) hlen' hmin'
+                (List.pairwise_cons.mp hincr).2 hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance'
+              have hnempty : (search slots (prefixRatio * ratio x) (x + 1)
+                  (x.minFac :: used)).isEmpty = false := by
+                simpa [List.isEmpty_iff] using List.ne_nil_of_mem hrec
+              simp [hlower, hnempty]
+            · have hne : x.minFac ≠ base := hbase ▸ (List.pairwise_cons.mp hbases).1 reserved hmem
+              rw [if_neg hne]
+              exact ih hprefix' (by omega) hlen' hmin' (List.pairwise_cons.mp hincr).2
+                hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance' hmem
+
 end Erdos1052.PrimeSupportBound
