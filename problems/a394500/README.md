@@ -193,9 +193,17 @@ compile it as `A394500SmallCover.olean` and place that
 directory on `LEAN_PATH` alongside the exact upstream
 reduction modules before checking `ResidueBridge.lean`.
 
+[A394500MediumCover.lean](A394500MediumCover.lean) checks the
+square classes for q=17, 19, 23 by a Boolean trial-division
+certificate. Its correctness lemma uses the square-root
+primality criterion and verifies the residue and bound
+together. Peak RSS was 4,678,048 KiB under Lean `-j1`. Build
+the module as `A394500MediumCover.olean` alongside the small
+cover module before replaying the bridge.
+
 The composed H4 implication uses only the standard axioms.
 Its remaining input is `LargeResidueCover`, the prime
-representative bound for bases at least 17. The external
+representative bound for bases at least 29. The external
 computations and analytic estimates above establish that
 input mathematically. They still need a kernel-checked
 implementation before this bridge can be used in a

@@ -1,5 +1,6 @@
 import Mathlib
 import A394500SmallCover
+import A394500MediumCover
 import A394500PolynomialTail
 import OMAReductions.R_oeis_a394500_R1_H2_R1_H2_R1
 
@@ -11,18 +12,21 @@ def ResidueCover : Prop :=
     ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
       p + q ^ 2 ≤ max 3786 (primorial (q - 1))
 
-/-- Above the six small bases the earlier prime product is the target bound. -/
+/-- Beyond the checked bases the earlier prime product is the target bound. -/
 def LargeResidueCover : Prop :=
-  ∀ q a : ℕ, 17 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+  ∀ q a : ℕ, 29 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
     ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1)
 
 theorem cover_of_large (h : LargeResidueCover) : ResidueCover := by
   intro q a hq ha hc
-  by_cases hq17 : 17 ≤ q
-  · obtain ⟨p, hp, hm, hb⟩ := h q a hq17 hq ha hc
+  by_cases hq29 : 29 ≤ q
+  · obtain ⟨p, hp, hm, hb⟩ := h q a hq29 hq ha hc
     exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
-  · obtain ⟨p, hp, hm, hb⟩ := cover_small q a hq (by omega) ha hc
-    exact ⟨p, hp, hm, hb.trans (le_max_left _ _)⟩
+  · by_cases hq17 : 17 ≤ q
+    · obtain ⟨p, hp, hm, hb⟩ := cover_medium q a hq hq17 (by omega) ha hc
+      exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
+    · obtain ⟨p, hp, hm, hb⟩ := cover_small q a hq (by omega) ha hc
+      exact ⟨p, hp, hm, hb.trans (le_max_left _ _)⟩
 
 theorem exists_least_missing_prime {n : ℕ} (hn : 0 < n) :
     ∃ q : ℕ, q.Prime ∧ ¬ q ∣ n ∧ ∀ r < q, r.Prime → r ∣ n := by
@@ -80,17 +84,17 @@ theorem A394500.exact_H4_of_large_cover (h : A394500.LargeResidueCover) :
 #print axioms A394500.exact_H4_of_large_cover
 
 theorem A394500.exact_H4_of_polynomial_cover {B k : ℕ}
-    (polynomial : ∀ q a : ℕ, 17 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+    (polynomial : ∀ q a : ℕ, 29 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
       ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p ≤ B * q ^ k)
-    (initial : ∀ q a : ℕ, 17 ≤ q → q < A394500.polynomialCutoff B k →
+    (initial : ∀ q a : ℕ, 29 ≤ q → q < A394500.polynomialCutoff B k →
       q.Prime → a < q ^ 2 → ¬ q ∣ a →
       ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1)) :
     OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
   apply A394500.exact_H4_of_large_cover
-  intro q a hq17 hq ha hc
+  intro q a hq29 hq ha hc
   by_cases hcut : A394500.polynomialCutoff B k ≤ q
-  · obtain ⟨p, hp, hm, hb⟩ := polynomial q a hq17 hq ha hc
+  · obtain ⟨p, hp, hm, hb⟩ := polynomial q a hq29 hq ha hc
     exact ⟨p, hp, hm, (Nat.add_le_add_right hb _).trans (A394500.primorial_dominates B k q hcut)⟩
-  · exact initial q a hq17 (lt_of_not_ge hcut) hq ha hc
+  · exact initial q a hq29 (lt_of_not_ge hcut) hq ha hc
 
 #print axioms A394500.exact_H4_of_polynomial_cover
