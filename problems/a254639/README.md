@@ -151,3 +151,27 @@ because the reciprocal-prime sum in this progression diverges.
 Thus the open cone supplies every representation for a density-one
 set of arguments. This still leaves the existence of cone points
 open. [Primes in arithmetic progressions](https://ocw.mit.edu/courses/18-785-number-theory-i-fall-2021/mit18_785f21_lec18.pdf#page=7)
+
+### A254631: global representation and the open sector
+
+Dickson's theorem for `U^2+V^2+3X^2` excludes exactly the positive
+integers of the form `9^a(9b+6)`. Since `N=24m+19` is 1 modulo 3,
+every argument has an integral representation. Modulo 3 exactly one
+of `U,V` is divisible by 3. Exchange them to make that coordinate
+`U` and choose the sign of `V` so it is 1 modulo 3. Modulo 8,
+`X` is odd, so its sign can be chosen positive. This proves global
+solvability with the residue and sign conditions. The inequality
+`U>|V|` or the affine boundary condition is still required.
+[Blackwell, Durham and Thom, Theorem 2](https://arxiv.org/pdf/1508.02694)
+
+Writing `U=3u` absorbs the divisibility restriction into the form
+`9u^2+V^2+3X^2`. The open sector `X>0, 3u>|V|` has positive
+measure, and changing the sign of `V` restores its residue if
+necessary. Duke and Schulze-Pillot's Theorem 3 and corollary give an
+analytic route to multiple points in this sector for sufficiently
+large represented integers, subject to primitive representation
+by the spinor genus. The spinor-genus condition must be checked
+across the progression. An all-arguments result additionally needs
+a way to handle small arguments given the ineffective lower bound
+used in the theorem.
+[Duke and Schulze-Pillot, Theorem 3 and corollary](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf)
