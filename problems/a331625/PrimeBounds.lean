@@ -87,4 +87,96 @@ theorem sum_inv_primes_dyadic :
   intro J
   exact (hs J).trans (mul_le_mul_of_nonneg_left (harmonic_le_one_add_log J) hC.le)
 
+/-- A quadratic upper bound for the indexed primes with a fixed shift.
+Only Chebyshev's lower bound on the number of primes is used. -/
+theorem nth_prime_le_shifted_square :
+    ∃ D : ℕ, ∀ r : ℕ, Nat.nth Nat.Prime r ≤ (r + D + 1) ^ 2 := by
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have he := (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1)).bound
+    (show 0 < Real.log 2 / 8 by positivity)
+  have hn := tendsto_natCast_atTop_atTop.eventually he
+  obtain ⟨D, hD⟩ := eventually_atTop.mp hn
+  refine ⟨D + 2, fun r => ?_⟩
+  let n : ℕ := r + (D + 2) + 1
+  have hn2 : 2 ≤ n := by dsimp [n]; omega
+  have hDn : D ≤ n := by dsimp [n]; omega
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+  have hpos : (0 : ℝ) < n := by linarith
+  have hlogn : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
+  have hl := hD n hDn
+  change ‖Real.log (n : ℝ)‖ ≤ (Real.log 2 / 8) * ‖(n : ℝ) ^ (1 : ℝ)‖ at hl
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.rpow_one, abs_of_nonneg hlogn,
+    abs_of_nonneg hpos.le] at hl
+  have hlogsq : Real.log ((n : ℝ) ^ 2 + 1) ≤ Real.log 2 + 2 * Real.log n := by
+    have hu : (n : ℝ) ^ 2 + 1 ≤ 2 * (n : ℝ) ^ 2 := by nlinarith
+    apply (Real.log_le_log (by positivity) hu).trans_eq
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+    norm_num
+  have hbase : 0 < Real.log ((n : ℝ) ^ 2) :=
+    Real.log_pos (by nlinarith)
+  have hineq : (n : ℝ) ≤ (Nat.primeCounting (n ^ 2) : ℝ) := by
+    have hcheb := Chebyshev.pi_ge (n ^ 2)
+    push_cast at hcheb
+    apply le_trans ((le_div_iff₀ hbase).mpr ?_) hcheb
+    rw [Real.log_pow]
+    have htwice : (n : ℝ) * (2 * Real.log n) ≤ (n : ℝ) * (2 * (Real.log 2 / 8 * n)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl (by norm_num)) hpos.le
+    have hpoly : 0 ≤ (n : ℝ) ^ 2 * Real.log 2 - (n : ℝ) * Real.log 2 - Real.log 2 := by
+      have hquad : 0 ≤ (n : ℝ) ^ 2 - n - 1 := by nlinarith
+      nlinarith only [mul_nonneg hquad hlog2.le]
+    push_cast
+    nlinarith only [hlogsq, hl, htwice, hpoly, hlog2]
+  have hcount : n ≤ Nat.primeCounting (n ^ 2) := by exact_mod_cast hineq
+  change Nat.nth Nat.Prime r ≤ n ^ 2
+  by_contra! h
+  have hc := Nat.monotone_primeCounting' (show n ^ 2 + 1 ≤ Nat.nth Nat.Prime r by omega)
+  rw [← Nat.primeCounting_eq_primeCounting'_succ, Nat.primeCounting'_nth_eq] at hc
+  have hrn : r < n := by dsimp [n]; omega
+  omega
+
+/-- The prime indexed by a logarithmic rank, raised to any fixed exponent,
+is smaller than K for all sufficiently large K. -/
+theorem eventually_prime_separation {C : ℝ} (hC : 0 < C) (q : ℕ) :
+    ∀ᶠ K : ℕ in atTop, ∀ r : ℕ, (r : ℝ) ≤ C * (1 + Real.log K) →
+      Nat.nth Nat.Prime r ^ q < K := by
+  obtain ⟨D, hD⟩ := nth_prime_le_shifted_square
+  let δ : ℝ := 1 / (4 * ((q : ℝ) + 1))
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have he := (isLittleO_log_rpow_atTop hδ).bound
+    (show (0 : ℝ) < 1 / (2 * C) by positivity)
+  have he' := tendsto_natCast_atTop_atTop.eventually he
+  have hpowlim := (tendsto_rpow_atTop hδ).comp
+    (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
+  have hconst := hpowlim.eventually (eventually_ge_atTop (2 * (C + (D : ℝ) + 1)))
+  filter_upwards [he', hconst, eventually_gt_atTop (1 : ℕ)] with K hl hc hK r hr
+  have hK' : (1 : ℝ) < K := by exact_mod_cast hK
+  have hKpos : (0 : ℝ) < K := by linarith
+  have hexp : 0 ≤ (K : ℝ) ^ δ := Real.rpow_nonneg hKpos.le _
+  have hx : Real.log (K : ℝ) ≤ (1 / (2 * C)) * ((K : ℝ) ^ δ) := by
+    change ‖Real.log (K : ℝ)‖ ≤ (1 / (2 * C)) * ‖(K : ℝ) ^ δ‖ at hl
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg hK'.le),
+      abs_of_nonneg hexp] using hl
+  have hcx : C * Real.log (K : ℝ) ≤ ((K : ℝ) ^ δ) / 2 := by
+    calc
+      _ ≤ C * ((1 / (2 * C)) * ((K : ℝ) ^ δ)) := mul_le_mul_of_nonneg_left hx hC.le
+      _ = _ := by field_simp
+  have hr' : (r : ℝ) + D + 1 ≤ (K : ℝ) ^ δ := by
+    change 2 * (C + (D : ℝ) + 1) ≤ (K : ℝ) ^ δ at hc
+    nlinarith only [hr, hc, hcx]
+  have hp : (Nat.nth Nat.Prime r : ℝ) ≤ ((r : ℝ) + D + 1) ^ 2 := by exact_mod_cast hD r
+  have hδq : δ * (2 * (q : ℝ)) < 1 := by
+    dsimp [δ]
+    have hden : 0 < 4 * ((q : ℝ) + 1) := by positivity
+    rw [one_div, inv_mul_eq_div]
+    exact (div_lt_one hden).mpr (by linarith : 2 * (q : ℝ) < 4 * ((q : ℝ) + 1))
+  exact_mod_cast (show (Nat.nth Nat.Prime r : ℝ) ^ q < (K : ℝ) from by
+    calc
+      _ ≤ (((K : ℝ) ^ δ) ^ 2) ^ q :=
+        pow_le_pow_left₀ (by positivity) (hp.trans (pow_le_pow_left₀ (by positivity) hr' 2)) q
+      _ = (K : ℝ) ^ (δ * (2 * (q : ℝ))) := by
+        rw [← pow_mul, ← Real.rpow_natCast, ← Real.rpow_mul hKpos.le]
+        push_cast
+        norm_num
+      _ < _ := Real.rpow_lt_self_of_one_lt hK' hδq)
+
 end A331625
