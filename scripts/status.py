@@ -682,23 +682,30 @@ def research_note_actions(count, hours=3, limit=12):
             'give it an "In progress" entry with "Started:" and "Box ends:", and drop the others (GOAL.md)']
 
 
-def candidate_file_actions(text, limit=100_000):
-    """CANDIDATES.md is a queue the agent reads whole: flag it when it grows past that or runs out of work."""
+def candidate_file_actions(text, limit=100_000, *, at=None, github_retry=None):
+    """Report due lead checks and keep the candidate queue short."""
+    at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
     if len(text.encode()) > limit:
         actions.append(f'CANDIDATES.md IS {len(text.encode()) // 1000} KB: it must stay a short queue the agent can read '
                        'whole. Move research notes into CANDIDATES-notes.md (grep only) and cut long table cells to a '
                        'few sentences (GOAL.md)')
-    ready, rows = False, 0
-    for line in text.splitlines():
-        if line.startswith('## '):
-            ready = line.strip() == '## Ready'
-        elif ready and line.startswith('| ') and not line.startswith('| Problem') and not line.startswith('| ---'):
-            rows += 1
-    if '## Ready' in text and rows == 0:
+    due = []
+    for row in section(text, 'Leads to screen').splitlines():
+        if not row.startswith('| ') or (scheduled := filing_check_time(row)) is None:
+            continue
+        if 'Next check via GitHub.' in row and github_retry:
+            scheduled = max(scheduled, github_retry)
+        if scheduled <= at:
+            label = row.split('|', 2)[1].strip()
+            due.append(f'SCREEN LEAD {label}: finish the scheduled check in CANDIDATES.md')
+    if '## Ready' in text and not any(
+        row.startswith('| ') and not row.startswith(('| Problem', '| ---'))
+        for row in section(text, 'Ready').splitlines()
+    ) and not due:
         actions.append('READY QUEUE EMPTY: screen leads from "Leads to screen" one at a time (one entry each) until '
                        'one passes all six screens, then start it with a time box')
-    return actions
+    return actions + due
 
 
 def candidate_text():
@@ -838,7 +845,8 @@ def plan_actions(at):
             + waiting_actions(text, at, github_retry=github_retry, receipt_retry=receipt_retry)
             + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
-            + research_note_actions(candidate_commits()) + candidate_file_actions(candidate_text()))
+            + research_note_actions(candidate_commits())
+            + candidate_file_actions(candidate_text(), at=at, github_retry=github_retry))
 
 
 def separate_deferred(actions):

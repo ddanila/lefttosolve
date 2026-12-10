@@ -103,6 +103,17 @@ class CandidateFileTests(unittest.TestCase):
     def test_an_empty_ready_table_is_flagged(self):
         self.assertIn('READY QUEUE EMPTY', status.candidate_file_actions(self.QUEUE.format(''))[0])
 
+    def test_due_lead_is_named_after_its_github_cooldown(self):
+        text = self.QUEUE.format('').replace('| MO 1 | x |',
+            '| MO 1 | Next check via GitHub. Next check at 2026-12-02 14:01 UTC. |')
+        retry = NOON + dt.timedelta(minutes=5)
+        [deferred] = status.candidate_file_actions(text, at=NOON + dt.timedelta(minutes=2),
+                                                   github_retry=retry)
+        self.assertIn('READY QUEUE EMPTY', deferred)
+        self.assertEqual(status.candidate_file_actions(text, at=retry, github_retry=retry), [
+            'SCREEN LEAD MO 1: finish the scheduled check in CANDIDATES.md',
+        ])
+
     def test_a_large_file_is_flagged(self):
         text = self.QUEUE.format('| A1 | y |') + 'x' * 200_000
         self.assertIn('CANDIDATES.md IS 200 KB', status.candidate_file_actions(text)[0])
