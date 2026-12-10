@@ -35,42 +35,42 @@ theorem progression_hits_le (a m d length : ℕ) (hd : 0 < d) (hcop : d.Coprime 
 
 /-- There is a common position where the total number of hits over all
 offsets and moduli is at most the sum of their individual average bounds. -/
-theorem exists_low_progression_hits (a m length offsets : ℕ) (D : Finset ℕ)
-    (hlen : 0 < length) (hD : ∀ d ∈ D, 0 < d ∧ d.Coprime m) :
+theorem exists_low_progression_hits (a m length offsets : ℕ) {ι : Type*} (D : Finset ι) (modulus : ι → ℕ)
+    (hlen : 0 < length) (hD : ∀ d ∈ D, 0 < modulus d ∧ (modulus d).Coprime m) :
     ∃ x < length,
-      length * (∑ t ∈ Finset.range offsets, ((D.filter fun d => d ∣ a + t + m * x).card)) ≤
-        offsets * ∑ d ∈ D, (length / d + 1) := by
+      length * (∑ t ∈ Finset.range offsets, ((D.filter fun d => modulus d ∣ a + t + m * x).card)) ≤
+        offsets * ∑ d ∈ D, (length / modulus d + 1) := by
   let hits (x : ℕ) := ∑ t ∈ Finset.range offsets,
-    (D.filter fun d => d ∣ a + t + m * x).card
-  let bound := offsets * ∑ d ∈ D, (length / d + 1)
+    (D.filter fun d => modulus d ∣ a + t + m * x).card
+  let bound := offsets * ∑ d ∈ D, (length / modulus d + 1)
   have ht : ∑ x ∈ Finset.range length, hits x ≤ bound := by
     calc
       _ = ∑ x ∈ Finset.range length, ∑ t ∈ Finset.range offsets,
-          ∑ d ∈ D, if d ∣ a + t + m * x then 1 else 0 := by
+          ∑ d ∈ D, if modulus d ∣ a + t + m * x then 1 else 0 := by
         apply Finset.sum_congr rfl
         intro x _
         unfold hits
         apply Finset.sum_congr rfl
         intro t _
-        exact (Finset.sum_boole (R := ℕ) (fun d => d ∣ a + t + m * x) D).symm
+        exact (Finset.sum_boole (R := ℕ) (fun d => modulus d ∣ a + t + m * x) D).symm
       _ = ∑ t ∈ Finset.range offsets, ∑ d ∈ D,
-          ((Finset.range length).filter (fun x => d ∣ a + t + m * x)).card := by
+          ((Finset.range length).filter (fun x => modulus d ∣ a + t + m * x)).card := by
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro t _
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro d _
-        exact Finset.sum_boole (R := ℕ) (fun x => d ∣ a + t + m * x) _
+        exact Finset.sum_boole (R := ℕ) (fun x => modulus d ∣ a + t + m * x) _
       _ ≤ bound := by
-        have hconst : (∑ _t ∈ Finset.range offsets, ∑ d ∈ D, (length / d + 1)) = bound := by
+        have hconst : (∑ _t ∈ Finset.range offsets, ∑ d ∈ D, (length / modulus d + 1)) = bound := by
           simp [bound]
         rw [← hconst]
         apply Finset.sum_le_sum
         intro t _
         apply Finset.sum_le_sum
         intro d hd
-        exact progression_hits_le (a + t) m d length (hD d hd).1 (hD d hd).2
+        exact progression_hits_le (a + t) m (modulus d) length (hD d hd).1 (hD d hd).2
   have ht' : ∑ x ∈ Finset.range length, length * hits x ≤
       ∑ _x ∈ Finset.range length, bound := by
     rw [← Finset.mul_sum, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -81,21 +81,21 @@ theorem exists_low_progression_hits (a m length offsets : ℕ) (D : Finset ℕ)
 
 /-- The expected hit count is bounded by the reciprocal sum plus the total
 rounding error. The same choice of position works for the combined offsets. -/
-theorem exists_low_progression_hits_real (a m length offsets : ℕ) (D : Finset ℕ)
-    (hlen : 0 < length) (hD : ∀ d ∈ D, 0 < d ∧ d.Coprime m) :
+theorem exists_low_progression_hits_real (a m length offsets : ℕ) {ι : Type*} (D : Finset ι) (modulus : ι → ℕ)
+    (hlen : 0 < length) (hD : ∀ d ∈ D, 0 < modulus d ∧ (modulus d).Coprime m) :
     ∃ x < length,
-      (↑(∑ t ∈ Finset.range offsets, ((D.filter fun d => d ∣ a + t + m * x).card)) : ℝ) ≤
-        offsets * ((∑ d ∈ D, (d : ℝ)⁻¹) + D.card / (length : ℝ)) := by
-  obtain ⟨x, hx, ht⟩ := exists_low_progression_hits a m length offsets D hlen hD
+      (↑(∑ t ∈ Finset.range offsets, ((D.filter fun d => modulus d ∣ a + t + m * x).card)) : ℝ) ≤
+        offsets * ((∑ d ∈ D, (modulus d : ℝ)⁻¹) + D.card / (length : ℝ)) := by
+  obtain ⟨x, hx, ht⟩ := exists_low_progression_hits a m length offsets D modulus hlen hD
   refine ⟨x, hx, ?_⟩
   have hh : (length : ℝ) *
-      (↑(∑ t ∈ Finset.range offsets, ((D.filter fun d => d ∣ a + t + m * x).card)) : ℝ) ≤
-        offsets * ∑ d ∈ D, (((length / d : ℕ) : ℝ) + 1) := by
+      (↑(∑ t ∈ Finset.range offsets, ((D.filter fun d => modulus d ∣ a + t + m * x).card)) : ℝ) ≤
+        offsets * ∑ d ∈ D, (((length / modulus d : ℕ) : ℝ) + 1) := by
     exact_mod_cast ht
-  have hs : (∑ d ∈ D, (((length / d : ℕ) : ℝ) + 1)) ≤
-      (length : ℝ) * (∑ d ∈ D, (d : ℝ)⁻¹) + D.card := by
+  have hs : (∑ d ∈ D, (((length / modulus d : ℕ) : ℝ) + 1)) ≤
+      (length : ℝ) * (∑ d ∈ D, (modulus d : ℝ)⁻¹) + D.card := by
     calc
-      _ ≤ ∑ d ∈ D, ((length : ℝ) * (d : ℝ)⁻¹ + 1) := by
+      _ ≤ ∑ d ∈ D, ((length : ℝ) * (modulus d : ℝ)⁻¹ + 1) := by
         apply Finset.sum_le_sum
         intro d _
         rw [← div_eq_mul_inv]
@@ -106,8 +106,8 @@ theorem exists_low_progression_hits_real (a m length offsets : ℕ) (D : Finset 
   have hb : (0 : ℝ) < length := by exact_mod_cast hlen
   apply le_of_mul_le_mul_left _ hb
   calc
-    _ ≤ offsets * ∑ d ∈ D, (((length / d : ℕ) : ℝ) + 1) := hh
-    _ ≤ offsets * ((length : ℝ) * (∑ d ∈ D, (d : ℝ)⁻¹) + D.card) :=
+    _ ≤ offsets * ∑ d ∈ D, (((length / modulus d : ℕ) : ℝ) + 1) := hh
+    _ ≤ offsets * ((length : ℝ) * (∑ d ∈ D, (modulus d : ℝ)⁻¹) + D.card) :=
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = _ := by
       rw [mul_left_comm (length : ℝ) (offsets : ℝ), mul_add (length : ℝ),
