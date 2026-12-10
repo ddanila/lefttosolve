@@ -96,3 +96,21 @@ The same run verifies the two [A254631](https://oeis.org/A254631)
 inequalities through argument 2,500,000. Every tested argument has a
 representation, and every tested argument greater than 35 has at least
 two. These are separate assertions from the A254639 witness claim.
+
+There is a bijection from unrestricted integral representations by the
+completed-square form to those by the standard diagonal form
+(U^2+V^2+3X^2), given by (U=2(Y+Z)), (V=2(Y-Z)).
+Indeed, (N=24m+19equiv3pmod8) forces (X) odd and (U,V) even
+and congruent to each other modulo 4. Thus (Y=(U+V)/4) and
+(Z=(U-V)/4) are integers. Reduction modulo 3 forces (3
+mid YZ).
+In particular all three original coordinates are nonzero. If (D(N))
+counts the unrestricted diagonal-form representations, then the
+unweighted part of the preceding binary-square formula sums to
+(D(N)/32), with the weighted part and boundary correction still
+present. At arguments 1 and 2, the unrestricted count is 24 and the
+weighted sum is −1 in both cases. The boundary correction changes from
+1 to 0, and the original count drops from two to one. At argument 5
+the unrestricted count is again 24 but the weighted sum is 3. The residue conditions were checked over all residues
+modulo 8 and the inverse transformation against every integral
+diagonal-form representation for arguments 0 through 199.
