@@ -225,6 +225,8 @@ At 23:45 UTC the frontier-only scan observed the merger near #237909. Exact chec
 
 At 23:48 UTC the refreshed upstream tree `2fadd37acb` still contained 180 of 210 tracked proof paths. None of the 42 new commits changed a tracked proof path or its blob. The existing receipt and PR schedules still apply.
 
+At 00:08 UTC on 2026-12-10, the tracked inventory had 211 proof paths. The upstream tree at `f55e307d0b` had 180, and the complete 73-path comparison to `fbcab554a2` changed none of the tracked proof paths. Of the 31 absent paths, ten are covered by landed ancestor proofs, 20 have our filings or competing filings, and A383586 R1.H3 has no corresponding hypothesis. The GitHub Contents lookup for that reduction returned HTTP 429. Its cached bytes match the unchanged tree blob `c75a51d254` and define only H1 and H2. Exact live reads confirmed the two Erdős 101 competitor PRs #157131 and #161229 open, the third competitor receipt #65424 earliest, and our MO 489870 receipt #74725 earliest. Wiki returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67803b329355007-TLL`. Next wiki refresh is due at 00:10:20 UTC. The inventory supplied no additional filing.
+
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
