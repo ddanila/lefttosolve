@@ -354,3 +354,22 @@ terminated. The split still needs a Lean argument joining the
 individual replays to the balance.
 The complete file with the search completeness theorem passed
 locally at 7,234,424 KiB.
+
+For the branch with fourth and fifth odd powers 19 and 37, the
+balance forces a later power of at least 739 whose successor is
+divisible by 37. The modulo-three and oddness restrictions leave
+73, 295 and 517 as the only smaller possibilities. The first would
+make the prefix ratio exceed two, and the other two fail the
+prime-power test. Adding this requirement still leaves the whole
+kernel replay too large.
+
+Separate sixth-power replays checked every candidate except 97,
+109 and 121. The balance rules out 97 because its successor is
+divisible by 49, and rules out 109 because its successor and the
+contribution from 19 would supply two factors of 5. The successor
+of 121 forces 61 to divide the solution. In the branch where 121 is
+sixth, the exact power of 61 is therefore at least 3721. The
+standalone kernel replay with that additional requirement returned
+empty at 5,623,832 KiB. The individual certificates still need to
+be joined to the integer balance.
+The complete file passed locally at 7,147,160 KiB.

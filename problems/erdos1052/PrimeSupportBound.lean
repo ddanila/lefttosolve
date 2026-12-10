@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
@@ -2713,5 +2714,137 @@ theorem searchRequired_complete {allowed : ℕ → Bool} (slots : ℕ)
               change test v = true at ht
               simp [hl, ht] at hbad
             · exact ⟨v, hv, hl, ht⟩
+
+set_option maxHeartbeats 1000000 in
+theorem valuation_twelve_nineteen_thirty_seven_companion {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (h19 : n.factorization 19 = 1) (h37 : n.factorization 37 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    ∃ p ∈ n.primeFactors, 739 ≤ p ^ n.factorization p ∧
+      37 ∣ p ^ n.factorization p + 1 := by
+  have h3 := valuation_twelve_three_exponent_one hn hval hbalance
+  have h5 := valuation_twelve_five_exponent_one hn hval hbalance
+  have h7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have hp37 : Nat.Prime 37 := by norm_num
+  have hd37 : 37 ∣ n := by
+    simpa using (hp37.pow_dvd_iff_le_factorization hn).mpr (show 1 ≤ n.factorization 37 by omega)
+  have he : ∀ p ∈ ({2,3,5,7,19,37} : Finset ℕ), ¬37 ∣ p ^ n.factorization p + 1 := by
+    intro p hp
+    simp at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      norm_num [hval, h3, h5, h7, h19, h37]
+  obtain ⟨p, hp, hne, hpd⟩ := prime_dvd_other_contribution hp37 hd37 hbalance _ he
+  simp at hne
+  have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hp hne.2.1 hne.2.2.1
+  have hpprime := Nat.prime_of_mem_primeFactors hp
+  have hodd : Odd (p ^ n.factorization p) := (hpprime.odd_of_ne_two hne.1).pow
+  have hparity := Nat.odd_iff.mp hodd
+  have hpow : IsPrimePow (p ^ n.factorization p) :=
+    ⟨p, n.factorization p, hpprime.prime,
+      hpprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp), rfl⟩
+  have hne295 : p ^ n.factorization p ≠ 295 := by
+    intro h
+    exact (by decide +kernel : (295 : ℕ).minFac ^ Nat.log (295 : ℕ).minFac 295 ≠ 295)
+      (primePower_log_test (h ▸ hpow))
+  have hne517 : p ^ n.factorization p ≠ 517 := by
+    intro h
+    exact (by decide +kernel : (517 : ℕ).minFac ^ Nat.log (517 : ℕ).minFac 517 ≠ 517)
+      (primePower_log_test (h ▸ hpow))
+  have hne73 : p ^ n.factorization p ≠ 73 := by
+    intro h
+    have hb := exactPowerBase hn hp
+    rw [h, show (73 : ℕ).minFac = 73 by decide +kernel] at hb
+    subst p
+    have hmem {q : ℕ} (hq : n.factorization q ≠ 0) : q ∈ n.primeFactors := by
+      rwa [← Nat.support_factorization, Finsupp.mem_support_iff]
+    have hsub : ({2,3,5,7,19,37,73} : Finset ℕ) ⊆ n.primeFactors := by
+      intro q hq
+      simp at hq
+      rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact hmem (by omega)
+      · exact hmem (by omega)
+      · exact hmem (by omega)
+      · exact hmem (by omega)
+      · exact hmem (by omega)
+      · exact hmem (by omega)
+      · exact hp
+    have hle : (∏ q ∈ ({2,3,5,7,19,37,73} : Finset ℕ), ratio (q ^ n.factorization q)) ≤
+        ∏ q ∈ n.primeFactors, ratio (q ^ n.factorization q) :=
+      Finset.prod_le_prod_of_subset_of_one_le hsub
+      (fun q _ => show 0 ≤ ratio (q ^ n.factorization q) by unfold ratio; positivity)
+      (fun q _ _ => show 1 ≤ ratio (q ^ n.factorization q) by
+        unfold ratio
+        linarith [show 0 ≤ 1 / ((q ^ n.factorization q : ℕ) : ℚ) by positivity])
+    rw [ratio_balance_of_factorization hn hbalance] at hle
+    simp only [Finset.prod_insert (by decide : 2 ∉ ({3,5,7,19,37,73} : Finset ℕ)),
+      Finset.prod_insert (by decide : 3 ∉ ({5,7,19,37,73} : Finset ℕ)),
+      Finset.prod_insert (by decide : 5 ∉ ({7,19,37,73} : Finset ℕ)),
+      Finset.prod_insert (by decide : 7 ∉ ({19,37,73} : Finset ℕ)),
+      Finset.prod_insert (by decide : 19 ∉ ({37,73} : Finset ℕ)),
+      Finset.prod_insert (by decide : 37 ∉ ({73} : Finset ℕ)),
+      Finset.prod_singleton, hval, h3, h5, h7, h19, h37, h, pow_one] at hle
+    exact (by decide +kernel : ¬ (ratio 4096 * (ratio 3 * (ratio 5 * (ratio 7 *
+      (ratio 19 * (ratio 37 * ratio 73)))))) ≤ 2) hle
+  refine ⟨p, hp, ?_, hpd⟩
+  by_contra! hsmall
+  obtain ⟨k, hk⟩ := hpd
+  have hk19 : k ≤ 19 := by omega
+  have hkmod : k % 6 = 2 := by omega
+  have hkcases : k = 2 ∨ k = 8 ∨ k = 14 := by omega
+  rcases hkcases with hk2 | hk8 | hk14 <;> omega
+
+theorem valuation_twelve_no_exact_ninety_seven {n p : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ q ∈ n.primeFactors, (q ^ n.factorization q + 1)) = 2 * n)
+    (hp : p ∈ n.primeFactors) : p ^ n.factorization p ≠ 97 := by
+  intro he
+  have hd := Finset.dvd_prod_of_mem (fun q => q ^ n.factorization q + 1) hp
+  rw [hbalance, he] at hd
+  have hp7 : Nat.Prime 7 := by norm_num
+  have hv := (hp7.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp
+    ((by decide : (7 : ℕ)^2 ∣ 97 + 1).trans hd)
+  norm_num [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn,
+    valuation_twelve_seven_exponent_one hn hval hbalance,
+    show (2 : ℕ).factorization 7 = 0 by decide +kernel] at hv
+
+theorem valuation_twelve_nineteen_no_exact_one_hundred_nine {n p : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12) (h19 : n.factorization 19 = 1)
+    (hbalance : (∏ q ∈ n.primeFactors, (q ^ n.factorization q + 1)) = 2 * n)
+    (hp : p ∈ n.primeFactors) : p ^ n.factorization p ≠ 109 := by
+  intro he
+  have hne : p ≠ 19 := by
+    intro h
+    subst p
+    norm_num [h19] at he
+  have hp19 : 19 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [h19]
+  have hsub : ({19,p} : Finset ℕ) ⊆ n.primeFactors := by
+    intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · exact hp19
+    · exact hp
+  let f := fun q => q ^ n.factorization q + 1
+  have hd := Finset.prod_dvd_prod_of_subset _ _ f hsub
+  rw [Finset.prod_pair hne.symm, hbalance] at hd
+  have hd' : 20 * 110 ∣ 2 * n := by simpa [f, h19, he] using hd
+  have hp5 : Nat.Prime 5 := by norm_num
+  have hv := (hp5.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp
+    ((by decide : (5 : ℕ)^2 ∣ 20 * 110).trans hd')
+  norm_num [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn,
+    valuation_twelve_five_exponent_one hn hval hbalance,
+    show (2 : ℕ).factorization 5 = 0 by decide +kernel] at hv
+
+theorem valuation_twelve_one_hundred_twenty_one_forces_sixty_one {n p : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ q ∈ n.primeFactors, (q ^ n.factorization q + 1)) = 2 * n)
+    (hp : p ∈ n.primeFactors) (he : p ^ n.factorization p = 121) :
+    61 ∈ n.primeFactors := by
+  have hd := Finset.dvd_prod_of_mem (fun q => q ^ n.factorization q + 1) hp
+  rw [hbalance, he] at hd
+  have hp61 : Nat.Prime 61 := by norm_num
+  have hdiv := (by decide : 61 ∣ 121 + 1).trans hd
+  have hd61 : 61 ∣ n := (hp61.dvd_mul.mp hdiv).resolve_left (by decide)
+  exact Nat.mem_primeFactors.mpr ⟨hp61, hd61, hn⟩
 
 end Erdos1052.PrimeSupportBound
