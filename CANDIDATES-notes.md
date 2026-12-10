@@ -20493,3 +20493,29 @@ the forest and four isolated vertices in the other graph. Disjoint
 union preserves the respective degeneracy bounds, and a coloring
 of the larger union restricts to the original graph. The R2 split
 therefore offers no easier route through H2. Leave it out of Ready.
+
+### Erdős 950 prime-rank upper bound
+
+At cached upstream `c96f13d8a0`, reduction R2.H2.R1 has blob
+`f368c79507b9102f0cd5130da72388149e2d0c9d` and its H2 proof file
+is absent. The rank formulation changes the indexing of the same
+reciprocal energy. If `C_x(h)` counts prime pairs `q<p<x` with
+`p-q=h`, the target is
+`limsup sum_h C_x(h)/(h*pi'(x)) <= 1`.
+
+There is a way to remove the very shortest gaps from that estimate.
+The two-prime upper-bound sieve gives, for even `h <= x^a` with
+fixed `0<a<1`, a bound of order
+`x/(log x)^2 * prod_{p|h,p>2} (1+1/(p-2))`, with an absolute
+implied constant when both primes are counted up to `x` by
+sieving the two linear forms. Odd gaps involve the prime 2
+and contribute at most the ordinary harmonic sum. Expanding
+the even-gap product over odd squarefree divisors `d` and
+summing `1/h` over multiples of `d` bounds its weighted sum
+by a constant times `1+log(x^a)`. The constant is finite since
+`prod_{p>2}(1+1/(p*(p-2)))` converges. Thus the normalized
+short-gap contribution is at most `O(a)+o(1)`. The unresolved
+estimate is the leading constant for the remaining weighted
+pair counts down to arbitrarily small fixed powers of `x`.
+The rank reduction supplies no such estimate, so this leaf
+stays out of Ready.
