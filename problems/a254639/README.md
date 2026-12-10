@@ -246,3 +246,42 @@ The primitive-representation lower bound on R makes the
 relative error tend to zero. This quantifies eventual
 growth but still gives no effective cutoff at argument 35.
 [Duke and Schulze-Pillot, Theorem 3](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf#page=8)
+
+### Class-number expression for the A254631 main term
+
+The unrestricted count R has an exact class-number formula.
+With `N=s*t²=24m+19` and s squarefree, put `D=-12s`.
+Then D is a fundamental discriminant, and if h denotes the
+class number of the quadratic order of the indicated
+discriminant, the formula is
+
+```text
+R(N) = 2 * sum_{f|t} h(D*f²).
+```
+
+Indeed `(U,V,X) -> (3X,U,V)` identifies the representations
+of N by `U²+V²+3X²` with those of 3N by
+`x²+3y²+3z²`. Reduction modulo 3 forces x to be divisible
+by 3, giving the inverse. In the latter form's representation
+formula (5.1) of Berkovich and Patane, the input 3N is
+1 modulo 8 and 3 modulo 9. Equations (5.2) and (5.3) give
+local factors 4/3 at 3 and 1/2 at 2 respectively.
+For t=1 the Dirichlet class-number formula then gives 2h(D).
+
+For a prime power `p^e || t`, let χ(p) be the Kronecker
+symbol (D/p). Relative to the squarefree count, multiplying
+the local correction in (2.7) by `p^e*(1-χ(p)/p)` gives
+`1+(p-χ(p))*(1+p+...+p^(e-1))`. The latter is the
+corresponding divisor-sum factor in the quadratic order
+class-number formula. Since t is coprime to 6, the bad-prime
+factors do not change, so the displayed expression holds
+also for nonsquarefree N.
+[Berkovich and Patane, equations (2.7) and (5.1)–(5.3)](https://arxiv.org/pdf/1404.2693)
+
+Direct representation counts and reduced binary quadratic
+form enumeration agreed with the formula for m=0 through
+299. Combining it with the sector estimate gives main term
+`(1/16)*sum_{f|t} h(D*f²)` for A254631. Exact class numbers
+make the size of the main term computable at individual
+arguments, but do not supply the missing effective sector
+error bound.
