@@ -227,6 +227,10 @@ At 23:48 UTC the refreshed upstream tree `2fadd37acb` still contained 180 of 210
 
 At 00:08 UTC on 2026-12-10, the tracked inventory had 211 proof paths. The upstream tree at `f55e307d0b` had 180, and the complete 73-path comparison to `fbcab554a2` changed none of the tracked proof paths. Of the 31 absent paths, ten are covered by landed ancestor proofs, 20 have our filings or competing filings, and A383586 R1.H3 has no corresponding hypothesis. The GitHub Contents lookup for that reduction returned HTTP 429. Its cached bytes match the unchanged tree blob `c75a51d254` and define only H1 and H2. Exact live reads confirmed the two Erdős 101 competitor PRs #157131 and #161229 open, the third competitor receipt #65424 earliest, and our MO 489870 receipt #74725 earliest. Wiki returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67803b329355007-TLL`. Next wiki refresh is due at 00:10:20 UTC. The inventory supplied no additional filing.
 
+At 00:09 UTC the live merger sample reached about #238074. A grouped exact head check still found all ten tracked MO singles open. The exemplar #236753 had no review comments. Retain the successful heads and existing filings. Exact site lookups also found no receipt for the two actual A383586 R1 leaves. The cached H3 proof covers the infinite-tail portion of H2, while H2 additionally requires finite obstructions from each listed boundary and H1 requires the endpoint upper bounds, including the unverified Lean upper bound at 6,880.
+
+The 00:10 UTC wiki retry returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67806c8cf287121-TLL`. The current wiki retry deadline is 00:12:26 UTC.
+
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
