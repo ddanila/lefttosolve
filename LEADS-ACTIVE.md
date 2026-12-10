@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **MO 269059 monadicity.** Newly landed statement blob `c8e842ce74` at `c6e778012e`. The exact proof path already has [site receipt #19271](https://lefttosolve.com/r/19271). Leave the existing filing in place.
+
 - **A398540 recurrence coefficient theorem.** The cached reduction matches upstream blob `17356cb1f3`, unchanged through `5dc6c8747f`. It includes a written complex-analytic argument for H2, and H1 already has a landed proof. The exact H2 queue has [receipt #63238](https://lefttosolve.com/r/63238) and [receipt #64411](https://lefttosolve.com/r/64411). Leave the existing formalizations in the queue.
 
 - **A203533 valuation count R1.H2.** At upstream `d88e122e88` the exact parent blob `2fa52b00e6` bounds a superfactorial valuation by counting pairs of terms whose sum is divisible by powers of odd primes. The exact site queue was clear. [Open batch #219912](https://github.com/lefttosolve2/open-math-agents/pull/219912/files) at `90b47f4180` contains a competing split at blob `72a00c8c54` and its first child proof at `39571cd933`. Leave the split and common child with the existing filer.
