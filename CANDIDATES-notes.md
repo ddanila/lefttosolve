@@ -20861,3 +20861,31 @@ meaningful unchecked bridge is now the three analytic hypotheses
 above, especially the minimum-potential region; reimplementing
 the global Baire argument would leave that bridge open.
 [Zenodo source archive](https://doi.org/10.5281/zenodo.22549777)
+
+The sibling reduction `R1.H2.R2` (parent blob `474b1180ef`)
+uses alternation rather than explicit divided differences. Its
+H1 sign-change bound is already on cached upstream main (blob
+`da834927a4`). The finite dual argument also gives its H2 row
+certificate from a best-error gap.
+
+Take a positive-measure compact subset of the measurable test set.
+At a row with n nodes and degree bound n+k, let Q be the node
+polynomial. Find a finite subset outside the nodes on which the
+best error still exceeds e, as in the divided-difference argument.
+Choose a best interpolant r on that finite set; existence follows
+from the bounded evaluation coordinates on k+1 distinct points.
+A dual functional of norm one attaining the best error can be
+chosen with exactly k+2 support points. At every such point the
+error has the sign of its dual weight and absolute value equal
+to the best error, by equality in the sup-norm dual bound.
+After multiplying those weights by Q, they annihilate the
+ordinary monomials of degrees zero through k. For ordered support
+points their signs alternate, since the nullspace is spanned by
+the inverse products of pairwise differences. Therefore
+`Q(x)*(f(x)-r(x))` alternates sign at those same k+2 points.
+Take consecutive points as the k+1 interval pairs. Consecutive
+pairs may share an endpoint, which the sibling statement permits.
+The errors at both ends exceed e, so these points meet its exact
+H2 certificate. Both existing reductions can therefore use the
+same analytic input from Gu; neither requires a distinct
+construction of the continuous function.
