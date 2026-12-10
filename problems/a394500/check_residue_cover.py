@@ -13,8 +13,8 @@ def primes_up_to(limit):
 
 
 def main():
-    primes = primes_up_to(20_000_000)
-    square_bases = [p for p in primes if p <= 199]
+    primes = primes_up_to(40_000_000)
+    square_bases = [p for p in primes if p <= 313]
     earlier_product = 1
     small_limit = 24
     for q in square_bases:

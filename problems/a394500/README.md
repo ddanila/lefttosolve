@@ -17,11 +17,11 @@ this produces the desired witness.
 
 Run `python3 problems/a394500/check_residue_cover.py`. It
 checks all reduced residue classes for every prime q through
-199, and directly covers 25 through 3786 to handle the small
+313, and directly covers 25 through 3786 to handle the small
 cases where the prime product does not yet dominate the
-table. Consequently every n>24 with `199# ∤ n` is covered,
-where 199# is the product of the primes through 199. This
-proves the full target below 199# and covers infinitely many
+table. Consequently every n>24 with `313# ∤ n` is covered,
+where 313# is the product of the primes through 313. This
+proves the full target below 313# and covers infinitely many
 arguments above it.
 
 ## Eventual coverage
@@ -34,5 +34,47 @@ Chebyshev's bound, so it eventually exceeds
 require a residue table or a direct check. To finish the
 tail via this route, an explicit domination threshold must
 meet the verified tables. The current computation leaves
-multiples of 199# below the unquantified analytic threshold.
+multiples of 313# below the unquantified analytic threshold.
 [Maynard, On the existence of products of primes in arithmetic progressions, introduction](https://doi.org/10.1112/blms.12990)
+
+## An explicit upper endpoint for the remaining prime bases
+
+For a prime q≥20000, let m=q² and x=exp(0.8q).
+Then `m≥10^5` and `log x≥4 R₁ (log m)²`, with
+`R₁=9.645908801<10`. The latter follows by comparing
+`0.8q` with `160(log q)²` at 20000 and using the
+increase of `q/(log q)²`.
+
+Apply Bennett–Martin–O'Bryant–Rechnitzer Lemma 6.10,
+subtracting the proper-power contribution using Lemma
+6.11. If there is an exceptional zero modulo m, its
+character is induced by the quadratic character modulo
+q. Indeed the kernel of reduction modulo q has odd
+order q and any real character is trivial on it.
+Proposition 1.11 applied at modulus q bounds the zero
+by `1−40/(sqrt(q)*(log q)²)`. This conductor bound
+matters because using m in that proposition would be
+too weak here.
+
+Divide the total error in the estimate for theta by
+`x/φ(m)`. Its three terms are bounded respectively by
+
+- `1.012 exp(−32 sqrt(q)/(log q)²)`,
+- `1.4579 q² sqrt(0.08q) exp(−sqrt(0.08q))`,
+- `1.001 q² exp(−0.4q)`.
+
+For the middle term, use `φ(m)<q²` and the decrease of
+`t exp(−t)` for t>1. Each displayed bound is below
+1/4 at q=20000 and decreases thereafter. Consequently
+every reduced residue class modulo q² contains a prime
+at most x.
+[Bennett et al., Proposition 1.11 and Lemmas 6.10–6.11](https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf)
+
+Rosser and Schoenfeld's lower bound
+`theta(q−1)>(q−1)(1−1/log(q−1))>0.85q`
+shows that the earlier prime product is greater than
+`exp(0.85q)>x+q²`. This closes the analytic tail for
+q≥20000. With the verified tables through 313, the
+remaining task is now explicit: cover the prime bases
+strictly between 313 and 20000.
+[Rosser and Schoenfeld, equation (3.16)](https://doi.org/10.1215/ijm/1255631807)
