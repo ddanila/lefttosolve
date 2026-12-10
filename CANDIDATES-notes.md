@@ -20666,3 +20666,20 @@ and its face-boundary convention. This is a formalization of an
 existing extremal theorem that uses discharging, so it stays out
 of Ready under the repository's published-theory screen.
 [Ghidelli's published theorem](https://www.sciencedirect.com/science/article/pii/S0095895622000855)
+
+### Kourovka 20.51 cyclic-kernel arithmetic
+
+The cached tree contains the R2.H1.R1.H2 lifting proof
+(`07cbd316d7cb`). The open H1 asks for an odd complement order
+`d<t` such that every prime factor of `1+d(t-d)` is 1 modulo d.
+There is an explicit family for an odd prime d. Take a positive
+multiple x of d, put `N=1+x+...+x^(d-1)`, and set
+`t=d+(N-1)/d`. Then N is odd and `N=1 mod d`, so t is odd
+and greater than d. For a prime r dividing N, r does not divide
+x, and `x^d=1 mod r`. If x has order one modulo r, then
+`N=d mod r` and r=d, impossible since N is 1 modulo d.
+Thus the order is d and divides r−1. This gives a valid
+complement for every t in this family, whether or not t is prime.
+For d=3 and x=3a the family is `t=3a^2+a+3` for `a>=1`.
+The construction does not cover all prime t, so the exact H1
+remains open and the leaf stays out of Ready.
