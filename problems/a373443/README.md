@@ -119,54 +119,77 @@ nonzero square at every prime in that set. To reach the
 exact cutoff by this route requires uniform control of a
 suitable modulus and its size as n varies.
 
-## Explicit coverage in four remaining classes modulo 45
+## Explicit coverage by overlapping intervals
 
-If `n≡4 or 7 (mod 9)` and `n≡0 or 1 (mod 5)`, then
-every `n≥1175812` has a representation. The first
-condition gives `n≡1 (mod 3)` and hence a root `k=1`
-modulo 3. The second gives a nonzero square discriminant
-modulo 5 and hence a root modulo every power of 5.
+Suppose a practical modulus d has at least r distinct roots
+of `H(k)≡n (mod d)` in `[0,d−1]) that agree modulo s,
+where s divides d. The smallest is less than
+`M=d−(r−1)s`. Therefore every n in
+`[2M²,d(σ(d)+1)]` with these root conditions has a
+representation by the multiplier lemma.
 
-For `d=2^b·3·5^a` with `b≥2`, the multiplier lemma
-makes d practical by adjoining 3 and then a copies of 5.
-The Chinese remainder theorem gives `0≤k<d` with
-`H(k)≡n (mod d)`. Consequently `[2d²,dσ(d)]` is an
-interval of representations in these residue classes.
-The following four intervals cover `[46080000,184320000]`.
+In the tables below, d is a power of two times an odd
+part. When the discriminant is a nonzero square at an
+odd prime dividing d, there are two distinct roots
+modulo its full power in d. Each such prime doubles the
+number of roots by the Chinese remainder theorem. Take
+the same root modulo the power of two and, when 3
+divides d, the same root modulo 3.
 
-| d | (b,a) | 2d² | dσ(d) |
-| ---: | :---: | ---: | ---: |
-| 4800 | (6,2) | 46080000 | 75590400 |
-| 6000 | (4,3) | 72000000 | 116064000 |
-| 7500 | (2,4) | 112500000 | 164010000 |
-| 7680 | (9,1) | 117964800 | 188559360 |
+Doubling d and s doubles M and preserves these root
+conditions. The ratio `(σ(d)+1)/d` is nondecreasing
+under doubling: for `d=2^b o` with o odd, it is
+`2σ(o)/o − (σ(o)−1)/d`. Hence an interval in either
+table dilated by a factor of four is still covered.
+In each table, the intervals overlap, start below
+1332330, and reach beyond `4·1332330`. Repeated
+dilation proves coverage throughout the range of the
+exact leaf for the indicated classes.
 
-Replacing d by `2^e d` multiplies the lower endpoint by
-`4^e` and the upper endpoint by at least `4^e`, since
-the divisor sum ratio increases with the exponent of 2.
-The dilated intervals therefore cover all `n≥46080000`.
+For `n≡4 or 7 (mod 9)` and `n≡0 or 1 (mod 5)`,
+take `s=3·2^b` and `r=2`. Here `k=1` is a root
+modulo 3 and the discriminant is a nonzero square
+modulo 5. The first interval can start at 1175812
+using the sharper endpoint `H(M−1)+1`.
 
-For the prefix, both roots modulo `5^a` lift and are
-distinct. Combine each with the same roots modulo 3 and
-`2^b`. This gives two distinct indices in `[0,d−1]`
-congruent modulo `s=3·2^b`. The smaller index is at
-most `K=d−s−1`. Thus the full interval
-`[H(K)+1,d(σ(d)+1)]` is covered in the four classes.
+| d | Factorization | M | 2M² | d(σ(d)+1) |
+| ---: | :--- | ---: | ---: | ---: |
+| 960 | 2⁶·3·5 | 768 | 1179648 | 2927040 |
+| 1200 | 2⁴·3·5² | 1152 | 2654208 | 4614000 |
+| 1500 | 2²·3·5³ | 1488 | 4428288 | 6553500 |
 
-| d | (b,a) | K | H(K)+1 | d(σ(d)+1) |
-| ---: | :---: | ---: | ---: | ---: |
-| 960 | (6,1) | 767 | 1175812 | 2927040 |
-| 1200 | (4,2) | 1151 | 2648452 | 4614000 |
-| 1500 | (2,3) | 1487 | 4420852 | 6553500 |
-| 1920 | (7,1) | 1535 | 4710916 | 11752320 |
-| 2400 | (5,2) | 2303 | 10605316 | 18751200 |
-| 3000 | (3,3) | 2975 | 17698276 | 28083000 |
-| 3840 | (8,1) | 3071 | 18859012 | 47097600 |
+If `8n+1` is a nonzero square modulo each of 5, 7,
+and 11, take `s=2^b` and let r be 2 or 4 according
+to the number of odd primes used. This second
+table applies independently of n modulo 9. In
+particular, it covers 150 classes modulo 3465 in
+the nonsquare-modulo-9 branch: there are five choices
+modulo 9 and respectively two, three, and five
+choices modulo 5, 7, and 11.
 
-These seven intervals overlap and reach the start of the
-dilating intervals. In particular, they cover the four
-classes throughout the range of the exact leaf. The
-other nonsquare classes modulo 9 still need coverage.
+| d | Factorization | M | 2M² | d(σ(d)+1) |
+| ---: | :--- | ---: | ---: | ---: |
+| 896 | 2⁷·7 | 768 | 1179648 | 1828736 |
+| 880 | 2⁴·5·11 | 832 | 1384448 | 1965040 |
+| 980 | 2²·5·7² | 968 | 1874048 | 2347100 |
+| 1280 | 2⁸·5 | 1024 | 2097152 | 3925760 |
+| 1400 | 2³·5²·7 | 1376 | 3786752 | 5209400 |
+| 1792 | 2⁸·7 | 1536 | 4718592 | 7327488 |
+
+All listed moduli are practical by adjoining their odd
+prime factors in increasing order, with multiplicity,
+using the multiplier lemma. For example, at d=980 the
+base 4 admits the factor 5, and `σ(20)+1=43` admits
+7 twice.
+
+There is a limitation to a fixed finite collection of odd
+primes: choose `n≡2 (mod 9)` and choose `8n+1` to be a
+nonzero nonsquare at each other prime in the collection.
+The Chinese remainder theorem gives arbitrarily large
+such n. At these n no modulus using one of those odd
+primes can supply a hexagonal root. Coverage of the
+remaining classes needs moduli with other primes or
+a separate treatment using powers of two.
 
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
