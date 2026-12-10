@@ -400,4 +400,83 @@ theorem bitCount_polynomial_period {width period divisor : ℕ}
     ← signedBlocks_pack (show 0 < base by positivity) coefficients hc hsmall]
   exact h
 
+private def addConstant (c : ℤ) : List ℤ → List ℤ
+  | [] => [c]
+  | a :: as => (c + a) :: as
+
+private def mulLinear (root : ℤ) : List ℤ → List ℤ
+  | [] => []
+  | a :: as => (-root * a) :: addConstant a (mulLinear root as)
+
+/-- Coefficients of the product of `X + offset - i` for `0 ≤ i < k`. -/
+def fallingCoefficients (offset : ℕ) : ℕ → List ℤ
+  | 0 => [1]
+  | k + 1 => mulLinear ((k : ℤ) - offset) (fallingCoefficients offset k)
+
+private theorem addConstant_eval (base c : ℤ) (cs : List ℤ) :
+    evalCoefficients base (addConstant c cs) = c + evalCoefficients base cs := by
+  cases cs <;> simp [addConstant, evalCoefficients, add_assoc]
+
+private theorem mulLinear_eval (base root : ℤ) (cs : List ℤ) :
+    evalCoefficients base (mulLinear root cs) = (base - root) * evalCoefficients base cs := by
+  induction cs with
+  | nil => simp [evalCoefficients, mulLinear]
+  | cons a as ih =>
+      simp only [mulLinear, evalCoefficients, addConstant_eval, ih]
+      ring
+
+theorem fallingCoefficients_eval (base offset k : ℕ) (hk : k ≤ base + offset) :
+    evalCoefficients base (fallingCoefficients offset k) =
+      ((base + offset).descFactorial k : ℤ) := by
+  induction k with
+  | zero => simp [fallingCoefficients, evalCoefficients]
+  | succ k ih =>
+      simp only [fallingCoefficients, mulLinear_eval, Nat.descFactorial_succ, Nat.cast_mul]
+      rw [ih (by omega), Nat.cast_sub (show k ≤ base + offset by omega), Nat.cast_add]
+      ring
+
+private theorem bitCount_choose_factor {base offset k divisor shift : ℕ}
+    (hk : k ≤ base + offset) (hdivisor : 0 < divisor)
+    (hfactor : k.factorial = 2 ^ shift * divisor) :
+    bitCount ((evalCoefficients base (fallingCoefficients offset k)).toNat / divisor) =
+      bitCount ((base + offset).choose k) := by
+  rw [fallingCoefficients_eval base offset k hk, Int.toNat_natCast,
+    Nat.descFactorial_eq_factorial_mul_choose, hfactor]
+  have hm : 2 ^ shift * divisor * (base + offset).choose k =
+      (2 ^ shift * (base + offset).choose k) * divisor := by ring
+  rw [hm, Nat.mul_div_cancel _ hdivisor]
+  simpa [bitCount] using
+    (bitCount_blocks (low := 0) (high := (base + offset).choose k) (width := shift)
+      (by positivity))
+
+/-- For a fixed offset and column, the popcount parity of a binomial coefficient
+is unchanged by a doubled period of two modulo the odd factorial part. -/
+theorem bitCount_choose_period {width period offset k divisor shift : ℕ}
+    (hk : k ≤ 2 ^ width + offset) (hdivisor : 0 < divisor)
+    (hfactor : k.factorial = 2 ^ shift * divisor) (hperiod : divisor ∣ 2 ^ period - 1)
+    (hcoefficients : ∀ c ∈ fallingCoefficients offset k,
+      1 - (2 : ℤ) ^ width ≤ c ∧ c < 2 ^ width) :
+    bitCount ((2 ^ (width + (period + period)) + offset).choose k) % 2 =
+      bitCount ((2 ^ width + offset).choose k) % 2 := by
+  have hwide : k ≤ 2 ^ (width + (period + period)) + offset := by
+    rw [widened_base]
+    omega
+  have hnonnegative (base : ℕ) (h : k ≤ base + offset) :
+      0 ≤ evalCoefficients base (fallingCoefficients offset k) := by
+    rw [fallingCoefficients_eval base offset k h]
+    positivity
+  have hlo : 0 ≤ evalCoefficients ((2 : ℤ) ^ width) (fallingCoefficients offset k) := by
+    simpa using hnonnegative (2 ^ width) hk
+  have hhi : 0 ≤ evalCoefficients ((2 : ℤ) ^ (width + (period + period)))
+      (fallingCoefficients offset k) := by
+    simpa using hnonnegative (2 ^ (width + (period + period))) hwide
+  have h := bitCount_polynomial_period hdivisor hperiod _ hcoefficients hlo hhi
+  have hcast : bitCount ((evalCoefficients ((2 ^ (width + (period + period)) : ℕ) : ℤ)
+      (fallingCoefficients offset k)).toNat / divisor) % 2 =
+      bitCount ((evalCoefficients ((2 ^ width : ℕ) : ℤ)
+        (fallingCoefficients offset k)).toNat / divisor) % 2 := by simpa using h
+  rw [bitCount_choose_factor hwide hdivisor hfactor,
+    bitCount_choose_factor hk hdivisor hfactor] at hcast
+  exact hcast
+
 end A249609
