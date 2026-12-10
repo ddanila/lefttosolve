@@ -21023,3 +21023,30 @@ every later class. All eleven cases then violate a weighted
 capacity inequality. This excludes every common half-cover
 period through 720,720. It does not bound the period of an
 arbitrary solution from above.
+
+### A064097 logarithmic bound and prime chains
+
+Write `C=5/2` and `c=2-C log 2>0`. The open leaf asks for
+`a(m)+c<=C log m` for odd m whose prime factors exceed two
+million. By additivity it suffices to establish the bound at
+the relevant primes. For a hypothetical *first* failure among
+all odd primes, write `p-1=2^k u` and let r count the odd prime
+factors of u with multiplicity. For u>1 the bounds at smaller
+primes give
+`a(p)+c <= C log u + (1+k) - (r-1)c`.
+If k>=2, then `1+k<=C k log 2`. If k=1 and r>=2, then
+`2-c=C log 2` supplies the needed slack. If u=1, use
+`a(p)+c=1+k+c` directly: k=1 and 2 give p=3 and 5, and
+`1+k+c<=C k log 2` for k>=3. Thus a first prime failure
+must have `p=2q+1` with q an odd prime.
+
+Along an uninterrupted chain of this form starting at p₀, the
+j-th prime is `p_j=2^j(p₀+1)-1` and `a(p_j)=a(p₀)+2j`.
+The exact margin `D(p)=C log p-a(p)-c` becomes
+`D(p_j)=D(p₀)-jc+C log(1+(1-2^(-j))/p₀)`.
+A uniform proof needs to control chain length relative to the
+margin at its start, or replace the induction by another bound.
+A linear sieve through 5,000,000 found no numerical prime
+failure, using floating point for the logarithmic comparison.
+This is a screening result only and gives no chain bound.
+[Original conjecture](https://oeis.org/A064097)
