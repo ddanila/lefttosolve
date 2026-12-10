@@ -90,6 +90,78 @@ Rosser and Schoenfeld's lower bound
 `theta(q−1)>(q−1)(1−1/log(q−1))>0.895q`
 shows that the earlier prime product is greater than
 `exp(0.895q)>x+q²`. This closes the analytic tail for
-q≥16500. The remaining cases have least prime nondivisor
-strictly between 2477 and 16500.
+q≥16500. The middle range is covered below.
 [Rosser and Schoenfeld, equation (3.16)](https://doi.org/10.1215/ijm/1255631807)
+
+## The middle range and the full result
+
+For a prime base q with 2477<q<16500, write Q=q² and
+`ell=log Q`. Every real nonprincipal character modulo Q
+is induced from conductor q, by the odd-kernel argument
+above. Platt's Theorem 9.1 verifies that its real zeros in
+the critical strip lie on the critical line. Thus there
+is no exceptional zero modulo Q in Kadiri's Theorem 2.1.
+[Platt, Theorem 9.1](https://doi.org/10.1090/MCOM/3077)
+
+Here is a prime bound for this range using only the ordinary
+zero-free region, without the few-zero estimate used in
+Kadiri's tabulated constants. Set `L=9*ell²`, use interval
+length 10, polynomial weight degree parameter 11, and
+split the zeros at height 5. Use the weight, explicit
+formula and normalized main term and error decomposition
+in Kadiri's sections 2.3–3.1. The main term is at least
+`1/Q`. For zeros on the right half of the strip, Theorem
+2.1 gives `1−β≥1/(6.5 log(Q*max(1,|γ|)))`. The two
+terms from zero symmetry have exponential factors bounded
+by `exp(−L/(6.5 log(Q*max(1,|γ|))))` and `exp(−L/2)`.
+Put `E=exp(−L/(6.5 log(5Q)))`. Uniformly in the range,
+`QE<0.019` and `Q exp(−L/2)<10^(−400)`. The first
+uses the decrease of `ell−9ell²/(6.5(ell+log 5))`
+for `ell≥15.62`. The second follows from `ell≥15.62`.
+
+- For `|γ|≤5`, Kadiri's zero-count bound, Lemma 2.4,
+  gives `N(1)≤31` and `N(5)≤56` per character, since
+  `ell<20`. For `1<|γ|≤5`, equation (2.6) multiplies
+  the elementary transform bound by at most 0.42. Thus
+  the normalized low-zero sum is at most
+  `(0.58*31+0.42*56)*(E+exp(−L/2))<0.8/Q`.
+- For `t=|γ|>5`, integrate the logarithmic derivative
+  of the exponential bound to get
+  `exp(−L/(6.5 log(Qt))) ≤ E*(t/5)²`.
+  Indeed its derivative with respect to `log t` is at
+  most `9/6.5<2`. Lemma 2.4 gives
+  `N(t)≤t*(2 log(Qt)+6)`, so partial summation yields
+  `sum_{|γ|>5} |γ|^(−9) < 60/5^8`. Explicitly,
+  the sum is at most `9*integral_5^∞ N(t)*t^(−10) dt`,
+  and inserting the bound gives the claimed constant
+  when `ell<20`. Equation (2.7) and the weight norm
+  in (2.2) give a multiplicative factor
+  `μ₁₁/10^11` with `μ₁₁/50^11<0.00003`.
+  The normalized high-zero sum is thus at most
+  `300*0.00003*(E+exp(−L/2))<0.001/Q`.
+- The gamma-term integrals in (3.9) satisfy
+  `J₀<10` and `J(11)<2`, by bounding the latter
+  integrand by `(5+log |t|)/|t|^11` for `|t|>1`.
+  Also `μ₁₁/10^11<1500` and the weight ratio
+  `ν₁₁<23`. With `L<3600`, equations (3.9),
+  (3.16) and (3.18) bound the remaining normalized
+  errors together by `0.001/Q`.
+
+The weighted prime sum is positive, so each reduced class
+modulo Q contains a prime at most `exp(36(log q)²+10)`.
+For `q≥2477`, the exponent is less than `0.9q−1`,
+by checking the lower endpoint and using monotonicity of
+`(36(log q)²+11)/q`. This prime bound plus q² is
+less than `exp(0.9q)`. The Python verifier checks
+`theta(q−1)>0.9q` for every prime in the middle range
+using the integer bit length of the exact primorial.
+Thus every reduced class supplies a prime smaller
+than the earlier prime product by at least q².
+[Kadiri, zero-free region and smoothed explicit formula](https://doi.org/10.1090/S0025-5718-08-02084-X)
+
+Together the two sieves, this middle-range estimate and
+the large-base estimate prove the representation for
+every integer n>24. This is a mathematical proof with
+finite computations and published analytic inputs.
+The exact H4 leaf still needs a Lean proof that can replay
+those inputs under the platform checker.

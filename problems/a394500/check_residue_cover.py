@@ -41,6 +41,14 @@ def main():
             if p < n
         ), n
     assert earlier_product == prod(square_bases)
+    primorial = 1
+    for q in primes:
+        if q >= 16500:
+            break
+        if q > 2477:
+            # log(2) > 0.69, so this bounds log(primorial) from below.
+            assert 69 * (primorial.bit_length() - 1) > 90 * q, q
+        primorial *= q
     print(f"Checked n through {small_limit} and every n > 24 not divisible by {earlier_product}")
 
 
