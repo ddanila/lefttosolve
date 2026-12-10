@@ -32,8 +32,12 @@ exception count in this shell by `O(m²/log m)`.
 Summing over powers of two with `2m²≤X` gives
 `O(X/log X)` possible exceptions up to X. In particular
 the represented integers have natural density one.
-The exact H1 leaf requires excluding each exceptional
-integer above 1332329 in its residue classes.
+The remaining leaf `R1.H2.R1.H1` requires excluding
+exceptions above 1332329 with `8n+1` nonsquare modulo 9.
+The upstream proof at `R1.H1` establishes that 1332329
+itself is exceptional. The upstream proof at `R1.H2.R1.H2`
+handles squares modulo 9 that fail to lift to 243, and
+the parent reduction handles squares modulo 243.
 
 There is one further restriction in a shell with m even.
 If `H(k+m)<n`, the quotient at that next root is
@@ -114,6 +118,35 @@ n is sufficiently large, an exception must avoid being a
 nonzero square at every prime in that set. To reach the
 exact cutoff by this route requires uniform control of a
 suitable modulus and its size as n varies.
+
+## Explicit coverage in four remaining classes modulo 45
+
+If `n≡4 or 7 (mod 9)` and `n≡0 or 1 (mod 5)`, then
+every `n≥46080000` has a representation. The first
+condition gives `n≡1 (mod 3)` and hence a root `k=1`
+modulo 3. The second gives a nonzero square discriminant
+modulo 5 and hence a root modulo every power of 5.
+
+For `d=2^b·3·5^a` with `b≥2`, the multiplier lemma
+makes d practical by adjoining 3 and then a copies of 5.
+The Chinese remainder theorem gives `0≤k<d` with
+`H(k)≡n (mod d)`. Consequently `[2d²,dσ(d)]` is an
+interval of representations in these residue classes.
+The following four intervals cover `[46080000,184320000]`.
+
+| d | (b,a) | 2d² | dσ(d) |
+| ---: | :---: | ---: | ---: |
+| 4800 | (6,2) | 46080000 | 75590400 |
+| 6000 | (4,3) | 72000000 | 116064000 |
+| 7500 | (2,4) | 112500000 | 164010000 |
+| 7680 | (9,1) | 117964800 | 188559360 |
+
+Replacing d by `2^e d` multiplies the lower endpoint by
+`4^e` and the upper endpoint by at least `4^e`, since
+the divisor sum ratio increases with the exponent of 2.
+The dilated intervals therefore cover all n above the
+stated threshold. The gap down to 1332329 and the other
+nonsquare classes modulo 9 still need coverage.
 
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
