@@ -21224,3 +21224,33 @@ i and n−1−i. This gives R3.H1 in degree at most two with
 empty absorbing sets. It leaves the general formal packing
 theorem necessary for R3.H1, so the lead stays out of Ready.
 [Walecki decomposition](https://www-sop.inria.fr/members/Jean-Claude.Bermond/PUBLIS/ABS90.pdf#page=2)
+
+### A108069 factorial-product counting bounds
+
+The cached upstream tree has proofs of R2.H1 and R2.H2
+(`0bd0ca212e`, `81224c4131`). R2.H3 still excludes the case
+where both upper-index factorial blocks have length at
+least two. Kane's eventual bound of six
+ordered representations is weaker than the requested
+all-argument bound of four positive ordered representations.
+[Kane, Conjecture 3 and concluding bound](https://cseweb.ucsd.edu/~dakane/Factorials.pdf)
+
+For a represented integer t>1 let P be its largest prime
+factor and Q the next prime. In any sorted pair a<=b with
+a!*b!=t, the larger index b lies in [P,Q−1]. Each b fixes a
+uniquely since factorial is strictly increasing on positive
+indices. Consequently the target bound holds outright when
+Q−P=2, with no restriction on the size of t. Also Q<2P by
+Bertrand's postulate, so each factorial contributes at most
+one factor P. Whether the smaller index a is below P is
+therefore determined by whether `v_P(t)` is one or two.
+
+For any prime p, the exact digit-sum formula further pins
+a+b to `(p−1)*v_p(t)+s_p(a)+s_p(b)`. Intersecting these
+interval bounds over selected p can strengthen the bound
+obtained from the binary digit sum alone. For any fixed sum
+there is at most one sorted pair: moving one unit from the
+larger index to the smaller strictly decreases the product
+whenever the resulting pair remains sorted. These give
+necessary conditions for the remaining triple of sorted
+representations but do not cover wider prime gaps.
