@@ -19996,3 +19996,38 @@ bound. Of the 2,163 four-root moduli, 2,138 had two elements
 and 25 had three. Moduli with eight or more roots still need
 an argument coupling different complementary pairs.
 [Source and root counts](https://arxiv.org/html/2603.17434v2).
+
+#### Excluding recurrence collisions with degree two
+
+Write G₀(y) = 1, G₁(y) = y and Gⱼ₊₁(y) = yGⱼ(y) − Gⱼ₋₁(y).
+An equality with G₂(x) would require Gⱼ(y) + 1 = x².
+For every y ≥ 2, this is impossible at degrees 3, 5, 6
+and every positive multiple of four.
+
+For degree 3, G₃ + 1 = (y − 1)(y² + y − 1).
+The factors are coprime by reduction modulo y − 1, and
+the second factor is strictly between y² and (y + 1)².
+For degree 5, G₅ + 1 = (y² − y − 1)(y³ + y² − 2y − 1).
+The second factor reduces to y modulo the first, which is
+coprime to y. For y ≥ 3 the first factor lies strictly
+between (y − 1)² and y². At y = 2 the product is 7.
+For degree 6, G₆ + 1 = y²(y² − 2)(y² − 3). The last two
+factors are coprime, and y² − 2 lies strictly between
+(y − 1)² and y².
+
+For degrees 4s, put r = 2s and Vᵣ = Gᵣ − Gᵣ₋₂.
+The recurrence gives G₂ᵣ = Gᵣ² − Gᵣ₋₁² and the
+Cassini identity Gᵣ₋₁² − GᵣGᵣ₋₂ = 1, hence
+G₂ᵣ + 1 = GᵣVᵣ. These factors are coprime: a common
+divisor divides Gᵣ₋₂ and therefore yGᵣ₋₁. Consecutive
+G values are coprime, and Gᵣ is ±1 modulo y for even r.
+For the roots α, β of T² − yT + 1, the recurrence gives
+Vⱼ = αʲ + βʲ, with V₀ = 2 and V₁ = y. Thus
+V₂ₛ = Vₛ² − 2, strictly between (Vₛ − 1)² and Vₛ²
+because Vₛ ≥ 2. A product of coprime positive integers can
+be square only when both are squares, ruling out the collision.
+
+The identities and square tests were replayed for all 499
+bases from 2 through 500 and the applicable degrees through
+80. The argument leaves collisions involving other degrees
+open. [Recurrence and disjointness conjecture](https://arxiv.org/html/2603.17434v2).
