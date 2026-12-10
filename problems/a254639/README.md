@@ -19,7 +19,7 @@ before checking a finite certificate. The earlier desk response reported
 the leaf solved elsewhere pending review. At 00:31 UTC on December 10 the
 public exact-path receipt check returned no pending receipt.
 
-[Bounds.lean](Bounds.lean) proves that the exact upstream count is unchanged
+[A254639 Lean proof](../../proofs/oeis-a254639.R1.H1.lean) proves that the exact upstream count is unchanged
 when the three ranges are capped at `min m (sqrt (2*m))`, `min m (sqrt m)`
 and `min m (sqrt m)`. It was checked with Lean 4.33.1 against the exact
 statement bytes. The same file proves the exact count equals the number
@@ -45,8 +45,12 @@ The separate-declaration check (`lean -j1 FiniteSplit.lean`) was stopped
 after sampled RSS reached 8,210,156 KiB. Lean verified a tighter pair
 bound of `sqrt (m / 3)` for the first index and `sqrt (m / 3) + 1` for the
 second. The resulting `tighterCount` considers roughly a third as many
-pairs for large inputs. A full kernel check with those bounds is running.
+pairs for large inputs. A full kernel check with those bounds subsequently passed.
 
 The full recursive-count check (`lean FiniteFast.lean`) was also stopped
 after sampled RSS reached 7,519,512 KiB, above 7 GiB. The tighter-bound
 check was still running when that sample was taken.
+
+The full proof of H1 passed kernel checking against the exact upstream
+statement and reduction under Lean 4.33.1. The axiom audit reported
+`propext`, `Classical.choice` and `Quot.sound`. The unbounded H2 remains open.
