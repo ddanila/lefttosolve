@@ -354,6 +354,19 @@ def section(text, title):
     return match.group(1) if match else ''
 
 
+AUDIT_PARAGRAPH = re.compile(r'^(?:At|The|By) \d\d:\d\d UTC|^Inventory audit at|^\*\*\d\d:\d\d UTC', re.M)
+
+
+def plan_log_actions(text, limit=3):
+    """PLAN.md holds the current state; timestamped audit paragraphs are a log that buries it."""
+    count = sum(bool(AUDIT_PARAGRAPH.match(p.lstrip())) for p in text.split('\n\n'))
+    if count <= limit:
+        return []
+    return [f'PLAN.md HOLDS {count} TIMESTAMPED AUDIT PARAGRAPHS ("At HH:MM UTC ..."). PLAN.md is the current state, '
+            'not a log: replace them with one short paragraph of what is true now, and put the facts that still '
+            'matter into the rows they concern (GOAL.md, Housekeeping)']
+
+
 def offline_work(text, sections=('In progress', 'Offline fallback')):
     """Report the next independent task and check its declared local inputs."""
     first = None
@@ -853,7 +866,8 @@ def plan_actions(at):
             + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
             + research_note_actions(candidate_commits())
-            + candidate_file_actions(candidate_text(), at=at, github_retry=github_retry))
+            + candidate_file_actions(candidate_text(), at=at, github_retry=github_retry)
+            + plan_log_actions(text))
 
 
 def separate_deferred(actions):

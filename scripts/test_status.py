@@ -94,6 +94,14 @@ class ResearchNoteTests(unittest.TestCase):
 
 
 
+class PlanLogTests(unittest.TestCase):
+    def test_one_state_paragraph_is_fine_and_a_log_is_flagged(self):
+        state = '## Waiting\n\nAt 19:39 UTC the merger was near #1.\n\n| a | b |\n'
+        self.assertEqual(status.plan_log_actions(state), [])
+        log = state + ''.join(f'\nAt 0{i}:00 UTC an audit found nothing.\n' for i in range(4))
+        self.assertIn('5 TIMESTAMPED AUDIT PARAGRAPHS', status.plan_log_actions(log)[0])
+
+
 class CandidateCommitTests(unittest.TestCase):
     def test_a_commit_adding_to_either_file_counts_once(self):
         log = '#\n\n5\t0\tCANDIDATES.md\n3\t0\tCANDIDATES-notes.md\n#\n\n0\t9\tCANDIDATES.md\n#\n\n2\t0\tCANDIDATES-notes.md\n'
