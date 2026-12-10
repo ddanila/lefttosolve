@@ -211,3 +211,38 @@ squarefree kernel is `24j+19` with `209<=j<=2500000` has at
 least two representations at every argument, including those
 above the original numerical range. The finite computation
 gives no explicit bound for squarefree kernels beyond that range.
+
+### Asymptotic proportion of valid representations
+
+Let `R(N)` count all integral representations by
+`U²+V²+3X²` and let `R₃(N)` count those with `3|U`.
+Exactly one of U,V is divisible by 3, and exchanging them
+exchanges the two possibilities. Thus `R₃(N)=R(N)/2`.
+On the sphere in coordinates `(U,V,sqrt(3)X)/sqrt(N)`,
+the patch `X>0, U>V>0` occupies one hemisphere and
+an azimuthal angle of π/4, so its normalized area is 1/16.
+Choosing the sign of V by its residue gives an exact
+bijection from this patch's lattice points to the valid
+open-sector triples.
+
+Apply Duke–Schulze-Pillot Theorem 3 to `9u²+V²+3X²`.
+Part (i) replaces its spinor-genus main term by `R₃(N)`
+with error `O(N^(1/2−1/28+ε))`; part (ii) counts the
+patch with error `O(N^(1/2−1/175+ε))`. The open-sector
+count is consequently `R(N)/32+O(N^(1/2−1/175+ε))`.
+
+The affine boundary contributes only `O(N^ε)` for every
+ε>0. Its binary equation is `3X²+8Y²=N−8`, so
+`8Y+2X sqrt(−6)` is an algebraic integer of norm `8(N−8)`
+in the fixed imaginary quadratic field `Q(sqrt(−6))`.
+Each such element determines an integral ideal of that norm,
+and at most two elements generate a given ideal because the
+units are ±1. The number of ideals of norm M is at most
+the ordinary divisor count of M, by splitting each rational
+prime into at most two prime ideals and counting possible
+exponents. This gives
+`A254631(m)=R(24m+19)/32+O((24m+19)^(1/2−1/175+ε))`.
+The primitive-representation lower bound on R makes the
+relative error tend to zero. This quantifies eventual
+growth but still gives no effective cutoff at argument 35.
+[Duke and Schulze-Pillot, Theorem 3](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf#page=8)
