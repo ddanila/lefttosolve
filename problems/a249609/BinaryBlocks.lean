@@ -209,7 +209,7 @@ def signedBlocks : List ℤ → ℤ → List (ℤ × ℕ) × ℤ
     let (tail, finalCarry) := signedBlocks coefficients (- (borrow : ℤ))
     ((adjusted, borrow) :: tail, finalCarry)
 
-private def evalCoefficients (base : ℤ) : List ℤ → ℤ
+def evalCoefficients (base : ℤ) : List ℤ → ℤ
   | [] => 0
   | coefficient :: coefficients => coefficient + base * evalCoefficients base coefficients
 
@@ -335,5 +335,69 @@ theorem signedBlocks_pack {base : ℕ} (hbase : 0 < base)
   rw [foldl_reverse_eval, hmap, Nat.cast_zero, zero_mul, add_zero,
     signedBlocks_normalized (by exact_mod_cast hbase) coefficients hcoefficients hvalue,
     Int.toNat_of_nonneg hvalue]
+
+/-- The quotient popcount of a bounded signed polynomial is periodic in the
+exponent of its power-of-two evaluation point. -/
+theorem bitCount_polynomial_period {width period divisor : ℕ}
+    (hdivisor : 0 < divisor) (hperiod : divisor ∣ 2 ^ period - 1)
+    (coefficients : List ℤ)
+    (hcoefficients : ∀ c ∈ coefficients, 1 - (2 : ℤ) ^ width ≤ c ∧ c < 2 ^ width)
+    (hlow : 0 ≤ evalCoefficients (2 ^ width) coefficients)
+    (hhigh : 0 ≤ evalCoefficients (2 ^ (width + (period + period))) coefficients) :
+    bitCount ((evalCoefficients (2 ^ (width + (period + period))) coefficients).toNat /
+        divisor) % 2 =
+      bitCount ((evalCoefficients (2 ^ width) coefficients).toNat / divisor) % 2 := by
+  let base : ℕ := 2 ^ width
+  let wide : ℕ := 2 ^ (width + (period + period))
+  let delta : ℕ := base * (2 ^ (period + period) - 1)
+  have hw : wide = base + delta := widened_base width period
+  have hc : ∀ c ∈ coefficients, 1 - (base : ℤ) ≤ c ∧ c < base := by
+    simpa [base] using hcoefficients
+  have hcwide : ∀ c ∈ coefficients, 1 - (wide : ℤ) ≤ c ∧ c < wide := by
+    intro c hm
+    obtain ⟨hl, hh⟩ := hc c hm
+    have hle : (base : ℤ) ≤ (wide : ℤ) := by exact_mod_cast (show base ≤ wide by omega)
+    omega
+  have hsmall : 0 ≤ evalCoefficients base coefficients := by simpa [base] using hlow
+  have hlarge : 0 ≤ evalCoefficients wide coefficients := by simpa [wide] using hhigh
+  let entries := (signedBlocks coefficients 0).1
+  let row := entries.reverse.map fun e => ((signedDigit base e).toNat, e.2)
+  have hb := (signedBlocks_bounds coefficients hc 0 (by omega)).1
+  have hr : ∀ e ∈ row, e.1 < 2 ^ width ∧ e.2 ≤ 1 := by
+    intro e he
+    obtain ⟨entry, hm, rfl⟩ := List.mem_map.mp he
+    obtain ⟨hn, hu, hf⟩ := hb entry (List.mem_reverse.mp hm)
+    constructor
+    · change (signedDigit base entry).toNat < base
+      exact_mod_cast (show ((signedDigit base entry).toNat : ℤ) < (base : ℤ) by
+        rwa [Int.toNat_of_nonneg hn])
+    · exact hf
+  have hshift : ∀ e ∈ entries.reverse,
+      (signedDigit wide e).toNat =
+        (signedDigit base e).toNat + e.2 * 2 ^ width * (2 ^ (period + period) - 1) := by
+    intro e he
+    have hn := (hb e (List.mem_reverse.mp he)).1
+    have hi : signedDigit wide e = signedDigit base e + (e.2 : ℤ) * (delta : ℤ) := by
+      unfold signedDigit
+      rw [hw, Nat.cast_add, mul_add, add_assoc]
+    rw [hi, Int.toNat_add hn (by positivity)]
+    rw [← Nat.cast_mul, Int.toNat_natCast]
+    simp [delta, base, mul_assoc]
+  have hrowLow : row.map Prod.fst =
+      (entries.map fun e => (signedDigit base e).toNat).reverse := by
+    simp [row, List.map_map, List.map_reverse]
+  have hrowHigh :
+      row.map (fun entry => entry.1 + entry.2 * 2 ^ width * (2 ^ (period + period) - 1)) =
+        (entries.map fun e => (signedDigit wide e).toNat).reverse := by
+    dsimp only [row]
+    rw [← List.map_reverse, List.map_map]
+    exact List.map_congr_left (fun e he => (hshift e he).symm)
+  have h := bitCount_row_period hdivisor hperiod row hr
+  rw [hrowLow, hrowHigh] at h
+  change bitCount ((evalCoefficients wide coefficients).toNat / divisor) % 2 =
+    bitCount ((evalCoefficients base coefficients).toNat / divisor) % 2
+  rw [← signedBlocks_pack (show 0 < wide by positivity) coefficients hcwide hlarge,
+    ← signedBlocks_pack (show 0 < base by positivity) coefficients hc hsmall]
+  exact h
 
 end A249609

@@ -68,7 +68,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A249609 R2.H2 — binomial popcount witnesses.** Started: 2026-12-10 03:06 UTC. Box ends: 2026-12-10 04:06 UTC. Half-time answer: pending. The [Lean division lemmas](problems/a249609/BinaryBlocks.lean) check quotient popcount parity for the entire normalized row. Signed coefficient normalization now checks preservation of the polynomial value and zero final borrow. Connecting it to the parity theorem and closing the witness families remain open. The general offset is unbounded. [Research notes](CANDIDATES-notes.md#a249609-power-of-two-rows).
+> **A249609 R2.H2 — binomial popcount witnesses.** Started: 2026-12-10 03:06 UTC. Box ends: 2026-12-10 04:06 UTC. Half-time answer: pending. The [Lean period theorem](problems/a249609/BinaryBlocks.lean) covers the quotient popcount of signed polynomials evaluated at powers of two. Specializing to falling factorials and closing the witness families remain open. [Research notes](CANDIDATES-notes.md#a249609-power-of-two-rows).
 
 
 
