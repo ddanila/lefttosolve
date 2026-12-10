@@ -95,3 +95,8 @@ four-slot replay peaked at 6,881,652 KiB and returned the same three
 even lists as the three-slot replay. Only the list for n=60 contains
 the exact power 4. Lean therefore proves n=60 under the integer
 unitary balance and valuation-two assumption.
+
+Valuation three allows at most five prime factors. The complete Lean
+five-slot replay returned the four even lists and peaked at
+7,111,952 KiB. None contains the exact power 8, so Lean excludes
+valuation three under the integer unitary balance.
