@@ -1,5 +1,10 @@
 # Finished
 
+## Exact-path inventory audit, 2026-12-10 17:02 UTC
+
+The live tree matched our exact local proofs for MO 252660, MO 334241, MO 365050, A267610, A273539 and A273611. Nine other audited files have incumbent proofs on main and do not qualify as shorter replacements under the filing threshold: MO 508907, MO 65487 R2.H1, A071052, A182662 R1.H1, A267622, A267623, A267920, A267921 and A273385. This audit checked proof paths and lengths. PR states require separate checks.
+
+
 Landed work moved out of PLAN.md. Newest first.
 
 ## Landed rows moved on 2026-12-09
