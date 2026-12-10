@@ -129,9 +129,12 @@ enumerates omissions of smaller primes. Removing p changes the
 derivative from D to (D − k/p)/p, where k is the current input.
 The logarithm remains at least primorial(r−1). Once the derivative
 falls below that bound, every further omission also fails.
-This leaves 16,085,849 candidates to test for exact divisibility.
-A separate exhaustive enumeration of all 262,143 nonempty prime
-subsets through 61 gives the same solutions.
+Derivative pruning alone leaves 16,085,849 candidates.
+Excluding supports containing both 2 and 3, and skipping the
+parity failures for odd inputs, reduces this to 5,479,714 exact
+divisibility tests with the same four solutions. A separate
+exhaustive enumeration of all 262,143 nonempty prime subsets
+through 61 agrees with the updated search.
 
 ```sh
 python3 problems/a400171/check_squarefree.py 16000
