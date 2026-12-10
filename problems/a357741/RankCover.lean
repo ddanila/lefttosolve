@@ -1,7 +1,8 @@
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Insert
 import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Set.Card
 
 namespace SemiprimeRankCover
 
@@ -25,6 +26,39 @@ theorem rank_eq_anchor_add_interval (qualifies : ℕ → Prop) [DecidablePred qu
     simp only [before, after, Finset.mem_filter, Finset.mem_Iic, Finset.mem_Ioc] at *
     omega
   rw [split, Finset.card_union_of_disjoint separate]
+
+/-- Test the quotient by the least prime factor. The least-factor
+convention at zero is harmless because zero itself is not prime. -/
+def isSemiprime (n : ℕ) : Prop := n.minFac.Prime ∧ (n / n.minFac).Prime
+
+instance (n : ℕ) : Decidable (isSemiprime n) :=
+  inferInstanceAs (Decidable (n.minFac.Prime ∧ (n / n.minFac).Prime))
+
+theorem isSemiprime_iff (n : ℕ) :
+    isSemiprime n ↔ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p * q := by
+  constructor
+  · rintro ⟨hp, hq⟩
+    exact ⟨_, _, hp, hq, (Nat.mul_div_cancel' (Nat.minFac_dvd n)).symm⟩
+  · rintro ⟨p, q, hp, hq, rfl⟩
+    have hn : p * q ≠ 1 := by
+      exact ne_of_gt (one_lt_mul_of_le_of_lt hp.one_lt.le hq.one_lt)
+    have hm := Nat.minFac_prime hn
+    refine ⟨hm, ?_⟩
+    rcases hm.dvd_mul.mp (Nat.minFac_dvd (p * q)) with h | h
+    · have he : (p * q).minFac = p := ((hp.dvd_iff_eq hm.ne_one).mp h).symm
+      rw [he, Nat.mul_div_cancel_left _ hp.pos]
+      exact hq
+    · have he : (p * q).minFac = q := ((hq.dvd_iff_eq hm.ne_one).mp h).symm
+      rw [he, Nat.mul_div_cancel _ hq.pos]
+      exact hp
+
+theorem semiprime_card_eq_rank (x : ℕ) :
+    ((Finset.Iic x).filter isSemiprime).card =
+      {n : ℕ | n ≤ x ∧ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p * q}.ncard := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext n
+  simp [isSemiprime_iff]
 
 /-- A rank inequality excludes a whole interval; the two singleton cases
 record a composite index or a candidate. -/
