@@ -20481,3 +20481,15 @@ needed here.
 ### A254631 positivity and multiplicity
 
 The exact integer convolution used for A254639 verifies positivity and the two-representation threshold through 2,500,000, covering both assertions in the [platform statement](https://lefttosolve.com/p/oeis-a254631). The exact site receipt query was clear. GitHub search surfaced batch #243956 with an A254631 R1 reduction in its title. The Contents route returned HTTP 429 with request ID `B0A4:171274:3B914C4:5975FCD:6B1AE0BC` and 4,930 primary requests remaining. The finite check does not supply an all-argument proof or verify the batch's contents. Next check via GitHub. Next check at 2026-12-10 17:42 UTC.
+
+### Union of degenerate graphs, one-open leaf
+
+At cached upstream `c96f13d8a0`, the R2 parent is
+`0392cff2ddc43b8529ff2d9477c8df87f18c486a` and the H2 proof
+path is absent. H2 asks for five colors when the forest has a vertex
+of degree at least three. This restriction leaves the full conjecture
+equivalent to H2. Extend any input by a disjoint four-vertex star in
+the forest and four isolated vertices in the other graph. Disjoint
+union preserves the respective degeneracy bounds, and a coloring
+of the larger union restricts to the original graph. The R2 split
+therefore offers no easier route through H2. Leave it out of Ready.
