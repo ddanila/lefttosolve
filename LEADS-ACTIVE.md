@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **Hasse–Weil analytic continuation R2.H1.** At upstream `fbcab554a2`, the exact reduction blob `2e8a85ab43` asks for analyticity on the half-plane `Re(s) > 3/2` for elliptic curves over number fields. The exact site queue was clear. [Open PR #167119](https://github.com/lefttosolve2/open-math-agents/pull/167119/files) at `9a8889fd58` contains the exact H1 proof path, blob `a993e3410c`. Wiki candidate 1022563 also points to this leaf. Leave the existing proof filing in place.
+
 - **MO statement screen at 00:05 UTC on 2026-12-10.** The GitHub comparison from `f55e307d0b` to `fbcab554a2` returned 73 changed paths. Sixteen new MO statements had no corresponding proof in the delta, and every one already had an exact-path site receipt. MO 118659 #59303, 130745 #73022, 146728 #65849, 185535 #73024, 21875 #57135, 264186 #74138, 292883 #56968, 296456 #55118, 307388 #74094, 325520 #73030, 350719 #73031, 354628 #73032, 356907 #73033, 357594 #51341, 380141 #73035 and 388683 #56949. The delta touched none of our tracked proof paths. Our separate MO 489870 receipt #74725 still reported queued and matched the submitted blob.
 
 - **MO 282234.** At upstream `f55e307d0b`, the statement is blob `4aa70dd35f` and the direct proof is absent. The exact site queue was clear. [Open PR #242016](https://github.com/lefttosolve2/open-math-agents/pull/242016/files) already contains the exact proof path at blob `bf1b635c02`. Leave the filing in place.
