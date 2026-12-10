@@ -104,4 +104,28 @@ theorem r_eq_pairCount (m : ℕ) : r m = boundedPairCount m := by
     refine ⟨(candidate m (y, z), y, z), ⟨⟨by omega, hy, hz⟩, ?_⟩, rfl⟩
     simpa [triangle, offset, Nat.add_assoc] using h
 
+private def sumBelow (f : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => sumBelow f n + f n
+
+private theorem sumBelow_eq (f : ℕ → ℕ) (n : ℕ) :
+    sumBelow f n = ∑ i ∈ Finset.range n, f i := by
+  induction n with
+  | zero => simp [sumBelow]
+  | succ n ih => rw [sumBelow, ih, Finset.sum_range_succ]
+
+def fastCount (m : ℕ) : ℕ :=
+  let b := min m (Nat.sqrt m) + 1
+  sumBelow (fun y => sumBelow (fun z =>
+    let p := (y, z)
+    let x := candidate m p
+    if x ≤ min m (Nat.sqrt (2 * m)) ∧ triangle x + offset p = m then 1 else 0) b) b
+
+theorem r_eq_fastCount (m : ℕ) : r m = fastCount m := by
+  rw [r_eq_pairCount]
+  unfold boundedPairCount fastCount
+  simp only [sumBelow_eq]
+  rw [← Finset.sum_product', Finset.sum_boole]
+  rfl
+
 end OMA.S_oeis_a254639

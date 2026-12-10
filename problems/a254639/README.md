@@ -25,3 +25,12 @@ and `min m (sqrt m)`. It was checked with Lean 4.33.1 against the exact
 statement bytes. The same file proves the exact count equals the number
 of admissible `(y,z)` pairs. Each pair can contribute only the triangular
 index given by the square root of twice its remainder.
+
+The recursive sum `fastCount` computes the pair count without constructing
+a product finset at evaluation time. Both full finite checks use the
+same witnesses and kernel evaluation.
+
+At 00:35 UTC on December 10 the exact desk returned HTTP 409
+`reported_solved_elsewhere` and granted no lease. The desk note cites the
+published table covering counts 1 through 160. The public receipt check
+was clear. [Desk note](https://lefttosolve.com/api/desk/board?problem=oeis-a254639.R1.H1)
