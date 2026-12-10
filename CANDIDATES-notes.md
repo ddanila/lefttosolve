@@ -19941,3 +19941,27 @@ At index 20 the power-of-two sweep leaves 275 classes modulo
 30,618,000 for `e ≥ 60`. The least surviving representative
 is 209. The capped Python run took 86.41 seconds and peaked
 at 78,560 KiB.
+
+### Erdős 120 R1.H2.R1.H1 and H2
+
+The apparent ratio restriction in H1 leaves a claim equivalent to
+the full Erdős similarity conjecture. Let A be infinite. For
+unbounded A, a bounded interval of positive measure avoids every
+nonzero affine image of A. For bounded A, take an accumulation
+point and a sequence of distinct points of A converging to it
+from one side. Translate the limit to zero and reflect if needed.
+Recursively choose positive terms with each term less than half
+its predecessor. The resulting sequence decreases to zero and
+its successive ratios cannot tend to one. H1 gives a subset of
+this range with an avoiding measurable set of positive measure.
+Any affine copy of A would contain an affine copy of that subset,
+because the translation and possible reflection can be absorbed
+into the affine map. Conversely, the full conjecture applied to
+the infinite range gives H1 by taking the whole range as B.
+
+The separate monotonicity step H2 has landed. Native upstream
+`c749c7bf51` showed the exact proof blob `6b110d0fef`.
+[PR #127894](https://github.com/lefttosolve2/open-math-agents/pull/127894)
+is open with another proof at the same path. The H1 prerequisite
+at the pinned local tree has blob `44f4873d0f`.
+[Problem statement](https://www.erdosproblems.com/120).
