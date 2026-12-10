@@ -114,6 +114,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 ## Parked
 
+- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 18:40 UTC. Box ends: 2026-12-10 19:10 UTC. Parked at 18:44 UTC. Lean 4.33.1 checked the [residue-cover bridge](problems/a394500/ResidueBridge.lean) against parent blob `9be479cf298b` with standard axioms. The [mathematical proof](problems/a394500/README.md) covers the entire tail, but its explicit analytic inputs and large residue tables do not yet have checker-compatible proofs. The monolithic small-table kernel check exceeded 7 GiB and was stopped. Resume with separate small-table certificates or a formal explicit prime-in-progression estimate.
+
 Each of these stopped at one named obstacle. Parked means stopped: no proof work and no commits, except to file something already checked. To resume, first write the new idea for the obstacle here and move the problem to "In progress" with a new time box.
 
 | Problem | What exists | Obstacle |

@@ -1,0 +1,59 @@
+import Mathlib
+import OMAReductions.R_oeis_a394500_R1_H2_R1_H2_R1
+
+namespace A394500
+
+/-- A prime representative leaves room for a positive multiple of a prime square. -/
+def ResidueCover : Prop :=
+  ∀ q a : ℕ, q.Prime → a < q ^ 2 → ¬ q ∣ a →
+    ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
+      p + q ^ 2 ≤ max 3786 (primorial (q - 1))
+
+theorem exists_least_missing_prime {n : ℕ} (hn : 0 < n) :
+    ∃ q : ℕ, q.Prime ∧ ¬ q ∣ n ∧ ∀ r < q, r.Prime → r ∣ n := by
+  have hex : ∃ q : ℕ, q.Prime ∧ ¬ q ∣ n := by
+    obtain ⟨q, hq, hp⟩ := Nat.exists_infinite_primes (n + 1)
+    exact ⟨q, hp, fun hd => by have := Nat.le_of_dvd hn hd; omega⟩
+  refine ⟨Nat.find hex, (Nat.find_spec hex).1, (Nat.find_spec hex).2, ?_⟩
+  intro r hr hrp
+  by_contra hrd
+  exact (not_le_of_gt hr) (Nat.find_min' hex ⟨hrp, hrd⟩)
+
+theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ n) :
+    ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
+  obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
+  have hprimorial : primorial (q - 1) ∣ n := by
+    unfold primorial
+    apply Finset.prod_primes_dvd
+    · intro r hr
+      exact (Finset.mem_filter.mp hr).2.prime
+    · intro r hr
+      obtain ⟨hrange, hrp⟩ := Finset.mem_filter.mp hr
+      exact hsmall r (by have := Finset.mem_range.mp hrange; have := hq.pos; omega) hrp
+  have hq2 : 0 < q ^ 2 := pow_pos hq.pos 2
+  have ha : ¬ q ∣ n % q ^ 2 := by
+    intro hd
+    apply hqn
+    rw [Nat.dvd_iff_mod_eq_zero] at hd ⊢
+    rw [Nat.mod_mod_of_dvd n (by simp [pow_two] : q ∣ q ^ 2)] at hd
+    exact hd
+  obtain ⟨p, hp, hmod, hbound⟩ := cover q (n % q ^ 2) hq (Nat.mod_lt n hq2) ha
+  have hle : p + q ^ 2 ≤ n :=
+    hbound.trans (max_le hn (Nat.le_of_dvd (by omega : 0 < n) hprimorial))
+  have hpn : p ≤ n := by omega
+  have hdiv : q ^ 2 ∣ n - p := by
+    rw [← Int.natCast_dvd_natCast, Int.ofNat_sub hpn]
+    exact (show p ≡ n [MOD q ^ 2] from hmod).dvd
+  refine ⟨n - p, p, ?_, ?_, hp, Nat.sub_add_cancel hpn⟩
+  · have := pow_pos hq.pos 2
+    omega
+  · intro hs
+    exact (Nat.squarefree_iff_prime_squarefree.mp hs q hq) (by simpa [pow_two] using hdiv)
+
+end A394500
+
+theorem A394500.exact_H4_of_cover (h : A394500.ResidueCover) :
+    OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
+  intro n hn _
+  exact A394500.representation_of_cover h (by omega)
+#print axioms A394500.exact_H4_of_cover

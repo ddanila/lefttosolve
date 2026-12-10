@@ -174,3 +174,24 @@ every integer n>24. This is a mathematical proof with
 finite computations and published analytic inputs.
 The exact H4 leaf still needs a Lean proof that can replay
 those inputs under the platform checker.
+
+## Lean bridge for the exact H4 leaf
+
+[ResidueBridge.lean](ResidueBridge.lean) checks against the
+unchanged upstream reduction at blob `9be479cf298b` using
+Lean 4.33.1. It constructs the least missing prime, proves
+the preceding primorial divides n, applies the residue
+representative bound, and turns the congruence into a
+positive nonsquarefree difference. Its exact H4 implication
+uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The input `ResidueCover` is the remaining obligation:
+for each reduced residue below q², supply a prime
+representative with room for a positive multiple of q².
+The external computations and analytic estimates above
+establish that input mathematically. They still need a
+kernel-checked implementation before this bridge can
+be used in a submission. A single kernel computation for
+all six small tables was stopped after exceeding the 7 GiB
+checker limit. Separate certificates for each prime base
+remain a possible way to check those small tables.
