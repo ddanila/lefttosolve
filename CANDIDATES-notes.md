@@ -21124,3 +21124,37 @@ one can be produced for a given k, guarantees compositeness
 by forcing another prime divisor. A uniform way to produce a
 proper divisor remains open.
 [Lucas prime index data](https://oeis.org/A001606)
+
+### A087665 quarter-denominator orbit
+
+The landed R2.H1 reduces the unresolved case to starting
+numerators `n = 45 mod 144` under `T(n)=n*floor(n/4)`.
+The parent proves that an even numerator at least 8 eventually
+hits a multiple of four. For the restricted positive starts,
+the numerator grows, so a counterexample must stay odd forever.
+
+On the odd branch `n=r+4q` with r in {1,3}, the successor is
+`q(r+4q)`. This is a bijection of q modulo `2^b` for every b:
+the difference at q and q' is `(q−q')*(r+4(q+q'))`, with the
+second factor odd. Thus each prescribed string of k odd branch
+residues gives exactly one starting class modulo `2^(2k+1)`
+when the k-th successor is also required to be odd. In the
+restricted progression the first two residues are forced to
+1 and 3. For k>=2, the starts that stay odd for k steps occupy
+exactly `2^(k−2)` classes of t modulo `2^(2k−3)` in
+`n=45+144t`. The finite survival fractions are therefore
+`2^(1−k)`, proving that indefinite survival has natural
+density zero in the progression. An exact residue calculation
+confirmed the formula for k=2 through 8.
+
+There is an additional necessary condition for indefinite
+survival. A run with constant branch r decreases the
+2-adic valuation of `n−(4+r)` by exactly two per step,
+since `T(n)−(4+r)=(n−(4+r))*(n+4)/4`. Neither fixed
+point 5 nor 7 can occur on a growing orbit from 45 or above.
+Hence any indefinitely odd orbit must switch infinitely often.
+Every numerator stays divisible by 9. On branch r=3 its
+3-adic valuation increases by one, and on branch r=1 it
+stays constant. A counterexample orbit must therefore have
+3-adic valuation tending to infinity. These restrictions
+leave the existence of an exceptional starting integer open.
