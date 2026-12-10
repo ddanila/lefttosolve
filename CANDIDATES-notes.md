@@ -20618,3 +20618,27 @@ was exactly one root in the strict target intervals, at `n=63`,
 necessary test modulo `n+1`. There were no full-modulus
 counterexamples in the screened range. This example rules out
 a proof that only uses divisibility by Q for the whole R2.H2 range.
+
+The cached R4 parent (`af83da18f983`) uses a primitive slope and
+splits at `A=n`. There is a separate restriction using the factor
+`n+1`. If no prime divisor of `n+1` is 1 modulo 7 and
+`49 ∤ n+1`, then seventh powering is bijective on the units
+modulo `n+1`. Indeed 7 is coprime to the order of the unit group
+of each prime-power factor, including the factor 7 when
+present. Hence any full-modulus witness satisfies
+`m=-1 mod (n+1)`.
+
+In that branch partition the prime-power factors of Q other
+than 7 by their root. Use labels
+`s=n,n^3,n^5,-1,-n^2,-n^4,-n^6` and let `D_s` be the
+product assigned to s. Each label is already −1 modulo
+`n+1`, and `gcd(D_s,n+1)=1`. Thus any witness satisfies
+`(n+1)D_s | m-s`, where the difference is nonzero.
+For the labels in the displayed order this gives the strict
+upper bounds `n^2,n^2,n^4,n^2,n^2,n^3,n^5` on `D_s`.
+For example `m+n^4<n^3+n^4=(n+1)n^3`; the same
+comparison applies to the other signed representatives.
+This accounts for products of factors choosing the same
+root, even when each individual prime power is small.
+The bounds are necessary conditions and leave mixed
+assignments possible.
