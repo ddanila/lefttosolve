@@ -57,7 +57,7 @@ def parity(exponent: int, coefficients: list[int], denominator: int) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-index", type=int, choices=range(2, 20), default=8)
+    parser.add_argument("--max-index", type=int, choices=range(2, 21), default=8)
     parser.add_argument("--offset", type=int, default=0,
                         help="fixed remainder above the leading power of two")
     args = parser.parse_args()

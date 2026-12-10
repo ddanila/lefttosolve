@@ -19936,3 +19936,8 @@ The coefficient bounds above cover all 256 offsets through index 8.
 A further exact computation through index 14 leaves classes for
 each of these offsets. The classification reduces the remaining
 search but does not prove that every qualifying row has a witness.
+
+At index 20 the power-of-two sweep leaves 275 classes modulo
+30,618,000 for `e ≥ 60`. The least surviving representative
+is 209. The capped Python run took 86.41 seconds and peaked
+at 78,560 KiB.
