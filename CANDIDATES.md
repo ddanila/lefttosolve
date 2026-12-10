@@ -24,6 +24,7 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 Notes, scans and partial results for leads from 7 December onward were moved to [CANDIDATES-notes.md](CANDIDATES-notes.md) on 2026-12-09, when this file had reached 1.2 MB and could no longer be read whole. That file is searched with `grep`, not read. Keep this file a short queue: a lead gets one screening entry here; anything longer is proof work, which goes in PLAN.md "In progress" with a time box (GOAL.md).
 
 ## Dropped leads
+- 2026-12-10, Erdős 1052 wiki reuse screening. 915411 already has open exact PR #100968. The desk returned `not_found_or_solved` for 915950 even though its exact proof path was free on main. Adaptation 917157 declares the sibling H2 instead of H3, and 917418 declares the sibling H2 instead of H1. Those two adaptations require a separate proof review before any checker run or filing.
 - 2026-12-10, Erdős 101 `R3.H2.R1.H2.R3.H2.R1.H3.R1.H3.R2.H2` (wiki reuse 906463). The exact proof path was free and the parent reduction was present. Skip this reuse: the donor proves the shared-anchor case, while the target assumes no shared anchor. The desk also records a failed checker run for the adaptation.
 
 Moved to [CANDIDATES-dropped.md](CANDIDATES-dropped.md) on 2026-12-04, when this file had reached 247 KB. Add dropped leads there, not here, and search that file with `grep` before screening a lead instead of reading it.
