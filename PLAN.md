@@ -68,7 +68,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A249609 R2.H2 — binomial popcount witnesses.** Started: 2026-12-10 03:06 UTC. Box ends: 2026-12-10 04:06 UTC. Half-time answer: pending. The [Lean period theorem](problems/a249609/BinaryBlocks.lean) covers binomial popcount parity for fixed offsets and columns above the coefficient bound. Closing the witness families, especially for unbounded offsets, remains open. [Research notes](CANDIDATES-notes.md#a249609-power-of-two-rows).
+> **A249609 R2.H2 — binomial popcount witnesses.** Started: 2026-12-10 03:06 UTC. Box ends: 2026-12-10 04:06 UTC. Half-time answer: pending. The [Lean period theorem](problems/a249609/BinaryBlocks.lean) covers binomial popcount parity for fixed offsets and columns above the coefficient bound. A kernel-checked residue table classifies the first eight columns for power-of-two rows: exponents from five onward must be 17 modulo 24. Closing the witness families, especially for unbounded offsets, remains open. [Research notes](CANDIDATES-notes.md#a249609-power-of-two-rows).
 
 
 

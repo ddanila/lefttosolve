@@ -479,4 +479,61 @@ theorem bitCount_choose_period {width period offset k divisor shift : ℕ}
     bitCount_choose_factor hk hdivisor hfactor] at hcast
   exact hcast
 
+private theorem initial_column_period (e k : ℕ) (he : 14 ≤ e) (hk : k ∈ List.range' 2 7) :
+    bitCount ((2 ^ (e + 24)).choose k) % 2 = bitCount ((2 ^ e).choose k) % 2 := by
+  obtain ⟨hl, hh⟩ := List.mem_range'_1.mp hk
+  have hb : (2 : ℕ) ^ 14 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hbi : (2 : ℤ) ^ 14 ≤ 2 ^ e := by exact_mod_cast hb
+  have hkn : k ≤ 2 ^ e + 0 := by omega
+  have applyPeriod (divisor shift : ℕ) (hd : 0 < divisor)
+      (hf : k.factorial = 2 ^ shift * divisor) (hp : divisor ∣ 2 ^ 12 - 1)
+      (hc : ∀ c ∈ fallingCoefficients 0 k, 1 - (2 : ℤ) ^ 14 ≤ c ∧ c < 2 ^ 14) :
+      bitCount ((2 ^ (e + 24)).choose k) % 2 = bitCount ((2 ^ e).choose k) % 2 := by
+    simpa using bitCount_choose_period (period := 12) hkn hd hf hp
+      (fun c hm => by have := hc c hm; omega)
+  interval_cases k
+  · exact applyPeriod 1 1 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 3 1 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 3 3 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 15 3 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 45 4 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 315 4 (by decide) (by decide) (by decide) (by decide)
+  · exact applyPeriod 315 7 (by decide) (by decide) (by decide) (by decide)
+
+def initialColumns (e : ℕ) : Bool :=
+  (List.range' 2 7).all fun k => bitCount ((2 ^ e).choose k) % 2 == 1
+
+private theorem initialColumns_period (e : ℕ) (he : 14 ≤ e) :
+    initialColumns (e + 24) = initialColumns e := by
+  unfold initialColumns
+  apply Bool.eq_iff_iff.mpr
+  simp only [List.all_eq_true]
+  constructor <;> intro h k hk
+  · rw [← initial_column_period e k he hk]; exact h k hk
+  · rw [initial_column_period e k he hk]; exact h k hk
+
+private def initialColumnsFast (e : ℕ) : Bool :=
+  (List.range' 2 7).all fun k => bitCount ((2 ^ e).descFactorial k / k.factorial) % 2 == 1
+
+private theorem initialColumns_eq_fast (e : ℕ) : initialColumns e = initialColumnsFast e := by
+  simp only [initialColumns, initialColumnsFast, Nat.choose_eq_descFactorial_div_factorial]
+
+set_option maxRecDepth 8192 in
+/-- Exactly one power-of-two exponent class passes columns two through eight. -/
+theorem power_initial_columns (e : ℕ) (he : 5 ≤ e) :
+    initialColumns e = true ↔ e % 24 = 17 := by
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+      by_cases hs : e < 38
+      · have certificate : ∀ n : Fin 38, 5 ≤ n.val →
+            (initialColumnsFast n.val = true ↔ n.val % 24 = 17) := by decide +kernel
+        rw [initialColumns_eq_fast]
+        exact certificate ⟨e, hs⟩ he
+      · have hr : 14 ≤ e - 24 := by omega
+        have hstep := initialColumns_period (e - 24) hr
+        have hsum : e - 24 + 24 = e := by omega
+        rw [hsum] at hstep
+        rw [hstep, ih (e - 24) (by omega) (by omega)]
+        omega
+
 end A249609
