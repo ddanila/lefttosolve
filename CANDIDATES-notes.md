@@ -20060,3 +20060,40 @@ whenever 20 does not divide Vₛ.
 
 Exact replays checked 6,487 base-degree pairs for the
 first extension and 3,792 for the second through degree 150.
+
+For odd r, the simultaneous square test for Gᵣ/y and Vᵣ/y
+also gives a periodic constraint modulo 16. Put z = y²
+modulo 16. At odd index r, keep the state
+(Gᵣ/y, Vᵣ/y, Gᵣ₋₁, Vᵣ₋₁) modulo 16, starting at
+(1,1,1,2). For state (a,b,c,d), update c to za − c and
+d to zb − d, then update a to c − a and b to d − b using
+the new c,d. This advances the index by two. Iterating
+until the initial state returns gives the following exact
+necessary conditions, testing a and b against {0,1,4,9}.
+
+| y² mod 16 | Index period | Allowed odd r in one period |
+| --- | --- | --- |
+| 0 | 32 | 1, 17, 23, 31 |
+| 1 | 6 | 1, 5 |
+| 4 | 32 | 1, 7, 17, 31 |
+| 9 | 12 | 1, 5, 7, 11 |
+
+There is a separate obstruction for any prime ℓ ≡ 3 mod 4.
+If r = ℓs is odd and ℓ divides X = Vₛ(y), then Vᵣ/y
+cannot be a square. Set F(T) = V_ℓ(T)/T. The constant
+term of F is −ℓ, from the odd-index recurrence at
+T² = 0. Over the field modulo ℓ, substitute T = t + t⁻¹
+into V_ℓ(T) = t^ℓ + t⁻ℓ. Frobenius gives V_ℓ(T) = T^ℓ
+as polynomials modulo ℓ, since the Laurent substitution is
+injective. Hence F(X) ≡ −ℓ modulo ℓ² when ℓ divides X:
+F has only even powers, so the nonconstant terms vanish
+modulo ℓ². Now Vᵣ/y = (X/y)F(X), whose factors have gcd
+supported at ℓ because F(T) has constant term −ℓ.
+If this product were square, F(X)/ℓ would be a square,
+yet it is −1 modulo ℓ. In particular, a shared prime
+ℓ ≡ 3 mod 4 of r and y excludes the collision, since
+Vₛ(y) is divisible by y for odd s.
+
+An exact replay verified the four full residue cycles and
+3,008 cases of the companion prime obstruction for bases
+through 200 and half-degrees below 201.
