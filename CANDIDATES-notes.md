@@ -20519,3 +20519,30 @@ estimate is the leading constant for the remaining weighted
 pair counts down to arbitrarily small fixed powers of `x`.
 The rank reduction supplies no such estimate, so this leaf
 stays out of Ready.
+
+### Erdős 288 two harmonic intervals
+
+At cached upstream `c96f13d8a0`, the R1 reduction has blob
+`332708982bb91a7d9e9fa8fee7bf043739442ec1` and H2 is absent.
+H2 is the uniform bound on endpoint size. Along any hypothetical
+unbounded sequence of integral pairs, write B for the largest
+endpoint. Both interval widths must be o(B). Indeed, a width
+at least δB contains a prime p at least δB/2 for all sufficiently
+large B by the prime number theorem. After multiplying the sum
+by p and reducing modulo p, only multiples of p contribute.
+Their cofactors are bounded by 2/δ. The sum of their reciprocal
+cofactors is positive and belongs to a fixed finite set of
+rationals (each cofactor occurs at most twice). For p large,
+none reduces to zero modulo p, contradicting integrality.
+[Large-prime obstruction in the discussion](https://www.erdosproblems.com/forum/thread/288)
+
+Consequently the smaller endpoint divided by B must tend to zero:
+on any subsequence where the ratio is bounded below, both harmonic
+sums would be positive and tend to zero. The smaller endpoint itself
+must tend to infinity. A bounded subsequence would contain a fixed
+smaller interval, and adding a strictly positive quantity tending
+to zero to its fixed rational sum cannot give integers. The
+remaining case thus requires unbounded intervals on separated
+scales, with the larger interval of relative width tending to zero.
+The divisibility reformulation gives no bound in that regime,
+so the leaf stays out of Ready.
