@@ -20546,3 +20546,34 @@ remaining case thus requires unbounded intervals on separated
 scales, with the larger interval of relative width tending to zero.
 The divisibility reformulation gives no bound in that regime,
 so the leaf stays out of Ready.
+
+### Erdős 263(i) prefix lcm in the remaining branch
+
+At cached upstream `c96f13d8a0`, R2 has blob
+`054a1c652696c7ea5a9523b82372dc854c22ddc5` and R2.H1 is absent.
+The R4 split assumes an unbounded prefix product ratio and a positive
+liminf for the prefix lcm ratio in its remaining branch. A rational
+counterexample would in fact force the prefix lcm ratio to tend to
+infinity.
+
+Write `a_n=2^(2^n)`, `L_n=lcm(b_0,...,b_{n-1})` and
+`T_n=sum_{j>=n} 1/b_j`. For a sum with denominator `q`,
+`Y_n=q L_n T_n` is a positive integer. The tail limit
+`a_n T_n -> 1` is in the R2 parent. The lcm recurrence gives
+`Y_{n+1}/Y_n = b_n T_{n+1}/(T_n gcd(L_n,b_n))`, where
+`b_n T_{n+1}/T_n -> 1`. Fix an integer `K>=1`. Eventually the
+latter ratio is less than `1+1/K`. If a late `Y_n<=K) occurs,
+then `Y_{n+1}<Y_n+1` and integrality forces `Y_{n+1}<=Y_n`.
+The same reasoning applies at every later step, so the sequence
+stabilizes at a positive integer. The recurrence then forces
+`gcd(L_n,b_n)=1` eventually, because this gcd is integral and
+equals a quantity tending to 1. Thus the product of the preceding
+denominators is a fixed multiple of `L_n` from then on.
+Since `Y_n` is constant and `a_n T_n -> 1`, the product divided
+by `a_n` is bounded. The R2 bounded-product theorem excludes
+rationality in that case.
+
+Therefore every fixed `K` is eventually exceeded by `Y_n`,
+and `L_n/a_n -> infinity`. This excludes recurring bounded
+lcm ratios even when the ratio product is unbounded. It leaves
+the divergent-lcm case and gives no complete proof of R2.H1.
