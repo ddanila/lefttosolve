@@ -1180,7 +1180,8 @@ def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ
               oddCost x ≤ budget then
             if x.minFac = base then
               decide (lower ≤ x) &&
-                !(search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).isEmpty
+                !(search (min slots (budget - oddCost x)) (prefixRatio * ratio x)
+                  (x + 1) (x.minFac :: used)).isEmpty
             else
               searchReserved base lower slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)
                 (budget - oddCost x)
@@ -1275,10 +1276,12 @@ theorem searchReserved_complete {base lower : ℕ} (hbasePos : 1 < base)
             rcases List.mem_cons.mp hreserved with he | hmem
             · subst reserved
               rw [if_pos hbase]
-              have hrec := search_complete slots hprefix' (by omega) hlen' hmin'
+              have hlenBudget : xs.length ≤ min slots (budget - oddCost x) :=
+                le_min hlen' ((length_le_oddCost xs).trans hrestBudget)
+              have hrec := search_complete _ hprefix' (by omega) hlenBudget hmin'
                 (List.pairwise_cons.mp hincr).2 hpow' (List.pairwise_cons.mp hbases).2 hused' hbalance'
-              have hnempty : (search slots (prefixRatio * ratio x) (x + 1)
-                  (x.minFac :: used)).isEmpty = false := by
+              have hnempty : (search (min slots (budget - oddCost x))
+                  (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).isEmpty = false := by
                 simpa [List.isEmpty_iff] using List.ne_nil_of_mem hrec
               simp [hlower, hnempty]
             · have hne : x.minFac ≠ base := hbase ▸ (List.pairwise_cons.mp hbases).1 reserved hmem
@@ -1713,9 +1716,12 @@ theorem valuation_ten_forced_factors {n : ℕ} (hn : n ≠ 0)
     Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
       ⟨by norm_num, (by decide : 41 ∣ 1025).trans he, hn⟩⟩⟩
 
-theorem not_valuation_ten_of_reserved_search
-    (valuation_ten_reserved_search : searchReserved 5 25 10 (ratio 1024) 3 [2] 11 = false)
-    {n : ℕ} (hn : n ≠ 0)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_ten_reserved_search :
+    searchReserved 5 25 10 (ratio 1024) 3 [2] 11 = false := by decide +kernel
+
+theorem not_valuation_ten {n : ℕ} (hn : n ≠ 0)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     n.factorization 2 ≠ 10 := by
   intro hval
@@ -1742,5 +1748,17 @@ theorem not_valuation_ten_of_reserved_search
   have hh : searchReserved 5 25 10 (ratio 1024) 3 [2] 11 = true := by
     simpa [hval] using hfound
   exact Bool.noConfusion (valuation_ten_reserved_search.symm.trans hh)
+
+theorem classify_through_valuation_ten {n : ℕ} (hn : n ≠ 0)
+    (hval : 0 < n.factorization 2) (hmax : n.factorization 2 ≤ 10)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n = 6 ∨ n = 60 ∨ n = 90 ∨ n = 87360 := by
+  have hc : n.factorization 2 ≤ 7 ∨ n.factorization 2 = 8 ∨
+      n.factorization 2 = 9 ∨ n.factorization 2 = 10 := by omega
+  rcases hc with h | h | h | h
+  · exact classify_through_valuation_seven hn hval h hbalance
+  · exact False.elim (not_valuation_eight hn hbalance h)
+  · exact False.elim (not_valuation_nine hn hbalance h)
+  · exact False.elim (not_valuation_ten hn hbalance h)
 
 end Erdos1052.PrimeSupportBound

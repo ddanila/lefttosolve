@@ -220,8 +220,7 @@ least 27, forces 19 to divide the odd part, and allows at most nine odd
 prime powers. Lean verified that every hypothetical solution enters
 the reserved search for powers of 3 starting at 27. The kernel
 certified that search as empty, ruling out valuation nine. The
-complete file peaked at 5,218,172 KiB. Valuations ten and higher remain
-open in this analysis.
+complete file peaked at 5,218,172 KiB.
 
 For valuation ten, `2^10 + 1 = 5^2 × 41` forces the exact power of 5
 to be at least 25 and forces 41 to divide the odd part. Lean extended
@@ -231,3 +230,13 @@ most ten odd prime powers and a two-adic cost budget of eleven. The
 whole kernel replays reserving 5 and 41 both terminated before
 producing a certificate. The checked reduction makes the empty-search result an
 explicit hypothesis. The complete file peaked at 5,203,400 KiB.
+
+The search now carries the remaining two-adic budget into the slot
+limit after it selects the required prime power. Each subsequent
+power costs at least one unit, so Lean proved this pruning preserves
+completeness. The kernel then certified the full valuation-ten
+search reserving 5 as empty. Lean classifies every positive valuation
+through ten: under the integer unitary balance the only possibilities
+are 6, 60, 90 and 87,360. The complete file peaked at 5,822,584 KiB.
+Valuations eleven and higher remain open
+in this analysis.
