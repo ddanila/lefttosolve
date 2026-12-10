@@ -1026,4 +1026,30 @@ theorem valuation_seven_fortythree_repeats {n : ℕ} (hn : n ≠ 0)
   have h3 := valuation_seven_three_exponent_one hn hval hbalance
   exact (valuation_seven_one_repeats hn hval hbalance).resolve_left (by omega)
 
+/-- A mandatory large prime power tightens the upper bound for a completion. -/
+theorem reserved_cutoff_test {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRatio)
+    {xs : List ℕ} {minimum reserved lower slots : ℕ} (hmin : 0 < minimum)
+    (hxs : ∀ x ∈ xs, minimum ≤ x) (hreserved : reserved ∈ xs)
+    (hlower : lower ≤ reserved) (hslots : xs.length ≤ slots)
+    (hbalance : prefixRatio * (xs.map ratio).prod = 2) :
+    2 ≤ prefixRatio * (ratio (max minimum lower) * ratio minimum ^ (slots - 1)) := by
+  have hp := List.perm_cons_erase hreserved
+  have hprod := (hp.map ratio).prod_eq
+  simp only [List.map_cons, List.prod_cons] at hprod
+  have hrest : ∀ x ∈ xs.erase reserved, minimum ≤ x :=
+    fun x hx => hxs x (List.mem_of_mem_erase hx)
+  have hlen : (xs.erase reserved).length ≤ slots - 1 := by
+    have := List.length_erase_add_one hreserved
+    omega
+  have hratio : 1 ≤ ratio minimum := by unfold ratio; linarith [show 0 ≤ 1 / (minimum : ℚ) by positivity]
+  have hremaining := (product_le_pow hmin _ hrest).trans
+    (pow_le_pow_right₀ hratio hlen)
+  have hlarge := ratio_le_of_le
+    (hmin.trans_le (le_max_left minimum lower))
+    (max_le (hxs reserved hreserved) hlower)
+  rw [← hbalance, hprod]
+  exact mul_le_mul_of_nonneg_left
+    ((mul_le_mul_of_nonneg_left hremaining (by unfold ratio; positivity)).trans
+      (mul_le_mul_of_nonneg_right hlarge (by unfold ratio; positivity))) hprefix
+
 end Erdos1052.PrimeSupportBound

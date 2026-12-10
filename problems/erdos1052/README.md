@@ -151,3 +151,16 @@ kernel-checked that the branches starting at 5, 7 and 9 are empty.
 Thus 3 has exponent one and 43 must repeat. The complete file peaked
 at 4,109,960 KiB. The unrestricted six-slot replay with targeted
 imports passed but still peaked at 9,484,860 KiB.
+
+The focused valuation-seven enumerator holds 128 and 3 fixed, allows
+six further prime powers, and requires a power of 43 at least 1849.
+While that power is still missing, the upper bound uses the stricter
+ratio for `max(next, 1849)` in one reserved slot. Lean proved this
+pruning inequality. The exact Python search returned no completions:
+
+```sh
+scripts/capped.sh python3 problems/erdos1052/check_valuation_seven.py
+```
+
+This excludes valuation seven computationally. Replaying the focused
+search and its empty result in the Lean kernel remains open.
