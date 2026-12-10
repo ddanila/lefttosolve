@@ -176,6 +176,8 @@ The reserved search now checks a truncated two-adic cost for every
 candidate and uses the remaining cost budget to tighten the slot bound.
 Lean proved that the integer balance leaves at most six such units
 after accounting for the exact prime power 3. With this pruning the
-kernel certified the empty reserved search at 4,184,028 KiB. Passing
-the sorted odd factor list of a hypothetical solution into the reserved
-completeness theorem is the remaining integration step.
+kernel certified the empty reserved search at 4,184,028 KiB. The sorted odd prime powers of a hypothetical solution satisfy the
+reserved search hypotheses, so its empty result excludes valuation seven
+in Lean. The combined theorem classifies every positive valuation
+through seven: under the integer unitary balance the only possibilities
+are 6, 60, 90 and 87,360. The complete file peaked at 4,131,516 KiB.
