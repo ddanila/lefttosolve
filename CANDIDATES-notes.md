@@ -20889,3 +20889,31 @@ The errors at both ends exceed e, so these points meet its exact
 H2 certificate. Both existing reductions can therefore use the
 same analytic input from Gu; neither requires a distinct
 construction of the continuous function.
+
+### Erdős 273 disjoint half-cover screen
+
+The cached upstream tree has the overlap-eight seed proof
+`2f2679a1b5`. The open `R1.H2.R1.H2` step is equivalent to
+producing disjoint half-modulus covers once that seed is available.
+
+A finite pool of admissible half-moduli cannot supply two disjoint
+covers unless the sum of its reciprocal moduli is at least two.
+Each cover has reciprocal sum at least one by counting residues
+over their common period, and disjointness makes their sums add.
+Exact divisor enumeration for periods 2520, 5040, 7560, 10080
+and 15120 gives total admissible masses 533/280, 4861/2520,
+368/189, 1963/1008 and 5965/3024 respectively, all below two.
+In particular the pool of admissible divisors of 2520 cannot
+repair the disjointness of the seed periods 360 and 1260.
+These necessary bounds leave larger periods open.
+
+A reusable pruning observation is to take a prime power p^e
+occurring to maximum exponent in the pool period L. On a
+residue fiber modulo L/p, every modulus of valuation below e
+covers either the entire fiber or none of it. Each modulus of
+valuation e covers at most one of the p lifts in that fiber.
+If fewer than p moduli in the pool have valuation e, each cover
+can drop all of them. Reapplying this rule after shrinking a
+pool gives a certifiable prescreen before trying combinations of
+congruence classes. It does not impose a global period bound.
+[Existing parity reduction and sieve results](https://github.com/idealombrer/erdos-273-covering-pm1)
