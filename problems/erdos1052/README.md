@@ -200,3 +200,11 @@ with second power 7, 11 or 13 as empty. The direct 3,5 replay terminated
 without a certificate. An exact cutoff calculation narrows its third
 power to 7, 11, 13, 17 or 19, and those smaller replays are running.
 The accepted file peaked at 4,215,892 KiB.
+
+For the branch starting at 3, Lean verified the second-power split
+and kernel-checked the 7, 11 and 13 branches. The 5 branch exceeded
+the replay budget. The reserved search now raises the lower bound on
+the required prime power at each prefix: its ratio cannot exceed
+`2 / prefixRatio`, and the resulting lower bound rounds up to the
+next power of the required prime. Lean proved this tightening safe.
+The full valuation-eight replay with the tightened bound is running.

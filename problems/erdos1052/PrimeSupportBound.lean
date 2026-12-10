@@ -1097,6 +1097,46 @@ private theorem length_le_oddCost (xs : List ℕ) : xs.length ≤ (xs.map oddCos
       simp only [List.length_cons, List.map_cons, List.sum_cons]
       omega
 
+/-- Round the lower bound imposed by the remaining ratio up to a power of the required base. -/
+def reservedMinimum (base lower : ℕ) (prefixRatio : ℚ) : ℕ :=
+  max lower (base ^ Nat.clog base (Nat.ceil (prefixRatio / (2 - prefixRatio))))
+
+theorem reservedMinimum_le {base lower reserved : ℕ} (hbasePos : 1 < base)
+    {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRatio) (hlt : prefixRatio < 2)
+    {xs : List ℕ} (hr : reserved ∈ xs) (hpow : IsPrimePow reserved)
+    (hbase : reserved.minFac = base) (hlower : lower ≤ reserved)
+    (hbalance : prefixRatio * (xs.map ratio).prod = 2) :
+    reservedMinimum base lower prefixRatio ≤ reserved := by
+  have he := ((List.perm_cons_erase hr).map ratio).prod_eq
+  simp only [List.map_cons, List.prod_cons] at he
+  have htail : 1 ≤ ((xs.erase reserved).map ratio).prod := by
+    apply List.one_le_prod
+    simp only [List.mem_map]
+    rintro _ ⟨y, _, rfl⟩
+    unfold ratio
+    linarith [show 0 ≤ 1 / (y : ℚ) by positivity]
+  have hprod : prefixRatio * ratio reserved ≤ 2 := by
+    have hh := mul_le_mul_of_nonneg_left htail
+      (show 0 ≤ prefixRatio * ratio reserved by unfold ratio; positivity)
+    rw [mul_one, mul_assoc, ← he, hbalance] at hh
+    exact hh
+  have hpos : (0 : ℚ) < reserved := by exact_mod_cast hpow.two_le.trans_lt' (by decide : 0 < 2)
+  have hc : prefixRatio / (2 - prefixRatio) ≤ (reserved : ℚ) := by
+    apply (div_le_iff₀ (sub_pos.mpr hlt)).2
+    have hm := mul_le_mul_of_nonneg_right hprod hpos.le
+    have heq : ratio reserved * reserved = (reserved : ℚ) + 1 := by
+      unfold ratio
+      field_simp
+    rw [mul_assoc, heq] at hm
+    nlinarith only [hm]
+  have hceil : Nat.ceil (prefixRatio / (2 - prefixRatio)) ≤ reserved := Nat.ceil_le.mpr hc
+  have hpower : base ^ reserved.factorization base = reserved := by
+    simpa [hbase] using hpow.minFac_pow_factorization_eq
+  have hexp : Nat.clog base (Nat.ceil (prefixRatio / (2 - prefixRatio))) ≤
+      reserved.factorization base :=
+    (Nat.clog_le_iff_le_pow hbasePos).mpr (by rwa [hpower])
+  exact max_le hlower ((pow_le_pow_right₀ (by omega : 1 ≤ base) hexp).trans hpower.le)
+
 /-- Search while a power of the designated base still has to appear. -/
 def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ → Bool
   | 0, _, _, _, _ => false
@@ -1108,9 +1148,10 @@ def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ
             x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac = base ∧ x.minFac ∉ used ∧
             oddCost x ≤ budget)
         else
+          let bound := reservedMinimum base lower prefixRatio
           let remaining := min slots (budget - 1)
-          (List.range' minimum (reservedCeiling prefixRatio lower remaining + 1 - minimum)).any fun x =>
-          if 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ remaining) ∧
+          (List.range' minimum (reservedCeiling prefixRatio bound remaining + 1 - minimum)).any fun x =>
+          if 2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) ∧
               x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧
               oddCost x ≤ budget then
             if x.minFac = base then
@@ -1122,7 +1163,8 @@ def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ
           else false
       else false
 
-theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slots : ℕ)
+theorem searchReserved_complete {base lower : ℕ} (hbasePos : 1 < base)
+    (hlowerPos : 0 < lower) (slots : ℕ)
     {prefixRatio : ℚ} (hprefix : 0 < prefixRatio)
     {minimum : ℕ} (hminimum : 2 ≤ minimum) {used xs : List ℕ}
     (hlen : xs.length ≤ slots) (hmin : ∀ x ∈ xs, minimum ≤ x)
@@ -1163,14 +1205,19 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
             rcases List.mem_cons.mp hy with rfl | hy
             · exact le_rfl
             · exact (hlater y hy).le
+          let bound := reservedMinimum base lower prefixRatio
+          have hbound : bound ≤ reserved :=
+            reservedMinimum_le hbasePos hprefix.le hp hreserved (hpowers reserved hreserved)
+              hbase hlower hbalance
+          have hboundPos : 0 < bound := hlowerPos.trans_le (le_max_left _ _)
           let remaining := min slots (budget - 1)
           have hlenEff : (x :: xs).length ≤ remaining + 1 := by
             have he := (length_le_oddCost (x :: xs)).trans hbudget
             simp only [List.length_cons] at he hlen ⊢
             dsimp [remaining]
             omega
-          have htest := reserved_cutoff_test hprefix.le xpos hall hreserved hlower hlenEff hbalance
-          have hcap := reserved_test_le_ceiling hprefix.le hp xpos hlowerPos
+          have htest := reserved_cutoff_test hprefix.le xpos hall hreserved hbound hlenEff hbalance
+          have hcap := reserved_test_le_ceiling hprefix.le hp xpos hboundPos
             (cutoff_test hprefix.le xpos hall hlenEff hbalance) (by simpa using htest)
           have hchoice := primePower_log_test (hpowers x (by simp))
           have hfresh := hused x (by simp)
@@ -1195,9 +1242,9 @@ theorem searchReserved_complete {base lower : ℕ} (hlowerPos : 0 < lower) (slot
             subst base
             simp [searchReserved, hp, hzero, hfloor, hx, hlower, heq, hchoice, hfresh, hcost]
           · simp only [searchReserved, if_pos hp, if_neg hzero, List.any_eq_true]
-            dsimp [remaining] at hcap
+            dsimp [remaining, bound] at hcap
             refine ⟨x, List.mem_range'_1.mpr ⟨hx, by omega⟩, ?_⟩
-            have htest' : 2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ remaining) ∧
+            have htest' : 2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) ∧
                 x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧ oddCost x ≤ budget :=
               ⟨by simpa using htest, hchoice, hfresh, hcost⟩
             rw [if_pos htest']
@@ -1334,7 +1381,7 @@ theorem not_valuation_seven {n : ℕ} (hn : n ≠ 0)
   have hlow : 1849 ≤ power 43 :=
     pow_le_pow_right₀ (by decide : 1 ≤ (43 : ℕ)) hval43
   have hfound := searchReserved_complete (base := 43) (lower := 1849)
-    (by decide) 6 (by norm_num [ratio]) (by decide : 2 ≤ 5) hslots hmin
+    (by decide) (by decide) 6 (by norm_num [ratio]) (by decide : 2 ≤ 5) hslots hmin
     powers.sortedLT_sort.pairwise hpowers hbases hused hseed hbudget hr
     (exactPowerBase hn (hsub h43')) hlow
   rw [valuation_seven_reserved_search] at hfound
