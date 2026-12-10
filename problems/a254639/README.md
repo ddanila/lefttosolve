@@ -138,7 +138,8 @@ alone leaves that requirement open.
 The affine boundary contributes on a set of natural density zero.
 A boundary representation requires (24m+11=3X^2+8Y^2). For any
 prime (pequiv13pmod{24}), quadratic reciprocity gives
-(left(rac{-24}{p}ight)=-1). If such a prime divides this binary
+(left(rac{-24}{p}
+ight)=-1). If such a prime divides this binary
 form, both coordinates are divisible by (p), so its valuation in
 (24m+11) must be even. In particular the 12 classes
 (m=12+13tpmod{169}), with (0le t<13) and (t
@@ -164,14 +165,29 @@ solvability with the residue and sign conditions. The inequality
 `U>|V|` or the affine boundary condition is still required.
 [Blackwell, Durham and Thom, Theorem 2](https://arxiv.org/pdf/1508.02694)
 
-Writing `U=3u` absorbs the divisibility restriction into the form
-`9u^2+V^2+3X^2`. The open sector `X>0, 3u>|V|` has positive
-measure, and changing the sign of `V` restores its residue if
-necessary. Duke and Schulze-Pillot's Theorem 3 and corollary give an
-analytic route to multiple points in this sector for sufficiently
-large represented integers, subject to primitive representation
-by the spinor genus. The spinor-genus condition must be checked
-across the progression. An all-arguments result additionally needs
-a way to handle small arguments given the ineffective lower bound
-used in the theorem.
+In fact every `N` in the progression is primitively represented.
+The local solutions above are primitive at every prime: `X` is odd
+at 2, `V` is a unit at 3, and `X=1` modulo every other prime.
+The primitive local-global principle gives a primitive integral
+representation by a form in the genus of `U^2+V^2+3X^2`. This form
+is alone in its genus, so the representation is by the form itself.
+The same exchange and sign changes preserve primitivity.
+[Primitive representation by a genus](https://link.springer.com/article/10.1007/s13366-025-00808-8)
+[Berkovich and Patane, Section 5](https://citeseerx.ist.psu.edu/document?doi=408e0fea6edcb44a6e5395a6c78e722eac2aef8d&repid=rep1&type=pdf#page=15)
+
+Now write `U=3u`. Any common divisor of `u,V,X` would divide
+`U,V,X`, so `9u^2+V^2+3X^2` itself primitively represents every
+`N=24m+19`. In particular the primitive-representation hypothesis
+of the Duke–Schulze-Pillot equidistribution corollary holds across
+the entire progression, including nonsquarefree values. On the
+normalized ellipsoid choose two disjoint patches of positive
+measure inside `X>0, 3u>V>0`. Both patches contain an integral
+direction for every sufficiently large `N`. Changing the sign
+of `V` to restore `V = 1 mod 3` preserves the inequality and is
+injective on points with positive `V`. The two patches therefore
+give distinct A254631 representations. The same argument with any
+fixed number of disjoint patches proves that the counts tend to
+infinity. The theorem uses an ineffective lower bound, so this
+argument supplies no explicit threshold for checking the exact
+cutoff at argument 35.
 [Duke and Schulze-Pillot, Theorem 3 and corollary](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf)
