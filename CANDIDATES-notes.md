@@ -21366,3 +21366,31 @@ finite evidence of sparse exceptions and does not establish that
 their number grows without bound. Direct prime valuation tests
 and independent set convolution agree with the checker through
 10,000.
+
+The five-full computation suggests separating the finite
+coefficient problem from the contribution of rare coefficients.
+For general r, every positive r-full integer has a unique form
+`a^r*c`, where each prime exponent in c is either zero or
+one of r+1 through 2r−1. This follows by reducing each
+original exponent modulo r and retaining r+j when the
+nonzero remainder is j. The coefficient weight sum is finite:
+`C_r=sum_c c^(-1/r)=prod_p (1+sum_{j=1}^{r-1} p^(-1-j/r))`.
+This gives at most `C_r*X^(1/r)` summands up to X. Restrict c
+to primes at most Y and let `C_(r,Y)` be the finite partial
+product. The discarded summands number at most
+`(C_r-C_(r,Y))*X^(1/r)`.
+
+The number of targets lost by this restriction among sums of
+at most r terms is at most
+`(C_r-C_(r,Y))*sum_{k=1}^r k*C_r^(k-1)*X^(k/r)`:
+choose a discarded position and then bound the remaining
+ordered entries independently. In particular the normalized
+loss has limsup at most
+`r*C_r^(r-1)*(C_r-C_(r,Y))`, which tends to zero as Y grows.
+Thus positive upper density of missing targets is equivalent
+to finding some finite-prime coefficient restriction whose
+missing upper density exceeds its explicit tail-loss bound.
+This does not show that any such coefficient restriction has
+the required density. It identifies the finite families of
+diagonal forms that would have to be analyzed to use this
+approach.
