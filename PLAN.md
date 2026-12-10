@@ -71,7 +71,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Resume with the existing sliced verifier to advance the formal tail boundary without rechecking the existing tables. The exact parent blob is `9be479cf298b`. The [mathematical proof](problems/a394500/README.md) covers the entire tail. Lean 4.33.1 checked the generated certificates through base 59, the unconditional representation when `59# ∤ n` for `n ≥ 3786`, and all four H4 implications in the residue bridge with standard axioms. The remaining Lean input starts at base 61. The next local step is to check whether the analytic tail admits a checker-sized proof before expanding the tables further.
+- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Resume with the existing sliced verifier to advance the formal tail boundary without rechecking the existing tables. The exact parent blob is `9be479cf298b`. The [mathematical proof](problems/a394500/README.md) covers the entire tail. Lean 4.33.1 checked the generated certificates through base 59, the unconditional representation when `59# ∤ n` for `n ≥ 3786`, and all four H4 implications in the residue bridge with standard axioms. Lean checks the exact H4 implication from Campbell's strict least-prime bound for q ≥ 61. The paper's finite bound through q=14347 would require over 105 billion reduced classes with per-residue tables. The next step is to identify a compact certificate for the intermediate range or a formal uniform estimate.
 
 
 

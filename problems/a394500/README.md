@@ -234,6 +234,23 @@ input mathematically. They still need a kernel-checked
 implementation before this bridge can be used in a
 submission.
 
+## Bridge to Campbell's unconditional proof
+
+Campbell's November 24 revision proves the full representation
+theorem. Lean now checks `exact_H4_of_prime_lt_primorial`
+with only standard axioms. The sole remaining premise is
+Campbell's strict bound `p < primorial (q − 1)` in each
+reduced class modulo `q²` for prime q at least 61. The
+primorial divides n, so the strict inequality gives `p<n`
+and the congruence forces the positive difference to be a
+multiple of `q²`.
+
+The paper verifies the bound by computation through q=14347
+and analytically from q=14369. From q=61 through q=14347
+there are 1666 prime bases and 105294867894 reduced classes.
+Per-residue Lean tables would exceed the checker source limit.
+[Campbell, Lemma 2.5 and Proposition 3.5](https://arxiv.org/abs/2609.14714v2)
+
 [The polynomial tail lemma](A394500PolynomialTail.lean)
 gives an alternative formal route. Bertrand's postulate
 contributes a prime between `floor(n/2)` and n at each
