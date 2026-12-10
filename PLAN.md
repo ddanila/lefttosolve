@@ -71,6 +71,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Resume with the existing sliced verifier to advance the formal tail boundary without rechecking the existing tables. The exact parent blob is `9be479cf298b`. The [mathematical proof](problems/a394500/README.md) covers the entire tail. Lean 4.33.1 checked the generated base-41 certificate and replayed all four H4 implications in the residue bridge with standard axioms. The remaining Lean input starts at base 43. The next local step is to check base 43 with the same verifier and advance the bridge if it passes.
+
 
 
 
@@ -114,7 +116,6 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 ## Parked
 
-- **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 18:40 UTC. Box ends: 2026-12-10 19:10 UTC. Parked at 18:44 UTC. Lean 4.33.1 checked the [residue-cover bridge](problems/a394500/ResidueBridge.lean) against parent blob `9be479cf298b` with standard axioms. The [mathematical proof](problems/a394500/README.md) covers the entire tail, but its explicit analytic inputs and large residue tables do not yet have checker-compatible proofs. The separate [small-table certificates](problems/a394500/A394500SmallCover.lean) now pass in 1.7 million KiB and compose with the exact bridge. The separate trial-division certificates for bases 17, 19, and 23 also pass and compose with H4. The base-29 certificate also passes when split into 120-residue slices. Generated slices for bases 31 and 37 pass with standard axioms and compose with H4. The remaining Lean input starts at base 41.
 
 Each of these stopped at one named obstacle. Parked means stopped: no proof work and no commits, except to file something already checked. To resume, first write the new idea for the obstacle here and move the problem to "In progress" with a new time box.
 

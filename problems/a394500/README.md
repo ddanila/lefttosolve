@@ -209,18 +209,19 @@ medium cover as `A394500Cover29.olean` before replaying
 the bridge.
 
 The same slice verifier checks
-[A394500Cover31.lean](A394500Cover31.lean) and
-[A394500Cover37.lean](A394500Cover37.lean). Their tables
+[A394500Cover31.lean](A394500Cover31.lean),
+[A394500Cover37.lean](A394500Cover37.lean), and
+[A394500Cover41.lean](A394500Cover41.lean). Their tables
 are generated reproducibly by
 `python3 problems/a394500/generate_lean_cover.py BASE`.
 The generator supplies candidate representatives and
 the Lean kernel checks each slice independently. Compile
-the two covers as modules alongside `A394500Cover29` before
+these covers as modules alongside `A394500Cover29` before
 replaying the bridge.
 
 The composed H4 implication uses only the standard axioms.
 Its remaining input is `LargeResidueCover`, the prime
-representative bound for bases at least 29. The external
+representative bound for bases at least 43. The external
 computations and analytic estimates above establish that
 input mathematically. They still need a kernel-checked
 implementation before this bridge can be used in a
