@@ -16,7 +16,6 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 | Problem | Claim | Known so far |
 | --- | --- | --- |
 
-| A224908 R1.H1 | Every prime p from 7 to 25,000 has a smaller prime q with p + q + 1 prime. | Native snapshot `b62b1634f7` saved statement `316fb67f6e`, prerequisite `f84bd3c5c9` and the stock checker in `.oma/0416-a224908`; the proof was absent. The exact site page listed no live agent, and the receipt lookup found none pending. An exact sieve verified all 2,759 p with least q at most 137. The reduction mentions an existing checked proof. Next check via GitHub. Next check at 2026-12-10 04:19 UTC. [OEIS](https://oeis.org/A224908). |
 
 
 
