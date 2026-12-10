@@ -28,6 +28,19 @@ def enumerate_numbers(max_factors: int):
             return
 
         minimum = powers[-1] + 1 if powers else 2
+        # The odd factors' numerators supply exactly a + 1 powers of two.
+        valuation = sum(((x + 1) & -(x + 1)).bit_length() - 1
+                        for x in powers if x % 2)
+        two_power = next((x for x in powers if x % 2 == 0), None)
+        if two_power is not None:
+            remaining = min(remaining, two_power.bit_length() - valuation)
+            if remaining <= 0:
+                return
+        else:
+            minimum_two = max(minimum, 1 << max(1, valuation - 1))
+            largest_two_ratio = Fraction(minimum_two + 1, minimum_two)
+            if partial * largest_two_ratio * Fraction(minimum + 1, minimum) ** (remaining - 1) < 2:
+                return
         if remaining == 1:
             # There is at most one final power solving partial * (1 + 1/x) = 2.
             x = partial / (2 - partial)
