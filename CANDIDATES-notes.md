@@ -19906,3 +19906,33 @@ binomial popcounts in 720 comparisons. With `--max-index 19`,
 argument is on paper and the residue computation is in Python.
 H2 still requires witnesses for the remaining classes and the
 non-power-of-two rows.
+
+For a fixed offset `d`, use the polynomial
+`(X+d)(X+d-1)···(X+d-k+1)` instead. The same normalization and
+division argument proves an eventual period. For positive `d`,
+once `2^e > max(2d-1,d(d-1))`, the index-two premise is independent
+of `e` and is checked directly by the script. Use
+`check_power_periods.py --offset d` to enumerate the remaining
+classes. The shifted evaluator agreed with direct binomial popcounts
+in 1,600 comparisons across ten shifts.
+
+For `e ≥ 64` and `0 ≤ d < 256`, the initial H2 premises hold
+exactly for these pairs of offsets and exponent residues modulo 24:
+
+| Offset | Exponent residues |
+| --- | --- |
+| 0, 43 | 17 |
+| 58, 166 | 0 |
+| 85 | 10 |
+| 108 | 21 |
+| 150 | 14 |
+| 153 | 4, 20 |
+| 201 | 8, 11 |
+| 210, 235 | 2 |
+| 215 | 7 |
+| 226 | 15 |
+
+The coefficient bounds above cover all 256 offsets through index 8.
+A further exact computation through index 14 leaves classes for
+each of these offsets. The classification reduces the remaining
+search but does not prove that every qualifying row has a witness.
