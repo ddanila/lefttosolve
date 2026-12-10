@@ -20989,3 +20989,23 @@ for every core labeling at every period below 720,720. The
 first surviving period for this bound is 720,720. Considering
 three predecessors without the separate capacity constraints
 did not improve the exclusion at 332,640.
+
+At L=720,720 the weighted test leaves only eleven labelings
+of the fourteen smallest moduli, up to swapping the covers.
+In increasing modulus order, with the largest of the fourteen
+fixed on side zero, their bit masks are 1241, 2410, 2414, 2922,
+2926, 3438, 4313, 5273, 5337, 5777 and 5841. For each of these
+eleven, the independent upper bounds on class contributions
+still permit an integer assignment meeting both capacity
+targets. This was checked by a Pareto subset-sum dynamic program:
+start with all remaining moduli assigned to the right, and for
+each reassignment record the lost right capacity and gained left
+capacity. A state dominated in both coordinates can be dropped.
+
+Two more refinements also left survivors. Enlarging the labeled
+core successively to 28 left 1,003 assignments at that size.
+Using exact CRT union sizes for any pairwise coprime group of
+earlier core moduli left the original eleven labelings. These
+tests concern the upper-bound model only. The actual residue
+classes must satisfy additional simultaneous coverage constraints,
+so the remaining branches need a residue-sensitive argument.
