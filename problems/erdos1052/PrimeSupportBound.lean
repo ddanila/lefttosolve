@@ -117,7 +117,7 @@ def search : ℕ → ℚ → ℕ → List ℕ → List (List ℕ)
       else if 2 < prefixRatio then []
       else
         (List.range (cutoffCeiling prefixRatio (slots + 1) + 1)).flatMap fun x =>
-          if x ∈ nextPowers prefixRatio minimum (slots + 1) ∧
+          if minimum ≤ x ∧ 2 ≤ prefixRatio * ratio x ^ (slots + 1) ∧
               x.minFac ^ x.factorization x.minFac = x ∧ x.minFac ∉ used then
             (search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).map (x :: ·)
           else []
@@ -164,8 +164,8 @@ theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixR
                 rcases List.mem_cons.mp hy with rfl | hy
                 · exact le_rfl
                 · exact (hlater y hy).le) hlen hbalance
-          have hcap : x ≤ cutoffCeiling prefixRatio (slots + 1) :=
-            (Finset.mem_Icc.mp (Finset.mem_filter.mp hnext).1).2
+          obtain ⟨hbounds, htest⟩ := Finset.mem_filter.mp hnext
+          have hcap := (Finset.mem_Icc.mp hbounds).2
           have hchoice : x.minFac ^ x.factorization x.minFac = x :=
             (hpowers x (by simp)).minFac_pow_factorization_eq
           have hfresh := hused x (by simp)
@@ -178,6 +178,6 @@ theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixR
                 simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])) hbalance'
           simp only [search, if_neg hp.ne, if_neg (not_lt_of_ge hp.le), List.mem_flatMap]
           refine ⟨x, List.mem_range.mpr (by omega), ?_⟩
-          simpa [hnext, hchoice, hfresh] using hrec
+          simpa [hx, htest, hchoice, hfresh] using hrec
 
 end Erdos1052.PrimeSupportBound
