@@ -300,3 +300,15 @@ certifies that all branches outside the prefix 4096, 3, 5 are empty.
 Lean links that certificate to the balance and forces the exact power
 of 5 to be 5. The complete file passed locally at 7,039,724 KiB.
 Valuation twelve remains open in the branch starting with 3 and 5.
+
+With exact powers 3 and 5, the balance allows only one contribution
+divisible by 3. The contribution from 5 already uses it, so every
+other prime power apart from 3 is 1 modulo 3. The reserved search now
+checks this condition while looking for the reserved power. The
+filtered replays with third odd powers 13, 19, 31 and 37 are empty.
+The branch with third odd power 7 terminated without a certificate.
+The kernel checked the combined replay beginning at minimum eight,
+which forces 7 as the third odd prime power.
+Lean verifies the exact exponent one of 7. The full file passed
+locally at 7,073,956 KiB. Valuation twelve remains open in the branch
+starting with 3, 5 and 7.

@@ -68,7 +68,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **Erdős 1052 — valuation eleven excluded in Lean.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the divisibility exclusion for exact power 5 closes the largest branch and the full proof checks locally. Checking candidate eligibility before rational arithmetic brought the complete replay below the 7 GiB checker budget. At valuation twelve, Lean now forces the exact power 3 and a power of 17 of at least 289. Lean also forces the exact power 5. The branch starting with 3 and 5 remains. Use its contribution of 6 and the exact power 3 to rule out any other odd power congruent to 2 modulo 3 before splitting on the third power. [Notes](problems/erdos1052/README.md).
+> **Erdős 1052 — valuation eleven excluded in Lean.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the divisibility exclusion for exact power 5 closes the largest branch and the full proof checks locally. Checking candidate eligibility before rational arithmetic brought the complete replay below the 7 GiB checker budget. At valuation twelve, Lean now forces the exact power 3 and a power of 17 of at least 289. Lean also forces the exact powers 5 and 7, and all later powers must be 1 modulo 3. The branch starting with 3, 5 and 7 remains. Its remaining two-adic budget is seven, and the exact ratio bound cuts off fourth powers of 71 or more. [Notes](problems/erdos1052/README.md).
 
 
 
