@@ -88,10 +88,16 @@ class ResearchNoteTests(unittest.TestCase):
         self.assertIn('RESEARCH OUTSIDE A TIME BOX: 40 commits', status.research_note_actions(40)[0])
 
     def test_candidate_commits_ignore_deletion_only_changes(self):
-        log = "0\t2\tCANDIDATES.md\n\n3\t1\tCANDIDATES.md\n\n1\t0\tCANDIDATES.md\n"
+        log = "#\n\n0\t2\tCANDIDATES.md\n#\n\n3\t1\tCANDIDATES.md\n#\n\n1\t0\tCANDIDATES.md\n"
         with patch.object(status.subprocess, 'run', return_value=CompletedProcess([], 0, stdout=log)):
             self.assertEqual(status.candidate_commits(), 2)
 
+
+
+class CandidateCommitTests(unittest.TestCase):
+    def test_a_commit_adding_to_either_file_counts_once(self):
+        log = '#\n\n5\t0\tCANDIDATES.md\n3\t0\tCANDIDATES-notes.md\n#\n\n0\t9\tCANDIDATES.md\n#\n\n2\t0\tCANDIDATES-notes.md\n'
+        self.assertEqual(status.count_adding_commits(log), 2)
 
 
 class CandidateFileTests(unittest.TestCase):
