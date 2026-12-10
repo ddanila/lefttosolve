@@ -21,6 +21,13 @@ valuation. Before it is selected, the observed valuation gives a lower
 bound on the future power of 2 and hence an upper bound on its ratio.
 These checks prune the same search tree without excluding a solution.
 
+For the last two slots, write the required ratio as `N/D` in lowest
+terms. Expanding `(1+1/x)(1+1/y)=N/D` gives
+`((N-D)x-D)((N-D)y-D)=ND`. Both factors are positive and the
+first is smaller, so it suffices to enumerate divisors of `ND` through
+its integer square root. Every prime divisor of `ND` comes from one
+of the already selected powers, one of their successors, or 2.
+
 The complete search at seven factors returns (6,60,90,87360). Only 90
 has a repeated odd prime. In the two-prime residual branch with at most
 three outside contributors, there are at most six odd primes: the two

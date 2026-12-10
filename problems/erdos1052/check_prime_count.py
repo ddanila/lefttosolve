@@ -17,6 +17,49 @@ def prime_power_base(value: int) -> int | None:
     return value
 
 
+@lru_cache(maxsize=200_000)
+def prime_divisors(value: int) -> tuple[int, ...]:
+    primes = []
+    divisor = 2
+    while divisor * divisor <= value:
+        if value % divisor == 0:
+            primes.append(divisor)
+            while value % divisor == 0:
+                value //= divisor
+        divisor += 1
+    if value > 1:
+        primes.append(value)
+    return tuple(primes)
+
+
+def final_pairs(powers: tuple[int, ...], target: Fraction):
+    numerator, denominator = target.numerator, target.denominator
+    difference = numerator - denominator
+    product = numerator * denominator
+    bound = isqrt(product)
+    # Reduction to lowest terms cannot introduce a new prime divisor.
+    primes = {2}
+    for power in powers:
+        primes.update(prime_divisors(power))
+        primes.update(prime_divisors(power + 1))
+    divisors = [1]
+    unfactored = product
+    for prime in primes:
+        previous = divisors.copy()
+        power = 1
+        while unfactored % prime == 0:
+            unfactored //= prime
+            power *= prime
+            divisors.extend(d * power for d in previous if d * power <= bound)
+    assert unfactored == 1
+
+    for d in divisors:
+        x, x_rem = divmod(d + denominator, difference)
+        y, y_rem = divmod(product // d + denominator, difference)
+        if x_rem == y_rem == 0 and powers[-1] < x < y:
+            yield x, y
+
+
 def enumerate_numbers(max_factors: int):
     def search(powers: tuple[int, ...], bases: frozenset[int],
                partial: Fraction, remaining: int):
@@ -41,15 +84,22 @@ def enumerate_numbers(max_factors: int):
             largest_two_ratio = Fraction(minimum_two + 1, minimum_two)
             if partial * largest_two_ratio * Fraction(minimum + 1, minimum) ** (remaining - 1) < 2:
                 return
-        if remaining == 1:
-            # There is at most one final power solving partial * (1 + 1/x) = 2.
+        if remaining <= 2:
             x = partial / (2 - partial)
             if x.denominator == 1 and x >= minimum:
                 value = int(x)
                 base = prime_power_base(value)
                 if base is not None and base not in bases and (2 in bases or base == 2):
                     yield powers + (value,)
-            return
+            if remaining == 2 and powers:
+                for x, y in final_pairs(powers, 2 / partial):
+                    px, py = prime_power_base(x), prime_power_base(y)
+                    if (px is not None and py is not None and px != py
+                            and px not in bases and py not in bases and 2 in bases | {px, py}):
+                        yield powers + (x, y)
+                return
+            if remaining == 1:
+                return
 
         for value in count(minimum):
             factor = Fraction(value + 1, value)
