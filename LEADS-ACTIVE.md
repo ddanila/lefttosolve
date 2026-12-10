@@ -2,6 +2,8 @@
 
 Moved from PLAN.md on 2026-12-09.
 
+- **Erdős 950 eventual lower bound.** At upstream `c6e778012e`, parent blob `713abbf5a6` splits off the eventual lower bound for the reciprocal prime-offset sum. The infinitely-often upper bound already has a landed proof at blob `3c761e2f79`. The exact lower-bound site queue was clear. [Open batch #242113](https://github.com/lefttosolve2/open-math-agents/pull/242113/files) at `d3555994a8` adds a competing split at blob `2890ad44ee`. Its larger windows start at `n^(2/3)`. The other input needs uniform prime counts down to `d+1 ≥ n^(1/(4m))` for every `m`, so the standard larger-window input alone leaves the eventual lower bound unresolved.
+
 - **MO 269059 monadicity.** Newly landed statement blob `c8e842ce74` at `c6e778012e`. The exact proof path already has [site receipt #19271](https://lefttosolve.com/r/19271). Leave the existing filing in place.
 
 - **A398540 recurrence coefficient theorem.** The cached reduction matches upstream blob `17356cb1f3`, unchanged through `5dc6c8747f`. It includes a written complex-analytic argument for H2, and H1 already has a landed proof. The exact H2 queue has [receipt #63238](https://lefttosolve.com/r/63238) and [receipt #64411](https://lefttosolve.com/r/64411). Leave the existing formalizations in the queue.
