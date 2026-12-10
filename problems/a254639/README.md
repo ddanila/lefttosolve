@@ -40,3 +40,9 @@ The full product-finset check (`lean Finite.lean` through
 above the 7 GiB checker limit. That run does not establish H1.
 The recursive-count check and a variant with one kernel declaration per
 witness were started as lower-memory alternatives.
+
+The separate-declaration check (`lean -j1 FiniteSplit.lean`) was stopped
+after sampled RSS reached 8,210,156 KiB. Lean verified a tighter pair
+bound of `sqrt (m / 3)` for the first index and `sqrt (m / 3) + 1` for the
+second. The resulting `tighterCount` considers roughly a third as many
+pairs for large inputs. A full kernel check with those bounds is running.

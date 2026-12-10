@@ -128,4 +128,49 @@ theorem r_eq_fastCount (m : ℕ) : r m = fastCount m := by
   rw [← Finset.sum_product', Finset.sum_boole]
   rfl
 
+private def admissible (m : ℕ) (p : ℕ × ℕ) : Prop :=
+  candidate m p ≤ min m (Nat.sqrt (2 * m)) ∧ triangle (candidate m p) + offset p = m
+
+private instance (m : ℕ) (p : ℕ × ℕ) : Decidable (admissible m p) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+private theorem tighter_range {m y z : ℕ} (h : admissible m (y,z)) :
+    y ≤ Nat.sqrt (m / 3) ∧ z ≤ Nat.sqrt (m / 3) + 1 := by
+  have he := h.2
+  simp only [offset] at he
+  have hy : 3 * (y * y) ≤ y * (3 * y + 2) := by nlinarith
+  have hm : 3 * (y * y) ≤ m := by omega
+  constructor
+  · exact Nat.le_sqrt.mpr (by omega)
+  · by_cases hz : z = 0
+    · simp [hz]
+    · have hzs : z - 1 + 1 = z := by omega
+      generalize hq : z - 1 = q at hzs
+      have hsub : 3*z-2 = 3*q+1 := by omega
+      have hle : 3*(q*q) ≤ z*(3*z-2) := by rw [hsub, ← hzs]; nlinarith
+      have hmq : 3*(q*q) ≤ m := by omega
+      have hqs : q ≤ Nat.sqrt (m/3) := Nat.le_sqrt.mpr (by omega)
+      omega
+
+def tighterCount (m : ℕ) : ℕ :=
+  let b := min (min m (Nat.sqrt m)) (Nat.sqrt (m / 3))
+  let c := min (min m (Nat.sqrt m)) (Nat.sqrt (m / 3) + 1)
+  sumBelow (fun y => sumBelow (fun z => if admissible m (y,z) then 1 else 0) (c+1)) (b+1)
+
+theorem r_eq_tighterCount (m : ℕ) : r m = tighterCount m := by
+  rw [r_eq_pairCount]
+  unfold tighterCount boundedPairCount
+  simp only [sumBelow_eq]
+  rw [← Finset.sum_product', Finset.sum_boole]
+  congr 1
+  ext ⟨y,z⟩
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  change (_ ∧ _) ∧ admissible m (y,z) ↔ (_ ∧ _) ∧ admissible m (y,z)
+  constructor
+  · rintro ⟨⟨hy,hz⟩, h⟩
+    obtain ⟨hy',hz'⟩ := tighter_range h
+    exact ⟨⟨by omega, by omega⟩, h⟩
+  · rintro ⟨⟨hy,hz⟩, h⟩
+    exact ⟨⟨by omega, by omega⟩, h⟩
+
 end OMA.S_oeis_a254639
