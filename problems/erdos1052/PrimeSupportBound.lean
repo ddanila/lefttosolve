@@ -123,8 +123,13 @@ def search : ℕ → ℚ → ℕ → List ℕ → List (List ℕ)
   | slots + 1, prefixRatio, minimum, used =>
       if prefixRatio = 2 then [[]]
       else if 2 < prefixRatio then []
+      else if slots = 0 then
+        let x := Nat.floor (prefixRatio / (2 - prefixRatio))
+        if minimum ≤ x ∧ prefixRatio * ratio x = 2 ∧
+            x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used then [[x]]
+        else []
       else
-        (List.range (cutoffCeiling prefixRatio (slots + 1) + 1)).flatMap fun x =>
+        (List.range' minimum (cutoffCeiling prefixRatio (slots + 1) + 1 - minimum)).flatMap fun x =>
           if minimum ≤ x ∧ 2 ≤ prefixRatio * ratio x ^ (slots + 1) ∧
               x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used then
             (search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).map (x :: ·)
@@ -183,9 +188,17 @@ theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixR
               (fun y hy => by
                 have hne := (List.pairwise_cons.mp hbases).1 y hy
                 simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])) hbalance'
-          simp only [search, if_neg hp.ne, if_neg (not_lt_of_ge hp.le), List.mem_flatMap]
-          refine ⟨x, List.mem_range.mpr (by omega), ?_⟩
-          simpa [hx, htest, hchoice, hfresh] using hrec
+          by_cases hzero : slots = 0
+          · have hnil : xs = [] := List.length_eq_zero_iff.mp (by simp at hlen; omega)
+            subst xs
+            have heq : prefixRatio * ratio x = 2 := by simpa using hbalance
+            have hfloor : Nat.floor (prefixRatio / (2 - prefixRatio)) = x := by
+              rw [← final_power_eq hp xpos heq, Nat.floor_natCast]
+            simp [search, hp.ne, not_lt_of_ge hp.le, hzero, hfloor, hx, heq, hchoice, hfresh]
+          · simp only [search, if_neg hp.ne, if_neg (not_lt_of_ge hp.le), if_neg hzero, List.mem_flatMap]
+            refine ⟨x, List.mem_range'_1.mpr ?_, ?_⟩
+            · exact ⟨hx, by omega⟩
+            · simpa [hx, htest, hchoice, hfresh] using hrec
 
 /-- Convert the integer unitary-divisor balance into the search's rational balance. -/
 theorem ratio_balance_of_factorization {n : ℕ} (hn : n ≠ 0)
@@ -307,8 +320,16 @@ def evenBranch (first slots : ℕ) : List (List ℕ) :=
   ((search slots (ratio first) (first + 1) [first.minFac]).map (first :: ·)).filter
     (fun xs => xs.any fun x => x % 2 == 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+section SixSlotCertificates
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem six_slot_branch_four : evenBranch 4 5 = [] := by decide +kernel
+theorem six_slot_branch_five : evenBranch 5 5 = [] := by decide +kernel
+theorem six_slot_branch_seven : evenBranch 7 5 = [] := by decide +kernel
 theorem six_slot_branch_eight : evenBranch 8 5 = [] := by decide +kernel
+
+end SixSlotCertificates
 
 end Erdos1052.PrimeSupportBound

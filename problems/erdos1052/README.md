@@ -72,3 +72,12 @@ logarithm of the smallest prime factor, with a proof that this accepts
 every prime power. Compiled evaluation reproduced all four results
 across the six branches. The branch starting at 8 was empty and passed
 `decide +kernel`; kernel replay of the other branches is running.
+
+Solving the last slot directly and starting each range at its actual
+minimum preserves the checked completeness proof. The branches starting
+at 4, 5, 7 and 8 now have kernel certificates. The 4, 5 and 7 checks
+together peaked at 6,787,680 KiB. The branch starting at 3 passed in a
+separate replay, but peaked at 7,942,544 KiB, above the platform budget.
+The branch starting at 2 was stopped after sampled RSS reached
+8,535,428 KiB. The two larger branches need a further split for a
+checker-sized certificate.
