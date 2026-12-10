@@ -19793,3 +19793,49 @@ Together with the preceding subcase, this gives n=90 as the only
 possibility for a squarefree two-prime residual with any repeated odd
 prime in n. The nonsquarefree two-prime residual remains open. This
 argument has not been formalized in Lean.
+
+#### A two-prime residual needs at least two outside contributors unless n=90
+
+Keep `m=p^b r^c` with distinct odd primes p,r, and suppose an odd prime
+repeats in n. Call an odd prime outside `{p,r}` a contributor if its
+exact prime power in n, increased by one, has odd part greater than 1.
+Any other outside prime is an unrepeated Mersenne divisor of `2^a+1`,
+so it can only be 3. Put B=2^a and let δ indicate that extra factor 3.
+If δ=1, a is odd. For the remaining exact odd prime powers Xᵢ in n,
+divide the divisor-sum identity by n to obtain
+`∏ᵢ(1+1/Xᵢ)=2(3/4)^δ B/(B+1)`.
+
+With no outside contributor, the remaining powers correspond to p,r.
+Both must contribute nontrivial odd parts, since neither can supply
+its own prime to the product. Thus neither power is 3. One power
+is at least 9 because some odd prime repeats, and the other is at
+least 5. Their product of ratios is at most `(10/9)(6/5)=4/3`.
+For δ=0 the right side is at least 4/3, with equality only at B=2.
+Equality also forces the powers 9 and 5, giving n=90. For δ=1 and a=1
+the right side is 1, impossible. For δ=1 and a≥3 it is at least 4/3,
+but the left side is strictly smaller because neither power can be 9.
+
+With exactly one outside contributor, the remaining powers correspond
+to three distinct odd primes. For δ=1 they are all at least 5, one
+repeats and is at least 25, and at least one of the other two is at
+least 7. The left side is at most `(26/25)(6/5)(8/7)`, below the
+right side for a≥5. For a=1 or 3 the outside contributor cannot divide
+`2^a+1=3` or 9 because it is distinct from 3.
+
+For δ=0 the left side is at most `(10/9)(4/3)(6/5)=16/9`, using
+one repeated power and two other powers on distinct primes. Hence
+a≤3. The outside contributor's whole prime power divides `2^a+1).
+At a=1 that power could only be 3, which contributes odd part 1.
+At a=3 the only possibility is 9, leaving the other two prime powers
+at least 5 and 7 after ordering. Their combined ratio with 9 is
+at most `(10/9)(6/5)(8/7)<16/9`. At a=2 the outside prime power is 5,
+which contributes 3 to m. Thus one residual prime is 3. The other
+residual prime can only be supplied by the power of 3, so that power
+cannot be 3 itself and must be at least 9. The other residual prime
+is at least 7 because 5 lies outside the residual. The same product
+bound `(10/9)(6/5)(8/7)<8/5` contradicts the right side for a=2.
+
+Consequently any remaining nonsquarefree case requires at least
+two outside contributors. The number of distinct primes in m does
+not by itself bound their number, since several can supply the same
+residual prime. This is a paper argument pending Lean formalization.
