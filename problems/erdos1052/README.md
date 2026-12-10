@@ -277,3 +277,17 @@ rational ratio test preserves the search and reduces peak memory.
 The full file passed at 5,595,400 KiB with the original imports and
 at 4,249,148 KiB with only the imports it uses. The valuation-eleven
 exclusion now checks locally below 7 GiB.
+
+For valuation twelve, `2^12 + 1 = 17 × 241` forces both primes.
+The mod-four bound allows at most twelve odd prime powers, and every
+hypothetical solution enters the search reserving 241. The full
+replay terminated before producing a certificate. With minimum
+five the kernel certified the search as empty, forcing the exact
+power of 3 to be 3. If the exponent of 17 were one, its contribution
+of 18 would force the exponent of 3 to be at least two. The exact
+power of 17 is therefore at least 289. The replay with prefix powers 4096 and 3, and reservation 289
+terminated before producing a certificate. With that prefix and
+reservation, the exact ratio bound cuts off second odd powers of
+25 or more.
+The complete file with the exponent restrictions passed locally at
+6,960,220 KiB. Valuation twelve remains open.

@@ -68,7 +68,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **Erdős 1052 — valuation eleven excluded in Lean.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the divisibility exclusion for exact power 5 closes the largest branch and the full proof checks locally. Checking candidate eligibility before rational arithmetic brought the complete replay below the 7 GiB checker budget. Investigate valuation twelve using the forced primes 17 and 241. [Notes](problems/erdos1052/README.md).
+> **Erdős 1052 — valuation eleven excluded in Lean.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, the divisibility exclusion for exact power 5 closes the largest branch and the full proof checks locally. Checking candidate eligibility before rational arithmetic brought the complete replay below the 7 GiB checker budget. At valuation twelve, Lean now forces the exact power 3 and a power of 17 of at least 289. The remaining whole replay terminated. Split by the second odd prime power below 25. [Notes](problems/erdos1052/README.md).
 
 
 

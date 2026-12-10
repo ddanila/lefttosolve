@@ -757,9 +757,9 @@ private theorem modFour_product_le (xs : List ℕ) {minimum : ℕ} (hm : 0 < min
       exact (mul_le_mul_of_nonneg_left htail (by unfold ratio; positivity)).trans
         (mul_le_mul_of_nonneg_right hfirst (spacedProduct_nonneg _ _))
 
-/-- At valuations six through eleven, some odd prime power consumes two valuation units. -/
-theorem odd_support_card_le_of_valuation_six_to_eleven {n : ℕ} (hn : n ≠ 0)
-    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 11)
+/-- At valuations six through twelve, some odd prime power consumes two valuation units. -/
+theorem odd_support_card_le_of_valuation_six_to_twelve {n : ℕ} (hn : n ≠ 0)
+    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 12)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ n.factorization 2 := by
   let primes := n.primeFactors.erase 2
@@ -794,14 +794,11 @@ theorem odd_support_card_le_of_valuation_six_to_eleven {n : ℕ} (hn : n ≠ 0)
     omega
   have hinj : Set.InjOn power primes :=
     (exactPowerInjective hn).mono (Finset.erase_subset _ _)
-  have hlen : xs.length ≤ 12 := by
+  have hlenOf (k : ℕ) (hk : n.factorization 2 + 1 ≤ k) : xs.length ≤ k := by
     simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj]
-      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 12 by omega)
+      using (odd_support_card_le hn hbalance).trans hk
   have hub := modFour_product_le xs (minimum := 5) (by decide) (by decide) hmin hmod
     powers.sortedLT_sort.pairwise
-  have hnum : spacedProduct 5 xs.length < (128 : ℚ) / 65 := by
-    generalize xs.length = k at hlen ⊢
-    interval_cases k <;> norm_num [spacedProduct, ratio]
   have hr := ratio_balance_of_factorization hn hbalance
   rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
   have hxbal : ratio (2 ^ n.factorization 2) * (xs.map ratio).prod = 2 := by
@@ -809,43 +806,53 @@ theorem odd_support_card_le_of_valuation_six_to_eleven {n : ℕ} (hn : n ≠ 0)
     rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
       Finset.prod_image hinj]
     exact hr
-  have htwo : 64 ≤ (2 : ℕ) ^ n.factorization 2 :=
-    pow_le_pow_right₀ (by decide : 1 ≤ (2 : ℕ)) hlow
-  have hmul := ratio_le_of_le (by decide : 0 < 64) htwo
   have hprod : 0 ≤ (xs.map ratio).prod := by
     apply List.prod_nonneg
     simp only [List.mem_map]
     rintro _ ⟨x, _, rfl⟩
     unfold ratio
     positivity
-  have hge := mul_le_mul_of_nonneg_right hmul hprod
-  rw [hxbal] at hge
-  norm_num [ratio] at hge
+  have cutoff (cap : ℕ) (hc : 0 < cap) (hle : cap ≤ 2 ^ n.factorization 2)
+      (hstrict : ratio cap * spacedProduct 5 xs.length < 2) : False := by
+    have hmul := ratio_le_of_le hc hle
+    have hge := mul_le_mul_of_nonneg_right hmul hprod
+    rw [hxbal] at hge
+    exact (not_lt_of_ge (hge.trans (mul_le_mul_of_nonneg_left hub (by unfold ratio; positivity))))
+      hstrict
   exfalso
-  linarith [hub.trans_lt hnum]
+  by_cases hv : n.factorization 2 = 12
+  · apply cutoff 4096 (by decide)
+    · norm_num [hv]
+    · have hlen := hlenOf 13 (by omega)
+      generalize xs.length = k at hlen ⊢
+      interval_cases k <;> norm_num [spacedProduct, ratio]
+  · apply cutoff 64 (by decide) (pow_le_pow_right₀ (by decide : 1 ≤ (2 : ℕ)) hlow)
+    have hlen := hlenOf 12 (by omega)
+    generalize xs.length = k at hlen ⊢
+    interval_cases k <;> norm_num [spacedProduct, ratio]
 
 theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 6 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
     (by omega) (by omega) hbalance
 
 theorem valuation_seven_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 7)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 7 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
     (by omega) (by omega) hbalance
 
 theorem valuation_eight_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 8)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 8 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
     (by omega) (by omega) hbalance
 
 theorem valuation_nine_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 9)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ 9 := by
-  simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+  simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
     (by omega) (by omega) hbalance
 
 set_option maxHeartbeats 0 in
@@ -1757,7 +1764,7 @@ theorem not_valuation_ten {n : ℕ} (hn : n ≠ 0)
     have he := hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
     exact (show 3 ≤ p by omega).trans (Nat.le_self_pow he.ne' p)
   have hslots : (n.primeFactors.erase 2).card ≤ 10 := by
-    simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+    simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
       (by omega) (by omega) hbalance
   have hfound := oddPowers_reserved_search hn (by omega) (by decide : 2 ≤ 3) hmin
     hslots hbase (by decide : 0 < 25) hlow hbalance
@@ -1800,7 +1807,7 @@ private theorem valuation_eleven_enters_reserved_search_at_minimum {n minimum : 
   have h683 := (show Nat.Prime 683 by norm_num).factorization_pos_of_dvd hn
     (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp hbase).2)
   have hslots : (n.primeFactors.erase 2).card ≤ 11 := by
-    simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+    simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
       (by omega) (by omega) hbalance
   have hfound := oddPowers_reserved_search hn (by omega) hminimum hmin
     hslots hbase (by decide : 0 < 683) (Nat.le_self_pow h683.ne' _) hbalance
@@ -1950,7 +1957,7 @@ theorem not_valuation_eleven {n : ℕ} (hn : n ≠ 0)
     simp [power, exactPowerBase hn (hsub hp), hne2, hne3]
   have hslots : xs.length ≤ 10 := by
     have hc : (n.primeFactors.erase 2).card ≤ 11 := by
-      simpa [hval] using odd_support_card_le_of_valuation_six_to_eleven hn
+      simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
         (by omega) (by omega) hbalance
     have he := Finset.card_erase_of_mem h3
     have hxp : xs.length = primes.card := by
@@ -1982,5 +1989,102 @@ theorem not_valuation_eleven {n : ℕ} (hn : n ≠ 0)
     powers.sortedLT_sort.pairwise hpowers hbases hused hseed hbudget hr
     (exactPowerBase hn (hsub h683')) hlow
   exact Bool.noConfusion (valuation_eleven_after_three_no_five.symm.trans hfound)
+
+theorem valuation_twelve_forced_primes {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    17 ∈ n.primeFactors.erase 2 ∧ 241 ∈ n.primeFactors.erase 2 := by
+  have hd := two_power_succ_dvd_odd_part hn (by omega) hbalance
+  rw [hval, show (2 : ℕ)^12 + 1 = 4097 by decide] at hd
+  have he : 4097 ∣ n := hd.trans (Nat.div_dvd_of_dvd
+    ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr (by omega)))
+  exact ⟨Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 17 ∣ 4097).trans he, hn⟩⟩,
+    Finset.mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr
+      ⟨by norm_num, (by decide : 241 ∣ 4097).trans he, hn⟩⟩⟩
+
+private theorem valuation_twelve_enters_reserved_search_at_minimum {n minimum : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n)
+    (hminimum : 2 ≤ minimum)
+    (hmin : ∀ p ∈ n.primeFactors.erase 2, minimum ≤ p ^ n.factorization p) :
+    searchReserved 241 241 12 (ratio 4096) minimum [2] 13 = true := by
+  have hbase := (valuation_twelve_forced_primes hn hval hbalance).2
+  have h241 := (show Nat.Prime 241 by norm_num).factorization_pos_of_dvd hn
+    (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp hbase).2)
+  have hslots : (n.primeFactors.erase 2).card ≤ 12 := by
+    simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn
+      (by omega) (by omega) hbalance
+  have hfound := oddPowers_reserved_search hn (by omega) hminimum hmin
+    hslots hbase (by decide : 0 < 241) (Nat.le_self_pow h241.ne' _) hbalance
+  simpa [hval] using hfound
+
+theorem valuation_twelve_enters_reserved_search {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    searchReserved 241 241 12 (ratio 4096) 3 [2] 13 = true := by
+  have hmin : ∀ p ∈ n.primeFactors.erase 2, 3 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hp2 := hprime.two_le
+    have he := hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+    exact (show 3 ≤ p by omega).trans (Nat.le_self_pow he.ne' p)
+  exact valuation_twelve_enters_reserved_search_at_minimum hn hval hbalance (by decide) hmin
+
+theorem valuation_twelve_seventeen_or_three_repeats {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ≤ n.factorization 17 ∨ 2 ≤ n.factorization 3 := by
+  by_cases h17 : 2 ≤ n.factorization 17
+  · exact Or.inl h17
+  right
+  have hp := (Finset.mem_erase.mp (valuation_twelve_forced_primes hn hval hbalance).1).2
+  have hpos := (show Nat.Prime 17 by norm_num).factorization_pos_of_dvd hn
+    (Nat.dvd_of_mem_primeFactors hp)
+  have he : n.factorization 17 = 1 := by omega
+  have hd := Finset.dvd_prod_of_mem (fun p => p ^ n.factorization p + 1) hp
+  rw [hbalance, he] at hd
+  have hv := (Nat.prime_three.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp
+    ((by decide : (3 : ℕ)^2 ∣ 17^1 + 1).trans hd)
+  simpa [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn,
+    show (2 : ℕ).factorization 3 = 0 by decide +kernel] using hv
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_twelve_first_at_least_five :
+    searchReserved 241 241 12 (ratio 4096) 5 [2] 13 = false := by decide +kernel
+
+theorem valuation_twelve_three_exponent_one {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 3 = 1 := by
+  by_contra hne
+  have hmin : ∀ p ∈ n.primeFactors.erase 2, 5 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hne2, hp⟩ := Finset.mem_erase.mp hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hexp := hprime.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+    by_cases h : p = 3
+    · subst p
+      exact (by decide : 5 ≤ 3^2).trans
+        (pow_le_pow_right₀ (by decide : 1 ≤ (3 : ℕ)) (by omega))
+    · have hsmall : 5 ≤ p := by
+        have := hprime.two_le
+        by_contra! hlt
+        have hp4 : p = 4 := by omega
+        subst p
+        norm_num at hprime
+      exact hsmall.trans (Nat.le_self_pow hexp.ne' p)
+  have he := valuation_twelve_enters_reserved_search_at_minimum hn hval hbalance
+    (by decide : 2 ≤ 5) hmin
+  exact Bool.noConfusion (valuation_twelve_first_at_least_five.symm.trans he)
+
+theorem valuation_twelve_seventeen_repeats {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ≤ n.factorization 17 := by
+  have h3 := valuation_twelve_three_exponent_one hn hval hbalance
+  exact (valuation_twelve_seventeen_or_three_repeats hn hval hbalance).resolve_right (by omega)
 
 end Erdos1052.PrimeSupportBound
