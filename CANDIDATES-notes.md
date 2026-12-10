@@ -20119,9 +20119,21 @@ Vₘ is odd by its period-three recurrence modulo 2. The
 identity Vₘ² − (y² − 4)Uₘ² = 4 shows that Vₘ is coprime
 to Uₘ and hence to Uₘ/y, which is an integer for even m.
 Thus Vₘ would itself have to be square. But it equals
-Vₘ⧸₂² − 2, strictly between consecutive squares. This
+(V_{m/2})² − 2, strictly between consecutive squares. This
 rules out the indicated m for every odd y.
 
 An exact replay for 2 ≤ y ≤ 300 and 1 ≤ m ≤ 200 checked
 the even-base valuation formula and excluded 10,050
 even-base pairs and 9,983 odd-base pairs by these tests.
+
+For odd y and 3 dividing m, write m = 2ᵗu with odd u.
+Then v₂(U₂ₘ/y) = v₂(y² − 1) + 1 + t. Indeed,
+Uᵤ(y,1) = U₃(y,1) U_{u/3}(V₃(y,1),1) by the root
+formula. The second factor is odd because V₃(y,1)
+is even and u/3 is odd. Also Vᵤ(y,1) =
+V_{u/3}(V₃(y,1),1) has valuation one, since V₃ =
+y(y² − 3) has valuation one and normalization at odd
+indices leaves an odd factor for an even base. Each further
+doubling contributes one. The valuation formula was checked
+for every odd base from 3 to 301 and each multiple of 3
+through 200, excluding another 4,400 pairs by odd valuation.
