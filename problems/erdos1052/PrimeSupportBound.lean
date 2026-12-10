@@ -2343,10 +2343,13 @@ theorem valuation_twelve_seven_exponent_one {n : ℕ} (hn : n ≠ 0)
     (by decide : 2 ≤ 8) hmin
   exact Bool.noConfusion (valuation_twelve_after_three_five_no_seven.symm.trans he)
 
-theorem valuation_twelve_enters_final_search {n : ℕ} (hn : n ≠ 0)
+private theorem valuation_twelve_enters_final_search_where {n : ℕ} (hn : n ≠ 0)
     (hval : n.factorization 2 = 12)
-    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
-    searchReservedWhere (fun x => x % 3 == 1) 17 289 9
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n)
+    {allowed : ℕ → Bool}
+    (hallowed : ∀ p ∈ (((n.primeFactors.erase 2).erase 3).erase 5).erase 7,
+      allowed (p ^ n.factorization p) = true) :
+    searchReservedWhere allowed 17 289 9
       (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = true := by
   have h2 : 2 ∈ n.primeFactors := by
     rw [← Nat.support_factorization, Finsupp.mem_support_iff]
@@ -2429,7 +2432,7 @@ theorem valuation_twelve_enters_final_search {n : ℕ} (hn : n ≠ 0)
     pow_le_pow_right₀ (by decide : 1 ≤ (17 : ℕ)) (valuation_twelve_seventeen_repeats hn hval hbalance)
   refine sortedPowerSubset_apply hn hsub hmin hused hslots hseed
     (conclusion := fun ys => ys = xs →
-      searchReservedWhere (fun x => x % 3 == 1) 17 289 9
+      searchReservedWhere allowed 17 289 9
         (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = true) ?_ rfl
   intro ys hlen hmin' hincr hpowers hbases hused' hbalance' he
   subst ys
@@ -2438,10 +2441,20 @@ theorem valuation_twelve_enters_final_search {n : ℕ} (hn : n ≠ 0)
     ?_ hbalance' hbudget hr (exactPowerBase hn (hsub h17')) hlow
   intro x hx
   obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
-  have hp' := (Finset.mem_erase.mp hp).2
-  obtain ⟨hne5, hp''⟩ := Finset.mem_erase.mp hp'
-  have hne3 := (Finset.mem_erase.mp hp'').1
-  simp [power, valuation_twelve_remaining_power_mod_three hn hval hbalance (hsub hp) hne3 hne5]
+  exact hallowed p hp
+
+theorem valuation_twelve_enters_final_search {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    searchReservedWhere (fun x => x % 3 == 1) 17 289 9
+      (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = true := by
+  refine valuation_twelve_enters_final_search_where hn hval hbalance ?_
+  intro p hp
+  obtain ⟨_, hp⟩ := Finset.mem_erase.mp hp
+  obtain ⟨hne5, hp⟩ := Finset.mem_erase.mp hp
+  obtain ⟨hne3, hp⟩ := Finset.mem_erase.mp hp
+  have hpmem := (Finset.mem_erase.mp hp).2
+  simp [valuation_twelve_remaining_power_mod_three hn hval hbalance hpmem hne3 hne5]
 
 theorem valuation_twelve_fourth_below_seventy_one {x reserved : ℕ} {xs : List ℕ}
     (hincr : (x :: xs).Pairwise (· < ·))
@@ -3080,5 +3093,339 @@ theorem valuation_twelve_nineteen_thirty_seven_closed {n : ℕ}
         simp [hallowed p hp, hne])
       hmin38 [] (by simp) (by simp)
     exact Bool.noConfusion (thirtySeven_without_121.symm.trans he)
+
+theorem valuation_twelve_nineteen_thirty_seven_impossible {n : ℕ}
+    (hn : n ≠ 0) (hval : n.factorization 2 = 12)
+    (h19 : n.factorization 19 = 1) (h37 : n.factorization 37 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) : False := by
+  let seed : Finset ℕ := {2,3,5,7,19,37}
+  have h3 := valuation_twelve_three_exponent_one hn hval hbalance
+  have h5 := valuation_twelve_five_exponent_one hn hval hbalance
+  have h7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have hseed : seed ⊆ n.primeFactors := by
+    intro q hq
+    simp [seed] at hq
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+  have hmin : ∀ p ∈ thirtySevenRemaining n, 88 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hpmem, hpne⟩ := Finset.mem_sdiff.mp hp
+    by_contra! hsmall
+    have hsub : insert p seed ⊆ n.primeFactors := by
+      intro q hq
+      rcases Finset.mem_insert.mp hq with rfl | hq
+      · exact hpmem
+      · exact hseed hq
+    have hle : (∏ q ∈ insert p seed, ratio (q ^ n.factorization q)) ≤
+        ∏ q ∈ n.primeFactors, ratio (q ^ n.factorization q) :=
+      Finset.prod_le_prod_of_subset_of_one_le hsub
+        (fun q _ => show 0 ≤ ratio (q ^ n.factorization q) by unfold ratio; positivity)
+        (fun q _ _ => show 1 ≤ ratio (q ^ n.factorization q) by
+          unfold ratio
+          linarith [show 0 ≤ 1 / ((q ^ n.factorization q : ℕ) : ℚ) by positivity])
+    have hseedProduct : (∏ q ∈ seed, ratio (q ^ n.factorization q)) = (4097 : ℚ) / 2072 := by
+      simp only [seed, Finset.prod_insert (by decide : 2 ∉ ({3,5,7,19,37} : Finset ℕ)),
+        Finset.prod_insert (by decide : 3 ∉ ({5,7,19,37} : Finset ℕ)),
+        Finset.prod_insert (by decide : 5 ∉ ({7,19,37} : Finset ℕ)),
+        Finset.prod_insert (by decide : 7 ∉ ({19,37} : Finset ℕ)),
+        Finset.prod_insert (by decide : 19 ∉ ({37} : Finset ℕ)),
+        Finset.prod_singleton, hval, h3, h5, h7, h19, h37, pow_one]
+      decide +kernel
+    rw [Finset.prod_insert (show p ∉ seed from hpne), hseedProduct,
+      ratio_balance_of_factorization hn hbalance] at hle
+    have hratio := ratio_le_of_le
+      ((Nat.prime_of_mem_primeFactors hpmem).pos.trans_le
+        (Nat.le_self_pow ((Nat.prime_of_mem_primeFactors hpmem).factorization_pos_of_dvd
+          hn (Nat.dvd_of_mem_primeFactors hpmem)).ne' p))
+      (show p ^ n.factorization p ≤ 87 by omega)
+    have hbad := (mul_le_mul_of_nonneg_right hratio (by norm_num : 0 ≤ (4097 : ℚ) / 2072)).trans hle
+    norm_num [ratio] at hbad
+  have hno13 : ∀ p ∈ n.primeFactors, p ^ n.factorization p ≠ 13 := by
+    intro p hp he
+    have hb := exactPowerBase hn hp
+    rw [he, show (13 : ℕ).minFac = 13 by decide +kernel] at hb
+    subst p
+    have hlarge := hmin 13 (Finset.mem_sdiff.mpr ⟨hp, by decide⟩)
+    rw [he] at hlarge
+    omega
+  exact valuation_twelve_nineteen_thirty_seven_closed hn hval h19 h37 hno13 hbalance hmin
+
+private def nineteenRemaining (n : ℕ) : Finset ℕ :=
+  n.primeFactors \ {2,3,5,7,19}
+
+private def nineteenNeeds : List (ℕ × (ℕ → Bool)) :=
+  [(289, fun x => x.minFac == 17), (241, fun x => x.minFac == 241),
+    (97, fun x => (x + 1) % 7 == 0), (37, fun x => (x + 1) % 19 == 0)]
+
+private theorem valuation_twelve_nineteen_search {n : ℕ}
+    (hn : n ≠ 0) (hval : n.factorization 2 = 12)
+    (h19 : n.factorization 19 = 1)
+    (hno13 : ∀ p ∈ n.primeFactors, p ^ n.factorization p ≠ 13)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n)
+    {allowed : ℕ → Bool}
+    (hallowed : ∀ p ∈ nineteenRemaining n, allowed (p ^ n.factorization p) = true)
+    (hminimum : ∀ p ∈ nineteenRemaining n, 20 ≤ p ^ n.factorization p)
+    (extra : List (ℕ × (ℕ → Bool)))
+    (hextraPos : ∀ need ∈ extra, 0 < need.1)
+    (hextra : ∀ need ∈ extra, ∃ p ∈ nineteenRemaining n,
+      need.1 ≤ p ^ n.factorization p ∧ need.2 (p ^ n.factorization p) = true) :
+    searchRequired allowed 8 (ratio 4096 * ratio 3 * ratio 5 * ratio 7 * ratio 19)
+      20 [19,7,5,3,2] 5 (extra ++ nineteenNeeds) = true := by
+  let primes := nineteenRemaining n
+  let power := fun p : ℕ => p ^ n.factorization p
+  let powers := primes.image power
+  let xs := powers.sort
+  let seed : Finset ℕ := {2,3,5,7,19}
+  have h3 := valuation_twelve_three_exponent_one hn hval hbalance
+  have h5 := valuation_twelve_five_exponent_one hn hval hbalance
+  have h7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have hmem {q : ℕ} (hq : n.factorization q ≠ 0) : q ∈ n.primeFactors := by
+    rwa [← Nat.support_factorization, Finsupp.mem_support_iff]
+  have hseedSub : seed ⊆ n.primeFactors := by
+    intro q hq
+    simp [seed] at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl <;> apply hmem <;> omega
+  have hsub : primes ⊆ n.primeFactors := Finset.sdiff_subset
+  have hinj : Set.InjOn power primes := (exactPowerInjective hn).mono hsub
+  have hslots : primes.card ≤ 8 := by
+    have hc : (n.primeFactors.erase 2).card ≤ 12 := by
+      simpa [hval] using odd_support_card_le_of_valuation_six_to_twelve hn (by omega) (by omega) hbalance
+    have hcard := Finset.card_erase_of_mem (hmem (q := 2) (by omega))
+    have hsize := Finset.card_sdiff_of_subset hseedSub
+    have hfive : seed.card = 5 := by decide
+    change (n.primeFactors \ seed).card ≤ 8
+    omega
+  have hused : ∀ p ∈ primes, p ∉ ([19,7,5,3,2] : List ℕ) := by
+    intro p hp
+    have he := (Finset.mem_sdiff.mp hp).2
+    simpa [seed, or_comm, or_left_comm, or_assoc] using he
+  have hs : (ratio 4096 * ratio 3 * ratio 5 * ratio 7 * ratio 19) *
+      (∏ p ∈ primes, ratio (power p)) = 2 := by
+    have he := ratio_balance_of_factorization hn hbalance
+    rw [← Finset.prod_sdiff hseedSub] at he
+    simpa [seed, power, primes, nineteenRemaining, Finset.prod_insert, hval, h3, h5, h7,
+      h19, mul_assoc, mul_comm, mul_left_comm] using he
+  have hbudget : (xs.map oddCost).sum ≤ 5 := by
+    let f := fun p : ℕ => power p + 1
+    have hd : 2 ^ (∑ p ∈ primes, oddCost (power p)) ∣ ∏ p ∈ primes, f p := by
+      rw [← Finset.prod_pow_eq_pow_sum]
+      apply Finset.prod_dvd_prod_of_dvd
+      intro p hp
+      have hp2 := (Finset.mem_sdiff.mp hp).2
+      have hne2 : p ≠ 2 := by
+        intro he
+        subst p
+        exact hp2 (by decide)
+      exact two_pow_oddCost_dvd ((Nat.prime_of_mem_primeFactors (hsub hp)).odd_of_ne_two hne2).pow
+    have hseedDvd : 2 ^ 8 ∣ ∏ p ∈ seed, f p := by
+      norm_num [seed, f, power, Finset.prod_insert, hval, h3, h5, h7, h19]
+    have hfull := mul_dvd_mul hd hseedDvd
+    rw [← pow_add] at hfull
+    change 2 ^ ((∑ p ∈ primes, oddCost (power p)) + 8) ∣
+      (∏ p ∈ n.primeFactors \ seed, f p) * ∏ p ∈ seed, f p at hfull
+    rw [Finset.prod_sdiff hseedSub] at hfull
+    change 2 ^ ((∑ p ∈ primes, oddCost (power p)) + 8) ∣
+      ∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1) at hfull
+    rw [hbalance] at hfull
+    have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp hfull
+    rw [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn, Finsupp.add_apply,
+      Nat.prime_two.factorization_self, hval] at hv
+    change (powers.sort.map oddCost).sum ≤ 5
+    rw [← List.sum_toFinset oddCost (Finset.sort_nodup powers _), Finset.sort_toFinset,
+      Finset.sum_image hinj]
+    omega
+  have hpowerMem (p : ℕ) (hp : p ∈ primes) : power p ∈ xs :=
+    (powers.mem_sort (· ≤ ·)).mpr (Finset.mem_image.mpr ⟨p, hp, rfl⟩)
+  have hlo : ∀ need ∈ extra ++ nineteenNeeds, 0 < need.1 := by
+    intro need hm
+    rcases List.mem_append.mp hm with hm | hm
+    · exact hextraPos need hm
+    · simp [nineteenNeeds] at hm
+      rcases hm with rfl | rfl | rfl | rfl <;> decide
+  have hneeds : ∀ need ∈ extra ++ nineteenNeeds, ∃ x ∈ xs, need.1 ≤ x ∧ need.2 x = true := by
+    intro need hm
+    rcases List.mem_append.mp hm with hm | hm
+    · obtain ⟨p, hp, hl, ht⟩ := hextra need hm
+      exact ⟨power p, hpowerMem p hp, hl, ht⟩
+    simp [nineteenNeeds] at hm
+    rcases hm with rfl | rfl | rfl | rfl
+    · have hp := (Finset.mem_erase.mp (valuation_twelve_forced_primes hn hval hbalance).1).2
+      have hp' : 17 ∈ primes := Finset.mem_sdiff.mpr ⟨hp, by decide⟩
+      exact ⟨power 17, hpowerMem 17 hp',
+        pow_le_pow_right₀ (by decide : 1 ≤ (17 : ℕ))
+          (valuation_twelve_seventeen_repeats hn hval hbalance),
+        by simp [power, exactPowerBase hn hp]⟩
+    · have hp := (Finset.mem_erase.mp (valuation_twelve_forced_primes hn hval hbalance).2).2
+      have hp' : 241 ∈ primes := Finset.mem_sdiff.mpr ⟨hp, by decide⟩
+      exact ⟨power 241, hpowerMem 241 hp', Nat.le_self_pow
+        ((Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
+          (Nat.dvd_of_mem_primeFactors hp)).ne' _, by simp [power, exactPowerBase hn hp]⟩
+    · obtain ⟨p, hp, hl, hd⟩ := valuation_twelve_nineteen_seven_companion hn hval h19 hno13 hbalance
+      have hp' : p ∈ primes := by
+        refine Finset.mem_sdiff.mpr ⟨hp, ?_⟩
+        intro he
+        simp at he
+        rcases he with rfl | rfl | rfl | rfl | rfl <;>
+          norm_num [hval, h3, h5, h7, h19] at hl
+        all_goals norm_num [hval] at hd
+      exact ⟨power p, hpowerMem p hp', hl, by simpa [power, Nat.dvd_iff_mod_eq_zero] using hd⟩
+    · have hp19 : Nat.Prime 19 := by norm_num
+      have hd19 : 19 ∣ n := by
+        simpa using (hp19.pow_dvd_iff_le_factorization hn).mpr (show 1 ≤ n.factorization 19 by omega)
+      have hexcluded : ∀ p ∈ seed, ¬19 ∣ p ^ n.factorization p + 1 := by
+        intro p hp
+        simp [seed] at hp
+        rcases hp with rfl | rfl | rfl | rfl | rfl <;>
+          norm_num [hval, h3, h5, h7, h19]
+      obtain ⟨p, hp, hne, hd⟩ := prime_dvd_other_contribution hp19 hd19 hbalance seed hexcluded
+      have hp' : p ∈ primes := Finset.mem_sdiff.mpr ⟨hp, hne⟩
+      simp [seed] at hne
+      have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hp hne.2.1 hne.2.2.1
+      have hodd : Odd (power p) := ((Nat.prime_of_mem_primeFactors hp).odd_of_ne_two hne.1).pow
+      have hparity := Nat.odd_iff.mp hodd
+      change 19 ∣ power p + 1 at hd
+      change power p % 3 = 1 at hm
+      exact ⟨power p, hpowerMem p hp', by omega,
+        by simpa [Nat.dvd_iff_mod_eq_zero] using hd⟩
+  refine sortedPowerSubset_apply hn hsub hminimum hused hslots hs
+    (conclusion := fun ys => ys = xs → searchRequired allowed 8
+      (ratio 4096 * ratio 3 * ratio 5 * ratio 7 * ratio 19)
+      20 [19,7,5,3,2] 5 (extra ++ nineteenNeeds) = true) ?_ rfl
+  intro ys hlen hmin hincr hpowers hbases hused' hbalance' he
+  subst ys
+  refine searchRequired_complete 8 (by norm_num [ratio]) (by decide : 2 ≤ 20)
+    hlen hmin hincr hpowers hbases hused' ?_ hbalance' hbudget hlo hneeds
+  intro x hx
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+  exact hallowed p hp
+
+private def nineteenAllowed (x : ℕ) : Bool :=
+  x % 3 == 1 && x != 37 && (x + 1) % 5 != 0
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem nineteen_without_37 :
+    searchRequired nineteenAllowed 8 (ratio 4096 * ratio 3 * ratio 5 * ratio 7 * ratio 19)
+      20 [19,7,5,3,2] 5 nineteenNeeds = false := by decide +kernel
+
+theorem valuation_twelve_nineteen_impossible {n : ℕ}
+    (hn : n ≠ 0) (hval : n.factorization 2 = 12) (h19 : n.factorization 19 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) : False := by
+  let seed : Finset ℕ := {2,3,5,7,19}
+  have h3 := valuation_twelve_three_exponent_one hn hval hbalance
+  have h5 := valuation_twelve_five_exponent_one hn hval hbalance
+  have h7 := valuation_twelve_seven_exponent_one hn hval hbalance
+  have hmem {q : ℕ} (hq : n.factorization q ≠ 0) : q ∈ n.primeFactors := by
+    rwa [← Nat.support_factorization, Finsupp.mem_support_iff]
+  have hseed : seed ⊆ n.primeFactors := by
+    intro q hq
+    simp [seed] at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl <;> apply hmem <;> omega
+  by_cases he37 : n.factorization 37 = 1
+  · exact valuation_twelve_nineteen_thirty_seven_impossible hn hval h19 he37 hbalance
+  have hno13 : ∀ p ∈ n.primeFactors, p ^ n.factorization p ≠ 13 := by
+    intro p hp he
+    have hb := exactPowerBase hn hp
+    rw [he, show (13 : ℕ).minFac = 13 by decide +kernel] at hb
+    subst p
+    have hsub : insert 13 seed ⊆ n.primeFactors := by
+      intro q hq
+      rcases Finset.mem_insert.mp hq with rfl | hq
+      · exact hp
+      · exact hseed hq
+    have hle : (∏ q ∈ insert 13 seed, ratio (q ^ n.factorization q)) ≤
+        ∏ q ∈ n.primeFactors, ratio (q ^ n.factorization q) :=
+      Finset.prod_le_prod_of_subset_of_one_le hsub
+        (fun q _ => show 0 ≤ ratio (q ^ n.factorization q) by unfold ratio; positivity)
+        (fun q _ _ => show 1 ≤ ratio (q ^ n.factorization q) by
+          unfold ratio
+          linarith [show 0 ≤ 1 / ((q ^ n.factorization q : ℕ) : ℚ) by positivity])
+    rw [ratio_balance_of_factorization hn hbalance] at hle
+    simp only [seed, Finset.prod_insert (by decide : 13 ∉ ({2,3,5,7,19} : Finset ℕ)),
+      Finset.prod_insert (by decide : 2 ∉ ({3,5,7,19} : Finset ℕ)),
+      Finset.prod_insert (by decide : 3 ∉ ({5,7,19} : Finset ℕ)),
+      Finset.prod_insert (by decide : 5 ∉ ({7,19} : Finset ℕ)),
+      Finset.prod_insert (by decide : 7 ∉ ({19} : Finset ℕ)),
+      Finset.prod_singleton, hval, h3, h5, h7, h19, he, pow_one] at hle
+    exact (by decide +kernel : ¬ (ratio 13 * (ratio 4096 * (ratio 3 *
+      (ratio 5 * (ratio 7 * ratio 19))))) ≤ 2) hle
+  have hmin : ∀ p ∈ nineteenRemaining n, 20 ≤ p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hpmem, hpne⟩ := Finset.mem_sdiff.mp hp
+    simp at hpne
+    have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hpmem hpne.2.1 hpne.2.2.1
+    have hodd : Odd (p ^ n.factorization p) :=
+      ((Nat.prime_of_mem_primeFactors hpmem).odd_of_ne_two hpne.1).pow
+    have hparity := Nat.odd_iff.mp hodd
+    have hpos := (Nat.prime_of_mem_primeFactors hpmem).factorization_pos_of_dvd hn
+      (Nat.dvd_of_mem_primeFactors hpmem)
+    have htwo := (Nat.prime_of_mem_primeFactors hpmem).two_le.trans (Nat.le_self_pow hpos.ne' p)
+    by_contra! hsmall
+    have he : p ^ n.factorization p = 7 ∨ p ^ n.factorization p = 13 ∨
+        p ^ n.factorization p = 19 := by omega
+    have hb := exactPowerBase hn hpmem
+    rcases he with he | he | he
+    · rw [he, show (7 : ℕ).minFac = 7 by decide +kernel] at hb
+      exact hpne.2.2.2.1 hb.symm
+    · exact hno13 p hpmem he
+    · rw [he, show (19 : ℕ).minFac = 19 by decide +kernel] at hb
+      exact hpne.2.2.2.2 hb.symm
+  have hallowed : ∀ p ∈ nineteenRemaining n, nineteenAllowed (p ^ n.factorization p) = true := by
+    intro p hp
+    obtain ⟨hpmem, hpne⟩ := Finset.mem_sdiff.mp hp
+    simp at hpne
+    have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hpmem hpne.2.1 hpne.2.2.1
+    have hn37 : p ^ n.factorization p ≠ 37 := by
+      intro he
+      have hb := exactPowerBase hn hpmem
+      rw [he, show (37 : ℕ).minFac = 37 by decide +kernel] at hb
+      subst p
+      exact he37 (Nat.pow_right_injective (by decide : 2 ≤ 37)
+        (show (37 : ℕ)^n.factorization 37 = 37^1 from he))
+    have hd5 := unused_prime_contribution hn (by norm_num : Nat.Prime 5) (by decide)
+      h5 hpmem (hmem (q := 19) (by omega)) (fun he => hpne.2.2.2.2 he.symm)
+      (by norm_num [h19]) hbalance
+    simpa [nineteenAllowed, hm, hn37, Nat.dvd_iff_mod_eq_zero] using hd5
+  have he := valuation_twelve_nineteen_search hn hval h19 hno13 hbalance
+    hallowed hmin [] (by simp) (by simp)
+  exact Bool.noConfusion (nineteen_without_37.symm.trans he)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem valuation_twelve_no_other_fourth_power :
+    searchReservedWhere (fun x => x % 3 == 1 && x != 13 && x != 19) 17 289 9
+      (ratio 4096 * ratio 3 * ratio 5 * ratio 7) 8 [7,5,3,2] 7 = false := by decide +kernel
+
+theorem valuation_twelve_thirteen_exponent_one {n : ℕ}
+    (hn : n ≠ 0) (hval : n.factorization 2 = 12)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 13 = 1 := by
+  by_contra hn13
+  have hn19 : n.factorization 19 ≠ 1 :=
+    fun h => valuation_twelve_nineteen_impossible hn hval h hbalance
+  have he := valuation_twelve_enters_final_search_where hn hval hbalance
+    (allowed := fun x => x % 3 == 1 && x != 13 && x != 19) (by
+      intro p hp
+      obtain ⟨_, hp⟩ := Finset.mem_erase.mp hp
+      obtain ⟨hne5, hp⟩ := Finset.mem_erase.mp hp
+      obtain ⟨hne3, hp⟩ := Finset.mem_erase.mp hp
+      have hpmem := (Finset.mem_erase.mp hp).2
+      have hm := valuation_twelve_remaining_power_mod_three hn hval hbalance hpmem hne3 hne5
+      have hne13 : p ^ n.factorization p ≠ 13 := by
+        intro he
+        have hb := exactPowerBase hn hpmem
+        rw [he, show (13 : ℕ).minFac = 13 by decide +kernel] at hb
+        subst p
+        exact hn13 (Nat.pow_right_injective (by decide : 2 ≤ 13)
+          (show (13 : ℕ)^n.factorization 13 = 13^1 from he))
+      have hne19 : p ^ n.factorization p ≠ 19 := by
+        intro he
+        have hb := exactPowerBase hn hpmem
+        rw [he, show (19 : ℕ).minFac = 19 by decide +kernel] at hb
+        subst p
+        exact hn19 (Nat.pow_right_injective (by decide : 2 ≤ 19)
+          (show (19 : ℕ)^n.factorization 19 = 19^1 from he))
+      simp [hm, hne13, hne19])
+  exact Bool.noConfusion (valuation_twelve_no_other_fourth_power.symm.trans he)
 
 end Erdos1052.PrimeSupportBound

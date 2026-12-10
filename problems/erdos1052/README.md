@@ -386,3 +386,23 @@ remaining-power lower bound and the absence of exact power 13.
 The assembled proof passed at 7,153,488 KiB. The exploratory whole
 replay at 13 still terminated after excluding successors divisible
 by 7 and requiring a successor divisible by 5.
+
+The ratio of the prefix 4096, 3, 5, 7, 19, 37 is 4097/2072.
+Any further power below 88 would bring the product above 2. This
+also excludes exact power 13 and discharges both hypotheses of the
+19, 37 proof. A separate replay excludes the branch with exact
+power 19 and no exact power 37. It requires the powers of 17 and
+241 and successors divisible by 7 and 19, and excludes later
+successors divisible by 5 because 19 has already supplied that
+factor. The standalone replay peaked at 3,168,784 KiB.
+
+After excluding exact power 19, the filtered replay that excludes
+both 13 and 19 forces the exact power 13. This leaves valuation
+twelve open only after the prefix 4096, 3, 5, 7, 13.
+The standalone fifth-power replays at 67, 73 and 79 terminated
+before producing certificates, even with the remaining obligations
+tracked. At 73 the replay also required a power of 37 of at least
+1369, using the factor 37 of 74 and the fact that 37 would precede
+73 if it occurred to the first power.
+The complete proof with the exact exponent one of 13 passed locally
+at 7,249,492 KiB.
