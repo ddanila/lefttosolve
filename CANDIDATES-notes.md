@@ -19839,3 +19839,37 @@ Consequently any remaining nonsquarefree case requires at least
 two outside contributors. The number of distinct primes in m does
 not by itself bound their number, since several can supply the same
 residual prime. This is a paper argument pending Lean formalization.
+
+### A249609 power-of-two rows
+
+At 02:58 UTC native Git pinned `1d01ed5bbc`, retaining reduction
+`a028a3b827` with no H2 proof. The exact site queue was empty and
+the open exact-title search found no match.
+
+For a power-of-two row, write `x = 2^e`. The binary complements in
+`(2^j - 1)T = (T - 1)2^j + (2^j - T)`, for
+`0 < T ≤ 2^j`, give a popcount of exactly `j`. This yields:
+
+- `choose x 2` has popcount `e`, so a qualifying row has odd `e`.
+- `choose x 3` has popcount `e` for odd `e ≥ 3`: use the
+  identity with `j = e` and `T = (2^(e-1)-1)/3`, then shift
+  by `e` bits. For even `e ≥ 2`, exchange the factors and
+  use `j = e-1` and `T = (2^e-1)/3`.
+- For odd `e ≥ 3`, put `T = (x-2)/6`. Apart from the
+  factor `x/4`, `choose x 4` has base-`x` blocks
+  `T-1, x-4T, 3T`. Since `x/4-T = (x/4-1)-(T-1)`, the
+  first two blocks have combined popcount `e-2`. The last
+  block is `2^(e-1)-1`. The total is `2e-3`.
+
+Exact sweeps agree with these identities through exponent 512.
+For `24 ≤ e ≤ 4096`, the qualifying power-of-two exponents are
+exactly those congruent to 17 modulo 24. Within that sample,
+the parities for indices 5 through 8 have periods 8, 12, 24
+and 24, respectively. A proof of those periods is still needed.
+
+For `4097 ≤ e ≤ 16384`, all 512 power-of-two rows passing
+the premises had a witness. The largest first witness was index
+19 at exponent 15,761. A separate exact sweep of
+`n = 2^e + d` with `24 ≤ e ≤ 512` and `0 ≤ d < 256`
+found witnesses for all 307 qualifying rows, with largest first
+witness 23 at `(e,d) = (209,0)`. These sweeps do not settle H2.
