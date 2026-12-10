@@ -745,6 +745,10 @@ class Unfiled(unittest.TestCase):
             self.assertTrue(independent.startswith(f'CHECK FILING {proof}'))
             [due] = status.unfiled_actions(github, at=cutoff, github_retry=cutoff)
             self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
+            native_git = text + ' Next check via native Git. |\n'
+            [native_due] = status.unfiled_actions(native_git, at=due_at, github_retry=cutoff)
+            self.assertTrue(native_due.startswith(f'CHECK FILING {proof}'))
+            self.assertIn('native Git check is due', native_due)
 
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:
@@ -818,6 +822,23 @@ class Unfiled(unittest.TestCase):
             'CHECK FILING Replacement: verify the scheduled outcome in PLAN.md',
             'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
         ])
+
+    def test_native_git_waiting_check_uses_only_its_scheduled_time(self):
+        row = ('## Waiting on the platform\n'
+               '| [Proof](proofs/sample.lean) | Next check at 2026-12-02 14:01 UTC. '
+               'Next check via native Git. |\n')
+        due_at = NOON + dt.timedelta(minutes=1)
+        retry = NOON + dt.timedelta(minutes=10)
+        [check] = status.waiting_checks(row, due_at, github_retry=retry)
+        self.assertEqual(check['services'], ['native_git'])
+        self.assertTrue(check['due'])
+        self.assertEqual(status.waiting_actions(row, due_at, github_retry=retry), [
+            'CHECK FILING Proof: verify the scheduled outcome in PLAN.md by native Git',
+        ])
+        [both] = status.waiting_checks(row.replace('native Git.', 'native Git. Next check via GitHub.'),
+                                      due_at, github_retry=retry)
+        self.assertFalse(both['due'])
+        self.assertEqual(both['services'], ['github', 'native_git'])
 
     def test_waiting_check_records_keep_exact_paths_and_both_service_deadlines(self):
         text = (

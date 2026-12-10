@@ -584,6 +584,7 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
         retry_at = filing_check_time(row)
         receipt_check = 'Next check via site receipts.' in row
         github_check = 'Next check via GitHub.' in row
+        native_git_check = 'Next check via native Git.' in row
         service_retry = dt.datetime.fromisoformat(receipt_retry) if receipt_check and receipt_retry else None
         if github_check and github_retry:
             service_retry = max(service_retry or at, github_retry)
@@ -633,7 +634,8 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                               'Continue independent work while the check is deferred')
                 elif retry_at:
                     label = 'CHECK FILING'
-                    subject = 'receipt check' if receipt_check else 'check'
+                    subject = ('receipt check' if receipt_check else
+                               'native Git check' if native_git_check else 'check')
                     detail = (f'The scheduled {subject} is due. Verify the dependency recorded in PLAN.md '
                               'and update the row. If the check is unavailable, schedule the next check '
                               'and continue independent work')
@@ -743,7 +745,8 @@ def waiting_checks(text, at, *, github_retry=None, receipt_retry=None):
             if re.fullmatch(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean", link[2]):
                 path = link[2]
         via_receipts = 'Next check via site receipts.' in row
-        via_github = not via_receipts or 'Next check via GitHub.' in row
+        via_native_git = 'Next check via native Git.' in row
+        via_github = 'Next check via GitHub.' in row or not (via_receipts or via_native_git)
         deadlines = [scheduled]
         services = []
         if via_receipts:
@@ -754,6 +757,8 @@ def waiting_checks(text, at, *, github_retry=None, receipt_retry=None):
             services.append('github')
             if github_retry:
                 deadlines.append(github_retry)
+        if via_native_git:
+            services.append('native_git')
         deadline = max(deadlines)
         checks.append(dict(label=label, path=path, services=services, due=deadline <= at,
                            scheduled_utc=scheduled.isoformat(timespec='seconds'),
@@ -766,7 +771,8 @@ def waiting_actions(text, at, *, github_retry=None, receipt_retry=None):
     for check in waiting_checks(text, at, github_retry=github_retry, receipt_retry=receipt_retry):
         label = check['label']
         if check['due']:
-            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md')
+            method = ' by native Git' if check['services'] == ['native_git'] else ''
+            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md{method}')
         else:
             deadline = dt.datetime.fromisoformat(check['next_check_utc'])
             actions.append(f'FILING DEFERRED WAITING {label}: next check at '
