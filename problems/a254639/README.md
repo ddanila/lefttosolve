@@ -134,3 +134,20 @@ with respect to (X) is 6, so the resulting solution lifts. This
 isolates the global question: an integral representation must lie in
 the required cone or on its specified boundary. Local solvability
 alone leaves that requirement open.
+
+The affine boundary contributes on a set of natural density zero.
+A boundary representation requires (24m+11=3X^2+8Y^2). For any
+prime (pequiv13pmod{24}), quadratic reciprocity gives
+(left(rac{-24}{p}ight)=-1). If such a prime divides this binary
+form, both coordinates are divisible by (p), so its valuation in
+(24m+11) must be even. In particular the 12 classes
+(m=12+13tpmod{169}), with (0le t<13) and (t
+e5),
+exclude the boundary. More generally, a prime (p) excludes a
+fraction (1/p-1/p^2) by ruling out valuation exactly one.
+For any finite set of these primes the Chinese remainder theorem
+multiplies the remaining fractions. Those products tend to zero
+because the reciprocal-prime sum in this progression diverges.
+Thus the open cone supplies every representation for a density-one
+set of arguments. This still leaves the existence of cone points
+open. [Primes in arithmetic progressions](https://ocw.mit.edu/courses/18-785-number-theory-i-fall-2021/mit18_785f21_lec18.pdf#page=7)
