@@ -19,6 +19,8 @@ How to keep this file:
 
 At 19:39 UTC on 2026-12-10 the live sample put the merger near #245349. Native Git at `5cf3f43c6e` verified that none of the ten tracked MO singles #236753, #236755, #236758, #236759, #236760, #236762, #236765, #236766, #236768 and #236772 had landed. The exact GitHub lookup still reported all ten open. Preserve the existing filings; the sampled merger frontier does not determine an individual PR's verdict.
 
+**Wiki reuse filings by Claude, 2026-12-10 20:55 UTC.** While the agent was paused, Claude screened the 50 entries of `/api/reuse?ok=1`: 13 sit under an ancestor already proved on main, 4 are in trees that cannot close (P≠NP, Elliott–Halberstam, Beal, an arXiv game-theory step), and most others have open rival pull requests (Constant14: @absane and @para1lel today) or an earlier site receipt (mostly @chenran818). Three clean ones, each the highest open node of its chain, were filed as singles with no receipt: #249825 (Erdős 101 R3…R1.H3.R1.H3), #249827 and #249828 (Erdős 1052 R1.H3.R1.H1.R2.H1 and R1.H1.R2.H1). Their files are the wiki's adaptations of merged proofs and were not compiled locally, so the pull request's check decides: if it fails, close the pull request and do not resend. Their descendants listed by the wiki (Erdős 101 …R1.H3.R2.H2; Erdős 1052 …R2.H1.R2.H2, …R2.H1.R1.H1, …R2.H1.R1.H1.R1.H1, …R2.H1.R2.H1, …R2.H1.R2.H1.R1.H1) need no filing if these merge.
+
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |

@@ -80,3 +80,6 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R2.H3.R2.H4.lean` #236855, 2026-12-09 11:45 UTC, no receipt (filed past an earlier rival that never got a check)
 - `proofs/Erdos101.erdos_101.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.lean` #236856, 2026-12-09 11:45 UTC, no receipt (filed past an earlier rival that never got a check)
 - `proofs/oeis-a182167.lean` #236858, 2026-12-09 11:45 UTC, no receipt (filed past an earlier rival that never got a check)
+- `proofs/Erdos101.erdos_101.R3.H2.R1.H2.R3.H2.R1.H3.R1.H3.lean` #249825, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation; not compiled locally, the PR check decides)
+- `proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R2.H1.lean` #249827, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation; not compiled locally, the PR check decides)
+- `proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R2.H1.lean` #249828, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation; not compiled locally, the PR check decides)
