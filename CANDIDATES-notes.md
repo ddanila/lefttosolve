@@ -20389,3 +20389,36 @@ common-value identity in Yuan's condition was checked
 for 2 ≤ a ≤ 80 and 2 ≤ ℓ ≤ 30, and the negative-Pell
 parameter criterion was checked on the first 15 pairs.
 [Fujita–Le uniqueness criterion](https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/all/207/3/115089/uniqueness-conjecture-on-simultaneous-pell-equations).
+
+### A357741 quotient-seven window
+
+An independent [exact C++ verifier](problems/a357741/check_rank_windows.cpp)
+counts semiprimes using prime counts at the distinct floor
+quotients, then factors the window [44,666,835,097,
+44,714,948,774] in segments. Both methods agree at the final
+endpoint. Endpoint ranks are 6,381,077,156 and 6,387,749,947.
+The only semiprimes in the interval equal to seven times
+their rank are 44,690,978,227, 44,690,978,647, 44,690,978,983
+and 44,690,979,529. Independently, the same rank algorithm
+agreed with a direct multiplicity sieve at all 10,000
+positive inputs through 10,000.
+
+The verifier also checks the lower rank bound from
+44,714,948,774 to just below 10¹² using 14 intervals.
+On each interval [a,b], monotonicity and the certified
+inequality b + floor(b/128) < 11·rank(a) give the bound
+at every point. The minimum integer slack was 13,934,894,029.
+This lower-bound proof has independently landed upstream
+at blob `456f41fb68`. The two quotient-seven endpoint
+inequalities have a separate landed proof `464e37609a`.
+The open enumeration step `R2.H2.R1.H2` requires a Lean
+certificate for the four candidates in the window.
+
+Reproduce with a C++17 compiler and assertions enabled:
+
+```sh
+g++ -O3 -std=c++17 problems/a357741/check_rank_windows.cpp -o .oma/a357741-check
+scripts/capped.sh .oma/a357741-check
+```
+
+[Sequence and published terms](https://oeis.org/A357741).
