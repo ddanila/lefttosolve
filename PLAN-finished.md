@@ -7,6 +7,8 @@ The live tree matched our exact local proofs for MO 252660, MO 334241, MO 365050
 
 Landed work moved out of PLAN.md. Newest first.
 
+A second pass at 17:04 UTC matched ten exact local proofs on main: A324274, A332018 R1.H1, A336035, A338942, A378421, A381616 seventh-split H2, A394819, A398490, A399721 R2.H1 and A401737 R1.H1. GitHub independently confirmed the exact A381616 file in merged PR #229402. Ten incumbent files fail the replacement threshold against our copies: A283508, A330744, A334502 R1.H1–H4, A335319 R1.H2, A339752, A342158 and A379819.
+
 ## Landed rows moved on 2026-12-09
 
 | Problem | Filing | Head | Refreshes | Rivals | Notes |
