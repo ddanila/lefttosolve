@@ -245,37 +245,58 @@ private theorem exactPowerInjective {n : ℕ} (hn : n ≠ 0) :
 def sortedPowers (n : ℕ) : List ℕ :=
   (n.primeFactors.image fun p => p ^ n.factorization p).sort
 
-theorem sortedPowers_mem_search {n slots : ℕ} (hn : n ≠ 0)
-    (hslots : n.primeFactors.card ≤ slots)
-    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
-    sortedPowers n ∈ search slots 1 2 [] := by
+private theorem sortedPowerSubset_mem_search {n slots minimum : ℕ} (hn : n ≠ 0)
+    {primes : Finset ℕ} (hsubset : primes ⊆ n.primeFactors)
+    (hmin : 2 ≤ minimum) (hminimum : ∀ p ∈ primes, minimum ≤ p)
+    {used : List ℕ} (hused : ∀ p ∈ primes, p ∉ used)
+    {prefixRatio : ℚ} (hpos : 0 < prefixRatio)
+    (hslots : primes.card ≤ slots)
+    (hbalance : prefixRatio * (∏ p ∈ primes, ratio (p ^ n.factorization p)) = 2) :
+    (primes.image fun p => p ^ n.factorization p).sort ∈
+      search slots prefixRatio minimum used := by
   let power := fun p : ℕ => p ^ n.factorization p
-  let powers := n.primeFactors.image power
-  have hbase (p : ℕ) (hp : p ∈ n.primeFactors) : (power p).minFac = p :=
-    exactPowerBase hn hp
-  have hinj : Set.InjOn power n.primeFactors := exactPowerInjective hn
+  let powers := primes.image power
+  have hbase (p : ℕ) (hp : p ∈ primes) : (power p).minFac = p :=
+    exactPowerBase hn (hsubset hp)
+  have hinj : Set.InjOn power primes := (exactPowerInjective hn).mono hsubset
   have hpowers : ∀ x ∈ powers.sort, IsPrimePow x := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
-    exact ⟨p, n.factorization p, (Nat.prime_of_mem_primeFactors hp).prime,
-      (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
-        (Nat.dvd_of_mem_primeFactors hp), rfl⟩
+    exact ⟨p, n.factorization p, (Nat.prime_of_mem_primeFactors (hsubset hp)).prime,
+      (Nat.prime_of_mem_primeFactors (hsubset hp)).factorization_pos_of_dvd hn
+        (Nat.dvd_of_mem_primeFactors (hsubset hp)), rfl⟩
   have hnodup : (powers.sort.map Nat.minFac).Nodup := by
     apply List.Nodup.map_on _ (Finset.sort_nodup powers _)
     intro x hx y hy he
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hy)
     simpa [hbase p hp, hbase q hq] using congrArg power (by simpa [hbase p hp, hbase q hq] using he : p = q)
-  have heq : ((powers.sort).map ratio).prod = 2 := by
+  have heq : prefixRatio * ((powers.sort).map ratio).prod = 2 := by
     rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
       Finset.prod_image hinj]
-    exact ratio_balance_of_factorization hn hbalance
-  change powers.sort ∈ search slots 1 2 []
-  refine search_complete slots (by norm_num) (by decide) ?_ ?_ powers.sortedLT_sort.pairwise hpowers ?_
-    (by simp) (by simpa using heq)
+    exact hbalance
+  change powers.sort ∈ search slots prefixRatio minimum used
+  refine search_complete slots hpos hmin ?_ ?_ powers.sortedLT_sort.pairwise hpowers ?_ ?_ heq
   · simpa [powers, Finset.length_sort, Finset.card_image_of_injOn hinj] using hslots
-  · exact fun x hx => (hpowers x hx).two_le
+  · intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    exact (hminimum p hp).trans (Nat.le_self_pow (by
+      exact ((Nat.prime_of_mem_primeFactors (hsubset hp)).factorization_pos_of_dvd hn
+        (Nat.dvd_of_mem_primeFactors (hsubset hp))).ne') p)
   · exact List.pairwise_map.mp hnodup
+  · intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ((powers.mem_sort (· ≤ ·)).mp hx)
+    rw [hbase p hp]
+    exact hused p hp
+
+theorem sortedPowers_mem_search {n slots : ℕ} (hn : n ≠ 0)
+    (hslots : n.primeFactors.card ≤ slots)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    sortedPowers n ∈ search slots 1 2 [] := by
+  apply sortedPowerSubset_mem_search hn (fun _ hp => hp) (by decide)
+    (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+    (by simp) (by norm_num) hslots
+  simpa using ratio_balance_of_factorization hn hbalance
 
 theorem sortedPowers_prod {n : ℕ} (hn : n ≠ 0) : (sortedPowers n).prod = n := by
   let power := fun p : ℕ => p ^ n.factorization p
@@ -478,5 +499,39 @@ theorem not_valuation_three {n : ℕ} (hn : n ≠ 0)
   rw [five_slot_even_search] at hall
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hall
   rcases hall with h | h | h | h <;> (rw [h] at hpow; contradiction)
+
+/-- Preselect the exact power of two and search only for odd prime powers. -/
+theorem oddPowers_mem_search {n : ℕ} (hn : n ≠ 0) (h2 : 2 ∈ n.primeFactors)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    ((n.primeFactors.erase 2).image fun p => p ^ n.factorization p).sort ∈
+      search (n.factorization 2 + 1) (ratio (2 ^ n.factorization 2)) 3 [2] := by
+  apply sortedPowerSubset_mem_search hn (Finset.erase_subset _ _) (by decide)
+  · intro p hp
+    obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+    have := (Nat.prime_of_mem_primeFactors hp).two_le
+    omega
+  · intro p hp
+    simpa using (Finset.mem_erase.mp hp).1
+  · unfold ratio
+    positivity
+  · exact odd_support_card_le hn hbalance
+  · rw [Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2]
+    exact ratio_balance_of_factorization hn hbalance
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem valuation_four_odd_search : search 5 (ratio 16) 3 [2] = [] := by decide +kernel
+
+theorem not_valuation_four {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 2 ≠ 4 := by
+  intro hval
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have hmem := oddPowers_mem_search hn h2 hbalance
+  rw [hval, show (2 : ℕ) ^ 4 = 16 by decide, show 4 + 1 = 5 by decide,
+    valuation_four_odd_search] at hmem
+  exact List.not_mem_nil hmem
 
 end Erdos1052.PrimeSupportBound

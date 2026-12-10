@@ -100,3 +100,14 @@ Valuation three allows at most five prime factors. The complete Lean
 five-slot replay returned the four even lists and peaked at
 7,111,952 KiB. None contains the exact power 8, so Lean excludes
 valuation three under the integer unitary balance.
+
+Preselecting the exact power of 2 lets the search enumerate only odd
+prime powers, with at most `a+1` slots for valuation a. Lean verified
+that every valid odd factor list enters this search and that valuation
+four is impossible. The complete checked file peaked at 7,145,972 KiB.
+
+The corresponding valuation-five replay also returned the empty
+list, but the combined exploratory run peaked at 8,090,104 KiB.
+The unrestricted six-slot replay with one Lean worker passed at
+12,458,048 KiB. Both exceed the platform budget, so neither replay
+is included in the checker-sized file.
