@@ -24,6 +24,7 @@ At 17:13 UTC on 2026-12-09, GitHub reported upstream main at `44d653e6d7`. The b
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [A331625 R1.H1](proofs/oeis-a331625.R1.H1.lean) | [Site receipt 75321](https://lefttosolve.com/r/75321) | `d3ead11de1` (proof Git blob) | 0 | Queue clear; prior #135541 closed | Stock checker accepted with standard axioms in 8.89 seconds at checker snapshot `b1a46a7624`. Live preflight confirmed parent `77a9d7c7ec` and an absent proof path. Receipt verified queued at 03:45 UTC with matching handle, exact path and blob. Next check via site receipts. Next check at 2026-12-10 04:00 UTC. |
 | [MO 489870](proofs/mo-489870.lean) | [Site receipt 74725](https://lefttosolve.com/r/74725) | `e9d8bbfa4a` (proof Git blob) | 0 | Queue clear before filing | Stock checker accepted the Dwork identity in 10.40 seconds with standard axioms. Native Git at `1e81208d2d` verified statement blob `3f650a647c` and the free proof path. At 00:04 UTC the live receipt matched the account, path, Git blob and SHA-256. Await verdict and landing. |
 | [Erdős 5 sieve H2](proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard.R1.H1.R1.H2.lean) | [Site receipt 74693](https://lefttosolve.com/r/74693) | `fa845ff7b9` (proof Git blob) | 0 | Queue clear before filing | Stock checker accepted wiki adaptation 1000839. Native Git at `ecb1b43676` verified parent `06e00d84e7` and the free proof path. At 23:37 UTC the site receipt matched the account, path, Git blob and SHA-256. Await verdict and landing. |
 | [A343017](proofs/oeis-a343017.lean) | [Site receipt 74596](https://lefttosolve.com/r/74596) | `6b54488424` (proof Git blob) | 0 | Queue clear before filing | Stock checker accepted the proof against merged statement blob `78de8e9a1f` after recovering the Mathlib checkout. The live exact check confirmed the prerequisite and free proof path. At 23:00 UTC the queued receipt matched the account, path, Git blob and SHA-256. Await verdict and landing. |
@@ -67,6 +68,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 For a deferred filing, record the exact path and checked blob, the owner, the dependency or attempt, and the last verified result. For an unavailable HTTP check, include the endpoint, status and request ID when available. End the row with `Next check at YYYY-MM-DD HH:MM UTC`. Use the later of the dependency's next check and the tool's retry deadline, rounding up to the next minute when needed. Run `python3 scripts/status.py --local-only` to find the next runnable task.
 
 ## In progress
+
+
 
 
 
