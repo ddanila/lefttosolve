@@ -81,3 +81,11 @@ separate replay, but peaked at 7,942,544 KiB, above the platform budget.
 The branch starting at 2 was stopped after sampled RSS reached
 8,535,428 KiB. The two larger branches need a further split for a
 checker-sized certificate.
+
+Lean proved the complete second-power lists for first powers 2 and 3.
+Replaying every second-power branch in a single declaration batch
+still exceeded 7 GiB. The two-adic balance gives a better route for
+the branch starting at 2: the number of odd primes is at most
+`n.factorization 2 + 1`. Lean kernel-checked the resulting three-slot
+search at 6,862,664 KiB and proved that valuation one forces n=6 or
+n=90 under the integer unitary balance.

@@ -332,4 +332,93 @@ theorem six_slot_branch_eight : evenBranch 8 5 = [] := by decide +kernel
 
 end SixSlotCertificates
 
+/-- The arithmetic and fresh-base checks for a six-slot search's second power. -/
+def secondPowers (first : ℕ) : Finset ℕ :=
+  (nextPowers (ratio first) (first + 1) 5).filter fun x =>
+    x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ≠ first.minFac
+
+theorem mem_secondPowers_of_balance {first second : ℕ} (hfirst : 2 ≤ first)
+    (hsecond : IsPrimePow second) {tail : List ℕ}
+    (hlen : (first :: second :: tail).length ≤ 6)
+    (horder : (first :: second :: tail).Pairwise (· < ·))
+    (hfresh : first.minFac ≠ second.minFac)
+    (hbalance : (((first :: second :: tail).map ratio).prod) = 2) :
+    second ∈ secondPowers first := by
+  have hpos : 0 < ratio first := by unfold ratio; positivity
+  have hlt : ratio first < 2 := by
+    have h := ratio_le_of_le (x := 2) (by decide) hfirst
+    exact h.trans_lt (by norm_num [ratio])
+  have hj := (List.pairwise_cons.mp horder).1 second (by simp)
+  have ht := (List.pairwise_cons.mp (List.pairwise_cons.mp horder).2).1
+  refine Finset.mem_filter.mpr ⟨?_, primePower_log_test hsecond, hfresh.symm⟩
+  apply mem_nextPowers_of_balance hpos.le hlt (by omega) (by omega : first + 1 ≤ second)
+    (xs := second :: tail)
+  · intro y hy
+    rcases List.mem_cons.mp hy with rfl | hy
+    · exact le_rfl
+    · exact (ht y hy).le
+  · simp only [List.length_cons] at hlen ⊢
+    omega
+  · exact hbalance
+
+theorem secondPowers_two : secondPowers 2 = {3, 5, 7, 9, 11, 13} := by decide +kernel
+
+theorem secondPowers_three : secondPowers 3 = {4, 5, 7, 8, 11} := by decide +kernel
+
+/-- Each distinct odd prime uses at least one unit of the two-adic balance. -/
+theorem odd_support_card_le {n : ℕ} (hn : n ≠ 0)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ n.factorization 2 + 1 := by
+  let oddPrimes := n.primeFactors.erase 2
+  have hd : 2 ^ oddPrimes.card ∣ ∏ p ∈ oddPrimes, (p ^ n.factorization p + 1) := by
+    rw [← Finset.prod_const]
+    apply Finset.prod_dvd_prod_of_dvd
+    intro p hp
+    have hmem := Finset.mem_erase.mp hp
+    have hodd : Odd (p ^ n.factorization p) :=
+      ((Nat.prime_of_mem_primeFactors hmem.2).odd_of_ne_two hmem.1).pow
+    exact even_iff_two_dvd.mp (by simpa using hodd.add_odd odd_one)
+  have hd' := hd.trans (Finset.prod_dvd_prod_of_subset _ _ _
+    (Finset.erase_subset 2 n.primeFactors))
+  rw [hbalance] at hd'
+  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp hd'
+  simpa [oddPrimes, Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn,
+    Nat.prime_two.factorization_self, Nat.add_comm] using hv
+
+set_option maxHeartbeats 0 in
+theorem three_slot_even_search :
+    (search 3 1 2 []).filter (fun xs => xs.any fun x => x % 2 == 0) =
+      [[2,3], [2,5,9], [3,4,5]] := by decide +kernel
+
+theorem eq_six_or_ninety_of_valuation_one {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 1)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n = 6 ∨ n = 90 := by
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  have hcard := odd_support_card_le hn hbalance
+  rw [Finset.card_erase_of_mem h2, hval] at hcard
+  have hmem := sortedPowers_mem_search hn (slots := 3) (by omega) hbalance
+  have hpow : 2 ∈ sortedPowers n := by
+    unfold sortedPowers
+    apply (Finset.mem_sort (· ≤ ·)).mpr
+    exact Finset.mem_image.mpr ⟨2, h2, by simp [hval]⟩
+  have hall : sortedPowers n ∈
+      (search 3 1 2 []).filter (fun xs => xs.any fun x => x % 2 == 0) := by
+    exact List.mem_filter.mpr ⟨hmem, List.any_eq_true.mpr ⟨2, hpow, by decide⟩⟩
+  rw [three_slot_even_search] at hall
+  have hprod := sortedPowers_prod hn
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hall
+  rcases hall with h | h | h
+  · left
+    simpa [h] using hprod.symm
+  · right
+    simpa [h] using hprod.symm
+  · have hn60 : n = 60 := by simpa [h] using hprod.symm
+    subst n
+    have hh := (Nat.prime_two.pow_dvd_iff_le_factorization (by decide : (60 : ℕ) ≠ 0)).mp
+      (show (2 : ℕ)^2 ∣ 60 by decide)
+    omega
+
 end Erdos1052.PrimeSupportBound
