@@ -721,4 +721,46 @@ theorem power_columns_12_13 (e : ℕ) (hr : e % 1080 ∈ eleventhSurvivors) :
         rw [h12, h13, ih (e - 3240) (by omega) hprev,
           show (e - 3240) % 3240 = e % 3240 by omega]
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem final_representative_witness (e : ℕ) (he : e ∈ thirteenthSurvivors) :
+    ∃ k : ℕ, 9 ≤ k ∧ k ≤ 23 ∧ bitCount ((2 ^ e).choose k) % 2 = 0 := by
+  simp only [thirteenthSurvivors, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl
+  · refine ⟨23, by decide, by decide, ?_⟩
+    rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 6]
+    decide +kernel
+  · refine ⟨16, by decide, by decide, ?_⟩
+    rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 7]
+    decide +kernel
+  · refine ⟨15, by decide, by decide, ?_⟩
+    rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 9]
+    decide +kernel
+  · refine ⟨14, by decide, by decide, ?_⟩
+    rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 9]
+    decide +kernel
+
+/-- All power-of-two rows with exponent below 3240 satisfy the witness conclusion
+if columns two through eight have odd popcount. -/
+theorem power_witness_below_period (e : ℕ) (he : 5 ≤ e) (hupper : e < 3240)
+    (hinitial : initialColumns e = true) :
+    ∃ k : ℕ, 9 ≤ k ∧ k ≤ 2 ^ e / 2 ∧ bitCount ((2 ^ e).choose k) % 2 = 0 := by
+  have hr := (power_initial_columns e he).mp hinitial
+  have hlarge : 17 ≤ e := by omega
+  have hbase : 2 ^ 17 ≤ (2 : ℕ) ^ e := Nat.pow_le_pow_right (by decide) hlarge
+  by_contra hnone
+  have hodd (k : ℕ) (hl : 9 ≤ k) (hu : k ≤ 23) :
+      bitCount ((2 ^ e).choose k) % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one (bitCount ((2 ^ e).choose k)) with hz | ho
+    · exact False.elim (hnone ⟨k, hl, by omega, hz⟩)
+    · exact ho
+  have h9 := (power_ninth_column e hlarge hr).mp (hodd 9 (by decide) (by decide))
+  have h10 := (power_tenth_column e h9).mp (hodd 10 (by decide) (by decide))
+  have h11 := (power_eleventh_column e h10).mp (hodd 11 (by decide) (by decide))
+  have h13 := (power_columns_12_13 e h11).mp
+    ⟨hodd 12 (by decide) (by decide), hodd 13 (by decide) (by decide)⟩
+  rw [Nat.mod_eq_of_lt hupper] at h13
+  obtain ⟨k, hk, hkle, hz⟩ := final_representative_witness e h13
+  exact hnone ⟨k, hk, by omega, hz⟩
+
 end A249609
