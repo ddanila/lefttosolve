@@ -20602,3 +20602,19 @@ The same list excludes roots using a single odd exponent
 across the entire cyclotomic modulus. The remaining case requires
 mixed roots across factors, with the possible special factor 7.
 [Sequence and conjecture](https://oeis.org/A066023)
+
+The same argument excludes every n for which Q has a prime-power
+factor greater than `n^5+n^3`. Such a factor is different from 7.
+Use the seven signed representatives
+`n,n^3,n^5,-1,-n^2,-n^4,Q-n^6`, each of absolute value at
+most `n^5`. For `n<m<n^3`, the absolute difference from a
+representative is strictly below the large prime power. Divisibility
+forces equality, and none of the seven equals such an m.
+
+The [CRT screen](problems/a066023/screen.py) enumerated 48,545,168
+cyclotomic roots for `51 <= n <= 10000` using GNU factor. There
+was exactly one root in the strict target intervals, at `n=63`,
+`m=177514`. Its seventh power is 0 modulo 64, so it fails the
+necessary test modulo `n+1`. There were no full-modulus
+counterexamples in the screened range. This example rules out
+a proof that only uses divisibility by Q for the whole R2.H2 range.
