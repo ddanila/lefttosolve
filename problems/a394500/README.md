@@ -24,6 +24,22 @@ where 313# is the product of the primes through 313. This
 proves the full target below 313# and covers infinitely many
 arguments above it.
 
+The larger table check uses an odd-only Eratosthenes sieve.
+Build and run it from the repository root:
+
+```sh
+g++ -O3 problems/a394500/check_residue_cover.cpp -o /tmp/a394500-cover
+/tmp/a394500-cover
+```
+
+It checked 302 prime bases from 317 through 2477. The largest
+least representative was 1,968,310,319. For these bases, the
+earlier prime product is at least 37#, which exceeds the
+entire sieve bound plus the largest square modulus. Combined
+with the Python check, this covers every n>24 with
+`2477# ∤ n`.
+
+
 ## Eventual coverage
 
 Linnik's theorem gives constants C and L such that the least
@@ -34,15 +50,15 @@ Chebyshev's bound, so it eventually exceeds
 require a residue table or a direct check. To finish the
 tail via this route, an explicit domination threshold must
 meet the verified tables. The current computation leaves
-multiples of 313# below the unquantified analytic threshold.
+multiples of 2477# below the analytic threshold.
 [Maynard, On the existence of products of primes in arithmetic progressions, introduction](https://doi.org/10.1112/blms.12990)
 
 ## An explicit upper endpoint for the remaining prime bases
 
-For a prime q≥20000, let m=q² and x=exp(0.8q).
+For a prime q≥16500, let m=q² and x=exp(0.89q).
 Then `m≥10^5` and `log x≥4 R₁ (log m)²`, with
-`R₁=9.645908801<10`. The latter follows by comparing
-`0.8q` with `160(log q)²` at 20000 and using the
+`R₁=9.645908801`. The latter follows by comparing
+`0.89q` with `16 R₁ (log q)²` at 16500 and using the
 increase of `q/(log q)²`.
 
 Apply Bennett–Martin–O'Bryant–Rechnitzer Lemma 6.10,
@@ -59,22 +75,21 @@ too weak here.
 Divide the total error in the estimate for theta by
 `x/φ(m)`. Its three terms are bounded respectively by
 
-- `1.012 exp(−32 sqrt(q)/(log q)²)`,
-- `1.4579 q² sqrt(0.08q) exp(−sqrt(0.08q))`,
-- `1.001 q² exp(−0.4q)`.
+- `1.012 exp(−35.6 sqrt(q)/(log q)²)`,
+- `1.4579 q² sqrt(0.089q) exp(−sqrt(0.089q))`,
+- `1.001 q² exp(−0.445q)`.
 
 For the middle term, use `φ(m)<q²` and the decrease of
 `t exp(−t)` for t>1. Each displayed bound is below
-1/4 at q=20000 and decreases thereafter. Consequently
+1/4 at q=16500 and decreases thereafter. Consequently
 every reduced residue class modulo q² contains a prime
 at most x.
 [Bennett et al., Proposition 1.11 and Lemmas 6.10–6.11](https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf)
 
 Rosser and Schoenfeld's lower bound
-`theta(q−1)>(q−1)(1−1/log(q−1))>0.85q`
+`theta(q−1)>(q−1)(1−1/log(q−1))>0.895q`
 shows that the earlier prime product is greater than
-`exp(0.85q)>x+q²`. This closes the analytic tail for
-q≥20000. With the verified tables through 313, the
-remaining task is now explicit: cover the prime bases
-strictly between 313 and 20000.
+`exp(0.895q)>x+q²`. This closes the analytic tail for
+q≥16500. The remaining cases have least prime nondivisor
+strictly between 2477 and 16500.
 [Rosser and Schoenfeld, equation (3.16)](https://doi.org/10.1215/ijm/1255631807)
