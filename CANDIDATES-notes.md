@@ -20269,3 +20269,46 @@ inequalities were replayed for bases 3 through 80, multipliers
 2 through 8 and smaller degrees 2 through 100, including
 12,970 comparisons satisfying n ≥ c.
 [Recurrence and conjecture](https://arxiv.org/html/2603.17434v2).
+
+#### Degree ratios three and four
+
+The interval argument extends to all integer-base comparisons
+with k = 3 or 4, even when c exceeds n. More generally, suppose
+c ≥ 3 and λ ≥ 2c²/3, where λ > 1 is the larger root of
+T² − PT + 1. Put t = floor((c − 1)/n). Then
+
+    Gₙ(P+t) < Gₖₙ(y) < Gₙ(P+t+1).
+
+The upper endpoint follows from the earlier derivative lower
+bound, since n(t+1) ≥ c. For the lower endpoint let
+C = 1/(1 − λ⁻²). The root formula bounds each Gᵢ(P)
+between λⁱ and Cλⁱ. Expanding the generating function
+1/(1 − (P+t)s + s²) in powers of t shows that the
+coefficient of tʲ in Gₙ(P+t) is a sum of binomial(n,j)
+products of j+1 such terms, with total index n−j.
+Consequently
+
+    (Gₙ(P+t) − Gₙ(P))/Gₙ₋₁(P)
+      ≤ λ C ((1 + Ct/λ)^n − 1)
+      ≤ (c−1) C² / (1 − C(c−1)/(2λ)).
+
+For the last inequality use nt ≤ c−1, bound the binomial
+by the exponential, and use exp(z) − 1 ≤ z/(1−z/2)
+for 0 ≤ z < 2, which follows from j! ≥ 2^(j−1).
+The displayed bound is strictly below c: λ ≥ 2c²/3 ≥ 6
+gives C ≤ 36/35 and
+
+    (c−1)(C²−1) ≤ 3(c−1)/(λ²−1) ≤ 6/35,
+    c C(c−1)/(2λ) < 3C/4 ≤ 27/35.
+
+Here λ²−1 ≥ 4c²−1 ≥ 35(c−1)/2 for c ≥ 3.
+Adding the two estimates gives the strict inequality after
+clearing the positive denominator.
+
+For k = 3, c = y and P = y³−3y, so P−1 ≥ 2c²/3
+for y ≥ 3. For k = 4, c = y²−1 and P = y⁴−4y²+2:
+3(P−1) − 2c² = y⁴−8y²+1 > 0. In both cases
+λ > P−1, giving the required hypothesis for all y ≥ 3.
+An exact run verified the parameter bounds and the strict
+interval on all 31,284 comparisons for y from 3 to 200
+and n from 2 to 80 at k = 3 and 4.
