@@ -69,6 +69,9 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+> **A331625 R1.H2 — separated equal factors in consecutive rows.** Started: 2026-12-10 03:47 UTC. Box ends: 2026-12-10 06:47 UTC. Half-time answer: pending. Desk granted the exact lease after an empty exact site queue and all-state PR search. A numeric CRT example gives a two-row block at 2185816832. Prescribe distinct prime powers of exponent K for the rows. Average the number of unprescribed prime factors over a progression segment of length equal to its modulus and use Chebyshev bounds to get O(log K) larger factors simultaneously. The nth-prime upper bound from Chebyshev then puts the first copy's prime base at polylogarithmic size, while the last copy's base is at least K. First formalize how factor counts determine the indices. [Working file](problems/a331625/FactorBlocks.lean).
+
+
 
 
 
