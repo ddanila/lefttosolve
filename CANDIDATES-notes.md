@@ -21158,3 +21158,18 @@ Every numerator stays divisible by 9. On branch r=3 its
 stays constant. A counterexample orbit must therefore have
 3-adic valuation tending to infinity. These restrictions
 leave the existence of an exceptional starting integer open.
+
+The [modular prefix checker](problems/a087665/check_switch_class.py)
+verifies all starts `n=45+144t` with `0<=t<=10^12`. It lifts
+only offset classes whose preceding numerators were odd.
+At depth k it begins with the numerator modulo `2^(2k+1)`
+and consumes two bits of precision per step. This is exact
+because congruent numerators modulo `2^b` have equal low two
+bits, and their images under T are congruent modulo `2^(b−2)`.
+Each depth's representatives are clipped to those with a
+possible offset in the finite range. Every tested start hits
+an even numerator by step 44. The sole offset surviving
+through step 43 is 944,852,449,160. Direct unreduced iteration
+agreed with the modular prefix result for the first 1,000
+offsets through depth eight. The existing even-numerator
+lemma gives eventual integrality throughout this finite range.
