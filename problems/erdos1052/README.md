@@ -144,3 +144,10 @@ Replacing the umbrella Mathlib import with the modules used by this
 file reduced the peak RSS for the complete local replay to 4,074,220
 KiB. This measurement is for the local Lean file. The platform
 import closure may use more memory.
+
+The modulo-four ratio bound also reduces valuation seven to seven
+odd prime powers. The first power can only be 3, 5, 7 or 9. Lean
+kernel-checked that the branches starting at 5, 7 and 9 are empty.
+Thus 3 has exponent one and 43 must repeat. The complete file peaked
+at 4,109,960 KiB. The unrestricted six-slot replay with targeted
+imports passed but still peaked at 9,484,860 KiB.

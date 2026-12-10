@@ -730,20 +730,21 @@ private theorem modFour_product_le (xs : List ℕ) {minimum : ℕ} (hm : 0 < min
       exact (mul_le_mul_of_nonneg_left htail (by unfold ratio; positivity)).trans
         (mul_le_mul_of_nonneg_right hfirst (spacedProduct_nonneg _ _))
 
-/-- The seven-slot bound at valuation six can be reduced to six odd slots. -/
-theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
+/-- At valuations six and seven, some odd prime power consumes two valuation units. -/
+theorem odd_support_card_le_of_valuation_six_or_seven {n : ℕ} (hn : n ≠ 0)
+    (hlow : 6 ≤ n.factorization 2) (hhigh : n.factorization 2 ≤ 7)
     (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
-    (n.primeFactors.erase 2).card ≤ 6 := by
+    (n.primeFactors.erase 2).card ≤ n.factorization 2 := by
   let primes := n.primeFactors.erase 2
   let power := fun p : ℕ => p ^ n.factorization p
   let powers := primes.image power
   let xs := powers.sort
   have h2 : 2 ∈ n.primeFactors := by
     rw [← Nat.support_factorization, Finsupp.mem_support_iff]
-    simp [hval]
+    omega
   by_cases hex : ∃ p ∈ primes, 4 ∣ power p + 1
   · obtain ⟨p, hp, hd⟩ := hex
-    simpa [hval] using odd_support_card_le_of_four_dvd hn hp hd hbalance
+    exact odd_support_card_le_of_four_dvd hn hp hd hbalance
   push Not at hex
   have hmod : ∀ x ∈ xs, x % 4 = 1 := by
     intro x hx
@@ -766,9 +767,9 @@ theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorizati
     omega
   have hinj : Set.InjOn power primes :=
     (exactPowerInjective hn).mono (Finset.erase_subset _ _)
-  have hlen : xs.length ≤ 7 := by
-    simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj, hval]
-      using odd_support_card_le hn hbalance
+  have hlen : xs.length ≤ 8 := by
+    simpa [xs, powers, primes, Finset.length_sort, Finset.card_image_of_injOn hinj]
+      using (odd_support_card_le hn hbalance).trans (show n.factorization 2 + 1 ≤ 8 by omega)
   have hub := modFour_product_le xs (minimum := 5) (by decide) (by decide) hmin hmod
     powers.sortedLT_sort.pairwise
   have hnum : spacedProduct 5 xs.length < (128 : ℚ) / 65 := by
@@ -776,14 +777,37 @@ theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorizati
     interval_cases k <;> norm_num [spacedProduct, ratio]
   have hr := ratio_balance_of_factorization hn hbalance
   rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
-  have hxbal : ratio 64 * (xs.map ratio).prod = 2 := by
-    change ratio 64 * (powers.sort.map ratio).prod = 2
+  have hxbal : ratio (2 ^ n.factorization 2) * (xs.map ratio).prod = 2 := by
+    change ratio (2 ^ n.factorization 2) * (powers.sort.map ratio).prod = 2
     rw [← List.prod_toFinset ratio (Finset.sort_nodup powers _), Finset.sort_toFinset,
       Finset.prod_image hinj]
-    simpa [power, primes, hval] using hr
-  norm_num [ratio] at hxbal
+    exact hr
+  have htwo : 64 ≤ (2 : ℕ) ^ n.factorization 2 :=
+    pow_le_pow_right₀ (by decide : 1 ≤ (2 : ℕ)) hlow
+  have hmul := ratio_le_of_le (by decide : 0 < 64) htwo
+  have hprod : 0 ≤ (xs.map ratio).prod := by
+    apply List.prod_nonneg
+    simp only [List.mem_map]
+    rintro _ ⟨x, _, rfl⟩
+    unfold ratio
+    positivity
+  have hge := mul_le_mul_of_nonneg_right hmul hprod
+  rw [hxbal] at hge
+  norm_num [ratio] at hge
   exfalso
   linarith [hub.trans_lt hnum]
+
+theorem valuation_six_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 6)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ 6 := by
+  simpa [hval] using odd_support_card_le_of_valuation_six_or_seven hn
+    (by omega) (by omega) hbalance
+
+theorem valuation_seven_odd_card_le {n : ℕ} (hn : n ≠ 0) (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    (n.primeFactors.erase 2).card ≤ 7 := by
+  simpa [hval] using odd_support_card_le_of_valuation_six_or_seven hn
+    (by omega) (by omega) hbalance
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
@@ -925,5 +949,81 @@ theorem valuation_seven_one_repeats {n : ℕ} (hn : n ≠ 0)
     hmin hused (by norm_num [ratio]) hslots hseed
   rw [valuation_seven_seeded_search] at hmem
   exact List.not_mem_nil hmem
+
+section ValuationSevenBranches
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+private theorem valuation_seven_after_five :
+    search 6 (ratio 128 * ratio 5) 6 [5,2] = [] := by decide +kernel
+private theorem valuation_seven_after_seven :
+    search 6 (ratio 128 * ratio 7) 8 [7,2] = [] := by decide +kernel
+private theorem valuation_seven_after_nine :
+    search 6 (ratio 128 * ratio 9) 10 [3,2] = [] := by decide +kernel
+end ValuationSevenBranches
+
+/-- At valuation seven the exact power of 3 is 3. -/
+theorem valuation_seven_three_exponent_one {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    n.factorization 3 = 1 := by
+  have h2 : 2 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    simp [hval]
+  let primes := n.primeFactors.erase 2
+  let xs := (primes.image fun p => p ^ n.factorization p).sort
+  have hseed : ratio 128 * ∏ p ∈ primes, ratio (p ^ n.factorization p) = 2 := by
+    have hr := ratio_balance_of_factorization hn hbalance
+    rw [← Finset.mul_prod_erase _ (fun p => ratio (p ^ n.factorization p)) h2] at hr
+    simpa [primes, hval] using hr
+  have hmem : xs ∈ search 7 (ratio 128) 3 [2] := by
+    apply sortedPowerSubset_mem_search hn (Finset.erase_subset _ _) (by decide)
+    · intro p hp
+      obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+      have hp2 := (Nat.prime_of_mem_primeFactors hp).two_le
+      omega
+    · intro p hp
+      simpa using (Finset.mem_erase.mp hp).1
+    · norm_num [ratio]
+    · exact valuation_seven_odd_card_le hn hval hbalance
+    · exact hseed
+  rw [show 7 = 6 + 1 by rfl, search] at hmem
+  simp only [if_neg (show ratio 128 ≠ 2 by norm_num [ratio]),
+    if_neg (show ¬ 2 < ratio 128 by norm_num [ratio]), if_neg (by decide : (6 : ℕ) ≠ 0),
+    List.mem_flatMap] at hmem
+  obtain ⟨x, _, hchoice⟩ := hmem
+  split_ifs at hchoice with htest
+  · obtain ⟨hmin, hratio, hpower, hused⟩ := htest
+    have hsmall : x < 11 := by
+      by_contra! hge
+      have hh := ratio_le_of_le (x := 11) (by decide) hge
+      have hp := pow_le_pow_left₀ (show 0 ≤ ratio x by unfold ratio; positivity) hh 7
+      have hbad := hratio.trans (mul_le_mul_of_nonneg_left hp (by unfold ratio; positivity))
+      norm_num [ratio] at hbad
+    interval_cases x
+    · obtain ⟨tail, _, he⟩ := List.mem_map.mp hchoice
+      have hthree : 3 ∈ xs := by rw [← he]; simp
+      obtain ⟨p, hp, heq⟩ := Finset.mem_image.mp ((Finset.mem_sort (· ≤ ·)).mp hthree)
+      have hp3 : p = 3 := by
+        simpa [exactPowerBase hn (Finset.mem_erase.mp hp).2, Nat.prime_three.minFac_eq]
+          using congrArg Nat.minFac heq
+      subst p
+      exact Nat.pow_right_injective (by decide : 2 ≤ 3) (by simpa using heq)
+    · exact False.elim (hused (by decide))
+    · simp [(show Nat.Prime 5 by norm_num).minFac_eq, valuation_seven_after_five] at hchoice
+    · exact False.elim ((by decide : ¬ (6 : ℕ).minFac ^ Nat.log (6 : ℕ).minFac 6 = 6) hpower)
+    · simp [(show Nat.Prime 7 by norm_num).minFac_eq, valuation_seven_after_seven] at hchoice
+    · exact False.elim (hused (by decide))
+    · have h9 : (9 : ℕ).minFac = 3 := by simpa using minFac_prime_power Nat.prime_three (by decide : 2 ≠ 0)
+      simp [h9, valuation_seven_after_nine] at hchoice
+    · exact False.elim (hused (by decide))
+  · simp at hchoice
+
+theorem valuation_seven_fortythree_repeats {n : ℕ} (hn : n ≠ 0)
+    (hval : n.factorization 2 = 7)
+    (hbalance : (∏ p ∈ n.primeFactors, (p ^ n.factorization p + 1)) = 2 * n) :
+    2 ≤ n.factorization 43 := by
+  have h3 := valuation_seven_three_exponent_one hn hval hbalance
+  exact (valuation_seven_one_repeats hn hval hbalance).resolve_left (by omega)
 
 end Erdos1052.PrimeSupportBound
