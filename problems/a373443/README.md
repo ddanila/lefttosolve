@@ -79,6 +79,57 @@ at least one residual to be practical. Counting simultaneous
 prime conditions leaves open whether any exceptions persist
 above the required cutoff.
 
+## Any fixed number of scales
+
+For every fixed integer `t≥1`, the number of exceptions
+up to X is `O_t(X/(log X)^t)`. To see this, work in a
+shell with `m≥2^t`. For `1≤j<t`, put `h_j=m/2^j`
+and toggle the bit of k corresponding to `h_j`. This
+gives `k_j=k+ε_j h_j` in `[0,m−1]`, with `ε_j=±1`.
+The positive quotient at scale `h_j` is
+
+```
+v_j = (n−H(k_j))/h_j = 2^j u − ε_j(4k+2ε_j h_j−1).
+```
+
+It is odd and less than `8·2^j m`. The multiplier
+argument forces an exception to have `v_j=c_j p_j`,
+where `p_j>2h_j` is prime and `c_j<2^(2j+2)` is odd.
+At scale m we already have the prime `u>2m`.
+
+Fix the signs and cofactors. Restrict `(u,k)` to each
+residue pair modulo the least common multiple of the
+cofactors (use 1 if there are none). Discard pairs where
+the corresponding `c_j` fails to divide `v_j`. On each
+remaining pair, reparametrizing by integer coordinates
+makes `u` and `v_j/c_j` integral affine-linear forms.
+Their linear parts have pairwise distinct directions,
+since the signed slopes are determined by the distinct
+signed powers `ε_j 2^j`, with the direction of u separate.
+The coefficients of the linear parts depend only on t
+and the fixed residue data, and the constant terms are
+`O_t(m)`.
+
+Apply the upper-bound sieve from Theorem D.3 of Green
+and Tao's [Linear equations in primes](https://arxiv.org/pdf/math/0606088#page=67)
+to these forms in a box of side `O_t(m)`. All the prime
+values being counted exceed `2m/2^(t−1)`, so the
+squared truncated divisor sum with support at a small
+fixed power of m contributes one factor of order `log m`
+per prime value. The exceptional primes in the sieve
+divide the nonzero determinants of pairs of linear parts,
+so belong to a fixed finite set. For the other primes,
+the zero sets are distinct lines, and the local factor
+is `1+O_t(1/p²)` because each line has density `1/p`
+and each pair meets in one point. The product of local
+factors is therefore bounded uniformly in m, including
+the finitely many exceptional primes. The theorem gives
+`O_t(m²)` for the weighted sum and thus
+`O_t(m²/(log m)^t)` candidate exceptions in the shell.
+There are only `O_t(1)` choices of signs, cofactors and
+residue pairs. The same split at `m=X^(1/4)` used for
+two scales now gives the claimed bound for any fixed t.
+
 ## Eventual coverage from one odd prime
 
 Fix an odd prime q. Every sufficiently large n for which
