@@ -1,4 +1,13 @@
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.SplitIfs
 import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Finset.Sort
@@ -1175,9 +1184,9 @@ def searchReserved (base lower : ℕ) : ℕ → ℚ → ℕ → List ℕ → ℕ
           let bound := reservedMinimum base lower prefixRatio
           let remaining := min slots (budget - 1)
           (List.range' minimum (reservedCeiling prefixRatio bound remaining + 1 - minimum)).any fun x =>
-          if 2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) ∧
-              x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧
-              oddCost x ≤ budget then
+          if x.minFac ∉ used ∧ x.minFac ^ Nat.log x.minFac x = x ∧
+              oddCost x ≤ budget ∧
+              2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) then
             if x.minFac = base then
               decide (lower ≤ x) &&
                 !(search (min slots (budget - oddCost x)) (prefixRatio * ratio x)
@@ -1269,9 +1278,10 @@ theorem searchReserved_complete {base lower : ℕ} (hbasePos : 1 < base)
           · simp only [searchReserved, if_pos hp, if_neg hzero, List.any_eq_true]
             dsimp [remaining, bound] at hcap
             refine ⟨x, List.mem_range'_1.mpr ⟨hx, by omega⟩, ?_⟩
-            have htest' : 2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) ∧
-                x.minFac ^ Nat.log x.minFac x = x ∧ x.minFac ∉ used ∧ oddCost x ≤ budget :=
-              ⟨by simpa using htest, hchoice, hfresh, hcost⟩
+            have htest' : x.minFac ∉ used ∧ x.minFac ^ Nat.log x.minFac x = x ∧
+                oddCost x ≤ budget ∧
+                2 ≤ prefixRatio * (ratio (max x bound) * ratio x ^ remaining) :=
+              ⟨hfresh, hchoice, hcost, by simpa using htest⟩
             rw [if_pos htest']
             rcases List.mem_cons.mp hreserved with he | hmem
             · subst reserved

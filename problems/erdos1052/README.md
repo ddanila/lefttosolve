@@ -271,3 +271,9 @@ certified the remaining search starting at six as empty.
 Lean links this certificate to the balance and rules out valuation
 eleven. The full file passed at 7,948,956 KiB, above the platform
 checker budget. Valuations twelve and higher remain open here.
+
+Checking base reuse, prime-power eligibility and cost before the
+rational ratio test preserves the search and reduces peak memory.
+The full file passed at 5,595,400 KiB with the original imports and
+at 4,249,148 KiB with only the imports it uses. The valuation-eleven
+exclusion now checks locally below 7 GiB.
