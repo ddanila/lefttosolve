@@ -291,3 +291,12 @@ reservation, the exact ratio bound cuts off second odd powers of
 25 or more.
 The complete file with the exponent restrictions passed locally at
 6,960,220 KiB. Valuation twelve remains open.
+
+The separate valuation-twelve replays for second odd powers 7, 11,
+13, 19 and 23 are empty. The second power cannot be 17 because its
+exact power is at least 289. The replay for second power 5 terminated
+without a certificate. A single kernel replay with minimum six
+certifies that all branches outside the prefix 4096, 3, 5 are empty.
+Lean links that certificate to the balance and forces the exact power
+of 5 to be 5. The complete file passed locally at 7,039,724 KiB.
+Valuation twelve remains open in the branch starting with 3 and 5.
