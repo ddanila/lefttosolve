@@ -20722,3 +20722,24 @@ In a fixed-winner state the affine offset is the sum of the two
 child offsets plus `2^(k-1)*(greatest-least)`. This evaluates the
 boundary without generating binomial weights. The exact finite
 result supplies no uniform comparison of the opening choices.
+
+The landed R2 parent (`f61be70b01ec`) isolates the two central
+coins and asks for a table bounding all other openings. Adjacent
+openings have an exact policy comparison that could be used for
+the central pair. Fix a policy with opening c, and relabel coins
+c and c+1 throughout the policy to obtain a legal policy with
+opening c+1. Couple the same sequence of random basket choices.
+When the two coins go to the same basket the payoff is unchanged.
+Otherwise the first basket gains one and the other loses one.
+With integral basket totals, the payoff rises by one if the first
+basket originally won or tied, and falls by one if it lost.
+Applying this to an optimal policy for c gives a lower bound on
+the change of optimal value: the probability of distinct baskets
+and a first-basket win or tie, minus the probability of distinct
+baskets and a first-basket loss. Swapping in the other direction
+from an optimal policy for c+1 gives the upper bound: the
+probability of distinct baskets and a strict first-basket win,
+minus the probability of distinct baskets and a first-basket
+loss or tie, now under the c+1 policy. In particular adjacent
+optimal expected values differ by at most one. A sign estimate
+for the relevant probability difference is still required.
