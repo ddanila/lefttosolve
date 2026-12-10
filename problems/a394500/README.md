@@ -219,9 +219,16 @@ the Lean kernel checks each slice independently. Compile
 these covers as modules alongside `A394500Cover29` before
 replaying the bridge.
 
+The next four certificates extend the checked range through
+base 59. Generate base 43 with the same command, use
+`--limit 250000` for bases 47 and 53, and `--limit 400000`
+for base 59. With these modules
+loaded, `representation_of_not_dvd_primorial` gives an
+unconditional Lean theorem for every `n≥3786` with `59# ∤ n`.
+
 The composed H4 implication uses only the standard axioms.
 Its remaining input is `LargeResidueCover`, the prime
-representative bound for bases at least 43. The external
+representative bound for bases at least 61. The external
 computations and analytic estimates above establish that
 input mathematically. They still need a kernel-checked
 implementation before this bridge can be used in a

@@ -11,7 +11,7 @@ def generate(base, limit):
     if base < 29 or base not in primes:
         raise ValueError("the base must be a prime at least 29 within the sieve")
     modulus = base * base
-    bound = min(100_000, prod(p for p in primes if p < base))
+    bound = min(limit, prod(p for p in primes if p < base))
     values = [0] * modulus
     for p in primes:
         if p + modulus > bound:
@@ -49,5 +49,6 @@ theorem cover{base} (a : ℕ) (ha : a < {base} ^ 2) (hd : ¬ {base} ∣ a) :
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=int)
+    parser.add_argument("--limit", type=int, default=100_000)
     args = parser.parse_args()
-    generate(args.base, 100_000)
+    generate(args.base, args.limit)

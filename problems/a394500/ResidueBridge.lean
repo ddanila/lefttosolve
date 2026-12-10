@@ -5,6 +5,10 @@ import A394500Cover29
 import A394500Cover31
 import A394500Cover37
 import A394500Cover41
+import A394500Cover43
+import A394500Cover47
+import A394500Cover53
+import A394500Cover59
 import A394500PolynomialTail
 import A394500ExplicitTail
 import OMAReductions.R_oeis_a394500_R1_H2_R1_H2_R1
@@ -19,31 +23,40 @@ def ResidueCover : Prop :=
 
 /-- Beyond the checked bases the earlier prime product is the target bound. -/
 def LargeResidueCover : Prop :=
-  ∀ q a : ℕ, 43 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+  ∀ q a : ℕ, 61 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
     ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1)
+
+private theorem cover_checked (q a : ℕ) (hq : q.Prime) (hlt : q < 61)
+    (ha : a < q ^ 2) (hc : ¬ q ∣ a) :
+    ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
+      p + q ^ 2 ≤ max 3786 (primorial (q - 1)) := by
+  by_cases hq17 : 17 ≤ q
+  · have hrep : ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1) := by
+      by_cases hq29 : q < 29
+      · exact cover_medium q a hq hq17 hq29 ha hc
+      have heq : q = 29 ∨ q = 31 ∨ q = 37 ∨ q = 41 ∨
+          q = 43 ∨ q = 47 ∨ q = 53 ∨ q = 59 := by
+        interval_cases q <;> first | decide | norm_num at hq
+      rcases heq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact cover29 a ha hc
+      · exact cover31 a ha hc
+      · exact cover37 a ha hc
+      · exact cover41 a ha hc
+      · exact cover43 a ha hc
+      · exact cover47 a ha hc
+      · exact cover53 a ha hc
+      · exact cover59 a ha hc
+    obtain ⟨p, hp, hm, hb⟩ := hrep
+    exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
+  · obtain ⟨p, hp, hm, hb⟩ := cover_small q a hq (by omega) ha hc
+    exact ⟨p, hp, hm, hb.trans (le_max_left _ _)⟩
 
 theorem cover_of_large (h : LargeResidueCover) : ResidueCover := by
   intro q a hq ha hc
-  by_cases hq43 : 43 ≤ q
-  · obtain ⟨p, hp, hm, hb⟩ := h q a hq43 hq ha hc
+  by_cases hq61 : 61 ≤ q
+  · obtain ⟨p, hp, hm, hb⟩ := h q a hq61 hq ha hc
     exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
-  · by_cases hq17 : 17 ≤ q
-    · by_cases hlt : q < 29
-      · obtain ⟨p, hp, hm, hb⟩ := cover_medium q a hq hq17 hlt ha hc
-        exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
-      · have heq : q = 29 ∨ q = 31 ∨ q = 37 ∨ q = 41 := by
-          interval_cases q <;> first | decide | norm_num at hq
-        have hrep : ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
-            p + q ^ 2 ≤ primorial (q - 1) := by
-          rcases heq with rfl | rfl | rfl | rfl
-          · exact cover29 a ha hc
-          · exact cover31 a ha hc
-          · exact cover37 a ha hc
-          · exact cover41 a ha hc
-        obtain ⟨p, hp, hm, hb⟩ := hrep
-        exact ⟨p, hp, hm, hb.trans (le_max_right _ _)⟩
-    · obtain ⟨p, hp, hm, hb⟩ := cover_small q a hq (by omega) ha hc
-      exact ⟨p, hp, hm, hb.trans (le_max_left _ _)⟩
+  · exact cover_checked q a hq (by omega) ha hc
 
 theorem exists_least_missing_prime {n : ℕ} (hn : 0 < n) :
     ∃ q : ℕ, q.Prime ∧ ¬ q ∣ n ∧ ∀ r < q, r.Prime → r ∣ n := by
@@ -55,9 +68,13 @@ theorem exists_least_missing_prime {n : ℕ} (hn : 0 < n) :
   by_contra hrd
   exact (not_le_of_gt hr) (Nat.find_min' hex ⟨hrp, hrd⟩)
 
-theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ n) :
+private theorem representation_of_least_missing_prime {n q : ℕ}
+    (hn : 3786 ≤ n) (hq : q.Prime) (hqn : ¬ q ∣ n)
+    (hsmall : ∀ r < q, r.Prime → r ∣ n)
+    (cover : ∀ a < q ^ 2, ¬ q ∣ a →
+      ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧
+        p + q ^ 2 ≤ max 3786 (primorial (q - 1))) :
     ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
-  obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
   have hprimorial : primorial (q - 1) ∣ n := by
     unfold primorial
     apply Finset.prod_primes_dvd
@@ -73,7 +90,7 @@ theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ 
     rw [Nat.dvd_iff_mod_eq_zero] at hd ⊢
     rw [Nat.mod_mod_of_dvd n (by simp [pow_two] : q ∣ q ^ 2)] at hd
     exact hd
-  obtain ⟨p, hp, hmod, hbound⟩ := cover q (n % q ^ 2) hq (Nat.mod_lt n hq2) ha
+  obtain ⟨p, hp, hmod, hbound⟩ := cover (n % q ^ 2) (Nat.mod_lt n hq2) ha
   have hle : p + q ^ 2 ≤ n :=
     hbound.trans (max_le hn (Nat.le_of_dvd (by omega : 0 < n) hprimorial))
   have hpn : p ≤ n := by omega
@@ -85,6 +102,31 @@ theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ 
     omega
   · intro hs
     exact (Nat.squarefree_iff_prime_squarefree.mp hs q hq) (by simpa [pow_two] using hdiv)
+
+theorem representation_of_cover (cover : ResidueCover) {n : ℕ} (hn : 3786 ≤ n) :
+    ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
+  obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
+  exact representation_of_least_missing_prime hn hq hqn hsmall
+    (fun a ha hc => cover q a hq ha hc)
+
+/-- The finite certificates settle every sufficiently large n outside multiples of 59#. -/
+theorem representation_of_not_dvd_primorial {n : ℕ} (hn : 3786 ≤ n)
+    (hd : ¬ primorial 59 ∣ n) :
+    ∃ k p : ℕ, 0 < k ∧ ¬ Squarefree k ∧ p.Prime ∧ k + p = n := by
+  obtain ⟨q, hq, hqn, hsmall⟩ := exists_least_missing_prime (by omega : 0 < n)
+  have hlt : q < 61 := by
+    by_contra! hge
+    apply hd
+    unfold primorial
+    apply Finset.prod_primes_dvd
+    · intro r hr
+      exact (Finset.mem_filter.mp hr).2.prime
+    · intro r hr
+      obtain ⟨hrange, hrp⟩ := Finset.mem_filter.mp hr
+      exact hsmall r (by have := Finset.mem_range.mp hrange; omega) hrp
+  exact representation_of_least_missing_prime hn hq hqn hsmall (fun a ha hc => cover_checked q a hq hlt ha hc)
+
+#print axioms representation_of_not_dvd_primorial
 
 end A394500
 
@@ -101,18 +143,18 @@ theorem A394500.exact_H4_of_large_cover (h : A394500.LargeResidueCover) :
 #print axioms A394500.exact_H4_of_large_cover
 
 theorem A394500.exact_H4_of_polynomial_cover {B k : ℕ}
-    (polynomial : ∀ q a : ℕ, 43 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
+    (polynomial : ∀ q a : ℕ, 61 ≤ q → q.Prime → a < q ^ 2 → ¬ q ∣ a →
       ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p ≤ B * q ^ k)
-    (initial : ∀ q a : ℕ, 43 ≤ q → q < A394500.polynomialCutoff B k →
+    (initial : ∀ q a : ℕ, 61 ≤ q → q < A394500.polynomialCutoff B k →
       q.Prime → a < q ^ 2 → ¬ q ∣ a →
       ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ primorial (q - 1)) :
     OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
   apply A394500.exact_H4_of_large_cover
-  intro q a hq43 hq ha hc
+  intro q a hq61 hq ha hc
   by_cases hcut : A394500.polynomialCutoff B k ≤ q
-  · obtain ⟨p, hp, hm, hb⟩ := polynomial q a hq43 hq ha hc
+  · obtain ⟨p, hp, hm, hb⟩ := polynomial q a hq61 hq ha hc
     exact ⟨p, hp, hm, (Nat.add_le_add_right hb _).trans (A394500.primorial_dominates B k q hcut)⟩
-  · exact initial q a hq43 (lt_of_not_ge hcut) hq ha hc
+  · exact initial q a hq61 (lt_of_not_ge hcut) hq ha hc
 
 #print axioms A394500.exact_H4_of_polynomial_cover
 
@@ -123,7 +165,7 @@ theorem A394500.exact_H4_of_explicit_prime_bound
         (p : ℝ) ≤ 2 * ((m : ℝ) * Real.log (m : ℝ)) ^ 2) :
     OMA.R_oeis_a394500_R1_H2_R1_H2_R1.H4 := by
   apply A394500.exact_H4_of_large_cover
-  intro q a hq43 hq ha hc
+  intro q a hq61 hq ha hc
   have hq2 : 3 ≤ q ^ 2 := by nlinarith
   have hcop := (hq.coprime_iff_not_dvd.mpr hc).pow_left 2
   obtain ⟨p, hp, hm, hb⟩ := bound (q ^ 2) a hq2 hcop
