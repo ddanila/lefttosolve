@@ -331,3 +331,26 @@ divisibility of the balance and the modulo-three restriction on
 the later powers. These conditions narrow the two unresolved
 branches.
 The complete file passed locally at 7,129,112 KiB.
+
+The new `searchRequired` keeps a list of obligations, each with a
+minimum power and a predicate. A candidate discharges every obligation
+it meets. Lean proves completeness for any completion satisfying the
+obligations, including when a single power meets more than one. The
+search also skips powers below the ceiling of `prefixRatio / (2 - prefixRatio)`,
+since those would make the ratio exceed 2 immediately.
+
+The two remaining replays use prefix powers 4096, 3, 5, 7 and either
+13 or 19, with minimum 14 or 20 and cost budgets six or five,
+respectively. Both require powers of 17 and 241 with minima 289 and
+241. The branch at 13 also requires a power of at least 103 whose
+successor is divisible by 13, and the branch at 19 requires a power
+of at least 97 whose successor is divisible by 7.
+Both whole-branch kernel replays terminated without certificates.
+Compiled evaluation returned false for the 19 branch before the
+new lower cutoff was added; this is exploratory evidence. Separate
+kernel replays with fourth power 19 checked fifth powers 31, 43,
+61, 67, 73, 79, 97, 103 and 109. The replay with fifth power 37
+terminated. The split still needs a Lean argument joining the
+individual replays to the balance.
+The complete file with the search completeness theorem passed
+locally at 7,234,424 KiB.

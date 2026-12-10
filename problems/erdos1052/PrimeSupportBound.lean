@@ -2539,4 +2539,179 @@ theorem valuation_twelve_nineteen_seven_companion {n : ℕ} (hn : n ≠ 0)
       (primePower_log_test hpp)
   exact ⟨p, hp, by have := hno13 p hp; omega, hpd⟩
 
+def searchRequired (allowed : ℕ → Bool) : ℕ → ℚ → ℕ → List ℕ → ℕ →
+    List (ℕ × (ℕ → Bool)) → Bool
+  | 0, prefixRatio, _, _, _, needs => decide (prefixRatio = 2) && needs.isEmpty
+  | slots + 1, prefixRatio, minimum, used, budget, needs =>
+      if prefixRatio = 2 then needs.isEmpty
+      else if 2 < prefixRatio ∨ budget = 0 then false
+      else if slots = 0 ∨ budget = 1 then
+        let x := Nat.floor (prefixRatio / (2 - prefixRatio))
+        allowed x && decide (minimum ≤ x ∧ x.minFac ∉ used ∧
+          x.minFac ^ Nat.log x.minFac x = x ∧ oddCost x ≤ budget ∧ prefixRatio * ratio x = 2) &&
+          needs.all (fun ⟨lower, test⟩ => decide (lower ≤ x) && test x)
+      else
+        let lower := (needs.head?.map Prod.fst).getD minimum
+        let count := min slots (budget - 1)
+        let ceiling := reservedCeiling prefixRatio lower count
+        let start := max minimum (Nat.ceil (prefixRatio / (2 - prefixRatio)))
+        (List.range' start (ceiling + 1 - start)).any fun x =>
+          if allowed x = true ∧ x.minFac ∉ used ∧ x.minFac ^ Nat.log x.minFac x = x ∧
+              oddCost x ≤ budget ∧
+              2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ count) then
+            searchRequired allowed slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)
+              (budget - oddCost x) (needs.filter fun ⟨bound, test⟩ =>
+                !(decide (bound ≤ x) && test x))
+          else false
+
+theorem searchRequired_complete {allowed : ℕ → Bool} (slots : ℕ)
+    {prefixRatio : ℚ} (hprefix : 0 < prefixRatio)
+    {minimum : ℕ} (hminimum : 2 ≤ minimum) {used xs : List ℕ}
+    (hlen : xs.length ≤ slots) (hmin : ∀ x ∈ xs, minimum ≤ x)
+    (hincr : xs.Pairwise (· < ·)) (hpowers : ∀ x ∈ xs, IsPrimePow x)
+    (hbases : xs.Pairwise fun x y => x.minFac ≠ y.minFac)
+    (hused : ∀ x ∈ xs, x.minFac ∉ used)
+    (hallowed : ∀ x ∈ xs, allowed x = true)
+    (hbalance : prefixRatio * (xs.map ratio).prod = 2)
+    {budget : ℕ} (hbudget : (xs.map oddCost).sum ≤ budget)
+    {needs : List (ℕ × (ℕ → Bool))} (hpos : ∀ need ∈ needs, 0 < need.1)
+    (hneeds : ∀ need ∈ needs, ∃ x ∈ xs, need.1 ≤ x ∧ need.2 x = true) :
+    searchRequired allowed slots prefixRatio minimum used budget needs = true := by
+  induction slots generalizing prefixRatio minimum used xs budget needs with
+  | zero =>
+      have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
+      subst xs
+      have hn : needs = [] := by
+        cases needs with
+        | nil => rfl
+        | cons need needs =>
+            obtain ⟨x, hx, _⟩ := hneeds need (by simp)
+            simp at hx
+      simpa [searchRequired, hn] using hbalance
+  | succ slots ih =>
+      cases xs with
+      | nil =>
+          have hn : needs = [] := by
+            cases needs with
+            | nil => rfl
+            | cons need needs =>
+                obtain ⟨x, hx, _⟩ := hneeds need (by simp)
+                simp at hx
+          have he : prefixRatio = 2 := by simpa using hbalance
+          simp [searchRequired, he, hn]
+      | cons x xs =>
+          have hx := hmin x (by simp)
+          have xpos : 0 < x := by omega
+          have hr : 1 < ratio x := by unfold ratio; linarith [show 0 < 1 / (x : ℚ) by positivity]
+          have htailRatio : 1 ≤ (xs.map ratio).prod := by
+            apply List.one_le_prod
+            simp only [List.mem_map]
+            rintro _ ⟨y, _, rfl⟩
+            unfold ratio
+            linarith [show 0 ≤ 1 / (y : ℚ) by positivity]
+          have hbalance' : prefixRatio * ratio x * (xs.map ratio).prod = 2 := by
+            simpa [mul_assoc] using hbalance
+          have hp : prefixRatio < 2 := by
+            have hh := mul_le_mul_of_nonneg_left htailRatio (show 0 ≤ prefixRatio * ratio x by positivity)
+            rw [mul_one, hbalance'] at hh
+            exact (lt_mul_of_one_lt_right hprefix hr).trans_le hh
+          have hlater := (List.pairwise_cons.mp hincr).1
+          have hall : ∀ y ∈ x :: xs, x ≤ y := by
+            intro y hy
+            rcases List.mem_cons.mp hy with rfl | hy
+            · exact le_rfl
+            · exact (hlater y hy).le
+          let lower := (needs.head?.map Prod.fst).getD minimum
+          have hlower : 0 < lower := by
+            cases needs with
+            | nil => exact by simpa [lower] using (show 0 < minimum by omega)
+            | cons need needs => exact hpos need (by simp)
+          have hreserved : ∃ y ∈ x :: xs, lower ≤ y := by
+            cases needs with
+            | nil => exact ⟨x, by simp, hx⟩
+            | cons need needs =>
+                obtain ⟨y, hy, hle, _⟩ := hneeds need (by simp)
+                exact ⟨y, hy, hle⟩
+          obtain ⟨y, hy, hbound⟩ := hreserved
+          let remaining := min slots (budget - 1)
+          have hlenEff : (x :: xs).length ≤ remaining + 1 := by
+            have he := (length_le_oddCost (x :: xs)).trans hbudget
+            simp only [List.length_cons] at he hlen ⊢
+            dsimp [remaining]
+            omega
+          have htest := reserved_cutoff_test hprefix.le xpos hall hy hbound hlenEff hbalance
+          have hcap := reserved_test_le_ceiling hprefix.le hp xpos hlower
+            (cutoff_test hprefix.le xpos hall hlenEff hbalance) (by simpa using htest)
+          have hchoice := primePower_log_test (hpowers x (by simp))
+          have hfresh := hused x (by simp)
+          have hprefix' : 0 < prefixRatio * ratio x := mul_pos hprefix (by linarith)
+          have hlen' : xs.length ≤ slots := by simp at hlen; omega
+          have hmin' : ∀ y ∈ xs, x + 1 ≤ y := fun y hy => by have := hlater y hy; omega
+          have hpow' : ∀ y ∈ xs, IsPrimePow y := fun y hy => hpowers y (by simp [hy])
+          have hused' : ∀ y ∈ xs, y.minFac ∉ x.minFac :: used := fun y hy => by
+            have hne := (List.pairwise_cons.mp hbases).1 y hy
+            simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])
+          have hbudgetPos : 0 < budget := by
+            have he := (length_le_oddCost (x :: xs)).trans hbudget
+            simp only [List.length_cons] at he
+            omega
+          have hno : ¬(2 < prefixRatio ∨ budget = 0) := by
+            push Not
+            exact ⟨hp.le, hbudgetPos.ne'⟩
+          simp only [List.map_cons, List.sum_cons] at hbudget
+          have hcost : oddCost x ≤ budget := by omega
+          have hrestBudget : (xs.map oddCost).sum ≤ budget - oddCost x := by omega
+          by_cases hlast : slots = 0 ∨ budget = 1
+          · have hnil : xs = [] := List.length_eq_zero_iff.mp (by
+              have hc := length_le_oddCost xs
+              have hx := length_le_oddCost [x]
+              simp at hx
+              omega)
+            subst xs
+            have heq : prefixRatio * ratio x = 2 := by simpa using hbalance
+            have hfloor : Nat.floor (prefixRatio / (2 - prefixRatio)) = x := by
+              rw [← final_power_eq hp xpos heq, Nat.floor_natCast]
+            have hallNeeds : needs.all (fun ⟨bound, test⟩ => decide (bound ≤ x) && test x) = true := by
+              rw [List.all_eq_true]
+              intro need hm
+              obtain ⟨v, hv, hl, ht⟩ := hneeds need hm
+              have hvx : v = x := by simpa using hv
+              subst v
+              rcases need with ⟨bound, test⟩
+              simp_all
+            simp [searchRequired, hp.ne, hno, hlast, hfloor, hx, hfresh, hchoice, hcost,
+              heq, hallowed x (by simp), hallNeeds]
+          · have hnotOver : prefixRatio * ratio x ≤ 2 := by
+              have hh := mul_le_mul_of_nonneg_left htailRatio
+                (show 0 ≤ prefixRatio * ratio x by positivity)
+              rwa [mul_one, hbalance'] at hh
+            have hxq : (0 : ℚ) < x := by exact_mod_cast xpos
+            have hdiv : prefixRatio / x ≤ 2 - prefixRatio := by
+              unfold ratio at hnotOver
+              rw [mul_add, mul_one, mul_one_div] at hnotOver
+              linarith
+            have hstart : max minimum (Nat.ceil (prefixRatio / (2 - prefixRatio))) ≤ x :=
+              max_le hx (Nat.ceil_le.mpr ((div_le_iff₀ (sub_pos.mpr hp)).mpr
+                (by simpa [mul_comm] using (div_le_iff₀ hxq).mp hdiv)))
+            simp only [searchRequired, if_neg hp.ne, if_neg hno, if_neg hlast, List.any_eq_true]
+            dsimp [remaining, lower] at hcap
+            refine ⟨x, List.mem_range'_1.mpr ⟨hstart, by omega⟩, ?_⟩
+            have htest' : allowed x = true ∧ x.minFac ∉ used ∧ x.minFac ^ Nat.log x.minFac x = x ∧
+                oddCost x ≤ budget ∧
+                2 ≤ prefixRatio * (ratio (max x lower) * ratio x ^ remaining) :=
+              ⟨hallowed x (by simp), hfresh, hchoice, hcost, by simpa using htest⟩
+            rw [if_pos htest']
+            refine ih hprefix' (by omega) hlen' hmin' (List.pairwise_cons.mp hincr).2
+              hpow' (List.pairwise_cons.mp hbases).2 hused' (fun y hy => hallowed y (by simp [hy]))
+              hbalance' hrestBudget (fun need hm => hpos need (List.mem_filter.mp hm).1) ?_
+            intro need hm
+            obtain ⟨v, hv, hl, ht⟩ := hneeds need (List.mem_filter.mp hm).1
+            rcases List.mem_cons.mp hv with rfl | hv
+            · rcases need with ⟨bound, test⟩
+              have hbad := (List.mem_filter.mp hm).2
+              change (!(decide (bound ≤ v) && test v)) = true at hbad
+              change test v = true at ht
+              simp [hl, ht] at hbad
+            · exact ⟨v, hv, hl, ht⟩
+
 end Erdos1052.PrimeSupportBound
