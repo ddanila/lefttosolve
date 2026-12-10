@@ -122,7 +122,7 @@ suitable modulus and its size as n varies.
 ## Explicit coverage in four remaining classes modulo 45
 
 If `n≡4 or 7 (mod 9)` and `n≡0 or 1 (mod 5)`, then
-every `n≥46080000` has a representation. The first
+every `n≥1175812` has a representation. The first
 condition gives `n≡1 (mod 3)` and hence a root `k=1`
 modulo 3. The second gives a nonzero square discriminant
 modulo 5 and hence a root modulo every power of 5.
@@ -144,9 +144,29 @@ The following four intervals cover `[46080000,184320000]`.
 Replacing d by `2^e d` multiplies the lower endpoint by
 `4^e` and the upper endpoint by at least `4^e`, since
 the divisor sum ratio increases with the exponent of 2.
-The dilated intervals therefore cover all n above the
-stated threshold. The gap down to 1332329 and the other
-nonsquare classes modulo 9 still need coverage.
+The dilated intervals therefore cover all `n≥46080000`.
+
+For the prefix, both roots modulo `5^a` lift and are
+distinct. Combine each with the same roots modulo 3 and
+`2^b`. This gives two distinct indices in `[0,d−1]`
+congruent modulo `s=3·2^b`. The smaller index is at
+most `K=d−s−1`. Thus the full interval
+`[H(K)+1,d(σ(d)+1)]` is covered in the four classes.
+
+| d | (b,a) | K | H(K)+1 | d(σ(d)+1) |
+| ---: | :---: | ---: | ---: | ---: |
+| 960 | (6,1) | 767 | 1175812 | 2927040 |
+| 1200 | (4,2) | 1151 | 2648452 | 4614000 |
+| 1500 | (2,3) | 1487 | 4420852 | 6553500 |
+| 1920 | (7,1) | 1535 | 4710916 | 11752320 |
+| 2400 | (5,2) | 2303 | 10605316 | 18751200 |
+| 3000 | (3,3) | 2975 | 17698276 | 28083000 |
+| 3840 | (8,1) | 3071 | 18859012 | 47097600 |
+
+These seven intervals overlap and reach the start of the
+dilating intervals. In particular, they cover the four
+classes throughout the range of the exact leaf. The
+other nonsquare classes modulo 9 still need coverage.
 
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
