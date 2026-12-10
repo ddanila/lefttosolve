@@ -122,17 +122,51 @@ factors can be excluded at any size.
 ## Direct squarefree search
 
 An exact search over squarefree inputs with largest prime factor
-at most 10,000 finds only 2, 10, 15 and 5005 with an integral
+at most 16,000 finds only 2, 10, 15 and 5005 with an integral
 quotient. Each quotient is one. For each largest prime r, the
 search starts with the product of all primes through r and
 enumerates omissions of smaller primes. Removing p changes the
 derivative from D to (D − k/p)/p, where k is the current input.
 The logarithm remains at least primorial(r−1). Once the derivative
 falls below that bound, every further omission also fails.
-This leaves 6,411,824 candidates to test for exact divisibility.
+This leaves 16,085,849 candidates to test for exact divisibility.
 A separate exhaustive enumeration of all 262,143 nonempty prime
 subsets through 61 gives the same solutions.
 
 ```sh
-python3 problems/a400171/check_squarefree.py 10000
+python3 problems/a400171/check_squarefree.py 16000
 ```
+
+## Restriction on omitted primes
+
+Let r be the largest prime factor of a squarefree input k.
+Write P for the product of the primes below r, and O for
+the product of those primes below r that do not divide k.
+Then k = rP/O. If the quotient is the positive integer Q,
+the derivative formula and the contribution P to the
+primorial logarithm give
+
+$$
+QO \le r\sum_{p\mid k}\frac{1}{p}
+   = 1+r\sum_{\substack{p\mid k\\p<r}}\frac{1}{p}.
+$$
+
+A counterexample with Q ≥ 2 must have omitted-prime product
+at most half the right-hand side. With t omissions, their
+product is at least (t+1)!, since the i-th omitted prime is
+at least i+1. This forces a prospective counterexample
+to retain nearly all primes below its largest factor.
+The bound still allows the number of omissions to grow with r.
+
+For each prime p dividing k, the derivative is k/p modulo p,
+so the logarithm must be nonzero modulo p if it divides the
+derivative. Terms of the logarithm indexed by primes greater
+than p vanish modulo p. A chosen prime for which the selected
+logarithm prefix is zero modulo p therefore rules out every
+extension by larger primes. At p = 3, choosing both 2 and 3
+gives the zero prefix 1+2, recovering the exclusion in the
+upstream squarefree reduction.
+
+An exact rational replay verified the omitted-product identity
+and both residue identities on all 16,383 nonempty subsets
+of the primes through 43.
