@@ -193,3 +193,10 @@ reports no completions with the same mandatory prime and slot bound:
 ```sh
 scripts/capped.sh python3 problems/erdos1052/check_reserved_valuation.py 8
 ```
+
+For the valuation-eight branch starting at 3, Lean proves that the
+second power must be 5, 7, 11 or 13. The kernel certifies the branches
+with second power 7, 11 or 13 as empty. The direct 3,5 replay terminated
+without a certificate. An exact cutoff calculation narrows its third
+power to 7, 11, 13, 17 or 19, and those smaller replays are running.
+The accepted file peaked at 4,215,892 KiB.

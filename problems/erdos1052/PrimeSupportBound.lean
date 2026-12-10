@@ -1400,4 +1400,41 @@ theorem valuation_eight_after_five :
     searchReserved 257 257 7 (ratio 256 * ratio 5) 6 [5,2] 8 = false := by decide +kernel
 end ValuationEightCertificates
 
+theorem valuation_eight_after_three_options {x reserved : ℕ} {xs : List ℕ}
+    (hmin : 4 ≤ x) (hodd : Odd x) (hfresh : x.minFac ≠ 3)
+    (hlen : (x :: xs).length ≤ 7) (hs : (x :: xs).Pairwise (· < ·))
+    (hr : reserved ∈ x :: xs) (hlower : 257 ≤ reserved)
+    (hbalance : (ratio 256 * ratio 3) * ((x :: xs).map ratio).prod = 2) :
+    x ∈ ({5,7,11,13} : Finset ℕ) := by
+  have hsmall : x < 15 := by
+    by_contra! hge
+    have hall : ∀ y ∈ x :: xs, 15 ≤ y := by
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | hy
+      · exact hge
+      · exact hge.trans ((List.pairwise_cons.mp hs).1 y hy).le
+    have ht := reserved_cutoff_test (prefixRatio := ratio 256 * ratio 3)
+      (by unfold ratio; positivity) (by decide : 0 < 15) hall hr hlower hlen hbalance
+    norm_num [ratio] at ht
+  have hparity := Nat.odd_iff.mp hodd
+  interval_cases x <;> norm_num at hparity
+  all_goals first
+    | decide
+    | exact False.elim (hfresh (by simpa using minFac_prime_power Nat.prime_three (by decide : 2 ≠ 0)))
+
+section ValuationEightAfterThreeCertificates
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem valuation_eight_after_three_seven :
+    searchReserved 257 257 6 (ratio 256 * ratio 3 * ratio 7) 8 [7,3,2] 4 = false := by
+  decide +kernel
+theorem valuation_eight_after_three_eleven :
+    searchReserved 257 257 6 (ratio 256 * ratio 3 * ratio 11) 12 [11,3,2] 5 = false := by
+  decide +kernel
+theorem valuation_eight_after_three_thirteen :
+    searchReserved 257 257 6 (ratio 256 * ratio 3 * ratio 13) 14 [13,3,2] 6 = false := by
+  decide +kernel
+end ValuationEightAfterThreeCertificates
+
 end Erdos1052.PrimeSupportBound
