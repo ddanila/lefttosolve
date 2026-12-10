@@ -21355,3 +21355,14 @@ of collisions or additional global restrictions. The density
 bound for fewer than r summands does not address this
 critical number of summands.
 [Problem and history of the counting approach](https://www.erdosproblems.com/940)
+
+The [five-full sum checker](problems/erdos940/check_five_full.py)
+enumerates the 139 positive five-full integers at most 20 million
+and applies five exact bitset convolutions, including the empty
+sum. There are 319,580 missing positive integers in that range.
+The largest is 19,999,864. In the last million integers, 4,015
+are missing, compared with 142,007 in the first million. This is
+finite evidence of sparse exceptions and does not establish that
+their number grows without bound. Direct prime valuation tests
+and independent set convolution agree with the checker through
+10,000.
