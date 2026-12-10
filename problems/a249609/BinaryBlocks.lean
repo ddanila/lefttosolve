@@ -667,4 +667,58 @@ theorem power_eleventh_column (e : ℕ) (hr : e % 1080 ∈ tenthSurvivors) :
         rw [show e - 1080 + 1080 = e by omega] at hstep
         rw [hstep, ih (e - 1080) (by omega) hprev, hm]
 
+def thirteenthSurvivors : List ℕ := [209, 545, 2705, 2801]
+
+private theorem column_12_13_period (e k : ℕ) (he : 31 ≤ e) (hk : k = 12 ∨ k = 13) :
+    bitCount ((2 ^ (e + 3240)).choose k) % 2 = bitCount ((2 ^ e).choose k) % 2 := by
+  have hb : (2 : ℕ) ^ 31 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hbi : (2 : ℤ) ^ 31 ≤ 2 ^ e := by exact_mod_cast hb
+  have hkn : k ≤ 2 ^ e + 0 := by omega
+  have applyPeriod (divisor : ℕ) (hd : 0 < divisor)
+      (hf : k.factorial = 2 ^ 10 * divisor) (hp : divisor ∣ 2 ^ 1620 - 1)
+      (hc : ∀ c ∈ fallingCoefficients 0 k, 1 - (2 : ℤ) ^ 31 ≤ c ∧ c < 2 ^ 31) :
+      bitCount ((2 ^ (e + 3240)).choose k) % 2 = bitCount ((2 ^ e).choose k) % 2 := by
+    simpa using bitCount_choose_period (period := 1620) hkn hd hf hp
+      (fun c hm => by have := hc c hm; omega)
+  rcases hk with rfl | rfl
+  · exact applyPeriod 467775 (by decide) (by decide) (by decide +kernel) (by decide)
+  · exact applyPeriod 6081075 (by decide) (by decide) (by decide +kernel) (by decide)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+private theorem column_12_13_certificate (r : ℕ) (hr : r ∈ eleventhSurvivors) (t : Fin 3) :
+    let e := r + 1080 * t.val
+    (bitCount ((2 ^ e).descFactorial 12 / Nat.factorial 12) % 2 = 1 ∧
+      bitCount ((2 ^ e).descFactorial 13 / Nat.factorial 13) % 2 = 1) ↔
+      e ∈ thirteenthSurvivors := by
+  dsimp only
+  rw [← bitCountChunked_eq 9, ← bitCountChunked_eq 9]
+  simp only [eleventhSurvivors, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl <;> fin_cases t <;> decide +kernel
+
+/-- Columns twelve and thirteen leave four of the fifteen lifted exponent classes. -/
+theorem power_columns_12_13 (e : ℕ) (hr : e % 1080 ∈ eleventhSurvivors) :
+    (bitCount ((2 ^ e).choose 12) % 2 = 1 ∧ bitCount ((2 ^ e).choose 13) % 2 = 1) ↔
+      e % 3240 ∈ thirteenthSurvivors := by
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+      by_cases hs : e < 3240
+      · have ht : e / 1080 < 3 := by omega
+        have h := column_12_13_certificate (e % 1080) hr ⟨e / 1080, ht⟩
+        dsimp only at h
+        rw [Nat.mod_add_div, ← Nat.choose_eq_descFactorial_div_factorial,
+          ← Nat.choose_eq_descFactorial_div_factorial] at h
+        simpa [Nat.mod_eq_of_lt hs] using h
+      · have hm : (e - 3240) % 1080 = e % 1080 := by omega
+        have hmin : ∀ r ∈ eleventhSurvivors, 209 ≤ r := by decide
+        have hprev : (e - 3240) % 1080 ∈ eleventhSurvivors := by rwa [hm]
+        have hbound : 31 ≤ e - 3240 := (by
+          have hb := hmin _ hprev
+          omega)
+        have h12 := column_12_13_period (e - 3240) 12 hbound (Or.inl rfl)
+        have h13 := column_12_13_period (e - 3240) 13 hbound (Or.inr rfl)
+        rw [show e - 3240 + 3240 = e by omega] at h12 h13
+        rw [h12, h13, ih (e - 3240) (by omega) hprev,
+          show (e - 3240) % 3240 = e % 3240 by omega]
+
 end A249609
