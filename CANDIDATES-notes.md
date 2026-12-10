@@ -20312,3 +20312,37 @@ for y ≥ 3. For k = 4, c = y²−1 and P = y⁴−4y²+2:
 An exact run verified the parameter bounds and the strict
 interval on all 31,284 comparisons for y from 3 to 200
 and n from 2 to 80 at k = 3 and 4.
+
+#### Tracks in the same quadratic field are disjoint
+
+For integer base x ≥ 3, let αₓ = (x + √(x²−4))/2.
+If x and y generate the same quadratic field via their
+characteristic roots, then αₓ and αᵧ are powers of the
+same positive norm-one unit ε > 1. This follows directly:
+positive norm-one algebraic integers in the field form
+a multiplicative group, and there are only finitely many
+in any bounded interval [1,M] because their traces
+u + 1/u are integers. There is a smallest such unit
+ε > 1. Dividing any larger unit by the power of ε that
+puts the quotient in [1,ε) shows that the quotient is 1.
+
+The trace of ε is an integer at least 3. Thus
+ε ≥ (3+√5)/2 and 1/(1−ε⁻²) < ε. If αₓ = εᵃ,
+the root formula gives
+
+    Gₙ(x) = ε^(an) Σ_{j=0}^n ε^(−2aj),
+    ε^(an) ≤ Gₙ(x) < ε^(an+1).
+
+An equality with Gₘ(y), for αᵧ = εᵇ, requires an = bm.
+If a > b, this gives n < m, and the geometric sum with
+ratio ε^(−2a) is strictly smaller than the one with ratio
+ε^(−2b), a contradiction. The case a < b is symmetric.
+This rules out a collision at different bases with the
+same squarefree part of x²−4 and y²−4, at any degrees.
+
+An exact replay generated 45,864 values from the first
+12 powers of each unit with trace from 3 through 100,
+using degrees 2 through 40. It verified disjointness
+within each set of tracks and also compared nontrivial
+pairs with equal leading exponent. Collisions between
+distinct quadratic fields remain to be considered.
