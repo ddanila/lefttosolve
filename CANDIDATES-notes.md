@@ -20652,3 +20652,17 @@ This accounts for products of factors choosing the same
 root, even when each individual prime power is small.
 The bounds are necessary conditions and leave mixed
 assignments possible.
+
+### Positive combinatorial curvature upper bound
+
+The offset-250 wiki page is available for offline replay. At cached
+upstream `c96f13d8a0`, the positive-curvature R1.H2 proof path is
+absent and the parent has blob `1d4467b691ac1d4c462404be2790a72de02eb0a4`.
+The statement's sphere rotation system, simple connected graph,
+minimum degree three, prism and antiprism exclusions, and positive
+combinatorial curvature are the hypotheses named in the published
+208-vertex theorem. The parent already identifies that source
+and its face-boundary convention. This is a formalization of an
+existing extremal theorem that uses discharging, so it stays out
+of Ready under the repository's published-theory screen.
+[Ghidelli's published theorem](https://www.sciencedirect.com/science/article/pii/S0095895622000855)

@@ -264,7 +264,7 @@ At 04:04 UTC the native tree at `d1c4fd3f61` contained 180 of 214 tracked proof 
 
 At 17:13 UTC native Git verified all 31 proof paths missing at cached upstream `c96f13d8a0` were still absent at live commit `e550e7b493`. Ten are descendants covered by landed ancestors, and A383586 R1.H3 has no corresponding hypothesis. Of the 20 remaining paths, the exact site lookup found 17 receipts by @ddanila and one by @ttoino. The two paths with no receipt are the Erdős 101 targets tracked against competing PRs #157131 and #161229. This audit yielded no new filing.
 
-- Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 200 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
+- Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 250 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
 ## Finished
