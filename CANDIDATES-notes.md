@@ -21071,3 +21071,25 @@ E, while smaller odd labels contribute through the logarithmic
 term. An exact rational replay verified the node count and
 telescoping product through 1,000. The remaining task is a
 uniform lower bound on the two contributions together.
+
+### A085758 residual Carmichael totient branch
+
+The offset-300 wiki page is available for offline screening.
+Its A085758 R1.H2.R1.H2 leaf has parent blob `fbb7f82d80`.
+Both preceding cases are already proved in the cached upstream
+tree (R1.H1 at `0d011f448e` and R1.H2.R1.H1 at `d87165d18a`).
+The remaining requirement is therefore the full unresolved
+Carmichael obstruction, namely giving a second totient preimage
+when the candidate is divisible by `2²*3²*7²*43²`.
+
+Ford's switching lemma with d=1 says that a prime q with
+`q−1 | x/rad(x)` must satisfy `q² | x` if x is a unique
+preimage. The baseline available product `2*3*7*43` gives
+no new prime using this test. Increasing the available exponent
+of 2 from one to two forces 5, 13, 29, 173 and 3613. Increasing
+that of 3 instead forces 19, 127 and 5419. Increasing that of
+43 instead forces 77659, from `2*3*7*43²+1`. Increasing only
+the exponent of 7 gives no new prime in this pool. These are
+conditional restrictions verified by exhaustive divisor and
+trial-prime checks, leaving the full leaf out of Ready.
+[Ford, Lemma 7.2](https://www.ford126.web.illinois.edu/wwwpapers/totients.pdf#page=38)
