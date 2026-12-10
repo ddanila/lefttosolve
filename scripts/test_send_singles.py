@@ -5,6 +5,15 @@ from types import SimpleNamespace
 
 import on_main
 import send_singles
+import upstream_lint
+
+
+def setUpModule():
+    # The real lint fetches upstream main; these tests cover the sender, so every file passes it.
+    for name, value in (('refresh', 'test'), ('lint', (True, []))):
+        patcher = patch.object(upstream_lint, name, return_value=value)
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
 
 PROOF = b'theorem x : True := trivial\n'
 HEAD = f'`{on_main.blob_id(PROOF)[:10]}` (proof Git blob)'
@@ -96,6 +105,24 @@ class ExactPathPreflight(unittest.TestCase):
         native.assert_called_once_with([proof, statement])
         api.assert_called_once_with('user')
         self.assertEqual(file_one.call_args.args[5:7], (revision, 'tree'))
+
+    def test_a_file_failing_the_upstream_lint_is_not_sent(self):
+        proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
+        rows = [(proof, '31000', HEAD, 'None recorded')]
+        with (patch('sys.argv', ['send_singles.py', '--git-head', '--send', proof]),
+              patch.object(send_singles, 'queue_cooldown', return_value=None),
+              patch.object(send_singles, 'rows', return_value=rows),
+              patch.object(send_singles, 'listed', return_value=set()),
+              patch.object(send_singles, 'api', return_value=({'login': 'owner'}, '')),
+              patch.object(send_singles, 'file_one') as file_one,
+              patch.object(on_main, 'native_main_tree', return_value=('a' * 40, 'tree', {statement: 's'})),
+              patch.object(on_main, 'our_pull_requests', return_value=({}, {})),
+              patch.object(send_singles.Path, 'read_bytes', return_value=PROOF),
+              patch.object(upstream_lint, 'lint', return_value=(False, ['must contain exactly one'])),
+              patch('builtins.print')):
+            with self.assertRaisesRegex(SystemExit, 'nothing passed the upstream lint'):
+                send_singles.main()
+        file_one.assert_not_called()
 
     def test_unavailable_native_tree_stops_before_writing(self):
         proof = 'proofs/mo-1.lean'

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Run the platform's own lint (tools/lint.py on upstream main) on proof files before filing them.
+
+    python3 scripts/upstream_lint.py proofs/<id>.lean [...]
+
+It keeps a shallow, blobless, sparse clone of upstream main in .oma/upstream-lint (tools, data, reductions,
+statements), updates it, copies each file to its own path there and runs `tools/lint.py FILE data/catalog.json`,
+exactly as the check-proof workflow does before compiling. Exit status 1 if any file fails.
+
+Lint catches a file whose `theorem OMA.solution` states something other than the target named by its path, a wrong
+parent import, and extra mentions of the solution. On 2026-12-10 three wiki reuse files were filed without it
+and all three were rejected in four seconds: the wiki had not renamed their solution statements.
+It does not compile anything: a file that passes still needs the official checker.
+"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+CLONE = ROOT / '.oma' / 'upstream-lint'
+UPSTREAM = 'https://github.com/lefttosolve2/open-math-agents.git'
+
+
+def git(*args, check=True):
+    return subprocess.run(['git', '-C', str(CLONE), *args], check=check, capture_output=True, text=True, timeout=300)
+
+
+def refresh():
+    if not (CLONE / '.git').is_dir():
+        CLONE.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'clone', '-q', '--depth=1', '--filter=blob:none', '--sparse', UPSTREAM, str(CLONE)],
+                       check=True, timeout=600)
+        git('sparse-checkout', 'set', 'tools', 'data', 'reductions', 'statements')
+    git('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', 'main')
+    git('checkout', '-q', '--force', 'FETCH_HEAD')
+    return git('rev-parse', '--short', 'HEAD').stdout.strip()
+
+
+def lint(path, data=None):
+    """Lint the bytes to be filed (data) at their repository path, or the file on disk when data is None."""
+    rel = Path(path).as_posix() if data is not None else Path(path).resolve().relative_to(ROOT).as_posix()
+    target = CLONE / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data if data is not None else (ROOT / rel).read_bytes())
+    try:
+        out = subprocess.run([sys.executable, '-I', 'tools/lint.py', rel, 'data/catalog.json'], cwd=CLONE,
+                             capture_output=True, text=True, timeout=120)
+    finally:
+        target.unlink()
+    try:
+        result = json.loads(out.stdout)
+    except ValueError:
+        return False, [f'lint did not return JSON: {(out.stdout + out.stderr).strip()[:300]}']
+    return bool(result.get('ok')), result.get('errors') or []
+
+
+def main(paths):
+    if not paths:
+        print(__doc__.strip().splitlines()[2].strip())
+        return 2
+    print(f'upstream main {refresh()}')
+    failed = 0
+    for path in paths:
+        ok, errors = lint(path)
+        failed += not ok
+        print(f"{'OK  ' if ok else 'FAIL'} {path}" + ''.join(f'\n     {e}' for e in errors))
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

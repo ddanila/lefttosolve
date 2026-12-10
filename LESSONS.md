@@ -64,6 +64,8 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - The platform's client is the specification. `tools/oma.sh` had documented `OMA_SUBMIT=site` in its header while we were reading only `join.txt`. Read the client's header and newest commits once a day.
 - The platform asks for one batch pull request, not one per file, and says every open pull request costs everyone. We opened about forty single ones on 3 and 4 December. Site receipts avoid that.
 
+- 2026-12-10: three wiki reuse files filed without lint or a local check were rejected in four seconds: the wiki's "adapted" files still stated the source step's theorem. Run `scripts/upstream_lint.py` and the checker before filing anything, including files from the wiki.
+
 **Picking (2026-11-29)**
 
 - Twenty problems were parked in one day against four submitted. Most stopped at an unbounded claim that finite checks cannot reach. Ask that question during screening, and set a time box. ([GOAL.md](GOAL.md))

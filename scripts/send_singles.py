@@ -30,6 +30,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 
@@ -328,6 +329,20 @@ def main():
         if take:
             print('Nothing was sent. Run it again with --send to open the pull requests')
         return
+
+    # The platform's own lint, from upstream main, before anything is sent (scripts/upstream_lint.py).
+    try:
+        import upstream_lint
+        print(f'send_singles: upstream lint at main {upstream_lint.refresh()}')
+        for path in list(take):
+            ok, errors = upstream_lint.lint(path, take[path][0])
+            if not ok:
+                print(f'  LINT FAIL {path}: {"; ".join(errors)[:300]}')
+                del take[path]
+    except (OSError, subprocess.SubprocessError) as problem:
+        sys.exit(f'send_singles: upstream lint unavailable ({problem}). Nothing sent; run it again')
+    if not take:
+        sys.exit('send_singles: nothing passed the upstream lint. Nothing sent')
 
     fork = f'{handle}/{UPSTREAM.split("/")[1]}'
     if not (options.git_head or options.graphql_paths):
