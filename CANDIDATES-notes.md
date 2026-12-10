@@ -20031,3 +20031,32 @@ The identities and square tests were replayed for all 499
 bases from 2 through 500 and the applicable degrees through
 80. The argument leaves collisions involving other degrees
 open. [Recurrence and disjointness conjecture](https://arxiv.org/html/2603.17434v2).
+
+For odd r, the same gcd calculation gives gcd(Gᵣ,Vᵣ) = y,
+since Gᵣ is divisible by y. A degree-two collision would
+therefore force both Gᵣ/y and Vᵣ/y to be squares separately.
+
+When r = 3s for odd s, set X = Vₛ. Then
+Vᵣ/y = (X/y)(X² − 3). The factors have gcd dividing 3.
+For y ≥ 3 we have X ≥ 3. If 3 does not divide X, the
+factors are coprime and X² − 3 lies strictly between
+(X − 1)² and X². If 3 divides X, the second factor has
+3-adic valuation one, so a square product would force
+(X² − 3)/3 to be square. Its residue modulo 3 is 2.
+For y = 2, the recurrence gives G₂ᵣ(2) + 1 = 2r + 2,
+which is also 2 modulo 3. This excludes every degree
+congruent to six modulo twelve.
+
+When r = 5s for odd s, the companion identity instead gives
+Vᵣ/y = (X/y)(X⁴ − 5X² + 5), with common divisors supported
+only at 5. For X ≥ 3 and 5 not dividing X, the second
+factor is strictly between (X² − 3)² and (X² − 2)².
+For 5 dividing X, its 5-adic valuation is one. When
+4 does not divide X, dividing the second factor by 5
+gives residue 5 modulo 8, again ruling out a square.
+The base y = 2 is excluded by G₂ᵣ(2) + 1 ≡ 2 modulo 5.
+This excludes degrees congruent to ten modulo twenty
+whenever 20 does not divide Vₛ.
+
+Exact replays checked 6,487 base-degree pairs for the
+first extension and 3,792 for the second through degree 150.
