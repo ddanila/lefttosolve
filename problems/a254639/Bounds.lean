@@ -45,4 +45,63 @@ theorem r_eq_bounded (m : ℕ) :
   · rintro ⟨⟨hx, hy, hz⟩, h⟩
     exact ⟨⟨by omega, by omega, by omega⟩, h⟩
 
+private def triangle (x : ℕ) : ℕ := x * (x + 1) / 2
+
+private def offset (p : ℕ × ℕ) : ℕ :=
+  p.1 * (3 * p.1 + 2) + p.2 * (3 * p.2 - 2)
+
+private def candidate (m : ℕ) (p : ℕ × ℕ) : ℕ :=
+  Nat.sqrt (2 * (m - offset p))
+
+private theorem candidate_eq {m x : ℕ} {p : ℕ × ℕ}
+    (h : triangle x + offset p = m) : candidate m p = x := by
+  have ht : m - offset p = triangle x := by omega
+  unfold candidate
+  rw [ht]
+  symm
+  apply Nat.eq_sqrt.2
+  unfold triangle
+  have hd := Nat.div_add_mod (x * (x + 1)) 2
+  have hr := Nat.mod_lt (x * (x + 1)) (by decide : 0 < 2)
+  by_cases hx : x = 0
+  · simp [hx]
+  · have hp : 1 ≤ x := by omega
+    constructor
+    · nlinarith
+    · have hle : 2 * (x * (x + 1) / 2) ≤ x * (x + 1) := by omega
+      exact hle.trans_lt (Nat.mul_lt_mul_of_pos_right (by omega) (by omega))
+
+/-- Count by two indices, recovering the unique triangular index from the remainder. -/
+def boundedPairCount (m : ℕ) : ℕ :=
+  let s := Finset.range (min m (Nat.sqrt m) + 1)
+  ((s ×ˢ s).filter fun p =>
+    candidate m p ≤ min m (Nat.sqrt (2 * m)) ∧ triangle (candidate m p) + offset p = m).card
+
+theorem r_eq_pairCount (m : ℕ) : r m = boundedPairCount m := by
+  rw [r_eq_bounded]
+  unfold boundedPairCount
+  apply Finset.card_bij (fun a _ => a.2)
+  · rintro ⟨x, y, z⟩ ha
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ha ⊢
+    obtain ⟨⟨hx, hy, hz⟩, h⟩ := ha
+    have ht : triangle x + offset (y, z) = m := by
+      simpa [triangle, offset, Nat.add_assoc] using h
+    change (y < _ ∧ z < _) ∧ (candidate m (y, z) ≤ _ ∧ _)
+    rw [candidate_eq ht]
+    exact ⟨⟨hy, hz⟩, by omega, ht⟩
+  · rintro ⟨x, p⟩ ha ⟨x', p'⟩ ha' he
+    change p = p' at he
+    subst p'
+    simp only [Finset.mem_filter] at ha ha'
+    have h : triangle x + offset p = m := by
+      simpa [triangle, offset, Nat.add_assoc] using ha.2
+    have h' : triangle x' + offset p = m := by
+      simpa [triangle, offset, Nat.add_assoc] using ha'.2
+    rw [← candidate_eq h, ← candidate_eq h']
+  · rintro ⟨y, z⟩ hb
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hb ⊢
+    obtain ⟨⟨hy, hz⟩, hx, h⟩ := hb
+    refine ⟨(candidate m (y, z), y, z), ⟨⟨by omega, hy, hz⟩, ?_⟩, rfl⟩
+    simpa [triangle, offset, Nat.add_assoc] using h
+
 end OMA.S_oeis_a254639
