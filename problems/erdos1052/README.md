@@ -373,3 +373,16 @@ standalone kernel replay with that additional requirement returned
 empty at 5,623,832 KiB. The individual certificates still need to
 be joined to the integer balance.
 The complete file passed locally at 7,147,160 KiB.
+
+For the branch at 19 and 37, their successors already supply the
+single factors of 5 and 19 in the balance. Later successors cannot
+be divisible by either prime. Adding those two filters and excluding
+97 brought the remaining checks within the standalone replay
+budget. The branch without 121 checked at 4,035,168 KiB. If 121 is
+present and the remaining powers are at least 88, it forces a power
+of 61 of at least 3721; the replay with that requirement checked
+at 4,523,864 KiB. The Lean proof combines those cases under the
+remaining-power lower bound and the absence of exact power 13.
+The assembled proof passed at 7,153,488 KiB. The exploratory whole
+replay at 13 still terminated after excluding successors divisible
+by 7 and requiring a successor divisible by 5.
