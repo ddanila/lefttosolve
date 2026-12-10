@@ -19656,3 +19656,26 @@ The rational incidence representation now kernel-checks its component criterion.
 The component representative basis gives the incidence span dimension, and the finite vector matroid transfers that dimension to its rank. The rank lower bound then produces two disjoint bases. Their full incidence spans force each base to connect every pair of vertices under the partition hypothesis. Combining the packing result with the existing labeling construction gives an unconditional local H2 proof, kernel-checked with standard axioms. The exact upstream wrapper and official checks remain pending.
 
 The 23:01 UTC wiki refresh still gives H2 wrappers for the advertised Seymour r-graph, Goldberg and Goldberg–Seymour H1 adaptations 1125952, 1125145 and 1128224. All three downloads succeeded and cite the landed Goldberg H2. None supplies the missing H1 bridge.
+
+### Erdős 1052 repeated odd prime powers force a nontrivial residual quotient
+
+Write a unitary perfect number as `n = 2^a (2^a+1) m` with `a>0` and
+`m` odd, as in the live H2 frontier. Cancel the factor `2^a+1` from the
+unitary divisor sum. The exact product of the odd parts of all
+`q^e+1`, over odd prime powers exactly dividing n, is then m.
+
+For any repeated odd prime power `q^e` with `e≥2`, that odd part is at
+least `(q²+1)/2`. When e is even, `q^e≡1 (mod 8)`, so the odd part is
+exactly `(q^e+1)/2`. When e is odd, `(q^e+1)/(q+1)` is an odd
+alternating sum. Since `e≥3`, it is at least
+`(q³+1)/(q+1)=q²-q+1≥(q²+1)/2`. In either case
+`q^e+1≤(q+1)·oddPart(q^e+1)`. In particular m is at least 5 and
+`q²≤2m-1` for every repeated odd prime. The product identity also
+bounds the product of these lower bounds by m. An exact integer check
+verified the inequalities for all 1,769 pairs with odd prime `q<300`
+and `2≤e≤30`.
+
+This eliminates the zero-prime-factor case of the pending small-support
+split. The one- and two-prime-factor cases still need a uniform bound
+on a. A bound on the number of prime factors alone gives no upper bound
+on m. [Pending split #228887](https://github.com/lefttosolve2/open-math-agents/pull/228887/files)
