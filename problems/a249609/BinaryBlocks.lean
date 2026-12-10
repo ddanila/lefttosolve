@@ -93,4 +93,110 @@ theorem bitCount_quotient_period {raw divisor leading width period : ℕ}
   rw [heq]
   exact bitCount_quotient_repeat_parity hdivisor hraw hb
 
+/-- The parity sum of the quotient digits, processing input digits most significant first. -/
+def divisionParity (base divisor : ℕ) : List ℕ → ℕ → ℕ
+  | [], _ => 0
+  | digit :: digits, remainder =>
+    let raw := remainder * base + digit
+    (bitCount (raw / divisor) + divisionParity base divisor digits (raw % divisor)) % 2
+
+/-- Horner evaluation and long division compute the same quotient popcount parity. -/
+theorem bitCount_foldl_div {width divisor : ℕ} (hdivisor : 0 < divisor)
+    (digits : List ℕ) (hdigits : ∀ digit ∈ digits, digit < 2 ^ width) (seed : ℕ) :
+    bitCount (digits.foldl (fun value digit => value * 2 ^ width + digit) seed / divisor) % 2 =
+      (bitCount (seed / divisor) +
+        divisionParity (2 ^ width) divisor digits (seed % divisor)) % 2 := by
+  induction digits generalizing seed with
+  | nil => simp [divisionParity]
+  | cons digit digits ih =>
+      have hd := hdigits digit (by simp)
+      have ht := fun d (hm : d ∈ digits) => hdigits d (by simp [hm])
+      let raw := seed % divisor * 2 ^ width + digit
+      have hraw : raw < 2 ^ width * divisor := by
+        have hrem := Nat.mod_lt seed hdivisor
+        calc
+          raw < (seed % divisor + 1) * 2 ^ width := by
+            dsimp [raw]
+            rw [Nat.add_mul, one_mul]
+            omega
+          _ ≤ divisor * 2 ^ width := Nat.mul_le_mul_right _ (by omega)
+          _ = _ := Nat.mul_comm _ _
+      have hsplit : seed * 2 ^ width + digit = raw + 2 ^ width * (seed / divisor) * divisor := by
+        conv_lhs => rw [← Nat.mod_add_div seed divisor]
+        dsimp [raw]
+        ring
+      simp only [List.foldl_cons, divisionParity]
+      rw [ih ht, hsplit, Nat.add_mul_div_right _ _ hdivisor, Nat.add_mul_mod_self_right,
+        bitCount_blocks ((Nat.div_lt_iff_lt_mul hdivisor).mpr hraw)]
+      dsimp [raw]
+      omega
+
+private theorem widened_base (width period : ℕ) :
+    2 ^ (width + (period + period)) =
+      2 ^ width + 2 ^ width * (2 ^ (period + period) - 1) := by
+  have hpositive : 0 < (2 : ℕ) ^ (period + period) := by positivity
+  have hone : 2 ^ (period + period) = 1 + ((2 : ℕ) ^ (period + period) - 1) := by omega
+  rw [pow_add]
+  conv_lhs => rw [hone, Nat.mul_add, mul_one]
+
+/-- Each pair records a digit at the original width and its borrow flag. -/
+theorem divisionParity_period {width period divisor : ℕ}
+    (hdivisor : 0 < divisor) (hperiod : divisor ∣ 2 ^ period - 1)
+    (digits : List (ℕ × ℕ))
+    (hdigits : ∀ entry ∈ digits, entry.1 < 2 ^ width ∧ entry.2 ≤ 1)
+    {remainder : ℕ} (hrem : remainder < divisor) :
+    divisionParity (2 ^ (width + (period + period))) divisor
+        (digits.map fun entry => entry.1 + entry.2 * 2 ^ width * (2 ^ (period + period) - 1))
+        remainder =
+      divisionParity (2 ^ width) divisor (digits.map Prod.fst) remainder := by
+  induction digits generalizing remainder with
+  | nil => rfl
+  | cons entry digits ih =>
+      have he := hdigits entry (by simp)
+      have ht := fun e (hm : e ∈ digits) => hdigits e (by simp [hm])
+      have hraw : remainder * 2 ^ width + entry.1 < 2 ^ width * divisor := by
+        calc
+          _ < (remainder + 1) * 2 ^ width := by rw [Nat.add_mul, one_mul]; omega
+          _ ≤ divisor * 2 ^ width := Nat.mul_le_mul_right _ (by omega)
+          _ = _ := Nat.mul_comm _ _
+      have hlead : remainder + entry.2 ≤ divisor := by omega
+      have hshift :
+          remainder * 2 ^ (width + (period + period)) +
+              (entry.1 + entry.2 * 2 ^ width * (2 ^ (period + period) - 1)) =
+            remainder * 2 ^ width + entry.1 +
+              (remainder + entry.2) * 2 ^ width * (2 ^ (period + period) - 1) := by
+        rw [widened_base]
+        ring
+      simp only [List.map_cons, divisionParity]
+      rw [hshift, remainder_quotient_period hperiod,
+        ih ht (Nat.mod_lt _ hdivisor)]
+      have hstep := bitCount_quotient_period hdivisor hraw hlead hperiod
+      omega
+
+/-- The normalized rows give quotients with the same binary popcount parity. -/
+theorem bitCount_row_period {width period divisor : ℕ}
+    (hdivisor : 0 < divisor) (hperiod : divisor ∣ 2 ^ period - 1)
+    (digits : List (ℕ × ℕ))
+    (hdigits : ∀ entry ∈ digits, entry.1 < 2 ^ width ∧ entry.2 ≤ 1) :
+    bitCount ((digits.map fun entry => entry.1 + entry.2 * 2 ^ width *
+        (2 ^ (period + period) - 1)).foldl
+        (fun value digit => value * 2 ^ (width + (period + period)) + digit) 0 / divisor) % 2 =
+      bitCount ((digits.map Prod.fst).foldl
+        (fun value digit => value * 2 ^ width + digit) 0 / divisor) % 2 := by
+  rw [bitCount_foldl_div hdivisor, bitCount_foldl_div hdivisor]
+  · simp only [Nat.zero_div, Nat.zero_mod]
+    rw [divisionParity_period hdivisor hperiod digits hdigits hdivisor]
+  · intro digit hm
+    obtain ⟨entry, he, rfl⟩ := List.mem_map.mp hm
+    exact (hdigits entry he).1
+  · intro digit hm
+    obtain ⟨entry, he, rfl⟩ := List.mem_map.mp hm
+    obtain ⟨hlow, hflag⟩ := hdigits entry he
+    have hextra : entry.2 * 2 ^ width * (2 ^ (period + period) - 1) ≤
+        2 ^ width * (2 ^ (period + period) - 1) := by
+      simpa only [one_mul] using Nat.mul_le_mul_right (2 ^ (period + period) - 1)
+        (Nat.mul_le_mul_right (2 ^ width) hflag)
+    rw [widened_base]
+    omega
+
 end A249609
