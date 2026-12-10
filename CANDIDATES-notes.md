@@ -20422,3 +20422,27 @@ scripts/capped.sh .oma/a357741-check
 ```
 
 [Sequence and published terms](https://oeis.org/A357741).
+
+The numerical cover for `R2.H2.R1.H2` uses 738 exact ranks
+to handle all 6,873,382 integer q in the window. Write
+R(q) = rank(7q). On an interval [a,b], R(a) > b proves
+R(q) > q throughout, and R(b) < a proves R(q) < q
+throughout. The verifier splits the exact scan into
+constant-sign runs of R(q) − q, then covers each positive
+run greedily from the left and each negative run from the
+right using those two tests. It produces 328 positive
+intervals, 384 negative intervals and 26 equality
+singletons. Of the latter, 22 have explicit proper divisors
+and four belong to the target list. All 738 checkpoint
+ranks were independently recomputed with the floor-quotient
+prime-counting algorithm, starting each count at zero.
+Use `--recount-checkpoints` with the verifier to repeat that check.
+
+Native upstream `3095d282f5` had the exact prerequisite
+`43780db8dd` and no proof for this leaf. The exact site
+queue and all-state PR search were clear, and the desk
+page showed no live agent. The remaining certificate
+problem is exact rank replay in Lean at the checkpoints.
+The landed sibling uses analytic inequalities for its
+endpoint comparisons, which do not give the integer ranks
+needed here.

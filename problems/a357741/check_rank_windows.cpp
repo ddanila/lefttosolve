@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 using Integer = std::int64_t;
@@ -45,7 +46,56 @@ Integer semiprime_count(Integer limit) {
 }
 
 
-void verify_seven_window() {
+void verify_monotone_cover(Integer first, const std::vector<Integer>& ranks,
+                          const std::vector<Integer>& primes,
+                          const std::vector<Integer>& expected, bool recount) {
+    const Integer size = ranks.size();
+    int above_count = 0, below_count = 0, equal_count = 0;
+    const auto difference = [&](Integer i) { return ranks[i] - (first + i); };
+    const auto check_rank = [&](Integer i) {
+        if (recount) assert(semiprime_count(7 * (first + i)) == ranks[i]);
+    };
+    for (Integer start = 0; start < size;) {
+        if (difference(start) == 0) {
+            check_rank(start);
+            const auto q = first + start;
+            if (!std::binary_search(expected.begin(), expected.end(), 7 * q)) {
+                assert(std::any_of(primes.begin(), primes.end(),
+                                   [&](Integer p) { return p < q && q % p == 0; }));
+            }
+            ++equal_count;
+            ++start;
+            continue;
+        }
+
+        const bool above = difference(start) > 0;
+        auto end = start;
+        while (end + 1 < size && (above ? difference(end + 1) > 0
+                                        : difference(end + 1) < 0)) {
+            ++end;
+        }
+        // A left rank exceeding the right index excludes the entire
+        // interval by monotonicity. The below case uses the right rank.
+        if (above) {
+            for (auto i = start; i <= end;) {
+                check_rank(i);
+                ++above_count;
+                i = std::min(end + 1, ranks[i] - first);
+            }
+        } else {
+            for (auto i = end; i >= start;) {
+                check_rank(i);
+                ++below_count;
+                i = std::max(start - 1, ranks[i] - first);
+            }
+        }
+        start = end + 1;
+    }
+    std::cout << "Monotone cover: " << above_count << " above, " << below_count
+              << " below, " << equal_count << " equal singletons\n";
+}
+
+void verify_seven_window(bool recount) {
     constexpr Integer lo = 44666835097;
     constexpr Integer hi = 44714948774;
     std::vector<bool> composite(static_cast<Integer>(std::sqrt(hi)) + 2);
@@ -63,6 +113,9 @@ void verify_seven_window() {
     auto rank = semiprime_count(lo - 1);
     constexpr Integer width = 1 << 20;
     std::vector<Integer> matches;
+    const Integer first = (lo + 6) / 7;
+    std::vector<Integer> ranks;
+    ranks.reserve(hi / 7 - first + 1);
     for (auto start = lo; start <= hi; start += width) {
         const auto end = std::min(start + width - 1, hi);
         std::vector<Integer> remaining(end - start + 1);
@@ -83,9 +136,10 @@ void verify_seven_window() {
         }
         for (auto x = start; x <= end; ++x) {
             auto i = x-start;
-            if (factors[i] + (remaining[i] > 1) != 2) continue;
-            ++rank;
-            if (x == 7 * rank) {
+            const bool semiprime = factors[i] + (remaining[i] > 1) == 2;
+            if (semiprime) ++rank;
+            if (x % 7 == 0) ranks.push_back(rank);
+            if (semiprime && x == 7 * rank) {
                 matches.push_back(x);
                 std::cout << x << " has rank " << rank << '\n';
             }
@@ -94,6 +148,8 @@ void verify_seven_window() {
     assert(rank == rankHi);
     const std::vector<Integer> expected{44690978227, 44690978647, 44690978983, 44690979529};
     assert(matches == expected);
+    assert(static_cast<Integer>(ranks.size()) == hi / 7 - first + 1);
+    verify_monotone_cover(first, ranks, primes, expected, recount);
     std::cout << "Window endpoint ranks: " << rankLo << ", " << rankHi << '\n';
 }
 
@@ -113,8 +169,13 @@ void verify_lower_bound() {
               << " intervals, minimum slack " << minimum_slack << '\n';
 }
 
-int main() {
-    verify_seven_window();
+int main(int argc, char** argv) {
+    const bool recount = argc == 2 && std::string_view(argv[1]) == "--recount-checkpoints";
+    if (argc != 1 && !recount) {
+        std::cerr << "Usage: check-rank-windows [--recount-checkpoints]\n";
+        return 2;
+    }
+    verify_seven_window(recount);
     verify_lower_bound();
     return 0;
 }
