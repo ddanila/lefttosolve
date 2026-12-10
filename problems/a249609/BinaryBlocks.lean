@@ -721,6 +721,52 @@ theorem power_columns_12_13 (e : ℕ) (hr : e % 1080 ∈ eleventhSurvivors) :
         rw [h12, h13, ih (e - 3240) (by omega) hprev,
           show (e - 3240) % 3240 = e % 3240 by omega]
 
+private theorem bitCount_half (n : ℕ) :
+    bitCount n = n % 2 + bitCount (n / 2) := by
+  have hd := bitCount_blocks (width := 1) (high := n / 2) (Nat.mod_lt n (by decide : 0 < 2 ^ 1))
+  rw [pow_one, Nat.mod_add_div] at hd
+  rw [hd]
+  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> rw [h] <;> rfl
+
+-- XOR folding is also used in upstream's A249609 block certificates.
+private theorem bitCount_xor (a b : ℕ) :
+    bitCount (a ^^^ b) % 2 = (bitCount a + bitCount b) % 2 := by
+  induction hs : a + b using Nat.strong_induction_on generalizing a b with
+  | h s ih =>
+    by_cases hz : s = 0
+    · obtain ⟨rfl, rfl⟩ : a = 0 ∧ b = 0 := by omega
+      rfl
+    · have hlt : a / 2 + b / 2 < s := by omega
+      have h := ih _ hlt (a / 2) (b / 2) rfl
+      have ha := bitCount_half a
+      have hb := bitCount_half b
+      have hx := bitCount_half (a ^^^ b)
+      rw [Nat.xor_div_two] at hx
+      have hm : (a ^^^ b) % 2 = (a % 2 + b % 2) % 2 := by
+        have hbits := Nat.xor_mod_two_pow (a := a) (b := b) (n := 1)
+        simp only [pow_one] at hbits
+        rw [hbits]
+        rcases Nat.mod_two_eq_zero_or_one a with hma | hma <;>
+          rcases Nat.mod_two_eq_zero_or_one b with hmb | hmb <;>
+          rw [hma, hmb] <;> decide
+      omega
+
+private def foldedParity : ℕ → ℕ → ℕ
+  | 0, n => bitCount n % 2
+  | depth + 1, n =>
+    let base := 2 ^ (128 * 2 ^ depth)
+    foldedParity depth ((n % base) ^^^ (n / base))
+
+private theorem foldedParity_eq (depth n : ℕ) : foldedParity depth n = bitCount n % 2 := by
+  induction depth generalizing n with
+  | zero => rfl
+  | succ depth ih =>
+    simp only [foldedParity, ih, bitCount_xor]
+    have h := bitCount_blocks (width := 128 * 2 ^ depth) (high := n / 2 ^ (128 * 2 ^ depth))
+      (Nat.mod_lt n (by positivity : 0 < 2 ^ (128 * 2 ^ depth)))
+    rw [Nat.mod_add_div] at h
+    exact congrArg (· % 2) h.symm
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 private theorem final_representative_witness (e : ℕ) (he : e ∈ thirteenthSurvivors) :
@@ -728,7 +774,7 @@ private theorem final_representative_witness (e : ℕ) (he : e ∈ thirteenthSur
   simp only [thirteenthSurvivors, List.mem_cons, List.not_mem_nil, or_false] at he
   rcases he with rfl | rfl | rfl | rfl
   · refine ⟨23, by decide, by decide, ?_⟩
-    rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 6]
+    rw [Nat.choose_eq_descFactorial_div_factorial, ← foldedParity_eq 6]
     decide +kernel
   · refine ⟨16, by decide, by decide, ?_⟩
     rw [Nat.choose_eq_descFactorial_div_factorial, ← bitCountChunked_eq 7]
