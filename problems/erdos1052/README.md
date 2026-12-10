@@ -214,3 +214,11 @@ within budget. Lean verified that every hypothetical valuation-eight
 solution enters the empty reserved search and therefore ruled out the
 valuation. The complete file peaked at 5,175,012 KiB. Valuations above
 eight and the unbounded frontier still require separate arguments.
+
+For valuation nine, the balance forces the exact power of 3 to be at
+least 27, forces 19 to divide the odd part, and allows at most nine odd
+prime powers. Lean verified that every hypothetical solution enters
+the reserved search for powers of 3 starting at 27. The kernel
+certified that search as empty, ruling out valuation nine. The
+complete file peaked at 5,218,172 KiB. Valuations ten and higher remain
+open in this analysis.
