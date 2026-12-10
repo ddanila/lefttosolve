@@ -213,44 +213,51 @@ does not give a list of the relevant integral points or
 a cutoff ready for verification.
 [Hajdu and Tijdeman, Theorem 10.1](https://doi.org/10.1112/jlms.12746)
 
-## Effective finiteness for every bounded prime gap
+## Effective bound for growing prime gaps
 
-The block-ratio inequality gives an elementary, effective
-finiteness theorem for any fixed gap bound G≥2. Let p be
-the least prime at least G, put `C=p−1`, `K=2CG+1`,
-and `D=16(K+G)^4`. No triple with upper span at most G
-and maximum index `B=b_1≥2D^K` is possible.
+The block-ratio inequality gives an elementary cutoff for
+a gap bound G≥2. Let p be the least prime at least G,
+put `C=p−1`, `K=2CG+1`, and `D=16(K+G)^4`. No
+triple with upper span at most G and maximum index
+`B=b_1≥2D^C` is possible.
 
 First, the prime obstruction gives `min(u_1,u_2)≤C`.
-If `u_1≤C`, then `u_2<CG` by the strict ratio inequality
-and the fact that `v_2/v_1≤G`. Otherwise `u_2≤C`.
-All upper entries exceed B/2, so the second block identity
-implies `a_3≥R=(B/2)^(1/C)` and `a_2≥R−C`.
-If `u_1≥K`, the last K factors in its lower block are
-each at least `R−C−K≥R/2≥B^(1/(2C))`. The two last
-inequalities follow from `R≥D²` and `R≥9`, respectively.
-Their product would exceed `B^G`, whereas the matching
-upper product is at most `B^G`. Thus in either case both
-lower lengths are at most K.
+All upper entries exceed B/2. Whichever lower block
+has length at most C, its identity forces the last
+lower index of that block to be at least
+`R=(B/2)^(1/C)≥D`. In particular `a_3≥R`.
 
-The second block identity now implies
-`a_3≥(B/2)^(1/K)≥D`. The lower entries in both
-blocks lie between `a_3−2K` and `a_3`. Let
-`r_i=u_i/v_i` and use the geometric means defined above.
-Then
+If `u_1≤C`, then `u_2<CG) by the strict ratio inequality
+and the fact that `v_2/v_1≤G`. Otherwise `u_2≤C`, and
+`a_2≥R−C`. If `u_1≥K`, the last K factors in its
+lower block are each at least `R−C−K≥R/2≥B^(1/(2C))`.
+Here `R≥D≥2(C+K)` gives the first comparison and
+`R≥9` gives the second. Their product would exceed
+`B^G`, whereas the matching upper product is at most
+`B^G`. Thus in either case both lower lengths are at
+most K.
+
+The lower entries of both blocks lie between
+`a_3−2K` and `a_3`. Let `r_i=u_i/v_i` and use the
+geometric means defined above. Then
 `r_1−r_2 = (log(G_1/G_2)+r_2 log(g_2/g_1))/log(g_1)`.
 The upper logarithm is at most `G/(B−G)` and the lower
 one is at most `2K/(a_3−2K)` by `log(1+t)≤t`.
 With `log(g_1)>1/2` and `r_2≤K`, these bounds give
-`r_1−r_2≤(4G+8K²)/D<1/G²`. But
-`r_1−r_2≥1/(v_1*v_2)≥1/G²` by strict ordering and
-integrality. This is the contradiction.
+`r_1−r_2≤(4G+8K²)/D<1/G²`. Indeed
+`(4G+8K²)*G²≤12(K+G)^4<D`.
+But `r_1−r_2≥1/(v_1*v_2)≥1/G²` by strict ordering
+and integrality.
 
 If Q−P≤G for the largest prime divisor P and its successor
 Q, all larger indices lie in `[P,Q−1]`, so any three
-representations have upper span at most G. Thus the
-four-representation bound holds when `P≥2D^K` for every
-fixed G, independently of the classified equal-product
-equations above. The explicit cutoff is large, and this
-argument still needs a restriction on gaps beyond a fixed
-G to cover every argument.
+representations have upper span at most G and maximum
+index at least P. Thus `P≥2D^C` suffices.
+
+This also gives a criterion without fixing G in advance.
+Bertrand's postulate gives `C<2G`, so `K+G≤5G²` and
+`D≤10000G^8`. For G≥2 this gives
+`log(2D^C)<45G log G`. Therefore the four-representation
+bound holds whenever `45G log G≤log P`, with G=Q−P.
+In particular gaps up to `log P/(45 log log P)` are
+covered for sufficiently large P. Larger gaps remain.
