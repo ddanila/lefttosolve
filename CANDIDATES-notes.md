@@ -21198,3 +21198,29 @@ therefore no uniform bound on the waiting time to the first
 even numerator. The open question is whether an aperiodic
 2-adic itinerary corresponds to a positive integer in the
 restricted progression whose entire orbit stays odd.
+
+### Erdős 743 bounded-degree tree packing
+
+The R3.H1 parent at blob `135c93ab3b` asks for a packing
+up to an absorbing assignment. It permits empty vortex and
+absorbing index sets, so the complete packing furnished by
+Joos–Kim–Kühn–Osthus Theorem 1.2 implies R3.H1 directly.
+Add the one-vertex tree to fill the paper's indexing; it
+contributes no edge. The R3.H2 absorbing assignment has
+already landed at `cd875bc329`. This route is different from
+R1.H1, whose degree bound grows as c*n/log n and is stronger
+than the fixed-degree guarantee in Theorem 1.2.
+[Joos–Kim–Kühn–Osthus, Theorem 1.2](https://arxiv.org/pdf/1606.03953#page=2)
+
+For degree at most two there is a shorter exact construction.
+All the input trees are paths with 1 through n−1 edges. For
+odd n, Walecki's Hamiltonian cycles have n edges each. Pair
+the requested lengths as i and n−i, and cut one cycle into
+those two paths for each pair. For even n, delete the same
+vertex from Walecki's cycles on n+1 vertices to decompose
+K_n into Hamiltonian paths of length n−1. Use one whole
+path for that length and split the others into the pairs
+i and n−1−i. This gives R3.H1 in degree at most two with
+empty absorbing sets. It leaves the general formal packing
+theorem necessary for R3.H1, so the lead stays out of Ready.
+[Walecki decomposition](https://www-sop.inria.fr/members/Jean-Claude.Bermond/PUBLIS/ABS90.pdf#page=2)
