@@ -20956,3 +20956,21 @@ the bound at L=166,320 to 28,528, above its slack of 27,579.
 The same verified screen now excludes all periods below 277,200.
 At 277,200 the triangle bound is 47,472 against a slack of
 47,908, so that is the next period requiring a stronger test.
+
+An ordered overlap bound replaces the forest computation. On each
+side, insert classes in increasing modulus order. The exact
+duplicate count increases by the intersection of the new class
+with the union of preceding classes. For an incoming modulus d
+coprime to preceding moduli a and b on its side, that increase
+is at least L/(ad)+L/(bd)−L/lcm(a,b,d). The pair intersections
+with d are exact by CRT and their common intersection contributes
+at most the subtracted term. For each insertion use the best
+single or pair among preceding core moduli, then minimize for
+unlabeled sides and over all core labelings as before. Each term
+bounds one increment, so contributions can be summed even when
+their predecessor pairs share classes.
+
+The new checker excludes all periods below 332,640. At 277,200
+it forces 49,232 overlaps against 47,908 slack. At the first
+surviving period, 332,640, it forces 59,296 overlaps against
+61,883 slack.

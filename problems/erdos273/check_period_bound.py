@@ -1,9 +1,9 @@
-"""Exclude two disjoint shifted-prime half-covers with period below 277,200."""
+"""Exclude two disjoint shifted-prime half-covers with period below 332,640."""
 
 from itertools import combinations
-from math import gcd, isqrt
+from math import gcd, isqrt, lcm
 
-LIMIT = 277_199
+LIMIT = 332_639
 
 
 def admissible_moduli(limit):
@@ -16,61 +16,39 @@ def admissible_moduli(limit):
     return [d for d in range(2, limit + 1) if prime[2 * d + 1]]
 
 
-def minimum_forest_loss(period, pool):
-    moduli = pool[:14]
-    attachments = [
-        [(i, period // (a * d)) for i, a in enumerate(moduli) if gcd(a, d) == 1]
-        for d in pool[len(moduli):]
-    ]
-    # Coprime congruences meet in exactly period/(a*b) residues.
-    edges = sorted(
-        ((period // (a * b), i, j)
-         for (i, a), (j, b) in combinations(enumerate(moduli), 2)
-         if gcd(a, b) == 1),
-        reverse=True,
-    )
-    best = period * len(moduli)
-    # The last vertex can be fixed on one side by exchange symmetry.
-    for coloring in range(1 << (len(moduli) - 1)):
-        parents = list(range(len(moduli)))
+def predecessor_bounds(period, pool, core_size):
+    bounds = []
+    for j, d in enumerate(pool):
+        predecessors = [
+            (i, a) for i, a in enumerate(pool[:min(j, core_size)]) if gcd(a, d) == 1
+        ]
+        single = [(period // (a * d), 1 << i) for i, a in predecessors]
+        pairs = [
+            (period // (a * d) + period // (b * d) - period // lcm(a, b, d),
+             (1 << i) | (1 << k))
+            for (i, a), (k, b) in combinations(predecessors, 2)
+        ]
+        bounds.append(sorted(single + pairs, reverse=True))
+    return bounds
 
-        def root(vertex):
-            while parents[vertex] != vertex:
-                vertex = parents[vertex]
-            return vertex
 
+def best_overlap(choices, side):
+    return next((weight for weight, members in choices if members & side == members), 0)
+
+
+def minimum_overlap(period, pool):
+    core_size = min(14, len(pool))
+    bounds = predecessor_bounds(period, pool, core_size)
+    best = period * len(pool)
+    # The last core modulus can be fixed on one side by exchange symmetry.
+    for coloring in range(1 << (core_size - 1)):
         loss = 0
-        neighbors = [set() for _ in moduli]
-        skipped_edges = []
-        for weight, i, j in edges:
-            if ((coloring >> i) ^ (coloring >> j)) & 1:
-                continue
-            left, right = root(i), root(j)
-            if left != right:
-                parents[left] = right
-                loss += weight
-                neighbors[i].add(j)
-                neighbors[j].add(i)
+        for j, choices in enumerate(bounds):
+            if j < core_size:
+                side = coloring if coloring & (1 << j) else ~coloring
+                loss += best_overlap(choices, side)
             else:
-                skipped_edges.append((weight, i, j))
-        # Add at most one edge that closes a triangle. Its cycle only
-        # contributes when all three congruences hit the same residue.
-        bonus = 0
-        for weight, i, j in skipped_edges:
-            for k in neighbors[i] & neighbors[j]:
-                bonus = max(bonus, weight - period // (moduli[i] * moduli[j] * moduli[k]))
-        loss += bonus
-        # Each remaining modulus can be added as a leaf. Its best edge
-        # on either side is at least the smaller of the two best weights.
-        for options in attachments:
-            best_by_side = [0, 0]
-            for i, weight in options:
-                side = (coloring >> i) & 1
-                if best_by_side[side] == 0:
-                    best_by_side[side] = weight
-                if all(best_by_side):
-                    loss += min(best_by_side)
-                    break
+                loss += min(best_overlap(choices, coloring), best_overlap(choices, ~coloring))
         best = min(best, loss)
     return best
 
@@ -86,7 +64,7 @@ def main():
         if slack < 0:
             continue
         pool = [d for d in moduli if period % d == 0]
-        loss = minimum_forest_loss(period, pool)
+        loss = minimum_overlap(period, pool)
         print(f"{period}: slack={slack}, forced overlap={loss}")
         if loss <= slack:
             raise SystemExit(f"period {period} survived")
