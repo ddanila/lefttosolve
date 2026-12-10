@@ -19679,3 +19679,31 @@ This eliminates the zero-prime-factor case of the pending small-support
 split. The one- and two-prime-factor cases still need a uniform bound
 on a. A bound on the number of prime factors alone gives no upper bound
 on m. [Pending split #228887](https://github.com/lefttosolve2/open-math-agents/pull/228887/files)
+
+#### A prime-power residual also excludes a repeated odd prime
+
+Suppose the same residual m is a prime power `p^b` with `b>0`. The odd
+part of `p^v+1`, where `p^v` exactly divides n, divides m and is coprime
+to p. It must equal 1. The repeated-prime inequality above forces
+`v=1`. Thus `b=1`, p does not divide `2^a+1`, and `p=2^s-1` for
+some `s≥2`.
+
+If q is a repeated odd prime with exponent e, then q differs from p.
+The odd part of `q^e+1) is greater than 1 and divides m=p, so it equals
+p. Every other odd prime power contributes odd part 1.
+
+- If e is even, `q^e+1≡2 (mod 8)`, so `q^e+1=2p`. But
+  `p=2^s-1` with `s≥2` implies `2p≡6 (mod 8)`, a contradiction.
+- If e is odd, `(q^e+1)/(q+1)` is an odd factor greater than 1, so it
+  equals p and `q+1` is a power of two. Both q and all the odd primes
+  other than p and q therefore have the form `2^t-1` and divide
+  `2^a+1`. A prime of this form has prime exponent t, since composite
+  t would factor `2^t-1`. Its multiplicative order of 2 is t, since
+  `0<2^j-1<2^t-1` for `0<j<t`. The condition `2^a≡-1` forces
+  that order to be even, so t=2 and the prime is 3. It follows that
+  q=3 and `3^e=2^a+1`. For odd e, `3^e-1≡2 (mod 4)`, forcing
+  a=1 and then e=1, a contradiction.
+
+Thus the pending small-support branch with a repeated odd prime can
+restrict attention to residuals with exactly two distinct prime factors.
+This argument is on paper and has not been formalized in Lean.
