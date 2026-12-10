@@ -571,4 +571,63 @@ theorem power_ninth_column (e : ℕ) (he : 17 ≤ e) (hr : e % 24 = 17) :
         rw [hstep, ih (e - 216) (by omega) ht (by omega),
           show (e - 216) % 216 = e % 216 by omega]
 
+def tenthSurvivors : List ℕ := [89, 113, 209, 305, 545, 641, 737, 761, 1001]
+
+private theorem tenth_column_period (e : ℕ) (he : 21 ≤ e) :
+    bitCount ((2 ^ (e + 1080)).choose 10) % 2 = bitCount ((2 ^ e).choose 10) % 2 := by
+  have hb : (2 : ℕ) ^ 21 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hbi : (2 : ℤ) ^ 21 ≤ 2 ^ e := by exact_mod_cast hb
+  have hkn : 10 ≤ 2 ^ e + 0 := by omega
+  have hc : ∀ c ∈ fallingCoefficients 0 10, 1 - (2 : ℤ) ^ 21 ≤ c ∧ c < 2 ^ 21 := by decide
+  simpa using bitCount_choose_period (period := 540) (divisor := 14175) (shift := 8)
+    hkn (by decide) (by decide) (by decide +kernel) (fun c hm => by have := hc c hm; omega)
+
+private def bitCountChunked : ℕ → ℕ → ℕ
+  | 0, n => bitCount n
+  | depth + 1, n =>
+    let base := 2 ^ (128 * 2 ^ depth)
+    bitCountChunked depth (n % base) + bitCountChunked depth (n / base)
+
+private theorem bitCountChunked_eq (depth n : ℕ) : bitCountChunked depth n = bitCount n := by
+  induction depth generalizing n with
+  | zero => rfl
+  | succ depth ih =>
+    simp only [bitCountChunked, ih]
+    symm
+    conv_lhs => rw [← Nat.mod_add_div n (2 ^ (128 * 2 ^ depth))]
+    exact bitCount_blocks (Nat.mod_lt _ (by positivity))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
+private theorem tenth_certificate (r : ℕ) (hr : r ∈ ninthSurvivors) (t : Fin 5) :
+    bitCount ((2 ^ (r + 216 * t.val)).descFactorial 10 / Nat.factorial 10) % 2 = 1 ↔
+      r + 216 * t.val ∈ tenthSurvivors := by
+  simp only [ninthSurvivors, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rw [← bitCountChunked_eq 7]
+  rcases hr with rfl | rfl | rfl | rfl <;> fin_cases t <;> decide +kernel
+
+set_option maxRecDepth 8192 in
+/-- Column ten leaves nine exponent classes among the rows that pass column nine. -/
+theorem power_tenth_column (e : ℕ) (hr : e % 216 ∈ ninthSurvivors) :
+    bitCount ((2 ^ e).choose 10) % 2 = 1 ↔ e % 1080 ∈ tenthSurvivors := by
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+      by_cases hs : e < 1080
+      · have ht : e / 216 < 5 := by omega
+        have h := tenth_certificate (e % 216) hr ⟨e / 216, ht⟩
+        change bitCount ((2 ^ (e % 216 + 216 * (e / 216))).descFactorial 10 /
+          Nat.factorial 10) % 2 = 1 ↔ e % 216 + 216 * (e / 216) ∈ tenthSurvivors at h
+        rw [Nat.mod_add_div, ← Nat.choose_eq_descFactorial_div_factorial] at h
+        simpa [Nat.mod_eq_of_lt hs] using h
+      · have hm : (e - 1080) % 216 = e % 216 := by omega
+        have hmin : 89 ≤ e % 216 := by
+          simp only [ninthSurvivors, List.mem_cons, List.not_mem_nil, or_false] at hr
+          omega
+        have ht : 21 ≤ e - 1080 := by omega
+        have hstep := tenth_column_period (e - 1080) ht
+        rw [show e - 1080 + 1080 = e by omega] at hstep
+        have hprev : (e - 1080) % 216 ∈ ninthSurvivors := by rwa [hm]
+        rw [hstep, ih (e - 1080) (by omega) hprev,
+          show (e - 1080) % 1080 = e % 1080 by omega]
+
 end A249609
