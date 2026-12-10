@@ -1,4 +1,4 @@
-import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.MulChar.Lemmas
 import Mathlib.Tactic
 
@@ -60,11 +60,8 @@ theorem quadratic_factorsThrough {q : ℕ} (hq : 1 < q) (hodd : Odd q)
       rw [MulChar.pow_apply_coe, ← map_pow, ← Units.val_pow_eq_pow_val,
         kernel_unit_pow hq u hu, Units.val_one, map_one]
 
-/-- A nonprincipal real character modulo an odd prime square has conductor q. -/
-theorem real_conductor_prime_square {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (χ : DirichletCharacter ℂ (q ^ 2)) (hne : χ ≠ 1)
-    (hreal : ∀ a : ZMod (q ^ 2), (χ a).im = 0) : χ.conductor = q := by
-  let : NeZero (q ^ 2) := ⟨by positivity [hq.pos]⟩
+private theorem real_isQuadratic {n : ℕ} (χ : DirichletCharacter ℂ n)
+    (hreal : ∀ a : ZMod n, (χ a).im = 0) : χ.IsQuadratic := by
   have hstar : star χ = χ := by
     apply MulChar.ext
     intro u
@@ -76,11 +73,53 @@ theorem real_conductor_prime_square {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
       χ ^ 2 = χ * χ := pow_two _
       _ = χ * χ⁻¹ := congrArg (fun x => χ * x) hinv.symm
       _ = 1 := mul_inv_cancel _
+  exact MulChar.isQuadratic_iff_sq_eq_one.mpr hsquare
+
+/-- A nonprincipal real character modulo an odd prime square has conductor q. -/
+theorem real_conductor_prime_square {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
+    (χ : DirichletCharacter ℂ (q ^ 2)) (hne : χ ≠ 1)
+    (hreal : ∀ a : ZMod (q ^ 2), (χ a).im = 0) : χ.conductor = q := by
+  let : NeZero (q ^ 2) := ⟨by positivity [hq.pos]⟩
   have hfactor := quadratic_factorsThrough hq.one_lt (hq.odd_of_ne_two hq2) χ
-    (MulChar.isQuadratic_iff_sq_eq_one.mpr hsquare)
+    (real_isQuadratic χ hreal)
   have hdvd := (DirichletCharacter.mem_conductorSet_iff_conductor_dvd χ hfactor.dvd).mp hfactor
   exact ((Nat.dvd_prime hq).mp hdvd).resolve_left
     (fun h => hne (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h))
+
+/-- Prime-square induction leaves the L-function unchanged for real nonprincipal characters. -/
+theorem real_LFunction_prime_square {q : ℕ} [NeZero q] [NeZero (q ^ 2)] (hq : q.Prime) (hq2 : q ≠ 2)
+    (χ : DirichletCharacter ℂ (q ^ 2)) (hne : χ ≠ 1)
+    (hreal : ∀ a : ZMod (q ^ 2), (χ a).im = 0) :
+    ∃ ψ : DirichletCharacter ℂ q, ψ ≠ 1 ∧ ψ.IsQuadratic ∧
+      ∀ s : ℂ, χ.LFunction s = ψ.LFunction s := by
+  have hquad := real_isQuadratic χ hreal
+  obtain ⟨hd, ψ, hψ⟩ := quadratic_factorsThrough hq.one_lt (hq.odd_of_ne_two hq2) χ hquad
+  have hψne : ψ ≠ 1 := by
+    intro heq
+    exact hne (by simp [hψ, heq])
+  have hψquad : ψ.IsQuadratic := by
+    apply MulChar.isQuadratic_iff_sq_eq_one.mpr
+    apply DirichletCharacter.changeLevel_injective hd
+    rw [map_pow, map_one, ← hψ, hquad.sq_eq_one]
+  refine ⟨ψ, hψne, hψquad, fun s => ?_⟩
+  rw [hψ, DirichletCharacter.LFunction_changeLevel hd ψ (.inl hψne)]
+  let : Fact q.Prime := ⟨hq⟩
+  have hψ0 : ψ 0 = 0 := ψ.map_nonunit not_isUnit_zero
+  simp [Nat.primeFactors_pow, hq.primeFactors, hψ0]
+
+/-- Campbell's prime-square zero bound follows from the estimate at odd prime level. -/
+theorem real_zero_bound_prime_square {q : ℕ} [NeZero q] [NeZero (q ^ 2)] (hq : q.Prime) (hq2 : q ≠ 2)
+    (bound : ∀ (ψ : DirichletCharacter ℂ q), ψ ≠ 1 → ψ.IsQuadratic →
+      ∀ β : ℝ, 0 < β → ψ.LFunction β = 0 →
+        β ≤ 1 - 40 / (Real.sqrt q * (Real.log q) ^ 2))
+    (χ : DirichletCharacter ℂ (q ^ 2)) (hne : χ ≠ 1)
+    (hreal : ∀ a : ZMod (q ^ 2), (χ a).im = 0)
+    {β : ℝ} (hβ : 0 < β) (hzero : χ.LFunction β = 0) :
+    β ≤ 1 - 40 / (Real.sqrt q * (Real.log q) ^ 2) := by
+  obtain ⟨ψ, hψne, hψquad, hL⟩ := real_LFunction_prime_square hq hq2 χ hne hreal
+  exact bound ψ hψne hψquad β hβ ((hL β).symm.trans hzero)
+
+#print axioms real_zero_bound_prime_square
 
 #print axioms real_conductor_prime_square
 
