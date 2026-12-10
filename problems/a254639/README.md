@@ -46,3 +46,7 @@ after sampled RSS reached 8,210,156 KiB. Lean verified a tighter pair
 bound of `sqrt (m / 3)` for the first index and `sqrt (m / 3) + 1` for the
 second. The resulting `tighterCount` considers roughly a third as many
 pairs for large inputs. A full kernel check with those bounds is running.
+
+The full recursive-count check (`lean FiniteFast.lean`) was also stopped
+after sampled RSS reached 7,519,512 KiB, above 7 GiB. The tighter-bound
+check was still running when that sample was taken.
