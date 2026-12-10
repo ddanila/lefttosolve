@@ -1,6 +1,6 @@
 # MO 489870
 
-The argument below targets statement blob `3f650a647cd54b87dc3e6775f0e869d447f4aea5` at upstream `f55e307d0b`. It is a paper proof outline awaiting Lean verification. [MathOverflow question](https://mathoverflow.net/questions/489870)
+The argument below targets statement blob `3f650a647cd54b87dc3e6775f0e869d447f4aea5` at upstream `f55e307d0b`. The [complete Lean proof](../../proofs/mo-489870.lean) passed the stock checker and was filed as [receipt 74725](https://lefttosolve.com/r/74725). [MathOverflow question](https://mathoverflow.net/questions/489870)
 
 ## A uniform estimate for the Newton coefficients
 

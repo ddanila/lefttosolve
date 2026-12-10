@@ -1,4 +1,4 @@
-import Mathlib
+import OMAStatements.S_mo_489870
 import Mathlib.NumberTheory.Padics.MahlerBasis
 
 namespace DworkFiniteDifferences
@@ -504,3 +504,67 @@ theorem signedBlock_quotient_limit :
     (z / ((n + 1 : ℕ) : ℚ_[p]))) hmap.symm
 
 end DworkFiniteDifferences
+
+namespace DworkFiniteDifferences
+
+open Filter Finset Topology OMA.S_mo_489870
+
+variable (p : ℕ) [Fact p.Prime]
+
+theorem signedBlock_gamma (l : ℕ)
+    (hs : (-1 : ℚ_[p]) ^ (1 + p * l) = (-1 : ℚ_[p]) ^ (l + 1)) :
+    (signedBlock p l : ℚ_[p]) = (gammaAtBlock p l)⁻¹ := by
+  have blocks := congrArg (PadicInt.Coe.ringHom : ℤ_[p] →+* ℚ_[p])
+    (signedBlock_mul_blocks p l)
+  simp only [map_mul, map_prod, map_pow, map_neg, map_one, factor, map_add, map_natCast] at blocks
+  change (signedBlock p l : ℚ_[p]) * _ = _ at blocks
+  have h : (signedBlock p l : ℚ_[p]) * gammaAtBlock p l = 1 := by
+    unfold gammaAtBlock
+    push_cast
+    rw [hs, mul_left_comm, show (∏ j ∈ range l, ∏ r ∈ Ico 1 p,
+      ((p : ℚ_[p]) * (j : ℚ_[p]) + (r : ℚ_[p]))) =
+      ∏ j ∈ range l, ∏ r ∈ Ico 1 p, ((r : ℚ_[p]) + (p : ℚ_[p]) * (j : ℚ_[p])) by
+        simp only [add_comm], blocks, ← pow_add]
+    exact (Even.add_self (l + 1)).neg_one_pow (α := ℚ_[p])
+  exact eq_inv_of_mul_eq_one_left h
+
+theorem signedBlock_gamma_pow (k : ℕ) (hk : 1 ≤ k) :
+    (signedBlock p (p ^ k) : ℚ_[p]) = (gammaAtBlock p (p ^ k))⁻¹ := by
+  apply signedBlock_gamma
+  by_cases hp : p = 2
+  · have hpEven : Even p := hp.symm ▸ even_two
+    have hEven : Even (p ^ k) := by
+      subst p
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+      rw [pow_succ]
+      exact even_two.mul_left _
+    rw [pow_add, pow_one, pow_mul, hpEven.neg_one_pow, one_pow, mul_one,
+      pow_add, hEven.neg_one_pow, pow_one, one_mul]
+  · have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
+    rw [pow_add, pow_mul, hodd.neg_one_pow, pow_one, pow_add, pow_one, mul_comm]
+
+theorem dwork_eq_coefficient (n : ℕ) :
+    (-1 : ℚ_[p]) ^ n * dividedCoefficient p n = -dworkTerm p n := by
+  rw [dividedCoefficient, signedBlock_difference_sum, dworkTerm, neg_div, neg_neg, ← mul_div_assoc]
+  congr 1
+  rw [← mul_assoc, ← pow_add]
+  have hEven : Even (n + (n + 1 + 1)) := ⟨n + 1, by omega⟩
+  rw [hEven.neg_one_pow, one_mul]
+
+end DworkFiniteDifferences
+
+open Filter Topology OMA.S_mo_489870 DworkFiniteDifferences
+
+theorem OMA.solution : type_of% @OMA.S_mo_489870.main := by
+  intro p hp
+  have hsum : Summable (fun n => (-1 : ℚ_[p]) ^ n * dividedCoefficient p n) := by
+    apply Summable.of_norm
+    simpa [norm_mul, norm_pow] using summable_norm_dividedCoefficient p
+  simp only [dwork_eq_coefficient] at hsum
+  refine ⟨hsum.neg.congr (fun n => neg_neg _), ?_⟩
+  have hlimit := (signedBlock_quotient_limit p).div_const (p : ℚ_[p])
+  simp only [dwork_eq_coefficient, tsum_neg] at hlimit
+  apply hlimit.congr'
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with k hk
+  rw [div_div, ← pow_succ, signedBlock_gamma_pow p k hk, signedBlock_gamma p 0 (by simp)]
+
