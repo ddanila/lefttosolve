@@ -142,10 +142,19 @@ for `ell≥15.62`. The second follows from `ell≥15.62`.
 - The gamma-term integrals in (3.9) satisfy
   `J₀<10` and `J(11)<2`, by bounding the latter
   integrand by `(5+log |t|)/|t|^11` for `|t|>1`.
-  Also `μ₁₁/10^11<1500` and the weight ratio
-  `ν₁₁<23`. With `L<3600`, equations (3.9),
-  (3.16) and (3.18) bound the remaining normalized
-  errors together by `0.001/Q`.
+  Also `μ₁₁/10^11<1500`, so (3.9) bounds that term
+  by `500 exp(−L/2)`. For the proper-prime-power error,
+  there are at most `exp((L+10)/2)*(L+10)/log 2` pairs
+  of bases and exponents at least two in the interval.
+  Each normalized summand is at most
+  `(23/10)*(L+10)*exp(−L)` by (2.3) and `ν₁₁<23`.
+  The correction from induced characters only concerns
+  powers of q. Their first powers are below the support,
+  and their normalized character coefficients are at
+  most two by the triangle inequality. Hence all terms
+  remaining after the zeros together contribute less
+  than `10^12 exp(−L/2)<0.001/Q` using `L<3600`.
+
 
 The weighted prime sum is positive, so each reduced class
 modulo Q contains a prime at most `exp(36(log q)²+10)`.
