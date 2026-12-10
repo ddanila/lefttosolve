@@ -20804,3 +20804,30 @@ dual inequality therefore gives the exact certificate in H2,
 with u=s and |t|=d+2. The argument reduces the search for finite
 tests to the core analytic task of producing one f with a
 positive best-error gap along late rows on every such K.
+
+Qiyuan Gu's December preprint states precisely the stronger
+analytic input that would close this leaf: for excess degree
+`r_n=o(n)`, every interpolating sequence for its chosen f is
+unbounded along a subsequence almost everywhere. To apply it
+to H2, use `r_n=max(d_n-n,0)` and extend f continuously to the
+real line by composing with the clamp to [-1,1]. For any fixed
+positive-measure compact K, if all sufficiently late degree-d_n
+rows had best error at most 1, choose an interpolant in each
+late row with uniform error at most 2. Use ordinary Lagrange
+polynomials at the finitely many early positive indices. This
+gives a sequence within the enlarged degree cap that is
+eventually bounded on K, contrary to the preprint's conclusion.
+Thus the finite-row converse yields arbitrarily late H2 tests
+with e=1 on every K. This bridge also covers d_n<n−1 because
+the enlarged cap always permits the early interpolants and an
+infeasible late row already has a finite test.
+
+This is a route conditional on validating and formalizing
+Gu's analytic theorem. The preprint uses Bernstein-space
+sampling bounds and varying-weight Christoffel–Darboux kernel
+asymptotics in its local estimate. The available partial Lean
+work is reported to assume analytic estimates. No checker-sized
+formal proof of those inputs was identified here, so the leaf
+stays out of Ready.
+[Gu, Theorem 1 and Proposition 10](https://hexagonmath.org/pdf/2612.00277v1)
+[Independent claim and formalization inventory](https://erdosproblems.ai/wiki/problems/polynomials/E1152)
