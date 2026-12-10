@@ -14,6 +14,13 @@ falls below 2 the search at that level terminates. It decreases with
 (X) and tends to (A<2). When one slot remains, the only possible
 power is (A/(2-A)). All tests use exact rational arithmetic.
 
+The odd prime powers also satisfy `sum(v₂(Xᵢ+1)) = a+1` when the
+power of 2 in the number is `2^a`. Once that power is selected, each
+remaining odd prime power uses at least one unit of the remaining
+valuation. Before it is selected, the observed valuation gives a lower
+bound on the future power of 2 and hence an upper bound on its ratio.
+These checks prune the same search tree without excluding a solution.
+
 The complete search at seven factors returns (6,60,90,87360). Only 90
 has a repeated odd prime. In the two-prime residual branch with at most
 three outside contributors, there are at most six odd primes: the two
