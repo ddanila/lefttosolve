@@ -34,3 +34,9 @@ At 00:35 UTC on December 10 the exact desk returned HTTP 409
 `reported_solved_elsewhere` and granted no lease. The desk note cites the
 published table covering counts 1 through 160. The public receipt check
 was clear. [Desk note](https://lefttosolve.com/api/desk/board?problem=oeis-a254639.R1.H1)
+
+The full product-finset check (`lean Finite.lean` through
+`scripts/capped.sh`) was stopped after sampled RSS reached 7,547,316 KiB,
+above the 7 GiB checker limit. That run does not establish H1.
+The recursive-count check and a variant with one kernel declaration per
+witness were started as lower-memory alternatives.
