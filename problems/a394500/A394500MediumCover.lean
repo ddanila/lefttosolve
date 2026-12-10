@@ -33,6 +33,25 @@ theorem witness_of_table {q bound a : ℕ} {ps : Array ℕ}
   exact ⟨_, prime_of_trialPrime hv.1.1, hv.1.2, hv.2⟩
 
 
+def verifySlice (q bound start : ℕ) (ps : Array ℕ) : Bool :=
+  (List.range ps.size).all fun i =>
+    let a := start + i
+    if a % q == 0 then true else
+      let p := ps[i]?.getD 0
+      trialPrime p && (p % q ^ 2 == a) && decide (p + q ^ 2 ≤ bound)
+
+theorem witness_of_slice {q bound start a : ℕ} {ps : Array ℕ}
+    (ht : verifySlice q bound start ps = true) (hle : start ≤ a) (hlt : a < start + ps.size)
+    (hd : ¬ q ∣ a) :
+    ∃ p : ℕ, p.Prime ∧ p % q ^ 2 = a ∧ p + q ^ 2 ≤ bound := by
+  have hi : a - start < ps.size := by omega
+  have hv := List.all_eq_true.mp ht (a - start) (List.mem_range.mpr hi)
+  have heq : start + (a - start) = a := by omega
+  have hx : a % q ≠ 0 := by simpa [Nat.dvd_iff_mod_eq_zero] using hd
+  simp only [heq, hx, if_false, Bool.and_eq_true_iff, beq_iff_eq, decide_eq_true_eq] at hv
+  exact ⟨_, prime_of_trialPrime hv.1.1, hv.1.2, hv.2⟩
+
+
 private theorem checked17 : verifyTable 17 30030 #[0, 3469, 2, 3, 293, 5, 1451, 7, 1453, 587, 877, 11, 3191, 13, 881, 593, 883,
   0, 307, 19, 887, 599, 311, 23, 313, 1181, 1471, 2339, 317, 29, 2053, 31, 2633, 4079,
   0, 613, 1481, 37, 1483, 617, 907, 41, 331, 43, 911, 1201, 2069, 47, 337, 1783, 3229,
