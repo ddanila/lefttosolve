@@ -248,3 +248,16 @@ of twelve.
 The whole kernel replay terminated before producing an empty-search
 certificate. The complete file with the checked reduction peaked at
 5,929,900 KiB.
+
+Splitting at the smallest odd prime power yields an empty search when
+the minimum is five. The balance forces 3 to occur, so this
+certificate implies its exponent is exactly one. The replay with a fixed first power of three
+terminated without a certificate. In that branch there are at most
+ten slots left and the remaining two-adic budget is ten. The next
+split is by the second power. If all ten remaining powers are at
+least 23, their total ratio is bounded by `ratio 683 * (ratio 23)^9`.
+With the prefix powers 2048 and 3, this gives a product strictly
+below 2. Thus the second odd power must be one of 5, 7, 11, 13, 17
+and 19.
+The complete file passed locally and peaked at 8,028,936 KiB,
+above the 7 GiB checker budget.
