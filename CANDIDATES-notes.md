@@ -21093,3 +21093,34 @@ the exponent of 7 gives no new prime in this pool. These are
 conditional restrictions verified by exhaustive divisor and
 trial-prime checks, leaving the full leaf out of Ready.
 [Ford, Lemma 7.2](https://www.ford126.web.illinois.edu/wwwpapers/totients.pdf#page=38)
+
+### A005479 power-of-two Lucas indices
+
+The cached upstream tree has the bounded companion
+`R1.H2.R2.H1` (blob `0a13615cdb`). Its sibling asks for
+compositeness of `L_(2^k)` for all k>9. Write
+`A_k=L_(2^k)` for k>=1, so `A_1=3` and
+`A_(k+1)=A_k²−2`. These odd numbers are pairwise coprime:
+after a zero modulo any divisor of A_k, the next residue is
+−2 and all later residues are 2. A fixed finite list of
+divisors therefore cannot give a periodic compositeness cover
+for this branch.
+
+For any prime p dividing A_k, p is odd and different from 5
+(the sequence modulo 5 starts at 3 and stays at 2 thereafter).
+In the appropriate finite field adjoin a square root of 5
+and write `u=(1+sqrt(5))/2`. The two roots of the Lucas
+characteristic polynomial are u and −1/u. The equation A_k=0
+gives `u^(2^(k+1))=−1`, so the order of u is `2^(k+2)`.
+When 5 splits modulo p, this order divides p−1. When 5 is
+nonsquare, Frobenius gives `u^p=−1/u`, whence
+`p=2^(k+1)−1 mod 2^(k+2)`.
+
+Moreover `v₂(A_k+1)=k+1` by induction from the recurrence
+and `v₂(A_k−1)=1`. Multiplying the two possible prime-factor
+residues shows that the nonsplit factors occur an odd number
+of times, with multiplicity. Thus a split prime divisor, if
+one can be produced for a given k, guarantees compositeness
+by forcing another prime divisor. A uniform way to produce a
+proper divisor remains open.
+[Lucas prime index data](https://oeis.org/A001606)
