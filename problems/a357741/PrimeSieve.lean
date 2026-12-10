@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.SDiff
@@ -336,5 +337,73 @@ theorem semiprimeCount_eq_sum {limit : ℕ} (positive : 0 < limit) :
   by_cases prime : p.Prime
   · rw [if_pos (detect.2 prime), if_pos prime, prime_interval_count hp (by omega)]
   · rw [if_neg (mt detect.1 prime), if_neg prime]
+
+
+private theorem count_eq_sum_up_to {limit cap : ℕ} (positive : 0 < limit)
+    (bound : limit.sqrt ≤ cap) :
+    semiprimeCount limit =
+      ∑ p ∈ (Finset.Icc 2 cap).filter Nat.Prime,
+        ((Finset.Icc p (limit / p)).filter Nat.Prime).card := by
+  rw [semiprimeCount_eq_sum positive]
+  apply Finset.sum_subset
+  · intro p member
+    simp only [Finset.mem_filter, Finset.mem_Icc] at member ⊢
+    exact ⟨⟨member.1.1, member.1.2.trans bound⟩, member.2⟩
+  · intro p member missing
+    simp only [Finset.mem_filter, Finset.mem_Icc] at member missing
+    have root : limit.sqrt < p := Nat.lt_of_not_ge (fun h => missing ⟨⟨member.1.1, h⟩, member.2⟩)
+    have square : limit < p * p := by
+      exact Nat.lt_of_not_ge (fun h => (Nat.not_le_of_lt root) (Nat.le_sqrt.mpr h))
+    have quotient : limit / p < p := (Nat.div_lt_iff_lt_mul (by omega)).2 square
+    rw [Finset.Icc_eq_empty (by omega), Finset.filter_empty, Finset.card_empty]
+
+/-- Count a semiprime interval by summing prime counts in the quotient
+intervals. Each prime on the outside is the smaller factor. -/
+theorem semiprimeCount_sub_eq_interval_sum {lo hi : ℕ} (positive : 0 < lo)
+    (ordered : lo ≤ hi) :
+    semiprimeCount hi - semiprimeCount lo =
+      ∑ p ∈ (Finset.Icc 2 hi.sqrt).filter Nat.Prime,
+        ((Finset.Icc (max p (lo / p + 1)) (hi / p)).filter Nat.Prime).card := by
+  rw [count_eq_sum_up_to (positive.trans_le ordered) (le_refl hi.sqrt),
+    count_eq_sum_up_to positive (Nat.sqrt_le_sqrt ordered)]
+  have subset (p : ℕ) : (Finset.Icc p (lo / p)).filter Nat.Prime ⊆
+      (Finset.Icc p (hi / p)).filter Nat.Prime := by
+    intro q hq
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hq ⊢
+    exact ⟨⟨hq.1.1, hq.1.2.trans (Nat.div_le_div_right ordered)⟩, hq.2⟩
+  rw [← Finset.sum_tsub_distrib]
+  · apply Finset.sum_congr rfl
+    intro p _
+    rw [← Finset.card_sdiff_of_subset (subset p)]
+    congr 1
+    ext q
+    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_Icc, max_le_iff]
+    by_cases h : q.Prime <;> (simp only [h, and_true, and_false, not_false_eq_true]; try omega)
+  · intro p _
+    exact Finset.card_le_card (subset p)
+
+/-- Use one prime prefix-count function for all quotient intervals. Only
+the upper quotient and the predecessor of the lower endpoint are queried. -/
+theorem semiprimeCount_sub_from_prime_prefix {lo hi : ℕ} (positive : 0 < lo)
+    (ordered : lo ≤ hi) (primeCount : ℕ → ℕ)
+    (upper : ∀ p ∈ (Finset.Icc 2 hi.sqrt).filter Nat.Prime,
+      primeCount (hi / p) = ((Finset.Icc 2 (hi / p)).filter Nat.Prime).card)
+    (lower : ∀ p ∈ (Finset.Icc 2 hi.sqrt).filter Nat.Prime,
+      primeCount (max (p - 1) (lo / p)) =
+        ((Finset.Icc 2 (max (p - 1) (lo / p))).filter Nat.Prime).card) :
+    semiprimeCount hi - semiprimeCount lo =
+      ∑ p ∈ (Finset.Icc 2 hi.sqrt).filter Nat.Prime,
+        (primeCount (hi / p) - primeCount (max (p - 1) (lo / p))) := by
+  rw [semiprimeCount_sub_eq_interval_sum positive ordered]
+  apply Finset.sum_congr rfl
+  intro p member
+  obtain ⟨bounds, prime⟩ := Finset.mem_filter.mp member
+  obtain ⟨pmin, pmax⟩ := Finset.mem_Icc.mp bounds
+  have pq : p ≤ hi / p := (Nat.le_div_iff_mul_le prime.pos).2 (Nat.le_sqrt.mp pmax)
+  have cut : max p (lo / p + 1) - 1 = max (p - 1) (lo / p) := by omega
+  have cut_le : max p (lo / p + 1) - 1 ≤ hi / p := by
+    have := Nat.div_le_div_right (c := p) ordered
+    omega
+  rw [upper p member, lower p member, ← cut, prime_interval_count (by omega) cut_le]
 
 end SemiprimePrimeSieve
