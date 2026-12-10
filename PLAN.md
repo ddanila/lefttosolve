@@ -262,7 +262,9 @@ blocked prerequisites retain their own recorded status and deadlines.
 
 At 04:04 UTC the native tree at `d1c4fd3f61` contained 180 of 214 tracked proof paths. No previously present tracked path changed since `b1a46a7624`. The two additional tracked paths are the A331625 proofs with scheduled receipt checks. At 04:05 UTC `on_main.py --git-head` verified the exact A107926 prerequisite and proof path at `d6ac47eb17` while the REST cooldown remained active. The PR competition check stays deferred.
 
-- Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
+At 17:13 UTC native Git verified all 31 proof paths missing at cached upstream `c96f13d8a0` were still absent at live commit `e550e7b493`. Ten are descendants covered by landed ancestors, and A383586 R1.H3 has no corresponding hypothesis. Of the 20 remaining paths, the exact site lookup found 17 receipts by @ddanila and one by @ttoino. The two paths with no receipt are the Erdős 101 targets tracked against competing PRs #157131 and #161229. This audit yielded no new filing.
+
+- Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 200 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
 ## Finished
