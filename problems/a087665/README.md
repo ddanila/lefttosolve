@@ -49,7 +49,7 @@ steps. All numerators on the target progression start at least
 
 After the two forced odd branches, the second iterate is
 uniform modulo every power of 2 in relative natural density.
-Indeed, for each residue modulo `2^j), the two branch
+Indeed, for each residue modulo `2^j`, the two branch
 permutations give one inverse residue modulo `16·2^j`, and
 the modulus 9 is independent by the Chinese remainder theorem.
 More generally, prescribing j odd branches from that point
@@ -66,3 +66,32 @@ odd states, is `2^(−j) · 2^(−(L−j+1)) = 2^(−L−1)`.
 Sum over j. This counts both odd survivors and half-integer
 states without making an assumption about independence of
 integer iterates.
+
+## Restrictions on an infinite odd trajectory
+
+Any such trajectory from the target progression must have a
+branch word that is not eventually periodic. If the word became
+periodic of period d from index i, then the numerators at i and
+i+d would have identical odd prefixes of every length k. The
+inverse-residue argument forces them to agree modulo `4^k` for
+every k, so the two integers are equal. But every step strictly
+increases a numerator of at least 45.
+
+In particular both branches occur infinitely often. There is an
+exact valuation restriction: when 9 divides n, the branch with
+r=1 leaves `v₃(n)` unchanged, and the branch with r=3 increases
+it by one. Indeed `F(n)=n(n−r)/4`, and the two factors n−1
+and n−3 have 3-adic valuations zero and one, respectively.
+Thus any infinite odd trajectory approaches zero 3-adically,
+with the valuation at index i equal to its initial valuation
+plus the number of branch-3 steps taken.
+
+The length of a run of one branch is also bounded directly.
+For a fixed r in {1,3}, the integer r+4 is a fixed point of
+that branch, and
+`F(n)−(r+4)=(n−(r+4))(n+4)/4` whenever n is in the branch.
+Since n+4 is odd, each such step subtracts two from the
+2-adic valuation of the distance to the fixed point. Hence
+a run of length j beginning at n greater than 7 requires
+`4^j | n−(r+4)`. These restrictions leave aperiodic branch
+words with infinitely many occurrences of both residues.
