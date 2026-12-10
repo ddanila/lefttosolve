@@ -109,4 +109,75 @@ theorem mem_nextPowers_of_balance {prefixRatio : ℚ} (hprefix : 0 ≤ prefixRat
   exact Finset.mem_filter.mpr
     ⟨Finset.mem_Icc.mpr ⟨hx, cutoff_le_ceiling hprefix hlt xpos htest⟩, htest⟩
 
+/-- Generate increasing prime-power suffixes, excluding already used prime bases. -/
+def search : ℕ → ℚ → ℕ → List ℕ → List (List ℕ)
+  | 0, prefixRatio, _, _ => if prefixRatio = 2 then [[]] else []
+  | slots + 1, prefixRatio, minimum, used =>
+      if prefixRatio = 2 then [[]]
+      else if 2 < prefixRatio then []
+      else
+        (List.range (cutoffCeiling prefixRatio (slots + 1) + 1)).flatMap fun x =>
+          if x ∈ nextPowers prefixRatio minimum (slots + 1) ∧
+              x.minFac ^ x.factorization x.minFac = x ∧ x.minFac ∉ used then
+            (search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used)).map (x :: ·)
+          else []
+
+theorem search_complete (slots : ℕ) {prefixRatio : ℚ} (hprefix : 0 < prefixRatio)
+    {minimum : ℕ} (hminimum : 2 ≤ minimum) {used xs : List ℕ}
+    (hlen : xs.length ≤ slots) (hmin : ∀ x ∈ xs, minimum ≤ x)
+    (hincr : xs.Pairwise (· < ·)) (hpowers : ∀ x ∈ xs, IsPrimePow x)
+    (hbases : xs.Pairwise fun x y => x.minFac ≠ y.minFac)
+    (hused : ∀ x ∈ xs, x.minFac ∉ used)
+    (hbalance : prefixRatio * (xs.map ratio).prod = 2) :
+    xs ∈ search slots prefixRatio minimum used := by
+  induction slots generalizing prefixRatio minimum used xs with
+  | zero =>
+      have hnil : xs = [] := List.length_eq_zero_iff.mp (by omega)
+      subst xs
+      simpa [search] using hbalance
+  | succ slots ih =>
+      cases xs with
+      | nil =>
+          have he : prefixRatio = 2 := by simpa using hbalance
+          simp [search, he]
+      | cons x xs =>
+          have hx := hmin x (by simp)
+          have xpos : 0 < x := by omega
+          have hr : 1 < ratio x := by unfold ratio; linarith [show 0 < 1 / (x : ℚ) by positivity]
+          have htailRatio : 1 ≤ (xs.map ratio).prod := by
+            apply List.one_le_prod
+            simp only [List.mem_map]
+            rintro _ ⟨y, _, rfl⟩
+            unfold ratio
+            linarith [show 0 ≤ 1 / (y : ℚ) by positivity]
+          have hbalance' : prefixRatio * ratio x * (xs.map ratio).prod = 2 := by
+            simpa [mul_assoc] using hbalance
+          have hp : prefixRatio < 2 := by
+            have hh := mul_le_mul_of_nonneg_left htailRatio (show 0 ≤ prefixRatio * ratio x by positivity)
+            rw [mul_one, hbalance'] at hh
+            exact (lt_mul_of_one_lt_right hprefix hr).trans_le hh
+          have hlater := (List.pairwise_cons.mp hincr).1
+          have hnext : x ∈ nextPowers prefixRatio minimum (slots + 1) :=
+            mem_nextPowers_of_balance hprefix.le hp (by omega) hx
+              (xs := x :: xs) (by
+                intro y hy
+                rcases List.mem_cons.mp hy with rfl | hy
+                · exact le_rfl
+                · exact (hlater y hy).le) hlen hbalance
+          have hcap : x ≤ cutoffCeiling prefixRatio (slots + 1) :=
+            (Finset.mem_Icc.mp (Finset.mem_filter.mp hnext).1).2
+          have hchoice : x.minFac ^ x.factorization x.minFac = x :=
+            (hpowers x (by simp)).minFac_pow_factorization_eq
+          have hfresh := hused x (by simp)
+          have hrec : xs ∈ search slots (prefixRatio * ratio x) (x + 1) (x.minFac :: used) :=
+            ih (mul_pos hprefix (by linarith)) (by omega) (by simpa using hlen)
+              (fun y hy => by have := hlater y hy; omega) (List.pairwise_cons.mp hincr).2
+              (fun y hy => hpowers y (by simp [hy])) (List.pairwise_cons.mp hbases).2
+              (fun y hy => by
+                have hne := (List.pairwise_cons.mp hbases).1 y hy
+                simpa [List.mem_cons, Ne.symm hne] using hused y (by simp [hy])) hbalance'
+          simp only [search, if_neg hp.ne, if_neg (not_lt_of_ge hp.le), List.mem_flatMap]
+          refine ⟨x, List.mem_range.mpr (by omega), ?_⟩
+          simpa [hnext, hchoice, hfresh] using hrec
+
 end Erdos1052.PrimeSupportBound

@@ -45,3 +45,9 @@ The same Lean file now defines a finite candidate interval at each
 prefix. Its membership theorem shows that any sorted completion of the
 unitary ratio balance passes the cutoff and belongs to that interval.
 It also proves that the last slot is uniquely determined.
+
+The recursive Lean search includes every increasing list of prime
+powers with distinct, unused bases satisfying the ratio balance and
+the slot bound. This completeness theorem is checked. Kernel replay
+of a concrete output and the bridge from the platform's unitary-perfect
+predicate to the ratio balance are separate remaining steps.
