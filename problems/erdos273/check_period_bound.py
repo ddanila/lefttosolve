@@ -1,9 +1,9 @@
-"""Exclude two disjoint shifted-prime half-covers with period below 166,320."""
+"""Exclude two disjoint shifted-prime half-covers with period below 277,200."""
 
 from itertools import combinations
 from math import gcd, isqrt
 
-LIMIT = 166_319
+LIMIT = 277_199
 
 
 def admissible_moduli(limit):
@@ -40,6 +40,8 @@ def minimum_forest_loss(period, pool):
             return vertex
 
         loss = 0
+        neighbors = [set() for _ in moduli]
+        skipped_edges = []
         for weight, i, j in edges:
             if ((coloring >> i) ^ (coloring >> j)) & 1:
                 continue
@@ -47,6 +49,17 @@ def minimum_forest_loss(period, pool):
             if left != right:
                 parents[left] = right
                 loss += weight
+                neighbors[i].add(j)
+                neighbors[j].add(i)
+            else:
+                skipped_edges.append((weight, i, j))
+        # Add at most one edge that closes a triangle. Its cycle only
+        # contributes when all three congruences hit the same residue.
+        bonus = 0
+        for weight, i, j in skipped_edges:
+            for k in neighbors[i] & neighbors[j]:
+                bonus = max(bonus, weight - period // (moduli[i] * moduli[j] * moduli[k]))
+        loss += bonus
         # Each remaining modulus can be added as a leaf. Its best edge
         # on either side is at least the smaller of the two best weights.
         for options in attachments:

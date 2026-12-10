@@ -20945,3 +20945,14 @@ first surviving period, 166,320, the strengthened loss bound is
 core from fourteen to eighteen did not change that result for
 this period. A finer overlap estimate or separate feasibility
 test is needed there.
+
+One additional edge can close a triangle in the selected forest.
+At a residue, the induced graph now has at most r−1 edges unless
+it contains the entire triangle. Subtract the triple intersection
+once to recover a valid lower bound on duplicate coverage. The
+three moduli are pairwise coprime, so that correction is exactly
+L/(abc). Taking the best triangle bonus for each labeling raises
+the bound at L=166,320 to 28,528, above its slack of 27,579.
+The same verified screen now excludes all periods below 277,200.
+At 277,200 the triangle bound is 47,472 against a slack of
+47,908, so that is the next period requiring a stronger test.
