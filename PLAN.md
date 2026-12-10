@@ -68,7 +68,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **Erdős 1052 — valuation twelve reduced to the branch at 13.** Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes, kernel replays and divisibility close valuation eleven and the valuation-twelve branch at 19. Lean forces the exact powers 3, 5, 7 and 13 at valuation twelve. The fifth-power replays at 67, 73 and 79 terminated. Use the prefix ratio and the pending divisor requirements to obtain smaller certificates for the branch at 13. [Notes](problems/erdos1052/README.md).
 
 
 
@@ -109,6 +108,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [Erdős 1052](problems/erdos1052/README.md) | Lean excludes valuations seven through eleven and forces the exact odd prefix 3, 5, 7, 13 at valuation twelve. Commit `f17e4d1d` passed the full local check below 7 GiB. | Started: 2026-12-10 01:52 UTC. Box ends: 2026-12-10 02:52 UTC. Half-time answer: yes. The valuation-twelve branch at 13 remains open. Its fifth-power replays at 67, 73 and 79 terminated without certificates. Resume with a checker-sized split or a new arithmetic restriction for this branch. |
 | [Erdős 470 fixed-prime branch](problems/erdos470/platform/) | Official checker accepted the first-prime reduction, four descendant reductions, and the complete leaves for first prime 43 and first primes at least 47. Local replay covers the 20 empty and 11 of the 19 nonempty first-factor groups. | Started: 2026-12-09 19:13 UTC (first exhaustive check, `31b353e5`). Box ends: 2026-12-09 22:13 UTC. Half-time answer: no. The prime-43 leaf nearly reached 7 GiB at 226 KB, and seven second-factor subgroups remain above 380 KiB in witness rows alone. The eight unfinished nonempty groups lack a fully named, checker-sized replay tree. Resume with a verified packaging method that bounds memory per leaf and assigns every remaining state to a checked leaf. |
 | [Lonely Runner H2](problems/lonely-runner-h2/Weighted.lean) | Normalization reduction #233413 landed with the exact submitted blob. Lean checked the weighted-cover bound and its application to speed 108. For $p=31$, even anchor 32 and odd anchor 1, the separate capped runs verified 23 of 24 child modules. | The 04:49–07:49 UTC box expired. The remaining obstacle is packaging the full normalized cases into upstream files within checker limits. |
 | [A256224 R1.H2](problems/a256224/PrimeSupport.lean) | Lean checks the missing-companion rule, cofinal exits from a fixed pair, and first-prime occurrence certificates. The ten-million-term scan certifies all even values coprime to 3 below 9,662,102. At upstream `7ccb7d9fef` the exact H2 proof and its R1 reduction were absent. | Started: 2026-12-09 01:39 UTC. Box ends: 2026-12-09 02:39 UTC. Half-time answer: no. The finite certificates need an argument forcing cofinal windows whose two predecessor terms avoid the prescribed companion primes. Every sampled first-prime window had a predecessor divisible by 3. |
@@ -233,6 +233,15 @@ At 00:08 UTC on 2026-12-10, the tracked inventory had 211 proof paths. The upstr
 At 00:09 UTC the live merger sample reached about #238074. A grouped exact head check still found all ten tracked MO singles open. The exemplar #236753 had no review comments. Retain the successful heads and existing filings. Exact site lookups also found no receipt for the two actual A383586 R1 leaves. The cached H3 proof covers the infinite-tail portion of H2, while H2 additionally requires finite obstructions from each listed boundary and H1 requires the endpoint upper bounds, including the unverified Lean upper bound at 6,880.
 
 The 00:29 UTC wiki retry returned HTTP 503 with `Retry-After: 120` and Cloudflare reference `a67822700bf6c7e7-TLL`. The current wiki retry deadline is 00:31:18 UTC. Individual submission reads found receipts 74596, 74693 and 74725 still queued for the recorded proof blobs.
+
+At 02:51 UTC the live merger sample reached about #239105. An
+offline tree audit at cached upstream `3bc901fa14` found 180 of 212
+tracked proof paths. The additional absent path since the 211-path
+audit is A254639 R1.H1. Its cached prerequisite still matches blob
+`6ccda3b33c`. The public desk board returned HTTP 200 with
+`boardEnabled: false` and the same external-solution note cited in
+the previous 409 desk response. The inventory supplied no new
+filing. The next exact filing checks remain due at 03:00 UTC.
 
 - Offline action: Compare checked proof paths in the tracked filing inventory with the platform audit notes. Prioritize a verified ready proof with no recorded receipt or live filing for an exact-path recheck.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
