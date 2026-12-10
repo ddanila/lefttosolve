@@ -19743,3 +19743,53 @@ Consequently this squarefree residual subcase has the unique solution
 n=90. The cases where neither residual prime repeats and where m
 itself has a repeated prime still need arguments. This classification
 has not been formalized in Lean.
+
+#### Squarefree two-prime residual with the repeated prime outside it
+
+Suppose `m=pr` and both distinct odd primes p and r occur to exponent
+one in n. Let `q^e`, with `e≥2`, be a repeated prime power in n.
+Then q divides `2^a+1`. Its contribution to the odd-part product is
+p, r or pr. Any outside prime with odd part 1 must be an unrepeated
+Mersenne prime dividing `2^a+1`, hence is 3.
+
+**Contribution pr.** Both p and r are Mersenne primes. Write
+`p=2^s-1`, `r=2^t-1` and `q^e+1=2^u pr`. The only possible
+other odd factor apart from p, r and `q^e` is a single 3.
+
+- Without the extra 3, `2^a+1=q^e` and `a+1=u+s+t`. Thus
+  `2^u pr=2^(u+s+t-1)+2), forcing u=1. The equality
+  `pr=2^(s+t-1)+1` is impossible: distinct s,t are at least 2 and
+  3 after ordering, so `pr≥(21/32)·2^(s+t)>2^(s+t-1)+1`.
+- With the extra 3, `2^a+1=3q^e` and `a+1=u+s+t+2`. Hence
+  `3·2^u pr=2^(u+s+t+1)+2`, again forcing u=1. Here p,r≥7, so
+  `3pr≥(147/64)·2^(s+t)>2^(s+t+1)+1`, contradicting the equality.
+
+**Contribution p.** The case where q contributes r is symmetric.
+Since the p factor of the odd-part product is used up, r must be
+Mersenne. If p contributes r, all remaining odd primes outside p,r,q
+must be Mersenne. Thus `2^a+1=q^e` or `2^a+1=3q^e` with q≠3.
+When e is odd, the odd factor `(q^e+1)/(q+1)>1` must equal p, so
+q is Mersenne and equals 3. Then `3^e=2^a+1` forces a=1 by
+reduction modulo 4, contradicting e≥2. When e is even the option
+`3q^e=2^a+1` forces a=1 modulo 8 and contradicts `3q^e>3`.
+The other option gives `2^a=(q^(e/2)-1)(q^(e/2)+1)`. The two
+positive powers of two differ by 2, forcing `q^(e/2)=3`.
+Then `q^e=9` implies p=5 and r=3, contrary to r differing from q.
+
+If p contributes 1, both p and r are Mersenne primes, and exactly
+one outside prime h supplies odd part r. The exponent e cannot be
+even, since then p would be 1 modulo 4. For odd e the odd quotient
+argument makes q Mersenne, hence q=3. The exponent of h is one:
+an even exponent would make r equal to 1 modulo 4, and an odd
+exponent at least three would make h another Mersenne divisor of
+`2^a+1`, forcing h=3. No other odd primes can occur. Set
+`T=p+1`, `U=r+1`, and write `h=V(U-1)-1` for a power of two V≥2.
+The balance gives `2^a=2TUV`, while
+`2^a+1=3^e h=(4T-5)(UV-V-1)`. Both T and U are at least 8 because
+p and r are Mersenne primes distinct from q=3. Thus
+`(4T-5)(UV-V-1)≥(351/128)TUV>2TUV+1`, a contradiction.
+
+Together with the preceding subcase, this gives n=90 as the only
+possibility for a squarefree two-prime residual with any repeated odd
+prime in n. The nonsquarefree two-prime residual remains open. This
+argument has not been formalized in Lean.
