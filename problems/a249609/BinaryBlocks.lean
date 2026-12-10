@@ -630,4 +630,41 @@ theorem power_tenth_column (e : ℕ) (hr : e % 216 ∈ ninthSurvivors) :
         rw [hstep, ih (e - 1080) (by omega) hprev,
           show (e - 1080) % 1080 = e % 1080 by omega]
 
+def eleventhSurvivors : List ℕ := [209, 305, 545, 641, 761]
+
+private theorem eleventh_column_period (e : ℕ) (he : 24 ≤ e) :
+    bitCount ((2 ^ (e + 1080)).choose 11) % 2 = bitCount ((2 ^ e).choose 11) % 2 := by
+  have hb : (2 : ℕ) ^ 24 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hbi : (2 : ℤ) ^ 24 ≤ 2 ^ e := by exact_mod_cast hb
+  have hkn : 11 ≤ 2 ^ e + 0 := by omega
+  have hc : ∀ c ∈ fallingCoefficients 0 11, 1 - (2 : ℤ) ^ 24 ≤ c ∧ c < 2 ^ 24 := by decide
+  simpa using bitCount_choose_period (period := 540) (divisor := 155925) (shift := 8)
+    hkn (by decide) (by decide) (by decide +kernel) (fun c hm => by have := hc c hm; omega)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
+private theorem eleventh_certificate (r : ℕ) (hr : r ∈ tenthSurvivors) :
+    bitCount ((2 ^ r).descFactorial 11 / Nat.factorial 11) % 2 = 1 ↔
+      r ∈ eleventhSurvivors := by
+  rw [← bitCountChunked_eq 7]
+  simp only [tenthSurvivors, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
+
+/-- Column eleven leaves five of the nine exponent classes that pass column ten. -/
+theorem power_eleventh_column (e : ℕ) (hr : e % 1080 ∈ tenthSurvivors) :
+    bitCount ((2 ^ e).choose 11) % 2 = 1 ↔ e % 1080 ∈ eleventhSurvivors := by
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+      have hmin : ∀ r ∈ tenthSurvivors, 24 ≤ r := by decide
+      have hb := hmin _ hr
+      by_cases hs : e < 1080
+      · rw [Nat.mod_eq_of_lt hs] at hr ⊢
+        rw [Nat.choose_eq_descFactorial_div_factorial (2 ^ e) 11]
+        exact eleventh_certificate e hr
+      · have hm : (e - 1080) % 1080 = e % 1080 := by omega
+        have hprev : (e - 1080) % 1080 ∈ tenthSurvivors := by rwa [hm]
+        have hstep := eleventh_column_period (e - 1080) (by omega)
+        rw [show e - 1080 + 1080 = e by omega] at hstep
+        rw [hstep, ih (e - 1080) (by omega) hprev, hm]
+
 end A249609
