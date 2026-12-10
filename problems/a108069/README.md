@@ -212,3 +212,45 @@ eight, using the classifications cited above. The theorem
 does not give a list of the relevant integral points or
 a cutoff ready for verification.
 [Hajdu and Tijdeman, Theorem 10.1](https://doi.org/10.1112/jlms.12746)
+
+## Effective finiteness for every bounded prime gap
+
+The block-ratio inequality gives an elementary, effective
+finiteness theorem for any fixed gap bound G≥2. Let p be
+the least prime at least G, put `C=p−1`, `K=2CG+1`,
+and `D=16(K+G)^4`. No triple with upper span at most G
+and maximum index `B=b_1≥2D^K` is possible.
+
+First, the prime obstruction gives `min(u_1,u_2)≤C`.
+If `u_1≤C`, then `u_2<CG` by the strict ratio inequality
+and the fact that `v_2/v_1≤G`. Otherwise `u_2≤C`.
+All upper entries exceed B/2, so the second block identity
+implies `a_3≥R=(B/2)^(1/C)` and `a_2≥R−C`.
+If `u_1≥K`, the last K factors in its lower block are
+each at least `R−C−K≥R/2≥B^(1/(2C))`. The two last
+inequalities follow from `R≥D²` and `R≥9`, respectively.
+Their product would exceed `B^G`, whereas the matching
+upper product is at most `B^G`. Thus in either case both
+lower lengths are at most K.
+
+The second block identity now implies
+`a_3≥(B/2)^(1/K)≥D`. The lower entries in both
+blocks lie between `a_3−2K` and `a_3`. Let
+`r_i=u_i/v_i` and use the geometric means defined above.
+Then
+`r_1−r_2 = (log(G_1/G_2)+r_2 log(g_2/g_1))/log(g_1)`.
+The upper logarithm is at most `G/(B−G)` and the lower
+one is at most `2K/(a_3−2K)` by `log(1+t)≤t`.
+With `log(g_1)>1/2` and `r_2≤K`, these bounds give
+`r_1−r_2≤(4G+8K²)/D<1/G²`. But
+`r_1−r_2≥1/(v_1*v_2)≥1/G²` by strict ordering and
+integrality. This is the contradiction.
+
+If Q−P≤G for the largest prime divisor P and its successor
+Q, all larger indices lie in `[P,Q−1]`, so any three
+representations have upper span at most G. Thus the
+four-representation bound holds when `P≥2D^K` for every
+fixed G, independently of the classified equal-product
+equations above. The explicit cutoff is large, and this
+argument still needs a restriction on gaps beyond a fixed
+G to cover every argument.
