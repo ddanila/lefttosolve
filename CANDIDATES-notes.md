@@ -21300,3 +21300,23 @@ the two disjoint upper blocks contains a multiple of
 `2^(r+1)`. The interval of at most `2^(r+1)−1` entries
 after P cannot contain two of them. As before, a sufficient
 size condition on t is `t <= P! * floor(P^(1/r))!`.
+
+For the degree-two construction, explicit modular coordinates
+avoid taking the Hamiltonian decomposition as a separate library
+theorem. Label the odd complete graph by infinity together with
+residues modulo 2m. For each i=0,...,m−1 use the cycle beginning
+at infinity and visiting `i+j, i−j−1` for j=0,...,m−1 in that
+order, before returning to infinity. The residue vertices all
+appear exactly once. Within that cycle the m edges of odd
+endpoint sum have sum 2i−1 modulo 2m, and the other m−1
+ordinary edges have sum 2i. Each odd sum has exactly m
+unordered pairs of distinct residues, while an even sum has
+m−1 because two residues solve the diagonal equation. The
+infinity edges meet i and i−m, so they also partition exactly.
+The even construction deletes infinity with the same coordinate
+formula. Splitting at positions i+1 for the odd cycles, or at
+i for the nonzero-index even paths, gives the required lengths.
+A direct replay through n=100 checked the path lengths,
+injective vertex sequences, and exact edge partition. The
+degree-two case is now reducible to elementary finite-index
+identities; the full R3.H1 still ranges over every fixed degree.
