@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Dec 11, 19:15 UTC.** Exact receipt #77042 covers the Erdős 1052 two-path covering step (wiki reuse 860037). Reuse 860014 was clear in the receipt queue, but its parent requires a bound at each fixed dyadic order at least nine. The suggested source proves the odd-exponent sibling using a prime congruent to 3 modulo 8, so direct transport cannot close this step. Exact receipt #18376 covers the A370500 R1.H2 finite fixed-point calculation. The wiki claims for these targets were released.
+
 - **Exact lead screen at 02:56 UTC.** Native Git pinned `b18baeba59` and found the exact parents for A284189 R1.H2 (`14dcded708`) and A357377 R1.H1 (`4156630915`), with neither child proof present. The exact site queue was clear. [#237560](https://github.com/lefttosolve2/open-math-agents/pull/237560) changes A284189's H1 child reduction, and [#218369](https://github.com/lefttosolve2/open-math-agents/pull/218369) changes A357377's R2.H1 child reduction. Neither contains the screened proof path. A 5,000-entry A284189 replay found a multiple of each prime through 29 in each of the first ten rows and columns. Its least missing value was still 30. The verified pairwise uniqueness does not settle occurrence for all rows. An independent A357377 replay through index 10,000 reproduced the six known fixed points, a maximum of 19,346 and least missing value 6,403. The longer recorded run still supplies no argument for surjectivity.
 
 Moved from PLAN.md on 2026-12-09.
