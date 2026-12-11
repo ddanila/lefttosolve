@@ -129,27 +129,33 @@ theorem initialBox_accepts {k : ℕ} (p a : Fin k → ℕ)
 inductive ReplayStep (k : ℕ) where
   | close
   | split (index : Fin k) (next : ℕ)
+  | tighten (index : Fin k) (minimum : ℕ)
 
 def replay {k : ℕ} (excluded : Box k → Bool) (gap : Fin k → ℕ → ℕ → Bool) :
-    List (ReplayStep k) → List (Box k) → Bool
-  | [], boxes => boxes.isEmpty
-  | .close :: steps, box :: boxes => excluded box && replay excluded gap steps boxes
-  | .split i next :: steps, box :: boxes =>
+    (tighten : Box k → Fin k → ℕ → Bool) → List (ReplayStep k) → List (Box k) → Bool
+  | _, [], boxes => boxes.isEmpty
+  | tighten, .close :: steps, box :: boxes => excluded box && replay excluded gap tighten steps boxes
+  | tighten, .split i next :: steps, box :: boxes =>
     match box i with
     | .fixed _ => false
     | .lower minimum =>
-      gap i minimum next && replay excluded gap steps
+      gap i minimum next && replay excluded gap tighten steps
         (Function.update box i (.fixed minimum) ::
           Function.update box i (.lower next) :: boxes)
-  | _ :: _, [] => false
+  | tighten, .tighten i minimum :: steps, box :: boxes =>
+    tighten box i minimum &&
+      replay excluded gap tighten steps (Function.update box i (.lower minimum) :: boxes)
+  | _, _ :: _, [] => false
 
 theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded : Box k → Bool}
-    {gap : Fin k → ℕ → ℕ → Bool}
+    {gap : Fin k → ℕ → ℕ → Bool} {tighten : Box k → Fin k → ℕ → Bool}
     (hexcluded : ∀ box, excluded box = true → ∀ values, box.accepts values → ¬ candidate values)
     (hgap : ∀ i minimum next values, gap i minimum next = true →
       candidate values → minimum < values i → next ≤ values i)
+    (htighten : ∀ box i minimum values, tighten box i minimum = true →
+      box.accepts values → candidate values → minimum ≤ values i)
     {steps : List (ReplayStep k)} {boxes : List (Box k)}
-    (hcheck : replay excluded gap steps boxes = true) :
+    (hcheck : replay excluded gap tighten steps boxes = true) :
     ∀ box ∈ boxes, ∀ values, box.accepts values → ¬ candidate values := by
   induction steps generalizing boxes with
   | nil =>
@@ -167,6 +173,13 @@ theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded 
         rcases List.mem_cons.mp hbox with rfl | hbox
         · exact hexcluded _ h.1 _ hvalues
         · exact ih h.2 box hbox values hvalues
+      | tighten i minimum =>
+        have hcheck' := Bool.and_eq_true_iff.mp hcheck
+        rcases List.mem_cons.mp hbox with rfl | hbox
+        · intro hc
+          have hmin := htighten _ i minimum values hcheck'.1 hvalues hc
+          exact ih hcheck'.2 _ (by simp) _ (Box.raise_lower i minimum hvalues hmin) hc
+        · exact ih hcheck'.2 box (by simp [hbox]) values hvalues
       | split i next =>
         unfold replay at hcheck
         cases hslot : top i with
