@@ -26,6 +26,9 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-11, PrimorialPrime composite Euclid R1.H2. Upstream main at `76c9b96061` has the exact proof at blob `a465cec9b5`. It applies the prime divisor dichotomy to the supplied proper divisor.
+- 2026-12-11, A370500 R1.H2. The exact finite fixed-point claim has pending site receipt #18376.
+
 - 2026-12-11, A202274 R1.H2. Stopped after commit `540191c7` checked the exclusion of power-of-two binary indices through 2^37. The proof gives a finite lower bound for indices divisible by 32. The remaining indices require a further argument.
 - 2026-12-11, A256224 R1.H1. The exact finite coverage proof has pending site receipt #37258. Released the wiki claim.
 - 2026-12-11, A228947 R2.H2. The exact three-prime support proof has pending site receipt #81104. The wiki returned `already_submitted`.
