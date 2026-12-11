@@ -72,7 +72,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A228947 R2.H3 — verify the mod-8 obstruction in Lean.** Started: 2026-12-11 18:20 UTC. Box ends: 2026-12-11 18:50 UTC. Half-time answer: pending. Check the local divisor-sum factor in the cached Mathlib environment, then connect it to the equation for arbitrary prime support.
+> **A228947 R2.H3 — verify the four-prime replay.** Started: 2026-12-11 18:56 UTC. Box ends: 2026-12-11 19:26 UTC. Half-time answer: pending. The previous box produced kernel-checked modular bounds and replay soundness. The executable four-prime trace returned true. The revised generator kernel-checked its first four 32-step chunks with standard axioms, and the complete generated certificate is running in command session 58265 with log `/tmp/a228947-kernel.log`. This certificate covers exactly four primes and leaves the unbounded higher-support case open.
 
 
 
