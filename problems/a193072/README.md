@@ -78,6 +78,11 @@ characterizes divisibility of the geometric sum by q. If the base is
 multiplicative order of the base modulo q dividing k. For positive k,
 a zero base cannot satisfy this second condition.
 
+For odd q, `odd_prime_valuation_geometric_sum` gives the exact
+valuation of the sum. When the base p is 1 modulo q the weight is
+v_q(k). When p has nontrivial order d dividing k, the weight is
+v_q(p^d−1) + v_q(k). In all other cases the weight is zero.
+
 Consequently, a prime divisor q of a local sum requires its length to
 share a nontrivial divisor with q(q−1). If every local length
 2v_p(N)+1 is coprime to q(q−1) for every q dividing N,

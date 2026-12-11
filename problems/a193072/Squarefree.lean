@@ -206,6 +206,89 @@ private theorem odd_prime_valuation_geom_sum {q p k : ℕ}
   change padicValNat q S = _
   omega
 
+/-- When the order modulo an odd prime is nontrivial and divides the
+length, the valuation is the first power's valuation plus the
+valuation of the length. -/
+theorem odd_prime_valuation_geom_sum_of_order {p q k : ℕ} (hq : q.Prime)
+    (hq2 : q ≠ 2) (hp : 1 < p) (hk : k ≠ 0) (hres : p % q ≠ 1)
+    (ho : orderOf (p : ZMod q) ∣ k) :
+    padicValNat q (∑ i ∈ range k, p^i) =
+      padicValNat q (p^(orderOf (p : ZMod q))-1) + padicValNat q k := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let d := orderOf (p : ZMod q)
+  change d ∣ k at ho
+  have hp0 : (p : ZMod q) ≠ 0 := by
+    intro hz
+    have hh := orderOf_dvd_iff_pow_eq_one.mp ho
+    rw [hz, zero_pow hk] at hh
+    exact zero_ne_one hh
+  have hdq : d ∣ q-1 := ZMod.orderOf_dvd_card_sub_one hp0
+  have hd0 : d ≠ 0 := by
+    intro hz
+    have hh := Nat.zero_dvd.mp (hz ▸ ho)
+    exact hk hh
+  have hqd : ¬ q ∣ d := by
+    intro h
+    have hq1 := hq.one_lt
+    have hle := Nat.le_of_dvd (by omega : 0 < q-1) (h.trans hdq)
+    omega
+  have hqd1 : q ∣ p^d-1 := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    rw [Nat.cast_sub (one_le_pow₀ hp.le), Nat.cast_pow, Nat.cast_one, pow_orderOf_eq_one, sub_self]
+  have hqpd : ¬ q ∣ p^d := by
+    intro h
+    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr h
+    rw [Nat.cast_pow, pow_orderOf_eq_one] at hz
+    exact one_ne_zero hz
+  obtain ⟨m, hm⟩ := ho
+  change k = d*m at hm
+  have hm0 : m ≠ 0 := by intro hz; simp [hm, hz] at hk
+  have hp1 : 1 < p^d := one_lt_pow₀ hp hd0
+  have hlte := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2) hp1 hqd1 hqpd hm0
+  rw [one_pow, ← pow_mul, ← hm] at hlte
+  have hpm : ¬ q ∣ p-1 := by
+    intro h
+    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr h
+    rw [Nat.cast_sub hp.le, Nat.cast_one, sub_eq_zero] at hz
+    exact hres ((cast_eq_one_iff hq).mp hz)
+  let S := ∑ i ∈ range k, p^i
+  have hgeom : S*(p-1)+1 = p^k := by
+    simpa only [show p-1+1 = p by omega] using geom_sum_mul_add (p-1) k
+  have hS : S ≠ 0 := by
+    have hpow : 1 < p^k := one_lt_pow₀ hp hk
+    intro hz
+    simp [hz] at hgeom
+    omega
+  have heq : p^k-1 = S*(p-1) := by omega
+  have hw : padicValNat q k = padicValNat q m := by
+    rw [hm, padicValNat.mul hd0 hm0, padicValNat.eq_zero_of_not_dvd hqd, zero_add]
+  rw [heq, padicValNat.mul hS (by omega : p-1 ≠ 0),
+    padicValNat.eq_zero_of_not_dvd hpm, add_zero, ← hw] at hlte
+  exact hlte
+
+/-- Exact valuation of a local divisor sum at any odd prime, in
+terms of its order modulo that prime and the length. -/
+theorem odd_prime_valuation_geometric_sum {p q k : ℕ} (hq : q.Prime)
+    (hq2 : q ≠ 2) (hp : 1 < p) (hk : k ≠ 0) :
+    padicValNat q (∑ i ∈ range k, p^i) =
+      if p % q = 1 then padicValNat q k
+      else if orderOf (p : ZMod q) ∣ k then
+        padicValNat q (p^(orderOf (p : ZMod q))-1) + padicValNat q k
+      else 0 := by
+  by_cases hres : p % q = 1
+  · rw [if_pos hres]
+    exact odd_prime_valuation_geom_sum hq hq2 hp hres hk
+  · rw [if_neg hres]
+    by_cases ho : orderOf (p : ZMod q) ∣ k
+    · rw [if_pos ho]
+      exact odd_prime_valuation_geom_sum_of_order hq hq2 hp hk hres ho
+    · rw [if_neg ho]
+      apply padicValNat.eq_zero_of_not_dvd
+      intro hd
+      rcases (prime_dvd_geometric_sum_iff hq).mp hd with ⟨h, _⟩ | ⟨_, h⟩
+      · exact hres h
+      · exact ho h
+
 private theorem three_valuation_geom_sum_zero {p e : ℕ} (hres : p % 3 ≠ 1) :
     padicValNat 3 (∑ i ∈ range (2*e+1), p^i) = 0 := by
   have hsum (x : ZMod 3) (hx : x = 0 ∨ x = -1) :
@@ -509,6 +592,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms sigma_sq_coprime_of_local_lengths
 #print axioms reduced_numerator_factorization
 #print axioms reduced_numerator_eq_of_odd_prime_weight
+#print axioms odd_prime_valuation_geometric_sum
 #print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le
 #print axioms three_contributor_count_le
