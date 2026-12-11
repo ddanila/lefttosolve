@@ -1,5 +1,6 @@
 """Exact interval search for odd squares with fixed support size and 15 not dividing the base."""
 
+import argparse
 from fractions import Fraction as F
 from functools import cache
 from math import isqrt, prod
@@ -128,5 +129,11 @@ def search(support_size):
 
 
 if __name__ == "__main__":
-    for support_size in range(1, 5):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("support_size", type=int, nargs="*")
+    args = parser.parse_args()
+    sizes = args.support_size or range(1, 5)
+    if any(size < 1 for size in sizes):
+        parser.error("support sizes must be positive")
+    for support_size in sizes:
         print(support_size, search(support_size), flush=True)
