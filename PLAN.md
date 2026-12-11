@@ -203,7 +203,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A400171](problems/a400171/README.md) | Lean partial result; b-file checked (10,319 indices) | A uniform argument for unrestricted factorizations |
 | [A400940](problems/a400940/README.md) | Lean reduction | Infinitely many visits to each odd dyadic chain |
 | [A400649](problems/a400649/README.md) | Lean reduction; first three dips scanned to root 30,000,000 | Infinitude of dips |
-| [A401314](problems/a401314/README.md) | Lean reduction; seeds scanned to 100,000,000 | Seeds in residues 3, 5 and 7 modulo eight |
+| [A401314](problems/a401314/README.md) | Lean reduction and density-one descent argument; seeds scanned to 100,000,000 | The density-zero exceptional set and convergence after descent |
 | [A401001](problems/a401001/README.md) | Finite scan to 100,000,000 and Lean lemmas | No argument beyond the finite scan |
 | [A401614](problems/a401614/README.md) | Lean lower bounds; extension proved for 1 ≤ n ≤ 10 | The size-12 kernel search exceeds the platform memory limit |
 | [A401735/A401736](problems/a401736/README.md) | Lean reduction; checked through coordinate 512 | Unbounded diagonal of the greedy colouring |

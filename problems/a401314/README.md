@@ -36,3 +36,40 @@ walk. The largest compressed state it visits is
 g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a401314/check_orbits.cpp -o /tmp/lts-a401314-check
 /tmp/lts-a401314-check
 ```
+
+## Density-one descent
+
+Among positive scaled states, the set whose accelerated orbit
+never drops below its starting value has natural density zero.
+For each fixed number t of accelerated steps, its upper density
+is at most (24/25)^t.
+
+To see this, temporarily use the affine branch at zero as well.
+Write the three branches as 2j+1 ↦ 3j+2, 4j ↦ 3j, and
+4j+2 ↦ j. Each fixed word of t branches imposes one residue
+class modulo the product of its branch moduli, respectively
+2, 4, and 4. Induct from the end of the word. At a first branch
+with modulus d, the input is dj+r. The suffix imposes one
+residue class on the output aj+b, and each possible a is odd,
+so it determines one residue class on j as well. The density
+of the word is therefore the product of its branch weights
+1/2, 1/4, and 1/4.
+
+The iterate along a word is an affine function with slope equal
+to the product of its branch slopes 3/2, 3/4, and 1/4. When
+that product is less than one, all sufficiently large starts
+in the word descend by time t. The modified branch at zero
+does not affect the argument, since a fixed finite set of
+affine words, all with positive slopes, reaches zero within t
+only from finitely many starts.
+
+For the other words, the square root of the product is at
+least one, so their total density is bounded by the t-th power
+of the weighted mean of the three square roots. The latter is
+at most 24/25. [DescentMoment.lean](DescentMoment.lean) checks
+this inequality, the weighted bound for words of arbitrary
+length, and the bijectivity of 3j+b modulo every power of two.
+The residue-class induction and its density consequence are
+given here in prose. Independently enumerating all residues
+modulo 4^t for t up to eight agreed with the word counts.
+Eventual arrival at state 2 for every start remains open.
