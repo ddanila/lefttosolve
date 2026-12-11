@@ -26,6 +26,10 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-11, A202274 R1.H2. Stopped after commit `540191c7` checked the exclusion of power-of-two binary indices through 2^37. The proof gives a finite lower bound for indices divisible by 32. The remaining indices require a further argument.
+- 2026-12-11, A256224 R1.H1. The exact finite coverage proof has pending site receipt #37258. Released the wiki claim.
+- 2026-12-11, A228947 R2.H2. The exact three-prime support proof has pending site receipt #81104. The wiki returned `already_submitted`.
+
 - 2026-12-10 17:09 UTC, A000225 R2.H3. The exact desk returned `proof_pending` although the public receipt search had been clear. Native main `50d1b141f3` had parent `d70fd714b3`, statement `3b78418a26` and no proof. Wiki reuse 1337228 declares H2, but the Fermat divisor argument matches H3. An independent integer check verified 43,428 proper divisors for `3 ≤ n ≤ 8`. Native upstream `ddd8b8bc0d` later verified that a proof landed at blob `bc6fdd5472`.
 - 2026-12-10, A367742 R1.H1. Native upstream commit `3396459653` confirmed parent blob `d25d597b8a` and an absent proof path. The exact site queue was clear. Wiki adaptation 1346426 is a 598-byte wrapper around the parent’s digit construction. GitHub search returned open exact-title PR #244999 and batch #246698. The Contents route returned HTTP 429 with request ID `8642:18E3CD:3A1CE6D:5766360:6B1ADC5C` and 4,933 primary requests remaining. At 17:09 UTC the exact desk returned `proof_pending`. At 17:22 UTC GitHub confirmed that both PRs contain the exact file. #244999 passed at head `274da7933f`, while #246698 had a skipped check. Leave the slot to the earlier checked proof.
 - 2026-12-10, proposition comparison for Erdős 107 wiki reuse 1384653. The parent at pinned upstream main gives H1 the clause `h 3 4 6 = true` and H2 its negation. The copied decision-list proof targets H1. The H2 branch requires its own certificate.
