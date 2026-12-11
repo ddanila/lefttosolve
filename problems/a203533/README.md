@@ -94,3 +94,37 @@ and \(D^2/q=o(n)\), so it holds there as well.
 block inequalities, the deletion estimate, and the final
 margin calculation. The application to composites and
 the asymptotic comparison are given above in prose.
+
+## Exact finite audit
+
+[check_pair_counts.cpp](check_pair_counts.cpp) verifies H2
+through (n=2{,}000{,}000), inclusive. For each prefix it
+uses the integer margin test
+[
+  2qn-q^2-2D^2-4qD-2Xge0
+]
+to certify an interval of moduli ending at (n), when
+(q=n) satisfies the test. The left endpoint is found
+by binary search. [LargeModuli.lean](LargeModuli.lean)
+also checks that this test is equivalent to the real
+margin and that its passing moduli form an interval.
+
+For each remaining odd prime power the program maintains
+residue counts while appending successive composites.
+Adding a composite increases the opposite-pair count by
+the number already in its opposite residue. It increases
+the index-side count by (lfloor(n-1)/qfloor).
+Moduli with (qge n) have a zero index-side count.
+The audit checked 2,150,292,190 prefix and modulus pairs
+explicitly, with largest composite 2,159,963 and maximum
+cutoff 15,302. A separate direct enumeration agreed
+through the first 500 composites.
+
+~~~sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a203533/check_pair_counts.cpp -o /tmp/a203533-pairs
+/tmp/a203533-pairs 2000000
+~~~
+
+The C++ audit uses exact integer arithmetic. The range
+beyond this prefix still requires a proof for intermediate
+moduli.

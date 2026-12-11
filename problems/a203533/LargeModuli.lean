@@ -56,9 +56,49 @@ theorem large_modulus_margin {n q D X : ℝ}
     n^2/q+q/4-n ≤ n^2/q-q/4-D^2/q-2*D-X/q := by
   linarith
 
+/-- The scan uses the integer form of the sufficient margin test. -/
+theorem clearance_iff {n q D X : ℝ} (hq : 0 < q) :
+    q/2+D^2/q+2*D+X/q ≤ n ↔ 0 ≤ (2*n-4*D)*q-q^2-(2*D^2+2*X) := by
+  have ht : 0 < 2*q := by positivity
+  have he : (q/2+D^2/q+2*D+X/q)*(2*q) =
+      q^2+2*D^2+4*q*D+2*X := by
+    field_simp
+    ring
+  constructor
+  · intro h
+    have hh := mul_le_mul_of_nonneg_right h ht.le
+    rw [he] at hh
+    linarith
+  · intro h
+    apply le_of_mul_le_mul_right _ ht
+    rw [he]
+    linarith
+
+/-- Clearing the margin's denominator gives a concave quadratic.
+If two moduli pass that quadratic test, every modulus between them passes. -/
+theorem clearance_interval {b c u q v : ℝ} (huq : u ≤ q) (hqv : q ≤ v)
+    (hu : 0 ≤ b*u-u^2-c) (hv : 0 ≤ b*v-v^2-c) :
+    0 ≤ b*q-q^2-c := by
+  by_cases h : u = v
+  · have he : q = u := by linarith
+    rwa [he]
+  have huv : 0 < v-u := by
+    have := lt_of_le_of_ne (huq.trans hqv) h
+    linarith
+  apply nonneg_of_mul_nonneg_right _ huv
+  have he : (v-u)*(b*q-q^2-c) =
+      (v-q)*(b*u-u^2-c) + (q-u)*(b*v-v^2-c) + (v-u)*(q-u)*(v-q) := by
+    ring
+  rw [he]
+  exact add_nonneg
+    (add_nonneg (mul_nonneg (sub_nonneg.mpr hqv) hu) (mul_nonneg (sub_nonneg.mpr huq) hv))
+    (mul_nonneg (mul_nonneg huv.le (sub_nonneg.mpr huq)) (sub_nonneg.mpr hqv))
+
 #print axioms incomplete_block_lower
 #print axioms incomplete_block_upper
 #print axioms deletion_lower_bound
 #print axioms large_modulus_margin
+#print axioms clearance_iff
+#print axioms clearance_interval
 
 end A203533
