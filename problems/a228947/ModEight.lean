@@ -435,10 +435,17 @@ theorem intervalLeaf_sound {k : ℕ} {p a pLower eLower : Fin k → ℕ}
       exact totient_factor_mono (by exact_mod_cast hp) (by exact_mod_cast hpu i upper h)
   · exact of_decide_eq_true hcheck
 
+def splitTwos (n : ℕ) : ℕ → ℕ × ℕ
+  | 0 => (0, n)
+  | fuel + 1 =>
+    if n = 0 ∨ n % 2 = 1 then (0, n)
+    else
+      let parts := splitTwos (n / 2) fuel
+      (parts.1 + 1, parts.2)
+
 def divisorSourceLeaf {k : ℕ} (p : Fin k → ℕ) : Bool :=
   (List.finRange k).any fun i =>
-    let t := (p i - 1).factorization 2
-    let r := (p i - 1) / 2 ^ t
+    let (t, r) := splitTwos (p i - 1) (p i).log2
     decide (p i - 1 = 2 ^ t * r) &&
       (List.finRange k).all fun j => decide (j = i ∨ (p j : ZMod (p i)) ^ r ≠ 1)
 
@@ -447,8 +454,8 @@ theorem divisorSourceLeaf_sound {k : ℕ} {p : Fin k → ℕ}
     (hsource : ∀ i t r, p i - 1 = 2 ^ t * r →
       ∃ j, j ≠ i ∧ (p j : ZMod (p i)) ^ r = 1) : False := by
   obtain ⟨i, _, hi⟩ := List.any_eq_true.mp hcheck
-  let t := (p i - 1).factorization 2
-  let r := (p i - 1) / 2 ^ t
+  let t := (splitTwos (p i - 1) (p i).log2).1
+  let r := (splitTwos (p i - 1) (p i).log2).2
   change (decide (p i - 1 = 2 ^ t * r) &&
     (List.finRange k).all fun j => decide (j = i ∨ (p j : ZMod (p i)) ^ r ≠ 1)) = true at hi
   have ⟨hfactor, hmissing⟩ := Bool.and_eq_true_iff.mp hi
