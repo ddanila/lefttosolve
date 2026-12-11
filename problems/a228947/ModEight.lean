@@ -245,4 +245,31 @@ theorem totient_factor_mono {p q : ℚ} (hp : 0 < p) (hpq : p ≤ q) :
     1 - p⁻¹ ≤ 1 - q⁻¹ :=
   sub_le_sub_left (inv_anti₀ hp hpq) 1
 
+theorem inverse_sum_interval {lo p hi : ℚ} (hlo : 0 < lo) (hlp : lo ≤ p) (hph : p ≤ hi)
+    {a e b : ℕ} (hae : a ≤ e) (heb : e ≤ b) :
+    (∑ j ∈ Finset.range (a + 1), (hi⁻¹) ^ j) ≤
+        (∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j) ∧
+      (∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j) ≤
+        ∑ j ∈ Finset.range (b + 1), (lo⁻¹) ^ j := by
+  have hp : 0 < p := hlo.trans_le hlp
+  exact ⟨(inverse_sum_antitone_base hp hph a).trans (inverse_sum_mono_exponent hp.le hae),
+    (inverse_sum_antitone_base hlo hlp e).trans (inverse_sum_mono_exponent hlo.le heb)⟩
+
+theorem interval_products_exclude {ι : Type*} (indices : Finset ι)
+    (sLower s sUpper qLower q qUpper : ι → ℚ)
+    (hs : ∀ i ∈ indices, 0 ≤ sLower i ∧ sLower i ≤ s i ∧ s i ≤ sUpper i)
+    (hq : ∀ i ∈ indices, 0 ≤ qLower i ∧ qLower i ≤ q i ∧ q i ≤ qUpper i)
+    (hdisjoint :
+      (∏ i ∈ indices, sUpper i) < 1 + ∏ i ∈ indices, qLower i ∨
+      1 + (∏ i ∈ indices, qUpper i) < ∏ i ∈ indices, sLower i) :
+    (∏ i ∈ indices, s i) ≠ 1 + ∏ i ∈ indices, q i := by
+  have hsl := Finset.prod_le_prod (fun i hi => (hs i hi).1) (fun i hi => (hs i hi).2.1)
+  have hsu := Finset.prod_le_prod
+    (fun i hi => (hs i hi).1.trans (hs i hi).2.1) (fun i hi => (hs i hi).2.2)
+  have hql := Finset.prod_le_prod (fun i hi => (hq i hi).1) (fun i hi => (hq i hi).2.1)
+  have hqu := Finset.prod_le_prod
+    (fun i hi => (hq i hi).1.trans (hq i hi).2.1) (fun i hi => (hq i hi).2.2)
+  intro heq
+  rcases hdisjoint with h | h <;> linarith
+
 end A228947
