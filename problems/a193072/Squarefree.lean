@@ -139,31 +139,65 @@ private theorem three_valuation_geom_sum {p k : ℕ} (hp : 1 < p)
   change padicValNat 3 S = _
   omega
 
+private theorem three_valuation_geom_sum_zero {p e : ℕ} (hres : p % 3 ≠ 1) :
+    padicValNat 3 (∑ i ∈ range (2*e+1), p^i) = 0 := by
+  have hsum (x : ZMod 3) (hx : x = 0 ∨ x = -1) :
+      ∑ i ∈ range (2*e+1), x^i = 1 := by
+    induction e with
+    | zero => simp
+    | succ e ih =>
+      rw [show 2*(e+1)+1 = (2*e+1)+1+1 by omega, sum_range_succ, sum_range_succ, ih]
+      rcases hx with rfl | rfl
+      · simp
+      · rw [pow_succ (-1 : ZMod 3) (2*e+1)]
+        ring
+  have hx : (p : ZMod 3) = 0 ∨ (p : ZMod 3) = -1 := by
+    rcases (show p % 3 = 0 ∨ p % 3 = 2 by omega) with h | h
+    · exact Or.inl ((ZMod.natCast_eq_zero_iff _ 3).mpr (Nat.dvd_of_mod_eq_zero h))
+    · right
+      rw [show (-1 : ZMod 3) = (2 : ℕ) by decide]
+      exact (ZMod.natCast_eq_natCast_iff p 2 3).mpr h
+  apply padicValNat.eq_zero_of_not_dvd
+  intro hd
+  have hz := (ZMod.natCast_eq_zero_iff _ 3).mpr hd
+  push_cast at hz
+  rw [hsum _ hx] at hz
+  exact one_ne_zero hz
+
+/-- The valuation of the whole divisor sum is the sum of the local
+weights from supported primes congruent to one modulo three. -/
+theorem three_valuation_sigma_sq {N : ℕ} (hn : N ≠ 0) :
+    (sigma 1 (N^2)).factorization 3 =
+      ∑ p ∈ N.primeFactors.filter (fun p => p % 3 = 1),
+        padicValNat 3 (2*N.factorization p+1) := by
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+  rw [Nat.factorization_prod_apply, Finset.sum_filter]
+  · apply Finset.sum_congr rfl
+    intro p hp
+    rw [Nat.factorization_def _ Nat.prime_three]
+    by_cases hres : p % 3 = 1
+    · rw [if_pos hres]
+      exact three_valuation_geom_sum (Nat.prime_of_mem_primeFactors hp).one_lt hres (by omega)
+    · rw [if_neg hres]
+      exact three_valuation_geom_sum_zero hres
+  · intro p _
+    have hpos : 0 < ∑ i ∈ range (2*N.factorization p+1), p^i := by
+      exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by simp, by simp⟩
+    exact hpos.ne'
+
 /-- A prime reduced numerator bounds the sum of all 3-adic local
 weights from supported primes congruent to one modulo three. -/
 theorem three_contributor_weight_le {N : ℕ} (hn : N ≠ 0)
     (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
     (∑ p ∈ N.primeFactors.filter (fun p => p % 3 = 1),
       padicValNat 3 (2*N.factorization p+1)) ≤ 2*N.factorization 3+1 := by
-  let T := N.primeFactors.filter (fun p => p % 3 = 1)
-  let w := fun p => padicValNat 3 (2*N.factorization p+1)
-  change ∑ p ∈ T, w p ≤ _
+  rw [← three_valuation_sigma_sq hn]
   by_contra! hcount
-  have hpow : 3^(∑ p ∈ T, w p) ∣ sigma 1 (N^2) := by
-    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
-      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0), ← Finset.prod_pow_eq_pow_sum]
-    refine dvd_trans (prod_dvd_prod_of_dvd _ _ ?_)
-      (prod_dvd_prod_of_subset _ _ _ (fun p hp => (mem_filter.mp hp).1))
-    intro p hp
-    have hmem := (mem_filter.mp hp).1
-    have hres := (mem_filter.mp hp).2
-    have hval := three_valuation_geom_sum (Nat.prime_of_mem_primeFactors hmem).one_lt
-      hres (by omega : 2*N.factorization p+1 ≠ 0)
-    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
-    rw [show w p = _ from hval.symm]
-    exact pow_padicValNat_dvd
-  exact reduced_numerator_not_prime hn ((pow_dvd_pow _ (show
-    2*N.factorization 3+2 ≤ ∑ p ∈ T, w p by omega)).trans hpow) hprime
+  have hpos := sigma_pos 1 _ (pow_ne_zero 2 hn)
+  exact reduced_numerator_not_prime hn
+    ((Nat.prime_three.pow_dvd_iff_le_factorization hpos.ne').mpr (by omega)) hprime
 
 /-- Each supported prime congruent to one modulo three whose exponent
 is also one modulo three contributes to the valuation of the divisor sum. -/
@@ -365,6 +399,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le
 #print axioms three_contributor_count_le
 #print axioms closed_three_free_local_divisor

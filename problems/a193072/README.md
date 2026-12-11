@@ -46,7 +46,10 @@ exponent are 1 modulo 3 by twice the exponent at 3 plus one.
 The stronger bound `three_contributor_weight_le` sums
 v₃(2e+1) over every supported prime congruent to 1 modulo 3,
 where e is its exponent in N. Lifting the exponent gives that exact
-valuation for the corresponding geometric sum in σ(N²). The weighted
+valuation for the corresponding geometric sum in σ(N²). The other
+prime residues contribute zero because their odd-length sums are 1
+modulo 3. Thus `three_valuation_sigma_sq` identifies the weighted sum
+with the full 3-adic valuation of σ(N²). The weighted
 sum is at most twice the exponent at 3 plus one. For example, an
 exponent of 4 at a prime congruent to 1 contributes two factors of 3.
 
