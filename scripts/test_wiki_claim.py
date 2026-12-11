@@ -131,6 +131,29 @@ class WikiClaimTests(unittest.TestCase):
             self.assertEqual(deferred['retry_at'], failed['retry_at'])
             run.assert_called_once()
 
+    def test_unconfirmed_success_preserves_lease_and_defers_writes(self):
+        claims = {'a': {'kind': 'node', 'lease': 'La', 'expiresAt': 'T'}}
+        replies = [
+            (['release', 'a'], b'<!DOCTYPE html>'),
+            (['release', 'a'], b'[]'),
+            (['beat'], b'{"ok": true}'),
+        ]
+        for argv, body in replies:
+            with self.subTest(argv=argv, body=body):
+                wiki_claim.save(claims)
+                cooldown = wiki_claim.STORE.with_name(wiki_claim.STORE.stem + '-retry-after')
+                cooldown.unlink(missing_ok=True)
+                reply = CompletedProcess([], 0, body + b'\n200')
+                output = io.StringIO()
+                with mock.patch.object(wiki_claim.subprocess, 'run', return_value=reply) as run:
+                    with contextlib.redirect_stdout(output):
+                        self.assertEqual(wiki_claim.main(argv), 1)
+                        self.assertEqual(wiki_claim.main(argv), 1)
+                    run.assert_called_once()
+                self.assertEqual(wiki_claim.load(), claims)
+                self.assertIn('HTTP 200', output.getvalue())
+                self.assertIn('Next claim write at', output.getvalue())
+
     def test_transport_timeout_keeps_a_separate_claim_store(self):
         claims = {'a': {'kind': 'node', 'lease': 'La'}}
         wiki_claim.save(claims)

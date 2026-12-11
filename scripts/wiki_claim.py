@@ -58,14 +58,22 @@ def post(endpoint, payload):
     except ValueError:
         data = {'error': 'non-JSON wiki response'}
     if not isinstance(data, dict):
-        data = {'body': data}
+        data = {'error': 'wiki response is not a JSON object'}
+    unconfirmed = status == 200 and (
+        not data or data.get('error') or data.get('ok') is False
+        or (endpoint == 'beat' and not data.get('expiresAt'))
+        or (endpoint.endswith('/claim') and not data.get('lease'))
+    )
+    if unconfirmed:
+        data.setdefault('error', 'wiki response did not confirm the write')
+        data['unconfirmed'] = True
     if result.returncode:
         data.setdefault('error', failure)
     if request_id := fields.get('x-request-id') or fields.get('cf-ray'):
         data['request_id'] = clean(request_id, limit=120)
     retry_after = fields.get('retry-after', '')
     exhausted = fields.get('x-ratelimit-remaining') == '0'
-    if status in {0, 429} or status >= 500 or result.returncode or retry_after or exhausted:
+    if status in {0, 429} or status >= 500 or retry_after or exhausted or unconfirmed:
         cooldown.parent.mkdir(parents=True, exist_ok=True)
         write_cooldown(cooldown, 300 if status == 429 or exhausted else 120,
                        retry_after, fields.get('x-ratelimit-reset', '') if exhausted else '')
@@ -113,7 +121,7 @@ def claim(claims, kind, ident):
         print(f'HELD {ident} (lease kept; run beat to renew)')
         return True
     status, data = claim_request(kind, ident)
-    if status == 200 and data.get('lease'):
+    if status == 200 and not data.get('unconfirmed') and data.get('lease'):
         claims[ident] = {'kind': kind, 'lease': data['lease'], 'expiresAt': data.get('expiresAt'),
                          'claimedAt': now()}
         print(f'CLAIMED {ident} until {data.get("expiresAt")}')
@@ -128,11 +136,11 @@ def beat(claims):
     ok = True
     for ident, item in sorted(claims.items()):
         status, data = post('beat', {'lease': item['lease']})
-        if status == 200:
+        if status == 200 and not data.get('unconfirmed'):
             item['expiresAt'] = data.get('expiresAt', item.get('expiresAt'))
             print(f'BEAT {ident} until {item["expiresAt"]}')
             continue
-        if status in {0, 429} or status >= 500:
+        if status in {0, 429} or status >= 500 or data.get('unconfirmed'):
             print(f'RETRY {ident} later: wiki write unavailable (HTTP {status}).{response_detail(data)}')
             return False
         # A lapsed claim cannot be renewed: try once to take it again.
@@ -152,7 +160,7 @@ def finish(claims, ident, endpoint):
     path = f'reuse/{ident}/submitted' if endpoint == 'submitted' else 'release'
     status, data = post(path, {'lease': item['lease']})
     released_expired = endpoint == 'release' and status == 409 and data.get('error') == 'lease_expired'
-    if status == 200 or status in GONE or released_expired:
+    if (status == 200 and not data.get('unconfirmed')) or status in GONE or released_expired:
         del claims[ident]
         print(f'{endpoint.upper()} {ident}')
         return True
