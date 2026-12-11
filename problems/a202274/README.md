@@ -1,0 +1,31 @@
+# A202274 congruence restrictions
+
+Suppose \(p\) is an odd prime, \(k>0\), and
+\(\sigma(p^{2k})=2^m-1\). Pairing the geometric sum gives
+\[
+  2^{m-1}=1+p\frac{p+1}{2}\sum_{j=0}^{k-1}p^{2j}.
+\]
+The undivided sum shows \(m\ge4\). Since \(p^2\equiv1\bmod8\),
+the sum on the right is \(k\bmod8\). Reducing the identity
+gives exactly four possible residue pairs.
+
+| \(p\bmod16\) | \(k\bmod8\) |
+| ---: | ---: |
+| 1 | 7 |
+| 5 | 1 |
+| 9 | 3 |
+| 13 | 5 |
+
+Every divisor \(d\) of \(p(p+1)/2\) must also satisfy
+\(2^{m-1}\equiv1\bmod d\), so the order of 2 modulo \(d\)
+divides \(m-1\). If \(m\) is even, 2 is a square modulo
+every such \(d\), by doubling the congruence. Applying
+the supplementary law for the Jacobi symbol to \(p\)
+and \((p+1)/2\) leaves only the first row.
+
+[Congruences.lean](Congruences.lean) checks the table,
+the order restriction, and the even-exponent conclusion.
+These are necessary conditions. The remaining exclusion
+is a base-2 case of the Goormaghtigh equation.
+[OEIS A202274](https://oeis.org/A202274)
+· [No New Goormaghtigh Primes](https://math.colgate.edu/~integers/y98/y98.pdf)
