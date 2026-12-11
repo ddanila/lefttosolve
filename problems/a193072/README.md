@@ -96,6 +96,18 @@ reduced numerator is prime, `outside_prime_iff_reduced_numerator_not_dvd`
 shows it is the only possible outside prime. The unresolved case is
 therefore a prime reduced numerator that also divides N.
 
+## A necessary order condition for closed support
+
+For every local sum of base and length greater than one,
+`geometric_sum_exists_excess` finds a prime whose valuation exceeds
+its valuation in the length. Otherwise the sum would divide its
+length, contrary to its size. For an odd input with closed support,
+such a prime must belong to the support and have nontrivial order
+for the base, with that order dividing the local length. Thus
+`outside_prime_of_no_nontrivial_order` proves H2 for any odd input
+with even one supported base lacking such a supported prime.
+This proof does not use primality of the reduced numerator.
+
 ## Inputs supported on 3 and one other prime
 
 The theorem `outside_prime_of_support_three_and_prime` covers every

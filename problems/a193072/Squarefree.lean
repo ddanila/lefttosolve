@@ -437,6 +437,73 @@ theorem reduced_numerator_eq_of_odd_prime_weight {N q : ℕ} (hn : N ≠ 0)
   · assumption
   · omega
 
+/-- The valuation of some prime divisor of a geometric sum exceeds
+its valuation in the length. -/
+theorem geometric_sum_exists_excess {p k : ℕ} (hp : 1 < p) (hk : 1 < k) :
+    ∃ r : ℕ, r.Prime ∧ (∑ i ∈ range k, p^i).factorization r > k.factorization r := by
+  let S := ∑ i ∈ range k, p^i
+  have hsize : k < S := by
+    calc
+      k = ∑ _i ∈ range k, (1 : ℕ) := by simp
+      _ < S := by
+        apply Finset.sum_lt_sum
+        · intro i _
+          exact one_le_pow₀ hp.le
+        · exact ⟨1, mem_range.mpr hk, by simpa using hp⟩
+  have hS : S ≠ 0 := by omega
+  by_contra! hnone
+  have hd : S ∣ k := (Nat.factorization_le_iff_dvd hS (by omega)).mp (by
+    intro r
+    by_cases hr : r.Prime
+    · exact hnone r hr
+    · rw [Nat.factorization_eq_zero_of_not_prime _ hr]
+      exact Nat.zero_le _)
+  exact (not_le_of_gt hsize) (Nat.le_of_dvd (by omega) hd)
+
+/-- Under closed support, every local sum has an odd supported prime
+whose order is nontrivial and divides the local length. -/
+theorem closed_has_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) :
+    ∃ r ∈ N.primeFactors, p % r ≠ 1 ∧ orderOf (p : ZMod r) ∣ (2*N.factorization p+1) := by
+  let k := 2*N.factorization p+1
+  let S := ∑ i ∈ range k, p^i
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have he := hpp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+  have hk : 1 < k := by dsimp [k]; omega
+  obtain ⟨r, hr, hval⟩ := geometric_sum_exists_excess hpp.one_lt hk
+  change k.factorization r < S.factorization r at hval
+  have hrS : r ∣ S := by
+    by_contra hnd
+    rw [Nat.factorization_eq_zero_of_not_dvd hnd] at hval
+    omega
+  have hrSig : r ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact hrS.trans (dvd_prod_of_mem _ hp)
+  have hrN : r ∣ N := hr.dvd_of_dvd_pow (hclosed r hr hrSig)
+  have hr2 : r ≠ 2 := by
+    intro h
+    exact hodd.not_two_dvd_nat (h ▸ hrN)
+  refine ⟨r, Nat.mem_primeFactors.mpr ⟨hr, hrN, hn⟩, ?_⟩
+  rcases (prime_dvd_geometric_sum_iff hr).mp hrS with ⟨hres, _⟩ | horder
+  · rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr,
+      odd_prime_valuation_geom_sum hr hr2 hpp.one_lt hres (by omega)] at hval
+    exact (lt_irrefl _ hval).elim
+  · exact horder
+
+/-- A single supported base with no nontrivial order among the
+supported primes forces a prime divisor outside the input. -/
+theorem outside_prime_of_no_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
+    (hp : p ∈ N.primeFactors)
+    (horder : ∀ r ∈ N.primeFactors, p % r = 1 ∨
+      ¬ orderOf (p : ZMod r) ∣ (2*N.factorization p+1)) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  obtain ⟨r, hr, hres, hd⟩ := closed_has_nontrivial_order hn hodd hclosed hp
+  exact (horder r hr).elim hres (fun h => h hd)
+
 /-- A local sum of odd length greater than one at prime p has some
 prime divisor different from both p and 3. -/
 theorem local_odd_sum_prime_other_than_base_and_three {p e : ℕ}
@@ -723,6 +790,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_no_nontrivial_order
 #print axioms outside_prime_of_support_three_and_prime
 #print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le
