@@ -588,6 +588,51 @@ theorem outside_prime_of_prime_power_local_length {N p l a : ℕ}
     exact hlocal.trans (dvd_prod_of_mem _ hr)
   exact hlN (hl.dvd_of_dvd_pow (hclosed l hl hls))
 
+private theorem legendre_one_of_order_dvd_odd {p q e : ℕ} (hq : q.Prime)
+    (hd : orderOf (p : ZMod q) ∣ 2*e+1) :
+    let _ : Fact q.Prime := ⟨hq⟩
+    legendreSym q p = 1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let x : ZMod q := p
+  have hx : x^(2*e+1) = 1 := orderOf_dvd_iff_pow_eq_one.mp hd
+  have hx0 : x ≠ 0 := by
+    intro hz
+    rw [hz, zero_pow (by omega : 2*e+1 ≠ 0)] at hx
+    exact zero_ne_one hx
+  apply (legendreSym.eq_one_iff' q hx0).mpr
+  refine ⟨x^(e+1), ?_⟩
+  rw [← pow_add, show e+1+(e+1) = (2*e+1)+1 by omega, pow_succ, hx, one_mul]
+
+/-- Two supported primes both congruent to three modulo four cannot
+contain all prime factors of the divisor sum. -/
+theorem outside_prime_of_two_primes_three_mod_four {N p q : ℕ} (hn : N ≠ 0)
+    (hodd : Odd N) (hp : p ∈ N.primeFactors) (hq : q ∈ N.primeFactors)
+    (hp4 : p % 4 = 3) (hq4 : q % 4 = 3)
+    (hs : ∀ r ∈ N.primeFactors, r = p ∨ r = q) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have hqp := Nat.prime_of_mem_primeFactors hq
+  let _ : Fact p.Prime := ⟨hpp⟩
+  let _ : Fact q.Prime := ⟨hqp⟩
+  have hedge {a b : ℕ} (ha : a ∈ N.primeFactors)
+      (hs' : ∀ r ∈ N.primeFactors, r = a ∨ r = b) :
+      orderOf (a : ZMod b) ∣ 2*N.factorization a+1 := by
+    obtain ⟨r, hr, _, hd⟩ := closed_has_nontrivial_order hn hodd hclosed ha
+    rcases hs' r hr with heq | heq
+    · rw [heq] at hd
+      let _ : Fact a.Prime := ⟨Nat.prime_of_mem_primeFactors ha⟩
+      have hh := orderOf_dvd_iff_pow_eq_one.mp hd
+      rw [ZMod.natCast_self, zero_pow (by omega : 2*N.factorization a+1 ≠ 0)] at hh
+      exact (zero_ne_one hh).elim
+    · rw [heq] at hd
+      exact hd
+  have hpq := legendre_one_of_order_dvd_odd hqp (hedge hp hs)
+  have hqp' := legendre_one_of_order_dvd_odd hpp (hedge hq (fun r hr => (hs r hr).symm))
+  have hqr := legendreSym.quadratic_reciprocity_three_mod_four hp4 hq4
+  rw [hpq, hqp'] at hqr
+  norm_num at hqr
+
 /-- A local sum of odd length greater than one at prime p has some
 prime divisor different from both p and 3. -/
 theorem local_odd_sum_prime_other_than_base_and_three {p e : ℕ}
@@ -874,6 +919,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_two_primes_three_mod_four
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
 #print axioms outside_prime_of_no_nontrivial_order

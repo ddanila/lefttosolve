@@ -134,5 +134,12 @@ v₃(k). If its factors all belonged to {3, p}, it would therefore
 divide k, a contradiction. This argument allows arbitrary exponents
 and does not require the reduced numerator to be prime.
 
+For two supported primes both congruent to 3 modulo 4,
+`outside_prime_of_two_primes_three_mod_four` proves that one prime
+divisor of σ(N²) lies outside the support. Closed support would
+force the order of either base modulo the other to divide an odd
+local length. Both bases would then be quadratic residues modulo
+each other, contradicting quadratic reciprocity.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.
