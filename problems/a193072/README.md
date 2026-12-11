@@ -70,5 +70,19 @@ different from 1 modulo 3. Consequently, `three_free_outside_prime`
 gives an outside prime whenever some exponent is 1 modulo 3 and every
 supported prime of residue 1 has exponent 1 modulo 3.
 
+## Exact modular test for local factors
+
+For a prime q and a local length k, `prime_dvd_geometric_sum_iff`
+characterizes divisibility of the geometric sum by q. If the base is
+1 modulo q, the condition is q dividing k. Otherwise it is the
+multiplicative order of the base modulo q dividing k. For positive k,
+a zero base cannot satisfy this second condition.
+
+Consequently, a prime divisor q of a local sum requires its length to
+share a nontrivial divisor with q(q−1). If every local length
+2v_p(N)+1 is coprime to q(q−1) for every q dividing N,
+`sigma_sq_coprime_of_local_lengths` proves that σ(N²) is coprime to N.
+Every prime divisor of σ(N²) then lies outside the input.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.

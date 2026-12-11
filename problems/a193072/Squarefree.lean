@@ -94,6 +94,70 @@ private theorem local_three_divisor_dvd {N e d : ℕ} (hn : N ≠ 0)
   refine dvd_trans ?_ (dvd_prod_of_mem _ h3)
   simpa only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one, he] using hd
 
+private theorem cast_eq_one_iff {p q : ℕ} (hq : q.Prime) :
+    (p : ZMod q) = 1 ↔ p % q = 1 := by
+  simpa only [Nat.cast_one, Nat.ModEq, Nat.mod_eq_of_lt hq.one_lt] using
+    (ZMod.natCast_eq_natCast_iff p 1 q)
+
+/-- Exact divisibility criterion for a prime and a local geometric sum. -/
+theorem prime_dvd_geometric_sum_iff {p q k : ℕ} (hq : q.Prime) :
+    q ∣ (∑ i ∈ range k, p^i) ↔
+      (p % q = 1 ∧ q ∣ k) ∨ (p % q ≠ 1 ∧ orderOf (p : ZMod q) ∣ k) := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let x : ZMod q := p
+  have hx : x = 1 ↔ p % q = 1 := cast_eq_one_iff hq
+  rw [← (ZMod.natCast_eq_zero_iff _ q)]
+  push_cast
+  change (∑ i ∈ range k, x^i) = 0 ↔ _
+  by_cases h : x = 1
+  · have hr := hx.mp h
+    simp [h, hr, ZMod.natCast_eq_zero_iff]
+  · have hr := mt hx.mpr h
+    simp only [hr, false_and, false_or, and_iff_right hr]
+    rw [orderOf_dvd_iff_pow_eq_one]
+    have hg := geom_sum_mul x k
+    constructor
+    · intro hz
+      rw [hz, zero_mul] at hg
+      exact sub_eq_zero.mp hg.symm
+    · intro hk
+      change x^k = 1 at hk
+      rw [hk, sub_self] at hg
+      exact (mul_eq_zero.mp hg).resolve_right (sub_ne_zero.mpr h)
+
+/-- A supported divisor of a local sum requires a nontrivial common
+divisor between its length and q(q−1). -/
+theorem not_coprime_of_prime_dvd_geometric_sum {p q k : ℕ} (hq : q.Prime) (hk : k ≠ 0)
+    (hd : q ∣ (∑ i ∈ range k, p^i)) : ¬ Nat.Coprime k (q*(q-1)) := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  intro hc
+  rcases (prime_dvd_geometric_sum_iff hq).mp hd with ⟨_, hqk⟩ | ⟨hp, ho⟩
+  · exact hq.ne_one (Nat.eq_one_of_dvd_coprimes hc hqk (dvd_mul_right _ _))
+  · have hx : (p : ZMod q) ≠ 1 := mt (cast_eq_one_iff hq).mp hp
+    have hx0 : (p : ZMod q) ≠ 0 := by
+      intro hz
+      have hh := orderOf_dvd_iff_pow_eq_one.mp ho
+      rw [hz, zero_pow hk] at hh
+      exact zero_ne_one hh
+    have hdiv := ZMod.orderOf_dvd_card_sub_one hx0
+    exact (mt orderOf_eq_one_iff.mp hx)
+      (Nat.eq_one_of_dvd_coprimes hc ho (hdiv.trans (dvd_mul_left _ _)))
+
+/-- If every local length is coprime to q(q−1) for every supported q,
+the divisor sum is coprime to the input. -/
+theorem sigma_sq_coprime_of_local_lengths {N : ℕ} (hn : N ≠ 0)
+    (hcop : ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
+      Nat.Coprime (2*N.factorization p+1) (q*(q-1))) :
+    Nat.Coprime (sigma 1 (N^2)) N := by
+  apply Nat.coprime_of_dvd
+  intro q hq hsig hNq
+  have hqm : q ∈ N.primeFactors := Nat.mem_primeFactors.mpr ⟨hq, hNq, hn⟩
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)] at hsig
+  obtain ⟨p, hp, hd⟩ := (hq.prime.dvd_finsetProd_iff _).mp hsig
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one] at hd
+  exact not_coprime_of_prime_dvd_geometric_sum hq (by omega) hd (hcop p hp q hqm)
+
 /-- The reduced numerator retains exactly the valuation that exceeds
 the corresponding exponent of the original denominator. -/
 theorem reduced_numerator_factorization {N : ℕ} (hn : N ≠ 0) (q : ℕ) :
@@ -441,6 +505,8 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms prime_dvd_geometric_sum_iff
+#print axioms sigma_sq_coprime_of_local_lengths
 #print axioms reduced_numerator_factorization
 #print axioms reduced_numerator_eq_of_odd_prime_weight
 #print axioms three_valuation_sigma_sq
