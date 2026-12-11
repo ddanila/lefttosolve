@@ -544,6 +544,55 @@ theorem outside_prime_of_local_order_rank {N : ℕ} (hN : 1 < N) (hodd : Odd N)
     | tail _ h ih => exact ih.trans (hstep _ _ h)
   exact fun _ h => (lt_irrefl _) (hpath h)
 
+/-- If every nontrivial divisor of a local length is at least half
+of its base, then the prime itself ranks all local-order edges. -/
+theorem outside_prime_of_large_local_divisors {N : ℕ} (hN : 1 < N) (hodd : Odd N)
+    (hlarge : ∀ p ∈ N.primeFactors, ∀ d : ℕ, 1 < d →
+      d ∣ 2*N.factorization p+1 → p ≤ 2*d) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  apply outside_prime_of_local_order_rank hN hodd Subtype.val
+  intro p q hedge
+  obtain ⟨hres, hd⟩ := hedge
+  let d := orderOf (p.val : ZMod q.val)
+  change d ∣ 2*N.factorization p.val+1 at hd
+  have hqp := Nat.prime_of_mem_primeFactors q.property
+  let _ : Fact q.val.Prime := ⟨hqp⟩
+  have hx0 : (p.val : ZMod q.val) ≠ 0 := by
+    intro hz
+    have hh := orderOf_dvd_iff_pow_eq_one.mp hd
+    rw [hz, zero_pow (by omega : 2*N.factorization p.val+1 ≠ 0)] at hh
+    exact zero_ne_one hh
+  have hlen : Odd (2*N.factorization p.val+1) := ⟨N.factorization p.val, by omega⟩
+  have hdodd : Odd d := hlen.of_dvd_nat hd
+  have hd1 : d ≠ 1 := mt orderOf_eq_one_iff.mp
+    (mt (cast_eq_one_iff hqp).mp hres)
+  have hdlarge : 1 < d := by
+    obtain ⟨a, ha⟩ := hdodd
+    omega
+  have hqodd := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors q.property)
+  have h2 : 2 ∣ q.val-1 := by
+    obtain ⟨b, hb⟩ := hqodd
+    exact ⟨b, by omega⟩
+  have hdq : d ∣ q.val-1 := ZMod.orderOf_dvd_card_sub_one hx0
+  have hprod := (Nat.coprime_two_right.mpr hdodd).symm.mul_dvd_of_dvd_of_dvd h2 hdq
+  have hq1 := hqp.one_lt
+  have hle := Nat.le_of_dvd (by omega : 0 < q.val-1) hprod
+  have hp := hlarge p.val p.property d hdlarge hd
+  change p.val < q.val
+  omega
+
+/-- Prime local lengths at least half their bases force an outside prime. -/
+theorem outside_prime_of_large_prime_local_lengths {N : ℕ} (hN : 1 < N) (hodd : Odd N)
+    (hlen : ∀ p ∈ N.primeFactors,
+      (2*N.factorization p+1).Prime ∧ p ≤ 2*(2*N.factorization p+1)) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  apply outside_prime_of_large_local_divisors hN hodd
+  intro p hp d hd1 hd
+  obtain ⟨hprime, hsize⟩ := hlen p hp
+  rcases hprime.eq_one_or_self_of_dvd d hd with h | h
+  · omega
+  · rwa [h]
+
 /-- A single supported base with no nontrivial order among the
 supported primes forces a prime divisor outside the input. -/
 theorem outside_prime_of_no_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
@@ -973,6 +1022,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms outside_prime_of_two_primes_three_mod_four
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
+#print axioms outside_prime_of_large_prime_local_lengths
 #print axioms outside_prime_of_local_order_rank
 #print axioms outside_prime_of_no_nontrivial_order
 #print axioms outside_prime_of_support_three_and_prime

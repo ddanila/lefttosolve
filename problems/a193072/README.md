@@ -115,6 +115,12 @@ graph. The theorem `outside_prime_of_local_order_rank` therefore
 certifies an outside prime whenever a natural-number rank strictly
 increases along each edge.
 
+An order edge p → q with order d has 2d dividing q−1, because
+d is odd and q is odd. Thus the primes themselves give an increasing
+rank whenever every nontrivial divisor d of each local length at p
+satisfies 2d ≥ p. In particular, this covers inputs whose local
+lengths are all prime and each is at least half its base.
+
 A sufficient condition is that one supported base p have local
 length coprime to r−1 for each other supported prime r. Indeed, any
 nontrivial order modulo r divides r−1 as well as the local length.
