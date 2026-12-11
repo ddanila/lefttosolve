@@ -21460,3 +21460,22 @@ and no W pair occurs on two lines, so 6|G| ≤ binom(|W|,2). Even
 combined with |B|² ≤ n these bounds give only |G| ≤ n²/192.
 A proof needs to exploit the geometric concurrence constraints
 beyond the two pair counts.
+
+For algebraically generic B, the 906463 leaf has no four-point lines.
+Indeed, in any triple of collinear W points, select their two witness
+secants apiece. A base point cannot occur in exactly one of the six
+secants. Varying that base point would move its W intersection along
+the other witness secant, which cannot equal the line through the other
+two W points by the one-W-per-secant hypothesis. This makes the
+collinearity determinant a nonzero polynomial in the base coordinates,
+contradicting algebraic genericity. Thus for four collinear W points
+each base point must occur in at least three of their four witness
+pairs. The pairs use 16 endpoint slots, so at most five base points
+are involved. For five base points, each W candidate is one of the
+15 intersections of secants with disjoint endpoints. The exact
+specialization (0,0), (1,3), (4,2), (7,11), (13,5) has 15 distinct
+projective intersections and at most three on any line, checked by
+integer cross products. Hence no four such intersections are
+identically collinear. This handles algebraically generic B only.
+The original hypotheses permit algebraic dependencies, so a uniform
+bound on those special configurations remains necessary.
