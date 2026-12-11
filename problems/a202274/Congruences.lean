@@ -573,6 +573,110 @@ theorem eight_dvd_binary_exponent_seventeen_valuation {p k m : ℕ} (hp : p.Prim
     valuation_eq_one_of_dvd_not_sq (by decide) (by decide) (by decide) (by decide)
   rwa [hc] at hv
 
+/-- For a solution, a Fermat-prime modulus detects divisibility of the
+binary index by the order of two at that modulus. -/
+theorem binary_order_dvd_iff_local_fermat {p k m q a : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (ha : q-1 = 2^a)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    orderOf (2 : ZMod q) ∣ m ↔ p % q = 1 ∧ q ∣ 2*k+1 := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  constructor
+  · intro hm
+    have hd := mersenne_dvd_of_binary_order hm (pow_orderOf_eq_one (2 : ZMod q))
+    exact divisor_with_pow_two_sub_one hq ha (h ▸ hd)
+  · rintro ⟨hres, hlen⟩
+    have hx : (p : ZMod q) = 1 := by
+      have hh : p ≡ 1 [MOD q] := by
+        change p % q = 1 % q
+        rw [hres, Nat.mod_eq_of_lt hq.one_lt]
+      simpa using (ZMod.natCast_eq_natCast_iff p 1 q).mpr hh
+    have hz : ((2*k+1 : ℕ) : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hlen
+    have hd : q ∣ ∑ i ∈ range (2*k+1), p^i := by
+      apply (ZMod.natCast_eq_zero_iff _ _).mp
+      push_cast
+      simpa [hx] using hz
+    rw [h] at hd
+    have hzero := (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+      sub_eq_zero] at hzero
+    exact orderOf_dvd_iff_pow_eq_one.mpr hzero
+
+private theorem two_order_of_pow {q n : ℕ} (hnot : (2 : ZMod q)^(2^n) ≠ 1)
+    (hfin : (2 : ZMod q)^(2^(n+1)) = 1) : orderOf (2 : ZMod q) = 2^(n+1) := by
+  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact orderOf_eq_prime_pow hnot hfin
+
+/-- The local residue at three detects even binary indices exactly. -/
+theorem two_dvd_binary_exponent_iff {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    2 ∣ m ↔ p % 3 = 1 ∧ 3 ∣ 2*k+1 := by
+  have ho : orderOf (2 : ZMod 3) = 2 :=
+    two_order_of_pow (q := 3) (n := 0) (by decide) (by decide)
+  simpa only [ho] using binary_order_dvd_iff_local_fermat (a := 1) hp Nat.prime_three (by decide) h
+
+/-- The local residue at five detects binary indices divisible by four. -/
+theorem four_dvd_binary_exponent_iff {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    4 ∣ m ↔ p % 5 = 1 ∧ 5 ∣ 2*k+1 := by
+  have ho : orderOf (2 : ZMod 5) = 4 :=
+    two_order_of_pow (q := 5) (n := 1) (by decide) (by decide)
+  simpa only [ho] using binary_order_dvd_iff_local_fermat (a := 2) hp Nat.prime_five (by decide) h
+
+/-- The local residue at seventeen detects binary indices divisible by eight. -/
+theorem eight_dvd_binary_exponent_iff {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    8 ∣ m ↔ p % 17 = 1 ∧ 17 ∣ 2*k+1 := by
+  have ho : orderOf (2 : ZMod 17) = 8 :=
+    two_order_of_pow (q := 17) (n := 2) (by decide) (by decide)
+  simpa only [ho] using binary_order_dvd_iff_local_fermat (q := 17) (a := 4) hp (by decide) (by decide) h
+
+/-- The local residue at 257 detects binary indices divisible by sixteen. -/
+theorem sixteen_dvd_binary_exponent_iff {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    16 ∣ m ↔ p % 257 = 1 ∧ 257 ∣ 2*k+1 := by
+  have ho : orderOf (2 : ZMod 257) = 16 :=
+    two_order_of_pow (q := 257) (n := 3) (by decide) (by decide)
+  simpa only [ho] using binary_order_dvd_iff_local_fermat (q := 257) (a := 8) hp (by norm_num) (by decide) h
+
+/-- The local residue at 65537 detects binary indices divisible by 32. -/
+theorem thirty_two_dvd_binary_exponent_iff {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    32 ∣ m ↔ p % 65537 = 1 ∧ 65537 ∣ 2*k+1 := by
+  have ho : orderOf (2 : ZMod 65537) = 32 :=
+    two_order_of_pow (q := 65537) (n := 4) (by decide) (by decide)
+  simpa only [ho] using binary_order_dvd_iff_local_fermat (q := 65537) (a := 16) hp (by norm_num) (by decide) h
+
+private theorem dvd_sub_one_of_mod_one {p q : ℕ} (h : p % q = 1) : q ∣ p-1 := by
+  refine ⟨p/q, ?_⟩
+  have hh := Nat.mod_add_div p q
+  rw [h] at hh
+  omega
+
+/-- A binary index divisible by 32 requires all five listed Fermat
+primes in the geometric length and in the base minus one. -/
+theorem thirty_two_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime)
+    (ho : Odd p) (hk : 0 < k)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 32 ∣ m) :
+    68719476720 ∣ p-1 ∧ 4294967295 ∣ 2*k+1 := by
+  obtain ⟨hp0, hk0⟩ :=
+    eight_dvd_binary_exponent_combined hp ho hk h ((by decide : 8 ∣ 32).trans hm)
+  obtain ⟨hp257, hk257⟩ := (sixteen_dvd_binary_exponent_iff hp h).mp
+    ((by decide : 16 ∣ 32).trans hm)
+  obtain ⟨hp65537, hk65537⟩ := (thirty_two_dvd_binary_exponent_iff hp h).mp hm
+  have hd257 := dvd_sub_one_of_mod_one hp257
+  have hd65537 := dvd_sub_one_of_mod_one hp65537
+  have hp1 := (by norm_num [Nat.Coprime] : Nat.Coprime 4080 257).mul_dvd_of_dvd_of_dvd hp0 hd257
+  have hk1 := (by norm_num [Nat.Coprime] : Nat.Coprime 255 257).mul_dvd_of_dvd_of_dvd hk0 hk257
+  have hcp : Nat.Coprime (4080*257) 65537 := by norm_num [Nat.Coprime]
+  have hck : Nat.Coprime (255*257) 65537 := by norm_num [Nat.Coprime]
+  constructor
+  · have hh := hcp.mul_dvd_of_dvd_of_dvd hp1 hd65537
+    norm_num at hh
+    exact hh
+  · have hh := hck.mul_dvd_of_dvd_of_dvd hk1 hk65537
+    norm_num at hh
+    exact hh
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
@@ -586,5 +690,6 @@ theorem eight_dvd_binary_exponent_seventeen_valuation {p k m : ℕ} (hp : p.Prim
 #print axioms even_binary_exponent_three_valuation
 #print axioms four_dvd_binary_exponent_five_valuation
 #print axioms eight_dvd_binary_exponent_seventeen_valuation
+#print axioms thirty_two_dvd_binary_exponent_combined
 
 end A202274

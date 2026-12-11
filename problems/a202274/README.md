@@ -78,3 +78,12 @@ divide the positive binary exponent m, Lean verifies
 v_q(2k+1) = 1 + v_q(m). The extra factor comes from 2²−1,
 2⁴−1, or 2⁸−1. Each initial Mersenne number is divisible
 by its corresponding prime exactly once.
+
+The five known Fermat primes give an exact converse. For q equal
+to 3, 5, 17, 257, or 65537, their respective binary orders are
+2, 4, 8, 16, and 32. In any solution, that order divides m if and
+only if p is 1 modulo q and q divides 2k+1.
+
+In particular, when 32 divides m, all five primes divide the
+length, so 4,294,967,295 divides 2k+1. Together with the condition
+modulo 16 on the base, this gives 68,719,476,720 dividing p−1.
