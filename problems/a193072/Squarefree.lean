@@ -289,6 +289,67 @@ theorem odd_prime_valuation_geometric_sum {p q k : ℕ} (hq : q.Prime)
       · exact hres h
       · exact ho h
 
+/-- The contribution at q of a geometric sum with base p and length k. -/
+noncomputable def localValuation (q p k : ℕ) : ℕ :=
+  if p % q = 1 then padicValNat q k
+  else if orderOf (p : ZMod q) ∣ k then
+    padicValNat q (p^(orderOf (p : ZMod q))-1) + padicValNat q k
+  else 0
+
+/-- The exact valuation of the whole divisor sum at any odd prime. -/
+theorem odd_prime_valuation_sigma_sq {N q : ℕ} (hn : N ≠ 0)
+    (hq : q.Prime) (hq2 : q ≠ 2) :
+    (sigma 1 (N^2)).factorization q =
+      ∑ p ∈ N.primeFactors, localValuation q p (2*N.factorization p+1) := by
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+  rw [Nat.factorization_prod_apply]
+  · apply Finset.sum_congr rfl
+    intro p hp
+    rw [Nat.factorization_def _ hq]
+    exact odd_prime_valuation_geometric_sum hq hq2
+      (Nat.prime_of_mem_primeFactors hp).one_lt (by omega)
+  · intro p _
+    have hpos : 0 < ∑ i ∈ range (2*N.factorization p+1), p^i := by
+      exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by simp, by simp⟩
+    exact hpos.ne'
+
+/-- The valuation of the reduced numerator at an odd prime is the
+sum of the local contributions minus the denominator's valuation. -/
+theorem odd_prime_valuation_reduced_numerator {N q : ℕ} (hn : N ≠ 0)
+    (hq : q.Prime) (hq2 : q ≠ 2) :
+    (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).factorization q =
+      (∑ p ∈ N.primeFactors, localValuation q p (2*N.factorization p+1)) -
+        2*N.factorization q := by
+  rw [reduced_numerator_factorization hn, odd_prime_valuation_sigma_sq hn hq hq2]
+
+/-- With a prime reduced numerator, an outside prime exists exactly
+when that numerator itself does not divide the input. -/
+theorem outside_prime_iff_reduced_numerator_not_dvd {N : ℕ} (hn : N ≠ 0)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    (∃ q : ℕ, q.Prime ∧ q ∣ sigma 1 (N^2) ∧ ¬ q ∣ N^2) ↔
+      ¬ sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2) ∣ N := by
+  let M := sigma 1 (N^2)
+  let P := M / M.gcd (N^2)
+  have hM := (sigma_pos 1 _ (pow_ne_zero 2 hn)).ne'
+  change P.Prime at hprime
+  change (∃ q : ℕ, q.Prime ∧ q ∣ M ∧ ¬ q ∣ N^2) ↔ ¬ P ∣ N
+  constructor
+  · rintro ⟨q, hq, hd, hqN2⟩
+    have hqN : ¬ q ∣ N := fun h => hqN2 (dvd_pow h (by decide))
+    have hv : 0 < M.factorization q := hq.factorization_pos_of_dvd hM hd
+    have he := reduced_numerator_factorization hn q
+    change P.factorization q = M.factorization q - 2*N.factorization q at he
+    rw [Nat.factorization_eq_zero_of_not_dvd hqN, mul_zero, Nat.sub_zero,
+      hprime.factorization, Finsupp.single_apply] at he
+    split at he
+    · simp [*] at hqN ⊢
+    · omega
+  · intro hPN
+    exact ⟨P, hprime, Nat.div_dvd_of_dvd (Nat.gcd_dvd_left M _),
+      fun hd => hPN (hprime.dvd_of_dvd_pow hd)⟩
+
 private theorem three_valuation_geom_sum_zero {p e : ℕ} (hres : p % 3 ≠ 1) :
     padicValNat 3 (∑ i ∈ range (2*e+1), p^i) = 0 := by
   have hsum (x : ZMod 3) (hx : x = 0 ∨ x = -1) :
@@ -592,6 +653,8 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms sigma_sq_coprime_of_local_lengths
 #print axioms reduced_numerator_factorization
 #print axioms reduced_numerator_eq_of_odd_prime_weight
+#print axioms odd_prime_valuation_reduced_numerator
+#print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
 #print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le

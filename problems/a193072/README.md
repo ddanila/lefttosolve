@@ -89,5 +89,12 @@ share a nontrivial divisor with q(q−1). If every local length
 `sigma_sq_coprime_of_local_lengths` proves that σ(N²) is coprime to N.
 Every prime divisor of σ(N²) then lies outside the input.
 
+Summing the exact local formula computes the valuation of σ(N²)
+at any odd prime. The theorem `odd_prime_valuation_reduced_numerator`
+then subtracts the valuation of N², truncating at zero. When the
+reduced numerator is prime, `outside_prime_iff_reduced_numerator_not_dvd`
+shows it is the only possible outside prime. The unresolved case is
+therefore a prime reduced numerator that also divides N.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.
