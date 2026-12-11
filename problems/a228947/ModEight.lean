@@ -308,4 +308,24 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
     exact (normalized_local_factor_eq_inverse_sum (by exact_mod_cast
       (Nat.prime_of_mem_primeFactors (hmem i)).one_lt) _).symm
 
+theorem inverse_sum_lower_one {p : ℚ} (hp : 0 ≤ p) (e : ℕ) :
+    1 ≤ ∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j := by
+  simpa using inverse_sum_mono_exponent hp (Nat.zero_le e)
+
+theorem inverse_sum_upper_unbounded {p lo : ℚ} (hlo : 1 < lo) (hlp : lo ≤ p) (e : ℕ) :
+    (∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j) ≤ lo / (lo - 1) := by
+  calc
+    _ ≤ ∑ j ∈ Finset.range (e + 1), (lo⁻¹) ^ j :=
+      inverse_sum_antitone_base (by linarith) hlp e
+    _ = (∑ j ∈ Finset.range (e + 1), lo ^ j) / lo ^ e :=
+      (normalized_local_factor_eq_inverse_sum hlo e).symm
+    _ ≤ _ := normalized_local_factor_upper hlo e
+
+theorem totient_factor_lower_zero {p : ℚ} (hp : 1 ≤ p) : 0 ≤ 1 - p⁻¹ := by
+  have h := inv_anti₀ (by norm_num : (0 : ℚ) < 1) hp
+  simpa using sub_nonneg.mpr h
+
+theorem totient_factor_upper_one {p : ℚ} (hp : 0 ≤ p) : 1 - p⁻¹ ≤ 1 :=
+  sub_le_self _ (inv_nonneg.mpr hp)
+
 end A228947
