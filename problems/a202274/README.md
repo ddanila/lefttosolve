@@ -43,3 +43,10 @@ If p differs from m, the order of p modulo m divides d−1 for each
 positive divisor d of 2k+1. In particular, if 3 divides 2k+1, the
 three-term sum forces m to divide p(p+1), hence m ≤ p+1.
 These restrictions are checked in Congruences.lean.
+
+If the prime exponent m exceeds the odd base p, then p is between
+2 and m−2. Its order modulo m therefore exceeds 2. For any two
+nontrivial divisors d and e of the length 2k+1, the preceding order
+restriction gives gcd(d−1,e−1) > 2. In particular, a local length
+divisible by 35 rules out every prime exponent m > p, since
+gcd(5−1,7−1) = 2.

@@ -241,10 +241,77 @@ theorem prime_binary_exponent_le_base_succ {p k m : ℕ} (hp : p.Prime) (hm : m.
   · exact (Nat.le_of_dvd hp.pos h).trans (Nat.le_succ _)
   · exact Nat.le_of_dvd (Nat.succ_pos _) h
 
+private theorem order_base_gt_two {p m : ℕ} (hp : p.Prime) (hodd : Odd p)
+    (hm : m.Prime) (hlt : p < m) : 2 < orderOf (p : ZMod m) := by
+  let _ : Fact m.Prime := ⟨hm⟩
+  let x : ZMod m := p
+  have hp2 := hp.two_le
+  have hmOdd := hm.odd_of_ne_two (by omega)
+  have hgap : p+1 < m := by
+    obtain ⟨a, ha⟩ := hodd
+    obtain ⟨b, hb⟩ := hmOdd
+    omega
+  have hx0 : x ≠ 0 := by
+    intro hz
+    exact (Nat.not_dvd_of_pos_of_lt hp.pos hlt) ((ZMod.natCast_eq_zero_iff p m).mp hz)
+  have hx1 : x ≠ 1 := by
+    intro h
+    have hh : (p : ZMod m) = (1 : ℕ) := by simpa using h
+    have he := (ZMod.natCast_eq_natCast_iff p 1 m).mp hh
+    change p % m = 1 % m at he
+    rw [Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt hm.one_lt] at he
+    omega
+  have hxneg : x ≠ -1 := by
+    intro h
+    have hh : ((p+1 : ℕ) : ZMod m) = 0 := by
+      push_cast
+      change x+1 = 0
+      rw [h, neg_add_cancel]
+    exact (Nat.not_dvd_of_pos_of_lt (by omega : 0 < p+1) hgap)
+      ((ZMod.natCast_eq_zero_iff _ _).mp hh)
+  have ho := ZMod.orderOf_dvd_card_sub_one hx0
+  have ho0 : 0 < orderOf x := Nat.pos_of_dvd_of_pos ho (by have := hm.one_lt; omega)
+  by_contra! h
+  have he : orderOf x = 1 ∨ orderOf x = 2 := by change orderOf x ≤ 2 at h; omega
+  rcases he with he | he
+  · exact hx1 (orderOf_eq_one_iff.mp he)
+  · have hh := pow_orderOf_eq_one x
+    rw [he] at hh
+    have hz : (x-1)*(x+1) = 0 := by linear_combination hh
+    rcases mul_eq_zero.mp hz with hleft | hright
+    · exact hx1 (sub_eq_zero.mp hleft)
+    · exact hxneg (eq_neg_of_add_eq_zero_left hright)
+
+/-- For a prime binary exponent larger than the odd base, any two
+nontrivial divisors of the local length must have a common divisor
+greater than two after subtracting one. -/
+theorem prime_binary_exponent_gcd_sub_one_gt_two {p k m d e : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hm : m.Prime) (hlt : p < m)
+    (hd1 : 1 < d) (he1 : 1 < e) (hd : d ∣ 2*k+1) (he : e ∣ 2*k+1)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    2 < Nat.gcd (d-1) (e-1) := by
+  have hdOrder := prime_binary_exponent_order_sub_one hp hm hlt.ne hd1.ne_zero hd h
+  have heOrder := prime_binary_exponent_order_sub_one hp hm hlt.ne he1.ne_zero he h
+  have hpos := Nat.gcd_pos_of_pos_left (e-1) (by omega : 0 < d-1)
+  exact (order_base_gt_two hp hodd hm hlt).trans_le
+    (Nat.le_of_dvd hpos (Nat.dvd_gcd hdOrder heOrder))
+
+/-- If the local length is divisible by 35, the binary exponent
+cannot be a prime larger than the odd base. -/
+theorem no_larger_prime_binary_exponent_of_length_dvd_35 {p k m : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hm : m.Prime) (hlt : p < m)
+    (hlen : 35 ∣ 2*k+1) : ArithmeticFunction.sigma 1 (p^(2*k)) ≠ 2^m-1 := by
+  intro h
+  have hh := prime_binary_exponent_gcd_sub_one_gt_two hp hodd hm hlt
+    (by decide : 1 < 5) (by decide : 1 < 7)
+    (dvd_trans (by decide : 5 ∣ 35) hlen) (dvd_trans (by decide : 7 ∣ 35) hlen) h
+  norm_num at hh
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
 #print axioms prime_binary_exponent_order_sub_one
 #print axioms prime_binary_exponent_le_base_succ
+#print axioms no_larger_prime_binary_exponent_of_length_dvd_35
 
 end A202274
