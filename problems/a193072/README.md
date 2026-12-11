@@ -108,6 +108,14 @@ for the base, with that order dividing the local length. Thus
 with even one supported base lacking such a supported prime.
 This proof does not use primality of the reduced numerator.
 
+A sufficient condition is that one supported base p have local
+length coprime to r−1 for each other supported prime r. Indeed, any
+nontrivial order modulo r divides r−1 as well as the local length.
+In particular, this covers odd inputs for which all but at most one
+supported prime are one greater than a power of two. This includes
+two-prime supports containing 3, 5, 17, 257, or 65537, with arbitrary
+exponents.
+
 ## Inputs supported on 3 and one other prime
 
 The theorem `outside_prime_of_support_three_and_prime` covers every

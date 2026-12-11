@@ -504,6 +504,46 @@ theorem outside_prime_of_no_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : 
   obtain ⟨r, hr, hres, hd⟩ := closed_has_nontrivial_order hn hodd hclosed hp
   exact (horder r hr).elim hres (fun h => h hd)
 
+/-- It suffices that one local length be coprime to r−1 for
+every other supported prime r. -/
+theorem outside_prime_of_length_coprime_to_other_prime_sub_one {N p : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N) (hp : p ∈ N.primeFactors)
+    (hcop : ∀ r ∈ N.primeFactors, r ≠ p → Nat.Coprime (2*N.factorization p+1) (r-1)) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  apply outside_prime_of_no_nontrivial_order hn hodd hp
+  intro r hr
+  by_cases hres : p % r = 1
+  · exact Or.inl hres
+  · right
+    intro hd
+    let _ : Fact r.Prime := ⟨Nat.prime_of_mem_primeFactors hr⟩
+    have hpow := orderOf_dvd_iff_pow_eq_one.mp hd
+    have hx0 : (p : ZMod r) ≠ 0 := by
+      intro hz
+      rw [hz, zero_pow (by omega : 2*N.factorization p+1 ≠ 0)] at hpow
+      exact zero_ne_one hpow
+    have hne : r ≠ p := by
+      intro heq
+      subst r
+      exact hx0 (ZMod.natCast_self p)
+    have ho := Nat.eq_one_of_dvd_coprimes (hcop r hr hne) hd
+      (ZMod.orderOf_dvd_card_sub_one hx0)
+    exact hres ((cast_eq_one_iff (Nat.prime_of_mem_primeFactors hr)).mp
+      (orderOf_eq_one_iff.mp ho))
+
+/-- If every other supported prime is one more than a power of two,
+one supported base suffices to force an outside prime. -/
+theorem outside_prime_of_other_primes_sub_one_pow_two {N p : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N) (hp : p ∈ N.primeFactors)
+    (hs : ∀ r ∈ N.primeFactors, r ≠ p → ∃ a : ℕ, r-1 = 2^a) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  apply outside_prime_of_length_coprime_to_other_prime_sub_one hn hodd hp
+  intro r hr hne
+  obtain ⟨a, ha⟩ := hs r hr hne
+  have hk : Odd (2*N.factorization p+1) := ⟨N.factorization p, by omega⟩
+  rw [ha]
+  exact (Nat.coprime_two_right.mpr hk).pow_right a
+
 /-- A local sum of odd length greater than one at prime p has some
 prime divisor different from both p and 3. -/
 theorem local_odd_sum_prime_other_than_base_and_three {p e : ℕ}
@@ -790,6 +830,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_other_primes_sub_one_pow_two
 #print axioms outside_prime_of_no_nontrivial_order
 #print axioms outside_prime_of_support_three_and_prime
 #print axioms three_valuation_sigma_sq
