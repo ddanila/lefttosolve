@@ -116,6 +116,55 @@ private theorem reduced_numerator_not_prime {N : ℕ} (hn : N ≠ 0)
   change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
   omega
 
+private theorem three_valuation_geom_sum {p k : ℕ} (hp : 1 < p)
+    (hres : p % 3 = 1) (hk : k ≠ 0) :
+    padicValNat 3 (∑ i ∈ range k, p^i) = padicValNat 3 k := by
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hd : 3 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
+  have hnd : ¬ 3 ∣ p := by
+    intro h
+    have := Nat.mod_eq_zero_of_dvd h
+    omega
+  have hlte := padicValNat.pow_sub_pow (p := 3) (by decide : Odd (3 : ℕ)) hp hd hnd hk
+  let S := ∑ i ∈ range k, p^i
+  have hgeom : S*(p-1)+1 = p^k := by
+    simpa only [show p-1+1 = p by omega] using geom_sum_mul_add (p-1) k
+  have hS : S ≠ 0 := by
+    have hpow : 1 < p^k := one_lt_pow₀ hp hk
+    intro hz
+    simp [hz] at hgeom
+    omega
+  have heq : p^k-1 = S*(p-1) := by omega
+  rw [one_pow, heq, padicValNat.mul hS (by omega : p-1 ≠ 0)] at hlte
+  change padicValNat 3 S = _
+  omega
+
+/-- A prime reduced numerator bounds the sum of all 3-adic local
+weights from supported primes congruent to one modulo three. -/
+theorem three_contributor_weight_le {N : ℕ} (hn : N ≠ 0)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    (∑ p ∈ N.primeFactors.filter (fun p => p % 3 = 1),
+      padicValNat 3 (2*N.factorization p+1)) ≤ 2*N.factorization 3+1 := by
+  let T := N.primeFactors.filter (fun p => p % 3 = 1)
+  let w := fun p => padicValNat 3 (2*N.factorization p+1)
+  change ∑ p ∈ T, w p ≤ _
+  by_contra! hcount
+  have hpow : 3^(∑ p ∈ T, w p) ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0), ← Finset.prod_pow_eq_pow_sum]
+    refine dvd_trans (prod_dvd_prod_of_dvd _ _ ?_)
+      (prod_dvd_prod_of_subset _ _ _ (fun p hp => (mem_filter.mp hp).1))
+    intro p hp
+    have hmem := (mem_filter.mp hp).1
+    have hres := (mem_filter.mp hp).2
+    have hval := three_valuation_geom_sum (Nat.prime_of_mem_primeFactors hmem).one_lt
+      hres (by omega : 2*N.factorization p+1 ≠ 0)
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    rw [show w p = _ from hval.symm]
+    exact pow_padicValNat_dvd
+  exact reduced_numerator_not_prime hn ((pow_dvd_pow _ (show
+    2*N.factorization 3+2 ≤ ∑ p ∈ T, w p by omega)).trans hpow) hprime
+
 /-- Each supported prime congruent to one modulo three whose exponent
 is also one modulo three contributes to the valuation of the divisor sum. -/
 theorem three_contributor_count_le {N : ℕ} (hn : N ≠ 0)
@@ -316,6 +365,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms three_contributor_weight_le
 #print axioms three_contributor_count_le
 #print axioms closed_three_free_local_divisor
 #print axioms three_free_outside_prime

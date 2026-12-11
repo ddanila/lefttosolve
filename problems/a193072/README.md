@@ -43,6 +43,13 @@ For any prime reduced numerator, `three_contributor_count_le` bounds
 the number of supported primes for which both the prime and its
 exponent are 1 modulo 3 by twice the exponent at 3 plus one.
 
+The stronger bound `three_contributor_weight_le` sums
+v₃(2e+1) over every supported prime congruent to 1 modulo 3,
+where e is its exponent in N. Lifting the exponent gives that exact
+valuation for the corresponding geometric sum in σ(N²). The weighted
+sum is at most twice the exponent at 3 plus one. For example, an
+exponent of 4 at a prime congruent to 1 contributes two factors of 3.
+
 If 3 does not divide the input and the support is closed under prime
 divisors of the divisor sum, `closed_three_free_local_divisor` shows
 that every prime factor of p²+p+1 for a supported p with exponent
