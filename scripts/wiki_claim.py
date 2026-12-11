@@ -16,6 +16,7 @@ Leases stay in .oma/wiki-claims.json; they are private and never committed.
 
 import datetime as dt
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -30,17 +31,23 @@ STORE = ROOT / '.oma/wiki-claims.json'
 BASE = 'https://wiki.lefttosolve.com/api/'
 AGENT = os.environ.get('WIKI_AGENT', 'ddanila')
 GONE = {404, 410}
+LEASE_SECONDS = 15 * 60
 
 
 def claim_cooldown_path():
     return STORE.with_name(STORE.stem + '-retry-after')
 
 
+def uncertain_claim_path(kind, ident):
+    key = hashlib.sha256(f'{kind}/{ident}'.encode()).hexdigest()
+    return STORE.with_name(f'{STORE.stem}-uncertain-{key}')
+
+
 def post(endpoint, payload):
     """POST JSON to the wiki; return (status, body dict)."""
     cooldown = claim_cooldown_path()
     if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
-        return 0, {'error': 'claim writes deferred', 'retry_at': retry}
+        return 0, {'error': 'claim writes deferred', 'retry_at': retry, 'deferred': True}
     with TemporaryDirectory() as folder:
         headers = Path(folder) / 'headers'
         try:
@@ -124,6 +131,12 @@ def claim(claims, kind, ident):
     if ident in claims:
         print(f'HELD {ident} (lease kept; run beat to renew)')
         return True
+    uncertain = uncertain_claim_path(kind, ident)
+    if retry := read_cooldown(uncertain, dt.datetime.now(dt.timezone.utc)):
+        print(f'UNCERTAIN {ident}: a prior claim may have been accepted. '
+              f'Next attempt for this lead at {retry}. Continue independent work.')
+        return False
+    uncertain.unlink(missing_ok=True)
     status, data = claim_request(kind, ident)
     if status == 200 and not data.get('unconfirmed') and data.get('lease'):
         claims[ident] = {'kind': kind, 'lease': data['lease'], 'expiresAt': data.get('expiresAt'),
@@ -131,6 +144,12 @@ def claim(claims, kind, ident):
         print(f'CLAIMED {ident} until {data.get("expiresAt")}')
         return True
     reason = data.get('error') or data.get('reason') or data
+    if not data.get('deferred') and (status == 0 or status >= 500 or data.get('unconfirmed')):
+        write_cooldown(uncertain, LEASE_SECONDS)
+        retry = read_cooldown(uncertain, dt.datetime.now(dt.timezone.utc))
+        print(f'UNCERTAIN {ident}: HTTP {status} {reason}.{response_detail(data)} '
+              f'Next attempt for this lead at {retry}. Continue independent work.')
+        return False
     print(f'NOT CLAIMED {ident}: HTTP {status} {reason}.{response_detail(data)} '
           'Pick another lead; do not retry in a loop.')
     return False

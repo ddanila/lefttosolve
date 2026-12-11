@@ -165,6 +165,30 @@ class WikiClaimTests(unittest.TestCase):
             run.assert_called_once()
         self.assertEqual(wiki_claim.load(), claims)
 
+    def test_unconfirmed_claim_defers_only_that_lead_for_one_lease(self):
+        self.answers = [(0, {'error': 'transport timeout'}),
+                        (200, {'lease': 'other'}),
+                        (200, {'lease': 'later'})]
+        code, out = self.run_cli('claim', 'node', 'example.R1')
+        self.assertEqual(code, 1)
+        self.assertIn('UNCERTAIN example.R1', out)
+        self.assertEqual(wiki_claim.load(), {})
+        self.assertEqual(self.run_cli('claim', 'node', 'example.R1')[0], 1)
+        self.assertEqual(self.run_cli('claim', 'node', 'other.R1')[0], 0)
+        self.assertEqual(len(self.calls), 2)
+        deadline = wiki_claim.uncertain_claim_path('node', 'example.R1')
+        deadline.write_text('2000-01-01T00:00:00+00:00')
+        self.assertEqual(self.run_cli('claim', 'node', 'example.R1')[0], 0)
+        self.assertEqual(wiki_claim.load()['example.R1']['lease'], 'later')
+        self.assertFalse(deadline.exists())
+
+    def test_shared_cooldown_does_not_create_uncertain_claim(self):
+        self.answers = [(0, {'deferred': True, 'retry_at': 'T'})]
+        code, out = self.run_cli('claim', 'node', 'example.R1')
+        self.assertEqual(code, 1)
+        self.assertIn('NOT CLAIMED', out)
+        self.assertFalse(wiki_claim.uncertain_claim_path('node', 'example.R1').exists())
+
     def test_second_writer_does_not_send_a_claim(self):
         with wiki_claim.STORE.with_suffix('.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
