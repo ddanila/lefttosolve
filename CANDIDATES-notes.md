@@ -21412,3 +21412,14 @@ The other screened reuse lead, 1336580, already has an exact proof
 declaration on upstream main at blob `ab68ed9ba9e30f930615bf8d7401875bcf0b2304`.
 
 Follow-up found open upstream PR [#157979](https://github.com/lefttosolve2/open-math-agents/pull/157979) modifying the exact target proof path. Keep the axis-parallel argument as a fallback while that filing is open.
+
+### Erdős 101 reuse queue follow-up
+
+Candidate 903728 has pending exact receipt #65424 by @ttoino.
+Candidate 906402 already has an upstream proof file, blob
+`3827ddb4bce128fd700c21e9f44c29358b3dbb93`.
+
+Candidates 906395, 906472 and 906463 had neither a pending exact
+receipt nor a direct proof file on upstream main at the Dec 11 check.
+Title searches returned related PRs and batches. Check exact file
+membership and compare the source and target definitions before adapting.
