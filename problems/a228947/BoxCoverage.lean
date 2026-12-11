@@ -128,24 +128,28 @@ theorem initialBox_accepts {k : ℕ} (p a : Fin k → ℕ)
 
 inductive ReplayStep (k : ℕ) where
   | close
-  | split (index : Fin k)
+  | split (index : Fin k) (next : ℕ)
 
-def replay {k : ℕ} (excluded : Box k → Bool) : List (ReplayStep k) → List (Box k) → Bool
+def replay {k : ℕ} (excluded : Box k → Bool) (gap : Fin k → ℕ → ℕ → Bool) :
+    List (ReplayStep k) → List (Box k) → Bool
   | [], boxes => boxes.isEmpty
-  | .close :: steps, box :: boxes => excluded box && replay excluded steps boxes
-  | .split i :: steps, box :: boxes =>
+  | .close :: steps, box :: boxes => excluded box && replay excluded gap steps boxes
+  | .split i next :: steps, box :: boxes =>
     match box i with
     | .fixed _ => false
     | .lower minimum =>
-      replay excluded steps
+      gap i minimum next && replay excluded gap steps
         (Function.update box i (.fixed minimum) ::
-          Function.update box i (.lower (minimum + 1)) :: boxes)
+          Function.update box i (.lower next) :: boxes)
   | _ :: _, [] => false
 
 theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded : Box k → Bool}
+    {gap : Fin k → ℕ → ℕ → Bool}
     (hexcluded : ∀ box, excluded box = true → ∀ values, box.accepts values → ¬ candidate values)
+    (hgap : ∀ i minimum next values, gap i minimum next = true →
+      candidate values → minimum < values i → next ≤ values i)
     {steps : List (ReplayStep k)} {boxes : List (Box k)}
-    (hcheck : replay excluded steps boxes = true) :
+    (hcheck : replay excluded gap steps boxes = true) :
     ∀ box ∈ boxes, ∀ values, box.accepts values → ¬ candidate values := by
   induction steps generalizing boxes with
   | nil =>
@@ -163,16 +167,34 @@ theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded 
         rcases List.mem_cons.mp hbox with rfl | hbox
         · exact hexcluded _ h.1 _ hvalues
         · exact ih h.2 box hbox values hvalues
-      | split i =>
+      | split i next =>
         unfold replay at hcheck
         cases hslot : top i with
         | fixed => simp [hslot] at hcheck
         | lower minimum =>
           rw [hslot] at hcheck
+          have hcheck' := Bool.and_eq_true_iff.mp hcheck
           rcases List.mem_cons.mp hbox with rfl | hbox
-          · rcases Box.split_lower i minimum hslot hvalues with h | h
-            · exact ih hcheck _ (by simp) _ h
-            · exact ih hcheck _ (by simp) _ h
-          · exact ih hcheck box (by simp [hbox]) values hvalues
+          · intro hc
+            rcases Box.split_lower i minimum hslot hvalues with h | h
+            · exact ih hcheck'.2 _ (by simp) _ h hc
+            · have hlt : minimum < values i := by
+                simpa only [Function.update_self, Slot.accepts, Nat.succ_le_iff] using h i
+              have hnext := hgap i minimum next values hcheck'.1 hc hlt
+              exact ih hcheck'.2 _ (by simp) _ (Box.raise_lower i next hvalues hnext) hc
+          · exact ih hcheck'.2 box (by simp [hbox]) values hvalues
+
+def primeGap (minimum next : ℕ) : Bool :=
+  ((List.range (next - (minimum + 1))).all fun j => !decide (minimum + 1 + j).Prime)
+
+theorem primeGap_sound {minimum next p : ℕ} (h : primeGap minimum next = true)
+    (hp : p.Prime) (hlt : minimum < p) : next ≤ p := by
+  by_contra! hnext
+  have hj : p - (minimum + 1) ∈ List.range (next - (minimum + 1)) := by
+    rw [List.mem_range]
+    omega
+  have hno := List.all_eq_true.mp h _ hj
+  have heq : minimum + 1 + (p - (minimum + 1)) = p := by omega
+  simp [heq, hp] at hno
 
 end A228947
