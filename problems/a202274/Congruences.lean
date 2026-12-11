@@ -142,8 +142,109 @@ theorem even_binary_exponent {p k m : ℕ} (hp : p.Prime) (ho : Odd p) (hk : 0 <
   exact hcases.elim id fun hother => by
     rcases hother with h5 | h9 | h13 <;> omega
 
+private theorem divisor_mersenne_mod_prime {m : ℕ} (hm : m.Prime) (d : ℕ) :
+    d ∣ 2^m-1 → 1 ≡ d [MOD m] := by
+  induction d using Nat.recOnMul with
+  | zero =>
+    intro h
+    have hpow : 1 < 2^m := one_lt_pow₀ (by decide : 1 < (2:ℕ)) hm.ne_zero
+    have := Nat.zero_dvd.mp h
+    omega
+  | one => exact fun _ => Nat.ModEq.refl _
+  | prime r hr =>
+    intro hd
+    let _ : Fact r.Prime := ⟨hr⟩
+    have hpow : (2 : ZMod r)^m = 1 := by
+      have hz := (ZMod.natCast_eq_zero_iff _ r).mpr hd
+      rwa [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+        sub_eq_zero] at hz
+    have htwo : (2 : ZMod r) ≠ 1 := by
+      intro h
+      have hz : (1 : ZMod r) = 0 := by linear_combination h
+      exact one_ne_zero hz
+    have ho := orderOf_dvd_iff_pow_eq_one.mpr hpow
+    have he := (hm.eq_one_or_self_of_dvd _ ho).resolve_left (mt orderOf_eq_one_iff.mp htwo)
+    have h0 : (2 : ZMod r) ≠ 0 := by
+      intro hz
+      rw [hz, zero_pow hm.ne_zero] at hpow
+      exact zero_ne_one hpow
+    have hdiv := ZMod.orderOf_dvd_card_sub_one h0
+    rw [he] at hdiv
+    exact (Nat.modEq_iff_dvd' hr.one_lt.le).mpr hdiv
+  | mul a b ha hb =>
+    intro hd
+    simpa using (ha ((dvd_mul_right a b).trans hd)).mul (hb ((dvd_mul_left b a).trans hd))
+
+private theorem geom_sum_dvd_of_length_dvd (p : ℕ) {d n : ℕ} (hd : d ∣ n) :
+    (∑ i ∈ range d, p^i) ∣ ∑ i ∈ range n, p^i := by
+  obtain ⟨j, rfl⟩ := hd
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [Nat.mul_succ, Finset.sum_range_add, show
+      (∑ i ∈ range d, p^(d*j+i)) = p^(d*j) * ∑ i ∈ range d, p^i by
+        simp only [pow_add, Finset.mul_sum]]
+    exact ih.add (dvd_mul_left _ _)
+
+/-- For a prime binary exponent, every geometric subsum indexed by a
+divisor of the full length is one modulo the binary exponent. -/
+theorem prime_binary_exponent_subsum_mod {p k m d : ℕ} (hp : p.Prime) (hm : m.Prime)
+    (hd : d ∣ 2*k+1) (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    1 ≡ (∑ i ∈ range d, p^i) [MOD m] := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  exact divisor_mersenne_mod_prime hm _ (h ▸ geom_sum_dvd_of_length_dvd p hd)
+
+/-- Unless the base is the prime binary exponent itself, its order
+modulo that exponent divides one less than every positive local
+length divisor. -/
+theorem prime_binary_exponent_order_sub_one {p k m d : ℕ} (hp : p.Prime) (hm : m.Prime)
+    (hne : p ≠ m) (hd0 : d ≠ 0) (hd : d ∣ 2*k+1)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    orderOf (p : ZMod m) ∣ d-1 := by
+  let _ : Fact m.Prime := ⟨hm⟩
+  let x : ZMod m := p
+  have hx : x ≠ 0 := by
+    intro hz
+    apply hne
+    exact ((Nat.prime_dvd_prime_iff_eq hm hp).mp ((ZMod.natCast_eq_zero_iff p m).mp hz)).symm
+  have hsum := (ZMod.natCast_eq_natCast_iff 1 (∑ i ∈ range d, p^i) m).mpr
+    (prime_binary_exponent_subsum_mod hp hm hd h)
+  push_cast at hsum
+  change 1 = ∑ i ∈ range d, x^i at hsum
+  have hg := geom_sum_mul x d
+  rw [← hsum, one_mul] at hg
+  have hpow : x^d = x := by linear_combination -hg
+  apply orderOf_dvd_iff_pow_eq_one.mpr
+  have hmul : x^(d-1)*x = 1*x := by
+    rw [← pow_succ, show d-1+1 = d by omega, one_mul]
+    exact hpow
+  exact mul_right_cancel₀ hx hmul
+
+/-- If three divides the local length, the prime binary exponent
+must divide p(p+1). -/
+theorem prime_binary_exponent_dvd_base_mul_succ {p k m : ℕ} (hp : p.Prime) (hm : m.Prime)
+    (hd : 3 ∣ 2*k+1) (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    m ∣ p*(p+1) := by
+  have hc := prime_binary_exponent_subsum_mod hp hm hd h
+  rw [show (∑ i ∈ range 3, p^i) = p*(p+1)+1 by
+    simp [Finset.sum_range_succ]
+    ring] at hc
+  have hdiv := hc.dvd'
+  simpa using hdiv
+
+/-- The length-divisible-by-three case has no prime binary exponent
+larger than the base plus one. -/
+theorem prime_binary_exponent_le_base_succ {p k m : ℕ} (hp : p.Prime) (hm : m.Prime)
+    (hd : 3 ∣ 2*k+1) (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    m ≤ p+1 := by
+  rcases hm.dvd_mul.mp (prime_binary_exponent_dvd_base_mul_succ hp hm hd h) with h | h
+  · exact (Nat.le_of_dvd hp.pos h).trans (Nat.le_succ _)
+  · exact Nat.le_of_dvd (Nat.succ_pos _) h
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
+#print axioms prime_binary_exponent_order_sub_one
+#print axioms prime_binary_exponent_le_base_succ
 
 end A202274

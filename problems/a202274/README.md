@@ -29,3 +29,17 @@ These are necessary conditions. The remaining exclusion
 is a base-2 case of the Goormaghtigh equation.
 [OEIS A202274](https://oeis.org/A202274)
 · [No New Goormaghtigh Primes](https://math.colgate.edu/~integers/y98/y98.pdf)
+
+
+## Prime binary exponents
+
+If m is prime, every prime divisor r of 2^m−1 has order m for 2
+modulo r, so r is 1 modulo m. Therefore every divisor of 2^m−1
+is also 1 modulo m. A geometric sum with length d dividing 2k+1
+divides σ(p^(2k)), so it is 1 modulo m in any solution.
+
+Multiplying that congruence by p−1 gives p^d ≡ p modulo m.
+If p differs from m, the order of p modulo m divides d−1 for each
+positive divisor d of 2k+1. In particular, if 3 divides 2k+1, the
+three-term sum forces m to divide p(p+1), hence m ≤ p+1.
+These restrictions are checked in Congruences.lean.
