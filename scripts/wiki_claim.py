@@ -32,9 +32,13 @@ AGENT = os.environ.get('WIKI_AGENT', 'ddanila')
 GONE = {404, 410}
 
 
+def claim_cooldown_path():
+    return STORE.with_name(STORE.stem + '-retry-after')
+
+
 def post(endpoint, payload):
     """POST JSON to the wiki; return (status, body dict)."""
-    cooldown = STORE.with_name(STORE.stem + '-retry-after')
+    cooldown = claim_cooldown_path()
     if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
         return 0, {'error': 'claim writes deferred', 'retry_at': retry}
     with TemporaryDirectory() as folder:

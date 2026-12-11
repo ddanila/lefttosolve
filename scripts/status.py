@@ -36,6 +36,7 @@ from lean_tools import find_tool  # noqa: E402
 from retry_timing import retry_deadline  # noqa: E402
 from site_submit import clean, pending_attempts, read_cooldown, response_headers, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
 
+from wiki_claim import claim_cooldown_path  # noqa: E402
 from wiki_leads import CACHE_DIRECTORY as WIKI_CACHE  # noqa: E402
 
 PR_FIELD_GROUPS = (
@@ -1373,7 +1374,8 @@ def local_snapshot(at, actions, deferred, offline):
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=receipt_retry,
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at),
-                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at), **offline)
+                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at),
+                wiki_claim_retry_utc=read_cooldown(claim_cooldown_path(), at), **offline)
 
 
 def show_saved_frontier(data):
@@ -1397,6 +1399,8 @@ def show_cooldowns(data, skip_queue=None):
         print(f"SITE: reconciliation reads deferred until {data['site_reconciliation_retry_utc']}.")
     if data.get('wiki_retry_utc'):
         print(f"WIKI: lead lookups deferred until {data['wiki_retry_utc']}.")
+    if data.get('wiki_claim_retry_utc'):
+        print(f"WIKI: claim writes deferred until {data['wiki_claim_retry_utc']}.")
     if data['site_post_retry_utc']:
         print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
 
@@ -1534,7 +1538,8 @@ if __name__ == '__main__':
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown(),
                 site_reconciliation_retry_utc=site_reconciliation_cooldown(at),
-                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at))
+                wiki_retry_utc=read_cooldown(WIKI_CACHE/'retry-after', at),
+                wiki_claim_retry_utc=read_cooldown(claim_cooldown_path(), at))
     if options.frontier_only:
         result.update(do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at))
     if options.json:
