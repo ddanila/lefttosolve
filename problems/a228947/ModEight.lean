@@ -443,4 +443,39 @@ theorem divisorSourceLeaf_sound {k : ℕ} {p : Fin k → ℕ}
     of_decide_eq_true (List.all_eq_true.mp hmissing j (by simp))
   exact hbad.elim hne (fun h => h hpow)
 
+theorem local_factor_mod_eight_period (p a : ℕ) (hp : Odd p) :
+    1 + (a : ZMod 8) * (1 + p) = 1 + ((a % 4 : ℕ) : ZMod 8) * (1 + p) := by
+  obtain ⟨j, hj⟩ := hp
+  have hz : (4 : ZMod 8) * (1 + (p : ZMod 8)) = 0 := by
+    rw [hj]
+    push_cast
+    ring_nf
+    rw [show (8 : ZMod 8) = 0 by decide, mul_zero, add_zero]
+  have ha : (a : ZMod 8) = ((a % 4 : ℕ) : ZMod 8) + 4 * (a / 4 : ℕ) := by
+    have h := congrArg (fun n : ℕ => (n : ZMod 8)) (Nat.mod_add_div a 4).symm
+    push_cast at h
+    exact h
+  rw [ha]
+  linear_combination ((a / 4 : ℕ) : ZMod 8) * hz
+
+def modEightLeaf {k : ℕ} (p : Fin k → ℕ) (fixed : Fin k → Option ℕ) : Bool :=
+  decide (¬ ∃ r : Fin k → Fin 4,
+    (∀ i e, fixed i = some e → (r i).val = e % 4) ∧
+    (∏ i, (1 + ((r i).val : ZMod 8) * (1 + p i))) = 1)
+
+theorem modEightLeaf_sound {k : ℕ} {p a : Fin k → ℕ} {fixed : Fin k → Option ℕ}
+    (hcheck : modEightLeaf p fixed = true)
+    (hodd : ∀ i, Odd (p i))
+    (hfixed : ∀ i e, fixed i = some e → a i = e)
+    (hproduct : (∏ i, (1 + (a i : ZMod 8) * (1 + p i))) = 1) : False := by
+  apply of_decide_eq_true hcheck
+  refine ⟨fun i => ⟨a i % 4, Nat.mod_lt _ (by decide)⟩, ?_, ?_⟩
+  · intro i e he
+    change a i % 4 = e % 4
+    rw [hfixed i e he]
+  · calc
+      _ = ∏ i, (1 + (a i : ZMod 8) * (1 + p i)) :=
+        Finset.prod_congr rfl fun i _ => (local_factor_mod_eight_period _ _ (hodd i)).symm
+      _ = 1 := hproduct
+
 end A228947
