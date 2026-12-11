@@ -37,4 +37,52 @@ theorem arithmeticLeaf_sound {k : ℕ} {box : Box (k + k)} {v : Fin (k + k) → 
       have hu : 2 * e = upper := by simpa [hf] using h
       exact (congrArg (2 * ·) he |>.trans hu).le
 
+def replayLeaf {k : ℕ} (box : Box (k + k)) : Bool :=
+  let p := fun i => (primesOf box i).minimum
+  let fixedExponents := fun i => (exponentsOf box i).fixedValue
+  let allPrimesFixed := (List.finRange k).all fun i => (primesOf box i).fixedValue.isSome
+  (decide (∀ i, 1 < p i) && arithmeticLeaf box) ||
+    (allPrimesFixed && (
+      (((List.finRange k).any fun i => decide (p i = 3)) &&
+        ((List.finRange k).any fun i => decide (p i = 5))) ||
+      divisorSourceLeaf p || outsidePrimeLeaf p fixedExponents ||
+      (decide (3 ≤ k) && modEightLeaf p fixedExponents)))
+
+theorem replayLeaf_sound {k : ℕ} {box : Box (k + k)} {v : Fin (k + k) → ℕ}
+    (hcheck : replayLeaf box = true) (hv : box.accepts v) :
+    ¬ TupleCandidate (primesOf v) (exponentsOf v) := by
+  intro hc
+  rcases Bool.or_eq_true_iff.mp hcheck with h | h
+  · have ⟨hb, ha⟩ := Bool.and_eq_true_iff.mp h
+    exact arithmeticLeaf_sound ha hv hc (of_decide_eq_true hb)
+  · have ⟨hfixed, hleaf⟩ := Bool.and_eq_true_iff.mp h
+    have hp : (fun i => (primesOf box i).minimum) = primesOf v := by
+      funext i
+      have hi := List.all_eq_true.mp hfixed i (by simp)
+      have hvi := hv (i.castAdd k)
+      change (primesOf box i).accepts (primesOf v i) at hvi
+      cases hslot : primesOf box i with
+      | lower n => simp [hslot, Slot.fixedValue] at hi
+      | fixed n =>
+        have he : primesOf v i = n := by simpa [hslot, Slot.accepts] using hvi
+        exact he.symm
+    rw [hp] at hleaf
+    rcases hc with ⟨_, hprime, h15, hsource, hout, hmod, _⟩
+    have hfixedExp (i : Fin k) (e : ℕ)
+        (he : (exponentsOf box i).fixedValue = some e) : exponentsOf v i = e :=
+      Slot.accepts_fixedValue (hv (Fin.natAdd k i)) he
+    rcases Bool.or_eq_true_iff.mp hleaf with h | h
+    · rcases Bool.or_eq_true_iff.mp h with h | h
+      · rcases Bool.or_eq_true_iff.mp h with h | h
+        · have ⟨h3, h5⟩ := Bool.and_eq_true_iff.mp h
+          obtain ⟨i, _, hi⟩ := List.any_eq_true.mp h3
+          obtain ⟨j, _, hj⟩ := List.any_eq_true.mp h5
+          exact h15 ⟨⟨i, of_decide_eq_true hi⟩, ⟨j, of_decide_eq_true hj⟩⟩
+        · exact divisorSourceLeaf_sound h hsource
+      · exact outsidePrimeLeaf_sound h hfixedExp hout
+    · have ⟨hk, hbad⟩ := Bool.and_eq_true_iff.mp h
+      exact modEightLeaf_sound hbad
+        (fun i => Nat.odd_iff.mpr ((hprime i).1.eq_two_or_odd.resolve_left (by have := (hprime i).2.1; omega)))
+        hfixedExp (hmod (of_decide_eq_true hk))
+
 end A228947
