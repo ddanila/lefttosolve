@@ -992,6 +992,128 @@ private theorem legendre_one_of_order_dvd_odd {p q e : ℕ} (hq : q.Prime)
   refine ⟨x^(e+1), ?_⟩
   rw [← pow_add, show e+1+(e+1) = (2*e+1)+1 by omega, pow_succ, hx, one_mul]
 
+private theorem legendre_one_of_dvd_odd_geom_sum {p q e : ℕ} (hq : q.Prime)
+    (hd : q ∣ (∑ i ∈ range (2*e+1), p^i)) :
+    let _ : Fact q.Prime := ⟨hq⟩
+    legendreSym q p = 1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  rcases (prime_dvd_geometric_sum_iff hq).mp hd with ⟨he, _⟩ | ⟨_, ho⟩
+  · have hx := (cast_eq_one_iff hq).mpr he
+    exact (legendreSym.eq_one_iff' q (hx.symm ▸ one_ne_zero)).mpr (by rw [hx]; exact ⟨1, by simp⟩)
+  · exact legendre_one_of_order_dvd_odd hq ho
+
+/-- For at most three supported primes all congruent to three modulo
+four, closed support would make the reduced numerator a square. -/
+theorem outside_prime_of_at_most_three_primes_three_mod_four {N : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N) (hcard : N.primeFactors.card ≤ 3)
+    (hfour : ∀ p ∈ N.primeFactors, p % 4 = 3)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  let A := N.primeFactors
+  let S := fun p : ℕ => ∑ i ∈ range (2*N.factorization p+1), p^i
+  have hsig : sigma 1 (N^2) = ∏ p ∈ A, S p := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    rfl
+  have hsupport {p r : ℕ} (hp : p ∈ A) (hrp : r.Prime) (hd : r ∣ S p) : r ∈ A := by
+    have hh := hd.trans (dvd_prod_of_mem S hp)
+    rw [← hsig] at hh
+    exact Nat.mem_primeFactors.mpr ⟨hrp, hrp.dvd_of_dvd_pow (hclosed r hrp hh), hn⟩
+  have hnoself {p : ℕ} (hp : p ∈ A) : ¬ p ∣ S p := by
+    intro hd
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    let _ : Fact p.Prime := ⟨hpp⟩
+    have h := legendre_one_of_dvd_odd_geom_sum hpp hd
+    have hz := (legendreSym.eq_zero_iff p (p : ℤ)).mpr (by simp)
+    omega
+  have hanti {p q : ℕ} (hp : p ∈ A) (hq : q ∈ A) (hd : q ∣ S p) : ¬ p ∣ S q := by
+    intro hrev
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    have hqp := Nat.prime_of_mem_primeFactors hq
+    let _ : Fact p.Prime := ⟨hpp⟩
+    let _ : Fact q.Prime := ⟨hqp⟩
+    have h1 := legendre_one_of_dvd_odd_geom_sum hqp hd
+    have h2 := legendre_one_of_dvd_odd_geom_sum hpp hrev
+    have hqr := legendreSym.quadratic_reciprocity_three_mod_four (hfour p hp) (hfour q hq)
+    rw [h1, h2] at hqr
+    norm_num at hqr
+  have hout {p : ℕ} (hp : p ∈ A) : ∃ q ∈ A, q ∣ S p := by
+    obtain ⟨r, hr, hres, hd⟩ := closed_has_nontrivial_order hn hodd hclosed hp
+    exact ⟨r, hr, (prime_dvd_geometric_sum_iff (Nat.prime_of_mem_primeFactors hr)).mpr
+      (Or.inr ⟨hres, hd⟩)⟩
+  have hsquares : ∀ p ∈ A, IsSquare (S p) := by
+    intro p hp
+    obtain ⟨q, hq, hpq⟩ := hout hp
+    obtain ⟨r, hr, hqr⟩ := hout hq
+    have hpqne : p ≠ q := by intro h; exact hnoself hp (h ▸ hpq)
+    have hprne : p ≠ r := by intro h; exact hanti hp hq hpq (h ▸ hqr)
+    have hqrne : q ≠ r := by intro h; exact hnoself hq (h ▸ hqr)
+    have hthree : ∀ t ∈ A, t = p ∨ t = q ∨ t = r := by
+      intro t ht
+      by_contra! h
+      have hh := Finset.three_lt_card.mpr
+        ⟨p, hp, q, hq, r, hr, t, ht, hpqne, hprne, h.1.symm, hqrne, h.2.1.symm, h.2.2.symm⟩
+      exact (not_lt_of_ge hcard) hh
+    obtain ⟨t, ht, hrt⟩ := hout hr
+    have hrp : p ∣ S r := by
+      rcases hthree t ht with h | h | h
+      · simpa only [h] using hrt
+      · exact (hanti hq hr hqr (h ▸ hrt)).elim
+      · exact (hnoself hr (h ▸ hrt)).elim
+    have hS : S p ≠ 0 := by
+      intro hz
+      have hd := dvd_prod_of_mem S hp
+      rw [← hsig, hz] at hd
+      exact (sigma_pos 1 _ (pow_ne_zero 2 hn)).ne' (Nat.zero_dvd.mp hd)
+    have hf : (S p).factorization = Finsupp.single q ((S p).factorization q) := by
+      ext u
+      rw [Finsupp.single_apply]
+      split
+      · rename_i h
+        rw [h]
+      · rename_i h
+        by_cases hup : u.Prime
+        · apply Nat.factorization_eq_zero_of_not_dvd
+          intro hd
+          rcases hthree u (hsupport hp hup hd) with heq | heq | heq
+          · exact hnoself hp (heq ▸ hd)
+          · exact h heq.symm
+          · exact hanti hr hp hrp (heq ▸ hd)
+        · exact Nat.factorization_eq_zero_of_not_prime _ hup
+    have heq : S p = q^((S p).factorization q) := Nat.eq_pow_of_factorization_eq_single hS hf
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    have hqp := Nat.prime_of_mem_primeFactors hq
+    let _ : Fact p.Prime := ⟨hpp⟩
+    let _ : Fact q.Prime := ⟨hqp⟩
+    have hcast : ((S p : ℕ) : ZMod p) = 1 := by
+      change ((∑ i ∈ range (2*N.factorization p+1), p^i : ℕ) : ZMod p) = 1
+      push_cast
+      rw [Finset.sum_range_succ']
+      simp
+    rw [heq, Nat.cast_pow] at hcast
+    have hev : Even ((S p).factorization q) := by
+      by_contra h
+      obtain ⟨e, he⟩ := Nat.not_even_iff_odd.mp h
+      rw [show (S p).factorization q = 2*e+1 by omega] at hcast
+      have hrev := legendre_one_of_order_dvd_odd hpp (orderOf_dvd_iff_pow_eq_one.mpr hcast)
+      have hforward := legendre_one_of_dvd_odd_geom_sum hqp hpq
+      have hqr' := legendreSym.quadratic_reciprocity_three_mod_four (hfour p hp) (hfour q hq)
+      rw [hforward, hrev] at hqr'
+      norm_num at hqr'
+    obtain ⟨e, he⟩ := hev
+    exact ⟨q^e, by rw [heq, he, pow_add]⟩
+  have hsq : IsSquare (sigma 1 (N^2)) := hsig ▸ Finset.isSquare_prod S hsquares
+  obtain ⟨b, hb⟩ := hsq
+  let P := sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)
+  have he := reduced_numerator_factorization hn P
+  change P.Prime at hprime
+  change P.factorization P = (sigma 1 (N^2)).factorization P - 2*N.factorization P at he
+  rw [hprime.factorization, Finsupp.single_eq_same, hb, ← pow_two, Nat.factorization_pow,
+    Finsupp.smul_apply, smul_eq_mul] at he
+  omega
+
 /-- Two supported primes both congruent to three modulo four cannot
 contain all prime factors of the divisor sum. -/
 theorem outside_prime_of_two_primes_three_mod_four {N p q : ℕ} (hn : N ≠ 0)
@@ -1308,6 +1430,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_at_most_three_primes_three_mod_four
 #print axioms outside_prime_of_two_prime_support
 #print axioms outside_prime_of_two_primes_three_mod_four
 #print axioms outside_prime_of_prime_power_local_length

@@ -187,5 +187,19 @@ force the order of either base modulo the other to divide an odd
 local length. Both bases would then be quadratic residues modulo
 each other, contradicting quadratic reciprocity.
 
+## Three prime factors congruent to 3 modulo 4
+
+For odd N with at most three supported primes, all 3 modulo 4,
+`outside_prime_of_at_most_three_primes_three_mod_four` proves H2
+when the reduced numerator is prime. Under closed support,
+quadratic reciprocity forbids a pair of opposite divisibility edges
+between local sums and their supported prime factors. Every base
+has an outgoing edge and none can point to itself. For three
+vertices this forces a directed triangle and exactly one prime
+factor in each local sum. Its exponent must be even because the
+local sum is 1 modulo its base and the reverse quadratic symbol
+is −1. All local sums are squares, so every valuation of the
+reduced numerator is even, contradicting primality.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.
