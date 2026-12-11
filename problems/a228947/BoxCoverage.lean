@@ -115,4 +115,15 @@ theorem ExclusionTree.sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop}
     · exact fixedIH values h hc
     · exact tailIH values h hc
 
+def initialBox (k : ℕ) : Box (k + k) :=
+  Fin.addCases (fun _ => .lower 3) (fun _ => .lower 1)
+
+theorem initialBox_accepts {k : ℕ} (p a : Fin k → ℕ)
+    (hp : ∀ i, 3 ≤ p i) (ha : ∀ i, 1 ≤ a i) :
+    (initialBox k).accepts (Fin.addCases p a) := by
+  intro i
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · simpa [initialBox, Slot.accepts] using hp j
+  · simpa only [initialBox, Fin.addCases_right, Slot.accepts] using ha j
+
 end A228947
