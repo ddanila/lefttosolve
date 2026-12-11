@@ -198,8 +198,17 @@ theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded 
               exact ih hcheck'.2 _ (by simp) _ (Box.raise_lower i next hvalues hnext) hc
           · exact ih hcheck'.2 box (by simp [hbox]) values hvalues
 
+def hasProperDivisor (n : ℕ) : Bool :=
+  (List.range (n.sqrt + 1)).any fun d => decide (1 < d ∧ d < n ∧ d ∣ n)
+
+theorem hasProperDivisor_not_prime {n : ℕ} (h : hasProperDivisor n = true) : ¬ n.Prime := by
+  obtain ⟨d, _, hd⟩ := List.any_eq_true.mp h
+  obtain ⟨hd1, hdn, hdvd⟩ := of_decide_eq_true hd
+  intro hn
+  rcases (Nat.dvd_prime hn).mp hdvd with h | h <;> omega
+
 def primeGap (minimum next : ℕ) : Bool :=
-  ((List.range (next - (minimum + 1))).all fun j => !decide (minimum + 1 + j).Prime)
+  (List.range (next - (minimum + 1))).all fun j => hasProperDivisor (minimum + 1 + j)
 
 theorem primeGap_sound {minimum next p : ℕ} (h : primeGap minimum next = true)
     (hp : p.Prime) (hlt : minimum < p) : next ≤ p := by
@@ -209,7 +218,7 @@ theorem primeGap_sound {minimum next p : ℕ} (h : primeGap minimum next = true)
     omega
   have hno := List.all_eq_true.mp h _ hj
   have heq : minimum + 1 + (p - (minimum + 1)) = p := by omega
-  simp [heq, hp] at hno
+  exact hasProperDivisor_not_prime (heq ▸ hno) hp
 
 def Slot.minimum : Slot → ℕ
   | .lower n | .fixed n => n
