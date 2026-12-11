@@ -72,7 +72,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A380494 R1.H2.R1.H1 — certify the finite prime-order seed through 113.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Half-time answer: pending. The exact proof path was absent and the exact receipt queue was clear. The exact prefix generator reached index 100,000 with 14 of the 30 required primes in ascending order. Prime 43 first occurs at index 41,497 and 47 through 113 are still missing. The cursor-based exact replay through 3,000,000 terms added 47 at 164,995 and 53 at 432,258, in order. All 14 required primes from 59 through 113 remain unseen. PR #237237 splits off a fixed table through 19 and leaves all primes 23 through 113 in one witness obligation. Its split does not provide a compressed replay for that obligation.
 
 
 
@@ -117,6 +116,9 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 
 ## Parked
+
+- **A380494 R1.H2.R1.H1.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Stopped the proof attempt after checking the induction interface. **No** checker-sized route identified. The exact replay reached 53 at index 432,258 and still lacked 59 through 113 at index 3,000,000. PR #237237 splits only at 19. The upstream adjacent-prime proof uses the seed table both for occurrence and ordering below 113. Its missing-window lemma assumes 100 ≤ p−1, and its downstream exclusion assumes 113 ≤ p. Lowering the threshold needs new small-prime exclusion arguments, not just a change to the seed cutoff. Resume with a compressed verified replay or an independent finite-range ordering argument.
+
 
 - **A394500 R1.H2.R1.H2.R1.H4.** Started: 2026-12-10 19:09 UTC. Box ends: 2026-12-10 19:39 UTC. Parked at 19:24 UTC. **No** checker-sized route at half time. Lean checks the finite certificates through base 59, the conductor and L-function transfer, the progression-theta criterion, the uniform numerical cutoff from q=14369 conditional on the explicit theta lower bound, and the exact H4 bridge against parent blob `9be479cf298b`. The unresolved inputs are a compact intermediate-range certificate and formal proofs of the explicit progression, ordinary theta, and prime-modulus zero estimates. The [proof notes](problems/a394500/README.md) record the mathematical result and checked modules.
 
