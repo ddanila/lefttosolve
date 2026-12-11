@@ -14,11 +14,11 @@ absolute-value formula is used only up to the absorbing step.
 
 There is an exact characterization of expulsion before the trajectory
 visits the left side. Write the initial column as $2i-d$, where
-$d$ belongs to ({1,2,3}) and the initial column is positive.
+$d$ belongs to $\{1,2,3\}$ and the initial column is positive.
 Set $D_t=2(i+t)-f_t$. On the right side the recurrence is
 $D_{t+1}=2D_t+3$, hence $D_t=(d+3)2^t-3$ until the first
 departure from that side. The first departure occurs at the least
-(sge0) for which ((d+3)2^s-s-3ge i). The sequence on the
+$s\ge0$ for which $(d+3)2^s-s-3\ge i$. The sequence on the
 left side of this inequality is strictly increasing, since its
 successive difference is $(d+3)2^s-1>0$. Expulsion at that first
 departure occurs exactly when
@@ -27,7 +27,7 @@ $$
 $$
 Every such initial row with positive initial column therefore satisfies
 the fixed-lag conclusion with lag one and threshold $s+1$, by
-absorption. Direct recurrence checks at $d=1,2,3$ and (0le s<10)
+absorption. Direct recurrence checks at $d=1,2,3$ and $0\le s<10$
 agree with the formula. When the departure inequality is strict,
 the trajectory continues on the left. For example, the trajectory
 starting at row 7, column 13 did not reach the diagonal in the first
