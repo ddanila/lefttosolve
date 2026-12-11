@@ -21394,3 +21394,19 @@ This does not show that any such coefficient restriction has
 the required density. It identifies the finite families of
 diagonal forms that would have to be analyzed to use this
 approach.
+
+### Erdős 101 reuse 903658
+
+The upstream target H4 permits axis-parallel lines. The source H4 in the
+R1.H3.R3 sibling assumes that distinct points of S on each counted line
+have both coordinates different. Apply that source argument with ε/2
+to the non-axis-parallel subfamily. In each axis-parallel direction the
+lines have disjoint intersections with S, and each intersection has
+at least four points. Thus the two omitted families together have at
+most S.card/2 lines. For n≥1/ε this is at most εn²/2. This removes the
+extra premise at the mathematical level. The exact target had no
+upstream proof file and no pending receipt at the check. The remaining
+PR and claim checks and Lean adaptation are pending.
+
+The other screened reuse lead, 1336580, already has an exact proof
+declaration on upstream main at blob `ab68ed9ba9e30f930615bf8d7401875bcf0b2304`.
