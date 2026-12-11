@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import contextlib
+import fcntl
 import io
 from pathlib import Path
+from subprocess import CompletedProcess
 import tempfile
 import unittest
 from unittest import mock
@@ -112,6 +114,39 @@ class WikiClaimTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(wiki_claim.load(), {})
         self.assertEqual(self.calls, [('release', {'lease': 'L1'})])
+
+    def test_gateway_failure_persists_retry_after_without_reposting(self):
+        def gateway(args, **kwargs):
+            Path(args[args.index('--dump-header') + 1]).write_text(
+                'HTTP/2 502\nRetry-After: 600\n')
+            return CompletedProcess(args, 0, b'\n502')
+
+        with mock.patch.object(wiki_claim.subprocess, 'run', side_effect=gateway) as run:
+            status, failed = wiki_claim.post('beat', {'lease': 'L1'})
+            self.assertEqual(status, 502)
+            status, deferred = wiki_claim.post('release', {'lease': 'L1'})
+            self.assertEqual(status, 0)
+            self.assertEqual(deferred['retry_at'], failed['retry_at'])
+            run.assert_called_once()
+
+    def test_transport_timeout_keeps_a_separate_claim_store(self):
+        claims = {'a': {'kind': 'node', 'lease': 'La'}}
+        wiki_claim.save(claims)
+        with mock.patch.object(wiki_claim.subprocess, 'run',
+                               return_value=CompletedProcess([], 28, b'\n000')) as run:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(wiki_claim.main(['beat']), 1)
+                self.assertEqual(wiki_claim.main(['beat']), 1)
+            run.assert_called_once()
+        self.assertEqual(wiki_claim.load(), claims)
+
+    def test_second_writer_does_not_send_a_claim(self):
+        with wiki_claim.STORE.with_suffix('.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            code, out = self.run_cli('claim', 'node', 'example.R1')
+        self.assertEqual(code, 1)
+        self.assertIn('already running', out)
+        self.assertEqual(self.calls, [])
 
 
 if __name__ == '__main__':

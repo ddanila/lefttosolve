@@ -15,11 +15,15 @@ Leases stay in .oma/wiki-claims.json; they are private and never committed.
 """
 
 import datetime as dt
+import fcntl
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+
+from site_submit import read_cooldown, response_headers, write_cooldown
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / '.oma/wiki-claims.json'
@@ -30,15 +34,25 @@ GONE = {404, 410}
 
 def post(endpoint, payload):
     """POST JSON to the wiki; return (status, body dict)."""
-    try:
-        result = subprocess.run(
-            ['curl', '--disable', '--silent', '--connect-timeout', '5', '--max-time', '15',
-             '-X', 'POST', '-H', 'Content-Type: application/json', '--data-binary', '@-',
-             '--write-out', '\n%{http_code}', BASE + endpoint],
-            input=json.dumps(payload).encode(), capture_output=True, timeout=20)
-    except (OSError, subprocess.SubprocessError) as error:
-        return 0, {'error': type(error).__name__}
+    cooldown = STORE.with_name(STORE.stem + '-retry-after')
+    if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
+        return 0, {'error': 'claim writes deferred', 'retry_at': retry}
+    with TemporaryDirectory() as folder:
+        headers = Path(folder) / 'headers'
+        try:
+            result = subprocess.run(
+                ['curl', '--disable', '--silent', '--connect-timeout', '5', '--max-time', '15',
+                 '-X', 'POST', '-H', 'Content-Type: application/json', '--data-binary', '@-',
+                 '--dump-header', str(headers), '--write-out', '\n%{http_code}', BASE + endpoint],
+                input=json.dumps(payload).encode(), capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError) as error:
+            result = subprocess.CompletedProcess([], 28, b'')
+            failure = type(error).__name__
+        else:
+            failure = f'curl exited with code {result.returncode}'
+        fields = response_headers(headers)
     body, _, code = result.stdout.rpartition(b'\n')
+    status = int(code) if code.isdigit() and not result.returncode else 0
     try:
         data = json.loads(body) if body.strip() else {}
     except ValueError:
@@ -46,8 +60,20 @@ def post(endpoint, payload):
     if not isinstance(data, dict):
         data = {'body': data}
     if result.returncode:
-        data.setdefault('error', f'curl exited with code {result.returncode}')
-    return int(code or 0) if code.isdigit() else 0, data
+        data.setdefault('error', failure)
+    retry_after = fields.get('retry-after', '')
+    exhausted = fields.get('x-ratelimit-remaining') == '0'
+    if status in {0, 429} or status >= 500 or result.returncode or retry_after or exhausted:
+        cooldown.parent.mkdir(parents=True, exist_ok=True)
+        write_cooldown(cooldown, 300 if status == 429 or exhausted else 120,
+                       retry_after, fields.get('x-ratelimit-reset', '') if exhausted else '')
+        data['retry_at'] = read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc))
+    return status, data
+
+
+def retry_detail(data):
+    retry = data.get('retry_at')
+    return f' Next claim write at {retry}.' if retry else ''
 
 
 def load():
@@ -86,7 +112,8 @@ def claim(claims, kind, ident):
         print(f'CLAIMED {ident} until {data.get("expiresAt")}')
         return True
     reason = data.get('error') or data.get('reason') or data
-    print(f'NOT CLAIMED {ident}: HTTP {status} {reason}. Pick another lead; do not retry in a loop.')
+    print(f'NOT CLAIMED {ident}: HTTP {status} {reason}.{retry_detail(data)} '
+          'Pick another lead; do not retry in a loop.')
     return False
 
 
@@ -99,11 +126,8 @@ def beat(claims):
             print(f'BEAT {ident} until {item["expiresAt"]}')
             continue
         if status in {0, 429} or status >= 500:
-            print(f'RETRY {ident} later: the wiki did not answer (HTTP {status})')
-            if status == 429:
-                return False
-            ok = False
-            continue
+            print(f'RETRY {ident} later: wiki write unavailable (HTTP {status}).{retry_detail(data)}')
+            return False
         # A lapsed claim cannot be renewed: try once to take it again.
         print(f'LAPSED {ident}: HTTP {status} {data.get("error") or data}')
         del claims[ident]
@@ -125,7 +149,7 @@ def finish(claims, ident, endpoint):
         del claims[ident]
         print(f'{endpoint.upper()} {ident}')
         return True
-    print(f'FAILED {endpoint} {ident}: HTTP {status} {data.get("error") or data}')
+    print(f'FAILED {endpoint} {ident}: HTTP {status} {data.get("error") or data}.{retry_detail(data)}')
     return False
 
 
@@ -133,12 +157,23 @@ def main(argv):
     if not argv or argv[0] not in {'claim', 'beat', 'submitted', 'release', 'list'}:
         print(__doc__)
         return 2
-    claims = load()
     command = argv[0]
     if command == 'list':
-        for ident, item in sorted(claims.items()):
+        for ident, item in sorted(load().items()):
             print(f'{item["kind"]:5} {ident} until {item.get("expiresAt")}')
         return 0
+    STORE.parent.mkdir(parents=True, exist_ok=True)
+    with STORE.with_suffix('.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('Claim operation already running. Continue independent work.')
+            return 1
+        return update_claims(argv, command)
+
+
+def update_claims(argv, command):
+    claims = load()
     if command == 'claim':
         if len(argv) != 3 or argv[1] not in {'node', 'reuse'}:
             print('usage: wiki_claim.py claim node|reuse <id>')
