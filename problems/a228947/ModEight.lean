@@ -272,17 +272,20 @@ theorem interval_products_exclude {ι : Type*} (indices : Finset ι)
   intro heq
   rcases hdisjoint with h | h <;> linarith
 
-theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors.card = k)
-    (h15 : ¬ 15 ∣ m)
-    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
-    ∃ (p a : Fin k → ℕ), StrictMono p ∧ (∀ i, (p i).Prime ∧ 3 ≤ p i ∧ 1 ≤ a i) ∧
+def TupleCandidate {k : ℕ} (p a : Fin k → ℕ) : Prop :=
+  StrictMono p ∧ (∀ i, (p i).Prime ∧ 3 ≤ p i ∧ 1 ≤ a i) ∧
       (¬ ((∃ i, p i = 3) ∧ ∃ i, p i = 5)) ∧
       (∀ i t r, p i - 1 = 2 ^ t * r →
         ∃ j, j ≠ i ∧ (p j : ZMod (p i)) ^ r = 1) ∧
       (∀ i q, q.Prime → (∀ j, p j ≠ q) → q ∣ p i - 1 → ¬ q ∣ 2 * a i + 1) ∧
       (3 ≤ k → (∏ i, (1 + (a i : ZMod 8) * (1 + p i))) = 1) ∧
       (∏ i, ∑ j ∈ Finset.range (2 * a i + 1), ((p i : ℚ)⁻¹) ^ j) =
-        1 + ∏ i, (1 - (p i : ℚ)⁻¹) := by
+        1 + ∏ i, (1 - (p i : ℚ)⁻¹)
+
+theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors.card = k)
+    (h15 : ¬ 15 ∣ m)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ∃ p a : Fin k → ℕ, TupleCandidate p a := by
   let p := m.primeFactors.orderEmbOfFin hcard
   have hmem (i : Fin k) : p i ∈ m.primeFactors :=
     m.primeFactors.orderEmbOfFin_mem hcard i
