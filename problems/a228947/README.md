@@ -96,3 +96,17 @@ check the generated file. Each generated chunk states its input
 and output work lists and uses `decide +kernel`. The final theorem
 composes these checks and applies the verified implication to the
 original divisor-sum equation.
+
+For a memory-limited build, split the generated file into modules.
+
+```sh
+python3 problems/a228947/split_certificate.py \
+  /tmp/FourPrimeCertificate.lean /tmp/a228947-modules
+```
+
+With the same base modules on `LEAN_PATH`, compile each
+`FourPrimeGroup*.lean` to an `.olean` in the generated directory.
+Add that directory to `LEAN_PATH` and check its `FourPrime.lean`.
+The first group of four chunks passed at a 7,000 MB Lean memory
+limit. A single file and a group of sixteen chunks each exceeded
+that limit in local trials.
