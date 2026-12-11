@@ -56,4 +56,34 @@ theorem Box.split_prime {k : ℕ} {box : Box k} {values : Fin k → ℕ}
       simpa [Function.update_self, Slot.accepts] using hnext
     · simpa [Function.update_of_ne hj] using hvalues j
 
+inductive ExclusionTree {k : ℕ} (candidate : (Fin k → ℕ) → Prop) : Box k → Prop
+  | excluded {box} (proof : ∀ values, box.accepts values → ¬ candidate values) :
+      ExclusionTree candidate box
+  | split {box} (i : Fin k) (minimum : ℕ) (hslot : box i = .lower minimum)
+      (fixed : ExclusionTree candidate (Function.update box i (.fixed minimum)))
+      (tail : ExclusionTree candidate (Function.update box i (.lower (minimum + 1)))) :
+      ExclusionTree candidate box
+  | splitPrime {box} (i : Fin k) (minimum next : ℕ) (hslot : box i = .lower minimum)
+      (prime : ∀ values, candidate values → (values i).Prime)
+      (gap : ∀ p : ℕ, minimum < p → p < next → ¬ p.Prime)
+      (fixed : ExclusionTree candidate (Function.update box i (.fixed minimum)))
+      (tail : ExclusionTree candidate (Function.update box i (.lower next))) :
+      ExclusionTree candidate box
+
+theorem ExclusionTree.sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop}
+    {box : Box k} (tree : ExclusionTree candidate box) :
+    ∀ values, box.accepts values → ¬ candidate values := by
+  induction tree with
+  | excluded proof => exact proof
+  | split i minimum hslot _ _ fixedIH tailIH =>
+    intro values hvalues hc
+    rcases Box.split_lower i minimum hslot hvalues with h | h
+    · exact fixedIH values h hc
+    · exact tailIH values h hc
+  | splitPrime i minimum next hslot prime gap _ _ fixedIH tailIH =>
+    intro values hvalues hc
+    rcases Box.split_prime i minimum next hslot hvalues (prime values hc) gap with h | h
+    · exact fixedIH values h hc
+    · exact tailIH values h hc
+
 end A228947
