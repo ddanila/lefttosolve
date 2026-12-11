@@ -2,6 +2,7 @@
 """Read one wiki lead list with a bounded request and a local screening cache."""
 
 import argparse
+from contextlib import redirect_stdout
 import datetime as dt
 import fcntl
 import json
@@ -98,6 +99,10 @@ def screen_leads(payload, directory, repo, revision, *, include_unadapted=False)
     commit = git('rev-parse', '--verify', '--end-of-options', revision + '^{commit}').strip()
     paths = set(git('ls-tree', '-r', '--name-only', commit, '--',
                     'proofs', 'reductions', 'statements').splitlines())
+    return screen_tree_paths(payload, directory, commit, paths, include_unadapted=include_unadapted)
+
+
+def screen_tree_paths(payload, directory, commit, paths, *, include_unadapted=False):
     reduced = {
         'proofs/' + match[1] + '.lean'
         for path in paths
@@ -163,6 +168,8 @@ if __name__ == '__main__':
     parser.add_argument('--local-only', action='store_true', help='read the saved list without a network request')
     parser.add_argument('--screen-tree', type=Path, metavar='REPO',
                         help='annotate leads using a local platform repository and cached adaptations')
+    parser.add_argument('--live-tree', action='store_true',
+                        help='try verified upstream main before using the local screening revision')
     parser.add_argument('--include-unadapted', action='store_true',
                         help='include frontier leaves without a ready adaptation in tree screening')
     parser.add_argument('--offset', type=int, default=0, help='start at a later result in the list')
@@ -171,12 +178,31 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.offset < 0:
         parser.error('--offset must be nonnegative')
+    if args.live_tree and (not args.screen_tree or args.local_only):
+        parser.error('--live-tree requires --screen-tree and cannot be combined with --local-only')
     report = read_leads(CACHE_DIRECTORY, args.list, local_only=args.local_only, offset=args.offset)
     if args.screen_tree and report['source'] != 'unavailable':
         try:
-            report['screening'] = screen_leads(report['leads'], CACHE_DIRECTORY,
-                                               args.screen_tree, args.revision,
-                                               include_unadapted=args.include_unadapted)
+            pinned = None
+            if args.live_tree:
+                from on_main import EXACT_FOLDERS, native_main_tree, reuse_live_git_tree
+
+                with redirect_stdout(sys.stderr):
+                    pinned = reuse_live_git_tree(args.screen_tree, EXACT_FOLDERS)
+                    if pinned is None:
+                        pinned = native_main_tree(EXACT_FOLDERS)
+            if pinned is not None:
+                commit, _, paths = pinned
+                screening = screen_tree_paths(report['leads'], CACHE_DIRECTORY, commit, paths,
+                                              include_unadapted=args.include_unadapted)
+                screening['source'] = 'live'
+            else:
+                screening = screen_leads(report['leads'], CACHE_DIRECTORY, args.screen_tree,
+                                         args.revision, include_unadapted=args.include_unadapted)
+                screening['source'] = 'local'
+                if args.live_tree:
+                    screening['live_error'] = 'upstream tree unavailable'
+            report['screening'] = screening
         except (OSError, subprocess.SubprocessError) as error:
             report['screening'] = {'error': type(error).__name__}
             print(json.dumps(report))
