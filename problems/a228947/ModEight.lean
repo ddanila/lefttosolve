@@ -91,7 +91,31 @@ theorem supported_prime_has_divisor_source {m q : ℕ} (hm : m ≠ 0)
     rw [← ZMod.natCast_mod _ p, Nat.mod_eq_zero_of_dvd hdiv, Nat.cast_zero]
   push_cast at hz
   simp [Finset.sum_range_succ', zero_pow (Nat.succ_ne_zero _)] at hz
-  letI : Fact p.Prime := ⟨hprime⟩
+  let : Fact p.Prime := ⟨hprime⟩
   exact one_ne_zero hz
+
+theorem supported_prime_has_odd_order_source {m q : ℕ} (hm : m ≠ 0)
+    (hq : q ∈ m.primeFactors)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ∃ p ∈ m.primeFactors, p ≠ q ∧
+      Odd (orderOf (p : ZMod q)) ∧ orderOf (p : ZMod q) ∣ q - 1 := by
+  obtain ⟨p, hp, hne, hdiv⟩ := supported_prime_has_divisor_source hm hq heq
+  let : Fact q.Prime := ⟨Nat.prime_of_mem_primeFactors hq⟩
+  let k := 2 * m.factorization p + 1
+  have hsum : (∑ j ∈ Finset.range k, (p : ZMod q) ^ j) = 0 := by
+    have hz : ((∑ j ∈ Finset.range k, p ^ j : ℕ) : ZMod q) = 0 := by
+      rw [← ZMod.natCast_mod _ q, Nat.mod_eq_zero_of_dvd hdiv, Nat.cast_zero]
+    exact_mod_cast hz
+  have hpow : (p : ZMod q) ^ k = 1 := by
+    have h := geom_sum_mul (p : ZMod q) k
+    rw [hsum, zero_mul] at h
+    exact sub_eq_zero.mp h.symm
+  have hnonzero : (p : ZMod q) ≠ 0 := by
+    intro hz
+    rw [hz, zero_pow (show k ≠ 0 by dsimp [k]; omega)] at hpow
+    exact zero_ne_one hpow
+  exact ⟨p, hp, hne, (show Odd k from ⟨m.factorization p, rfl⟩).of_dvd_nat
+    (orderOf_dvd_of_pow_eq_one hpow),
+    orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hnonzero)⟩
 
 end A228947
