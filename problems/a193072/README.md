@@ -96,5 +96,15 @@ reduced numerator is prime, `outside_prime_iff_reduced_numerator_not_dvd`
 shows it is the only possible outside prime. The unresolved case is
 therefore a prime reduced numerator that also divides N.
 
+## Inputs supported on 3 and one other prime
+
+The theorem `outside_prime_of_support_three_and_prime` covers every
+input greater than one whose support is contained in {3, p} for some
+supported prime p. The local sum at p has length k = 2v_p(N)+1 and
+exceeds k. It is coprime to p, and its valuation at 3 is at most
+v₃(k). If its factors all belonged to {3, p}, it would therefore
+divide k, a contradiction. This argument allows arbitrary exponents
+and does not require the reduced numerator to be prime.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.

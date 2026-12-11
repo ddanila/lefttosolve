@@ -437,6 +437,73 @@ theorem reduced_numerator_eq_of_odd_prime_weight {N q : ℕ} (hn : N ≠ 0)
   · assumption
   · omega
 
+/-- A local sum of odd length greater than one at prime p has some
+prime divisor different from both p and 3. -/
+theorem local_odd_sum_prime_other_than_base_and_three {p e : ℕ}
+    (hp : p.Prime) (he : 0 < e) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ (∑ i ∈ range (2*e+1), p^i) ∧ r ≠ p ∧ r ≠ 3 := by
+  let k := 2*e+1
+  let S := ∑ i ∈ range k, p^i
+  have hk : 1 < k := by dsimp [k]; omega
+  have hsize : k < S := by
+    calc
+      k = ∑ _i ∈ range k, (1 : ℕ) := by simp
+      _ < S := by
+        apply Finset.sum_lt_sum
+        · intro i _
+          exact one_le_pow₀ hp.one_lt.le
+        · exact ⟨1, mem_range.mpr hk, by simpa using hp.one_lt⟩
+  have hS : S ≠ 0 := by omega
+  have hpS : ¬ p ∣ S := by
+    intro hd
+    let _ : Fact p.Prime := ⟨hp⟩
+    rcases (prime_dvd_geometric_sum_iff hp).mp hd with ⟨h, _⟩ | ⟨_, h⟩
+    · simp at h
+    · have hpow := orderOf_dvd_iff_pow_eq_one.mp h
+      rw [ZMod.natCast_self, zero_pow (by omega : k ≠ 0)] at hpow
+      exact zero_ne_one hpow
+  by_contra! hnone
+  have hf : S.factorization = Finsupp.single 3 (S.factorization 3) := by
+    ext r
+    rw [Finsupp.single_apply]
+    split
+    · subst r
+      rfl
+    · rename_i hr
+      by_cases hpr : r.Prime
+      · apply Nat.factorization_eq_zero_of_not_dvd
+        intro hd
+        exact hr (hnone r hpr hd (fun h => hpS (h ▸ hd))).symm
+      · exact Nat.factorization_eq_zero_of_not_prime S hpr
+  have heq : S = 3^(S.factorization 3) := Nat.eq_pow_of_factorization_eq_single hS hf
+  have hval : padicValNat 3 S ≤ padicValNat 3 k := by
+    by_cases hres : p % 3 = 1
+    · exact (odd_prime_valuation_geom_sum Nat.prime_three (by decide)
+        hp.one_lt hres (by omega)).le
+    · rw [show padicValNat 3 S = 0 from three_valuation_geom_sum_zero hres]
+      exact Nat.zero_le _
+  have hd : S ∣ k := by
+    rw [heq, Nat.factorization_def _ Nat.prime_three]
+    exact (pow_dvd_pow _ hval).trans pow_padicValNat_dvd
+  exact (not_le_of_gt hsize) (Nat.le_of_dvd (by omega) hd)
+
+/-- Any input whose prime support lies in {3,p}, with p supported,
+has an outside prime in the divisor sum. -/
+theorem outside_prime_of_support_three_and_prime {N p : ℕ} (hn : N ≠ 0)
+    (hp : p ∈ N.primeFactors) (hs : ∀ r ∈ N.primeFactors, r = p ∨ r = 3) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have he := hpp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+  obtain ⟨r, hr, hd, hrp, hr3⟩ := local_odd_sum_prime_other_than_base_and_three hpp he
+  refine ⟨r, hr, ?_, ?_⟩
+  · rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact hd.trans (dvd_prod_of_mem _ hp)
+  · intro h
+    have hm := Nat.mem_primeFactors.mpr ⟨hr, hr.dvd_of_dvd_pow h, hn⟩
+    exact (hs r hm).elim hrp hr3
+
 /-- A prime reduced numerator bounds the sum of all 3-adic local
 weights from supported primes congruent to one modulo three. -/
 theorem three_contributor_weight_le {N : ℕ} (hn : N ≠ 0)
@@ -656,6 +723,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_support_three_and_prime
 #print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le
 #print axioms three_contributor_count_le
