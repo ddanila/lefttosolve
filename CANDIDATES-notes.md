@@ -21523,3 +21523,13 @@ seeds through 113 from the consecutive-prime induction. The latter
 has a further merged reduction. Open batch #237237 concerns narrower
 descendants of the seed branch. The exact upstream seed-proof lookup
 was throttled, so coverage of that branch is unverified.
+
+### A085758 checked switch at 173
+
+[Switch.lean](problems/a085758/Switch.lean) checks a special case of the
+documented switching argument on pinned Lean 4.33.1. If a positive
+candidate is divisible by 8 and 43², and is not divisible by 173²,
+it has another positive preimage of its totient. When 173 is absent
+the proof replaces a factor 172 with 173, and when 173 occurs once
+it replaces that factor with 172. This leaves the exact 2-adic
+valuation two and the branch with 173² to consider.
