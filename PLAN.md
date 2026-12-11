@@ -281,6 +281,8 @@ At 17:13 UTC native Git verified all 31 proof paths missing at cached upstream `
 
 The offset-300 screen checked the exact A087665 R2 parent and absent H2 proof at cached upstream `c96f13d8a0`. The [odd-branch density argument](problems/a087665/README.md) proves eventual integer hitting for a relative density-one subset of the target progression. It leaves individual exceptional starts unresolved, so this leaf has no identified route to a submission.
 
+At 22:27 UTC the wiki ready lookup timed out and returned its 20:59 UTC cache. The exact site queue reported 19 pending receipts and 12 clear paths among 31 cached candidates with locally landed parents and absent proofs. Pinned upstream `57310089b6` still has no direct H1 proof for any of the three equivalent Goldberg–Seymour and Seymour r-graph formulations. The common Goldberg child H1.R1.H1 is on main at `c32322ad7c`; the child H1.R1.H2 remains absent and has no site receipt. Work on that child would serve all three formulations. The previous literature screen found no bridge for its arbitrary fixed-color excursions. The live ready list recovered at 22:29 UTC and added A329478, whose exact proof is already in open PR #256191.
+
 - Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 300 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
