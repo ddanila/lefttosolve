@@ -21423,3 +21423,11 @@ Candidates 906395, 906472 and 906463 had neither a pending exact
 receipt nor a direct proof file on upstream main at the Dec 11 check.
 Title searches returned related PRs and batches. Check exact file
 membership and compare the source and target definitions before adapting.
+
+Exact file lists for PRs #222037, #222673, #157390, #254443, #249721,
+#155313, #254497, #254473 and #239239 contained none of the three targets.
+For 906395, the live R2 source proposition is stronger than the R1
+target. The target adds a coordinate-separation premise on pairs
+determining each line. All other premises and the conclusion match.
+The Lean adaptation can ignore that extra premise after reusing the
+checked source argument. Broader competition and claim checks remain.
