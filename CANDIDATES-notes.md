@@ -21479,3 +21479,17 @@ integer cross products. Hence no four such intersections are
 identically collinear. This handles algebraically generic B only.
 The original hypotheses permit algebraic dependencies, so a uniform
 bound on those special configurations remains necessary.
+
+The generic-position proof also gives a quantitative bound for mixed
+base sets. Let B0 be an algebraically generic subset of B and let
+k=|B\B0|, b=|B|. Choose two witness secants per W point as before.
+At most k(b−1) points of W have a chosen witness touching B\B0,
+since each such point can be assigned a distinct secant incident
+to that exceptional set. All other W points satisfy the generic
+lemma with witnesses in B0. Thus each four-point line contains an
+exceptional W point. Through any such point there are at most
+(|W|−1)/3 four-point lines, since other W points on those lines
+are disjoint. With b²≤n and |W|≤n, this gives |G|≤k·n^(3/2)/3.
+Consequently the target bound holds for sequences admitting generic
+subsets after deleting o(sqrt(n)) base points. The uniform target
+still requires controlling base sets outside this regime.
