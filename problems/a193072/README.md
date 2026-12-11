@@ -126,6 +126,27 @@ other supported primes. For a two-prime input, this and the
 distinct-factor bound force both local lengths to be prime under
 closed support.
 
+### All divisors of the local length
+
+The Lean file proves the odd-length Bang–Zsigmondy case for bases
+at least 3. A cyclotomic prime divisor that fails to give the exact
+order must be the largest prime divisor of the index and occur
+only once. The lower bound on the cyclotomic value rules out that
+prime as its only factor. The proof uses the cyclotomic evaluation
+and lifting-the-exponent lemmas in Mathlib.
+
+Consequently, under closed support each divisor d > 1 of a local
+length requires a different supported prime modulo which its base
+has order d. Thus the number of divisors of each local length is at
+most the number of distinct prime factors of N. In particular,
+three-prime inputs with a local length other than a prime or prime
+square must have an outside prime.
+
+The exact-order witness for the full length k is at least 2k+1.
+So if the largest supported prime p has local length k ≥ p/2,
+an outside prime exists, with no restriction on the factorization
+of k and no primality hypothesis on the reduced numerator.
+
 More generally, draw an edge from each supported base to any
 supported prime for which the order is nontrivial and divides the
 local length. Closed support forces a directed cycle in this finite

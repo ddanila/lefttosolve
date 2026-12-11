@@ -3,6 +3,227 @@ import Mathlib
 open ArithmeticFunction Finset
 open scoped BigOperators
 
+/-!
+# Primitive prime divisors for odd lengths
+
+For a natural base at least three, every odd order greater than one
+is attained modulo a prime. This is the odd-length case of the
+Bang–Zsigmondy theorem, proved here using cyclotomic evaluation and
+lifting the exponent.
+-/
+
+namespace PrimitiveDivisors
+
+/-- A nontrivial exact order dividing the length supplies a divisor of
+the geometric sum. -/
+theorem prime_dvd_geometric_sum_of_exact_order {p d k q : ℕ}
+    (hd : 1 < d) (hq : q.Prime) (ho : orderOf (p : ZMod q) = d) (hdk : d ∣ k) :
+    q ∣ ∑ i ∈ range k, p^i := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let x : ZMod q := p
+  have hx : x ≠ 1 := by
+    intro h
+    have hh := orderOf_eq_one_iff.mpr h
+    change orderOf x = d at ho
+    omega
+  have hpow : x^k = 1 := orderOf_dvd_iff_pow_eq_one.mp (ho.symm ▸ hdk)
+  have hgeom := geom_sum_mul x k
+  rw [hpow, sub_self] at hgeom
+  have hz := (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hx)
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  push_cast
+  exact hz
+
+open Polynomial
+open scoped Nat
+
+private noncomputable def cycloNat (p n : ℕ) := ((cyclotomic n ℤ).eval (p : ℤ)).natAbs
+
+private theorem order_of_cyclo_dvd {p n q : ℕ} (hn : n ≠ 0) (hq : q.Prime)
+    (hd : q ∣ cycloNat p n) :
+    orderOf (p : ZMod q) = ordCompl[q] n := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let m := ordCompl[q] n
+  let k := n.factorization q
+  have hm : ¬ q ∣ m := Nat.not_dvd_ordCompl hq hn
+  let _ : NeZero (m : ZMod q) := ⟨fun h => hm ((ZMod.natCast_eq_zero_iff m q).mp h)⟩
+  have hm' : q^k * m = n := Nat.ordProj_mul_ordCompl_eq_self n q
+  have hroot : (cyclotomic n (ZMod q)).IsRoot (p : ZMod q) := by
+    have hz : (q : ℤ) ∣ (cyclotomic n ℤ).eval ↑p := Int.natCast_dvd.mpr hd
+    have hz' := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hz
+    rw [IsRoot.def]
+    simpa using (cyclotomic.eval_apply (p : ℤ) n (Int.castRingHom (ZMod q))).trans hz'
+  rw [← hm'] at hroot
+  exact ((isRoot_cyclotomic_prime_pow_mul_iff_of_charP).mp hroot).eq_orderOf.symm
+
+private theorem cyclo_dvd_prime_is_largest_or_exact {p n q : ℕ} (hn : n ≠ 0) (hq : q.Prime)
+    (hd : q ∣ cycloNat p n) :
+    orderOf (p : ZMod q) = n ∨ (q ∣ n ∧ ∀ r : ℕ, r.Prime → r ∣ n → r ≤ q) := by
+  have ho := order_of_cyclo_dvd hn hq hd
+  by_cases hqn : q ∣ n
+  · right
+    refine ⟨hqn, ?_⟩
+    let _ : Fact q.Prime := ⟨hq⟩
+    have hxp : (p : ZMod q) ≠ 0 := by
+      intro hx
+      rw [hx, orderOf_zero] at ho
+      exact (Nat.not_dvd_ordCompl hq hn) (ho ▸ dvd_zero q)
+    have hmod := ZMod.orderOf_dvd_card_sub_one hxp
+    rw [ho] at hmod
+    intro r hr hrn
+    have he := Nat.ordProj_mul_ordCompl_eq_self n q
+    rw [← he] at hrn
+    rcases hr.dvd_mul.mp hrn with h | h
+    · exact (Nat.prime_dvd_prime_iff_eq hr hq |>.mp (hr.dvd_of_dvd_pow h)).le
+    · have hq1 := hq.one_lt
+      have hh := Nat.le_of_dvd (by omega : 0 < q-1) (h.trans hmod)
+      omega
+  · left
+    exact ho.trans ((Nat.ordCompl_eq_self_iff_zero_or_not_dvd n hq).mpr (Or.inr hqn))
+
+private theorem cyclo_factorization_le_one_of_dvd_index {p n q : ℕ} (hp : 1 < p)
+    (hn : 1 < n) (hq : q.Prime) (hq2 : q ≠ 2) (hqn : q ∣ n)
+    (hqC : q ∣ cycloNat p n) : (cycloNat p n).factorization q ≤ 1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let m := ordCompl[q] n
+  let a := n.factorization q
+  have ha : 0 < a := hq.factorization_pos_of_dvd hn.ne_zero hqn
+  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero ha.ne'
+  let d := q^j*m
+  have hnd : n = d*q := by
+    have hh := Nat.ordProj_mul_ordCompl_eq_self n q
+    change q^a * m = n at hh
+    rw [hj, pow_succ] at hh
+    dsimp [d]
+    nlinarith only [hh]
+  have hd0 : d ≠ 0 := by
+    intro hz
+    simp [hnd, hz] at hn
+  have hlt : d < n := by
+    rw [hnd]
+    simpa using Nat.mul_lt_mul_of_pos_left hq.one_lt (Nat.pos_of_ne_zero hd0)
+  have hdivide : d ∣ n := ⟨q, hnd⟩
+  have horder := order_of_cyclo_dvd hn.ne_zero hq hqC
+  change orderOf (p : ZMod q) = m at horder
+  have hqd : q ∣ p^d-1 := by
+    have ho : orderOf (p : ZMod q) ∣ d := by
+      rw [horder]
+      exact dvd_mul_left _ _
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    rw [Nat.cast_sub (one_le_pow₀ hp.le), Nat.cast_pow, Nat.cast_one, sub_eq_zero]
+    exact orderOf_dvd_iff_pow_eq_one.mp ho
+  have hqpd : ¬ q ∣ p^d := by
+    intro hh
+    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hh
+    have hz' := (ZMod.natCast_eq_zero_iff _ _).mpr hqd
+    rw [Nat.cast_sub (one_le_pow₀ hp.le), Nat.cast_one, hz, zero_sub, neg_eq_zero] at hz'
+    exact one_ne_zero hz'
+  have hval := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2)
+    (one_lt_pow₀ hp hd0) hqd hqpd hq.ne_zero
+  rw [one_pow, ← pow_mul, ← hnd, show padicValNat q q = 1 by simpa only [pow_one] using padicValNat.prime_pow (p := q) 1] at hval
+  have hpoly := X_pow_sub_one_mul_cyclotomic_dvd_X_pow_sub_one_of_dvd ℤ
+    (Nat.mem_properDivisors.mpr ⟨hdivide, hlt⟩)
+  have heval := map_dvd (evalRingHom (p : ℤ)) hpoly
+  change ((X^d-1)*cyclotomic n ℤ).eval (p : ℤ) ∣
+    (X^n-1 : ℤ[X]).eval (p : ℤ) at heval
+  simp only [eval_mul, eval_sub, eval_pow, eval_X, eval_one] at heval
+  have hnat := Int.natAbs_dvd_natAbs.mpr heval
+  have habs (i : ℕ) : ((p : ℤ)^i-1).natAbs = p^i-1 := by
+    rw [← Int.natCast_pow, ← Int.natCast_one,
+      ← Int.natCast_sub (one_le_pow₀ hp.le), Int.natAbs_natCast]
+  rw [Int.natAbs_mul, habs, habs] at hnat
+  change (p^d-1)*cycloNat p n ∣ p^n-1 at hnat
+  have hA := (Nat.sub_pos_of_lt (one_lt_pow₀ hp hd0)).ne'
+  have hB := (Nat.sub_pos_of_lt (one_lt_pow₀ hp hn.ne_zero)).ne'
+  have hC : cycloNat p n ≠ 0 := by
+    have hc := sub_one_pow_totient_lt_natAbs_cyclotomic_eval hn hp.ne'
+    change (p-1)^n.totient < cycloNat p n at hc
+    omega
+  have hle := (Nat.factorization_le_iff_dvd (mul_ne_zero hA hC) hB).mpr hnat q
+  rw [Nat.factorization_mul hA hC, Finsupp.add_apply, Nat.factorization_def _ hq,
+    Nat.factorization_def (p^n-1) hq] at hle
+  omega
+
+/-- Any odd order greater than one is realized modulo a prime for a base at least three. -/
+theorem exists_prime_of_exact_odd_order {p n : ℕ} (hp : 3 ≤ p) (hn : 1 < n) (hodd : Odd n) :
+    ∃ q : ℕ, q.Prime ∧ orderOf (p : ZMod q) = n := by
+  let C := cycloNat p n
+  have hp1 : 1 < p := by omega
+  have hlow : (p-1)^n.totient < C := sub_one_pow_totient_lt_natAbs_cyclotomic_eval hn hp1.ne'
+  have hpos := Nat.totient_pos.mpr (by omega : 0 < n)
+  have hc : 1 < C := by
+    have hh := Nat.le_self_pow hpos.ne' (p-1)
+    omega
+  by_contra! hnone
+  let q := C.minFac
+  have hq : q.Prime := Nat.minFac_prime hc.ne'
+  have hqd : q ∣ C := Nat.minFac_dvd _
+  obtain ⟨hqn, hmax⟩ :=
+    (cyclo_dvd_prime_is_largest_or_exact hn.ne_zero hq hqd).resolve_left (hnone q hq)
+  have hq2 := hodd.ne_two_of_dvd_nat hqn
+  have hval := cyclo_factorization_le_one_of_dvd_index hp1 hn hq hq2 hqn hqd
+  change C.factorization q ≤ 1 at hval
+  have hf : C.factorization = Finsupp.single q (C.factorization q) := by
+    ext r
+    rw [Finsupp.single_apply]
+    split
+    · rename_i h
+      rw [h]
+    · rename_i hne
+      by_cases hr : r.Prime
+      · apply Nat.factorization_eq_zero_of_not_dvd
+        intro hd
+        obtain ⟨hrn, hmax'⟩ :=
+          (cyclo_dvd_prime_is_largest_or_exact hn.ne_zero hr hd).resolve_left (hnone r hr)
+        exact hne (le_antisymm (hmax' q hq hqn) (hmax r hr hrn))
+      · exact Nat.factorization_eq_zero_of_not_prime _ hr
+  have hCeq := Nat.eq_pow_of_factorization_eq_single hc.ne_zero hf
+  have hcle : C ≤ q := by
+    rw [hCeq]
+    simpa only [pow_one] using Nat.pow_le_pow_right hq.pos hval
+  have htot := Nat.le_of_dvd hpos (Nat.totient_dvd_of_dvd hqn)
+  rw [Nat.totient_prime hq] at htot
+  have hlarge : q ≤ (p-1)^n.totient := by
+    have htwo : 2 ≤ p-1 := by omega
+    calc
+      q ≤ 2^(q-1) := by
+        have := (q-1).lt_two_pow_self
+        omega
+      _ ≤ 2^n.totient := Nat.pow_le_pow_right (by decide) htot
+      _ ≤ (p-1)^n.totient := Nat.pow_le_pow_left htwo _
+  omega
+
+/-- An odd-length geometric sum has distinct prime divisors for all
+nontrivial divisors of its length. None can equal the base. -/
+theorem card_divisors_erase_one_le_of_prime_support {p k : ℕ} (T : Finset ℕ)
+    (hp : 3 ≤ p) (hk : Odd k)
+    (hs : ∀ q : ℕ, q.Prime → q ∣ (∑ i ∈ range k, p^i) → q ∈ T) :
+    (k.divisors.erase 1).card ≤ (T.erase p).card := by
+  let f := fun q : ℕ => orderOf (p : ZMod q)
+  calc
+    _ ≤ ((T.erase p).image f).card := by
+      apply Finset.card_le_card
+      intro d hd
+      obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hd
+      obtain ⟨hdk, hk0⟩ := Nat.mem_divisors.mp hm
+      have hd0 := Nat.pos_of_dvd_of_pos hdk (Nat.pos_of_ne_zero hk0)
+      have hd1 : 1 < d := by omega
+      obtain ⟨q, hq, ho⟩ := exists_prime_of_exact_odd_order hp hd1 (hk.of_dvd_nat hdk)
+      have hqp : q ≠ p := by
+        intro heq
+        subst q
+        let _ : Fact p.Prime := ⟨hq⟩
+        rw [ZMod.natCast_self, orderOf_zero] at ho
+        omega
+      have hqT := hs q hq (prime_dvd_geometric_sum_of_exact_order hd1 hq ho hdk)
+      exact Finset.mem_image.mpr ⟨q, Finset.mem_erase.mpr ⟨hqp, hqT⟩, ho⟩
+    _ ≤ _ := Finset.card_image_le
+
+#print axioms card_divisors_erase_one_le_of_prime_support
+#print axioms exists_prime_of_exact_odd_order
+
+end PrimitiveDivisors
+
 namespace A193072
 
 private def localSum (p : ℕ) : ℕ := p^2+p+1
@@ -782,6 +1003,91 @@ theorem outside_prime_of_two_prime_support {N p q : ℕ} (hn : N ≠ 0)
     · omega
   exact hne ((htarget hpv).symm.trans (htarget hqv))
 
+/-- Every nontrivial divisor of a local length occurs as an exact
+order modulo a supported prime when the support is closed. -/
+theorem closed_has_exact_order_for_length_divisor {N p d : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (hd : 1 < d) (hlen : d ∣ 2*N.factorization p+1) :
+    ∃ r ∈ N.primeFactors, orderOf (p : ZMod r) = d := by
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have hpodd := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
+  have hp2 := hpp.two_le
+  have hp3 : 3 ≤ p := by
+    obtain ⟨j, hj⟩ := hpodd
+    omega
+  have hk : Odd (2*N.factorization p+1) := ⟨N.factorization p, by omega⟩
+  obtain ⟨r, hr, ho⟩ := PrimitiveDivisors.exists_prime_of_exact_odd_order
+    hp3 hd (hk.of_dvd_nat hlen)
+  have hdvd := PrimitiveDivisors.prime_dvd_geometric_sum_of_exact_order hd hr ho hlen
+  have hrSig : r ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact hdvd.trans (dvd_prod_of_mem _ hp)
+  exact ⟨r, Nat.mem_primeFactors.mpr ⟨hr, hr.dvd_of_dvd_pow (hclosed r hr hrSig), hn⟩, ho⟩
+
+/-- Under closed support a local length has at most as many divisors
+as the input has supported primes. -/
+theorem closed_local_length_divisor_count_le {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) :
+    (2*N.factorization p+1).divisors.card ≤ N.primeFactors.card := by
+  let k := 2*N.factorization p+1
+  have hk0 : k ≠ 0 := by dsimp [k]; omega
+  have hk : Odd k := ⟨N.factorization p, rfl⟩
+  have hp2 := (Nat.prime_of_mem_primeFactors hp).two_le
+  have hp3 : 3 ≤ p := by
+    obtain ⟨j, hj⟩ := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
+    omega
+  have hle := PrimitiveDivisors.card_divisors_erase_one_le_of_prime_support
+    N.primeFactors hp3 hk (fun r hr hd => by
+      have hrSig : r ∣ sigma 1 (N^2) := by
+        rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+          Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+        simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+        exact hd.trans (dvd_prod_of_mem _ hp)
+      exact Nat.mem_primeFactors.mpr ⟨hr, hr.dvd_of_dvd_pow (hclosed r hr hrSig), hn⟩)
+  have h1 : 1 ∈ k.divisors := Nat.mem_divisors.mpr ⟨one_dvd _, hk0⟩
+  change k.divisors.card ≤ N.primeFactors.card
+  calc
+    _ = (k.divisors.erase 1).card + 1 := (Finset.card_erase_add_one h1).symm
+    _ ≤ (N.primeFactors.erase p).card + 1 := Nat.add_le_add_right hle 1
+    _ = _ := Finset.card_erase_add_one hp
+
+/-- One sufficiently large local length at the largest supported
+prime forces a prime divisor outside the input. -/
+theorem outside_prime_of_large_length_at_max_prime {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
+    (hp : p ∈ N.primeFactors) (hmax : ∀ r ∈ N.primeFactors, r ≤ p)
+    (hsize : p ≤ 2*(2*N.factorization p+1)) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  let k := 2*N.factorization p+1
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have he := hpp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+  have hk : 1 < k := by dsimp [k]; omega
+  obtain ⟨r, hr, ho⟩ :=
+    closed_has_exact_order_for_length_divisor hn hodd hclosed hp hk (dvd_refl k)
+  have hrp := Nat.prime_of_mem_primeFactors hr
+  let _ : Fact r.Prime := ⟨hrp⟩
+  have hx0 : (p : ZMod r) ≠ 0 := by
+    intro hz
+    rw [hz, orderOf_zero] at ho
+    omega
+  have hkr := ZMod.orderOf_dvd_card_sub_one hx0
+  rw [ho] at hkr
+  have hko : Odd k := ⟨N.factorization p, rfl⟩
+  have hro := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hr)
+  have h2 : 2 ∣ r-1 := by
+    obtain ⟨b, hb⟩ := hro
+    exact ⟨b, by omega⟩
+  have hprod := (Nat.coprime_two_right.mpr hko).symm.mul_dvd_of_dvd_of_dvd h2 hkr
+  have hr1 := hrp.one_lt
+  have hle := Nat.le_of_dvd (by omega : 0 < r-1) hprod
+  have hmax' := hmax r hr
+  change p ≤ 2*k at hsize
+  omega
+
 /-- An edge records a nontrivial order of a supported base modulo
 another supported prime that divides the local length. -/
 def LocalOrderEdge (N : ℕ) (p q : ↥N.primeFactors) : Prop :=
@@ -1436,6 +1742,8 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
 #print axioms outside_prime_of_large_prime_local_lengths
+#print axioms outside_prime_of_large_length_at_max_prime
+#print axioms closed_local_length_divisor_count_le
 #print axioms closed_local_length_valuation_le
 #print axioms closed_local_length_prime_count_le
 #print axioms outside_prime_of_local_order_rank
