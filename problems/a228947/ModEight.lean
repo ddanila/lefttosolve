@@ -128,4 +128,21 @@ theorem supported_prime_passes_modular_power_test {m q t r : ℕ} (hm : m ≠ 0)
     (Nat.coprime_two_right.mpr hodd).pow_right t
   exact ⟨p, hp, hne, orderOf_dvd_iff_pow_eq_one.mp (hcoprime.dvd_of_dvd_mul_left hdiv)⟩
 
+theorem no_solution_with_largest_fermat_prime {m q t : ℕ} (hm : m ≠ 0)
+    (hq : q ∈ m.primeFactors) (hmax : ∀ p ∈ m.primeFactors, p ≤ q)
+    (hpower : q - 1 = 2 ^ t) :
+    ArithmeticFunction.sigma 1 (m ^ 2) ≠ m ^ 2 + Nat.totient (m ^ 2) := by
+  intro heq
+  obtain ⟨p, hp, hne, hcongr⟩ :=
+    supported_prime_passes_modular_power_test hm hq
+      (show q - 1 = 2 ^ t * 1 by simpa using hpower) heq
+  rw [pow_one] at hcongr
+  have hlt : p < q := lt_of_le_of_ne (hmax p hp) hne
+  have hprime := Nat.prime_of_mem_primeFactors hq
+  have hmod : p % q = 1 % q := by
+    have hcast : (p : ZMod q) = ((1 : ℕ) : ZMod q) := by simpa using hcongr
+    simpa only [ZMod.val_natCast] using congrArg ZMod.val hcast
+  rw [Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt hprime.one_lt] at hmod
+  exact (Nat.prime_of_mem_primeFactors hp).ne_one hmod
+
 end A228947
