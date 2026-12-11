@@ -118,4 +118,14 @@ theorem supported_prime_has_odd_order_source {m q : ℕ} (hm : m ≠ 0)
     (orderOf_dvd_of_pow_eq_one hpow),
     orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hnonzero)⟩
 
+theorem supported_prime_passes_modular_power_test {m q t r : ℕ} (hm : m ≠ 0)
+    (hq : q ∈ m.primeFactors) (hr : q - 1 = 2 ^ t * r)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ∃ p ∈ m.primeFactors, p ≠ q ∧ (p : ZMod q) ^ r = 1 := by
+  obtain ⟨p, hp, hne, hodd, hdiv⟩ := supported_prime_has_odd_order_source hm hq heq
+  rw [hr] at hdiv
+  have hcoprime : (orderOf (p : ZMod q)).Coprime (2 ^ t) :=
+    (Nat.coprime_two_right.mpr hodd).pow_right t
+  exact ⟨p, hp, hne, orderOf_dvd_iff_pow_eq_one.mp (hcoprime.dvd_of_dvd_mul_left hdiv)⟩
+
 end A228947
