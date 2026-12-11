@@ -328,4 +328,81 @@ theorem totient_factor_lower_zero {p : ℚ} (hp : 1 ≤ p) : 0 ≤ 1 - p⁻¹ :=
 theorem totient_factor_upper_one {p : ℚ} (hp : 0 ≤ p) : 1 - p⁻¹ ≤ 1 :=
   sub_le_self _ (inv_nonneg.mpr hp)
 
+def inversePowerSum (p e : ℕ) : ℚ :=
+  ∑ j ∈ Finset.range (e + 1), ((p : ℚ)⁻¹) ^ j
+
+def sigmaLower (pUpper : Option ℕ) (eLower : ℕ) : ℚ :=
+  match pUpper with
+  | none => 1
+  | some p => inversePowerSum p eLower
+
+def sigmaUpper (pLower : ℕ) (eUpper : Option ℕ) : ℚ :=
+  match eUpper with
+  | none => (pLower : ℚ) / ((pLower : ℚ) - 1)
+  | some e => inversePowerSum pLower e
+
+theorem sigmaLower_sound {p e eLower : ℕ} {pUpper : Option ℕ}
+    (hp : 0 < p) (he : eLower ≤ e)
+    (hu : ∀ upper, pUpper = some upper → p ≤ upper) :
+    sigmaLower pUpper eLower ≤ inversePowerSum p e := by
+  cases pUpper with
+  | none => exact inverse_sum_lower_one (by positivity) _
+  | some upper =>
+    have hpu := hu upper rfl
+    exact (inverse_sum_antitone_base (by exact_mod_cast hp) (by exact_mod_cast hpu) _).trans
+      (inverse_sum_mono_exponent (by positivity) he)
+
+theorem sigmaUpper_sound {p pLower e : ℕ} {eUpper : Option ℕ}
+    (hlo : 1 < pLower) (hp : pLower ≤ p)
+    (hu : ∀ upper, eUpper = some upper → e ≤ upper) :
+    inversePowerSum p e ≤ sigmaUpper pLower eUpper := by
+  cases eUpper with
+  | none => exact inverse_sum_upper_unbounded (by exact_mod_cast hlo) (by exact_mod_cast hp) _
+  | some upper =>
+    have hloQ : (0 : ℚ) < pLower := by exact_mod_cast (Nat.zero_lt_of_lt hlo)
+    exact (inverse_sum_antitone_base hloQ (by exact_mod_cast hp) _).trans
+      (inverse_sum_mono_exponent hloQ.le (hu upper rfl))
+
+def totientUpper (pUpper : Option ℕ) : ℚ :=
+  match pUpper with
+  | none => 1
+  | some p => 1 - (p : ℚ)⁻¹
+
+def intervalLeaf {k : ℕ} (pLower eLower : Fin k → ℕ)
+    (pUpper eUpper : Fin k → Option ℕ) : Bool :=
+  decide (
+    (∏ i, sigmaUpper (pLower i) (eUpper i)) < 1 + ∏ i, (1 - (pLower i : ℚ)⁻¹) ∨
+    1 + (∏ i, totientUpper (pUpper i)) < ∏ i, sigmaLower (pUpper i) (eLower i))
+
+theorem intervalLeaf_sound {k : ℕ} {p a pLower eLower : Fin k → ℕ}
+    {pUpper eUpper : Fin k → Option ℕ}
+    (hcheck : intervalLeaf pLower eLower pUpper eUpper = true)
+    (hlo : ∀ i, 1 < pLower i ∧ pLower i ≤ p i ∧ eLower i ≤ a i)
+    (hpu : ∀ i upper, pUpper i = some upper → p i ≤ upper)
+    (heu : ∀ i upper, eUpper i = some upper → a i ≤ upper) :
+    (∏ i, inversePowerSum (p i) (a i)) ≠ 1 + ∏ i, (1 - (p i : ℚ)⁻¹) := by
+  apply interval_products_exclude Finset.univ
+    (fun i => sigmaLower (pUpper i) (eLower i)) _
+    (fun i => sigmaUpper (pLower i) (eUpper i))
+    (fun i => 1 - (pLower i : ℚ)⁻¹) _ (fun i => totientUpper (pUpper i))
+  · intro i _
+    have hi := hlo i
+    have hp : 0 < p i := by omega
+    refine ⟨?_, sigmaLower_sound hp hi.2.2 (hpu i), sigmaUpper_sound hi.1 hi.2.1 (heu i)⟩
+    cases pUpper i with
+    | none => simp [sigmaLower]
+    | some upper =>
+      exact (by norm_num : (0 : ℚ) ≤ 1).trans (inverse_sum_lower_one (by positivity) _)
+  · intro i _
+    have hi := hlo i
+    have hp : 0 < p i := by omega
+    refine ⟨totient_factor_lower_zero (by exact_mod_cast hi.1.le),
+      totient_factor_mono (by exact_mod_cast (Nat.zero_lt_of_lt hi.1))
+        (by exact_mod_cast hi.2.1), ?_⟩
+    cases h : pUpper i with
+    | none => exact totient_factor_upper_one (by positivity)
+    | some upper =>
+      exact totient_factor_mono (by exact_mod_cast hp) (by exact_mod_cast hpu i upper h)
+  · exact of_decide_eq_true hcheck
+
 end A228947
