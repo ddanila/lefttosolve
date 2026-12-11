@@ -3,9 +3,9 @@
 The Lean theorem `squarefree_outside_prime` proves the outside-prime
 condition in `oeis-a193072.R2.H2` for every squarefree input (N>1).
 If the reduced numerator of σ(N²)/N² is prime, some prime divides σ(N²)
-and does not divide N². The theorem `outside_prime_of_three_exponent_le_four`
+and does not divide N². The theorem `outside_prime_of_three_exponent_le_seven`
 also covers inputs whose positive prime exponents are all congruent to
-1 modulo 3 and whose exponent at 3 is at most 4.
+1 modulo 3 and whose exponent at 3 is at most 7.
 
 For each prime p in the support of N, the exponent condition makes
 p²+p+1 divide the corresponding local factor of σ(N²). If every prime
@@ -23,6 +23,14 @@ When the exponent at 3 is 4, the local divisor sum for 3⁸ also forces
 757 → 14713 → 19 → 127 → 5419 → 313. All six primes contribute
 a factor of 3, making ten contributions in total. At most eight
 can cancel against N², leaving the same contradiction.
+
+When the exponent at 3 is 7, the local divisor sum for 3¹⁴ forces
+4561 into the support. Closure gives the chains
+4561 → 7 → 19 → 127 → 5419 → 313 → 181 and
+4561 → 37 → 67 → 31 → 331, and also forces 439 from 4561.
+Together with the four primes on the original chain, these are
+sixteen distinct primes congruent to 1 modulo 3. At most fourteen of
+their contributions can cancel against N², again leaving a factor of 9.
 
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.
