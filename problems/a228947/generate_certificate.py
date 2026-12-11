@@ -44,7 +44,7 @@ def generate(codes, chunk_size):
         print("  " + ",\n  ".join(steps) + "]")
         print(f"private def boxes{index + 1} : List (Box 8) := {render_stack(stack)}")
         print(f"private theorem checked{index} :")
-        print("    replayPrefix replayLeaf replayGap (orderedTighten isPrimeSlot)")
+        print("    replayPrefix (replayLeaf (k := 4)) replayGap (orderedTighten isPrimeSlot)")
         print(
             f"      steps{index} boxes{index} = some boxes{index + 1} := by decide +kernel"
         )
@@ -53,12 +53,12 @@ def generate(codes, chunk_size):
         raise ValueError("the trace left open boxes")
     print(f"private def suffix{chunk_count} : List (ReplayStep 8) := []")
     print(f"private theorem finished{chunk_count} :")
-    print("    replay replayLeaf replayGap (orderedTighten isPrimeSlot)")
+    print("    replay (replayLeaf (k := 4)) replayGap (orderedTighten isPrimeSlot)")
     print(f"      suffix{chunk_count} boxes{chunk_count} = true := by rfl")
     for index in reversed(range(chunk_count)):
         print(f"private def suffix{index} := steps{index} ++ suffix{index + 1}")
         print(f"private theorem finished{index} :")
-        print("    replay replayLeaf replayGap (orderedTighten isPrimeSlot)")
+        print("    replay (replayLeaf (k := 4)) replayGap (orderedTighten isPrimeSlot)")
         print(f"      suffix{index} boxes{index} = true :=")
         print(f"  replay_append_of_prefix checked{index} finished{index + 1}")
     print("""
