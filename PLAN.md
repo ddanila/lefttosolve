@@ -72,7 +72,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A228947 R2.H3 — verify the four-prime replay.** Started: 2026-12-11 18:56 UTC. Box ends: 2026-12-11 19:26 UTC. Half-time answer: pending. The previous box produced kernel-checked modular bounds and replay soundness. The executable four-prime trace returned true. The revised generator kernel-checked its first four 32-step chunks with standard axioms. A separately built late chunk, index 500, also kernel-checked with standard axioms using the direct odd-part checker. The superseded single-file run exceeded 16 GiB RSS and was stopped. The revised replay completed 22 of 139 four-chunk modules before moving to disk under `scripts/capped.sh`. The certificate covers exactly four primes and leaves the unbounded higher-support case open.
 
 
 
@@ -118,6 +117,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 
 ## Parked
+
+- **A228947 R2.H3.** Started: 2026-12-11 18:56 UTC. Box ends: 2026-12-11 19:26 UTC. Parked at the midpoint. **No** checker-sized route for the full step. The four-prime replay returned true in Lean and 43 of 139 kernel modules passed before the build was stopped. Completed modules are preserved in `.oma/a228947-four.pD8BG9`. The five-prime search was stopped without a result. The checked modulo 3 restriction applies at every support size. Resume with a proof strategy that handles the unbounded number of distinct primes. [Proof notes](problems/a228947/README.md).
 
 - **A380494 R1.H2.R1.H1.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Stopped the proof attempt after checking the induction interface. **No** checker-sized route identified. The exact replay reached 53 at index 432,258 and still lacked 59 through 113 at index 3,000,000. PR #237237 splits only at 19. The upstream adjacent-prime proof uses the seed table both for occurrence and ordering below 113. Its missing-window lemma assumes 100 ≤ p−1, and its downstream exclusion assumes 113 ≤ p. Lowering the threshold needs new small-prime exclusion arguments, not just a change to the seed cutoff. Resume with a compressed verified replay or an independent finite-range ordering argument.
 
