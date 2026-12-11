@@ -25,6 +25,16 @@ def has_possible_divisor_sources(primes):
     return True
 
 
+def allows_divisor_sum_mod_eight(primes, exponents, exponent_fixed):
+    residues = {1}
+    for p, exponent, fixed in zip(primes, exponents, exponent_fixed):
+        # Four consecutive exponents span the full period modulo 8.
+        candidates = (exponent,) if fixed else range(exponent, exponent + 4)
+        factors = {(1 + a * (1 + p)) % 8 for a in candidates}
+        residues = {(x * y) % 8 for x in residues for y in factors}
+    return 1 in residues
+
+
 def search(support_size):
     stack = [
         (
@@ -71,6 +81,10 @@ def search(support_size):
                 continue
             if all(prime_fixed):
                 if not has_possible_divisor_sources(tuple(primes)):
+                    continue
+                if support_size >= 3 and not allows_divisor_sum_mod_eight(
+                    primes, exponents, exponent_fixed
+                ):
                     continue
                 if all(exponent_fixed):
                     return primes, exponents, visited
