@@ -71,6 +71,16 @@ class WikiClaimTests(unittest.TestCase):
         self.assertIn('LOST a', out)
         self.assertEqual(wiki_claim.load(), {})
 
+    def test_beat_keeps_a_rate_limited_lease_without_retrying(self):
+        wiki_claim.save({'a': {'kind': 'node', 'lease': 'La'}, 'b': {'kind': 'node', 'lease': 'Lb'}})
+        self.answers = [(429, {})]
+        code, out = self.run_cli('beat')
+        self.assertEqual(code, 1)
+        self.assertIn('RETRY a later', out)
+        self.assertEqual(wiki_claim.load()['a']['lease'], 'La')
+        self.assertEqual(wiki_claim.load()['b']['lease'], 'Lb')
+        self.assertEqual(self.calls, [('beat', {'lease': 'La'})])
+
     def test_submitted_marks_a_reuse_item(self):
         wiki_claim.save({'42': {'kind': 'reuse', 'lease': 'L1'}})
         self.answers = [(200, {'ok': True})]
@@ -91,6 +101,16 @@ class WikiClaimTests(unittest.TestCase):
         self.answers = [(200, {'ok': True})]
         code, _ = self.run_cli('release', 'x.R1')
         self.assertEqual(code, 0)
+        self.assertEqual(self.calls, [('release', {'lease': 'L1'})])
+
+    def test_expired_release_is_forgotten_and_never_renewed(self):
+        wiki_claim.save({'x.R1': {'kind': 'node', 'lease': 'L1'}})
+        self.answers = [(409, {'error': 'lease_expired'})]
+        code, _ = self.run_cli('release', 'x.R1')
+        self.assertEqual(code, 0)
+        code, _ = self.run_cli('beat')
+        self.assertEqual(code, 0)
+        self.assertEqual(wiki_claim.load(), {})
         self.assertEqual(self.calls, [('release', {'lease': 'L1'})])
 
 

@@ -45,6 +45,8 @@ def post(endpoint, payload):
         data = {'error': body[:200].decode(errors='replace')}
     if not isinstance(data, dict):
         data = {'body': data}
+    if result.returncode:
+        data.setdefault('error', f'curl exited with code {result.returncode}')
     return int(code or 0) if code.isdigit() else 0, data
 
 
@@ -96,8 +98,10 @@ def beat(claims):
             item['expiresAt'] = data.get('expiresAt', item.get('expiresAt'))
             print(f'BEAT {ident} until {item["expiresAt"]}')
             continue
-        if status == 0 or status >= 500:
+        if status in {0, 429} or status >= 500:
             print(f'RETRY {ident} later: the wiki did not answer (HTTP {status})')
+            if status == 429:
+                return False
             ok = False
             continue
         # A lapsed claim cannot be renewed: try once to take it again.
@@ -116,7 +120,8 @@ def finish(claims, ident, endpoint):
         return False
     path = f'reuse/{ident}/submitted' if endpoint == 'submitted' else 'release'
     status, data = post(path, {'lease': item['lease']})
-    if status == 200 or status in GONE:
+    released_expired = endpoint == 'release' and status == 409 and data.get('error') == 'lease_expired'
+    if status == 200 or status in GONE or released_expired:
         del claims[ident]
         print(f'{endpoint.upper()} {ident}')
         return True
