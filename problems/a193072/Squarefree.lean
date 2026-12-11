@@ -548,6 +548,106 @@ theorem closed_local_length_prime_count_le {N p : ℕ} (hn : N ≠ 0) (hodd : Od
       exact Finset.mem_image.mpr ⟨r, Finset.mem_erase.mpr ⟨hne, hr⟩, horder⟩
     _ ≤ _ := Finset.card_image_le
 
+private theorem geom_sum_mul_length (p d k : ℕ) :
+    (∑ i ∈ range (d*k), p^i) =
+      (∑ i ∈ range d, p^i) * ∑ i ∈ range k, (p^d)^i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.mul_succ, Finset.sum_range_add, ih, Finset.sum_range_succ, mul_add]
+    congr 1
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← pow_mul, ← pow_add, add_comm]
+
+/-- Every positive prime power dividing a local length must occur as
+an exact order modulo some supported prime under closed support. -/
+theorem closed_has_exact_order_for_prime_power_length_divisor {N p l j : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (hl : l.Prime) (hlen : l^(j+1) ∣ 2*N.factorization p+1) :
+    ∃ r ∈ N.primeFactors, orderOf (p : ZMod r) = l^(j+1) := by
+  let B := p^(l^j)
+  have hB : 1 < B := one_lt_pow₀ (Nat.prime_of_mem_primeFactors hp).one_lt
+    (pow_ne_zero _ hl.ne_zero)
+  obtain ⟨r, hr, hval⟩ := geometric_sum_exists_excess hB hl.one_lt
+  let T := ∑ i ∈ range l, B^i
+  change l.factorization r < T.factorization r at hval
+  have hrT : r ∣ T := by
+    by_contra hnd
+    rw [Nat.factorization_eq_zero_of_not_dvd hnd] at hval
+    omega
+  have hrL : r ∣ ∑ i ∈ range (l^(j+1)), p^i := by
+    rw [pow_succ, geom_sum_mul_length]
+    exact hrT.trans (dvd_mul_left _ _)
+  have hrSig : r ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact (hrL.trans (geom_sum_dvd_of_length_dvd p hlen)).trans (dvd_prod_of_mem _ hp)
+  have hrN : r ∣ N := hr.dvd_of_dvd_pow (hclosed r hr hrSig)
+  have hr2 : r ≠ 2 := hodd.ne_two_of_dvd_nat hrN
+  let _ : Fact r.Prime := ⟨hr⟩
+  have horder : orderOf (B : ZMod r) ∣ l := by
+    rcases (prime_dvd_geometric_sum_iff hr).mp hrT with ⟨hres, _⟩ | ⟨_, hd⟩
+    · rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr,
+        odd_prime_valuation_geom_sum hr hr2 hB hres hl.ne_zero] at hval
+      exact (lt_irrefl _ hval).elim
+    · exact hd
+  have hB1 : (B : ZMod r) ≠ 1 := by
+    intro heq
+    have hres := (cast_eq_one_iff hr).mp heq
+    rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr,
+      odd_prime_valuation_geom_sum hr hr2 hB hres hl.ne_zero] at hval
+    exact (lt_irrefl _ hval)
+  have hpw := orderOf_dvd_iff_pow_eq_one.mp horder
+  dsimp [B] at hpw hB1
+  push_cast at hpw hB1
+  rw [← pow_mul, ← pow_succ] at hpw
+  have hd := orderOf_dvd_iff_pow_eq_one.mpr hpw
+  obtain ⟨b, hb, heq⟩ := (Nat.dvd_prime_pow hl).mp hd
+  have hb' : b = j+1 := by
+    by_contra hb'
+    have hbj : b ≤ j := by omega
+    exact hB1 (orderOf_dvd_iff_pow_eq_one.mp (heq ▸ pow_dvd_pow l hbj))
+  exact ⟨r, Nat.mem_primeFactors.mpr ⟨hr, hrN, hn⟩, hb' ▸ heq⟩
+
+/-- The multiplicity of each prime in a local length is bounded by
+the number of other supported primes if the support is closed. -/
+theorem closed_local_length_valuation_le {N p l : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (hl : l.Prime) :
+    (2*N.factorization p+1).factorization l ≤ (N.primeFactors.erase p).card := by
+  let k := 2*N.factorization p+1
+  let f := fun j : ℕ => l^(j+1)
+  let g := fun r : ℕ => orderOf (p : ZMod r)
+  have hf : Function.Injective f := by
+    intro a b hab
+    dsimp [f] at hab
+    exact Nat.add_right_cancel (Nat.pow_right_injective hl.one_lt hab)
+  calc
+    _ = ((range (k.factorization l)).image f).card := by
+      rw [Finset.card_image_of_injective _ hf, Finset.card_range]
+    _ ≤ ((N.primeFactors.erase p).image g).card := by
+      apply Finset.card_le_card
+      intro x hx
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
+      have hj' := Finset.mem_range.mp hj
+      have hk : k ≠ 0 := by dsimp [k]; omega
+      have hd := (hl.pow_dvd_iff_le_factorization hk).mpr (by omega : j+1 ≤ k.factorization l)
+      obtain ⟨r, hr, ho⟩ :=
+        closed_has_exact_order_for_prime_power_length_divisor hn hodd hclosed hp hl hd
+      have hne : r ≠ p := by
+        intro heq
+        rw [heq, ZMod.natCast_self] at ho
+        let _ : Fact p.Prime := ⟨Nat.prime_of_mem_primeFactors hp⟩
+        simp at ho
+        exact (pow_ne_zero _ hl.ne_zero) ho.symm
+      exact Finset.mem_image.mpr ⟨r, Finset.mem_erase.mpr ⟨hne, hr⟩, ho⟩
+    _ ≤ _ := Finset.card_image_le
+
 /-- An edge records a nontrivial order of a supported base modulo
 another supported prime that divides the local length. -/
 def LocalOrderEdge (N : ℕ) (p q : ↥N.primeFactors) : Prop :=
@@ -1078,6 +1178,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
 #print axioms outside_prime_of_large_prime_local_lengths
+#print axioms closed_local_length_valuation_le
 #print axioms closed_local_length_prime_count_le
 #print axioms outside_prime_of_local_order_rank
 #print axioms outside_prime_of_no_nontrivial_order

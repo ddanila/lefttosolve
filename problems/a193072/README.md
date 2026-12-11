@@ -117,6 +117,15 @@ as many distinct prime factors as N does, an outside prime exists.
 In particular, for two-prime inputs it suffices that one local length
 have at least two distinct prime factors.
 
+The same conclusion holds for every positive prime power ℓʲ
+dividing the local length. Apply the valuation argument to the
+length-ℓ sum with base p raised to ℓʲ⁻¹. Its required nontrivial
+order forces the original base to have order exactly ℓʲ. Thus a
+prime's multiplicity in a local length is at most the number of
+other supported primes. For a two-prime input, this and the
+distinct-factor bound force both local lengths to be prime under
+closed support.
+
 More generally, draw an edge from each supported base to any
 supported prime for which the order is nontrivial and divides the
 local length. Closed support forces a directed cycle in this finite
