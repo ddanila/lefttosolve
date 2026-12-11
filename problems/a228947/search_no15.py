@@ -1,14 +1,28 @@
 """Exact interval search for odd squares with fixed support size and 15 not dividing the base."""
 
 from fractions import Fraction as F
+from functools import cache
 from math import isqrt, prod
 
 
+@cache
 def prime_after(p):
     p += 2
     while any(p % d == 0 for d in range(3, isqrt(p) + 1, 2)):
         p += 2
     return p
+
+
+@cache
+def has_possible_divisor_sources(primes):
+    # Every supported prime q must divide another prime's local divisor sum.
+    for q in primes:
+        odd_part = q - 1
+        while odd_part % 2 == 0:
+            odd_part //= 2
+        if not any(p != q and pow(p, odd_part, q) == 1 for p in primes):
+            return False
+    return True
 
 
 def search(support_size):
@@ -47,8 +61,11 @@ def search(support_size):
             totient_upper = prod(F(p - 1, p) for p, f in zip(primes, prime_fixed) if f)
             if sigma_upper < 1 + totient_lower or sigma_lower > 1 + totient_upper:
                 continue
-            if all(prime_fixed) and all(exponent_fixed):
-                return primes, exponents, visited
+            if all(prime_fixed):
+                if not has_possible_divisor_sources(tuple(primes)):
+                    continue
+                if all(exponent_fixed):
+                    return primes, exponents, visited
             for i in range(start, start + 2 * support_size):
                 j = i % (2 * support_size)
                 if (prime_fixed + exponent_fixed)[j]:
