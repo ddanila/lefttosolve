@@ -37,5 +37,19 @@ Together with the four primes on the original chain, these are
 sixteen distinct primes congruent to 1 modulo 3. At most fourteen of
 their contributions can cancel against N², again leaving a factor of 9.
 
+## Necessary conditions for mixed exponents
+
+For any prime reduced numerator, `three_contributor_count_le` bounds
+the number of supported primes for which both the prime and its
+exponent are 1 modulo 3 by twice the exponent at 3 plus one.
+
+If 3 does not divide the input and the support is closed under prime
+divisors of the divisor sum, `closed_three_free_local_divisor` shows
+that every prime factor of p²+p+1 for a supported p with exponent
+1 modulo 3 must be a supported prime of residue 1 with exponent
+different from 1 modulo 3. Consequently, `three_free_outside_prime`
+gives an outside prime whenever some exponent is 1 modulo 3 and every
+supported prime of residue 1 has exponent 1 modulo 3.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.

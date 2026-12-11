@@ -116,6 +116,57 @@ private theorem reduced_numerator_not_prime {N : ℕ} (hn : N ≠ 0)
   change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
   omega
 
+/-- Each supported prime congruent to one modulo three whose exponent
+is also one modulo three contributes to the valuation of the divisor sum. -/
+theorem three_contributor_count_le {N : ℕ} (hn : N ≠ 0)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    (N.primeFactors.filter (fun p => p % 3 = 1 ∧ N.factorization p % 3 = 1)).card
+      ≤ 2*N.factorization 3+1 := by
+  let T := N.primeFactors.filter (fun p => p % 3 = 1 ∧ N.factorization p % 3 = 1)
+  change T.card ≤ 2*N.factorization 3+1
+  by_contra! hcount
+  have hres : ∀ p ∈ T, p % 3 = 1 := fun _ hp => (mem_filter.mp hp).2.1
+  have hexp : ∀ p ∈ T, N.factorization p % 3 = 1 := fun _ hp => (mem_filter.mp hp).2.2
+  have hT : T ⊆ N.primeFactors := fun _ hp => (mem_filter.mp hp).1
+  have hpow := local_three_power_dvd T hres (local_subset_product_dvd hn T hT hexp)
+  exact reduced_numerator_not_prime hn ((pow_dvd_pow _ (show
+    2*N.factorization 3+2 ≤ T.card by omega)).trans hpow) hprime
+
+/-- Without 3 in the input support, a supported prime of exponent one
+modulo three can only send prime divisors of its local trinomial to
+supported primes of residue one and exponent different from one. -/
+theorem closed_three_free_local_divisor {N p q : ℕ} (hn : N ≠ 0) (h3 : ¬ 3 ∣ N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (he : N.factorization p % 3 = 1)
+    (hq : q.Prime) (hd : q ∣ p^2+p+1) :
+    q ∈ N.primeFactors ∧ q % 3 = 1 ∧ N.factorization q % 3 ≠ 1 := by
+  have hmem {r : ℕ} (hr : r.Prime) (hd : r ∣ sigma 1 (N^2)) : r ∈ N.primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨hr, hr.dvd_of_dvd_pow (hclosed r hr hd), hn⟩
+  have hnot : 3 ∉ N.primeFactors := fun h => h3 (Nat.dvd_of_mem_primeFactors h)
+  have hqmem := hmem hq (hd.trans (local_sum_dvd_sigma hn hp he))
+  have hqres := (prime_dvd_localSum hq hd).resolve_left (by
+    intro heq
+    exact hnot (heq ▸ hqmem))
+  refine ⟨hqmem, hqres, ?_⟩
+  intro hqe
+  exact hnot (hmem Nat.prime_three
+    ((three_dvd_localSum hqres).trans (local_sum_dvd_sigma hn hqmem hqe)))
+
+/-- If 3 is absent, any supported exponent of residue one forces an outside
+prime unless some supported prime of residue one has a different exponent residue. -/
+theorem three_free_outside_prime {N p : ℕ} (hn : N ≠ 0) (h3 : ¬ 3 ∣ N)
+    (hp : p ∈ N.primeFactors) (he : N.factorization p % 3 = 1)
+    (hexp : ∀ q ∈ N.primeFactors, q % 3 = 1 → N.factorization q % 3 = 1) :
+    ∃ q : ℕ, q.Prime ∧ q ∣ sigma 1 (N^2) ∧ ¬ q ∣ N^2 := by
+  by_contra! hclosed
+  have hpprime := Nat.prime_of_mem_primeFactors hp
+  have hsum : 1 < localSum p := by dsimp [localSum]; nlinarith [hpprime.two_le]
+  let q := (localSum p).minFac
+  have hqp : q.Prime := Nat.minFac_prime hsum.ne'
+  obtain ⟨hq, hres, hne⟩ :=
+    closed_three_free_local_divisor hn h3 hclosed hp he hqp (Nat.minFac_dvd _)
+  exact hne (hexp q hq hres)
+
 /-- For exponent one at 3, only supported primes on the indicated chain
 need to have exponent one modulo three. -/
 theorem outside_prime_of_three_exponent_one {N : ℕ} (hNf : N.factorization 3 = 1)
@@ -265,6 +316,9 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms three_contributor_count_le
+#print axioms closed_three_free_local_divisor
+#print axioms three_free_outside_prime
 #print axioms outside_prime_of_three_exponent_one
 #print axioms outside_prime_of_three_exponent_le_seven
 #print axioms outside_prime_of_three_exponent_le_four
