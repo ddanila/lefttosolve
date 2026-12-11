@@ -5,10 +5,39 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wiki_leads import read_leads, screen_leads
+from wiki_leads import live_tree_paths, read_leads, screen_leads
 
 
 class WikiLeadsTest(unittest.TestCase):
+    def test_live_paths_cache_is_reused_only_at_the_advertised_commit(self):
+        previous, current = 'a' * 40, 'b' * 40
+        path = 'proofs/current.lean'
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            cache = directory / 'upstream-paths.json'
+            cache.write_text(json.dumps({'commit': previous, 'paths': ['proofs/old.lean']}))
+            with patch('on_main.advertised_main_revision', return_value=current), patch(
+                'on_main.reuse_live_git_tree', return_value=None
+            ) as reuse, patch(
+                'on_main.native_main_tree', return_value=(current, 'c' * 40, {path: 'd' * 40})
+            ) as fetch, patch('sys.stderr'):
+                self.assertEqual(live_tree_paths(directory, directory), (current, [path]))
+                self.assertEqual(live_tree_paths(directory, directory), (current, [path]))
+            fetch.assert_called_once()
+            reuse.assert_called_once()
+            self.assertEqual(json.loads(cache.read_text()), {'commit': current, 'paths': [path]})
+
+    def test_unverified_cache_does_not_count_as_live_paths(self):
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            (directory / 'upstream-paths.json').write_text(
+                json.dumps({'commit': 'a' * 40, 'paths': ['proofs/old.lean']})
+            )
+            with patch('on_main.advertised_main_revision', return_value=None), patch(
+                'on_main.native_main_tree', return_value=None
+            ):
+                self.assertIsNone(live_tree_paths(directory, directory))
+
     def test_gateway_preserves_cache_and_defers_other_wiki_lists(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)

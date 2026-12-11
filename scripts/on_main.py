@@ -127,17 +127,22 @@ def save_native_snapshot(destination, revision, tree_sha, paths, tree, blobs):
     (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
-def reuse_live_git_tree(repo, paths, *, blob_cache=None):
-    """Reuse local objects only at the exact commit advertised by upstream."""
-    if not repo.is_dir():
-        return None
+def advertised_main_revision():
     remote = bounded_read(['git', 'ls-remote', '--exit-code',
                            f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
                           timeout=10)
     match = re.fullmatch(rb'([0-9a-f]{40})\trefs/heads/main\n?', remote or b'')
-    if match is None:
+    return match[1].decode('ascii') if match else None
+
+
+def reuse_live_git_tree(repo, paths, *, blob_cache=None, revision=None):
+    """Reuse local objects at a revision verified against the live branch head."""
+    if not repo.is_dir():
         return None
-    revision = match[1].decode('ascii')
+    if revision is None:
+        revision = advertised_main_revision()
+        if revision is None:
+            return None
     git = ['git', '--no-lazy-fetch', '-C', str(repo)]
     root = bounded_read(git + ['rev-parse', '--verify', f'{revision}^{{tree}}'])
     tree_sha = (root or b'').strip()

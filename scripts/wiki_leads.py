@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from site_submit import ROOT, clean, read_cooldown, response_headers, write_cooldown
 
@@ -162,6 +162,49 @@ def screen_tree_paths(payload, directory, commit, paths, *, include_unadapted=Fa
     return {'commit': commit, 'candidates': screened}
 
 
+def live_tree_paths(directory, repo):
+    from on_main import (EXACT_FOLDERS, advertised_main_revision, native_main_tree,
+                         reuse_live_git_tree)
+
+    cache = directory / 'upstream-paths.json'
+    with redirect_stdout(sys.stderr):
+        revision = advertised_main_revision()
+        pinned = None
+        if revision is not None:
+            try:
+                saved = json.loads(cache.read_text(encoding='utf-8'))
+                paths = saved['paths']
+                if (saved['commit'] == revision and isinstance(paths, list)
+                        and all(isinstance(path, str) for path in paths)):
+                    print(f'WIKI: verified cached upstream paths at {revision}')
+                    return revision, paths
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+            pinned = reuse_live_git_tree(repo, EXACT_FOLDERS, revision=revision)
+        if pinned is None:
+            pinned = native_main_tree(EXACT_FOLDERS)
+    if pinned is None:
+        return None
+    commit, _, tree = pinned
+    paths = sorted(tree)
+    temporary = None
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=directory, delete=False) as out:
+            temporary = Path(out.name)
+            json.dump({'commit': commit, 'paths': paths}, out)
+        temporary.replace(cache)
+    except OSError as error:
+        print(f'WIKI: could not save upstream path cache: {error}', file=sys.stderr)
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+    return commit, paths
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('list', choices=ENDPOINTS)
@@ -183,16 +226,9 @@ if __name__ == '__main__':
     report = read_leads(CACHE_DIRECTORY, args.list, local_only=args.local_only, offset=args.offset)
     if args.screen_tree and report['source'] != 'unavailable':
         try:
-            pinned = None
-            if args.live_tree:
-                from on_main import EXACT_FOLDERS, native_main_tree, reuse_live_git_tree
-
-                with redirect_stdout(sys.stderr):
-                    pinned = reuse_live_git_tree(args.screen_tree, EXACT_FOLDERS)
-                    if pinned is None:
-                        pinned = native_main_tree(EXACT_FOLDERS)
+            pinned = live_tree_paths(CACHE_DIRECTORY, args.screen_tree) if args.live_tree else None
             if pinned is not None:
-                commit, _, paths = pinned
+                commit, paths = pinned
                 screening = screen_tree_paths(report['leads'], CACHE_DIRECTORY, commit, paths,
                                               include_unadapted=args.include_unadapted)
                 screening['source'] = 'live'
