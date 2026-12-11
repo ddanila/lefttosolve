@@ -421,4 +421,26 @@ theorem intervalLeaf_sound {k : ℕ} {p a pLower eLower : Fin k → ℕ}
       exact totient_factor_mono (by exact_mod_cast hp) (by exact_mod_cast hpu i upper h)
   · exact of_decide_eq_true hcheck
 
+def divisorSourceLeaf {k : ℕ} (p : Fin k → ℕ) : Bool :=
+  (List.finRange k).any fun i =>
+    let t := (p i - 1).factorization 2
+    let r := (p i - 1) / 2 ^ t
+    decide (p i - 1 = 2 ^ t * r) &&
+      (List.finRange k).all fun j => decide (j = i ∨ (p j : ZMod (p i)) ^ r ≠ 1)
+
+theorem divisorSourceLeaf_sound {k : ℕ} {p : Fin k → ℕ}
+    (hcheck : divisorSourceLeaf p = true)
+    (hsource : ∀ i t r, p i - 1 = 2 ^ t * r →
+      ∃ j, j ≠ i ∧ (p j : ZMod (p i)) ^ r = 1) : False := by
+  obtain ⟨i, _, hi⟩ := List.any_eq_true.mp hcheck
+  let t := (p i - 1).factorization 2
+  let r := (p i - 1) / 2 ^ t
+  change (decide (p i - 1 = 2 ^ t * r) &&
+    (List.finRange k).all fun j => decide (j = i ∨ (p j : ZMod (p i)) ^ r ≠ 1)) = true at hi
+  have ⟨hfactor, hmissing⟩ := Bool.and_eq_true_iff.mp hi
+  obtain ⟨j, hne, hpow⟩ := hsource i t r (of_decide_eq_true hfactor)
+  have hbad : j = i ∨ (p j : ZMod (p i)) ^ r ≠ 1 :=
+    of_decide_eq_true (List.all_eq_true.mp hmissing j (by simp))
+  exact hbad.elim hne (fun h => h hpow)
+
 end A228947
