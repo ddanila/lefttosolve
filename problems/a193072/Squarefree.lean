@@ -63,11 +63,27 @@ private theorem local_product_dvd {N : ℕ} (hn : N ≠ 0)
   rw [hh]
   exact localSum_dvd_blocks p _
 
-/-- If all prime exponents are one modulo three and at most one
-factor of 3 occurs in the input, a prime reduced numerator forces
+private theorem support_three_power_dvd {N : ℕ} (T : Finset ℕ)
+    (hT : T ⊆ N.primeFactors) (hres : ∀ p ∈ T, p % 3 = 1)
+    (hprod : (∏ p ∈ N.primeFactors, localSum p) ∣ sigma 1 (N^2)) :
+    3^T.card ∣ sigma 1 (N^2) := by
+  rw [← Finset.prod_const]
+  exact (prod_dvd_prod_of_dvd _ _ (fun p hp => three_dvd_localSum (hres p hp))).trans
+    ((prod_dvd_prod_of_subset T N.primeFactors localSum hT).trans hprod)
+
+private theorem local_757_dvd {N : ℕ} (hn : N ≠ 0) (h3 : 3 ∈ N.primeFactors)
+    (he : N.factorization 3 = 4) : 757 ∣ sigma 1 (N^2) := by
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+  refine dvd_trans ?_ (dvd_prod_of_mem _ h3)
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one, he]
+  decide
+
+/-- If all prime exponents are one modulo three and the exponent at 3
+is at most four, a prime reduced numerator forces
 a prime outside the input support. -/
-theorem outside_prime_of_exponent_classes {N : ℕ} (hN : 1 < N)
-    (hNf : N.factorization 3 ≤ 1) (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1)
+theorem outside_prime_of_three_exponent_le_four {N : ℕ} (hN : 1 < N)
+    (hNf : N.factorization 3 ≤ 4) (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1)
     (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
     ∃ p : ℕ, p.Prime ∧ p ∣ sigma 1 (N^2) ∧ ¬ p ∣ N^2 := by
   classical
@@ -97,17 +113,37 @@ theorem outside_prime_of_exponent_classes {N : ℕ} (hN : 1 < N)
   have h61 : 61 ∈ S := hclose h13 (by norm_num) (by decide)
   have h97 : 97 ∈ S := hclose h61 (by norm_num) (by decide)
   have h3169 : 3169 ∈ S := hclose h97 (by norm_num) (by decide)
-  let T : Finset ℕ := {13, 61, 97, 3169}
-  have hT : T ⊆ S := by
-    intro p hp
-    simp only [T, mem_insert, mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl <;> assumption
-  have hpow : 3^4 ∣ sigma 1 (N^2) := by
-    rw [← show (∏ _p ∈ T, (3:ℕ)) = 3^4 by decide]
-    exact (prod_dvd_prod_of_dvd _ _ (fun p hp => by
-      simp only [T, mem_insert, mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl <;> decide)).trans
-        ((prod_dvd_prod_of_subset T S localSum hT).trans hprod)
+  have hpow : 3^(2*N.factorization 3+2) ∣ sigma 1 (N^2) := by
+    by_cases hsmall : N.factorization 3 ≤ 1
+    · let T : Finset ℕ := {13, 61, 97, 3169}
+      have hT : T ⊆ S := by
+        intro p hp
+        simp only [T, mem_insert, mem_singleton] at hp
+        rcases hp with rfl | rfl | rfl | rfl <;> assumption
+      have hres : ∀ p ∈ T, p % 3 = 1 := by decide
+      have hcard : T.card = 4 := by decide
+      exact (pow_dvd_pow _ (show 2*N.factorization 3+2 ≤ T.card by omega)).trans
+        (support_three_power_dvd T hT hres hprod)
+    · have hfour : N.factorization 3 = 4 := by
+        have := hexp 3 h3
+        omega
+      have hp757 : Nat.Prime 757 := by norm_num
+      have h757 : 757 ∈ S := Nat.mem_primeFactors.mpr
+        ⟨hp757, hp757.dvd_of_dvd_pow (hno _ hp757 (local_757_dvd hn h3 hfour)), hn⟩
+      have h14713 : 14713 ∈ S := hclose h757 (by norm_num) (by decide)
+      have h19 : 19 ∈ S := hclose h14713 (by norm_num) (by decide)
+      have h127 : 127 ∈ S := hclose h19 (by norm_num) (by decide)
+      have h5419 : 5419 ∈ S := hclose h127 (by norm_num) (by decide)
+      have h313 : 313 ∈ S := hclose h5419 (by norm_num) (by decide)
+      let T : Finset ℕ := {13, 61, 97, 3169, 757, 14713, 19, 127, 5419, 313}
+      have hT : T ⊆ S := by
+        intro p hp
+        simp only [T, mem_insert, mem_singleton] at hp
+        rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+      have hres : ∀ p ∈ T, p % 3 = 1 := by decide
+      have hcard : T.card = 10 := by decide
+      rw [hfour, ← show T.card = 2*4+2 by exact hcard]
+      exact support_three_power_dvd T hT hres hprod
   let M := sigma 1 (N^2)
   let g := M.gcd (N^2)
   let P := M/g
@@ -121,10 +157,17 @@ theorem outside_prime_of_exponent_classes {N : ℕ} (hN : 1 < N)
   rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hgv
   have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization hMp.ne').mp hpow
   have he : P*g = M := Nat.div_mul_cancel (Nat.gcd_dvd_left M (N^2))
-  change 4 ≤ M.factorization 3 at hMv
+  change 2*N.factorization 3+2 ≤ M.factorization 3 at hMv
   rw [← he, Nat.factorization_mul hprime.ne_zero hg, Finsupp.add_apply] at hMv
-  change 4 ≤ P.factorization 3 + g.factorization 3 at hMv
+  change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
   omega
+
+/-- The outside-prime claim for the original exponent hypotheses. -/
+theorem outside_prime_of_exponent_classes {N : ℕ} (hN : 1 < N)
+    (hNf : N.factorization 3 ≤ 1) (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ sigma 1 (N^2) ∧ ¬ p ∣ N^2 :=
+  outside_prime_of_three_exponent_le_four hN (hNf.trans (by decide)) hexp hprime
 
 /-- In particular, the outside-prime claim holds for every squarefree input. -/
 theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
@@ -135,6 +178,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms outside_prime_of_three_exponent_le_four
 #print axioms outside_prime_of_exponent_classes
 #print axioms squarefree_outside_prime
 
