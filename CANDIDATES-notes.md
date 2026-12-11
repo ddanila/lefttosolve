@@ -21493,3 +21493,13 @@ are disjoint. With b²≤n and |W|≤n, this gives |G|≤k·n^(3/2)/3.
 Consequently the target bound holds for sequences admitting generic
 subsets after deleting o(sqrt(n)) base points. The uniform target
 still requires controlling base sets outside this regime.
+
+### Erdős 101 refreshed reuse candidates 844809 and 845395
+
+For 844809, open #103610 adds the exact target at blob `563cab396b`.
+Merged batch #174628 also added that path at blob `ef7aa69fd7`,
+but live main returned 404 for the proof, and the path-history
+request returned HTTP 500. The earlier merge alone does not establish
+current availability. For 845395 (formerly 903728), open #161589
+adds the exact target at blob `3803541b7c`, alongside pending receipt
+#65424. Neither target needs a competing filing while its PR is open.
