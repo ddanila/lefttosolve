@@ -272,4 +272,40 @@ theorem interval_products_exclude {ι : Type*} (indices : Finset ι)
   intro heq
   rcases hdisjoint with h | h <;> linarith
 
+theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors.card = k)
+    (h15 : ¬ 15 ∣ m)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ∃ (p a : Fin k → ℕ), StrictMono p ∧ (∀ i, (p i).Prime ∧ 3 ≤ p i ∧ 1 ≤ a i) ∧
+      (¬ ((∃ i, p i = 3) ∧ ∃ i, p i = 5)) ∧
+      (∏ i, ∑ j ∈ Finset.range (2 * a i + 1), ((p i : ℚ)⁻¹) ^ j) =
+        1 + ∏ i, (1 - (p i : ℚ)⁻¹) := by
+  let p := m.primeFactors.orderEmbOfFin hcard
+  have hmem (i : Fin k) : p i ∈ m.primeFactors :=
+    m.primeFactors.orderEmbOfFin_mem hcard i
+  have hm0 : m ≠ 0 := by obtain ⟨j, hj⟩ := hm; omega
+  refine ⟨p, fun i => m.factorization (p i), p.strictMono, ?_, ?_, ?_⟩
+  · intro i
+    have hprime := Nat.prime_of_mem_primeFactors (hmem i)
+    have hodd : Odd (p i) := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors (hmem i))
+    have htwo := hprime.two_le
+    have hpos : m.factorization (p i) ≠ 0 := by
+      apply Finsupp.mem_support_iff.mp
+      simpa only [Nat.support_factorization] using hmem i
+    have hn2 : p i ≠ 2 := by
+      intro h
+      rw [h] at hodd
+      norm_num at hodd
+    exact ⟨hprime, by omega, Nat.pos_of_ne_zero hpos⟩
+  · rintro ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
+    have h3 := Nat.dvd_of_mem_primeFactors (hi ▸ hmem i)
+    have h5 := Nat.dvd_of_mem_primeFactors (hj ▸ hmem j)
+    exact h15 ((show Nat.Coprime 3 5 by decide).mul_dvd_of_dvd_of_dvd h3 h5)
+  · have h := (normalized_equation_iff hm0).mp heq
+    rw [← m.primeFactors.map_orderEmbOfFin_univ hcard, Finset.prod_map, Finset.prod_map] at h
+    convert h using 1 <;> try rfl
+    apply Finset.prod_congr rfl
+    intro i _
+    exact (normalized_local_factor_eq_inverse_sum (by exact_mod_cast
+      (Nat.prime_of_mem_primeFactors (hmem i)).one_lt) _).symm
+
 end A228947
