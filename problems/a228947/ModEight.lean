@@ -177,4 +177,25 @@ theorem outside_prime_excludes_exponent {m p q : ℕ} (hm : m ≠ 0)
   rw [heq] at hs
   exact hout (hq.dvd_of_dvd_pow ((Nat.dvd_add_iff_left ht).mpr hs))
 
+theorem normalized_equation_iff {m : ℕ} (hm : m ≠ 0) :
+    ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2) ↔
+      (∏ p ∈ m.primeFactors,
+        ((∑ j ∈ Finset.range (2 * m.factorization p + 1), (p : ℚ) ^ j) /
+          (p : ℚ) ^ (2 * m.factorization p))) =
+        1 + ∏ p ∈ m.primeFactors, (1 - (p : ℚ)⁻¹) := by
+  have hn : m ^ 2 ≠ 0 := pow_ne_zero _ hm
+  have hσ := congrArg (fun n : ℕ => (n : ℚ))
+    (ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul
+      (k := 1) hn)
+  have hnprod := congrArg (fun n : ℕ => (n : ℚ)) (Nat.prod_primeFactors_pow_factorization hn)
+  simp only [Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, mul_one,
+    Nat.primeFactors_pow m (by decide : (2 : ℕ) ≠ 0), Nat.factorization_pow,
+    Finsupp.smul_apply, smul_eq_mul] at hσ hnprod
+  have hφ := Nat.totient_eq_mul_prod_factors (m ^ 2)
+  rw [Nat.primeFactors_pow m (by decide : (2 : ℕ) ≠ 0)] at hφ
+  rw [Finset.prod_div_distrib, ← hσ, ← hnprod, ← Nat.cast_pow]
+  rw [div_eq_iff (by exact_mod_cast hn), add_mul, one_mul, mul_comm _ (↑(m ^ 2) : ℚ)]
+  rw [← hφ]
+  exact_mod_cast Iff.rfl
+
 end A228947
