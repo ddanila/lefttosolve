@@ -176,7 +176,6 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 ## Skipped
 
-- **A059958 R1.H2.R1.H1.** Our single #231093 took over 30 minutes and was rejected; the step is settled by our merged four-way split (`reductions/oeis-a059958.R1.H2.R1.H1.R1` and its four proofs). #231093 closed 2026-12-09.
 - **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
 - **MO 508907.** Upstream `fcc00cd405` has blob `32ea90247f` (11,884 counted characters versus our 17,589). Closed [PR #186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) after verifying ownership and the exact file path.
 - **A335319 R1.H2.** Upstream `fcc00cd405` has blob `ced47962d8` (20,100 counted characters versus our 57,328). Closed [PR #187469](https://github.com/lefttosolve2/open-math-agents/pull/187469) after verifying ownership and the exact file path.
