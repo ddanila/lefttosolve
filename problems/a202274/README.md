@@ -57,3 +57,17 @@ length 2k+1 is then less than m for positive k, the geometric-sum
 congruence rules out p ≡ 1 modulo a prime m. If p ≤ 3k and the
 length is divisible by 3 or 35, the size bound and the preceding
 order restrictions rule out every prime binary exponent.
+
+## Divisibility at even binary indices
+
+For a prime q with q−1 a power of two, q can divide a geometric
+sum of odd length only if the base is 1 modulo q and the length
+is divisible by q. Indeed the order divides both the odd length
+and q−1, so it equals one. Applying this to primes 3, 5 and 17
+in the Mersenne number gives the following checked restrictions.
+
+| Binary exponent | Base | Length |
+| --- | --- | --- |
+| 2 divides m | p ≡ 1 modulo 3 | 3 divides 2k+1 |
+| 4 divides m | p ≡ 1 modulo 240 | 15 divides 2k+1 |
+| 8 divides m | p ≡ 1 modulo 4080 | 255 divides 2k+1 |

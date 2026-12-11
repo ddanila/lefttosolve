@@ -375,6 +375,104 @@ theorem no_prime_binary_exponent_of_small_base {p k m : ℕ}
     omega
   · exact no_larger_prime_binary_exponent_of_length_dvd_35 hp hodd hm hlt hlen h
 
+/-- If q−1 is a power of two, divisibility of an odd geometric sum
+by q forces q to divide the length and the base to be one modulo q. -/
+theorem divisor_with_pow_two_sub_one {p k q a : ℕ} (hq : q.Prime)
+    (ha : q-1 = 2^a) (hd : q ∣ ∑ i ∈ range (2*k+1), p^i) :
+    p % q = 1 ∧ q ∣ 2*k+1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let x : ZMod q := p
+  have hz := (ZMod.natCast_eq_zero_iff _ q).mpr hd
+  push_cast at hz
+  change (∑ i ∈ range (2*k+1), x^i) = 0 at hz
+  have hg := geom_sum_mul x (2*k+1)
+  rw [hz, zero_mul] at hg
+  have hpw := sub_eq_zero.mp hg.symm
+  have hx0 : x ≠ 0 := by
+    intro h
+    rw [h, zero_pow (by omega : 2*k+1 ≠ 0)] at hpw
+    exact zero_ne_one hpw
+  have ho := ZMod.orderOf_dvd_card_sub_one hx0
+  rw [ha] at ho
+  obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp ho
+  have hlen : Odd (2*k+1) := ⟨k, rfl⟩
+  have hodd := hlen.of_dvd_nat (orderOf_dvd_iff_pow_eq_one.mpr hpw)
+  have hj0 : j = 0 := by
+    by_contra hn
+    exact hodd.not_two_dvd_nat (hj ▸ dvd_pow_self 2 hn)
+  have hx1 : x = 1 := orderOf_eq_one_iff.mp (by simpa [hj0] using hj)
+  have hx1' : (p : ZMod q) = ((1 : ℕ) : ZMod q) := by simpa [x] using hx1
+  have hm := (ZMod.natCast_eq_natCast_iff p 1 q).mp hx1'
+  change p % q = 1 % q at hm
+  rw [Nat.mod_eq_of_lt hq.one_lt] at hm
+  have hc : ((2*k+1 : ℕ) : ZMod q) = 0 := by simpa [hx1] using hz
+  exact ⟨hm, (ZMod.natCast_eq_zero_iff _ _).mp hc⟩
+
+private theorem mersenne_dvd_of_binary_order {q d m : ℕ}
+    (hd : d ∣ m) (hpow : (2 : ZMod q)^d = 1) : q ∣ 2^m-1 := by
+  obtain ⟨t, rfl⟩ := hd
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+    pow_mul, hpow, one_pow, sub_self]
+
+/-- An even binary exponent requires p to be one modulo three and
+the geometric length to be divisible by three. -/
+theorem even_binary_exponent_mod_three {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 2 ∣ m) :
+    p % 3 = 1 ∧ 3 ∣ 2*k+1 := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  apply divisor_with_pow_two_sub_one Nat.prime_three (a := 1) (by decide)
+  rw [h]
+  exact mersenne_dvd_of_binary_order hm (by decide)
+
+/-- A multiple-of-four binary exponent requires p to be one modulo
+five and the geometric length to be divisible by five. -/
+theorem four_dvd_binary_exponent_mod_five {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 4 ∣ m) :
+    p % 5 = 1 ∧ 5 ∣ 2*k+1 := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  apply divisor_with_pow_two_sub_one Nat.prime_five (a := 2) (by decide)
+  rw [h]
+  exact mersenne_dvd_of_binary_order hm (by decide)
+
+/-- A multiple-of-eight binary exponent gives the corresponding
+congruences at seventeen. -/
+theorem eight_dvd_binary_exponent_mod_seventeen {p k m : ℕ} (hp : p.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 8 ∣ m) :
+    p % 17 = 1 ∧ 17 ∣ 2*k+1 := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  apply divisor_with_pow_two_sub_one (by decide : Nat.Prime 17) (a := 4) (by decide)
+  rw [h]
+  exact mersenne_dvd_of_binary_order hm (by decide)
+
+/-- Four dividing the binary exponent forces the base to be one
+modulo 240 and the geometric length to be divisible by fifteen. -/
+theorem four_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime) (ho : Odd p) (hk : 0 < k)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 4 ∣ m) :
+    240 ∣ p-1 ∧ 15 ∣ 2*k+1 := by
+  have hm2 := (by decide : 2 ∣ 4).trans hm
+  obtain ⟨h3, hlen3⟩ := even_binary_exponent_mod_three hp h hm2
+  obtain ⟨h5, hlen5⟩ := four_dvd_binary_exponent_mod_five hp h hm
+  have h16 := (even_binary_exponent hp ho hk h (even_iff_two_dvd.mpr hm2)).1
+  have hd3 : 3 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
+  have hd5 : 5 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
+  have hd16 : 16 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
+  have hd15 := (by decide : Nat.Coprime 3 5).mul_dvd_of_dvd_of_dvd hd3 hd5
+  exact ⟨(by decide : Nat.Coprime 16 15).mul_dvd_of_dvd_of_dvd hd16 hd15,
+    (by decide : Nat.Coprime 3 5).mul_dvd_of_dvd_of_dvd hlen3 hlen5⟩
+
+/-- Eight dividing the binary exponent forces the base to be one
+modulo 4080 and the length to be divisible by 255. -/
+theorem eight_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime) (ho : Odd p) (hk : 0 < k)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 8 ∣ m) :
+    4080 ∣ p-1 ∧ 255 ∣ 2*k+1 := by
+  obtain ⟨hp240, hlen15⟩ :=
+    four_dvd_binary_exponent_combined hp ho hk h ((by decide : 4 ∣ 8).trans hm)
+  obtain ⟨hp17, hlen17⟩ := eight_dvd_binary_exponent_mod_seventeen hp h hm
+  have hd17 : 17 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
+  exact ⟨(by decide : Nat.Coprime 240 17).mul_dvd_of_dvd_of_dvd hp240 hd17,
+    (by decide : Nat.Coprime 15 17).mul_dvd_of_dvd_of_dvd hlen15 hlen17⟩
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
@@ -383,5 +481,7 @@ theorem no_prime_binary_exponent_of_small_base {p k m : ℕ}
 #print axioms no_larger_prime_binary_exponent_of_length_dvd_35
 #print axioms base_mod_prime_binary_exponent_ne_one
 #print axioms no_prime_binary_exponent_of_small_base
+#print axioms four_dvd_binary_exponent_combined
+#print axioms eight_dvd_binary_exponent_combined
 
 end A202274
