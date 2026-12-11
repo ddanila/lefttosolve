@@ -56,6 +56,35 @@ theorem Box.split_prime {k : ℕ} {box : Box k} {values : Fin k → ℕ}
       simpa [Function.update_self, Slot.accepts] using hnext
     · simpa [Function.update_of_ne hj] using hvalues j
 
+theorem Box.raise_lower {k : ℕ} {box : Box k} {values : Fin k → ℕ}
+    (i : Fin k) (minimum : ℕ) (hvalues : box.accepts values) (hmin : minimum ≤ values i) :
+    Box.accepts (Function.update box i (.lower minimum)) values := by
+  intro j
+  by_cases hj : j = i
+  · subst j
+    simpa [Slot.accepts] using hmin
+  · simpa [Function.update_of_ne hj] using hvalues j
+
+theorem ordered_odd_primes_raise_lower {k : ℕ} {box : Box k} {values : Fin k → ℕ}
+    {i j : Fin k} (hij : i < j) (ordered : StrictMono values)
+    (odd : ∀ i, Odd (values i)) (hvalues : box.accepts values)
+    {minimum : ℕ} (hmin : minimum ≤ values i) :
+    Box.accepts (Function.update box j (.lower (minimum + 2))) values := by
+  apply Box.raise_lower _ _ hvalues
+  have hlt := ordered hij
+  obtain ⟨a, ha⟩ := odd i
+  obtain ⟨b, hb⟩ := odd j
+  omega
+
+theorem fixed_slot_conflicts_with_lower {k : ℕ} {box : Box k} {values : Fin k → ℕ}
+    (i : Fin k) {fixed minimum : ℕ} (hslot : box i = .fixed fixed)
+    (hvalues : box.accepts values) (hmin : minimum ≤ values i) (hbad : fixed < minimum) :
+    False := by
+  have hi := hvalues i
+  rw [hslot] at hi
+  change values i = fixed at hi
+  omega
+
 inductive ExclusionTree {k : ℕ} (candidate : (Fin k → ℕ) → Prop) : Box k → Prop
   | excluded {box} (proof : ∀ values, box.accepts values → ¬ candidate values) :
       ExclusionTree candidate box
