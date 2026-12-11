@@ -1,0 +1,141 @@
+import Mathlib
+
+open ArithmeticFunction Finset
+open scoped BigOperators
+
+namespace A193072
+
+private def localSum (p : ℕ) : ℕ := p^2+p+1
+
+private theorem prime_dvd_localSum {p q : ℕ} (hq : q.Prime) (hd : q ∣ localSum p) :
+    q = 3 ∨ q%3 = 1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  let x : ZMod q := p
+  have hx : x^2+x+1 = 0 := by
+    have hc := (ZMod.natCast_eq_zero_iff (localSum p) q).mpr hd
+    simpa [localSum, x] using hc
+  by_cases h : x = 1
+  · left
+    have h3 : (3 : ZMod q) = 0 := by simpa [h, show (1+1+1 : ZMod q) = 3 by ring] using hx
+    have hq3 := (ZMod.natCast_eq_zero_iff 3 q).mp h3
+    exact (Nat.prime_three.eq_one_or_self_of_dvd q hq3).resolve_left hq.ne_one
+  · have hc : x^3 = 1 := by linear_combination (x-1)*hx
+    have ho := orderOf_dvd_iff_pow_eq_one.mpr hc
+    have he : orderOf x = 3 :=
+      (Nat.prime_three.eq_one_or_self_of_dvd _ ho).resolve_left (mt orderOf_eq_one_iff.mp h)
+    have hx0 : x ≠ 0 := by intro hz; simp [hz] at hc
+    have hdiv := ZMod.orderOf_dvd_card_sub_one hx0
+    rw [he] at hdiv
+    obtain ⟨w, hw⟩ := hdiv
+    have := hq.pos
+    omega
+
+private theorem three_dvd_localSum {p : ℕ} (h : p%3 = 1) : 3 ∣ localSum p := by
+  have hp : (p : ZMod 3) = 1 := (ZMod.natCast_eq_natCast_iff p 1 3).mpr (by exact h)
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  simp [localSum, hp]
+  decide
+
+private theorem localSum_dvd_blocks (p k : ℕ) :
+    localSum p ∣ ∑ i ∈ range (3*k), p^i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [show 3*(k+1) = 3*k+1+1+1 by omega, sum_range_succ, sum_range_succ,
+      sum_range_succ, pow_succ p (3*k+1), pow_succ p (3*k)]
+    have he : (∑ i ∈ range (3*k), p^i)+p^(3*k)+p^(3*k)*p+p^(3*k)*p*p =
+        (∑ i ∈ range (3*k), p^i)+p^(3*k)*localSum p := by
+      unfold localSum
+      ring
+    rw [he]
+    exact ih.add (dvd_mul_left _ _)
+
+private theorem local_product_dvd {N : ℕ} (hn : N ≠ 0)
+    (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1) :
+    (∏ p ∈ N.primeFactors, localSum p) ∣ sigma 1 (N^2) := by
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+  apply prod_dvd_prod_of_dvd
+  intro p hp
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+  have he := hexp p hp
+  have hh : 2*N.factorization p+1 = 3*(2*(N.factorization p/3)+1) := by omega
+  rw [hh]
+  exact localSum_dvd_blocks p _
+
+/-- If all prime exponents are one modulo three and at most one
+factor of 3 occurs in the input, a prime reduced numerator forces
+a prime outside the input support. -/
+theorem outside_prime_of_exponent_classes {N : ℕ} (hN : 1 < N)
+    (hNf : N.factorization 3 ≤ 1) (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ sigma 1 (N^2) ∧ ¬ p ∣ N^2 := by
+  classical
+  by_contra! hno
+  have hn : N ≠ 0 := by omega
+  have hN2 : N^2 ≠ 0 := pow_ne_zero _ hn
+  let S := N.primeFactors
+  have hprod : (∏ p ∈ S, localSum p) ∣ sigma 1 (N^2) := local_product_dvd hn hexp
+  have hclose {p q : ℕ} (hp : p ∈ S) (hq : q.Prime) (hd : q ∣ localSum p) : q ∈ S := by
+    have hdm : q ∣ sigma 1 (N^2) := (hd.trans (dvd_prod_of_mem localSum hp)).trans hprod
+    exact Nat.mem_primeFactors.mpr ⟨hq, hq.dvd_of_dvd_pow (hno q hq hdm), hn⟩
+  have hS : S.Nonempty := by
+    by_contra! hz
+    have hh := Nat.primeFactors_eq_empty.mp hz
+    omega
+  obtain ⟨r, hr⟩ := hS
+  have hrp := Nat.prime_of_mem_primeFactors hr
+  have hsum : 1 < localSum r := by dsimp [localSum]; nlinarith [hrp.two_le]
+  let q := (localSum r).minFac
+  have hqp : q.Prime := Nat.minFac_prime hsum.ne'
+  have hqd : q ∣ localSum r := Nat.minFac_dvd _
+  have h3 : 3 ∈ S := by
+    rcases prime_dvd_localSum hqp hqd with hq3 | hq1
+    · exact hq3 ▸ hclose hr hqp hqd
+    · exact hclose (hclose hr hqp hqd) Nat.prime_three (three_dvd_localSum hq1)
+  have h13 : 13 ∈ S := hclose h3 (by decide) (by decide)
+  have h61 : 61 ∈ S := hclose h13 (by norm_num) (by decide)
+  have h97 : 97 ∈ S := hclose h61 (by norm_num) (by decide)
+  have h3169 : 3169 ∈ S := hclose h97 (by norm_num) (by decide)
+  let T : Finset ℕ := {13, 61, 97, 3169}
+  have hT : T ⊆ S := by
+    intro p hp
+    simp only [T, mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;> assumption
+  have hpow : 3^4 ∣ sigma 1 (N^2) := by
+    rw [← show (∏ _p ∈ T, (3:ℕ)) = 3^4 by decide]
+    exact (prod_dvd_prod_of_dvd _ _ (fun p hp => by
+      simp only [T, mem_insert, mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl <;> decide)).trans
+        ((prod_dvd_prod_of_subset T S localSum hT).trans hprod)
+  let M := sigma 1 (N^2)
+  let g := M.gcd (N^2)
+  let P := M/g
+  have hMp : 0 < M := sigma_pos 1 _ hN2
+  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_left _ hMp).ne'
+  have hPv : P.factorization 3 ≤ 1 := by
+    have hP : P.Prime := hprime
+    rw [hP.factorization, Finsupp.single_apply]
+    split <;> omega
+  have hgv := (Nat.factorization_le_iff_dvd hg hN2).mpr (Nat.gcd_dvd_right M _) 3
+  rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hgv
+  have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization hMp.ne').mp hpow
+  have he : P*g = M := Nat.div_mul_cancel (Nat.gcd_dvd_left M (N^2))
+  change 4 ≤ M.factorization 3 at hMv
+  rw [← he, Nat.factorization_mul hprime.ne_zero hg, Finsupp.add_apply] at hMv
+  change 4 ≤ P.factorization 3 + g.factorization 3 at hMv
+  omega
+
+/-- In particular, the outside-prime claim holds for every squarefree input. -/
+theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ sigma 1 (N^2) ∧ ¬ p ∣ N^2 := by
+  apply outside_prime_of_exponent_classes hN (hs.natFactorization_le_one 3) _ hprime
+  intro p hp
+  rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
+    (Nat.dvd_of_mem_primeFactors hp)]
+
+#print axioms outside_prime_of_exponent_classes
+#print axioms squarefree_outside_prime
+
+end A193072
