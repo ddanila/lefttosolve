@@ -84,15 +84,9 @@ def search(support_size, trace=None):
                 for p, e, f in zip(primes, exponents, exponent_fixed)
             )
             totient_lower = prod(F(p - 1, p) for p in primes)
-            # A fixed later odd prime caps all earlier prime slots.
-            prime_upper = [None] * support_size
-            cap = None
-            for i in reversed(range(support_size)):
-                if prime_fixed[i]:
-                    cap = primes[i]
-                prime_upper[i] = cap
-                if cap is not None:
-                    cap -= 2
+            prime_upper = [
+                p if fixed else None for p, fixed in zip(primes, prime_fixed)
+            ]
             sigma_lower = prod(
                 F(p, p - 1) * (1 - F(1, p ** (2 * e + 1)))
                 for p, e in zip(prime_upper, exponents)

@@ -22,8 +22,10 @@ the exponent. Each factor of $Q$ increases with the prime. These
 monotonicities give the rational bounds used for exclusion, with
 $p/(p-1)$ as the infinite-exponent upper bound. An open prime
 interval with no upper bound contributes 1 to the lower bound on
-$S$ and to the upper bound on $Q$. A fixed later prime bounds earlier
-primes by their positions and the minimum gap of two between odd primes.
+$S$ and to the upper bound on $Q$. Prime lower bounds are advanced to respect
+strict order. The search uses upper bounds only for fixed prime slots.
+The four-prime trace is unchanged when caps on earlier unfixed primes
+are omitted.
 
 The divisor test is also necessary. Every prime $q\mid m$ divides
 both $m^2$ and $\varphi(m^2)$. The $q$-factor of the divisor sum
