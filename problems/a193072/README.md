@@ -108,6 +108,15 @@ for the base, with that order dividing the local length. Thus
 with even one supported base lacking such a supported prime.
 This proof does not use primality of the reduced numerator.
 
+For each prime ℓ dividing a local length, the shorter geometric sum
+of length ℓ divides the full local sum. Applying the same argument
+to that shorter sum forces a supported prime modulo which the base
+has order exactly ℓ. Distinct ℓ require distinct supported primes,
+and none can equal the base. Thus if any local length has at least
+as many distinct prime factors as N does, an outside prime exists.
+In particular, for two-prime inputs it suffices that one local length
+have at least two distinct prime factors.
+
 More generally, draw an edge from each supported base to any
 supported prime for which the order is nontrivial and divides the
 local length. Closed support forces a directed cycle in this finite
