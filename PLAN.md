@@ -138,6 +138,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 ## Parked
 
+- **A213536 gcd period.** Started: 2026-12-11 23:56 UTC. Box ends: 2026-12-12 00:26 UTC. Parity removes the power of two in the gcd and reduces the walk to repeating blocks of twice the odd part. Exact replay excludes every period with odd part below 600. The composite-increment leaf remains open for larger odd parts. [Proof and replay](problems/a213536/README.md).
+
 - **A035486 R1.H3.R1.H2.** Started: 2026-12-11 23:52 UTC. Box ends: 2026-12-12 00:22 UTC. An exact affine-recurrence argument excludes every eventually periodic side pattern for a surviving orbit. Aperiodic survivors remain open. [Proof notes](problems/a035486/README.md).
 
 - **A202274 R1.H2.** Started: 2026-12-11 23:01 UTC. Box ends: 2026-12-11 23:31 UTC. Stopped after Lean excluded all power-of-two binary indices through 2^37 and proved that an index divisible by 32 must exceed 2^37. The remaining even indices and the full odd-index case remain open. [Proof and notes](problems/a202274/README.md).
