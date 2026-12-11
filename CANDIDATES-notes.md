@@ -21514,3 +21514,12 @@ PR #202101. The earlier parent PR #212728 is closed.
 A217494 R1.H1 (1026208) has pending receipt #81960 and open PR #157328.
 A217500 R1.H1 (1026249) already has an upstream proof file at
 `93831825e0f6312ac8e74aa0d10559436cfae617`.
+
+A370740 R1.H1 (1048996) has exact pending receipt #79395. A164735
+R1.H2 (1022844) has receipt #43122 and open parent PRs #257788 and
+#226170. A380494 R1.H2 (1051216) had neither a direct main proof nor
+a pending receipt. Its R1 reduction splits off the prime-ordering
+seeds through 113 from the consecutive-prime induction. The latter
+has a further merged reduction. Open batch #237237 concerns narrower
+descendants of the seed branch. The exact upstream seed-proof lookup
+was throttled, so coverage of that branch is unverified.
