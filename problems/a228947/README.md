@@ -1,0 +1,41 @@
+# Odd square divisor-sum equation
+
+The upstream R2.H3 step asks whether an odd (m) with at least four
+distinct prime factors and (15\nmid m) can satisfy
+(\sigma(m^2)=m^2+\varphi(m^2)).
+
+For (m=\prod p^{a_p}), divide by (m^2). The equivalent equation is
+(S=1+Q), with
+
+\[
+S=\prod_p\sum_{j=0}^{2a_p}p^{-j},
+\qquad Q=\prod_p(1-1/p).
+\]
+
+Run `python3 problems/a228947/search_no15.py` from the repository root.
+It returned no equality for support sizes one through four, visiting
+1, 12, 136 and 17,626 boxes respectively.
+
+Each box fixes or lower-bounds the ordered primes and their exponents.
+The local factor of (S) decreases with the prime and increases with
+the exponent. Each factor of (Q) increases with the prime. These
+monotonicities give the rational bounds used for exclusion, with
+(p/(p-1)) as the infinite-exponent upper bound. An open prime
+interval with no upper bound contributes 1 to the lower bound on
+(S) and to the upper bound on (Q). A fixed later prime bounds earlier
+primes by their positions and the minimum gap of two between odd primes.
+
+The divisor test is also necessary. Every prime (q\mid m) divides
+both (m^2) and (\varphi(m^2)). The (q)-factor of the divisor sum
+is 1 modulo (q), so another prime (p) must supply (q) via its
+local divisor sum. This implies (p^{2a_p+1}=1\pmod q), which can hold
+only if the multiplicative order of (p) divides the odd part of
+(q-1).
+
+At each step the search partitions a variable into its least permitted
+value and the remaining tail. The branch priority changes only the
+traversal order. The empty work list is the exclusion criterion.
+
+The result is an exact Python computation. The four-prime case still
+needs a Lean certificate, and a result for any fixed support size leaves
+the unbounded number of factors in R2.H3 to be handled.
