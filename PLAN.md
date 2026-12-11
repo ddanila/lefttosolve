@@ -72,7 +72,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A380494 R1.H2.R1.H1 — certify the finite prime-order seed through 113.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Half-time answer: pending. The exact proof path was absent and the exact receipt queue was clear. The exact prefix generator reached index 100,000 with 14 of the 30 required primes in ascending order. Prime 43 first occurs at index 41,497 and 47 through 113 are still missing. A short full-prefix Lean replay is unlikely to fit. Compare the narrower reduction in #237237 for a compressed certificate.
+> **A380494 R1.H2.R1.H1 — certify the finite prime-order seed through 113.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Half-time answer: pending. The exact proof path was absent and the exact receipt queue was clear. The exact prefix generator reached index 100,000 with 14 of the 30 required primes in ascending order. Prime 43 first occurs at index 41,497 and 47 through 113 are still missing. The cursor-based exact replay through 3,000,000 terms added 47 at 164,995 and 53 at 432,258, in order. All 14 required primes from 59 through 113 remain unseen. PR #237237 splits off a fixed table through 19 and leaves all primes 23 through 113 in one witness obligation. Its split does not provide a compressed replay for that obligation.
 
 
 
