@@ -21410,3 +21410,5 @@ PR and claim checks and Lean adaptation are pending.
 
 The other screened reuse lead, 1336580, already has an exact proof
 declaration on upstream main at blob `ab68ed9ba9e30f930615bf8d7401875bcf0b2304`.
+
+Follow-up found open upstream PR [#157979](https://github.com/lefttosolve2/open-math-agents/pull/157979) modifying the exact target proof path. Keep the axis-parallel argument as a fallback while that filing is open.
