@@ -227,4 +227,22 @@ theorem normalized_local_factor_eq_inverse_sum {p : ℚ} (hp : 1 < p) (e : ℕ) 
   rw [inv_pow]
   field_simp [hp0]
 
+theorem inverse_sum_mono_exponent {p : ℚ} (hp : 0 ≤ p) {e f : ℕ} (hef : e ≤ f) :
+    (∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j) ≤
+      ∑ j ∈ Finset.range (f + 1), (p⁻¹) ^ j := by
+  apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hef))
+  intro j _ _
+  exact pow_nonneg (inv_nonneg.mpr hp) _
+
+theorem inverse_sum_antitone_base {p q : ℚ} (hp : 0 < p) (hpq : p ≤ q) (e : ℕ) :
+    (∑ j ∈ Finset.range (e + 1), (q⁻¹) ^ j) ≤
+      ∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j := by
+  apply Finset.sum_le_sum
+  intro j _
+  exact pow_le_pow_left₀ (inv_nonneg.mpr (hp.le.trans hpq)) (inv_anti₀ hp hpq) _
+
+theorem totient_factor_mono {p q : ℚ} (hp : 0 < p) (hpq : p ≤ q) :
+    1 - p⁻¹ ≤ 1 - q⁻¹ :=
+  sub_le_sub_left (inv_anti₀ hp hpq) 1
+
 end A228947
