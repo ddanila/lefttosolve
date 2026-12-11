@@ -3,7 +3,7 @@
 import argparse
 from fractions import Fraction as F
 from functools import cache
-from math import isqrt, prod
+from math import gcd, isqrt, prod
 
 
 @cache
@@ -24,6 +24,18 @@ def has_possible_divisor_sources(primes):
         if not any(p != q and pow(p, odd_part, q) == 1 for p in primes):
             return False
     return True
+
+
+@cache
+def outside_factors_of_predecessors(primes):
+    outside = []
+    for p in primes:
+        remaining = p - 1
+        for q in primes:
+            while remaining % q == 0:
+                remaining //= q
+        outside.append(remaining)
+    return tuple(outside)
 
 
 def allows_divisor_sum_mod_eight(primes, exponents, exponent_fixed):
@@ -82,6 +94,14 @@ def search(support_size):
                 continue
             if all(prime_fixed):
                 if not has_possible_divisor_sources(tuple(primes)):
+                    continue
+                outside_factors = outside_factors_of_predecessors(tuple(primes))
+                if any(
+                    fixed and gcd(2 * exponent + 1, outside) != 1
+                    for exponent, fixed, outside in zip(
+                        exponents, exponent_fixed, outside_factors
+                    )
+                ):
                     continue
                 if support_size >= 3 and not allows_divisor_sum_mod_eight(
                     primes, exponents, exponent_fixed
