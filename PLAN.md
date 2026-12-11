@@ -133,6 +133,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 ## Parked
 
+- **A202274 R1.H2.** Started: 2026-12-11 23:01 UTC. Box ends: 2026-12-11 23:31 UTC. Stopped after Lean excluded all power-of-two binary indices through 2^37 and proved that an index divisible by 32 must exceed 2^37. The remaining even indices and the full odd-index case remain open. [Proof and notes](problems/a202274/README.md).
+
 - **A396456 R1.H3.** Started: 2026-12-11 20:40 UTC. Box ends: 2026-12-11 21:10 UTC. Exact enumeration of 1,304,916 prime-complete numbers through $10^{18}$ found only the four known shared-next-prime pairs and no triples. Matveev and Baker–Harman–Pintz imply finiteness for each fixed support, and Lean checks the asymptotic comparison. Growing supports remain open. [Scan and proof notes](problems/a396456/README.md).
 
 - **Erdős 463 R2.H2.** Started: 2026-12-11 20:38 UTC. Box ends: 2026-12-11 21:08 UTC. Lean checks the sharp gap bound, its equality characterization by prime squares, and the cubic bound for witnesses with composite quotient by their least prime factor. This supplies examples with unbounded gaps and does not settle eventual existence for every input. [Lean proof](problems/erdos463/GapBounds.lean).
