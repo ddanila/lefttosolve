@@ -21449,3 +21449,14 @@ H2 is the only immediate child without a proof file on that path, and
 its exact receipt queue was clear. On the R1 path, H1.R1.H1 is on main
 (blob `6ff3bb7564b43e78c81202fe0ae3aa0ca3a289b7`), while H1.R1.H2
 and both H2.R1 children lacked direct proof files at this check.
+
+The 906463 alternative R2.H2 leaf has no R1 subreduction on main.
+It asks for o(n²) four-point lines in W, where each W point is an
+intersection of two distinct B-secants and each B-secant contains at
+most one W point. The witness assignment gives the exact bound
+2|W| ≤ binom(|B|,2), since witness secants for different W points
+are distinct. Every four-point line also uses six different W pairs
+and no W pair occurs on two lines, so 6|G| ≤ binom(|W|,2). Even
+combined with |B|² ≤ n these bounds give only |G| ≤ n²/192.
+A proof needs to exploit the geometric concurrence constraints
+beyond the two pair counts.
