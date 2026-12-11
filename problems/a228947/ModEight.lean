@@ -145,4 +145,36 @@ theorem no_solution_with_largest_fermat_prime {m q t : ℕ} (hm : m ≠ 0)
   rw [Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt hprime.one_lt] at hmod
   exact (Nat.prime_of_mem_primeFactors hp).ne_one hmod
 
+theorem outside_prime_excludes_exponent {m p q : ℕ} (hm : m ≠ 0)
+    (hp : p ∈ m.primeFactors) (hq : q.Prime) (hout : ¬ q ∣ m) (hdiv : q ∣ p - 1)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ¬ q ∣ 2 * m.factorization p + 1 := by
+  intro hk
+  have hpprime := Nat.prime_of_mem_primeFactors hp
+  have hp1 : (p : ZMod q) = 1 := by
+    have hz : ((p - 1 : ℕ) : ZMod q) = 0 := by
+      rw [← ZMod.natCast_mod _ q, Nat.mod_eq_zero_of_dvd hdiv, Nat.cast_zero]
+    rw [Nat.cast_sub hpprime.one_lt.le, Nat.cast_one] at hz
+    exact sub_eq_zero.mp hz
+  have hlocal : q ∣ ∑ j ∈ Finset.range (2 * m.factorization p + 1), p ^ j := by
+    apply Nat.dvd_of_mod_eq_zero
+    have hz : ((∑ j ∈ Finset.range (2 * m.factorization p + 1), p ^ j : ℕ) :
+        ZMod q) = 0 := by
+      push_cast
+      simp only [hp1, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+      rw [← ZMod.natCast_mod _ q, Nat.mod_eq_zero_of_dvd hk, Nat.cast_zero]
+    simpa only [ZMod.val_natCast, ZMod.val_zero] using congrArg ZMod.val hz
+  have hs : q ∣ ArithmeticFunction.sigma 1 (m ^ 2) := by
+    rw [ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul
+      (pow_ne_zero _ hm)]
+    simp only [Nat.primeFactors_pow m (by decide : (2 : ℕ) ≠ 0), Nat.factorization_pow,
+      Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact hlocal.trans (Finset.dvd_prod_of_mem _ hp)
+  have ht : q ∣ (m ^ 2).totient := by
+    have hd : p ∣ m ^ 2 := (Nat.dvd_of_mem_primeFactors hp).trans (dvd_pow_self m (by decide))
+    apply dvd_trans _ (Nat.totient_dvd_of_dvd hd)
+    rwa [Nat.totient_prime hpprime]
+  rw [heq] at hs
+  exact hout (hq.dvd_of_dvd_pow ((Nat.dvd_add_iff_left ht).mpr hs))
+
 end A228947
