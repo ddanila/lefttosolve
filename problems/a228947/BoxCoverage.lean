@@ -126,4 +126,53 @@ theorem initialBox_accepts {k : ℕ} (p a : Fin k → ℕ)
   · simpa [initialBox, Slot.accepts] using hp j
   · simpa only [initialBox, Fin.addCases_right, Slot.accepts] using ha j
 
+inductive ReplayStep (k : ℕ) where
+  | close
+  | split (index : Fin k)
+
+def replay {k : ℕ} (excluded : Box k → Bool) : List (ReplayStep k) → List (Box k) → Bool
+  | [], boxes => boxes.isEmpty
+  | .close :: steps, box :: boxes => excluded box && replay excluded steps boxes
+  | .split i :: steps, box :: boxes =>
+    match box i with
+    | .fixed _ => false
+    | .lower minimum =>
+      replay excluded steps
+        (Function.update box i (.fixed minimum) ::
+          Function.update box i (.lower (minimum + 1)) :: boxes)
+  | _ :: _, [] => false
+
+theorem replay_sound {k : ℕ} {candidate : (Fin k → ℕ) → Prop} {excluded : Box k → Bool}
+    (hexcluded : ∀ box, excluded box = true → ∀ values, box.accepts values → ¬ candidate values)
+    {steps : List (ReplayStep k)} {boxes : List (Box k)}
+    (hcheck : replay excluded steps boxes = true) :
+    ∀ box ∈ boxes, ∀ values, box.accepts values → ¬ candidate values := by
+  induction steps generalizing boxes with
+  | nil =>
+    cases boxes with
+    | nil => simp
+    | cons => simp [replay] at hcheck
+  | cons step steps ih =>
+    cases boxes with
+    | nil => simp
+    | cons top rest =>
+      intro box hbox values hvalues
+      cases step with
+      | close =>
+        have h := Bool.and_eq_true_iff.mp hcheck
+        rcases List.mem_cons.mp hbox with rfl | hbox
+        · exact hexcluded _ h.1 _ hvalues
+        · exact ih h.2 box hbox values hvalues
+      | split i =>
+        unfold replay at hcheck
+        cases hslot : top i with
+        | fixed => simp [hslot] at hcheck
+        | lower minimum =>
+          rw [hslot] at hcheck
+          rcases List.mem_cons.mp hbox with rfl | hbox
+          · rcases Box.split_lower i minimum hslot hvalues with h | h
+            · exact ih hcheck _ (by simp) _ h
+            · exact ih hcheck _ (by simp) _ h
+          · exact ih hcheck box (by simp [hbox]) values hvalues
+
 end A228947
