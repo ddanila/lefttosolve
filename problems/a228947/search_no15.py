@@ -1,0 +1,95 @@
+"""Exact interval search for odd squares with fixed support size and 15 not dividing the base."""
+
+from fractions import Fraction as F
+from math import isqrt, prod
+
+
+def prime_after(p):
+    p += 2
+    while any(p % d == 0 for d in range(3, isqrt(p) + 1, 2)):
+        p += 2
+    return p
+
+
+def search(support_size):
+    stack = [
+        (
+            (3,) * support_size,
+            (False,) * support_size,
+            (1,) * support_size,
+            (False,) * support_size,
+            0,
+        )
+    ]
+    visited = 0
+    while stack:
+        primes, prime_fixed, exponents, exponent_fixed, start = stack.pop()
+        primes = list(primes)
+        for i in range(1, support_size):
+            if primes[i] <= primes[i - 1]:
+                if prime_fixed[i]:
+                    break
+                primes[i] = prime_after(primes[i - 1])
+        else:
+            if {3, 5} <= {p for p, f in zip(primes, prime_fixed) if f}:
+                continue
+            visited += 1
+            sigma_upper = prod(
+                F(p, p - 1) * (1 - F(1, p ** (2 * e + 1)) if f else 1)
+                for p, e, f in zip(primes, exponents, exponent_fixed)
+            )
+            totient_lower = prod(F(p - 1, p) for p in primes)
+            sigma_lower = prod(
+                F(p, p - 1) * (1 - F(1, p ** (2 * e + 1)))
+                for p, e, f in zip(primes, exponents, prime_fixed)
+                if f
+            )
+            totient_upper = prod(F(p - 1, p) for p, f in zip(primes, prime_fixed) if f)
+            if sigma_upper < 1 + totient_lower or sigma_lower > 1 + totient_upper:
+                continue
+            if all(prime_fixed) and all(exponent_fixed):
+                return primes, exponents, visited
+            for i in range(start, start + 2 * support_size):
+                j = i % (2 * support_size)
+                if (prime_fixed + exponent_fixed)[j]:
+                    continue
+                primes = tuple(primes)
+                if j < support_size:
+                    new = primes[:j] + (prime_after(primes[j]),) + primes[j + 1 :]
+                    stack.append((new, prime_fixed, exponents, exponent_fixed, i + 1))
+                    stack.append(
+                        (
+                            primes,
+                            prime_fixed[:j] + (True,) + prime_fixed[j + 1 :],
+                            exponents,
+                            exponent_fixed,
+                            i + 1,
+                        )
+                    )
+                else:
+                    j -= support_size
+                    stack.append(
+                        (
+                            primes,
+                            prime_fixed,
+                            exponents[:j] + (exponents[j] + 1,) + exponents[j + 1 :],
+                            exponent_fixed,
+                            i + 1,
+                        )
+                    )
+                    stack.append(
+                        (
+                            primes,
+                            prime_fixed,
+                            exponents,
+                            exponent_fixed[:j] + (True,) + exponent_fixed[j + 1 :],
+                            i + 1,
+                        )
+                    )
+                break
+    return None, visited
+
+
+if __name__ == "__main__":
+    for support_size in range(1, 5):
+        print(support_size, search(support_size), flush=True)
