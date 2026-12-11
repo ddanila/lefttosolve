@@ -473,6 +473,106 @@ theorem eight_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime) (ho : Od
   exact ⟨(by decide : Nat.Coprime 240 17).mul_dvd_of_dvd_of_dvd hp240 hd17,
     (by decide : Nat.Coprime 15 17).mul_dvd_of_dvd_of_dvd hlen15 hlen17⟩
 
+private theorem geom_sum_valuation_of_mod_one {p q l : ℕ} (hq : q.Prime)
+    (hq2 : q ≠ 2) (hp : 1 < p) (hl : l ≠ 0) (hres : p % q = 1) :
+    padicValNat q (∑ i ∈ range l, p^i) = padicValNat q l := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  have hd : q ∣ p-1 := by
+    refine ⟨p/q, ?_⟩
+    have hh := Nat.mod_add_div p q
+    rw [hres] at hh
+    omega
+  have hn : ¬ q ∣ p := by
+    intro h
+    have := Nat.mod_eq_zero_of_dvd h
+    omega
+  have hlte := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2) hp hd hn hl
+  let S := ∑ i ∈ range l, p^i
+  have hgeom : S*(p-1)+1 = p^l := by
+    simpa only [show p-1+1 = p by omega] using geom_sum_mul_add (p-1) l
+  have hS : S ≠ 0 := by
+    have hpow : 1 < p^l := one_lt_pow₀ hp hl
+    intro hz
+    simp [hz] at hgeom
+    omega
+  have heq : p^l-1 = S*(p-1) := by omega
+  rw [one_pow, heq, padicValNat.mul hS (by omega : p-1 ≠ 0)] at hlte
+  change padicValNat q S = _
+  omega
+
+/-- At each Fermat prime reached by a power-of-two divisor of the
+binary index, the valuation of the geometric length is the
+valuation of the index plus the initial Mersenne valuation. -/
+theorem fermat_prime_local_length_valuation {p k m q a b : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hq2 : q ≠ 2) (ha : q-1 = 2^a)
+    (hm0 : m ≠ 0) (hd : 2^b ∣ m) (hinit : q ∣ 2^(2^b)-1)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    padicValNat q (2*k+1) = padicValNat q (2^(2^b)-1) + padicValNat q m := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  have hqnot2 : ¬ q ∣ 2 := by
+    intro hdiv
+    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hdiv)
+  obtain ⟨t, ht⟩ := hd
+  have ht0 : t ≠ 0 := by intro hz; simp [ht, hz] at hm0
+  have hqnotp : ¬ q ∣ 2^(2^b) := fun hdiv => hqnot2 (hq.dvd_of_dvd_pow hdiv)
+  have hbase : 1 < (2:ℕ)^(2^b) := one_lt_pow₀ (by decide) (by positivity)
+  have hv := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2) hbase hinit hqnotp ht0
+  rw [one_pow, ← pow_mul, ← ht] at hv
+  have hqM : q ∣ 2^m-1 := by
+    have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hinit
+    rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+      sub_eq_zero] at hz
+    exact mersenne_dvd_of_binary_order ⟨t, ht⟩ hz
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  have hres := (divisor_with_pow_two_sub_one hq ha (h ▸ hqM)).1
+  have hgeom := geom_sum_valuation_of_mod_one hq hq2 hp.one_lt (by omega : 2*k+1 ≠ 0) hres
+  rw [h, hv] at hgeom
+  have hvm : padicValNat q m = padicValNat q t := by
+    rw [ht, padicValNat.mul (by positivity : 2^b ≠ 0) ht0,
+      padicValNat.eq_zero_of_not_dvd (fun hdiv => hqnot2 (hq.dvd_of_dvd_pow hdiv)), zero_add]
+  rw [hvm]
+  exact hgeom.symm
+
+private theorem valuation_eq_one_of_dvd_not_sq {q n : ℕ} (hq : q.Prime)
+    (hn : n ≠ 0) (hd : q ∣ n) (hnd : ¬ q^2 ∣ n) : padicValNat q n = 1 := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  have hlo := (padicValNat_dvd_iff_le (p := q) (n := 1) hn).mp (by simpa using hd)
+  have hhi := mt (padicValNat_dvd_iff_le (p := q) (n := 2) hn).mpr hnd
+  omega
+
+/-- Exact valuation at three when the binary exponent is even. -/
+theorem even_binary_exponent_three_valuation {p k m : ℕ} (hp : p.Prime)
+    (hm0 : m ≠ 0) (hm : 2 ∣ m)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    padicValNat 3 (2*k+1) = 1 + padicValNat 3 m := by
+  have hv := fermat_prime_local_length_valuation (a := 1) (b := 1)
+    hp Nat.prime_three (by decide) (by decide) hm0 hm (by decide) h
+  have hc : padicValNat 3 (2^(2^1)-1) = 1 :=
+    valuation_eq_one_of_dvd_not_sq Nat.prime_three (by decide) (by decide) (by decide)
+  rwa [hc] at hv
+
+/-- Exact valuation at five when four divides the binary exponent. -/
+theorem four_dvd_binary_exponent_five_valuation {p k m : ℕ} (hp : p.Prime)
+    (hm0 : m ≠ 0) (hm : 4 ∣ m)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    padicValNat 5 (2*k+1) = 1 + padicValNat 5 m := by
+  have hv := fermat_prime_local_length_valuation (a := 2) (b := 2)
+    hp Nat.prime_five (by decide) (by decide) hm0 hm (by decide) h
+  have hc : padicValNat 5 (2^(2^2)-1) = 1 :=
+    valuation_eq_one_of_dvd_not_sq Nat.prime_five (by decide) (by decide) (by decide)
+  rwa [hc] at hv
+
+/-- Exact valuation at seventeen when eight divides the binary exponent. -/
+theorem eight_dvd_binary_exponent_seventeen_valuation {p k m : ℕ} (hp : p.Prime)
+    (hm0 : m ≠ 0) (hm : 8 ∣ m)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    padicValNat 17 (2*k+1) = 1 + padicValNat 17 m := by
+  have hv := fermat_prime_local_length_valuation (a := 4) (b := 3)
+    hp (by decide : Nat.Prime 17) (by decide) (by decide) hm0 hm (by decide) h
+  have hc : padicValNat 17 (2^(2^3)-1) = 1 :=
+    valuation_eq_one_of_dvd_not_sq (by decide) (by decide) (by decide) (by decide)
+  rwa [hc] at hv
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
@@ -483,5 +583,8 @@ theorem eight_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime) (ho : Od
 #print axioms no_prime_binary_exponent_of_small_base
 #print axioms four_dvd_binary_exponent_combined
 #print axioms eight_dvd_binary_exponent_combined
+#print axioms even_binary_exponent_three_valuation
+#print axioms four_dvd_binary_exponent_five_valuation
+#print axioms eight_dvd_binary_exponent_seventeen_valuation
 
 end A202274

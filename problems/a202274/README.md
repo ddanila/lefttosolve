@@ -71,3 +71,10 @@ in the Mersenne number gives the following checked restrictions.
 | 2 divides m | p ≡ 1 modulo 3 | 3 divides 2k+1 |
 | 4 divides m | p ≡ 1 modulo 240 | 15 divides 2k+1 |
 | 8 divides m | p ≡ 1 modulo 4080 | 255 divides 2k+1 |
+
+Lifting the exponent sharpens the length divisibilities to exact
+valuations. For q = 3, 5, and 17, when 2, 4, and 8 respectively
+divide the positive binary exponent m, Lean verifies
+v_q(2k+1) = 1 + v_q(m). The extra factor comes from 2²−1,
+2⁴−1, or 2⁸−1. Each initial Mersenne number is divisible
+by its corresponding prime exactly once.
