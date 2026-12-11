@@ -118,12 +118,14 @@ class WikiClaimTests(unittest.TestCase):
     def test_gateway_failure_persists_retry_after_without_reposting(self):
         def gateway(args, **kwargs):
             Path(args[args.index('--dump-header') + 1]).write_text(
-                'HTTP/2 502\nRetry-After: 600\n')
-            return CompletedProcess(args, 0, b'\n502')
+                'HTTP/2 502\nRetry-After: 600\nCF-Ray: sample-TLL\n')
+            return CompletedProcess(args, 0, b'<!DOCTYPE html><title>502</title>\n502')
 
         with mock.patch.object(wiki_claim.subprocess, 'run', side_effect=gateway) as run:
             status, failed = wiki_claim.post('beat', {'lease': 'L1'})
             self.assertEqual(status, 502)
+            self.assertEqual(failed['error'], 'non-JSON wiki response')
+            self.assertIn('Request ID sample-TLL.', wiki_claim.response_detail(failed))
             status, deferred = wiki_claim.post('release', {'lease': 'L1'})
             self.assertEqual(status, 0)
             self.assertEqual(deferred['retry_at'], failed['retry_at'])

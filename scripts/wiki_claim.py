@@ -23,7 +23,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from site_submit import read_cooldown, response_headers, write_cooldown
+from site_submit import clean, read_cooldown, response_headers, write_cooldown
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / '.oma/wiki-claims.json'
@@ -56,11 +56,13 @@ def post(endpoint, payload):
     try:
         data = json.loads(body) if body.strip() else {}
     except ValueError:
-        data = {'error': body[:200].decode(errors='replace')}
+        data = {'error': 'non-JSON wiki response'}
     if not isinstance(data, dict):
         data = {'body': data}
     if result.returncode:
         data.setdefault('error', failure)
+    if request_id := fields.get('x-request-id') or fields.get('cf-ray'):
+        data['request_id'] = clean(request_id, limit=120)
     retry_after = fields.get('retry-after', '')
     exhausted = fields.get('x-ratelimit-remaining') == '0'
     if status in {0, 429} or status >= 500 or result.returncode or retry_after or exhausted:
@@ -71,9 +73,14 @@ def post(endpoint, payload):
     return status, data
 
 
-def retry_detail(data):
+def response_detail(data):
+    detail = ''
+    if request_id := data.get('request_id'):
+        detail += f' Request ID {request_id}.'
     retry = data.get('retry_at')
-    return f' Next claim write at {retry}.' if retry else ''
+    if retry:
+        detail += f' Next claim write at {retry}.'
+    return detail
 
 
 def load():
@@ -112,7 +119,7 @@ def claim(claims, kind, ident):
         print(f'CLAIMED {ident} until {data.get("expiresAt")}')
         return True
     reason = data.get('error') or data.get('reason') or data
-    print(f'NOT CLAIMED {ident}: HTTP {status} {reason}.{retry_detail(data)} '
+    print(f'NOT CLAIMED {ident}: HTTP {status} {reason}.{response_detail(data)} '
           'Pick another lead; do not retry in a loop.')
     return False
 
@@ -126,7 +133,7 @@ def beat(claims):
             print(f'BEAT {ident} until {item["expiresAt"]}')
             continue
         if status in {0, 429} or status >= 500:
-            print(f'RETRY {ident} later: wiki write unavailable (HTTP {status}).{retry_detail(data)}')
+            print(f'RETRY {ident} later: wiki write unavailable (HTTP {status}).{response_detail(data)}')
             return False
         # A lapsed claim cannot be renewed: try once to take it again.
         print(f'LAPSED {ident}: HTTP {status} {data.get("error") or data}')
@@ -149,7 +156,7 @@ def finish(claims, ident, endpoint):
         del claims[ident]
         print(f'{endpoint.upper()} {ident}')
         return True
-    print(f'FAILED {endpoint} {ident}: HTTP {status} {data.get("error") or data}.{retry_detail(data)}')
+    print(f'FAILED {endpoint} {ident}: HTTP {status} {data.get("error") or data}.{response_detail(data)}')
     return False
 
 
