@@ -493,6 +493,57 @@ theorem closed_has_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
     exact (lt_irrefl _ hval).elim
   · exact horder
 
+/-- An edge records a nontrivial order of a supported base modulo
+another supported prime that divides the local length. -/
+def LocalOrderEdge (N : ℕ) (p q : ↥N.primeFactors) : Prop :=
+  p.val % q.val ≠ 1 ∧ orderOf (p.val : ZMod q.val) ∣ (2*N.factorization p.val+1)
+
+/-- If every prime of the divisor sum belongs to the input support,
+the local-order graph on that support contains a directed cycle. -/
+theorem closed_has_local_order_cycle {N : ℕ} (hN : 1 < N) (hodd : Odd N)
+    (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2) :
+    ∃ p : ↥N.primeFactors, Relation.TransGen (LocalOrderEdge N) p p := by
+  classical
+  by_contra! hnocycle
+  let R (q p : ↥N.primeFactors) := Relation.TransGen (LocalOrderEdge N) p q
+  let _ : IsTrans (↥N.primeFactors) R := ⟨fun _ _ _ h₁ h₂ =>
+    Relation.TransGen.trans h₂ h₁⟩
+  let _ : Std.Irrefl R := ⟨hnocycle⟩
+  have hw := Finite.wellFounded_of_trans_of_irrefl R
+  have hfalse (p : ↥N.primeFactors) : False := by
+    induction p using hw.induction with
+    | h p ih =>
+      obtain ⟨r, hr, hres, hd⟩ :=
+        closed_has_nontrivial_order (by omega) hodd hclosed p.property
+      exact ih ⟨r, hr⟩ (Relation.TransGen.single ⟨hres, hd⟩)
+  have hsupport : N.primeFactors.Nonempty := by
+    by_contra! he
+    have := Nat.primeFactors_eq_empty.mp he
+    omega
+  obtain ⟨p, hp⟩ := hsupport
+  exact hfalse ⟨p, hp⟩
+
+/-- Acyclicity of the local-order graph forces an outside prime. -/
+theorem outside_prime_of_acyclic_local_orders {N : ℕ} (hN : 1 < N) (hodd : Odd N)
+    (hacyclic : ∀ p : ↥N.primeFactors, ¬ Relation.TransGen (LocalOrderEdge N) p p) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  obtain ⟨p, hp⟩ := closed_has_local_order_cycle hN hodd hclosed
+  exact hacyclic p hp
+
+/-- A rank increasing on every local-order edge certifies an outside prime. -/
+theorem outside_prime_of_local_order_rank {N : ℕ} (hN : 1 < N) (hodd : Odd N)
+    (rank : ↥N.primeFactors → ℕ)
+    (hstep : ∀ p q, LocalOrderEdge N p q → rank p < rank q) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  apply outside_prime_of_acyclic_local_orders hN hodd
+  have hpath {p q : ↥N.primeFactors} (h : Relation.TransGen (LocalOrderEdge N) p q) :
+      rank p < rank q := by
+    induction h with
+    | single h => exact hstep _ _ h
+    | tail _ h ih => exact ih.trans (hstep _ _ h)
+  exact fun _ h => (lt_irrefl _) (hpath h)
+
 /-- A single supported base with no nontrivial order among the
 supported primes forces a prime divisor outside the input. -/
 theorem outside_prime_of_no_nontrivial_order {N p : ℕ} (hn : N ≠ 0) (hodd : Odd N)
@@ -922,6 +973,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms outside_prime_of_two_primes_three_mod_four
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
+#print axioms outside_prime_of_local_order_rank
 #print axioms outside_prime_of_no_nontrivial_order
 #print axioms outside_prime_of_support_three_and_prime
 #print axioms three_valuation_sigma_sq

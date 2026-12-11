@@ -108,6 +108,13 @@ for the base, with that order dividing the local length. Thus
 with even one supported base lacking such a supported prime.
 This proof does not use primality of the reduced numerator.
 
+More generally, draw an edge from each supported base to any
+supported prime for which the order is nontrivial and divides the
+local length. Closed support forces a directed cycle in this finite
+graph. The theorem `outside_prime_of_local_order_rank` therefore
+certifies an outside prime whenever a natural-number rank strictly
+increases along each edge.
+
 A sufficient condition is that one supported base p have local
 length coprime to r−1 for each other supported prime r. Indeed, any
 nontrivial order modulo r divides r−1 as well as the local length.
