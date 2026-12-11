@@ -222,5 +222,15 @@ local sum is 1 modulo its base and the reverse quadratic symbol
 is −1. All local sums are squares, so every valuation of the
 reduced numerator is even, contradicting primality.
 
+## Platform reduction
+
+The [checked reduction](../../reductions/oeis-a193072.R2.H2.R1.lean)
+discharges supports of size at most two and the three-prime case
+where all primes are 3 modulo 4. It leaves two explicit hypotheses,
+for the mixed three-prime case and for supports of size at least four.
+Both hypotheses carry the local divisor-count bound and the
+requirement that the full local length occurs as an exact order at
+a supported prime.
+
 The unrestricted H2 still requires a proof for inputs outside these
 exponent hypotheses.
