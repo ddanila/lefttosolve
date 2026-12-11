@@ -63,6 +63,13 @@ In particular, reducing modulo 4 forces an even number of primes
 $p\equiv1\pmod4$ whose exponents $a_p$ in $m$ are odd. These
 conditions apply at every support size covered by R2.H3.
 
+There is also a support-size-independent restriction when $3\mid m$.
+Some supported prime $p$ must contribute a factor of 3 to the divisor
+sum. The local sum is 1 modulo 3 for $p\equiv 0,2\pmod 3$, so the
+source must satisfy $p\equiv1\pmod3$. Its local sum is then
+$2a_p+1\pmod3$, forcing $a_p\equiv1\pmod3$. Lean checks this
+restriction in [ModThree.lean](ModThree.lean).
+
 Pass a positive support size to replay just that case, for example
 `python3 problems/a228947/search_no15.py 4`.
 
