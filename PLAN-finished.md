@@ -21,6 +21,17 @@ A second pass at 17:04 UTC matched ten exact local proofs on main: A324274, A332
 
 A331625 is resolved on upstream `e8274afef1` by the exact root proof `eec485405590140cc4fedfd5c2bb38c6ddaa75c4`. The two additional upstream step proofs credit `proverK1q` and reuse that root proof. Live step blobs are `4f16a7974a` for R1.H1 and `5e8724a18c` for R1.H2. Our checked proofs are `d3ead11de1` and `219751604d`. Our site receipts [75321](https://lefttosolve.com/r/75321) and [75385](https://lefttosolve.com/r/75385) still appeared pending at 19:20 UTC. The landed root proof closes the problem, so these rows no longer require a filing retry.
 
+## Receipts superseded by upstream step proofs on 2026-12-11
+
+Pinned main `64e3a0768f` contains all four exact target paths. The site still showed the receipts as queued. The upstream files were hash-verified and measured with the stock `tools/prooflen.py` from that commit. These receipts require no retry.
+
+| Problem | Receipt | Upstream Git blob | Local characters | Upstream characters | Notes |
+| --- | --- | --- | ---: | ---: | --- |
+| [MO 489870](proofs/mo-489870.lean) | [Site receipt 74725](https://lefttosolve.com/r/74725) | `5783f0051f` | 15,944 | 10,428 | The local proof does not qualify as a shorter replacement. |
+| [Erdős 5 sieve H2](proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard.R1.H1.R1.H2.lean) | [Site receipt 74693](https://lefttosolve.com/r/74693) | `f8f3a6b3c1` | 180,339 | 180,339 | Equal after the stock tool strips comments and whitespace. |
+| [Alon–Tarsi large even subgraph H1](proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H1.lean) | [Site receipt 74534](https://lefttosolve.com/r/74534) | `ad29b999da` | 65,471 | 42,809 | The local proof does not qualify as a shorter replacement. |
+| [Erdős 583 R3.H2.R1.H1](proofs/Erdos583.erdos_583.R3.H2.R1.H1.lean) | [Site receipt 74025](https://lefttosolve.com/r/74025) | `91a3861e23` | 454,875 | 62,552 | The local proof does not qualify as a shorter replacement. |
+
 ## Landed rows moved on 2026-12-09
 
 | Problem | Filing | Head | Refreshes | Rivals | Notes |
