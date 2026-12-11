@@ -50,3 +50,10 @@ nontrivial divisors d and e of the length 2k+1, the preceding order
 restriction gives gcd(d−1,e−1) > 2. In particular, a local length
 divisible by 35 rules out every prime exponent m > p, since
 gcd(5−1,7−1) = 2.
+
+The largest term p^(2k) also gives m > bk whenever 2^b ≤ p².
+Taking b = 3 gives m > 3k for every odd prime base. Since the full
+length 2k+1 is then less than m for positive k, the geometric-sum
+congruence rules out p ≡ 1 modulo a prime m. If p ≤ 3k and the
+length is divisible by 3 or 35, the size bound and the preceding
+order restrictions rule out every prime binary exponent.

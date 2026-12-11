@@ -307,11 +307,81 @@ theorem no_larger_prime_binary_exponent_of_length_dvd_35 {p k m : ℕ}
     (dvd_trans (by decide : 5 ∣ 35) hlen) (dvd_trans (by decide : 7 ∣ 35) hlen) h
   norm_num at hh
 
+/-- Each power of two below the squared base gives a linear lower
+bound for the binary exponent. -/
+theorem binary_exponent_gt_mul_of_two_pow_le_base_sq {p k m b : ℕ}
+    (hp : p.Prime) (hb : 2^b ≤ p^2)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    b*k < m := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at h
+  have hterm : p^(2*k) ≤ ∑ i ∈ range (2*k+1), p^i :=
+    Finset.single_le_sum (f := fun i => p^i) (fun _ _ => Nat.zero_le _)
+      (mem_range.mpr (by omega))
+  have hle : 2^(b*k) ≤ p^(2*k) := by
+    rw [pow_mul, pow_mul]
+    exact Nat.pow_le_pow_left hb _
+  by_contra! hno
+  have hpow := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hno
+  have hpos : 0 < 2^m := pow_pos (by decide) _
+  omega
+
+/-- An odd prime base forces the binary exponent to exceed three
+times the parameter k. -/
+theorem binary_exponent_gt_three_mul {p k m : ℕ} (hp : p.Prime) (hodd : Odd p)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) :
+    3*k < m := by
+  apply binary_exponent_gt_mul_of_two_pow_le_base_sq hp _ h
+  have hp2 := hp.two_le
+  obtain ⟨j, hj⟩ := hodd
+  have hp3 : 3 ≤ p := by omega
+  exact (by decide : 2^3 ≤ (3:ℕ)^2).trans (Nat.pow_le_pow_left hp3 _)
+
+/-- The base cannot be one modulo a prime binary exponent. -/
+theorem base_mod_prime_binary_exponent_ne_one {p k m : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hk : 0 < k) (hm : m.Prime)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) : p % m ≠ 1 := by
+  intro hres
+  have hmLarge := binary_exponent_gt_three_mul hp hodd h
+  have hlen : 2*k+1 < m := by omega
+  have hx : (p : ZMod m) = 1 := by
+    have hc : p ≡ 1 [MOD m] := by
+      change p % m = 1 % m
+      rw [hres, Nat.mod_eq_of_lt hm.one_lt]
+    simpa using (ZMod.natCast_eq_natCast_iff p 1 m).mpr hc
+  have hd := prime_binary_exponent_subsum_mod hp hm (dvd_refl (2*k+1)) h
+  have hc := (ZMod.natCast_eq_natCast_iff 1 (∑ i ∈ range (2*k+1), p^i) m).mpr hd
+  push_cast at hc
+  have hs : ((1 : ℕ) : ZMod m) = ((2*k+1 : ℕ) : ZMod m) := by
+    simpa [hx] using hc
+  have he := (ZMod.natCast_eq_natCast_iff 1 (2*k+1) m).mp hs
+  change 1 % m = (2*k+1) % m at he
+  rw [Nat.mod_eq_of_lt hm.one_lt, Nat.mod_eq_of_lt hlen] at he
+  omega
+
+/-- If the base is at most 3k, the length-divisible-by-3 and
+length-divisible-by-35 exclusions need no separate size hypothesis
+on the prime binary exponent. -/
+theorem no_prime_binary_exponent_of_small_base {p k m : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hm : m.Prime)
+    (hsmall : p ≤ 3*k) (hlen : 3 ∣ 2*k+1 ∨ 35 ∣ 2*k+1) :
+    ArithmeticFunction.sigma 1 (p^(2*k)) ≠ 2^m-1 := by
+  intro h
+  have hlt := hsmall.trans_lt (binary_exponent_gt_three_mul hp hodd h)
+  rcases hlen with hlen | hlen
+  · have hupper := prime_binary_exponent_le_base_succ hp hm hlen h
+    have hmOdd := hm.odd_of_ne_two (by have := hp.two_le; omega)
+    obtain ⟨a, ha⟩ := hodd
+    obtain ⟨b, hb⟩ := hmOdd
+    omega
+  · exact no_larger_prime_binary_exponent_of_length_dvd_35 hp hodd hm hlt hlen h
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
 #print axioms prime_binary_exponent_order_sub_one
 #print axioms prime_binary_exponent_le_base_succ
 #print axioms no_larger_prime_binary_exponent_of_length_dvd_35
+#print axioms base_mod_prime_binary_exponent_ne_one
+#print axioms no_prime_binary_exponent_of_small_base
 
 end A202274
