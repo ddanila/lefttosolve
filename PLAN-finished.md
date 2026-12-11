@@ -15,6 +15,10 @@ A second pass at 17:04 UTC matched ten exact local proofs on main: A324274, A332
 | --- | --- | --- | --- | --- | --- |
 | [MO 38424](proofs/mo-38424.lean) | [Site receipt 32809](https://lefttosolve.com/r/32809) | `21fc327583` (proof Git blob) | 0 | #195192, #195462 | Our replacement landed on Dec 10 at 23:55 UTC in site commit `9ad03f900f`. The commit credits receipt #32809 to ddanila. Upstream `76c5e9baac` still contains the exact checked blob `21fc327583e0e85319393f76b28ea2c21daedda1`. |
 
+## Filings superseded by a direct proof on 2026-12-11
+
+A331625 is resolved on upstream `e8274afef1` by the exact root proof `eec485405590140cc4fedfd5c2bb38c6ddaa75c4`. The two additional upstream step proofs credit `proverK1q` and reuse that root proof. Live step blobs are `4f16a7974a` for R1.H1 and `5e8724a18c` for R1.H2. Our checked proofs are `d3ead11de1` and `219751604d`. Our site receipts [75321](https://lefttosolve.com/r/75321) and [75385](https://lefttosolve.com/r/75385) still appeared pending at 19:20 UTC. The landed root proof closes the problem, so these rows no longer require a filing retry.
+
 ## Landed rows moved on 2026-12-09
 
 | Problem | Filing | Head | Refreshes | Rivals | Notes |
