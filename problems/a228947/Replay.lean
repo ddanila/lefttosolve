@@ -85,4 +85,52 @@ theorem replayLeaf_sound {k : ℕ} {box : Box (k + k)} {v : Fin (k + k) → ℕ}
         (fun i => Nat.odd_iff.mpr ((hprime i).1.eq_two_or_odd.resolve_left (by have := (hprime i).2.1; omega)))
         hfixedExp (hmod (of_decide_eq_true hk))
 
+def isPrimeSlot {k : ℕ} (i : Fin (k + k)) : Bool := decide (i.val < k)
+
+def replayGap {k : ℕ} (i : Fin (k + k)) (minimum next : ℕ) : Bool :=
+  if isPrimeSlot i then primeGap minimum next else decide (next ≤ minimum + 1)
+
+theorem replay_rules_out_candidate {k : ℕ} {steps : List (ReplayStep (k + k))}
+    (hcheck : replay replayLeaf replayGap (orderedTighten isPrimeSlot)
+      steps [initialBox k] = true) :
+    ∀ p a : Fin k → ℕ, ¬ TupleCandidate p a := by
+  let candidate (v : Fin (k + k) → ℕ) := TupleCandidate (primesOf v) (exponentsOf v)
+  have pick (i : Fin (k + k)) (h : isPrimeSlot i = true) :
+      ∃ j : Fin k, j.castAdd k = i := by
+    have hi : i.val < k := of_decide_eq_true h
+    exact ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
+  have hp (v : Fin (k + k) → ℕ) (hc : candidate v) (i : Fin (k + k))
+      (hi : isPrimeSlot i = true) : (v i).Prime := by
+    obtain ⟨j, rfl⟩ := pick i hi
+    exact (hc.2.1 j).1
+  have ho (v : Fin (k + k) → ℕ) (hc : candidate v) (i : Fin (k + k))
+      (hi : isPrimeSlot i = true) : Odd (v i) := by
+    obtain ⟨j, rfl⟩ := pick i hi
+    exact Nat.odd_iff.mpr ((hc.2.1 j).1.eq_two_or_odd.resolve_left
+      (by have := (hc.2.1 j).2.1; omega))
+  have hchecked : ∀ box ∈ [initialBox k], ∀ v, box.accepts v → ¬ candidate v := by
+    apply replay_sound (fun _ h _ hv => replayLeaf_sound h hv) _ _ hcheck
+    · intro i minimum next v h hc hlt
+      by_cases hi : isPrimeSlot i = true
+      · exact primeGap_sound (by simpa [replayGap, hi] using h) (hp v hc i hi) hlt
+      · have hb : next ≤ minimum + 1 := by simpa [replayGap, hi] using h
+        omega
+    · intro box i minimum v h hv hc
+      apply orderedTighten_sound h hv (hp v hc) (ho v hc)
+      intro i j hi hj hij
+      obtain ⟨i', rfl⟩ := pick i hi
+      obtain ⟨j', rfl⟩ := pick j hj
+      exact hc.1 (show i' < j' from hij)
+  intro p a hc
+  have hv := initialBox_accepts p a (fun i => (hc.2.1 i).2.1) (fun i => (hc.2.1 i).2.2)
+  apply hchecked _ (by simp) _ hv
+  change TupleCandidate (primesOf (Fin.addCases p a)) (exponentsOf (Fin.addCases p a))
+  have hleft : primesOf (Fin.addCases p a) = p := by
+    funext i
+    simp [primesOf]
+  have hright : exponentsOf (Fin.addCases p a) = a := by
+    funext i
+    simp only [exponentsOf, Fin.addCases_right]
+  rwa [hleft, hright]
+
 end A228947
