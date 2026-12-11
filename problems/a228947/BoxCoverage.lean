@@ -5,6 +5,7 @@ namespace A228947
 inductive Slot where
   | lower (minimum : ℕ)
   | fixed (value : ℕ)
+  deriving DecidableEq
 
 def Slot.accepts : Slot → ℕ → Prop
   | .lower minimum, value => minimum ≤ value
@@ -244,5 +245,60 @@ theorem orderedTighten_sound {k : ℕ} {primeSlot : Fin k → Bool}
   obtain ⟨a, ha⟩ := hodd earlier hslot
   obtain ⟨b, hb⟩ := hodd later hlater
   exact primeGap_sound hgap (hprime later hlater) (by omega)
+
+def replayPrefix {k : ℕ} (excluded : Box k → Bool) (gap : Fin k → ℕ → ℕ → Bool)
+    (tighten : Box k → Fin k → ℕ → Bool) :
+    List (ReplayStep k) → List (Box k) → Option (List (Box k))
+  | [], boxes => some boxes
+  | .close :: steps, box :: boxes =>
+    if excluded box then replayPrefix excluded gap tighten steps boxes else none
+  | .split i next :: steps, box :: boxes =>
+    match box i with
+    | .fixed _ => none
+    | .lower minimum =>
+      if gap i minimum next then
+        replayPrefix excluded gap tighten steps
+          (Function.update box i (.fixed minimum) ::
+            Function.update box i (.lower next) :: boxes)
+      else none
+  | .tighten i minimum :: steps, box :: boxes =>
+    if tighten box i minimum then
+      replayPrefix excluded gap tighten steps (Function.update box i (.lower minimum) :: boxes)
+    else none
+  | _ :: _, [] => none
+
+theorem replay_append_of_prefix {k : ℕ} {excluded : Box k → Bool}
+    {gap : Fin k → ℕ → ℕ → Bool} {tighten : Box k → Fin k → ℕ → Bool}
+    {prefixSteps suffix : List (ReplayStep k)} {start finish : List (Box k)}
+    (hprefix : replayPrefix excluded gap tighten prefixSteps start = some finish)
+    (hsuffix : replay excluded gap tighten suffix finish = true) :
+    replay excluded gap tighten (prefixSteps ++ suffix) start = true := by
+  induction prefixSteps generalizing start with
+  | nil =>
+    simp [replayPrefix] at hprefix
+    simpa [hprefix] using hsuffix
+  | cons step steps ih =>
+    cases start with
+    | nil => simp [replayPrefix] at hprefix
+    | cons box boxes =>
+      cases step with
+      | close =>
+        by_cases h : excluded box = true
+        · simp [replayPrefix, h] at hprefix
+          simpa [replay, h] using ih hprefix
+        · simp [replayPrefix, h] at hprefix
+      | split i next =>
+        cases hslot : box i with
+        | fixed => simp [replayPrefix, hslot] at hprefix
+        | lower minimum =>
+          by_cases h : gap i minimum next = true
+          · simp [replayPrefix, hslot, h] at hprefix
+            simpa [replay, hslot, h] using ih hprefix
+          · simp [replayPrefix, hslot, h] at hprefix
+      | tighten i minimum =>
+        by_cases h : tighten box i minimum = true
+        · simp [replayPrefix, h] at hprefix
+          simpa [replay, h] using ih hprefix
+        · simp [replayPrefix, h] at hprefix
 
 end A228947
