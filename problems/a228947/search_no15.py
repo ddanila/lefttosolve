@@ -32,12 +32,11 @@ def search(support_size):
             (False,) * support_size,
             (1,) * support_size,
             (False,) * support_size,
-            0,
         )
     ]
     visited = 0
     while stack:
-        primes, prime_fixed, exponents, exponent_fixed, start = stack.pop()
+        primes, prime_fixed, exponents, exponent_fixed = stack.pop()
         primes = list(primes)
         for i in range(1, support_size):
             if primes[i] <= primes[i - 1]:
@@ -75,44 +74,42 @@ def search(support_size):
                     continue
                 if all(exponent_fixed):
                     return primes, exponents, visited
-            for i in range(start, start + 2 * support_size):
-                j = i % (2 * support_size)
-                if (prime_fixed + exponent_fixed)[j]:
-                    continue
-                primes = tuple(primes)
-                if j < support_size:
-                    new = primes[:j] + (prime_after(primes[j]),) + primes[j + 1 :]
-                    stack.append((new, prime_fixed, exponents, exponent_fixed, i + 1))
-                    stack.append(
-                        (
-                            primes,
-                            prime_fixed[:j] + (True,) + prime_fixed[j + 1 :],
-                            exponents,
-                            exponent_fixed,
-                            i + 1,
-                        )
+            # Compare the first-order tail sizes 1/p and 1/p^(2e+1).
+            costs = primes + [p ** (2 * e + 1) for p, e in zip(primes, exponents)]
+            choices = (
+                i for i, fixed in enumerate(prime_fixed + exponent_fixed) if not fixed
+            )
+            j = min(choices, key=costs.__getitem__)
+            primes = tuple(primes)
+            if j < support_size:
+                new = primes[:j] + (prime_after(primes[j]),) + primes[j + 1 :]
+                stack.append((new, prime_fixed, exponents, exponent_fixed))
+                stack.append(
+                    (
+                        primes,
+                        prime_fixed[:j] + (True,) + prime_fixed[j + 1 :],
+                        exponents,
+                        exponent_fixed,
                     )
-                else:
-                    j -= support_size
-                    stack.append(
-                        (
-                            primes,
-                            prime_fixed,
-                            exponents[:j] + (exponents[j] + 1,) + exponents[j + 1 :],
-                            exponent_fixed,
-                            i + 1,
-                        )
+                )
+            else:
+                j -= support_size
+                stack.append(
+                    (
+                        primes,
+                        prime_fixed,
+                        exponents[:j] + (exponents[j] + 1,) + exponents[j + 1 :],
+                        exponent_fixed,
                     )
-                    stack.append(
-                        (
-                            primes,
-                            prime_fixed,
-                            exponents,
-                            exponent_fixed[:j] + (True,) + exponent_fixed[j + 1 :],
-                            i + 1,
-                        )
+                )
+                stack.append(
+                    (
+                        primes,
+                        prime_fixed,
+                        exponents,
+                        exponent_fixed[:j] + (True,) + exponent_fixed[j + 1 :],
                     )
-                break
+                )
     return None, visited
 
 
