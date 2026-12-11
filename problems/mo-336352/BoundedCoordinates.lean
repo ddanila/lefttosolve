@@ -39,6 +39,37 @@ theorem no_bounded_witness {B n a b : ℕ} {c : ℤ}
   rw [hbEq] at hbdiv
   exact (not_le_of_gt hD) (Int.le_of_dvd hbZ hbdiv)
 
+private theorem no_linear_witness {D n r x : ℤ} (hn : D ∣ n) (hr : 0 < r)
+    (hlt : r < D) : n^2 ≠ D*x-r := by
+  intro eq
+  have hsquare : D ∣ n^2 := hn.trans (dvd_pow_self _ (by decide : 2 ≠ 0))
+  have hrdiv := dvd_sub (dvd_mul_right D x) hsquare
+  have heq : D*x-n^2 = r := by linarith
+  rw [heq] at hrdiv
+  exact (not_le_of_gt hlt) (Int.le_of_dvd hr hrdiv)
+
+/-- A fixed positive pair a,c is excluded on multiples of its coefficient in b. -/
+theorem no_fixed_ac {n a b c : ℤ} (ha : 0 < a) (hc : 0 < c)
+    (hn : (4*a*c-c-1) ∣ n) : n^2 ≠ c*(4*a*b-a-b)-b := by
+  have hr : 0 < a*c := mul_pos ha hc
+  have hlt : a*c < 4*a*c-c-1 := by
+    nlinarith [mul_nonneg (show 0 ≤ a-1 by omega) (show 0 ≤ 3*c by omega)]
+  intro eq
+  apply no_linear_witness (x := b) hn hr hlt
+  linear_combination eq
+
+/-- A fixed positive pair b,c is excluded on multiples of its coefficient in a. -/
+theorem no_fixed_bc {n a b c : ℤ} (hb : 0 < b) (hc : 0 < c)
+    (hn : (4*b*c-c) ∣ n) : n^2 ≠ c*(4*a*b-a-b)-b := by
+  have hr : 0 < b*c+b := by positivity
+  have hlt : b*c+b < 4*b*c-c := by
+    nlinarith [mul_nonneg (show 0 ≤ b-1 by omega) (show 0 ≤ 3*c-1 by omega)]
+  intro eq
+  apply no_linear_witness (x := a) hn hr hlt
+  linear_combination eq
+
 #print axioms no_bounded_witness
+#print axioms no_fixed_ac
+#print axioms no_fixed_bc
 
 end MO336352
