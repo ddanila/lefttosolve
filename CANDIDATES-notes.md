@@ -21441,3 +21441,11 @@ proof file. The next comparison belongs at the H2 children.
 For 906463, neither of its immediate R1 children has a direct proof
 file. The open descendant filings cover narrower steps on two
 alternative reduction paths.
+
+The two missing immediate H2 files for 906472 also had no R1 reduction
+file or pending exact receipt. On 906463's alternative R2 path, H1 has
+since landed on main (blob `caddafb04c8ab5f7e15afb201dc51143c75ecd1c`).
+H2 is the only immediate child without a proof file on that path, and
+its exact receipt queue was clear. On the R1 path, H1.R1.H1 is on main
+(blob `6ff3bb7564b43e78c81202fe0ae3aa0ca3a289b7`), while H1.R1.H2
+and both H2.R1 children lacked direct proof files at this check.
