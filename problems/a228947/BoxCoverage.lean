@@ -210,4 +210,39 @@ theorem primeGap_sound {minimum next p : ℕ} (h : primeGap minimum next = true)
   have heq : minimum + 1 + (p - (minimum + 1)) = p := by omega
   simp [heq, hp] at hno
 
+def Slot.minimum : Slot → ℕ
+  | .lower n | .fixed n => n
+
+theorem Slot.minimum_le {slot : Slot} {value : ℕ} (h : slot.accepts value) :
+    slot.minimum ≤ value := by
+  cases slot with
+  | lower n => exact h
+  | fixed n =>
+    change value = n at h
+    simp [Slot.minimum, h]
+
+def orderedTighten {k : ℕ} (primeSlot : Fin k → Bool)
+    (box : Box k) (later : Fin k) (minimum : ℕ) : Bool :=
+  primeSlot later && (List.finRange k).any fun earlier =>
+    primeSlot earlier && decide (earlier < later) &&
+      primeGap ((box earlier).minimum + 1) minimum
+
+theorem orderedTighten_sound {k : ℕ} {primeSlot : Fin k → Bool}
+    {box : Box k} {later : Fin k} {minimum : ℕ} {values : Fin k → ℕ}
+    (hcheck : orderedTighten primeSlot box later minimum = true)
+    (hbox : box.accepts values)
+    (hprime : ∀ i, primeSlot i = true → (values i).Prime)
+    (hodd : ∀ i, primeSlot i = true → Odd (values i))
+    (horder : ∀ i j, primeSlot i = true → primeSlot j = true → i < j → values i < values j) :
+    minimum ≤ values later := by
+  have ⟨hlater, hexists⟩ := Bool.and_eq_true_iff.mp hcheck
+  obtain ⟨earlier, _, hearlier⟩ := List.any_eq_true.mp hexists
+  have ⟨hleft, hgap⟩ := Bool.and_eq_true_iff.mp hearlier
+  have ⟨hslot, hlt⟩ := Bool.and_eq_true_iff.mp hleft
+  have hbase := Slot.minimum_le (hbox earlier)
+  have hstrict := horder earlier later hslot hlater (of_decide_eq_true hlt)
+  obtain ⟨a, ha⟩ := hodd earlier hslot
+  obtain ⟨b, hb⟩ := hodd later hlater
+  exact primeGap_sound hgap (hprime later hlater) (by omega)
+
 end A228947
