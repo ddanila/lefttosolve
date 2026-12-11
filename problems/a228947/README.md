@@ -53,3 +53,20 @@ For any putative solution with at least three odd prime factors,
 In particular, reducing modulo 4 forces an even number of primes
 (p\equiv1\pmod4) whose exponents (a_p) in (m) are odd. These
 conditions apply at every support size covered by R2.H3.
+
+Pass a positive support size to replay just that case, for example
+`python3 problems/a228947/search_no15.py 4`.
+
+For a fixed support size, termination follows if all smaller allowed
+supports have been excluded. Along an infinite branch each slot
+must either become fixed or escape to infinity. Indeed a bounded
+unfixed slot has bounded priority cost, while any slot selected
+infinitely often has cost tending to infinity. The interval bounds
+then converge to the same equation on the finite prime slots. An
+infinite exponent at a finite prime is impossible by the 2-adic
+valuation of the equivalent identity
+(\prod_p(1-p^{-(2a_p+1)})=Q+Q^2). The left side loses
+(v_2(p-1)) for every such exponent, whereas the right side retains
+the sum of those valuations over the finite primes. The empty
+finite support gives 1 on the left and 2 on the right. Any other
+limit would therefore be a solution on a smaller allowed support.
