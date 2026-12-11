@@ -1,6 +1,7 @@
 """Exact interval search for odd squares with fixed support size and 15 not dividing the base."""
 
 import argparse
+import json
 from fractions import Fraction as F
 from functools import cache
 from math import gcd, isqrt, prod
@@ -48,7 +49,7 @@ def allows_divisor_sum_mod_eight(primes, exponents, exponent_fixed):
     return 1 in residues
 
 
-def search(support_size):
+def search(support_size, trace=None):
     stack = [
         (
             (3,) * support_size,
@@ -58,16 +59,24 @@ def search(support_size):
         )
     ]
     visited = 0
+
+    def record(box, rule, **details):
+        if trace is not None:
+            trace.write(json.dumps({"box": box, "rule": rule, **details}) + "\n")
+
     while stack:
-        primes, prime_fixed, exponents, exponent_fixed = stack.pop()
+        box = stack.pop()
+        primes, prime_fixed, exponents, exponent_fixed = box
         primes = list(primes)
         for i in range(1, support_size):
             if primes[i] <= primes[i - 1]:
                 if prime_fixed[i]:
+                    record(box, "prime_order", index=i)
                     break
                 primes[i] = prime_after(primes[i - 1])
         else:
             if {3, 5} <= {p for p, f in zip(primes, prime_fixed) if f}:
+                record(box, "multiple_of_15")
                 continue
             visited += 1
             sigma_upper = prod(
@@ -90,10 +99,15 @@ def search(support_size):
                 if p is not None
             )
             totient_upper = prod(F(p - 1, p) for p in prime_upper if p is not None)
-            if sigma_upper < 1 + totient_lower or sigma_lower > 1 + totient_upper:
+            if sigma_upper < 1 + totient_lower:
+                record(box, "sigma_upper", ordered_primes=primes)
+                continue
+            if sigma_lower > 1 + totient_upper:
+                record(box, "sigma_lower", ordered_primes=primes)
                 continue
             if all(prime_fixed):
                 if not has_possible_divisor_sources(tuple(primes)):
+                    record(box, "divisor_source")
                     continue
                 outside_factors = outside_factors_of_predecessors(tuple(primes))
                 if any(
@@ -102,12 +116,15 @@ def search(support_size):
                         exponents, exponent_fixed, outside_factors
                     )
                 ):
+                    record(box, "outside_prime")
                     continue
                 if support_size >= 3 and not allows_divisor_sum_mod_eight(
                     primes, exponents, exponent_fixed
                 ):
+                    record(box, "mod_eight")
                     continue
                 if all(exponent_fixed):
+                    record(box, "equality")
                     return primes, exponents, visited
             # Compare the first-order tail sizes 1/p and 1/p^(2e+1).
             costs = primes + [p ** (2 * e + 1) for p, e in zip(primes, exponents)]
@@ -115,6 +132,7 @@ def search(support_size):
                 i for i, fixed in enumerate(prime_fixed + exponent_fixed) if not fixed
             )
             j = min(choices, key=costs.__getitem__)
+            record(box, "split", index=j, ordered_primes=primes)
             primes = tuple(primes)
             if j < support_size:
                 new = primes[:j] + (prime_after(primes[j]),) + primes[j + 1 :]
@@ -151,9 +169,12 @@ def search(support_size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("support_size", type=int, nargs="*")
+    parser.add_argument(
+        "--trace", type=argparse.FileType("w"), help="write the search trace as NDJSON"
+    )
     args = parser.parse_args()
     sizes = args.support_size or range(1, 5)
     if any(size < 1 for size in sizes):
         parser.error("support sizes must be positive")
     for support_size in sizes:
-        print(support_size, search(support_size), flush=True)
+        print(support_size, search(support_size, args.trace), flush=True)
