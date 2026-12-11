@@ -14,7 +14,7 @@ S=\prod_p\sum_{j=0}^{2a_p}p^{-j},
 
 Run `python3 problems/a228947/search_no15.py` from the repository root.
 It returned no equality for support sizes one through four, visiting
-1, 12, 136 and 17,626 boxes respectively.
+1, 12, 136 and 17,616 boxes respectively.
 
 Each box fixes or lower-bounds the ordered primes and their exponents.
 The local factor of (S) decreases with the prime and increases with
