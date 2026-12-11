@@ -87,3 +87,9 @@ only if p is 1 modulo q and q divides 2k+1.
 In particular, when 32 divides m, all five primes divide the
 length, so 4,294,967,295 divides 2k+1. Together with the condition
 modulo 16 on the base, this gives 68,719,476,720 dividing p−1.
+
+For a solution with 32 dividing m, these divisibilities give
+p ≥ 2^35 and k ≥ 2^31−1. The largest term then gives
+m > 70k ≥ 2^37. Lean checks that this excludes m = 2^t for
+5 ≤ t ≤ 37. The minimum index and the length condition when
+4 divides m exclude the smaller powers of two.

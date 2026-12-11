@@ -677,6 +677,59 @@ theorem thirty_two_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime)
     norm_num at hh
     exact hh
 
+/-- For an index divisible by 32, the Fermat-prime product gives
+an explicit lower bound on the index from the largest summand. -/
+theorem binary_exponent_gt_of_thirty_two_dvd {p k m : ℕ} (hp : p.Prime)
+    (ho : Odd p) (hk : 0 < k)
+    (h : ArithmeticFunction.sigma 1 (p^(2*k)) = 2^m-1) (hm : 32 ∣ m) :
+    (2:ℕ)^37 < m := by
+  obtain ⟨hpdiv, hkdiv⟩ := thirty_two_dvd_binary_exponent_combined hp ho hk h hm
+  have hpBound := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hpdiv
+  have hpLarge : (2:ℕ)^35 ≤ p := by
+    calc
+      _ ≤ 68719476720 := by norm_num
+      _ ≤ p-1 := hpBound
+      _ ≤ p := Nat.sub_le _ _
+  have hkBound := Nat.le_of_dvd (Nat.succ_pos (2*k)) hkdiv
+  have hkmul : 2*((2:ℕ)^31-1)+1 ≤ 2*k+1 := by
+    rw [show 2*((2:ℕ)^31-1)+1 = 4294967295 by norm_num]
+    exact hkBound
+  have hkLarge : (2:ℕ)^31-1 ≤ k :=
+    Nat.le_of_mul_le_mul_left (Nat.le_of_add_le_add_right hkmul) (by decide)
+  have hpow : 2^(35*2) ≤ p^2 := by
+    rw [pow_mul]
+    exact Nat.pow_le_pow_left hpLarge _
+  have hmLarge := binary_exponent_gt_mul_of_two_pow_le_base_sq hp hpow h
+  calc
+    (2:ℕ)^37 ≤ (35*2)*((2:ℕ)^31-1) := by norm_num
+    _ ≤ (35*2)*k := Nat.mul_le_mul_left _ hkLarge
+    _ < m := hmLarge
+
+/-- No positive odd-prime-base solution has binary index a power
+of two with exponent at most 37. -/
+theorem no_dyadic_binary_exponent_through_37 {p k t : ℕ} (hp : p.Prime)
+    (ho : Odd p) (hk : 0 < k) (ht : t ≤ 37) :
+    ArithmeticFunction.sigma 1 (p^(2*k)) ≠ 2^(2^t)-1 := by
+  intro h
+  have hm := (necessary_congruences hp ho hk h).1
+  by_cases ht5 : 5 ≤ t
+  · have hd : 32 ∣ 2^t := pow_dvd_pow 2 ht5
+    have hg := binary_exponent_gt_of_thirty_two_dvd hp ho hk h hd
+    exact (not_lt_of_ge (Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) ht)) hg
+  · have ht2 : 2 ≤ t := by
+      by_contra! hsmall
+      have hsmall' : t ≤ 1 := by omega
+      have hh := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hsmall'
+      norm_num at hh
+      omega
+    have hd : 4 ∣ 2^t := pow_dvd_pow 2 ht2
+    have ht4 : t ≤ 4 := by omega
+    have hupper : 2^t ≤ 16 := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) ht4
+    have hlen := (four_dvd_binary_exponent_combined hp ho hk h hd).2
+    have hkb := Nat.le_of_dvd (by omega : 0 < 2*k+1) hlen
+    have hlower := binary_exponent_gt_three_mul hp ho h
+    omega
+
 #print axioms necessary_congruences
 #print axioms order_divides_exponent_minus_one
 #print axioms even_binary_exponent
@@ -691,5 +744,6 @@ theorem thirty_two_dvd_binary_exponent_combined {p k m : ℕ} (hp : p.Prime)
 #print axioms four_dvd_binary_exponent_five_valuation
 #print axioms eight_dvd_binary_exponent_seventeen_valuation
 #print axioms thirty_two_dvd_binary_exponent_combined
+#print axioms no_dyadic_binary_exponent_through_37
 
 end A202274
