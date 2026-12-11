@@ -43,3 +43,32 @@ finitely many exceptions.
 The degree argument is written in prose. The obstruction leaves the
 original question of unrestricted existence open.
 [Original problem](https://mathoverflow.net/questions/336352/diophantine-equation-n2-c4ab-a-b-b)
+
+## Rational-function constructions
+
+The same obstruction applies to a finite list of rational-function
+formulas on affine progressions, even with real coefficients.
+
+Suppose a real rational function R = P/Q, with numerator and denominator
+degrees bounded by p and q, takes integer values yᵢ at infinitely many
+distinct integer parameters tᵢ. Choose p+q+1 of these parameters.
+The relations P(tᵢ) = yᵢ Q(tᵢ) form a homogeneous linear system
+with rational coefficients and a nonzero real solution. Gaussian
+elimination gives a nonzero solution (P₀,Q₀) over the rationals
+in the same degree bounds. If Q₀ were zero, then P₀ would have more
+than p distinct roots and would also be zero. The polynomial
+P Q₀−P₀ Q has degree at most p+q and vanishes at all chosen parameters,
+so R = P₀/Q₀ as a rational function.
+
+Divide P₀ by Q₀ over the rationals to write R = U+V/Q₀ with
+deg V < deg Q₀ if the remainder V is nonzero. There is a fixed positive
+integer D such that D U has integer coefficients. At every successful
+integer parameter, R(t)−U(t) belongs to (1/D)ℤ. But V(t)/Q₀(t)
+tends to zero as |t| grows. At sufficiently large successful parameters
+it has absolute value less than 1/D and must vanish. Infinitely many
+such parameters force V to be identically zero.
+
+Apply this argument separately to each of the three coordinates of a
+formula with infinitely many successful inputs. Each coordinate is a
+polynomial, so the preceding result on finite families applies.
+This extension is also given as a mathematical argument in prose.

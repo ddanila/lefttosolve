@@ -127,7 +127,7 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 ## Parked
 
-- **MO 336352 polynomial constructions.** Started: 2026-12-11 20:28 UTC. Box ends: 2026-12-11 20:58 UTC. Any polynomial witness formula on an affine progression has at least two fixed coordinates. Lean checks the fixed-coordinate congruence obstructions, which together rule out any finite list of such formulas. The unrestricted existence claim remains open. [Proof notes](problems/mo-336352/PolynomialConstructions.md).
+- **MO 336352 polynomial constructions.** Started: 2026-12-11 20:28 UTC. Box ends: 2026-12-11 20:58 UTC. Any polynomial witness formula on an affine progression has at least two fixed coordinates. Lean checks the fixed-coordinate congruence obstructions, which together rule out any finite list of such formulas. Rational interpolation and polynomial division extend the result to real rational-function formulas at integer parameters. The unrestricted existence claim remains open. [Proof notes](problems/mo-336352/PolynomialConstructions.md).
 
 - **MO 314229 R2.H2.** Started: 2026-12-11 20:24 UTC. Box ends: 2026-12-11 20:54 UTC. All seven complements require the same square area. The exact scan through ten million leaves N=48, 624 and 29,400. No packing witness was verified. [Area candidates](problems/mo-314229/AreaCandidates.md).
 
