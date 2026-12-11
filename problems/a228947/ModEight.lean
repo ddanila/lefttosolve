@@ -65,4 +65,33 @@ theorem equation_forces_mod_eight {m : ℕ} (hm : Odd m) (hcard : 3 ≤ m.primeF
       Nat.mod_eq_zero_of_dvd (totient_square_dvd_eight hm hcard), Nat.cast_zero]
   rw [odd_square_mod_eight hm, hzero, add_zero]
 
+theorem supported_prime_has_divisor_source {m q : ℕ} (hm : m ≠ 0)
+    (hq : q ∈ m.primeFactors)
+    (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
+    ∃ p ∈ m.primeFactors, p ≠ q ∧
+      q ∣ ∑ j ∈ Finset.range (2 * m.factorization p + 1), p ^ j := by
+  have hprime := Nat.prime_of_mem_primeFactors hq
+  have hdvd := Nat.dvd_of_mem_primeFactors hq
+  have htot : q ∣ (m ^ 2).totient := by
+    apply dvd_trans _ (Nat.totient_dvd_of_dvd (pow_dvd_pow_of_dvd hdvd 2))
+    rw [Nat.totient_prime_pow hprime (by decide : 0 < 2)]
+    simp
+  have hs : q ∣ ArithmeticFunction.sigma 1 (m ^ 2) := by
+    rw [heq]
+    exact dvd_add (dvd_trans hdvd (dvd_pow_self m (by decide))) htot
+  rw [ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul
+    (pow_ne_zero _ hm)] at hs
+  simp only [Nat.primeFactors_pow m (by decide : (2 : ℕ) ≠ 0), Nat.factorization_pow,
+    Finsupp.smul_apply, smul_eq_mul, mul_one] at hs
+  obtain ⟨p, hp, hdiv⟩ := (hprime.prime.dvd_finsetProd_iff _).mp hs
+  refine ⟨p, hp, ?_, hdiv⟩
+  rintro rfl
+  have hz : ((∑ j ∈ Finset.range (2 * m.factorization p + 1), p ^ j : ℕ) :
+      ZMod p) = 0 := by
+    rw [← ZMod.natCast_mod _ p, Nat.mod_eq_zero_of_dvd hdiv, Nat.cast_zero]
+  push_cast at hz
+  simp [Finset.sum_range_succ', zero_pow (Nat.succ_ne_zero _)] at hz
+  letI : Fact p.Prime := ⟨hprime⟩
+  exact one_ne_zero hz
+
 end A228947
