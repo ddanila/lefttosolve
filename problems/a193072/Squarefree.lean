@@ -648,6 +648,140 @@ theorem closed_local_length_valuation_le {N p l : ℕ}
       exact Finset.mem_image.mpr ⟨r, Finset.mem_erase.mpr ⟨hne, hr⟩, ho⟩
     _ ≤ _ := Finset.card_image_le
 
+private theorem closed_two_prime_order_eq_length {N p q : ℕ} (hn : N ≠ 0)
+    (hodd : Odd N) (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (hs : ∀ r ∈ N.primeFactors, r = p ∨ r = q) :
+    orderOf (p : ZMod q) = 2*N.factorization p+1 := by
+  let k := 2*N.factorization p+1
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have he := hpp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+  have hk : 1 < k := by dsimp [k]; omega
+  have horder {l j : ℕ} (hl : l.Prime) (hd : l^(j+1) ∣ k) :
+      orderOf (p : ZMod q) = l^(j+1) := by
+    obtain ⟨r, hr, ho⟩ :=
+      closed_has_exact_order_for_prime_power_length_divisor hn hodd hclosed hp hl hd
+    rcases hs r hr with hh | hh
+    · rw [hh, ZMod.natCast_self] at ho
+      let _ : Fact p.Prime := ⟨hpp⟩
+      simp at ho
+      exact ((pow_ne_zero _ hl.ne_zero) ho.symm).elim
+    · rw [hh] at ho
+      exact ho
+  let l := k.minFac
+  have hl : l.Prime := Nat.minFac_prime hk.ne'
+  have hld : l ∣ k := Nat.minFac_dvd _
+  have hlo : orderOf (p : ZMod q) = l := by
+    simpa using horder (j := 0) hl (by simpa using hld)
+  have hfac : k.factorization = Finsupp.single l (k.factorization l) := by
+    ext r
+    rw [Finsupp.single_apply]
+    split
+    · rename_i h
+      rw [h]
+    · rename_i h
+      by_cases hr : r.Prime
+      · apply Nat.factorization_eq_zero_of_not_dvd
+        intro hd
+        have ho : orderOf (p : ZMod q) = r := by
+          simpa using horder (j := 0) hr (by simpa using hd)
+        exact h (hlo.symm.trans ho)
+      · exact Nat.factorization_eq_zero_of_not_prime k hr
+  have hpow : k = l^(k.factorization l) :=
+    Nat.eq_pow_of_factorization_eq_single hk.ne_zero hfac
+  have hpos := hl.factorization_pos_of_dvd hk.ne_zero hld
+  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
+  have hfinal := horder (j := j) hl (by rw [hpow, hj])
+  exact hfinal.trans (hpow.trans (congrArg (fun a => l^a) hj)).symm
+
+private theorem closed_two_prime_excess {N p q : ℕ} (hn : N ≠ 0)
+    (hodd : Odd N) (hclosed : ∀ r : ℕ, r.Prime → r ∣ sigma 1 (N^2) → r ∣ N^2)
+    (hp : p ∈ N.primeFactors) (hq : q ∈ N.primeFactors)
+    (hs : ∀ r ∈ N.primeFactors, r = p ∨ r = q) :
+    2*N.factorization q < (sigma 1 (N^2)).factorization q := by
+  let k := 2*N.factorization p+1
+  let S := ∑ i ∈ range k, p^i
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have hqp := Nat.prime_of_mem_primeFactors hq
+  let _ : Fact p.Prime := ⟨hpp⟩
+  let _ : Fact q.Prime := ⟨hqp⟩
+  have he := hpp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
+  have hk : 1 < k := by dsimp [k]; omega
+  have hsize : 1 < S := by
+    have hsub : range 2 ⊆ range k := by
+      intro i hi
+      have := mem_range.mp hi
+      exact mem_range.mpr (by omega)
+    have hh : ∑ i ∈ range 2, p^i ≤ S :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
+    rw [geom_sum_two] at hh
+    have := hpp.one_lt
+    omega
+  have hSsig : S ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact dvd_prod_of_mem _ hp
+  have hcast : (S : ZMod p) = 1 := by
+    change ((∑ i ∈ range k, p^i : ℕ) : ZMod p) = 1
+    push_cast
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne_zero
+    rw [hm, Finset.sum_range_succ']
+    simp
+  have hf : S.factorization = Finsupp.single q (S.factorization q) := by
+    ext r
+    rw [Finsupp.single_apply]
+    split
+    · rename_i h
+      rw [h]
+    · rename_i h
+      by_cases hr : r.Prime
+      · apply Nat.factorization_eq_zero_of_not_dvd
+        intro hd
+        have hmem := Nat.mem_primeFactors.mpr
+          ⟨hr, hr.dvd_of_dvd_pow (hclosed r hr (hd.trans hSsig)), hn⟩
+        rcases hs r hmem with heq | heq
+        · rw [heq] at hd
+          have hz := (ZMod.natCast_eq_zero_iff S p).mpr hd
+          rw [hcast] at hz
+          exact one_ne_zero hz
+        · exact h heq.symm
+      · exact Nat.factorization_eq_zero_of_not_prime S hr
+  have hpow : S = q^(S.factorization q) :=
+    Nat.eq_pow_of_factorization_eq_single hsize.ne_zero hf
+  have hSpos : 0 < S.factorization q := by
+    by_contra! hz
+    have hh : S.factorization q = 0 := by omega
+    rw [hh, pow_zero] at hpow
+    omega
+  rw [hpow, Nat.cast_pow] at hcast
+  have hdiv := orderOf_dvd_iff_pow_eq_one.mpr hcast
+  have hord := closed_two_prime_order_eq_length hn hodd hclosed hq
+    (fun r hr => (hs r hr).symm)
+  rw [hord] at hdiv
+  have hle := Nat.le_of_dvd hSpos hdiv
+  have hsig := (sigma_pos 1 _ (pow_ne_zero 2 hn)).ne'
+  have hmon := (Nat.factorization_le_iff_dvd hsize.ne_zero hsig).mpr hSsig q
+  omega
+
+/-- An odd input supported on two primes has an outside prime
+whenever the reduced numerator is prime. -/
+theorem outside_prime_of_two_prime_support {N p q : ℕ} (hn : N ≠ 0)
+    (hodd : Odd N) (hp : p ∈ N.primeFactors) (hq : q ∈ N.primeFactors)
+    (hne : p ≠ q) (hs : ∀ r ∈ N.primeFactors, r = p ∨ r = q)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  have hqv := closed_two_prime_excess hn hodd hclosed hp hq hs
+  have hpv := closed_two_prime_excess hn hodd hclosed hq hp (fun r hr => (hs r hr).symm)
+  have htarget {r : ℕ} (hv : 2*N.factorization r < (sigma 1 (N^2)).factorization r) :
+      sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2) = r := by
+    have he := reduced_numerator_factorization hn r
+    rw [hprime.factorization, Finsupp.single_apply] at he
+    split at he
+    · assumption
+    · omega
+  exact hne ((htarget hpv).symm.trans (htarget hqv))
+
 /-- An edge records a nontrivial order of a supported base modulo
 another supported prime that divides the local length. -/
 def LocalOrderEdge (N : ℕ) (p q : ↥N.primeFactors) : Prop :=
@@ -1174,6 +1308,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_two_prime_support
 #print axioms outside_prime_of_two_primes_three_mod_four
 #print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two

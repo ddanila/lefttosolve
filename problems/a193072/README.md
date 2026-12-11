@@ -155,6 +155,21 @@ a nontrivial order that is a power of ℓ and hence a supported prime
 r congruent to 1 modulo ℓ. The local sum at r would then force ℓ
 into the support.
 
+## Full two-prime case
+
+For an odd input with exactly two prime factors p and q,
+`outside_prime_of_two_prime_support` proves H2 for all positive
+exponents when the reduced numerator is prime. Under closed support,
+the prime-power order constraints force the order of p modulo q to
+equal the entire local length at p, and vice versa.
+
+Also under closure, the local sum at p is a positive power qᵛ
+because it is 1 modulo p. That congruence forces the order of q
+modulo p to divide v. Therefore v is at least the local length at q,
+which is one greater than the exponent at q in N². The same
+argument at the other prime leaves both p and q in the reduced
+numerator, contradicting primality.
+
 ## Inputs supported on 3 and one other prime
 
 The theorem `outside_prime_of_support_three_and_prime` covers every
