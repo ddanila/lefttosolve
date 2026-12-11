@@ -1,5 +1,34 @@
 # Length three at ratios 4 and 25
 
+## Complete reduction to Thue equations
+
+There are no separated solutions at either ratio. Let A = gu and B = gv,
+where g is their positive greatest common divisor. Define d = Nu³−v³.
+The centered cubic identity gives Nu−v = g²d. Since B < NA for a
+positive solution, d is positive. Both u and d are coprime because
+u and v are coprime and d divides Nu−v. Also
+```text
+(N³−N)u³ = ((Nu)³−v³)−d.
+```
+The difference of cubes on the right is divisible by Nu−v, so
+d divides (N³−N)u³. Coprimality gives d | N³−N. Lean checks this
+[divisibility step](LengthThreeThue.lean).
+
+For each positive divisor d, the [PARI/GP script](check_length_three_thue.gp)
+enumerates all integral pairs (v,u) with v³−Nu³ = −d. It uses
+`thueinit(x^3-N, 1)` for unconditional initialization. It checks each
+reported pair directly, then reconstructs g from g² = (Nu−v)/d and
+checks positivity, coprimality, the original equation and separation.
+PARI/GP 2.17.3 returned nine pairs across the 12 equations at ratio 4,
+and 30 pairs across the 60 equations at ratio 25. For centered A ≥ 2
+the only positive reconstructed pair is (2,3) at ratio 4, which gives
+overlapping blocks. [PARI/GP Thue documentation](https://pari.math.u-bordeaux.fr/dochtml/html-stable/Polynomials_and_power_series.html)
+
+Run from this directory with `gp -q < check_length_three_thue.gp`.
+The completeness of the Thue solver is used externally to Lean.
+
+## Independent bounded search
+
 The search excludes separated solutions with centered smaller index
 A at most 10^100 for both ratios. Here A = a−1 and B = b−1 for the
 binomial indices a and b. The identity and separation become
