@@ -72,7 +72,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-> **A228947 R2.H3 — verify the four-prime replay.** Started: 2026-12-11 18:56 UTC. Box ends: 2026-12-11 19:26 UTC. Half-time answer: pending. The previous box produced kernel-checked modular bounds and replay soundness. The executable four-prime trace returned true. The revised generator kernel-checked its first four 32-step chunks with standard axioms. A separately built late chunk, index 500, also kernel-checked with standard axioms using the direct odd-part checker. The complete generated certificate is running against the earlier checker in command session 58265 with log `/tmp/a228947-kernel.log`. This certificate covers exactly four primes and leaves the unbounded higher-support case open.
+> **A228947 R2.H3 — verify the four-prime replay.** Started: 2026-12-11 18:56 UTC. Box ends: 2026-12-11 19:26 UTC. Half-time answer: pending. The previous box produced kernel-checked modular bounds and replay soundness. The executable four-prime trace returned true. The revised generator kernel-checked its first four 32-step chunks with standard axioms. A separately built late chunk, index 500, also kernel-checked with standard axioms using the direct odd-part checker. The superseded single-file run exceeded 16 GiB RSS and was stopped. The revised replay completed 22 of 139 four-chunk modules before moving to disk under `scripts/capped.sh`. The certificate covers exactly four primes and leaves the unbounded higher-support case open.
 
 
 

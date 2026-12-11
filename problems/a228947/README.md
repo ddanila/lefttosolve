@@ -45,9 +45,9 @@ At each step the search partitions a variable into its least permitted
 value and the remaining tail. The branch priority changes only the
 traversal order. The empty work list is the exclusion criterion.
 
-The result is an exact Python computation. The four-prime case still
-needs a Lean certificate, and a result for any fixed support size leaves
-the unbounded number of factors in R2.H3 to be handled.
+The search result is an exact Python computation. The generated Lean
+certificate replays the four-prime search. That case covers arbitrary
+exponents, and R2.H3 also requires ruling out all larger supports.
 
 ## Congruence condition for unrestricted support size
 
@@ -82,31 +82,25 @@ limit would therefore be a solution on a smaller allowed support.
 
 ## Lean replay
 
-Generate the four-prime certificate from the repository root.
+With Lean and Mathlib imports available on `LEAN_PATH`, generate and check
+from the repository root. Use a fresh build directory after changing the
+trace, checker, or Lean environment. Keeping the same directory lets you
+resume an interrupted run from its completed modules.
 
 ```sh
-python3 problems/a228947/search_no15.py 4 --trace /tmp/a228947-four.ndjson
-python3 problems/a228947/encode_trace.py < /tmp/a228947-four.ndjson |
-  python3 problems/a228947/generate_certificate.py > /tmp/FourPrimeCertificate.lean
+set -o pipefail
+build=$(mktemp -d .oma/a228947-four.XXXXXX)
+scripts/capped.sh python3 problems/a228947/search_no15.py 4 --trace "$build/trace.ndjson"
+python3 problems/a228947/encode_trace.py < "$build/trace.ndjson" |
+  python3 problems/a228947/generate_certificate.py > "$build/FourPrimeCertificate.lean"
+python3 problems/a228947/split_certificate.py "$build/FourPrimeCertificate.lean" "$build"
+cp problems/a228947/{ModEight,BoxCoverage,Replay}.lean "$build/"
+scripts/capped.sh bash problems/a228947/check_modules.sh "$build"
 ```
 
-With a Mathlib Lean environment, compile `ModEight.lean`,
-`BoxCoverage.lean`, and `Replay.lean` to modules on `LEAN_PATH`, then
-check the generated file. Each generated chunk states its input
-and output work lists and uses `decide +kernel`. The final theorem
-composes these checks and applies the verified implication to the
-original divisor-sum equation.
-
-For a memory-limited build, split the generated file into modules.
-
-```sh
-python3 problems/a228947/split_certificate.py \
-  /tmp/FourPrimeCertificate.lean /tmp/a228947-modules
-```
-
-With the same base modules on `LEAN_PATH`, compile each
-`FourPrimeGroup*.lean` to an `.olean` in the generated directory.
-Add that directory to `LEAN_PATH` and check its `FourPrime.lean`.
-The first group of four chunks passed at a 7,000 MB Lean memory
-limit. A single file and a group of sixteen chunks each exceeded
-that limit in local trials.
+Each generated chunk states its input and output work lists and uses
+`decide +kernel`. The final theorem composes these checks and applies the
+verified implication to the original divisor-sum equation. A group of
+sixteen chunks exceeded Lean's 7,000 MB limit in a local trial. The earlier
+single-file run reached 17,081,576 KiB RSS and was stopped. The modular
+build uses four chunks per group and checks them in sequence.
