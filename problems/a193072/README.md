@@ -53,6 +53,15 @@ with the full 3-adic valuation of σ(N²). The weighted
 sum is at most twice the exponent at 3 plus one. For example, an
 exponent of 4 at a prime congruent to 1 contributes two factors of 3.
 
+For any odd prime q, `odd_prime_contributor_weight_le` gives a
+lower bound on v_q(σ(N²)) by summing v_q(2e+1) over supported primes
+congruent to 1 modulo q. The reduced numerator retains exactly
+the excess over 2v_q(N), truncated at zero. If the bound already
+exceeds 2v_q(N), then `reduced_numerator_eq_of_odd_prime_weight`
+forces the prime numerator to equal q. In particular, two different
+odd primes cannot both exceed their cancellation budgets when the
+numerator is prime.
+
 If 3 does not divide the input and the support is closed under prime
 divisors of the divisor sum, `closed_three_free_local_divisor` shows
 that every prime factor of p²+p+1 for a supported p with exponent

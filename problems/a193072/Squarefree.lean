@@ -94,38 +94,41 @@ private theorem local_three_divisor_dvd {N e d : ℕ} (hn : N ≠ 0)
   refine dvd_trans ?_ (dvd_prod_of_mem _ h3)
   simpa only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one, he] using hd
 
+/-- The reduced numerator retains exactly the valuation that exceeds
+the corresponding exponent of the original denominator. -/
+theorem reduced_numerator_factorization {N : ℕ} (hn : N ≠ 0) (q : ℕ) :
+    (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).factorization q =
+      (sigma 1 (N^2)).factorization q - 2*N.factorization q := by
+  have hn2 : N^2 ≠ 0 := pow_ne_zero _ hn
+  have hs := (sigma_pos 1 _ hn2).ne'
+  rw [Nat.factorization_div (Nat.gcd_dvd_left _ _), Nat.factorization_gcd hs hn2,
+    Finsupp.tsub_apply, Finsupp.inf_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+  omega
+
 private theorem reduced_numerator_not_prime {N : ℕ} (hn : N ≠ 0)
     (hpow : 3^(2*N.factorization 3+2) ∣ sigma 1 (N^2))
     (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) : False := by
-  have hN2 : N^2 ≠ 0 := pow_ne_zero _ hn
-  let M := sigma 1 (N^2)
-  let g := M.gcd (N^2)
-  let P := M/g
-  have hMp : 0 < M := sigma_pos 1 _ hN2
-  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_left _ hMp).ne'
-  have hPv : P.factorization 3 ≤ 1 := by
-    have hP : P.Prime := hprime
-    rw [hP.factorization, Finsupp.single_apply]
-    split <;> omega
-  have hgv := (Nat.factorization_le_iff_dvd hg hN2).mpr (Nat.gcd_dvd_right M _) 3
-  rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hgv
-  have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization hMp.ne').mp hpow
-  have he : P*g = M := Nat.div_mul_cancel (Nat.gcd_dvd_left M (N^2))
-  change 2*N.factorization 3+2 ≤ M.factorization 3 at hMv
-  rw [← he, Nat.factorization_mul hprime.ne_zero hg, Finsupp.add_apply] at hMv
-  change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
-  omega
+  have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization
+    (sigma_pos 1 _ (pow_ne_zero 2 hn)).ne').mp hpow
+  have he := reduced_numerator_factorization hn 3
+  rw [hprime.factorization, Finsupp.single_apply] at he
+  split at he <;> omega
 
-private theorem three_valuation_geom_sum {p k : ℕ} (hp : 1 < p)
-    (hres : p % 3 = 1) (hk : k ≠ 0) :
-    padicValNat 3 (∑ i ∈ range k, p^i) = padicValNat 3 k := by
-  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hd : 3 ∣ p-1 := Nat.dvd_of_mod_eq_zero (by omega)
-  have hnd : ¬ 3 ∣ p := by
+private theorem odd_prime_valuation_geom_sum {q p k : ℕ}
+    (hq : q.Prime) (hq2 : q ≠ 2) (hp : 1 < p)
+    (hres : p % q = 1) (hk : k ≠ 0) :
+    padicValNat q (∑ i ∈ range k, p^i) = padicValNat q k := by
+  let _ : Fact q.Prime := ⟨hq⟩
+  have hd : q ∣ p-1 := by
+    refine ⟨p / q, ?_⟩
+    have hdiv := Nat.mod_add_div p q
+    rw [hres] at hdiv
+    omega
+  have hnd : ¬ q ∣ p := by
     intro h
     have := Nat.mod_eq_zero_of_dvd h
     omega
-  have hlte := padicValNat.pow_sub_pow (p := 3) (by decide : Odd (3 : ℕ)) hp hd hnd hk
+  have hlte := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2) hp hd hnd hk
   let S := ∑ i ∈ range k, p^i
   have hgeom : S*(p-1)+1 = p^k := by
     simpa only [show p-1+1 = p by omega] using geom_sum_mul_add (p-1) k
@@ -136,7 +139,7 @@ private theorem three_valuation_geom_sum {p k : ℕ} (hp : 1 < p)
     omega
   have heq : p^k-1 = S*(p-1) := by omega
   rw [one_pow, heq, padicValNat.mul hS (by omega : p-1 ≠ 0)] at hlte
-  change padicValNat 3 S = _
+  change padicValNat q S = _
   omega
 
 private theorem three_valuation_geom_sum_zero {p e : ℕ} (hres : p % 3 ≠ 1) :
@@ -179,13 +182,52 @@ theorem three_valuation_sigma_sq {N : ℕ} (hn : N ≠ 0) :
     rw [Nat.factorization_def _ Nat.prime_three]
     by_cases hres : p % 3 = 1
     · rw [if_pos hres]
-      exact three_valuation_geom_sum (Nat.prime_of_mem_primeFactors hp).one_lt hres (by omega)
+      exact odd_prime_valuation_geom_sum Nat.prime_three (by decide)
+        (Nat.prime_of_mem_primeFactors hp).one_lt hres (by omega)
     · rw [if_neg hres]
       exact three_valuation_geom_sum_zero hres
   · intro p _
     have hpos : 0 < ∑ i ∈ range (2*N.factorization p+1), p^i := by
       exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by simp, by simp⟩
     exact hpos.ne'
+
+/-- Primes in the residue class one modulo an odd prime give a lower
+bound on the valuation of the whole divisor sum. -/
+theorem odd_prime_contributor_weight_le {N q : ℕ} (hn : N ≠ 0)
+    (hq : q.Prime) (hq2 : q ≠ 2) :
+    (∑ p ∈ N.primeFactors.filter (fun p => p % q = 1),
+      padicValNat q (2*N.factorization p+1)) ≤ (sigma 1 (N^2)).factorization q := by
+  let T := N.primeFactors.filter (fun p => p % q = 1)
+  let w := fun p => padicValNat q (2*N.factorization p+1)
+  change ∑ p ∈ T, w p ≤ _
+  apply (hq.pow_dvd_iff_le_factorization (sigma_pos 1 _ (pow_ne_zero 2 hn)).ne').mp
+  rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+    Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0), ← Finset.prod_pow_eq_pow_sum]
+  refine dvd_trans (prod_dvd_prod_of_dvd _ _ ?_)
+    (prod_dvd_prod_of_subset _ _ _ (fun p hp => (mem_filter.mp hp).1))
+  intro p hp
+  have hmem := (mem_filter.mp hp).1
+  have hres := (mem_filter.mp hp).2
+  have hval := odd_prime_valuation_geom_sum hq hq2 (Nat.prime_of_mem_primeFactors hmem).one_lt
+    hres (by omega : 2*N.factorization p+1 ≠ 0)
+  simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+  rw [show w p = _ from hval.symm]
+  exact pow_padicValNat_dvd
+
+/-- If the lower bound for an odd prime exceeds the denominator's
+valuation, that prime must be the entire prime reduced numerator. -/
+theorem reduced_numerator_eq_of_odd_prime_weight {N q : ℕ} (hn : N ≠ 0)
+    (hq : q.Prime) (hq2 : q ≠ 2)
+    (hweight : 2*N.factorization q < ∑ p ∈ N.primeFactors.filter (fun p => p % q = 1),
+      padicValNat q (2*N.factorization p+1))
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2) = q := by
+  have hv := odd_prime_contributor_weight_le hn hq hq2
+  have he := reduced_numerator_factorization hn q
+  rw [hprime.factorization, Finsupp.single_apply] at he
+  split at he
+  · assumption
+  · omega
 
 /-- A prime reduced numerator bounds the sum of all 3-adic local
 weights from supported primes congruent to one modulo three. -/
@@ -399,6 +441,8 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms reduced_numerator_factorization
+#print axioms reduced_numerator_eq_of_odd_prime_weight
 #print axioms three_valuation_sigma_sq
 #print axioms three_contributor_weight_le
 #print axioms three_contributor_count_le
