@@ -26,6 +26,8 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-11, A398603 R1.H2.R2.H2. The exact proof queue was clear. The wiki claim timed out, so there is no verified lease. For an inert prime r with 2r ≤ n, the first 2r terms cover every residue twice if r does not divide d. The two multiples of r have difference rd, so at most one is divisible by r², contradicting the landed inert-prime square divisibility lemma. Thus every such r divides d, and normalization excludes these primes from the distinguished square root t. At n=38 the required divisor of d is already 4·3·7·11·19 = 17,556. More generally, if m−di=t² and r divides t, both i<r and n−1−i<r are necessary, by testing the term r places away in either direction. These conditions do not yet produce the required progression without zero coordinates.
+
 - 2026-12-11, A160324 conjecture2 R1.H1.R1.H1.R1.H3. Upstream `636270e9a8` has parent `e02c3ea2f1`, with no exact proof or pending receipt. An exact integer screen found no violation of the factor-16 count comparison for 1,000 through 3,000. A proof preserving the square coordinate fails: at n=1,027 and w=32, the unrestricted pairs (7,3) and (1,5) contribute, while the nonnegative pentagonal and hexagonal values at most 3 are both {0, 1}, whose pairwise sums omit 3. The uniform comparison needs a route that can change the square coordinate. [OEIS A160324](https://oeis.org/A160324)
 - 2026-12-11, A066023 R2.H2. Upstream `636270e9a8` has parent `2954c5d8d4`. The exact queue is clear and [PR #259737](https://github.com/lefttosolve2/open-math-agents/pull/259737) has an active reduction for this target. Released the wiki claim.
 
