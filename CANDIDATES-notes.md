@@ -21431,3 +21431,5 @@ target. The target adds a coordinate-separation premise on pairs
 determining each line. All other premises and the conclusion match.
 The Lean adaptation can ignore that extra premise after reusing the
 checked source argument. Broader competition and claim checks remain.
+
+Quoted full-target PR searches found open PR [#157131](https://github.com/lefttosolve2/open-math-agents/pull/157131) for 906395. Its verified head `ca003944a5` adds the exact target proof blob `d529cf5eb9`. Hold the adaptation while that PR is open. The 906472 exact parent was our lint-rejected #249825, and multiple descendants have merged. The 906463 results concern descendants, including open #195496 and #149696. Inspect the reductions before considering a direct proof.
