@@ -14,7 +14,7 @@ $$
 
 Run `python3 problems/a228947/search_no15.py` from the repository root.
 It returned no equality for support sizes one through four, visiting
-1, 12, 136 and 17,616 boxes respectively.
+1, 12, 136 and 17,614 boxes respectively.
 
 Each box fixes or lower-bounds the ordered primes and their exponents.
 The local factor of $S$ decreases with the prime and increases with
@@ -31,6 +31,13 @@ is 1 modulo $q$, so another prime $p$ must supply $q$ via its
 local divisor sum. This implies $p^{2a_p+1}=1\pmod q$, which can hold
 only if the multiplicative order of $p$ divides the odd part of
 $q-1$.
+
+When all primes are fixed, the search also removes their factors
+from each predecessor $p-1$. Any prime remaining in that predecessor
+must be coprime to $2a_p+1$ for a fixed exponent. Otherwise it divides
+both the totient and the local divisor sum, forcing it to divide
+$m^2$ despite being outside the support. The modular-power and
+outside-prime tests are proved in [ModEight.lean](ModEight.lean).
 
 At each step the search partitions a variable into its least permitted
 value and the remaining tail. The branch priority changes only the
