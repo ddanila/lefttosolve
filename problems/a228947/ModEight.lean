@@ -279,6 +279,7 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
       (¬ ((∃ i, p i = 3) ∧ ∃ i, p i = 5)) ∧
       (∀ i t r, p i - 1 = 2 ^ t * r →
         ∃ j, j ≠ i ∧ (p j : ZMod (p i)) ^ r = 1) ∧
+      (∀ i q, q.Prime → (∀ j, p j ≠ q) → q ∣ p i - 1 → ¬ q ∣ 2 * a i + 1) ∧
       (3 ≤ k → (∏ i, (1 + (a i : ZMod 8) * (1 + p i))) = 1) ∧
       (∏ i, ∑ j ∈ Finset.range (2 * a i + 1), ((p i : ℚ)⁻¹) ^ j) =
         1 + ∏ i, (1 - (p i : ℚ)⁻¹) := by
@@ -286,7 +287,7 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
   have hmem (i : Fin k) : p i ∈ m.primeFactors :=
     m.primeFactors.orderEmbOfFin_mem hcard i
   have hm0 : m ≠ 0 := by obtain ⟨j, hj⟩ := hm; omega
-  refine ⟨p, fun i => m.factorization (p i), p.strictMono, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨p, fun i => m.factorization (p i), p.strictMono, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     have hprime := Nat.prime_of_mem_primeFactors (hmem i)
     have hodd : Odd (p i) := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors (hmem i))
@@ -312,6 +313,16 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
       exact hq
     obtain ⟨j, rfl⟩ := hrange
     exact ⟨j, fun h => hne (congrArg (fun x => p x) h), hpow⟩
+  · intro i q hq hnot hdiv
+    apply outside_prime_excludes_exponent hm0 (hmem i) hq _ hdiv heq
+    intro hqm
+    have hmemq : q ∈ m.primeFactors := Nat.mem_primeFactors.mpr ⟨hq, hqm, hm0⟩
+    have hrange : q ∈ Set.range p := by
+      rw [show Set.range p = (m.primeFactors : Set ℕ) from
+        m.primeFactors.range_orderEmbOfFin hcard]
+      exact hmemq
+    obtain ⟨j, hj⟩ := hrange
+    exact hnot j hj
   · intro hk
     have h := equation_forces_mod_eight hm (by omega : 3 ≤ m.primeFactors.card) heq
     rw [← m.primeFactors.map_orderEmbOfFin_univ hcard, Finset.prod_map] at h
@@ -477,5 +488,31 @@ theorem modEightLeaf_sound {k : ℕ} {p a : Fin k → ℕ} {fixed : Fin k → Op
       _ = ∏ i, (1 + (a i : ZMod 8) * (1 + p i)) :=
         Finset.prod_congr rfl fun i _ => (local_factor_mod_eight_period _ _ (hodd i)).symm
       _ = 1 := hproduct
+
+def outsidePrimeLeaf {k : ℕ} (p : Fin k → ℕ) (fixed : Fin k → Option ℕ) : Bool :=
+  (List.finRange k).any fun i =>
+    match fixed i with
+    | none => false
+    | some e => (List.range (p i)).any fun q =>
+      decide (q.Prime ∧ q ∣ p i - 1 ∧ q ∣ 2 * e + 1) && (List.finRange k).all fun j => decide (p j ≠ q)
+
+theorem outsidePrimeLeaf_sound {k : ℕ} {p a : Fin k → ℕ} {fixed : Fin k → Option ℕ}
+    (hcheck : outsidePrimeLeaf p fixed = true)
+    (hfixed : ∀ i e, fixed i = some e → a i = e)
+    (hconstraint : ∀ i q, q.Prime → (∀ j, p j ≠ q) → q ∣ p i - 1 →
+      ¬ q ∣ 2 * a i + 1) : False := by
+  obtain ⟨i, _, hi⟩ := List.any_eq_true.mp hcheck
+  cases h : fixed i with
+  | none => simp [h] at hi
+  | some e =>
+    rw [h] at hi
+    obtain ⟨q, _, htest⟩ := List.any_eq_true.mp hi
+    have ⟨hdiv, hout⟩ := Bool.and_eq_true_iff.mp htest
+    have outside (j : Fin k) : p j ≠ q :=
+      of_decide_eq_true (List.all_eq_true.mp hout j (by simp))
+    obtain ⟨hprime, hpred, hexp⟩ := of_decide_eq_true hdiv
+    have hbad := hconstraint i q hprime outside hpred
+    rw [hfixed i e h] at hbad
+    exact hbad hexp
 
 end A228947
