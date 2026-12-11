@@ -406,3 +406,17 @@ tracked. At 73 the replay also required a power of 37 of at least
 73 if it occurred to the first power.
 The complete proof with the exact exponent one of 13 passed locally
 at 7,249,492 KiB.
+
+## Reuse check for the even exponent leaves
+
+The stock checker at upstream revision `649da9c7e33e` rejected
+wiki reuse 858540. The two definitions agree through a long common
+list of excluded residues, then diverge after a blank line inside
+each definition. The source bounds an odd prime-square exponent.
+The target assumes an exponent divisible by 128, the divisor 11,
+and a unique prime supplying 5. The checker reached the final
+application and found the required oddness and square hypotheses
+missing. Reuse 858801 points at the same source but its target
+assumes an even exponent and bounds the count of primes with
+power-of-two successors. Compare entire definitions across blank
+lines when screening these reuses.
