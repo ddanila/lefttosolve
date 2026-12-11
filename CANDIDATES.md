@@ -26,6 +26,8 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-11, MO 206188 R2.H2. Upstream `636270e9a8` contains the parent at `dfed71ebd5`. The exact proof and receipt queue were clear, but [PR #259668](https://github.com/lefttosolve2/open-math-agents/pull/259668) adds a competing reduction at `986b7e9475`. Its chief-factor split isolates the nonabelian obstruction. Released the wiki claim.
+
 - 2026-12-11, PrimorialPrime composite Euclid R1.H2. Upstream main at `76c9b96061` has the exact proof at blob `a465cec9b5`. It applies the prime divisor dichotomy to the supplied proper divisor.
 - 2026-12-11, A370500 R1.H2. The exact finite fixed-point claim has pending site receipt #18376.
 
