@@ -133,4 +133,13 @@ theorem replay_rules_out_candidate {k : ℕ} {steps : List (ReplayStep (k + k))}
     simp only [exponentsOf, Fin.addCases_right]
   rwa [hleft, hright]
 
+theorem replay_rules_out_equation {k m : ℕ} {steps : List (ReplayStep (k + k))}
+    (hcheck : replay replayLeaf replayGap (orderedTighten isPrimeSlot)
+      steps [initialBox k] = true)
+    (hm : Odd m) (hcard : m.primeFactors.card = k) (h15 : ¬ 15 ∣ m) :
+    ArithmeticFunction.sigma 1 (m ^ 2) ≠ m ^ 2 + Nat.totient (m ^ 2) := by
+  intro heq
+  obtain ⟨p, a, hc⟩ := ordered_prime_candidate hm hcard h15 heq
+  exact replay_rules_out_candidate hcheck p a hc
+
 end A228947
