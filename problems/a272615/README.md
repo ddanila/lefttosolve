@@ -344,3 +344,28 @@ are false. Lean checked this counterexample against the exact
 upstream digit definition. The characterization needs $b<a$, or
 a separate $b=a$ alternative. The arithmetic proof of the root
 does not require the staged reduction.
+
+## Formal rational Matveev estimate
+
+The published Lean development provides an effective rational estimate in
+[Matveev.matveev_rat'](https://github.com/jcobosmeta/lean-matveev-theorem/blob/4ecdc9f1dc6bac40a7f61ca41f620b176704e550/Matveev/Consequences.lean#L139).
+Use the bases \(2,3,p/q\) and exponents \(a,-A,1\). Since \(1\le A\le a\),
+the maximum absolute exponent is \(a\). The logarithmic height of \(p/q\)
+is bounded by \(\log\max(p,q)\) because cancellation can only decrease the
+numerator and denominator. For the base \(ea>1\), replacing the height with
+this upper bound weakens the multiplicative lower bound in the required
+direction.
+
+[MatveevConstant.lean](MatveevConstant.lean) checks that the resulting
+coefficient is strictly below \(10^{14}(T+1)\) when
+\(\log\max(p,q)\le 2(T+1)\). It also converts the multiplicative lower
+bound into the strict logarithmic inequality used by InitialBound.lean.
+The multiplicative lower bound is an explicit hypothesis of this check.
+
+The published revision targets Lean and Mathlib 4.36.0. Its rational
+consequence transitively imports 163 project modules totaling 1,896,221
+source bytes, and the dependency tree uses Mathlib import paths missing
+from the pinned 4.33.1 checkout. The platform linter currently permits
+only Mathlib imports after the target import and caps this problem's
+proof file at 512 KiB. Direct import and unchanged bundling therefore
+cannot supply the remaining proof under the current checker rules.
