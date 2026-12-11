@@ -116,6 +116,14 @@ supported prime are one greater than a power of two. This includes
 two-prime supports containing 3, 5, 17, 257, or 65537, with arbitrary
 exponents.
 
+The theorem `outside_prime_of_prime_power_local_length` gives another
+case. Let one local length be a power of a prime ℓ absent from N.
+If every supported prime congruent to 1 modulo ℓ has local length
+divisible by ℓ, an outside prime exists. Closed support would force
+a nontrivial order that is a power of ℓ and hence a supported prime
+r congruent to 1 modulo ℓ. The local sum at r would then force ℓ
+into the support.
+
 ## Inputs supported on 3 and one other prime
 
 The theorem `outside_prime_of_support_three_and_prime` covers every

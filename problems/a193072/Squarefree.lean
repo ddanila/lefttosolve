@@ -544,6 +544,50 @@ theorem outside_prime_of_other_primes_sub_one_pow_two {N p : ℕ}
   rw [ha]
   exact (Nat.coprime_two_right.mpr hk).pow_right a
 
+/-- A prime-power local length forces an outside prime if the prime underlying the length
+is absent from the input support and divides the local length
+of every supported prime congruent to one modulo it. -/
+theorem outside_prime_of_prime_power_local_length {N p l a : ℕ}
+    (hn : N ≠ 0) (hodd : Odd N) (hp : p ∈ N.primeFactors)
+    (hl : l.Prime) (hlN : ¬ l ∣ N) (hlen : 2*N.factorization p+1 = l^a)
+    (hother : ∀ r ∈ N.primeFactors, r % l = 1 → l ∣ 2*N.factorization r+1) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ sigma 1 (N^2) ∧ ¬ r ∣ N^2 := by
+  by_contra! hclosed
+  obtain ⟨r, hr, hres, hd⟩ := closed_has_nontrivial_order hn hodd hclosed hp
+  have hrp := Nat.prime_of_mem_primeFactors hr
+  let _ : Fact r.Prime := ⟨hrp⟩
+  let d := orderOf (p : ZMod r)
+  change d ∣ 2*N.factorization p+1 at hd
+  have hpow := orderOf_dvd_iff_pow_eq_one.mp hd
+  have hx0 : (p : ZMod r) ≠ 0 := by
+    intro hz
+    rw [hz, zero_pow (by omega : 2*N.factorization p+1 ≠ 0)] at hpow
+    exact zero_ne_one hpow
+  have hd1 : d ≠ 1 := mt orderOf_eq_one_iff.mp
+    (mt (cast_eq_one_iff hrp).mp hres)
+  rw [hlen] at hd
+  obtain ⟨b, _, hb⟩ := (Nat.dvd_prime_pow hl).mp hd
+  have hb0 : b ≠ 0 := by
+    intro h
+    exact hd1 (by simp [hb, h])
+  have hld : l ∣ d := by
+    rw [hb]
+    exact dvd_pow_self l hb0
+  have hlr := hld.trans (ZMod.orderOf_dvd_card_sub_one hx0)
+  have hl1 := hl.one_lt
+  have hr1 := hrp.one_lt
+  obtain ⟨t, ht⟩ := hlr
+  have hrr : r % l = 1 := by
+    have heq : r = 1 + l*t := by omega
+    rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hl1]
+  have hlocal := (prime_dvd_geometric_sum_iff hl).mpr (Or.inl ⟨hrr, hother r hr hrr⟩)
+  have hls : l ∣ sigma 1 (N^2) := by
+    rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
+      Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
+    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
+    exact hlocal.trans (dvd_prod_of_mem _ hr)
+  exact hlN (hl.dvd_of_dvd_pow (hclosed l hl hls))
+
 /-- A local sum of odd length greater than one at prime p has some
 prime divisor different from both p and 3. -/
 theorem local_odd_sum_prime_other_than_base_and_three {p e : ℕ}
@@ -830,6 +874,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
 #print axioms odd_prime_valuation_reduced_numerator
 #print axioms outside_prime_iff_reduced_numerator_not_dvd
 #print axioms odd_prime_valuation_geometric_sum
+#print axioms outside_prime_of_prime_power_local_length
 #print axioms outside_prime_of_other_primes_sub_one_pow_two
 #print axioms outside_prime_of_no_nontrivial_order
 #print axioms outside_prime_of_support_three_and_prime
