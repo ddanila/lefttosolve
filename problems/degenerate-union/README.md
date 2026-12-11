@@ -39,3 +39,40 @@ types also found no valid partition. The bound leaves orders 16 and
 above open.
 
 [Kostochka and Yancey, *A Brooks-type result for sparse critical graphs*](https://arxiv.org/abs/1408.0846)
+
+## The order-16 case
+
+For a non-Ore critical graph at order 16, the lower and upper bounds
+both give 44 edges. Every edge partition then has 15 forest edges and
+29 edges in the 2-degenerate part. The forest is a spanning tree.
+
+A 6-Ore graph at order 16 has 43 edges and is a composition of pieces
+of orders six and eleven. Suppose its 2-degenerate part has 29 edges,
+so its reverse degeneracy order again starts with an edge and every
+later vertex has two earlier neighbors. Apply the separator argument
+above to the outer composition. Its initial pair includes a vertex
+interior to the split side. The first edge-side interior vertex needs
+both outer separator vertices as its two earlier neighbors. Therefore
+the restricted order on the edge side begins with those two
+nonadjacent vertices and every other vertex has two earlier neighbors.
+
+If the edge-side piece originally had order six, the forest would
+have six edges inside that piece, as in the order-11 proof. Otherwise,
+the edge-side graph is an order-11 Ore graph with one edge deleted.
+Let $u,v$ be the separator of its inner composition. The endpoints of
+the deleted edge were adjacent before deletion, so they cannot lie
+in opposite interiors of the inner separator. Neither can both be
+$u,v$, which were already nonadjacent. If neither endpoint belongs
+to the inner split-side interior, its first vertex cannot get two
+earlier neighbors, since it sees at most one of $u,v$. Thus one of
+the two initial vertices belongs to that interior, and neither
+belongs to the inner edge-side interior. Every one of the four
+inner edge-side interior vertices then contributes two edges in
+the 2-degenerate part. The deleted edge lies outside the inner
+edge side, which still has fourteen edges. Its six forest edges
+again yield a contradiction.
+
+Consequently, a 6-Ore counterexample of order 16 must have 15 forest
+edges and 28 edges in the 2-degenerate part. The latter is exactly
+one edge below its degeneracy bound. This still leaves both types
+of order-16 graph as candidates.
