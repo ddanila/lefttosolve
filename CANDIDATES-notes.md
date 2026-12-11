@@ -21503,3 +21503,14 @@ request returned HTTP 500. The earlier merge alone does not establish
 current availability. For 845395 (formerly 903728), open #161589
 adds the exact target at blob `3803541b7c`, alongside pending receipt
 #65424. Neither target needs a competing filing while its PR is open.
+
+### Live ready queue checks
+
+Sumner R1.H3 (981404) has no direct proof on main or pending exact
+receipt. Its upstream R1 reduction has exact H1 and H2 proofs on main.
+The outstanding immediate H3 is itself reduced and has open descendant
+PR #202101. The earlier parent PR #212728 is closed.
+
+A217494 R1.H1 (1026208) has pending receipt #81960 and open PR #157328.
+A217500 R1.H1 (1026249) already has an upstream proof file at
+`93831825e0f6312ac8e74aa0d10559436cfae617`.
