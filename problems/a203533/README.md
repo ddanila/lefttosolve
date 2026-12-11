@@ -42,3 +42,55 @@ count, centering identity, and squared bias mass. The
 prime distribution estimates and asymptotic comparison are
 used in prose. The full leaf also needs all intermediate
 moduli outside this range and all finite-prefix cases.
+
+## Large moduli
+
+For each fixed \(\varepsilon>0\), the H2 inequality also
+holds for all sufficiently large \(n\) and odd \(q\) with
+\(q\ge (1+\varepsilon)n/(\log n)^2\). The interval
+between this lower threshold and the small-modulus range
+still needs a uniform argument.
+
+Write \(X=c(n)\) and \(D=X-n\). Start with all integers
+from 1 through \(X\) and delete the \(D\) entries that
+are primes or 1. In the full interval, each residue
+has \(a=\lfloor X/q\rfloor\) or \(a+1\) entries. If \(t\)
+residues have an extra entry and \(u\) of those also
+have an extra entry in their opposite residue, the
+ordered opposite-pair count is \(qa^2+2at+u\).
+The overlap \(u\) is at least \(\max(0,2t-q)\).
+In particular \(t^2-qu\le q^2/4\), so the count is
+at least \(X^2/q-q/4\).
+
+Deleting entries in either coordinate loses at most
+\(2D(X/q+1)\) ordered pairs. For odd \(q\) the surviving
+diagonal entries are multiples of \(q\), so they cost
+at most \(X/q\) more. Substituting \(X=n+D\), the
+ordered off-diagonal count is at least
+\[
+  n^2/q-q/4-D^2/q-2D-X/q.
+\]
+The index-side count counts equal residues among the
+indices. Its doubled value is at most \(n^2/q+q/4-n\):
+if \(t\) of the index residues have an extra entry,
+the incomplete-block contribution is \(t-t^2/q\le q/4\).
+
+The comparison therefore follows whenever
+\[
+ q/2+D^2/q+2D+X/q\le n.
+\]
+For \(q\ge n\) the index-side count is zero. For the
+remaining \(q\), use \(D\sim n/\log n\), a consequence
+of the prime number theorem. Uniformly above the
+stated lower threshold, \(D^2/q\le n/(1+\varepsilon/2)\)
+eventually and \(2D+X/q=o(n)\). Choose a small constant
+\(\eta>0\) with \(\eta/2+1/(1+\varepsilon/2)<1\).
+For \(q\le\eta n\) these estimates give the comparison.
+For \(\eta n<q<n\), the term \(q/2\) is at most \(n/2\)
+and \(D^2/q=o(n)\), so it holds there as well.
+[Prime number theorem and arithmetic progressions](https://people.math.harvard.edu/~elkies/M229.26/index.html)
+
+[LargeModuli.lean](LargeModuli.lean) checks the finite
+block inequalities, the deletion estimate, and the final
+margin calculation. The application to composites and
+the asymptotic comparison are given above in prose.
