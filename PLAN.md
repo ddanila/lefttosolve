@@ -72,6 +72,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+> **A380494 R1.H2.R1.H1 — certify the finite prime-order seed through 113.** Started: 2026-12-11 18:04 UTC. Box ends: 2026-12-11 18:34 UTC. Half-time answer: pending. The exact proof path was absent and the exact receipt queue was clear. Compare the finite witness route with the narrower reduction in #237237, then replay the sequence prefix against the upstream minimum-unused-multiple definition.
+
 
 
 
