@@ -105,6 +105,17 @@ class WikiClaimTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.calls, [('release', {'lease': 'L1'})])
 
+    def test_beat_retries_uncertain_release_without_renewing(self):
+        wiki_claim.save({'x.R1': {'kind': 'node', 'lease': 'L1'}})
+        self.answers = [(0, {'error': 'transport timeout'}), (200, {'ok': True})]
+        self.assertEqual(self.run_cli('release', 'x.R1')[0], 1)
+        self.assertTrue(wiki_claim.load()['x.R1']['releasePending'])
+        self.assertEqual(self.run_cli('claim', 'node', 'x.R1')[0], 1)
+        self.assertEqual(self.run_cli('beat')[0], 0)
+        self.assertEqual(self.calls, [('release', {'lease': 'L1'}),
+                                      ('release', {'lease': 'L1'})])
+        self.assertEqual(wiki_claim.load(), {})
+
     def test_expired_release_is_forgotten_and_never_renewed(self):
         wiki_claim.save({'x.R1': {'kind': 'node', 'lease': 'L1'}})
         self.answers = [(409, {'error': 'lease_expired'})]
@@ -150,7 +161,10 @@ class WikiClaimTests(unittest.TestCase):
                         self.assertEqual(wiki_claim.main(argv), 1)
                         self.assertEqual(wiki_claim.main(argv), 1)
                     run.assert_called_once()
-                self.assertEqual(wiki_claim.load(), claims)
+                expected = {'a': dict(claims['a'])}
+                if argv[0] == 'release':
+                    expected['a']['releasePending'] = True
+                self.assertEqual(wiki_claim.load(), expected)
                 self.assertIn('HTTP 200', output.getvalue())
                 self.assertIn('Next claim write at', output.getvalue())
 

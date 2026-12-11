@@ -129,6 +129,9 @@ def claim_request(kind, ident):
 
 def claim(claims, kind, ident):
     if ident in claims:
+        if claims[ident].get('releasePending'):
+            print(f'RELEASE PENDING {ident}: run beat or release to reconcile.')
+            return False
         print(f'HELD {ident} (lease kept; run beat to renew)')
         return True
     uncertain = uncertain_claim_path(kind, ident)
@@ -158,6 +161,9 @@ def claim(claims, kind, ident):
 def beat(claims):
     ok = True
     for ident, item in sorted(claims.items()):
+        if item.get('releasePending'):
+            ok = finish(claims, ident, 'release') and ok
+            continue
         status, data = post('beat', {'lease': item['lease']})
         if status == 200 and not data.get('unconfirmed'):
             item['expiresAt'] = data.get('expiresAt', item.get('expiresAt'))
@@ -180,6 +186,9 @@ def finish(claims, ident, endpoint):
     if not item:
         print(f'NOT HELD {ident}')
         return False
+    if endpoint == 'release' and not item.get('releasePending'):
+        item['releasePending'] = True
+        save(claims)
     path = f'reuse/{ident}/submitted' if endpoint == 'submitted' else 'release'
     status, data = post(path, {'lease': item['lease']})
     released_expired = endpoint == 'release' and status == 409 and data.get('error') == 'lease_expired'
@@ -198,7 +207,8 @@ def main(argv):
     command = argv[0]
     if command == 'list':
         for ident, item in sorted(load().items()):
-            print(f'{item["kind"]:5} {ident} until {item.get("expiresAt")}')
+            pending = ' (release pending)' if item.get('releasePending') else ''
+            print(f'{item["kind"]:5} {ident} until {item.get("expiresAt")}{pending}')
         return 0
     STORE.parent.mkdir(parents=True, exist_ok=True)
     with STORE.with_suffix('.lock').open('a') as lock:
