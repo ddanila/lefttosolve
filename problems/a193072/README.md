@@ -18,6 +18,11 @@ belongs to the support, and closure forces the chain
 a factor of 3 to σ(N²). At most two factors of 3 can cancel against N²,
 so the reduced numerator would be divisible by 9, contradicting primality.
 
+The theorem `outside_prime_of_three_exponent_one` localizes the
+hypotheses for this case. It requires the exponent at 3 to be 1 and
+the exponent congruence only for supported primes among 13, 61, 97
+and 3169. Every other prime can have an arbitrary positive exponent.
+
 When the exponent at 3 is 4, the local divisor sum for 3⁸ also forces
 757 into the support. Closure gives the additional chain
 757 → 14713 → 19 → 127 → 5419 → 313. All six primes contribute

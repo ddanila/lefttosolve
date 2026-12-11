@@ -50,12 +50,12 @@ private theorem localSum_dvd_blocks (p k : ℕ) :
     rw [he]
     exact ih.add (dvd_mul_left _ _)
 
-private theorem local_product_dvd {N : ℕ} (hn : N ≠ 0)
-    (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1) :
-    (∏ p ∈ N.primeFactors, localSum p) ∣ sigma 1 (N^2) := by
+private theorem local_subset_product_dvd {N : ℕ} (hn : N ≠ 0) (T : Finset ℕ)
+    (hT : T ⊆ N.primeFactors) (hexp : ∀ p ∈ T, N.factorization p%3 = 1) :
+    (∏ p ∈ T, localSum p) ∣ sigma 1 (N^2) := by
   rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (pow_ne_zero _ hn),
     Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
-  apply prod_dvd_prod_of_dvd
+  refine dvd_trans (prod_dvd_prod_of_dvd _ _ ?_) (prod_dvd_prod_of_subset _ _ _ hT)
   intro p hp
   simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one]
   have he := hexp p hp
@@ -63,13 +63,28 @@ private theorem local_product_dvd {N : ℕ} (hn : N ≠ 0)
   rw [hh]
   exact localSum_dvd_blocks p _
 
+private theorem local_product_dvd {N : ℕ} (hn : N ≠ 0)
+    (hexp : ∀ p ∈ N.primeFactors, N.factorization p%3 = 1) :
+    (∏ p ∈ N.primeFactors, localSum p) ∣ sigma 1 (N^2) :=
+  local_subset_product_dvd hn N.primeFactors (fun _ hp => hp) hexp
+
+private theorem local_sum_dvd_sigma {N p : ℕ} (hn : N ≠ 0) (hp : p ∈ N.primeFactors)
+    (he : N.factorization p%3 = 1) : localSum p ∣ sigma 1 (N^2) := by
+  simpa only [Finset.prod_singleton] using
+    local_subset_product_dvd hn {p} (Finset.singleton_subset_iff.mpr hp) (by simpa)
+
+private theorem local_three_power_dvd {N : ℕ} (T : Finset ℕ)
+    (hres : ∀ p ∈ T, p % 3 = 1)
+    (hprod : (∏ p ∈ T, localSum p) ∣ sigma 1 (N^2)) :
+    3^T.card ∣ sigma 1 (N^2) := by
+  rw [← Finset.prod_const]
+  exact (prod_dvd_prod_of_dvd _ _ (fun p hp => three_dvd_localSum (hres p hp))).trans hprod
+
 private theorem support_three_power_dvd {N : ℕ} (T : Finset ℕ)
     (hT : T ⊆ N.primeFactors) (hres : ∀ p ∈ T, p % 3 = 1)
     (hprod : (∏ p ∈ N.primeFactors, localSum p) ∣ sigma 1 (N^2)) :
-    3^T.card ∣ sigma 1 (N^2) := by
-  rw [← Finset.prod_const]
-  exact (prod_dvd_prod_of_dvd _ _ (fun p hp => three_dvd_localSum (hres p hp))).trans
-    ((prod_dvd_prod_of_subset T N.primeFactors localSum hT).trans hprod)
+    3^T.card ∣ sigma 1 (N^2) :=
+  local_three_power_dvd T hres ((prod_dvd_prod_of_subset T N.primeFactors localSum hT).trans hprod)
 
 private theorem local_three_divisor_dvd {N e d : ℕ} (hn : N ≠ 0)
     (h3 : 3 ∈ N.primeFactors) (he : N.factorization 3 = e)
@@ -78,6 +93,62 @@ private theorem local_three_divisor_dvd {N e d : ℕ} (hn : N ≠ 0)
     Nat.primeFactors_pow _ (by decide : (2:ℕ) ≠ 0)]
   refine dvd_trans ?_ (dvd_prod_of_mem _ h3)
   simpa only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one, he] using hd
+
+private theorem reduced_numerator_not_prime {N : ℕ} (hn : N ≠ 0)
+    (hpow : 3^(2*N.factorization 3+2) ∣ sigma 1 (N^2))
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) : False := by
+  have hN2 : N^2 ≠ 0 := pow_ne_zero _ hn
+  let M := sigma 1 (N^2)
+  let g := M.gcd (N^2)
+  let P := M/g
+  have hMp : 0 < M := sigma_pos 1 _ hN2
+  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_left _ hMp).ne'
+  have hPv : P.factorization 3 ≤ 1 := by
+    have hP : P.Prime := hprime
+    rw [hP.factorization, Finsupp.single_apply]
+    split <;> omega
+  have hgv := (Nat.factorization_le_iff_dvd hg hN2).mpr (Nat.gcd_dvd_right M _) 3
+  rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hgv
+  have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization hMp.ne').mp hpow
+  have he : P*g = M := Nat.div_mul_cancel (Nat.gcd_dvd_left M (N^2))
+  change 2*N.factorization 3+2 ≤ M.factorization 3 at hMv
+  rw [← he, Nat.factorization_mul hprime.ne_zero hg, Finsupp.add_apply] at hMv
+  change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
+  omega
+
+/-- For exponent one at 3, only supported primes on the indicated chain
+need to have exponent one modulo three. -/
+theorem outside_prime_of_three_exponent_one {N : ℕ} (hNf : N.factorization 3 = 1)
+    (hexp : ∀ p ∈ ({13, 61, 97, 3169} : Finset ℕ), p ∈ N.primeFactors →
+      N.factorization p%3 = 1)
+    (hprime : (sigma 1 (N^2) / (sigma 1 (N^2)).gcd (N^2)).Prime) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ sigma 1 (N^2) ∧ ¬ p ∣ N^2 := by
+  by_contra! hno
+  have hn : N ≠ 0 := by
+    intro hz
+    simp [hz] at hNf
+  have h3 : 3 ∈ N.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff, hNf]
+    decide
+  have hclose {p q : ℕ} (hp : p ∈ N.primeFactors) (he : N.factorization p%3 = 1)
+      (hq : q.Prime) (hd : q ∣ localSum p) : q ∈ N.primeFactors := by
+    have hdm := hd.trans (local_sum_dvd_sigma hn hp he)
+    exact Nat.mem_primeFactors.mpr ⟨hq, hq.dvd_of_dvd_pow (hno q hq hdm), hn⟩
+  have h13 : 13 ∈ N.primeFactors := hclose h3 (by rw [hNf]) (by decide) (by decide)
+  have h61 : 61 ∈ N.primeFactors := hclose h13 (hexp 13 (by decide) h13) (by norm_num) (by decide)
+  have h97 : 97 ∈ N.primeFactors := hclose h61 (hexp 61 (by decide) h61) (by norm_num) (by decide)
+  have h3169 : 3169 ∈ N.primeFactors :=
+    hclose h97 (hexp 97 (by decide) h97) (by norm_num) (by decide)
+  let T : Finset ℕ := {13, 61, 97, 3169}
+  have hT : T ⊆ N.primeFactors := by
+    intro p hp
+    simp only [T, mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;> assumption
+  have hres : ∀ p ∈ T, p % 3 = 1 := by decide
+  have hcard : T.card = 4 := by decide
+  apply reduced_numerator_not_prime hn _ hprime
+  rw [hNf, ← show T.card = 2*1+2 by exact hcard]
+  exact local_three_power_dvd T hres (local_subset_product_dvd hn T hT (fun p hp => hexp p hp (hT hp)))
 
 /-- If all prime exponents are one modulo three and the exponent at 3
 is at most seven, a prime reduced numerator forces
@@ -89,7 +160,6 @@ theorem outside_prime_of_three_exponent_le_seven {N : ℕ} (hN : 1 < N)
   classical
   by_contra! hno
   have hn : N ≠ 0 := by omega
-  have hN2 : N^2 ≠ 0 := pow_ne_zero _ hn
   let S := N.primeFactors
   have hprod : (∏ p ∈ S, localSum p) ∣ sigma 1 (N^2) := local_product_dvd hn hexp
   have hclose {p q : ℕ} (hp : p ∈ S) (hq : q.Prime) (hd : q ∣ localSum p) : q ∈ S := by
@@ -170,23 +240,7 @@ theorem outside_prime_of_three_exponent_le_seven {N : ℕ} (hN : 1 < N)
         have hcard : T.card = 16 := by decide
         rw [hseven, ← show T.card = 2*7+2 by exact hcard]
         exact support_three_power_dvd T hT hres hprod
-  let M := sigma 1 (N^2)
-  let g := M.gcd (N^2)
-  let P := M/g
-  have hMp : 0 < M := sigma_pos 1 _ hN2
-  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_left _ hMp).ne'
-  have hPv : P.factorization 3 ≤ 1 := by
-    have hP : P.Prime := hprime
-    rw [hP.factorization, Finsupp.single_apply]
-    split <;> omega
-  have hgv := (Nat.factorization_le_iff_dvd hg hN2).mpr (Nat.gcd_dvd_right M _) 3
-  rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hgv
-  have hMv := (Nat.prime_three.pow_dvd_iff_le_factorization hMp.ne').mp hpow
-  have he : P*g = M := Nat.div_mul_cancel (Nat.gcd_dvd_left M (N^2))
-  change 2*N.factorization 3+2 ≤ M.factorization 3 at hMv
-  rw [← he, Nat.factorization_mul hprime.ne_zero hg, Finsupp.add_apply] at hMv
-  change 2*N.factorization 3+2 ≤ P.factorization 3 + g.factorization 3 at hMv
-  omega
+  exact reduced_numerator_not_prime hn hpow hprime
 
 /-- The outside-prime claim when the exponent at 3 is at most four. -/
 theorem outside_prime_of_three_exponent_le_four {N : ℕ} (hN : 1 < N)
@@ -211,6 +265,7 @@ theorem squarefree_outside_prime {N : ℕ} (hN : 1 < N) (hs : Squarefree N)
   rw [Nat.factorization_eq_one_of_squarefree hs (Nat.prime_of_mem_primeFactors hp)
     (Nat.dvd_of_mem_primeFactors hp)]
 
+#print axioms outside_prime_of_three_exponent_one
 #print axioms outside_prime_of_three_exponent_le_seven
 #print axioms outside_prime_of_three_exponent_le_four
 #print axioms outside_prime_of_exponent_classes
