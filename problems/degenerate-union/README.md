@@ -74,5 +74,30 @@ again yield a contradiction.
 
 Consequently, a 6-Ore counterexample of order 16 must have 15 forest
 edges and 28 edges in the 2-degenerate part. The latter is exactly
-one edge below its degeneracy bound. This still leaves both types
-of order-16 graph as candidates.
+one edge below its degeneracy bound. This reduces the Ore case to a finite partition search.
+
+### Exact Ore search
+
+The generator forms the two order-11 Ore graphs, composes each with
+$K_6$ in both orientations, and removes duplicates by checking graph
+isomorphism. It prints 48 distinct representatives. The partition
+search removes vertices in a degeneracy order, assigning edges to
+later vertices either to the forest or to the 2-degenerate part. The
+maximum budget for the latter is two edges per removed vertex, then
+one edge when two vertices remain. The order-16 constraint allows
+exactly one edge of slack. The search rejects a branch when a forest
+edge closes a cycle or when an entire forest component has lost all
+remaining vertices and can no longer join the spanning tree.
+
+From the repository root, run:
+
+```sh
+python3 problems/degenerate-union/generate_ore16.py > .oma/6-ore16.txt
+c++ -O3 -std=c++20 problems/degenerate-union/check_ore_partitions.cpp -o .oma/check-6-ore16
+scripts/capped.sh .oma/check-6-ore16 < .oma/6-ore16.txt
+```
+
+The full run excluded all 48 representatives after examining 61,230,976
+search states. A separate positive test recovered a spanning tree and a
+2-degenerate complement, and both were verified independently. The
+remaining order-16 case is a non-Ore critical graph with 44 edges.
