@@ -277,13 +277,16 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
     (heq : ArithmeticFunction.sigma 1 (m ^ 2) = m ^ 2 + Nat.totient (m ^ 2)) :
     ∃ (p a : Fin k → ℕ), StrictMono p ∧ (∀ i, (p i).Prime ∧ 3 ≤ p i ∧ 1 ≤ a i) ∧
       (¬ ((∃ i, p i = 3) ∧ ∃ i, p i = 5)) ∧
+      (∀ i t r, p i - 1 = 2 ^ t * r →
+        ∃ j, j ≠ i ∧ (p j : ZMod (p i)) ^ r = 1) ∧
+      (3 ≤ k → (∏ i, (1 + (a i : ZMod 8) * (1 + p i))) = 1) ∧
       (∏ i, ∑ j ∈ Finset.range (2 * a i + 1), ((p i : ℚ)⁻¹) ^ j) =
         1 + ∏ i, (1 - (p i : ℚ)⁻¹) := by
   let p := m.primeFactors.orderEmbOfFin hcard
   have hmem (i : Fin k) : p i ∈ m.primeFactors :=
     m.primeFactors.orderEmbOfFin_mem hcard i
   have hm0 : m ≠ 0 := by obtain ⟨j, hj⟩ := hm; omega
-  refine ⟨p, fun i => m.factorization (p i), p.strictMono, ?_, ?_, ?_⟩
+  refine ⟨p, fun i => m.factorization (p i), p.strictMono, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     have hprime := Nat.prime_of_mem_primeFactors (hmem i)
     have hodd : Odd (p i) := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors (hmem i))
@@ -300,6 +303,19 @@ theorem ordered_prime_candidate {m k : ℕ} (hm : Odd m) (hcard : m.primeFactors
     have h3 := Nat.dvd_of_mem_primeFactors (hi ▸ hmem i)
     have h5 := Nat.dvd_of_mem_primeFactors (hj ▸ hmem j)
     exact h15 ((show Nat.Coprime 3 5 by decide).mul_dvd_of_dvd_of_dvd h3 h5)
+  · intro i t r hr
+    obtain ⟨q, hq, hne, hpow⟩ :=
+      supported_prime_passes_modular_power_test hm0 (hmem i) hr heq
+    have hrange : q ∈ Set.range p := by
+      rw [show Set.range p = (m.primeFactors : Set ℕ) from
+        m.primeFactors.range_orderEmbOfFin hcard]
+      exact hq
+    obtain ⟨j, rfl⟩ := hrange
+    exact ⟨j, fun h => hne (congrArg (fun x => p x) h), hpow⟩
+  · intro hk
+    have h := equation_forces_mod_eight hm (by omega : 3 ≤ m.primeFactors.card) heq
+    rw [← m.primeFactors.map_orderEmbOfFin_univ hcard, Finset.prod_map] at h
+    exact h
   · have h := (normalized_equation_iff hm0).mp heq
     rw [← m.primeFactors.map_orderEmbOfFin_univ hcard, Finset.prod_map, Finset.prod_map] at h
     convert h using 1 <;> try rfl
