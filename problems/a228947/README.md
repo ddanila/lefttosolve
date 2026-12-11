@@ -39,3 +39,17 @@ traversal order. The empty work list is the exclusion criterion.
 The result is an exact Python computation. The four-prime case still
 needs a Lean certificate, and a result for any fixed support size leaves
 the unbounded number of factors in R2.H3 to be handled.
+
+## Congruence condition for unrestricted support size
+
+For any putative solution with at least three odd prime factors,
+(\varphi(m^2)\) is divisible by 8 and (m^2\equiv1\pmod8). Thus
+(\sigma(m^2)\equiv1\pmod8). Since each odd prime satisfies
+(p^2\equiv1\pmod8), pairing successive powers gives
+(\sigma(p^{2a_p})\equiv1+a_p(1+p)\pmod8). Consequently
+\[
+\prod_{p\mid m}\bigl(1+a_p(1+p)\bigr)\equiv1\pmod8 .
+\]
+In particular, reducing modulo 4 forces an even number of primes
+(p\equiv1\pmod4) whose exponents (a_p) in (m) are odd. These
+conditions apply at every support size covered by R2.H3.
