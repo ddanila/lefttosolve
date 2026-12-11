@@ -79,3 +79,20 @@ $v_2(p-1)$ for every such exponent, whereas the right side retains
 the sum of those valuations over the finite primes. The empty
 finite support gives 1 on the left and 2 on the right. Any other
 limit would therefore be a solution on a smaller allowed support.
+
+## Lean replay
+
+Generate the four-prime certificate from the repository root.
+
+```sh
+python3 problems/a228947/search_no15.py 4 --trace /tmp/a228947-four.ndjson
+python3 problems/a228947/encode_trace.py < /tmp/a228947-four.ndjson |
+  python3 problems/a228947/generate_certificate.py > /tmp/FourPrimeCertificate.lean
+```
+
+With a Mathlib Lean environment, compile `ModEight.lean`,
+`BoxCoverage.lean`, and `Replay.lean` to modules on `LEAN_PATH`, then
+check the generated file. Each generated chunk states its input
+and output work lists and uses `decide +kernel`. The final theorem
+composes these checks and applies the verified implication to the
+original divisor-sum equation.
