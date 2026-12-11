@@ -198,4 +198,33 @@ theorem normalized_equation_iff {m : ℕ} (hm : m ≠ 0) :
   rw [← hφ]
   exact_mod_cast Iff.rfl
 
+theorem normalized_local_factor {p : ℚ} (hp : 1 < p) (e : ℕ) :
+    (∑ j ∈ Finset.range (e + 1), p ^ j) / p ^ e =
+      p / (p - 1) * (1 - 1 / p ^ (e + 1)) := by
+  have hp0 : p ≠ 0 := by linarith
+  have hp1 : p - 1 ≠ 0 := by linarith
+  have hsum : (∑ j ∈ Finset.range (e + 1), p ^ j) =
+      (p ^ (e + 1) - 1) / (p - 1) :=
+    (eq_div_iff hp1).mpr (geom_sum_mul p (e + 1))
+  rw [hsum, pow_succ]
+  field_simp [hp0, hp1]
+
+theorem normalized_local_factor_upper {p : ℚ} (hp : 1 < p) (e : ℕ) :
+    (∑ j ∈ Finset.range (e + 1), p ^ j) / p ^ e ≤ p / (p - 1) := by
+  rw [normalized_local_factor hp]
+  exact mul_le_of_le_one_right (by positivity) (sub_le_self _ (by positivity))
+
+theorem normalized_local_factor_eq_inverse_sum {p : ℚ} (hp : 1 < p) (e : ℕ) :
+    (∑ j ∈ Finset.range (e + 1), p ^ j) / p ^ e =
+      ∑ j ∈ Finset.range (e + 1), (p⁻¹) ^ j := by
+  rw [Finset.sum_div, ← Finset.sum_range_reflect]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hjle : j ≤ e := by simpa using Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  have he : e + 1 - 1 - j + j = e := by omega
+  have hp0 : p ≠ 0 := by linarith
+  conv_lhs => arg 2; rw [← he, pow_add]
+  rw [inv_pow]
+  field_simp [hp0]
+
 end A228947
