@@ -807,13 +807,13 @@
   },
   "reductions/oeis-a263267.R1.lean": {
     "stage": "waiting",
-    "evidence": "Stock lint and official checker accepted at e56d127a8a with statement 16b1fe9f8a. No competing PR, desk or pending receipt. This checkout owns direct upstream filing. Verified queued receipt #90550 by account, path and both hashes at https://lefttosolve.com/api/submissions/22144fab39af929b09b2a3a9. Verified open PR #276884 from ddanila:oma/oeis-a263267.R1-single at 3ee08ce6278b7ee2b52d528a4e1b493c2d99d782 into upstream main with only the checked blob. No check or workflow visible at 22:53 UTC. This checkout owns CI follow-up. Next check via GitHub.",
+    "evidence": "Stock lint and official checker accepted at e56d127a8a with statement 16b1fe9f8a. No competing PR, desk or pending receipt. This checkout owns direct upstream filing. Verified queued receipt #90550 by account, path and both hashes at https://lefttosolve.com/api/submissions/22144fab39af929b09b2a3a9. Verified open PR #276884 from ddanila:oma/oeis-a263267.R1-single at 3ee08ce6278b7ee2b52d528a4e1b493c2d99d782 into upstream main with only the checked blob. No check or workflow visible at 23:08 UTC. Confirm exact head and no jobs again before any refresh at 23:53 UTC. This checkout owns CI follow-up. Next check via GitHub.",
     "head": "`4d1a25ad38efc5620530dbb7eceea08077abcffd` (checked Git blob)",
     "label": "[oeis-a263267.R1](reductions/oeis-a263267.R1.lean)",
     "receipt": 90550,
     "pr": 276884,
     "refreshes": 0,
-    "next_utc": "2026-12-12 23:08",
+    "next_utc": "2026-12-12 23:53",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
@@ -834,5 +834,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a263267.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a263267.R1.lean"
+  },
+  "reductions/oeis-a327975.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Stock lint and official checker accepted at 553febdc00 with statement ddc166097d. No competing PR, desk or pending receipt. This checkout owns direct upstream filing. Verified queued receipt #90600 by account, path and both hashes at https://lefttosolve.com/api/submissions/111ed7f3ecff6c616a62b030. Interrupted sender left no visible branch or PR. The next attempt created the fork branch but REST initially showed an empty diff. Native Git and then REST verified the one-file change on 553febdc00. Same-branch retry opened #276965 from ddanila:oma/oeis-a327975.R1-single at 28dd783768fc9b0f9c16b946f6e0da78ab83ef19 into upstream main with only the checked blob. No check visible at 23:13 UTC. This checkout owns CI follow-up. Next check via GitHub.",
+    "head": "`6cca015820a69b18c5273847b4ce0b3f1cd69097` (checked Git blob)",
+    "label": "[oeis-a327975.R1](reductions/oeis-a327975.R1.lean)",
+    "receipt": 90600,
+    "pr": 276965,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 23:29",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a327975.R1.lean)",
+    "prerequisite": "statements/oeis-a327975.lean"
+  },
+  "proofs/oeis-a327975.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and official checker accepted the sharp bound against staged parent 6cca015820. This checkout owns filing after parent receipt #90600 lands. Recheck parent bytes and competition first. Next check via GitHub.",
+    "head": "`485e2c4724672ab7708b8e88ab8b8ab03ba16dd3` (checked Git blob)",
+    "label": "[oeis-a327975.R1.H1](proofs/oeis-a327975.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 01:10",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a327975.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a327975.R1.lean"
   }
 }
