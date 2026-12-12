@@ -90,7 +90,11 @@ Given local cyclic rotations, reversal followed by the rotation at
 the arrival vertex permutes the directed edges and preserves walk
 incidence. Its one-edge cycles are impossible, a three-edge cycle
 would give a triangle, and a two-edge cycle can only traverse an
-isolated edge when the local rotations are cyclic.
+isolated edge when the local rotations are cyclic. A four-edge walk
+with a repeated vertex would lie in a component with at most three
+vertices. With cyclic rotations and a connected graph on at least four
+vertices, Lean therefore gives four distinct vertices for each
+four-edge walk.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the

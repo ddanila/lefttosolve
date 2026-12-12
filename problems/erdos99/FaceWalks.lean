@@ -69,6 +69,130 @@ theorem isolated_edge_of_faceSuccessor_two (rotation : ∀ v, Equiv.Perm (G.neig
       Subtype.ext (congrArg (fun e : G.Dart => e.snd) he)
     exact congrArg Subtype.val (hrotation d.snd _ fixed ⟨x, hx⟩)
 
+/-- If a four-dart face walk returns to its first vertex after two
+steps, its three vertices form a set closed under adjacency. The local
+rotations are assumed to act transitively on each neighbor set. -/
+theorem closed_three_of_faceSuccessor_four
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    (orbit : ∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y)
+    (d₀ d₁ d₂ d₃ : G.Dart)
+    (h₀ : faceSuccessor rotation d₀ = d₁) (h₁ : faceSuccessor rotation d₁ = d₂)
+    (h₂ : faceSuccessor rotation d₂ = d₃) (h₃ : faceSuccessor rotation d₃ = d₀)
+    (hrepeated : d₀.fst = d₂.fst) :
+    ∃ S : Finset V, S.card ≤ 3 ∧ d₀.fst ∈ S ∧
+      ∀ x ∈ S, ∀ y, G.Adj x y → y ∈ S := by
+  classical
+  have e₀ : d₁.fst = d₀.snd := h₀ ▸ faceSuccessor_fst rotation d₀
+  have e₁ : d₂.fst = d₁.snd := h₁ ▸ faceSuccessor_fst rotation d₁
+  have e₂ : d₃.fst = d₂.snd := h₂ ▸ faceSuccessor_fst rotation d₂
+  have e₃ : d₀.fst = d₃.snd := h₃ ▸ faceSuccessor_fst rotation d₃
+  have flip₀ : d₁ = d₀.symm := Dart.ext _ _
+    (Prod.ext e₀ (e₁.symm.trans hrepeated.symm))
+  have flip₂ : d₃ = d₂.symm := Dart.ext _ _
+    (Prod.ext e₂ (e₃.symm.trans hrepeated))
+  have leaf (d : G.Dart) (h : faceSuccessor rotation d = d.symm) :
+      ∀ y, G.Adj d.snd y → y = d.fst := by
+    let x : G.neighborSet d.snd := ⟨d.fst, d.adj.symm⟩
+    have fixed : rotation d.snd x = x :=
+      Subtype.ext (congrArg (fun e : G.Dart => e.snd) h)
+    intro y hy
+    obtain ⟨n, hn⟩ := orbit d.snd x ⟨y, hy⟩
+    have hnx : (rotation d.snd)^[n] x = x := Function.IsFixedPt.iterate fixed n
+    exact (congrArg Subtype.val (hnx.symm.trans hn)).symm
+  have leaf₀ := leaf d₀ (h₀.trans flip₀)
+  have leaf₂ := leaf d₂ (h₂.trans flip₂)
+  let a := d₀.fst
+  let b : G.neighborSet a := ⟨d₀.snd, d₀.adj⟩
+  let c : G.neighborSet a := ⟨d₂.snd, by
+    change G.Adj d₀.fst d₂.snd
+    rw [hrepeated]
+    exact d₂.adj⟩
+  have bc : rotation a b = c := by
+    apply Subtype.ext
+    have h := flip₀ ▸ h₁
+    exact congrArg (fun e : G.Dart => e.snd) h
+  have cb : rotation a c = b := by
+    have h := flip₂ ▸ h₃
+    have hd : faceSuccessor rotation (G.dartOfNeighborSet d₂.snd
+        ⟨a, c.property.symm⟩) = d₀ := by
+      convert h using 2
+      exact Dart.ext _ _ (Prod.ext rfl hrepeated)
+    exact Subtype.ext (congrArg (fun e : G.Dart => e.snd) hd)
+  have center (y : V) (hy : G.Adj a y) : y = b.val ∨ y = c.val := by
+    obtain ⟨n, hn⟩ := orbit a b ⟨y, hy⟩
+    have both : ∀ k : ℕ, (rotation a)^[k] b = b ∨ (rotation a)^[k] b = c := by
+      intro k
+      induction k with
+      | zero => exact Or.inl rfl
+      | succ k ih =>
+        rw [Function.iterate_succ_apply']
+        rcases ih with h | h
+        · exact Or.inr ((congrArg (rotation a) h).trans bc)
+        · exact Or.inl ((congrArg (rotation a) h).trans cb)
+    rcases both n with h | h
+    · exact Or.inl (congrArg Subtype.val (hn.symm.trans h))
+    · exact Or.inr (congrArg Subtype.val (hn.symm.trans h))
+  refine ⟨{a, b.val, c.val}, ?_, by simp [a], ?_⟩
+  · exact Finset.card_le_three
+  · intro x hx y hy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
+    rcases hx with rfl | rfl | rfl
+    · exact Or.inr (center y hy)
+    · exact Or.inl (leaf₀ y hy)
+    · exact Or.inl ((leaf₂ y hy).trans hrepeated.symm)
+
+/-- Four-edge face walks are simple in a connected graph with at
+least four vertices and cyclic local rotations. -/
+theorem faceSuccessor_four_distinct_vertices [Fintype V]
+    (connected : G.Connected) (hcard : 4 ≤ Fintype.card V)
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    (orbit : ∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y)
+    (d₀ d₁ d₂ d₃ : G.Dart)
+    (h₀ : faceSuccessor rotation d₀ = d₁) (h₁ : faceSuccessor rotation d₁ = d₂)
+    (h₂ : faceSuccessor rotation d₂ = d₃) (h₃ : faceSuccessor rotation d₃ = d₀) :
+    Function.Injective ![d₀.fst, d₁.fst, d₂.fst, d₃.fst] := by
+  classical
+  have large {S : Finset V} {x : V} (hx : x ∈ S)
+      (closed : ∀ v ∈ S, ∀ w, G.Adj v w → w ∈ S) : 4 ≤ S.card := by
+    have stays {u v : V} (walk : G.Walk u v) : u ∈ S → v ∈ S := by
+      induction walk with
+      | nil => exact id
+      | cons h _ ih => exact fun hm => ih (closed _ hm _ h)
+    have full : S = Finset.univ := by
+      ext v
+      obtain ⟨walk⟩ := connected x v
+      simp [stays walk hx]
+    simpa [full] using hcard
+  have e₀₂ : d₀.fst ≠ d₂.fst := by
+    intro he
+    obtain ⟨S, hS, hm, hc⟩ :=
+      closed_three_of_faceSuccessor_four rotation orbit d₀ d₁ d₂ d₃ h₀ h₁ h₂ h₃ he
+    exact (by have := large hm hc; omega : False)
+  have e₁₃ : d₁.fst ≠ d₃.fst := by
+    intro he
+    obtain ⟨S, hS, hm, hc⟩ :=
+      closed_three_of_faceSuccessor_four rotation orbit d₁ d₂ d₃ d₀ h₁ h₂ h₃ h₀ he
+    exact (by have := large hm hc; omega : False)
+  have adjacent {d e : G.Dart} (h : faceSuccessor rotation d = e) : d.fst ≠ e.fst := by
+    rw [← h, faceSuccessor_fst]
+    exact d.fst_ne_snd
+  have e₀₁ := adjacent h₀
+  have e₁₂ := adjacent h₁
+  have e₂₃ := adjacent h₂
+  have e₃₀ := adjacent h₃
+  intro i j he
+  fin_cases i <;> fin_cases j <;> try rfl
+  all_goals
+    exfalso
+    first | exact e₀₁ he | exact e₀₁ he.symm
+          | exact e₀₂ he | exact e₀₂ he.symm
+          | exact e₃₀ he | exact e₃₀ he.symm
+          | exact e₁₂ he | exact e₁₂ he.symm
+          | exact e₁₃ he | exact e₁₃ he.symm
+          | exact e₂₃ he | exact e₂₃ he.symm
+
+#print axioms faceSuccessor_four_distinct_vertices
+#print axioms closed_three_of_faceSuccessor_four
 #print axioms faceSuccessor_ne
 #print axioms triangle_of_faceSuccessor_three
 #print axioms isolated_edge_of_faceSuccessor_two
