@@ -79,6 +79,9 @@ and distinct midpoints for distinct edges, any intersection of tracks
 with different directions lies in a tile traversed by both tracks.
 The local geometry now establishes distinct midpoints for distinct
 contact edges and rules out any third vertex on a contact segment.
+The checked closed-segment intersection theorem shows that distinct
+contact edges can meet only at a shared endpoint, including when the
+segments are collinear.
 
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks, deriving the track

@@ -87,6 +87,92 @@ theorem contact_segment_vertex {a b c : E} (hab : dist a b = 1)
 #print axioms contact_segment_vertex
 #print axioms contact_midpoint_unique
 
+/-- A common interior point of two unit contact edges forces the two
+unordered endpoint pairs to coincide. -/
+theorem contact_segments_no_crossing {a b c d q : E}
+    (hab : dist a b = 1) (hcd : dist c d = 1)
+    (hsep : ∀ x ∈ ({a, b} : Set E), ∀ y ∈ ({c, d} : Set E),
+      x ≠ y → 1 ≤ dist x y)
+    (hq₁ : q ∈ openSegment ℝ a b) (hq₂ : q ∈ openSegment ℝ c d) :
+    (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
+  let firstHalf (x y : E) := ∃ t : ℝ, 0 < t ∧ t ≤ 1 / 2 ∧ AffineMap.lineMap x y t = q
+  have chooseHalf {x y : E} (h : q ∈ openSegment ℝ x y) :
+      firstHalf x y ∨ firstHalf y x := by
+    obtain ⟨t, ht, he⟩ := (openSegment_eq_image_lineMap ℝ _ _).subset h
+    rcases le_or_gt t (1 / 2) with hle | hgt
+    · exact Or.inl ⟨t, ht.1, hle, he⟩
+    · exact Or.inr ⟨1 - t, by linarith [ht.2], by linarith,
+        (AffineMap.lineMap_apply_one_sub y x t).trans he⟩
+  have fromStart {x y : E} {t : ℝ} (hxy : dist x y = 1) (ht : 0 ≤ t) :
+      dist (AffineMap.lineMap x y t) x = t := by
+    rw [dist_eq_norm, AffineMap.lineMap_apply_module', add_sub_cancel_right,
+      norm_smul, ← dist_eq_norm, dist_comm y x, hxy, Real.norm_eq_abs,
+      abs_of_nonneg ht, mul_one]
+  have firstHalves {x y z w : E} (hxy : dist x y = 1) (hzw : dist z w = 1)
+      (hs : x ≠ z → 1 ≤ dist x z) (hx : firstHalf x y) (hz : firstHalf z w) :
+      (x = z ∧ y = w) ∨ (x = w ∧ y = z) := by
+    obtain ⟨t, ht, htmax, het⟩ := hx
+    obtain ⟨s, hspos, hsmax, hes⟩ := hz
+    have dt : dist q x = t := het ▸ fromStart hxy ht.le
+    have ds : dist q z = s := hes ▸ fromStart hzw hspos.le
+    by_cases he : x = z
+    · subst z
+      have hts : t = s := dt.symm.trans ds
+      rw [← hts] at hes
+      have h := het.trans hes.symm
+      simp only [AffineMap.lineMap_apply_module', add_left_inj] at h
+      have h := (smul_right_injective E ht.ne') h
+      exact Or.inl ⟨rfl, sub_left_inj.mp h⟩
+    · have triangle := dist_triangle x q z
+      rw [dist_comm x q, dt, ds] at triangle
+      have ht' : t = 1 / 2 := by linarith [hs he]
+      have hs' : s = 1 / 2 := by linarith [hs he]
+      apply contact_midpoint_unique hxy hzw hs
+      calc
+        (1 / 2 : ℝ) • (x + y) = AffineMap.lineMap x y t := by
+          rw [ht', AffineMap.lineMap_apply_module']
+          module
+        _ = AffineMap.lineMap z w s := het.trans hes.symm
+        _ = (1 / 2 : ℝ) • (z + w) := by
+          rw [hs', AffineMap.lineMap_apply_module']
+          module
+  rcases chooseHalf hq₁ with ha | hb <;> rcases chooseHalf hq₂ with hc | hd
+  · exact firstHalves hab hcd (hsep a (by simp) c (by simp)) ha hc
+  · have h := firstHalves hab (dist_comm d c ▸ hcd) (hsep a (by simp) d (by simp)) ha hd
+    exact h.symm
+  · have h := firstHalves (dist_comm b a ▸ hab) hcd (hsep b (by simp) c (by simp)) hb hc
+    exact h.elim (fun h => Or.inr ⟨h.2, h.1⟩) (fun h => Or.inl ⟨h.2, h.1⟩)
+  · have h := firstHalves (dist_comm b a ▸ hab) (dist_comm d c ▸ hcd)
+      (hsep b (by simp) d (by simp)) hb hd
+    exact h.elim (fun h => Or.inl ⟨h.2, h.1⟩) (fun h => Or.inr ⟨h.2, h.1⟩)
+
+/-- Closed contact segments of distinct edges meet only at a shared
+endpoint, giving the incidence condition of a straight-line drawing. -/
+theorem contact_segments_meet_at_vertex {a b c d q : E}
+    (hab : dist a b = 1) (hcd : dist c d = 1)
+    (hsep : ∀ x ∈ ({a, b} : Set E), ∀ y ∈ ({c, d} : Set E),
+      x ≠ y → 1 ≤ dist x y)
+    (hne : ¬ ((a = c ∧ b = d) ∨ (a = d ∧ b = c)))
+    (hq₁ : q ∈ segment ℝ a b) (hq₂ : q ∈ segment ℝ c d) :
+    (q = a ∨ q = b) ∧ (q = c ∨ q = d) := by
+  have fromFirst (h : q = a ∨ q = b) : q = c ∨ q = d :=
+    contact_segment_vertex hcd (hsep q (by simpa using h) c (by simp)) hq₂
+  have fromSecond (h : q = c ∨ q = d) : q = a ∨ q = b :=
+    contact_segment_vertex hab
+      (fun he => dist_comm a q ▸ hsep a (by simp) q (by simpa using h) he.symm) hq₁
+  rw [← insert_endpoints_openSegment] at hq₁ hq₂
+  simp only [Set.mem_insert_iff] at hq₁ hq₂
+  rcases hq₁ with ha | hb | h₁
+  · exact ⟨Or.inl ha, fromFirst (Or.inl ha)⟩
+  · exact ⟨Or.inr hb, fromFirst (Or.inr hb)⟩
+  rcases hq₂ with hc | hd | h₂
+  · exact ⟨fromSecond (Or.inl hc), Or.inl hc⟩
+  · exact ⟨fromSecond (Or.inr hd), Or.inr hd⟩
+  exact (hne (contact_segments_no_crossing hab hcd hsep h₁ h₂)).elim
+
+#print axioms contact_segments_meet_at_vertex
+#print axioms contact_segments_no_crossing
+
 /-- If both diagonals of a unit rhombus exceed one, its side directions
 have inner product strictly between minus one half and one half. -/
 theorem rhombus_direction_bound {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
