@@ -297,4 +297,82 @@ theorem seven_times_two_pow_mod_two_fifty_seven_residue_count :
       ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 66049
         (r - r / 257) % 257 ≤ 2).card = 64 := by decide
 
+private def sevenLengthPass (p a b : ℕ) : Prop :=
+  let r := (8 * 2 ^ a + (3 - b)) % (p * p)
+  (r - r / p) % p ≤ 2
+
+private instance (p a b : ℕ) : Decidable (sevenLengthPass p a b) := by
+  unfold sevenLengthPass
+  infer_instance
+
+/-- A residue modulo 69,904 is represented as its residue modulo 4,112
+and a quotient between zero and sixteen. Both prime tests must allow
+the same parity. -/
+def sevenJointResidues : Finset (ℕ × ℕ) :=
+  (((range 4112).filter (fun a => ∃ b : Fin 2, sevenLengthPass 257 a b.val)) ×ˢ
+    range 17).filter fun (a, q) =>
+      ∃ b : Fin 2, sevenLengthPass 257 a b.val ∧
+        sevenLengthPass 17 ((a + 4112 * q) % 136) b.val
+
+theorem seven_times_two_pow_joint_residue {v N k : ℕ} (hv : 8 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues := by
+  have h257 := seven_times_two_pow_mod_two_fifty_seven hv hN hk hs
+  have h17 := seven_times_two_pow_mod_seventeen (by omega) hN hk hs
+  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
+  have hlarge : sevenLengthPass 257 (v % 4112) b.val := h257
+  have hsmall : sevenLengthPass 17 (v % 136) b.val := h17
+  simp only [sevenJointResidues, mem_filter, mem_product, mem_range]
+  exact ⟨⟨⟨Nat.mod_lt _ (by decide), ⟨b, hlarge⟩⟩, by omega⟩,
+    ⟨b, hlarge, hv17.symm ▸ hsmall⟩⟩
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 8000000 in
+set_option exponentiation.threshold 5000 in
+/-- The two tests leave 224 residue classes out of their common period. -/
+theorem seven_joint_residue_count : sevenJointResidues.card = 224 := by decide
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 8000000 in
+set_option exponentiation.threshold 5000 in
+private theorem seven_joint_residues_below_2029 :
+    sevenJointResidues.filter (fun (a, q) => a + 4112 * q < 2029) = ∅ := by decide
+
+private theorem no_exponent_fourteen_in_window :
+    ∀ (N k : Fin 35), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 14) ≠ N.val ^ 14 := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- A witness with odd part seven must have valuation at least 2029. -/
+theorem seven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) : 2029 ≤ v := by
+  by_contra! hlt
+  by_cases hv8 : 8 ≤ v
+  · have hm : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
+      seven_times_two_pow_joint_residue hv8 hN hk hs
+    have hr : v % 4112 + 4112 * (v % 69904 / 4112) < 2029 := by omega
+    have hmem : (v % 4112, v % 69904 / 4112) ∈
+        sevenJointResidues.filter (fun (a, q) => a + 4112 * q < 2029) := mem_filter.mpr ⟨hm, hr⟩
+    rw [seven_joint_residues_below_2029] at hmem
+    exact notMem_empty _ hmem
+  by_cases hv4 : 4 ≤ v
+  · have h := seven_times_two_pow_mod_seventeen hv4 hN hk hs
+    dsimp at h
+    have hb := Nat.mod_lt k (by decide : 0 < 2)
+    generalize k % 2 = b at hb h
+    interval_cases v <;> interval_cases b <;> norm_num at h
+  by_cases hv2 : 2 ≤ v
+  · have h := seven_times_two_pow_valuation_exclusions hv2 hN hk hs
+    interval_cases v <;> norm_num at h
+  have hv1 : v = 1 := by omega
+  have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
+  obtain ⟨_, hk2⟩ := mem_Icc.mp hk
+  rw [hv1] at hs hu
+  norm_num at hs hu
+  exact no_exponent_fourteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
+
 end A230718

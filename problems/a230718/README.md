@@ -166,3 +166,10 @@ The same argument works modulo $p^2$ for every qualifying prime.
 For $v\ge8$, the prime $257$ gives a test modulo $66049$ with
 valuation period $4112$. Only 64 of those 4112 valuation residues
 admit either starting parity under this test.
+
+Combining the tests for $17$ and $257$ with a single starting parity
+leaves 224 valuation residues modulo $69904$, their common period.
+The smallest surviving residue is $2029$. The modulo-$25$ test and
+the test for $17$ handle valuations two through seven, and a finite
+endpoint check excludes exponent fourteen. Thus every witness with
+odd part seven has exponent at least $7\cdot2^{2029}$.
