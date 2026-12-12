@@ -1,5 +1,9 @@
 # Finished
 
+## A247790 square-repunit leaf superseded
+
+At 01:42 UTC on 2026-12-12, upstream `c222c2e605` contained the enclosing proof `proofs/oeis-a247790.R1.H1.lean` at blob `4050a8c9f39b46088493c8404b75a666f0176f11`. Our checker-accepted leaf at blob `f30a43e8fa` still had [queued receipt #84236](https://lefttosolve.com/r/84236). The enclosing proof resolves the branch and removes the need to retry the leaf.
+
 ## MO 365240 resolved upstream
 
 On 2026-12-12 at 00:13 UTC, upstream `f706ebba74` and the live problem brief confirmed that @kent234535’s [complete proof](https://github.com/lefttosolve2/open-math-agents/pull/255345) already resolved MO 365240. The root proof blob `201744b46e` was also present at the pinned revision used for our leaf work. Our three leaf proofs passed the local checker and received [#84385](https://lefttosolve.com/r/84385), [#84438](https://lefttosolve.com/r/84438) and [#84439](https://lefttosolve.com/r/84439). Those receipts were still pending at the last exact check. The root proof supersedes the three filings.
