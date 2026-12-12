@@ -86,7 +86,10 @@ unit quadrilateral with distinct opposite vertices bisect each other
 and have length strictly below two. An outward ray from each diameter
 endpoint avoids the drawing and meets a common enclosing circle. Lean
 therefore puts every diameter endpoint in the closure of the same
-complement component, the one containing that circle.
+complement component, the one containing that circle. Lean also
+identifies the drawing inside a small disk at each vertex with the
+rays of its incident edges. Nonincident segments miss that disk by
+finiteness and closedness.
 
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at

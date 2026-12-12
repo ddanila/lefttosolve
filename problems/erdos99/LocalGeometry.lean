@@ -389,4 +389,65 @@ theorem diameter_endpoint_in_exterior_closure
 
 #print axioms diameter_endpoint_in_exterior_closure
 
+/-- In a sufficiently small disk around a vertex, the contact
+drawing consists of the rays of its incident edges. Nonincident
+segments stay away by closedness and finiteness. -/
+theorem contact_drawing_local_rays {p : E} (edges : Finset (E × E))
+    (unitLength : ∀ e ∈ edges, dist e.1 e.2 = 1)
+    (separated : ∀ e ∈ edges, p ≠ e.1 → 1 ≤ dist p e.1) :
+    ∃ r > 0, ∀ q ∈ ball p r,
+      (∃ e ∈ edges, q ∈ segment ℝ e.1 e.2) ↔
+      ∃ e ∈ edges, ∃ t : ℝ, 0 ≤ t ∧
+        ((e.1 = p ∧ q = p + t • (e.2 - p)) ∨
+          (e.2 = p ∧ q = p + t • (e.1 - p))) := by
+  classical
+  let far := edges.filter (fun e => e.1 ≠ p ∧ e.2 ≠ p)
+  let away := ⋃ e ∈ far, segment ℝ e.1 e.2
+  have closed : IsClosed away := by
+    apply isClosed_biUnion_finset
+    intro e _
+    rw [segment_eq_image_lineMap]
+    exact (isCompact_Icc.image (by rw [AffineMap.coe_lineMap]; fun_prop)).isClosed
+  have hp : p ∈ awayᶜ := by
+    intro h
+    obtain ⟨e, he, hp'⟩ := Set.mem_iUnion₂.mp h
+    have ⟨he, h₁, h₂⟩ := Finset.mem_filter.mp he
+    exact (contact_segment_vertex (unitLength e he) (separated e he) hp').elim
+      (fun h => h₁ h.symm) (fun h => h₂ h.symm)
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp closed.isOpen_compl p hp
+  refine ⟨min ε 1, lt_min hε zero_lt_one, ?_⟩
+  intro q hq
+  have hd := mem_ball.mp hq
+  have hnot : q ∉ away := hball (mem_ball.mpr (hd.trans_le (min_le_left _ _)))
+  have param (x : E) (h : q ∈ segment ℝ p x) :
+      ∃ t : ℝ, 0 ≤ t ∧ q = p + t • (x - p) := by
+    obtain ⟨t, ht, rfl⟩ := (segment_eq_image_lineMap ℝ _ _).subset h
+    exact ⟨t, ht.1, by rw [AffineMap.lineMap_apply_module', add_comm]⟩
+  have inside {x : E} {t : ℝ} (ht : 0 ≤ t) (hx : dist p x = 1)
+      (hq' : q = p + t • (x - p)) : q ∈ segment ℝ p x := by
+    have hdist : dist q p = t := by
+      rw [hq', dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_nonneg ht, ← dist_eq_norm, dist_comm x p, hx, mul_one]
+    rw [segment_eq_image_lineMap]
+    refine ⟨t, ⟨ht, ?_⟩, ?_⟩
+    · rw [← hdist]
+      exact hd.le.trans (min_le_right _ _)
+    · rw [AffineMap.lineMap_apply_module', add_comm, hq']
+  constructor
+  · rintro ⟨e, he, hs⟩
+    by_cases h₁ : e.1 = p
+    · obtain ⟨t, ht, eq⟩ := param e.2 (h₁ ▸ hs)
+      exact ⟨e, he, t, ht, Or.inl ⟨h₁, eq⟩⟩
+    by_cases h₂ : e.2 = p
+    · obtain ⟨t, ht, eq⟩ := param e.1 (h₂ ▸ (segment_symm ℝ e.1 e.2 ▸ hs))
+      exact ⟨e, he, t, ht, Or.inr ⟨h₂, eq⟩⟩
+    exact (hnot (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_filter.mpr ⟨he, h₁, h₂⟩, hs⟩)).elim
+  · rintro ⟨e, he, t, ht, (⟨h₁, eq⟩ | ⟨h₂, eq⟩)⟩
+    · exact ⟨e, he, h₁.symm ▸ inside ht (h₁ ▸ unitLength e he) eq⟩
+    · refine ⟨e, he, ?_⟩
+      rw [segment_symm]
+      exact h₂.symm ▸ inside ht (h₂ ▸ (dist_comm e.1 e.2 ▸ unitLength e he)) eq
+
+#print axioms contact_drawing_local_rays
+
 end Erdos99Local
