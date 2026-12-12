@@ -388,8 +388,8 @@
   },
   "proofs/OeisA230718.conjecture.R1.H1.R5.H2.R1.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 10:22",
-    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `41160f1fb9`. At 08:22 UTC PR [#265421](https://github.com/lefttosolve2/open-math-agents/pull/265421) passed CI and remained open with receipt #84961 pending. Main `b19f344125` lacks the parent, child and enclosing proofs. The child queue is clear. Recheck the parent and competition before filing. Next check via GitHub.",
+    "next_utc": "2026-12-12 12:17",
+    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `41160f1fb9`. At 10:17 UTC PR [#265421](https://github.com/lefttosolve2/open-math-agents/pull/265421) passed CI (REST check on head 2524d3c1d0 after a GraphQL 502) and remained open with receipt #84961 pending. Main `6fbc30a57e` lacks the parent, child and enclosing proofs. The child queue is clear. Recheck the parent and competition before filing. Next check via GitHub.",
     "proof": "[Checked proof](proofs/OeisA230718.conjecture.R1.H1.R5.H2.R1.H1.lean)",
     "prerequisite": "Parent reduction queued as [receipt #84961](https://lefttosolve.com/r/84961)",
     "competition": "unknown",
