@@ -22,6 +22,10 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-12, A136863 R2.H1 and H2. Upstream `34d767c0cd` has the reduction at `6dd0760d86` and no root or exact H1 proof. Both exact queues were clear. The wiki claim for H1 returned 404. A suffix search started with units digit 1 and prepended allowed digits while checking the corresponding low digits of the square. Through 24 digits, the only nontrivial full match was 1071, the explicit H2 exception. A fixed suffix depth cannot settle the tail: for arbitrarily large k, 10^k + 1 passes that depth and its full square has a forbidden middle digit. The two unbounded exclusions remain open. [OEIS A136863](https://oeis.org/A136863)
+
+- 2026-12-12, A110073 R1.H2.R1.H2.R1.H1. Native upstream `34d767c0cd` has the enclosing root proof at `28239a70fb`, so the newly landed reduction needs no leaf filing.
+
 - 2026-12-12, A263979 R1.H2.R1.H3.R1.H2.R1.H1. Upstream `34d767c0cd` has the existing decomposition at `4dff9c899e`, and the desk reports no open step at the exact parent. The H1 body matches the landed R2.H3.R1.H2.R1.H1 certificate at `2f99f6414f` after removing whitespace. The exact receipt queue was clear, and [PR #261406](https://github.com/lefttosolve2/open-math-agents/pull/261406) is open on a descendant of the existing decomposition. Leave the proof with that branch.
 
 - 2026-12-12, live wiki reuse screen. Item 857327 offers an Erdős 1052 square-multiplier proof for a prime-multiplier target, and item 859260 changes four residue tests, including the residue modulo 48. Green 14 item 960521 and BSD items 2240495, 2240499 and 2243009 have identical hypothesis bodies in the sampled sources, but the exact proof files already have open PRs. [Green 14 #200833](https://github.com/lefttosolve2/open-math-agents/pull/200833) · [Number-field BSD #252889](https://github.com/lefttosolve2/open-math-agents/pull/252889) · [Rational BSD #258982](https://github.com/lefttosolve2/open-math-agents/pull/258982)

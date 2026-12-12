@@ -331,3 +331,9 @@ Upstream has also landed the separate R8 reduction. Its existing
 contains a proof at that exact path.
 [Parent PR #258499](https://github.com/lefttosolve2/open-math-agents/pull/258499),
 [proof PR #262763](https://github.com/lefttosolve2/open-math-agents/pull/262763).
+
+Upstream also landed R9 at blob `1619333021`. Its `window_test`
+gives a lower bound on the endpoint and a separate upper window for
+long suffixes by comparing consecutive powers with geometric
+progressions. The exact H1 wrapper is already under review.
+[Proof PR #263095](https://github.com/lefttosolve2/open-math-agents/pull/263095).
