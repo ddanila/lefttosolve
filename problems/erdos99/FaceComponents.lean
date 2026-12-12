@@ -123,6 +123,57 @@ theorem contact_face_successor_preserves_component {V : Type*} [Fintype V]
     rw [Function.iterate_succ_apply']
     exact ih.trans (step _)
 
+private theorem contact_edge_rest {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
+    (d : G.Dart) :
+    let a := point d.fst
+    let b := point d.snd
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    ∃ rest : Finset (ℂ × ℂ), segment ℝ a b ∪ (⋃ e ∈ rest, segment ℝ e.1 e.2) = drawing ∧
+      (∀ e ∈ rest, dist e.1 e.2 = 1) ∧
+      (∀ e ∈ rest, ¬ ((a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1))) ∧
+      (∀ e ∈ rest, ∀ x ∈ ({a,b} : Set ℂ), ∀ y ∈ ({e.1,e.2} : Set ℂ),
+        x ≠ y → 1 ≤ dist x y) := by
+  classical
+  let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+  have membership {e : ℂ × ℂ} (he : e ∈ contactEdgePairs G point) :
+      ∃ f : G.Dart, (point f.fst, point f.snd) = e := by
+    obtain ⟨f, _, hf⟩ := Finset.mem_image.mp he
+    exact ⟨f, hf⟩
+  let a := point d.fst
+  let b := point d.snd
+  let same (e : ℂ × ℂ) := (a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1)
+  let rest := (contactEdgePairs G point).filter (fun e => ¬ same e)
+  have edge : (a, b) ∈ contactEdgePairs G point := Finset.mem_image.mpr ⟨d, by simp, rfl⟩
+  have union : segment ℝ a b ∪ (⋃ e ∈ rest, segment ℝ e.1 e.2) = drawing := by
+    ext q
+    constructor
+    · rintro (hq | hq)
+      · exact Set.mem_iUnion₂.mpr ⟨(a, b), edge, hq⟩
+      · obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
+        exact Set.mem_iUnion₂.mpr ⟨e, (Finset.mem_filter.mp he).1, h⟩
+    · intro hq
+      obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
+      by_cases hs : same e
+      · left
+        rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+        · rwa [h₁, h₂]
+        · rwa [h₁, h₂, segment_symm]
+      · exact Or.inr (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_filter.mpr ⟨he, hs⟩, h⟩)
+  have unitRest (e : ℂ × ℂ) (he : e ∈ rest) : dist e.1 e.2 = 1 := by
+    obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
+    exact unit f.adj
+  have other (e : ℂ × ℂ) (he : e ∈ rest) : ¬ same e := (Finset.mem_filter.mp he).2
+  have sep (e : ℂ × ℂ) (he : e ∈ rest) (x : ℂ) (hx : x ∈ ({a,b} : Set ℂ))
+      (y : ℂ) (hy : y ∈ ({e.1,e.2} : Set ℂ)) (hne : x ≠ y) : 1 ≤ dist x y := by
+    obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
+      exact separated (fun heq => hne (congrArg point heq))
+  exact ⟨rest, union, unitRest, other, sep⟩
+
 /-- The right-side anchors exist for every dart of a finite
 unit-contact graph. Both orientations of the selected edge are
 removed before applying the isolated-edge strip construction. -/
@@ -140,10 +191,6 @@ theorem contact_graph_right_side_anchors {V : Type*} [Fintype V]
             connectedComponentIn drawingᶜ (anchor d) := by
   classical
   let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
-  have membership {e : ℂ × ℂ} (he : e ∈ contactEdgePairs G point) :
-      ∃ f : G.Dart, (point f.fst, point f.snd) = e := by
-    obtain ⟨f, _, hf⟩ := Finset.mem_image.mp he
-    exact ⟨f, hf⟩
   have one (d : G.Dart) :
       ∃ x ∈ drawingᶜ,
         segment ℝ (point d.fst) (point d.snd) ⊆ closure (connectedComponentIn drawingᶜ x) ∧
@@ -151,42 +198,15 @@ theorem contact_graph_right_side_anchors {V : Type*} [Fintype V]
           AffineMap.lineMap (point d.fst) (point d.snd) s +
             t • (-(Complex.I * (point d.snd - point d.fst))) ∈
               connectedComponentIn drawingᶜ x := by
+    obtain ⟨rest, union, unitRest, other, sep⟩ := contact_edge_rest G point unit separated d
     let a := point d.fst
     let b := point d.snd
-    let same (e : ℂ × ℂ) := (a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1)
-    let rest := (contactEdgePairs G point).filter (fun e => ¬ same e)
-    have edge : (a, b) ∈ contactEdgePairs G point := Finset.mem_image.mpr ⟨d, by simp, rfl⟩
-    have union : segment ℝ a b ∪ (⋃ e ∈ rest, segment ℝ e.1 e.2) = drawing := by
-      ext q
-      constructor
-      · rintro (hq | hq)
-        · exact Set.mem_iUnion₂.mpr ⟨(a, b), edge, hq⟩
-        · obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
-          exact Set.mem_iUnion₂.mpr ⟨e, (Finset.mem_filter.mp he).1, h⟩
-      · intro hq
-        obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
-        by_cases hs : same e
-        · left
-          rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-          · rwa [h₁, h₂]
-          · rwa [h₁, h₂, segment_symm]
-        · exact Or.inr (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_filter.mpr ⟨he, hs⟩, h⟩)
     have hab : dist a b = 1 := unit d.adj
     have hne : b - a ≠ 0 := sub_ne_zero.mpr (by intro h; simp [h] at hab)
     have hn : -(Complex.I * (b - a)) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero Complex.I_ne_zero hne)
     have ortho : ⟪b - a, -(Complex.I * (b - a))⟫_ℝ = 0 := by
       rw [inner_neg_right]
       exact neg_eq_zero.mpr (real_inner_I_smul_self ℂ (b - a))
-    have unitRest (e : ℂ × ℂ) (he : e ∈ rest) : dist e.1 e.2 = 1 := by
-      obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
-      exact unit f.adj
-    have other (e : ℂ × ℂ) (he : e ∈ rest) : ¬ same e := (Finset.mem_filter.mp he).2
-    have sep (e : ℂ × ℂ) (he : e ∈ rest) (x : ℂ) (hx : x ∈ ({a,b} : Set ℂ))
-        (y : ℂ) (hy : y ∈ ({e.1,e.2} : Set ℂ)) (hne : x ≠ y) : 1 ≤ dist x y := by
-      obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
-        exact separated (fun heq => hne (congrArg point heq))
     have result := contact_edge_side_component rest hab hn ortho unitRest other sep
     rw [union] at result
     exact result
@@ -367,6 +387,101 @@ theorem accumulating_component_is_edge_side {drawing : Set ℂ} {a b x left righ
       exact he
     exact Or.inl ((connectedComponentIn_eq hzC).trans (connectedComponentIn_eq hin).symm)
 
+/-- Every complement component receives a dart's right-side label.
+The two sides of the edge found in the boundary correspond to its
+two orientations. -/
+theorem contact_component_has_dart {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
+    (incident : ∀ v, ∃ d : G.Dart, d.fst = v) (edge : G.Dart)
+    (anchor : G.Dart → ℂ) :
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    (∀ d : G.Dart, ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧
+      ∀ t ∈ Ioo 0 ε,
+        AffineMap.lineMap (point d.fst) (point d.snd) s +
+          t • (-(Complex.I * (point d.snd - point d.fst))) ∈
+            connectedComponentIn drawingᶜ (anchor d)) →
+    ∀ x ∈ drawingᶜ, ∃ d : G.Dart,
+      connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ (anchor d) := by
+  intro drawing side x hx
+  obtain ⟨d, q, hq, hqEdge⟩ :=
+    contact_component_closure_meets_edge_interior G point unit separated incident edge hx
+  let a := point d.fst
+  let b := point d.snd
+  obtain ⟨s, hs, rfl⟩ := (openSegment_eq_image_lineMap ℝ a b).subset hqEdge
+  obtain ⟨rest, union, unitRest, other, sep⟩ := contact_edge_rest G point unit separated d
+  let l := s / 2
+  let r := (s + 1) / 2
+  have hl : 0 < l := half_pos hs.1
+  have hr : r < 1 := by dsimp [r]; linarith [hs.2]
+  have hs' : s ∈ Ioo l r := ⟨by dsimp [l]; linarith [hs.1], by dsimp [r]; linarith [hs.2]⟩
+  have hab : dist a b = 1 := unit d.adj
+  have hne : b - a ≠ 0 := sub_ne_zero.mpr (by intro h; simp [h] at hab)
+  let n := Complex.I * (b - a)
+  have hn : n ≠ 0 := mul_ne_zero Complex.I_ne_zero hne
+  have ortho : ⟪b - a, n⟫_ℝ = 0 := real_inner_I_smul_self ℂ (b - a)
+  have stripIn (normal y : ℂ) (hN : normal ≠ 0) (hO : ⟪b - a, normal⟫_ℝ = 0)
+      (near : ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+        AffineMap.lineMap a b s + t • normal ∈ connectedComponentIn drawingᶜ y) :
+      ∃ δ > 0, (fun z : ℝ × ℝ => AffineMap.lineMap a b z.1 + z.2 • normal) ''
+        (Icc l r ×ˢ Ioo 0 δ) ⊆ connectedComponentIn drawingᶜ y := by
+    obtain ⟨δ, hδ, conn, free⟩ :=
+      contact_edge_side_strip rest hab hN hO unitRest other sep hl (hs'.1.trans hs'.2).le hr
+    rw [union] at free
+    obtain ⟨ε, hε, near⟩ := near
+    let t := min δ ε / 2
+    have ht : 0 < t := half_pos (lt_min hδ hε)
+    have htδ : t < δ := by dsimp [t]; linarith [min_le_left δ ε]
+    have htε : t < ε := by dsimp [t]; linarith [min_le_right δ ε]
+    have sample := near t ⟨ht, htε⟩
+    refine ⟨δ, hδ, ?_⟩
+    rw [connectedComponentIn_eq sample]
+    exact conn.isPreconnected.subset_connectedComponentIn
+      ⟨(s, t), ⟨⟨hs'.1.le, hs'.2.le⟩, ⟨ht, htδ⟩⟩, rfl⟩ free
+  have back : ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+      AffineMap.lineMap a b s + t • n ∈ connectedComponentIn drawingᶜ (anchor d.symm) := by
+    have hr := side d.symm (1 - s) ⟨by linarith [hs.2], by linarith [hs.1]⟩
+    change ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+      AffineMap.lineMap b a (1 - s) + t • (-(Complex.I * (a - b))) ∈
+        connectedComponentIn drawingᶜ (anchor d.symm) at hr
+    rw [AffineMap.lineMap_apply_one_sub, show -(Complex.I * (a - b)) = n by dsimp [n]; ring] at hr
+    exact hr
+  obtain ⟨δ₁, hδ₁, strip₁⟩ := stripIn n (anchor d.symm) hn ortho back
+  obtain ⟨δ₂, hδ₂, strip₂⟩ :=
+    stripIn (-n) (anchor d) (neg_ne_zero.mpr hn)
+      (by rw [inner_neg_right, ortho, neg_zero]) (side d s hs)
+  have edgeIn : segment ℝ a b ⊆ drawing := by
+    exact subset_union_left.trans union.subset
+  rcases accumulating_component_is_edge_side hab hl.le hr.le hs' hδ₁ hδ₂ edgeIn hq
+      strip₁ strip₂ with h | h
+  · exact ⟨d.symm, h⟩
+  · exact ⟨d, h⟩
+
+/-- The face walks of a finite unit-contact drawing surject onto its
+complement components. No injectivity of this assignment is assumed. -/
+theorem contact_face_components_surjective {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (injective : Function.Injective point)
+    (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
+    (incident : ∀ v, ∃ d : G.Dart, d.fst = v) (edge : G.Dart) :
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    ∃ (rotation : ∀ v, Equiv.Perm (G.neighborSet v)) (anchor : G.Dart → ℂ),
+      (∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y) ∧
+      (∀ d, anchor d ∈ drawingᶜ) ∧
+      (∀ d f, (faceSuccessor rotation).SameCycle d f →
+        connectedComponentIn drawingᶜ (anchor d) = connectedComponentIn drawingᶜ (anchor f)) ∧
+      (∀ x ∈ drawingᶜ, ∃ d, connectedComponentIn drawingᶜ x =
+        connectedComponentIn drawingᶜ (anchor d)) := by
+  obtain ⟨anchor, ha⟩ := contact_graph_right_side_anchors G point unit separated
+  obtain ⟨rotation, orbit, same⟩ := contact_face_successor_preserves_component G point
+    injective unit separated anchor (fun d => (ha d).2.2)
+  exact ⟨rotation, anchor, orbit, (fun d => (ha d).1), same,
+    contact_component_has_dart G point unit separated incident edge anchor (fun d => (ha d).2.2)⟩
+
+#print axioms contact_face_components_surjective
+#print axioms contact_component_has_dart
 #print axioms accumulating_component_is_edge_side
 #print axioms component_closure_meets_drawing_away
 #print axioms contact_component_closure_meets_edge_interior

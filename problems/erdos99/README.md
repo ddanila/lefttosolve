@@ -159,7 +159,9 @@ plane minus those vertices would force the component to contain
 an interior point of the drawing. Near an interior edge point the
 two normal strips and their common edge cover a neighborhood. Lean
 uses this to show that a component accumulating there agrees with
-one of the two strip components.
+one of the two strip components. The two orientations of that edge
+supply those labels, so the checked face-walk assignment reaches
+every complement component.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
