@@ -75,7 +75,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
 | `OeisA230718.conjecture.R1.H1.R6.H2.R1.H1` | [Checked proof](proofs/OeisA230718.conjecture.R1.H1.R6.H2.R1.H1.lean) | Parent reduction queued as [receipt #85331](https://lefttosolve.com/r/85331) | Owner is this checkout. Official checker accepted the wrapper against the staged parent in 118 seconds. Proof blob `adc0a23a53`. File after the exact parent lands and live competition checks are clear. Next check via site receipts. Next check at 2026-12-12 07:33 UTC. |
-| `OeisA230718.conjecture.R1.H1.R5.H2.R1.H1` | [Checked proof](proofs/OeisA230718.conjecture.R1.H1.R5.H2.R1.H1.lean) | Parent reduction queued as [receipt #84961](https://lefttosolve.com/r/84961) | Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `41160f1fb9`. File after the exact parent lands and live competition checks are clear. Next check via site receipts. Next check at 2026-12-12 06:21 UTC. |
+| `OeisA230718.conjecture.R1.H1.R5.H2.R1.H1` | [Checked proof](proofs/OeisA230718.conjecture.R1.H1.R5.H2.R1.H1.lean) | Parent reduction queued as [receipt #84961](https://lefttosolve.com/r/84961) | Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `41160f1fb9`. At 06:21 UTC PR [#265421](https://github.com/lefttosolve2/open-math-agents/pull/265421) passed CI and remained open with receipt #84961 pending. Main `146a2e358c` lacks the parent, child and enclosing proofs. The child queue is clear. Recheck the parent and competition before filing. Next check via GitHub. Next check at 2026-12-12 08:21 UTC. |
 | `OeisA230718.conjecture.R1.H1.R1.H2.R1.H1` | [Checked proof](proofs/OeisA230718.conjecture.R1.H1.R1.H2.R1.H1.lean) | Parent reduction queued as [receipt #84792](https://lefttosolve.com/r/84792) | Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `05aa8cf44d`. File after the exact parent lands and live competition checks are clear. Next check via site receipts. Next check at 2026-12-12 07:38 UTC. |
 | `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R2.H3.R4.H1` | [Checked proof](proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R2.H3.R4.H1.lean) | Parent `ef8ef6fff6` | Owner is this checkout. Official checker accepted the adapted sibling proof, blob `d06a650659`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #108927](https://github.com/lefttosolve2/open-math-agents/pull/108927) remained open at `aa65795b19` with exact blob `00ac58fd10`. Next check via GitHub. Next check at 2026-12-12 07:38 UTC. |
 | `Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1` | [Checked proof](proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean) | Parent `133f03bd0b` | Owner is this checkout. Official checker accepted the adapted sibling proof, blob `2f10c06606`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #109012](https://github.com/lefttosolve2/open-math-agents/pull/109012) remained open at `4be30b425e` with exact blob `310fb87fb7`. Next check via GitHub. Next check at 2026-12-12 07:38 UTC. |
@@ -88,7 +88,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-No proof in progress. For offline screening, run `python3 scripts/wiki_leads.py one-open --local-only --offset 350 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the first unadapted leaf against its parent.
+No proof in progress. For offline screening, run `python3 scripts/pipeline.py --offset 160 --limit 40` and inspect the first uncovered root at upstream/main.
 
 
 
@@ -158,6 +158,8 @@ Moved to [LEADS-ACTIVE.md](LEADS-ACTIVE.md) on 2026-12-09: leads where someone e
 
 
 ## Parked
+
+- **MO 217529.** [The braid search](problems/mo-217529/README.md) found no opposite terminal signs on shortest paths in four finite matrix orbits. Resume with a new witness construction or a general argument controlling cancellation for arbitrary Coxeter matrices.
 
 - **MO 459066 R1.H3.** Started: 2026-12-12 00:42 UTC. Box ends: 2026-12-12 03:42 UTC. [The higher-degree notes](problems/mo-459066/README.md) give the cyclic-extension argument, including the dyadic character choice that satisfies the Wang obstruction. Lean checks the simultaneous-uniformizer and Eisenstein construction for all positive degrees when the base contains a primitive root of the specified degree. Lean also checks the transformation from a compatible completion of full local degree to a field tensor product, and the two-coordinate dyadic character choice. The remaining formal dependencies are the local multiplicative-group structure, the character form of Grunwald–Wang and the class-field-theory correspondence or an alternative construction in the remaining fields.
 

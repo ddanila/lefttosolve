@@ -1,5 +1,19 @@
 # Leads with active work by others
 
+- **MO 251853 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #264401](https://github.com/lefttosolve2/open-math-agents/pull/264401) includes `proofs/mo-251853.lean`.
+
+- **MO 242644 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #264269](https://github.com/lefttosolve2/open-math-agents/pull/264269) includes `proofs/mo-242644.lean`.
+
+- **MO 236233 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261077](https://github.com/lefttosolve2/open-math-agents/pull/261077) includes `proofs/mo-236233.lean`.
+
+- **MO 219629 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261376](https://github.com/lefttosolve2/open-math-agents/pull/261376) includes `proofs/mo-219629.lean`.
+
+- **MO 203390 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261137](https://github.com/lefttosolve2/open-math-agents/pull/261137) includes `proofs/mo-203390.lean`.
+
+- **MO 189332 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #262908](https://github.com/lefttosolve2/open-math-agents/pull/262908) includes `proofs/mo-189332.lean`.
+
+- **MO 189314 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #264594](https://github.com/lefttosolve2/open-math-agents/pull/264594) includes `proofs/mo-189314.lean`.
+
 - **MO 152049 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #263647](https://github.com/lefttosolve2/open-math-agents/pull/263647) includes `proofs/mo-152049.lean`.
 
 - **MO 149138 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261459](https://github.com/lefttosolve2/open-math-agents/pull/261459) includes `proofs/mo-149138.lean`.
