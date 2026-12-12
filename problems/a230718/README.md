@@ -234,3 +234,12 @@ has odd part at least thirteen or 2-adic valuation at least
 $1056773$. The landed dyadic lower bound excludes odd parts one
 and three, the exclusion for five is unconditional, and the
 prime-square certificates cover seven, nine, and eleven.
+
+For odd part thirteen and valuation at least two, the endpoint
+window allows one or two dyadic blocks. Two blocks at valuation
+$v$ give the same possible lengths as one block at $v+1$.
+For $v\ge16$, the same four primes apply in either case and force
+$v\ge1056772$. The tests for $53$ and $17$ exclude the smaller
+valuations above one, and the finite endpoint window excludes
+exponent twenty-six. Thus every witness below valuation $1056772$
+has odd part at least fifteen.

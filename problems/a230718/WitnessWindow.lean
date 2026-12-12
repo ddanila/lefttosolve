@@ -443,15 +443,14 @@ private instance (v b : ℕ) : Decidable (sevenLengthPass65537 v b) := by
   unfold sevenLengthPass65537
   infer_instance
 
-private theorem one_block_mod_65537 {d v N k : ℕ} (hd0 : 0 < d) (hv : 16 ≤ v) (hN : 3 ≤ N)
+private theorem one_block_mod_65537 {n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (d * 2 ^ v)) = N ^ (d * 2 ^ v))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
     (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) :
     sevenLengthPass65537 v (k % 2) := by
-  have hd : 65537 - 1 ∣ d * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) d
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have hp : Nat.Prime 65537 := by norm_num
-  have hcount := prime_suffix_count_mod_le_two hp (by positivity) hd (by omega) (by omega) hs
+  have hcount := prime_suffix_count_mod_le_two hp hn hd (by omega) (by omega) hs
   rw [prefix_count_mod_square hp.pos] at hcount
   have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
   have hmod := ((two_pow_65537_square v).mul_left 8).add_right (3 - k % 2)
@@ -476,25 +475,25 @@ private theorem seven_early_residues_empty : sevenEarlyResidues = ∅ := by deci
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
-private theorem one_block_valuation_lower {d v N k : ℕ} (hd0 : 0 < d) (hv : 16 ≤ v) (hN : 3 ≤ N)
+private theorem one_block_valuation_lower {n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (d * 2 ^ v)) = N ^ (d * 2 ^ v))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
     (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) : 1056773 ≤ v := by
   by_contra! hlt
   have h257 : oneBlockLengthPass 257 (v % 4112) (k % 2) :=
-    one_block_prime_test (by positivity) hN hk hs hlen (by decide : Nat.Prime 257)
-      (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 8 ≤ v)) d)
+    one_block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 257)
+      ((by decide : 256 ∣ 65536).trans hd)
       (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
   have h17 : oneBlockLengthPass 17 (v % 136) (k % 2) :=
-    one_block_prime_test (by positivity) hN hk hs hlen (by decide : Nat.Prime 17)
-      (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 4 ≤ v)) d)
+    one_block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 17)
+      ((by decide : 16 ∣ 65536).trans hd)
       (by decide : 2 ^ 136 ≡ 1 [MOD 17 * 17])
   have hj : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
     one_block_joint_residue h257 h17
-  have h65537 := one_block_mod_65537 hd0 hv hN hk hs hlen
-  have hd : 4 ∣ d * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 2 ≤ v)) d
+  have h65537 := one_block_mod_65537 hn hd hN hk hs hlen
+  have h4 : 4 ∣ n := (by decide : 4 ∣ 65536).trans hd
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
-  have h5 := suffix_length_exclusions_mod_twenty_five (by positivity) hd
+  have h5 := suffix_length_exclusions_mod_twenty_five hn h4
     (by omega) (by omega) hs
   rw [one_block_length_mod hlen (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
   let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
@@ -513,7 +512,8 @@ theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN
   have hv16 : 16 ≤ v := by
     have := seven_times_two_pow_valuation_lower hv hN hk hs
     omega
-  exact one_block_valuation_lower (by decide) hv16 hN hk hs
+  exact one_block_valuation_lower (by positivity)
+    (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 7) hN hk hs
     (seven_times_two_pow_length hv hN hk hs)
 
 /-- For odd part nine, valuation at least two still forces exactly one
@@ -716,7 +716,8 @@ theorem eleven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 
   by_cases hv16 : 16 ≤ v
   · have hbig : 128 ≤ (2 : ℕ) ^ v := by
       simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 7 ≤ v by omega)
-    exact one_block_valuation_lower (by decide) hv16 hN hk hs
+    exact one_block_valuation_lower (by positivity)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 11) hN hk hs
       (one_dyadic_block_length hn hN hk hs hval (by omega))
   exfalso
   obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
@@ -739,12 +740,11 @@ theorem eleven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 
   exact (not_lt_of_ge h23) (htable ⟨v, by omega⟩ ⟨j, by omega⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv hj)
 
-/-- Every witness has odd part at least thirteen or valuation at
-least 1,056,773. -/
-theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+private theorem witness_exponent_decomposition {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
-    13 ≤ ordCompl[2] n ∨ 1056773 ≤ padicValNat 2 n := by
+    Even n ∧ 0 < padicValNat 2 n ∧ Odd (ordCompl[2] n) ∧
+      n = (ordCompl[2] n) * 2 ^ padicValNat 2 n := by
   let d := ordCompl[2] n
   let v := padicValNat 2 n
   have he := OMA.R_OeisA230718_conjecture_R1_H1_R1_H2_R1.exponent_even hn hN hk hs
@@ -757,6 +757,18 @@ theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 �
     change 2 ^ n.factorization 2 * d = n at hh
     rw [n.factorization_def Nat.prime_two, mul_comm] at hh
     exact hh.symm
+  exact ⟨he, hv, hodd, heq⟩
+
+/-- Every witness has odd part at least thirteen or valuation at
+least 1,056,773. -/
+theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    13 ≤ ordCompl[2] n ∨ 1056773 ≤ padicValNat 2 n := by
+  obtain ⟨he, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+  let d := ordCompl[2] n
+  let v := padicValNat 2 n
+  change n = d * 2 ^ v at heq
   have hgt : 3 < d := by
     have hb := OMA.R_OeisA230718_conjecture_R1_H1_R4.even_exponent_bound
       (by omega : 4 ≤ n) he hN hk (witness_last_pair hN hk hs) hs
@@ -778,5 +790,77 @@ theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 �
   · have := nine_times_two_pow_valuation_lower_577 hv hN hk hs
     omega
   · exact eleven_times_two_pow_valuation_lower hv hN hk hs
+
+private theorem no_exponent_twenty_six_in_window :
+    ∀ (N k : Fin 52), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 26) ≠ N.val ^ 26 := by
+  decide +kernel
+
+/-- For odd part thirteen, both possible dyadic block counts lead to
+the same residue certificate with an offset of at most one in the valuation. -/
+theorem thirteen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (13 * 2 ^ v)) = N ^ (13 * 2 ^ v)) : 1056772 ≤ v := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  by_cases hv2 : 2 ≤ v
+  · have hpow : 4 ≤ (2 : ℕ) ^ v := by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hv2
+    have hn : 3 < 13 * 2 ^ v := by omega
+    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hval : padicValNat 2 (13 * 2 ^ v) = v := by
+      rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+      simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 13)]
+    obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+    rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+    have hu := (witness_endpoint_window hn hN hk hs).2
+    have hj2 : j ≤ 2 := by
+      by_contra! h
+      have hmul := Nat.mul_le_mul_left (8 * 2 ^ v) (show 3 ≤ j by omega)
+      rw [show (8 * 2 ^ v) * 3 = 24 * 2 ^ v by ring] at hmul
+      omega
+    by_cases hv16 : 16 ≤ v
+    · have hd : 65536 ∣ 13 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 13
+      rcases (show j = 1 ∨ j = 2 by omega) with h | h
+      · rw [h, mul_one] at hlen
+        have := one_block_valuation_lower (by positivity) hd hN hk hs hlen
+        omega
+      · rw [h, show 8 * 2 ^ v * 2 = 8 * 2 ^ (v + 1) by rw [pow_succ]; ring] at hlen
+        have := one_block_valuation_lower (by positivity) hd hN hk hs hlen
+        omega
+    exfalso
+    have h53 : 53 - 1 ∣ 13 * 2 ^ v := Nat.mul_dvd_mul_left 13 (pow_dvd_pow 2 hv2)
+    have hcount53 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 53)
+      (by positivity) h53 (by omega) (by omega) hs
+    have hcount17 (hv4 : 4 ≤ v) :
+        ((N - k) - (N - k) / 17) % 17 ≤ 2 :=
+      prime_suffix_count_mod_le_two (by decide : Nat.Prime 17) (by positivity)
+        (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv4) 13) (by omega) (by omega) hs
+    rw [hlen] at hcount53 hcount17
+    have htable : ∀ a : Fin 16, ∀ b : Fin 3, ∀ c : Fin 2, 2 ≤ a.val → 0 < b.val →
+        let L := 8 * 2 ^ a.val * b.val + 3 - c.val
+        (L - L / 53) % 53 ≤ 2 → (4 ≤ a.val → (L - L / 17) % 17 ≤ 2) → False := by decide
+    exact htable ⟨v, by omega⟩ ⟨j, by omega⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+      hv2 hj hcount53 hcount17
+  have hv1 : v = 1 := by omega
+  have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
+  rw [hv1] at hs hu
+  norm_num at hs hu
+  exact (no_exponent_twenty_six_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs).elim
+
+/-- Below valuation 1,056,772, the odd part of every witness is at least fifteen. -/
+theorem witness_odd_part_fifteen_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    15 ≤ ordCompl[2] n ∨ 1056772 ≤ padicValNat 2 n := by
+  rcases witness_odd_part_or_large_valuation hn hN hk hs with hlow | hval
+  · by_cases h : 15 ≤ ordCompl[2] n
+    · exact Or.inl h
+    · obtain ⟨_, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+      have hpart : ordCompl[2] n = 13 := by
+        have := Nat.odd_iff.mp hodd
+        omega
+      rw [hpart] at heq
+      rw [heq] at hs
+      exact Or.inr (thirteen_times_two_pow_valuation_lower hv hN hk hs)
+  · exact Or.inr (by omega)
 
 end A230718
