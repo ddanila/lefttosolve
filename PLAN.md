@@ -87,6 +87,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+**A279142 R1.H1.** Started: 2026-12-12 03:54 UTC. Box ends: 2026-12-12 06:54 UTC. [The moving-frame proof](problems/a279142/MovingFrame.lean) checks that the column at depth d from the advancing horizontal tip is periodic from time 2^(d+1), with period dividing 2^(d+1), for every transverse coordinate. The moving-frame update uses only shallower columns and the current value at its own depth. The axis claim still needs a uniform eight-step period and the earlier start time.
+
 
 
 
