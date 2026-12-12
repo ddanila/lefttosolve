@@ -275,3 +275,10 @@ For odd parts 21, 23, 25 and 27 below valuation sixteen, eight
 prime-square tests and the endpoint bound leave only exponent 54
 with length 82, which the finite endpoint check excludes. Thus every
 witness below valuation $1056771$ has odd part at least twenty-nine.
+
+For odd parts up to thirty-three and valuations at least sixteen,
+the endpoint window allows at most five blocks. The four-prime
+certificate now checks the five-block case as well. In the range
+$16\le v<1056771$, every witness must therefore have odd part at
+least thirty-five. The theorem covering $v<16$ still gives odd part
+at least twenty-nine.

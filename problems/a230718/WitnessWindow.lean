@@ -1155,41 +1155,46 @@ theorem witness_odd_part_twenty_one_or_large_valuation {n N k : ℕ} (hn : 3 < n
       exact Or.inr (nineteen_times_two_pow_valuation_lower hv hN hk hs)
   · exact Or.inr hval
 
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 10000000 in
+set_option exponentiation.threshold 5000 in
+private theorem five_block_early_residues_empty : blockEarlyResidues 5 = ∅ := by decide +kernel
+
 /-- Throughout the intermediate valuation range, any witness must have
-odd part at least twenty-nine. -/
-theorem witness_odd_part_at_least_twenty_nine {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+odd part at least thirty-five. -/
+theorem witness_odd_part_at_least_thirty_five {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
     (hv16 : 16 ≤ padicValNat 2 n) (hvupper : padicValNat 2 n < 1056771) :
-    29 ≤ ordCompl[2] n := by
+    35 ≤ ordCompl[2] n := by
   obtain ⟨_, _, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
   let v := padicValNat 2 n
   let d := ordCompl[2] n
   change n = d * 2 ^ v at heq
   change 16 ≤ v at hv16
   change v < 1056771 at hvupper
-  change 29 ≤ d
+  change 35 ≤ d
   by_contra! hsmall
-  have hd27 : d ≤ 27 := by
+  have hd33 : d ≤ 33 := by
     change Odd d at hodd
     have := Nat.odd_iff.mp hodd
     omega
-  have hnupper : n ≤ 27 * 2 ^ v := by
+  have hnupper : n ≤ 33 * 2 ^ v := by
     rw [heq]
-    exact Nat.mul_le_mul_right _ hd27
+    exact Nat.mul_le_mul_right _ hd33
   have hdiv : 65536 ∣ n := by
     rw [heq]
     exact dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) d
-  have hp : 16 ≤ (2 : ℕ) ^ v := by
-    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 4 ≤ v by omega)
+  have hp : 128 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 7 ≤ v by omega)
   obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
   change N - k = 2 * 2 ^ (v + 2) * j + 3 - k % 2 at hlen
   rw [pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
-  have hj4 : j ≤ 4 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  have hj5 : j ≤ 5 := dyadic_block_count_le hn hN hk hs hlen (by omega)
   by_cases hj2 : j ≤ 2
   · have := two_dyadic_block_valuation_lower (by omega) hdiv hN hk hs hlen hj hj2
     omega
-  rcases (show j = 3 ∨ j = 4 by omega) with h3 | h4
+  rcases (show j = 3 ∨ j = 4 ∨ j = 5 by omega) with h3 | h4 | h5
   · have hlength : N - k = 8 * 3 * 2 ^ v + 3 - k % 2 := by
       rw [hlen, h3, show 8 * 2 ^ v * 3 = 8 * 3 * 2 ^ v by ring]
     have := block_valuation_lower (by omega) hdiv hN hk hs hlength
@@ -1198,6 +1203,22 @@ theorem witness_odd_part_at_least_twenty_nine {n N k : ℕ} (hn : 3 < n) (hN : 3
   · rw [h4, show 8 * 2 ^ v * 4 = 8 * 2 ^ (v + 2) by rw [pow_add]; ring] at hlen
     have := one_block_valuation_lower (by omega) hdiv hN hk hs hlen
     omega
+
+  · have hlength : N - k = 8 * 5 * 2 ^ v + 3 - k % 2 := by
+      rw [hlen, h5, show 8 * 2 ^ v * 5 = 8 * 5 * 2 ^ v by ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength
+      five_block_early_residues_empty
+    omega
+
+/-- Throughout the intermediate valuation range, any witness must have
+odd part at least twenty-nine. -/
+theorem witness_odd_part_at_least_twenty_nine {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hv16 : 16 ≤ padicValNat 2 n) (hvupper : padicValNat 2 n < 1056771) :
+    29 ≤ ordCompl[2] n := by
+  have := witness_odd_part_at_least_thirty_five hn hN hk hs hv16 hvupper
+  omega
 
 private def smallLengthPrimes : Fin 8 → ℕ := ![5, 7, 11, 17, 19, 43, 47, 101]
 
