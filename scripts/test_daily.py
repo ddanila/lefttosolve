@@ -201,6 +201,36 @@ class Leads(unittest.TestCase):
             self.assertIsNone(discovery.recent_files())
             self.assertEqual(read.call_count, 1)
 
+    def test_recent_direct_lookup_after_both_connection_reads_fail(self):
+        sample = [dict(number=n, state='open', head={'sha': str(n)}, base={'sha': 'base'})
+                  for n in range(1, 41)]
+
+        def group(start):
+            return {'data': {'repository': {
+                f'p{n}': dict(number=n, state='OPEN', headRefOid=str(n), baseRefOid='base',
+                              files={'totalCount': 1, 'pageInfo': {'hasNextPage': False},
+                                     'nodes': [{'path': f'{n}.lean'}]})
+                for n in range(start, start+5)}}}
+
+        replies = [None, None, sample, *(group(n) for n in range(1, 41, 5))]
+        with patch.object(on_main, 'gh_json', side_effect=replies) as read:
+            self.assertEqual(discovery.recent_files(), {f'{i}.lean': i for i in range(1, 41)})
+            self.assertIn('per_page=40', read.call_args_list[2].args[0])
+            self.assertIn('p40:pullRequest(number:40)', read.call_args_list[-1].kwargs['fields'][1])
+        for bad in (None, sample[1:], sample[:-1] + sample[:1]):
+            with patch.object(on_main, 'gh_json', side_effect=[None, None, bad]):
+                self.assertIsNone(discovery.recent_files())
+        for change in (dict(state='CLOSED'), dict(number=3), dict(headRefOid='new'),
+                       dict(baseRefOid='new'), dict(files=None)):
+            last = group(36)
+            last['data']['repository']['p40'].update(change)
+            with patch.object(on_main, 'gh_json', side_effect=[*replies[:-1], last]):
+                self.assertIsNone(discovery.recent_files())
+        with (patch.object(on_main, 'gh_json', side_effect=replies) as read,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 2, 46])):
+            self.assertIsNone(discovery.recent_files())
+            self.assertEqual(read.call_count, 4)
+
     def test_recent_transport_fallback_checks_all_pages(self):
         def page(start):
             rows = [{'number': n, 'files': {'totalCount': 1, 'pageInfo': {'hasNextPage': False},

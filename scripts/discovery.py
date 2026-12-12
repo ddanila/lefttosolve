@@ -179,14 +179,63 @@ def _batch_paths(row, deadline):
         files = current['files']
 
 
+def _recent_by_number(deadline):
+    """Avoid the expensive open-PR connection by resolving a REST sample by ID."""
+    if time.monotonic() >= deadline:
+        return None
+    sample = on_main.gh_json(
+        f'repos/{on_main.UPSTREAM}/pulls?state=open&sort=created&direction=desc&per_page=40',
+        label='DISCOVERY')
+    if not isinstance(sample, list) or len(sample) != 40:
+        return None
+    refs = {}
+    try:
+        for pr in sample:
+            n = pr['number']
+            if type(n) is not int or n <= 0 or n in refs or pr['state'] != 'open':
+                return None
+            refs[n] = (pr['head']['sha'], pr['base']['sha'])
+        numbers = list(refs)
+        found = {}
+        for start in range(0, 40, 5):
+            if time.monotonic() >= deadline:
+                return None
+            group = numbers[start:start+5]
+            parts = ['p%d:pullRequest(number:%d){number state headRefOid baseRefOid '
+                     'files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}'
+                     % (n, n) for n in group]
+            query = ('{repository(owner:"lefttosolve2",name:"open-math-agents"){' +
+                     ' '.join(parts) + '}}')
+            response = on_main.gh_json('graphql', fields=('-f', 'query=' + query),
+                                       label='DISCOVERY')
+            if not response or response.get('errors'):
+                return None
+            rows = response['data']['repository']
+            for n in group:
+                row = rows[f'p{n}']
+                if (row['number'] != n or row['state'] != 'OPEN' or not all(refs[n]) or
+                        (row['headRefOid'], row['baseRefOid']) != refs[n]):
+                    return None
+                paths = _batch_paths(row, deadline)
+                if paths is None:
+                    return None
+                for path in paths:
+                    found[path] = n
+        return found
+    except (TypeError, KeyError, AttributeError):
+        return None
+
+
 def recent_files():
-    """Read 40 recent PRs. Retry a failed transport once with smaller pages."""
+    """Read 40 recent PRs. Try smaller pages then direct lookups on transport failure."""
     response = _recent_page(40)
     paged = response is None
     deadline = time.monotonic() + 45
     if paged:
         # gh_json checks the shared throttle before every read.
         response = _recent_page(5)
+        if response is None:
+            return _recent_by_number(deadline)
     found, seen = {}, set()
     try:
         for page in range(8):
