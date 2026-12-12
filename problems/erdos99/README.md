@@ -104,9 +104,11 @@ face successor.
 approach to Euler’s relation. Exchanging the incoming successors at
 two marked darts splits their cycle into two. If both resulting lists
 have at least two darts, the number of cycles grows by exactly one,
-even with other disjoint cycles present. The geometric insertion step
-still needs to show that both insertion positions are on the same
-face walk and to account for the two newly inserted darts.
+even with other disjoint cycles present. The edge-insertion version
+adds one fresh dart to each of the two resulting lists, so it increases
+the count by one even if an old piece consists of a single dart. The
+geometric argument still needs to show that both insertion positions
+are on the same face walk and realize the checked permutation update.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
