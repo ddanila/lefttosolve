@@ -1,5 +1,8 @@
 # Leads with active work by others
 
+- **A279142 R1.H1 on Dec 12 at 08:02 UTC.** Main `7dc1622f43` lacked exact and enclosing proofs. The desk reported @ksepehr pursuing odd-site constraints and a dyadic transfer (#2429903, #2432212). Our own desk lease was released. See [the screen](problems/a279142/Checkerboard.md) before considering a new approach.
+- **MO 111445 on Dec 12 at 08:03 UTC.** The exact proof queue returned receipt #66364 by @Volkopat. The title search alone returned only a statement change.
+
 - **MO 397664 on Dec 12.** Open batch #253275 includes the first reduction.
 - **MO 499720 on Dec 12.** Open batch #248313 includes the first reduction.
 
