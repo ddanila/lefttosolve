@@ -1,5 +1,7 @@
 ## Parked
 
+- **A361133.** The [Lean obstruction and paper argument](problems/a361133/README.md) force all odd-prime multiples if arbitrarily long epochs occur with a bounded debut partner. Control the first comparison of fillers with a growing partner, or show bounded partners give long epochs. Powers of two still need an argument if partner 2 stops appearing.
+
 - **A259783 R1.H2.** [Cyclic transfer](problems/a259783/README.md) matches 50 published residues in Lean. The current kernel calculation grows by about 68 MiB per step. Resume with compact boundary checks for 185,780 moments or a different minimality argument.
 
 - **A219960.** [Quadratic recurrences](problems/a219960/README.md) force periodic roots and bounded orbits for any common norm −1 phase recurrence. No seed through ten million passed the two-block search for either sign through period 16. Revisit with a way to control arbitrary orbits or a new escape construction outside this family.
