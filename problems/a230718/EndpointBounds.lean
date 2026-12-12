@@ -156,37 +156,65 @@ theorem geometric_suffix_bound {n N k t : ℕ} (htN : t < N) (hkt : k ≤ N - t)
       (fun i _ _ => by positivity) :
       (∑ i ∈ Finset.univ.map e, ((i : ℝ) / N) ^ n) ≤ ∑ i ∈ Ico k N, ((i : ℝ) / N) ^ n)
 
+private theorem endpoint_upper_of_geometric_test {n N k t : ℕ} {q r : ℝ}
+    (htN : t < N) (hlen : k + t ≤ N)
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hr0 : 0 ≤ r) (hr : r ≤ Real.exp (-q))
+    (hseries : 1 < ∑ j ∈ Icc 1 t, r ^ j) : q * ((N : ℝ) - t) < n := by
+  by_contra! h
+  have hN0 : (0 : ℝ) < (N : ℝ) - t := sub_pos.mpr (by exact_mod_cast htN)
+  have hg := geometric_suffix_bound htN (by omega : k ≤ N - t) hs
+  have hquot : (n : ℝ) / ((N : ℝ) - t) ≤ q :=
+    (div_le_iff₀ hN0).mpr h
+  have hr' : r ≤ Real.exp (-(n : ℝ) / ((N : ℝ) - t)) := by
+    rw [neg_div]
+    exact hr.trans (Real.exp_le_exp.mpr (neg_le_neg hquot))
+  exact (not_lt_of_ge ((sum_le_sum (fun j (_ : j ∈ Icc 1 t) =>
+    pow_le_pow_left₀ hr0 hr' j)).trans hg)) hseries
+
 /-- A witness with at least five summands has right endpoint below
 three halves of the exponent plus five. -/
 theorem endpoint_upper_of_five_terms {n N k : ℕ} (hk : 0 < k)
     (hlen : k + 5 ≤ N) (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
     2 * N < 3 * n + 10 := by
-  by_contra! h
-  have htN : 5 < N := by omega
-  have hN0 : (0 : ℝ) < (N : ℝ) - 5 := sub_pos.mpr (by exact_mod_cast htN)
-  have hg := geometric_suffix_bound (t := 5) htN (by omega) hs
-  have hquot : (n : ℝ) / ((N : ℝ) - 5) ≤ 2 / 3 := by
-    apply (div_le_iff₀ hN0).mpr
-    have hh : 3 * (n : ℝ) + 10 ≤ 2 * N := by exact_mod_cast h
-    linarith
   have hexp : Real.exp (2 / 3) < 100 / 51 := by
     have hh := Real.exp_bound' (x := (2 : ℝ) / 3) (by norm_num) (by norm_num)
       (n := 6) (by decide)
     norm_num [Finset.sum_range_succ, Nat.factorial] at hh
     linarith
-  have hr : (51 : ℝ) / 100 ≤ Real.exp (-(n : ℝ) / ((N : ℝ) - 5)) := by
-    calc
-      _ ≤ (Real.exp (2 / 3))⁻¹ := by
-        rw [inv_eq_one_div]
-        apply (le_div_iff₀ (Real.exp_pos _)).mpr
-        linarith only [mul_le_mul_of_nonneg_left hexp.le (show 0 ≤ (51 : ℝ) / 100 by norm_num)]
-      _ ≤ _ := by
-        rw [← Real.exp_neg, neg_div]
-        exact Real.exp_le_exp.mpr (neg_le_neg hquot)
-  have hsums : (∑ j ∈ Icc 1 5, ((51 : ℝ) / 100) ^ j) ≤ 1 :=
-    (sum_le_sum (fun j (_ : j ∈ Icc 1 5) =>
-      pow_le_pow_left₀ (by norm_num) hr j)).trans hg
-  rw [show Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide] at hsums
-  norm_num [Finset.sum_insert, Finset.sum_singleton] at hsums
+  have hr : (51 : ℝ) / 100 ≤ Real.exp (-(2 / 3)) := by
+    rw [Real.exp_neg, inv_eq_one_div]
+    apply (le_div_iff₀ (Real.exp_pos _)).mpr
+    linarith only [mul_le_mul_of_nonneg_left hexp.le (show 0 ≤ (51 : ℝ) / 100 by norm_num)]
+  have hsums : 1 < ∑ j ∈ Icc 1 5, ((51 : ℝ) / 100) ^ j := by
+    rw [show Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide]
+    norm_num [Finset.sum_insert, Finset.sum_singleton]
+  have hb := endpoint_upper_of_geometric_test (t := 5) (by omega) hlen hs
+    (by norm_num) hr hsums
+  have hb' : (2 : ℝ) * N < 3 * n + 10 := by linarith
+  exact_mod_cast hb'
+
+/-- Fourteen summands already constrain the slope of the endpoint window
+to less than 10,000 divided by 6,931. -/
+theorem endpoint_upper_of_fourteen_terms {n N k : ℕ} (hk : 0 < k)
+    (hlen : k + 14 ≤ N) (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    6931 * N < 10000 * n + 97034 := by
+  have hexp : Real.exp (6931 / 10000) < 50000 / 25001 := by
+    have hh := Real.exp_bound' (x := (6931 : ℝ) / 10000) (by norm_num) (by norm_num)
+      (n := 10) (by decide)
+    norm_num [Finset.sum_range_succ, Nat.factorial] at hh
+    linarith
+  have hr : (25001 : ℝ) / 50000 ≤ Real.exp (-(6931 / 10000)) := by
+    rw [Real.exp_neg, inv_eq_one_div]
+    apply (le_div_iff₀ (Real.exp_pos _)).mpr
+    linarith only [mul_le_mul_of_nonneg_left hexp.le
+      (show 0 ≤ (25001 : ℝ) / 50000 by norm_num)]
+  have hsums : 1 < ∑ j ∈ Icc 1 14, ((25001 : ℝ) / 50000) ^ j := by
+    rw [show Icc 1 14 = ({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ) by decide]
+    norm_num [Finset.sum_insert, Finset.sum_singleton]
+  have hb := endpoint_upper_of_geometric_test (t := 14) (by omega) hlen hs
+    (by norm_num) hr hsums
+  have hb' : (6931 : ℝ) * N < 10000 * n + 97034 := by linarith
+  exact_mod_cast hb'
 
 end A230718

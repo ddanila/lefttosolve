@@ -86,3 +86,15 @@ $N<3n/2+5$. If the inequality failed, the geometric ratio would be at
 least $\exp(-2/3)>51/100$, whose first five positive powers sum to more
 than one. Lean checks the exponential estimate with a Taylor remainder
 bound and the finite rational inequality.
+
+Using fourteen terms improves the upper estimate to
+$N<10000n/6931+14$. [WitnessWindow.lean](WitnessWindow.lean) combines
+it with the odd-exponent exclusion and the landed dyadic length bound,
+so the window applies to every witness above exponent three.
+
+The same file rules out every exponent $n=5\cdot2^v$ with $v\ge1$.
+The dyadic length bound requires $N\ge8\cdot2^v+3$. Combining this
+with the improved upper estimate gives $5448\cdot2^v<76241$,
+which excludes $v\ge4$. For exponents 10, 20 and 40, Lean checks the
+remaining finite windows directly. The argument leaves other odd
+parts of even exponents to be decided.
