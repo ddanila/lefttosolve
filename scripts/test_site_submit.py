@@ -355,6 +355,8 @@ class VerifyAttempt(unittest.TestCase):
             before = record.read_bytes()
             for payload, expected in (
                 (data, 0),
+                (dict(data, receipts=[receipt, dict(second, state='rejected')]), 10),
+                (dict(data, receipts=[dict(second, state='rejected')]), 11),
                 (dict(data, receipts=[receipt]), 11),
                 (dict(data, receipts=[receipt, receipt, second]), 11),
                 (dict(data, receipts=[receipt, dict(second, sha256='wrong')]), 11),

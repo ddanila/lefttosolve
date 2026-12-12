@@ -87,7 +87,7 @@ class ExactPathPreflight(unittest.TestCase):
         self.run_sender((None, 'HTTP 502 Bad Gateway'))
 
 
-    def test_native_sender_uses_the_verified_tree_and_its_commit(self):
+    def native_sender(self, queue):
         proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
         revision = 'a' * 40
         rows = [(proof, '31000', HEAD, 'None recorded')]
@@ -96,15 +96,29 @@ class ExactPathPreflight(unittest.TestCase):
               patch.object(send_singles, 'rows', return_value=rows),
               patch.object(send_singles, 'listed', return_value=set()),
               patch.object(send_singles, 'api', return_value=({'login': 'owner'}, '')) as api,
+              patch.object(send_singles, 'site_receipts', return_value=queue) as lookup,
               patch.object(send_singles, 'file_one', return_value=(None, 'test stops here')) as file_one,
               patch.object(on_main, 'native_main_tree', return_value=(revision, 'tree', {statement: 's'})) as native,
               patch.object(on_main, 'our_pull_requests', return_value=({}, {})),
               patch.object(send_singles.Path, 'read_bytes', return_value=PROOF),
               patch('builtins.print')):
-            send_singles.main()
+            self.assertEqual(send_singles.main(), 1)
+        lookup.assert_called_once_with([proof])
         native.assert_called_once_with([proof, statement])
         api.assert_called_once_with('user')
-        self.assertEqual(file_one.call_args.args[5:7], (revision, 'tree'))
+        return file_one
+
+    def test_native_sender_uses_the_verified_tree_and_its_commit(self):
+        queue = dict(enabled=True, live=True, earliest={'proofs/mo-1.lean': dict(seq=31000, handle='OWNER')})
+        self.assertEqual(self.native_sender(queue).call_args.args[5:7], ('a' * 40, 'tree'))
+
+    def test_stale_or_unconfirmed_receipt_never_reaches_github_writes(self):
+        queue = dict(enabled=True, live=True, earliest={})
+        for result in (None, queue, dict(queue, live=False, earliest={'proofs/mo-1.lean': dict(seq=31000, handle='owner')}),
+                       dict(queue, earliest={'proofs/mo-1.lean': dict(seq=31000, handle='rival')}),
+                       dict(queue, earliest={'proofs/mo-1.lean': dict(seq=31001, handle='owner')})):
+            with self.subTest(queue=result):
+                self.native_sender(result).assert_not_called()
 
     def test_a_file_failing_the_upstream_lint_is_not_sent(self):
         proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'

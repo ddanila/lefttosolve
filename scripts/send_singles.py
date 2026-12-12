@@ -16,6 +16,7 @@ shows how long our last batch waited). If batches are served within hours again,
 
 A file gets a pull request only when all of this holds:
   - filings.json lists it as waiting with a site receipt and no pull request of ours;
+  - before a write, the live queue still lists that receipt first for our handle and path;
   - its "Rivals" cell is "clear" (legacy "None" or "None recorded");
   - the local file is the checked one (its blob or SHA-256 starts with the value in the "Head" cell);
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
@@ -38,7 +39,7 @@ import inventory as ledger
 import on_main
 from filing import blocker, recorded_paths, rows
 from send_batch import api as request_once, checked, prerequisite
-from status import queue_cooldown
+from status import queue_cooldown, site_receipts
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = on_main.UPSTREAM
@@ -374,6 +375,16 @@ def main():
                 failed += len(take) - index
                 break
             time.sleep(20)
+        queue = site_receipts([path])
+        if not queue or not queue.get('enabled') or not queue.get('live'):
+            print(f'  DEFERRED {len(take) - index} remaining files: live receipt queue unavailable', flush=True)
+            failed += len(take) - index
+            break
+        first = queue['earliest'].get(path)
+        if not first or str(first['seq']) != receipt or first['handle'].casefold() != handle.casefold():
+            print(f'  HELD {path}: verify receipt #{receipt} and competition before retrying', flush=True)
+            failed += 1
+            continue
         number, note = file_one(path, data, receipt, handle, fork, revision, tree_sha, options)
         stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
         if number:

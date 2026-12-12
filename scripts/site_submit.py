@@ -403,6 +403,7 @@ def verify_attempt(attempt, submission):
         print('SITE: no verified live submission for this attempt. Keep the attempt pending.')
         return 11
     complete = True
+    review = False
     for path, blob in record['blobs'].items():
         digest = record.get('sha256', {}).get(path)
         matches = [
@@ -419,9 +420,16 @@ def verify_attempt(attempt, submission):
             complete = False
             continue
         receipt, = matches
+        if receipt['state'] != 'queued':
+            review = True
+            print(f'  REVIEW {path} {SITE}/r/{receipt["seq"]} ({clean(receipt["state"])}). '
+                  'Check the file disposition before any new write.')
+            continue
         print(f'  VERIFIED {path} {blob} {receipt.get("sha256", "")} '
               f'{SITE}/r/{receipt["seq"]} ({clean(receipt["state"])})')
-    return 0 if complete else 11
+    if not complete:
+        return 11
+    return 10 if review else 0
 
 
 def verify_receipt(attempt, number):

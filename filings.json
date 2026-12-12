@@ -14,8 +14,8 @@
   },
   "proofs/oeis-a279142.R1.H2.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 11:51",
-    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 09:51 UTC #85456 remained pending for ddanila. Main 87e653c245 lacked the exact and enclosing proofs. Exact PRs #263335 and #263781 and enclosing #184616 remained open. Keep pending without duplicating. Next check via site receipts.",
+    "next_utc": "2026-12-12 13:44",
+    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 11:44 UTC #85456 remained pending for ddanila. Main 8e1c787020 lacked the exact and enclosing proofs. Exact PRs #263335 and #263781 and enclosing #184616 remained open. Keep pending without duplicating. Next check via site receipts.",
     "label": "[A279142 generation-12 base case](proofs/oeis-a279142.R1.H2.R1.H1.lean)",
     "receipt": 85456,
     "pr": null,
@@ -325,17 +325,18 @@
     "platform": "review"
   },
   "proofs/mo-259824.lean": {
-    "stage": "waiting",
-    "next_utc": "2026-12-12 11:51",
-    "evidence": "Stock checker accepted the 367-character disproof. At 09:51 UTC main 87e653c245 still had the longer proof, rival #248201 was open and #29739 remained pending for ddanila. Keep pending without another PR. Next check via GitHub.",
-    "label": "[MO 259824](proofs/mo-259824.lean)",
-    "receipt": 29739,
+    "stage": "checked",
+    "next_utc": "2026-12-12 13:46",
+    "evidence": "Stock checker accepted the 367-character disproof. At 11:44 UTC [receipt #29739](https://lefttosolve.com/r/29739) was rejected after 96 hours without landing despite a live submission. At 11:46 UTC main 8e1c787020 had the longer proof c7106b3938 and open batch #248201 included this path at 4d0c061ed1. Hold while opposed. Before any new filing recheck the 5% and 20-character improvement requirements, lint, checker, exact bytes and competition. Next check via GitHub.",
+    "receipt": null,
     "pr": null,
     "head": "`501d397bfc` (disproof Git blob)",
     "refreshes": 0,
     "competition": "rival",
     "authorization": "unconfirmed",
-    "platform": "review"
+    "platform": "review",
+    "proof": "[MO 259824](proofs/mo-259824.lean)",
+    "prerequisite": "Verified incumbent on main"
   },
   "proofs/mo-400612.lean": {
     "stage": "waiting",
