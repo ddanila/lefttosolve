@@ -14,8 +14,8 @@
   },
   "proofs/oeis-a279142.R1.H2.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:54",
-    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 05:54 UTC receipt #85456 remained pending, upstream `8aa9847cd2` lacked exact and enclosing proofs, and #184616 remained open at `e623192e1b`. 06:06 UTC review. Exact PRs #263335 and #263781, plus enclosing PR #184616. Keep our pending receipt without a duplicate PR. Next check via site receipts.",
+    "next_utc": "2026-12-12 09:53",
+    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 07:53 UTC #85456 remained pending for ddanila. Main bb8db0e325 lacked the exact and enclosing proofs. Exact PRs #263335 and #263781 and enclosing #184616 remained open. Keep pending without duplicating. Next check via site receipts.",
     "label": "[A279142 generation-12 base case](proofs/oeis-a279142.R1.H2.R1.H1.lean)",
     "receipt": 85456,
     "pr": null,
@@ -391,8 +391,8 @@
   },
   "proofs/mo-259824.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 08:09",
-    "evidence": "Stock checker accepted the 367-character disproof. Upstream `7cf931c0ae` contains a 561-character proof. PR #248201 changes this exact path. Keep receipt #29739 pending without another PR. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:53",
+    "evidence": "Stock checker accepted the 367-character disproof. At 07:53 UTC main bb8db0e325 still had the longer proof, rival #248201 was open and #29739 remained pending for ddanila. Keep pending without another PR. Next check via GitHub.",
     "label": "[MO 259824](proofs/mo-259824.lean)",
     "receipt": 29739,
     "pr": null,
