@@ -62,40 +62,48 @@ theorem even_endpoint_lower {n N k : ℕ} (hn : 0 < n) (he : Even n)
   have hpos : 0 < k ^ n := pow_pos hk _
   omega
 
-/-- A witness requires the endpoint times the natural logarithm of two
-to exceed the exponent. -/
-theorem endpoint_log_lower {n N k : ℕ} (hk : 0 < k) (hkN : k ≤ N)
-    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) : (n : ℝ) < N * Real.log 2 := by
+/-- The midpoint estimate for the logarithmic increment improves the
+lower endpoint bound by one half. -/
+theorem endpoint_log_lower_centered {n N k : ℕ} (hk : 0 < k) (hkN : k ≤ N)
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    (n : ℝ) < ((N : ℝ) - 1 / 2) * Real.log 2 := by
   by_contra! h
   have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hstep (i : ℕ) (hi : i ∈ Ico k N) : 2 * i ^ n ≤ (i + 1) ^ n := by
     have hi0 : (0 : ℝ) < i := by
       exact_mod_cast hk.trans_le (mem_Ico.mp hi).1
     have hi1 : (0 : ℝ) < (i : ℝ) + 1 := by positivity
+    have him : (0 : ℝ) < (i : ℝ) + 1 / 2 := by positivity
     have hile : (i : ℝ) + 1 ≤ N := by
       exact_mod_cast Nat.succ_le_iff.mpr (mem_Ico.mp hi).2
-    have hratio := Real.log_le_sub_one_of_pos (div_pos hi0 hi1)
-    rw [Real.log_div hi0.ne' hi1.ne'] at hratio
-    have hdiff : Real.log i - Real.log ((i : ℝ) + 1) ≤ -1 / ((i : ℝ) + 1) := by
-      convert hratio using 1
+    have hratio := Real.le_log_one_add_of_nonneg (div_nonneg zero_le_one hi0.le)
+    have harg : 1 + 1 / (i : ℝ) = ((i : ℝ) + 1) / i := by field_simp
+    rw [harg, Real.log_div hi1.ne' hi0.ne'] at hratio
+    have hval : 2 * (1 / (i : ℝ)) / (1 / (i : ℝ) + 2) = 1 / ((i : ℝ) + 1 / 2) := by
       field_simp
       ring
-    have hmajor : Real.log 2 ≤ (n : ℝ) / ((i : ℝ) + 1) := by
-      apply (le_div_iff₀ hi1).mpr
+    rw [hval] at hratio
+    have hmajor : Real.log 2 ≤ (n : ℝ) / ((i : ℝ) + 1 / 2) := by
+      apply (le_div_iff₀ him).mpr
       rw [mul_comm]
-      exact (mul_le_mul_of_nonneg_right hile hlog2).trans h
+      exact (mul_le_mul_of_nonneg_right (by linarith only [hile]) hlog2).trans h
     have hlogs : Real.log (2 * (i : ℝ) ^ n) ≤ Real.log (((i : ℝ) + 1) ^ n) := by
       rw [Real.log_mul (by norm_num) (pow_ne_zero _ hi0.ne'), Real.log_pow, Real.log_pow]
-      have hmul := mul_le_mul_of_nonneg_left hdiff (Nat.cast_nonneg n)
-      rw [mul_sub] at hmul
-      have hneg : (n : ℝ) * (-1 / ((i : ℝ) + 1)) = -(n / ((i : ℝ) + 1)) := by ring
-      rw [hneg] at hmul
+      have hmul := mul_le_mul_of_nonneg_left hratio (Nat.cast_nonneg n)
+      rw [mul_sub, mul_one_div] at hmul
       linarith only [hmul, hmajor]
     have hpow := (Real.log_le_log_iff (by positivity) (pow_pos hi1 _)).mp hlogs
     exact_mod_cast hpow
   have hbound := suffix_le_endpoint_sub hkN hstep
   have hpos : 0 < k ^ n := pow_pos hk _
   omega
+
+/-- A witness requires the endpoint times the natural logarithm of two
+to exceed the exponent. -/
+theorem endpoint_log_lower {n N k : ℕ} (hk : 0 < k) (hkN : k ≤ N)
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) : (n : ℝ) < N * Real.log 2 :=
+  (endpoint_log_lower_centered hk hkN hs).trans_le
+    (mul_le_mul_of_nonneg_right (sub_le_self _ (by norm_num)) (Real.log_nonneg (by norm_num)))
 
 /-- The last t summands bound a geometric sum whose ratio is determined
 by the exponent and the endpoint minus t. -/

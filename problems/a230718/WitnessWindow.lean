@@ -31,7 +31,7 @@ private theorem even_witness_length {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
 theorem witness_endpoint_window {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
-    (n : ℝ) < N * Real.log 2 ∧ 6931 * N < 10000 * n + 97034 := by
+    (n : ℝ) < ((N : ℝ) - 1 / 2) * Real.log 2 ∧ 6931 * N < 10000 * n + 97034 := by
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have he := OMA.R_OeisA230718_conjecture_R1_H1_R1_H2_R1.exponent_even hn hN hk hs
   have hlen := even_witness_length hn hN hk he hs
@@ -40,7 +40,7 @@ theorem witness_endpoint_window {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
   have hp := Nat.pow_le_pow_right (by decide : 0 < 2)
     (show 3 ≤ padicValNat 2 n + 2 by omega)
   norm_num at hp
-  exact ⟨endpoint_log_lower (by omega) (by omega) hs,
+  exact ⟨endpoint_log_lower_centered (by omega) (by omega) hs,
     endpoint_upper_of_fourteen_terms (by omega) (by omega) hs⟩
 
 private theorem no_exponent_ten_in_window :
@@ -94,5 +94,60 @@ theorem no_exponent_five_times_two_pow {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     exact no_exponent_forty_in_window ⟨N - 67, by omega⟩ ⟨k, by omega⟩
       (by change (∑ i ∈ Ico k (N - 67 + 67), i ^ 40) = (N - 67 + 67) ^ 40
           rwa [Nat.sub_add_cancel (by omega : 67 ≤ N)])
+
+/-- The suffix length is determined by an integral number of dyadic
+blocks, with a correction depending on the starting base's parity. -/
+theorem witness_length_blocks {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    ∃ j : ℕ, 0 < j ∧
+      N - k = 2 * 2 ^ (padicValNat 2 n + 2) * j + 3 - k % 2 := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have he := OMA.R_OeisA230718_conjecture_R1_H1_R1_H2_R1.exponent_even hn hN hk hs
+  have ho := OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk hs
+  have hc := OMA.R_OeisA230718_conjecture_R1_H1_R4.length_congruence
+    (by omega : 4 ≤ n) he (by omega : k ≤ N) hs
+  have hlen := even_witness_length hn hN hk he hs
+  have ho' := Nat.odd_iff.mp ho
+  have hpow : 0 < (2 : ℕ) ^ (padicValNat 2 n + 2) := by positivity
+  rw [ho'] at hc
+  obtain ⟨j, hj⟩ := (Nat.modEq_iff_dvd' (by omega : 1 ≤ N / 2 - k / 2)).mp hc.symm
+  have hcount : N / 2 - k / 2 = 2 ^ (padicValNat 2 n + 2) * j + 1 := by omega
+  have hj0 : 0 < j := by
+    by_contra! h
+    have hz : j = 0 := by omega
+    rw [hz, mul_zero] at hcount
+    omega
+  refine ⟨j, hj0, ?_⟩
+  rw [mul_assoc]
+  omega
+
+/-- Exponents with odd part seven allow exactly one dyadic block of
+odd bases, in addition to the required residue one. -/
+theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    N - k = 8 * 2 ^ v + 3 - k % 2 := by
+  have hpow : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v by omega)
+  have hn : 3 < 7 * 2 ^ v := by omega
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hval : padicValNat 2 (7 * 2 ^ v) = v := by
+    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 7)]
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  rw [hval, pow_add] at hlen
+  have hscale : 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v := by ring
+  rw [hscale] at hlen
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  have hj1 : j = 1 := by
+    by_contra h
+    have hmul : 16 * 2 ^ v ≤ (8 * 2 ^ v) * j := by
+      calc
+        _ = (8 * 2 ^ v) * 2 := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+    have hk1 := (mem_Icc.mp hk).1
+    omega
+  simpa [hj1] using hlen
 
 end A230718

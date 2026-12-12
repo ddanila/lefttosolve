@@ -98,3 +98,15 @@ with the improved upper estimate gives $5448\cdot2^v<76241$,
 which excludes $v\ge4$. For exponents 10, 20 and 40, Lean checks the
 remaining finite windows directly. The argument leaves other odd
 parts of even exponents to be decided.
+
+The midpoint logarithm inequality strengthens the lower endpoint
+bound to $N>n/\log 2+1/2$. Apply
+$\log(1+x)\ge2x/(2+x)$ to each ratio of adjacent bases before
+telescoping.
+
+The dyadic congruence also gives the exact suffix length formula
+$N-k=8\cdot2^v j+3-(k\bmod2)$ for a positive integer $j$, where
+$v$ is the exponent's 2-adic valuation. At $n=7\cdot2^v$ with
+$v\ge1$, the tighter endpoint upper bound forces $j=1$. The
+length in this family is therefore either $8\cdot2^v+2$ or
+$8\cdot2^v+3$, depending on the starting base's parity.
