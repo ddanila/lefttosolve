@@ -216,3 +216,8 @@ by $577^2$. The same linear power identity used for $65537$ therefore
 evaluates this test using powers below exponent 144. Applying it
 to the joint residue set with the other five primes raises the
 valuation lower bound for odd part nine to $4103257$.
+
+The checked certificate filters the joint residues by starting parity
+before scanning their 59 lifts. This avoids repeating the tests for
+$17$ and $257$ at each lift. The Lean audit completed in 54 seconds
+under the repository's enforced 7 GiB checker cap.

@@ -637,17 +637,20 @@ private theorem nine_times_two_pow_mod_577 {v N k : ℕ} (hv : 6 ≤ v) (hN : 3 
   rw [hsum, hmod, ← mul_assoc] at hcount
   exact hcount
 
-private def nineEarlyResidues577 : Finset ((ℕ × ℕ) × ℕ) :=
-  (sevenJointResidues ×ˢ range 59).filter fun ((a, q), t) =>
-    let v := a + 4112 * q + 69904 * t
-    v < 4103257 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
-      oneBlockLengthPass 17 (v % 136) b.val ∧ nineSmallPrimeTests v b.val ∧
-        nineLengthPass577 v b.val
+private def jointParityResidues : Finset ((ℕ × ℕ) × Fin 2) :=
+  (sevenJointResidues ×ˢ univ).filter fun ((a, q), b) =>
+    oneBlockLengthPass 257 a b.val ∧ oneBlockLengthPass 17 ((a + 4112 * q) % 136) b.val
 
-set_option maxRecDepth 45000 in
-set_option maxHeartbeats 24000000 in
+private def nineEarlyResidues577 : Finset ((ℕ × ℕ) × Fin 2) :=
+  jointParityResidues.filter fun ((a, q), b) =>
+    ∃ t : Fin 59,
+      let v := a + 4112 * q + 69904 * t.val
+      v < 4103257 ∧ nineSmallPrimeTests v b.val ∧ nineLengthPass577 v b.val
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 8000000 in
 set_option exponentiation.threshold 5000 in
-private theorem nine_early_residues_577_empty : nineEarlyResidues577 = ∅ := by decide
+private theorem nine_early_residues_577_empty : nineEarlyResidues577 = ∅ := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
@@ -663,10 +666,18 @@ theorem nine_times_two_pow_valuation_lower_577 {v N k : ℕ} (hv : 0 < v) (hN : 
   have h577 := nine_times_two_pow_mod_577 (by omega) hN hk hs
   have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
     omega
-  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ nineEarlyResidues577 := by
-    simp only [nineEarlyResidues577, mem_filter, mem_product, mem_range, hvdecomp]
-    exact ⟨⟨hj, by omega⟩, hlt,
-      ⟨⟨k % 2, Nat.mod_lt _ (by decide)⟩, h257, h17, hsmall, h577⟩⟩
+  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  let t : Fin 59 := ⟨v / 69904, by omega⟩
+  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
+  have hp : ((v % 4112, v % 69904 / 4112), b) ∈ jointParityResidues := by
+    simp only [jointParityResidues, mem_filter, mem_product, mem_univ, and_true, hv17]
+    exact ⟨hj, h257, h17⟩
+  have hm : ((v % 4112, v % 69904 / 4112), b) ∈ nineEarlyResidues577 := by
+    apply mem_filter.mpr
+    refine ⟨hp, t, ?_⟩
+    change v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) < 4103257 ∧ _
+    rw [hvdecomp]
+    exact ⟨hlt, hsmall, h577⟩
   rw [nine_early_residues_577_empty] at hm
   exact notMem_empty _ hm
 
