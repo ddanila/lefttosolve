@@ -1,5 +1,7 @@
 ## Parked
 
+- **A257313 R1.H2.** [First crossing](problems/a257313/README.md) proves the permutation claim in Lean from a condition on primes in progressions. Reopen with an argument for cofinal coverage or a way to exclude the exceptional moduli using the greedy history.
+
 - **A372891.** [Cunningham factor checks](problems/a372891/README.md) exclude all periods through ten regardless of prime size. Reopen with a way to control quadratic characters on longer cycles or a new candidate outside the checked tables.
 
 - **A338929 R1.H2.** [Prime indices](problems/a338929/README.md#prime-indices) give two admissible prime quadruples. Infinitude still requires prime pairs. Revisit with a way to force simultaneous primes and handle the extra divisors of composite indices. The density proof is separate.
