@@ -138,8 +138,45 @@ def _recent_page(size, cursor=None):
     query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
         pullRequests(states:OPEN,first:%d%s,orderBy:{field:CREATED_AT,direction:DESC}){
           pageInfo{hasNextPage endCursor}
-          nodes{number files(first:100){totalCount nodes{path}}}}}}""" % (size, after)
+          nodes{number headRefOid baseRefOid files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}}""" % (size, after)
     return on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+
+
+def _batch_paths(row, deadline):
+    """Read the remaining files only while the same open PR and diff are visible."""
+    files = row['files']
+    total = files['totalCount']
+    paths = set()
+    cursors = set()
+    while True:
+        nodes = files['nodes']
+        if files['totalCount'] != total or not nodes or len(paths) + len(nodes) > total:
+            return None
+        for item in nodes:
+            path = item['path']
+            if not isinstance(path, str) or not path or path in paths:
+                return None
+            paths.add(path)
+        info = files['pageInfo']
+        if info['hasNextPage'] is False:
+            return paths if len(paths) == total else None
+        cursor = info['endCursor']
+        if (info['hasNextPage'] is not True or not cursor or cursor in cursors or
+                len(paths) >= total or time.monotonic() >= deadline):
+            return None
+        cursors.add(cursor)
+        query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
+            pullRequest(number:%d){state headRefOid baseRefOid files(first:100,after:%s){
+              totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}""" % (
+                  row['number'], json.dumps(cursor))
+        result = on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+        if not result or result.get('errors'):
+            return None
+        current = result['data']['repository']['pullRequest']
+        if current['state'] != 'OPEN' or any(
+                not row[key] or current[key] != row[key] for key in ('headRefOid', 'baseRefOid')):
+            return None
+        files = current['files']
 
 
 def recent_files():
@@ -159,12 +196,14 @@ def recent_files():
             rows = connection['nodes']
             for row in rows:
                 number = row['number']
-                files = row['files']
-                if number in seen or files['totalCount'] != len(files['nodes']):
+                if number in seen:
+                    return None
+                paths = _batch_paths(row, deadline)
+                if paths is None:
                     return None
                 seen.add(number)
-                for item in files['nodes']:
-                    found[item['path']] = number
+                for path in paths:
+                    found[path] = number
             info = connection['pageInfo']
             if info['hasNextPage'] is False or len(seen) == 40:
                 return found

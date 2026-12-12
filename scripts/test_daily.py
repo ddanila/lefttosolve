@@ -106,7 +106,7 @@ class Leads(unittest.TestCase):
             target, {}, {}, {'statements/Example.Rat.rank.lean': 8}))
 
     def test_partial_batch_never_clears(self):
-        files = {'totalCount': 3, 'nodes': [{'path': TARGET}]}
+        files = {'totalCount': 3, 'pageInfo': {'hasNextPage': False}, 'nodes': [{'path': TARGET}]}
         result = {'data': {'repository': {'pullRequests': {'nodes': [{'number': 4, 'files': files}]}}}}
         result['data']['repository']['pullRequests']['pageInfo'] = {'hasNextPage': False}
         with patch.object(on_main, 'gh_json', return_value=result):
@@ -114,9 +114,40 @@ class Leads(unittest.TestCase):
             files['totalCount'] = 1
             self.assertEqual(discovery.recent_files(), {TARGET: 4})
 
+    def test_batch_continuation_checks_refs_and_coverage(self):
+        def files(start, end):
+            return {'totalCount': 106, 'nodes': [{'path': f'{i}.lean'} for i in range(start, end)],
+                    'pageInfo': {'hasNextPage': end < 106, 'endCursor': f'file{end}'}}
+
+        row = dict(number=4, headRefOid='head', baseRefOid='base', files=files(0, 5))
+        first = {'data': {'repository': {'pullRequests': {
+            'nodes': [row], 'pageInfo': {'hasNextPage': False}}}}}
+
+        def reply(batch, **changes):
+            pr = dict(row, state='OPEN', files=batch)
+            pr.update(changes)
+            return {'data': {'repository': {'pullRequest': pr}}}
+
+        middle = reply(files(5, 105))
+        last = files(105, 106)
+        with patch.object(on_main, 'gh_json', side_effect=[first, middle, reply(last)]) as read:
+            self.assertEqual(discovery.recent_files(), {f'{i}.lean': 4 for i in range(106)})
+            self.assertIn('after:"file105"', read.call_args_list[-1].kwargs['fields'][1])
+        for bad in (None, {'errors': ['timeout']}, reply(last, headRefOid='new'),
+                    reply(last, baseRefOid='new'), reply(last, state='CLOSED'),
+                    reply(dict(last, totalCount=107)), reply(dict(last, nodes=[{'path': '2.lean'}])),
+                    reply(dict(last, nodes=[]))):
+            with patch.object(on_main, 'gh_json', side_effect=[first, middle, bad]):
+                self.assertIsNone(discovery.recent_files())
+        with (patch.object(on_main, 'gh_json', side_effect=[first]) as read,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 46])):
+            self.assertIsNone(discovery.recent_files())
+            self.assertEqual(read.call_count, 1)
+
     def test_recent_transport_fallback_checks_all_pages(self):
         def page(start):
-            rows = [{'number': n, 'files': {'totalCount': 1, 'nodes': [{'path': f'{n}.lean'}]}}
+            rows = [{'number': n, 'files': {'totalCount': 1, 'pageInfo': {'hasNextPage': False},
+                                              'nodes': [{'path': f'{n}.lean'}]}}
                     for n in range(start, start+5)]
             info = {'hasNextPage': True, 'endCursor': f'cursor{start}'}
             return {'data': {'repository': {'pullRequests': {'nodes': rows, 'pageInfo': info}}}}
