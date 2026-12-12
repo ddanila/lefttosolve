@@ -367,7 +367,7 @@
   "proofs/oeis-a103959.R1.H1.lean": {
     "stage": "waiting",
     "next_utc": "2026-12-12 15:27",
-    "evidence": "At 05:40 UTC upstream `be142fbb5c` retained the 103,056-character incumbent. Our 52,250-character PR #187303 remained open at 2116604739, and the 9,886-character rival #186569 remained open at 70b10c204d. Receipt #56153 remained queued. Keep the existing PR. Next check via GitHub. Prior competition: [#186569](https://github.com/lefttosolve2/open-math-agents/pull/186569) At 13:27 UTC (main 3de08eea46) the site showed pending receipt #56153 by @NickLeko. Incumbent remains on main. Open exact PRs include #187303 at 2116604739, #186569 at 70b10c204d. Next check via GitHub.",
+    "evidence": "At 13:58 UTC GitHub confirmed #187303 at 2116604739 conflicts with main and has zero check runs. Main already contains f85f87289b. Rival batch #186569 remains open at 70b10c204d and includes the exact path at b027d9434c (9,886 estimated characters against our 52,250). Hold while opposed. An empty refresh cannot resolve the conflict. Next check via GitHub.",
     "label": "[A103959 R1.H1](problems/a103959/README.md)",
     "receipt": null,
     "pr": 187303,
@@ -375,7 +375,7 @@
     "refreshes": 1,
     "competition": "rival",
     "authorization": "unconfirmed",
-    "platform": "ready"
+    "platform": "review"
   },
   "proofs/OeisA230718.conjecture.R1.H1.R6.H2.R1.H1.lean": {
     "stage": "checked",
