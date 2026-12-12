@@ -160,10 +160,17 @@ even if it has extra contacts or diameters outside S. Hence
 
     |S| ≤ 2v − 3.
 
-Let r = dim ker(R_Sᵀ), with rows restricted to S. The nonnegative
-stress cone spans this kernel because it contains a strictly positive
-vector. Choose r linearly independent extreme rays forming a basis,
-for example from the vertices of the compact section ∑ λₑ = 1.
+Let r = dim ker(R_Sᵀ), with rows restricted to S. Every signed stress becomes nonnegative after adding a sufficiently
+large multiple of the strictly positive stress. Every nonnegative stress
+is a sum of support-minimal ones. Indeed, whenever a smaller nonzero
+nonnegative stress support exists, subtract the largest multiple of
+that stress that preserves nonnegativity. Both summands have smaller
+support. Finally, any signed stress supported on a minimal support is
+proportional to its positive stress. Subtract the minimum ratio of
+their weights over that support times the positive stress. The result
+is nonnegative and vanishes on at least one edge, hence is zero.
+Thus the minimal stresses generate finitely many rays, one per minimal
+support, and we may choose r of them as a basis.
 Their supports cover S. The space of infinitesimal motions ker R_S
 has dimension 2v − |S| + r ≥ 3 + r.
 
@@ -174,16 +181,17 @@ On each edge of the support of λ, write
 Δₑu = ωₑ J₀ Δₑp with J₀ the planar quarter-turn. This is possible
 since R_S u = 0. Rotating the balance equation back shows that
 (λₑ ωₑ) is another, possibly signed, equilibrium stress on this support.
-It is proportional to λ by extremality, since small perturbations in
-both directions preserve nonnegativity. Thus ω is constant on this
+It is proportional to λ by the minimum ratio argument above. Thus ω is constant on this
 support. Connectivity makes u an infinitesimal rigid motion there.
 
-The r supports have connected intersection graph when sharing a vertex
-counts as intersection, since they cover a connected graph. Order them
-along a rooted spanning tree. The first rigid motion has three parameters.
-Each further one agrees at a shared vertex with an earlier one, leaving
-at most one new parameter. This gives dimension at most r + 2, a
-contradiction. Thus some motion has strictly positive energy for some
+Record the velocity at one vertex and the angular speed on one edge
+per basis stress. Each angular speed is a linear functional, obtained
+by taking the inner product of the velocity difference with the
+quarter-turned edge and dividing by its squared length. The resulting
+linear map is injective. Indeed if all recorded speeds vanish then
+velocity is constant along every supported edge, hence constant by
+connectivity, and the pinned velocity is zero. This gives dimension
+at most r + 2, a contradiction. Thus some motion has strictly positive energy for some
 stress on S. Extend it arbitrarily to vertices outside S.
 
 ## Turning motions into strict inequalities
@@ -228,10 +236,26 @@ zeros. No previously chosen coefficients are changed.
 The surviving sets cannot stay equal to this same nonempty T through
 order 2k. Otherwise μ would survive that order and the invariant at
 order 2k+1 would force zero energy on uₖ. Since the sets are nested
-and finite, they eventually become empty. Stop at that order. On each
+and finite, they eventually become empty. In particular the count strictly decreases at every doubling until empty. Stop at that order. On each
 row the first nonzero coefficient of its constraint polynomial is
 positive, so one sufficiently small positive t satisfies every strict
 constraint simultaneously. This proves the claimed perturbation.
+
+## A configuration where the first order is insufficient
+
+Take the origin and the four points $(\pm1,0),(0,\pm1)$. The contacts
+are the spokes, and the two diameters form a matching. Along either
+axis, adding the two first derivatives of spoke lengths gives the
+first derivative of the associated diameter. Thus no first-order
+motion can strictly improve all the constraints.
+
+Keep the center fixed and move the four endpoints to
+$(\pm(1-t^2/4),t)$ and $(t,\pm(1-t^2/4))$. Each squared spoke
+length becomes $1+t^2/2+t^4/16$, and each old diameter has length
+$2-t^2/2$ for small positive $t$. All other pair distances start at
+$\sqrt{2}$, so they remain strictly between 1 and the new diameter
+for sufficiently small $t$. This illustrates why retaining higher
+orders matters even for the simplest nontrivial matched network.
 
 ## Verification status
 

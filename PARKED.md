@@ -1,5 +1,7 @@
 ## Parked
 
+- **Erdős 99 H1** (`Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1`). Dec 12, 06:26–06:40 UTC. [Proposed proof](problems/erdos99/Normalization.md) and [four verified Lean modules](problems/erdos99/README.md). Stopped before halfway because assembling the planar separation, convex interpolation and recursive Farkas arguments exceeds the remaining fast budget. Reopen with a concrete Lean construction for one of these missing bridges and a plan to fit the complete proof. H2 is filed separately.
+
 - **MO 217529.** [The braid search](problems/mo-217529/README.md) found no opposite terminal signs on shortest paths in four finite matrix orbits. Resume with a new witness construction or a general argument controlling cancellation for arbitrary Coxeter matrices.
 
 - **MO 459066 R1.H3.** Started: 2026-12-12 00:42 UTC. Box ends: 2026-12-12 03:42 UTC. [The higher-degree notes](problems/mo-459066/README.md) give the cyclic-extension argument, including the dyadic character choice that satisfies the Wang obstruction. Lean checks the simultaneous-uniformizer and Eisenstein construction for all positive degrees when the base contains a primitive root of the specified degree. Lean also checks the transformation from a compatible completion of full local degree to a field tensor product, and the two-coordinate dyadic character choice. The remaining formal dependencies are the local multiplicative-group structure, the character form of Grunwald–Wang and the class-field-theory correspondence or an alternative construction in the remaining fields.
