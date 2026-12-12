@@ -14,7 +14,7 @@ fork, on top of the current upstream main. Run it from any machine that has `gh`
 
 A file goes into the batch only when all of this holds:
   - PLAN.md lists it under "Waiting on the platform" with a site receipt and no pull request of ours;
-  - its "Rivals" cell starts with "None" (an earlier open proof goes first whatever we do);
+  - its "Rivals" cell is "clear" (legacy "None" or "None recorded") (an earlier open proof goes first whatever we do);
   - the local file is the checked one: its Git blob or SHA-256 starts with the value in the "Head" cell;
   - upstream main has no file at its path;
   - its statement or reduction is on upstream main (a proof filed before that is rejected for good);
@@ -35,6 +35,7 @@ import tempfile
 import time
 
 import on_main
+from filing import blocker, rows
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               github_timeout_output,
                               record_throttle, throttle_deadline)
@@ -116,22 +117,6 @@ def prerequisite(path):
     return f'reductions/{step.group(1)}.lean' if step else f'statements/{parent}.lean'
 
 
-def rows(plan):
-    """[(path, receipt, head cell, rivals cell)] for the receipt rows of 'Waiting on the platform'."""
-    start = plan.find('\n## Waiting on the platform')
-    end = plan.find('\n## ', start+1)
-    found = []
-    for line in plan[start:end if end > 0 else None].splitlines():
-        cells = line.split('|')
-        if len(cells) < 7:
-            continue
-        receipt = re.search(r'Site receipt #?(\d+)\]', cells[2])
-        path = re.search(r'\(((?:proofs|reductions)/[\w.\'-]+\.lean)\)', cells[1])
-        if receipt and path and 'pull/' not in cells[2]:
-            found.append((path.group(1), receipt.group(1), cells[3].strip(), cells[5].strip()))
-    return found
-
-
 def checked(data, head):
     """True when the bytes are the ones PLAN.md recorded as checked."""
     value = re.match(r'`([0-9a-f]{8,64})`', head)
@@ -153,10 +138,11 @@ def screen_local(plan_rows, sent, read):
         except OSError:
             left.append((path, 'the file is not in this checkout'))
             continue
+        block = blocker(rivals)
         if path in sent:
             reason = 'already in an earlier batch'
-        elif not re.match(r'none\b', rivals, re.I):
-            reason = 'an earlier rival filing is recorded'
+        elif block:
+            reason = block
         elif not checked(data, head):
             reason = 'the local bytes are not the checked ones recorded in PLAN.md'
         else:
@@ -171,7 +157,10 @@ def choose_upstream(candidates, present, unknown=()):
     take, left = {}, []
     for path, data in candidates.items():
         need = prerequisite(path)
-        if path in unknown or need in unknown:
+        ancestors = set(on_main.proof_ancestors(path))
+        if ancestors.intersection(present):
+            reason = 'covered by an enclosing proof on main'
+        elif path in unknown or need in unknown or ancestors.intersection(unknown):
             reason = 'exact upstream path or prerequisite could not be verified'
         elif path in present:
             reason = 'main already has a file at this path (run on_main.py)'
@@ -336,7 +325,7 @@ def main():
     if not head:
         sys.exit(f'send_batch: GitHub main unavailable ({problem}). Nothing sent')
     revision = head['object']['sha']
-    needed = {item for path in candidates for item in (path, prerequisite(path))}
+    needed = {item for path in candidates for item in (path, prerequisite(path), *on_main.proof_ancestors(path))}
     present, unknown = set(), set()
     for folder in ('proofs', 'reductions', 'statements'):
         paths = {path for path in needed if path.startswith(folder+'/')}

@@ -16,14 +16,14 @@ shows how long our last batch waited). If batches are served within hours again,
 
 A file gets a pull request only when all of this holds:
   - PLAN.md lists it under "Waiting on the platform" with a site receipt and no pull request of ours;
-  - its "Rivals" cell starts with "None";
+  - its "Rivals" cell is "clear" (legacy "None" or "None recorded");
   - the local file is the checked one (its blob or SHA-256 starts with the value in the "Head" cell);
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
   - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
 
 It can reuse a local copy of the verified main tree when available and needs no clone otherwise.
 Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
-for writes that worked. Exit status: 0 done or nothing to do; 1 a read or write needs follow-up.
+for writes that worked. Exit status: 0 done or nothing to do; 1 a read, write or explicitly requested path needs follow-up.
 """
 import argparse
 import datetime as dt
@@ -35,7 +35,8 @@ import sys
 import time
 
 import on_main
-from send_batch import api as request_once, checked, prerequisite, rows
+from filing import blocker, recorded_paths, rows
+from send_batch import api as request_once, checked, prerequisite
 from status import queue_cooldown
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,7 +61,7 @@ def api(path, body=None, method=None, attempts=2, pause=2, timeout=15):
 
 
 def listed():
-    return set(re.findall(r'`((?:proofs|reductions)/[\w.\'-]+\.lean)`', RECORD.read_text(encoding='utf-8'))) if RECORD.is_file() else set()
+    return recorded_paths(RECORD)
 
 
 def choose(plan_rows, tree, statements, skip, read=lambda path: (ROOT/path).read_bytes()):
@@ -73,14 +74,17 @@ def choose(plan_rows, tree, statements, skip, read=lambda path: (ROOT/path).read
             left.append((path, 'the file is not in this checkout'))
             continue
         need = prerequisite(path)
+        block = blocker(rivals)
         if path in skip:
             reason = 'it already has a pull request of ours'
-        elif not re.match(r'none\b', rivals, re.I):
-            reason = 'an earlier rival filing is recorded'
+        elif block:
+            reason = block
         elif not checked(data, head):
             reason = 'the local bytes are not the checked ones recorded in PLAN.md'
         elif path in tree:
             reason = 'main already has a file at this path (run on_main.py)'
+        elif any(parent in tree for parent in on_main.proof_ancestors(path)):
+            reason = 'covered by an enclosing proof on main'
         elif need not in (statements if need.startswith('statements/') else tree):
             reason = f'{need} is not on main yet'
         else:
@@ -175,7 +179,8 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
 
 
 def selected_paths(plan_rows):
-    return sorted({row[0] for row in plan_rows} | {prerequisite(row[0]) for row in plan_rows})
+    return sorted({item for path, *_ in plan_rows
+                   for item in (path, prerequisite(path), *on_main.proof_ancestors(path))})
 
 
 def exact_main_paths(plan_rows, revision, git_repo):
@@ -268,7 +273,7 @@ def main():
     plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
     if not plan_rows:
         print('send_singles: no matching receipt rows')
-        return
+        return int(bool(options.send and options.paths))
     user, problem = api('user')
     if not user:
         sys.exit(f'send_singles: GitHub did not answer ({problem}). Nothing sent; run it again')
@@ -328,7 +333,7 @@ def main():
     if not take or not options.send:
         if take:
             print('Nothing was sent. Run it again with --send to open the pull requests')
-        return
+        return int(bool(options.send and options.paths))
 
     # The platform's own lint, from upstream main, before anything is sent (scripts/upstream_lint.py).
     try:
@@ -350,6 +355,9 @@ def main():
         if not commit:
             sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')
         tree_sha = commit['tree']['sha']
+    skipped = set(options.paths) - take.keys()
+    for path in sorted(skipped):
+        print(f'  SKIPPED requested path {path}: reconcile before retrying')
     done = failed = 0
     for index, (path, (data, receipt)) in enumerate(take.items()):
         if index:
@@ -373,7 +381,7 @@ def main():
             print(f'  FAILED {path}: {note}', flush=True)
     print(f'send_singles: opened {done}, failed {failed}. Commit SINGLES.md and put the numbers into PLAN.md; run it '
           'again for the failed ones when due')
-    return int(bool(failed))
+    return int(bool(failed or skipped))
 
 
 if __name__ == '__main__':

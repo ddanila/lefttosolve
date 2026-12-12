@@ -32,6 +32,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling, github_timeout_output,
                               record_throttle, throttle_deadline)  # noqa: E402
+import filing  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
 from retry_timing import retry_deadline  # noqa: E402
 from site_submit import clean, pending_attempts, read_cooldown, response_headers, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
@@ -839,6 +840,28 @@ def staged_actions(text, pending_paths=(), *, at=None, github_retry=None):
     return actions
 
 
+def receipt_actions(text, singles, at, *, github_retry=None, receipt_retry=None):
+    """A later receipt poll must not hide a missing PR or an unclassified row."""
+    actions = []
+    if receipt_retry:
+        receipt_retry = dt.datetime.fromisoformat(receipt_retry)
+    due = max(t for t in (at, github_retry, receipt_retry) if t is not None)
+    scheduled = {check["path"] for check in waiting_checks(text, at)}
+    for path, receipt, _, cell in filing.rows(text):
+        state = filing.competition(cell)
+        if path in singles or state in {'rival', 'covered'}:
+            continue
+        if state == 'unknown' and path in scheduled:
+            continue  # waiting_actions owns this retry
+        label = 'CHECK PR' if state == 'clear' else 'REVIEW RIVALS'
+        action = (f'{label} {path} (receipt #{receipt}): verify competition and enclosing proofs, '
+                  'set Rivals to clear/rival/covered/unknown in PLAN.md and reconcile the missing PR')
+        if due > at:
+            action = f'FILING DEFERRED {action} at {due:%Y-%m-%d %H:%M:%S} UTC'
+        actions.append(action)
+    return actions
+
+
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
     attempts = pending_attempts()
@@ -863,6 +886,8 @@ def plan_actions(at):
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at,
                                    receipt_retry=receipt_retry,
                                    github_retry=github_retry)
+            + receipt_actions(text, filing.recorded_paths(ROOT/'SINGLES.md'), at,
+                              github_retry=github_retry, receipt_retry=receipt_retry)
             + waiting_actions(text, at, github_retry=github_retry, receipt_retry=receipt_retry)
             + staged_actions(text, pending_paths, at=at, github_retry=github_retry)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
