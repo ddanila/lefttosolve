@@ -248,8 +248,8 @@
   },
   "proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H2.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:38",
-    "evidence": "Stock checker accepted the graphic matroid packing proof. At 05:37 UTC receipt #74356 still appeared in the exact-path queue under @ddanila. Native Git at `4c918076ee` found the proof and its enclosing proofs absent. #248886 remained open at `920fb09063` with exact blob `12319e5702`. Keep the existing receipt. Next check via GitHub. 06:06 UTC review. Exact PR #248886. Keep our pending receipt without a duplicate PR.  [Lean development](problems/alon-tarsi/BinaryCut.lean).",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Stock checker accepted the graphic matroid packing proof. At 05:37 UTC receipt #74356 still appeared in the exact-path queue under @ddanila. Native Git at `4c918076ee` found the proof and its enclosing proofs absent. #248886 remained open at `920fb09063` with exact blob `12319e5702`. Keep the existing receipt. Next check via GitHub. 06:06 UTC review. Exact PR #248886. Keep our pending receipt without a duplicate PR.  [Lean development](problems/alon-tarsi/BinaryCut.lean). At 07:39 UTC the site showed pending receipt #74356 by @ddanila. No exact or enclosing proof on main. Open exact PRs include #248886 at 920fb09063. Next check via GitHub.",
     "label": "[Alon–Tarsi binary 4-flow H2](proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H2.lean)",
     "receipt": 74356,
     "pr": null,
@@ -378,8 +378,8 @@
   },
   "proofs/mo-431922.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "Official checker accepted our 2,047-character disproof. At 05:40 UTC upstream `be142fbb5c` retained the 6,855-character incumbent. Our exact receipt #30015 remained queued. #228860 remained closed without merge and #159116 stayed open at 7fc3824e8b. Keep the existing filing. 06:06 UTC review. Exact PR #159116 remains open against the incumbent. Keep our pending receipt without a duplicate PR.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Official checker accepted our 2,047-character disproof. At 05:40 UTC upstream `be142fbb5c` retained the 6,855-character incumbent. Our exact receipt #30015 remained queued. #228860 remained closed without merge and #159116 stayed open at 7fc3824e8b. Keep the existing filing. 06:06 UTC review. Exact PR #159116 remains open against the incumbent. Keep our pending receipt without a duplicate PR. At 07:39 UTC the site showed pending receipt #30015 by @ddanila. Incumbent remains on main. Open exact PRs include #159116 at 7fc3824e8b. Next check via GitHub.",
     "label": "[MO 431922](proofs/mo-431922.lean)",
     "receipt": 30015,
     "pr": null,
@@ -417,8 +417,8 @@
   },
   "proofs/oeis-a005479.R1.H2.R2.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "At 05:40 UTC our exact receipt #33471 remained queued. Upstream `be142fbb5c` retained the 1,272-character incumbent and our checked file counts 804. Earlier #195343 remains open at e5b0a9c566 with 858 characters, and #201759 and #197191 are also open. Keep the existing filing. 06:06 UTC review. Exact PRs #195343, #197191 and #201759 remain open against the incumbent. Keep our pending receipt without a duplicate PR.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "At 05:40 UTC our exact receipt #33471 remained queued. Upstream `be142fbb5c` retained the 1,272-character incumbent and our checked file counts 804. Earlier #195343 remains open at e5b0a9c566 with 858 characters, and #201759 and #197191 are also open. Keep the existing filing. 06:06 UTC review. Exact PRs #195343, #197191 and #201759 remain open against the incumbent. Keep our pending receipt without a duplicate PR. At 07:39 UTC the site showed pending receipt #33471 by @ddanila. Incumbent remains on main. Open exact PRs include #195343 at e5b0a9c566, #197191 at 89271771a3, #201759 at 0015a14a2d. Next check via GitHub.",
     "label": "[A005479 R1.H2.R2.H1](proofs/oeis-a005479.R1.H2.R2.H1.lean)",
     "receipt": 33471,
     "pr": null,
@@ -430,8 +430,8 @@
   },
   "proofs/oeis-a103959.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "At 05:40 UTC upstream `be142fbb5c` retained the 103,056-character incumbent. Our 52,250-character PR #187303 remained open at 2116604739, and the 9,886-character rival #186569 remained open at 70b10c204d. Receipt #56153 remained queued. Keep the existing PR. Next check via GitHub. Prior competition: [#186569](https://github.com/lefttosolve2/open-math-agents/pull/186569)",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "At 05:40 UTC upstream `be142fbb5c` retained the 103,056-character incumbent. Our 52,250-character PR #187303 remained open at 2116604739, and the 9,886-character rival #186569 remained open at 70b10c204d. Receipt #56153 remained queued. Keep the existing PR. Next check via GitHub. Prior competition: [#186569](https://github.com/lefttosolve2/open-math-agents/pull/186569) At 07:39 UTC the site showed pending receipt #56153 by @NickLeko. Incumbent remains on main. Open exact PRs include #187303 at 2116604739, #186569 at 70b10c204d. Next check via GitHub.",
     "label": "[A103959 R1.H1](problems/a103959/README.md)",
     "receipt": null,
     "pr": 187303,
@@ -473,8 +473,8 @@
   },
   "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R2.H3.R4.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:38",
-    "evidence": "Owner is this checkout. Official checker accepted the adapted sibling proof, blob `d06a650659`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #108927](https://github.com/lefttosolve2/open-math-agents/pull/108927) remained open at `aa65795b19` with exact blob `00ac58fd10`. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Owner is this checkout. Official checker accepted the adapted sibling proof, blob `d06a650659`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #108927](https://github.com/lefttosolve2/open-math-agents/pull/108927) remained open at `aa65795b19` with exact blob `00ac58fd10`. Next check via GitHub. At 07:39 UTC the site showed no pending receipt. No exact or enclosing proof on main. Open exact PRs include #108927 at aa65795b19. Next check via GitHub.",
     "proof": "[Checked proof](proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R2.H3.R4.H1.lean)",
     "prerequisite": "Parent `ef8ef6fff6`",
     "competition": "unknown",
@@ -483,8 +483,8 @@
   },
   "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:38",
-    "evidence": "Owner is this checkout. Official checker accepted the adapted sibling proof, blob `2f10c06606`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #109012](https://github.com/lefttosolve2/open-math-agents/pull/109012) remained open at `4be30b425e` with exact blob `310fb87fb7`. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Owner is this checkout. Official checker accepted the adapted sibling proof, blob `2f10c06606`. At 05:37 UTC upstream `4c918076ee` lacked the exact and enclosing proofs. [Earlier PR #109012](https://github.com/lefttosolve2/open-math-agents/pull/109012) remained open at `4be30b425e` with exact blob `310fb87fb7`. Next check via GitHub. At 07:39 UTC the site showed no pending receipt. No exact or enclosing proof on main. Open exact PRs include #109012 at 4be30b425e. Next check via GitHub.",
     "proof": "[Checked proof](proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "Parent `133f03bd0b`",
     "competition": "unknown",
@@ -503,8 +503,8 @@
   },
   "proofs/oeis-a254639.R1.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "Owner is this checkout. Stock length counts are 11,345 for our checked proof and 12,550 for the incumbent. At 05:40 UTC upstream `be142fbb5c` retained the incumbent, the exact receipt queue was clear, and #246698 remained open at c31bc27e10. Its purported A254639 witness 5,077 independently evaluates to 31, while its auxiliary A254617 count gives 100. Keep the replacement on hold. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Owner is this checkout. Stock length counts are 11,345 for our checked proof and 12,550 for the incumbent. At 05:40 UTC upstream `be142fbb5c` retained the incumbent, the exact receipt queue was clear, and #246698 remained open at c31bc27e10. Its purported A254639 witness 5,077 independently evaluates to 31, while its auxiliary A254617 count gives 100. Keep the replacement on hold. Next check via GitHub. At 07:39 UTC the site showed no pending receipt. Incumbent remains on main. Open exact PRs include #246698 at c31bc27e10. Next check via GitHub.",
     "proof": "[Checked proof](proofs/oeis-a254639.R1.H1.lean)",
     "prerequisite": "Verified incumbent on main",
     "competition": "unknown",
@@ -513,8 +513,8 @@
   },
   "proofs/mo-484262.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "Owner is this checkout. Official checker accepted our 4,060-character replacement. At 05:40 UTC upstream `be142fbb5c` retained the 4,437-character incumbent. The 3,476-character rival #220124 remained open at 08d17e4efb. The exact site queue was clear. Keep the hold. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Owner is this checkout. Official checker accepted our 4,060-character replacement. At 05:40 UTC upstream `be142fbb5c` retained the 4,437-character incumbent. The 3,476-character rival #220124 remained open at 08d17e4efb. The exact site queue was clear. Keep the hold. Next check via GitHub. At 07:39 UTC the site showed no pending receipt. Incumbent remains on main. Open exact PRs include #220124 at 08d17e4efb. Next check via GitHub.",
     "proof": "[Checked replacement](proofs/mo-484262.lean)",
     "prerequisite": "Verified incumbent on main",
     "competition": "unknown",
@@ -523,8 +523,8 @@
   },
   "proofs/mo-26166.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:40",
-    "evidence": "Owner is this checkout. Official checker accepted our 6,777-character replacement. At 05:40 UTC upstream `be142fbb5c` retained the 7,258-character incumbent. The 6,641-character rival #194488 remained open at 40e3230333. The public pending list showed rival receipt #36977. Keep the hold. Next check via GitHub.",
+    "next_utc": "2026-12-12 09:39",
+    "evidence": "Owner is this checkout. Official checker accepted our 6,777-character replacement. At 05:40 UTC upstream `be142fbb5c` retained the 7,258-character incumbent. The 6,641-character rival #194488 remained open at 40e3230333. The public pending list showed rival receipt #36977. Keep the hold. Next check via GitHub. At 07:39 UTC the site showed pending receipt #36977 by @tsalderton-source. Incumbent remains on main. Open exact PRs include #194488 at 40e3230333. Next check via GitHub.",
     "proof": "[Checked replacement](proofs/mo-26166.lean)",
     "prerequisite": "Verified incumbent on main",
     "competition": "unknown",
@@ -559,6 +559,21 @@
     "authorization": "unconfirmed",
     "platform": "deferred",
     "proof": "[Checked file](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)",
+    "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean"
+  },
+  "proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution in 12 seconds against staged parent 51ae22e081. PR #266215 passed CI and remains open. Owner ddanila will recheck bytes, lint, checker and competition after merge before site submission. Next check via GitHub.",
+    "head": "`7ae35530557fa59cad2983d27918b60f758d2244` (checked Git blob)",
+    "label": "[Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 09:24",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean"
   }
 }

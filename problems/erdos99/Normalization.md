@@ -1,6 +1,8 @@
 # A proposed proof of Erdős 99 H1
 
-This is a mathematical argument pending formal verification. The target is
+The official checker verified stress positivity and the general
+perturbation theorem against the staged reduction. The detecting
+motion argument still needs formal verification. The target is
 `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1` at parent blob
 `fd7ce05f02`. It suffices to rule out the hypotheses for large sets.
 We use the [checked finite H2 inequality](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
@@ -183,10 +185,13 @@ bᵢ = eᵢ − eᵢ₊ₘ and g = ∑ᵢ<ₘ tᵢ bᵢ = Bz. The polygon lemma 
 Now take tᵢ = wᵢ bᵢᵀf and h = L⁺g. Then
 fᵀLh = gᵀf = ∑ tᵢ²/wᵢ ≥ hᵀLh. Expanding
 0 ≤ (f − h)ᵀL(f − h) gives ∑ wᵢ(bᵢᵀf)² ≤ fᵀLf. Apply separately to the two coordinates.
-This proves the claimed semidefiniteness for every stress. The
-[checked network theorem](PlanarStress.lean) carries out the comparison
-for a supplied equilibrium network and polygon. It remains to construct
-those inputs from the geometric hypotheses of the submitted reduction.
+The [checked proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)
+constructs the network and polygon from the geometric hypotheses.
+[Normals](Normals.lean) sorts the upper half of the diameter vectors by
+decreasing real part and appends their opposites. For three terminals
+in that cyclic order at least two consecutive turns of their normals
+are positive. Comparing distances to the middle supporting line then
+gives a positive turn of the three terminals themselves.
 
 ## A motion detected by at least one stress
 
@@ -199,39 +204,28 @@ even if it has extra contacts or diameters outside S. Hence
 
     |S| ≤ 2v − 3.
 
-Let r = dim ker(R_Sᵀ), with rows restricted to S. Every signed stress becomes nonnegative after adding a sufficiently
-large multiple of the strictly positive stress. Every nonnegative stress
-is a sum of support-minimal ones. Indeed, whenever a smaller nonzero
-nonnegative stress support exists, subtract the largest multiple of
-that stress that preserves nonnegativity. Both summands have smaller
-support. Finally, any signed stress supported on a minimal support is
-proportional to its positive stress. Subtract the minimum ratio of
-their weights over that support times the positive stress. The result
-is nonnegative and vanishes on at least one edge, hence is zero.
-Thus the minimal stresses generate finitely many rays, one per minimal
-support, and we may choose r of them as a basis.
-Their supports cover S. The space of infinitesimal motions ker R_S
-has dimension 2v − |S| + r ≥ 3 + r.
+Work with one orientation of each unordered edge, adding the two
+weights when both orientations occur. Use a single stress λ that is
+strictly positive on this support. Let r = dim ker(R_Sᵀ), with rows
+restricted to S. The infinitesimal motions in ker R_S have dimension
+2v − |S| + r ≥ 3 + r.
 
-Suppose every such motion u has zero energy for every basis stress λ.
-Semidefiniteness implies that u is in the kernel of each stress matrix,
-so the signed weighted differences of u balance at each vertex.
-On each edge of the support of λ, write
+Suppose every such motion u has zero energy for λ. Semidefiniteness
+puts u in the kernel of the stress form. On each edge write
 Δₑu = ωₑ J₀ Δₑp with J₀ the planar quarter-turn. This is possible
-since R_S u = 0. Rotating the balance equation back shows that
-(λₑ ωₑ) is another, possibly signed, equilibrium stress on this support.
-It is proportional to λ by the minimum ratio argument above. Thus ω is constant on this
-support. Connectivity makes u an infinitesimal rigid motion there.
+because R_S u = 0 and the endpoints are distinct. The scalar ωₑ is
+linear in u, obtained by taking the inner product of Δₑu with J₀ Δₑp
+and dividing by the squared length of Δₑp.
 
-Record the velocity at one vertex and the angular speed on one edge
-per basis stress. Each angular speed is a linear functional, obtained
-by taking the inner product of the velocity difference with the
-quarter-turned edge and dividing by its squared length. The resulting
-linear map is injective. Indeed if all recorded speeds vanish then
-velocity is constant along every supported edge, hence constant by
-connectivity, and the pinned velocity is zero. This gives dimension
-at most r + 2, a contradiction. Thus some motion has strictly positive energy for some
-stress on S. Extend it arbitrarily to vertices outside S.
+Test the kernel equation against J₀h for arbitrary h. Since J₀ is an
+isometry, this says that the vector (λₑ ωₑ) lies in ker(R_Sᵀ). Now
+map u to its velocity at one pinned vertex and this vector. If the
+image vanishes, strict positivity of λ forces every speed to vanish.
+Connectivity then makes the pinned motion zero everywhere. This
+injection gives dimension at most r + 2, a contradiction. Thus some
+motion has strictly positive energy for λ. Extend the motion to all
+vertices and keep the original two weights on any repeated edge. The
+energy and row equalities are unchanged.
 
 ## Turning motions into strict inequalities
 

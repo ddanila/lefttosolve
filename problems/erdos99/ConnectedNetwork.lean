@@ -62,13 +62,12 @@ theorem supported_test (sym : ∀ i j, w i j = w j i) (pos : ∀ i j, 0 ≤ w i 
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp e).resolve_left hv.ne'))
 
 variable {m : ℕ} [NeZero (2*m)]
-local notation "I" => Fin (2*m)
 
-def Equilibrium (a : I → V) (r : I → ℝ) (p : V → ℂ) : Prop :=
+def Equilibrium (a : (Fin (2*m)) → V) (r : (Fin (2*m)) → ℝ) (p : V → ℂ) : Prop :=
   ∀ (c : ℂ → ℝ), (c = Complex.re ∨ c = Complex.im) →
     ∀ g, form w g (c ∘ p) = ∑ i, r i * (c (p (a i)) - c (p (a (opp i)))) * g (a i)
 
-theorem touches (a : I → V) (r : I → ℝ) (p : V → ℂ)
+theorem touches (a : (Fin (2*m)) → V) (r : (Fin (2*m)) → ℝ) (p : V → ℂ)
     (unit : ∀ i j, 0 < w i j → dist (p i) (p j) = 1)
     (sym : ∀ i j, w i j = w j i) (pos : ∀ i j, 0 ≤ w i j)
     (active : ∀ i, (∃ j, 0 < w i j) ∨ ∃ k, a k = i)
@@ -88,13 +87,13 @@ theorem touches (a : I → V) (r : I → ℝ) (p : V → ℂ)
   · exact none k (hk.symm ▸ self w u)
 
 omit [Fintype V] [NeZero (2*m)] in
-theorem no_alternation (a : I → V) (p : V → ℂ)
+theorem no_alternation (a : (Fin (2*m)) → V) (p : V → ℂ)
     (sep : ∀ i j, i ≠ j → 1 ≤ dist (p i) (p j))
     (unit : ∀ i j, 0 < w i j → dist (p i) (p j) = 1)
     (sym : ∀ i j, w i j = w j i)
     (terminal : ∀ i, ∃ t, ∀ v, dist (p v) (p t) ≤ dist (p (a i)) (p t))
     (order : ∀ i j k, i < j → j < k → 0 < area (p (a i)) (p (a j)) (p (a k)))
-    (i j k l : I) (ij : i < j) (jk : j < k) (kl : k < l)
+    (i j k l : (Fin (2*m))) (ij : i < j) (jk : j < k) (kl : k < l)
     (ik : reach w (a i) = reach w (a k)) (jl : reach w (a j) = reach w (a l)) :
     reach w (a i) = reach w (a j) := by
   have exposed (z) (hz : z ∈ ({a i,a j,a k,a l} : Set V)) : Exposed p {u | u ≠ z} z := by
@@ -115,11 +114,11 @@ theorem no_alternation (a : I → V) (p : V → ℂ)
   obtain ⟨v,vi,vj⟩ := Set.not_disjoint_iff.mp hit
   exact (same w sym vi).symm.trans (same w sym vj)
 
-theorem angled (P : I → ℂ) (r : I → ℝ) (rp : ∀ i, 0 < r i)
+theorem angled (P : (Fin (2*m)) → ℂ) (r : (Fin (2*m)) → ℝ) (rp : ∀ i, 0 < r i)
     (order : ∀ i j k, i < j → j < k → 0 < area (P i) (P j) (P k))
-    (i j : I) (ij : i < j) (short : j.val < i.val + m) :
+    (i j : (Fin (2*m))) (ij : i < j) (short : j.val < i.val + m) :
     0 < det ((r i : ℂ) * (P i - P (opp i))) ((r j : ℂ) * (P j - P (opp j))) := by
-  have shape (a b c d : I) (ab : a < b) (bc : b < c) (cd : c < d) :
+  have shape (a b c d : (Fin (2*m))) (ab : a < b) (bc : b < c) (cd : c < d) :
       0 < area (P a) (P b) (P c) ∧ 0 < area (P c) (P d) (P a) := by
     rw [rotate_area (P c),rotate_area (P d)]
     exact ⟨order _ _ _ ab bc,order _ _ _ (ab.trans bc) cd⟩
@@ -141,7 +140,7 @@ theorem angled (P : I → ℂ) (r : I → ℝ) (rp : ∀ i, 0 < r i)
   exact mul_pos (mul_pos (rp i) (rp j)) (add_pos sides.1 sides.2)
 
 open scoped Classical in
-theorem balance (a : I → V) (r : I → ℝ) (p : V → ℂ)
+theorem balance (a : (Fin (2*m)) → V) (r : (Fin (2*m)) → ℝ) (p : V → ℂ)
     (sym : ∀ i j, w i j = w j i) (pos : ∀ i j, 0 ≤ w i j)
     (eq : Equilibrium w a r p) (u : V) :
     ∑ i, (if reach w (a i) = reach w u then
@@ -165,7 +164,7 @@ theorem balance (a : I → V) (r : I → ℝ) (p : V → ℂ)
   · rw [Complex.im_sum]
     simpa [g,apply_ite] using coord _ (.inr rfl)
 
-theorem connected (a : I → V) (r : I → ℝ) (p : V → ℂ)
+theorem connected (a : (Fin (2*m)) → V) (r : (Fin (2*m)) → ℝ) (p : V → ℂ)
     (sep : ∀ i j, i ≠ j → 1 ≤ dist (p i) (p j))
     (unit : ∀ i j, 0 < w i j → dist (p i) (p j) = 1)
     (sym : ∀ i j, w i j = w j i) (pos : ∀ i j, 0 ≤ w i j)
@@ -186,9 +185,9 @@ theorem connected (a : I → V) (r : I → ℝ) (p : V → ℂ)
     have e := Equiv.sum_comp opp v
     simp_rw [anti,sum_neg_distrib] at e
     exact neg_eq_self.mp e
-  have plus (i j : I) (ij : i < j) (short : j.val < i.val + m) :
+  have plus (i j : (Fin (2*m))) (ij : i < j) (short : j.val < i.val + m) :
       0 < det (v i) (v j) := angled (p ∘ a) r rp order i j ij short
-  have minus (i j : I) (_ij : i < j) (long : i.val + m < j.val) :
+  have minus (i j : (Fin (2*m))) (_ij : i < j) (long : i.val + m < j.val) :
       det (v i) (v j) < 0 := by
     have h := opposite j
     split at h

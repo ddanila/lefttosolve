@@ -9,12 +9,15 @@ which passed CI. The separate H1 normalization and the root problem remain open 
 
 The [checked reduction](../../reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean) has
 [receipt #86580](https://lefttosolve.com/r/86580) and
-[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215).
+[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215), which passed CI.
 It uses a compactness bound for small diameters, then turns simultaneous
 strict improvement of signed squared distances into a contradiction to
 global optimality. The three steps are
 
-1. Positive semidefiniteness of every equilibrium stress (open).
+1. [Positive semidefiniteness of every equilibrium stress](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)
+   (official checker passed locally against the staged parent). The proof
+   handles repeated orientations, empty stress support, and isolated vertices.
+   File after the parent merges.
 2. A motion with positive energy on every nonempty fully supported set
    of active constraints, for some stress on that set (open).
 3. [Strict feasibility for quadratic systems](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)
@@ -92,6 +95,13 @@ deduces connectivity from equilibrium when every vertex is incident to
 a positive contact or is a terminal. The two results assume enumeration
 of terminals in strict counterclockwise order with half-turn matching.
 Lean checked both modules together with their dependencies.
+
+[Normals](Normals.lean) sorts the outward diameter normals and proves
+that strict supporting directions give strict turns of the terminals.
+[DiameterNetwork](DiameterNetwork.lean) restricts to the support and
+constructs the ordered network. [SignedRows](SignedRows.lean) assembles
+the row weights into two symmetric matrices. The single-file proof
+applies the resulting comparison to both Cartesian coordinates.
 
 Each standalone file imports Mathlib and checks independently with Lean 4.33.1 under
 `scripts/capped.sh`. The axiom reports contain only `propext`,

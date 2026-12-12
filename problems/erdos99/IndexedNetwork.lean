@@ -6,12 +6,11 @@ open Relation Network HalfTurn
 noncomputable section
 
 variable {m : ℕ} [NeZero (2*m)]
-local notation "I" => Fin (2*m)
 
-def next : Equiv.Perm I := Equiv.addRight 1
-def opp : Equiv.Perm I := Equiv.addRight (Fin.ofNat (2*m) m)
+def next : Equiv.Perm (Fin (2*m)) := Equiv.addRight 1
+def opp : Equiv.Perm (Fin (2*m)) := Equiv.addRight (Fin.ofNat (2*m) m)
 
-theorem advance (i : I) :
+theorem advance (i : (Fin (2*m))) :
     (next i).val = if i.val+1 < 2*m then i.val+1 else 0 := by
   have hm := NeZero.ne (2*m)
   change (i + 1).val = _
@@ -21,7 +20,7 @@ theorem advance (i : I) :
   · exact Nat.mod_eq_of_lt (by omega)
   · rw [show i.val+1 = 2*m by omega,Nat.mod_self]
 
-theorem opposite (i : I) :
+theorem opposite (i : (Fin (2*m))) :
     (opp i).val = if i.val < m then i.val+m else i.val-m := by
   have hm := NeZero.ne (2*m)
   change (i + (Fin.ofNat (2*m) m)).val = _
@@ -31,42 +30,42 @@ theorem opposite (i : I) :
   · rw [Nat.mod_eq_sub_mod (by omega),Nat.mod_eq_of_lt (by omega)]
     omega
 
-theorem invol (i : I) : opp (opp i) = i := by
+theorem invol (i : (Fin (2*m))) : opp (opp i) = i := by
   apply Fin.ext
   rw [opposite,opposite]
   split_ifs <;> omega
 
-theorem commute (i : I) : opp (next i) = next (opp i) := by
+theorem commute (i : (Fin (2*m))) : opp (next i) = next (opp i) := by
   change i + 1 + (Fin.ofNat (2*m) m) = i + (Fin.ofNat (2*m) m) + 1
   abel
 
-theorem first : (next : Equiv.Perm I).symm ⊥ = ⊤ := by
+theorem first : (next : Equiv.Perm (Fin (2*m))).symm ⊥ = ⊤ := by
   rw [Equiv.symm_apply_eq]
   apply Fin.ext
   rw [advance]
-  have h : (⊤ : I).val + 1 = 2*m := by
+  have h : (⊤ : (Fin (2*m))).val + 1 = 2*m := by
     have := NeZero.ne (2*m)
     simp [Fin.val_top]
     omega
   rw [h,if_neg (lt_irrefl _)]
   rfl
 
-theorem prev (i : I) (hi : i ≠ ⊥) (j : I) : j ≤ next.symm i ↔ j < i := by
+theorem prev (i : (Fin (2*m))) (hi : i ≠ ⊥) (j : (Fin (2*m))) : j ≤ next.symm i ↔ j < i := by
   have e := advance (next.symm i)
   rw [Equiv.apply_symm_apply] at e
   have h : i.val ≠ 0 := fun eq => hi (Fin.ext eq)
   change j.val ≤ (next.symm i).val ↔ j.val < i.val
   split at e <;> omega
 
-theorem gap (u v i j : I) (ui : u < i) (iv : i < v) (out : j < u ∨ v < j) :
+theorem gap (u v i j : (Fin (2*m))) (ui : u < i) (iv : i < v) (out : j < u ∨ v < j) :
     next i ≠ j ∧ next j ≠ i := by
   have h := advance i
   have k := advance j
   split at h <;> split at k <;> omega
 
-theorem directed (p : I → ℂ)
+theorem directed (p : (Fin (2*m)) → ℂ)
     (strict : ∀ i j k, i < j → j < k → 0 < area (p i) (p j) (p k))
-    (i j : I) (ne : i ≠ j) (other : next i ≠ j) :
+    (i j : (Fin (2*m))) (ne : i ≠ j) (other : next i ≠ j) :
     0 < area (p i) (p (next i)) (p j) := by
   have rotate (a b c : ℂ) : area a b c = area b c a := by
     simp only [area,det,Complex.sub_re,Complex.sub_im]
@@ -84,9 +83,9 @@ theorem rotate_area (a b c : ℂ) : area a b c = area b c a := by
   simp only [area,det,Complex.sub_re,Complex.sub_im]
   ring
 
-theorem crossing (p : I → ℂ)
+theorem crossing (p : (Fin (2*m)) → ℂ)
     (strict : ∀ i j k, i < j → j < k → 0 < area (p i) (p j) (p k))
-    (i j : I) (ij : i < j) (jm : j.val ≤ m) (ip : 0 < i.val) :
+    (i j : (Fin (2*m))) (ij : i < j) (jm : j.val ≤ m) (ip : 0 < i.val) :
     0 < area (p i) (p j) (p (opp i)) ∧ 0 < area (p (opp i)) (p (opp j)) (p i) := by
   have hi := opposite i
   have hj := opposite j
@@ -105,10 +104,10 @@ def idx (m : ℕ) [NeZero (2*m)] (i : ℕ) := Fin.ofNat (2*m) i
 theorem small (i : ℕ) (h : i < 2*m) : (idx m i).val = i := by
   simp [idx,Nat.mod_eq_of_lt h]
 
-theorem convex (p : I → ℂ)
+theorem convex (p : (Fin (2*m)) → ℂ)
     (order : ∀ i j k, i < j → j < k → 0 < area (p i) (p j) (p k))
-    (r : I → ℝ) (pos : ∀ i, 0 < r i)
-    (q : I → ℂ) (anti : ∀ i, q (opp i) = -q i)
+    (r : (Fin (2*m)) → ℝ) (pos : ∀ i, 0 < r i)
+    (q : (Fin (2*m)) → ℂ) (anti : ∀ i, q (opp i) = -q i)
     (edge : ∀ i, q i - q (next.symm i) = (r i : ℂ) * (p i - p (opp i))) :
     ∀ i j k, i < j → j < k → 0 < area (q i) (q j) (q k) := by
   let Q := fun i => q (idx m i)
@@ -134,11 +133,11 @@ theorem convex (p : I → ℂ)
       have k := val j jm
       exact crossing p order (a i) (a j) (by omega) (by omega) (by omega)
   intro i j k ij jk
-  have e (i : I) : Q i.val = q i := congrArg q (Fin.ext (small _ i.isLt))
+  have e (i : (Fin (2*m))) : Q i.val = q i := congrArg q (Fin.ext (small _ i.isLt))
   simpa only [e] using HalfTurn.strict Q m ord both (a := i.val) (b := j.val) (c := k.val) ij jk k.isLt
 
-theorem integrate (p : I → ℝ) (r : I → ℝ) (wt : ∀ i, r (opp i) = r i) :
-    ∃ z : I → ℝ, (∀ i, z (opp i) = -z i) ∧
+theorem integrate (p : (Fin (2*m)) → ℝ) (r : (Fin (2*m)) → ℝ) (wt : ∀ i, r (opp i) = r i) :
+    ∃ z : (Fin (2*m)) → ℝ, (∀ i, z (opp i) = -z i) ∧
       ∀ i, z i - z (next.symm i) = r i * (p i - p (opp i)) := by
   apply primitive next opp first prev invol commute (fun i => r i * (p i - p (opp i)))
   intro i
@@ -149,7 +148,7 @@ theorem integrate (p : I → ℝ) (r : I → ℝ) (wt : ∀ i, r (opp i) = r i) 
 terminals enumerated in cyclic order and matched by the half-turn.
 No polygon or matrix data need to be supplied. -/
 theorem stress_bound {V : Type*} [Fintype V] (w : V → V → ℝ)
-    (a : I → V) (r : I → ℝ) (p : V → ℂ)
+    (a : (Fin (2*m)) → V) (r : (Fin (2*m)) → ℝ) (p : V → ℂ)
     (sep : ∀ i j, i ≠ j → 1 ≤ dist (p i) (p j))
     (unit : ∀ i j, 0 < w i j → dist (p i) (p j) = 1)
     (sym : ∀ i j, w i j = w j i) (pos : ∀ i j, 0 ≤ w i j)
@@ -178,7 +177,7 @@ theorem stress_bound {V : Type*} [Fintype V] (w : V → V → ℝ)
     rw [first,show q ⊥ = q ⊤ from Complex.ext same.1 same.2,sub_self] at h
     exact (mul_ne_zero (Complex.ofReal_ne_zero.mpr (rp ⊥).ne')
       (sub_ne_zero.mpr (distinct ⊥))) h.symm
-  have ends : (⊥ : I) < ⊤ := by
+  have ends : (⊥ : (Fin (2*m))) < ⊤ := by
     apply lt_of_le_of_ne bot_le
     exact fun h => different.elim (fun ne => ne (congrArg x h)) (fun ne => ne (congrArg y h))
   refine network_bound w a next opp r p sep unit sym pos conn terminal ?_ first prev gap invol

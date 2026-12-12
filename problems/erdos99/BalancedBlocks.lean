@@ -5,13 +5,12 @@ open Finset
 noncomputable section
 
 variable {m : ℕ} [NeZero (2*m)] {C : Type*}
-local notation "I" => Fin (2*m)
 
 /-- A color of minimum linear span occupies an entire interval. -/
-theorem interval (color : I → C)
+theorem interval (color : (Fin (2*m)) → C)
     (nc : ∀ i j k l, i < j → j < k → k < l →
       color i = color k → color j = color l → color i = color j) :
-    ∃ a b : I, a ≤ b ∧ ∀ i, color i = color a ↔ a ≤ i ∧ i ≤ b := by
+    ∃ a b : (Fin (2*m)), a ≤ b ∧ ∀ i, color i = color a ↔ a ≤ i ∧ i ≤ b := by
   classical
   let S := fun i => univ.filter (fun j => color j = color i)
   have mem (i j) : j ∈ S i ↔ color j = color i := by simp [S]
@@ -48,7 +47,7 @@ theorem interval (color : I → C)
 /-- A balanced coloring of cyclically ordered half-turn vectors cannot
 have two components unless some pair of colors interlaces. The signs
 record the determinant of two weighted diameter vectors. -/
-theorem one_color [DecidableEq C] (color : I → C) (D : I → I → ℝ)
+theorem one_color [DecidableEq C] (color : (Fin (2*m)) → C) (D : (Fin (2*m)) → (Fin (2*m)) → ℝ)
     (nc : ∀ i j k l, i < j → j < k → k < l →
       color i = color k → color j = color l → color i = color j)
     (not_single : ∀ i, ∃ j, color j = color i ∧ i ≠ j)
@@ -96,7 +95,7 @@ theorem one_color [DecidableEq C] (color : I → C) (D : I → I → ℝ)
     · exact ⟨i,mem_univ _,by rw [if_neg bad,sub_zero]; exact below i bad⟩
   exact fun i j => (all i).trans (all j).symm
 
-theorem balanced_vectors [DecidableEq C] (color : I → C) (v : I → ℂ)
+theorem balanced_vectors [DecidableEq C] (color : (Fin (2*m)) → C) (v : (Fin (2*m)) → ℂ)
     (nc : ∀ i j k l, i < j → j < k → k < l →
       color i = color k → color j = color l → color i = color j)
     (nz : ∀ i, v i ≠ 0)
@@ -105,7 +104,7 @@ theorem balanced_vectors [DecidableEq C] (color : I → C) (v : I → ℂ)
     (balance : ∀ a, ∑ j, (if color j = color a then v j else 0) = 0)
     (total : ∑ i, v i = 0) : ∀ i j, color i = color j := by
   let D := fun i j => (v i).re * (v j).im - (v i).im * (v j).re
-  have linear (i) (u : I → ℂ) (hu : ∑ j, u j = 0) :
+  have linear (i) (u : (Fin (2*m)) → ℂ) (hu : ∑ j, u j = 0) :
       ∑ j, ((v i).re * (u j).im - (v i).im * (u j).re) = 0 := by
     rw [sum_sub_distrib,← mul_sum,← mul_sum,← Complex.im_sum,← Complex.re_sum,hu]
     simp

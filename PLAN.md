@@ -19,7 +19,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-**Erdős 99 H1 — sort exposed terminals by their diameter normals.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). IndexedNetwork.lean and ConnectedNetwork.lean check the network bound and connectivity given the terminal enumeration. Sort the outward normals into two opposite halves, derive positive turns from strict support, and translate supported rows to a symmetric network.
+**Erdős 99 H1 — derive a detecting motion using a single positive stress.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). The checker accepted the geometric H1 and perturbation H3 against PR #266215. H2 remains. Pin one vertex and map each zero-energy motion to its angular speeds times one fully positive stress in the transpose kernel. Use the checked finite H2 for the row bound.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
