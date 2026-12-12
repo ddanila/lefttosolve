@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 151173.** [Lean obstruction and exhaustive prefix searches](problems/mo-151173/README.md). The R1 witness has drift 16 at degree 107. Changing only entries above degree 70 still fails. A signing must escape the mixed-radix geometric family in its first row by degree 44. Resume with a construction allowing non-geometric first-row digits or a bound for unrestricted rows.
+
 - **MO 226124.** [The two-column test](problems/mo-226124/README.md) reduces all positions with two infinite columns and a finite fringe to finite games. Losing opening pairs form a matching. Numerical partners for heights 0 through 3 are 0, 3, 6 and 11. Resume with a way to control an unbounded third column or to rule out every reply to a particular opening.
 
 - **A356376 R1.H1.R1.H2.** [Gap argument](problems/a356376/README.md) rules out every eventually periodic gap sequence and bounds the span of any block repeated three times by a logarithm of the last row. Resume with a reason the recurrence forces long repetitions or a method for sequences avoiding them. The parent reduction is pending in [#267343](https://github.com/lefttosolve2/open-math-agents/pull/267343).
