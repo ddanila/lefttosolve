@@ -1,5 +1,9 @@
 # Finished
 
+## MO 61091 replacement on Dec 12
+
+[PR #267465](https://github.com/lefttosolve2/open-math-agents/pull/267465) merged at 21:52 UTC as `efeb416cb4` after [receipt #84639](https://lefttosolve.com/r/84639). Main `cb02f5fb46` contains [the shorter proof](proofs/mo-61091.R1.H1.lean) at `9836320d8a`, applying @bigdegenenergy’s `locallyFinite_bound`. This replaces an existing leaf. H2 remains open, so there is no new leaf or completed tree.
+
 ## Erdős 99 normalization covered on Dec 12
 
 [Enclosing proof #266593](https://github.com/lefttosolve2/open-math-agents/pull/266593) by @psykoescapes merged as `0551802b61`. Verified blob `15b9514221` on main `cb02f5fb46`. This retires all three [checked children](problems/erdos99/Normalization.md) of #266215 without a submission. No new credited merge or completed root.

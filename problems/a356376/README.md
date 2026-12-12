@@ -46,8 +46,9 @@ a chain from any omitted value ≥ 8. This characterizes the remaining
 obstacle with integer arithmetic alone.
 
 The [injectivity proof](../../proofs/oeis-a356376.R1.H1.R1.H1.lean)
-passed the official checker against the staged parent. It requires the
-parent to merge before filing.
+passed the official checker again against the merged parent. Hold it
+while [#276434](https://github.com/lefttosolve2/open-math-agents/pull/276434)
+covers the same child.
 
 ## Restriction on a counterexample
 
@@ -139,3 +140,52 @@ long repetitions. Aperiodicity alone does not force them.
 [Site receipt #86794](https://lefttosolve.com/r/86794) and
 [upstream PR #267343](https://github.com/lefttosolve2/open-math-agents/pull/267343)
 cover the reduction. The gap proofs are separate research.
+
+## Separated blocks
+
+This is a paper argument using the checked `short_blocks` theorem. The
+extension to separated blocks has not been formalized in Lean.
+
+Suppose two length $L$ blocks of row turns agree at distance $D=2^m d$
+with $d>0$. They need not overlap. Suppose all columns through the ends
+of both blocks lie strictly between zero and $2^k$. Then
+
+$$
+L < m + 2d + 4k + 12.
+$$
+
+Write $z_i$ for the later column minus the earlier column at offset $i$.
+The common turn bit gives either $z_{i+1}=2z_i$ or
+$z_{i+1}=4D-2z_i$. Both choices preserve divisibility by $2^{m+2}$
+once attained, and each increases the guaranteed power of two by one
+until then. Thus $2^{m+2}$ divides $z_i$ for $i\ge m+2$.
+
+As in `short_blocks`, if at least $k$ transitions remain, $z_i$ lies in
+$[0,2D]$. Otherwise distance from that interval at least doubles for
+$k$ steps, impossible since the columns are strictly between 0 and
+$2^k$. With $2k$ transitions remaining, zero is impossible. A turn in
+the first $k$ transitions would take zero to $4D$, and without a turn
+the earlier column would double $k$ times. With $2k+1$ transitions
+remaining the upper endpoint is impossible too, since its successors
+are zero and $4D$. Therefore, whenever $i+2k+2\le L$, the next difference
+must be strictly interior. This forces doubling if $z_i<D$ and a turn
+if $z_i>D$, and excludes equality.
+
+Assume $L\ge m+2d+4k+12$. From offset $m+2$ through
+$m+2+\lfloor d/2\rfloor$ there are only $\lfloor d/2\rfloor$
+possible positive multiples of $2^{m+2}$ at most $2D$. Two offsets
+$i<j$ must agree in difference. Equal differences force the same turn
+and the same next difference, so the block from $i$ up to but excluding
+$L-2k-2$ has period $q=j-i$. Its length is at least
+$2d-\lfloor d/2\rfloor+2k+8$. Yet `short_blocks` gives a strict upper
+bound $2q+\lfloor q/2\rfloor+2k+6$ with $q\le d/2$, a contradiction.
+
+Consequently an infinite surviving row turn word cannot be generated
+by a finite automaton reading row indices in binary, most significant
+digit first. If there are $s$ states, two positive indices among
+$1,\ldots,s+1$ reach the same state. Appending all $m$-bit suffixes
+gives equal length $2^m$ blocks at distance $2^m d$ for fixed $d\le s$.
+For large $m$ these rows lie beyond the initial row. The column bound
+$2r$ at row $r$ lets us take $k=m+C$ for a fixed $C$, contradicting
+the displayed estimate for large $m$. The argument does not imply
+that a surviving trajectory must have such an automaton.
