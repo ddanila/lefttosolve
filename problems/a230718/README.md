@@ -256,3 +256,6 @@ block count as a parameter, so a separate residue check handles
 three blocks with the same four primes. Small valuations are excluded
 by congruences and finite endpoint checks. Thus an odd-part-seventeen
 witness also requires $v\ge1056772$.
+
+Combining the small odd-part exclusions, every witness below
+valuation $1056772$ has odd part at least nineteen.

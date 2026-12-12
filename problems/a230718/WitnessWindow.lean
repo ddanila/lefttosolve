@@ -1045,4 +1045,21 @@ theorem seventeen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN :
   norm_num at hs hu
   exact (no_exponent_thirty_four_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs).elim
 
+/-- Below valuation 1,056,772, the odd part of every witness is at least nineteen. -/
+theorem witness_odd_part_nineteen_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    19 ≤ ordCompl[2] n ∨ 1056772 ≤ padicValNat 2 n := by
+  rcases witness_odd_part_seventeen_or_large_valuation hn hN hk hs with hlow | hval
+  · by_cases h : 19 ≤ ordCompl[2] n
+    · exact Or.inl h
+    · obtain ⟨_, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+      have hpart : ordCompl[2] n = 17 := by
+        have := Nat.odd_iff.mp hodd
+        omega
+      rw [hpart] at heq
+      rw [heq] at hs
+      exact Or.inr (seventeen_times_two_pow_valuation_lower hv hN hk hs)
+  · exact Or.inr hval
+
 end A230718
