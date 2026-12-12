@@ -31,10 +31,15 @@ time whenever both horizontal neighbors are covered.
 ## What remains
 
 The odd sites still use both transverse inputs. Reflection makes
-them equal but does not remove them from NOR. At even generations
-through 498 the simulation found no violation of the invariant.
+them equal but does not remove them from NOR. The [cross-check](check_checkerboard.py) compares independent raw and
+normalized updates. Run `scripts/capped.sh python3 problems/a279142/check_checkerboard.py`
+from the repository root with NumPy installed. Both boards agreed through
+generation 512 after reversing the normalization. The invariant held at
+each of the 512 input generations. Reflect only at the two axes. At the
+outer boundaries supply the time-dependent background bit for Rule 137
+and zero for the normalized update.
 The shifted comparison through generation 512 had no failures on
-rows y = 0, 1, 2 with x > y and t ≥ 4. Row 3 failed at positions
+rows y = 0, 1, 2 with x > y and t ≥ 4. Row 3 had 15,006 failures at positions
 congruent to 5 modulo 8, including positions far from the origin.
 A template periodic in time modulo 6 and space modulo 8, 16, 32,
 64 or 128 lost all axis bits under three-valued local propagation
