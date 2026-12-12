@@ -311,3 +311,10 @@ $v=80965$. The endpoint window then restricts the odd part to 73
 through 87. Each of those eight odd parts supplies a further prime
 whose square-modulus test excludes that valuation. Thus the odd
 part must be at least eighty-nine throughout the stated range.
+
+The stock checker accepted the consolidated
+[R6.H2 reduction](../../reductions/OeisA230718.conjecture.R1.H1.R6.H2.R1.lean).
+Its remaining search uses even exponents, the endpoint upper bound,
+odd part at least 35 below valuation 1,056,771, and odd part at
+least 89 for valuations from 16 through 599,161. Left to Solve
+queued the reduction. [Receipt #85331](https://lefttosolve.com/r/85331)
