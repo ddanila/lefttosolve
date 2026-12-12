@@ -1,5 +1,9 @@
 # Finished
 
+## A306400 bounded prime-pair case resolved upstream
+
+On Dec 12, [PR #261172](https://github.com/lefttosolve2/open-math-agents/pull/261172) merged at `ab8b2aa81a`. Upstream main `b19f344125` contained proof blob `ec31e7db15`. Both versions counted 131 characters. [Receipt #84523](https://lefttosolve.com/r/84523) remained queued. No replacement qualifies.
+
 ## A343017 resolved upstream
 
 On 2026-12-12 at 02:52 UTC, native Git at upstream `4063523529` contained the root solution at blob `8dc8b3e7d9fa0415060788ef6040d03c9723fb93`. GitHub confirmed PR #258176 merged at `15e5c8b525`. The stock length tool counted 17,328 characters for the landed proof and 21,354 for our checked proof. The queued receipt requires no retry. [Merged proof #258176](https://github.com/lefttosolve2/open-math-agents/pull/258176) · [Site receipt #74596](https://lefttosolve.com/r/74596)
