@@ -186,6 +186,51 @@ class Scan(unittest.TestCase):
             source.write_bytes(b'stale')
             self.assertEqual(pipeline.discovery.sources(tree, [TARGET], directory / 'cache', False), {})
 
+    def test_one_leaf_competition_follows_only_pinned_closure_routes(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'reductions').mkdir()
+            parent = 'reductions/mo-101.R1.lean'
+            nested = 'reductions/mo-101.R1.H2.R1.lean'
+            child = 'proofs/mo-101.R1.H2.lean'
+            leaf = 'proofs/mo-101.R1.H2.R1.H2.lean'
+            pending = 'reductions/mo-101.R1.H2.R1.H2.R1.lean'
+            tree = {}
+            for path, target in [(parent, 'type_of% @Target.main'), (nested, 'OMA.R_mo_101_R1.H2')]:
+                raw = ('def H1 : Prop := P\ndef H2 : Prop := Q\n'
+                       f'theorem main : H1 → H2 → {target} := by ...').encode()
+                (directory / path).write_bytes(raw)
+                tree[path] = pipeline.on_main.blob_id(raw)
+
+            def routes():
+                closing = {}
+                list(pipeline.local_routes(tree, directory, {}, {child, leaf}, set(), closing))
+                return closing
+
+            tree['proofs/mo-101.R1.H2.R1.H1.lean'] = 'present'
+            self.assertEqual(routes(), {})  # Two unresolved top-level obligations.
+            tree['proofs/mo-101.R1.H1.lean'] = 'present'
+            closing = routes()
+            self.assertEqual(closing, {TARGET: {child, leaf}, child: {leaf}})
+            for path in (TARGET, child):
+                checks = pipeline.competition_checks(path, tree, {}, closing)
+                self.assertEqual(checks.count(leaf), 1)
+                self.assertNotIn(nested, checks)
+                self.assertIn(pending, checks)
+                prs = dict.fromkeys(checks)
+                receipts = dict.fromkeys(checks, 'no pending receipt')
+                classify = pipeline.discovery.classify
+                self.assertEqual(classify(path, receipts, prs, {}, checks), 'screen')
+                del receipts[pending]
+                self.assertEqual(classify(path, receipts, prs, {}, checks), 'unknown')
+                receipts[pending] = '#85923 @agent'
+                self.assertIn('#85923', classify(path, receipts, prs, {}, checks))
+                self.assertIn('PR #99', classify(path, {}, prs, {leaf: 99}, checks))
+            tree[nested] = 'stale'
+            self.assertEqual(routes(), {TARGET: {child}})
+            tree[parent] = 'stale'
+            self.assertEqual(routes(), {})
+
     def test_local_routes_require_all_siblings_and_pinned_bytes(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

@@ -238,7 +238,7 @@ def one_open(directory, statements=None, claimed=None):
                 yield target, leaf['file'], bool(leaf.get('ready')), len(leaf.get('statement', ''))
 
 
-def local_routes(tree, directory, statements, skip, completed):
+def local_routes(tree, directory, statements, skip, completed, closing=None):
     """Screen standard H1 → ... → Hk reductions, using only matching Git blobs."""
     branches = {}
     goals = {}
@@ -295,7 +295,14 @@ def local_routes(tree, directory, statements, skip, completed):
                 child = left[0]
                 parent, goal = goals[child]
                 target = f'proofs/{child}.lean'
-                if PATH.fullmatch(target) and target not in skip:
+                if not PATH.fullmatch(target):
+                    continue
+                # A claim on this step competes with each enclosing solution,
+                # even if the step itself was excluded from the shortlist.
+                if closing is not None:
+                    for ancestor in on_main.proof_ancestors(target):
+                        closing.setdefault(ancestor, set()).add(target)
+                if target not in skip:
                     statements[target] = goal
                     yield target, parent, False, len(goal)
                 yield from visit(child)
@@ -456,9 +463,10 @@ def scan(args):
     statements = {}
     wiki_rows = list(one_open(wiki_leads.CACHE_DIRECTORY, statements, skip))
     leaves = wiki_rows
+    closing = {}
     if args.local_routes:
         completed = set()
-        extra = list(local_routes(tree, ROOT / '.oma/upstream-lint', statements, skip, completed))
+        extra = list(local_routes(tree, ROOT / '.oma/upstream-lint', statements, skip, completed, closing))
         skip.update(completed)
         print('Local routes:', len(extra), 'candidate steps before deduplication and competition checks')
         leaves = extra + [row for row in wiki_rows
@@ -487,7 +495,7 @@ def scan(args):
     answers = queue(tracked) if args.live else {}
     if args.live:
         review_enclosing_prs(tracked, tree)
-    leads, blocks = shortlist(groups, statements, tree, args, previous, observed)
+    leads, blocks = shortlist(groups, statements, tree, args, previous, observed, closing)
     states = {p: state(p, tree, answers) for p in tracked}
     print('Inventory', len(states), 'tracked. Queue absence alone never confirms a merge.')
     for path, value in states.items():
@@ -520,7 +528,16 @@ def interleave(new, old):
     return result
 
 
-def shortlist(groups, statements, tree, args, previous, observed):
+def competition_checks(target, tree, recent, closing):
+    """Include activity on verified one-step routes, without claiming a merge."""
+    paths = discovery.competition_paths(target, tree, recent)
+    for leaf in sorted(closing.get(target, ())):
+        paths.extend(discovery.competition_paths(leaf, tree, recent))
+    return list(dict.fromkeys(paths))
+
+
+def shortlist(groups, statements, tree, args, previous, observed, closing=None):
+    closing = closing or {}
     live = args.live
     recent = discovery.recent_files() if live else None
     blocks = {p: item for p, item in previous.get('blocks', {}).items() if item['until'] > observed}
@@ -531,7 +548,7 @@ def shortlist(groups, statements, tree, args, previous, observed):
     for page in range(args.pages if live else 1):
         selections = [g[page*width:(page+1)*width] if sum(r['screen'] == 'screen' for r in rows) < args.limit else []
                       for g, rows in zip(pages, candidates, strict=True)]
-        checks = {p: discovery.competition_paths(p, tree, recent) for group in selections for p in group}
+        checks = {p: competition_checks(p, tree, recent, closing) for group in selections for p in group}
         paths = list(dict.fromkeys(q for targets in checks.values() for q in targets))
         if not paths:
             break
@@ -579,7 +596,7 @@ def shortlist(groups, statements, tree, args, previous, observed):
             kept = []
             for row in rows:
                 path = row['path']
-                paths = discovery.competition_paths(path, tree, found)
+                paths = competition_checks(path, tree, found, closing)
                 if label := discovery.competition_reason(path, {}, {}, found, paths):
                     blocks[path] = {'reason': label, 'until': observed + 7200}
                     continue

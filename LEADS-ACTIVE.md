@@ -273,3 +273,5 @@ Moved from PLAN.md on 2026-12-09.
 
 - **MO 357696.** [Batch #265758](https://github.com/lefttosolve2/open-math-agents/pull/265758/files) includes the statement and exact proof. The pending PR feed missed this path on 2026-12-12.
 - **New MathOverflow statements.** Hold MO 313049, 364543, 397754 and 455308 while their exact root receipts #63227, #78652, #57975 and #61445 respectively are pending.
+
+- **A194433.** The remaining R1.H2 has a pending [reduction #85923](https://lefttosolve.com/r/85923) and all four proof receipts #85919 through #85922. The [desk notes](https://lefttosolve.com/api/desk/board?problem=oeis-a194433.R1.H2) report a complete local replay.
