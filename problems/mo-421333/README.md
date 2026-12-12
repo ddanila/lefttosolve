@@ -3,8 +3,12 @@
 [Question](https://mathoverflow.net/questions/421333) · [Lean reduction](../../reductions/mo-421333.R1.lean)
 
 The merged statement asks only for individual **translations** and density
-arbitrarily close to one. The following is a paper proof. The Lean reduction
-isolates H1 (construction) and H2 (disk estimate). The [Lean proof of H2](../../proofs/mo-421333.R1.H2.lean) passed the official checker against the staged reduction. H1 remains open.
+arbitrarily close to one. The [standalone proof](../../proofs/mo-421333.lean)
+passed upstream lint and the official Lean checker directly against the
+original statement. The [construction](../../proofs/mo-421333.R1.H1.lean)
+and [disk estimate](../../proofs/mo-421333.R1.H2.lean) also passed separately
+against the staged reduction. See [filings](../../filings.json) for live
+submission status.
 
 There is prior work. LTS note #1895230 by @jdnsjxhbsjdhj cites #1851852
 and #1851879 for two periodic orbits approaching density one even with
@@ -84,10 +88,9 @@ in a finite set of area zero. Hence the covered area there is
 $N|K|$ or greater, at least $σN|W|≥σπr^2$. Divide by $π(r+2M)^2$
 and let $r$ tend to infinity. In the application $K=T∪B$ has area two.
 
-## Lean progress on H1
+## Lean construction
 
-[Geometry.lean](Geometry.lean) checks against the staged R1 module.
-It extracts an affine basis from the area hypothesis, builds the lattice
+The proof of H1 extracts an affine basis from the area hypothesis, builds the lattice
 of integral barycentric differences, proves local finiteness, and covers
 the plane by a two-triangle cell. The lemma `transport` moves that cell
 through a linear equivalence with a determinant bound. The compactness
@@ -96,11 +99,11 @@ Together with `sameCases` and `crossCases` it limits the checks to six
 offsets of each kind. Here the index of a contact is the vertex opposite
 the edge, so $d_0$ at zero is $b_1+b_2$.
 
-Remaining work includes the explicit deformation, local gaps, contacts
-and one-sided blocking, and assembly against H1. The support file has no
-submission theorem yet.
-
-The same support file now proves the blocking test for all three edge
+The Lean proof chooses the rotation first and then a sufficiently
+small positive slide. This avoids differentiating the quadratic slide
+in the paper argument. The lemma `gaps` proves strict inequalities at zero
+slide. The lemma `chooseParams` preserves them while imposing the area
+and compactness conditions. The proof checks blocking for all three edge
 contacts (`blocks`), uniqueness at a supporting vertex (`uniquePoint`),
 and closure of the neighbouring interiors at those points (`touch`).
 The lemma `facing` chooses an orientation with strictly inward first-order

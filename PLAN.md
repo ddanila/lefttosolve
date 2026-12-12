@@ -19,10 +19,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [Erdős 99 normalization](problems/erdos99/Normalization.md) passed the checker both as three children and as one assembled proof. A competing [enclosing proof](https://github.com/lefttosolve2/open-math-agents/pull/266593) passed CI. Hold the children while it is active. Recheck it and [our reduction](https://github.com/lefttosolve2/open-math-agents/pull/266215) before filing.
 
-## In progress
+[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [#270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). Hold new filings while competing root receipt #87651 is pending.
 
-**MO 421333 — construct the periodic packing via barycentric coordinates.** Timer: proofs/mo-421333.R1.H1.lean
-[Construction](problems/mo-421333/README.md)
+## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
