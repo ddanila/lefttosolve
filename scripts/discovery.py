@@ -278,6 +278,9 @@ def search_files(targets):
     deadline = time.monotonic() + 45
     roots = list(groups)
     batches = [roots[i:i+5] for i in range(0, len(roots), 5)]
+    # Revisit busy roots after the first page of every group. A single
+    # popular problem must not consume the entire search window.
+    totals, seen, cursors = {}, {}, {}
     while batches:
         if time.monotonic() >= deadline:
             break
@@ -285,10 +288,11 @@ def search_files(targets):
         parts = []
         for i, root in enumerate(batch):
             search = f'repo:lefttosolve2/open-math-agents is:pr is:open {root}'
-            parts.append('''r%d:search(type:ISSUE,first:5,query:%s){
-              issueCount nodes{... on PullRequest{number state headRefOid baseRefOid
+            after = ',after:' + json.dumps(cursors[root][-1]) if root in cursors else ''
+            parts.append('''r%d:search(type:ISSUE,first:5,query:%s%s){
+              issueCount pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number state headRefOid baseRefOid
                 files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}''' % (
-                    i, json.dumps(search)))
+                    i, json.dumps(search), after))
         result = on_main.gh_json('graphql', fields=('-f', 'query={' + ' '.join(parts) + '}'),
                                  label='PR SEARCH')
         if result is None and len(batch) > 1:
@@ -302,20 +306,32 @@ def search_files(targets):
             try:
                 connection = result['data'][f'r{i}']
                 rows = connection['nodes']
-                seen = set()
+                total = connection['issueCount']
+                numbers = seen.setdefault(root, set())
+                if (type(total) is not int or total != totals.setdefault(root, total)
+                        or not isinstance(rows, list) or len(numbers) + len(rows) > total):
+                    continue
                 for row in rows:
                     number = row['number']
-                    if row['state'] != 'OPEN' or number in seen:
+                    if (type(number) is not int or number <= 0 or
+                            row['state'] != 'OPEN' or number in numbers):
                         break
                     paths = _batch_paths(row, deadline)
                     if paths is None:
                         break
-                    seen.add(number)
+                    numbers.add(number)
                     for path in paths:
                         found[path] = number
                 else:
-                    if connection['issueCount'] == len(seen):
+                    info = connection['pageInfo']
+                    if info['hasNextPage'] is False and total == len(numbers):
                         complete.update(groups[root])
+                    elif info['hasNextPage'] is True and rows and len(numbers) < total:
+                        cursor = info['endCursor']
+                        history = cursors.setdefault(root, [])
+                        if isinstance(cursor, str) and cursor and cursor not in history:
+                            history.append(cursor)
+                            batches.append([root])
             except (TypeError, KeyError, AttributeError):
                 continue
     return found, complete

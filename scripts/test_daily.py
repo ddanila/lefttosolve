@@ -111,8 +111,8 @@ class Leads(unittest.TestCase):
         files = {'totalCount': 2, 'pageInfo': {'hasNextPage': False},
                  'nodes': [{'path': TARGET}, {'path': 'proofs/unrelated.lean'}]}
         pr = dict(number=7, state='OPEN', files=files)
-        result = {'data': {'r0': {'issueCount': 1, 'nodes': [pr]},
-                           'r1': {'issueCount': 1, 'nodes': [pr]}}}
+        result = {'data': {'r0': {'issueCount': 1, 'nodes': [pr], 'pageInfo': {'hasNextPage': False}},
+                           'r1': {'issueCount': 1, 'nodes': [pr], 'pageInfo': {'hasNextPage': False}}}}
         with patch.object(on_main, 'gh_json', return_value=result) as api:
             found, complete = discovery.search_files([TARGET, leaf, other])
             query = api.call_args.kwargs['fields'][1]
@@ -125,7 +125,7 @@ class Leads(unittest.TestCase):
                 other, {}, {}, found, discovery.competition_paths(other, {}, found)))
 
     def test_search_transport_retry_preserves_other_roots(self):
-        empty = {'data': {'r0': {'issueCount': 0, 'nodes': []}}}
+        empty = {'data': {'r0': {'issueCount': 0, 'nodes': [], 'pageInfo': {'hasNextPage': False}}}}
         with patch.object(on_main, 'gh_json', side_effect=[None, None, empty]) as api:
             self.assertEqual(discovery.search_files([TARGET, 'proofs/mo-102.lean']),
                              ({}, {'proofs/mo-102.lean'}))
@@ -144,6 +144,36 @@ class Leads(unittest.TestCase):
                      {'data': {'r0': {'issueCount': 1, 'nodes': [dict(pr, state='CLOSED')]}}}):
             with patch.object(on_main, 'gh_json', return_value=data):
                 self.assertFalse(discovery.search_files([TARGET])[1])
+
+    def test_named_search_checks_later_pages_before_clearing(self):
+        def page(numbers, cursor=None, total=6):
+            def row(n):
+                files = {'totalCount': 1, 'pageInfo': {'hasNextPage': False},
+                         'nodes': [{'path': TARGET if n == 6 else f'proofs/{n}.lean'}]}
+                return dict(number=n, state='OPEN', files=files)
+            info = {'hasNextPage': cursor is not None, 'endCursor': cursor}
+            return {'data': {'r0': {'issueCount': total, 'pageInfo': info,
+                                    'nodes': [row(n) for n in numbers]}}}
+
+        first = page(range(1, 6), 'page2')
+        with patch.object(on_main, 'gh_json', side_effect=[first, page([6])]) as api:
+            found, complete = discovery.search_files([TARGET])
+            self.assertIn('after:"page2"', api.call_args.kwargs['fields'][1])
+            self.assertEqual(found[TARGET], 6)
+            self.assertEqual(complete, {TARGET})
+        for last in (None, page([5]), page([6], total=7), page([]), page([6], 'more')):
+            with patch.object(on_main, 'gh_json', side_effect=[first, last]):
+                found, complete = discovery.search_files([TARGET])
+                self.assertFalse(complete)
+                self.assertEqual(found['proofs/1.lean'], 1)
+        with patch.object(on_main, 'gh_json', side_effect=[
+                page([1], 'repeat'), page([2], 'repeat')]) as api:
+            self.assertFalse(discovery.search_files([TARGET])[1])
+            self.assertEqual(api.call_count, 2)
+        with (patch.object(on_main, 'gh_json', return_value=first) as api,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 46])):
+            self.assertFalse(discovery.search_files([TARGET])[1])
+            self.assertEqual(api.call_count, 1)
 
     def test_older_pr_replaces_lead_and_unchecked_becomes_unknown(self):
         paths = [TARGET, 'proofs/mo-102.lean', 'proofs/mo-103.lean']
