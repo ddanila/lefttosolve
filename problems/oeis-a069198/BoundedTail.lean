@@ -161,4 +161,49 @@ theorem bounded_nonconstant_needs_both (B : ℕ) (hB : ∀ n, a n ≤ B)
     · exact Or.inl h₂
     · exact Or.inr (hN n hn h₂)
 
+/-- The positive predecessor set of the fixed pair (1, 1). -/
+def fixedBasin (x y : ℕ) : Prop :=
+  (x = 1 ∧ y = 1) ∨ (x = 2 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨
+    (x = 3 ∧ y = 1) ∨ (x = 5 ∧ y = 1)
+
+theorem fixedBasin_predecessor {x y : ℕ} (hx : 0 < x)
+    (h : fixedBasin y (step (x + y))) : fixedBasin x y := by
+  unfold fixedBasin step at *
+  split at h
+  · omega
+  · split at h <;> omega
+
+private theorem positive_step {s : ℕ} (hs : 0 < s) : 0 < step s := by
+  unfold step
+  split
+  · omega
+  · split <;> omega
+
+private theorem positive_pair (n : ℕ) : 0 < a (n + 1) ∧ 0 < a (n + 2) := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    change 0 < a (n + 2) ∧ 0 < a (n + 3)
+    rw [recurrence]
+    exact ⟨ih.2, positive_step (by omega)⟩
+
+theorem starting_orbit_avoids_fixedBasin (n : ℕ) :
+    ¬ fixedBasin (a (n + 1)) (a (n + 2)) := by
+  induction n with
+  | zero => norm_num [a, fixedBasin]
+  | succ n ih =>
+    change ¬ fixedBasin (a (n + 2)) (a (n + 3))
+    rw [recurrence]
+    exact fun h => ih (fixedBasin_predecessor (positive_pair n).1 h)
+
+/-- Every bounded orbit from (1, 6) must keep using both types of steps,
+since its starting pair lies outside the closed predecessor set of (1, 1). -/
+theorem bounded_orbit_needs_both (B : ℕ) (hB : ∀ n, a n ≤ B) :
+    (∀ N, ∃ n ≥ N, 3 ∣ a (n + 1) + a (n + 2)) ∧
+    (∀ N, ∃ n ≥ N, ¬ 2 ∣ a (n + 1) + a (n + 2) ∧ ¬ 3 ∣ a (n + 1) + a (n + 2)) := by
+  apply bounded_nonconstant_needs_both B hB
+  rintro ⟨T, hT⟩
+  apply starting_orbit_avoids_fixedBasin T
+  exact Or.inl ⟨hT _ (by omega), hT _ (by omega)⟩
+
 end A069198
