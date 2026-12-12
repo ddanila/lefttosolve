@@ -395,6 +395,28 @@ def state(path, tree, answers):
     return answers.get(path, 'queue unknown')
 
 
+def filing_reviews(records, tree):
+    """Keep actionable landings visible until reconciled, even on unchanged scans."""
+    for path, row in records.items():
+        if path in tree:
+            if state(path, tree, {}).startswith('same bytes on main '):
+                yield f'REVIEW matching file on main {path} {tree[path]} — verify merge and archive'
+            continue
+        if row.get('stage') != 'checked' or row.get('competition') in ('rival', 'covered'):
+            continue
+        if any(ancestor in tree for ancestor in on_main.proof_ancestors(path)):
+            continue
+        # Older records describe the prerequisite in prose. The step name
+        # identifies the parent even when its receipt is the only link.
+        step = re.fullmatch(r'proofs/(.+[.]R[0-9]+)[.]H[0-9]+[.]lean', path)
+        if not step:
+            continue
+        parent = f'reductions/{step[1]}.lean'
+        if parent in tree and (parent in records or row.get('prerequisite') == parent):
+            yield (f'REVIEW landed prerequisite {parent} {tree[parent]} for {path} — '
+                   'verify bytes, checker and competition before filing')
+
+
 def review_enclosing_prs(tracked, tree):
     """Report leads for manual review separately from exact receipt observations."""
     descendants = {}
@@ -436,7 +458,11 @@ def scan(args):
     commit, tree = snapshot(args.live)
     print('Live' if args.live else 'Local', commit, '— screening only. Check PRs, desk and all six screens.')
     plan = ledger.plan(ROOT / 'PLAN.md')
-    tracked = sorted(set(inventory(plan)) | set(ledger.read(ROOT)))
+    records = ledger.read(ROOT)
+    tracked = sorted(set(inventory(plan)) | set(records))
+    if args.live:
+        for review in filing_reviews(records, tree):
+            print(review, flush=True)
     paths = {p: sha for p, sha in tree.items() if p.startswith(('statements/', 'reductions/'))}
     baseline = previous.get('inputs')
     if baseline is None and args.live:

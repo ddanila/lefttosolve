@@ -149,6 +149,31 @@ class LiveSnapshot(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_unreconciled_landings_repeat_for_legacy_and_explicit_prerequisites(self):
+        parent = 'reductions/mo-101.R1.H2.R3.lean'
+        child = 'proofs/mo-101.R1.H2.R3.H1.lean'
+        with TemporaryDirectory() as tmp, patch.object(pipeline, 'ROOT', Path(tmp)):
+            local = Path(tmp) / parent
+            local.parent.mkdir()
+            local.write_bytes(b'checked')
+            tree = {parent: pipeline.on_main.blob_id(local.read_bytes())}
+            records = {parent: {'stage': 'waiting'}, child: {'stage': 'checked',
+                                                           'prerequisite': 'Receipt #42'}}
+            for _ in range(2):
+                merged, ready = pipeline.filing_reviews(records, tree)
+                self.assertIn(parent, merged)
+                self.assertIn(child, ready)
+            local.write_bytes(b'different')
+            self.assertEqual(list(pipeline.filing_reviews(records, tree)), [ready])
+            del records[parent]
+            records[child]['prerequisite'] = parent
+            self.assertEqual(list(pipeline.filing_reviews(records, tree)), [ready])
+            for extra in ({child: 'other'}, {TARGET: 'root'}, {'proofs/mo-101.R1.H2.lean': 'covered'}):
+                self.assertEqual(list(pipeline.filing_reviews(records, tree | extra)), [])
+            records[child]['competition'] = 'rival'
+            self.assertEqual(list(pipeline.filing_reviews(records, tree)), [])
+
+
     def test_root_pattern_uses_ranked_pinned_statements_before_queue_checks(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / 'upstream-lint/statements'
