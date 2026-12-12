@@ -94,7 +94,11 @@ isolated edge when the local rotations are cyclic. A four-edge walk
 with a repeated vertex would lie in a component with at most three
 vertices. With cyclic rotations and a connected graph on at least four
 vertices, Lean therefore gives four distinct vertices for each
-four-edge walk.
+four-edge walk. The summed cycle lengths count two darts per edge.
+Given Euler’s relation, the exterior bound, and the bounded-face
+lower bounds, equality forces each bounded cycle individually to
+have length four. The cycle length is also a return time under the
+face successor.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the

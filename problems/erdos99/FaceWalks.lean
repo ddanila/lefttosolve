@@ -191,6 +191,70 @@ theorem faceSuccessor_four_distinct_vertices [Fintype V]
           | exact e₁₃ he | exact e₁₃ he.symm
           | exact e₂₃ he | exact e₂₃ he.symm
 
+/-- The length recorded by a cycle factor really is a return time
+for the face walk at each dart in that cycle. -/
+theorem faceSuccessor_cycle_returns [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    {c : Equiv.Perm G.Dart} (hc : c ∈ (faceSuccessor rotation).cycleFactorsFinset)
+    {d : G.Dart} (hd : d ∈ c.support) :
+    (faceSuccessor rotation)^[c.support.card] d = d := by
+  classical
+  let σ := faceSuccessor rotation
+  have hcycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
+  have he := (σ.eq_cycleOf_of_mem_cycleFactorsFinset_iff c hc d).mpr hd
+  calc
+    _ = (σ ^ c.support.card) d := by rw [Equiv.Perm.coe_pow]
+    _ = (c ^ c.support.card) d := by rw [he, Equiv.Perm.cycleOf_pow_apply_self]
+    _ = d := by rw [← hcycle.orderOf, pow_orderOf_eq_one, Equiv.Perm.one_apply]
+
+#print axioms faceSuccessor_cycle_returns
+
+/-- Once an exterior cycle is identified, the sum of all face lengths
+counts the two darts of each edge. Euler's relation and the individual
+face-length lower bounds then force equality face by face. -/
+theorem faceSuccessor_count [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    (outer : Equiv.Perm G.Dart) (m : ℕ)
+    (houter : outer ∈ (faceSuccessor rotation).cycleFactorsFinset)
+    (heuler : G.edgeFinset.card + 1 = Fintype.card V +
+      ((faceSuccessor rotation).cycleFactorsFinset.erase outer).card)
+    (hends : 2 * m ≤ outer.support.card)
+    (hbounded : ∀ c ∈ (faceSuccessor rotation).cycleFactorsFinset.erase outer,
+      4 ≤ c.support.card) :
+    G.edgeFinset.card + m + 2 ≤ 2 * Fintype.card V ∧
+      (G.edgeFinset.card + m + 2 = 2 * Fintype.card V →
+        outer.support.card = 2 * m ∧
+        ∀ c ∈ (faceSuccessor rotation).cycleFactorsFinset.erase outer, c.support.card = 4) := by
+  let σ := faceSuccessor rotation
+  let bounded := σ.cycleFactorsFinset.erase outer
+  let length (c : Equiv.Perm G.Dart) := c.support.card
+  have full : σ.support = Finset.univ := by
+    ext d
+    simp [σ, faceSuccessor_ne]
+  have total : ∑ c ∈ σ.cycleFactorsFinset, length c = 2 * G.edgeFinset.card := by
+    calc
+      _ = σ.cycleType.sum := rfl
+      _ = σ.support.card := σ.sum_cycleType
+      _ = _ := by rw [full, Finset.card_univ, G.dart_card_eq_twice_card_edges]
+  have split : (∑ c ∈ bounded, length c) + length outer = 2 * G.edgeFinset.card :=
+    (Finset.sum_erase_add _ _ houter).trans total
+  have floor : (∑ _c ∈ bounded, (4 : ℕ)) = 4 * bounded.card := by
+    simp [Nat.mul_comm]
+  have hmin : (∑ _c ∈ bounded, (4 : ℕ)) ≤ ∑ c ∈ bounded, length c :=
+    Finset.sum_le_sum hbounded
+  change G.edgeFinset.card + 1 = Fintype.card V + bounded.card at heuler
+  change 2 * m ≤ length outer at hends
+  constructor
+  · omega
+  · intro equality
+    have hexact : (∑ _c ∈ bounded, (4 : ℕ)) = ∑ c ∈ bounded, length c := by omega
+    refine ⟨?_, ?_⟩
+    · change length outer = 2 * m
+      omega
+    · intro c hc
+      exact ((Finset.sum_eq_sum_iff_of_le hbounded).mp hexact c hc).symm
+
+#print axioms faceSuccessor_count
 #print axioms faceSuccessor_four_distinct_vertices
 #print axioms closed_three_of_faceSuccessor_four
 #print axioms faceSuccessor_ne
