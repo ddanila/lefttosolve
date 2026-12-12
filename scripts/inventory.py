@@ -22,6 +22,8 @@ def read(root):
             raise ValueError(f'Invalid filing {path}')
         if any('|' in str(value) or '\n' in str(value) for value in item.values()):
             raise ValueError(f'Use single-line evidence without table delimiters in {path}')
+        if item.get('competition') not in ('clear', 'unknown', 'rival', 'covered'):
+            raise ValueError(f'Invalid competition state for {path}')
         if (item['stage'] == 'waiting' and not item['label'].endswith(f'({path})')
                 and (not item.get('pr') or '(problems/' not in item['label'])):
             raise ValueError(f'Filing label does not match {path}')

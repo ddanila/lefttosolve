@@ -150,6 +150,9 @@ def classify(target, receipts, pending_prs, recent):
             return f'PR #{number} on {path}'
         if receipts.get(path, '').startswith('#'):
             return f'receipt {receipts[path]} on {path}'
+    statement = target.split('.R', 1)[0].removesuffix('.lean').replace('proofs/', 'statements/') + '.lean'
+    if recent and statement in recent:
+        return f'pending statement PR #{recent[statement]} on {statement}'
     if recent is None or any(p not in pending_prs or receipts.get(p) != 'no pending receipt'
                              for p in (target, *on_main.proof_ancestors(target))):
         return 'unknown'

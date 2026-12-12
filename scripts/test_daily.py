@@ -81,6 +81,7 @@ class Leads(unittest.TestCase):
         child = 'proofs/mo-101.R1.H1.lean'
         self.assertIn('PR #2', discovery.classify(child, {}, {}, {TARGET: 2}))
         self.assertEqual(discovery.classify(child, {}, {}, {}), 'unknown')
+        self.assertIn('pending statement', discovery.classify(child, {}, {}, {'statements/mo-101.lean': 42}))
         self.assertEqual(discovery.classify(TARGET, {TARGET: 'no pending receipt'}, {TARGET: None}, None), 'unknown')
 
     def test_partial_batch_never_clears(self):
@@ -97,12 +98,27 @@ class Leads(unittest.TestCase):
         with (TemporaryDirectory() as tmp, patch.object(pipeline, 'CACHE', Path(tmp) / 'cache'),
               patch.object(discovery, 'recent_files', return_value={}),
               patch.object(discovery, 'proof_index', return_value={}),
-              patch.object(discovery, 'sources', return_value={}),
+              patch.object(discovery, 'sources', return_value={paths[-1]: '∃ n : ℕ, n < 8'}),
               patch.object(discovery, 'pending', side_effect=[dict.fromkeys(paths[:30], 7), {paths[-1]: None}]),
               patch.object(pipeline, 'queue', return_value={paths[-1]: 'no pending receipt'})):
             leads, blocked = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
             self.assertEqual(len(blocked), 30)
             self.assertEqual(leads[0]['path'], paths[-1])
+
+    def test_difficult_first_page_does_not_displace_a_simple_witness(self):
+        paths = [f'proofs/mo-{i}.lean' for i in range(31)]
+        args = Namespace(live=True, pages=2, offset=0, limit=1)
+        statements = dict.fromkeys(paths, 'Tendsto f atTop (nhds 0)')
+        statements[paths[-1]] = '∃ n : ℕ, n < 8'
+        with (TemporaryDirectory() as tmp, patch.object(pipeline, 'CACHE', Path(tmp) / 'cache'),
+              patch.object(discovery, 'recent_files', return_value={}),
+              patch.object(discovery, 'proof_index', return_value={}),
+              patch.object(discovery, 'sources', return_value=statements),
+              patch.object(discovery, 'pending', return_value=dict.fromkeys(paths)),
+              patch.object(pipeline, 'queue', return_value=dict.fromkeys(paths, 'no pending receipt'))):
+            leads, _ = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
+            self.assertEqual(leads[0]['path'], paths[-1])
+            self.assertEqual(leads[0]['screen'], 'screen')
 
     def test_archive_formats_and_feasibility(self):
         self.assertIn(TARGET, pipeline.excluded('- **MO 101.** topic'))

@@ -25,7 +25,7 @@ Run `python3 scripts/pipeline.py --live --limit 10 --pages 3`. The first run com
 
 Use `python3 scripts/pace.py pick root` or `pick closure` instead of manually starting triage to time the next unused preliminary lead. The shortlist expires after 15 minutes. Claim and check the chosen lead before working on it.
 
-The local shortlist in `.oma/pipeline.json` combines fresh and older roots with possible tree closures. The scan checks exact and enclosing paths against pending PR and receipt feeds and a bounded sample of recent GitHub file lists including batches. It cannot certify absence from every batch. Feasibility signals are hints. Search `.oma/techniques.json` for local examples. Verify every borrowed argument.
+The local shortlist in `.oma/pipeline.json` combines fresh and older roots with possible tree closures. The scan checks exact and enclosing paths against pending PR and receipt feeds and a bounded sample of recent GitHub file lists including batches. It cannot certify absence from every batch. Only SCREEN counts toward the page target. RESEARCH flags potential difficulty. UNKNOWN includes missing statement bytes and incomplete checks. Feasibility signals are hints. Search `.oma/techniques.json` for local examples. Verify every borrowed argument.
 
 For wiki work use `python3 scripts/wiki_claim.py claim node NODE` or `claim reuse ID`. Skip held claims. Run `beat` each loop, `release ID` on dropping and `submitted ID` after filing. On a lost claim repeat all checks. Keep at most ten claims. Inspect `https://wiki.lefttosolve.com/api/failures?target=ID` and record failed approaches according to the current platform instructions when authorized.
 

@@ -150,7 +150,7 @@ def scan(args):
     commit, tree = snapshot(args.live)
     print('Live' if args.live else 'Local', commit, '— screening only. Check PRs, desk and all six screens.')
     plan = ledger.plan(ROOT / 'PLAN.md')
-    tracked = inventory(plan)
+    tracked = sorted(set(inventory(plan)) | set(ledger.read(ROOT)))
     paths = {p: sha for p, sha in tree.items() if p.startswith(('statements/', 'reductions/'))}
     baseline = previous.get('inputs')
     if baseline is None and args.live:
@@ -183,8 +183,12 @@ def scan(args):
         (new if path.replace('proofs/', 'statements/') in recent_set else old).append(path)
     # Break lexical MO/large-ID runs so older OEIS leads get seen on the first page.
     def mix(pool):
-        return interleave([p for p in pool if not p.startswith('proofs/oeis-')],
-                          [p for p in pool if p.startswith('proofs/oeis-')])
+        familiar = interleave([p for p in pool if p.startswith('proofs/mo-')],
+                              [p for p in pool if p.startswith('proofs/oeis-')])
+        return familiar + [p for p in pool if not p.startswith(('proofs/mo-', 'proofs/oeis-'))]
+    # A stable daily sample avoids showing the same low-numbered sequences on every page.
+    salt = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    old.sort(key=lambda path: on_main.blob_id((salt + path).encode()))
     groups[0] = interleave(mix(new), mix(old))
     observed = int(time.time())
     answers = queue(tracked) if args.live else {}
@@ -226,10 +230,11 @@ def shortlist(groups, statements, tree, args, previous, observed):
     recent = discovery.recent_files() if live else None
     blocks = {p: item for p, item in previous.get('blocks', {}).items() if item['until'] > observed}
     pages = [[p for p in group if p not in blocks][args.offset:] for group in groups]
+    index = discovery.proof_index(ROOT)
     candidates = [[], []]
     width = max(30, args.limit * 3)
     for page in range(args.pages if live else 1):
-        selections = [g[page*width:(page+1)*width] if len(rows) < args.limit else []
+        selections = [g[page*width:(page+1)*width] if sum(r['screen'] == 'screen' for r in rows) < args.limit else []
                       for g, rows in zip(pages, candidates, strict=True)]
         paths = list(dict.fromkeys(q for group in selections for path in group
                                    for q in (path, *on_main.proof_ancestors(path))))
@@ -243,27 +248,34 @@ def shortlist(groups, statements, tree, args, previous, observed):
                     break
                 prs.update(result)
         receipts = queue([p for p in paths if not prs.get(p)]) if live else {}
-        for group, rows in zip(selections, candidates, strict=True):
-            for path in group:
-                label = discovery.classify(path, receipts, prs, recent)
-                if label in ('screen', 'unknown'):
-                    rows.append((path, label))
-                else:
+        for lane, group, rows in zip(('root', 'closure'), selections, candidates, strict=True):
+            labels = {p: discovery.classify(p, receipts, prs, recent) for p in group}
+            if lane == 'root':
+                wanted = [p for p, label in labels.items() if label in ('screen', 'unknown')]
+                statements.update(discovery.sources(tree, wanted, CACHE.parent / 'statements', live))
+            for path, label in labels.items():
+                if label not in ('screen', 'unknown'):
                     blocks[path] = {'reason': label, 'until': observed + 7200}
+                    continue
+                rank_info = discovery.assess(path, statements.get(path), index)
+                if label == 'screen':
+                    if not statements.get(path):
+                        label = 'unknown'
+                    elif rank_info['score'] < 0 or set(rank_info['signals']).intersection(
+                            {'major conjecture', 'unbounded or long', 'substantial infrastructure'}):
+                        label = 'research'
+                rows.append({'path': path, 'screen': label, 'lane': lane, **rank_info})
         if recent is None or any(key not in prs or (not prs[key] and key not in receipts) for key in paths):
             break
-    statements.update(discovery.sources(tree, [p for p, _ in candidates[0]], CACHE.parent / 'statements', live))
-    index = discovery.proof_index(ROOT)
     target = CACHE.with_name('techniques.json')
     temp = target.with_suffix('.tmp')
     temp.write_text(json.dumps(index, indent=2))
     temp.replace(target)
     leads = []
-    for label, rows in zip(('root', 'closure'), candidates, strict=True):
-        scored = [{'path': p, 'screen': state, 'lane': label, **discovery.assess(p, statements.get(p), index)}
-                  for p, state in rows]
-        scored.sort(key=lambda row: (row['screen'] != 'screen', -row['score']))
-        leads.extend(scored[:args.limit])
+    order = {'screen': 0, 'research': 1, 'unknown': 2}
+    for rows in candidates:
+        rows.sort(key=lambda row: (order[row['screen']], -row['score']))
+        leads.extend(rows[:args.limit])
     print('Blocked paths cached:', len(blocks), 'SCREEN requires all six checks. UNKNOWN needs live evidence.')
     return leads, blocks
 
