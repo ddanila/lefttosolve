@@ -189,3 +189,10 @@ Its remaining hypothesis asks for a witness with even exponent,
 $6931N<10000n+97034$, and the valuation bound above if the exponent
 has odd part seven. Left to Solve queued
 [receipt #84961](https://lefttosolve.com/r/84961).
+
+For odd part nine and $v\ge2$, the endpoint window still forces a
+single dyadic block of odd bases. The only possible lengths are
+$8\cdot2^v+2$ and $8\cdot2^v+3$. Since $18$ divides $9\cdot2^v$,
+the prime-square tests for $7$ and $19$ apply and exclude every
+$2\le v<29$. The finite endpoint window excludes exponent eighteen
+as well, so every witness with odd part nine has $v\ge29$.

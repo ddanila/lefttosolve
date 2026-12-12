@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A230718 R6.H1 on Dec 12 at 02:24 UTC.** Main at `7f76f816e6` contains R6 at blob `39ec0c0fc2`, which supplies `odd_length_test` for H1. The receipt queue was clear. Open PR #261984 at head `f90604a3d0` contains the exact H1 proof file. [Existing filing #261984](https://github.com/lefttosolve2/open-math-agents/pull/261984)
+
 - **New upstream paths, Dec 12 at 02:05 UTC.** Main at `294197a77e` contains A230718 R5 and A236374 R2. The exact H1 proof paths are absent on that tree and have clear site receipt queues. Open PRs already contain the exact files at heads `1c5d8b044e` and `f93d01d054`, respectively. Keep the existing filings. [A230718 #261830](https://github.com/lefttosolve2/open-math-agents/pull/261830) · [A236374 #261832](https://github.com/lefttosolve2/open-math-agents/pull/261832)
 
 - **Dec 11 ready-list screen.** A362726 R1.H3.R1.H3.R1.H2.R1.H2 (reuse 1047259) has a clear exact receipt queue, but [PR #229335](https://github.com/lefttosolve2/open-math-agents/pull/229335) is open and carries the exact proof at head `8467f68f94`, blob `ba585d769c`. A384275 R1.H2 and A336431 R1.H1 have pending receipts #76782 and #76781. A256224 R1.H1 still has pending receipt #37258. The A362726 reuse claim was released.

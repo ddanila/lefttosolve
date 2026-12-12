@@ -123,19 +123,10 @@ theorem witness_length_blocks {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
   rw [mul_assoc]
   omega
 
-/-- Exponents with odd part seven allow exactly one dyadic block of
-odd bases, in addition to the required residue one. -/
-theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
-    (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+private theorem one_dyadic_block_length {n v N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2)) (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hval : padicValNat 2 n = v) (hcap : 10000 * n + 97034 ≤ 6931 * (16 * 2 ^ v + 3)) :
     N - k = 8 * 2 ^ v + 3 - k % 2 := by
-  have hpow : 2 ≤ (2 : ℕ) ^ v := by
-    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v by omega)
-  have hn : 3 < 7 * 2 ^ v := by omega
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hval : padicValNat 2 (7 * 2 ^ v) = v := by
-    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
-    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 7)]
   obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
   rw [hval, pow_add] at hlen
   have hscale : 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v := by ring
@@ -150,6 +141,21 @@ theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     have hk1 := (mem_Icc.mp hk).1
     omega
   simpa [hj1] using hlen
+
+/-- Exponents with odd part seven allow exactly one dyadic block of
+odd bases, in addition to the required residue one. -/
+theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    N - k = 8 * 2 ^ v + 3 - k % 2 := by
+  have hpow : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v by omega)
+  have hn : 3 < 7 * 2 ^ v := by omega
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hval : padicValNat 2 (7 * 2 ^ v) = v := by
+    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 7)]
+  exact one_dyadic_block_length hn hN hk hs hval (by omega)
 
 private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
     (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
@@ -461,5 +467,52 @@ theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN
     exact ⟨⟨hj, by omega⟩, hlt, ⟨b, h257, h17, h65537, h5⟩⟩
   rw [seven_early_residues_empty] at hm
   exact notMem_empty _ hm
+
+/-- For odd part nine, valuation at least two still forces exactly one
+dyadic block of odd bases. -/
+theorem nine_times_two_pow_length {v N k : ℕ} (hv : 2 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) :
+    N - k = 8 * 2 ^ v + 3 - k % 2 := by
+  have hpow : 4 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hv
+  have hn : 3 < 9 * 2 ^ v := by omega
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hval : padicValNat 2 (9 * 2 ^ v) = v := by
+    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 9)]
+  exact one_dyadic_block_length hn hN hk hs hval (by omega)
+
+private theorem no_exponent_eighteen_in_window :
+    ∀ (N k : Fin 40), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 18) ≠ N.val ^ 18 := by
+  decide +kernel
+
+/-- The two primes 7 and 19 rule out every small valuation for odd part nine. -/
+theorem nine_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) : 29 ≤ v := by
+  by_contra! hlt
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  by_cases hv2 : 2 ≤ v
+  · have hd : 18 ∣ 9 * 2 ^ v := by
+      have h := pow_dvd_pow 2 (show 1 ≤ v by omega)
+      exact Nat.mul_dvd_mul_left 9 h
+    have h7 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 7) (by positivity)
+      ((by decide : 6 ∣ 18).trans hd) (by omega) (by omega) hs
+    have h19 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 19) (by positivity)
+      hd (by omega) (by omega) hs
+    rw [prefix_count_mod_square (by decide : 0 < 7)] at h7
+    rw [prefix_count_mod_square (by decide : 0 < 19)] at h19
+    have hlen := nine_times_two_pow_length hv2 hN hk hs
+    have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
+    rw [hsum] at h7 h19
+    have htable : ∀ a : Fin 29, ∀ b : Fin 2, 2 ≤ a.val →
+        ¬ (sevenLengthPass 7 a.val b.val ∧ sevenLengthPass 19 a.val b.val) := by decide
+    exact htable ⟨v, hlt⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv2 ⟨h7, h19⟩
+  have hv1 : v = 1 := by omega
+  have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
+  rw [hv1] at hs hu
+  norm_num at hs hu
+  exact no_exponent_eighteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
 
 end A230718
