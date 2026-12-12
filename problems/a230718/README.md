@@ -337,3 +337,10 @@ gives a lower bound on the endpoint and a separate upper window for
 long suffixes by comparing consecutive powers with geometric
 progressions. The exact H1 wrapper is already under review.
 [Proof PR #263095](https://github.com/lefttosolve2/open-math-agents/pull/263095).
+
+R10 strengthens the long-suffix endpoint bound. Write `B` for the
+first endpoint with `2 * (B - 1)^n > B^n`. For a suffix of length
+at least `3 * (Nat.log 2 (9*n) + 1)`, the reduction gives
+`B ≤ N < B + 160`. For `n ≥ 200` this narrows to
+`B ≤ N < B + 28`. The H1 wrapper has an open exact PR.
+[Proof PR #263169](https://github.com/lefttosolve2/open-math-agents/pull/263169).
