@@ -21555,3 +21555,44 @@ mathematical observation, unverified in Lean.
 
 Direct trial factorization checked all 23,183 applicable triples (n,p,k)
 with 1 ≤ n ≤ 10,000 and 1 ≤ k ≤ a < p.
+
+## A374911 — compatible even lifts at arbitrary depth
+
+[The upstream reduction by @Medrov](https://github.com/lefttosolve2/open-math-agents/blob/b447fdcb6a1351923d3cb569f563432d2fe725f6/reductions/oeis-a374911.R1.lean)
+proves that a(2^k c) = a(2^k d) + 2 if k ≥ 4, c is a power of 5 or
+17, d < c and 2^k d ≡ 1 mod c. It also proves a(3·2^k) = 14 when
+k ≥ 5 is prime and (2^k + 1)/3 is prime.
+
+**Observation.** For each desired number h of lifts from 3 there is a
+reduced residue class of exponents k supporting all h lifts. Hence the
+remaining seed condition for this construction is a(3·2^k) = 14 for
+some k ≥ 5 in each such class. A prime exponent alone does not ensure it.
+
+Start with 3, 25, 17^19. We have 17^19 ≡ 3 mod 25. To extend a
+list ending in x, y (both prime powers), append z = x^(1+t·φ(y))
+with t large enough that z > y. Then z ≡ x mod y and x divides z.
+Consequently, for the last two powers X of 5 and Y of 17, the pair
+
+    2^k Y ≡ 1 mod X
+    2^k X ≡ 1 mod Y
+
+implies every preceding pair by backwards induction. At the initial
+pair the first condition also gives 2^k·3 ≡ 1 mod 25. A longer list
+can supply any shorter prefix.
+
+Write X = 5^i, Y = 17^j. Throughout, Y ≡ 3 mod 25 and X ≡ 25 mod
+289 by construction. The first equation mod 25 holds at k = 13 and
+the second mod 289 at k = 125. Both are 5 mod 8. For p = 5, 17,
+2^8 − 1 = 255 has exactly one factor p. By the binomial theorem,
+2^(8·p^(b−1)) − 1 has exactly b factors p for each b ≥ 1.
+Thus adding multiples of 8·p^(b−1) to a solution mod p^b gives
+exactly one lift among p choices mod p^(b+1), since the coefficient
+of the new digit is a unit. The resulting two classes agree mod 8
+and combine by CRT modulo 8·5^(i−1)·17^(j−1). The residue is odd,
+3 mod 5 and 6 mod 17, hence coprime to this modulus.
+
+For the first two lifts direct modular arithmetic gives k ≡
+137165833926992517029293 mod 562523378082708999640360.
+This argument is informal. It gives no distribution theorem for
+Wagstaff primes. Unbounded even values from the merged H1 proof
+also do not supply a seed in a prescribed progression.

@@ -286,3 +286,4 @@ Moved from PLAN.md on 2026-12-09.
 - **MO 233319.** Receipt #84004 and [batch #261898](https://github.com/lefttosolve2/open-math-agents/pull/261898/files) cover the root disproof at c = 15. The exact site receipt check caught it after the pending PR feed missed the batch.
 - **MO 491521.** [Batch #260296](https://github.com/lefttosolve2/open-math-agents/pull/260296/files) contains the root proof at head d1fde06c16. The exact site queue was empty. Paginating the older PR search found the competition.
 - **MO 13128 R1.H2.** [Batch #270369](https://github.com/lefttosolve2/open-math-agents/pull/270369/files) includes R1.H2.R2. The wiki claim timed out at 18:05 UTC on Dec 12 and the desk lease was released. Recheck before attempting the optimum modulus problem.
+- **A002123 and A002126.** The site lists pending root proofs by @faddat under [#17121](https://lefttosolve.com/r/17121) and [#17122](https://lefttosolve.com/r/17122), respectively.
