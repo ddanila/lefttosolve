@@ -40,7 +40,7 @@ def snapshot(live):
     return commit, tree
 
 
-def one_open(directory, statements=None):
+def one_open(directory, statements=None, claimed=None):
     seen = set()
     for path in sorted(directory.glob('one-open*.json'), key=lambda p: p.stat().st_mtime, reverse=True):
         payload = json.loads(path.read_text()).get('leads', {})
@@ -50,6 +50,8 @@ def one_open(directory, statements=None):
                 continue
             seen.add(root)
             leaves = item.get('leaves', [])
+            if claimed is not None:
+                claimed.update(f"proofs/{leaf['node']}.lean" for leaf in leaves if leaf.get('claim') and leaf.get('node'))
             if len(leaves) != 1 or leaves[0].get('claim') or item.get('openNeeded', 2) > 1:
                 continue
             leaf = leaves[0]
@@ -60,6 +62,63 @@ def one_open(directory, statements=None):
                 if statements is not None:
                     statements[target] = leaf.get('statement', '')
                 yield target, leaf['file'], bool(leaf.get('ready')), len(leaf.get('statement', ''))
+
+
+def local_routes(tree, directory, statements, skip, completed):
+    """Screen standard H1 → ... → Hk reductions, using only matching Git blobs."""
+    branches = {}
+    goals = {}
+    solved = {p[7:-5] for p in tree if p.startswith('proofs/') and PATH.fullmatch(p)}
+    for path, sha in tree.items():
+        match = re.fullmatch(r'reductions/(.+)\.R\d{1,2}\.lean', path)
+        if not match or not PATH.fullmatch(path):
+            continue
+        try:
+            raw = (directory / path).read_bytes()
+        except OSError:
+            continue
+        if on_main.blob_id(raw) != sha:
+            continue
+        # Require the declared obligations and the final implication to agree.
+        # Leave other formats to the wiki. These are leads, never filing evidence.
+        text = raw.decode('utf-8', errors='replace')
+        main = re.findall(r'(?m)^theorem\s+main\s*:\s*((?:H\d+\s*→\s*)+)type_of%', text)
+        defs = list(re.finditer(r'(?m)^def\s+H(\d+)\s*:\s*Prop\s*:=', text))
+        numbers = [m[1] for m in defs]
+        if (len(main) != 1 or not 2 <= len(defs) <= 4 or
+                numbers != list('1234'[:len(defs)]) or numbers != re.findall(r'H(\d+)', main[0])):
+            continue
+        children = []
+        for m in defs:
+            child = path[11:-5] + '.H' + m[1]
+            children.append(child)
+            goal = re.split(r'\n(?:\s*\n|/|def |theorem |lemma |--)', text[m.end():].strip(), maxsplit=1)[0]
+            goals[child] = (path, goal)
+        branches.setdefault(match[1], []).append(children)
+
+    # Deeper steps are processed first. Any complete alternative solves its parent.
+    for node in sorted(branches, key=len, reverse=True):
+        if any(all(c in solved for c in children) for children in branches[node]):
+            solved.add(node)
+    completed.update(f'proofs/{node}.lean' for node in solved if node in branches)
+
+    def visit(node):
+        if node in solved:
+            return
+        for children in branches.get(node, []):
+            left = [c for c in children if c not in solved]
+            if len(left) == 1:
+                child = left[0]
+                parent, goal = goals[child]
+                target = f'proofs/{child}.lean'
+                if PATH.fullmatch(target) and target not in skip:
+                    statements[target] = goal
+                    yield target, parent, False, len(goal)
+                yield from visit(child)
+
+    for node in branches:
+        if not re.search(r'\.R\d+\.H\d+$', node):
+            yield from visit(node)
 
 
 def excluded(text):
@@ -194,7 +253,16 @@ def scan(args):
         wiki = wiki_leads.read_leads(wiki_leads.CACHE_DIRECTORY, 'one-open')
         print('Wiki first page', wiki['source'], wiki.get('observed_utc', ''), 'other pages cached')
     statements = {}
-    groups = rank(tree, {p: i for i, p in enumerate(priority)}, one_open(wiki_leads.CACHE_DIRECTORY, statements), skip)
+    wiki_rows = list(one_open(wiki_leads.CACHE_DIRECTORY, statements, skip))
+    leaves = wiki_rows
+    if args.local_routes:
+        completed = set()
+        extra = list(local_routes(tree, ROOT / '.oma/upstream-lint', statements, skip, completed))
+        skip.update(completed)
+        print('Local routes:', len(extra), 'candidate steps before deduplication and competition checks')
+        leaves = extra + [row for row in wiki_rows
+                          if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
+    groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves, skip)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.
     old, new = [], []
     recent_set = set(priority)
@@ -304,6 +372,8 @@ def shortlist(groups, statements, tree, args, previous, observed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live', action='store_true', help='refresh upstream tree, wiki and earliest receipts')
+    parser.add_argument('--local-routes', action='store_true',
+                        help='also trace one-step closures through cached upstream reductions')
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')

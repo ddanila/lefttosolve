@@ -60,6 +60,59 @@ class Clock(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_statement_checkout_fallback_requires_exact_blob(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            source = directory / 'upstream-lint/statements/mo-101.lean'
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b'checked')
+            tree = {'statements/mo-101.lean': pipeline.on_main.blob_id(b'checked')}
+            with patch.object(pipeline.on_main, 'native_blobs') as fetch:
+                self.assertEqual(pipeline.discovery.sources(tree, [TARGET], directory / 'cache', True),
+                                 {TARGET: 'checked'})
+                fetch.assert_not_called()
+            source.write_bytes(b'stale')
+            self.assertEqual(pipeline.discovery.sources(tree, [TARGET], directory / 'cache', False), {})
+
+    def test_local_routes_require_all_siblings_and_pinned_bytes(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'reductions').mkdir()
+            tree = {}
+            def branch(name, count=2):
+                path = f'reductions/{name}.lean'
+                body = ''.join(f'def H{i} : Prop := P {i}\n' for i in range(1, count+1))
+                body += 'theorem main : ' + ''.join(f'H{i} → ' for i in range(1, count+1))
+                raw = (body + 'type_of% @Target.main := by ...').encode()
+                (directory / path).write_bytes(raw)
+                tree[path] = pipeline.on_main.blob_id(raw)
+                return path
+
+            def scan(skip=()):
+                statements, completed = {}, set()
+                rows = list(pipeline.local_routes(tree, directory, statements, skip, completed))
+                return {row[0]: statements[row[0]] for row in rows}, completed
+
+            parent = branch('mo-101.R1', 3)
+            nested = branch('mo-101.R1.H2.R1')
+            tree['proofs/mo-101.R1.H1.lean'] = 'present'
+            tree['proofs/mo-101.R1.H2.R1.H1.lean'] = 'present'
+            self.assertEqual(scan()[0], {})
+            tree['proofs/mo-101.R1.H3.lean'] = 'present'
+            child = 'proofs/mo-101.R1.H2.lean'
+            grandchild = 'proofs/mo-101.R1.H2.R1.H2.lean'
+            self.assertEqual(scan()[0], {child: 'P 2', grandchild: 'P 2'})
+            self.assertEqual(scan({child})[0], {grandchild: 'P 2'})
+            tree[nested] = 'stale'
+            self.assertEqual(scan()[0], {child: 'P 2'})
+            branch('mo-101.R2')
+            tree['proofs/mo-101.R2.H1.lean'] = tree['proofs/mo-101.R2.H2.lean'] = 'present'
+            self.assertEqual(scan(), ({}, {TARGET}))
+            del tree['proofs/mo-101.R2.H1.lean']
+            del tree['proofs/mo-101.R2.H2.lean']
+            (directory / parent).unlink()
+            self.assertEqual(scan()[0], {})
+
     def test_shared_enclosing_pr_includes_reduction_and_children_only(self):
         reduction = 'reductions/mo-101.R1.lean'
         child = 'proofs/mo-101.R1.H1.lean'

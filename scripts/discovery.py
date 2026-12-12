@@ -77,6 +77,16 @@ def sources(tree, paths, cache, live):
         file = cache / sha
         if file.is_file() and on_main.blob_id(data := file.read_bytes()) == sha:
             found[sha] = data
+    # The lint checkout can already have an exact copy, even while GitHub is down.
+    for path, sha in wanted.items():
+        if sha in found:
+            continue
+        try:
+            data = (cache.parent / 'upstream-lint' / path.replace('proofs/', 'statements/')).read_bytes()
+        except OSError:
+            continue
+        if len(data) <= 512 * 1024 and on_main.blob_id(data) == sha:
+            found[sha] = data
     missing = set(wanted.values()) - found.keys()
     if live and missing:
         with tempfile.TemporaryDirectory() as repo:
