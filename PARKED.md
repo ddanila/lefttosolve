@@ -1,5 +1,7 @@
 ## Parked
 
+- **A259783 R1.H2.** [Cyclic transfer](problems/a259783/README.md) matches 50 published residues in Lean. The current kernel calculation grows by about 68 MiB per step. Resume with compact boundary checks for 185,780 moments or a different minimality argument.
+
 - **A219960.** [Quadratic recurrences](problems/a219960/README.md) force periodic roots and bounded orbits for any common norm −1 phase recurrence. No seed through ten million passed the two-block search for either sign through period 16. Revisit with a way to control arbitrary orbits or a new escape construction outside this family.
 
 - **MO 487119.** [Prime blocks](problems/mo-487119/README.md) force another prime factor within a logarithmic multiple of the smallest one and exclude intervals below its even multiples. Resume with a way to control the phase after a second prime changes the walk.
