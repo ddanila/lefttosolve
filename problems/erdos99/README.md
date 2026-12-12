@@ -170,8 +170,13 @@ a full turn. It is therefore constant on each complement component.
 At an interior point of one edge, away from the other edges, the
 two normal limits differ by exactly one full turn. Lean therefore
 separates the two local sides after insertion when the new edge
-closes such a polygon. The remaining Euler step is to account for
-all components before and after each insertion.
+closes such a polygon. [Lean checks the component-count increase](ComponentCount.lean).
+Removing a segment preserves a representative of every old open
+component because the segment has dense complement. The two normal
+rays start in one old component and give distinct new components,
+so the number strictly increases. The remaining Euler step is to
+apply this bound to a spanning-tree insertion sequence and obtain
+the matching upper bound on the number of face walks.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
@@ -188,4 +193,5 @@ To check `FaceComponents.lean`, compile `AngularRotation.lean`,
 `FaceWalks.lean`, `LocalGeometry.lean`, and `SectorOverlap.lean` with
 `lean --root=<erdos99-directory> -o <build-directory>/<Module>.olean`
 in the platform’s Lean environment. Add the build directory to
-`LEAN_PATH` when checking `FaceComponents.lean`.
+`LEAN_PATH` when checking `FaceComponents.lean`. For `ComponentCount.lean`,
+compile `PolygonWinding.lean` the same way.
