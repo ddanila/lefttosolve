@@ -530,5 +530,35 @@
     "competition": "unknown",
     "authorization": "unconfirmed",
     "platform": "review"
+  },
+  "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Stock checker and lint accepted the quadratic perturbation reduction at main 9079a0f29, parent fd7ce05f02. No exact competing PR or prior receipt. Next check via GitHub.",
+    "head": "`51ae22e0816f7227e5fbd0d844453408088e207b` (checked Git blob)",
+    "label": "[Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1](reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean)",
+    "receipt": 86580,
+    "pr": 266215,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean)",
+    "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.lean"
+  },
+  "proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against the staged parent 51ae22e081, PR #266215. Waiting for parent merge. Recheck exact upstream bytes, lint, checker and competition before site submission. Owner ddanila. Next check via GitHub.",
+    "head": "`f00ce56a0c1a0f8ea93e354041eab45d60b1dd72` (checked Git blob)",
+    "label": "[Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 07:24",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)",
+    "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean"
   }
 }

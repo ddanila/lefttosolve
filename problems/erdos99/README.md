@@ -7,6 +7,29 @@ which passed CI. The separate H1 normalization and the root problem remain open 
 
 ## H1 normalization
 
+The [checked reduction](../../reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean) has
+[receipt #86580](https://lefttosolve.com/r/86580) and
+[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215).
+It uses a compactness bound for small diameters, then turns simultaneous
+strict improvement of signed squared distances into a contradiction to
+global optimality. The three steps are
+
+1. Positive semidefiniteness of every equilibrium stress (open).
+2. A motion with positive energy on every nonempty fully supported set
+   of active constraints, for some stress on that set (open).
+3. [Strict feasibility for quadratic systems](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)
+   (official checker passed locally against the staged parent). Wait for
+   the parent to merge before filing. The proof assembles StrictFarkas,
+   StressOrders and [Perturbation](Perturbation.lean) into one file.
+   The last module constructs a polynomial path, bounds its degree by
+   two to the number of constraints and proves simultaneous strictness
+   for all sufficiently small positive parameters.
+
+The reduction permits both orientations of a pair. Their signed rows
+are identical. For the geometry, sum the two weights before applying
+the unordered count. A stress on unordered pairs lifts by assigning its
+weight to one available orientation of each pair.
+
 [Proposed proof](Normalization.md) for all diameters at least two. The argument
 uses the H2 count to obtain a motion on each stressed subgraph. A boundary
 energy inequality and a finite sequence of higher-order corrections turn

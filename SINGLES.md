@@ -89,3 +89,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `reductions/OeisA230718.conjecture.R1.H1.R6.H2.R1.lean` #265426, 2026-12-12 06:08 UTC, receipt 85331
 - `reductions/mo-393993.R2.H2.R1.lean` #265432, 2026-12-12 06:09 UTC, receipt 84264
 - `reductions/oeis-a193072.R2.H2.R1.lean` #265448, 2026-12-12 06:10 UTC, receipt 84079
+- `reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean` #266215, 2026-12-12 07:08 UTC, receipt 86580
