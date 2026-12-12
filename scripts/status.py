@@ -33,6 +33,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling, github_timeout_output,
                               record_throttle, throttle_deadline)  # noqa: E402
 import filing  # noqa: E402
+import pace  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
 from retry_timing import retry_deadline  # noqa: E402
 from site_submit import clean, pending_attempts, read_cooldown, response_headers, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
@@ -443,14 +444,31 @@ def box_actions(text, at):
     """Time-box checks on the 'In progress' section of PLAN.md (GOAL.md, 'While proving')."""
     entries = time_box_entries(text)
     actions = []
+    try:
+        job = pace.current(pace.read(pace.JOURNAL), int(at.timestamp()))
+    except (OSError, ValueError, TypeError, KeyError):
+        job = None
+        actions.append('Check the local pace journal before resuming timed work')
+    if job and job['stage'] in ('fast', 'ordinary', 'exceptional') and not entries:
+        actions.append(f"Add Timer: {job['target']} to PLAN.md In progress or stop the proof timer")
+    if job and (alert := pace.warning(job)):
+        actions.append(alert)
+    if job and job['running'] is None:
+        actions.append(f"PAUSED {job['target']}: resume the timer before working on it")
+
     if len(entries) > 1:
         actions.append(f'PLAN.md lists {len(entries)} problems in progress. Only one is allowed: move filed ones to '
                        '"Waiting on the platform" and park the rest')
     for entry in entries:
         name = re.match(r'(?:- )?\*\*(.+?) — ', entry).group(1)
+        timer = re.search(r'Timer: ([^\s]+)', entry)
+        if timer:
+            if not job or timer[1] != job['target']:
+                actions.append(f'{name}: reconcile Timer with pace.py report before more work')
+            continue
         start, end = stamp('Started', entry), stamp('Box ends', entry)
         if not start or not end:
-            actions.append(f'{name}: write "Started: YYYY-MM-DD HH:MM UTC" and "Box ends: YYYY-MM-DD HH:MM UTC" in its '
+            actions.append(f'{name}: start pace.py and write "Timer: PATH" (legacy "Started:" and "Box ends:") in its '
                            'PLAN.md entry before any more proof work')
             continue
         # The answer counts only when it starts with yes or no: "unverified" or "to be assessed" is not an answer.
@@ -531,7 +549,7 @@ def tally(log):
     return work
 
 
-FAST_LANE_MINUTES = 60
+FAST_LANE_MINUTES = 30
 
 
 def read_watcher(status):
@@ -670,21 +688,21 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
 def unboxed_actions(text, work, hours=3):
     """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
     known = '\n'.join(entry for entry in time_box_entries(text)
-                      if stamp('Started', entry) and stamp('Box ends', entry))
+                      if 'Timer: ' in entry or (stamp('Started', entry) and stamp('Box ends', entry)))
     waiting = section(text, 'Waiting on the platform')
     known += waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
     filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
                            waiting, re.M))
     actions = []
     for name, (count, lean, minutes) in sorted(work.items()):
-        # A proof finished within the hour needs no entry (GOAL.md, the fast lane); after that it needs a box.
-        if (name in filed or f'](problems/{name}/' in known
+        # A proof finished within 30 minutes needs no entry (GOAL.md, the fast lane); after that it needs a box.
+        if (name in filed or f'Timer: proofs/{name}.lean' in known or f'](problems/{name}/' in known
                 or not (lean or count >= 4) or minutes < FAST_LANE_MINUTES):
             continue
         what = 'Lean files' if lean else 'more than a screen'
         actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '
-                       'not list it as in progress. The fast lane is one hour. Move it to "In progress" with '
-                       '"Started:" and "Box ends:" now, or stop and record it in CANDIDATES.md')
+                       'not list it as in progress. The fast lane is 30 active minutes. Move it to "In progress" with '
+                       '"Timer: PATH" now, or stop and record it in CANDIDATES.md')
     return actions
 
 
@@ -694,7 +712,7 @@ def research_note_actions(count, hours=3, limit=12):
         return []
     return [f'RESEARCH OUTSIDE A TIME BOX: {count} commits adding lines to CANDIDATES.md or CANDIDATES-notes.md in the last {hours} hours. A screen is the six '
             'checks and one entry per lead. Stop adding results there: pick the one lead with a route to a proof file, '
-            'give it an "In progress" entry with "Started:" and "Box ends:", and drop the others (GOAL.md)']
+            'give it an "In progress" entry with "Timer: PATH", and drop the others (GOAL.md)']
 
 
 def candidate_file_actions(text, limit=100_000, *, at=None, github_retry=None):
@@ -718,7 +736,7 @@ def candidate_file_actions(text, limit=100_000, *, at=None, github_retry=None):
         row.startswith('| ') and not row.startswith(('| Problem', '| ---'))
         for row in section(text, 'Ready').splitlines()
     ) and not due:
-        actions.append('READY QUEUE EMPTY: screen leads from "Leads to screen" one at a time (one entry each) until '
+        actions.append('READY QUEUE EMPTY: screen leads from "Leads to screen" one at a time (one entry each) using pipeline.py until '
                        'one passes all six screens, then start it with a time box')
     return actions + due
 
@@ -763,6 +781,10 @@ def waiting_checks(text, at, *, github_retry=None, receipt_retry=None):
     """Describe exact checks scheduled before the staged watcher table."""
     waiting = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[0]
     checks = []
+    try:
+        polls = json.loads((ROOT / '.oma/pipeline-polls.json').read_text())
+    except (OSError, ValueError):
+        polls = {}
     for row in waiting.splitlines():
         if not row.startswith('|') or (scheduled := filing_check_time(row)) is None:
             continue
@@ -780,6 +802,14 @@ def waiting_checks(text, at, *, github_retry=None, receipt_retry=None):
         services = []
         if via_receipts:
             services.append('site_receipts')
+            # Only a verified pending receipt with an existing PR can defer a routine poll.
+            receipt = re.search(r'Site receipt #?(\d+)\]', row)
+            if (receipt and row.count('|') >= 3 and 'pull/' in row.split('|')[2] and path and isinstance(polls, dict)
+                    and not via_native_git and not via_github):
+                poll = polls.get(path)
+                if (isinstance(poll, list) and len(poll) == 2 and poll[0] == receipt[1]
+                        and isinstance(poll[1], int) and scheduled.timestamp() <= poll[1] <= at.timestamp()):
+                    deadlines.append(dt.datetime.fromtimestamp(poll[1], dt.timezone.utc) + dt.timedelta(hours=2))
             if receipt_retry:
                 deadlines.append(dt.datetime.fromisoformat(receipt_retry))
         if via_github:

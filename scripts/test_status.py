@@ -656,8 +656,9 @@ class Unboxed(unittest.TestCase):
         self.assertEqual(len(status.unboxed_actions(plan(template), {'a5': (2, True, 90)})), 1)
 
 
-    def test_a_proof_finished_within_the_hour_needs_no_entry(self):
-        self.assertEqual(status.unboxed_actions(plan(), {'a5': (6, True, 40)}), [])
+    def test_the_fast_lane_ends_after_thirty_minutes(self):
+        self.assertEqual(status.unboxed_actions(plan(), {'a5': (6, True, 29)}), [])
+        self.assertTrue(status.unboxed_actions(plan(), {'a5': (6, True, 30)}))
 
     def test_a_checked_proof_awaiting_filing_is_not_unboxed_work(self):
         text = plan()+'\n## Checked, not filed\n\n| `a5` | [notes](problems/a5/README.md) |\n'

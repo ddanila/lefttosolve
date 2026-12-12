@@ -1,0 +1,102 @@
+"""Offline checks for active time, lead filtering and queue observations."""
+import datetime as dt
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.parse import quote
+
+import pace
+import pipeline
+import status
+
+TARGET = 'proofs/mo-101.lean'
+START = {'op': 'start', 'stage': 'fast', 'lane': 'root', 'target': TARGET, 'at': 100}
+NOW = dt.datetime.fromtimestamp(1000, dt.timezone.utc)
+
+
+class Clock(unittest.TestCase):
+    def test_explicit_pauses_and_window_clipping(self):
+        events = [START, {'op': 'pause', 'at': 200}, {'op': 'resume', 'at': 3000}]
+        self.assertEqual(pace.current(events[:2], 2100)['elapsed'], 100)
+        self.assertEqual(pace.current(events, 3800)['elapsed'], 900)
+        self.assertEqual(pace.totals(events, 150, 3800)[0], {'root': 850})
+        self.assertIn('HALF-TIME', pace.warning(pace.current(events, 3800)))
+        events.append({'op': 'half', 'note': 'only arithmetic remains', 'at': 3800})
+        self.assertEqual(pace.warning(pace.current(events, 3801)), '')
+        self.assertIn('TIME BOX OVER', pace.warning(pace.current(events, 4700)))
+
+    def test_budget_boundaries(self):
+        for stage, minutes in pace.LIMITS.items():
+            job = pace.current([{**START, 'stage': stage}], 100 + 60 * minutes)
+            self.assertIn('TIME BOX OVER', pace.warning(job))
+        with self.assertRaises(ValueError):
+            pace.validate(START, pace.current([START], 101))
+        with self.assertRaises(ValueError):
+            pace.validate({**START, 'stage': 'exceptional', 'note': ''}, None)
+
+    def test_timer_status_does_not_use_wall_deadline(self):
+        plan = f'## In progress\n**MO 101 — proving.** Timer: {TARGET} [Notes](x)\n'
+        with patch.object(pace, 'read', return_value=[START]):
+            self.assertIn('HALF-TIME', status.box_actions(plan, NOW)[0])
+            self.assertEqual(status.unboxed_actions(plan, {'mo-101': (4, True, 40)}), [])
+        with patch.object(pace, 'read', return_value=[]):
+            self.assertIn('reconcile Timer', status.box_actions(plan, NOW)[0])
+
+    def test_receipt_is_not_a_filing_and_singles_are_deduplicated(self):
+        with TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / 'ledger'
+            ledger.write_text(f'10\tnonce\t{TARGET}\ttaken\treceipt 1\n' * 2)
+            self.assertEqual(len(pace.receipts(ledger, 0)), 1)
+        events = [{'op': 'result', 'kind': 'eligible', 'target': TARGET, 'at': 10}]
+        self.assertEqual(pace.totals(events, 0, 1000)[3], {})
+        events = pace.with_singles(events, f'- `{TARGET}` #5, 1970-01-01 00:01 UTC, receipt 1\n' * 2)
+        _, outcomes, eligible, filed = pace.totals(events, 0, 1000)
+        self.assertEqual(outcomes['filed'], {TARGET})
+        self.assertEqual(filed[TARGET] - eligible[TARGET], 50)
+        self.assertEqual([pace.category(p) for p in (TARGET, 'proofs/x.R2.H1.lean', 'reductions/x.R1.lean')],
+                         ['root', 'leaf', 'reduction'])
+
+
+class Scan(unittest.TestCase):
+    def test_recent_roots_and_uncovered_last_steps_only(self):
+        tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
+                'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}
+        leaves = [(f'proofs/{n}.R1.H1.lean', f'reductions/{n}.R1.lean', True, 42) for n in 'xyz']
+        skip = pipeline.excluded('| MO 102 | see MO 101 |\n| A000007 R1.H2 | blocked |')
+        self.assertIn('proofs/oeis-a000007.R1.H2.lean', skip)
+        roots, closures = pipeline.rank(tree, {'statements/new.lean': 1}, leaves, skip)
+        self.assertEqual(roots, ['proofs/new.lean', TARGET])
+        self.assertEqual(closures, ['proofs/y.R1.H1.lean'])
+
+    def test_claimed_and_multiple_leaves_do_not_count(self):
+        with TemporaryDirectory() as tmp:
+            leaf = {'node': 'p.R1.H1', 'file': 'reductions/p.R1.lean'}
+            items = [{'problemId': key, 'openNeeded': 1, 'leaves': leaves}
+                     for key, leaves in [('a', [leaf, leaf]), ('b', [{**leaf, 'claim': 'other'}]), ('p', [leaf])]]
+            (Path(tmp) / 'one-open.json').write_text(json.dumps({'leads': {'items': items}}))
+            self.assertEqual(len(list(pipeline.one_open(Path(tmp)))), 1)
+
+    def test_queue_is_bounded_and_stops_on_failure(self):
+        paths = ['proofs/' + 'a' * 100 + str(i) + '.lean' for i in range(500)]
+        groups = list(pipeline.chunks(paths + paths))
+        self.assertEqual([path for group in groups for path in group], paths)
+        self.assertTrue(all(len(g) <= 200 and len(quote(','.join(g), safe='')) <= 7400 for g in groups))
+        with patch.object(status, 'site_receipts', return_value=None) as fetch:
+            self.assertEqual(pipeline.queue(paths), {})
+            fetch.assert_called_once()
+
+    def test_only_exact_receipt_poll_for_linked_pr_defers(self):
+        row = ('## Waiting on the platform\n| [MO 101](proofs/mo-101.lean) | [Site receipt 99](x) '
+               '[#8](https://github.com/x/y/pull/8) | Next check via site receipts. '
+               'Next check at 1970-01-01 00:01 UTC. |\n')
+        with TemporaryDirectory() as tmp, patch.object(status, 'ROOT', Path(tmp)):
+            cache = Path(tmp) / '.oma/pipeline-polls.json'
+            cache.parent.mkdir()
+            cache.write_text(json.dumps({TARGET: ['99', 900]}))
+            self.assertFalse(status.waiting_checks(row, NOW)[0]['due'])
+            for changed in [row.replace('99', '98'), row.replace('pull/', ''),
+                            row.replace('site receipts', 'GitHub')]:
+                self.assertTrue(status.waiting_checks(changed, NOW)[0]['due'])
+            self.assertTrue(status.waiting_checks(row, NOW + dt.timedelta(hours=2))[0]['due'])

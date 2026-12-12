@@ -1,4 +1,34 @@
-# Submission outage runbook
+# Agent runbook
+
+## Daily workflow
+
+Use one clock per checkout. A target is the exact intended repository path. From the project root, a typical session uses these commands. Replace the sample path and evidence.
+
+```sh
+python3 scripts/status.py --local-only
+python3 scripts/pipeline.py --live
+python3 scripts/pace.py start triage root proofs/mo-123.lean
+python3 scripts/pace.py stop "finite counterexample looks feasible"
+python3 scripts/pace.py start screen root proofs/mo-123.lean
+python3 scripts/pace.py stop "all six screens passed"
+python3 scripts/pace.py start fast root proofs/mo-123.lean
+python3 scripts/pace.py half "only the witness equality remains, decidable by norm_num"
+python3 scripts/pace.py stop "official lint and checker passed"
+python3 scripts/pace.py result checked proofs/mo-123.lean "checker log and blob"
+python3 scripts/pace.py result eligible proofs/mo-123.lean "main revision and live competition check"
+```
+
+Continue directly to [filing](GOAL.md#filing). Use `pause` and `resume` around breaks or unavoidable service waits. Time counts until explicitly paused or stopped. Run `report` at handoff. The local journal in `.oma/pace.jsonl` is machine-specific. Preserve the active path and remaining time in handoff notes if changing machines.
+
+Stages are `triage`, `screen`, `fast`, `ordinary`, `exceptional` (supply a reason after the path) and `maintenance`. Lanes are `root`, `closure`, `research` and `maintenance`. For grouped administration use `start maintenance maintenance queue`. Stop with one reason. Never restart a proof to extend its budget.
+
+The sender records verified singles in SINGLES.md automatically. For other verified PRs use `result filed PATH "PR and head"`. Record verified outcomes with `result KIND PATH "evidence"`. Use `merged-root`, `merged-leaf`, `merged-reduction`, or `tree-closed` (root path, once per tree). Confirm authorship before counting a merge. Use `lost-ahead` when our checker passed before the rival filing, `lost-behind` when later, or `lost-unknown` when timing is unclear. Record `lint-failed` and `checker-failed` for submission failures. `report --hours 72` counts unique paths by outcome. An unrecorded result is unknown. The rate uses recorded active time only.
+
+Run `pipeline.py --live` for one read-only scan of the upstream tree, cached wiki leads with a fresh first page when available, and bulk earliest-receipt lookups. The first baseline is local upstream/main. Further live scans show changes since the previous live scan. Use `--all` for unchanged inventory too. A missing receipt needs reconciliation. Only a matching pending receipt for an already linked PR can extend a routine site-only poll. Preserve individual retries for uncertain writes, failures and competition. No polling daemon runs.
+
+Offline, `pipeline.py` uses the local upstream/main ref. New statements and reductions, MO/OEIS roots and short one-leaf wiki routes receive priority. Use `--limit 10 --offset 20` to inspect another group. Claims and evidence can go stale. Always check exact PRs including batches, the desk, receipts and the live frontier before acting. Record only changed outcomes in the tracked tables.
+
+## Submission outages
 
 When a filing watcher has an upstream reference checkout, it can reuse an
 exact live `main` commit already in its Git object store. If the GitHub

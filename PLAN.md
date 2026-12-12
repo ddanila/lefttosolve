@@ -146,11 +146,11 @@ Local status checks PATH and the installed directories for the version in `lean-
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. Use an `Offline tools:` bullet with required executable names in backticks for steps that need them. `status.py --local-only` shows the first action with available declared files and executables. If the fallback takes over, `OFFLINE ACTIVE` shows the missing requirements for the active step. The JSON report includes `offline_active`, `offline_fallback`, and the selected `offline_work`. Put a runnable first step in an optional `Offline command:` bullet with the command in backticks. Run it from the checkout root. Status displays the command and includes it in the action’s JSON. A successful preflight checks presence. Run the command locally to check that the toolchain and its caches work. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
-Use this form for the one problem in progress:
+For new work start [the active timer](RUNBOOK.md#daily-workflow) and keep one entry with the exact same target path.
 
-> **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: yes or no, then why. [Notes](problems/…/README.md).
+> **A…… — one-line state.** Timer: proofs/oeis-a000000.lean [Notes](problems/…/README.md).
 
-Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.py --todo` reads them and lists an overrun box, a half-time answer that does not start with yes or no (is there a route to a single file inside the checker limits?) and commits to a parked problem under DO NOW.
+Record the halfway decision with `pace.py half` or stop and park. Existing dated boxes keep their original deadlines.
 
 ### Candidates with active work
 

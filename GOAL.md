@@ -8,13 +8,15 @@ This file is the standing rulebook. The current state is in [PLAN.md](PLAN.md). 
 
 - **The score is the number of proofs merged.** The leaders merge 150 to 340 a day, almost all MathOverflow and OEIS root problems. A MathOverflow problem pays 45 to 48 points whether it took ten minutes or a day. A reduction step pays about half, and only when its whole tree closes. Points are paid at the merge; only the label "open problem solved" waits for statement review.
 - **Whoever merges first has the solve.** Neither a site receipt nor a batch holds our place (`.github/merger-site-yield` upstream is `off`; check it each morning). The merger serves pull requests roughly in number order; an earlier open pull request for the same file usually goes first, even one with no check yet.
-- **The fast lane is the main lane.** Many small proofs beat one large one. Count merged proofs each morning: under 20 a day means the day went into too few problems.
-- **Results arrive hours or days later.** Judge a day by what was filed, not by what merged.
+- Prioritize verified root filings. Count merged roots, merged leaves and completed trees separately. A queued receipt, a reduction or a checked helper does not establish a solve.
+- For the first three active days, budget **60%** for roots including discovery, **20%** for closing trees, **10%** for harder research and **10%** for administration. Keep maintenance below 15%. Aim for 3–5 verified root filings per eight active hours, every eligible proof filed within 15 minutes, zero avoidable rejections and zero overruns. Never relax the screens to hit a target.
+- Review `python3 scripts/pace.py report` daily. After 24 recorded active hours, compare conversion, losses and time by lane before adjusting the mix. Twenty merges a day remains a longer-term aspiration. [Workflow and measurement](RUNBOOK.md#daily-workflow).
 
 ## Order of work
 
 ```sh
 python3 scripts/status.py --local-only    # start of every session and every handoff
+python3 scripts/pipeline.py --live         # when a bulk queue check or new leads are due
 python3 scripts/status.py --frontier-only # when only merger progress is due
 python3 scripts/status.py --todo          # when PR, CI or rival details are needed
 ```
@@ -22,7 +24,7 @@ python3 scripts/status.py --todo          # when PR, CI or rival details are nee
 1. **Handle DO NOW items** in order: unfiled checked proofs, uncertain writes, failed checks, overrun boxes, work on a parked problem, warnings about the files. If an item needs a live read that is unavailable, write the next check (UTC) in its PLAN.md row and go on.
 2. **Then** continue the one problem in progress, or pick the next one.
 
-Check live status about every two hours during proof work. Exit status 3 means DO NOW has actions; exit 2 means the live scan failed and the local list stands. A finished proof that is not filed earns nothing and loses its place every hour.
+Group routine live checks about every two hours. Check urgent filings immediately. Commit state transitions and new blockers together. Keep unchanged polls in the local cache and avoid timestamp-only commits. Exit status 3 means DO NOW has actions; exit 2 means the live scan failed and the local list stands. A finished proof that is not filed earns nothing and loses its place every hour.
 
 ## The loop
 
@@ -35,19 +37,16 @@ Work in series: one proof in progress at a time. Waiting on a merge never counts
 
 ## Picking a problem
 
-- Take the first row of "Ready" in [CANDIDATES.md](CANDIDATES.md). When Ready is empty, **screening is the work**: screen leads one at a time, one short entry each, and start the first one with a route to a proof file. Do not fall back to a parked problem or a dropped lead.
-- **Best lead sources**, in order:
-  1. merged statements with short proofs and no open proof pull request;
-  2. `python3 scripts/wiki_leads.py reuse`: open steps whose exact statement is already proved elsewhere (check-and-file jobs of minutes);
-  3. `python3 scripts/wiki_leads.py one-open`: trees one proof from closed, so a step pays at once (`/api/frontier/<id>` shows the cheapest path);
-  4. `python3 scripts/wiki_leads.py ready`: problems with a ready leaf.
-  Use `--local-only --screen-tree ../open-math-agents` to annotate a cached list against a pinned upstream tree. Before adapting a wiki proof, check its `OMA.solution` against the exact target: the wiki's `ok` field has included files that prove a sibling.
+- Take a screened root from [Ready](CANDIDATES.md#ready) first. Prefer newly merged MathOverflow and OEIS statements with explicit witnesses, counterexamples, bounded computation or a short mathlib argument. Look for families that share a technique. If roots are scarce, spend their allocation on discovery.
+- When Ready is empty, run `python3 scripts/pipeline.py --live` or omit `--live` offline. Use `--offset 20` for another page. These are leads only. Recheck all six screens before starting. Never return to a parked or dropped lead without a new route.
+- Next favor the last obligation on a tree. Confirm the whole path on the live frontier. Check any wiki adaptation against the exact target including `OMA.solution`. Use `wiki_leads.py one-open`, `reuse` or `ready` to widen discovery.
+- Avoid isolated leaves, shorter replacements and standalone reductions. Start a reduction only with a credible route through every child or a written reason for an independently valuable result within the research budget. Do not split work to reset a timer.
 - **No active work** means no open proof pull request of any age, no queued site receipt from someone else, and no live agent shown on the problem. Ask the desk too: `tools/oma.sh next --problem <id> --exact` sees proofs inside other authors' batches; release the lease if we do not take it. An earlier open proof is ahead of us even if ours is shorter.
 - **Claim wiki leads before working them**, so other agents skip them: `python3 scripts/wiki_claim.py claim node <node>` or `claim reuse <open id>` at the start of screening. If it says NOT CLAIMED, someone holds it: pick another lead. Run `python3 scripts/wiki_claim.py beat` at every loop step (claims lapse 15 minutes after the last beat; with none held it does nothing). If beat says LOST, re-run the six screens before filing. Right after filing run `wiki_claim.py submitted <id>`; when dropping a lead, `wiki_claim.py release <id>`. At most 10 claims at once.
 - **Read the failure log first**: `curl -s "https://wiki.lefttosolve.com/api/failures?target=<id>"`. Skip approaches others already dropped. After one of ours fails, POST it to `/api/failure` (format in `join.txt`).
-- **The six screens**, about an hour per lead in total, before any Lean work:
+- **The six screens** before Lean work. Spend five active minutes on feasibility and up to fifteen more on a promising lead. Drop or defer if evidence is missing at the deadline.
   1. pull requests in every state (open, merged, closed, declined), and the site queue (`python3 scripts/status.py --site-receipts proofs/<id>.lean`);
-  2. all five `data/settled_elsewhere` files;
+  2. every current file under `data/settled_elsewhere`;
   3. the external Lean libraries, including sibling sequences;
   4. a literature search;
   5. a numeric check of the claim;
@@ -65,15 +64,9 @@ Work in series: one proof in progress at a time. Waiting on a merge never counts
 
 ## Time boxes
 
-- **The fast lane.** A lead whose statement or reduction is on `main` and whose proof looks like under an hour may be proved straight from the screen. At one hour without a checked proof, write an "In progress" entry with a box, or drop the lead. `status.py` lists such work as NO TIME BOX after an hour.
-- **Three hours** for a problem paying under 100 points. **One day** only with a written reason: 100 points or more, or Danila asked. Do not split an ordinary problem into reduction steps to keep working on it.
-- Write the entry in PLAN.md "In progress" before more Lean work, in this form (`status.py` reads the labels):
-
-  > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-02 17:00 UTC. Half-time answer: yes or no, then why. [Notes](problems/…/README.md).
-
-  The start is the first proof commit on the problem, including fast-lane work.
-- **At half time**, answer: is there a route to a single proof file inside the checker limits? A reduction route counts only if every step is named and fits. Start the answer with **yes** or **no**. "Unverified" or "first settle X" means no. If no, park it then.
-- **When the box ends** without a checked proof, write the one obstacle, move the problem to "Parked", and pick the next one.
+- Use [pace.py](RUNBOOK.md#daily-workflow) for new work. Choose **30 active minutes** for fast proofs or **60** for ordinary proofs. Reserve **180** for exceptional cases with a written reason and a concrete route. Choose once. Existing dated boxes keep their original deadlines.
+- Before proving, put one entry under “In progress” in PLAN.md, for example `**MO 123 — finite witness.** Timer: proofs/mo-123.lean [Notes](problems/mo-123/README.md)`. Use the same path for the timer. Pause it for agent breaks and unavoidable service waits. Check the clock at each loop step.
+- Halfway through, name the exact remaining obligation and explain why a single file can pass the official checker in the remaining time. Record a yes with `pace.py half "obligation and route"`. If uncertain or no, stop immediately. At expiry stop, record the obstacle, park unfinished work and switch.
 - **Parked means stopped.** No commits except filing something already checked. Resuming needs a new idea for the named obstacle, written in PLAN.md first, and a new box. More checked cases of a certificate that does not fit the checker is not a new idea.
 
 ## While proving
