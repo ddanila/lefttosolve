@@ -512,4 +512,80 @@ theorem contact_edge_side_strip {a b n : E} (edges : Finset (E × E))
 
 #print axioms contact_edge_side_strip
 
+/-- An angular interval containing no incident ray gives a connected
+sector in the complement. Both bounding radial segments are in its
+closure, including when the angular interval crosses a branch cut. -/
+theorem contact_gap_sector {drawing : Set ℂ} {p : ℂ} {ρ lo hi : ℝ}
+    (hρ : 0 < ρ) (hangle : lo < hi) (dirs : Set ℂ)
+    (unitDir : ∀ v ∈ dirs, ‖v‖ = 1)
+    (rays : ∀ z ∈ drawing ∩ ball p ρ, ∃ v ∈ dirs, ∃ t : ℝ, 0 ≤ t ∧ z = p + t • v)
+    (gap : ∀ θ ∈ Ioo lo hi, Complex.exp (θ * Complex.I) ∉ dirs) :
+    let polar := fun z : ℝ × ℝ => p + z.1 • Complex.exp (z.2 * Complex.I)
+    let sector := polar '' (Ioo 0 ρ ×ˢ Ioo lo hi)
+    IsConnected sector ∧ sector ⊆ drawingᶜ ∧
+      ∀ r ∈ Ioo 0 ρ, ∀ θ ∈ Icc lo hi, polar (r, θ) ∈ closure sector := by
+  let polar := fun z : ℝ × ℝ => p + z.1 • Complex.exp (z.2 * Complex.I)
+  let sector := polar '' (Ioo 0 ρ ×ˢ Ioo lo hi)
+  have hc : Continuous polar := by dsimp [polar]; fun_prop
+  refine ⟨((isConnected_Ioo hρ).prod (isConnected_Ioo hangle)).image polar hc.continuousOn, ?_, ?_⟩
+  · rintro z ⟨⟨r, θ⟩, ⟨hr, hθ⟩, rfl⟩ hz
+    let u := Complex.exp (θ * Complex.I)
+    have hu : ‖u‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
+    have hray : dist (p + r • u) p = r := by
+      rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos hr.1,
+        hu, mul_one]
+    obtain ⟨v, hv, t, ht, he⟩ := rays _ ⟨hz, mem_ball.mpr (hray.trans_lt hr.2)⟩
+    change p + r • u = p + t • v at he
+    have equality : r • u = t • v := add_left_cancel he
+    have lengths := congrArg norm equality
+    rw [norm_smul, norm_smul, hu, unitDir v hv, mul_one, mul_one, Real.norm_eq_abs,
+      Real.norm_eq_abs, abs_of_pos hr.1, abs_of_nonneg ht] at lengths
+    rw [← lengths] at equality
+    have huv := (smul_right_injective ℂ hr.1.ne') equality
+    apply gap θ hθ
+    change u ∈ dirs
+    rwa [huv]
+  · intro r hr θ hθ
+    have hcont : Continuous fun x => polar (r, x) := hc.comp (continuous_const.prodMk continuous_id)
+    have hcl : θ ∈ closure (Ioo lo hi) := by rwa [closure_Ioo hangle.ne]
+    apply map_mem_closure hcont hcl
+    intro x hx
+    exact mem_image_of_mem polar ⟨hr, hx⟩
+
+/-- The polar sector construction applies directly to a finite
+unit-contact drawing at any gap in its incident directions. -/
+theorem contact_vertex_sector {p : ℂ} (edges : Finset (ℂ × ℂ))
+    (unitLength : ∀ e ∈ edges, dist e.1 e.2 = 1)
+    (separated : ∀ e ∈ edges, p ≠ e.1 → 1 ≤ dist p e.1)
+    {lo hi : ℝ} (hangle : lo < hi)
+    (gap : ∀ θ ∈ Ioo lo hi, ∀ e ∈ edges,
+      (e.1 = p → Complex.exp (θ * Complex.I) ≠ e.2 - p) ∧
+      (e.2 = p → Complex.exp (θ * Complex.I) ≠ e.1 - p)) :
+    ∃ ρ > 0, let polar := fun z : ℝ × ℝ => p + z.1 • Complex.exp (z.2 * Complex.I)
+      let sector := polar '' (Ioo 0 ρ ×ˢ Ioo lo hi)
+      IsConnected sector ∧
+        sector ⊆ (⋃ e ∈ edges, segment ℝ e.1 e.2)ᶜ ∧
+        ∀ r ∈ Ioo 0 ρ, ∀ θ ∈ Icc lo hi, polar (r, θ) ∈ closure sector := by
+  obtain ⟨ρ, hρ, localRays⟩ := contact_drawing_local_rays edges unitLength separated
+  let dirs : Set ℂ := {v | ∃ e ∈ edges,
+    (e.1 = p ∧ v = e.2 - p) ∨ (e.2 = p ∧ v = e.1 - p)}
+  refine ⟨ρ, hρ, contact_gap_sector hρ hangle dirs ?_ ?_ ?_⟩
+  · rintro v ⟨e, he, (⟨h, rfl⟩ | ⟨h, rfl⟩)⟩
+    · rw [← dist_eq_norm, ← h, dist_comm]
+      exact unitLength e he
+    · rw [← dist_eq_norm, ← h]
+      exact unitLength e he
+  · intro z hz
+    obtain ⟨f, hf, hzF⟩ := Set.mem_iUnion₂.mp hz.1
+    obtain ⟨e, he, t, ht, (⟨h, eq⟩ | ⟨h, eq⟩)⟩ :=
+      (localRays z hz.2).mp ⟨f, hf, hzF⟩
+    · exact ⟨e.2 - p, ⟨e, he, Or.inl ⟨h, rfl⟩⟩, t, ht, eq⟩
+    · exact ⟨e.1 - p, ⟨e, he, Or.inr ⟨h, rfl⟩⟩, t, ht, eq⟩
+  · rintro θ hθ ⟨e, he, (⟨h, eq⟩ | ⟨h, eq⟩)⟩
+    · exact (gap θ hθ e he).1 h eq
+    · exact (gap θ hθ e he).2 h eq
+
+#print axioms contact_vertex_sector
+#print axioms contact_gap_sector
+
 end Erdos99Local
