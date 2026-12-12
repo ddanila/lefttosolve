@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A361534 R1.H2.R1.H1 on Dec 12.** Desk note #2424087 reports a checked reduction prepared for a coordinated batch.
+- **A356379 R1.H1 on Dec 12.** The next reduction has [receipt #75899](https://lefttosolve.com/r/75899).
+- **A256918 on Dec 12.** [Batch #258394](https://github.com/lefttosolve2/open-math-agents/pull/258394) includes R1.
+- **MO 428763 on Dec 12.** [Receipt #67019](https://lefttosolve.com/r/67019) and five open PRs for the weak Dirichlet theorem.
 - **MO 338887 on Dec 12.** Earlier [receipt #84680](https://lefttosolve.com/r/84680) and multiple open PRs for the cubic field generator.
 - **A351496 on Dec 12.** Competing first reductions in [#193740](https://github.com/lefttosolve2/open-math-agents/pull/193740) and [#205829](https://github.com/lefttosolve2/open-math-agents/pull/205829).
 - **MO 163306 on Dec 12 at 08:09 UTC.** Desk lead @GusEllerm is investigating the kernel isomorphism. The proof and first reduction receipt queues were empty.
