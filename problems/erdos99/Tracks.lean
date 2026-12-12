@@ -102,6 +102,35 @@ theorem monotone_track_meets_of_support {a b c d : ℝ} (hab : a ≤ b)
     rw [hhi, add_le_add_iff_left] at hs
     exact (mul_le_mul_iff_right₀ (neg_pos.mpr hz)).mp (by linarith only [hs])
 
+/-- The two ends of a second track can be specified by one linear
+functional, minimized at one end and maximized at the other. The
+nonzero vertical coefficient means its support lines are transverse
+to the vertical support lines of the first track. -/
+theorem monotone_track_meets_of_opposite_supports {a b c d : ℝ} (hab : a ≤ b)
+    (track : Icc a b → ℝ × ℝ) (path : Icc c d → ℝ × ℝ)
+    (ht : Continuous track) (hp : Continuous path)
+    (hmono : StrictMono fun s => (track s).1)
+    (hbounds : ∀ t,
+      (track ⟨a, left_mem_Icc.mpr hab⟩).1 ≤ (path t).1 ∧
+        (path t).1 ≤ (track ⟨b, right_mem_Icc.mpr hab⟩).1)
+    {tmin tmax : Icc c d} {u v : ℝ} (hv : v ≠ 0)
+    (hsupport : ∀ s,
+      u * (path tmin).1 + v * (path tmin).2 ≤ u * (track s).1 + v * (track s).2 ∧
+      u * (track s).1 + v * (track s).2 ≤ u * (path tmax).1 + v * (path tmax).2) :
+    ∃ s t, track s = path t := by
+  rcases lt_or_gt_of_ne hv with hneg | hpos
+  · exact monotone_track_meets_of_support hab track path ht hp hmono hbounds
+      (neg_pos.mpr hneg) hneg
+      (fun s => show -u * (track s).1 + -v * (track s).2 ≤
+        -u * (path tmin).1 + -v * (path tmin).2 by linarith only [(hsupport s).1])
+      (fun s => (hsupport s).2)
+  · exact monotone_track_meets_of_support hab track path ht hp hmono hbounds
+      hpos (neg_neg_of_pos hpos)
+      (fun s => (hsupport s).2)
+      (fun s => show -u * (track s).1 + -v * (track s).2 ≤
+        -u * (path tmin).1 + -v * (path tmin).2 by linarith only [(hsupport s).1])
+
+#print axioms monotone_track_meets_of_opposite_supports
 #print axioms monotone_track_meets_of_support
 #print axioms monotone_track_meets_of_bounds
 #print axioms monotone_track_meets

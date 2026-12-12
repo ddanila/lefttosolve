@@ -40,8 +40,9 @@ an opposite parallel boundary edge. Strict convexity gives each
 unoriented boundary direction precisely two edges. The exterior length
 is therefore even. With at least six edges it has at least three
 unoriented directions, two of which differ by at most 60 degrees modulo
-180 degrees. Their two midpoint paths have alternating endpoints on the
-strictly convex boundary, so they meet in a rhombus with both directions.
+180 degrees. The midpoint paths span opposite support edges in two distinct
+directions. The supporting-line argument below gives an intersection
+in a rhombus with both directions.
 That rhombus has an angle at most 60 degrees, a contradiction.
 
 [Lean checks the local geometry](LocalGeometry.lean). It proves strict exposure at diameter endpoints, the collinearity forced at a half-unit crossing, the rhombus direction bound, and the equality conditions from the face-length count. It also checks the direction obstruction directly: three unit vectors in the plane cannot have all three absolute inner products below one half. This avoids an angle-ordering argument once the three pairs of tracks are known to meet.
@@ -55,12 +56,15 @@ above and below the graph, the intermediate value theorem gives an
 intersection. The checked supporting-line lemma also allows equality.
 Outward normals with opposite vertical signs at the two path endpoints
 give the height comparisons directly, since the horizontal terms cancel
-at equal projections.
+at equal projections. A second checked lemma takes the two opposite
+support edges directly as the minimum and maximum of a single linear
+functional. The directions are distinct, so its vertical coefficient
+is nonzero in the first track’s coordinates.
 
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks and continuous rhombus
-tracks, and proving that the alternating boundary endpoints yield
-supporting lines with the required normal signs.
+tracks, proving that each track spans its pair of opposite support
+edges, and identifying the common rhombus at an intersection.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
