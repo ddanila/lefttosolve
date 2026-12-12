@@ -243,3 +243,9 @@ $v\ge1056772$. The tests for $53$ and $17$ exclude the smaller
 valuations above one, and the finite endpoint window excludes
 exponent twenty-six. Thus every witness below valuation $1056772$
 has odd part at least fifteen.
+
+For odd part fifteen, the endpoint window admits at most three blocks
+and at most two once $v\ge3$. The tests for $5$, $11$, and $31$ exclude
+all valuations below sixteen. The shared two-block argument then
+requires $v\ge1056772$. Consequently, below that valuation every
+witness has odd part at least seventeen.

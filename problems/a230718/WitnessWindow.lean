@@ -791,6 +791,29 @@ theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 �
     omega
   · exact eleven_times_two_pow_valuation_lower hv hN hk hs
 
+private theorem two_dyadic_block_valuation_lower {n v j N k : ℕ}
+    (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hlen : N - k = 8 * 2 ^ v * j + 3 - k % 2)
+    (hj : 0 < j) (hj2 : j ≤ 2) : 1056772 ≤ v := by
+  rcases (show j = 1 ∨ j = 2 by omega) with h | h
+  · rw [h, mul_one] at hlen
+    have := one_block_valuation_lower hn hd hN hk hs hlen
+    omega
+  · rw [h, show 8 * 2 ^ v * 2 = 8 * 2 ^ (v + 1) by rw [pow_succ]; ring] at hlen
+    have := one_block_valuation_lower hn hd hN hk hs hlen
+    omega
+
+private theorem dyadic_block_count_le {n v j N k b : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2)) (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hlen : N - k = 8 * 2 ^ v * j + 3 - k % 2)
+    (hcap : 10000 * n + 97034 ≤ 6931 * (8 * 2 ^ v * (b + 1) + 3)) : j ≤ b := by
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  by_contra! h
+  have hmul := Nat.mul_le_mul_left (8 * 2 ^ v) (show b + 1 ≤ j by omega)
+  omega
+
 private theorem no_exponent_twenty_six_in_window :
     ∀ (N k : Fin 52), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 26) ≠ N.val ^ 26 := by
   decide +kernel
@@ -811,21 +834,10 @@ theorem thirteen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 
       simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 13)]
     obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
     rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
-    have hu := (witness_endpoint_window hn hN hk hs).2
-    have hj2 : j ≤ 2 := by
-      by_contra! h
-      have hmul := Nat.mul_le_mul_left (8 * 2 ^ v) (show 3 ≤ j by omega)
-      rw [show (8 * 2 ^ v) * 3 = 24 * 2 ^ v by ring] at hmul
-      omega
+    have hj2 : j ≤ 2 := dyadic_block_count_le hn hN hk hs hlen (by omega)
     by_cases hv16 : 16 ≤ v
     · have hd : 65536 ∣ 13 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 13
-      rcases (show j = 1 ∨ j = 2 by omega) with h | h
-      · rw [h, mul_one] at hlen
-        have := one_block_valuation_lower (by positivity) hd hN hk hs hlen
-        omega
-      · rw [h, show 8 * 2 ^ v * 2 = 8 * 2 ^ (v + 1) by rw [pow_succ]; ring] at hlen
-        have := one_block_valuation_lower (by positivity) hd hN hk hs hlen
-        omega
+      exact two_dyadic_block_valuation_lower (by positivity) hd hN hk hs hlen hj hj2
     exfalso
     have h53 : 53 - 1 ∣ 13 * 2 ^ v := Nat.mul_dvd_mul_left 13 (pow_dvd_pow 2 hv2)
     have hcount53 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 53)
@@ -862,5 +874,63 @@ theorem witness_odd_part_fifteen_or_large_valuation {n N k : ℕ} (hn : 3 < n) (
       rw [heq] at hs
       exact Or.inr (thirteen_times_two_pow_valuation_lower hv hN hk hs)
   · exact Or.inr (by omega)
+
+/-- Prime-square tests for 5, 11 and 31 handle the small valuations for
+odd part fifteen. At large valuations only one or two blocks can fit. -/
+theorem fifteen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (15 * 2 ^ v)) = N ^ (15 * 2 ^ v)) : 1056772 ≤ v := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hpow : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v by omega)
+  have hn : 3 < 15 * 2 ^ v := by omega
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hval : padicValNat 2 (15 * 2 ^ v) = v := by
+    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 15)]
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hj3 : j ≤ 3 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  have hj2 (hv3 : 3 ≤ v) : j ≤ 2 := by
+    have hpow8 : 8 ≤ (2 : ℕ) ^ v := by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hv3
+    exact dyadic_block_count_le hn hN hk hs hlen (by omega)
+  by_cases hv16 : 16 ≤ v
+  · have hd : 65536 ∣ 15 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 15
+    exact two_dyadic_block_valuation_lower (by positivity) hd hN hk hs hlen hj (hj2 (by omega))
+  exfalso
+  have hd : 30 ∣ 15 * 2 ^ v := Nat.mul_dvd_mul_left 15 (pow_dvd_pow 2 (show 1 ≤ v by omega))
+  have hcount31 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 31)
+    (by positivity) hd (by omega) (by omega) hs
+  have hcount11 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 11)
+    (by positivity) ((by decide : 10 ∣ 30).trans hd) (by omega) (by omega) hs
+  have hcount5 (hv2 : 2 ≤ v) : ((N - k) - (N - k) / 5) % 5 ≤ 2 :=
+    prime_suffix_count_mod_le_two (by decide : Nat.Prime 5) (by positivity)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv2) 15) (by omega) (by omega) hs
+  rw [hlen] at hcount31 hcount11 hcount5
+  have htable : ∀ a : Fin 16, ∀ b : Fin 4, ∀ c : Fin 2, 0 < a.val → 0 < b.val →
+      (3 ≤ a.val → b.val ≤ 2) →
+      let L := 8 * 2 ^ a.val * b.val + 3 - c.val
+      (L - L / 31) % 31 ≤ 2 → (L - L / 11) % 11 ≤ 2 →
+        (2 ≤ a.val → (L - L / 5) % 5 ≤ 2) → False := by decide
+  exact htable ⟨v, by omega⟩ ⟨j, by omega⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+    hv hj hj2 hcount31 hcount11 hcount5
+
+/-- Below valuation 1,056,772, the odd part of every witness is at least seventeen. -/
+theorem witness_odd_part_seventeen_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    17 ≤ ordCompl[2] n ∨ 1056772 ≤ padicValNat 2 n := by
+  rcases witness_odd_part_fifteen_or_large_valuation hn hN hk hs with hlow | hval
+  · by_cases h : 17 ≤ ordCompl[2] n
+    · exact Or.inl h
+    · obtain ⟨_, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+      have hpart : ordCompl[2] n = 15 := by
+        have := Nat.odd_iff.mp hodd
+        omega
+      rw [hpart] at heq
+      rw [heq] at hs
+      exact Or.inr (fifteen_times_two_pow_valuation_lower hv hN hk hs)
+  · exact Or.inr hval
 
 end A230718
