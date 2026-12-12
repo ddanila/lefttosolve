@@ -41,6 +41,9 @@ theorem contact_diameter_bound {V : Type*} [Fintype V] [DecidableEq V]
         (∀ d, segment ℝ (point d.fst) (point d.snd) ⊆ closure (region d)) ∧
         (∀ d, region d = outer → ∃ w, diameter.Adj d.fst w) ∧
         (∀ d e, region d = outer → region e = outer → d.fst = e.fst → d = e) ∧
+        (∀ w : G.Dart → ℝ, (∀ d, w d.symm = -w d) →
+          (∀ d, region d ≠ outer → w (f (f d)) = -w d) →
+          ∃ P : V → ℝ, ∀ d : G.Dart, P d.fst - P d.snd = w d) ∧
         (∀ d, region d ≠ outer → f (f (f (f d))) = d ∧
           Function.Injective ![d.fst, (f d).fst, (f (f d)).fst, (f (f (f d))).fst])) := by
   classical
@@ -110,7 +113,7 @@ theorem contact_diameter_bound {V : Type*} [Fintype V] [DecidableEq V]
     fun d e => ⟨fun h => one_walk_per_region conn rotation orbit region onto step
       (fun a b hab => Subtype.ext (same a b hab)) lower d e (Subtype.ext h), same d e⟩,
     fun d => congrArg Subtype.val (step d),
-    fun d => (ha d).2.1, ?_, ?_, ?_⟩
+    fun d => (ha d).2.1, ?_, ?_, ?_, ?_⟩
   · intro c hc a h
     obtain ⟨d, hd, he⟩ := boundary ⟨c,hc⟩ a h
     exact ⟨d, congrArg Subtype.val hd, he⟩
@@ -138,6 +141,9 @@ theorem contact_diameter_bound {V : Type*} [Fintype V] [DecidableEq V]
   · intro d e hd he h
     exact unique (Finset.mem_filter.mpr ⟨Finset.mem_univ _, Subtype.ext hd⟩)
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, Subtype.ext he⟩) h
+  · intro w rev cancel
+    exact integrate_dart_weight conn rotation orbit region onto step lower outer w rev
+      (fun d hd => cancel d (fun h => hd (Subtype.ext h)))
   · intro d hd
     exact (quad d (fun h => hd (congrArg Subtype.val h))).2
 

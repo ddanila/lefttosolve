@@ -15,16 +15,13 @@ theorem sum_vertex_face (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
   simp only [step, faceSuccessor_fst] at h
   exact sub_eq_zero.mpr h.symm
 
-/-- A vertex difference that is also a face difference vanishes. -/
-theorem zero_common_difference (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
-    (p : V → ℝ) (q : G.Dart → ℝ) (step : ∀ d, q (faceSuccessor rotation d) = q d)
-    (h : ∀ d : G.Dart, p d.fst - p d.snd = q d - q d.symm) :
-    ∀ d : G.Dart, p d.fst = p d.snd := by
-  let g (d : G.Dart) := p d.fst - p d.snd
-  have zero : ∑ d, g d * q d = 0 := sum_vertex_face rotation p q step
+/-- A face difference orthogonal to its defining label vanishes. -/
+theorem zero_face_difference (g q : G.Dart → ℝ)
+    (rev : ∀ d, g d.symm = -g d)
+    (h : ∀ d, g d = q d - q d.symm)
+    (zero : ∑ d, g d * q d = 0) : ∀ d, g d = 0 := by
   have flip := Equiv.sum_comp (Dart.symm_involutive (G := G)).toPerm (fun d => g d * q d)
   have other : ∑ d, g d * q d.symm = 0 := by
-    have rev (d : G.Dart) : g d.symm = -g d := (neg_sub _ _).symm
     change ∑ d : G.Dart, g d.symm * q d.symm = ∑ d, g d * q d at flip
     simpa only [rev, neg_mul, sum_neg_distrib, zero, neg_eq_zero] using flip
   have sq : ∑ d, (g d)^2 = 0 := by
@@ -35,8 +32,18 @@ theorem zero_common_difference (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
         rw [← h, pow_two]
       _ = 0 := by simp only [mul_sub, sum_sub_distrib, zero, other, sub_zero]
   intro d
-  exact sub_eq_zero.mp (sq_eq_zero_iff.mp
-    ((sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)).mp sq d (mem_univ _)))
+  exact sq_eq_zero_iff.mp
+    ((sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)).mp sq d (mem_univ _))
+
+/-- A vertex difference that is also a face difference vanishes. -/
+theorem zero_common_difference (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    (p : V → ℝ) (q : G.Dart → ℝ) (step : ∀ d, q (faceSuccessor rotation d) = q d)
+    (h : ∀ d : G.Dart, p d.fst - p d.snd = q d - q d.symm) :
+    ∀ d : G.Dart, p d.fst = p d.snd := by
+  let g (d : G.Dart) := p d.fst - p d.snd
+  have zero : ∑ d, g d * q d = 0 := sum_vertex_face rotation p q step
+  exact fun d => sub_eq_zero.mp (zero_face_difference g q
+    (fun _ => (neg_sub _ _).symm) h zero d)
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- A label constant under face successor and reversal is constant on
@@ -80,7 +87,11 @@ theorem rotation_euler_upper (conn : G.Connected)
     {C : Type*} [Fintype C] (region : G.Dart → C) (onto : Function.Surjective region)
     (step : ∀ d, region (faceSuccessor rotation d) = region d)
     (base : G.Dart) :
-    Fintype.card V + Fintype.card C ≤ G.edgeFinset.card + 2 := by
+    Fintype.card V + Fintype.card C ≤ G.edgeFinset.card + 2 ∧
+    (G.edgeFinset.card + 2 ≤ Fintype.card V + Fintype.card C →
+      ∀ w : G.Dart → ℝ, (∀ d, w d.symm = -w d) →
+      ∃ (p : V → ℝ) (q : C → ℝ), q (region base) = 0 ∧
+        ∀ d : G.Dart, p d.fst - p d.snd - w d = q (region d) - q (region d.symm)) := by
   classical
   let edge (d : G.Dart) : G.edgeSet := ⟨d.edge, d.edge_mem⟩
   let L : ((V → ℝ) × (C → ℝ) × (G.edgeSet → ℝ)) →ₗ[ℝ] ((G.Dart → ℝ) × ℝ × ℝ) :=
@@ -136,7 +147,22 @@ theorem rotation_euler_upper (conn : G.Connected)
   have dim := LinearMap.finrank_le_finrank_of_injective inj
   simp only [Module.finrank_prod, Module.finrank_pi, Module.finrank_self,
     G.dart_card_eq_twice_card_edges, G.card_edgeSet] at dim
-  omega
+  refine ⟨by omega, ?_⟩
+  intro lower w rev
+  have sur : Function.Surjective L := by
+    apply (LinearMap.injective_iff_surjective_of_finrank_eq_finrank _).mp inj
+    simp only [Module.finrank_prod, Module.finrank_pi, Module.finrank_self,
+      G.dart_card_eq_twice_card_edges, G.card_edgeSet]
+    omega
+  obtain ⟨⟨p,q,z⟩, h⟩ := sur (w,0,0)
+  have eq (d : G.Dart) :
+      p d.fst - p d.snd - (q (region d) - q (region d.symm)) + z (edge d) = w d :=
+    congrArg (fun x => x.1 d) h
+  refine ⟨p, q, congrArg (fun x => x.2.2) h, fun d => ?_⟩
+  have flip := eq d.symm
+  rw [show edge d.symm = edge d from Subtype.ext d.edge_symm, rev] at flip
+  change p d.snd - p d.fst - (q (region d.symm) - q (region d)) + z (edge d) = -w d at flip
+  linarith [eq d]
 
 #print axioms rotation_euler_upper
 
@@ -163,10 +189,48 @@ theorem one_walk_per_region (conn : G.Connected)
       · exact ⟨d, by simp [split, h]⟩
   have stable (d : G.Dart) : split (faceSuccessor rotation d) = split d := by
     simp [split, f, Equiv.Perm.sameCycle_apply_right, step]
-  have upper := rotation_euler_upper conn rotation orbit split covers stable a
+  have upper := (rotation_euler_upper conn rotation orbit split covers stable a).1
   rw [Fintype.card_option] at upper
   omega
 
 #print axioms one_walk_per_region
 
+/-- A signed dart weight that cancels on opposite sides of every
+non-exterior quadrilateral integrates to a vertex potential. -/
+theorem integrate_dart_weight (conn : G.Connected)
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v))
+    (orbit : ∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y)
+    {C : Type*} [Fintype C] (region : G.Dart → C) (onto : Function.Surjective region)
+    (step : ∀ d, region (faceSuccessor rotation d) = region d)
+    (lower : G.edgeFinset.card + 2 ≤ Fintype.card V + Fintype.card C)
+    (outer : C) (w : G.Dart → ℝ) (rev : ∀ d, w d.symm = -w d)
+    (cancel : ∀ d, region d ≠ outer → w (faceSuccessor rotation (faceSuccessor rotation d)) = -w d) :
+    ∃ p : V → ℝ, ∀ d : G.Dart, p d.fst - p d.snd = w d := by
+  obtain ⟨base, rfl⟩ := onto outer
+  obtain ⟨p,q,z,h⟩ := (rotation_euler_upper conn rotation orbit region onto step base).2 lower w rev
+  let f := faceSuccessor rotation
+  let Q := q ∘ region
+  have stable (d : G.Dart) : Q (f d) = Q d := congrArg q (step d)
+  have orth : ∑ d, w d * Q d = 0 := by
+    have swap (d : G.Dart) : w (f (f d)) * Q (f (f d)) = -(w d * Q d) := by
+      rw [stable, stable]
+      by_cases he : region d = region base
+      · simp [Q, he, z]
+      · rw [show w (f (f d)) = -w d from cancel d he, neg_mul]
+    have perm := Equiv.sum_comp (f.trans f) (fun d => w d * Q d)
+    change ∑ d, w (f (f d)) * Q (f (f d)) = ∑ d, w d * Q d at perm
+    simp only [swap, sum_neg_distrib] at perm
+    linarith
+  let g (d : G.Dart) := p d.fst - p d.snd - w d
+  have flip (d : G.Dart) : g d.symm = -g d := by
+    change p d.snd - p d.fst - w d.symm = -(p d.fst - p d.snd - w d)
+    rw [rev]; ring
+  have zero : ∑ d, g d * Q d = 0 := by
+    simp only [g, sub_mul, sum_sub_distrib]
+    have aux := sum_vertex_face rotation p Q stable
+    simp only [sub_mul, sum_sub_distrib] at aux
+    linarith
+  exact ⟨p, fun d => sub_eq_zero.mp (zero_face_difference g Q flip h zero d)⟩
+
+#print axioms integrate_dart_weight
 end Erdos99Local

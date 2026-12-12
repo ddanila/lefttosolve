@@ -27,6 +27,8 @@ theorem tracks_of_mixed_equality {V : Type*} [Fintype V] [DecidableEq V]
       (∀ d e, outer d → outer e → d.fst = e.fst → d = e) ∧
       (∀ d : diameter.Dart, ∃ e, outer e ∧ e.fst = d.fst) ∧
       (∀ d, outer d → ∃ w, diameter.Adj d.fst w) ∧
+      (∀ w : ℂ → ℝ, (∀ z, w (-z) = -w z) →
+        ∃ P : V → ℝ, ∀ d : G.Dart, P d.fst - P d.snd = w (dartVector p d)) ∧
       (∀ d, ¬outer d → f (f (f (f d))) = d ∧
         dartVector p (f (f d)) = -dartVector p d ∧
         |⟪dartVector p d, dartVector p (f d)⟫_ℝ| < 1 / 2) ∧
@@ -42,7 +44,7 @@ theorem tracks_of_mixed_equality {V : Type*} [Fintype V] [DecidableEq V]
   obtain ⟨le, sharp⟩ := contact_diameter_bound G diameter p conn size free length separated
     matching maximal
   obtain ⟨rotation, region, outside, orbit, _, _, _, _, top, covers, same, step, _, ends,
-    unique, quad⟩ := sharp (le_antisymm le bad)
+    unique, integrate, quad⟩ := sharp (le_antisymm le bad)
   let outer (d : G.Dart) := region d = outside
   let f := faceSuccessor rotation
   have stable (d : G.Dart) : outer (f d) ↔ outer d := by unfold outer; rw [step]
@@ -57,8 +59,14 @@ theorem tracks_of_mixed_equality {V : Type*} [Fintype V] [DecidableEq V]
     norm_num [eq] at h
   have directions (d : G.Dart) (hd : ¬outer d) :=
     quad_directions p unit separated free rotation d (quad d hd).1 (quad d hd).2
-  refine ⟨rotation, outer, orbit, stable, cycle, unique, covers, ends,
+  refine ⟨rotation, outer, orbit, stable, cycle, unique, covers, ends, ?_,
     fun d hd => ⟨(quad d hd).1, directions d hd⟩, ?_⟩
+  · intro w odd
+    apply integrate (fun d => w (dartVector p d))
+    · intro d
+      rw [show dartVector p d.symm = -dartVector p d from (neg_sub _ _).symm, odd]
+    · intro d hd
+      rw [(directions d hd).1, odd]
   intro d hd
   have side := exterior_support p length separated rotation outer stable cycle unique expose d hd
   refine ⟨exterior_support_all p outer top d (length d.adj) side, ?_, ?_⟩

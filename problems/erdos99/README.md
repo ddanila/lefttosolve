@@ -1,5 +1,9 @@
 # Erdős 99 contact and diameter edges
 
+The official checker accepted [the finite H2 proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
+on December 12. [Receipt #86336](https://lefttosolve.com/r/86336)
+is pending. The separate H1 normalization and the root problem remain open.
+
 The finite H2 of `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1` asks for
 `e + m + 2 < 2v`, where `e` is the number of unit contacts, `m` is
 the number of diameter pairs, and `v` is the number of points. It
@@ -235,20 +239,39 @@ which extends the bound to the entire drawing.
 strip to an opposite supporting edge for every exterior dart under
 the assumption that the strict inequality fails.
 
-One way to finish the crossing step uses the same dimension argument.
+## The checked crossing argument
+
 At Euler equality the injective linear map is surjective. Give edges
 of a chosen direction signed weight ±1 and all others zero. Opposite
-sides cancel on every quadrilateral, hence also on the exterior by
-summing over all darts. Orthogonality then forces these weights to be
-differences of a vertex potential. Along both arcs between the chosen
-supporting edges the potential is constant, with the two values differing
-by one. For a second direction, its opposite supporting edges lie on
-different arcs by convexity. Its strip must therefore cross a tile of
-the chosen direction. This would avoid separate tile-interior arguments.
-The arc ordering and potential argument still need Lean proofs, as do
-the small cases and conversion from Euclidean finset rows to graph counts.
-The separate H1 normalization from a global optimum to a connected
-contact core also remains open.
+sides cancel on every quadrilateral. Setting the exterior label to
+zero and summing over darts proves orthogonality to face differences.
+Thus the weights are differences of a vertex potential.
+
+[Consistent turns](OuterTurns.lean) orient all supporting lines so
+the drawing is on the same side. Project perpendicular to one edge.
+The two opposite supports each have two endpoints, so no single
+vertex can be the unique minimum or maximum. A strict sign change
+at a corner would force such a unique extremum by the determinant
+identity in `turn_no_flip`. [The arc argument](OuterLevels.lean)
+then shows that the potential is constant along each of the two arcs
+between these supports, with values differing by one.
+
+For a transverse direction the two opposite supporting edges lie on
+different arcs. [The strip between them](DirectionPotential.lean)
+must cross a quadrilateral carrying the chosen direction. Every
+transverse pair therefore has absolute inner product below one half.
+[The three-direction bound](OuterRhombus.lean) forces the third
+successive edge to reverse the first. The exterior closes in four
+steps with diameter below two, contradicting the original diameter
+pair. [The strict graph bound](StrictBound.lean) assembles this argument.
+
+[The finite-set proof](FiniteRows.lean) converts each row of unordered
+pairs into a graph edge count, transports the points by a linear
+isometry, and converts reflexive transitive closure to graph reachability.
+For two or three points the two disjoint edge sets together contain
+at most the total number of unordered pairs. Diameter at least two
+supplies a pair of distinct points.
+
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
 [Rhombus tiling tracks](https://www.mathnet.ru/links/927e862a73f3d1dcdadfaa95c104d51e/rm9364_eng.pdf)
 
@@ -265,10 +288,16 @@ before checking `ClosingEdge.lean`. Compile `ClosingEdge.lean`, then
 `FaceWalks.lean`. Finish with `MixedBound.lean`, `OppositeDarts.lean`,
 `OuterSupport.lean`, and `EqualityTracks.lean` in order.
 
-The single-file development check on December 12 combined these
-dependencies and the four track modules, omitting duplicate imports,
-individual axiom reports and the unused `FaceSplit.lean`. With one
-Mathlib import and the final axiom report it occupied 188,537 bytes.
-Lean 4.33.1 under `scripts/capped.sh` finished in 9.82 seconds with
-6,970,928 KiB peak RSS. This was a local compilation of the partial
-proof. Recheck memory after assembly with the upstream statement.
+Continue with `DirectionPotential.lean`, `OuterTurns.lean`,
+`OuterLevels.lean`, `OuterRhombus.lean`, `StrictBound.lean` and
+`FiniteRows.lean`. The submitted file combines these dependencies
+without individual imports or axiom reports. It does not need the
+alternative interpolation and tile-incidence modules.
+
+The 207,177-byte file passed `tools/check.sh` from upstream
+`8aa9847cd2` with the pinned formal-conjectures checkout `9097e2f90e`,
+Lean 4.33.1 and three Lean threads under `scripts/capped.sh`.
+The official check took 59.12 seconds, including 11.46 seconds for
+the proof. The kernel reported only `propext`, `Classical.choice`
+and `Quot.sound`. The signed queue receipt matches Git blob
+`d31d0dca22fa179d86f2be512478981ab6ad8685`.
