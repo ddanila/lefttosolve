@@ -43,3 +43,73 @@ nonsquare with even valuation at every prime congruent to 3 modulo 4.
 The sum-of-two-squares theorem gives two natural coordinates. Neither
 can vanish because the value is nonsquare. This condition is sufficient.
 The original statement also allows representations of square values.
+
+## Conditional proof for all targets
+
+[Irreducible.lean](Irreducible.lean) proves `PowerTargets.conditional`
+with the exact upstream conclusion and one explicit hypothesis
+`PrimeValues`. This is a separate conditional route to the root.
+It does not discharge H3.
+
+The hypothesis says that an integer-valued rational polynomial,
+irreducible over the rationals, with no fixed prime divisor takes values
+of prime absolute value at arbitrarily large natural arguments.
+This is the integer-valued form of [Bunyakovsky's conjecture](https://mathworld.wolfram.com/BouniakowskyConjecture.html).
+The usual integer-coefficient version suffices by the following argument
+outside Lean. Clear denominators by $D>0$. For each prime $q$ dividing
+$D$, choose an argument where the original value is nonzero modulo $q$.
+Use CRT to fix those arguments modulo $q^{1+v_q(D)}$ simultaneously.
+On the resulting progression the coefficients are integral and no prime
+dividing $D$ divides any value. Other primes see all residue classes.
+The substitution preserves irreducibility. Change sign if needed.
+
+### Non-power targets
+
+Following desk note #798667 by @thejaytang, put $d=1$ for even $m$ and
+$d=2$ for odd $m$. Let $x=d-m+8u$. Then $(m+x^p)/d$ is 1 modulo 4
+since odd powers preserve odd residues modulo 8. For any odd prime, one
+of $x=0,1$ modulo that prime avoids divisibility. The binomial is
+irreducible for prime exponent since a rational $p$-th root of an
+integer is integral, and $m$ is not a $p$-th power. A sufficiently late
+prime value gives the result by Fermat's sum-of-two-squares theorem.
+
+### Perfect powers
+
+For $m=a^p$ with $a\ne0$, write $a=2^k b$ with $b$ odd. Taking
+$t=2u+1$ and $x=2^k(2t^2-b)$ gives
+
+$$
+m+x^p=2^{kp+1}t^2 G(t),\qquad
+G(t)=\frac{b^p+(2t^2-b)^p}{2t^2}.
+$$
+
+The geometric sum defines $G$ integrally, even at zero. Absorbing the
+square $t^2$ leaves just one polynomial for the prime-value hypothesis.
+[PowerTargets.lean](PowerTargets.lean) proves the following facts.
+
+- For odd $t$, $G(t)$ is 1 modulo 4. For odd primes $q$, test $t=1$
+  first. If $q$ divides $G(1)$ then $q$ divides neither $b$ nor $p$,
+  so $G(q)$ is nonzero modulo $q$ by the geometric sum.
+- At a large prime value of $G$, the two coordinates in its sum of
+  squares are nonzero and unequal. Thus doubling by taking their sum
+  and absolute difference preserves positivity. Scaling absorbs the
+  remaining square factors.
+- Independently of the prime-value hypothesis, for every bound $B$ one
+  can replace $t^2$ by a prime $s>B$ chosen by Dirichlet's theorem.
+  Both odd factors are 1 modulo 4, the second has no prime divisor
+  at most $B$, and $s$ occurs exactly once. This includes $m=-32$ at
+  $p=5$, where the odd-$x$ approach in note #798667 fails. The bound
+  is fixed before choosing $s$, so this does not exclude larger bad primes.
+
+For irreducibility, $G(t)=(-b)^{p-1}\Phi_p(1-2t^2/b)$. After the
+invertible affine substitution in $\Phi_p$ and monic normalization, the
+constant term is $p$ times a nonzero rational square. The degree is even,
+so the norm of a root is that same nonsquare. The root cannot be a
+square in the field it generates. This proves irreducibility under the
+quadratic substitution, and $t=2u+1$ preserves it.
+
+Run `bash problems/a266314/check.sh` from the repository root with the
+cached Lean and Mathlib installation and upstream statements. The script
+checks the axiom reports. The open upstream declaration is used for
+its type only. The hypothesis `PrimeValues` remains an argument to the
+theorem even though the axiom report contains only standard axioms.

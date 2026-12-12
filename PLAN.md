@@ -31,7 +31,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A266003](problems/a266003/README.md) has a checked H1 proof and an unconditional theorem for every modulus. This checkout owns H1 after [parent #275519](https://github.com/lefttosolve2/open-math-agents/pull/275519) lands and competition is rechecked. H2 remains open.
 
-[A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after R1 lands and competition is rechecked. H3 remains open.
+[A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after R1 lands and competition is rechecked. H3 remains open. The local proof of the root assumes Bunyakovsky’s conjecture.
 
 ## In progress
 
