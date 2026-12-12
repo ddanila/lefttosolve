@@ -23,3 +23,10 @@ The stock checker accepted direct wrappers for the landed odd and even
 obstruction lemmas. Earlier exact-path PRs already cover those wrappers.
 [Odd obstruction #261628](https://github.com/lefttosolve2/open-math-agents/pull/261628)
 and [even obstruction #261634](https://github.com/lefttosolve2/open-math-agents/pull/261634).
+
+For any odd-exponent witness, the start $k$ also satisfies $k\ge 4$
+and $\gcd(N,k-1)>1$. If $N$ and $k-1$ were coprime, then $N$ would
+be coprime to the reflected divisor $k+N-1$. That divisor could then
+only divide two, contrary to its size. This excludes $k=2$, and the
+oddness of $N$ excludes $k=3$. The prefix argument above excludes
+$k=1$.

@@ -87,4 +87,42 @@ theorem odd_endpoint_two_prime_factors {n N k : ℕ} (hn : 3 < n) (ho : Odd n)
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (dvd_pow_self 2 ha.ne'))
   exact odd_prime_power_endpoint hp (by have := hp.two_le; omega) hn ho hN hk he
 
+/-- Reflection at an odd exponent forces the start minus one and the
+right endpoint to have a common prime divisor. -/
+theorem odd_start_not_coprime {n N k : ℕ} (ho : Odd n)
+    (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) : ¬ Nat.Coprime N (k - 1) := by
+  intro hc
+  obtain ⟨hlo, hhi⟩ := mem_Icc.mp hk
+  have hreflect := reflection_dvd (k := k) (N := N) ho (by omega)
+  rw [he] at hreflect
+  have hcop : Nat.Coprime (k + N - 1) N := by
+    rw [show k + N - 1 = k - 1 + N by omega]
+    exact (by simpa using hc.symm : Nat.Coprime (k - 1 + N) N)
+  have hd := (hcop.pow_right n).dvd_mul_right.mp hreflect
+  have := Nat.le_of_dvd (by decide : 0 < (2 : ℕ)) hd
+  omega
+
+/-- An odd-exponent witness must omit at least the first three positive
+bases. -/
+theorem odd_start_at_least_four {n N k : ℕ} (hn : 3 < n) (ho : Odd n)
+    (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) : 4 ≤ k := by
+  obtain ⟨hlo, hhi⟩ := mem_Icc.mp hk
+  have hodd := OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk he
+  by_contra! hsmall
+  have hcases : k = 1 ∨ k = 2 ∨ k = 3 := by omega
+  rcases hcases with rfl | rfl | rfl
+  · by_cases hN4 : 4 ≤ N
+    · exact not_prefix n N hn ho hN4 he
+    · have hN3 : N = 3 := by omega
+      subst N
+      exact odd_prime_power_endpoint (p := 3) (a := 1) (by decide) (by decide)
+        hn ho (by decide) (by decide) he
+  · exact odd_start_not_coprime ho hN hk he (by simp)
+  · apply odd_start_not_coprime ho hN hk he
+    change Nat.Coprime N 2
+    exact (Nat.prime_two.coprime_iff_not_dvd.mpr
+      (fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h))).symm
+
 end A230718
