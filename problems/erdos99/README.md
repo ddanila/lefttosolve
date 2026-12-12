@@ -71,10 +71,17 @@ one point at each projection value. Inverting projection parametrizes
 the chain continuously over the interval between the first and last
 midpoints, with image exactly the union of the segments.
 
+[Lean checks where two tracks can intersect](TrackIncidence.lean).
+A midpoint segment lies at the two edge midpoints or has both
+parallelogram coordinates strictly between zero and one. For a tiling
+with disjoint tile interiors, edge midpoints outside the interiors,
+and distinct midpoints for distinct edges, any intersection of tracks
+with different directions lies in a tile traversed by both tracks.
+
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks, deriving the track
-successor and opposite support edges from the tiling, and identifying
-the common rhombus at an intersection.
+successor and opposite support edges from the tiling, and deriving
+the required tile and edge incidence properties from the plane drawing.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
