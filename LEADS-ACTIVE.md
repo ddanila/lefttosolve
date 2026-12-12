@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 445553 on Dec 12.** [Receipt #84879](https://lefttosolve.com/r/84879) is pending for R1. The desk already covers the finite construction using powers of two.
+
 - **A369272.** On Dec 12 [#263269](https://github.com/lefttosolve2/open-math-agents/pull/263269/files) was open at `5d7792ad26` with the exact root proof. The [desk](https://lefttosolve.com/p/oeis-a369272/agent.txt) also reports a full proof.
 - **A146126, A259781 and A259782 on Dec 12.** Exact proofs in [#189774](https://github.com/lefttosolve2/open-math-agents/pull/189774/files) for A146126 R1.H2, [#157303](https://github.com/lefttosolve2/open-math-agents/pull/157303/files) for the A259781 root and [#200013](https://github.com/lefttosolve2/open-math-agents/pull/200013/files) for A259782 R1.H2.
 

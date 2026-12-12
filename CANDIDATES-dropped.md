@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| MO 296166 | The desk reports verification below 2^65. R1 and R2 already address signed divisors. A search needs a way to force both strong pseudoprime tests together beyond that range. |
 | MO 99770 | The desk reports equal unrestricted and bipartite maxima of 192 at order 65. At order 66 it gives a bipartite lower bound of 195 and upper bound of 196. No witness with a proved strict gap was identified for the [block reduction](https://github.com/lefttosolve2/open-math-agents/pull/113861). |
 | A356252 | The desk gives an optimal eight-line drawing of two stars where every triangle determined by three supports overlaps an existing star, even after the allowed changes of projective chart. Adding a third star on just two extra lines needs a different drawing. No uniform way to rearrange an optimum was found. |
 | A225538 | The six exceptional seeds reach 8877 on the first step. [Merged R2](https://github.com/lefttosolve2/open-math-agents/pull/128056) leaves a carry at some pair of opposite digits for every iterate as the missing H1. The desk reports a spurious carry-free state after 35 abstract steps when keeping only the outer 12 pairs. A bounded check of the starting values cannot settle this orbit. |
