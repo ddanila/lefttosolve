@@ -4,6 +4,12 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| MO 269278 | The [source discussion](https://mathoverflow.net/questions/269278) reports no nondegenerate rational triple through height 213281. No construction beyond this search. |
+| A227569 | Six states after fixing the first two labels survived through 10000 by exact scaled deficits. Desk note #436106 reports survival through 10^180. A disproof needs an infinite survival argument. |
+| A357993 | The weights of old unused values are uncontrolled. The desk already has countermodels for arguments based only on the last linear window. |
+| MO 337954 | The Booker–Sutherland triple gives one positive and two negative cubes, verified by exact substitution. The target needs two positive and one negative, excluding (4,4,−5). No new witness. |
+| A144326 | Polygonal ranks 4 and 19 force the Mersenne exponent to be 191 mod 342. No qualifying exponent among the known examples checked through 136279841. |
+| MO 308886 | R1 handles power-of-two bases. For general even bases R2 leaves simultaneous shorter Lucas periods at factors of the candidate. No exclusion or counterexample route. |
 | MO 120452 | Requires constructing the Lusztig action and proving faithfulness for arbitrary finite-type Cartan data. No short route to injectivity from the supplied generator identities. |
 | A355885 R1.H2 | The first four offsets from [OEIS](https://oeis.org/A355885) fail at exponents 2, 3, 4 and 5 respectively, giving primes 127, 907, 7393 and 87481 after subtraction of a power of two. No simultaneous covering for all exponent pairs. |
 | A212294 R1.H2 | The parent asks for every integer above 65 as a sum of distinct twin primes. A finite set of twin primes would bound all such sums by its total, so H2 implies infinitely many twin primes. |
