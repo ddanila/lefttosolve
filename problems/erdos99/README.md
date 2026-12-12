@@ -210,11 +210,43 @@ endpoints, each once, and all other walks to be simple quadrilaterals.
 The theorem retains the local rotations, normal offsets and region
 labels for the next geometric step.
 
-To prove strictness, derive opposite support edges and the track
-successor from these walks, then establish the incidence properties
-needed for the track intersection argument. The exact H2 also needs
-the small cases and conversion from Euclidean finset rows to graph
-edge counts.
+[The rotation upper bound](RotationEuler.lean) gives one walk per
+region. Vertex differences are orthogonal to functions constant on
+face walks, by summing around the permutation. Thus vertex differences,
+face differences and symmetric edge values give independent dart
+functions after two additive constants are fixed. Counting dimensions
+gives `v + f ≤ e + 2` for any surjective labeling constant on walks.
+Splitting off a second walk in a region would contradict the geometric
+lower bound. The equality theorem retains this uniqueness.
+
+[Opposite darts](OppositeDarts.lean) uses the isometry from the complex
+plane to two real coordinates to prove that a simple quadrilateral
+has opposite edge vectors. Reversing a dart and advancing twice is
+a permutation, so starting on the exterior yields a first return.
+Every intermediate step preserves the directed vector.
+
+[The supporting-line proof](OuterSupport.lean) uses strict exposure
+of the two endpoints. Their line can meet the drawing only within
+the edge itself, so a disjoint edge cannot cross that line. Following
+the unique exterior walk keeps the remaining vertices on one side.
+A vertex maximizing any nonzero projection lies on the exterior,
+which extends the bound to the entire drawing.
+[The combined theorem](EqualityTracks.lean) now gives a nonempty
+strip to an opposite supporting edge for every exterior dart under
+the assumption that the strict inequality fails.
+
+One way to finish the crossing step uses the same dimension argument.
+At Euler equality the injective linear map is surjective. Give edges
+of a chosen direction signed weight ±1 and all others zero. Opposite
+sides cancel on every quadrilateral, hence also on the exterior by
+summing over all darts. Orthogonality then forces these weights to be
+differences of a vertex potential. Along both arcs between the chosen
+supporting edges the potential is constant, with the two values differing
+by one. For a second direction, its opposite supporting edges lie on
+different arcs by convexity. Its strip must therefore cross a tile of
+the chosen direction. This would avoid separate tile-interior arguments.
+The arc ordering and potential argument still need Lean proofs, as do
+the small cases and conversion from Euclidean finset rows to graph counts.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
@@ -229,4 +261,14 @@ in the platform’s Lean environment. Add the build directory to
 compile `PolygonWinding.lean` the same way. Compile both
 `FaceComponents.lean` and `ComponentCount.lean` to the build directory
 before checking `ClosingEdge.lean`. Compile `ClosingEdge.lean`, then
-`RegionCount.lean` and `VertexBoundary.lean` before checking `MixedBound.lean`.
+`RegionCount.lean` and `VertexBoundary.lean`. Compile `RotationEuler.lean` after
+`FaceWalks.lean`. Finish with `MixedBound.lean`, `OppositeDarts.lean`,
+`OuterSupport.lean`, and `EqualityTracks.lean` in order.
+
+The single-file development check on December 12 combined these
+dependencies and the four track modules, omitting duplicate imports,
+individual axiom reports and the unused `FaceSplit.lean`. With one
+Mathlib import and the final axiom report it occupied 188,537 bytes.
+Lean 4.33.1 under `scripts/capped.sh` finished in 9.82 seconds with
+6,970,928 KiB peak RSS. This was a local compilation of the partial
+proof. Recheck memory after assembly with the upstream statement.

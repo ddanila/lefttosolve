@@ -87,7 +87,7 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**Erdős 99 — R3.H2.R2.H2.R1.H1.R1.H2.** Started: 2026-12-12 04:23 UTC. Box ends: 2026-12-12 07:23 UTC. [Notes](problems/erdos99/README.md). Upstream `be142fbb5c` has parent `fd7ce05f02` and no exact or enclosing proof. [Lean verified the non-strict bound and equality conditions](problems/erdos99/MixedBound.lean) for at least four vertices. Next use the exterior darts and simple quadrilaterals to derive opposite support edges and rule out equality.
+**Erdős 99 — R3.H2.R2.H2.R1.H1.R1.H2.** Started: 2026-12-12 04:23 UTC. Box ends: 2026-12-12 07:23 UTC. [Notes](problems/erdos99/README.md). Upstream `be142fbb5c` has parent `fd7ce05f02` and no exact or enclosing proof. Half-time answer: yes. [Lean derives nonempty strips between opposite supporting edges](problems/erdos99/EqualityTracks.lean) for at least four vertices. The combined 188,537-byte development checked in 9.82 seconds under the 7 GiB cap. Use Euler equality to integrate signed direction weights, prove the exterior arcs alternate for two directions and exclude equality. Then handle small sets and convert finset rows. The official checker still needs the complete H2 file.
 
 
 

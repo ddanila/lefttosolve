@@ -1,9 +1,11 @@
+import RotationEuler
 import RegionCount
 import VertexBoundary
 
 namespace Erdos99Local
 
 open SimpleGraph Set Metric
+open scoped InnerProductSpace
 
 /-- The non-strict contact and diameter bound with geometric equality
 data. Every vertex on a region boundary starts a dart of that region,
@@ -31,7 +33,10 @@ theorem contact_diameter_bound {V : Type*} [Fintype V] [DecidableEq V]
             t • (-(Complex.I * (point d.snd - point d.fst))) ∈ region d) ∧
         (∀ c ∈ componentFamily (contactDrawing G point)ᶜ, ∀ v, point v ∈ closure c →
           ∃ d, region d = c ∧ d.fst = v) ∧
+        (∀ a : V, ∀ u : ℂ, u ≠ 0 → (∀ w, ⟪point w - point a, u⟫_ℝ ≤ 0) →
+          ∃ d, region d = outer ∧ d.fst = a) ∧
         (∀ d : diameter.Dart, ∃ e, region e = outer ∧ e.fst = d.fst) ∧
+        (∀ d e, region d = region e ↔ f.SameCycle d e) ∧
         (∀ d, region (f d) = region d) ∧
         (∀ d, segment ℝ (point d.fst) (point d.snd) ⊆ closure (region d)) ∧
         (∀ d, region d = outer → ∃ w, diameter.Adj d.fst w) ∧
@@ -101,11 +106,24 @@ theorem contact_diameter_bound {V : Type*} [Fintype V] [DecidableEq V]
   refine ⟨bound, fun eq => ?_⟩
   obtain ⟨ends, unique, _, quad⟩ := sharp eq
   refine ⟨rotation, fun d => (region d).val, outer.val, orbit, outer.property,
-    fun d => (region d).property, fun d => (ha d).2.2, ?_, ?_,
+    fun d => (region d).property, fun d => (ha d).2.2, ?_, ?_, ?_,
+    fun d e => ⟨fun h => one_walk_per_region conn rotation orbit region onto step
+      (fun a b hab => Subtype.ext (same a b hab)) lower d e (Subtype.ext h), same d e⟩,
     fun d => congrArg Subtype.val (step d),
     fun d => (ha d).2.1, ?_, ?_, ?_⟩
   · intro c hc a h
     obtain ⟨d, hd, he⟩ := boundary ⟨c,hc⟩ a h
+    exact ⟨d, congrArg Subtype.val hd, he⟩
+  · intro a u ne support
+    have ballA : point a ∈ ball 0 r := hball ⟨a,rfl⟩
+    have all (y : ℂ) (hy : y ∈ drawing) : ⟪y - point a, u⟫_ℝ ≤ 0 := by
+      obtain ⟨v,w,_,s,t,hs,ht,sum,eq⟩ := (mem_contactDrawing G point).mp hy
+      rw [← eq, inner_sub_left, inner_add_left, real_inner_smul_left, real_inner_smul_left]
+      simp only [inner_sub_left, sub_nonpos] at support
+      nlinarith [mul_le_mul_of_nonneg_left (support v) hs,
+        mul_le_mul_of_nonneg_left (support w) ht, congrArg (· * ⟪point a,u⟫_ℝ) sum]
+    have touch := supporting_point_in_exterior_closure rank inside hz ballA ne all
+    obtain ⟨d,hd,he⟩ := boundary outer a touch
     exact ⟨d, congrArg Subtype.val hd, he⟩
   · intro e
     obtain ⟨d, hd, he⟩ := covers e
