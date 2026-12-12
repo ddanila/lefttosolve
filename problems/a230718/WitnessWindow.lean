@@ -157,12 +157,10 @@ theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 7)]
   exact one_dyadic_block_length hn hN hk hs hval (by omega)
 
-private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
-    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v))
+private theorem one_block_length_mod {v N k period modulus : ℕ}
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2)
     (hperiod : 2 ^ period ≡ 1 [MOD modulus]) :
     (N - k) % modulus = (8 * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
-  have hlen := seven_times_two_pow_length hv hN hk hs
   have hpow : 2 ^ v ≡ 2 ^ (v % period) [MOD modulus] := by
     conv_lhs => rw [← Nat.mod_add_div v period]
     rw [pow_add, pow_mul]
@@ -170,6 +168,13 @@ private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
   have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
   rw [hsum]
   exact (hpow.mul_left 8).add_right (3 - k % 2)
+
+private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
+    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v))
+    (hperiod : 2 ^ period ≡ 1 [MOD modulus]) :
+    (N - k) % modulus = (8 * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
+  exact one_block_length_mod (seven_times_two_pow_length hv hN hk hs) hperiod
 
 /-- For odd part seven, a right endpoint divisible by three restricts both
 the valuation of the exponent and the parity of the starting base. -/
@@ -250,6 +255,19 @@ theorem seven_times_two_pow_combined_exclusions {v N k : ℕ} (hv : 2 ≤ v) (hN
   exact htable ⟨v % 60, Nat.mod_lt _ (by decide)⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hnine.1 hnine.2 htwentyfive
 
+private theorem one_block_prime_test {n v N k p period : ℕ}
+    (hn : 0 < n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2)
+    (hp : p.Prime) (hd : p - 1 ∣ n) (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
+    let r := (8 * 2 ^ (v % period) + (3 - k % 2)) % (p * p)
+    (r - r / p) % p ≤ 2 := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hcount := prime_suffix_count_mod_le_two hp hn
+    hd (by omega) (by omega) hs
+  rw [prefix_count_mod_square hp.pos, one_block_length_mod hlen hperiod] at hcount
+  exact hcount
+
 /-- The suffix length test for a qualifying prime reduces to a
 valuation residue and the starting parity. -/
 theorem seven_times_two_pow_prime_test {v N k p period : ℕ}
@@ -259,11 +277,8 @@ theorem seven_times_two_pow_prime_test {v N k p period : ℕ}
     (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
     let r := (8 * 2 ^ (v % period) + (3 - k % 2)) % (p * p)
     (r - r / p) % p ≤ 2 := by
-  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
-  have hcount := prime_suffix_count_mod_le_two hp (by positivity)
-    hd (by omega) (by omega) hs
-  rw [prefix_count_mod_square hp.pos, seven_times_two_pow_length_mod hv hN hk hs hperiod] at hcount
-  exact hcount
+  exact one_block_prime_test (by positivity) hN hk hs
+    (seven_times_two_pow_length hv hN hk hs) hp hd hperiod
 
 /-- For valuation at least four, the length test for the prime 17
 depends only on the valuation modulo 136 and the starting parity. -/
@@ -303,36 +318,46 @@ theorem seven_times_two_pow_mod_two_fifty_seven_residue_count :
       ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 66049
         (r - r / 257) % 257 ≤ 2).card = 64 := by decide
 
-private def sevenLengthPass (p a b : ℕ) : Prop :=
+private def oneBlockLengthPass (p a b : ℕ) : Prop :=
   let r := (8 * 2 ^ a + (3 - b)) % (p * p)
   (r - r / p) % p ≤ 2
 
-private instance (p a b : ℕ) : Decidable (sevenLengthPass p a b) := by
-  unfold sevenLengthPass
+private instance (p a b : ℕ) : Decidable (oneBlockLengthPass p a b) := by
+  unfold oneBlockLengthPass
   infer_instance
 
 /-- A residue modulo 69,904 is represented as its residue modulo 4,112
 and a quotient between zero and sixteen. Both prime tests must allow
 the same parity. -/
 def sevenJointResidues : Finset (ℕ × ℕ) :=
-  (((range 4112).filter (fun a => ∃ b : Fin 2, sevenLengthPass 257 a b.val)) ×ˢ
+  (((range 4112).filter (fun a => ∃ b : Fin 2, oneBlockLengthPass 257 a b.val)) ×ˢ
     range 17).filter fun (a, q) =>
-      ∃ b : Fin 2, sevenLengthPass 257 a b.val ∧
-        sevenLengthPass 17 ((a + 4112 * q) % 136) b.val
+      ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
+        oneBlockLengthPass 17 ((a + 4112 * q) % 136) b.val
 
+private theorem one_block_joint_residue {v k : ℕ}
+    (h257 : oneBlockLengthPass 257 (v % 4112) (k % 2))
+    (h17 : oneBlockLengthPass 17 (v % 136) (k % 2)) :
+    (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues := by
+  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
+  have hlarge : oneBlockLengthPass 257 (v % 4112) b.val := h257
+  have hsmall : oneBlockLengthPass 17 (v % 136) b.val := h17
+  simp only [sevenJointResidues, mem_filter, mem_product, mem_range]
+  exact ⟨⟨⟨Nat.mod_lt _ (by decide), ⟨b, hlarge⟩⟩, by omega⟩,
+    ⟨b, hlarge, hv17.symm ▸ hsmall⟩⟩
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
 theorem seven_times_two_pow_joint_residue {v N k : ℕ} (hv : 8 ≤ v) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
     (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues := by
-  have h257 := seven_times_two_pow_mod_two_fifty_seven hv hN hk hs
-  have h17 := seven_times_two_pow_mod_seventeen (by omega) hN hk hs
-  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
-  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
-  have hlarge : sevenLengthPass 257 (v % 4112) b.val := h257
-  have hsmall : sevenLengthPass 17 (v % 136) b.val := h17
-  simp only [sevenJointResidues, mem_filter, mem_product, mem_range]
-  exact ⟨⟨⟨Nat.mod_lt _ (by decide), ⟨b, hlarge⟩⟩, by omega⟩,
-    ⟨b, hlarge, hv17.symm ▸ hsmall⟩⟩
+  have h257 : oneBlockLengthPass 257 (v % 4112) (k % 2) :=
+    seven_times_two_pow_mod_two_fifty_seven hv hN hk hs
+  have h17 : oneBlockLengthPass 17 (v % 136) (k % 2) :=
+    seven_times_two_pow_mod_seventeen (by omega) hN hk hs
+  exact one_block_joint_residue (v := v) (k := k) h257 h17
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 8000000 in
@@ -429,8 +454,8 @@ private theorem seven_times_two_pow_mod_65537 {v N k : ℕ} (hv : 16 ≤ v) (hN 
 private def sevenEarlyResidues : Finset ((ℕ × ℕ) × ℕ) :=
   (sevenJointResidues ×ˢ range 16).filter fun ((a, q), t) =>
     let v := a + 4112 * q + 69904 * t
-    v < 1056773 ∧ ∃ b : Fin 2, sevenLengthPass 257 a b.val ∧
-      sevenLengthPass 17 (v % 136) b.val ∧ sevenLengthPass65537 v b.val ∧
+    v < 1056773 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
+      oneBlockLengthPass 17 (v % 136) b.val ∧ sevenLengthPass65537 v b.val ∧
         (8 * 2 ^ (v % 20) + (3 - b.val)) % 25 ∉
           ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ)
 
@@ -507,12 +532,61 @@ theorem nine_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 �
     have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
     rw [hsum] at h7 h19
     have htable : ∀ a : Fin 29, ∀ b : Fin 2, 2 ≤ a.val →
-        ¬ (sevenLengthPass 7 a.val b.val ∧ sevenLengthPass 19 a.val b.val) := by decide
+        ¬ (oneBlockLengthPass 7 a.val b.val ∧ oneBlockLengthPass 19 a.val b.val) := by decide
     exact htable ⟨v, hlt⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv2 ⟨h7, h19⟩
   have hv1 : v = 1 := by omega
   have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
   rw [hv1] at hs hu
   norm_num at hs hu
   exact no_exponent_eighteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
+
+private def nineEarlyResidues : Finset (ℕ × ℕ) :=
+    sevenJointResidues.filter (fun (a, q) =>
+      let v := a + 4112 * q
+      v < 12202 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
+        oneBlockLengthPass 17 (v % 136) b.val ∧ oneBlockLengthPass 7 (v % 21) b.val ∧
+        oneBlockLengthPass 19 (v % 342) b.val ∧ oneBlockLengthPass 73 (v % 657) b.val)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 8000000 in
+set_option exponentiation.threshold 5000 in
+private theorem nine_early_residues_empty : nineEarlyResidues = ∅ := by decide
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- Five prime-square tests rule out odd part nine below valuation 12,202. -/
+theorem nine_times_two_pow_valuation_lower_prime_squares {v N k : ℕ}
+    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) : 12202 ≤ v := by
+  by_contra! hlt
+  have hv29 := nine_times_two_pow_valuation_lower hv hN hk hs
+  have hlen := nine_times_two_pow_length (by omega) hN hk hs
+  have hn : 0 < 9 * 2 ^ v := by positivity
+  have test {p period : ℕ} (hp : p.Prime) (hd : p - 1 ∣ 9 * 2 ^ v)
+      (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
+      oneBlockLengthPass p (v % period) (k % 2) :=
+    one_block_prime_test hn hN hk hs hlen hp hd hperiod
+  have h18 : 18 ∣ 9 * 2 ^ v := Nat.mul_dvd_mul_left 9 (pow_dvd_pow 2 (by omega : 1 ≤ v))
+  have h7 := test (by decide : Nat.Prime 7) ((by decide : 6 ∣ 18).trans h18)
+    (by decide : 2 ^ 21 ≡ 1 [MOD 7 * 7])
+  have h19 := test (by decide : Nat.Prime 19) h18
+    (by decide : 2 ^ 342 ≡ 1 [MOD 19 * 19])
+  have h73 := test (by decide : Nat.Prime 73)
+    (Nat.mul_dvd_mul_left 9 (pow_dvd_pow 2 (by omega : 3 ≤ v)))
+    (by decide : 2 ^ 657 ≡ 1 [MOD 73 * 73])
+  have h17 := test (by decide : Nat.Prime 17)
+    (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 4 ≤ v)) 9)
+    (by decide : 2 ^ 136 ≡ 1 [MOD 17 * 17])
+  have h257 := test (by decide : Nat.Prime 257)
+    (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 8 ≤ v)) 9)
+    (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
+  have hj : (v % 4112, v / 4112) ∈ sevenJointResidues := by
+    have := one_block_joint_residue h257 h17
+    simpa only [Nat.mod_eq_of_lt (by omega : v < 69904)] using this
+  have hm : (v % 4112, v / 4112) ∈ nineEarlyResidues := by
+    simp only [nineEarlyResidues, mem_filter, Nat.mod_add_div]
+    exact ⟨hj, hlt, ⟨⟨k % 2, Nat.mod_lt _ (by decide)⟩, h257, h17, h7, h19, h73⟩⟩
+  rw [nine_early_residues_empty] at hm
+  exact notMem_empty _ hm
 
 end A230718

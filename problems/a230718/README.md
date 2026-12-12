@@ -196,3 +196,8 @@ $8\cdot2^v+2$ and $8\cdot2^v+3$. Since $18$ divides $9\cdot2^v$,
 the prime-square tests for $7$ and $19$ apply and exclude every
 $2\le v<29$. The finite endpoint window excludes exponent eighteen
 as well, so every witness with odd part nine has $v\ge29$.
+
+For odd part nine, the same two-length formula lets us reuse the
+joint residue set for primes $17$ and $257$. Applying the tests for
+$7$, $19$, and $73$ to those residues, all with the same starting
+parity, raises the valuation lower bound to $12202$.
