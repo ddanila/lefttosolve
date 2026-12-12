@@ -145,6 +145,14 @@ only the two predecessors and the two fresh darts. Adding a leaf
 instead splices both fresh darts into one walk and preserves the
 cycle count.
 
+[Lean connects the walks to complement components](FaceComponents.lean).
+The right side of an incoming dart borders the counterclockwise gap
+from its reverse ray to the outgoing ray. The outgoing right side
+borders the same gap. Given the right-side anchors, the angular
+rotations therefore preserve their complement component along the
+entire face walk. The converse, that two walks with the same component
+must be the same walk, remains open.
+
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
 rotation permutation, deriving the track
@@ -154,3 +162,10 @@ The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
 [Rhombus tiling tracks](https://www.mathnet.ru/links/927e862a73f3d1dcdadfaa95c104d51e/rm9364_eng.pdf)
+
+
+To check `FaceComponents.lean`, compile `AngularRotation.lean`,
+`FaceWalks.lean`, `LocalGeometry.lean`, and `SectorOverlap.lean` with
+`lean --root=<erdos99-directory> -o <build-directory>/<Module>.olean`
+in the platform’s Lean environment. Add the build directory to
+`LEAN_PATH` when checking `FaceComponents.lean`.
