@@ -193,6 +193,35 @@ class AuditReads(unittest.TestCase):
         with patch.object(on_main, 'bounded_read', side_effect=[b'', b'wrong']), patch('sys.stderr'):
             self.assertIsNone(on_main.native_blobs('clone', [sha]))
 
+    def test_native_snapshot_recovers_pinned_bytes_when_blob_fetch_fails(self):
+        revision, tree_sha = '0' * 40, '1' * 40
+        sha = on_main.blob_id(OURS)
+        path = 'statements/a.lean'
+        tree = {path: sha, 'statements/copy.lean': sha}
+        cache = {}
+        with patch.object(on_main, 'bounded_read', side_effect=[
+            b'', b'', f'{revision}\n{tree_sha}\n'.encode(), OURS,
+        ]) as read, patch.object(on_main, 'snapshot_tree', return_value=tree), patch.object(
+            on_main, 'native_blobs', return_value=None
+        ), patch('builtins.print'):
+            self.assertEqual(on_main.native_main_tree(list(tree), blob_cache=cache),
+                             (revision, tree_sha, tree))
+        self.assertEqual(cache, {sha: OURS})
+        self.assertEqual(read.call_count, 4)
+        self.assertEqual(read.call_args.args[0][-1],
+                         f'https://raw.githubusercontent.com/{on_main.UPSTREAM}/{revision}/{path}')
+
+    def test_raw_recovery_rejects_mismatched_bytes_and_respects_bundle_deadline(self):
+        sha = on_main.blob_id(OURS)
+        tree = {'statements/a.lean': sha}
+        with patch.object(on_main, 'bounded_read', return_value=b'wrong'), patch('sys.stderr'):
+            self.assertIsNone(on_main.pinned_raw_blobs('0' * 40, tree))
+        with patch.object(on_main, 'monotonic', side_effect=[0, 15]), patch.object(
+            on_main, 'bounded_read'
+        ) as read, patch('sys.stderr'):
+            self.assertIsNone(on_main.pinned_raw_blobs('0' * 40, tree))
+        read.assert_not_called()
+
     def test_native_blob_read_does_not_fall_back_to_rest(self):
         with patch.object(on_main, 'bounded_read', return_value=None), patch.object(on_main, 'gh_json') as gh:
             self.assertIsNone(on_main.fetch_blob('1' * 40, 'clone', local_only=True))

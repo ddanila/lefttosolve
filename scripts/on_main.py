@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import monotonic
 from urllib.parse import quote
 
 from status import SCAN_COOLDOWN, queue_cooldown
@@ -118,6 +119,27 @@ def native_blobs(repo, hashes):
     return data
 
 
+def pinned_raw_blobs(revision, tree):
+    """Recover bytes from raw GitHub using the already verified Git tree."""
+    deadline = monotonic() + 15
+    data = {}
+    for path, sha in tree.items():
+        if sha in data:
+            continue
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            print('ON MAIN: pinned raw read exceeded the 15-second bundle deadline', file=sys.stderr)
+            return None
+        url = f'https://raw.githubusercontent.com/{UPSTREAM}/{revision}/{quote(path)}'
+        raw = bounded_read(['curl', '--fail', '--silent', '--show-error', url],
+                           timeout=min(5, remaining))
+        if raw is None or blob_id(raw) != sha:
+            print(f'ON MAIN: pinned raw read could not verify {path} at {revision}', file=sys.stderr)
+            return None
+        data[sha] = raw
+    return data
+
+
 def save_native_snapshot(destination, revision, tree_sha, paths, tree, blobs):
     destination.mkdir(parents=True)
     for path, sha in tree.items():
@@ -157,7 +179,10 @@ def reuse_live_git_tree(repo, paths, *, blob_cache=None, revision=None):
         for sha in set(tree.values()):
             raw = bounded_read(git + ['cat-file', 'blob', sha])
             if raw is None or blob_id(raw) != sha:
-                return None
+                blobs = pinned_raw_blobs(revision, tree)
+                if blobs is None:
+                    return None
+                break
             blobs[sha] = raw
         blob_cache.update(blobs)
     print(f'ON MAIN: native Git verified upstream main at {revision} using local objects')
@@ -186,7 +211,9 @@ def native_main_tree(paths, *, blob_cache=None, git_repo=None):
         if tree is not None and blob_cache is not None:
             blobs = native_blobs(repo, tree.values())
             if blobs is None:
-                return None
+                blobs = pinned_raw_blobs(revision, tree)
+                if blobs is None:
+                    return None
             blob_cache.update(blobs)
     if tree is not None:
         print(f'ON MAIN: native Git verified upstream main at {revision}')
