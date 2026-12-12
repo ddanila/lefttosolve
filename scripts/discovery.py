@@ -197,10 +197,11 @@ def _recent_by_number(deadline):
             refs[n] = (pr['head']['sha'], pr['base']['sha'])
         numbers = list(refs)
         found = {}
-        for start in range(0, 40, 5):
+        groups = [numbers[i:i+5] for i in range(0, 40, 5)]
+        while groups:
             if time.monotonic() >= deadline:
                 return None
-            group = numbers[start:start+5]
+            group = groups.pop(0)
             parts = ['p%d:pullRequest(number:%d){number state headRefOid baseRefOid '
                      'files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}'
                      % (n, n) for n in group]
@@ -208,6 +209,11 @@ def _recent_by_number(deadline):
                      ' '.join(parts) + '}}')
             response = on_main.gh_json('graphql', fields=('-f', 'query=' + query),
                                        label='DISCOVERY')
+            # A single slow diff can time out the whole group. Split only
+            # transport failures once, retaining the pinned REST sample.
+            if response is None and len(group) == 5:
+                groups[:0] = [group[:2], group[2:]]
+                continue
             if not response or response.get('errors'):
                 return None
             rows = response['data']['repository']

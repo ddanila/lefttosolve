@@ -248,6 +248,15 @@ class Leads(unittest.TestCase):
             self.assertEqual([call.kwargs['timeout'] for call in read.call_args_list[:2]], [15, 5])
             self.assertIn('per_page=40', read.call_args_list[2].args[0])
             self.assertIn('p40:pullRequest(number:40)', read.call_args_list[-1].kwargs['fields'][1])
+        split = [*replies[:3], None, group(1), group(1), *replies[4:]]
+        with patch.object(on_main, 'gh_json', side_effect=split) as read:
+            self.assertEqual(discovery.recent_files(), {f'{i}.lean': i for i in range(1, 41)})
+            queries = [call.kwargs['fields'][1] for call in read.call_args_list[4:6]]
+            self.assertEqual([q.count(':pullRequest(') for q in queries], [2, 3])
+            self.assertIn('p3:pullRequest(', queries[1])
+        for failure in ([None, None], [{'errors': ['partial']}]):
+            with patch.object(on_main, 'gh_json', side_effect=[*replies[:3], *failure]):
+                self.assertIsNone(discovery.recent_files())
         for bad in (None, sample[1:], sample[:-1] + sample[:1]):
             with patch.object(on_main, 'gh_json', side_effect=[None, None, bad]):
                 self.assertIsNone(discovery.recent_files())
