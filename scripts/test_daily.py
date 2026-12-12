@@ -108,10 +108,34 @@ class Leads(unittest.TestCase):
     def test_partial_batch_never_clears(self):
         files = {'totalCount': 3, 'nodes': [{'path': TARGET}]}
         result = {'data': {'repository': {'pullRequests': {'nodes': [{'number': 4, 'files': files}]}}}}
+        result['data']['repository']['pullRequests']['pageInfo'] = {'hasNextPage': False}
         with patch.object(on_main, 'gh_json', return_value=result):
             self.assertIsNone(discovery.recent_files())
             files['totalCount'] = 1
             self.assertEqual(discovery.recent_files(), {TARGET: 4})
+
+    def test_recent_transport_fallback_checks_all_pages(self):
+        def page(start):
+            rows = [{'number': n, 'files': {'totalCount': 1, 'nodes': [{'path': f'{n}.lean'}]}}
+                    for n in range(start, start+5)]
+            info = {'hasNextPage': True, 'endCursor': f'cursor{start}'}
+            return {'data': {'repository': {'pullRequests': {'nodes': rows, 'pageInfo': info}}}}
+
+        pages = [page(n) for n in range(40, 0, -5)]
+        with patch.object(on_main, 'gh_json', side_effect=[None, *pages]) as read:
+            self.assertEqual(discovery.recent_files(), {f'{n}.lean': n for n in range(5, 45)})
+            self.assertEqual(read.call_count, 9)
+            self.assertIn('first:5,after:"cursor40"', read.call_args_list[2].kwargs['fields'][1])
+        partial = page(30)
+        partial['data']['repository']['pullRequests']['nodes'][0]['files']['totalCount'] = 2
+        for bad in (None, partial, page(40), {'errors': ['unavailable']}):
+            with patch.object(on_main, 'gh_json', side_effect=[None, page(40), bad]):
+                self.assertIsNone(discovery.recent_files())
+
+        with (patch.object(on_main, 'gh_json', side_effect=[None, page(40)]) as read,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 46])):
+            self.assertIsNone(discovery.recent_files())
+            self.assertEqual(read.call_count, 2)
 
     def test_pagination_refills_after_unavailable_leads(self):
         paths = [f'proofs/mo-{i}.lean' for i in range(31)]

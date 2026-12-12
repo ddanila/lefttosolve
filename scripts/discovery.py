@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import on_main
@@ -132,24 +133,45 @@ def pending(paths, directory, now):
         return None
 
 
+def _recent_page(size, cursor=None):
+    after = '' if cursor is None else ',after:' + json.dumps(cursor)
+    query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
+        pullRequests(states:OPEN,first:%d%s,orderBy:{field:CREATED_AT,direction:DESC}){
+          pageInfo{hasNextPage endCursor}
+          nodes{number files(first:100){totalCount nodes{path}}}}}}""" % (size, after)
+    return on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+
+
 def recent_files():
-    """Supplement the delayed site feed with actual changed files, including batches."""
-    query = '''{repository(owner:"lefttosolve2",name:"open-math-agents"){
-        pullRequests(states:OPEN,first:40,orderBy:{field:CREATED_AT,direction:DESC}){
-          nodes{number files(first:100){totalCount nodes{path}}}}}}'''
-    response = on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+    """Read 40 recent PRs. Retry a failed transport once with smaller pages."""
+    response = _recent_page(40)
+    paged = response is None
+    deadline = time.monotonic() + 45
+    if paged:
+        # gh_json checks the shared throttle before every read.
+        response = _recent_page(5)
+    found, seen = {}, set()
     try:
-        if not response or response.get('errors'):
-            return None
-        rows = response['data']['repository']['pullRequests']['nodes']
-        found = {}
-        for row in rows:
-            files = row['files']
-            if files['totalCount'] != len(files['nodes']):
+        for page in range(8):
+            if not response or response.get('errors'):
                 return None
-            for item in files['nodes']:
-                found[item['path']] = row['number']
-        return found
+            connection = response['data']['repository']['pullRequests']
+            rows = connection['nodes']
+            for row in rows:
+                number = row['number']
+                files = row['files']
+                if number in seen or files['totalCount'] != len(files['nodes']):
+                    return None
+                seen.add(number)
+                for item in files['nodes']:
+                    found[item['path']] = number
+            info = connection['pageInfo']
+            if info['hasNextPage'] is False or len(seen) == 40:
+                return found
+            if (not paged or info['hasNextPage'] is not True or len(rows) != 5 or
+                    not info['endCursor'] or page == 7 or time.monotonic() >= deadline):
+                return None
+            response = _recent_page(5, info['endCursor'])
     except (TypeError, KeyError, AttributeError):
         return None
 
