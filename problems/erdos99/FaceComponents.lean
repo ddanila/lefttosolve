@@ -215,6 +215,92 @@ theorem contact_face_component_labels {V : Type*} [Fintype V]
   rw [same d f hf]
   exact (ha f).2.1
 
+/-- A complement component of a closed planar drawing has an
+accumulation point on the drawing outside any countable exception
+set, provided the drawing contains a point outside that set. -/
+theorem component_closure_meets_drawing_away {drawing exceptions : Set ℂ} {x : ℂ}
+    (closed : IsClosed drawing) (countable : exceptions.Countable)
+    (hx : x ∈ drawingᶜ) (hxe : x ∉ exceptions)
+    (existsDrawing : (drawing \ exceptions).Nonempty) :
+    (closure (connectedComponentIn drawingᶜ x) ∩ (drawing \ exceptions)).Nonempty := by
+  let C := connectedComponentIn drawingᶜ x
+  have xIn : x ∈ C := mem_connectedComponentIn hx
+  have openC : IsOpen C := closed.isOpen_compl.connectedComponentIn
+  have relative : closure C ∩ drawingᶜ ⊆ C := by
+    rintro q ⟨hq, houtside⟩
+    have neigh := connectedComponentIn_mem_nhds (closed.isOpen_compl.mem_nhds houtside)
+    obtain ⟨z, hz, hzC⟩ := mem_closure_iff_nhds.mp hq _ neigh
+    have same := (connectedComponentIn_eq hzC).trans (connectedComponentIn_eq hz).symm
+    change q ∈ connectedComponentIn drawingᶜ x
+    rw [same]
+    exact mem_connectedComponentIn houtside
+  by_contra h
+  have inside : closure C ∩ exceptionsᶜ ⊆ C := by
+    rintro q ⟨hcl, hnot⟩
+    apply relative
+    refine ⟨hcl, fun hdraw => ?_⟩
+    exact h ⟨q, hcl, hdraw, hnot⟩
+  have rank : 1 < Module.rank ℝ ℂ := by rw [Complex.rank_real_complex]; exact Cardinal.one_lt_two
+  have hconn := (countable.isPathConnected_compl_of_one_lt_rank rank).isConnected.isPreconnected
+  have all := hconn.subset_of_closure_inter_subset openC ⟨x, hxe, xIn⟩ inside
+  obtain ⟨q, hq, hqe⟩ := existsDrawing
+  exact connectedComponentIn_subset _ _ (all hqe) hq
+
+/-- Every complement component of a nonempty finite unit-contact
+drawing touches the interior of a contact edge. -/
+theorem contact_component_closure_meets_edge_interior {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
+    (incident : ∀ v, ∃ d : G.Dart, d.fst = v)
+    (edge : G.Dart) {x : ℂ}
+    (hx : x ∈ (⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2)ᶜ) :
+    ∃ d : G.Dart, (closure (connectedComponentIn
+      (⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2)ᶜ x) ∩
+        openSegment ℝ (point d.fst) (point d.snd)).Nonempty := by
+  let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+  have closed : IsClosed drawing := by
+    apply isClosed_biUnion_finset
+    intro e _
+    rw [segment_eq_image_lineMap]
+    exact (isCompact_Icc.image (by rw [AffineMap.coe_lineMap]; fun_prop)).isClosed
+  have verticesDrawn : range point ⊆ drawing := by
+    rintro _ ⟨v, rfl⟩
+    obtain ⟨d, hd⟩ := incident v
+    exact Set.mem_iUnion₂.mpr ⟨(point d.fst, point d.snd),
+      Finset.mem_image.mpr ⟨d, Finset.mem_univ _, rfl⟩, hd ▸ left_mem_segment ℝ _ _⟩
+  let a := point edge.fst
+  let b := point edge.snd
+  let mid := AffineMap.lineMap a b (1 / 2 : ℝ)
+  have hab : dist a b = 1 := unit edge.adj
+  have ab : a ≠ b := by intro h; simp [h] at hab
+  have hm : mid ∈ segment ℝ a b := by
+    rw [segment_eq_image_lineMap]
+    exact ⟨1 / 2, by norm_num, rfl⟩
+  have notVertex : mid ∉ range point := by
+    rintro ⟨v, hv⟩
+    have sep (h : mid ≠ a) : 1 ≤ dist mid a := by
+      rw [← hv]
+      exact separated (fun he => h (hv ▸ congrArg point he))
+    have ends := contact_segment_vertex hab sep hm
+    simp [mid, ab] at ends
+  have existsDrawing : (drawing \ range point).Nonempty :=
+    ⟨mid, Set.mem_iUnion₂.mpr ⟨(a, b), Finset.mem_image.mpr ⟨edge, Finset.mem_univ _, rfl⟩, hm⟩,
+      notVertex⟩
+  obtain ⟨q, hq, hqd, hvertex⟩ := component_closure_meets_drawing_away closed
+    (Set.finite_range point).countable hx (fun hv => hx (verticesDrawn hv)) existsDrawing
+  obtain ⟨e, he, hseg⟩ := Set.mem_iUnion₂.mp hqd
+  obtain ⟨d, _, rfl⟩ := Finset.mem_image.mp he
+  rw [← insert_endpoints_openSegment] at hseg
+  simp only [Set.mem_insert_iff] at hseg
+  rcases hseg with h | h | h
+  · exact (hvertex ⟨d.fst, h.symm⟩).elim
+  · exact (hvertex ⟨d.snd, h.symm⟩).elim
+  · exact ⟨d, q, hq, h⟩
+
+#print axioms component_closure_meets_drawing_away
+#print axioms contact_component_closure_meets_edge_interior
+
 #print axioms contact_face_component_labels
 #print axioms contact_graph_right_side_anchors
 #print axioms contact_face_successor_preserves_component

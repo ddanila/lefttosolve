@@ -152,7 +152,11 @@ borders the same gap. Lean constructs the right-side anchors for
 the entire finite contact drawing. The angular rotations preserve
 their complement component along each walk, and the closure of that
 component contains every edge of the walk. The converse, that two walks with the same component
-must be the same walk, remains open.
+must be the same walk, remains open. Lean proves that every
+complement component touches the interior of a contact edge. If its
+boundary were confined to the finite vertex set, connectedness of the
+plane minus those vertices would force the component to contain
+an interior point of the drawing.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
