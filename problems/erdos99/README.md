@@ -85,8 +85,16 @@ segments are collinear. Lean also proves that the diagonals of a planar
 unit quadrilateral with distinct opposite vertices bisect each other
 and have length strictly below two.
 
+[Lean checks the combinatorial face successor](FaceWalks.lean).
+Given local cyclic rotations, reversal followed by the rotation at
+the arrival vertex permutes the directed edges and preserves walk
+incidence. Its one-edge cycles are impossible, a three-edge cycle
+would give a triangle, and a two-edge cycle can only traverse an
+isolated edge when the local rotations are cyclic.
+
 The full finite inequality remains a paper proof. Formalization still
-requires constructing the plane face walks, deriving the track
+requires deriving the geometric face walks and Euler count from the
+rotation permutation, deriving the track
 successor and opposite support edges from the tiling, and deriving
 the required tile and edge incidence properties from the plane drawing.
 The separate H1 normalization from a global optimum to a connected
