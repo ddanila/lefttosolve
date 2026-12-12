@@ -15,6 +15,7 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| A279142 R1.H1 and R1.H2.R1.H2 | Prove the eight-step axis shift and the six-step repeat near the origin. | Complement the state at odd times to make the background quiescent. The local rule alternates between codes 886 and 580, as verified for all 32 neighborhoods. Exact row simulation verified the eight-step axis shift at every eligible cell for times 4 through 1024. The naive arbitrary-boundary test found no six-step invariant preserving all nine near-origin cells in the sampled boxes. The H2 wiki claim timed out at 03:56 UTC and reported 04:11:23 UTC as the earliest retry for that lead. Next check at 2026-12-12 04:12 UTC. [Finite-automaton verification framework](https://aixiv.online/pdf/2611.02474v1) |
 
 ## Research notes
 
