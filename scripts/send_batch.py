@@ -13,7 +13,7 @@ It needs no clone of the platform repository: the tree, the commit and the branc
 fork, on top of the current upstream main. Run it from any machine that has `gh` signed in.
 
 A file goes into the batch only when all of this holds:
-  - PLAN.md lists it under "Waiting on the platform" with a site receipt and no pull request of ours;
+  - filings.json lists it as waiting with a site receipt and no pull request of ours;
   - its "Rivals" cell is "clear" (legacy "None" or "None recorded") (an earlier open proof goes first whatever we do);
   - the local file is the checked one: its Git blob or SHA-256 starts with the value in the "Head" cell;
   - upstream main has no file at its path;
@@ -34,6 +34,7 @@ import sys
 import tempfile
 import time
 
+import inventory as ledger
 import on_main
 from filing import blocker, rows
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
@@ -118,7 +119,7 @@ def prerequisite(path):
 
 
 def checked(data, head):
-    """True when the bytes are the ones PLAN.md recorded as checked."""
+    """True when the bytes are the ones filings.json recorded as checked."""
     value = re.match(r'`([0-9a-f]{8,64})`', head)
     if not value:
         return False
@@ -144,7 +145,7 @@ def screen_local(plan_rows, sent, read):
         elif block:
             reason = block
         elif not checked(data, head):
-            reason = 'the local bytes are not the checked ones recorded in PLAN.md'
+            reason = 'the local bytes are not the checked ones recorded in filings.json'
         else:
             candidates[path] = data
             continue
@@ -236,7 +237,7 @@ def record_batch(pending, number):
         Path(record.name).replace(RECORD)
     PENDING.unlink()
     print(f'send_batch: verified https://github.com/{UPSTREAM}/pull/{number}. Commit BATCHED.md '
-          'and note the number in PLAN.md')
+          'and note the number in filings.json')
 
 
 def show_pending(pending):
@@ -314,7 +315,7 @@ def main():
         print('send_batch: no local pending batch')
         return
 
-    plan_rows = rows((ROOT/'PLAN.md').read_text(encoding='utf-8'))
+    plan_rows = rows(ledger.plan(ROOT/'PLAN.md'))
     candidates, left = screen_local(plan_rows, already_batched(), lambda path: (ROOT/path).read_bytes())
     if not candidates and not pending:
         for path, reason in left:

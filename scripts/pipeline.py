@@ -1,5 +1,6 @@
 """Rank proof leads and compare the filing queue with one upstream tree. Read-only remotely."""
 import argparse
+import datetime as dt
 import fcntl
 import json
 import re
@@ -7,7 +8,9 @@ import subprocess
 import time
 from urllib.parse import quote
 
+import discovery
 import filing
+import inventory as ledger
 import on_main
 import pace
 import status
@@ -37,7 +40,7 @@ def snapshot(live):
     return commit, tree
 
 
-def one_open(directory):
+def one_open(directory, statements=None):
     seen = set()
     for path in sorted(directory.glob('one-open*.json'), key=lambda p: p.stat().st_mtime, reverse=True):
         payload = json.loads(path.read_text()).get('leads', {})
@@ -54,12 +57,15 @@ def one_open(directory):
             if (PATH.fullmatch(target) and leaf.get('file')
                     and re.fullmatch(r'(.+)\.R\d+\.H\d+', leaf['node'])
                     and leaf['file'] == 'reductions/' + leaf['node'].rsplit('.', 1)[0] + '.lean'):
+                if statements is not None:
+                    statements[target] = leaf.get('statement', '')
                 yield target, leaf['file'], bool(leaf.get('ready')), len(leaf.get('statement', ''))
 
 
 def excluded(text):
     """Recognize common first-column IDs, without matching incidental references in notes."""
     paths = set()
+    text = re.sub(r'^- (?:\d{4}-\d\d-\d\d, |\*\*)([^\n]+)', r'| \1 |', text, flags=re.MULTILINE)
     for cell in re.findall(r'^\|\s*([^|\n]+)\|', text, re.MULTILINE):
         paths.update(re.findall(r"\((proofs/[\w.'-]+\.lean)\)", cell))
         match = re.match(r'^[`*\[]*(MO[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
@@ -143,7 +149,7 @@ def scan(args):
     previous = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     commit, tree = snapshot(args.live)
     print('Live' if args.live else 'Local', commit, '— screening only. Check PRs, desk and all six screens.')
-    plan = (ROOT / 'PLAN.md').read_text()
+    plan = ledger.plan(ROOT / 'PLAN.md')
     tracked = inventory(plan)
     paths = {p: sha for p, sha in tree.items() if p.startswith(('statements/', 'reductions/'))}
     baseline = previous.get('inputs')
@@ -161,17 +167,28 @@ def scan(args):
     prior = (ROOT / 'CANDIDATES-dropped.md').read_text() + '\n' + status.section(plan, 'Parked') + '\n' + status.section(plan, 'Skipped')
     skip.update(excluded(prior))
     skip.update(re.findall(r'\bTimer: ([^\s]+)', plan))
-    active = (ROOT / 'LEADS-ACTIVE.md').read_text() + '\n' + prior
-    skip.update(excluded('\n'.join('| ' + label + ' |' for label in re.findall(
-        r'^- \*\*([^*]+)', active, re.MULTILINE))))
-    skip.update(e['target'] for e in pace.read(pace.JOURNAL) if e['op'] == 'start')
+    active = (ROOT / 'LEADS-ACTIVE.md').read_text()
+    skip.update(excluded(active))
+    skip.update(excluded((ROOT / 'CANDIDATES.md').read_text()))
+    skip.update(pace.exclusions(pace.read(pace.JOURNAL), int(time.time())))
     if args.live:
         wiki = wiki_leads.read_leads(wiki_leads.CACHE_DIRECTORY, 'one-open')
         print('Wiki first page', wiki['source'], wiki.get('observed_utc', ''), 'other pages cached')
-    groups = rank(tree, {p: i for i, p in enumerate(priority)}, one_open(wiki_leads.CACHE_DIRECTORY), skip)
-    pool = [p for group in groups for p in group[args.offset:args.offset+2*args.limit]]
+    statements = {}
+    groups = rank(tree, {p: i for i, p in enumerate(priority)}, one_open(wiki_leads.CACHE_DIRECTORY, statements), skip)
+    # Reserve part of each page for overlooked roots, even during a flood of new statements.
+    old, new = [], []
+    recent_set = set(priority)
+    for path in groups[0]:
+        (new if path.replace('proofs/', 'statements/') in recent_set else old).append(path)
+    # Break lexical MO/large-ID runs so older OEIS leads get seen on the first page.
+    def mix(pool):
+        return interleave([p for p in pool if not p.startswith('proofs/oeis-')],
+                          [p for p in pool if p.startswith('proofs/oeis-')])
+    groups[0] = interleave(mix(new), mix(old))
     observed = int(time.time())
-    answers = queue([*tracked, *pool]) if args.live else {}
+    answers = queue(tracked) if args.live else {}
+    leads, blocks = shortlist(groups, statements, tree, args, previous, observed)
     states = {p: state(p, tree, answers) for p in tracked}
     print('Inventory', len(states), 'tracked. Queue absence alone never confirms a merge.')
     for path, value in states.items():
@@ -179,6 +196,7 @@ def scan(args):
             print(path, value)
     if args.live:
         print(len(changed), 'new or changed inputs since baseline')
+        discovery.pr_times(ROOT)
         for path in changed[:args.limit]:
             print('INPUT', path)
         polls = {p: [match[1], observed] for p, value in states.items()
@@ -187,17 +205,67 @@ def scan(args):
         temporary.write_text(json.dumps(polls))
         temporary.replace(CACHE.with_name('pipeline-polls.json'))
         temporary.write_text(json.dumps({'commit': commit, 'observed': observed, 'inputs': paths,
-                                         'recent': priority, 'states': states, 'changed': changed}))
+                                         'recent': priority, 'states': states, 'changed': changed,
+                                         'leads': leads, 'blocks': blocks}))
         temporary.replace(CACHE)
-    for label, group in zip(('ROOT', 'POSSIBLE CLOSURE'), groups, strict=True):
-        shown = 0
-        for path in group[args.offset:args.offset+2*args.limit]:
-            if answers.get(path, '').startswith('#'):
-                continue
-            print(label, path, answers.get(path, 'queue unknown'))
-            shown += 1
-            if shown == args.limit:
-                break
+    for row in leads:
+        print(row['screen'].upper(), row['lane'], row['path'], ', '.join(row['signals']),
+              'examples', *row['examples'])
+
+
+def interleave(new, old):
+    result = []
+    for i in range(max((len(new)+1)//2, len(old))):
+        result.extend(new[2*i:2*i+2])
+        result.extend(old[i:i+1])
+    return result
+
+
+def shortlist(groups, statements, tree, args, previous, observed):
+    live = args.live
+    recent = discovery.recent_files() if live else None
+    blocks = {p: item for p, item in previous.get('blocks', {}).items() if item['until'] > observed}
+    pages = [[p for p in group if p not in blocks][args.offset:] for group in groups]
+    candidates = [[], []]
+    width = max(30, args.limit * 3)
+    for page in range(args.pages if live else 1):
+        selections = [g[page*width:(page+1)*width] if len(rows) < args.limit else []
+                      for g, rows in zip(pages, candidates, strict=True)]
+        paths = list(dict.fromkeys(q for group in selections for path in group
+                                   for q in (path, *on_main.proof_ancestors(path))))
+        if not paths:
+            break
+        prs = {}
+        if live:
+            for chunk in chunks(paths):
+                result = discovery.pending(chunk, CACHE.parent, dt.datetime.now(dt.timezone.utc))
+                if result is None:
+                    break
+                prs.update(result)
+        receipts = queue([p for p in paths if not prs.get(p)]) if live else {}
+        for group, rows in zip(selections, candidates, strict=True):
+            for path in group:
+                label = discovery.classify(path, receipts, prs, recent)
+                if label in ('screen', 'unknown'):
+                    rows.append((path, label))
+                else:
+                    blocks[path] = {'reason': label, 'until': observed + 7200}
+        if recent is None or any(key not in prs or (not prs[key] and key not in receipts) for key in paths):
+            break
+    statements.update(discovery.sources(tree, [p for p, _ in candidates[0]], CACHE.parent / 'statements', live))
+    index = discovery.proof_index(ROOT)
+    target = CACHE.with_name('techniques.json')
+    temp = target.with_suffix('.tmp')
+    temp.write_text(json.dumps(index, indent=2))
+    temp.replace(target)
+    leads = []
+    for label, rows in zip(('root', 'closure'), candidates, strict=True):
+        scored = [{'path': p, 'screen': state, 'lane': label, **discovery.assess(p, statements.get(p), index)}
+                  for p, state in rows]
+        scored.sort(key=lambda row: (row['screen'] != 'screen', -row['score']))
+        leads.extend(scored[:args.limit])
+    print('Blocked paths cached:', len(blocks), 'SCREEN requires all six checks. UNKNOWN needs live evidence.')
+    return leads, blocks
 
 
 def main():
@@ -205,10 +273,11 @@ def main():
     parser.add_argument('--live', action='store_true', help='refresh upstream tree, wiki and earliest receipts')
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
+    parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
-    if not 1 <= args.limit <= 40 or args.offset < 0:
-        parser.error('limit must be 1..40 and offset nonnegative')
+    if not 1 <= args.limit <= 40 or args.offset < 0 or not 1 <= args.pages <= 5:
+        parser.error('limit must be 1..40 and offset nonnegative, pages 1..5')
     CACHE.parent.mkdir(exist_ok=True)
     with CACHE.with_suffix('.lock').open('a') as lock:
         try:

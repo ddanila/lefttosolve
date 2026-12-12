@@ -15,7 +15,7 @@ Look at the three speeds before using this (python3 scripts/site_submit.py --sta
 shows how long our last batch waited). If batches are served within hours again, go back to send_batch.py.
 
 A file gets a pull request only when all of this holds:
-  - PLAN.md lists it under "Waiting on the platform" with a site receipt and no pull request of ours;
+  - filings.json lists it as waiting with a site receipt and no pull request of ours;
   - its "Rivals" cell is "clear" (legacy "None" or "None recorded");
   - the local file is the checked one (its blob or SHA-256 starts with the value in the "Head" cell);
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
@@ -34,6 +34,7 @@ import subprocess
 import sys
 import time
 
+import inventory as ledger
 import on_main
 from filing import blocker, recorded_paths, rows
 from send_batch import api as request_once, checked, prerequisite
@@ -80,7 +81,7 @@ def choose(plan_rows, tree, statements, skip, read=lambda path: (ROOT/path).read
         elif block:
             reason = block
         elif not checked(data, head):
-            reason = 'the local bytes are not the checked ones recorded in PLAN.md'
+            reason = 'the local bytes are not the checked ones recorded in filings.json'
         elif path in tree:
             reason = 'main already has a file at this path (run on_main.py)'
         elif any(parent in tree for parent in on_main.proof_ancestors(path)):
@@ -277,7 +278,7 @@ def main():
         parser.error('the selected transport requires explicit paths')
     if cooldown := queue_cooldown(include_scan_failure=False):
         sys.exit(f'send_singles: {cooldown}. Continue offline work')
-    plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
+    plan_rows = [row for row in rows(ledger.plan(ROOT/'PLAN.md')) if not options.paths or row[0] in options.paths]
     if not plan_rows:
         print('send_singles: no matching receipt rows')
         return int(bool(options.send and options.paths))
@@ -386,7 +387,7 @@ def main():
         else:
             failed += 1
             print(f'  FAILED {path}: {note}', flush=True)
-    print(f'send_singles: opened {done}, failed {failed}. Commit SINGLES.md and put the numbers into PLAN.md; run it '
+    print(f'send_singles: opened {done}, failed {failed}. Run scripts/inventory.py sync and commit SINGLES.md with filings.json; run it '
           'again for the failed ones when due')
     return int(bool(failed or skipped))
 

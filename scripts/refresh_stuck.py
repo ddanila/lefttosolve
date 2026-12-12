@@ -12,9 +12,9 @@ commit started the check on every one of them.
 For each open pull request: a run on its head normally prevents a refresh. A startup failure with no jobs counts
 as a missing check once the exact run's job inventory confirms it. If upstream main already has its file, the tool
 says so (run on_main.py). Otherwise it adds one empty commit through the API. It adds a
-second one only when the first is over an hour old and also got no run, and never a third.
+second only after six hours without a run near the frontier. Never push a third.
 
-Run it 15 minutes after opening pull requests and again an hour later.
+Inspect at 15 minutes. A first refresh requires a full hour without a run.
 A deferred result needs a scheduled exact PR recheck.
 """
 import datetime as dt
@@ -22,6 +22,7 @@ import re
 import sys
 
 import on_main
+import status
 import send_singles as singles
 
 UP = singles.UPSTREAM
@@ -33,7 +34,7 @@ REFRESH_MESSAGES = {
 }
 
 
-def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes):
+def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes, number=0, health=None):
     """What to do with one pull request: a word for the report, and whether to push."""
     if state != 'open':
         return state, False
@@ -43,8 +44,9 @@ def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes):
         return ('our file is on main' if on_main_blob == ours_blob else 'SOMEONE ELSE IS ON MAIN: run on_main.py'), False
     if refreshes >= 2:
         return 'two refreshes already and still no check: tell Danila', False
-    if refreshes == 1 and last_age_minutes < 60:
-        return 'refreshed less than an hour ago: wait', False
+    if not status.refresh_allowed({'number': number, 'refreshes': refreshes,
+                                   'head_age_minutes': last_age_minutes}, health or {}):
+        return 'wait for minimum age and verified frontier', False
     return 'REFRESHED', True
 
 
@@ -104,6 +106,13 @@ def main():
     if not user:
         sys.exit(f'refresh_stuck: GitHub did not answer ({problem}); schedule an exact recheck')
     fork = f'{user["login"]}/{UP.split("/")[1]}'
+    health = {}
+    points = status.frontier_history()
+    now = dt.datetime.now(dt.timezone.utc)
+    if points and dt.timedelta(0) <= now - points[-1][0] <= dt.timedelta(hours=3):
+        at, number = points[-1]
+        rate, _ = status.frontier_rate(number, at, points)
+        health = {'frontier': number, 'merge_rate': rate}
     pushed = 0
     for path, number in rows:
         if cooldown := singles.queue_cooldown(include_scan_failure=False):
@@ -151,10 +160,9 @@ def main():
                 if not cursor:
                     print(f'#{number} {path}: history unreadable ({problem}); schedule an exact recheck')
                     continue
-                if refreshes:
-                    made = dt.datetime.fromisoformat(commit['committer']['date'].replace('Z', '+00:00'))
-                    age = (dt.datetime.now(dt.timezone.utc)-made).total_seconds()/60
-        word, push = decide(state, runs, main_blob, on_main.blob_id((singles.ROOT/path).read_bytes()), refreshes, age)
+                made = status.parse_time(commit['committer']['date'])
+                age = (dt.datetime.now(dt.timezone.utc) - max(made, status.parse_time(pr['created_at']))).total_seconds()/60
+        word, push = decide(state, runs, main_blob, on_main.blob_id((singles.ROOT/path).read_bytes()), refreshes, age, int(number), health)
         if push:
             word, moved = refresh(fork, branch, head, commit['tree']['sha'])
             pushed += moved

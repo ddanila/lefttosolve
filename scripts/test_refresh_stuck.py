@@ -17,8 +17,13 @@ class Decide(unittest.TestCase):
                           dict(refreshes=1, age=30), dict(refreshes=2)):
             self.assertFalse(self.decide(**arguments)[1], arguments)
 
-    def test_a_second_refresh_waits_an_hour_and_there_is_no_third(self):
-        self.assertTrue(self.decide(refreshes=1, age=61)[1])
+    def test_first_waits_an_hour_and_second_requires_six_hours_near_frontier(self):
+        self.assertFalse(self.decide(age=59)[1])
+        self.assertTrue(self.decide(age=60)[1])
+        self.assertFalse(self.decide(refreshes=1, age=61)[1])
+        self.assertFalse(self.decide(refreshes=1, age=361)[1])
+        self.assertTrue(refresh_stuck.decide('open', 0, None, 'a', 1, 360, 20,
+                                             {'frontier': 19, 'merge_rate': 1})[1])
         self.assertIn('tell Danila', self.decide(refreshes=2)[0])
 
     def test_a_rival_on_main_is_named(self):

@@ -22,21 +22,54 @@ def read(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
+PROOF_STAGES = {'fast', 'ordinary', 'exceptional'}
+
+
+def exclusions(events, now):
+    """Only final or explicitly deferred decisions keep a lead out of discovery."""
+    blocked = set()
+    for event in events:
+        target = event.get('target')
+        if event['op'] == 'stop' and target:
+            state = event.get('state')
+            if state in ('dropped', 'parked', 'completed') or event.get('until', 0) > now:
+                blocked.add(target)
+            else:
+                blocked.discard(target)
+        if event['op'] == 'result' and event['kind'] in ('checked', 'filed'):
+            blocked.add(target)
+    job = current(events, now)
+    if job:
+        blocked.add(job['target'])
+    return blocked
+
+
 def current(events, now):
+    spent, answers, budgets = {}, {}, {}
     job = None
     for event in events:
         op = event['op']
         if op == 'start':
-            job = dict(event, elapsed=0, running=event['at'], answer='')
-        elif op == 'stop':
-            job = None
-        elif op == 'pause':
-            job['elapsed'] += event['at'] - job['running']
+            stage = event['stage']
+            key = (event['target'], 'proof' if stage in PROOF_STAGES else stage)
+            if event.get('new_idea'):
+                spent.pop(key, None)
+                answers.pop(key, None)
+                budgets.pop(key, None)
+            original = budgets.setdefault(key, stage)
+            job = dict(event, stage=original, elapsed=spent.get(key, 0), running=event['at'],
+                       answer=answers.get(key, ''))
+        elif op in ('stop', 'pause'):
+            if job['running'] is not None:
+                job['elapsed'] += event['at'] - job['running']
             job['running'] = None
+            spent[key] = job['elapsed']
+            if op == 'stop':
+                job = None
         elif op == 'resume':
             job['running'] = event['at']
         elif op == 'half':
-            job['answer'] = event['note']
+            answers[key] = job['answer'] = event['note']
     if job and job['running'] is not None:
         job['elapsed'] += now - job['running']
     return job
@@ -82,12 +115,17 @@ def validate(event, job):
         raise ValueError('give the remaining obligation and route, or stop')
 
 
-def with_singles(events, text):
+def with_singles(events, text, verified=None):
     """Include the sender's verified PR records without writing a second ledger."""
     records = list(events)
     for path, number, stamp in re.findall(
             r"^- `((?:proofs|reductions)/[\w.'-]+\.lean)` #(\d+), (\d{4}-\d\d-\d\d \d\d:\d\d) UTC", text, re.MULTILINE):
-        when = dt.datetime.fromisoformat(stamp).replace(tzinfo=dt.timezone.utc)
+        item = (verified or {}).get(number, {})
+        when = dt.datetime.fromisoformat(item.get('createdAt', stamp)).replace(tzinfo=dt.timezone.utc)
+        if item.get('mergedAt'):
+            records.append({'op': 'result', 'kind': 'merged-' + category(path),
+                            'at': int(dt.datetime.fromisoformat(item['mergedAt']).timestamp()),
+                            'target': path, 'note': '#' + number})
         records.append({'op': 'result', 'kind': 'filed', 'at': int(when.timestamp()),
                         'target': path, 'note': '#' + number})
     return sorted(records, key=lambda e: e['at'])
@@ -136,13 +174,30 @@ def category(path):
     return 'leaf' if re.search(r'\.R\d+\.H\d+\.lean$', path) else 'root'
 
 
-def report(events, now, hours):
-    start = now - hours * 3600
-    tracked = with_singles(events, (ROOT / 'SINGLES.md').read_text())
+def active_start(events, now, budget=86400):
+    remaining = budget
+    end = now
+    for event in reversed(events):
+        if event['op'] in ('stop', 'pause'):
+            end = event['at']
+        elif event['op'] in ('start', 'resume'):
+            if end - event['at'] >= remaining:
+                return end - remaining
+            remaining -= end - event['at']
+    return next((e['at'] for e in events if e['op'] == 'start'), now)
+
+
+def report(events, now, hours, active_day=False):
+    start = active_start(events, now) if active_day else now - hours * 3600
+    cache = ROOT / '.oma/pr-times.json'
+    verified = json.loads(cache.read_text()) if cache.exists() else {}
+    tracked = with_singles(events, (ROOT / 'SINGLES.md').read_text(), verified)
+    print('GitHub timestamps cached for', len(verified), 'PRs. Other singles use ledger times.')
     seconds, outcomes, eligible, filed = totals(tracked, start, now)
     total = sum(seconds.values())
     taken = receipts(ROOT / '.oma/site-receipts.tsv', start)
-    print(f'Last {hours} wall hours, {total / 3600:.2f} recorded active hours')
+    print('Last active day' if active_day else f'Last {hours} wall hours',
+          f'{total / 3600:.2f} recorded active hours')
     print('Unique paths with site receipts:', dict(collections.Counter(map(category, taken))))
     for lane, goal in LANES.items():
         print(f'{lane}: {seconds[lane]/60:.1f} min ({100*seconds[lane]/max(1,total):.1f}%, target {goal}%)')
@@ -160,29 +215,118 @@ def report(events, now, hours):
         roots = sum(category(p) == 'root' for p, stamp in filed.items()
                     if stamp >= first and p.startswith('proofs/'))
         print(f'Verified root filings per 8 recorded active hours: {roots * 28800 / total:.2f}')
+    if active_day and total >= 86400:
+        if seconds['maintenance'] > 0.15 * total:
+            print('Group routine checks and return the excess maintenance time to root discovery.')
+        if cohort - filed.keys():
+            print('Reconcile eligible paths missing verified filings before expanding discovery.')
+        if roots < 9:
+            print('Below three roots per eight hours. Review competition losses and screened lead supply.')
+        else:
+            print('Root pace meets the initial floor. Review losses and avoidable rejections before tuning.')
     job = current(events, now)
     if job:
         print(job['target'], job['stage'], 'paused' if job['running'] is None else 'running',
               f"{job['elapsed']/60:.1f} min", warning(job))
 
 
+def review_due(events, now):
+    last = max((e['at'] for e in events if e['op'] == 'review'), default=0)
+    return sum(totals(events, last, now)[0].values()) >= 24 * 3600
+
+
+def record(args, events, now):
+    event = dict(vars(args), at=now)
+    job = current(events, now)
+    if args.op == 'review':
+        if not review_due(events, now) or not args.note.strip():
+            raise ValueError('review needs 24 recorded active hours and a decision')
+        return [event]
+    validate(event, job)
+    if args.op == 'start':
+        previous = next((e for e in reversed(events) if e['op'] == 'stop' and e.get('target') == args.target), {})
+        if args.new_idea and previous.get('state') != 'parked':
+            raise ValueError('only a parked problem can be reopened with a new idea')
+        if previous.get('state') == 'parked' and not args.new_idea:
+            raise ValueError('a parked problem needs --new-idea')
+        if args.new_idea and not args.new_idea.strip():
+            raise ValueError('document a new mathematical idea')
+        candidate = current([*events, event], now)
+        if warning(candidate).startswith('TIME BOX OVER'):
+            raise ValueError('cumulative budget exhausted. Park or document a new idea')
+    if args.op == 'half':
+        if args.decision == 'no':
+            return [{'at': now, 'op': 'stop', 'state': 'parked', 'note': args.note, 'target': job['target']}]
+        if not args.route or not args.route.strip():
+            raise ValueError('yes requires both the remaining obligation and a concrete route')
+    if args.op == 'stop':
+        if not args.note.strip():
+            raise ValueError('record an obstacle or result')
+        event['target'] = job['target']
+        if args.state == 'deferred':
+            if not args.minutes or args.minutes <= 0:
+                raise ValueError('deferred work needs a positive --minutes retry')
+            event['until'] = now + 60 * args.minutes
+    if args.op == 'result' and job and args.target == job['target'] and args.kind in ('checked', 'filed'):
+        return [event, {'op': 'stop', 'at': now, 'state': 'completed', 'target': args.target, 'note': args.note}]
+    return [event]
+
+
+def record_result(kind, target, note):
+    with JOURNAL.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        events = read(JOURNAL)
+        if any(e.get('kind') == kind and e.get('target') == target for e in events):
+            return
+        args = argparse.Namespace(op='result', kind=kind, target=target, note=note)
+        with JOURNAL.open('a') as stream:
+            for event in record(args, events, int(time.time())):
+                print(json.dumps(event), file=stream)
+
+
+def pick(cache, events, now, lane):
+    """Start feasibility review only. Never promote a lead or take a lease."""
+    if not 0 <= now - cache.get('observed', 0) <= 900:
+        raise ValueError('refresh stale shortlist with pipeline.py --live')
+    blocked = exclusions(events, now)
+    tried = {e['target'] for e in events if e['op'] == 'start' and e['at'] >= cache['observed']}
+    for row in cache['leads']:
+        if (row['lane'] == lane and row['screen'] == 'screen'
+                and row['path'] not in blocked and row['path'] not in tried):
+            return argparse.Namespace(op='start', stage='triage', lane=lane, target=row['path'],
+                                      note='preliminary filters at ' + cache['commit'], new_idea=None)
+    raise ValueError('no unused screened lead in this lane. Refresh discovery or change offset')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmds = parser.add_subparsers(dest='op', required=True)
+    cmds.add_parser('pick').add_argument('lane', choices=['root', 'closure'])
     start = cmds.add_parser('start')
     start.add_argument('stage', choices=[*LIMITS, 'maintenance'])
     start.add_argument('lane', choices=LANES)
     start.add_argument('target')
     start.add_argument('note', nargs='?', default='')
+    start.add_argument('--new-idea', help='written reason for reopening a parked proof')
     for op in ('pause', 'resume'):
         cmds.add_parser(op)
-    for op in ('half', 'stop'):
-        cmds.add_parser(op).add_argument('note')
+    half = cmds.add_parser('half')
+    half.add_argument('decision', choices=['yes', 'no'])
+    half.add_argument('note', help='remaining obligation')
+    half.add_argument('route', nargs='?')
+    stop = cmds.add_parser('stop')
+    stop.add_argument('note')
+    stop.add_argument('--state', choices=['interrupted', 'parked', 'dropped', 'completed', 'deferred'],
+                      default='interrupted')
+    stop.add_argument('--minutes', type=int)
+    cmds.add_parser('review').add_argument('note')
     result = cmds.add_parser('result')
     result.add_argument('kind', choices=RESULTS)
     result.add_argument('target')
     result.add_argument('note')
-    cmds.add_parser('report').add_argument('--hours', type=int, default=72)
+    summary = cmds.add_parser('report')
+    summary.add_argument('--hours', type=int, default=72)
+    summary.add_argument('--active-day', action='store_true')
     args = parser.parse_args()
     JOURNAL.parent.mkdir(exist_ok=True)
     with JOURNAL.with_suffix('.lock').open('a') as lock:
@@ -192,16 +336,23 @@ def main():
         if args.op == 'report':
             if args.hours <= 0:
                 parser.error('hours must be positive')
-            report(events, now, args.hours)
+            report(events, now, args.hours, args.active_day)
             return
-        event = dict(vars(args), at=now)
         try:
-            validate(event, current(events, now))
+            if args.op == 'pick':
+                cache = ROOT / '.oma/pipeline.json'
+                if not cache.is_file():
+                    parser.error('run pipeline.py --live first')
+                args = pick(json.loads(cache.read_text()), events, now, args.lane)
+            records = record(args, events, now)
         except ValueError as exc:
             parser.error(str(exc))
         with JOURNAL.open('a') as stream:
-            print(json.dumps(event), file=stream)
-        print(dt.datetime.fromtimestamp(now, dt.timezone.utc).isoformat(), args.op)
+            for event in records:
+                print(json.dumps(event), file=stream)
+        print(dt.datetime.fromtimestamp(now, dt.timezone.utc).isoformat(), args.op, getattr(args, 'target', ''))
+        if review_due(events + records, now):
+            print('REVIEW DUE: evaluate the last 24 active hours before changing allocations')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,147 @@
+"""Offline regression tests for the active proof workflow."""
+import datetime as dt
+import json
+import unittest
+from argparse import Namespace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import discovery
+import filing
+import inventory
+import on_main
+import pace
+import pipeline
+import status
+
+TARGET = 'proofs/mo-101.lean'
+BEGIN = {'op': 'start', 'stage': 'fast', 'lane': 'root', 'target': TARGET, 'at': 100}
+NOW = dt.datetime.fromtimestamp(10000, dt.timezone.utc)
+
+
+class Timer(unittest.TestCase):
+    def test_interrupted_job_preserves_budget_and_stage(self):
+        events = [BEGIN, {'op': 'stop', 'target': TARGET, 'at': 1700, 'state': 'interrupted'}]
+        self.assertNotIn(TARGET, pace.exclusions(events, 2200))
+        job = pace.current([*events, {**BEGIN, 'at': 2500, 'stage': 'ordinary'}], 2700)
+        self.assertEqual(job['elapsed'], 1800)
+        self.assertIn('TIME BOX OVER', pace.warning(job))
+
+    def test_pick_skips_unknown_tried_and_stale(self):
+        cache = {'commit': 'abc', 'observed': 99, 'leads': [
+            {'lane': 'root', 'screen': 'unknown', 'path': 'proofs/unknown.lean'},
+            {'lane': 'root', 'screen': 'screen', 'path': TARGET}]}
+        self.assertEqual(pace.pick(cache, [], 100, 'root').target, TARGET)
+        with self.assertRaises(ValueError):
+            pace.pick(cache, [], 1100, 'root')
+        with self.assertRaises(ValueError):
+            pace.pick(cache, [BEGIN], 200, 'root')
+
+    def test_exclusion_expires(self):
+        events = [BEGIN, {'op': 'stop', 'target': TARGET, 'at': 200, 'until': 1000, 'state': 'deferred'}]
+        self.assertIn(TARGET, pace.exclusions(events, 999))
+        self.assertNotIn(TARGET, pace.exclusions(events, 1000))
+
+    def test_decision_and_reopening(self):
+        args = Namespace(op='half', decision='yes', note='bound', route=None)
+        with self.assertRaises(ValueError):
+            pace.record(args, [BEGIN], 1000)
+        args.decision = 'no'
+        events = [BEGIN, *pace.record(args, [BEGIN], 1000)]
+        self.assertIn(TARGET, pace.exclusions(events, 2000))
+        start = Namespace(**BEGIN, note='', new_idea=None)
+        with self.assertRaises(ValueError):
+            pace.record(start, events, 2000)
+        start.new_idea = 'explicit witness'
+        events.extend(pace.record(start, events, 2000))
+        self.assertEqual(pace.current(events, 2002)['elapsed'], 2)
+
+    def test_review_ignores_pauses_and_restarts_after_review(self):
+        events = [BEGIN, {'op': 'pause', 'at': 110}, {'op': 'resume', 'at': 4000}]
+        self.assertFalse(pace.review_due(events, 90389))
+        self.assertTrue(pace.review_due(events, 90390))
+        self.assertEqual(pace.active_start(events, 90390), 100)
+        self.assertFalse(pace.review_due([*events, {'op': 'review', 'at': 90390}], 90391))
+
+    def test_authoritative_times_and_merge_type(self):
+        text = f'- `{TARGET}` #7, 2026-01-03 02:00 UTC, receipt 11'
+        confirmed = {'7': {'createdAt': '2026-01-03T01:00:12Z', 'mergedAt': '2026-01-03T01:05:10Z'}}
+        filed, merged = pace.with_singles([], text, confirmed)
+        self.assertEqual(merged['kind'], 'merged-root')
+        self.assertEqual(merged['at'] - filed['at'], 298)
+
+
+class Leads(unittest.TestCase):
+    def test_first_scan_rivals_and_batch_ancestor(self):
+        for n in ('107489', '108076', '115639'):
+            path = f'proofs/mo-{n}.lean'
+            result = discovery.classify(path, {path: 'no pending receipt'}, {path: 7}, {})
+            self.assertTrue(result.startswith('PR #7'))
+        child = 'proofs/mo-101.R1.H1.lean'
+        self.assertIn('PR #2', discovery.classify(child, {}, {}, {TARGET: 2}))
+        self.assertEqual(discovery.classify(child, {}, {}, {}), 'unknown')
+        self.assertEqual(discovery.classify(TARGET, {TARGET: 'no pending receipt'}, {TARGET: None}, None), 'unknown')
+
+    def test_partial_batch_never_clears(self):
+        files = {'totalCount': 3, 'nodes': [{'path': TARGET}]}
+        result = {'data': {'repository': {'pullRequests': {'nodes': [{'number': 4, 'files': files}]}}}}
+        with patch.object(on_main, 'gh_json', return_value=result):
+            self.assertIsNone(discovery.recent_files())
+            files['totalCount'] = 1
+            self.assertEqual(discovery.recent_files(), {TARGET: 4})
+
+    def test_pagination_refills_after_unavailable_leads(self):
+        paths = [f'proofs/mo-{i}.lean' for i in range(31)]
+        args = Namespace(live=True, pages=2, offset=0, limit=1)
+        with (TemporaryDirectory() as tmp, patch.object(pipeline, 'CACHE', Path(tmp) / 'cache'),
+              patch.object(discovery, 'recent_files', return_value={}),
+              patch.object(discovery, 'proof_index', return_value={}),
+              patch.object(discovery, 'sources', return_value={}),
+              patch.object(discovery, 'pending', side_effect=[dict.fromkeys(paths[:30], 7), {paths[-1]: None}]),
+              patch.object(pipeline, 'queue', return_value={paths[-1]: 'no pending receipt'})):
+            leads, blocked = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
+            self.assertEqual(len(blocked), 30)
+            self.assertEqual(leads[0]['path'], paths[-1])
+
+    def test_archive_formats_and_feasibility(self):
+        self.assertIn(TARGET, pipeline.excluded('- **MO 101.** topic'))
+        self.assertIn('proofs/oeis-a000123.R1.H2.lean', pipeline.excluded('- 2026-12-10, A000123 R1.H2.'))
+        simple = discovery.assess(TARGET, 'theorem main : ∃ n : ℕ, n < 8 := by sorry', {})
+        hard = discovery.assess(TARGET, 'def sample := Fin 5\ntheorem main : ∀ n : ℕ, Infinite (Set ℕ)', {})
+        self.assertGreater(simple['score'], hard['score'])
+        self.assertNotIn('finite', hard['signals'])
+
+
+class Ledger(unittest.TestCase):
+    def test_readers_and_separate_blockers(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('SINGLES.md', 'PARKED.md', 'SKIPPED.md'):
+                (root / name).write_text('')
+            plan = root / 'PLAN.md'
+            plan.write_text('<!-- filing-inventory -->\n## Waiting on the platform\n\n## Checked, not filed\n')
+            row = {'stage': 'waiting', 'competition': 'clear', 'label': f'[test]({TARGET})',
+                   'head': '`1234567890`', 'receipt': 88, 'refreshes': 0, 'evidence': 'checked'}
+            for block in ('authorization', 'platform', 'clear'):
+                (root / 'filings.json').write_text(json.dumps({TARGET: row}))
+                text = inventory.plan(plan)
+                self.assertEqual(filing.rows(text)[0][-1], block)
+                self.assertEqual(on_main.waiting_paths(text), {TARGET: 'receipt 88'})
+                row[block] = 'granted' if block == 'authorization' else 'ready'
+            (root / 'SINGLES.md').write_text(f'- `{TARGET}` #7, 2026-01-03 02:00 UTC, receipt 88')
+            text = inventory.plan(plan)
+            self.assertEqual(filing.rows(text), [])
+            self.assertEqual(on_main.waiting_pr_numbers(text), {'7'})
+
+    def test_bad_hash_is_blocked(self):
+        args = Namespace(path=TARGET, evidence='ok', blob='0000000000')
+        with TemporaryDirectory() as tmp, patch.object(inventory, 'ROOT', Path(tmp)):
+            (Path(tmp) / 'proofs').mkdir()
+            (Path(tmp) / TARGET).write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'blob'):
+                inventory.track({}, args)
+
+    def test_completed_erdos_step_does_not_trigger_clock_warning(self):
+        plan = '## Waiting on the platform\n| [proof](proofs/Erdos99.erdos_99.R1.H2.lean) | PR |'
+        self.assertEqual(status.unboxed_actions(plan, {'erdos99': (38, True, 90)}), [])

@@ -32,6 +32,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling, github_timeout_output,
                               record_throttle, throttle_deadline)  # noqa: E402
+import inventory as ledger  # noqa: E402
 import filing  # noqa: E402
 import pace  # noqa: E402
 from lean_tools import find_tool  # noqa: E402
@@ -192,6 +193,10 @@ def merge_rate(frontier, at):
             if log.read(1) != b'\n':
                 log.write(b'\n')
         log.write((json.dumps(dict(at=at.isoformat(), frontier=frontier))+'\n').encode())
+    return frontier_rate(frontier, at, points)
+
+
+def frontier_rate(frontier, at, points):
     for observed_at, number in points:  # oldest first; take the oldest one from the last 12 hours
         hours = (at-observed_at).total_seconds()/3600
         if 0.5 <= hours <= 12 and 0 < frontier-number < 5000*hours:
@@ -339,12 +344,12 @@ def refresh_allowed(pr, health):
     """Allow a first refresh, or a second within a day of the frontier."""
     count = pr.get('refreshes')
     if count == 0:
-        return True
+        return pr.get('head_age_minutes', 0) >= 60
     if count != 1:
         return False
     frontier, rate = health.get('frontier'), health.get('merge_rate')
     near = bool(frontier and rate) and pr['number']-frontier <= 24*rate
-    return near and pr.get('head_age_minutes', 0) > 360
+    return bool(near and pr.get('head_age_minutes', 0) >= 360)
 
 
 PLAN = ROOT/'PLAN.md'
@@ -445,7 +450,17 @@ def box_actions(text, at):
     entries = time_box_entries(text)
     actions = []
     try:
-        job = pace.current(pace.read(pace.JOURNAL), int(at.timestamp()))
+        events = pace.read(pace.JOURNAL)
+        job = pace.current(events, int(at.timestamp()))
+        if events:
+            singles = (ROOT / 'SINGLES.md').read_text() if (ROOT / 'SINGLES.md').exists() else ''
+            _, _, eligible, filed = pace.totals(pace.with_singles(events, singles), 0, int(at.timestamp()))
+            losses = {e['target'] for e in events if e.get('kind', '').startswith('lost-')}
+            for path in eligible.keys() - filed.keys() - losses:
+                if at.timestamp() - eligible[path] >= 900:
+                    actions.append(f'OVERDUE {path}: reconcile the authorized filing before another write')
+        if pace.review_due(events, int(at.timestamp())):
+            actions.append('REVIEW DUE after 24 active hours. Run pace.py report --active-day and record the decision')
     except (OSError, ValueError, TypeError, KeyError):
         job = None
         actions.append('Check the local pace journal before resuming timed work')
@@ -475,10 +490,10 @@ def box_actions(text, at):
         answer = re.search(r'Half-time answer[^:]*:\s*(yes|no)\b', entry, re.I)
         if at > end:
             actions.append(f'TIME BOX OVER for {name} (it ended {age(end.isoformat(), at)} ago): write down the one '
-                           'obstacle, move it to "Parked" in PLAN.md and stop work on it')
+                           'obstacle, move it to PARKED.md and stop work on it')
         elif answer and answer.group(1).lower() == 'no':
             actions.append(f'PARK NOW {name}: its half-time answer is no. Write down the one obstacle, move it to '
-                           '"Parked" in PLAN.md and stop work on it')
+                           'PARKED.md and stop work on it')
         elif at > start+(end-start)/2 and not answer:
             actions.append(f'HALF-TIME ANSWER due for {name}: start the answer in its PLAN.md entry with "yes" or "no": '
                            'is there a route to a single proof file inside the checker limits, with every step named? '
@@ -488,7 +503,7 @@ def box_actions(text, at):
 
 def parked_actions(text, hours=3):
     """Parked means stopped: flag proof work committed to a problem while PLAN.md listed it as parked."""
-    parked = set(re.findall(r'^\| \[[^\]]+\]\(problems/([^/)]+)/', section(text, 'Parked'), re.M))
+    parked = set(re.findall(r'\]\(problems/([^/)]+)/', section(text, 'Parked')))
     if not parked:
         return []
     try:
@@ -511,8 +526,11 @@ def parked_actions(text, hours=3):
     for name, commit in sorted(newest.items()):
         # A commit can record its final result and park the problem together.
         then = subprocess.run(['git', 'show', f'{commit}^:PLAN.md'], capture_output=True, text=True, cwd=ROOT).stdout
+        if '<!-- filing-inventory -->' in then:
+            then = subprocess.run(['git', 'show', f'{commit}^:PARKED.md'],
+                                  capture_output=True, text=True, cwd=ROOT).stdout
         if f'](problems/{name}/' in section(then, 'Parked'):
-            actions.append(f'STOP work on {name}: PLAN.md lists it as parked and it got {counts[name]} commits in the '
+            actions.append(f'STOP work on {name}: PARKED.md lists it as parked and it got {counts[name]} commits in the '
                            f'last {hours} hours. Parked means stopped; resuming needs a new idea written in PLAN.md and a '
                            'new time box (GOAL.md)')
     return actions
@@ -586,6 +604,8 @@ def checked_entries(text):
     entries = []
     for label, row in re.findall(r'^\| *([^|\n]+?) *\|([^\n]*)',
                                  section(text, 'Checked, not filed'), re.M):
+        if label in ('Problem', '---'):
+            continue
         if identifier := re.fullmatch(r'`?([\w.-]+)`?', label):
             entries.append((identifier[1], row))
             continue
@@ -669,7 +689,7 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
                     label = 'CHECK FILING'
                     subject = ('receipt check' if receipt_check else
                                'native Git check' if native_git_check else 'check')
-                    detail = (f'The scheduled {subject} is due. Verify the dependency recorded in PLAN.md '
+                    detail = (f'The scheduled {subject} is due. Verify the dependency recorded in filings.json '
                               'and update the row. If the check is unavailable, schedule the next check '
                               'and continue independent work')
                 elif site_retry:
@@ -694,6 +714,8 @@ def unboxed_actions(text, work, hours=3):
     filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
                            waiting, re.M))
     actions = []
+    filed.update(match[1].lower() for ident in list(filed)
+                 if (match := re.match(r'(Erdos\d+)\.erdos_', ident)))
     for name, (count, lean, minutes) in sorted(work.items()):
         # A proof finished within 30 minutes needs no entry (GOAL.md, the fast lane); after that it needs a box.
         if (name in filed or f'Timer: proofs/{name}.lean' in known or f'](problems/{name}/' in known
@@ -715,10 +737,12 @@ def research_note_actions(count, hours=3, limit=12):
             'give it an "In progress" entry with "Timer: PATH", and drop the others (GOAL.md)']
 
 
-def candidate_file_actions(text, limit=100_000, *, at=None, github_retry=None):
+def candidate_file_actions(text, limit=5_000, *, at=None, github_retry=None):
     """Report due lead checks and keep the candidate queue short."""
     at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
+    if re.search(r'^## Dropped leads|^- \d{4}-\d\d-\d\d, ', text, re.MULTILINE):
+        actions.append('Move dropped decisions to CANDIDATES-dropped.md')
     if len(text.encode()) > limit:
         actions.append(f'CANDIDATES.md IS {len(text.encode()) // 1000} KB: it must stay a short queue the agent can read '
                        'whole. Move research notes into CANDIDATES-notes.md (grep only) and cut long table cells to a '
@@ -831,7 +855,7 @@ def waiting_actions(text, at, *, github_retry=None, receipt_retry=None):
         label = check['label']
         if check['due']:
             method = ' by native Git' if check['services'] == ['native_git'] else ''
-            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in PLAN.md{method}')
+            actions.append(f'CHECK FILING {label}: verify the scheduled outcome in filings.json{method}')
         else:
             deadline = dt.datetime.fromisoformat(check['next_check_utc'])
             actions.append(f'FILING DEFERRED WAITING {label}: next check at '
@@ -883,9 +907,13 @@ def receipt_actions(text, singles, at, *, github_retry=None, receipt_retry=None)
             continue
         if state == 'unknown' and path in scheduled:
             continue  # waiting_actions owns this retry
+        if state in ('authorization', 'platform'):
+            if path not in scheduled:
+                actions.append(f'BLOCKED {path} (receipt #{receipt}): resolve {state} before any send')
+            continue
         label = 'CHECK PR' if state == 'clear' else 'REVIEW RIVALS'
         action = (f'{label} {path} (receipt #{receipt}): verify competition and enclosing proofs, '
-                  'set Rivals to clear/rival/covered/unknown in PLAN.md and reconcile the missing PR')
+                  'set competition in filings.json and reconcile the missing PR')
         if due > at:
             action = f'FILING DEFERRED {action} at {due:%Y-%m-%d %H:%M:%S} UTC'
         actions.append(action)
@@ -893,7 +921,7 @@ def receipt_actions(text, singles, at, *, github_retry=None, receipt_retry=None)
 
 
 def plan_actions(at):
-    text = PLAN.read_text() if PLAN.exists() else ''
+    text = ledger.plan(PLAN) if PLAN.exists() else ''
     attempts = pending_attempts()
     pending_paths = {path for _, record in attempts for path in record['blobs']}
     retry_times = {name: filing_check_time(row) for name, row in checked_entries(text)}
@@ -1008,14 +1036,14 @@ def do_now(open_prs, health, watched=()):
         if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
-        elif (pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60
+        elif (pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) >= 60
               and not pr.get('head_warning') and not pr.get('rivals_unreadable')
               and refresh_allowed(pr, health)):
             # The merger gives a verdict only to a finished check. A head with no check an hour after it was
             # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
             actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
                            'has no check, so the merger has nothing to give a verdict to. One empty commit starts the '
-                           f'check ({pr.get("refreshes") or 0} refreshes so far; record the new count in PLAN.md). '
+                           f'check ({pr.get("refreshes") or 0} refreshes so far; record the new count in filings.json). '
                            'Only one machine should push; a second push cancels the running check')
     # Pushes first: each one takes a minute and starts a check that needs time before the merger arrives.
     return sorted(actions, key=lambda text: not text.startswith('PUSH ONCE'))
@@ -1162,7 +1190,7 @@ def collect(*, frontier_only=False):
 
 
 def watcher_statuses(at):
-    checked = set(checked_rows(PLAN.read_text())) if PLAN.exists() else set()
+    checked = set(checked_rows(ledger.plan(PLAN))) if PLAN.exists() else set()
     watchers = []
     for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
         info, alive = read_watcher(status)
@@ -1420,7 +1448,7 @@ def local_snapshot(at, actions, deferred, offline):
     frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
     github_retry = github_retry_utc()
     receipt_retry = site_receipt_cooldown()
-    scheduled = waiting_checks(PLAN.read_text() if PLAN.exists() else '', at,
+    scheduled = waiting_checks(ledger.plan(PLAN) if PLAN.exists() else '', at,
                                github_retry=dt.datetime.fromisoformat(github_retry) if github_retry else None,
                                receipt_retry=receipt_retry)
     return dict(scheduled_filing_checks=scheduled, do_now=actions, deferred_filings=deferred, watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
@@ -1530,7 +1558,7 @@ if __name__ == '__main__':
     if options.site_receipts is not None:
         paths = options.site_receipts
         if not paths and PLAN.exists():
-            paths = [f'{directory}/{name}.lean' for name in checked_rows(PLAN.read_text())
+            paths = [f'{directory}/{name}.lean' for name in checked_rows(ledger.plan(PLAN))
                      for directory in ('proofs', 'reductions')
                      if (ROOT / directory / f'{name}.lean').is_file()]
         paths = list(dict.fromkeys(paths))
@@ -1556,7 +1584,7 @@ if __name__ == '__main__':
 
     at = dt.datetime.now(dt.timezone.utc)
     actions, deferred = separate_deferred(plan_actions(at))
-    plan = PLAN.read_text() if PLAN.exists() else ''
+    plan = ledger.plan(PLAN) if PLAN.exists() else ''
     offline = offline_report(plan)
     if not options.json:
         show_offline_report(offline)

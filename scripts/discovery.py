@@ -1,0 +1,183 @@
+"""Read-only competition screens and local Lean technique matching."""
+import datetime as dt
+import json
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+import on_main
+import site_submit
+
+TECHNIQUES = {
+    'finite': r'\b(?:Fin|Finset|Fintype|decide|interval_cases|fin_cases)\b',
+    'arithmetic': r'\b(?:Nat|Int|omega|norm_num|linarith|nlinarith)\b|[ℕℤ]',
+    'modular': r'\b(?:ModEq|ZMod|dvd|zify)\b|%|∣',
+    'polynomial': r'\b(?:Polynomial|ring|ring_nf|field_simp)\b',
+    'induction': r'\b(?:induction|strong_induction_on|Nat.rec)\b',
+    'sets': r'\b(?:Set|subset|ext|SetLike)\b|⊆',
+    'witness': r'∃|\b(?:Exists|use|counterexample)\b',
+}
+HARD = r'\b(?:Infinite|Tendsto|limsup|IsBigO|atTop|Asymptotics)\b|∀\s*ε'
+
+
+def tags(text):
+    return [name for name, pattern in TECHNIQUES.items() if re.search(pattern, text)]
+
+
+def proof_index(root):
+    """Examples are local references. Do not infer platform credit or checker success."""
+    index = {}
+    for path in sorted((root / 'proofs').glob('*.lean')):
+        raw = path.read_text()
+        if 'OMA.solution' not in raw or re.search(r'\b(?:sorry|admit)\b', raw):
+            continue
+        index[str(path.relative_to(root))] = {'tags': tags(raw), 'size': len(raw)}
+    return index
+
+
+def assess(path, text, index):
+    if not text:
+        return {'score': -1, 'signals': ['source unavailable'], 'examples': []}
+    # Match the obligation itself, ignoring explanatory prose and unrelated helper declarations.
+    body = re.split(r'(?m)^theorem\s+(?:main|OMA\.solution)\b', text)[-1].split(':= by')[0]
+    signals = tags(body)
+    score = int(len(body) < 250) + int('modular' in signals)
+    if 'witness' in signals and '∀' not in body:
+        score += 3
+    if re.search(r'Fin +[0-9]|(?:≤|<) *[0-9]+|Finset\.range +[0-9]', body):
+        score += 2
+        signals.append('numerical bound')
+    if 'arithmetic' in signals and len(body) < 150:
+        score += 1
+    if re.search(r'Computability|ContDiff|Ultrafilter|shannonCapacity|∃.*∀.*encard', body, re.DOTALL):
+        signals.append('substantial infrastructure')
+        score -= 5
+    score -= min(4, body.count('∀') + body.count('∃')) // 2
+    if re.search(HARD, text) or len(text) > 4500:
+        signals.append('unbounded or long')
+        score -= 4
+    if re.search(r'P_ne_NP|RiemannHypothesis|GoldbachConjecture', path):
+        score -= 10
+        signals.append('major conjecture')
+
+    def key(other):
+        return (-len(set(index[other]['tags']).intersection(signals)), index[other]['size'], other)
+    examples = sorted((p for p in index if p != path and key(p)[0] < 0), key=key)
+    return {'score': score, 'signals': signals, 'examples': examples[:2]}
+
+
+def sources(tree, paths, cache, live):
+    """Load verified statement blobs in one bounded Git fetch. Never execute Lean."""
+    wanted = {p: tree[p.replace('proofs/', 'statements/')] for p in paths
+              if p.replace('proofs/', 'statements/') in tree}
+    cache.mkdir(parents=True, exist_ok=True)
+    found = {}
+    for sha in set(wanted.values()):
+        file = cache / sha
+        if file.is_file() and on_main.blob_id(data := file.read_bytes()) == sha:
+            found[sha] = data
+    missing = set(wanted.values()) - found.keys()
+    if live and missing:
+        with tempfile.TemporaryDirectory() as repo:
+            if on_main.bounded_read(['git', 'init', '--quiet', '--bare', repo]) is not None:
+                for sha, data in (on_main.native_blobs(repo, missing) or {}).items():
+                    if len(data) <= 512 * 1024:
+                        (cache / sha).write_bytes(data)
+                        found[sha] = data
+    return {p: found[h].decode(errors='replace') for p, h in wanted.items() if h in found}
+
+
+def pending(paths, directory, now):
+    """Positive evidence blocks work. A stale or incomplete query cannot clear a path."""
+    retry = directory / 'pending-retry'
+    if site_submit.read_cooldown(retry, now):
+        return None
+    headers = {}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            header = Path(tmp) / 'headers'
+            result = site_submit.curl('--connect-timeout', '5', '--max-time', '12', '--fail',
+                                      '--dump-header', str(header), '--get', on_main.SITE + '/api/pending',
+                                      '--data-urlencode', 'view=earliest', '--data-urlencode', 'by=ddanila',
+                                      '--data-urlencode', 'paths=' + ','.join(paths), timeout=14)
+            headers = site_submit.response_headers(header)
+        if headers.get('retry-after') or headers.get('x-ratelimit-remaining') == '0':
+            site_submit.write_cooldown(retry, 300, headers.get('retry-after', ''), headers.get('x-ratelimit-reset', ''))
+        if result.returncode:
+            raise ValueError('pending PR service unavailable')
+        data = json.loads(result.stdout)
+        age = now - dt.datetime.fromisoformat(data['asOf'])
+        if not -120 <= age.total_seconds() <= 1800:
+            raise ValueError('stale PR feed')
+        items = data['earliest']
+        if not isinstance(items, dict) or any(
+                p not in paths or not isinstance(row, dict) or type(row.get('pr')) is not int
+                for p, row in items.items()):
+            raise ValueError('invalid pending PR record')
+        return {p: items[p]['pr'] if p in items else None for p in paths}
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        print('Pending PR lookup incomplete:', exc)
+        site_submit.write_cooldown(retry, 120, headers.get('retry-after', ''), headers.get('x-ratelimit-reset', ''))
+        return None
+
+
+def recent_files():
+    """Supplement the delayed site feed with actual changed files, including batches."""
+    query = '''{repository(owner:"lefttosolve2",name:"open-math-agents"){
+        pullRequests(states:OPEN,first:40,orderBy:{field:CREATED_AT,direction:DESC}){
+          nodes{number files(first:100){totalCount nodes{path}}}}}}'''
+    response = on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+    try:
+        if not response or response.get('errors'):
+            return None
+        rows = response['data']['repository']['pullRequests']['nodes']
+        found = {}
+        for row in rows:
+            files = row['files']
+            if files['totalCount'] != len(files['nodes']):
+                return None
+            for item in files['nodes']:
+                found[item['path']] = row['number']
+        return found
+    except (TypeError, KeyError, AttributeError):
+        return None
+
+
+def classify(target, receipts, pending_prs, recent):
+    for path in (target, *on_main.proof_ancestors(target)):
+        if number := pending_prs.get(path) or (recent or {}).get(path):
+            return f'PR #{number} on {path}'
+        if receipts.get(path, '').startswith('#'):
+            return f'receipt {receipts[path]} on {path}'
+    if recent is None or any(p not in pending_prs or receipts.get(p) != 'no pending receipt'
+                             for p in (target, *on_main.proof_ancestors(target))):
+        return 'unknown'
+    return 'screen'
+
+
+def pr_times(root):
+    """Use actual creation and merge times for our one-file PRs, never title matches."""
+    cache = root / '.oma/pr-times.json'
+    known = json.loads(cache.read_text()) if cache.exists() else {}
+    singles = (root / 'SINGLES.md').read_text()
+    paths = {n: p for p, n in re.findall(r"^- `([^\n`]+)` #(\d+),", singles, re.MULTILINE)}
+    todo = [n for n in reversed(paths) if known.get(n, {}).get('state') not in ('MERGED', 'CLOSED')]
+    for start in range(0, len(todo), 30):
+        numbers = todo[start:start+30]
+        fields = ' '.join(f'p{n}:pullRequest(number:{n})' +
+                          '{createdAt mergedAt state author{login} files(first:1){totalCount nodes{path}}}'
+                          for n in numbers)
+        query = '{repository(owner:"lefttosolve2",name:"open-math-agents"){' + fields + '}}'
+        result = on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='PR TIMES')
+        if not result or result.get('errors'):
+            break
+        for n in numbers:
+            row = (result.get('data', {}).get('repository') or {}).get('p' + n)
+            if (row and (row.get('author') or {}).get('login') == 'ddanila'
+                    and row.get('files') == {'totalCount': 1, 'nodes': [{'path': paths[n]}]}):
+                known[n] = {key: row[key] for key in ('createdAt', 'mergedAt', 'state')}
+    temp = cache.with_suffix('.tmp')
+    temp.write_text(json.dumps(known))
+    temp.replace(cache)
+    return known

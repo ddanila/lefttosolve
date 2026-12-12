@@ -574,6 +574,11 @@ class HeadAge(unittest.TestCase):
 
 
 class TimeBox(unittest.TestCase):
+    def setUp(self):
+        clock = patch.object(status.pace, 'read', return_value=[])
+        clock.start()
+        self.addCleanup(clock.stop)
+
     def actions(self, entry, at=NOON):
         return status.box_actions(plan(entry), at)
 
@@ -842,11 +847,11 @@ class Unfiled(unittest.TestCase):
         self.assertEqual(status.waiting_actions(
             text, receipt_retry, github_retry=github_retry, receipt_retry=receipt_retry.isoformat()), [
                 'FILING DEFERRED WAITING Replacement: next check at 2026-12-02 14:05:00 UTC',
-                'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
+                'CHECK FILING Receipt: verify the scheduled outcome in filings.json',
             ])
         self.assertEqual(status.waiting_actions(text, github_retry, github_retry=github_retry), [
-            'CHECK FILING Replacement: verify the scheduled outcome in PLAN.md',
-            'CHECK FILING Receipt: verify the scheduled outcome in PLAN.md',
+            'CHECK FILING Replacement: verify the scheduled outcome in filings.json',
+            'CHECK FILING Receipt: verify the scheduled outcome in filings.json',
         ])
 
     def test_native_git_waiting_check_uses_only_its_scheduled_time(self):
@@ -859,7 +864,7 @@ class Unfiled(unittest.TestCase):
         self.assertEqual(check['services'], ['native_git'])
         self.assertTrue(check['due'])
         self.assertEqual(status.waiting_actions(row, due_at, github_retry=retry), [
-            'CHECK FILING Proof: verify the scheduled outcome in PLAN.md by native Git',
+            'CHECK FILING Proof: verify the scheduled outcome in filings.json by native Git',
         ])
         [both] = status.waiting_checks(row.replace('native Git.', 'native Git. Next check via GitHub.'),
                                       due_at, github_retry=retry)
@@ -1040,7 +1045,7 @@ class Refreshes(unittest.TestCase):
         return status.refresh_allowed(pr, self.HEALTH)
 
     def test_the_first_refresh_is_allowed_wherever_the_frontier_is(self):
-        self.assertTrue(self.allowed(number=159225, refreshes=0))
+        self.assertTrue(self.allowed(number=159225, refreshes=0, head_age_minutes=60))
 
     def test_a_refreshed_pull_request_far_from_the_frontier_waits(self):
         self.assertFalse(self.allowed(number=159225, refreshes=1, head_age_minutes=5000))

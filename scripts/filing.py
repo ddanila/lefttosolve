@@ -26,7 +26,7 @@ def competition(cell):
     value = cell.strip().casefold()
     if value in {'clear', 'none', 'none recorded'}:
         return 'clear'
-    if value in {'rival', 'covered', 'unknown'}:
+    if value in {'rival', 'covered', 'unknown', 'authorization', 'platform'}:
         return value
     return 'review'
 
@@ -35,11 +35,13 @@ def blocker(cell):
     state = competition(cell)
     if state == 'clear':
         return None
+    if state in ('authorization', 'platform'):
+        return f'{state} is unresolved in filings.json'
     if state == 'rival':
         return 'an earlier rival filing is recorded'
     if state == 'covered':
         return 'covered by an enclosing proof'
-    return 'recheck rivals and set Rivals to clear, rival, covered or unknown in PLAN.md'
+    return 'recheck rivals and set competition in filings.json'
 
 
 def recorded_paths(record):

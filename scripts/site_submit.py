@@ -272,7 +272,7 @@ def send_body(nonce, handle, texts, body):
         print(f'site_submit: submission outcome uncertain ({detail}).')
         log_uncertain(handle, texts, detail)
         print(f'Check the site account history for the exact path and blob in attempt {nonce} before another write. '
-              'Record the reconciliation and next check in PLAN.md.')
+              'Record the reconciliation and next check in filings.json.')
         return 11
     taken, waiting, rest, live = outcome(answer, texts)
     with LOG.open('a', encoding='utf-8') as log:
@@ -285,7 +285,7 @@ def send_body(nonce, handle, texts, body):
     print(f'SITE: submission {answer.get("submission")} in {"live" if live else "shadow"} mode '
           f'({SITE}/api/submissions/{answer.get("submission")})')
     for path, detail in taken.items():
-        print(f'  TAKEN {path}: {detail}. Record the receipt in PLAN.md and follow GOAL.md')
+        print(f'  TAKEN {path}: {detail}. Record the receipt with scripts/inventory.py track and follow GOAL.md')
     for path, theirs in waiting.items():
         print(f'  WAITING {path}: the same bytes are in queued receipt {theirs} by someone else. Send it again in an '
               'hour; it is ours if theirs is rejected')

@@ -32,6 +32,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from urllib.parse import quote
 
+import inventory as ledger
 from status import SCAN_COOLDOWN, queue_cooldown
 from watch_submission import (GITHUB_THROTTLE_SECONDS, github_throttling,
                               github_timeout_output, record_throttle)
@@ -474,7 +475,7 @@ def main():
     if asked:
         filed = {path: '' for path in args.paths if path.split('/')[0] in FOLDERS}
     else:
-        plan = (ROOT/'PLAN.md').read_text(encoding='utf-8')
+        plan = ledger.plan(ROOT/'PLAN.md')
         filed = waiting_paths(plan)
         if not args.snapshot:
             inventory = our_pull_requests(waiting_pr_numbers(plan))

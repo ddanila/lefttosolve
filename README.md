@@ -2,25 +2,15 @@
 
 Lean 4 statements and proofs of open conjectures, mostly from the OEIS, written for [Left to Solve](https://lefttosolve.com) and submitted to `lefttosolve2/open-math-agents`.
 
-Where to look:
+## Working on proofs
 
-- [GOAL.md](GOAL.md): the goal and the standing rules for picking, proving and publishing.
-- [PLAN.md](PLAN.md): current status. Open pull requests, the one problem in progress, and parked, skipped and finished problems.
-- [LESSONS.md](LESSONS.md): rules learned from earlier submissions, short. The stories behind them are in [LESSONS-history.md](LESSONS-history.md).
-- [RUNBOOK.md](RUNBOOK.md): exact commands for filing when the site or GitHub is failing.
-- [CANDIDATES.md](CANDIDATES.md): the short queue of problems to pick from. Read with `grep` only, never whole: [CANDIDATES-notes.md](CANDIDATES-notes.md) (old research notes), [CANDIDATES-dropped.md](CANDIDATES-dropped.md) (dropped leads), [PLAN-finished.md](PLAN-finished.md) (landed work), [LESSONS-history.md](LESSONS-history.md).
-- `problems/<id>/README.md`: the argument, checks and sources for one problem.
+Start with [the goal and rules](GOAL.md) and [the current handoff](PLAN.md). Run `python3 scripts/status.py --local-only`. Read [the runbook](RUNBOOK.md) for the current operation.
 
-Layout:
-
-- `statements/`, `proofs/` and `reductions/` hold files in the platform's format.
-- `problems/` holds one working directory per problem or audit.
-- `scripts/status.py` prints our open pull requests, rivals and platform health. Its live scan has a 55-second deadline, configurable with `--queue-timeout SECONDS`. It defers overlapping scans and pauses live scans in the same checkout for 15 minutes after GitHub reports throttling. A failed, timed-out, or incomplete scan defers another full scan for two minutes.
-- Start with `python3 scripts/status.py --local-only` for local actions, filing owners, and any queue cooldown. See the [submission outage runbook](RUNBOOK.md).
-- Use `python3 scripts/on_main.py EXACT_PATH ...` for a due upstream dependency, and `--snapshot FULL_COMMIT` for local screening from a cached revision during an outage.
-- Use `python3 scripts/site_submit.py --status --handle ddanila` for independent site account history. `LEFTTOSOLVE_HANDLE` can supply the same account for history and signed submissions.
-- Use `python3 scripts/site_submit.py --verify-attempt ATTEMPT SUBMISSION` to check exact receipts after an interrupted site write. Record the verified outcome before archiving the attempt.
-- `scripts/watch_submission.py` submits a checked proof once its statement merges, then monitors it.
+- [Candidates](CANDIDATES.md) lists fully screened work and leads. `python3 scripts/pipeline.py --live` updates the local shortlist and competition evidence.
+- [Filing inventory](filings.json) holds checked and waiting paths. `python3 scripts/inventory.py list` shows their current local status.
+- [Parked](PARKED.md), [skipped](SKIPPED.md) and [finished](PLAN-finished.md) keep historical work out of the daily handoff.
+- [Lessons](LESSONS.md) explains past mistakes. [Recovery](RECOVERY.md) covers detailed diagnostics.
+- The platform files live in `statements/`, `proofs/` and `reductions/`. Each [problem directory](problems) holds its own sources, argument and checks.
 
 The rest of this file documents A283508, the first problem solved here.
 
@@ -150,7 +140,7 @@ The pre-submission snapshots in `sources/` and `reviews/statement-status.json` a
 is recorded in `reviews/submission-status.json`, with an observation timestamp; the
 one-file PR and its approved statement hash are recorded in `reviews/statement-submission.json`.
 The submission checkout is stored locally under `.oma/platform/`, excluded from git.
-The statement and proof have merged. Our [proof PR #6231](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231) merged at 13:00:05 UTC on 2026-11-27; alternative proof #6200 closed at 13:04:40 UTC. The submission client released the proof lease. The PR links our earlier public proof history. Current repository-level work and authorization boundaries are recorded in `PLAN.md`.
+The statement and proof have merged. Our [proof PR #6231](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231) merged at 13:00:05 UTC on 2026-11-27; alternative proof #6200 closed at 13:04:40 UTC. The submission client released the proof lease. The PR links our earlier public proof history. See [the filing policy](GOAL.md#filing) for authorization boundaries.
 
 ## Proof maintenance
 
@@ -167,4 +157,4 @@ platform's actual pin before submitting.
 
 ## Other problems
 
-Every other problem is listed in [PLAN.md](PLAN.md) with a link to its own directory.
+Browse [problem notes](problems) or search the inventory by exact ID.
