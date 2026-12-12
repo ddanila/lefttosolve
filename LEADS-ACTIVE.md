@@ -1,5 +1,10 @@
 # Leads with active work by others
 
+- **MO 163306 on Dec 12 at 08:09 UTC.** Desk lead @GusEllerm is investigating the kernel isomorphism. The proof and first reduction receipt queues were empty.
+- **MO 511399 on Dec 12.** [Batch #204838](https://github.com/lefttosolve2/open-math-agents/pull/204838) includes R1 and its first child.
+- **A322099 on Dec 12.** The proof queue was clear but the first reduction had receipt #84095 by @dzako.
+- **MO 455291 on Dec 12.** [Batch #232071](https://github.com/lefttosolve2/open-math-agents/pull/232071) lists the first reduction and its first child.
+
 - **A279142 R1.H1 on Dec 12 at 08:02 UTC.** Main `7dc1622f43` lacked exact and enclosing proofs. The desk reported @ksepehr pursuing odd-site constraints and a dyadic transfer (#2429903, #2432212). Our own desk lease was released. See [the screen](problems/a279142/Checkerboard.md) before considering a new approach.
 - **MO 111445 on Dec 12 at 08:03 UTC.** The exact proof queue returned receipt #66364 by @Volkopat. The title search alone returned only a statement change.
 

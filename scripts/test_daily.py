@@ -84,6 +84,27 @@ class Leads(unittest.TestCase):
         self.assertIn('pending statement', discovery.classify(child, {}, {}, {'statements/mo-101.lean': 42}))
         self.assertEqual(discovery.classify(TARGET, {TARGET: 'no pending receipt'}, {TARGET: None}, None), 'unknown')
 
+    def test_pending_reduction_blocks_clear_proof(self):
+        target = 'proofs/oeis-a322099.lean'
+        reduction = 'reductions/oeis-a322099.R1.lean'
+        receipts = {target: 'no pending receipt'}
+        prs = {target: None, reduction: None}
+        self.assertEqual(discovery.classify(target, receipts, prs, {}), 'unknown')
+        receipts[reduction] = '#84095 @dzako'
+        self.assertIn('#84095', discovery.classify(target, receipts, prs, {}))
+        self.assertIn('PR #7', discovery.classify(target, {}, {reduction: 7}, {}))
+
+    def test_only_direct_unmerged_reductions_and_dotted_root(self):
+        node = 'Example.Rat.rank.R1.H2'
+        target = f'proofs/{node}.lean'
+        first, second, third = [f'reductions/{node}.R{i}.lean' for i in range(1, 4)]
+        recent = {first: 1, third: 3, f'reductions/{node}.R3.H1.R1.lean': 4}
+        paths = discovery.competition_paths(target, {first}, recent)
+        self.assertEqual(paths, [target, 'proofs/Example.Rat.rank.lean', second, third])
+        self.assertIn('PR #3', discovery.classify(target, {}, {}, recent, paths))
+        self.assertIn('pending statement', discovery.classify(
+            target, {}, {}, {'statements/Example.Rat.rank.lean': 8}))
+
     def test_partial_batch_never_clears(self):
         files = {'totalCount': 3, 'nodes': [{'path': TARGET}]}
         result = {'data': {'repository': {'pullRequests': {'nodes': [{'number': 4, 'files': files}]}}}}
@@ -99,8 +120,9 @@ class Leads(unittest.TestCase):
               patch.object(discovery, 'recent_files', return_value={}),
               patch.object(discovery, 'proof_index', return_value={}),
               patch.object(discovery, 'sources', return_value={paths[-1]: '∃ n : ℕ, n < 8'}),
-              patch.object(discovery, 'pending', side_effect=[dict.fromkeys(paths[:30], 7), {paths[-1]: None}]),
-              patch.object(pipeline, 'queue', return_value={paths[-1]: 'no pending receipt'})):
+              patch.object(discovery, 'pending', side_effect=lambda chunk, *_: dict.fromkeys(
+                  chunk, None if paths[-1] in chunk else 7)),
+              patch.object(pipeline, 'queue', side_effect=lambda chunk: dict.fromkeys(chunk, 'no pending receipt'))):
             leads, blocked = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
             self.assertEqual(len(blocked), 30)
             self.assertEqual(leads[0]['path'], paths[-1])
@@ -114,8 +136,8 @@ class Leads(unittest.TestCase):
               patch.object(discovery, 'recent_files', return_value={}),
               patch.object(discovery, 'proof_index', return_value={}),
               patch.object(discovery, 'sources', return_value=statements),
-              patch.object(discovery, 'pending', return_value=dict.fromkeys(paths)),
-              patch.object(pipeline, 'queue', return_value=dict.fromkeys(paths, 'no pending receipt'))):
+              patch.object(discovery, 'pending', side_effect=lambda chunk, *_: dict.fromkeys(chunk)),
+              patch.object(pipeline, 'queue', side_effect=lambda chunk: dict.fromkeys(chunk, 'no pending receipt'))):
             leads, _ = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
             self.assertEqual(leads[0]['path'], paths[-1])
             self.assertEqual(leads[0]['screen'], 'screen')

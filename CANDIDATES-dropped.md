@@ -4,6 +4,8 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A356252 | The desk gives an optimal eight-line drawing of two stars where every triangle determined by three supports overlaps an existing star, even after the allowed changes of projective chart. Adding a third star on just two extra lines needs a different drawing. No uniform way to rearrange an optimum was found. |
+| A225538 | The six exceptional seeds reach 8877 on the first step. [Merged R2](https://github.com/lefttosolve2/open-math-agents/pull/128056) leaves a carry at some pair of opposite digits for every iterate as the missing H1. The desk reports a spurious carry-free state after 35 abstract steps when keeping only the outer 12 pairs. A bounded check of the starting values cannot settle this orbit. |
 | A402170 | R1 proves the first four positive rows. The simultaneous record argument lacks a bound for the union of higher-row blockers. |
 | MO 514678 | R2 covers signed permutations through 105. The large-prime restriction is already in desk note #451274 and the known affine blocks do not cover the residual labels. |
 | MO 269278 | The [source discussion](https://mathoverflow.net/questions/269278) reports no nondegenerate rational triple through height 213281. No construction beyond this search. |

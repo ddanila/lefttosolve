@@ -257,8 +257,8 @@ def shortlist(groups, statements, tree, args, previous, observed):
     for page in range(args.pages if live else 1):
         selections = [g[page*width:(page+1)*width] if sum(r['screen'] == 'screen' for r in rows) < args.limit else []
                       for g, rows in zip(pages, candidates, strict=True)]
-        paths = list(dict.fromkeys(q for group in selections for path in group
-                                   for q in (path, *on_main.proof_ancestors(path))))
+        checks = {p: discovery.competition_paths(p, tree, recent) for group in selections for p in group}
+        paths = list(dict.fromkeys(q for targets in checks.values() for q in targets))
         if not paths:
             break
         prs = {}
@@ -270,7 +270,7 @@ def shortlist(groups, statements, tree, args, previous, observed):
                 prs.update(result)
         receipts = queue([p for p in paths if not prs.get(p)]) if live else {}
         for lane, group, rows in zip(('root', 'closure'), selections, candidates, strict=True):
-            labels = {p: discovery.classify(p, receipts, prs, recent) for p in group}
+            labels = {p: discovery.classify(p, receipts, prs, recent, checks[p]) for p in group}
             if lane == 'root':
                 wanted = [p for p, label in labels.items() if label in ('screen', 'unknown')]
                 statements.update(discovery.sources(tree, wanted, CACHE.parent / 'statements', live))

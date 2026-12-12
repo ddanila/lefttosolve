@@ -144,17 +144,35 @@ def recent_files():
         return None
 
 
-def classify(target, receipts, pending_prs, recent):
-    for path in (target, *on_main.proof_ancestors(target)):
+def competition_paths(target, tree, recent):
+    """Check the next reduction of this node, without counting its landed parent."""
+    prefix = target.removesuffix('.lean').replace('proofs/', 'reductions/') + '.R'
+    index = 1
+    while f'{prefix}{index}.lean' in tree:
+        index += 1
+    paths = [target, *on_main.proof_ancestors(target), f'{prefix}{index}.lean']
+    # A recent batch can contain a higher-numbered alternative.
+    for path in recent or {}:
+        if (path.startswith(prefix) and path not in tree and path not in paths
+                and re.fullmatch(r'[0-9]+\.lean', path[len(prefix):])):
+            paths.append(path)
+    return paths
+
+
+def classify(target, receipts, pending_prs, recent, paths=None):
+    if paths is None:
+        paths = competition_paths(target, {}, recent)
+    for path in paths:
         if number := pending_prs.get(path) or (recent or {}).get(path):
             return f'PR #{number} on {path}'
         if receipts.get(path, '').startswith('#'):
             return f'receipt {receipts[path]} on {path}'
-    statement = target.split('.R', 1)[0].removesuffix('.lean').replace('proofs/', 'statements/') + '.lean'
+    root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+\.lean$', '.lean', target)
+    statement = root.replace('proofs/', 'statements/')
     if recent and statement in recent:
         return f'pending statement PR #{recent[statement]} on {statement}'
     if recent is None or any(p not in pending_prs or receipts.get(p) != 'no pending receipt'
-                             for p in (target, *on_main.proof_ancestors(target))):
+                             for p in paths):
         return 'unknown'
     return 'screen'
 
