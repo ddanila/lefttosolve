@@ -118,16 +118,16 @@
   },
   "proofs/mo-61091.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 09:10",
-    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `locallyFinite_bound`. Native Git at `e6c8579ee5` confirmed parent blob `672c023231` and absent leaf and root proofs. Receipt #84639 is queued and matches the account, exact path, Git blob and SHA-256. At 07:10 UTC the site still lists our receipt as pending and rival PR #261464 is open against main for this exact path. Main at 244b3fd008 has the checked parent and neither leaf nor root proof. Next check via GitHub.",
+    "next_utc": null,
+    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `locallyFinite_bound`. Native Git at `e6c8579ee5` confirmed parent blob `672c023231` and absent leaf and root proofs. Receipt #84639 is queued and matches the account, exact path, Git blob and SHA-256. PR #261464 merged first. At 09:03 UTC upstream main `656263605f` retained the parent and incumbent `2c3a7159cb` with no enclosing proof. The length tool counted 112 locally against 2267 on main. Lint and the official checker accepted the unchanged proof. Reverified receipt #84639 and both hashes. No earlier receipt, active agent or competing open PR. Batch #266138 changes only the H2 reduction. Verified replacement #267465 from @ddanila head `ff82ab0c1d` to upstream main with only the checked file. Await CI and merger. Next check via GitHub.",
     "label": "[MO 61091 locally finite groups](proofs/mo-61091.R1.H1.lean)",
     "receipt": 84639,
-    "pr": null,
+    "pr": 267465,
     "head": "`9836320d8a` (proof Git blob)",
     "refreshes": 0,
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "review"
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready"
   },
   "reductions/OeisA230718.conjecture.R1.H1.R6.H2.R1.lean": {
     "stage": "waiting",
