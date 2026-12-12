@@ -149,5 +149,6 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A402155](problems/a402155/README.md) | First three clauses simulated to one million walkers. [Reduction #117629](https://github.com/lefttosolve2/open-math-agents/pull/117629) merged and exposes the four clauses as separate goals | The sharp symmetry and first-appearance bounds need proofs. The fourth clause reduces to boundedness at the origin |
 | [A402173](problems/a402173/README.md) | First seven counts confirmed | The asymptotic would imply infinitely many twin primes |
 | A181402 | Four counts verified to cutoff 10,000 | The all-cutoffs claim includes the classical six-cubes problem |
+| [A266003](problems/a266003/README.md#exact-representations-and-a-degree-obstruction) | Lean verified exact quadratic families of both signs and ruled out nonconstant affine output within degrees (1, 2, 3) | No construction for every target. A new approach must go beyond this polynomial ansatz. |
 
 **Lesson for picking.** Most rows above stopped at an unbounded claim that a finite check cannot reach, and two would imply famous open problems. Before starting Lean work, ask whether the conjecture needs an argument of that kind, and skip it if no route is visible. Set a time box when starting, and park the problem when it runs out.

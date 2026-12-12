@@ -28,6 +28,45 @@ existence of a single triple giving equality open.
    to its least nonnegative representative. The combined theorem uses
    only `propext`, `Classical.choice` and `Quot.sound`.
 
+## Exact representations and a degree obstruction
+
+[Linear.lean](Linear.lean) gives exact solutions for a family of integers.
+For natural k and t and integral r with t² + 2r ≥ k⁴, take
+
+    x = kt
+    y = t² + 2r − k⁴
+    z = |t³ + (3r − 2k⁴)t|.
+
+Then x⁴ − y³ + z² = (k⁸ − 3r²)t² − (2r − k⁴)³. With k = 1,
+r = 0 gives t² + 1 and r = 1 gives −2t² − 1 for every positive t.
+
+**Degree two is optimal for these degree limits.** The theorem
+`A266003.noAffine` rules out a nonconstant affine output over ℚ
+for *any* polynomials x, y, z of degrees at most 1, 2, 3 respectively.
+This includes smaller degrees and places no sign conditions on the inputs.
+
+For quadratic y, comparison of the leading terms forces the square
+of the leading coefficient of z to equal the cube of that of y.
+A rational affine change of parameter then gives y = t² + a.
+The coefficient of t⁵ forces the normalized cubic to have the form
+z = t³ + bt + c. Write x = kt + h. Vanishing of the coefficients
+of t⁴ and t² requires
+
+    k⁴ − 3a + 2b = 0
+    6k²h² − 3a² + b² = 0.
+
+For nonzero k, put w = (a + k⁴)/(2k⁴) and H = h/k³. Substitution
+gives 3w² = 1 + 6H². Clearing denominators gives 3W² = D² + 6V².
+Reduction modulo 3 forces 3 to divide D. Dividing by 3 then gives
+W² ≡ 2V² modulo 3, forcing both W and V to be divisible by 3.
+Descent on |D| gives a contradiction. Lean handles k = 0 and
+lower-degree y separately by taking finite differences.
+
+Run `lake env lean -DautoImplicit=false problems/a266003/Linear.lean`
+with the pinned Mathlib. The file prints the axioms of both results.
+Higher-degree parametrizations and constructions that vary with the
+target remain possible.
+
 ## Remaining step
 
 H2 asks for an integral local-global principle on targets without a
