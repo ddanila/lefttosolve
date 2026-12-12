@@ -76,7 +76,6 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
-**A394500 R1.H2.R1.H2.R1.H4.** [The density proof](problems/oeis-a394500/Density.lean) uses Dirichlet's theorem and a finite witness bound modulo each fixed prime square. Lean checks that the exceptions to prime-plus-positive-nonsquarefree representation have natural density zero. [The notes](problems/oeis-a394500/README.md) give the eventual-coverage argument via Linnik and a logarithmic bound on the least prime not dividing the input. The open tail still requires a formal quantitative threshold and a certificate down to 15001.
 
 **MO 459066 R1.H3.** [The higher-degree notes](problems/mo-459066/README.md) give the cyclic-extension argument, including the dyadic character choice that satisfies the Wang obstruction. Lean checks the simultaneous-uniformizer and Eisenstein construction for all positive degrees when the base contains a primitive root of the specified degree. Lean also checks the transformation from a compatible completion of full local degree to a field tensor product, and the two-coordinate dyadic character choice. The remaining formal dependencies are the local multiplicative-group structure, the character form of Grunwald–Wang and the class-field-theory correspondence or an alternative construction in the remaining fields.
 
@@ -250,6 +249,8 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 **Lesson for picking.** Most rows above stopped at an unbounded claim that a finite check cannot reach, and two would imply famous open problems. Before starting Lean work, ask whether the conjecture needs an argument of that kind, and skip it if no route is visible. Set a time box when starting, and park the problem when it runs out.
 
 ## Skipped
+
+- **A394500.** Campbell’s [Theorem 1.1 in arXiv:2609.14714v2](https://arxiv.org/abs/2609.14714v2) proves the exact statement at upstream blob `c5a7ef8e61`: every integer greater than 24 is a prime plus a positive nonsquarefree integer. The live platform and wiki still list the problem as open. [Lean density result and literature audit](problems/oeis-a394500/README.md).
 
 - **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
 - **MO 508907.** Upstream `fcc00cd405` has blob `32ea90247f` (11,884 counted characters versus our 17,589). Closed [PR #186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) after verifying ownership and the exact file path.
