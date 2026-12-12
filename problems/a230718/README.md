@@ -288,3 +288,9 @@ eight blocks once $v\ge16$. Six and eight blocks reduce to three or
 one block by shifting the valuation. A separate certificate for
 seven blocks excludes $v<599163$. Consequently every witness with
 $16\le v<599163$ has odd part at least fifty-one.
+
+For odd parts up to seventy-one, the endpoint window admits up to
+twelve blocks when $v\ge16$. Ten and twelve blocks reduce to five
+and three by shifting the valuation. Separate certificates check
+nine and eleven blocks, so every witness with $16\le v<599163$
+must have odd part at least seventy-three.
