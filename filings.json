@@ -691,11 +691,11 @@
   },
   "reductions/oeis-a253897.R1.lean": {
     "stage": "waiting",
-    "evidence": "Stock checker accepted against statement d3ed14172e at main 5932a0ce7. No competing proof, reduction or receipt. This checkout owns direct upstream filing after a verified receipt. Next check via GitHub. Verified queued receipt 89517 for ddanila at https://lefttosolve.com/api/submissions/6190c6d49b9f254ac467faf7 by path, blob and SHA-256.",
+    "evidence": "Stock checker accepted against statement d3ed14172e at main 5932a0ce7. Verified [receipt #89517](https://lefttosolve.com/api/submissions/6190c6d49b9f254ac467faf7) by handle, path, Git blob and SHA-256. No competing filing. This checkout verified single-file PR #275387 at 3a8941aa04 against main 3384ec9454 and matched the receipt blob. Monitor CI and merge. Next check via GitHub.",
     "head": "`4bd247678b8933f8a700238b9d2a8c9b280a502b` (checked Git blob)",
     "label": "[oeis-a253897.R1](reductions/oeis-a253897.R1.lean)",
     "receipt": 89517,
-    "pr": null,
+    "pr": 275387,
     "refreshes": 0,
     "next_utc": null,
     "competition": "clear",

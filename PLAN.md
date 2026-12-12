@@ -27,7 +27,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 206188](problems/mo-206188/README.md) has a checked H1 proof and H2 reduction. This checkout owns both filings after [parent #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716) lands and competition is rechecked. The conditional root is research only.
 
-[A253897](problems/a253897/README.md) has a checked H1 certificate. This checkout owns [receipt #89517](https://lefttosolve.com/api/submissions/6190c6d49b9f254ac467faf7) and the H1 filing after the reduction lands. H2 remains open. The local equivalence with A252984 is proved.
+[A253897](problems/a253897/README.md) has a checked H1 certificate. This checkout owns the H1 filing after [parent #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387) lands and competition is rechecked. H2 remains open. The local equivalence with A252984 is proved.
 
 ## In progress
 
