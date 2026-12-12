@@ -15,13 +15,16 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| Erdős 982 R1.H2.R2.H2 | Find a diameter side whose vertex count is at least its count of endpoint-tagged radius labels. | At upstream `76c9b96061`, [the diameter-side forest lemma](https://github.com/lefttosolve2/open-math-agents/pull/247797) is present, and both R2.H2 and R1.H2.R1.H2 proofs are absent with clear exact receipt queues. A candidate has both sides nonempty, since a single side would have 2m−2 edges and at most 2m−2 labels, contrary to the forest lemma. If the two side forests have c₊ and c₋ components, their combined incident-label counts sum to 2m−2+c₊+c₋. The union has at most 2m−2−s labels, where s counts diameter endpoints whose only vertex at diameter distance is the other endpoint. At least c₊+c₋+s tagged labels therefore occur on both sides. The earlier lower bound of four requires s=2 or additional components. The regular example allows many shared labels and has m distances per vertex, so the comparison table’s tighter bound remains essential. |
 
 ## Research notes
 
 Notes, scans and partial results for leads from 7 December onward were moved to [CANDIDATES-notes.md](CANDIDATES-notes.md) on 2026-12-09, when this file had reached 1.2 MB and could no longer be read whole. That file is searched with `grep`, not read. Keep this file a short queue: a lead gets one screening entry here; anything longer is proof work, which goes in PLAN.md "In progress" with a time box (GOAL.md).
 
 ## Dropped leads
+
+- Erdős 982 R1.H2.R2.H2 remains open. The exact obligation asks for a nonempty subset of a diameter side with at most as many incident radius labels as vertices. The merged H1 forest theorem rules this out for every such subset. With H1 available, H2 is equivalent to excluding all realizable comparison tables satisfying its premises. The known label counts give no route to that exclusion. The wiki claim was released. [Merged H1 proof](https://github.com/lefttosolve2/open-math-agents/pull/247797)
+
+- A230718 witness-bound work is parked while the three filed reductions are queued. The checked H1 proofs and their filing dates are in [PLAN.md](PLAN.md). The [witness-bound notes](problems/a230718/README.md) record the current bounds. The remaining unbounded witness search has no route to a full proof within the current time box.
 
 - 2026-12-12, MO 478719 R1.H3.R2.H1. The four-observation diagonal at cardinality \(\aleph_4\) is independent of ZFC relative to consistency. The landed free-set equivalence transfers Komjáth–Shelah’s forcing counterexample and the positive free-set result under GCH. [Exact Lean equivalence and sources](problems/mo-478719/README.md).
 
