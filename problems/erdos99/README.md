@@ -44,7 +44,9 @@ unoriented directions, two of which differ by at most 60 degrees modulo
 strictly convex boundary, so they meet in a rhombus with both directions.
 That rhombus has an angle at most 60 degrees, a contradiction.
 
-This is a paper proof of the finite inequality. The repository has no
+[Lean checks the local geometry](LocalGeometry.lean). It proves strict exposure at diameter endpoints, the collinearity forced at a half-unit crossing, the rhombus direction bound, and the equality conditions from the face-length count. It also checks the direction obstruction directly: three unit vectors in the plane cannot have all three absolute inner products below one half. This avoids an angle-ordering argument once the three pairs of tracks are known to meet.
+
+The full finite inequality remains a paper proof. The repository has no
 Lean development of the plane face walks or the rhombus paths used here.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
