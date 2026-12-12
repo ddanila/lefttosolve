@@ -109,3 +109,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `reductions/oeis-a327969.R1.lean` #276598, 2026-12-12 22:02 UTC, receipt 90300
 - `reductions/oeis-a189760.R1.lean` #276706, 2026-12-12 22:21 UTC, receipt 90378
 - `reductions/oeis-a337366.R1.lean` #276820, 2026-12-12 22:38 UTC, receipt 90427
+- `reductions/oeis-a263267.R1.lean` #276884, 2026-12-12 22:52 UTC, receipt 90550

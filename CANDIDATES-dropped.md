@@ -963,3 +963,6 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A364166](https://oeis.org/A364166) | Desk note 916300 reports no triple through 134217726. No feasible affirmative certificate found. |
 | [A234963](https://oeis.org/A234963) | Desk hold for review. [DevSingh05's Lean disproof](https://github.com/DevSingh05/calc/blob/5ddd61df6943ae19c1da4199fb796841841f5970/lean-a234963/OeisA234963/Main.lean#L63) gives a(28113) = 0 for the exact definitions. |
 | [A366029](https://oeis.org/A366029) | [Merged H1](https://github.com/lefttosolve2/open-math-agents/pull/20190) already covers the constructive direction. No route to rule out other pseudoprimes. |
+| [A084824](https://oeis.org/A084824) | Desk note #912858 compares all thresholds with Packomania. No published packing beats the proposed counts. |
+| [A090075](https://oeis.org/A090075) | Desk note #1588145 bounds visits within 53 terms. Longer gaps remain uncontrolled. |
+| [A376942](https://oeis.org/A376942) | A new prime in the denominator index can increase the greedy numerator. The desk already explored LCM descent without a bound across blocks. |

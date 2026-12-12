@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.
+
 [A337366](problems/a337366/README.md) has checked cube identities through 48. This checkout owns H1 after [parent #276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) lands and competition is rechecked. H2 remains open.
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.

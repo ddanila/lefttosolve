@@ -45,6 +45,8 @@ For wiki work use `python3 scripts/wiki_claim.py claim node NODE` or `claim reus
 
 Use the platform desk's `tools/oma.sh next --problem ID --exact` for the selected lead and release unused leases. Look for actual changed files, including enclosing proofs and batches. Check the live frontier. Search `https://wiki.lefttosolve.com/api/search` for helper lemmas. Preserve attribution with `-- Source: LINK (via LTS Wiki)` or `-- uses note #N`. Promote only fully screened leads to Ready.
 
+For reductions inspect the checker JSON's `hypotheses` array before filing. Upstream lint at `e56d127a8a` accepted a file while including the following `private theorem` in the displayed H2. A plain `theorem` immediately after the final hypothesis gave the correct boundary.
+
 ## Filings
 
 1. Check the exact file with `python3 scripts/upstream_lint.py PATH` and the official checker under the [resource limits](GOAL.md#while-proving). Record the checked Git blob. Verify prerequisite and ancestor paths at one pinned commit using `python3 scripts/on_main.py --ancestors --fallback PATH PARENT`. Recheck PRs, batches, desk and `python3 scripts/status.py --site-receipts PATH`.
