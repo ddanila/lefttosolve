@@ -150,5 +150,6 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A402173](problems/a402173/README.md) | First seven counts confirmed | The asymptotic would imply infinitely many twin primes |
 | A181402 | Four counts verified to cutoff 10,000 | The all-cutoffs claim includes the classical six-cubes problem |
 | [A266003](problems/a266003/README.md#exact-representations-and-a-degree-obstruction) | Lean verified exact quadratic families of both signs and ruled out nonconstant affine output within degrees (1, 2, 3) | No construction for every target. A new approach must go beyond this polynomial ansatz. |
+| [A360633 R1.H2](problems/a360633/README.md) | Lean proves that an overshoot at an extendable prefix forces all intervening primes onto the same axis | The two prime lists cover all composite starts through 27238. Uniform coverage is open. |
 
 **Lesson for picking.** Most rows above stopped at an unbounded claim that a finite check cannot reach, and two would imply famous open problems. Before starting Lean work, ask whether the conjecture needs an argument of that kind, and skip it if no route is visible. Set a time box when starting, and park the problem when it runs out.
