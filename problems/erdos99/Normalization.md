@@ -301,10 +301,11 @@ orders matters even for the simplest nontrivial matched network.
 ## Verification status
 
 The detecting-motion file includes the finite row count and stress
-positivity proofs, so it only imports the staged parent and Mathlib.
+positivity proofs, so it only imports the merged parent and Mathlib.
 The argument applies to arbitrary finite configurations and uses
-exact real inequalities throughout. The three children await the
-merge of [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215).
+exact real inequalities throughout. [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215)
+merged on Dec 12. The three children are on hold while the enclosing
+[proof #266593](https://github.com/lefttosolve2/open-math-agents/pull/266593) is open.
 
 On December 12 the stock checker also accepted the assembled original
 normalization statement in 20.32 seconds with only `propext`,

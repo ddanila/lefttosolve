@@ -1,5 +1,9 @@
 # Finished
 
+## Erdős 99 normalization reduction on Dec 12
+
+[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215) merged at 19:46 UTC in `9d674feaa8` after [receipt #86580](https://lefttosolve.com/r/86580). Upstream main `6a018d22d9` contains the exact [reduction](reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean) blob `51ae22e0816f7227e5fbd0d844453408088e207b`. This adds one reduction. The children remain open.
+
 ## Six merges on Dec 12
 
 GitHub confirmed one Erdős 99 leaf and five reductions merged between 18:33 and 18:38 UTC. Upstream main `e123e2b365` contains all six checked blobs. These merges establish no new root or completed tree.
