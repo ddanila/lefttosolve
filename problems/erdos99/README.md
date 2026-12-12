@@ -65,12 +65,16 @@ is nonzero in the first track’s coordinates.
 successor on the finite edge set and strict projection increase at
 each step before exit, the first exit occurs in fewer steps than
 there are edges. It also checks strict increase along the resulting
-finite sequence, which will be used to interpolate the midpoint path.
+finite sequence. [Lean checks its interpolation](TrackInterpolation.lean).
+The consecutive midpoint segments form a compact connected chain with
+one point at each projection value. Inverting projection parametrizes
+the chain continuously over the interval between the first and last
+midpoints, with image exactly the union of the segments.
 
 The full finite inequality remains a paper proof. Formalization still
-requires constructing the plane face walks and continuous rhombus
-tracks, proving that each track spans its pair of opposite support
-edges, and identifying the common rhombus at an intersection.
+requires constructing the plane face walks, deriving the track
+successor and opposite support edges from the tiling, and identifying
+the common rhombus at an intersection.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
