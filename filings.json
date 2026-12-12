@@ -679,7 +679,7 @@
   },
   "proofs/mo-288759.lean": {
     "stage": "waiting",
-    "evidence": "Upstream lint and the official checker accepted OMA.disproof in 26.17 seconds on statement 6bdf3a8ee4 at 5fb9bd2597. Owner @ddanila. Native Git confirmed the unchanged statement and absent proof. Both earlier PRs concerned the statement. No rival on the desk, in pending feeds or in the 40 recent PRs including batches. Verified queued receipt #88108 for ddanila against path, blob and SHA-256 at https://lefttosolve.com/api/submissions/1a70781cbe55478e0d21a030. Verified the one-file diff at 38fbedb5ab from @ddanila to upstream main. Open with no check runs at 15:30 UTC. Recheck CI and merge on the next grouped scan.",
+    "evidence": "Upstream lint and the official checker accepted OMA.disproof in 26.17 seconds on statement 6bdf3a8ee4 at 5fb9bd2597. Owner @ddanila. Native Git confirmed the unchanged statement and absent proof. Both earlier PRs concerned the statement. No rival on the desk, in pending feeds or in the 40 recent PRs including batches. Verified queued receipt #88108 for ddanila against path, blob and SHA-256 at https://lefttosolve.com/api/submissions/1a70781cbe55478e0d21a030. Verified the one-file diff at 38fbedb5ab from @ddanila to upstream main. Upstream check https://github.com/lefttosolve2/open-math-agents/actions/runs/48992004835/job/150688481368 passed on that head. PR open at 15:34 UTC. Recheck merge on the next grouped scan.",
     "head": "`1c88f9e863edc8b81240184ecac74c48aaf7860e` (checked Git blob)",
     "label": "[MO 288759 shifted-prime disproof](problems/mo-288759/README.md)",
     "receipt": 88108,
