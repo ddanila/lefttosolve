@@ -156,7 +156,10 @@ must be the same walk, remains open. Lean proves that every
 complement component touches the interior of a contact edge. If its
 boundary were confined to the finite vertex set, connectedness of the
 plane minus those vertices would force the component to contain
-an interior point of the drawing.
+an interior point of the drawing. Near an interior edge point the
+two normal strips and their common edge cover a neighborhood. Lean
+uses this to show that a component accumulating there agrees with
+one of the two strip components.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the

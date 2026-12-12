@@ -6,7 +6,7 @@ import SectorOverlap
 namespace Erdos99Local
 
 open SimpleGraph Set
-open scoped InnerProductSpace
+open scoped InnerProductSpace ComplexConjugate Topology
 
 /-- Along a directed edge, use the normal pointing to its right.
 When turning counterclockwise from the incoming dart's reverse to
@@ -298,6 +298,76 @@ theorem contact_component_closure_meets_edge_interior {V : Type*} [Fintype V]
   · exact (hvertex ⟨d.snd, h.symm⟩).elim
   · exact ⟨d, q, hq, h⟩
 
+/-- The two normal strips and their common edge cover a neighborhood
+of every interior parameter. A component accumulating at that
+parameter must therefore be the component of one of the strips. -/
+theorem accumulating_component_is_edge_side {drawing : Set ℂ} {a b x left right : ℂ}
+    {l s r ε₁ ε₂ : ℝ} (hab : dist a b = 1) (hl : 0 ≤ l) (hr : r ≤ 1) (hs : s ∈ Ioo l r)
+    (hε₁ : 0 < ε₁) (hε₂ : 0 < ε₂) (edgeIn : segment ℝ a b ⊆ drawing)
+    (hacc : AffineMap.lineMap a b s ∈ closure (connectedComponentIn drawingᶜ x))
+    (strip₁ : (fun z : ℝ × ℝ => AffineMap.lineMap a b z.1 +
+        z.2 • (Complex.I * (b - a))) '' (Icc l r ×ˢ Ioo 0 ε₁) ⊆
+          connectedComponentIn drawingᶜ left)
+    (strip₂ : (fun z : ℝ × ℝ => AffineMap.lineMap a b z.1 +
+        z.2 • (-(Complex.I * (b - a)))) '' (Icc l r ×ˢ Ioo 0 ε₂) ⊆
+          connectedComponentIn drawingᶜ right) :
+    connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ left ∨
+      connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ right := by
+  let u := b - a
+  let coords := fun z : ℂ => (z - a) * conj u
+  have hc : Continuous coords := by dsimp [coords]; fun_prop
+  have normU : ‖u‖ = 1 := by rw [show u = b - a from rfl, ← dist_eq_norm, _root_.dist_comm b a, hab]
+  have mulU : u * conj u = 1 := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, normU]
+    norm_num
+  have decode (z : ℂ) : a + (coords z).re • u + (coords z).im • (Complex.I * u) = z := by
+    simp only [Complex.real_smul]
+    calc
+      _ = a + ((↑(coords z).re : ℂ) + ↑(coords z).im * Complex.I) * u := by ring
+      _ = a + coords z * u := by rw [Complex.re_add_im]
+      _ = a + (z - a) * (u * conj u) := by dsimp [coords]; ring
+      _ = z := by rw [mulU, mul_one]; abel
+  have center : coords (AffineMap.lineMap a b s) = (s : ℂ) := by
+    dsimp [coords]
+    rw [AffineMap.lineMap_apply_module', add_sub_cancel_right, Complex.real_smul]
+    change (s : ℂ) * u * conj u = _
+    rw [mul_assoc, mulU, mul_one]
+  let neighborhood := {z : ℂ | (coords z).re ∈ Ioo l r ∧ (coords z).im ∈ Ioo (-ε₂) ε₁}
+  have openN : IsOpen neighborhood :=
+    (isOpen_Ioo.preimage (Complex.continuous_re.comp hc)).inter
+      (isOpen_Ioo.preimage (Complex.continuous_im.comp hc))
+  have centerIn : AffineMap.lineMap a b s ∈ neighborhood := by
+    change (coords _).re ∈ Ioo l r ∧ (coords _).im ∈ Ioo (-ε₂) ε₁
+    rw [center, Complex.ofReal_re, Complex.ofReal_im]
+    exact ⟨hs, ⟨neg_lt_zero.mpr hε₂, hε₁⟩⟩
+  obtain ⟨z, hz, hzC⟩ := mem_closure_iff_nhds.mp hacc neighborhood (openN.mem_nhds centerIn)
+  have he := decode z
+  have bounds : (coords z).re ∈ Icc l r := ⟨hz.1.1.le, hz.1.2.le⟩
+  rcases lt_trichotomy (coords z).im 0 with hneg | hzero | hpos
+  · have hin : z ∈ connectedComponentIn drawingᶜ right := by
+      apply strip₂
+      refine ⟨((coords z).re, -(coords z).im), ⟨bounds, ⟨neg_pos.mpr hneg, ?_⟩⟩, ?_⟩
+      · linarith [hz.2.1]
+      · dsimp only
+        rw [AffineMap.lineMap_apply_module', add_comm _ a, neg_smul, smul_neg, neg_neg]
+        exact he
+    exact Or.inr ((connectedComponentIn_eq hzC).trans (connectedComponentIn_eq hin).symm)
+  · have on : z ∈ segment ℝ a b := by
+      rw [segment_eq_image_lineMap]
+      refine ⟨(coords z).re, ⟨hl.trans bounds.1, bounds.2.trans hr⟩, ?_⟩
+      rw [hzero, zero_smul, add_zero] at he
+      rw [AffineMap.lineMap_apply_module', add_comm _ a]
+      exact he
+    exact (connectedComponentIn_subset _ _ hzC (edgeIn on)).elim
+  · have hin : z ∈ connectedComponentIn drawingᶜ left := by
+      apply strip₁
+      refine ⟨((coords z).re, (coords z).im), ⟨bounds, ⟨hpos, hz.2.2⟩⟩, ?_⟩
+      dsimp only
+      rw [AffineMap.lineMap_apply_module', add_comm _ a]
+      exact he
+    exact Or.inl ((connectedComponentIn_eq hzC).trans (connectedComponentIn_eq hin).symm)
+
+#print axioms accumulating_component_is_edge_side
 #print axioms component_closure_meets_drawing_away
 #print axioms contact_component_closure_meets_edge_interior
 
