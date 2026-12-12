@@ -161,3 +161,8 @@ For the odd-part-seven family with $v\ge4$, apply this test with
 $p=17$. Since $2^{136}\equiv1\pmod{289}$, it suffices to test
 $v\bmod136$ and the starting parity. Only 32 of the 136 valuation
 residues admit a parity under this necessary condition.
+
+The same argument works modulo $p^2$ for every qualifying prime.
+For $v\ge8$, the prime $257$ gives a test modulo $66049$ with
+valuation period $4112$. Only 64 of those 4112 valuation residues
+admit either starting parity under this test.

@@ -174,17 +174,27 @@ theorem suffix_length_mod_nine {n N k : ℕ} (hn : 0 < n) (heven : Even n)
   generalize L / 3 % 3 = q at hq h ⊢
   interval_cases r <;> interval_cases q <;> norm_num at h <;> norm_num
 
-private theorem prefix_mod_nine (a : ℕ) :
-    (a - a / 3) % 3 = (a % 9 - a % 9 / 3) % 3 := by
-  have hdiv : a / 3 = 3 * (a / 9) + (a % 9) / 3 := by
-    have := Nat.mod_add_div a 9
-    omega
-  have hcount : a - a / 3 = 6 * (a / 9) + (a % 9 - a % 9 / 3) := by
-    have := Nat.mod_add_div a 9
-    have := Nat.div_le_self (a % 9) 3
-    omega
-  have hz : (6 * (a / 9)) % 3 = 0 := by omega
-  rw [hcount, Nat.add_mod, hz, zero_add, Nat.mod_mod]
+/-- The nonmultiple count computed from a length is periodic modulo
+the divisor, with period the square of the divisor. -/
+theorem prefix_count_mod_square {p : ℕ} (hp : 0 < p) (a : ℕ) :
+    (a - a / p) % p = (a % (p * p) - a % (p * p) / p) % p := by
+  let r := a % (p * p)
+  let q := p * (a / (p * p))
+  have ha : a = r + q * p := by
+    dsimp [r, q]
+    rw [mul_comm p (a / (p * p)), mul_assoc, mul_comm (a / (p * p))]
+    exact (Nat.mod_add_div a (p * p)).symm
+  have hd : a / p = r / p + q := by
+    rw [ha, mul_comm q p, Nat.add_mul_div_left _ _ hp]
+  have hr := Nat.div_le_self r p
+  have hq : q ≤ q * p := by
+    simpa using Nat.mul_le_mul_left q (show 1 ≤ p by omega)
+  have hc : a - a / p = (r - r / p) + (q * p - q) := by omega
+  have hz : (q * p - q) % p = 0 := by
+    rw [show q * p - q = q * (p - 1) by simp [Nat.mul_sub]]
+    apply Nat.mod_eq_zero_of_dvd
+    exact ⟨(a / (p * p)) * (p - 1), by dsimp [q]; ring⟩
+  rw [hc, Nat.add_mod, hz, add_zero, Nat.mod_mod]
 
 /-- Every positive even-exponent witness excludes the length residues
 three and five modulo nine. -/
@@ -215,21 +225,9 @@ theorem suffix_length_not_three_or_five {n N k : ℕ} (hn : 0 < n) (heven : Even
     · simp [hdiv, hN.mp hdiv]
     · have hnot : (a.val + 1) % 3 ≠ 0 := fun hz => hdiv (hN.mpr hz)
       simp [hdiv, hnot]
-  rw [prefix_mod_nine (N - 1), hite, Nat.add_mod, prefix_mod_nine (k - 1),
+  rw [prefix_count_mod_square (by decide : 0 < 3) (N - 1), hite, Nat.add_mod, prefix_count_mod_square (by decide : 0 < 3) (k - 1),
     ← Nat.add_mod] at h
   exact h
-
-private theorem prefix_mod_twenty_five (a : ℕ) :
-    (a - a / 5) % 5 = (a % 25 - a % 25 / 5) % 5 := by
-  have hdiv : a / 5 = 5 * (a / 25) + (a % 25) / 5 := by
-    have := Nat.mod_add_div a 25
-    omega
-  have hcount : a - a / 5 = 20 * (a / 25) + (a % 25 - a % 25 / 5) := by
-    have := Nat.mod_add_div a 25
-    have := Nat.div_le_self (a % 25) 5
-    omega
-  have hz : (20 * (a / 25)) % 5 = 0 := by omega
-  rw [hcount, Nat.add_mod, hz, zero_add, Nat.mod_mod]
 
 /-- Length residues excluded modulo 25 when four divides the exponent. -/
 theorem suffix_length_exclusions_mod_twenty_five {n N k : ℕ}
@@ -259,7 +257,7 @@ theorem suffix_length_exclusions_mod_twenty_five {n N k : ℕ}
     · simp [hdiv, hN.mp hdiv]
     · have hnot : (a.val + 1) % 5 ≠ 0 := fun hz => hdiv (hN.mpr hz)
       simp [hdiv, hnot]
-  rw [prefix_mod_twenty_five (N - 1), hite, Nat.add_mod, prefix_mod_twenty_five (k - 1),
+  rw [prefix_count_mod_square (by decide : 0 < 5) (N - 1), hite, Nat.add_mod, prefix_count_mod_square (by decide : 0 < 5) (k - 1),
     ← Nat.add_mod] at h
   exact h
 

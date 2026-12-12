@@ -244,32 +244,30 @@ theorem seven_times_two_pow_combined_exclusions {v N k : ℕ} (hv : 2 ≤ v) (hN
   exact htable ⟨v % 60, Nat.mod_lt _ (by decide)⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hnine.1 hnine.2 htwentyfive
 
+/-- The suffix length test for a qualifying prime reduces to a
+valuation residue and the starting parity. -/
+theorem seven_times_two_pow_prime_test {v N k p period : ℕ}
+    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v))
+    (hp : p.Prime) (hd : p - 1 ∣ 7 * 2 ^ v)
+    (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
+    let r := (8 * 2 ^ (v % period) + (3 - k % 2)) % (p * p)
+    (r - r / p) % p ≤ 2 := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hcount := prime_suffix_count_mod_le_two hp (by positivity)
+    hd (by omega) (by omega) hs
+  rw [prefix_count_mod_square hp.pos, seven_times_two_pow_length_mod hv hN hk hs hperiod] at hcount
+  exact hcount
+
 /-- For valuation at least four, the length test for the prime 17
 depends only on the valuation modulo 136 and the starting parity. -/
 theorem seven_times_two_pow_mod_seventeen {v N k : ℕ} (hv : 4 ≤ v) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
     let r := (8 * 2 ^ (v % 136) + (3 - k % 2)) % 289
-    (r - r / 17) % 17 ≤ 2 := by
-  have hd : 17 - 1 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7
-  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
-  have hcount := prime_suffix_count_mod_le_two (by decide : Nat.Prime 17) (by positivity)
-    hd (by omega) (by omega) hs
-  let L := N - k
-  change (L - L / 17) % 17 ≤ 2 at hcount
-  have hdiv : L / 17 = 17 * (L / 289) + (L % 289) / 17 := by
-    have := Nat.mod_add_div L 289
-    omega
-  have hsplit : L - L / 17 = 272 * (L / 289) + (L % 289 - L % 289 / 17) := by
-    have := Nat.mod_add_div L 289
-    have := Nat.div_le_self (L % 289) 17
-    omega
-  have hz : (272 * (L / 289)) % 17 = 0 := by omega
-  rw [hsplit, Nat.add_mod, hz, zero_add, Nat.mod_mod] at hcount
-  have hperiod := seven_times_two_pow_length_mod (by omega : 0 < v) hN hk hs
-    (by decide : 2 ^ 136 ≡ 1 [MOD 289])
-  change L % 289 = _ at hperiod
-  rwa [hperiod] at hcount
+    (r - r / 17) % 17 ≤ 2 :=
+  seven_times_two_pow_prime_test (by omega) hN hk hs (by decide : Nat.Prime 17)
+    (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7) (by decide : 2 ^ 136 ≡ 1 [MOD 17 * 17])
 
 /-- Exactly 32 valuation residues admit at least one starting parity
 in the necessary test for the prime 17. -/
@@ -277,5 +275,26 @@ theorem seven_times_two_pow_mod_seventeen_residue_count :
     ((range 136).filter fun a =>
       ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 289
         (r - r / 17) % 17 ≤ 2).card = 32 := by decide
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- For valuation at least eight, an additional length test uses 257. -/
+theorem seven_times_two_pow_mod_two_fifty_seven {v N k : ℕ} (hv : 8 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    let r := (8 * 2 ^ (v % 4112) + (3 - k % 2)) % 66049
+    (r - r / 257) % 257 ≤ 2 :=
+  seven_times_two_pow_prime_test (by omega) hN hk hs (by decide : Nat.Prime 257)
+    (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7) (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+set_option exponentiation.threshold 5000 in
+/-- Exactly 64 valuation residues pass the necessary test for 257
+with at least one starting parity. -/
+theorem seven_times_two_pow_mod_two_fifty_seven_residue_count :
+    ((range 4112).filter fun a =>
+      ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 66049
+        (r - r / 257) % 257 ≤ 2).card = 64 := by decide
 
 end A230718
