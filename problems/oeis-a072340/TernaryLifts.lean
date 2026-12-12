@@ -1,3 +1,4 @@
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic.Ring
@@ -52,28 +53,63 @@ theorem iterate_shift (j n : ℕ)
       simpa only [Nat.mul_assoc] using ((Nat.ModEq.refl k).mul (hb.mul (Nat.ModEq.refl c))).add_left
         (g^[j] (g n))
 
+/-- Each iteration consumes at most one ternary digit of precision. -/
+theorem iterate_modEq (j M a b : ℕ) (h : a ≡ b [MOD 3 ^ j * M]) :
+    g^[j] a ≡ g^[j] b [MOD M] := by
+  induction j generalizing M with
+  | zero => simpa using h
+  | succ j ih =>
+    have hpow : 3 ^ j * (3 * M) = 3 ^ (j + 1) * M := by ring
+    have hr := ih (3 * M) (hpow ▸ h)
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    have hv := Nat.ModEq.of_dvd (dvd_mul_left M 3) hr
+    have hd : g^[j] a / 3 ≡ g^[j] b / 3 [MOD M] := by
+      unfold Nat.ModEq at hr ⊢
+      rw [← Nat.mod_mul_right_div_self, ← Nat.mod_mul_right_div_self, hr]
+    exact hv.mul (hd.add_right 1)
+
+theorem lift_preserves_earlier_residue (j n k i : ℕ) (hi : i < j) :
+    g^[i] (n + 3 ^ j * k) ≡ g^[i] n [MOD 3] := by
+  apply iterate_modEq
+  have hd : 3 ^ i * 3 ∣ 3 ^ j := by
+    rw [← pow_succ]
+    exact pow_dvd_pow 3 (by omega)
+  obtain ⟨q, hq⟩ := hd
+  unfold Nat.ModEq
+  rw [hq, Nat.mul_assoc]
+  simp
+
+private theorem unique_digit :
+    ∀ a c r : Fin 3, c ≠ 0 → ∃! k : Fin 3, (a.val + k.val * c.val) % 3 = r.val := by
+  change ∀ a c r : Fin 3, c ≠ 0 → ∃ k : Fin 3, (a.val + k.val * c.val) % 3 = r.val ∧
+    ∀ l : Fin 3, (a.val + l.val * c.val) % 3 = r.val → l = k
+  decide
+
+/-- Each next orbit residue is realized by exactly one ternary lift. -/
+theorem unique_lift_for_residue (j n : ℕ) (h : ∀ i < j, (g^[i] n) % 3 ≠ 0) (r : Fin 3) :
+    ∃! k : Fin 3, (g^[j] (n + 3 ^ j * k.val)) % 3 = r.val := by
+  obtain ⟨c, hc, hshift⟩ := iterate_shift j n h
+  let a : Fin 3 := ⟨(g^[j] n) % 3, Nat.mod_lt _ (by decide)⟩
+  let b : Fin 3 := ⟨c % 3, Nat.mod_lt _ (by decide)⟩
+  have hb : b ≠ 0 := fun he => hc (congrArg Fin.val he)
+  have he (k : Fin 3) :
+      (g^[j] (n + 3 ^ j * k.val)) % 3 = (a.val + k.val * b.val) % 3 := by
+    calc
+      _ = (g^[j] n + k.val * c) % 3 := hshift k.val
+      _ = _ := by
+        dsimp [a, b]
+        simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
+  simpa only [he] using unique_digit a b r hb
+
 /-- Any surviving finite prefix has a surviving extension in the same class
 modulo its original precision. -/
 theorem extend_prefix (j n : ℕ) (h : ∀ i < j, (g^[i] n) % 3 ≠ 0) :
     ∃ k < 2, ∀ i < j + 1, (g^[i] (n + 3 ^ j * k)) % 3 ≠ 0 := by
   obtain ⟨c, hc, hshift⟩ := iterate_shift j n h
-  have preserve (k i : ℕ) (hi : i < j) : (g^[i] (n + 3 ^ j * k)) % 3 ≠ 0 := by
-    obtain ⟨d, _, hd⟩ := iterate_shift i n (fun t ht => h t (ht.trans hi))
-    have hj : i + (j - i) = j := by omega
-    have hpow : 3 ^ j * k = 3 ^ i * (3 ^ (j - i) * k) := by
-      conv_lhs => rw [← hj, pow_add, Nat.mul_assoc]
-    have hz : (3 ^ (j - i) * k * d) % 3 = 0 := by
-      obtain ⟨t, ht⟩ : ∃ t, j - i = t + 1 := ⟨j - i - 1, by omega⟩
-      rw [ht, pow_succ]
-      simp [Nat.mul_mod]
-    have hm := hd (3 ^ (j - i) * k)
-    unfold Nat.ModEq at hm
-    rw [← hpow, Nat.add_mod, hz, Nat.add_zero, Nat.mod_mod] at hm
-    exact hm ▸ h i hi
   by_cases hn : (g^[j] n) % 3 = 0
   · refine ⟨1, by decide, fun i hi => ?_⟩
     by_cases hij : i < j
-    · exact preserve 1 i hij
+    · exact (lift_preserves_earlier_residue j n 1 i hij) ▸ h i hij
     · have he : i = j := by omega
       subst i
       have hm := hshift 1
