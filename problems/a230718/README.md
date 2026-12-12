@@ -104,6 +104,13 @@ which excludes $v\ge4$. For exponents 10, 20 and 40, Lean checks the
 remaining finite windows directly. The argument leaves other odd
 parts of even exponents to be decided.
 
+Upstream reduction R5 independently establishes the odd-part-five
+exclusion and a four-term endpoint bound for exponents divisible by
+twenty in `five_test`. The stock checker accepted a direct wrapper.
+An open PR already carries that exact proof path.
+[Upstream reduction #257814](https://github.com/lefttosolve2/open-math-agents/pull/257814)
+· [H1 proof #261830](https://github.com/lefttosolve2/open-math-agents/pull/261830)
+
 The midpoint logarithm inequality strengthens the lower endpoint
 bound to $N>n/\log 2+1/2$. Apply
 $\log(1+x)\ge2x/(2+x)$ to each ratio of adjacent bases before

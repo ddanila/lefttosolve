@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **New upstream paths, Dec 12 at 02:05 UTC.** Main at `294197a77e` contains A230718 R5 and A236374 R2. The exact H1 proof paths are absent on that tree and have clear site receipt queues. Open PRs already contain the exact files at heads `1c5d8b044e` and `f93d01d054`, respectively. Keep the existing filings. [A230718 #261830](https://github.com/lefttosolve2/open-math-agents/pull/261830) · [A236374 #261832](https://github.com/lefttosolve2/open-math-agents/pull/261832)
+
 - **Dec 11 ready-list screen.** A362726 R1.H3.R1.H3.R1.H2.R1.H2 (reuse 1047259) has a clear exact receipt queue, but [PR #229335](https://github.com/lefttosolve2/open-math-agents/pull/229335) is open and carries the exact proof at head `8467f68f94`, blob `ba585d769c`. A384275 R1.H2 and A336431 R1.H1 have pending receipts #76782 and #76781. A256224 R1.H1 still has pending receipt #37258. The A362726 reuse claim was released.
 
 - **Dec 11, 19:15 UTC.** Exact receipt #77042 covers the Erdős 1052 two-path covering step (wiki reuse 860037). Reuse 860014 was clear in the receipt queue, but its parent requires a bound at each fixed dyadic order at least nine. The suggested source proves the odd-exponent sibling using a prime congruent to 3 modulo 8, so direct transport cannot close this step. Exact receipt #18376 covers the A370500 R1.H2 finite fixed-point calculation. The wiki claims for these targets were released.
