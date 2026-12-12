@@ -631,5 +631,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/mo-421333.R1.lean)",
     "prerequisite": "statements/mo-421333.lean"
+  },
+  "proofs/mo-421333.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Lint and official checker accepted the disk estimate on staged parent blob 35c202907c in open #270131. @ddanila to verify parent, rerun checks and review competition upon merge. Next check via GitHub.",
+    "head": "`d041c3534b2058caf219ff4896e7e93b6e46482f` (checked Git blob)",
+    "label": "[mo-421333.R1.H2](proofs/mo-421333.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 13:25",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "review",
+    "proof": "[Checked file](proofs/mo-421333.R1.H2.lean)",
+    "prerequisite": "reductions/mo-421333.R1.lean"
   }
 }

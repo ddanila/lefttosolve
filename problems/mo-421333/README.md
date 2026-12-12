@@ -4,7 +4,7 @@
 
 The merged statement asks only for individual **translations** and density
 arbitrarily close to one. The following is a paper proof. The Lean reduction
-isolates H1 (construction) and H2 (disk estimate).
+isolates H1 (construction) and H2 (disk estimate). The [Lean proof of H2](../../proofs/mo-421333.R1.H2.lean) passed the official checker against the staged reduction. H1 remains open.
 
 There is prior work. LTS note #1895230 by @jdnsjxhbsjdhj cites #1851852
 and #1851879 for two periodic orbits approaching density one even with
