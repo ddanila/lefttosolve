@@ -1,5 +1,7 @@
 ## Parked
 
+- **A276493.** [Trial division](problems/a276493/README.md) found no prime factor of the companion below $2^{38}$. Reopen with a targeted large-factor strategy or a new factor of MM127.
+
 - **A257313 R1.H2.** [First crossing](problems/a257313/README.md) proves the permutation claim in Lean from a condition on primes in progressions. Reopen with an argument for cofinal coverage or a way to exclude the exceptional moduli using the greedy history.
 
 - **A372891.** [Cunningham factor checks](problems/a372891/README.md) exclude all periods through ten regardless of prime size. Reopen with a way to control quadratic characters on longer cycles or a new candidate outside the checked tables.
