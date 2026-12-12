@@ -23,7 +23,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [#270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). Hold new filings while competing root receipt #87651 is pending.
 
-[A338929](problems/a338929/README.md) has verified reduction receipt #88201. GitHub returned 429 before PR creation. Recheck after 15:58:02 UTC on December 12. The checked density proof H1 must wait for the reduction to merge.
+[A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 
 ## In progress
 
