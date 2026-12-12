@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **A348429 R1.H2.R1.H1.R1.H1.R1 on Dec 12.** The bounded H1 and H2 cases have open PRs #265620 and #265621 respectively. Both changed-file lists match despite clear receipt queues.
+
+- **MO 278462 on Dec 12 at 06:22 UTC.** Main at `b4fe392f29` lacks the root proof. [Open #265322](https://github.com/lefttosolve2/open-math-agents/pull/265322) includes `proofs/mo-278462.lean`.
+
+- **MO 272169 on Dec 12 at 06:22 UTC.** Main at `b4fe392f29` lacks the root proof. [Open #265123](https://github.com/lefttosolve2/open-math-agents/pull/265123) includes `proofs/mo-272169.lean`.
+
 - **MO 251853 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #264401](https://github.com/lefttosolve2/open-math-agents/pull/264401) includes `proofs/mo-251853.lean`.
 
 - **MO 242644 on Dec 12 at 06:17 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #264269](https://github.com/lefttosolve2/open-math-agents/pull/264269) includes `proofs/mo-242644.lean`.

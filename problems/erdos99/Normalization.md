@@ -1,0 +1,244 @@
+# A proposed proof of Erdős 99 H1
+
+This is a mathematical argument pending formal verification. The target is
+`Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1` at parent blob
+`fd7ce05f02`. It suffices to rule out the hypotheses for large sets.
+We use the [checked finite H2 inequality](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
+as an independent theorem, without assuming the parent's conclusion.
+
+Let A be a finite unit-separated planar set, with triangle-free unit
+contacts and with the diameter pairs a matching. Write D for its diameter.
+Assume D ≥ 2. This suffices eventually since if D < 2 the open half-unit
+disks are disjoint inside a disk of radius 5/2 about any point, so
+the cardinality is at most 25.
+
+We will strictly lengthen every contact and strictly shorten every diameter
+by a sufficiently small perturbation. All remaining inequalities have
+strict slack. This contradicts global diameter minimality.
+
+## Signed rows and stresses
+
+Use one row per unordered contact or diameter edge. Give a contact sign
++1 and a diameter sign −1. Write p for the placement, Δₑ for the endpoint
+difference in either orientation, and σₑ for the sign. Put
+
+    Rₑ u = 2 σₑ ⟨Δₑ p, Δₑ u⟩
+    Qₑ(u,v) = σₑ ⟨Δₑ u, Δₑ v⟩.
+
+The desired strict constraints on a displacement u are
+Rₑ u + Qₑ(u,u) > 0. A stress is a vector λ ≥ 0 with λᵀR = 0.
+Its quadratic form is the weighted sum of the Qₑ with coefficients λₑ.
+Every nonzero stress has both signs of edge in its support, by testing
+against p. The same definitions apply to any subset of the rows,
+extending stresses by zero elsewhere.
+
+### The positive contact network is connected on the support
+
+Take any nonzero stress and discard vertices outside its support.
+Every remaining vertex has a positive-weight contact, by equilibrium
+and the matching condition. The straight contact graph is plane by
+unit separation. Every diameter endpoint is strictly exposed, and
+two disjoint diameter segments cross properly. Indeed the four endpoints
+are in strictly convex position, and opposite sides of a convex
+quadrilateral cannot both be diameters. Their sum is strictly less
+than the sum of the diagonals by the triangle inequality at the crossing.
+
+Each connected component of the positive contact graph has a diameter
+endpoint. Otherwise testing equilibrium against p on that component
+gives a positive sum of squared contact lengths equal to zero. Color
+the positive diameter endpoints in hull order by component. Two colors
+cannot alternate at four positions, since disjoint connected plane
+networks cannot join alternating terminals in a disk. Here one may use
+the convex hull as disk, perturbing paths slightly into its interior
+away from their endpoints. In the collinear case there is a single
+diameter pair and equilibrium summed over a component puts both ends
+in the same component.
+
+A finite noncrossing partition has a block occupying a cyclic interval.
+For example choose a block of shortest containing linear interval.
+Any gap in that block would contain an entire other block, by
+nonalternation. If there are multiple components, take such an interval
+block. A line strictly separates its terminals from the other terminals.
+Sum equilibrium over the component and project onto the separating
+normal. Every outgoing diameter gives a strictly same-signed contribution,
+so none leaves. But then a matched pair inside the block and any matched
+pair outside fail to alternate, a contradiction.
+
+## Every stress has positive semidefinite quadratic form
+
+Write L for the positive contact Laplacian and L⁺ for its inverse on
+zero-sum vectors, extended by zero on constants. This exists by
+connectivity. List the 2m positive diameter terminals cyclically as
+pᵢ, using indices modulo 2m. Pairwise crossing gives partner i+m
+for each i. Write wᵢ = wᵢ₊ₘ > 0 for the corresponding stress weight.
+Write eᵢ for the coordinate vector at terminal i in the full vertex space.
+
+If m = 1, set b = e₀ − e₁. Equilibrium in a coordinate with nonzero
+diameter difference gives w₀ bᵀL⁺b = 1. Cauchy–Schwarz in contact
+energy gives w₀(bᵀf)² ≤ fᵀLf for every scalar f. Hence assume m ≥ 2.
+
+### A boundary matrix
+
+For cyclic scalars z put (∂z)ᵢ = zᵢ − zᵢ₋₁. Let Bz be the full vector
+of these currents at terminals, zero elsewhere. The columns of B are
+eᵢ − eᵢ₊₁. Put K = BᵀL⁺B. Its off-diagonal entries are nonpositive.
+Indeed let h = L⁺(eᵢ − eᵢ₊₁). If hⱼ > hⱼ₊₁ for j ≠ i, pick a level
+strictly between those values. Each component strictly above that level
+must contain the source i, by summing Lh on it. Likewise each component
+strictly below contains sink i+1. For disjoint terminal pairs this gives
+disjoint paths joining alternating endpoints i,j and i+1,j+1. For
+adjacent pairs the inequality contradicts maximality at the source
+or minimality at the sink.
+
+Write J for the half-turn on cyclic indices. Define
+
+    M = (1/2) ∂ᵀ diag(1/wᵢ) ∂ − (K + JᵀKJ)/2.
+
+It kills constants and Mᵢⱼ ≥ 0 on all nonadjacent pairs. To see the
+two other null vectors, form a polygon Z with edge increments
+
+    Zᵢ − Zᵢ₋₁ = wᵢ (pᵢ − pᵢ₊ₘ).
+
+Opposite increments cancel. Center Z so JZ = −Z. This is a strictly
+convex polygon. For i < j < i+m the four terminals i,j,i+m,j+m are
+in counterclockwise order, so the two oriented diameter vectors have
+positive determinant. Each directed edge therefore has all other
+vertices strictly to its left, by summing the determinants of the
+following increments up to the opposite edge and then using closure.
+
+Equilibrium gives Lp = BZ coordinatewise. Thus KZ = Bᵀp, whose ith
+entry is pᵢ − pᵢ₊₁. Subtracting its half-turn and dividing by two
+gives exactly (1/2) ∂ᵀ diag(1/wᵢ) ∂Z. This proves MZ = 0.
+
+### Convex polygon lemma
+
+For a strictly convex polygon Z, any symmetric matrix M killing affine
+functions on its vertices and nonnegative on nonadjacent off-diagonal
+entries is positive semidefinite.
+
+To prove this, interpolate given vertex heights by the lower convex hull
+of the lifted points. Triangulate flat faces without new vertices. Modulo
+an affine function the resulting convex piecewise affine function is
+a sum of positive multiples of hinges H = max(0,ℓ), where ℓ is affine
+and vanishes along an interior triangulation diagonal. Indeed the
+gradient jump across each diagonal is a nonnegative normal multiple,
+and the corresponding hinge realizes precisely that jump. The line
+of the diagonal meets the polygon only along that diagonal, so after
+subtracting the hinges there are no gradient jumps. Either side can
+be chosen as positive since flipping the hinge changes it by an affine
+function.
+
+For a hinge H on diagonal ab, (MH)ᵢ ≥ 0 unless i is a or b. At a
+given other i, flip H if necessary to make H vanish at i and its two
+neighbors. This is possible since neither neighboring edge crosses ab.
+Only nonadjacent entries can then contribute, and all are nonnegative.
+For any other hinge G in this triangulation (including H itself),
+choose its positive side so it vanishes at a and b. This is possible
+by noncrossing. Hence GᵀMH ≥ 0. Summing proves the lemma.
+
+### Return to the contact graph
+
+For arbitrary scalars t₀,…,tₘ₋₁ choose cyclic z with increments t on
+the first half and −t on the second, centered so Jz = −z. Put
+bᵢ = eᵢ − eᵢ₊ₘ and g = ∑ᵢ<ₘ tᵢ bᵢ = Bz. The polygon lemma gives
+
+    gᵀL⁺g = zᵀKz ≤ ∑ᵢ<ₘ tᵢ²/wᵢ.
+
+Now take tᵢ = wᵢ bᵢᵀf and h = L⁺g. Then
+fᵀLh = gᵀf = ∑ tᵢ²/wᵢ ≥ hᵀLh. Expanding
+0 ≤ (f − h)ᵀL(f − h) gives ∑ wᵢ(bᵢᵀf)² ≤ fᵀLf. Apply separately to the two coordinates.
+This proves the claimed semidefiniteness for every stress.
+
+## A motion detected by at least one stress
+
+Take any nonempty row set S that is the union of supports of stresses
+on S. Add finitely many of them to get a stress positive on all of S.
+Its contact graph on the v incident vertices is connected by the argument
+above. The induced configuration on those vertices still has diameter D,
+since some diameter is present. It satisfies all the hypotheses of H2,
+even if it has extra contacts or diameters outside S. Hence
+
+    |S| ≤ 2v − 3.
+
+Let r = dim ker(R_Sᵀ), with rows restricted to S. The nonnegative
+stress cone spans this kernel because it contains a strictly positive
+vector. Choose r linearly independent extreme rays forming a basis,
+for example from the vertices of the compact section ∑ λₑ = 1.
+Their supports cover S. The space of infinitesimal motions ker R_S
+has dimension 2v − |S| + r ≥ 3 + r.
+
+Suppose every such motion u has zero energy for every basis stress λ.
+Semidefiniteness implies that u is in the kernel of each stress matrix,
+so the signed weighted differences of u balance at each vertex.
+On each edge of the support of λ, write
+Δₑu = ωₑ J₀ Δₑp with J₀ the planar quarter-turn. This is possible
+since R_S u = 0. Rotating the balance equation back shows that
+(λₑ ωₑ) is another, possibly signed, equilibrium stress on this support.
+It is proportional to λ by extremality, since small perturbations in
+both directions preserve nonnegativity. Thus ω is constant on this
+support. Connectivity makes u an infinitesimal rigid motion there.
+
+The r supports have connected intersection graph when sharing a vertex
+counts as intersection, since they cover a connected graph. Order them
+along a rooted spanning tree. The first rigid motion has three parameters.
+Each further one agrees at a shared vertex with an earlier one, leaving
+at most one new parameter. This gives dimension at most r + 2, a
+contradiction. Thus some motion has strictly positive energy for some
+stress on S. Extend it arbitrarily to vertices outside S.
+
+## Turning motions into strict inequalities
+
+Use a finite polynomial displacement u(t) = ∑ₖ≥1 tᵏ uₖ, choosing
+coefficients successively. At the start of order k keep only rows S
+whose coefficients at all earlier orders vanish. On these rows the
+new coefficient vector is
+
+    R_S uₖ + bₖ,       bₖ,ₑ = ∑ᵢ₌₁,…,ₖ₋₁ Qₑ(uᵢ,uₖ₋ᵢ).
+
+Maintain the invariant that every stress λ on S annihilates each uᵢ
+with 2i < k in the kernel sense, i.e. ∑ λₑ Qₑ(uᵢ,h) = 0 for all h.
+It is vacuous at order one. Then λᵀbₖ is zero at odd orders. At even
+orders it is the nonnegative energy of $u_{k/2}$ (the coefficient indexed
+by k/2), since all other terms have a lower index in one slot.
+
+By the finite-dimensional Farkas alternative, R_S uₖ + bₖ ≥ 0 is
+feasible. Moreover it can be made strictly positive simultaneously
+on every row outside T, the union of the supports of stresses on S
+with λᵀbₖ = 0. To see this, normalize stresses by ∑ λₑ = 1 and
+consider the finitely many vertices of the resulting polytope.
+Subtract a sufficiently small positive multiple of the indicator of
+S minus T from bₖ. This preserves all vertex inequalities, hence
+all stress inequalities. If there are no normalized stresses, the
+alternative directly gives strict feasibility. Rows of T must be
+zero for every feasible choice by the defining stress equalities.
+
+The next surviving set is precisely T. Any stress supported there
+has zero pairing with bₖ by the vanishing of the new coefficient on T.
+At even orders, semidefiniteness now puts $u_{k/2}$ in its kernel. This is
+exactly the invariant required at order k+1.
+
+If T is nonempty, use the preceding dimension argument on T. Perturb
+the chosen uₖ by a sufficiently small multiple of the resulting motion
+in ker R_T. This keeps all strict inequalities on S minus T, leaves
+the equalities on T unchanged, and makes uₖ have positive energy for
+at least one stress μ on T. Indeed its energy along this line is a
+quadratic polynomial with positive leading term, so one can avoid its
+zeros. No previously chosen coefficients are changed.
+
+The surviving sets cannot stay equal to this same nonempty T through
+order 2k. Otherwise μ would survive that order and the invariant at
+order 2k+1 would force zero energy on uₖ. Since the sets are nested
+and finite, they eventually become empty. Stop at that order. On each
+row the first nonzero coefficient of its constraint polynomial is
+positive, so one sufficiently small positive t satisfies every strict
+constraint simultaneously. This proves the claimed perturbation.
+
+## Verification status
+
+This derivation uses the finite H2 theorem only for the row count.
+It does not use a prime search, floating-point approximation or an
+assumption that a first-order motion integrates. The Lean proof of H2
+has passed the official checker. The normalization argument above has
+not yet been verified in Lean. In particular a formalization needs the
+disk separation lemma, polygon interpolation lemma and finite-dimensional
+stress argument with the indicated quantifiers.

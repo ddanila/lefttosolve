@@ -19,7 +19,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-No proof in progress. Pick a [screening lead](CANDIDATES.md) after urgent filings.
+**Erdős 99 H1 — connect planar stress and matched boundary currents to the normalization statement.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Proposed proof](problems/erdos99/Normalization.md) and [Lean status](problems/erdos99/README.md).
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

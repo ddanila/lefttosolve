@@ -781,7 +781,8 @@ class Unfiled(unittest.TestCase):
             self.assertTrue(native_due.startswith(f'CHECK FILING {proof}'))
             self.assertIn('native Git check is due', native_due)
 
-    def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
+    @patch.object(status.pace, 'read', return_value=[])
+    def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self, _journal):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/'proofs').mkdir()

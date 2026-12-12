@@ -3,7 +3,40 @@
 The official checker accepted [the finite H2 proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
 on December 12. [Receipt #86336](https://lefttosolve.com/r/86336)
 corresponds to [upstream PR #265406](https://github.com/lefttosolve2/open-math-agents/pull/265406),
-which passed CI. The separate H1 normalization and the root problem remain open.
+which passed CI. The separate H1 normalization and the root problem remain open upstream.
+
+## H1 normalization
+
+[Proposed proof](Normalization.md) for all diameters at least two. The argument
+uses the H2 count to obtain a motion on each stressed subgraph. A boundary
+energy inequality and a finite sequence of higher-order corrections turn
+these motions into strict improvements. The full proof has yet to be
+formalized.
+
+Three standalone Lean files check parts of this argument.
+
+- [BoundaryCurrent](BoundaryCurrent.lean) proves the boundary sign given
+  alternating-path intersection, the half-turn energy identity and the
+  transfer from a current bound to the stress inequality.
+- [HingeEnergy](HingeEnergy.lean) proves the energy bound given the
+  decomposition into compatible folds and affine changes in the nullspace.
+- [StressOrders](StressOrders.lean) proves the kernel invariant and termination
+  given nested surviving rows, positive semidefinite stresses, zero pairings
+  and a detecting stress at each nonempty step. At most $2^r$ orders suffice
+  when $r$ rows survive the first step.
+
+Each file imports Mathlib and checks independently with Lean 4.33.1 under
+`scripts/capped.sh`. The axiom reports contain only `propext`,
+`Classical.choice` and `Quot.sound`. They establish the helper lemmas. There is no platform
+verdict on H1.
+
+The earlier idea of assigning one sign to all two-column minors of a
+three-component boundary partition fails. The noncrossing cyclic word
+`000121` gives columns $(-1,0),(0,-1),(-1,0)$ when opposite terminals
+are paired. The first and last adjacent minors are 1 and −1.
+The proposed proof uses only the sign of a first difference of potentials.
+
+## H2 finite inequality
 
 The finite H2 of `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1` asks for
 `e + m + 2 < 2v`, where `e` is the number of unit contacts, `m` is
