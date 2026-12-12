@@ -1,5 +1,14 @@
 # Finished
 
+## MO 479178 and MO 478719 steps resolved upstream
+
+On Dec 12, upstream main `952fd555c2` contained both proofs. Each matched the length of our corresponding proof, so neither qualifies for replacement. Both receipts were still queued.
+
+| Step | Merged PR | Landed blob | Characters each | Receipt |
+| --- | --- | --- | --- | --- |
+| MO 479178 R1.H1 | [#261366](https://github.com/lefttosolve2/open-math-agents/pull/261366) | `4dd59ff88c` | 111 | [#84603](https://lefttosolve.com/r/84603) |
+| MO 478719 R2.H1 | [#261361](https://github.com/lefttosolve2/open-math-agents/pull/261361) | `b1808bbb63` | 121 | [#84604](https://lefttosolve.com/r/84604) |
+
 ## MO 478556 and MO 480370 steps resolved upstream
 
 On Dec 12 at upstream `443bdbd540`, both landed leaves counted 106 characters each, matching the corresponding local proofs. Both receipts remain queued. Neither qualifies for replacement.

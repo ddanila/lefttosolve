@@ -103,32 +103,6 @@
     "authorization": "unconfirmed",
     "platform": "review"
   },
-  "proofs/mo-479178.R1.H1.lean": {
-    "stage": "waiting",
-    "next_utc": "2026-12-12 08:56",
-    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `degree_one_case` from parent blob `213937007d`. Live native Git confirmed the same parent and absent leaf and ancestor proofs. Receipt #84603 matched the account, exact path, Git blob and SHA-256. The 04:58 UTC review found pending receipt #84603 by @ddanila. Native Git at `7248c4d1ac` lacked the exact filing and enclosing proofs. At 06:56 UTC receipt #84603 remained pending and main `78b1cc76a8` lacked exact and enclosing proofs. Verified open competing files. Exact PRs #261366 and #261371. Review for a rival merge. Next check via GitHub.",
-    "label": "[MO 479178 degree-one parity](proofs/mo-479178.R1.H1.lean)",
-    "receipt": 84603,
-    "pr": null,
-    "head": "`636b23dba3` (proof Git blob)",
-    "refreshes": 0,
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "review"
-  },
-  "proofs/mo-478719.R2.H1.lean": {
-    "stage": "waiting",
-    "next_utc": "2026-12-12 08:56",
-    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `countable_one_observation` from parent blob `1e03bde8fa`. Live native Git confirmed the same parent and absent leaf and ancestor proofs. Receipt #84604 matched the account, exact path, Git blob and SHA-256. The 04:58 UTC review found pending receipt #84604 by @ddanila. Native Git at `7248c4d1ac` lacked the exact filing and enclosing proofs. At 06:56 UTC receipt #84604 remained pending and main `78b1cc76a8` lacked exact and enclosing proofs. Verified open competing files. Exact PRs #261361, #261365 and #261368. Review for a rival merge. Next check via GitHub.",
-    "label": "[MO 478719 one observation](proofs/mo-478719.R2.H1.lean)",
-    "receipt": 84604,
-    "pr": null,
-    "head": "`a6e31b699d` (proof Git blob)",
-    "refreshes": 0,
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "review"
-  },
   "proofs/mo-478719.R2.H2.lean": {
     "stage": "waiting",
     "next_utc": "2026-12-12 09:10",
@@ -554,7 +528,7 @@
   },
   "reductions/oeis-a356376.R1.H1.R1.lean": {
     "stage": "waiting",
-    "evidence": "Official checker and upstream lint accepted the LORO reduction. Pinned main 13abf3c204 retained parent cb85f30882 and statement 56be9312a7. Exact and enclosing proofs absent. No competing PR, receipt or desk agent. This checkout owns filing. Receipt #86794 matched account, path and both hashes. Fork ddanila/open-math-agents branch oma/oeis-a356376.R1.H1.R1-single at e24bb05064a86c6f1890a9faa6d503a57b7b2c08 verified with one checked file. PR creation at 08:46 UTC returned HTTP 500 A645:1B8207:56246C0:84E3E57:6B1D09C8, remaining 4982, reset 1797066120, no Retry-After reported. After negative reconciliation GraphQL creation failed at 08:47 UTC A885:22E0AA:547F779:82DB420:6B1D09FE. Exact branch and associated PR reads at 08:47 UTC returned no match. At 08:49 UTC REST and GraphQL found no PR. Pinned main 32210f6971 and competition remained clear. Same-branch retry returned HTTP 201. Verified #267343 is open from the recorded head to upstream main with one file matching the checked blob. Await CI and merger. Next check via GitHub.",
+    "evidence": "Official checker and upstream lint accepted the LORO reduction. Pinned main 13abf3c204 retained parent cb85f30882 and statement 56be9312a7. Exact and enclosing proofs absent. No competing PR, receipt or desk agent. This checkout owns filing. Receipt #86794 matched account, path and both hashes. Fork ddanila/open-math-agents branch oma/oeis-a356376.R1.H1.R1-single at e24bb05064a86c6f1890a9faa6d503a57b7b2c08 verified with one checked file. PR creation at 08:46 UTC returned HTTP 500 A645:1B8207:56246C0:84E3E57:6B1D09C8, remaining 4982, reset 1797066120, no Retry-After reported. After negative reconciliation GraphQL creation failed at 08:47 UTC A885:22E0AA:547F779:82DB420:6B1D09FE. Exact branch and associated PR reads at 08:47 UTC returned no match. At 08:49 UTC REST and GraphQL found no PR. Pinned main 32210f6971 and competition remained clear. Same-branch retry returned HTTP 201. Verified #267343 is open from the recorded head to upstream main with one file matching the checked blob. At 08:55 UTC the check passed. Await merger. Next check via GitHub.",
     "head": "`3331ce15d138692c5f77f4acb698c11e5d13d9a4` (checked Git blob)",
     "label": "[oeis-a356376.R1.H1.R1](reductions/oeis-a356376.R1.H1.R1.lean)",
     "receipt": 86794,

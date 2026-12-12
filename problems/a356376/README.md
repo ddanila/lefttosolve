@@ -66,9 +66,38 @@ are odd, so every later change is at least 2. Since A ≥ 2g, the next
 change is nonpositive, a contradiction.
 
 The Lean theorem `no_constant_tail` uses only the row increase and
-the equation. It leaves open gaps that keep changing, including
-periodic patterns of length greater than one.
+the equation.
+
+## Every eventual period is impossible
+
+[Periodic.lean](Periodic.lean) proves `no_periodic_gaps`. For every
+positive period p and every starting index N, some gap at or after N
+differs from the gap p turns later. This uses a positive first row
+and columns at least 7 after the first turn. It needs neither the
+specific starting columns nor the conjecture’s upper bound on columns.
+
+Between turns, set y(r) = xᵢ 2^(r − nᵢ) for nᵢ ≤ r < nᵢ₊₁.
+The gap equation forces y(r) ≤ 2r, since any excess would persist
+under doubling up to the next turn. Each row either doubles the
+column or turns, giving y(r+1) = 4r + 1 − 2y(r).
+
+If the gaps eventually repeat every p turns, the sum of p successive
+gaps becomes constant. This gives a period in rows for the turn
+pattern. Take its least eventual period D and set z(r) = y(r+D) − y(r)
+on the periodic tail. The next difference is either 2z or 4D − 2z.
+
+Outside [0, 2D] the distance to the interval at least doubles at
+each step, contradicting the linear bound. Zero would persist until
+the next turn and then jump to 4D. From 2D the next value would be
+zero or 4D, so both endpoints are impossible. A value of D would
+give 2D. Thus z < D forces doubling and z > D forces a turn.
+
+After two steps z is divisible by four. There are fewer than D
+possible values, so two of D successive rows have equal differences.
+Equal differences force identical future turns, giving a shorter
+eventual period than D. This contradiction still leaves open an
+infinite chain with aperiodic gaps.
 
 [Site receipt #86794](https://lefttosolve.com/r/86794) and
 [upstream PR #267343](https://github.com/lefttosolve2/open-math-agents/pull/267343)
-cover the reduction. The later gap argument is separate research.
+cover the reduction. The two gap proofs are separate research.
