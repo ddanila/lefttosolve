@@ -410,6 +410,8 @@ def filing_reviews(records, tree):
         # identifies the parent even when its receipt is the only link.
         step = re.fullmatch(r'proofs/(.+[.]R[0-9]+)[.]H[0-9]+[.]lean', path)
         if not step:
+            step = re.fullmatch(r'reductions/(.+[.]R[0-9]+)[.]H[0-9]+[.]R[0-9]+[.]lean', path)
+        if not step:
             continue
         parent = f'reductions/{step[1]}.lean'
         if parent in tree and (parent in records or row.get('prerequisite') == parent):

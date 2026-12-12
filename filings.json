@@ -673,5 +673,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/mo-206188.R2.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mo-206188.R2.H2.R1.H2.R1.lean"
+  },
+  "reductions/mo-206188.R2.H2.R1.H2.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted with tools e123e2b365 and staged parent cfa0d789e7. Parent PR #274716 passed CI and awaits merge. No exact receipt at 19:23 UTC. This checkout owns filing after confirming the landed parent, checking competition and rerunning the checker. Next check via GitHub.",
+    "head": "`21f5f84ac23106e72ba87268516abdb03e51be57` (checked Git blob)",
+    "label": "[mo-206188.R2.H2.R1.H2.R1.H2.R1](reductions/mo-206188.R2.H2.R1.H2.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 21:07",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/mo-206188.R2.H2.R1.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/mo-206188.R2.H2.R1.H2.R1.lean"
   }
 }

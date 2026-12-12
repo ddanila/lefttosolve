@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 206188 root.** [The conditional Lean proof](problems/mo-206188/README.md) needs the prescribed-coset generation assertion for finite nonabelian simple groups reported on [page 2 of arXiv:2403.17291](https://arxiv.org/pdf/2403.17291#page=2). Revisit with a formal proof or a way to bypass this input. The two checked filings under #274716 remain active.
+
 - **MO 242171.** [The Pappus configuration](problems/mo-242171/README.md) satisfies every R1.H2 premise. Lean rules out line scores and proves complementation for its pattern and all submatrices with repetition. The general case needs a way to reverse curved arrangements. A possible disproof would couple several Pappus configurations with incompatible requirements on their shared points.
 
 - **A394555.** [Prime-power lifting](problems/a394555/README.md) rules out 35 binary exponent pairs for every larger prime and eight two-prime ranges up to the 512th power of the smaller prime. R2.H1 needs a positive witness. A three-prime construction would bypass this reduction.

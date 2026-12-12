@@ -149,6 +149,19 @@ class LiveSnapshot(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_nested_reduction_waits_for_exact_parent_and_checks_enclosing_proof(self):
+        parent = 'reductions/mo-101.R1.H2.R3.lean'
+        child = 'reductions/mo-101.R1.H2.R3.H2.R1.lean'
+        records = {child: {'stage': 'checked', 'prerequisite': parent}}
+        tree = {'reductions/mo-101.R1.lean': 'earlier'}
+        self.assertEqual(list(pipeline.filing_reviews(records, tree)), [])
+        tree[parent] = 'landed'
+        review, = pipeline.filing_reviews(records, tree)
+        self.assertIn(child, review)
+        tree['proofs/mo-101.R1.H2.R3.H2.lean'] = 'other'
+        self.assertEqual(list(pipeline.filing_reviews(records, tree)), [])
+
+
     def test_unreconciled_landings_repeat_for_legacy_and_explicit_prerequisites(self):
         parent = 'reductions/mo-101.R1.H2.R3.lean'
         child = 'proofs/mo-101.R1.H2.R3.H1.lean'

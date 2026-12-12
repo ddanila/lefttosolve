@@ -25,7 +25,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 
-[MO 206188](problems/mo-206188/README.md) has a checked index proof H1. This checkout owns filing after [parent #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716) lands and competition is rechecked. H2 remains open.
+[MO 206188](problems/mo-206188/README.md) has a checked H1 proof and H2 reduction. This checkout owns both filings after [parent #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716) lands and competition is rechecked. The conditional root is research only.
 
 ## In progress
 
