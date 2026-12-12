@@ -209,3 +209,10 @@ $L-\lfloor L/p\rfloor$ modulo $p$ is zero when $s=0$, two when
 $1\le s\le r$, and one when $s>r$. In particular, residue zero
 forces $p\mid N$. The change from one to two occurs exactly when
 the interval crosses one extra multiple of $p$.
+
+The prime $577$ also qualifies for odd part nine when $v\ge6$.
+Modulo $577^2$, $2^{144}\equiv1+65201$, and $65201^2$ is divisible
+by $577^2$. The same linear power identity used for $65537$ therefore
+evaluates this test using powers below exponent 144. Applying it
+to the joint residue set with the other five primes raises the
+valuation lower bound for odd part nine to $4103257$.

@@ -406,24 +406,28 @@ theorem seven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 �
   norm_num at hs hu
   exact no_exponent_fourteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
 
-private theorem two_pow_65537_square (v : ℕ) :
-    2 ^ v ≡ 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) [MOD 4295098369] := by
+private theorem two_pow_linear_mod {m period c : ℕ} (v : ℕ)
+    (hb : 2 ^ period ≡ 1 + c [MOD m]) (hz : c ^ 2 % m = 0) :
+    2 ^ v ≡ 2 ^ (v % period) * (1 + c * (v / period)) [MOD m] := by
   apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-  push_cast
-  change (2 : ZMod 4295098369) ^ v =
-    2 ^ (v % 32) * (1 + 4294967295 * (↑(v / 32) : ZMod 4295098369))
-  conv_lhs => rw [← Nat.mod_add_div v 32]
+  have hb' := (ZMod.natCast_eq_natCast_iff _ _ _).mpr hb
+  have hz' := (ZMod.natCast_eq_zero_iff (c ^ 2) m).mpr (Nat.dvd_of_mod_eq_zero hz)
+  push_cast at hb' hz' ⊢
+  change (2 : ZMod m) ^ v = 2 ^ (v % period) * (1 + (c : ZMod m) * ↑(v / period))
+  conv_lhs => rw [← Nat.mod_add_div v period]
   rw [pow_add, pow_mul]
   congr 1
-  generalize v / 32 = q
-  have hb : (2 : ZMod 4295098369) ^ 32 = 1 + 4294967295 := by reduce_mod_char
-  have hz : (4294967295 : ZMod 4295098369) ^ 2 = 0 := by reduce_mod_char
-  rw [hb]
+  generalize v / period = q
+  rw [hb']
   induction q with
   | zero => simp
   | succ q ih =>
     rw [pow_succ, ih, Nat.cast_succ]
-    linear_combination (q : ZMod 4295098369) * hz
+    linear_combination (q : ZMod m) * hz'
+
+private theorem two_pow_65537_square (v : ℕ) :
+    2 ^ v ≡ 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) [MOD 4295098369] :=
+  two_pow_linear_mod v (by decide : 2 ^ 32 ≡ 1 + 4294967295 [MOD 4295098369]) (by decide)
 
 private def sevenLengthPass65537 (v b : ℕ) : Prop :=
   let r := (8 * 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) + (3 - b)) % 4295098369
@@ -540,12 +544,19 @@ theorem nine_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 �
   norm_num at hs hu
   exact no_exponent_eighteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
 
+private def nineSmallPrimeTests (v b : ℕ) : Prop :=
+  oneBlockLengthPass 7 (v % 21) b ∧ oneBlockLengthPass 19 (v % 342) b ∧
+    oneBlockLengthPass 73 (v % 657) b
+
+private instance (v b : ℕ) : Decidable (nineSmallPrimeTests v b) := by
+  unfold nineSmallPrimeTests
+  infer_instance
+
 private def nineEarlyResidues : Finset (ℕ × ℕ) :=
     sevenJointResidues.filter (fun (a, q) =>
       let v := a + 4112 * q
       v < 12202 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
-        oneBlockLengthPass 17 (v % 136) b.val ∧ oneBlockLengthPass 7 (v % 21) b.val ∧
-        oneBlockLengthPass 19 (v % 342) b.val ∧ oneBlockLengthPass 73 (v % 657) b.val)
+        oneBlockLengthPass 17 (v % 136) b.val ∧ nineSmallPrimeTests v b.val)
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 8000000 in
@@ -554,12 +565,11 @@ private theorem nine_early_residues_empty : nineEarlyResidues = ∅ := by decide
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
-/-- Five prime-square tests rule out odd part nine below valuation 12,202. -/
-theorem nine_times_two_pow_valuation_lower_prime_squares {v N k : ℕ}
-    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) : 12202 ≤ v := by
-  by_contra! hlt
-  have hv29 := nine_times_two_pow_valuation_lower hv hN hk hs
+private theorem nine_block_prime_tests {v N k : ℕ} (hv29 : 29 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) :
+    oneBlockLengthPass 17 (v % 136) (k % 2) ∧
+      oneBlockLengthPass 257 (v % 4112) (k % 2) ∧ nineSmallPrimeTests v (k % 2) := by
   have hlen := nine_times_two_pow_length (by omega) hN hk hs
   have hn : 0 < 9 * 2 ^ v := by positivity
   have test {p period : ℕ} (hp : p.Prime) (hd : p - 1 ∣ 9 * 2 ^ v)
@@ -580,13 +590,84 @@ theorem nine_times_two_pow_valuation_lower_prime_squares {v N k : ℕ}
   have h257 := test (by decide : Nat.Prime 257)
     (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 8 ≤ v)) 9)
     (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
+  exact ⟨h17, h257, h7, h19, h73⟩
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- Five prime-square tests rule out odd part nine below valuation 12,202. -/
+theorem nine_times_two_pow_valuation_lower_prime_squares {v N k : ℕ}
+    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) : 12202 ≤ v := by
+  by_contra! hlt
+  have hv29 := nine_times_two_pow_valuation_lower hv hN hk hs
+  obtain ⟨h17, h257, hsmall⟩ := nine_block_prime_tests hv29 hN hk hs
   have hj : (v % 4112, v / 4112) ∈ sevenJointResidues := by
     have := one_block_joint_residue h257 h17
     simpa only [Nat.mod_eq_of_lt (by omega : v < 69904)] using this
   have hm : (v % 4112, v / 4112) ∈ nineEarlyResidues := by
     simp only [nineEarlyResidues, mem_filter, Nat.mod_add_div]
-    exact ⟨hj, hlt, ⟨⟨k % 2, Nat.mod_lt _ (by decide)⟩, h257, h17, h7, h19, h73⟩⟩
+    exact ⟨hj, hlt, ⟨⟨k % 2, Nat.mod_lt _ (by decide)⟩, h257, h17, hsmall⟩⟩
   rw [nine_early_residues_empty] at hm
+  exact notMem_empty _ hm
+
+private def nineLengthPass577 (v b : ℕ) : Prop :=
+  let r := (8 * 2 ^ (v % 144) * (1 + 65201 * (v / 144)) + (3 - b)) % 332929
+  (r - r / 577) % 577 ≤ 2
+
+private instance (v b : ℕ) : Decidable (nineLengthPass577 v b) := by
+  unfold nineLengthPass577
+  infer_instance
+
+private theorem nine_times_two_pow_mod_577 {v N k : ℕ} (hv : 6 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) :
+    nineLengthPass577 v (k % 2) := by
+  have hd : 577 - 1 ∣ 9 * 2 ^ v := Nat.mul_dvd_mul_left 9 (pow_dvd_pow 2 hv)
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hp : Nat.Prime 577 := by norm_num
+  have hcount := prime_suffix_count_mod_le_two hp (by positivity) hd (by omega) (by omega) hs
+  rw [prefix_count_mod_square hp.pos] at hcount
+  have hlen := nine_times_two_pow_length (by omega) hN hk hs
+  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
+  have hpow := two_pow_linear_mod v (by decide : 2 ^ 144 ≡ 1 + 65201 [MOD 332929])
+    (by decide)
+  have hmod := (hpow.mul_left 8).add_right (3 - k % 2)
+  change (8 * 2 ^ v + (3 - k % 2)) % (577 * 577) =
+    (8 * (2 ^ (v % 144) * (1 + 65201 * (v / 144))) + (3 - k % 2)) % (577 * 577) at hmod
+  rw [hsum, hmod, ← mul_assoc] at hcount
+  exact hcount
+
+private def nineEarlyResidues577 : Finset ((ℕ × ℕ) × ℕ) :=
+  (sevenJointResidues ×ˢ range 59).filter fun ((a, q), t) =>
+    let v := a + 4112 * q + 69904 * t
+    v < 4103257 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
+      oneBlockLengthPass 17 (v % 136) b.val ∧ nineSmallPrimeTests v b.val ∧
+        nineLengthPass577 v b.val
+
+set_option maxRecDepth 45000 in
+set_option maxHeartbeats 24000000 in
+set_option exponentiation.threshold 5000 in
+private theorem nine_early_residues_577_empty : nineEarlyResidues577 = ∅ := by decide
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- The extra prime 577 raises the valuation lower bound above four million. -/
+theorem nine_times_two_pow_valuation_lower_577 {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (9 * 2 ^ v)) = N ^ (9 * 2 ^ v)) : 4103257 ≤ v := by
+  by_contra! hlt
+  have hv29 := nine_times_two_pow_valuation_lower hv hN hk hs
+  obtain ⟨h17, h257, hsmall⟩ := nine_block_prime_tests hv29 hN hk hs
+  have hj : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
+    one_block_joint_residue h257 h17
+  have h577 := nine_times_two_pow_mod_577 (by omega) hN hk hs
+  have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
+    omega
+  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ nineEarlyResidues577 := by
+    simp only [nineEarlyResidues577, mem_filter, mem_product, mem_range, hvdecomp]
+    exact ⟨⟨hj, by omega⟩, hlt,
+      ⟨⟨k % 2, Nat.mod_lt _ (by decide)⟩, h257, h17, hsmall, h577⟩⟩
+  rw [nine_early_residues_577_empty] at hm
   exact notMem_empty _ hm
 
 end A230718
