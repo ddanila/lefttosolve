@@ -19,7 +19,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-**Erdős 99 H1 — derive polygon convexity from the ordered diameter vectors.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). Lean checks the network inequality in PlanarStress.lean. Establish strict turns of the integrated polygon via sums of determinants, then build the ordered network from the supported rows.
+**Erdős 99 H1 — sort exposed terminals by their diameter normals.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). IndexedNetwork.lean and ConnectedNetwork.lean check the network bound and connectivity given the terminal enumeration. Sort the outward normals into two opposite halves, derive positive turns from strict support, and translate supported rows to a symmetric network.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

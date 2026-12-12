@@ -40,8 +40,8 @@
   },
   "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-12 07:28",
-    "evidence": "Stock checker accepted the adapted sibling certificate at upstream `44d1acef518`, parent `0d405f7e38`. Native Git confirmed the proof absent at `3d9431fe7c`; the parent bytes match. At 01:30 UTC receipt #84180 remained queued and matched the account, exact path, Git blob and SHA-256. Native Git at `a6c6531b52` found the proof and its enclosing proofs absent. Wiki reuse 857392 marked submitted. The 05:28 UTC review found pending receipt #84180 by @ddanila. Native Git at `9e73d73bf1` lacked the exact and enclosing proofs. 06:06 UTC review. Exact PR #168988. Enclosing PRs #246691 and #246699 also have queued receipts #76963, #76968, #76969 and #76971. Keep our pending receipt without a duplicate PR. Next check via site receipts.",
+    "next_utc": "2026-12-12 09:29",
+    "evidence": "Stock checker accepted the adapted sibling certificate at upstream `44d1acef518`, parent `0d405f7e38`. Native Git confirmed the proof absent at `3d9431fe7c`; the parent bytes match. At 01:30 UTC receipt #84180 remained queued and matched the account, exact path, Git blob and SHA-256. Native Git at `a6c6531b52` found the proof and its enclosing proofs absent. Wiki reuse 857392 marked submitted. At 07:29 UTC the site shows pending receipt #84180. No enclosing proof is on main. Rival PR #168988 is open against main for the exact path. Next check via GitHub.",
     "label": "[Erdős 1052 residue-40 leaf](proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
     "receipt": 84180,
     "pr": null,
@@ -443,8 +443,8 @@
   },
   "proofs/OeisA230718.conjecture.R1.H1.R6.H2.R1.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:33",
-    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent in 118 seconds. Proof blob `adc0a23a53`. File after the exact parent lands and live competition checks are clear. Next check via site receipts.",
+    "next_utc": "2026-12-12 09:33",
+    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent in 118 seconds. Proof blob `adc0a23a53`. File after the exact parent lands and live competition checks are clear. At 07:33 UTC parent PR #265426 remained open with green CI. Main lacks both parent and child. No pending child receipt. Next check via GitHub.",
     "proof": "[Checked proof](proofs/OeisA230718.conjecture.R1.H1.R6.H2.R1.H1.lean)",
     "prerequisite": "Parent reduction queued as [receipt #85331](https://lefttosolve.com/r/85331)",
     "competition": "unknown",
@@ -463,8 +463,8 @@
   },
   "proofs/OeisA230718.conjecture.R1.H1.R1.H2.R1.H1.lean": {
     "stage": "checked",
-    "next_utc": "2026-12-12 07:38",
-    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `05aa8cf44d`. File after the exact parent lands and live competition checks are clear. Next check via site receipts.",
+    "next_utc": "2026-12-12 09:33",
+    "evidence": "Owner is this checkout. Official checker accepted the wrapper against the staged parent. Proof blob `05aa8cf44d`. File after the exact parent lands and live competition checks are clear. At 07:33 UTC parent PR #265414 remained open with green CI. Main lacks both parent and child. No pending child receipt. Next check via GitHub.",
     "proof": "[Checked proof](proofs/OeisA230718.conjecture.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "Parent reduction queued as [receipt #84792](https://lefttosolve.com/r/84792)",
     "competition": "unknown",

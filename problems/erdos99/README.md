@@ -36,8 +36,12 @@ energy inequality and a finite sequence of higher-order corrections turn
 these motions into strict improvements. The full proof has yet to be
 formalized.
 
-Eight standalone Lean files check parts of this argument.
+Ten standalone Lean files check parts of this argument.
 
+- [HalfTurn](HalfTurn.lean) deduces strict convexity of the integrated
+  polygon from the positive determinants of the first half of its edges.
+- [BalancedBlocks](BalancedBlocks.lean) proves that a noncrossing partition
+  into blocks of balanced nonzero vectors in half-turn order has one block.
 - [ContactCrossing](ContactCrossing.lean) proves that unit contact paths
   between alternating exposed endpoints must intersect. It also proves
   that a diameter partner supplies the exposing direction.
@@ -80,6 +84,14 @@ equilibrium and a strictly convex polygon of integrated diameter vectors.
 It proves the scalar energy comparison for every displacement. Lean
 checked the concatenation in dependency order with one Mathlib import
 and standard axioms.
+
+[IndexedNetwork](IndexedNetwork.lean) constructs the integrated polygon
+and proves the energy bound from the terminal order alone, given a
+connected equilibrium network. [ConnectedNetwork](ConnectedNetwork.lean)
+deduces connectivity from equilibrium when every vertex is incident to
+a positive contact or is a terminal. The two results assume enumeration
+of terminals in strict counterclockwise order with half-turn matching.
+Lean checked both modules together with their dependencies.
 
 Each standalone file imports Mathlib and checks independently with Lean 4.33.1 under
 `scripts/capped.sh`. The axiom reports contain only `propext`,

@@ -72,15 +72,18 @@ In the collinear case there is a single
 diameter pair and equilibrium summed over a component puts both ends
 in the same component.
 
-A finite noncrossing partition has a block occupying a cyclic interval.
-For example choose a block of shortest containing linear interval.
-Any gap in that block would contain an entire other block, by
-nonalternation. If there are multiple components, take such an interval
-block. A line strictly separates its terminals from the other terminals.
-Sum equilibrium over the component and project onto the separating
-normal. Every outgoing diameter gives a strictly same-signed contribution,
-so none leaves. But then a matched pair inside the block and any matched
-pair outside fail to alternate, a contradiction.
+Here is the [checked component argument](ConnectedNetwork.lean).
+Summing equilibrium on each component gives zero total weighted
+diameter vector there. Take the component with the shortest linear
+interval containing its terminal indices. Every gap would contain a
+whole other component by nonalternation, contradicting minimality.
+Hence this component occupies an interval. The interval spans at least
+half a turn. A singleton cannot balance, and for a shorter span all
+other vectors in the interval have strictly positive determinant
+against the first. All vectors outside the interval then have strictly
+negative determinant against the first. They sum to zero too, so no
+outside vector exists. [BalancedBlocks](BalancedBlocks.lean) gives this
+last argument for an arbitrary noncrossing coloring.
 
 ## Every stress has positive semidefinite quadratic form
 
