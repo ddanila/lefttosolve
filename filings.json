@@ -558,17 +558,32 @@
   },
   "reductions/oeis-a384537.R1.H3.R1.lean": {
     "stage": "waiting",
-    "evidence": "Official checker and upstream lint accepted the [square-gap reduction](problems/a384537/README.md) at 3211839da6 with parent 7ef88de5d8. Verified receipt #87131 for @ddanila by path, Git blob and SHA-256. No competing receipt or PR. Verified PR #268497 head 7ca8869441 adds only the checked blob to main. No CI check visible at 10:40 UTC. Next check via GitHub.",
+    "evidence": "Official checker and upstream lint accepted the [square-gap reduction](problems/a384537/README.md) at 3211839da6 with parent 7ef88de5d8. Verified receipt #87131 for @ddanila by path, Git blob and SHA-256. No competing receipt or PR. Verified PR #268497 head 7ca8869441 adds only the checked blob to main. CI succeeded on that head. PR still open at 10:47 UTC.",
     "head": "`299b859be0ce8e56be996243be5ca980becd1b94` (checked Git blob)",
     "label": "[oeis-a384537.R1.H3.R1](reductions/oeis-a384537.R1.H3.R1.lean)",
     "receipt": 87131,
     "pr": 268497,
     "refreshes": 0,
-    "next_utc": "2026-12-12 10:55",
+    "next_utc": null,
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a384537.R1.H3.R1.lean)",
     "prerequisite": "reductions/oeis-a384537.R1.lean"
+  },
+  "proofs/oeis-a384537.R1.H3.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Official checker and upstream lint accepted the complete three-digit branch against staged parent 299b859be0. At 10:47 UTC PR #268497 was open with successful CI. This checkout owns filing after the parent lands and bytes and competition are rechecked. Next check via GitHub.",
+    "head": "`0db746b155490fbc1fb8fc2187e0394dd4854975` (checked Git blob)",
+    "label": "[oeis-a384537.R1.H3.R1.H2](proofs/oeis-a384537.R1.H3.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 12:47",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "review",
+    "proof": "[Checked file](proofs/oeis-a384537.R1.H3.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a384537.R1.H3.R1.lean"
   }
 }
