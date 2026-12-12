@@ -1,6 +1,6 @@
 ## Parked
 
-- **A356376 R1.H1.R1.H2.** [Gap argument](problems/a356376/README.md) rules out every eventually periodic gap sequence. Resume with a method for aperiodic gaps, such as a bound on the length of repeating blocks. The parent reduction is pending in [#267343](https://github.com/lefttosolve2/open-math-agents/pull/267343).
+- **A356376 R1.H1.R1.H2.** [Gap argument](problems/a356376/README.md) rules out every eventually periodic gap sequence and bounds the span of any block repeated three times by a logarithm of the last row. Resume with a reason the recurrence forces long repetitions or a method for sequences avoiding them. The parent reduction is pending in [#267343](https://github.com/lefttosolve2/open-math-agents/pull/267343).
 
 - **A247253.** [Lean and finite checks](problems/a247253/README.md) reduce prime order to a uniform condition on earlier choices. Resume with a bound on multiples surviving every blocker or a weaker argument that limits delays relative to the next prime.
 

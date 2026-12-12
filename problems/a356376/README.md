@@ -98,6 +98,44 @@ Equal differences force identical future turns, giving a shorter
 eventual period than D. This contradiction still leaves open an
 infinite chain with aperiodic gaps.
 
+## How long can a finite repetition last?
+
+[Blocks.lean](Blocks.lean) proves `three_copies`. Start at any turn.
+Suppose the next 3p gaps consist of three copies of the same p gaps,
+where p is positive. Write D for the number of rows spanned by one
+copy and R for the last row of the third copy. Then
+
+    D < 4 ⌊log₂(2R)⌋ + 16.
+
+For example, through row 1,000,000 a repeated block of this kind
+spans at most 95 rows per copy. The theorem needs the recurrence
+only through R. Its first column may be any positive value. A Lean
+application to the negation of H2 at reduction blob `3331ce15d1`
+verified the bound at every starting index.
+
+The key is a finite version of the difference argument. Let L count
+the row transitions and let every column be positive and below 2ᵏ.
+For any period D of the turn pattern, `short_blocks` gives
+
+    L < 2D + ⌊D/2⌋ + 2k + 6.
+
+To see why, assume a violation and use the shortest period. Leave k
+transitions at the end to detect a difference escaping [0, 2D].
+Leave another k to rule out zero, since with zero difference a turn
+would force escape and uninterrupted doubling would exceed the column
+bound. After the first two transitions the positive differences are
+multiples of four. At most ⌊D/2⌋ values remain.
+
+Two equal differences therefore occur within ⌊D/2⌋ rows of one
+another. The remaining room lets us follow their identical turns for
+a full D rows. The lemma `propagate` uses the original period to copy
+this agreement both forward and backward to the ends of the word.
+This contradicts minimality. Interpolating between turns and putting
+L = 3D and k = ⌊log₂(2R)⌋ + 1 gives the stated bound.
+
+The open issue is whether an infinite trajectory must contain such
+long repetitions. Aperiodicity alone does not force them.
+
 [Site receipt #86794](https://lefttosolve.com/r/86794) and
 [upstream PR #267343](https://github.com/lefttosolve2/open-math-agents/pull/267343)
-cover the reduction. The two gap proofs are separate research.
+cover the reduction. The gap proofs are separate research.
