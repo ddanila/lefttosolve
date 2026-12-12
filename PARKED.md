@@ -1,5 +1,7 @@
 ## Parked
 
+- **A261177.** [Exact Delacorte search](problems/a261177/README.md) gives 21,350 on side six with 7,680 maximizing boards. Lean checks the score identity. H3 still needs a kernel-checkable search and upper bounds for sides seven and eight, where the global price bounds leave gaps of 62 and 87. Try incorporating the five-multiple centroids during elimination.
+
 - **A230030.** [Sparse polynomial classification](problems/a230030/README.md) forces Radcliffe’s family for constant term 1 and at most five terms. Reopen with an argument controlling isolated roots or a different family that yields a counterexample.
 
 - **A276493.** [Trial division](problems/a276493/README.md) found no prime factor of the companion below $2^{38}$. Reopen with a targeted large-factor strategy or a new factor of MM127.
