@@ -6,6 +6,7 @@ import SectorOverlap
 namespace Erdos99Local
 
 open SimpleGraph Set
+open scoped InnerProductSpace
 
 /-- Along a directed edge, use the normal pointing to its right.
 When turning counterclockwise from the incoming dart's reverse to
@@ -122,6 +123,100 @@ theorem contact_face_successor_preserves_component {V : Type*} [Fintype V]
     rw [Function.iterate_succ_apply']
     exact ih.trans (step _)
 
+/-- The right-side anchors exist for every dart of a finite
+unit-contact graph. Both orientations of the selected edge are
+removed before applying the isolated-edge strip construction. -/
+theorem contact_graph_right_side_anchors {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w)) :
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    ∃ anchor : G.Dart → ℂ, ∀ d : G.Dart,
+      anchor d ∈ drawingᶜ ∧
+      segment ℝ (point d.fst) (point d.snd) ⊆ closure (connectedComponentIn drawingᶜ (anchor d)) ∧
+      ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+        AffineMap.lineMap (point d.fst) (point d.snd) s +
+          t • (-(Complex.I * (point d.snd - point d.fst))) ∈
+            connectedComponentIn drawingᶜ (anchor d) := by
+  classical
+  let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+  have membership {e : ℂ × ℂ} (he : e ∈ contactEdgePairs G point) :
+      ∃ f : G.Dart, (point f.fst, point f.snd) = e := by
+    obtain ⟨f, _, hf⟩ := Finset.mem_image.mp he
+    exact ⟨f, hf⟩
+  have one (d : G.Dart) :
+      ∃ x ∈ drawingᶜ,
+        segment ℝ (point d.fst) (point d.snd) ⊆ closure (connectedComponentIn drawingᶜ x) ∧
+        ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+          AffineMap.lineMap (point d.fst) (point d.snd) s +
+            t • (-(Complex.I * (point d.snd - point d.fst))) ∈
+              connectedComponentIn drawingᶜ x := by
+    let a := point d.fst
+    let b := point d.snd
+    let same (e : ℂ × ℂ) := (a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1)
+    let rest := (contactEdgePairs G point).filter (fun e => ¬ same e)
+    have edge : (a, b) ∈ contactEdgePairs G point := Finset.mem_image.mpr ⟨d, by simp, rfl⟩
+    have union : segment ℝ a b ∪ (⋃ e ∈ rest, segment ℝ e.1 e.2) = drawing := by
+      ext q
+      constructor
+      · rintro (hq | hq)
+        · exact Set.mem_iUnion₂.mpr ⟨(a, b), edge, hq⟩
+        · obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
+          exact Set.mem_iUnion₂.mpr ⟨e, (Finset.mem_filter.mp he).1, h⟩
+      · intro hq
+        obtain ⟨e, he, h⟩ := Set.mem_iUnion₂.mp hq
+        by_cases hs : same e
+        · left
+          rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+          · rwa [h₁, h₂]
+          · rwa [h₁, h₂, segment_symm]
+        · exact Or.inr (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_filter.mpr ⟨he, hs⟩, h⟩)
+    have hab : dist a b = 1 := unit d.adj
+    have hne : b - a ≠ 0 := sub_ne_zero.mpr (by intro h; simp [h] at hab)
+    have hn : -(Complex.I * (b - a)) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero Complex.I_ne_zero hne)
+    have ortho : ⟪b - a, -(Complex.I * (b - a))⟫_ℝ = 0 := by
+      rw [inner_neg_right]
+      exact neg_eq_zero.mpr (real_inner_I_smul_self ℂ (b - a))
+    have unitRest (e : ℂ × ℂ) (he : e ∈ rest) : dist e.1 e.2 = 1 := by
+      obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
+      exact unit f.adj
+    have other (e : ℂ × ℂ) (he : e ∈ rest) : ¬ same e := (Finset.mem_filter.mp he).2
+    have sep (e : ℂ × ℂ) (he : e ∈ rest) (x : ℂ) (hx : x ∈ ({a,b} : Set ℂ))
+        (y : ℂ) (hy : y ∈ ({e.1,e.2} : Set ℂ)) (hne : x ≠ y) : 1 ≤ dist x y := by
+      obtain ⟨f, rfl⟩ := membership (Finset.mem_filter.mp he).1
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
+        exact separated (fun heq => hne (congrArg point heq))
+    have result := contact_edge_side_component rest hab hn ortho unitRest other sep
+    rw [union] at result
+    exact result
+  choose anchor property using one
+  exact ⟨anchor, property⟩
+
+/-- Each face walk of a finite unit-contact drawing has a verified
+right-side complement component. The component closure contains
+every edge of the walk. -/
+theorem contact_face_component_labels {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (injective : Function.Injective point)
+    (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w)) :
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    ∃ (rotation : ∀ v, Equiv.Perm (G.neighborSet v)) (anchor : G.Dart → ℂ),
+      (∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y) ∧
+      (∀ d, anchor d ∈ drawingᶜ) ∧
+      ∀ d f, (faceSuccessor rotation).SameCycle d f →
+        segment ℝ (point f.fst) (point f.snd) ⊆ closure (connectedComponentIn drawingᶜ (anchor d)) := by
+  obtain ⟨anchor, ha⟩ := contact_graph_right_side_anchors G point unit separated
+  obtain ⟨rotation, orbit, same⟩ := contact_face_successor_preserves_component G point
+    injective unit separated anchor (fun d => (ha d).2.2)
+  refine ⟨rotation, anchor, orbit, (fun d => (ha d).1), ?_⟩
+  intro d f hf
+  rw [same d f hf]
+  exact (ha f).2.1
+
+#print axioms contact_face_component_labels
+#print axioms contact_graph_right_side_anchors
 #print axioms contact_face_successor_preserves_component
 #print axioms contact_corner_preserves_component
 

@@ -148,9 +148,10 @@ cycle count.
 [Lean connects the walks to complement components](FaceComponents.lean).
 The right side of an incoming dart borders the counterclockwise gap
 from its reverse ray to the outgoing ray. The outgoing right side
-borders the same gap. Given the right-side anchors, the angular
-rotations therefore preserve their complement component along the
-entire face walk. The converse, that two walks with the same component
+borders the same gap. Lean constructs the right-side anchors for
+the entire finite contact drawing. The angular rotations preserve
+their complement component along each walk, and the closure of that
+component contains every edge of the walk. The converse, that two walks with the same component
 must be the same walk, remains open.
 
 The full finite inequality remains a paper proof. Formalization still
