@@ -209,6 +209,80 @@ theorem three_directions (u v w : EuclideanSpace ℝ (Fin 2))
   have hLower := neg_abs_le (⟪u, v⟫_ℝ * ⟪u, w⟫_ℝ * ⟪v, w⟫_ℝ)
   nlinarith only [hGram, hSquare huv, hSquare huw, hSquare hvw, hProduct, hLower]
 
+/-- Four unit sides and two nonzero diagonals force the diagonals to
+bisect one another in the plane. -/
+theorem unit_quadrilateral_parallelogram
+    {a b c d : EuclideanSpace ℝ (Fin 2)} (hac : a ≠ c) (hbd : b ≠ d)
+    (hab : dist a b = 1) (hbc : dist b c = 1)
+    (hcd : dist c d = 1) (hda : dist d a = 1) : a + c = b + d := by
+  let u := a - c
+  let v := b - d
+  let w := a + c - (b + d)
+  have coordinates (x y : EuclideanSpace ℝ (Fin 2)) (h : dist x y = 1) :
+      (x 0 - y 0)^2 + (x 1 - y 1)^2 = 1 := by
+    have hh := real_inner_self_eq_norm_sq (x - y)
+    rw [← dist_eq_norm, h, one_pow] at hh
+    simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
+      star_trivial, PiLp.sub_apply, pow_two]
+      using hh
+  have e₁ := coordinates a b hab
+  have e₂ := coordinates b c hbc
+  have e₃ := coordinates c d hcd
+  have e₄ := coordinates d a hda
+  have uv : ⟪u, v⟫_ℝ = 0 := by
+    simp [u, v, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+    linear_combination (-e₁ + e₂ - e₃ + e₄) / 2
+  have uw : ⟪u, w⟫_ℝ = 0 := by
+    simp [u, w, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+    linear_combination (e₁ - e₂ - e₃ + e₄) / 2
+  have vw : ⟪v, w⟫_ℝ = 0 := by
+    simp [v, w, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+    linear_combination (-e₁ - e₂ + e₃ + e₄) / 2
+  apply sub_eq_zero.mp
+  change w = 0
+  by_contra hw
+  have independent : LinearIndependent ℝ ![u, v, w] := by
+    apply linearIndependent_of_ne_zero_of_inner_eq_zero
+    · intro i
+      fin_cases i
+      · exact sub_ne_zero.mpr hac
+      · exact sub_ne_zero.mpr hbd
+      · exact hw
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;>
+        simp_all [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          real_inner_comm v u, real_inner_comm w u, real_inner_comm w v]
+  have hcard := independent.fintype_card_le_finrank
+  simp at hcard
+
+/-- The nonzero diagonals of a planar unit quadrilateral are each
+strictly shorter than two. -/
+theorem unit_quadrilateral_diagonals_lt_two
+    {a b c d : EuclideanSpace ℝ (Fin 2)} (hac : a ≠ c) (hbd : b ≠ d)
+    (hab : dist a b = 1) (hbc : dist b c = 1)
+    (hcd : dist c d = 1) (hda : dist d a = 1) :
+    dist a c < 2 ∧ dist b d < 2 := by
+  have hp := unit_quadrilateral_parallelogram hac hbd hab hbc hcd hda
+  let u := b - a
+  let v := d - a
+  have hu : ‖u‖ = 1 := by rw [show u = b - a from rfl, ← dist_eq_norm, dist_comm, hab]
+  have hv : ‖v‖ = 1 := by rw [show v = d - a from rfl, ← dist_eq_norm, hda]
+  have hplus : u + v = c - a := by
+    calc
+      u + v = (b + d) - a - a := by dsimp [u, v]; abel
+      _ = c - a := by rw [← hp]; abel
+  have hminus : u - v = b - d := by dsimp [u, v]; abel
+  have hs₁ := norm_add_sq_real u v
+  have hs₂ := norm_sub_sq_real u v
+  rw [hplus, ← dist_eq_norm, dist_comm c a, hu, hv] at hs₁
+  rw [hminus, ← dist_eq_norm, hu, hv] at hs₂
+  have h₁ := dist_pos.mpr hac
+  have h₂ := dist_pos.mpr hbd
+  constructor <;> nlinarith [sq_pos_of_pos h₁, sq_pos_of_pos h₂]
+
+#print axioms unit_quadrilateral_diagonals_lt_two
+#print axioms unit_quadrilateral_parallelogram
+
 /-- The arithmetic consequence of Euler's formula and the face-length
 count. Equality forces all slots on the exterior walk to account for
 diameter endpoints, with zero excess length on the bounded faces. -/

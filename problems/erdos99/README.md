@@ -81,7 +81,9 @@ The local geometry now establishes distinct midpoints for distinct
 contact edges and rules out any third vertex on a contact segment.
 The checked closed-segment intersection theorem shows that distinct
 contact edges can meet only at a shared endpoint, including when the
-segments are collinear.
+segments are collinear. Lean also proves that the diagonals of a planar
+unit quadrilateral with distinct opposite vertices bisect each other
+and have length strictly below two.
 
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks, deriving the track
