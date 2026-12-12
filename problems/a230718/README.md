@@ -67,3 +67,16 @@ terms. Each nonmultiple contributes one modulo $p$ by Fermat's theorem.
 The count of such terms is strictly between zero and $p$, contradicting
 the suffix equation modulo $p$. In particular, if the right endpoint
 $N$ is prime, $N-1$ cannot divide the exponent.
+
+[EndpointBounds.lean](EndpointBounds.lean) proves that a suffix witness
+with positive starting base must satisfy $n<N\log 2$. Otherwise the
+successive powers at least double up to the endpoint, so summing their
+successive differences gives a strict upper bound on the suffix.
+There is also a natural-number version for even exponents,
+$6n<5(N-1)$, proved by squaring a binomial lower bound.
+
+In the other direction, if the suffix contains at least $t$ terms
+with $t<N$, put $r=\exp(-n/(N-t))$. The checked inequality
+$\sum_{j=1}^t r^j\le1$ follows by bounding each of the last $t$
+normalized powers below by $r^j$. This gives an upper constraint on
+the endpoint for any verified lower bound on suffix length.
