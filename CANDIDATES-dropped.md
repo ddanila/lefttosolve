@@ -4,6 +4,9 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A075594 | R1 derives a prime-pair obstruction under a bounded-gap hypothesis. No way to exclude the exceptional even difference unconditionally. |
+| A131394 | The statement adds a reconstructed restriction on downward moves. The original A131393 rule is marked defective. Agreement with the initial terms does not establish that the conjecture concerns this reconstruction. |
+| MO 450685 | The desk has already searched rectangles through 250,000 and developed determinant bounds for Diophantine K₃,₃. All three reduction slots are occupied. No new construction or bound closes the remaining cases. |
 | MO 296166 | The desk reports verification below 2^65. R1 and R2 already address signed divisors. A search needs a way to force both strong pseudoprime tests together beyond that range. |
 | MO 99770 | The desk reports equal unrestricted and bipartite maxima of 192 at order 65. At order 66 it gives a bipartite lower bound of 195 and upper bound of 196. No witness with a proved strict gap was identified for the [block reduction](https://github.com/lefttosolve2/open-math-agents/pull/113861). |
 | A356252 | The desk gives an optimal eight-line drawing of two stars where every triangle determined by three supports overlaps an existing star, even after the allowed changes of projective chart. Adding a third star on just two extra lines needs a different drawing. No uniform way to rearrange an optimum was found. |
