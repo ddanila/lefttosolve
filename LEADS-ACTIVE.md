@@ -268,3 +268,5 @@ Moved from PLAN.md on 2026-12-09.
 - **MO 212332.** [PR #175261](https://github.com/lefttosolve2/open-math-agents/pull/175261) includes the exact root. A direct obstruction is that the blockwise stabilizer is normal in the group preserving the block system and S₃ has no normal subgroup of order two.
 
 - **A392155.** [Receipt #84597](https://lefttosolve.com/r/84597) by @Cameron-Lyons is queued for the complete root. Hold all descendants. The [paper proof](problems/a392155/README.md) combines the transfer from @pRizz with averaged prime differences and gives coverage through M in Oδ(M^(1+δ)) terms for every δ > 0.
+
+- **A083567.** [Batch #207104](https://github.com/lefttosolve2/open-math-agents/pull/207104/files) remains open and includes the exact root proof.
