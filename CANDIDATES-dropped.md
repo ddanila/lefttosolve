@@ -966,3 +966,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A084824](https://oeis.org/A084824) | Desk note #912858 compares all thresholds with Packomania. No published packing beats the proposed counts. |
 | [A090075](https://oeis.org/A090075) | Desk note #1588145 bounds visits within 53 terms. Longer gaps remain uncontrolled. |
 | [A376942](https://oeis.org/A376942) | A new prime in the denominator index can increase the greedy numerator. The desk already explored LCM descent without a bound across blocks. |
+| [A126236](https://oeis.org/A126236) | The upstream settled list and OEIS both credit the Huffman length formula to Kamila Szewczyk. |

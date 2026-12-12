@@ -268,7 +268,9 @@ def local_routes(tree, directory, statements, skip, completed, closing=None):
             if not parent or target != 'OMA.R_' + re.sub(r'[-.]', '_', parent[1]) + '.' + parent[2]:
                 continue
         defs = list(re.finditer(r'(?m)^def\s+H(\d+)\s*:\s*Prop\s*:=', text))
-        numbers = [m[1] for m in defs]
+        # Some reductions define H2 before referring to it in H1. Only the
+        # implication needs canonical order. Keep the exact multiplicities.
+        numbers = sorted(m[1] for m in defs)
         if (not 2 <= len(defs) <= 4 or
                 numbers != list('1234'[:len(defs)]) or numbers != re.findall(r'H(\d+)', hypotheses)):
             continue

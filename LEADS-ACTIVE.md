@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A095258 on Dec 12.** [Batch #251730](https://github.com/lefttosolve2/open-math-agents/pull/251730/files) targets R1. The sibling A095259 already reduces coverage to prime powers and products of coprime factors.
 - **A366724 on Dec 12.** [PR #273426](https://github.com/lefttosolve2/open-math-agents/pull/273426) targets R2. The quartic progression obstruction in note #634104 remains.
 - **A230121 on Dec 12.** [PR #269962](https://github.com/lefttosolve2/open-math-agents/pull/269962) and several other filings target R3. Desk note #644919 rules out a finite affine cover.
 - **A359505 R1.H2 on Dec 12.** [Batch #218369](https://github.com/lefttosolve2/open-math-agents/pull/218369/files) contains the direct R1 reduction for this leaf. Hold while open. [#268916](https://github.com/lefttosolve2/open-math-agents/pull/268916/files) targets A359504 instead, with residue −1 and an unspecified threshold. A359505 needs residue +1 and a cutoff of 65536.

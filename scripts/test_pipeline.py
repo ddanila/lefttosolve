@@ -269,6 +269,32 @@ class Scan(unittest.TestCase):
             tree[parent] = 'stale'
             self.assertEqual(routes(), {})
 
+    def test_local_routes_accept_h2_defined_before_h1(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'reductions').mkdir()
+            path = 'reductions/mo-101.R1.lean'
+            child = 'proofs/mo-101.R1.H2.lean'
+
+            def scan(first='H2', args='H1 → H2', solved=False):
+                raw = (f'def {first} : Prop := P 2\n'
+                       'def H1 : Prop := H2 → P 1\n'
+                       f'theorem main : {args} → type_of% @Target.main := by ...').encode()
+                (directory / path).write_bytes(raw)
+                tree = {path: pipeline.on_main.blob_id(raw), 'proofs/mo-101.R1.H1.lean': 'present'}
+                if solved:
+                    tree[child] = 'present'
+                statements, completed = {}, set()
+                list(pipeline.local_routes(tree, directory, statements, set(), completed))
+                self.assertEqual(completed, {'proofs/mo-101.lean'} if solved else set())
+                return statements
+
+            self.assertEqual(scan(), {child: 'P 2'})
+            self.assertEqual(scan(solved=True), {})
+            self.assertEqual(scan(first='H1'), {})
+            self.assertEqual(scan(first='H3'), {})
+            self.assertEqual(scan(args='H1 → H1'), {})
+
     def test_local_routes_require_all_siblings_and_pinned_bytes(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
