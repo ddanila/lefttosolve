@@ -1,0 +1,52 @@
+# Erdős 99 contact and diameter edges
+
+The finite H2 of `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1` asks for
+`e + m + 2 < 2v`, where `e` is the number of unit contacts, `m` is
+the number of diameter pairs, and `v` is the number of points. It
+assumes unit separation, a connected triangle-free contact graph,
+diameter pairs forming a matching, and diameter at least two.
+
+Draw the contacts as straight segments. If two segments cross in their
+interiors, the nearest endpoint of each segment is at most one half
+from the crossing. The two endpoints are strictly less than one apart
+by the strict triangle inequality. Unit separation also prevents a
+vertex from lying inside an edge or distinct collinear edges from overlapping. Thus the contact drawing is plane.
+
+Let `b` be the length of the exterior face walk, counted with edge
+multiplicity. Each diameter endpoint is strictly exposed on the convex
+hull. If `p,q` is a diameter pair and `r ≠ p`, expanding
+`‖r - q‖² ≤ ‖p - q‖²` shows
+`⟨r - p, p - q⟩ ≤ -‖r - p‖²/2 < 0`. All `2m` distinct endpoints
+therefore occur on the exterior walk, so `2m ≤ b`. Each bounded face
+has length at least four. Euler's formula then gives
+`2e - b ≥ 4(e - v + 1)`, hence `e + m + 2 ≤ 2v`.
+
+Equality forces `b = 2m` and makes every bounded face a quadrilateral.
+The exterior walk then visits each diameter endpoint exactly once and
+contains no other vertices, so it is the strictly convex hull polygon.
+Every bounded quadrilateral is simple and has four unit sides, making
+it a rhombus. Both diagonals must exceed one, since a shorter diagonal
+violates separation and a unit diagonal makes a unit triangle.
+Consequently every rhombus angle lies strictly between 60 and 120
+degrees. An exterior walk of length two would enclose a single unit
+edge, so the diameter would be one. An exterior polygon with four
+sides is itself a unit rhombus and has diameter strictly below two.
+
+For a larger exterior polygon, follow the midpoint of any boundary edge
+through the opposite edge of each successive rhombus. This path remains
+in rhombi with that edge direction and moves strictly inward in the
+projection perpendicular to the edge, so it cannot cycle. It exits at
+an opposite parallel boundary edge. Strict convexity gives each
+unoriented boundary direction precisely two edges. The exterior length
+is therefore even. With at least six edges it has at least three
+unoriented directions, two of which differ by at most 60 degrees modulo
+180 degrees. Their two midpoint paths have alternating endpoints on the
+strictly convex boundary, so they meet in a rhombus with both directions.
+That rhombus has an angle at most 60 degrees, a contradiction.
+
+This is a paper proof of the finite inequality. The repository has no
+Lean development of the plane face walks or the rhombus paths used here.
+The separate H1 normalization from a global optimum to a connected
+contact core also remains open.
+[Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
+[Rhombus tiling tracks](https://www.mathnet.ru/links/927e862a73f3d1dcdadfaa95c104d51e/rm9364_eng.pdf)
