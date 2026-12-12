@@ -13,6 +13,49 @@ private theorem fermat_power {p n i : ℕ} (hp : p.Prime) (hd : p - 1 ∣ n)
   obtain ⟨a, ha⟩ := hd
   rw [ha, pow_mul, ZMod.pow_card_sub_one_eq_one hz, one_pow]
 
+private theorem prime_prefix_count {p n m : ℕ} (hp : p.Prime) (hn : 0 < n)
+    (hd : p - 1 ∣ n) (hm : 0 < m) :
+    (∑ i ∈ Ico 1 m, (i : ZMod p) ^ n) = (((m - 1) - (m - 1) / p : ℕ) : ZMod p) := by
+  classical
+  have hinterval : Ico 1 m = Ioc 0 (m - 1) := by
+    ext i
+    simp only [mem_Ico, mem_Ioc]
+    omega
+  rw [hinterval]
+  have hcard := card_filter_add_card_filter_not
+    (s := Ioc 0 (m - 1)) (p := fun i => p ∣ i)
+  rw [Nat.Ioc_filter_dvd_card_eq_div, Nat.card_Ioc, Nat.sub_zero] at hcard
+  rw [show (m - 1) - (m - 1) / p = #{i ∈ Ioc 0 (m - 1) | ¬ p ∣ i} by omega]
+  calc
+    _ = ∑ _i ∈ (Ioc 0 (m - 1)).filter (fun i => ¬ p ∣ i), (1 : ZMod p) := by
+      rw [sum_filter]
+      apply sum_congr rfl
+      intro i _
+      by_cases hi : p ∣ i
+      · simp [hi, (ZMod.natCast_eq_zero_iff i p).mpr hi, hn.ne']
+      · simpa [hi] using fermat_power hp hd hi
+    _ = _ := by simp
+
+/-- For any prime whose predecessor divides the exponent, the difference
+between the prefix counts is congruent to the contribution of the endpoint. -/
+theorem prime_prefix_congruence {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
+    (hd : p - 1 ∣ n) (hk : 0 < k) (hkN : k ≤ N)
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    ((N - 1) - (N - 1) / p) ≡ ((k - 1) - (k - 1) / p) + (if p ∣ N then 0 else 1)
+      [MOD p] := by
+  have hcast : (∑ i ∈ Ico k N, (i : ZMod p) ^ n) = (N : ZMod p) ^ n := by
+    simpa only [Nat.cast_sum, Nat.cast_pow] using congrArg (fun x : ℕ => (x : ZMod p)) he
+  have hend : (N : ZMod p) ^ n = ((if p ∣ N then 0 else 1 : ℕ) : ZMod p) := by
+    by_cases h : p ∣ N
+    · simp [h, (ZMod.natCast_eq_zero_iff N p).mpr h, hn.ne']
+    · simpa [h] using fermat_power hp hd h
+  have hsum := sum_Ico_consecutive (fun i : ℕ => (i : ZMod p) ^ n)
+    (show 1 ≤ k by omega) hkN
+  rw [hcast, hend, prime_prefix_count hp hn hd hk,
+    prime_prefix_count hp hn hd (hk.trans_le hkN)] at hsum
+  rw [← Nat.cast_add] at hsum
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hsum.symm
+
 /-- The suffix length minus its number of multiples of an endpoint prime
 is divisible by that prime when its predecessor divides the exponent. -/
 theorem prime_dvd_suffix_nonmultiples {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
@@ -101,6 +144,51 @@ theorem suffix_length_mod_nine {n N k : ℕ} (hn : 0 < n) (heven : Even n)
   generalize L % 3 = r at hr h ⊢
   generalize L / 3 % 3 = q at hq h ⊢
   interval_cases r <;> interval_cases q <;> norm_num at h <;> norm_num
+
+private theorem prefix_mod_nine (a : ℕ) :
+    (a - a / 3) % 3 = (a % 9 - a % 9 / 3) % 3 := by
+  have hdiv : a / 3 = 3 * (a / 9) + (a % 9) / 3 := by
+    have := Nat.mod_add_div a 9
+    omega
+  have hcount : a - a / 3 = 6 * (a / 9) + (a % 9 - a % 9 / 3) := by
+    have := Nat.mod_add_div a 9
+    have := Nat.div_le_self (a % 9) 3
+    omega
+  have hz : (6 * (a / 9)) % 3 = 0 := by omega
+  rw [hcount, Nat.add_mod, hz, zero_add, Nat.mod_mod]
+
+/-- Every positive even-exponent witness excludes the length residues
+three and five modulo nine. -/
+theorem suffix_length_not_three_or_five {n N k : ℕ} (hn : 0 < n) (heven : Even n)
+    (hk : 0 < k) (hkN : k ≤ N)
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    (N - k) % 9 ≠ 3 ∧ (N - k) % 9 ≠ 5 := by
+  have hd : 3 - 1 ∣ n := heven.two_dvd
+  have h := prime_prefix_congruence (by decide : Nat.Prime 3) hn hd hk hkN he
+  let a : Fin 9 := ⟨(N - 1) % 9, Nat.mod_lt _ (by decide)⟩
+  let b : Fin 9 := ⟨(k - 1) % 9, Nat.mod_lt _ (by decide)⟩
+  have hN : 3 ∣ N ↔ (a.val + 1) % 3 = 0 := by
+    change 3 ∣ N ↔ ((N - 1) % 9 + 1) % 3 = 0
+    rw [Nat.dvd_iff_mod_eq_zero]
+    omega
+  have hlen : (N - k) % 9 = (a.val + 9 - b.val) % 9 := by
+    change (N - k) % 9 = ((N - 1) % 9 + 9 - (k - 1) % 9) % 9
+    omega
+  have htable : ∀ a b : Fin 9,
+      ((a.val - a.val / 3) % 3 =
+        ((b.val - b.val / 3) + (if (a.val + 1) % 3 = 0 then 0 else 1)) % 3) →
+        (a.val + 9 - b.val) % 9 ≠ 3 ∧ (a.val + 9 - b.val) % 9 ≠ 5 := by decide
+  rw [hlen]
+  apply htable
+  change _ % 3 = _ % 3 at h
+  have hite : (if 3 ∣ N then 0 else 1 : ℕ) = if (a.val + 1) % 3 = 0 then 0 else 1 := by
+    by_cases hdiv : 3 ∣ N
+    · simp [hdiv, hN.mp hdiv]
+    · have hnot : (a.val + 1) % 3 ≠ 0 := fun hz => hdiv (hN.mpr hz)
+      simp [hdiv, hnot]
+  rw [prefix_mod_nine (N - 1), hite, Nat.add_mod, prefix_mod_nine (k - 1),
+    ← Nat.add_mod] at h
+  exact h
 
 /-- A prime right endpoint cannot be one more than a divisor of the
 exponent. -/

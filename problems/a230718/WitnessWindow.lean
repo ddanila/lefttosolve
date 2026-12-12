@@ -151,6 +151,20 @@ theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     omega
   simpa [hj1] using hlen
 
+private theorem seven_times_two_pow_length_mod_nine {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    (N - k) % 9 = (8 * 2 ^ (v % 6) + (3 - k % 2)) % 9 := by
+  have hlen := seven_times_two_pow_length hv hN hk hs
+  have hpow : 2 ^ v ≡ 2 ^ (v % 6) [MOD 9] := by
+    conv_lhs => rw [← Nat.mod_add_div v 6]
+    rw [pow_add, pow_mul]
+    simpa using (Nat.ModEq.pow (v / 6) (by decide : 2 ^ 6 ≡ 1 [MOD 9])).mul_left
+      (2 ^ (v % 6))
+  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
+  rw [hsum]
+  exact (hpow.mul_left 8).add_right (3 - k % 2)
+
 /-- For odd part seven, a right endpoint divisible by three restricts both
 the valuation of the exponent and the parity of the starting base. -/
 theorem seven_times_two_pow_endpoint_three {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
@@ -158,24 +172,30 @@ theorem seven_times_two_pow_endpoint_three {v N k : ℕ} (hv : 0 < v) (hN : 3 �
     (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
     ((v % 6 = 1 ∨ v % 6 = 4) ∧ k % 2 = 1) ∨
     ((v % 6 = 2 ∨ v % 6 = 3) ∧ k % 2 = 0) := by
-  have heven : Even (7 * 2 ^ v) := by
-    exact (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 7
-  have hlen := seven_times_two_pow_length hv hN hk hs
+  have heven : Even (7 * 2 ^ v) :=
+    (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 7
   have hres := suffix_length_mod_nine (by positivity) heven hthree
     (by have := (mem_Icc.mp hk).2; omega) hs
-  have hpow : 2 ^ v ≡ 2 ^ (v % 6) [MOD 9] := by
-    conv_lhs => rw [← Nat.mod_add_div v 6]
-    rw [pow_add, pow_mul]
-    simpa using (Nat.ModEq.pow (v / 6) (by decide : 2 ^ 6 ≡ 1 [MOD 9])).mul_left
-      (2 ^ (v % 6))
-  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
-  rw [hsum] at hres
-  have hmod := (hpow.mul_left 8).add_right (3 - k % 2)
-  rw [hmod] at hres
+  rw [seven_times_two_pow_length_mod_nine hv hN hk hs] at hres
   have hvmod := Nat.mod_lt v (by decide : 0 < 6)
   have hkmod := Nat.mod_lt k (by decide : 0 < 2)
   generalize v % 6 = a at hvmod hres ⊢
   generalize k % 2 = b at hkmod hres ⊢
   interval_cases a <;> interval_cases b <;> norm_num at hres <;> norm_num
+
+/-- Two valuation classes prescribe the starting parity at every endpoint. -/
+theorem seven_times_two_pow_start_parity {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    (v % 6 = 3 → k % 2 = 0) ∧ (v % 6 = 4 → k % 2 = 1) := by
+  have heven : Even (7 * 2 ^ v) :=
+    (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 7
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hres := suffix_length_not_three_or_five (by positivity) heven (by omega) (by omega) hs
+  rw [seven_times_two_pow_length_mod_nine hv hN hk hs] at hres
+  have hkmod := Nat.mod_lt k (by decide : 0 < 2)
+  generalize k % 2 = b at hkmod hres ⊢
+  constructor <;> intro hvmod <;> rw [hvmod] at hres <;>
+    interval_cases b <;> norm_num at hres <;> norm_num
 
 end A230718

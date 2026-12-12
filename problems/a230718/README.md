@@ -71,7 +71,12 @@ particular, if the right endpoint $N$ is prime, $N-1$ cannot divide
 the exponent.
 
 For an even exponent and an endpoint divisible by three, the same count
-requires $L\equiv 0,4,8\pmod 9$.
+requires $L\equiv 0,4,8\pmod 9$. More generally, for any prime $p$
+with $p-1\mid n$, set $C_p(t)=t-\lfloor t/p\rfloor$. The suffix
+equation requires $C_p(N-1)-C_p(k-1)$ to be zero modulo $p$ when
+$p\mid N$ and one modulo $p$ otherwise. For $p=3$, checking the
+nine possible residues of each endpoint of the prefix counts excludes
+$L\equiv3,5\pmod9$ for every even-exponent witness.
 
 [EndpointBounds.lean](EndpointBounds.lean) proves that a suffix witness
 with positive starting base must satisfy $n<N\log 2$. Otherwise the
@@ -127,3 +132,8 @@ Combining these lengths with the congruence modulo nine gives an
 additional restriction when $3\mid N$. For $v\equiv 1,4\pmod 6$, $k$
 must be odd. For $v\equiv 2,3\pmod 6$, $k$ must be even. For
 $v\equiv 0,5\pmod 6$, the endpoint cannot be divisible by three.
+
+The exclusions of lengths $3$ and $5$ modulo nine make two of the
+starting-parity restrictions unconditional on divisibility of $N$.
+At $v\equiv3\pmod6$ the start is even, and at $v\equiv4\pmod6$
+it is odd.
