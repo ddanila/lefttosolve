@@ -1,5 +1,7 @@
 ## Parked
 
+- **A338929 R1.H2.** [Prime indices](problems/a338929/README.md#prime-indices) give two admissible prime quadruples. Infinitude still requires prime pairs. Revisit with a way to force simultaneous primes and handle the extra divisors of composite indices. The density proof is separate.
+
 - **A309782 R1.H1.** [Computer-assisted coverage](problems/a309782/README.md) gives at least six recurring one-digit requests and lower density at least 4/9. Exclude the remaining cycles with six to eight one-digit requests and obtain a kernel-checkable argument.
 
 - **A361133.** [Lean proves arbitrarily late epochs contain q through Kq](problems/a361133/README.md) for every fixed K, even with growing partners. Control early interruptions when the compared terms share the latest trigger. Powers of two still need an argument if partner 2 stops appearing.

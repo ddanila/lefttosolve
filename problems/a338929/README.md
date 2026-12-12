@@ -49,3 +49,23 @@ The two observations follow desk notes #526768 by @nijv and #970039 by
 against that staged parent in 16.40 seconds. Only the reduction is eligible
 until the parent lands. See [receipt #88201](https://lefttosolve.com/api/submissions/299f7cf1d86c5298c93f3eee)
 and the [filing inventory](../../filings.json).
+
+## Prime indices
+
+[PrimeIndices.lean](PrimeIndices.lean) checks against the staged R1 module.
+It formalizes the prime quadruples in desk note #970039 and proves their
+converse at prime indices. This is supplementary research. It does not
+prove H2.
+
+For an omitted prime $p>5$, primality of $(p+1)/2$ forces $p=12n+1$
+by parity and reduction modulo three. The tests at 2 and 3 require
+$12n+1$, $6n+1$ and at least one of $4n+1,8n+1$ to be prime. When $n$
+is prime these conditions suffice, since 13 handles the divisor 12.
+Both quadruples have no fixed prime divisor. The products of the four
+forms at 1 and 23 are coprime for the first family, and those at 1 and
+5 are coprime for the second.
+
+For composite indices even the three prime conditions can fail to
+predict omission. At $n=110$ the primes are 1321, 661 and 881.
+The divisor $1320/5=264$ has no earlier prime congruent to 1, since
+265, 529, 793 and 1057 are all composite. Thus 1321 occurs.
