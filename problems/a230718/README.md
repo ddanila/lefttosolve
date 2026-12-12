@@ -173,3 +173,12 @@ The smallest surviving residue is $2029$. The modulo-$25$ test and
 the test for $17$ handle valuations two through seven, and a finite
 endpoint check excludes exponent fourteen. Thus every witness with
 odd part seven has exponent at least $7\cdot2^{2029}$.
+
+The length test for $65537$ applies for $v\ge16$. Modulo
+$65537^2$, the square of $2^{32}-1$ vanishes, so
+$2^v\equiv 2^{v\bmod32}(1+(2^{32}-1)\lfloor v/32\rfloor)$.
+This computes the residue using powers with exponents below 32.
+Lean checks the candidates from the joint $17$ and $257$ test
+against this formula and the modulo-$25$ exclusions, with a
+single parity for all four primes. The resulting bound is
+$v\ge1056773$ for every witness with odd part seven.

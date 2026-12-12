@@ -375,4 +375,91 @@ theorem seven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 �
   norm_num at hs hu
   exact no_exponent_fourteen_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs
 
+private theorem two_pow_65537_square (v : ℕ) :
+    2 ^ v ≡ 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) [MOD 4295098369] := by
+  apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+  push_cast
+  change (2 : ZMod 4295098369) ^ v =
+    2 ^ (v % 32) * (1 + 4294967295 * (↑(v / 32) : ZMod 4295098369))
+  conv_lhs => rw [← Nat.mod_add_div v 32]
+  rw [pow_add, pow_mul]
+  congr 1
+  generalize v / 32 = q
+  have hb : (2 : ZMod 4295098369) ^ 32 = 1 + 4294967295 := by reduce_mod_char
+  have hz : (4294967295 : ZMod 4295098369) ^ 2 = 0 := by reduce_mod_char
+  rw [hb]
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    rw [pow_succ, ih, Nat.cast_succ]
+    linear_combination (q : ZMod 4295098369) * hz
+
+private def sevenLengthPass65537 (v b : ℕ) : Prop :=
+  let r := (8 * 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) + (3 - b)) % 4295098369
+  (r - r / 65537) % 65537 ≤ 2
+
+private instance (v b : ℕ) : Decidable (sevenLengthPass65537 v b) := by
+  unfold sevenLengthPass65537
+  infer_instance
+
+private theorem seven_times_two_pow_mod_65537 {v N k : ℕ} (hv : 16 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    sevenLengthPass65537 v (k % 2) := by
+  have hd : 65537 - 1 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hp : Nat.Prime 65537 := by norm_num
+  have hcount := prime_suffix_count_mod_le_two hp (by positivity) hd (by omega) (by omega) hs
+  rw [prefix_count_mod_square hp.pos] at hcount
+  have hlen := seven_times_two_pow_length (by omega) hN hk hs
+  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
+  have hmod := ((two_pow_65537_square v).mul_left 8).add_right (3 - k % 2)
+  change (8 * 2 ^ v + (3 - k % 2)) % (65537 * 65537) =
+    (8 * (2 ^ (v % 32) * (1 + 4294967295 * (v / 32))) + (3 - k % 2)) %
+      (65537 * 65537) at hmod
+  rw [hsum, hmod, ← mul_assoc] at hcount
+  exact hcount
+
+private def sevenEarlyResidues : Finset ((ℕ × ℕ) × ℕ) :=
+  (sevenJointResidues ×ˢ range 16).filter fun ((a, q), t) =>
+    let v := a + 4112 * q + 69904 * t
+    v < 1056773 ∧ ∃ b : Fin 2, sevenLengthPass 257 a b.val ∧
+      sevenLengthPass 17 (v % 136) b.val ∧ sevenLengthPass65537 v b.val ∧
+        (8 * 2 ^ (v % 20) + (3 - b.val)) % 25 ∉
+          ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 10000000 in
+set_option exponentiation.threshold 5000 in
+private theorem seven_early_residues_empty : sevenEarlyResidues = ∅ := by decide
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
+/-- Four prime-square tests give a valuation lower bound above one million. -/
+theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) : 1056773 ≤ v := by
+  by_contra! hlt
+  have hv16 : 16 ≤ v := by
+    have := seven_times_two_pow_valuation_lower hv hN hk hs
+    omega
+  have hj : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
+    seven_times_two_pow_joint_residue (by omega) hN hk hs
+  have h257 := seven_times_two_pow_mod_two_fifty_seven (by omega) hN hk hs
+  have h17 := seven_times_two_pow_mod_seventeen (by omega) hN hk hs
+  have h65537 := seven_times_two_pow_mod_65537 hv16 hN hk hs
+  have hd : 4 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 2 ≤ v)) 7
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have h5 := suffix_length_exclusions_mod_twenty_five (by positivity) hd
+    (by omega) (by omega) hs
+  rw [seven_times_two_pow_length_mod hv hN hk hs (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
+  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
+    omega
+  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ sevenEarlyResidues := by
+    simp only [sevenEarlyResidues, mem_filter, mem_product, mem_range, hvdecomp]
+    exact ⟨⟨hj, by omega⟩, hlt, ⟨b, h257, h17, h65537, h5⟩⟩
+  rw [seven_early_residues_empty] at hm
+  exact notMem_empty _ hm
+
 end A230718
