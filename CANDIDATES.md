@@ -23,6 +23,8 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-12, MO 478719 R1.H3.R2.H1. The four-observation diagonal at cardinality \(\aleph_4\) is independent of ZFC relative to consistency. The landed free-set equivalence transfers Komjáth–Shelah’s forcing counterexample and the positive free-set result under GCH. [Exact Lean equivalence and sources](problems/mo-478719/README.md).
+
 - 2026-12-11, A400506 R1.H2. Pinned upstream `44d1acef518` has the squeeze-lemma parent at `3ed8d1d5e2`. The exact receipt queue is clear, and [PR #260389](https://github.com/lefttosolve2/open-math-agents/pull/260389) already adds the exact proof at `76e02cfa81`.
 - 2026-12-11, wiki reuse screening at `44d1acef518`. Erdős 101 item 848118 changes a positive incidence hypothesis in the landed sibling to its negation. Erdős 1052 items 856853 and 857392 change the valuation hypotheses, respectively replacing equality modulo 802 by inequality and replacing residue 8 modulo 48 by residue 40. Items 858540 and 858801 change several hypotheses, including valuation parity, and 858801 also changes the conclusion. The proof for 857392 ignores the changed hypothesis and was successfully adapted and filed as receipt #84180. The other four are not direct reuses. Items 856854 and 857919 already have exact pending receipts #76935 and #76983.
 
