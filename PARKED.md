@@ -1,6 +1,6 @@
 ## Parked
 
-- **A384537.** [The square gap](problems/a384537/README.md) reduces R1.H3 to two explicit systems in [#268497](https://github.com/lefttosolve2/open-math-agents/pull/268497). The [H2 proof](proofs/oeis-a384537.R1.H3.R1.H2.lean) passed the checker against the staged parent. H1 remains. Resume with a way to control the two-digit base below P², where P = p^((a−1)/2).
+- **A384537.** [The direct H3 proof](https://github.com/lefttosolve2/open-math-agents/pull/268756) covers both cases of [#268497](https://github.com/lefttosolve2/open-math-agents/pull/268497). The [notes](problems/a384537/README.md) give the integer gap and residue bounds. For the root, R1.H1 and R1.H2 still need separate arguments. The gap proof uses the square in the terminal prime and does not directly apply to a terminal prime of exponent one.
 
 - **A095259.** [Adjacent divisors](problems/a095259/README.md) shows that a missing value forces at least logarithmic relative growth on exceptional steps. The first 20,000 terms have 1,614 such pairs. Resume with a mechanism forcing divisibility at pairs where neither term divides the other.
 

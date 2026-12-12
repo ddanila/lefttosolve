@@ -2,7 +2,7 @@
 
 [OEIS A384537](https://oeis.org/A384537) asks whether a composite number can equal the concatenation of its prime factorization in two bases. [The first reduction](https://github.com/lefttosolve2/open-math-agents/pull/154207) by @iamxoghks leaves three hypotheses. [Our reduction](../../reductions/oeis-a384537.R1.H3.R1.lean) addresses H3, the case of n = pᵃq² for primes p < q and odd a ≥ 3.
 
-For each fixed a we reduce an unbounded prime search to p < max(25, a²). The two remaining problems involve only powers and inequalities between integers. Neither needs the recursive digit or factorization definitions.
+The [direct proof of H3](../../proofs/oeis-a384537.R1.H3.lean) combines the reduction and both branches, importing only the merged R1. For each fixed a the reduction restricts possible collisions to p < max(25, a²). Both remaining systems involve only powers and inequalities between integers.
 
 ## Digit lengths
 
@@ -47,6 +47,25 @@ For p ≥ 3 use k = 1 and a³ + 24 ≤ 18P. For p = 2 and a ≥ 7 use k = 4, c �
 
 For p = 2 and a in {3, 5}, k = 1 works for c ≥ 128. For the remaining c the Lean kernel verifies consecutive integers bracketing the positive real root of the quadratic in q. It checks both strict inequalities directly, so the trial formula needs no rounding assumption.
 
-## What remains
+## Two digits versus one
 
-H1 compares a quartic in b with a cubic in c. Here b ≤ q < b² and q < c, so the three-digit lower bound on b no longer applies. The gap condition above still gives an upper bound on b whenever b ≥ P². The full A384537 conjecture also requires the other branches of the parent.
+[The H1 proof](../../proofs/oeis-a384537.R1.H3.R1.H1.lean) uses only the equation for the smaller base b, where b ≤ q < b². Put a = 3 + 2i, t = pⁱ and P = pt. With X and Y from the square calculation at d = b, define D = X − Y and
+
+    M = 8p²Pq + a² − 8p²b² − 4apb.
+
+Then D > 0, tM = 4b + D and M is odd. Write B = a³ + 32p. Comparing pP²q² with (p+1)b⁴ gives 2P ≤ 3b. In the identity for D(X+Y), use X+Y ≥ 16pPb² and 16b² ≤ 4pPb²D to obtain
+
+    3p²bD ≤ 2BP,    p²D ≤ B,    pDM ≤ 4B + pD².
+
+Eliminating b gives a second constraint that makes the search finite.
+
+    2M + p²D² − 2apD − 2a² = P K,
+    K = 16p²q − ptM² + 2pMD − 2aM.
+
+For odd p, K is odd. For p = 2 and even t, K is 2 modulo 4. In the exceptional case p = 2 and t = 1, P is already 2. The bounds on D and M now imply P ≤ 16B². For i ≥ 6, the polynomial bound with p replaced by a² in B grows by a factor at most two per increment of i. Comparing at i = 48 for p ≥ 2 and i = 6 for p ≥ 128 gives i < 48 and p < 128. For the latter comparison p² ≤ 2B rules out i < 6.
+
+The Lean kernel loops over these ranges. It checks just D ≡ a²t modulo 4, then just the single residue of 2M modulo P fixed by K's identity. Division recovers b and q. The completeness proof shows every actual solution would survive the divisions and be tested. The test allows extra candidates, including composite q, and finds no solution. No external primality certificate or native calculation is trusted.
+
+## Scope
+
+Together the two cases prove uniqueness for every pᵃq² with p < q prime and odd a ≥ 3. The other hypotheses of the original R1, including numbers with more distinct prime factors, remain outside this result.
