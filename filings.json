@@ -733,5 +733,50 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a266003.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a266003.R1.lean"
+  },
+  "reductions/oeis-a266314.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted using tools e9f83c8f5 and statement 9f2ea78777 at 6783a5b6c4. This checkout owns direct upstream filing after a verified receipt. Next check via GitHub. Live preflight 429 at 20:22 UTC. Recheck lint, main and competition after cooldown.",
+    "head": "`433391edb0174bb5f8c699cbc2cf5e631cde5a13` (checked Git blob)",
+    "label": "[oeis-a266314.R1](reductions/oeis-a266314.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 20:38",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a266314.R1.lean)",
+    "prerequisite": "statements/oeis-a266314.lean"
+  },
+  "proofs/oeis-a266314.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted against staged parent 433391edb0. This checkout owns filing after parent lands. Verify live bytes, lint, checker and competition first. Next check via GitHub.",
+    "head": "`a3f7020b4e62dcc3ef61da50a2c589741ae19b6f` (checked Git blob)",
+    "label": "[oeis-a266314.R1.H1](proofs/oeis-a266314.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 22:24",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a266314.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a266314.R1.lean"
+  },
+  "proofs/oeis-a266314.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted against staged parent 433391edb0. This checkout owns filing after parent lands. Verify live bytes, lint, checker and competition first. Next check via GitHub.",
+    "head": "`a2ef2a574e04fafe6de8d6a9ef101a5b32105e33` (checked Git blob)",
+    "label": "[oeis-a266314.R1.H2](proofs/oeis-a266314.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 22:24",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a266314.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a266314.R1.lean"
   }
 }

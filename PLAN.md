@@ -31,6 +31,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A266003](problems/a266003/README.md) has a checked H1 proof and an unconditional theorem for every modulus. This checkout owns H1 after [parent #275519](https://github.com/lefttosolve2/open-math-agents/pull/275519) lands and competition is rechecked. H2 remains open.
 
+[A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after R1 lands and competition is rechecked. H3 remains open.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
