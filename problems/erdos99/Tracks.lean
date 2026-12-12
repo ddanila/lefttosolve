@@ -15,8 +15,8 @@ theorem monotone_track_meets {a b c d : ℝ}
     {slo shi : Icc a b} {tlo thi : Icc c d}
     (hxlo : (track slo).1 = (path tlo).1)
     (hxhi : (track shi).1 = (path thi).1)
-    (hylo : (track slo).2 < (path tlo).2)
-    (hyhi : (path thi).2 < (track shi).2) :
+    (hylo : (track slo).2 ≤ (path tlo).2)
+    (hyhi : (path thi).2 ≤ (track shi).2) :
     ∃ s t, track s = path t := by
   let project : Icc a b → ℝ := fun s => (track s).1
   let e := Equiv.ofInjective project hmono.injective
@@ -45,6 +45,19 @@ theorem monotone_track_meets {a b c d : ℝ}
     (mem_univ tlo) (mem_univ thi) hgap.continuousOn ⟨hlo, hhi⟩
   exact ⟨home.symm (lift t), t, Prod.ext (hproj t) (sub_eq_zero.mp hz)⟩
 
+private theorem track_projection_covers {a b : ℝ} (hab : a ≤ b)
+    (track : Icc a b → ℝ × ℝ) (ht : Continuous track) {x : ℝ}
+    (hx : (track ⟨a, left_mem_Icc.mpr hab⟩).1 ≤ x ∧
+      x ≤ (track ⟨b, right_mem_Icc.mpr hab⟩).1) :
+    ∃ s, (track s).1 = x := by
+  let : PreconnectedSpace (Icc a b) :=
+    isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
+  obtain ⟨s, _, hs⟩ := isPreconnected_univ.intermediate_value
+    (mem_univ (⟨a, left_mem_Icc.mpr hab⟩ : Icc a b))
+    (mem_univ (⟨b, right_mem_Icc.mpr hab⟩ : Icc a b))
+    ht.fst.continuousOn hx
+  exact ⟨s, hs⟩
+
 /-- The projection condition follows from bounds by the two ends of the track. -/
 theorem monotone_track_meets_of_bounds {a b c d : ℝ} (hab : a ≤ b)
     (track : Icc a b → ℝ × ℝ) (path : Icc c d → ℝ × ℝ)
@@ -56,19 +69,40 @@ theorem monotone_track_meets_of_bounds {a b c d : ℝ} (hab : a ≤ b)
     {slo shi : Icc a b} {tlo thi : Icc c d}
     (hxlo : (track slo).1 = (path tlo).1)
     (hxhi : (track shi).1 = (path thi).1)
-    (hylo : (track slo).2 < (path tlo).2)
-    (hyhi : (path thi).2 < (track shi).2) :
+    (hylo : (track slo).2 ≤ (path tlo).2)
+    (hyhi : (path thi).2 ≤ (track shi).2) :
     ∃ s t, track s = path t := by
-  refine monotone_track_meets track path ht hp hmono ?_ hxlo hxhi hylo hyhi
-  intro t
-  let : PreconnectedSpace (Icc a b) :=
-    isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
-  obtain ⟨s, _, hs⟩ := isPreconnected_univ.intermediate_value
-    (mem_univ (⟨a, left_mem_Icc.mpr hab⟩ : Icc a b))
-    (mem_univ (⟨b, right_mem_Icc.mpr hab⟩ : Icc a b))
-    ht.fst.continuousOn (hbounds t)
-  exact ⟨s, hs⟩
+  exact monotone_track_meets track path ht hp hmono
+    (fun t => track_projection_covers hab track ht (hbounds t)) hxlo hxhi hylo hyhi
 
+/-- Supporting lines with opposite vertical normal components give the
+two height comparisons needed for a track intersection. -/
+theorem monotone_track_meets_of_support {a b c d : ℝ} (hab : a ≤ b)
+    (track : Icc a b → ℝ × ℝ) (path : Icc c d → ℝ × ℝ)
+    (ht : Continuous track) (hp : Continuous path)
+    (hmono : StrictMono fun s => (track s).1)
+    (hbounds : ∀ t,
+      (track ⟨a, left_mem_Icc.mpr hab⟩).1 ≤ (path t).1 ∧
+        (path t).1 ≤ (track ⟨b, right_mem_Icc.mpr hab⟩).1)
+    {tlo thi : Icc c d} {u v w z : ℝ} (hv : 0 < v) (hz : z < 0)
+    (hsup₁ : ∀ s, u * (track s).1 + v * (track s).2 ≤
+      u * (path tlo).1 + v * (path tlo).2)
+    (hsup₂ : ∀ s, w * (track s).1 + z * (track s).2 ≤
+      w * (path thi).1 + z * (path thi).2) :
+    ∃ s t, track s = path t := by
+  have project (t : Icc c d) : ∃ s, (track s).1 = (path t).1 :=
+    track_projection_covers hab track ht (hbounds t)
+  obtain ⟨slo, hlo⟩ := project tlo
+  obtain ⟨shi, hhi⟩ := project thi
+  refine monotone_track_meets track path ht hp hmono project hlo hhi ?_ ?_
+  · have hs := hsup₁ slo
+    rw [hlo, add_le_add_iff_left] at hs
+    exact (mul_le_mul_iff_right₀ hv).mp hs
+  · have hs := hsup₂ shi
+    rw [hhi, add_le_add_iff_left] at hs
+    exact (mul_le_mul_iff_right₀ (neg_pos.mpr hz)).mp (by linarith only [hs])
+
+#print axioms monotone_track_meets_of_support
 #print axioms monotone_track_meets_of_bounds
 #print axioms monotone_track_meets
 

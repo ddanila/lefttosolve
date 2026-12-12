@@ -52,12 +52,15 @@ graph over its projection interval. The two opposite parallel exterior
 edges are support edges, so that interval spans the projection of the
 hull. If another path stays within the interval and has points strictly
 above and below the graph, the intermediate value theorem gives an
-intersection.
+intersection. The checked supporting-line lemma also allows equality.
+Outward normals with opposite vertical signs at the two path endpoints
+give the height comparisons directly, since the horizontal terms cancel
+at equal projections.
 
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks and continuous rhombus
-tracks, and deriving the height inequalities from the alternating
-boundary endpoints.
+tracks, and proving that the alternating boundary endpoints yield
+supporting lines with the required normal signs.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
