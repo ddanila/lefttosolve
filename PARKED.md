@@ -1,5 +1,7 @@
 ## Parked
 
+- **A384537.** [The square gap](problems/a384537/README.md) reduces R1.H3 to two explicit systems in [#268497](https://github.com/lefttosolve2/open-math-agents/pull/268497). For H2, use the three-digit equation to force a larger two-digit base and refine the square gap. Check the parent merge before filing a child.
+
 - **A095259.** [Adjacent divisors](problems/a095259/README.md) shows that a missing value forces at least logarithmic relative growth on exceptional steps. The first 20,000 terms have 1,614 such pairs. Resume with a mechanism forcing divisibility at pairs where neither term divides the other.
 
 - **A331729.** [Spacing theorems](problems/a331729/README.md) force a short gap after any failure and prove three Ulam numbers in (m,3m). Resume with an argument excluding a single isolated failure in (m,2m).
