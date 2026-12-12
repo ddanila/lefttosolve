@@ -146,3 +146,9 @@ when $v\equiv0,2,3,16,17,18\pmod{20}$, because powers of two
 repeat modulo $25$ with period twenty. The only finite check is the
 table of residues, so each exclusion applies to the whole exponent
 class.
+
+Combining the restrictions modulo nine and $25$ excludes five more
+valuation classes for $v\ge2$: $v\equiv4,10,15,21,45\pmod{60}$.
+In these classes, the two candidate lengths are excluded by different
+moduli. Counting the earlier classes modulo $60$, these two congruences
+exclude 23 of the 60 classes for $v\ge2$.

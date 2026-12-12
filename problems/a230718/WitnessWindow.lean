@@ -151,16 +151,16 @@ theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     omega
   simpa [hj1] using hlen
 
-private theorem seven_times_two_pow_length_mod_nine {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
-    (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
-    (N - k) % 9 = (8 * 2 ^ (v % 6) + (3 - k % 2)) % 9 := by
+private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
+    (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v))
+    (hperiod : 2 ^ period ≡ 1 [MOD modulus]) :
+    (N - k) % modulus = (8 * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
   have hlen := seven_times_two_pow_length hv hN hk hs
-  have hpow : 2 ^ v ≡ 2 ^ (v % 6) [MOD 9] := by
-    conv_lhs => rw [← Nat.mod_add_div v 6]
+  have hpow : 2 ^ v ≡ 2 ^ (v % period) [MOD modulus] := by
+    conv_lhs => rw [← Nat.mod_add_div v period]
     rw [pow_add, pow_mul]
-    simpa using (Nat.ModEq.pow (v / 6) (by decide : 2 ^ 6 ≡ 1 [MOD 9])).mul_left
-      (2 ^ (v % 6))
+    simpa using (hperiod.pow (v / period)).mul_left (2 ^ (v % period))
   have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
   rw [hsum]
   exact (hpow.mul_left 8).add_right (3 - k % 2)
@@ -176,7 +176,7 @@ theorem seven_times_two_pow_endpoint_three {v N k : ℕ} (hv : 0 < v) (hN : 3 �
     (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 7
   have hres := suffix_length_mod_nine (by positivity) heven hthree
     (by have := (mem_Icc.mp hk).2; omega) hs
-  rw [seven_times_two_pow_length_mod_nine hv hN hk hs] at hres
+  rw [seven_times_two_pow_length_mod hv hN hk hs (by decide : 2 ^ 6 ≡ 1 [MOD 9])] at hres
   have hvmod := Nat.mod_lt v (by decide : 0 < 6)
   have hkmod := Nat.mod_lt k (by decide : 0 < 2)
   generalize v % 6 = a at hvmod hres ⊢
@@ -192,7 +192,7 @@ theorem seven_times_two_pow_start_parity {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ 
     (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 7
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have hres := suffix_length_not_three_or_five (by positivity) heven (by omega) (by omega) hs
-  rw [seven_times_two_pow_length_mod_nine hv hN hk hs] at hres
+  rw [seven_times_two_pow_length_mod hv hN hk hs (by decide : 2 ^ 6 ≡ 1 [MOD 9])] at hres
   have hkmod := Nat.mod_lt k (by decide : 0 < 2)
   generalize k % 2 = b at hkmod hres ⊢
   constructor <;> intro hvmod <;> rw [hvmod] at hres <;>
@@ -210,20 +210,38 @@ theorem seven_times_two_pow_valuation_exclusions {v N k : ℕ} (hv : 2 ≤ v) (h
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have hres := suffix_length_exclusions_mod_twenty_five (by positivity) hd
     (by omega) (by omega) hs
-  have hlen := seven_times_two_pow_length (by omega) hN hk hs
-  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
-  have hpow : 2 ^ v ≡ 2 ^ (v % 20) [MOD 25] := by
-    conv_lhs => rw [← Nat.mod_add_div v 20]
-    rw [pow_add, pow_mul]
-    simpa using (Nat.ModEq.pow (v / 20) (by decide : 2 ^ 20 ≡ 1 [MOD 25])).mul_left
-      (2 ^ (v % 20))
-  have hmod := (hpow.mul_left 8).add_right (3 - k % 2)
-  rw [hsum, hmod] at hres
+  rw [seven_times_two_pow_length_mod (by omega) hN hk hs
+    (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at hres
   have htable : ∀ a : Fin 20, ∀ b : Fin 2,
       (8 * 2 ^ a.val + (3 - b.val)) % 25 ∉
         ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ) →
         a.val ∉ ({0, 2, 3, 16, 17, 18} : Finset ℕ) := by decide
   exact htable ⟨v % 20, Nat.mod_lt _ (by decide)⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hres
+
+/-- Together the congruences modulo nine and 25 eliminate five additional
+valuation classes for odd part seven. -/
+theorem seven_times_two_pow_combined_exclusions {v N k : ℕ} (hv : 2 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    v % 60 ∉ ({4, 10, 15, 21, 45} : Finset ℕ) := by
+  have hd : 4 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7
+  have heven : Even (7 * 2 ^ v) := even_iff_two_dvd.mpr (dvd_trans (by decide) hd)
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hnine := suffix_length_not_three_or_five (by positivity) heven (by omega) (by omega) hs
+  have htwentyfive := suffix_length_exclusions_mod_twenty_five (by positivity) hd
+    (by omega) (by omega) hs
+  rw [seven_times_two_pow_length_mod (by omega) hN hk hs
+    (by decide : 2 ^ 60 ≡ 1 [MOD 9])] at hnine
+  rw [seven_times_two_pow_length_mod (by omega) hN hk hs
+    (by decide : 2 ^ 60 ≡ 1 [MOD 25])] at htwentyfive
+  have htable : ∀ a : Fin 60, ∀ b : Fin 2,
+      (8 * 2 ^ a.val + (3 - b.val)) % 9 ≠ 3 →
+      (8 * 2 ^ a.val + (3 - b.val)) % 9 ≠ 5 →
+      (8 * 2 ^ a.val + (3 - b.val)) % 25 ∉
+        ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ) →
+        a.val ∉ ({4, 10, 15, 21, 45} : Finset ℕ) := by decide
+  exact htable ⟨v % 60, Nat.mod_lt _ (by decide)⟩
+    ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hnine.1 hnine.2 htwentyfive
 
 end A230718
