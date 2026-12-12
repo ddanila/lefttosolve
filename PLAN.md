@@ -327,7 +327,7 @@ Cached ready leads had no new filing. Check A304721 receipt #76841, A362726 PR #
 
 The offset-300 screen checked the exact A087665 R2 parent and absent H2 proof at cached upstream `c96f13d8a0`. The [odd-branch density argument](problems/a087665/README.md) proves eventual integer hitting for a relative density-one subset of the target progression. It leaves individual exceptional starts unresolved, so this leaf has no identified route to a submission.
 
-- Offline action: Screen an unadapted one-open leaf using cached wiki data and the exact local upstream tree. Run `python3 scripts/wiki_leads.py one-open --local-only --offset 350 --screen-tree ../open-math-agents --revision upstream/main --include-unadapted` and inspect the parent and the stated proof obligation before any Lean work.
+- Offline action: Run `python3 scripts/pipeline.py --offset 160 --limit 40` against local upstream/main and inspect the first uncovered root. Refresh the live queue and check competing PRs before proof work.
 - Offline inputs: `PLAN.md`, `SINGLES.md`, `CANDIDATES.md`
 
 ## Finished
