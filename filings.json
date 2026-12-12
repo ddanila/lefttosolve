@@ -813,5 +813,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a369228.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a369228.R1.lean"
+  },
+  "reductions/oeis-a309158.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and official checker accepted at 32b1192e7 with statement cc0c348e5a. No competing PR, desk or pending receipt at initial screen. This checkout owns direct upstream filing. Recheck GitHub competition after shared cooldown.",
+    "head": "`6fc0f1d7b3dbc58c1fe5b18a2bdd9619b8ed0e07` (checked Git blob)",
+    "label": "[oeis-a309158.R1](reductions/oeis-a309158.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 21:41",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a309158.R1.lean)",
+    "prerequisite": "statements/oeis-a309158.lean"
   }
 }
