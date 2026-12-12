@@ -31,10 +31,10 @@ REVIEW = ('content/open_review.json', 'content/community_review.json',
           'data/status_overrides.json', 'data/settled_elsewhere.json', 'data/settled_elsewhere')
 
 
-def settled_roots(tree, directory):
-    """Match upstream build_data.mjs using only locally available, pinned metadata."""
-    records = {}
-    missing = []
+def settled_roots(tree, directory, *, revision=None):
+    """Match upstream build_data.mjs at the pinned revision. Offline by default."""
+    verified = {}
+    pending = {}
     for path, sha in tree.items():
         if path not in REVIEW and not re.fullmatch(r'data/settled_elsewhere/[^/]+\.json', path):
             continue
@@ -43,9 +43,23 @@ def settled_roots(tree, directory):
         except OSError:
             raw = b''
         if on_main.blob_id(raw) != sha:
-            raw = on_main.bounded_read(['git', '--no-lazy-fetch', '-C', str(REPO), 'cat-file', 'blob', sha])
+            raw = on_main.fetch_blob(sha, REPO, local_only=True)
+        if raw is None or on_main.blob_id(raw) != sha:
+            pending[path] = sha
+        else:
+            verified[path] = raw
+    if pending and revision:
+        recovered = (on_main.native_blobs(REPO, pending.values())
+                     or on_main.pinned_raw_blobs(revision, pending) or {})
+        for path, sha in pending.items():
+            raw = recovered.get(sha)
+            if raw is not None and on_main.blob_id(raw) == sha:
+                verified[path] = raw
+    missing = sorted(pending.keys() - verified.keys())
+    records = {}
+    for path, raw in verified.items():
         try:
-            data = json.loads(raw or b'')
+            data = json.loads(raw)
             if not isinstance(data, dict):
                 raise ValueError
         except ValueError:
@@ -327,7 +341,7 @@ def scan(args):
         print('Local routes:', len(extra), 'candidate steps before deduplication and competition checks')
         leaves = extra + [row for row in wiki_rows
                           if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
-    settled = settled_roots(tree, ROOT / '.oma/upstream-lint')
+    settled = settled_roots(tree, ROOT / '.oma/upstream-lint', revision=commit if args.live else None)
     print('Known or settled IDs in pinned local records:', len(settled))
     groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves, skip, settled)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.

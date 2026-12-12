@@ -189,6 +189,34 @@ class Scan(unittest.TestCase):
         self.assertEqual(pipeline.rank(paths, {}, leaves, set(), settled),
                          [['proofs/b.lean', 'proofs/f.lean'], []])
 
+    def test_stale_review_recovered_only_live_from_pinned_blobs(self):
+        path = 'content/open_review.json'
+        raw = b'{"known":{"landed":{}}}'
+        sha = pipeline.on_main.blob_id(raw)
+        tree = {path: sha}
+        with TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'fetch_blob', return_value=None), \
+                patch.object(pipeline.on_main, 'native_blobs') as native, \
+                patch.object(pipeline.on_main, 'pinned_raw_blobs') as fallback, patch('builtins.print') as log:
+            directory = Path(tmp)
+            (directory / 'content').mkdir()
+            (directory / path).write_bytes(b'{"known":{"old":{}}}')
+            self.assertEqual(pipeline.settled_roots(tree, directory), set())
+            native.assert_not_called()
+            fallback.assert_not_called()
+            native.return_value = {sha: raw}
+            log.reset_mock()
+            expected = {'proofs/landed.lean'}
+            self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), expected)
+            fallback.assert_not_called()
+            native.return_value = None
+            fallback.return_value = {sha: raw}
+            self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), expected)
+            fallback.assert_called_once_with('rev', tree)
+            log.assert_not_called()
+            fallback.return_value = {sha: b'{"known":{"wrong":{}}}'}
+            self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), set())
+            log.assert_called_once_with('Incomplete local review data. Check upstream manually:', path)
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}
