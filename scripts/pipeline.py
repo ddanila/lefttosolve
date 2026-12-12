@@ -145,6 +145,25 @@ def state(path, tree, answers):
     return answers.get(path, 'queue unknown')
 
 
+def review_enclosing_prs(tracked, tree):
+    """Report leads for manual review separately from exact receipt observations."""
+    descendants = {}
+    for path in tracked:
+        ancestors = list(on_main.proof_ancestors(path))
+        if path in tree or any(parent in tree for parent in ancestors):
+            continue
+        for parent in ancestors:
+            descendants.setdefault(parent, []).append(path)
+    for group in chunks(descendants):
+        prs = discovery.pending(group, CACHE.parent, dt.datetime.now(dt.timezone.utc))
+        if prs is None:
+            print('Enclosing PR check incomplete. Recheck before filing.')
+            break
+        for parent, number in prs.items():
+            if number:
+                print(f'REVIEW enclosing PR #{number} on {parent} affects', *descendants[parent])
+
+
 def scan(args):
     previous = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     commit, tree = snapshot(args.live)
@@ -192,6 +211,8 @@ def scan(args):
     groups[0] = interleave(mix(new), mix(old))
     observed = int(time.time())
     answers = queue(tracked) if args.live else {}
+    if args.live:
+        review_enclosing_prs(tracked, tree)
     leads, blocks = shortlist(groups, statements, tree, args, previous, observed)
     states = {p: state(p, tree, answers) for p in tracked}
     print('Inventory', len(states), 'tracked. Queue absence alone never confirms a merge.')

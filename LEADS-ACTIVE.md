@@ -1,5 +1,8 @@
 # Leads with active work by others
 
+- **MO 397664 on Dec 12.** Open batch #253275 includes the first reduction.
+- **MO 499720 on Dec 12.** Open batch #248313 includes the first reduction.
+
 - **A348429 R1.H2.R1.H1.R1.H1.R1 on Dec 12.** The bounded H1 and H2 cases have open PRs #265620 and #265621 respectively. Both changed-file lists match despite clear receipt queues.
 
 - **MO 278462 on Dec 12 at 06:22 UTC.** Main at `b4fe392f29` lacks the root proof. [Open #265322](https://github.com/lefttosolve2/open-math-agents/pull/265322) includes `proofs/mo-278462.lean`.

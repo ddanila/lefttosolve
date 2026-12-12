@@ -21,7 +21,7 @@ Choose the stage and lane in [GOAL](GOAL.md#time-boxes). Supply a reason after t
 
 ## Discovery
 
-Run `python3 scripts/pipeline.py --live --limit 10 --pages 3`. The first run compares upstream main with the local upstream/main ref. Later runs report changes. Use `--all` for the whole inventory or `--offset N` to move through candidates. Offline mode uses local Git objects and cached wiki pages. The scan never takes leases.
+Run `python3 scripts/pipeline.py --live --limit 10 --pages 3`. The first run compares upstream main with the local upstream/main ref. Later runs report changes. Use `--all` for the whole inventory or `--offset N` to move through candidates. Offline mode uses local Git objects and cached wiki pages. The scan never takes leases. Live scans flag pending enclosing proof PRs for tracked files separately from exact receipts. Verify flagged PRs on GitHub before changing the ledger.
 
 Use `python3 scripts/pace.py pick root` or `pick closure` instead of manually starting triage to time the next unused preliminary lead. The shortlist expires after 15 minutes. Claim and check the chosen lead before working on it.
 

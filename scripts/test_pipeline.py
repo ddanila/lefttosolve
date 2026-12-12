@@ -60,6 +60,22 @@ class Clock(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_shared_enclosing_pr_includes_reduction_and_children_only(self):
+        reduction = 'reductions/mo-101.R1.lean'
+        child = 'proofs/mo-101.R1.H1.lean'
+        landed = 'proofs/mo-101.R1.H2.lean'
+        tracked = [reduction, child, landed, 'proofs/mo-102.R1.H1.lean']
+        with patch.object(pipeline.discovery, 'pending', return_value={TARGET: 123}) as pending, \
+                patch('builtins.print') as report:
+            pipeline.review_enclosing_prs(tracked, {landed, 'proofs/mo-102.lean'})
+        self.assertEqual(pending.call_args.args[0], [TARGET])
+        report.assert_called_once_with(f'REVIEW enclosing PR #123 on {TARGET} affects', reduction, child)
+
+    def test_incomplete_enclosing_lookup_warns(self):
+        with patch.object(pipeline.discovery, 'pending', return_value=None), patch('builtins.print') as report:
+            pipeline.review_enclosing_prs(['reductions/mo-101.R1.lean'], {})
+        self.assertIn('incomplete', report.call_args.args[0])
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}
