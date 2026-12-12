@@ -245,6 +245,7 @@ class Leads(unittest.TestCase):
         replies = [None, None, sample, *(group(n) for n in range(1, 41, 5))]
         with patch.object(on_main, 'gh_json', side_effect=replies) as read:
             self.assertEqual(discovery.recent_files(), {f'{i}.lean': i for i in range(1, 41)})
+            self.assertEqual([call.kwargs['timeout'] for call in read.call_args_list[:2]], [15, 5])
             self.assertIn('per_page=40', read.call_args_list[2].args[0])
             self.assertIn('p40:pullRequest(number:40)', read.call_args_list[-1].kwargs['fields'][1])
         for bad in (None, sample[1:], sample[:-1] + sample[:1]):

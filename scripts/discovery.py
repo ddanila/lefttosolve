@@ -133,13 +133,13 @@ def pending(paths, directory, now):
         return None
 
 
-def _recent_page(size, cursor=None):
+def _recent_page(size, cursor=None, *, timeout=15):
     after = '' if cursor is None else ',after:' + json.dumps(cursor)
     query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
         pullRequests(states:OPEN,first:%d%s,orderBy:{field:CREATED_AT,direction:DESC}){
           pageInfo{hasNextPage endCursor}
           nodes{number headRefOid baseRefOid files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}}""" % (size, after)
-    return on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
+    return on_main.gh_json('graphql', timeout=timeout, fields=('-f', 'query=' + query), label='DISCOVERY')
 
 
 def _batch_paths(row, deadline):
@@ -233,7 +233,9 @@ def recent_files():
     deadline = time.monotonic() + 45
     if paged:
         # gh_json checks the shared throttle before every read.
-        response = _recent_page(5)
+        # Reserve about 40 seconds for REST and eight direct GraphQL reads
+        # if the same connection also stalls with the smaller page.
+        response = _recent_page(5, timeout=5)
         if response is None:
             return _recent_by_number(deadline)
     found, seen = {}, set()
