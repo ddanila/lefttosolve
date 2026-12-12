@@ -101,6 +101,12 @@ an inward-facing strip at either boundary ray whenever their radial
 intervals overlap internally. Thus these two local sets can be joined
 in the same complement component.
 
+[Lean constructs a cyclic angular rotation](AngularRotation.lean).
+Distinct unit directions have distinct principal arguments. Sorting
+those arguments and rotating the indices gives one orbit and skips
+every other direction between each consecutive pair, with the last
+argument wrapping to the first.
+
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at
 the arrival vertex permutes the directed edges and preserves walk
