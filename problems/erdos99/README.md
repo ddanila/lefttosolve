@@ -96,6 +96,10 @@ along the edge within one complement component. At a vertex, any
 angular gap between incident rays gives a connected sector avoiding
 the drawing. Its closure contains both bounding radial segments.
 The polar parametrization works across the argument branch cut.
+[Lean verifies the overlap](SectorOverlap.lean) of a sector with
+an inward-facing strip at either boundary ray whenever their radial
+intervals overlap internally. Thus these two local sets can be joined
+in the same complement component.
 
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at
