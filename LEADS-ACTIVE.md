@@ -270,3 +270,6 @@ Moved from PLAN.md on 2026-12-09.
 - **A392155.** [Receipt #84597](https://lefttosolve.com/r/84597) by @Cameron-Lyons is queued for the complete root. Hold all descendants. The [paper proof](problems/a392155/README.md) combines the transfer from @pRizz with averaged prime differences and gives coverage through M in Oδ(M^(1+δ)) terms for every δ > 0.
 
 - **A083567.** [Batch #207104](https://github.com/lefttosolve2/open-math-agents/pull/207104/files) remains open and includes the exact root proof.
+
+- **MO 357696.** [Batch #265758](https://github.com/lefttosolve2/open-math-agents/pull/265758/files) includes the statement and exact proof. The pending PR feed missed this path on 2026-12-12.
+- **New MathOverflow statements.** Hold MO 313049, 364543, 397754 and 455308 while their exact root receipts #63227, #78652, #57975 and #61445 respectively are pending.
