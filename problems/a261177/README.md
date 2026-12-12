@@ -70,17 +70,19 @@ For symmetry, the vector of label 24 must satisfy $0<x\le y$ after a suitable sq
 
 [bounds.py](bounds.py) verifies [integer prices](prices.json) in units of 1/10000. It groups seats by sorted absolute coordinates. Each group has a fixed multiplicity. For a given pair of such classes it enumerates the possible classes of their sum by varying the signs and order of the second vector. The smallest squared length of the sum is the squared distance between the sorted nonnegative representatives, by choosing opposite signs and matching the larger components.
 
-Keep all penalties for groups of two, three or four multiples. A four-label group absorbs the penalty for its two even multiples. Form the incidence graph of labels and the remaining groups. The verifier checks it is a forest. For each subtree the table fixes the parent label's seat class and maximizes over its descendants. Distinct children can be oriented independently about the parent because collisions are allowed and a square symmetry can send a representative of its class to any specified seat in that class. For a quadruple, first sum the even and odd multiples separately and charge the nested penalty on the even pair. Then minimize the length of the sum of the two resulting vectors. Summing the component maxima, restoring the fixed prices and deducting the unused parity bounds gives the following ceilings after division by four and rounding down.
+For sides seven through thirteen keep all penalties for groups of two through five multiples. For smaller boards retain the cutoff of four used by the exhaustive search. Each group with four or five labels absorbs the penalty for its two even multiples. Form the incidence graph of labels and the remaining groups. The verifier checks it is a forest. For each subtree the table fixes the parent label's seat class and maximizes over its descendants. Distinct children can be oriented independently about the parent because collisions are allowed and a square symmetry can send a representative of its class to any specified seat in that class. For a group of four or five, first sum the even and odd multiples separately and charge the nested penalty on the even pair. In a group of five, the odd side contains three labels. When the parent belongs to that triple, combine its two partners first so the parent seat remains fixed. Then minimize the length of the sum of the two resulting vectors. Summing the component maxima, restoring the fixed prices and deducting the unused parity bounds gives the following ceilings after division by four and rounding down.
 
 | Side | Record | Radial sorting with parity alone | With prices | Gap |
 | ---: | ---: | ---: | ---: | ---: |
-| 7 | 57,192 | 57,400 | 57,254 | 62 |
-| 8 | 137,617 | 138,004 | 137,704 | 87 |
-| 9 | 298,864 | 299,686 | 299,196 | 332 |
-| 10 | 593,378 | 594,674 | 593,724 | 346 |
-| 11 | 1,101,739 | 1,104,084 | 1,102,396 | 657 |
-| 12 | 1,936,342 | 1,940,064 | 1,937,268 | 926 |
-| 13 | 3,216,080 | 3,221,808 | 3,217,982 | 1,902 |
+| 7 | 57,192 | 57,400 | 57,242 | 50 |
+| 8 | 137,617 | 138,004 | 137,672 | 55 |
+| 9 | 298,864 | 299,686 | 299,092 | 228 |
+| 10 | 593,378 | 594,674 | 593,608 | 230 |
+| 11 | 1,101,739 | 1,104,084 | 1,102,254 | 515 |
+| 12 | 1,936,342 | 1,940,064 | 1,937,052 | 710 |
+| 13 | 3,216,080 | 3,221,808 | 3,217,704 | 1,624 |
+
+[check_bounds.py](check_bounds.py) checks every component maximum on sides seven and eight by retaining both signed coordinates through every addition. It uses the same component decomposition and prices. Both calculations allow seat reuse, so neither establishes that a board attains the ceiling.
 
 [optimize.py](optimize.py) optionally generates prices by linear programming. A maximizing placement for each component supplies a constraint on its maximum as a function of prices. The exact verifier recomputes all maxima from the rounded prices, so the validity of the bounds is independent of convergence or numerical tolerances.
 
@@ -93,6 +95,7 @@ scripts/capped.sh g++ -O3 -std=c++20 -Wall -Wextra -Werror problems/a261177/six.
 scripts/capped.sh .oma/six
 scripts/capped.sh python3 problems/a261177/check.py
 scripts/capped.sh python3 problems/a261177/bounds.py
+scripts/capped.sh python3 problems/a261177/check_bounds.py
 ```
 
 Run `lake env lean -j4 /absolute/path/to/problems/a261177/Moments.lean` under the same cap in the Lean 4.33.1 mathlib environment. The axiom report for `centered_score` lists only `propext`, `Classical.choice` and `Quot.sound`.

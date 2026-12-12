@@ -1,6 +1,6 @@
 """Exact upper certificates for the Delacorte numbers, OEIS A261177."""
 from collections import Counter, defaultdict
-from functools import lru_cache
+from functools import lru_cache, reduce
 from itertools import product
 from math import gcd
 from pathlib import Path
@@ -52,22 +52,25 @@ def merge(left, right):
 class Board:
     def __init__(self, n):
         size = n*n
+        # Preserve the component decomposition used by the small-board search.
+        limit = 5 if n >= 7 else 4
         coords = range(1-n, n, 2)
         self.counts = Counter(orbit(x, y) for x, y in product(coords, repeat=2))
         self.cells = sorted(self.counts)
         self.weights = {i: 0 for i in range(1, size+1)}
-        self.floor = 0
+        self.floor = self.radial_floor = 0
         edges = defaultdict(list)
         for d in range(1, size//2+1):
             m = size//d
             for i in range(d, size+1, d):
                 self.weights[i] += m*phi(d)
-            if m > 4:
-                if n % 2 == 0 and m % 2:
-                    self.floor += 2*phi(d)
+            minimum = 2*phi(d) if n % 2 == 0 and m % 2 else 0
+            self.radial_floor += minimum
+            if m > limit:
+                self.floor += minimum
                 continue
-            if m == 2 and d % 2 == 0 and size//(d//2) == 4:
-                # The four-label factor includes this two-label penalty.
+            if m == 2 and d % 2 == 0 and size//(d//2) <= limit:
+                # The larger factor includes this two-label penalty.
                 continue
             for i in range(d, size+1, d):
                 edges[i].append(d)
@@ -90,10 +93,7 @@ class Board:
 
     def radial(self):
         radii = sorted(norm(c) for c in self.counts.elements())
-        floor = self.floor
-        if sum(self.counts.values()) % 2 == 0:
-            floor += sum(2*phi(d) for d in self.weights if len(self.weights)//d == 3)
-        return (sum(w*r for w, r in zip(sorted(self.weights.values()), radii))-floor)//4
+        return (sum(w*r for w, r in zip(sorted(self.weights.values()), radii))-self.radial_floor)//4
 
     def maxima(self, prices, scale):
         def solve(node):
@@ -110,13 +110,17 @@ class Board:
                     # Even multiples form the nested pair for divisor 2d.
                     # If the parent is even, charge that penalty at the
                     # final join. Otherwise charge it on the other side.
-                    sibling = 6*d-i if i in (2*d, 4*d) else 4*d-i
-                    partner = tables.pop(sibling)
-                    other = merge(*tables.values())
-                    if i in (d, 3*d):
+                    parity = (i//d) % 2
+                    same, opposite = [], []
+                    for j, table in tables.items():
+                        group = same if (j//d) % 2 == parity else opposite
+                        group.append(table)
+                    partner = reduce(merge, same)
+                    other = reduce(merge, opposite)
+                    if parity == 1:
                         other = {c: (v-scale*phi(2*d)*norm(c), ids)
                                  for c, (v, ids) in other.items()}
-                    coefficient = scale*phi(2*d) if i in (2*d, 4*d) else 0
+                    coefficient = scale*phi(2*d) if parity == 0 else 0
                     joined = {}
                     for a, (x, xs) in costs.items():
                         for b, (y, ys) in partner.items():
