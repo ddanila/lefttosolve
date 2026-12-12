@@ -100,6 +100,14 @@ lower bounds, equality forces each bounded cycle individually to
 have length four. The cycle length is also a return time under the
 face successor.
 
+[Lean checks the cycle split](FaceSplit.lean) used in an edge-insertion
+approach to Euler’s relation. Exchanging the incoming successors at
+two marked darts splits their cycle into two. If both resulting lists
+have at least two darts, the number of cycles grows by exactly one,
+even with other disjoint cycles present. The geometric insertion step
+still needs to show that both insertion positions are on the same
+face walk and to account for the two newly inserted darts.
+
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
 rotation permutation, deriving the track
