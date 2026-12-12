@@ -1,5 +1,18 @@
 # Finished
 
+## Six merges on Dec 12
+
+GitHub confirmed one Erdős 99 leaf and five reductions merged between 18:33 and 18:38 UTC. Upstream main `e123e2b365` contains all six checked blobs. These merges establish no new root or completed tree.
+
+| File | Merged PR | Receipt | Landed blob |
+| --- | --- | --- | --- |
+| [Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean) | [#265406](https://github.com/lefttosolve2/open-math-agents/pull/265406) | [#86336](https://lefttosolve.com/r/86336) | `d31d0dca22` |
+| [oeis-a193072.R2.H2.R1](reductions/oeis-a193072.R2.H2.R1.lean) | [#265448](https://github.com/lefttosolve2/open-math-agents/pull/265448) | [#84079](https://lefttosolve.com/r/84079) | `7d256a4393` |
+| [mo-393993.R2.H2.R1](reductions/mo-393993.R2.H2.R1.lean) | [#265432](https://github.com/lefttosolve2/open-math-agents/pull/265432) | [#84264](https://lefttosolve.com/r/84264) | `3b68e5d5d6` |
+| [OeisA230718.conjecture.R1.H1.R6.H2.R1](reductions/OeisA230718.conjecture.R1.H1.R6.H2.R1.lean) | [#265426](https://github.com/lefttosolve2/open-math-agents/pull/265426) | [#85331](https://lefttosolve.com/r/85331) | `06ab81af6f` |
+| [OeisA230718.conjecture.R1.H1.R5.H2.R1](reductions/OeisA230718.conjecture.R1.H1.R5.H2.R1.lean) | [#265421](https://github.com/lefttosolve2/open-math-agents/pull/265421) | [#84961](https://lefttosolve.com/r/84961) | `9510fa5f4c` |
+| [OeisA230718.conjecture.R1.H1.R1.H2.R1](reductions/OeisA230718.conjecture.R1.H1.R1.H2.R1.lean) | [#265414](https://github.com/lefttosolve2/open-math-agents/pull/265414) | [#84792](https://lefttosolve.com/r/84792) | `09d7005116` |
+
 ## MO 479178 and MO 478719 steps resolved upstream
 
 On Dec 12, upstream main `952fd555c2` contained both proofs. Each matched the length of our corresponding proof, so neither qualifies for replacement. Both receipts were still queued.

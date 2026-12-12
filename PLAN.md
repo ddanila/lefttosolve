@@ -25,6 +25,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 
+[MO 206188](problems/mo-206188/README.md) has a checked index proof H1. This checkout owns filing after [parent #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716) lands and competition is rechecked. H2 remains open.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.

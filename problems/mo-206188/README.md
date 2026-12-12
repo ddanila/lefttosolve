@@ -8,13 +8,18 @@ Fix a generator modulo A relative to H. Each bad lift in gA belongs to a maximal
 
 If every index is either d^k for d ≥ 2 and a fixed k ≥ 2, or t^j for j ≥ 1 and a fixed t ≥ 5, the reciprocal sum is strictly below one. The first family contributes less than 3/4 by bounding the tail after 1/4 by a telescoping series. The second contributes at most 1/(t−1). Thus a good lift exists with no cap on the number of supplements. Lean verifies this argument and the implication from the two remaining hypotheses.
 
-## H1 · Structural argument to formalize
+## H1 · Verified index dichotomy
 
-Work modulo B. Write N = A/B and suppose N is nonsimple. Choose a minimal nontrivial normal subgroup T of N. Its distinct G/B-conjugates are minimal normal in N and commute pairwise since their intersections are trivial. Their product is normal in G/B, hence equals N. They cannot be abelian. Each has trivial center by minimality, so its intersection with the product of the others is trivial. Each is simple since any normal subgroup of one factor is then normal in N. Thus N is a direct product of k ≥ 2 copies of T of order t ≥ 5.
+The [Lean proof](../../proofs/mo-206188.R2.H2.R1.H2.R1.H1.lean) passed the official checker with [the proposed parent](https://github.com/lefttosolve2/open-math-agents/pull/274716) staged. It works directly with subgroups of G.
 
-Write L = M/B and K = L ∩ N. Since NL = G/B and N fixes each factor, L permutes the factors transitively. The projections of K are conjugate. If proper, they all have the same index d ≥ 2. Their product P is proper in N, contains K and is normalized by L. If K < P, maximality gives PL = G/B, forcing N = P by intersection with N. Thus K = P and the index is d^k.
+Choose a maximal proper normal subgroup C of A strictly above B. Its k distinct G-conjugates intersect in B by chiefness, so k ≥ 2. Each quotient A/C has the same order t. Noncommutativity modulo B and chiefness imply A = [A,A]B. Consequently each quotient is nontrivial and perfect, so t ≥ 5.
 
-Otherwise K is subdirect. Project away the last factor. The kernel is normal in that factor by surjectivity, hence has order 1 or t. Induction on the remaining factors gives a power of t for the order of K, so its index is a positive power of t.
+Fix a maximal supplement M containing B and put K = A ∩ M. Since MA = G and A fixes each conjugate, M acts transitively on the conjugates. The indices [A:KC] are therefore constant.
+
+* If KC = A, intersect K successively with the conjugates. Each intermediate intersection is normal in K. Its image in the next simple quotient is normal because K maps onto that quotient. The index at each step is 1 or t. Starting with A gives the same alternatives, and cancelling [K:B] from [A:B] leaves [A:K] a positive power of t.
+* If [A:KC] = d > 1, the intersection P of all the lifted projections KC contains K, is proper in A and is normalized by M. Maximality forces P = K, since otherwise MP = G would imply P = A. When adding a new conjugate C, the intersection X of the earlier kernels satisfies XC = A. Indeed the property holds for each distinct kernel by maximality, and survives intersection because the commutator of two normal subgroups lies in their intersection and A/C is perfect. The earlier projections contain X, so intersecting them with KC has index d. Thus [A:K] = d^k.
+
+In both cases [G:M] = [A:K]. Together with the reduction this proves lifting across every nonsimple nonabelian chief factor under the stated uniqueness hypothesis.
 
 ## H2 · Open simple case
 
