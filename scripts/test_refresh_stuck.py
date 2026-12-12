@@ -55,11 +55,28 @@ class StartupFailures(unittest.TestCase):
 
 
 class Refresh(unittest.TestCase):
+    no_checks = ({'total_count': 0, 'check_runs': []}, '')
+
+    def test_refresh_requires_confirmed_absence_of_commit_checks(self):
+        for result in ((None, 'HTTP 502'), ({}, ''), ({'total_count': 0}, ''),
+                       ({'total_count': False, 'check_runs': []}, ''),
+                       ({'total_count': 1, 'check_runs': []}, ''),
+                       ({'total_count': 0, 'check_runs': [{'id': 42}]}, ''),
+                       ({'total_count': 1, 'check_runs': [{'id': 42}]}, '')):
+            with patch.object(refresh_stuck.singles, 'api', side_effect=[
+                ({'object': {'sha': 'old'}}, ''), result,
+            ]) as api:
+                diagnostic, moved = refresh_stuck.refresh('me/repo', 'work', 'old', 'tree')
+                self.assertFalse(moved)
+                self.assertIn('deferred', diagnostic)
+                self.assertEqual(api.call_count, 2)
+                self.assertIn('/commits/old/check-runs?', api.call_args.args[0])
+
     def test_gateway_after_update_reconciles_without_replaying(self):
         before = ({'object': {'sha': 'old'}}, '')
         after = ({'object': {'sha': 'new'}}, '')
         with patch.object(refresh_stuck.singles, 'api', side_effect=[
-            before, ({'sha': 'new'}, ''), (None, 'HTTP 502'), after,
+            before, self.no_checks, ({'sha': 'new'}, ''), (None, 'HTTP 502'), after,
         ]) as api:
             self.assertEqual(refresh_stuck.refresh('me/repo', 'work', 'old', 'tree'),
                              ('REFRESHED', True))
@@ -68,7 +85,7 @@ class Refresh(unittest.TestCase):
 
     def test_unavailable_ref_after_update_defers_without_replaying(self):
         with patch.object(refresh_stuck.singles, 'api', side_effect=[
-            ({'object': {'sha': 'old'}}, ''), ({'sha': 'new'}, ''),
+            ({'object': {'sha': 'old'}}, ''), self.no_checks, ({'sha': 'new'}, ''),
             (None, 'HTTP 502'), (None, 'GitHub cooldown'),
         ]) as api:
             diagnostic, moved = refresh_stuck.refresh('me/repo', 'work', 'old', 'tree')
@@ -77,7 +94,7 @@ class Refresh(unittest.TestCase):
         self.assertIn('GitHub cooldown', diagnostic)
         self.assertIn('branch update to new unverified', diagnostic)
         self.assertIn('last observed head unavailable', diagnostic)
-        self.assertEqual(api.call_count, 4)
+        self.assertEqual(api.call_count, 5)
 
     def test_fork_ahead_of_pr_defers_without_writing(self):
         with patch.object(refresh_stuck.singles, 'api',

@@ -78,6 +78,14 @@ def refresh(fork, branch, head, tree):
     if not ref or ref['object']['sha'] != head:
         return f'deferred (fork head differs or is unreadable: {problem or "waiting for PR head"})', False
 
+    # A check may appear while we inspect the workflow and branch history.
+    checks, problem = singles.api(f'repos/{UP}/commits/{head}/check-runs?per_page=1', attempts=1)
+    if (problem or not isinstance(checks, dict) or type(checks.get('total_count')) is not int
+            or checks['total_count'] < 0 or not isinstance(checks.get('check_runs'), list)):
+        return f'deferred (commit checks unreadable: {problem or "invalid inventory"})', False
+    if checks['total_count'] or checks['check_runs']:
+        return 'deferred (check visible on the current head)', False
+
     new, problem = singles.api(f'{endpoint}/commits',
                                dict(message=MESSAGE, tree=tree, parents=[head]), 'POST')
     if not new:

@@ -967,3 +967,5 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A090075](https://oeis.org/A090075) | Desk note #1588145 bounds visits within 53 terms. Longer gaps remain uncontrolled. |
 | [A376942](https://oeis.org/A376942) | A new prime in the denominator index can increase the greedy numerator. The desk already explored LCM descent without a bound across blocks. |
 | [A126236](https://oeis.org/A126236) | The upstream settled list and OEIS both credit the Huffman length formula to Kamila Szewczyk. |
+| [A268597 R1.H2](https://lefttosolve.com/p/oeis-a268597.R1.H2) | The desk already has Lean witnesses for odd prime powers and odd parts p+q−1 for distinct primes at least five, lifted through powers of two. No unconditional argument covers every remaining odd part. |
+| [arXiv 1907.06163](https://arxiv.org/abs/1907.06163) | Desk note #552314 covers the nonlinear Rado problem. A fixed nonzero shift or a fixed nontrivial ratio can be excluded by a finite coloring, so these special solutions do not suffice. |
