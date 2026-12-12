@@ -2,8 +2,9 @@ import MovingFrame
 import OMAReductions.R_oeis_a279142_R1
 
 namespace A279142
+open OMA.S_oeis_a279142
 
-open private cell137_neg_snd from OMAReductions.R_oeis_a279142_R1
+open private cell137_neg_snd cell137_eq_model from OMAReductions.R_oeis_a279142_R1
 
 private theorem normalized_reflect (t : ℕ) (x y : ℤ) :
     normalizedCell t x (-y) = normalizedCell t x y := by
@@ -55,6 +56,61 @@ theorem next_axis_shift_iff (t d : ℕ)
   rw [show t + 1 + 8 = (t + 8) + 1 by omega, movingCell_axis_succ (t + 8) d,
     movingCell_axis_succ t d, hp, hc, he, hw, axisUpdate_eq_iff]
 
+
+private theorem initial_axis_shift (d : ℕ) (hd : d < 4) :
+    movingCell (4 + 8) d 0 = movingCell 4 d 0 := by
+  unfold movingCell normalizedCell
+  have h12 : cell 137 12 ((12 : ℤ) - d) 0 =
+      cell 137 4 ((4 : ℤ) - d) 0 := by
+    rw [cell137_eq_model 12 (by decide), cell137_eq_model 4 (by decide)]
+    interval_cases d <;> decide
+  change (cell 137 12 ((12 : ℤ) - d) 0 ^^ phase 12) =
+    (cell 137 4 ((4 : ℤ) - d) 0 ^^ phase 4)
+  rw [h12, show phase 12 = phase 4 by decide]
+
+/-- At each step the only new on-axis cell is at x = 1. In the
+interior the induction needs equality on the adjacent row only on the
+two sensitive input patterns. -/
+theorem axisShift_from_local
+    (entry : ∀ t ≥ 4, movingCell (t + 1 + 8) t 0 = movingCell (t + 1) t 0)
+    (lateral : ∀ t ≥ 4, ∀ d : ℕ, d + 2 < t →
+      axisSensitive (phase t) (movingCell t (d + 1) 0) (movingCell t d 0)
+        (movingCell t (d + 2) 0) = true →
+          movingCell (t + 8) (d + 1) 1 = movingCell t (d + 1) 1) :
+    OMA.R_oeis_a279142_R1.H1 := by
+  have frame : ∀ t ≥ 4, ∀ d < t, movingCell (t + 8) d 0 = movingCell t d 0 := by
+    intro t
+    induction t with
+    | zero => omega
+    | succ t ih =>
+      intro ht e he
+      by_cases h4 : 4 ≤ t
+      · by_cases hentry : e = t
+        · subst e
+          exact entry t h4
+        · have hel : e < t := by omega
+          rcases e with _ | _ | d
+          · simp only [movingCell_zero]
+          · rw [movingCell_axis_one, movingCell_axis_one]
+            unfold phase
+            rw [show (t + 1 + 8) % 2 = (t + 1) % 2 by omega]
+          · exact (next_axis_shift_iff t d (ih h4 _ (by omega))
+              (ih h4 _ (by omega)) (ih h4 _ hel)).mpr (lateral t h4 d hel)
+      · have ht4 : t + 1 = 4 := by omega
+        rw [ht4]
+        exact initial_axis_shift e (by omega)
+  intro t x ht hx hxt
+  let d := t - x
+  have h := frame t ht d (by dsimp [d]; omega)
+  unfold movingCell at h
+  have hx0 : (t : ℤ) - (d : ℤ) = (x : ℤ) := by dsimp [d]; omega
+  have hx8 : ((t + 8 : ℕ) : ℤ) - (d : ℤ) = ((x + 8 : ℕ) : ℤ) := by
+    dsimp [d]
+    omega
+  rw [hx0, hx8] at h
+  exact (normalizedCell_eq_iff t 8 _ _ _ _ (by decide)).mp h
+
+#print axioms axisShift_from_local
 #print axioms next_axis_shift_iff
 
 end A279142

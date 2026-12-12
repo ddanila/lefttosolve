@@ -13,7 +13,7 @@ def phase (t : ℕ) : Bool := decide (t % 2 = 1)
 def normalizedCell (t : ℕ) (i j : ℤ) : Bool :=
   cell 137 t i j ^^ phase t
 
-private theorem phase_succ (t : ℕ) : phase (t + 1) = !phase t := by
+theorem phase_succ (t : ℕ) : phase (t + 1) = !phase t := by
   unfold phase
   by_cases h : t % 2 = 1
   · have h' : (t + 1) % 2 ≠ 1 := by omega

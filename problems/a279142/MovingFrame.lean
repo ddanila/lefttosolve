@@ -104,6 +104,16 @@ private theorem forced_step (t d : ℕ) (y : ℤ) :
     have h := movingCell_succ t d y
     simpa [forcing, Nat.succ_ne_zero, Nat.succ_sub_one] using h
 
+/-- The on-axis cell immediately behind the advancing tip follows the phase. -/
+theorem movingCell_axis_one (t : ℕ) : movingCell t 1 0 = phase t := by
+  induction t with
+  | zero => decide
+  | succ t ih =>
+    rw [forced_step t 0 0, ih, phase_succ]
+    unfold forcing
+    simp only [movingCell_zero, if_true]
+    cases phase t <;> decide
+
 /-- At every fixed depth from the eastern tip, the column is eventually
 periodic. The same threshold and period work for every transverse coordinate
 and all shallower columns. -/
