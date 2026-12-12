@@ -1,5 +1,16 @@
 # Finished
 
+## MO 394045 and MO 352189 resolved upstream
+
+On 2026-12-12 at 02:03 UTC, native Git pinned upstream main at `294197a77e1bd430e6339830195952a35973009b`. Both files declare `OMA.solution` against their root statement.
+
+| Problem | Landed root proof Git blob | Superseded local leaf Git blob | Site receipt |
+| --- | --- | --- | --- |
+| [MO 394045 scheme case](proofs/mo-394045.R1.H1.lean) | `bc040bfcd1304803141c577654ec3c3baeea8617` | `4f2f33e50c` | [#84364](https://lefttosolve.com/r/84364), queued |
+| [MO 352189 concentric exhaustion](proofs/mo-352189.R1.H1.lean) | `bb286f590dfe71a159a1f942950e741e5c1381f1` | `1abf761394` | [#84367](https://lefttosolve.com/r/84367), queued |
+
+The exact receipts still reported queued. The landed root proofs resolve both problems and supersede the checker-accepted leaf filings.
+
 ## A247790 square-repunit leaf superseded
 
 At 01:42 UTC on 2026-12-12, upstream `c222c2e605` contained the enclosing proof `proofs/oeis-a247790.R1.H1.lean` at blob `4050a8c9f39b46088493c8404b75a666f0176f11`. Our checker-accepted leaf at blob `f30a43e8fa` still had [queued receipt #84236](https://lefttosolve.com/r/84236). The enclosing proof resolves the branch and removes the need to retry the leaf.
