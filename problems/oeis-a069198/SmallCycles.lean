@@ -4,9 +4,9 @@ namespace A069198
 
 open OMA.S_oeis_a069198
 
-private def advance (p : ℕ × ℕ) : ℕ × ℕ := (p.2, step (p.1 + p.2))
+def advance (p : ℕ × ℕ) : ℕ × ℕ := (p.2, step (p.1 + p.2))
 
-private def predecessors (p : ℕ × ℕ) : List (ℕ × ℕ) :=
+def predecessors (p : ℕ × ℕ) : List (ℕ × ℕ) :=
   ([1, 2, 3].map fun d => (d * p.2 - p.1, p.1)).filter
     (fun q => decide (0 < q.1 ∧ advance q = p))
 
@@ -75,17 +75,22 @@ private theorem certificate :
       (fun p => (predecessors p).all fun q => decide (q ∈ smallCycleBasins)) = true := by
   decide +kernel
 
-/-- The orbit from (1, 6) never enters either of the two cycles. -/
-theorem avoids_small_cycles (n : ℕ) : (a (n + 1), a (n + 2)) ∉ smallCycles := by
+/-- A list certificate covering all positive predecessors excludes the listed
+cycles whenever the starting pair lies outside the certificate. -/
+theorem avoids_of_predecessor_certificate (cycles basin : List (ℕ × ℕ))
+    (certificate : (1, 6) ∉ basin ∧
+      cycles.all (fun p => decide (p ∈ basin)) = true ∧
+      basin.all (fun p => (predecessors p).all fun q => decide (q ∈ basin)) = true)
+    (n : ℕ) : (a (n + 1), a (n + 2)) ∉ cycles := by
   have hb (n : ℕ) : 0 < a (n + 1) ∧ 0 < a (n + 2) ∧
-      (a (n + 1), a (n + 2)) ∉ smallCycleBasins := by
+      (a (n + 1), a (n + 2)) ∉ basin := by
     induction n with
     | zero => exact ⟨by decide, by decide, certificate.1⟩
     | succ n ih =>
       have he : a (n + 3) = step (a (n + 1) + a (n + 2)) := by
         rw [a, Nat.add_comm]
       change 0 < a (n + 2) ∧ 0 < a (n + 3) ∧
-        (a (n + 2), a (n + 3)) ∉ smallCycleBasins
+        (a (n + 2), a (n + 3)) ∉ basin
       rw [he]
       refine ⟨ih.2.1, ?_, ?_⟩
       · unfold step
@@ -94,11 +99,15 @@ theorem avoids_small_cycles (n : ℕ) : (a (n + 1), a (n + 2)) ∉ smallCycles :
         · split <;> omega
       · intro h
         let q := (a (n + 1), a (n + 2))
-        have hmem : advance q ∈ smallCycleBasins := h
+        have hmem : advance q ∈ basin := h
         have hall := List.all_eq_true.mp certificate.2.2 _ hmem
         have hq := List.all_eq_true.mp hall q (predecessor_complete q ih.1)
         exact ih.2.2 (of_decide_eq_true hq)
   intro h
   exact (hb n).2.2 (of_decide_eq_true (List.all_eq_true.mp certificate.2.1 _ h))
+
+/-- The orbit from (1, 6) never enters either of the two cycles. -/
+theorem avoids_small_cycles (n : ℕ) : (a (n + 1), a (n + 2)) ∉ smallCycles :=
+  avoids_of_predecessor_certificate smallCycles smallCycleBasins certificate n
 
 end A069198
