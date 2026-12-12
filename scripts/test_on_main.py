@@ -12,6 +12,24 @@ OURS = b'theorem x : True := trivial\n'
 
 
 class AuditReads(unittest.TestCase):
+    def test_exact_step_audit_reports_merged_root_instead_of_free_leaf(self):
+        leaf = 'proofs/Erdos1.variant.R2.H3.R1.H2.lean'
+        parent = 'proofs/Erdos1.variant.R2.H3.lean'
+        root = 'proofs/Erdos1.variant.lean'
+        args = ['on_main.py', '--ancestors', leaf]
+        with patch.object(on_main.sys, 'argv', args), patch.object(
+            on_main, 'queue_cooldown', return_value=None
+        ), patch.object(
+            on_main, 'main_tree', return_value={root: 'root-blob'}
+        ) as tree, patch('builtins.print') as output:
+            with self.assertRaises(SystemExit) as exit_status:
+                on_main.main()
+        self.assertEqual(exit_status.exception.code, 3)
+        self.assertEqual(tree.call_args.kwargs['paths'], [leaf, parent, root])
+        lines = [call.args[0] for call in output.call_args_list]
+        self.assertIn(f'COVERED {leaf}: enclosing proof {root} exists at blob root-blob', lines)
+        self.assertFalse(any(line.startswith(f'FREE {leaf}:') for line in lines))
+
     def test_explicit_paths_without_local_files_report_pinned_presence(self):
         asked = ['on_main.py', 'proofs/missing.lean', 'statements/present.lean']
         with patch.object(on_main.sys, 'argv', asked), patch.object(

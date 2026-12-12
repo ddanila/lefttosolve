@@ -4,6 +4,7 @@
   python3 scripts/on_main.py            # what to close, what landed, what to refile as a shorter replacement
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
+  python3 scripts/on_main.py --ancestors --fallback proofs/mo-123456.R1.H1.lean
   python3 scripts/on_main.py --git-head PATH ...  # shallow Git tree audit, without REST
   python3 scripts/on_main.py --git-head --save-blobs DIR PATH ...  # keep hash-verified input files
   python3 scripts/on_main.py --git-head --save-blobs DIR --checker-files PATH ...
@@ -370,6 +371,23 @@ def fetch_blob(sha, git_repo=None, *, local_only=False):
     return base64.b64decode(data['content']) if isinstance(data, dict) and 'content' in data else None
 
 
+def proof_ancestors(path):
+    """Return proof paths for each enclosing step and the root problem."""
+    folder, _, filename = path.partition('/')
+    if folder not in FOLDERS:
+        return
+    node = filename.removesuffix('.lean')
+    if folder == 'reductions':
+        node = re.sub(r'\.R\d+$', '', node)
+        if node != filename.removesuffix('.lean'):
+            yield f'proofs/{node}.lean'
+    while parent := re.sub(r'\.R\d+\.H\d+$', '', node):
+        if parent == node:
+            break
+        yield f'proofs/{parent}.lean'
+        node = parent
+
+
 def describe_presence(path, tree, *, snapshot=False):
     """Report pinned presence independently of whether a local file exists."""
     prefix = 'SNAPSHOT ' if snapshot else ''
@@ -391,6 +409,8 @@ def main():
                         help='save exact native Git files and their commit manifest to a new directory')
     parser.add_argument('--checker-files', action='store_true',
                         help='include the stock proof checker, its helpers, and the catalog from the saved commit')
+    parser.add_argument('--ancestors', action='store_true',
+                        help='check enclosing proof paths in the same pinned tree as explicit paths')
     parser.add_argument('--fallback', action='store_true',
                         help='try the other transport once if an exact live audit is unavailable')
     parser.add_argument('--snapshot', metavar='COMMIT', help='screen a verified commit offline')
@@ -418,11 +438,14 @@ def main():
         if cooldown := queue_cooldown(include_scan_failure=not args.paths):
             print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
             sys.exit(1)
-    asked = args.paths
+    if args.ancestors and not args.paths:
+        parser.error('--ancestors requires explicit paths')
+    ancestors = {path: list(proof_ancestors(path)) for path in args.paths} if args.ancestors else {}
+    asked = list(dict.fromkeys([*args.paths, *(parent for paths in ancestors.values() for parent in paths)]))
     native_paths = [*asked, *CHECKER_FILES] if args.checker_files else asked
     requests, accepted = {}, {}
     if asked:
-        filed = {path: '' for path in asked if path.split('/')[0] in FOLDERS}
+        filed = {path: '' for path in args.paths if path.split('/')[0] in FOLDERS}
     else:
         plan = (ROOT/'PLAN.md').read_text(encoding='utf-8')
         filed = waiting_paths(plan)
@@ -439,6 +462,12 @@ def main():
         filed[path] = f'#{accepted[path]}'
     filed = {path: where for path, where in filed.items() if (ROOT/path).is_file()}
     folders = sorted({path.split('/')[0] for path in (asked or filed)} & set(EXACT_FOLDERS))
+    def covered_paths(tree):
+        for path, parents in ancestors.items():
+            present = [parent for parent in parents if parent in tree]
+            if present:
+                yield f'COVERED {path}: enclosing proof {present[-1]} exists at blob {tree[present[-1]]}'
+
     if args.snapshot:
         tree = snapshot_tree(args.git_repo, args.snapshot, folders)
         if tree is None:
@@ -448,6 +477,8 @@ def main():
         for path in sorted(asked or filed):
             if asked or path in tree:
                 print(describe_presence(path, tree, snapshot=True))
+        for line in covered_paths(tree):
+            print(f'SNAPSHOT {line}')
         return
     transports = ('Git', 'REST') if args.git_head else ('REST', 'Git')
     tree = None
@@ -484,7 +515,7 @@ def main():
             return blob_cache[sha]
         return fetch_blob(sha, args.git_repo, local_only=transport == 'Git')
 
-    lines = []
+    lines = list(covered_paths(tree))
     for path, where in sorted(filed.items()):
         ours = (ROOT/path).read_bytes()
         if path in accepted_only and tree.get(path) != blob_id(ours):
@@ -495,6 +526,8 @@ def main():
         print(line)
     if asked:
         for path in asked:
+            if any(parent in tree for parent in ancestors.get(path, ())):
+                continue
             if path not in filed or path not in tree:
                 print(describe_presence(path, tree))
     if args.batch and requests is None:

@@ -1,5 +1,9 @@
 # Finished
 
+## MO 365240 resolved upstream
+
+On 2026-12-12 at 00:13 UTC, upstream `f706ebba74` and the live problem brief confirmed that @kent234535’s [complete proof](https://github.com/lefttosolve2/open-math-agents/pull/255345) already resolved MO 365240. The root proof blob `201744b46e` was also present at the pinned revision used for our leaf work. Our three leaf proofs passed the local checker and received [#84385](https://lefttosolve.com/r/84385), [#84438](https://lefttosolve.com/r/84438) and [#84439](https://lefttosolve.com/r/84439). Those receipts were still pending at the last exact check. The root proof supersedes the three filings.
+
 ## Exact-path inventory audit, 2026-12-10 17:02 UTC
 
 The live tree matched our exact local proofs for MO 252660, MO 334241, MO 365050, A267610, A273539 and A273611. Nine other audited files have incumbent proofs on main and do not qualify as shorter replacements under the filing threshold: MO 508907, MO 65487 R2.H1, A071052, A182662 R1.H1, A267622, A267623, A267920, A267921 and A273385. This audit checked proof paths and lengths. PR states require separate checks.
