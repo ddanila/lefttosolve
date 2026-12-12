@@ -302,3 +302,12 @@ are incompatible within the endpoint window. The other three
 exponents are excluded by finite checks after applying the endpoint
 congruences. Thus the bound of odd part at least thirty-five now
 holds throughout $v<1056771$.
+
+For odd parts up to eighty-seven in the range $16\le v<599162$,
+the endpoint window allows at most fifteen blocks. Fourteen reduces
+to seven with a valuation shift, and the four-prime certificate
+excludes fifteen. At thirteen blocks the certificate leaves only
+$v=80965$. The endpoint window then restricts the odd part to 73
+through 87. Each of those eight odd parts supplies a further prime
+whose square-modulus test excludes that valuation. Thus the odd
+part must be at least eighty-nine throughout the stated range.
