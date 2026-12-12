@@ -304,13 +304,14 @@ The detecting-motion file includes the finite row count and stress
 positivity proofs, so it only imports the merged parent and Mathlib.
 The argument applies to arbitrary finite configurations and uses
 exact real inequalities throughout. [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215)
-merged on Dec 12. The three children are on hold while the enclosing
-[proof #266593](https://github.com/lefttosolve2/open-math-agents/pull/266593) is open.
+merged on Dec 12. The enclosing
+[proof #266593](https://github.com/lefttosolve2/open-math-agents/pull/266593) by @psykoescapes merged on Dec 12 at
+20:26 UTC. Main `cb02f5fb46` contains its proof blob `15b9514221`,
+so all three local children are covered. None had a receipt or PR.
 
 On December 12 the stock checker also accepted the assembled original
 normalization statement in 20.32 seconds with only `propext`,
 `Classical.choice` and `Quot.sound`. Run
 `problems/erdos99/assemble-normalization.sh` to emit that local regression
 test on stdout. It imports the earlier parent and includes the reduction
-body, H2 (which already contains H1) and H3. The submitted reduction and
-its three children remain the filing route.
+body, H2 (which already contains H1) and H3. Keep the three checked children for this regression test.

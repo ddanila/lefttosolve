@@ -1,5 +1,9 @@
 # Finished
 
+## Erdős 99 normalization covered on Dec 12
+
+[Enclosing proof #266593](https://github.com/lefttosolve2/open-math-agents/pull/266593) by @psykoescapes merged as `0551802b61`. Verified blob `15b9514221` on main `cb02f5fb46`. This retires all three [checked children](problems/erdos99/Normalization.md) of #266215 without a submission. No new credited merge or completed root.
+
 ## Three merges on Dec 12 at 21:26–21:35 UTC
 
 GitHub confirmed two leaves and one reduction. Main `4ddae9a7d9` contains all three checked files. No root or tree closed. The star case leaves R6.H2, MO 459066 leaves R1.H3 and the A356376 reduction has two children.
