@@ -1,5 +1,7 @@
 ## Skipped
 
+- **[Erdős 1052 R2 branch](proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean).** Upstream `8751e68a03` contains the exact proof blob `310fb87fb7` seen in [#109012](https://github.com/lefttosolve2/open-math-agents/pull/109012). Upstream prooflen counted 3,541 characters there and 16,293 in our unsubmitted proof. Retired the duplicate.
+
 - **A394500.** Campbell’s [Theorem 1.1 in arXiv:2609.14714v2](https://arxiv.org/abs/2609.14714v2) proves the exact statement at upstream blob `c5a7ef8e61`: every integer greater than 24 is a prime plus a positive nonsquarefree integer. The live platform and wiki still list the problem as open. [Lean density result and literature audit](problems/oeis-a394500/README.md).
 
 - **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
