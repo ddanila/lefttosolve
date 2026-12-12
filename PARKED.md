@@ -1,6 +1,6 @@
 ## Parked
 
-- **A361133.** The [Lean obstruction and paper argument](problems/a361133/README.md) force all odd-prime multiples if arbitrarily long epochs occur with a bounded debut partner. Control the first comparison of fillers with a growing partner, or show bounded partners give long epochs. Powers of two still need an argument if partner 2 stops appearing.
+- **A361133.** [Lean proves arbitrarily late epochs contain q through Kq](problems/a361133/README.md) for every fixed K, even with growing partners. Control early interruptions when the compared terms share the latest trigger. Powers of two still need an argument if partner 2 stops appearing.
 
 - **A259783 R1.H2.** [Cyclic transfer](problems/a259783/README.md) matches 50 published residues in Lean. The current kernel calculation grows by about 68 MiB per step. Resume with compact boundary checks for 185,780 moments or a different minimality argument.
 

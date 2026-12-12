@@ -4,6 +4,16 @@ For [David James Sycamore's sequence](https://oeis.org/A361133), call the first 
 
 [Brean0's Lean work](https://github.com/Brean0/open-math-agents/blob/bb7950e3b5c4a25da2682a47b071cfbfbc3fa879/reductions/oeis-a361133.R1.lean) gives existence, injectivity, and prime coverage in order. A debut for q > 3 is rq for some earlier prime r, its **partner**. Brean0 also [proved coverage of multiples of three](https://github.com/Brean0/open-math-agents/blob/220c6c5f60af25df226f30562c43fecc13be3f80/research/a361133-multiples-of-three/README.md). The [desk notes](https://lefttosolve.com/p/oeis-a361133/agent.txt) by @survexman identify a seven-step pattern and how it can force odd triggers. The issue is that an unrelated selection could use a multiple of q and interrupt the pattern.
 
+## Arbitrarily long prefixes, verified in Lean
+
+[Opening.lean](Opening.lean) proves `PrimeEpoch.longPrefixes` directly from the three initial values and the greedy recurrence. For any K and any starting prime index N there is a prime q of index at least N whose epoch contains **every one of q, 2q, …, Kq**. Their order is unspecified. No bound on the partner is required.
+
+The first term with a prime factor at least q exists because otherwise the trigger t would always be below q and tq would be available, bounding all outputs despite injectivity. At this first term the trigger is an earlier prime t. If the new factor is p ≥ q then tp divides the output, which is at most tq. Thus p = q. This identifies the epoch boundaries used in [Epoch.lean](Epoch.lean).
+
+An interruption is a q-multiple selected by a trigger t other than q, including the debut. Bertrand's postulate supplies an unused tQ below 2tq for a prime Q > q. Thus the interruption is exactly tq. The triggers of interruptions are distinct and each has already consumed all multiples with cofactors below q. Given 3m such triggers, choose m at least 2m. Remove their multiples from the cofactors 1 through q−1. At least half the cofactors remain, and multiplying them by the chosen triggers gives distinct outputs. Hence m(q−1) is at most twice the ending index.
+
+The debut index is at least q−1. Since the nth prime grows faster than any constant times n, record epoch lengths are unbounded. At a record of length L the ending index is at most the initial index plus (n+1)L. Combining the bounds gives epochs with arbitrarily small (interruptions + 1)/L. At least one in every three outputs in the epoch is divisible by q, since a q-multiple followed by two nonmultiples forces another q-multiple. This leaves arbitrarily many selections by q itself. Each must take the least unused positive multiple, which proves the prefix assertion.
+
 ## Verified obstruction
 
 [Barrier.lean](Barrier.lean) proves `PrimeBarrier.no_preemption` for the upstream rule, including the fallback. Assume a positive multiple of some prime p is missing. For every fixed K ≥ 1, sufficiently late in the sequence the following holds uniformly in the primes q.
@@ -65,10 +75,10 @@ If p ≡ 1 mod 4 and r > 2p, the pair a,c = 2p−2,2p occurs before the skip, fo
 
 If all sufficiently late partners are bounded, the required lengths are automatically unbounded. At the debut rq, every ru with 1 ≤ u < q was used earlier. Hence the debut index is at least q−1. Bounded epoch lengths would instead give an index O(π(q)), impossible since π(q) = o(q). If partner 2 occurs infinitely often, the same ru argument covers all even numbers.
 
-**Still open.** Prove unbounded epoch lengths for some fixed bound on the partners, or control the opening with unbounded r. In particular the threshold in the verified obstruction depends on K, so the use of K = r in the opening cannot be extended directly to growing partners. Even given unbounded lengths, a separate argument is needed for powers of two if partner 2 stops appearing. No proof of the full permutation claim is asserted.
+**Still open.** The prefix theorem supplies arbitrarily long epochs. The remaining problem is to control comparisons when the partner grows. Even a single early interruption can change the seven-step pattern. In particular, if X and Y force tq and the next output U is triggered by t, the next comparison is Y against U. When t divides Y it also divides U and cancels. A claim that interruption triggers must increase needs to rule out such shared factors at every step. In particular the threshold in the verified obstruction depends on K, so the use of K = r in the opening cannot be extended directly to growing partners. Even given unbounded lengths, a separate argument is needed for powers of two if partner 2 stops appearing. No proof of the full permutation claim is asserted.
 
 ## Check
 
-Use Lean 4.33.1 with the project's pinned Mathlib and run `scripts/capped.sh lake env lean -DwarningAsError=true problems/a361133/Barrier.lean` from an environment with that Mathlib on the search path. The kernel reports only propext, Classical.choice and Quot.sound.
+From the pinned Mathlib Lake project with Lean 4.33.1 on PATH, run `/path/to/lefttosolve/problems/a361133/check.sh`. It builds all three modules in a temporary directory with warnings as errors under the repository memory cap. The kernel reports only propext, Classical.choice and Quot.sound.
 
 As a cross-check on the paper case split, for each prime partner r ≤ 997 form the list of consecutive cofactors starting at 5 for partners 2 and 3, or at 4 with r deleted otherwise. For the first 753 groups of four, take the greatest prime in each of the two support differences (a,c) and (c,d). The union contained every prime p from 5 through 997 except possibly r. All 27,722 pairs with p distinct from r passed. This checks the proposed pattern only, without assuming that any actual epoch lasts that long.
