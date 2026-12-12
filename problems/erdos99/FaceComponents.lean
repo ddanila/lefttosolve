@@ -387,14 +387,11 @@ theorem accumulating_component_is_edge_side {drawing : Set ℂ} {a b x left righ
       exact he
     exact Or.inl ((connectedComponentIn_eq hzC).trans (connectedComponentIn_eq hin).symm)
 
-/-- Every complement component receives a dart's right-side label.
-The two sides of the edge found in the boundary correspond to its
-two orientations. -/
-theorem contact_component_has_dart {V : Type*} [Fintype V]
+/-- A component touching an edge interior takes one of that edge's two labels. -/
+theorem contact_component_at_edge {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
     (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
-    (incident : ∀ v, ∃ d : G.Dart, d.fst = v) (edge : G.Dart)
     (anchor : G.Dart → ℂ) :
     let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
     (∀ d : G.Dart, ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧
@@ -402,11 +399,11 @@ theorem contact_component_has_dart {V : Type*} [Fintype V]
         AffineMap.lineMap (point d.fst) (point d.snd) s +
           t • (-(Complex.I * (point d.snd - point d.fst))) ∈
             connectedComponentIn drawingᶜ (anchor d)) →
-    ∀ x ∈ drawingᶜ, ∃ d : G.Dart,
+    ∀ (x : ℂ) (d : G.Dart) (q : ℂ), q ∈ closure (connectedComponentIn drawingᶜ x) →
+      q ∈ openSegment ℝ (point d.fst) (point d.snd) →
+      connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ (anchor d.symm) ∨
       connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ (anchor d) := by
-  intro drawing side x hx
-  obtain ⟨d, q, hq, hqEdge⟩ :=
-    contact_component_closure_meets_edge_interior G point unit separated incident edge hx
+  intro drawing side x d q hq hqEdge
   let a := point d.fst
   let b := point d.snd
   obtain ⟨s, hs, rfl⟩ := (openSegment_eq_image_lineMap ℝ a b).subset hqEdge
@@ -455,6 +452,30 @@ theorem contact_component_has_dart {V : Type*} [Fintype V]
     exact subset_union_left.trans union.subset
   rcases accumulating_component_is_edge_side hab hl.le hr.le hs' hδ₁ hδ₂ edgeIn hq
       strip₁ strip₂ with h | h
+  · exact .inl h
+  · exact .inr h
+
+/-- Every complement component receives a dart's right-side label.
+The two sides of the edge found in the boundary correspond to its
+two orientations. -/
+theorem contact_component_has_dart {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1)
+    (separated : ∀ ⦃v w⦄, v ≠ w → 1 ≤ dist (point v) (point w))
+    (incident : ∀ v, ∃ d : G.Dart, d.fst = v) (edge : G.Dart)
+    (anchor : G.Dart → ℂ) :
+    let drawing := ⋃ e ∈ contactEdgePairs G point, segment ℝ e.1 e.2
+    (∀ d : G.Dart, ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧
+      ∀ t ∈ Ioo 0 ε,
+        AffineMap.lineMap (point d.fst) (point d.snd) s +
+          t • (-(Complex.I * (point d.snd - point d.fst))) ∈
+            connectedComponentIn drawingᶜ (anchor d)) →
+    ∀ x ∈ drawingᶜ, ∃ d : G.Dart,
+      connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ (anchor d) := by
+  intro drawing side x hx
+  obtain ⟨d, q, hq, hqEdge⟩ :=
+    contact_component_closure_meets_edge_interior G point unit separated incident edge hx
+  rcases contact_component_at_edge G point unit separated anchor side x d q hq hqEdge with h | h
   · exact ⟨d.symm, h⟩
   · exact ⟨d, h⟩
 

@@ -186,18 +186,35 @@ complement. A maximal connected spanning subgraph satisfying
 `e + 2 ≤ v + number of components` must contain every edge, since
 inserting a missing edge increases the component count by at least one.
 
-For the next count, group darts by the component of their right-side
-anchor. Each group contains whole face walks. If every bounded group
-has at least four darts and the exterior group has at least `2m`,
-the lower bound already gives `2e ≥ 4(e - v + 1) + 2m`. Equality
-then forces every bounded group to have exactly four darts. This
-approach could defer proving uniqueness of the exterior walk until
-the equality case.
+[Lean counts darts by region](RegionCount.lean) for a connected
+triangle-free graph with at least four vertices. The first four darts
+of any face walk are distinct. A return after two steps would give
+a four-step walk repeating a vertex, and a return after three would
+give a triangle. Thus each nonempty group has at least four darts.
+A group of size four is one simple quadrilateral.
 
-The full finite inequality remains a paper proof. Formalization still
-requires proving the bounded and exterior dart counts, deriving the track
-successor and opposite support edges from the tiling, and deriving
-the required tile and edge incidence properties from the plane drawing.
+[The vertex boundary lemma](VertexBoundary.lean) shows that a region
+whose closure contains a vertex also touches an incident edge interior.
+Take a small circle centered at the vertex through a point of the
+region. The circle meets an incident edge. Connectedness forces it
+to meet the region boundary, and locally the drawing consists only
+of incident rays. The two sides of the resulting edge identify the
+region. If its dart ends at the vertex, the face successor starts there.
+
+[Lean proves the non-strict bound](MixedBound.lean) for the complex
+plane graph formulation with at least four vertices. The common
+exterior region has a dart starting at each diameter endpoint.
+Consequently `2e ≥ 4(e - v + 1) + 2m` and `e + m + 2 ≤ 2v`.
+Equality forces the exterior darts to start at precisely the diameter
+endpoints, each once, and all other walks to be simple quadrilaterals.
+The theorem retains the local rotations, normal offsets and region
+labels for the next geometric step.
+
+To prove strictness, derive opposite support edges and the track
+successor from these walks, then establish the incidence properties
+needed for the track intersection argument. The exact H2 also needs
+the small cases and conversion from Euclidean finset rows to graph
+edge counts.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
@@ -211,4 +228,5 @@ in the platform’s Lean environment. Add the build directory to
 `LEAN_PATH` when checking `FaceComponents.lean`. For `ComponentCount.lean`,
 compile `PolygonWinding.lean` the same way. Compile both
 `FaceComponents.lean` and `ComponentCount.lean` to the build directory
-before checking `ClosingEdge.lean`.
+before checking `ClosingEdge.lean`. Compile `ClosingEdge.lean`, then
+`RegionCount.lean` and `VertexBoundary.lean` before checking `MixedBound.lean`.
