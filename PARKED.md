@@ -1,5 +1,7 @@
 ## Parked
 
+- **A369228 R1.H2.** [The CRT construction](problems/a369228/README.md) realizes arbitrary strict rankings unconditionally. Equal residual factor counts would imply every finite Liouville sign pattern. Revisit with a way to force exact ties or bypass simultaneous balance. The reduction and checked length 1–12 proof remain active.
+
 - **MO 206188 root.** [The conditional Lean proof](problems/mo-206188/README.md) needs the prescribed-coset generation assertion for finite nonabelian simple groups reported on [page 2 of arXiv:2403.17291](https://arxiv.org/pdf/2403.17291#page=2). Revisit with a formal proof or a way to bypass this input. The two checked filings under #274716 remain active.
 
 - **MO 242171.** [The Pappus configuration](problems/mo-242171/README.md) satisfies every R1.H2 premise. Lean rules out line scores and proves complementation for its pattern and all submatrices with repetition. The general case needs a way to reverse curved arrangements. A possible disproof would couple several Pappus configurations with incompatible requirements on their shared points.
