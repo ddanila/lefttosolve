@@ -22,6 +22,8 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- 2026-12-12, Erdős 873 R2.H2. Upstream `54b88cba3c` has the parent at `97cf213e72`, and the exact proof and receipt were absent. If two distinct divisors lie in the target interval, their gcd is at most (u/R), so their lcm exceeds (R^2). For three sorted divisors, the product of their three pairwise gcds is bounded by the product of their gaps, at most ((u/R)^3/4). Prime-by-prime valuations give (operatorname{lcm}(a,b,c)operatorname{gcd}(a,b)operatorname{gcd}(a,c)operatorname{gcd}(b,c)ge abc), so three divisors force (L>4R^3). A finite check for (2\le R\le24) attained the bounds of one divisor for (L\le R^2) and two for (L\le R^3). The quantifier over every (d) remains open, and the wiki claim was released. [Discussion of the uniform clustering bound](https://erdosproblemaday.com/report/873)
+
 - 2026-12-12, A136863 R2.H1 and H2. Upstream `34d767c0cd` has the reduction at `6dd0760d86` and no root or exact H1 proof. Both exact queues were clear. The wiki claim for H1 returned 404. A suffix search started with units digit 1 and prepended allowed digits while checking the corresponding low digits of the square. Through 24 digits, the only nontrivial full match was 1071, the explicit H2 exception. A fixed suffix depth cannot settle the tail: for arbitrarily large k, 10^k + 1 passes that depth and its full square has a forbidden middle digit. The two unbounded exclusions remain open. [OEIS A136863](https://oeis.org/A136863)
 
 - 2026-12-12, A110073 R1.H2.R1.H2.R1.H1. Native upstream `34d767c0cd` has the enclosing root proof at `28239a70fb`, so the newly landed reduction needs no leaf filing.
