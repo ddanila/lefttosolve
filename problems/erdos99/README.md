@@ -174,13 +174,28 @@ closes such a polygon. [Lean checks the component-count increase](ComponentCount
 Removing a segment preserves a representative of every old open
 component because the segment has dense complement. The two normal
 rays start in one old component and give distinct new components,
-so the number strictly increases. The remaining Euler step is to
-apply this bound to a spanning-tree insertion sequence and obtain
-the matching upper bound on the number of face walks.
+so the number strictly increases.
+
+[Lean proves the Euler lower bound](ClosingEdge.lean) for a finite
+connected unit contact drawing with at least two vertices. A simple
+path between the endpoints closes a polygon with the inserted edge.
+Unit separation keeps its midpoint off every old segment. The dart
+anchors cover the complement components, so their number is finite.
+A spanning tree has `v - 1` edges and at least one component in its
+complement. A maximal connected spanning subgraph satisfying
+`e + 2 ≤ v + number of components` must contain every edge, since
+inserting a missing edge increases the component count by at least one.
+
+For the next count, group darts by the component of their right-side
+anchor. Each group contains whole face walks. If every bounded group
+has at least four darts and the exterior group has at least `2m`,
+the lower bound already gives `2e ≥ 4(e - v + 1) + 2m`. Equality
+then forces every bounded group to have exactly four darts. This
+approach could defer proving uniqueness of the exterior walk until
+the equality case.
 
 The full finite inequality remains a paper proof. Formalization still
-requires deriving the geometric face walks and Euler count from the
-rotation permutation, deriving the track
+requires proving the bounded and exterior dart counts, deriving the track
 successor and opposite support edges from the tiling, and deriving
 the required tile and edge incidence properties from the plane drawing.
 The separate H1 normalization from a global optimum to a connected
@@ -194,4 +209,6 @@ To check `FaceComponents.lean`, compile `AngularRotation.lean`,
 `lean --root=<erdos99-directory> -o <build-directory>/<Module>.olean`
 in the platform’s Lean environment. Add the build directory to
 `LEAN_PATH` when checking `FaceComponents.lean`. For `ComponentCount.lean`,
-compile `PolygonWinding.lean` the same way.
+compile `PolygonWinding.lean` the same way. Compile both
+`FaceComponents.lean` and `ComponentCount.lean` to the build directory
+before checking `ClosingEdge.lean`.
