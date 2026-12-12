@@ -437,16 +437,16 @@ private instance (v b : ℕ) : Decidable (sevenLengthPass65537 v b) := by
   unfold sevenLengthPass65537
   infer_instance
 
-private theorem seven_times_two_pow_mod_65537 {v N k : ℕ} (hv : 16 ≤ v) (hN : 3 ≤ N)
+private theorem one_block_mod_65537 {d v N k : ℕ} (hd0 : 0 < d) (hv : 16 ≤ v) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    (hs : (∑ i ∈ Ico k N, i ^ (d * 2 ^ v)) = N ^ (d * 2 ^ v))
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) :
     sevenLengthPass65537 v (k % 2) := by
-  have hd : 65537 - 1 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7
+  have hd : 65537 - 1 ∣ d * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) d
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have hp : Nat.Prime 65537 := by norm_num
   have hcount := prime_suffix_count_mod_le_two hp (by positivity) hd (by omega) (by omega) hs
   rw [prefix_count_mod_square hp.pos] at hcount
-  have hlen := seven_times_two_pow_length (by omega) hN hk hs
   have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
   have hmod := ((two_pow_65537_square v).mul_left 8).add_right (3 - k % 2)
   change (8 * 2 ^ v + (3 - k % 2)) % (65537 * 65537) =
@@ -470,24 +470,27 @@ private theorem seven_early_residues_empty : sevenEarlyResidues = ∅ := by deci
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
-/-- Four prime-square tests give a valuation lower bound above one million. -/
-theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+private theorem one_block_valuation_lower {d v N k : ℕ} (hd0 : 0 < d) (hv : 16 ≤ v) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
-    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) : 1056773 ≤ v := by
+    (hs : (∑ i ∈ Ico k N, i ^ (d * 2 ^ v)) = N ^ (d * 2 ^ v))
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) : 1056773 ≤ v := by
   by_contra! hlt
-  have hv16 : 16 ≤ v := by
-    have := seven_times_two_pow_valuation_lower hv hN hk hs
-    omega
+  have h257 : oneBlockLengthPass 257 (v % 4112) (k % 2) :=
+    one_block_prime_test (by positivity) hN hk hs hlen (by decide : Nat.Prime 257)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 8 ≤ v)) d)
+      (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
+  have h17 : oneBlockLengthPass 17 (v % 136) (k % 2) :=
+    one_block_prime_test (by positivity) hN hk hs hlen (by decide : Nat.Prime 17)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 4 ≤ v)) d)
+      (by decide : 2 ^ 136 ≡ 1 [MOD 17 * 17])
   have hj : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
-    seven_times_two_pow_joint_residue (by omega) hN hk hs
-  have h257 := seven_times_two_pow_mod_two_fifty_seven (by omega) hN hk hs
-  have h17 := seven_times_two_pow_mod_seventeen (by omega) hN hk hs
-  have h65537 := seven_times_two_pow_mod_65537 hv16 hN hk hs
-  have hd : 4 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 2 ≤ v)) 7
+    one_block_joint_residue h257 h17
+  have h65537 := one_block_mod_65537 hd0 hv hN hk hs hlen
+  have hd : 4 ∣ d * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 (by omega : 2 ≤ v)) d
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have h5 := suffix_length_exclusions_mod_twenty_five (by positivity) hd
     (by omega) (by omega) hs
-  rw [seven_times_two_pow_length_mod hv hN hk hs (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
+  rw [one_block_length_mod hlen (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
   let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
   have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
     omega
@@ -496,6 +499,16 @@ theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN
     exact ⟨⟨hj, by omega⟩, hlt, ⟨b, h257, h17, h65537, h5⟩⟩
   rw [seven_early_residues_empty] at hm
   exact notMem_empty _ hm
+
+/-- Four prime-square tests give a valuation lower bound above one million. -/
+theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) : 1056773 ≤ v := by
+  have hv16 : 16 ≤ v := by
+    have := seven_times_two_pow_valuation_lower hv hN hk hs
+    omega
+  exact one_block_valuation_lower (by decide) hv16 hN hk hs
+    (seven_times_two_pow_length hv hN hk hs)
 
 /-- For odd part nine, valuation at least two still forces exactly one
 dyadic block of odd bases. -/
@@ -680,5 +693,44 @@ theorem nine_times_two_pow_valuation_lower_577 {v N k : ℕ} (hv : 0 < v) (hN : 
     exact ⟨hlt, hsmall, h577⟩
   rw [nine_early_residues_577_empty] at hm
   exact notMem_empty _ hm
+
+/-- Prime 23 handles the small valuations for odd part eleven. For
+larger valuations the endpoint bound forces one dyadic block and the
+same four-prime certificate as for odd part seven applies. -/
+theorem eleven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (11 * 2 ^ v)) = N ^ (11 * 2 ^ v)) : 1056773 ≤ v := by
+  have hpow : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v by omega)
+  have hn : 3 < 11 * 2 ^ v := by omega
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hval : padicValNat 2 (11 * 2 ^ v) = v := by
+    rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+    simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 11)]
+  by_cases hv16 : 16 ≤ v
+  · have hbig : 128 ≤ (2 : ℕ) ^ v := by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 7 ≤ v by omega)
+    exact one_block_valuation_lower (by decide) hv16 hN hk hs
+      (one_dyadic_block_length hn hN hk hs hval (by omega))
+  exfalso
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hj2 : j ≤ 2 := by
+    by_contra! h
+    have hmul := Nat.mul_le_mul_left (8 * 2 ^ v) (show 3 ≤ j by omega)
+    rw [show (8 * 2 ^ v) * 3 = 24 * 2 ^ v by ring] at hmul
+    omega
+  have hd : 23 - 1 ∣ 11 * 2 ^ v :=
+    Nat.mul_dvd_mul_left 11 (pow_dvd_pow 2 (show 1 ≤ v by omega))
+  have h23 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 23) (by positivity)
+    hd (by omega) (by omega) hs
+  rw [hlen] at h23
+  have htable : ∀ a : Fin 16, ∀ b : Fin 3, ∀ c : Fin 2, 0 < a.val → 0 < b.val →
+      let L := 8 * 2 ^ a.val * b.val + 3 - c.val
+      2 < (L - L / 23) % 23 := by decide
+  exact (not_lt_of_ge h23) (htable ⟨v, by omega⟩ ⟨j, by omega⟩
+    ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv hj)
 
 end A230718

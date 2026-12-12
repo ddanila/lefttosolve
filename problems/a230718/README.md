@@ -221,3 +221,10 @@ The checked certificate filters the joint residues by starting parity
 before scanning their 59 lifts. This avoids repeating the tests for
 $17$ and $257$ at each lift. The Lean audit completed in 54 seconds
 under the repository's enforced 7 GiB checker cap.
+
+For odd part eleven, the endpoint window requires at most two dyadic
+blocks for every $v>0$. The prime $23$ excludes all resulting lengths
+for $1\le v<16$. From valuation sixteen onward, the endpoint window
+forces one block and the prime-square tests for $5$, $17$, $257$, and
+$65537$ give the same lower bound as for odd part seven, namely
+$v\ge1056773$.
