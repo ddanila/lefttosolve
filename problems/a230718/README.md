@@ -80,3 +80,9 @@ with $t<N$, put $r=\exp(-n/(N-t))$. The checked inequality
 $\sum_{j=1}^t r^j\le1$ follows by bounding each of the last $t$
 normalized powers below by $r^j$. This gives an upper constraint on
 the endpoint for any verified lower bound on suffix length.
+
+The five-term geometric bound gives the explicit upper estimate
+$N<3n/2+5$. If the inequality failed, the geometric ratio would be at
+least $\exp(-2/3)>51/100$, whose first five positive powers sum to more
+than one. Lean checks the exponential estimate with a Taylor remainder
+bound and the finite rational inequality.

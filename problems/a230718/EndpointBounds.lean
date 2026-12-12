@@ -156,4 +156,37 @@ theorem geometric_suffix_bound {n N k t : ℕ} (htN : t < N) (hkt : k ≤ N - t)
       (fun i _ _ => by positivity) :
       (∑ i ∈ Finset.univ.map e, ((i : ℝ) / N) ^ n) ≤ ∑ i ∈ Ico k N, ((i : ℝ) / N) ^ n)
 
+/-- A witness with at least five summands has right endpoint below
+three halves of the exponent plus five. -/
+theorem endpoint_upper_of_five_terms {n N k : ℕ} (hk : 0 < k)
+    (hlen : k + 5 ≤ N) (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    2 * N < 3 * n + 10 := by
+  by_contra! h
+  have htN : 5 < N := by omega
+  have hN0 : (0 : ℝ) < (N : ℝ) - 5 := sub_pos.mpr (by exact_mod_cast htN)
+  have hg := geometric_suffix_bound (t := 5) htN (by omega) hs
+  have hquot : (n : ℝ) / ((N : ℝ) - 5) ≤ 2 / 3 := by
+    apply (div_le_iff₀ hN0).mpr
+    have hh : 3 * (n : ℝ) + 10 ≤ 2 * N := by exact_mod_cast h
+    linarith
+  have hexp : Real.exp (2 / 3) < 100 / 51 := by
+    have hh := Real.exp_bound' (x := (2 : ℝ) / 3) (by norm_num) (by norm_num)
+      (n := 6) (by decide)
+    norm_num [Finset.sum_range_succ, Nat.factorial] at hh
+    linarith
+  have hr : (51 : ℝ) / 100 ≤ Real.exp (-(n : ℝ) / ((N : ℝ) - 5)) := by
+    calc
+      _ ≤ (Real.exp (2 / 3))⁻¹ := by
+        rw [inv_eq_one_div]
+        apply (le_div_iff₀ (Real.exp_pos _)).mpr
+        linarith only [mul_le_mul_of_nonneg_left hexp.le (show 0 ≤ (51 : ℝ) / 100 by norm_num)]
+      _ ≤ _ := by
+        rw [← Real.exp_neg, neg_div]
+        exact Real.exp_le_exp.mpr (neg_le_neg hquot)
+  have hsums : (∑ j ∈ Icc 1 5, ((51 : ℝ) / 100) ^ j) ≤ 1 :=
+    (sum_le_sum (fun j (_ : j ∈ Icc 1 5) =>
+      pow_le_pow_left₀ (by norm_num) hr j)).trans hg
+  rw [show Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide] at hsums
+  norm_num [Finset.sum_insert, Finset.sum_singleton] at hsums
+
 end A230718
