@@ -83,3 +83,19 @@ of radius $r+2M$ (use strict bounds for $M$). Distinct translates meet
 in a finite set of area zero. Hence the covered area there is
 $N|K|$ or greater, at least $σN|W|≥σπr^2$. Divide by $π(r+2M)^2$
 and let $r$ tend to infinity. In the application $K=T∪B$ has area two.
+
+## Lean progress on H1
+
+[Geometry.lean](Geometry.lean) checks against the staged R1 module.
+It extracts an affine basis from the area hypothesis, builds the lattice
+of integral barycentric differences, proves local finiteness, and covers
+the plane by a two-triangle cell. The lemma `transport` moves that cell
+through a linear equivalence with a determinant bound. The compactness
+lemma `stable` applies to the pullback of a difference of two tile points.
+Together with `sameCases` and `crossCases` it limits the checks to six
+offsets of each kind. Here the index of a contact is the vertex opposite
+the edge, so $d_0$ at zero is $b_1+b_2$.
+
+Remaining work includes the explicit deformation, local gaps, contacts
+and one-sided blocking, and assembly against H1. The support file has no
+submission theorem yet.

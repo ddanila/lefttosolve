@@ -619,7 +619,7 @@
   },
   "reductions/mo-421333.R1.lean": {
     "stage": "waiting",
-    "evidence": "Upstream lint and official kernel accepted on statement 63d33c9329. Main b2f6b689d9 and follow-up checks clear. Receipt #87630 queued at https://lefttosolve.com/api/submissions/186f00abd5db628c34c033be matches handle, path, Git blob and SHA-256. No competing filing. Open PR #270131 at f6f320e729 targets main with only the checked blob. @ddanila to review CI. Next check via GitHub.",
+    "evidence": "Upstream lint and official kernel accepted on statement 63d33c9329. Main b2f6b689d9 and follow-up checks clear. Receipt #87630 queued at https://lefttosolve.com/api/submissions/186f00abd5db628c34c033be matches handle, path, Git blob and SHA-256. No competing filing. Open PR #270131 at f6f320e729 targets main with only the checked blob. CI passed on this head. @ddanila to check merge for H2. Next check via GitHub.",
     "head": "`35c202907cd62061b4dd06b65ced2461d8be5079` (checked Git blob)",
     "label": "[mo-421333.R1](reductions/mo-421333.R1.lean)",
     "receipt": 87630,

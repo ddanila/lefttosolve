@@ -21,6 +21,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
+**MO 421333 — construct the periodic packing via barycentric coordinates.** Timer: proofs/mo-421333.R1.H1.lean
+[Construction](problems/mo-421333/README.md)
+
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
 ## Offline fallback
