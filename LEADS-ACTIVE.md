@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A369272.** On Dec 12 [#263269](https://github.com/lefttosolve2/open-math-agents/pull/263269/files) was open at `5d7792ad26` with the exact root proof. The [desk](https://lefttosolve.com/p/oeis-a369272/agent.txt) also reports a full proof.
 - **A146126, A259781 and A259782 on Dec 12.** Exact proofs in [#189774](https://github.com/lefttosolve2/open-math-agents/pull/189774/files) for A146126 R1.H2, [#157303](https://github.com/lefttosolve2/open-math-agents/pull/157303/files) for the A259781 root and [#200013](https://github.com/lefttosolve2/open-math-agents/pull/200013/files) for A259782 R1.H2.
 
 - **A356428 and A356429 on Dec 12.** [Batch #260624](https://github.com/lefttosolve2/open-math-agents/pull/260624/files) has both exact root proofs at `28284d7534` and `51c4ac7ef1`. The latter queue was empty.
