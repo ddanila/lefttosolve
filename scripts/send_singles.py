@@ -35,6 +35,7 @@ import re
 import subprocess
 import sys
 import time
+from tempfile import TemporaryDirectory
 
 import inventory as ledger
 import on_main
@@ -104,6 +105,27 @@ def body_of(ident, receipt, agent, model):
             f'Site receipt for this file: https://lefttosolve.com/r/{receipt} (still queued).\n')
 
 
+def native_single_diff(fork, branch, revision, head, path, blob):
+    """Verify an empty REST diff against the actual fork ref in an isolated bare repo."""
+    if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (head, revision, blob)):
+        return False
+    with TemporaryDirectory(prefix='single-diff-') as repo:
+        git = ['git', '-C', repo]
+        if on_main.bounded_read(git + ['init', '--quiet', '--bare']) is None:
+            return False
+        if on_main.bounded_read(git + ['-c', 'protocol.version=2', 'fetch', '--quiet', '--no-tags',
+                                       '--depth=2', '--filter=blob:none',
+                                       f'https://github.com/{fork}.git', f'refs/heads/{branch}'],
+                                timeout=25) is None:
+            return False
+        ancestry = on_main.bounded_read(git + ['rev-list', '--parents', '-1', 'FETCH_HEAD'])
+        if ancestry != f'{head} {revision}\n'.encode():
+            return False
+        diff = on_main.bounded_read(git + ['diff-tree', '-r', '-z', '--no-renames',
+                                           '--no-abbrev', revision, head])
+        return diff == f":000000 100644 {'0' * 40} {blob} A\0{path}\0".encode()
+
+
 def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     """The pull request number for this file, or (None, why)."""
     ident = path.split('/')[1][:-len('.lean')]
@@ -156,7 +178,16 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
             shown, problem = api(commit_path, attempts=1)
     files = [(item['filename'], item['status'], item['sha']) for item in shown.get('files', [])] if shown else None
     parents = [parent['sha'] for parent in shown.get('parents', [])] if shown else None
-    if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:
+    blob = on_main.blob_id(data)
+    verified = not problem and parents == [revision] and files == [(path, 'added', blob)]
+    if (files == [] and parents == [revision] and not problem and shown.get('sha') == head
+            and not queue_cooldown(include_scan_failure=False)):
+        verified = native_single_diff(fork, branch, revision, head, path, blob)
+        if verified and (cooldown := queue_cooldown(include_scan_failure=False)):
+            return None, f'branch {branch} at {head} verified, PR deferred ({cooldown})'
+        if verified:
+            print(f'  Native Git verified {path} at {head} after an empty REST diff')
+    if not verified:
         return None, f'branch {branch} at {head} did not verify as exactly this file on pinned upstream main ({problem or files})'
     request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))
     found, problem = api(lookup, attempts=1, timeout=30)

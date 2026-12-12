@@ -286,6 +286,56 @@ class Filing(unittest.TestCase):
             self.assertEqual(api.call_args_list[2], api.call_args_list[3])
             clock.sleep.assert_called_once_with(2)
 
+    def test_persistent_empty_diff_requires_independent_verification(self):
+        empty = {'sha': 'head', 'files': [], 'parents': [{'sha': 'base'}]}
+        for verified in (False, True):
+            responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (empty, ''), (empty, '')]
+            if verified:
+                responses.extend([([], ''), ({'number': 42}, '')])
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'native_single_diff', return_value=verified) as check,
+                  patch.object(send_singles, 'time'),
+                  patch.object(send_singles, 'queue_cooldown', return_value=None)):
+                result = self.file()
+            check.assert_called_once_with('owner/fork', 'oma/mo-1-single', 'base', 'head',
+                                          'proofs/mo-1.lean', on_main.blob_id(PROOF))
+            self.assertEqual(result[0], 42 if verified else None)
+            self.assertEqual(api.call_count, len(responses))
+
+    def test_cooldown_during_native_fetch_defers_pr_creation(self):
+        empty = {'sha': 'head', 'files': [], 'parents': [{'sha': 'base'}]}
+        responses = [([], ''), ({'object': {'sha': 'head'}}, ''), (empty, ''), (empty, '')]
+        with (patch.object(send_singles, 'api', side_effect=responses) as api,
+              patch.object(send_singles, 'time'),
+              patch.object(send_singles, 'queue_cooldown', return_value=None) as cooldown,
+              patch.object(send_singles, 'native_single_diff') as check):
+            def start_cooldown(*args):
+                cooldown.return_value = 'wait'
+                return True
+
+            check.side_effect = start_cooldown
+            number, reason = self.file()
+        self.assertIsNone(number)
+        self.assertIn('PR deferred (wait)', reason)
+        self.assertEqual(api.call_count, len(responses))
+
+    def test_native_fallback_requires_the_exact_branch_parent_mode_and_only_one_addition(self):
+        head, base, blob = '1' * 40, '2' * 40, on_main.blob_id(PROOF)
+        ancestry = f'{head} {base}\n'.encode()
+        diff = f":000000 100644 {'0' * 40} {blob} A\0proofs/mo-1.lean\0".encode()
+        for parents, change, ok in (
+                (ancestry, diff, True), (None, diff, False),
+                (ancestry.replace(head.encode(), b'3' * 40), diff, False),
+                (ancestry.replace(base.encode(), b'4' * 40), diff, False),
+                (ancestry.rstrip() + b' ' + b'5' * 40 + b'\n', diff, False),
+                (ancestry, None, False), (ancestry, b'', False), (ancestry, diff * 2, False),
+                (ancestry, diff.replace(b'100644', b'100755'), False),
+                (ancestry, diff.replace(b'mo-1', b'mo-2'), False),
+                (ancestry, diff.replace(blob.encode(), b'6' * 40), False)):
+            with patch.object(on_main, 'bounded_read', side_effect=[b'', b'', parents, change]):
+                self.assertEqual(send_singles.native_single_diff(
+                    'owner/fork', 'oma/mo-1-single', base, head, 'proofs/mo-1.lean', blob), ok)
+
     def test_existing_branch_with_unexpected_parent_is_never_rewritten(self):
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'older'}]}

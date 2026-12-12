@@ -28,9 +28,13 @@ verified fork branch before the PR was opened. The single sender
 now repeats that exact commit read once after two seconds when the
 first response confirms the expected parent and has an empty file
 list. It checks the shared cooldown before both the wait and the
-retry. If the file list is still missing, record the existing ref
-and verify the full one-file diff and parent with native Git. On
-the next due GitHub check, start with the all-state PR lookup for
+retry. If REST still returns an empty list with the expected head
+and parent, the sender fetches the exact fork branch into a temporary
+bare repository. This handles the delay seen on A327975 (#276965).
+It requires the same head, a single parent at pinned main and exactly
+one regular file added with the checked path and blob. It then repeats
+the all-state PR lookup before creating a PR. If verification fails,
+record the existing ref and head. At the next due check look up PRs for
 that ref. If main advanced, compare the pinned and current inputs
 and confirm the old base is an ancestor before using the existing
 branch or regenerating it from the current checker inputs.
