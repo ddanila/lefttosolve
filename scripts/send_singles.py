@@ -22,7 +22,8 @@ A file gets a pull request only when all of this holds:
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
   - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
 
-It can reuse a local copy of the verified main tree when available and needs no clone otherwise.
+Named paths use one shallow Git tree for the base and all prerequisites. If that read
+fails, use a fresh API base and check its exact paths. --git-head disables the fallback.
 Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
 for writes that worked. Exit status: 0 done or nothing to do; 1 a read, write or explicitly requested path needs follow-up.
 """
@@ -268,7 +269,7 @@ def main():
                         help='local checkout for reading the verified main tree without lazy fetching')
     transport = parser.add_mutually_exclusive_group()
     transport.add_argument('--git-head', action='store_true',
-                           help='fetch a shallow upstream tree via native Git for explicitly selected paths')
+                           help='require a shallow upstream tree via native Git, without a REST fallback')
     transport.add_argument('--graphql-paths', action='store_true',
                            help='read explicitly selected paths at one pinned upstream commit via GraphQL')
     parser.add_argument('--agent', default='codex')
@@ -288,11 +289,13 @@ def main():
         sys.exit(f'send_singles: GitHub did not answer ({problem}). Nothing sent; run it again')
     handle = user['login']
     tree, statements = {}, set()
-    if options.git_head:
-        pinned = on_main.native_main_tree(selected_paths(plan_rows))
-        if pinned is None:
+    native = None
+    if options.paths and not options.graphql_paths:
+        native = on_main.native_main_tree(selected_paths(plan_rows))
+        if native is None and options.git_head:
             sys.exit('send_singles: native upstream tree unavailable. Nothing sent')
-        revision, tree_sha, tree = pinned
+    if native is not None:
+        revision, tree_sha, tree = native
     else:
         head, problem = api(f'repos/{UPSTREAM}/git/ref/heads/main')
         if not head:
@@ -304,7 +307,7 @@ def main():
             if pinned is None:
                 sys.exit('send_singles: GraphQL pinned paths unavailable. Nothing sent')
             tree_sha, tree = pinned
-        elif not options.git_head:
+        elif native is None:
             tree, problem = exact_main_paths(plan_rows, revision, options.git_repo)
             if tree is None:
                 sys.exit(f'send_singles: {problem}. Nothing sent')
@@ -359,7 +362,7 @@ def main():
         sys.exit('send_singles: nothing passed the upstream lint. Nothing sent')
 
     fork = f'{handle}/{UPSTREAM.split("/")[1]}'
-    if not (options.git_head or options.graphql_paths):
+    if native is None and not options.graphql_paths:
         commit, problem = api(f'repos/{UPSTREAM}/git/commits/{revision}')
         if not commit:
             sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')

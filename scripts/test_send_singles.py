@@ -63,6 +63,7 @@ class ExactPathPreflight(unittest.TestCase):
               patch.object(send_singles, 'queue_cooldown', return_value=None),
               patch.object(send_singles, 'rows', return_value=rows),
               patch.object(send_singles, 'api', side_effect=answers) as api,
+              patch.object(on_main, 'native_main_tree', return_value=None),
               patch.object(send_singles, 'listed', return_value=set()),
               patch.object(on_main, 'our_pull_requests', return_value=({}, {})) as ours,
               patch.object(send_singles.Path, 'read_bytes', return_value=PROOF),
@@ -87,11 +88,11 @@ class ExactPathPreflight(unittest.TestCase):
         self.run_sender((None, 'HTTP 502 Bad Gateway'))
 
 
-    def native_sender(self, queue):
+    def native_sender(self, queue, *flags):
         proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
         revision = 'a' * 40
         rows = [(proof, '31000', HEAD, 'None recorded')]
-        with (patch('sys.argv', ['send_singles.py', '--git-head', '--send', proof]),
+        with (patch('sys.argv', ['send_singles.py', *flags, '--send', proof]),
               patch.object(send_singles, 'queue_cooldown', return_value=None),
               patch.object(send_singles, 'rows', return_value=rows),
               patch.object(send_singles, 'listed', return_value=set()),
@@ -110,7 +111,9 @@ class ExactPathPreflight(unittest.TestCase):
 
     def test_native_sender_uses_the_verified_tree_and_its_commit(self):
         queue = dict(enabled=True, live=True, earliest={'proofs/mo-1.lean': dict(seq=31000, handle='OWNER')})
-        self.assertEqual(self.native_sender(queue).call_args.args[5:7], ('a' * 40, 'tree'))
+        for flags in ((), ('--git-head',)):
+            with self.subTest(flags=flags):
+                self.assertEqual(self.native_sender(queue, *flags).call_args.args[5:7], ('a' * 40, 'tree'))
 
     def test_stale_or_unconfirmed_receipt_never_reaches_github_writes(self):
         queue = dict(enabled=True, live=True, earliest={})
