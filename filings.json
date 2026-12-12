@@ -703,5 +703,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a253897.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a253897.R1.lean"
+  },
+  "reductions/oeis-a266003.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Stock checker and lint accepted against statement 76183a5d39 on e7f849649. No competing filing. This checkout owns direct upstream filing after a verified receipt. Next check via GitHub. Verified queued receipt #89699 by handle, path, Git blob and SHA-256 at https://lefttosolve.com/api/submissions/467930624c07b122e1458184.",
+    "head": "`04af44ec7fb9cef5cb18e042f68cbaff9c303263` (checked Git blob)",
+    "label": "[oeis-a266003.R1](reductions/oeis-a266003.R1.lean)",
+    "receipt": 89699,
+    "pr": 275519,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a266003.R1.lean)",
+    "prerequisite": "statements/oeis-a266003.lean"
+  },
+  "proofs/oeis-a266003.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted against staged parent 04af44ec7f. Live lint requires parent #275519 to land. This checkout owns filing after verifying the landed bytes, fresh lint and checker and competition. Next check via GitHub.",
+    "head": "`e77b29ed5eed04a1735e06c6648cd2900017dd57` (checked Git blob)",
+    "label": "[oeis-a266003.R1.H1](proofs/oeis-a266003.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 22:12",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a266003.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a266003.R1.lean"
   }
 }

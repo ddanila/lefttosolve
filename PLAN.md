@@ -29,6 +29,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A253897](problems/a253897/README.md) has a checked H1 certificate. This checkout owns the H1 filing after [parent #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387) lands and competition is rechecked. H2 remains open. The local equivalence with A252984 is proved.
 
+[A266003](problems/a266003/README.md) has a checked H1 proof and an unconditional theorem for every modulus. This checkout owns H1 after [parent #275519](https://github.com/lefttosolve2/open-math-agents/pull/275519) lands and competition is rechecked. H2 remains open.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
