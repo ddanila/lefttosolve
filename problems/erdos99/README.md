@@ -163,6 +163,13 @@ one of the two strip components. The two orientations of that edge
 supply those labels, so the checked face-walk assignment reaches
 every complement component.
 
+[Lean constructs a polygon winding invariant](PolygonWinding.lean).
+The sum of principal arguments of successive endpoint-vector ratios
+is continuous off the polygon segments and is an integer multiple of
+a full turn. It is therefore constant on each complement component.
+For the edge-insertion argument, it remains to prove that crossing
+the new edge in the interior of a simple cycle changes this value.
+
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
 rotation permutation, deriving the track
