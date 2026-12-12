@@ -432,6 +432,25 @@ def shortlist(groups, statements, tree, args, previous, observed):
     temp.replace(target)
     leads = []
     order = {'screen': 0, 'research': 1, 'unknown': 2}
+    if live and getattr(args, 'search_prs', False):
+        # Search the strongest leads first and bound the extra API work.
+        ranked = [sorted((r for r in rows if r['screen'] == 'screen'),
+                         key=lambda r: -r['score']) for rows in candidates]
+        targets = [r['path'] for r in interleave(*ranked)[:30]]
+        found, complete = discovery.search_files(targets)
+        print(f'Older PR search: {len(complete)}/{len(targets)} complete. Unchecked leads are UNKNOWN.')
+        for rows in candidates:
+            kept = []
+            for row in rows:
+                path = row['path']
+                paths = discovery.competition_paths(path, tree, found)
+                if label := discovery.competition_reason(path, {}, {}, found, paths):
+                    blocks[path] = {'reason': label, 'until': observed + 7200}
+                    continue
+                if path not in complete:
+                    row['screen'] = 'unknown'
+                kept.append(row)
+            rows[:] = kept
     for rows in candidates:
         rows.sort(key=lambda row: (order[row['screen']], -row['score']))
         leads.extend(rows[:args.limit])
@@ -446,11 +465,15 @@ def main():
                         help='also trace one-step closures through cached upstream reductions')
     parser.add_argument('--root-pattern', metavar='REGEX',
                         help='only screen locally verified root declarations matching this regex')
+    parser.add_argument('--search-prs', action='store_true',
+                        help='also check older GitHub PRs mentioning up to 30 top live leads')
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
+    if args.search_prs and not args.live:
+        parser.error('--search-prs requires --live')
     if args.root_pattern is not None:
         try:
             args.root_pattern = re.compile(args.root_pattern)

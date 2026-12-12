@@ -105,6 +105,63 @@ class Leads(unittest.TestCase):
         self.assertIn('pending statement', discovery.classify(
             target, {}, {}, {'statements/Example.Rat.rank.lean': 8}))
 
+    def test_named_search_groups_children_and_uses_actual_batch_paths(self):
+        leaf = 'proofs/mo-101.R1.H2.lean'
+        other = 'proofs/Example.Rat.rank.R1.H2.lean'
+        files = {'totalCount': 2, 'pageInfo': {'hasNextPage': False},
+                 'nodes': [{'path': TARGET}, {'path': 'proofs/unrelated.lean'}]}
+        pr = dict(number=7, state='OPEN', files=files)
+        result = {'data': {'r0': {'issueCount': 1, 'nodes': [pr]},
+                           'r1': {'issueCount': 1, 'nodes': [pr]}}}
+        with patch.object(on_main, 'gh_json', return_value=result) as api:
+            found, complete = discovery.search_files([TARGET, leaf, other])
+            query = api.call_args.kwargs['fields'][1]
+            self.assertEqual(query.count('mo-101'), 1)
+            self.assertIn('Example.Rat.rank', query)
+            self.assertEqual(complete, {leaf, TARGET, other})
+            self.assertEqual(found, {TARGET: 7, 'proofs/unrelated.lean': 7})
+            self.assertIn('PR #7', discovery.classify(leaf, {}, {}, found))
+            self.assertIsNone(discovery.competition_reason(
+                other, {}, {}, found, discovery.competition_paths(other, {}, found)))
+
+    def test_search_transport_retry_preserves_other_roots(self):
+        empty = {'data': {'r0': {'issueCount': 0, 'nodes': []}}}
+        with patch.object(on_main, 'gh_json', side_effect=[None, None, empty]) as api:
+            self.assertEqual(discovery.search_files([TARGET, 'proofs/mo-102.lean']),
+                             ({}, {'proofs/mo-102.lean'}))
+            self.assertEqual(api.call_count, 3)
+        with (patch.object(on_main, 'gh_json', return_value=None) as api,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 46])):
+            self.assertEqual(discovery.search_files([TARGET, 'proofs/mo-102.lean']), ({}, set()))
+            self.assertEqual(api.call_count, 1)
+
+    def test_named_search_incomplete_results_never_clear(self):
+        files = {'totalCount': 1, 'pageInfo': {'hasNextPage': False}, 'nodes': [{'path': TARGET}]}
+        pr = dict(number=7, state='OPEN', files=files)
+        for data in (None, {'errors': ['partial']}, {'data': {}},
+                     {'data': {'r0': {'issueCount': 2, 'nodes': [pr]}}},
+                     {'data': {'r0': {'issueCount': 2, 'nodes': [pr, pr]}}},
+                     {'data': {'r0': {'issueCount': 1, 'nodes': [dict(pr, state='CLOSED')]}}}):
+            with patch.object(on_main, 'gh_json', return_value=data):
+                self.assertFalse(discovery.search_files([TARGET])[1])
+
+    def test_older_pr_replaces_lead_and_unchecked_becomes_unknown(self):
+        paths = [TARGET, 'proofs/mo-102.lean', 'proofs/mo-103.lean']
+        args = Namespace(live=True, pages=1, offset=0, limit=3, search_prs=True)
+        statements = dict.fromkeys(paths, '∃ n : ℕ, n < 8')
+        with (TemporaryDirectory() as tmp, patch.object(pipeline, 'CACHE', Path(tmp) / 'cache'),
+              patch.object(discovery, 'recent_files', return_value={}),
+              patch.object(discovery, 'proof_index', return_value={}),
+              patch.object(discovery, 'sources', return_value=statements),
+              patch.object(discovery, 'pending', side_effect=lambda chunk, *_: dict.fromkeys(chunk)),
+              patch.object(discovery, 'search_files', return_value=(
+                  {'reductions/mo-101.R3.lean': 99}, {paths[1]})),
+              patch.object(pipeline, 'queue', side_effect=lambda chunk: dict.fromkeys(chunk, 'no pending receipt'))):
+            leads, blocked = pipeline.shortlist([paths, []], {}, {}, args, {}, 100)
+            self.assertIn('PR #99', blocked[TARGET]['reason'])
+            self.assertEqual([(r['path'], r['screen']) for r in leads],
+                             [(paths[1], 'screen'), (paths[2], 'unknown')])
+
     def test_partial_batch_never_clears(self):
         files = {'totalCount': 3, 'pageInfo': {'hasNextPage': False}, 'nodes': [{'path': TARGET}]}
         result = {'data': {'repository': {'pullRequests': {'nodes': [{'number': 4, 'files': files}]}}}}

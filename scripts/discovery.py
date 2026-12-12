@@ -215,6 +215,63 @@ def recent_files():
         return None
 
 
+def search_files(targets):
+    """Supplement the recent sample with older PRs mentioning each root.
+
+    Return verified filenames and targets with a complete search response.
+    Search is indexed, so even complete responses are only preliminary.
+    """
+    groups = {}
+    for target in targets:
+        root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+$', '', Path(target).stem)
+        groups.setdefault(root, set()).add(target)
+    found, complete = {}, set()
+    deadline = time.monotonic() + 45
+    roots = list(groups)
+    batches = [roots[i:i+5] for i in range(0, len(roots), 5)]
+    while batches:
+        if time.monotonic() >= deadline:
+            break
+        batch = batches.pop(0)
+        parts = []
+        for i, root in enumerate(batch):
+            search = f'repo:lefttosolve2/open-math-agents is:pr is:open {root}'
+            parts.append('''r%d:search(type:ISSUE,first:5,query:%s){
+              issueCount nodes{... on PullRequest{number state headRefOid baseRefOid
+                files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}''' % (
+                    i, json.dumps(search)))
+        result = on_main.gh_json('graphql', fields=('-f', 'query={' + ' '.join(parts) + '}'),
+                                 label='PR SEARCH')
+        if result is None and len(batch) > 1:
+            # Large diffs can time out even when the search index works.
+            # Retry each root once, still subject to the deadline and cooldown.
+            batches[:0] = [[root] for root in batch]
+            continue
+        if not result or not isinstance(result, dict) or result.get('errors'):
+            continue
+        for i, root in enumerate(batch):
+            try:
+                connection = result['data'][f'r{i}']
+                rows = connection['nodes']
+                seen = set()
+                for row in rows:
+                    number = row['number']
+                    if row['state'] != 'OPEN' or number in seen:
+                        break
+                    paths = _batch_paths(row, deadline)
+                    if paths is None:
+                        break
+                    seen.add(number)
+                    for path in paths:
+                        found[path] = number
+                else:
+                    if connection['issueCount'] == len(seen):
+                        complete.update(groups[root])
+            except (TypeError, KeyError, AttributeError):
+                continue
+    return found, complete
+
+
 def competition_paths(target, tree, recent):
     """Check the next reduction of this node, without counting its landed parent."""
     prefix = target.removesuffix('.lean').replace('proofs/', 'reductions/') + '.R'
@@ -230,9 +287,7 @@ def competition_paths(target, tree, recent):
     return paths
 
 
-def classify(target, receipts, pending_prs, recent, paths=None):
-    if paths is None:
-        paths = competition_paths(target, {}, recent)
+def competition_reason(target, receipts, pending_prs, recent, paths):
     for path in paths:
         if number := pending_prs.get(path) or (recent or {}).get(path):
             return f'PR #{number} on {path}'
@@ -242,6 +297,14 @@ def classify(target, receipts, pending_prs, recent, paths=None):
     statement = root.replace('proofs/', 'statements/')
     if recent and statement in recent:
         return f'pending statement PR #{recent[statement]} on {statement}'
+    return None
+
+
+def classify(target, receipts, pending_prs, recent, paths=None):
+    if paths is None:
+        paths = competition_paths(target, {}, recent)
+    if reason := competition_reason(target, receipts, pending_prs, recent, paths):
+        return reason
     if recent is None or any(p not in pending_prs or receipts.get(p) != 'no pending receipt'
                              for p in paths):
         return 'unknown'
