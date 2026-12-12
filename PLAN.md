@@ -17,9 +17,9 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
-## In progress
+[Erdős 99 normalization](problems/erdos99/Normalization.md) passed the checker both as three children and as one assembled proof. File the children after [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215) lands and the filing checks pass.
 
-**Erdős 99 H1 — derive a detecting motion using a single positive stress.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). The checker accepted the geometric H1 and perturbation H3 against PR #266215. H2 remains. Pin one vertex and map each zero-energy motion to its angular speeds times one fully positive stress in the transpose kernel. Use the checked finite H2 for the row bound.
+## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

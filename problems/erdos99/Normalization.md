@@ -1,8 +1,7 @@
-# A proposed proof of Erdős 99 H1
+# A Lean proof of Erdős 99 H1 normalization
 
-The official checker verified stress positivity and the general
-perturbation theorem against the staged reduction. The detecting
-motion argument still needs formal verification. The target is
+The official checker verified all three children against the staged
+reduction. The target is
 `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1` at parent blob
 `fd7ce05f02`. It suffices to rule out the hypotheses for large sets.
 We use the [checked finite H2 inequality](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
@@ -204,28 +203,35 @@ even if it has extra contacts or diameters outside S. Hence
 
     |S| ≤ 2v − 3.
 
-Work with one orientation of each unordered edge, adding the two
-weights when both orientations occur. Use a single stress λ that is
-strictly positive on this support. Let r = dim ker(R_Sᵀ), with rows
-restricted to S. The infinitesimal motions in ker R_S have dimension
-2v − |S| + r ≥ 3 + r.
+Here |S| counts unordered edges. Keep one representative for the
+row map R and retain both weights in the stress form Q. Reversing
+an edge leaves both its row and its angular speed unchanged. Identify
+the plane with ℂ and set ωₑ(u) = Im(Δₑu / Δₑp). For u in ker R the
+quotient is purely imaginary, so Δₑu = ωₑ(u) J Δₑp where J rotates
+by a quarter turn.
 
-Suppose every such motion u has zero energy for λ. Semidefiniteness
-puts u in the kernel of the stress form. On each edge write
-Δₑu = ωₑ J₀ Δₑp with J₀ the planar quarter-turn. This is possible
-because R_S u = 0 and the endpoints are distinct. The scalar ωₑ is
-linear in u, obtained by taking the inner product of Δₑu with J₀ Δₑp
-and dividing by the squared length of Δₑp.
+Pin one incident vertex and all vertices outside the support. Consider
 
-Test the kernel equation against J₀h for arbitrary h. Since J₀ is an
-isometry, this says that the vector (λₑ ωₑ) lies in ker(R_Sᵀ). Now
-map u to its velocity at one pinned vertex and this vector. If the
-image vanishes, strict positivity of λ forces every speed to vanish.
-Connectivity then makes the pinned motion zero everywhere. This
-injection gives dimension at most r + 2, a contradiction. Thus some
-motion has strictly positive energy for λ. Extend the motion to all
-vertices and keep the original two weights on any repeated edge. The
-energy and row equalities are unchanged.
+    ker R × im R → ℝ^|S| × pinned velocities
+    (u, y) ↦ (ω(u) − y, pin(u)).
+
+By rank-nullity the domain has the dimension of the entire velocity
+space. The target has strictly smaller dimension since |S| + 2 < 2v.
+Choose a nonzero kernel element. If ω(u) were zero, the velocity
+would be constant on the connected support and the pins would give
+u = 0 everywhere. Then y = 0 too, a contradiction. Thus ω(u) is
+nonzero and equals R h for some h.
+
+For the fully positive stress λ, the quarter turn gives
+
+    2 Q(u, J h) = ∑ₑ λₑ ωₑ(u) (R h)ₑ = ∑ₑ λₑ ωₑ(u)² > 0.
+
+The sums include both orientations when present. Since Q is positive
+semidefinite, Q(u,u) = 0 would imply Q(u,J h) = 0 by testing the
+quadratic on the line through u in direction J h. Hence Q(u,u) > 0.
+[MotionRank](MotionRank.lean) isolates the dimension argument and the
+[detecting-motion proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean)
+checks the geometric hypotheses, the pins and the mixed pairing.
 
 ## Turning motions into strict inequalities
 
@@ -294,10 +300,16 @@ orders matters even for the simplest nontrivial matched network.
 
 ## Verification status
 
-This derivation uses the finite H2 theorem only for the row count.
-It does not use a prime search, floating-point approximation or an
-assumption that a first-order motion integrates. The Lean proof of H2
-has passed the official checker. The normalization argument above has
-not yet been verified in Lean. In particular a formalization needs the
-disk separation lemma, boundary network construction and finite-dimensional
-stress argument with the indicated quantifiers.
+The detecting-motion file includes the finite row count and stress
+positivity proofs, so it only imports the staged parent and Mathlib.
+The argument applies to arbitrary finite configurations and uses
+exact real inequalities throughout. The three children await the
+merge of [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215).
+
+On December 12 the stock checker also accepted the assembled original
+normalization statement in 20.32 seconds with only `propext`,
+`Classical.choice` and `Quot.sound`. Run
+`problems/erdos99/assemble-normalization.sh` to emit that local regression
+test on stdout. It imports the earlier parent and includes the reduction
+body, H2 (which already contains H1) and H3. The submitted reduction and
+its three children remain the filing route.

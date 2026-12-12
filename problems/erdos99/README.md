@@ -18,8 +18,10 @@ global optimality. The three steps are
    (official checker passed locally against the staged parent). The proof
    handles repeated orientations, empty stress support, and isolated vertices.
    File after the parent merges.
-2. A motion with positive energy on every nonempty fully supported set
-   of active constraints, for some stress on that set (open).
+2. [A motion detected by a positive stress](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean)
+   (official checker passed locally against the staged parent). The proof
+   counts unordered rows, pins one active vertex and finds nonzero angular
+   speeds in the image of the row map. File after the parent merges.
 3. [Strict feasibility for quadratic systems](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)
    (official checker passed locally against the staged parent). Wait for
    the parent to merge before filing. The proof assembles StrictFarkas,
@@ -33,13 +35,12 @@ are identical. For the geometry, sum the two weights before applying
 the unordered count. A stress on unordered pairs lifts by assigning its
 weight to one available orientation of each pair.
 
-[Proposed proof](Normalization.md) for all diameters at least two. The argument
+[Normalization proof](Normalization.md) for all diameters at least two. The argument
 uses the H2 count to obtain a motion on each stressed subgraph. A boundary
 energy inequality and a finite sequence of higher-order corrections turn
-these motions into strict improvements. The full proof has yet to be
-formalized.
+these motions into strict improvements.
 
-Ten standalone Lean files check parts of this argument.
+The following files develop the argument and alternative approaches.
 
 - [HalfTurn](HalfTurn.lean) deduces strict convexity of the integrated
   polygon from the positive determinants of the first half of its edges.
@@ -61,6 +62,8 @@ Ten standalone Lean files check parts of this argument.
   argument in the current route.
 - [HingeEnergy](HingeEnergy.lean) proves the energy bound given the
   decomposition into compatible folds and affine changes in the nullspace.
+- [MotionRank](MotionRank.lean) gives the rank-nullity argument used in
+  the checked proof. It avoids decomposing stresses into minimal supports.
 - [MotionDimension](MotionDimension.lean) proves that minimal nonnegative
   stresses span the full stress kernel on a positive support, that balanced
   angular speeds are constant on each minimal support, and that the H2

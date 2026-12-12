@@ -575,5 +575,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean"
+  },
+  "proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against staged parent 51ae22e081, PR #266215 remains open. Owner ddanila will recheck bytes, lint, checker and competition after merge before site submission. Next check via GitHub.",
+    "head": "`34a4f2e76fe47a8c7285e818dd69ca2c58d00dd9` (checked Git blob)",
+    "label": "[Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 09:24",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean)",
+    "prerequisite": "reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean"
   }
 }
