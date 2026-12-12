@@ -73,6 +73,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+**A072340 R1.H2.R1.H2.R1.** At upstream `f706ebba74` the sampled H1 leaf and its enclosing proof paths were absent. The reduction verifies survival constraints through twelve iterations of the denominator-three recurrence. [TernaryLifts.lean](problems/oeis-a072340/TernaryLifts.lean) checks that every surviving prefix extends to any finite depth in its original congruence class. This rules out a fixed iteration bound for any surviving class. For the next proof pass, use the parent’s `f_third` lemma to transfer the result to rational iterates, then investigate conditions specific to positive integer starts that could exclude an infinite surviving orbit. The finite-prefix extension theorem does not settle any leaf.
+
 
 
 

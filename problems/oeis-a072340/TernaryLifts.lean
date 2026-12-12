@@ -1,0 +1,116 @@
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Logic.Function.Iterate
+import Mathlib.Tactic.Ring
+
+namespace A072340
+
+/-- Numerator evolution while the reduced denominator is three. -/
+def g (n : ℕ) : ℕ := n * (n / 3 + 1)
+
+private theorem g_shift (n k : ℕ) :
+    g (n + 3 * k) = g n + k * (n + 3 * (n / 3 + 1 + k)) := by
+  have hd : (n + 3 * k) / 3 = n / 3 + k := by omega
+  unfold g
+  rw [hd]
+  ring
+
+/-- After j iterations the perturbation from changing the j-th ternary digit
+is linear in that digit modulo three. If the base orbit has stayed outside
+zero modulo three, its coefficient is a unit modulo three. -/
+theorem iterate_shift (j n : ℕ)
+    (h : ∀ i < j, (g^[i] n) % 3 ≠ 0) :
+    ∃ c : ℕ, c % 3 ≠ 0 ∧ ∀ k : ℕ,
+      g^[j] (n + 3 ^ j * k) ≡ g^[j] n + k * c [MOD 3] := by
+  induction j generalizing n with
+  | zero =>
+    exact ⟨1, by decide, fun k => by simp [Nat.ModEq]⟩
+  | succ j ih =>
+    have hn : n % 3 ≠ 0 := by simpa using h 0 (Nat.zero_lt_succ j)
+    have ht (i : ℕ) (hi : i < j) : (g^[i] (g n)) % 3 ≠ 0 := by
+      rw [← Function.iterate_succ_apply]
+      exact h (i + 1) (Nat.succ_lt_succ hi)
+    obtain ⟨c, hc, hshift⟩ := ih (g n) ht
+    refine ⟨n * c, ?_, ?_⟩
+    · have h₁ : n % 3 < 3 := Nat.mod_lt _ (by decide)
+      have h₂ : c % 3 < 3 := Nat.mod_lt _ (by decide)
+      rcases (show n % 3 = 1 ∨ n % 3 = 2 by omega) with h₁ | h₁ <;>
+        rcases (show c % 3 = 1 ∨ c % 3 = 2 by omega) with h₂ | h₂ <;>
+        simp [Nat.mul_mod n c, h₁, h₂]
+    · intro k
+      let q := 3 ^ j * k
+      have hp : 3 ^ (j + 1) * k = 3 * q := by dsimp [q]; rw [pow_succ]; ring
+      rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hp, g_shift]
+      let b := n + 3 * (n / 3 + 1 + q)
+      have he : q * b = 3 ^ j * (k * b) := by dsimp [q]; ring
+      change g^[j] (g n + q * b) ≡ g^[j] (g n) + k * (n * c) [MOD 3]
+      rw [he]
+      refine (hshift (k * b)).trans ?_
+      have hb : b ≡ n [MOD 3] := by
+        unfold Nat.ModEq
+        dsimp [b]
+        omega
+      simpa only [Nat.mul_assoc] using ((Nat.ModEq.refl k).mul (hb.mul (Nat.ModEq.refl c))).add_left
+        (g^[j] (g n))
+
+/-- Any surviving finite prefix has a surviving extension in the same class
+modulo its original precision. -/
+theorem extend_prefix (j n : ℕ) (h : ∀ i < j, (g^[i] n) % 3 ≠ 0) :
+    ∃ k < 2, ∀ i < j + 1, (g^[i] (n + 3 ^ j * k)) % 3 ≠ 0 := by
+  obtain ⟨c, hc, hshift⟩ := iterate_shift j n h
+  have preserve (k i : ℕ) (hi : i < j) : (g^[i] (n + 3 ^ j * k)) % 3 ≠ 0 := by
+    obtain ⟨d, _, hd⟩ := iterate_shift i n (fun t ht => h t (ht.trans hi))
+    have hj : i + (j - i) = j := by omega
+    have hpow : 3 ^ j * k = 3 ^ i * (3 ^ (j - i) * k) := by
+      conv_lhs => rw [← hj, pow_add, Nat.mul_assoc]
+    have hz : (3 ^ (j - i) * k * d) % 3 = 0 := by
+      obtain ⟨t, ht⟩ : ∃ t, j - i = t + 1 := ⟨j - i - 1, by omega⟩
+      rw [ht, pow_succ]
+      simp [Nat.mul_mod]
+    have hm := hd (3 ^ (j - i) * k)
+    unfold Nat.ModEq at hm
+    rw [← hpow, Nat.add_mod, hz, Nat.add_zero, Nat.mod_mod] at hm
+    exact hm ▸ h i hi
+  by_cases hn : (g^[j] n) % 3 = 0
+  · refine ⟨1, by decide, fun i hi => ?_⟩
+    by_cases hij : i < j
+    · exact preserve 1 i hij
+    · have he : i = j := by omega
+      subst i
+      have hm := hshift 1
+      unfold Nat.ModEq at hm
+      rw [one_mul, Nat.add_mod, hn, Nat.zero_add, Nat.mod_mod] at hm
+      exact hm ▸ hc
+  · exact ⟨0, by decide, fun i hi => by
+      simp only [Nat.mul_zero, Nat.add_zero]
+      by_cases hij : i < j
+      · exact h i hij
+      · have he : i = j := by omega
+        simpa [he] using hn⟩
+
+/-- The extension can be repeated to any finite depth while maintaining
+the original residue class. -/
+theorem arbitrarily_long_in_class (j n : ℕ) (h : ∀ i < j, (g^[i] n) % 3 ≠ 0)
+    (extra : ℕ) :
+    ∃ m ≥ n, m ≡ n [MOD 3 ^ j] ∧ ∀ i < j + extra, (g^[i] m) % 3 ≠ 0 := by
+  induction extra with
+  | zero => exact ⟨n, le_rfl, Nat.ModEq.refl n, by simpa using h⟩
+  | succ extra ih =>
+    obtain ⟨m, hm, hmod, hp⟩ := ih
+    obtain ⟨k, _, hk⟩ := extend_prefix (j + extra) m hp
+    have hshift : m + 3 ^ (j + extra) * k ≡ m [MOD 3 ^ j] := by
+      unfold Nat.ModEq
+      rw [pow_add, Nat.mul_assoc]
+      simp
+    exact ⟨m + 3 ^ (j + extra) * k, by omega, hshift.trans hmod, hk⟩
+
+/-- Arbitrarily long survival occurs among positive inputs. -/
+theorem arbitrarily_long_prefix (j : ℕ) :
+    ∃ n ≥ 3, ∀ i < j, (g^[i] n) % 3 ≠ 0 := by
+  induction j with
+  | zero => exact ⟨3, le_rfl, fun _ h => (Nat.not_lt_zero _ h).elim⟩
+  | succ j ih =>
+    obtain ⟨n, hn, h⟩ := ih
+    obtain ⟨k, _, hk⟩ := extend_prefix j n h
+    exact ⟨n + 3 ^ j * k, by omega, hk⟩
+
+end A072340
