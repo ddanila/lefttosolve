@@ -1,6 +1,7 @@
 """Offline checks for active time, lead filtering and queue observations."""
 import datetime as dt
 import json
+import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -60,6 +61,29 @@ class Clock(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_root_pattern_uses_ranked_pinned_statements_before_queue_checks(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp) / 'upstream-lint/statements'
+            directory.mkdir(parents=True)
+            tree = {}
+            for name in ['open', 'merged', 'settled', 'stale', 'missing', 'comment', 'body']:
+                data = b'theorem main : True := by trivial'
+                if name == 'comment':
+                    data = '-- ∃ n : ℕ\n'.encode() + data
+                elif name == 'body':
+                    data += ' -- ∃ n : ℕ'.encode()
+                else:
+                    data = 'theorem main :\n   ∃ n : ℕ, n = 2 :=\n  by sorry'.encode()
+                data = f'-- {name}\n'.encode() + data
+                tree[f'statements/{name}.lean'] = pipeline.on_main.blob_id(data)
+                if name != 'missing':
+                    (directory / f'{name}.lean').write_bytes(data + (b' ' if name == 'stale' else b''))
+            tree['proofs/merged.lean'] = 'merged'
+            roots, _ = pipeline.rank(tree, {}, [], set(), {'proofs/settled.lean'})
+            with patch.object(pipeline.on_main, 'native_blobs', side_effect=AssertionError):
+                self.assertEqual(pipeline.matching_roots(
+                    roots, tree, re.compile('∃ n : ℕ'), Path(tmp) / 'statements'), ['proofs/open.lean'])
+
     def test_statement_checkout_fallback_requires_exact_blob(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

@@ -271,6 +271,23 @@ def review_enclosing_prs(tracked, tree):
                 print(f'REVIEW enclosing PR #{number} on {parent} affects', *descendants[parent])
 
 
+def matching_roots(roots, tree, pattern, cache):
+    """Filter already-ranked roots on pinned local statements before querying queues."""
+    sources = discovery.sources(tree, roots, cache, live=False)
+    matches = []
+    parsed = 0
+    for path in roots:
+        text = sources.get(path, '')
+        declaration = re.search(r'(?ms)^theorem\s+main\b(.*?)\s*:=\s*by\b', text)
+        if declaration:
+            parsed += 1
+            if pattern.search(' '.join(declaration[1].split())):
+                matches.append(path)
+    print(f'Root pattern: {len(matches)} matches among {parsed} local declarations, '
+          f'{len(roots) - parsed} missing, stale or unrecognized')
+    return matches
+
+
 def scan(args):
     previous = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     commit, tree = snapshot(args.live)
@@ -327,6 +344,9 @@ def scan(args):
     salt = dt.datetime.now(dt.timezone.utc).date().isoformat()
     old.sort(key=lambda path: on_main.blob_id((salt + path).encode()))
     groups[0] = interleave(mix(new), mix(old))
+    if args.root_pattern is not None:
+        groups[0] = matching_roots(groups[0], tree, args.root_pattern, CACHE.parent / 'statements')
+        groups[1] = []
     observed = int(time.time())
     answers = queue(tracked) if args.live else {}
     if args.live:
@@ -424,11 +444,18 @@ def main():
     parser.add_argument('--live', action='store_true', help='refresh upstream tree, wiki and earliest receipts')
     parser.add_argument('--local-routes', action='store_true',
                         help='also trace one-step closures through cached upstream reductions')
+    parser.add_argument('--root-pattern', metavar='REGEX',
+                        help='only screen locally verified root declarations matching this regex')
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
+    if args.root_pattern is not None:
+        try:
+            args.root_pattern = re.compile(args.root_pattern)
+        except re.error as exc:
+            parser.error(f'invalid root pattern: {exc}')
     if not 1 <= args.limit <= 40 or args.offset < 0 or not 1 <= args.pages <= 5:
         parser.error('limit must be 1..40 and offset nonnegative, pages 1..5')
     CACHE.parent.mkdir(exist_ok=True)
