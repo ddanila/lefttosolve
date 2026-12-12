@@ -1,5 +1,20 @@
 # A230718 odd-exponent endpoints
 
+The [even-exponent reduction](../../reductions/OeisA230718.conjecture.R1.H1.R1.H2.R1.lean)
+rules out all odd exponents above three. For such an exponent, each odd
+base contributes its own residue modulo four, and each even base
+contributes zero. The full prefix ending just before $N$ therefore
+has residue $m^2$, where $m=\lfloor N/2\rfloor$. Subtracting the prefix
+ending just before $k$ gives the suffix residue $m^2-l^2$, where
+$l=\lfloor k/2\rfloor$. The landed endpoint theorem makes $N$ odd,
+so the right side is $2m+1$ modulo four. If $m$ is even this forces
+$l^2\equiv3\pmod4$, and if $m$ is odd it forces
+$l^2\equiv2\pmod4$. Neither residue is a square modulo four.
+The platform checker accepted the reduction, and the site queued
+[receipt #84792](https://lefttosolve.com/r/84792). The earlier odd-exponent
+restrictions below record the route to this exclusion.
+
+
 [OddPrimePower.lean](OddPrimePower.lean) proves that an odd-exponent
 witness above exponent three requires at least two distinct prime
 divisors of its right endpoint $N$.
@@ -15,9 +30,7 @@ $N=3$. The landed odd-endpoint lemma excludes powers of two.
 
 Lean checked the argument against the odd reflection reduction blob
 12ba29ea2ece702b2f0b1de4040011aebb51698a and the dyadic reduction
-blob 496f80812edeac7d3716d0825d972db0fc4108f7. Odd composite endpoints
-with several prime factors and the remaining even-exponent cases still
-require an argument.
+blob 496f80812edeac7d3716d0825d972db0fc4108f7.
 
 The stock checker accepted direct wrappers for the landed odd and even
 obstruction lemmas. Earlier exact-path PRs already cover those wrappers.
