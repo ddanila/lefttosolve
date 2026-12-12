@@ -36,11 +36,14 @@ energy inequality and a finite sequence of higher-order corrections turn
 these motions into strict improvements. The full proof has yet to be
 formalized.
 
-Seven standalone Lean files check parts of this argument.
+Eight standalone Lean files check parts of this argument.
 
 - [ContactCrossing](ContactCrossing.lean) proves that unit contact paths
   between alternating exposed endpoints must intersect. It also proves
   that a diameter partner supplies the exposing direction.
+- [Network](Network.lean) solves the contact Laplacian with a prescribed
+  zero-sum current by pinning one potential. It proves reciprocity,
+  superposition, and the coordinate and energy transfer formulas.
 - [BoundaryCurrent](BoundaryCurrent.lean) proves the boundary sign given
   alternating-path intersection, the half-turn energy identity and the
   transfer from a current bound to the stress inequality.
@@ -67,6 +70,16 @@ Seven standalone Lean files check parts of this argument.
 [PlanarCurrent](PlanarCurrent.lean) combines ContactCrossing and
 BoundaryCurrent to prove the transfer sign, including touching boundary
 edges. It was checked with both dependencies concatenated.
+
+[CyclicEnergy](CyclicEnergy.lean) applies the polygon lemma to twice
+the signed boundary matrix. [PlanarStress](PlanarStress.lean) combines
+all the current and energy lemmas in `Network.network_bound`. It counts
+both orientations of every pair. It assumes connected positive contacts,
+cyclically ordered exposed terminals matched by a half-turn, coordinate
+equilibrium and a strictly convex polygon of integrated diameter vectors.
+It proves the scalar energy comparison for every displacement. Lean
+checked the concatenation in dependency order with one Mathlib import
+and standard axioms.
 
 Each standalone file imports Mathlib and checks independently with Lean 4.33.1 under
 `scripts/capped.sh`. The axiom reports contain only `propext`,

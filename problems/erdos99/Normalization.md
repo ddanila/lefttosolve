@@ -86,7 +86,15 @@ pair outside fail to alternate, a contradiction.
 
 Write L for the positive contact Laplacian and L⁺ for its inverse on
 zero-sum vectors, extended by zero on constants. This exists by
-connectivity. List the 2m positive diameter terminals cyclically as
+connectivity. The [Lean construction](Network.lean) fixes the potential
+at a vertex s instead. The operator taking h to Lh plus the constant
+h(s) has trivial kernel. Summing its rows forces h(s) to vanish, then
+the contact energy forces h to be constant. The operator is therefore
+onto, and a balanced current produces a solution of the original
+system. Only differences of potentials enter the transfer matrix, so
+the choice of additive constant does not affect the result.
+
+List the 2m positive diameter terminals cyclically as
 pᵢ, using indices modulo 2m. Pairwise crossing gives partner i+m
 for each i. Write wᵢ = wᵢ₊ₘ > 0 for the corresponding stress weight.
 Write eᵢ for the coordinate vector at terminal i in the full vertex space.
@@ -172,7 +180,10 @@ bᵢ = eᵢ − eᵢ₊ₘ and g = ∑ᵢ<ₘ tᵢ bᵢ = Bz. The polygon lemma 
 Now take tᵢ = wᵢ bᵢᵀf and h = L⁺g. Then
 fᵀLh = gᵀf = ∑ tᵢ²/wᵢ ≥ hᵀLh. Expanding
 0 ≤ (f − h)ᵀL(f − h) gives ∑ wᵢ(bᵢᵀf)² ≤ fᵀLf. Apply separately to the two coordinates.
-This proves the claimed semidefiniteness for every stress.
+This proves the claimed semidefiniteness for every stress. The
+[checked network theorem](PlanarStress.lean) carries out the comparison
+for a supplied equilibrium network and polygon. It remains to construct
+those inputs from the geometric hypotheses of the submitted reduction.
 
 ## A motion detected by at least one stress
 
