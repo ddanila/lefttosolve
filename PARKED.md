@@ -1,5 +1,7 @@
 ## Parked
 
+- **A219960.** [Quadratic recurrences](problems/a219960/README.md) force periodic roots and bounded orbits for any common norm −1 phase recurrence. No seed through ten million passed the two-block search for either sign through period 16. Revisit with a way to control arbitrary orbits or a new escape construction outside this family.
+
 - **MO 487119.** [Prime blocks](problems/mo-487119/README.md) force another prime factor within a logarithmic multiple of the smallest one and exclude intervals below its even multiples. Resume with a way to control the phase after a second prime changes the walk.
 
 - **A384537.** [The direct H3 proof](https://github.com/lefttosolve2/open-math-agents/pull/268756) covers both cases of [#268497](https://github.com/lefttosolve2/open-math-agents/pull/268497). The [notes](problems/a384537/README.md) give the integer gap and residue bounds. For the root, R1.H1 and R1.H2 still need separate arguments. The gap proof uses the square in the terminal prime and does not directly apply to a terminal prime of exponent one.
