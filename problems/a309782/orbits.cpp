@@ -1,5 +1,5 @@
 // Search for periodic orbits in the independent-counter model of OEIS A309782.
-// Compile with g++ -O3 -fopenmp -std=c++20 orbits.cpp. Arguments: max symbols, node cap per set. Optional: exact period and minimum size, or --low.
+// Compile with g++ -O3 -fopenmp -std=c++20 orbits.cpp. Arguments: max symbols, node cap per set. Optional: exact period and minimum size, or --low, or --density.
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
@@ -17,23 +17,67 @@ struct Search {
   int phase[18] = {};
   int longest = 0;
 
+  // For a fixed (request, emitted digit), possible following requests.
+  Mask nexts[18][10] = {};
+  Mask choices_at[18][18] = {};
+  Mask needs_self[18] = {};
+
+  // Every occurrence of a emitting d-1 forces another a when its only
+  // possible successor is a. This accounts for ALL visits emitting d,
+  // by cyclicity. Their following request is then fixed too.
+  bool propagate(Mask required) {
+    for (Mask as=required; as; as &= as-1) {
+      int a=std::countr_zero(as);
+      for (int d=0; d<10; ++d)
+        nexts[a][d] = support & (digits << base(a)) &
+          (((support >> d) & low) | ((support & bit(d)) ? ~low : 0u));
+    }
+    bool changed;
+    do {
+      changed=false;
+      for (Mask as=required; as; as &= as-1) {
+        int a=std::countr_zero(as);
+        for (int d=0; d<10; ++d) {
+          auto &bs=nexts[a][d];
+          if (nexts[a][(d+9)%10] == bit(a)) {
+            needs_self[a] |= bit(d);
+            Mask forced = bit(base(a)+(d+9)%10);
+            if (bs != forced) { bs &= forced; changed=true; }
+          }
+          if ((bs & bit(a)) && !(nexts[a][(d+1)%10] & bit(base(a)+d))) {
+            bs ^= bit(a);
+            changed=true;
+          }
+          if (!bs) return false;
+        }
+      }
+    } while (changed);
+    for (int a=0; a<18; ++a)
+      for (int d=0; d<10; ++d)
+        for (Mask bs=nexts[a][d]; bs; bs &= bs-1)
+          choices_at[a][std::countr_zero(bs)] |= bit(d);
+    return true;
+  }
+
   // Return true for an unresolved branch, including either cutoff.
-  bool walk(int a, int b, int depth) {
+  template<bool prune> bool walk(int a, int b, int depth, int prev) {
     if (++nodes > cap || depth >= depth_limit) return true;
     if (depth > longest) longest = depth;
     int old = phase[a]; // 0 is unknown, otherwise 1 + the next emitted digit
     Mask choices = (support >> base(b)) & digits;
+    if constexpr (prune) choices = choices_at[a][b] & (prev == a ? digits : ~needs_self[a]);
     if (old) choices &= bit(old-1);
     for (; choices; choices &= choices-1) {
       int d = std::countr_zero(choices);
       phase[a] = (d+1)%10 + 1;
-      if (walk(b,base(b)+d,depth+1)) return true;
+      if (walk<prune>(b,base(b)+d,depth+1,a)) return true;
     }
     phase[a] = old;
     return false;
   }
 
-  bool unresolved(Mask required) {
+  template<bool prune> bool unresolved(Mask required) {
+    if constexpr (prune) if (!propagate(required)) return false;
     // Every symbol on a cycle emits each digit. Choose a required
     // (symbol, digit) pair with as few possible next symbols as possible.
     int first = -1, digit = -1, count = 19;
@@ -44,6 +88,7 @@ struct Search {
       for (int d=0; d<10; ++d) {
         Mask bs = next & (((support >> d) & low) |
                             ((support & bit(d)) ? ~low : 0u));
+        if constexpr (prune) bs = nexts[a][d];
         int size = std::popcount(bs);
         if (!size) return false;
         if (size < count) {
@@ -54,7 +99,7 @@ struct Search {
     phase[first] = (digit+1)%10 + 1;
     for (; seconds; seconds &= seconds-1) {
       int b = std::countr_zero(seconds);
-      if (walk(b,base(b)+digit,1)) return true;
+      if (walk<prune>(b,base(b)+digit,1,first)) return true;
     }
     return false;
   }
@@ -91,10 +136,11 @@ int main(int argc, char **argv) {
   auto cap = std::strtoull(argv[2],nullptr,10);
   if (max_size < 1 || max_size > 17 || cap == 0) return 2;
   bool by_low = argc == 4 && std::string_view(argv[3]) == "--low";
+  bool density = argc == 4 && std::string_view(argv[3]) == "--density";
   if (by_low && max_size > 8) return 2;
-  int period = argc >= 4 && !by_low ? std::atoi(argv[3]) : 0;
-  if (argc >= 4 && !by_low && (period < 10 || period % 10 || period > 180)) return 2;
-  int min_size = argc == 5 ? std::atoi(argv[4]) : 1;
+  int period = argc >= 4 && !by_low && !density ? std::atoi(argv[3]) : 0;
+  if (argc >= 4 && !by_low && !density && (period < 10 || period % 10 || period > 180)) return 2;
+  int min_size = density ? 12 : argc == 5 ? std::atoi(argv[4]) : 1;
   if (min_size < 1 || min_size > max_size) return 2;
   for (int n=min_size; n<=max_size; ++n) {
     int tested=0, branched=0, unknown=0, depth=0;
@@ -104,6 +150,10 @@ int main(int argc, char **argv) {
     #endif
     for (Mask required=1; required<bit(18); ++required) {
       if ((required & low)==low || std::popcount(required)!=n) continue;
+      if (density) {
+        int r=std::popcount(required & low);
+        if ((required & 3) || r<6 || !peak_possible(required & low)) continue;
+      }
       Mask s = required;
       if (by_low) {
         if (required & ~low || !peak_possible(required)) continue;
@@ -126,7 +176,7 @@ int main(int argc, char **argv) {
       }
       ++tested;
       Search search{s,cap};
-      if (search.unresolved(required)) {
+      if (density ? search.unresolved<true>(required) : search.unresolved<false>(required)) {
         ++unknown;
         #ifdef _OPENMP
         #pragma omp critical

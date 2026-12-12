@@ -62,7 +62,22 @@ All rows above finished without a cutoff. Thus a cycle missing a digit must use 
 
 The grouped search separately rules out all sets with at most five one-digit requests. After the largest-digit test the size-four case used 40,447 nodes and the nine size-five cases used 386,442,775 nodes, with no cutoff. The node counts are reproducibility checks, not bounds on the period.
 
-At six one-digit requests, `scripts/capped.sh .oma/orbits 6 3000000000 --low` excluded 22 of 27 surviving sets. The five unresolved masks were 380, 444, 476, 492 and 500, corresponding to missing digits 1, 2 and one of 8, 7, 6, 5, 4 respectively. A follow-up at 50 billion nodes per set reached the limit for 444, 476 and 492 before the run was stopped at the research checkpoint. Retain the five cases from the completed run. No conclusion follows from reaching a cutoff. The seven- and eight-digit cases also remain open. A possible next test is to propagate forced repetitions backward. For example, when 1 is absent every visit to 9 emitting 2 must be the third visit in the forced block 9,9,9,10,3. Each such visit has a unique previous visit emitting 1 and that previous visit must itself follow the visit emitting 0.
+At six one-digit requests, `scripts/capped.sh .oma/orbits 6 3000000000 --low` excluded 22 of 27 surviving sets. The five unresolved masks were 380, 444, 476, 492 and 500, corresponding to missing digits 1, 2 and one of 8, 7, 6, 5, 4 respectively. A follow-up at 50 billion nodes per set reached the limit for 444, 476 and 492 before the run was stopped at the research checkpoint. Retain the five cases from the completed run. No conclusion follows from reaching a cutoff. The seven- and eight-digit cases also remain open.
+
+## When 1 and 2 are both missing
+
+The previous results leave exactly twelve requests as the smallest possible support of a cycle missing both digits. We can now exclude that size. The following commands reproduce the additional search after building the executable above.
+
+```sh
+scripts/capped.sh .oma/orbits 12 30000000000 --density
+scripts/capped.sh python3 problems/a309782/density.py
+```
+
+For each required request a and emitted digit d, store a row of possible successors b using the mandatory transition test. If the row contains only a, the next visit to a is immediate and emits e = (d+1) mod 10. Conversely, **every** visit to a emitting e has just such a predecessor. In cyclic order, the preceding visit to a emitted d and was forced to repeat a immediately. This forces the successor in row (a,e) to be f(a)+d. During traversal we also require that the preceding request was a when entering such a row. The initial anchor itself needs no predecessor test, since skipping a constraint only enlarges the search.
+
+In the other direction, remove a from row (a,d) whenever row (a,e) cannot be followed by f(a)+d. Iterate both rules until stable, discarding the support if any row empties. All required rows occur on an exact-support cycle, so the rules preserve every such cycle. These rules apply only to the new exact-support mode. The modes with optional requests retain the earlier traversal.
+
+The size-twelve run started from the 546 sets left by the one-digit tests, including the requirement of at least six recurring one-digit requests. There were 245 sets after propagation. The search visited **90,433,292,139 nodes**, reached depth 122 and finished with zero unresolved sets. Thus a periodic orbit omitting both 1 and 2 requires at least **thirteen** requests. This result is independent of the period. The one-based Python check independently reproduces the two set counts and the density arithmetic. It does not repeat the full traversal.
 
 These are computer-assisted results outside Lean. The search does not certify the full R1.H1 obligation.
 
@@ -72,9 +87,12 @@ Discard a prefix after which all remaining requests occur infinitely often. By R
 
 Each infinitely recurring request guarantees every integer with that prefix. Otherwise a permanently missing integer m matching that prefix would force infinitely many distinct choices below m. This is the fairness argument of R1.
 
-Consequently at least six one-digit prefixes are covered in full. Moreover the **lower natural density of the range is at least 4/9**. To see this, write X = xB where B is a power of ten and 1 ≤ x < 10. Count covered integers below X in units of B, ignoring a bounded rounding error before division by B. If the orbit contains all nine digits, coverage is complete. Otherwise it uses at least twelve requests.
+Consequently at least six one-digit prefixes are covered in full. Moreover the **lower natural density of the range is at least 13/27**. Write X = xB where B is a power of ten and 1 ≤ x < 10. Count covered integers below X in units of B. The formulas ignore a bounded rounding error before division by B. If all nine one-digit requests occur, coverage is complete. Otherwise write r and h for the counts of one-digit and two-digit requests. We have r ≥ 6 and r+h ≥ 12.
 
-* If 1 is present, six full leading digits give at least 2/3 units below B. For 1 ≤ x ≤ 2 add x−1, and for 2 ≤ x ≤ 3 add at least 1. For 3 ≤ x ≤ 4 add at least 1+(x−3), since at least one of 2 and 3 is present. For 4 ≤ x ≤ 5 add at least 2. For x ≥ 5 add at least x−4, since at most three units can be missing. Each resulting bound is at least 4x/9.
-* If 1 is absent, write r for the number of single-digit requests and h for the number of two-digit requests. Then 6 ≤ r ≤ 8, h ≥ 12−r and the prefixes are disjoint. They cover at least (r+h/10)/9 ≥ 11/15 units below B. For 1 ≤ x ≤ 2 add at least max(0,x−2+h/10), giving at least 4x/9 since h ≥ 4. For 2 ≤ x ≤ 3 the total is at least (r+h)/9 ≥ 4/3. Digit 3 is present, so for 3 ≤ x ≤ 4 add x−3 to this last bound and for 4 ≤ x ≤ 5 add 1. For x ≥ 5 the current decade misses at most 9−r−h/10 ≤ 12/5 units. Hence the total is at least 11/15 + x−1−12/5 ≥ 4x/9.
+Among digits 2 through 9 no two consecutive digits are missing by the largest-digit test. Starting at a covered digit, at least half the distance to any later point in the decade is covered provided there are no adjacent omissions. For an even number of blocks use consecutive pairs. For an odd number use the first block and pair the rest. Interpolate linearly inside a block.
 
-Here the contribution below B follows by summing the decimal blocks of all shorter lengths. Dividing by x and taking the lower limit proves the bound.
+* If 1 occurs, the shorter lengths contribute at least 6/9 units by a geometric series. The current decade contributes at least (x−1)/2. Together these exceed x/2.
+* If 1 is absent, 3 is present. The prefixes are disjoint, so the shorter lengths contribute (r+h/10)/9. For 1 ≤ x ≤ 2 add at least max(0,x−1.9+h/10), since the h prefixes fit between 10 and 18. The resulting total is at least x/2. Indeed the smallest margin occurs at x = 1.9−h/10 and r+0.55h ≥ 0.45·6+0.55·12 > 8.55.
+* At x = 2 the total is (r+h)/9. If 2 occurs, add x−2 up to x = 3. If 2 is absent, the new search gives r+h ≥ 13, enough for the entire interval up to 3. In either case the count at 3 is at least 13/9. For x ≥ 3 add (x−3)/2 using the covered digit 3 and the pairing argument. This gives at least 13x/27.
+
+Divide by x and take the lower limit. [Density.lean](Density.lean) checks the block pairing, interpolation and rational inequalities under the stated hypotheses. The orbit argument and support bounds are separate. The Python check also computes what would follow if size thirteen were excluded when 1 and 2 are missing. That stronger premise is unverified.

@@ -275,3 +275,4 @@ Moved from PLAN.md on 2026-12-09.
 - **New MathOverflow statements.** Hold MO 313049, 364543, 397754 and 455308 while their exact root receipts #63227, #78652, #57975 and #61445 respectively are pending.
 
 - **A194433.** The remaining R1.H2 has a pending [reduction #85923](https://lefttosolve.com/r/85923) and all four proof receipts #85919 through #85922. The [desk notes](https://lefttosolve.com/api/desk/board?problem=oeis-a194433.R1.H2) report a complete local replay.
+- **MO 233319.** Receipt #84004 and [batch #261898](https://github.com/lefttosolve2/open-math-agents/pull/261898/files) cover the root disproof at c = 15. The exact site receipt check caught it after the pending PR feed missed the batch.
