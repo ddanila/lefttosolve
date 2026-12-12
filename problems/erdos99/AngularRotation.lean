@@ -93,6 +93,107 @@ theorem unit_directions_arg_injective {D : Type*} (direction : D → ℂ)
   rw [unit y, Complex.ofReal_one, one_mul] at hy
   exact distinct (hx.symm.trans ((congrArg (fun θ : ℝ => Complex.exp (θ * Complex.I)) h).trans hy))
 
+/-- The sorted rotation produces a lifted angular gap between each
+unit direction and its successor. At the wrap, the upper endpoint is
+lifted by a full turn. This also handles a vertex with one direction. -/
+theorem unit_direction_rotation_gaps {D : Type*} [Fintype D]
+    (direction : D → ℂ) (distinct : Function.Injective direction)
+    (unit : ∀ x, ‖direction x‖ = 1) :
+    ∃ rotation : Perm D,
+      (∀ x y, ∃ n : ℕ, rotation^[n] x = y) ∧
+      ∀ x, ∃ lo hi : ℝ, lo < hi ∧
+        Complex.exp (lo * Complex.I) = direction x ∧
+        Complex.exp (hi * Complex.I) = direction (rotation x) ∧
+        ∀ θ ∈ Ioo lo hi, ∀ y, Complex.exp (θ * Complex.I) ≠ direction y := by
+  let angle := fun x => (direction x).arg
+  have represents (x : D) : Complex.exp (angle x * Complex.I) = direction x := by
+    simpa [angle, unit x] using Complex.norm_mul_exp_arg_mul_I (direction x)
+  obtain ⟨rot, orbit, ordered⟩ :=
+    angle_order_rotation angle (unit_directions_arg_injective direction distinct unit)
+  have periodic (t : ℝ) :
+      Complex.exp ((↑(t + 2 * Real.pi) : ℂ) * Complex.I) = Complex.exp (t * Complex.I) := by
+    push_cast
+    exact Complex.exp_mul_I_periodic (t : ℂ)
+  have lifts {θ : ℝ} {y : D} (h : Complex.exp (θ * Complex.I) = direction y) :
+      ∃ k : ℤ, θ = angle y + k * (2 * Real.pi) := by
+    rw [← represents y] at h
+    obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp h
+    refine ⟨k, ?_⟩
+    have him := congrArg Complex.im hk
+    simpa [Complex.mul_im, Complex.intCast_re, Complex.intCast_im] using him
+  have hperiod : 0 ≤ 2 * Real.pi := by positivity
+  have outsideLow {θ : ℝ} {y : D} {k : ℤ} (hk : k ≤ -1)
+      (he : θ = angle y + k * (2 * Real.pi)) : θ ≤ -Real.pi := by
+    have hs := mul_le_mul_of_nonneg_right (show (k : ℝ) ≤ -1 by exact_mod_cast hk) hperiod
+    have hb := Complex.arg_le_pi (direction y)
+    change angle y ≤ Real.pi at hb
+    linarith
+  have outsideHigh {θ : ℝ} {y : D} {k : ℤ} (hk : 1 ≤ k)
+      (he : θ = angle y + k * (2 * Real.pi)) : Real.pi < θ := by
+    have hs := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ k by exact_mod_cast hk) hperiod
+    have hb := Complex.neg_pi_lt_arg (direction y)
+    change -Real.pi < angle y at hb
+    linarith
+  refine ⟨rot, orbit, fun x => ?_⟩
+  have hlo : -Real.pi < angle x := Complex.neg_pi_lt_arg (direction x)
+  have hhi : angle (rot x) ≤ Real.pi := Complex.arg_le_pi (direction (rot x))
+  rcases ordered x with ⟨h, empty⟩ | wrap
+  · refine ⟨angle x, angle (rot x), h, represents x, represents (rot x), ?_⟩
+    intro θ hθ y hhit
+    obtain ⟨k, hk⟩ := lifts hhit
+    have kz : k = 0 := by
+      by_contra hn
+      have cases : k ≤ -1 ∨ 1 ≤ k := by omega
+      exact cases.elim (fun h => (hlo.trans hθ.1).not_ge (outsideLow h hk))
+        (fun h => ((hθ.2).trans_le hhi).not_ge (outsideHigh h hk).le)
+    subst k
+    simp at hk
+    exact empty y (hk ▸ hθ)
+  · refine ⟨angle x, angle (rot x) + 2 * Real.pi, ?_, represents x,
+      (periodic _).trans (represents (rot x)), ?_⟩
+    · have hlast : angle x ≤ Real.pi := Complex.arg_le_pi (direction x)
+      have hfirst : -Real.pi < angle (rot x) := Complex.neg_pi_lt_arg (direction (rot x))
+      linarith
+    · intro θ hθ y hhit
+      obtain ⟨k, hk⟩ := lifts hhit
+      have hupper := hθ.2
+      have hlower := hθ.1
+      have bounds := wrap y
+      have cases : k ≤ -1 ∨ k = 0 ∨ k = 1 ∨ 2 ≤ k := by omega
+      rcases cases with h | rfl | rfl | h
+      · exact (hlo.trans hlower).not_ge (outsideLow h hk)
+      · push_cast at hk
+        linarith [bounds.2]
+      · push_cast at hk
+        linarith [bounds.1]
+      · have hb : -Real.pi < angle y := Complex.neg_pi_lt_arg (direction y)
+        have hs := mul_le_mul_of_nonneg_right
+          (show (2 : ℝ) ≤ k by exact_mod_cast h) hperiod
+        linarith
+
+/-- The angular rotations and their gap certificates for all
+vertices of a finite unit-contact drawing. -/
+theorem contact_graph_angular_rotations {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (point : V → ℂ) (injective : Function.Injective point)
+    (unit : ∀ ⦃v w⦄, G.Adj v w → dist (point v) (point w) = 1) :
+    ∃ rotation : ∀ v, Perm (G.neighborSet v),
+      (∀ v (x y : G.neighborSet v), ∃ n : ℕ, (rotation v)^[n] x = y) ∧
+      ∀ v (x : G.neighborSet v), ∃ lo hi : ℝ, lo < hi ∧
+        Complex.exp (lo * Complex.I) = point x.val - point v ∧
+        Complex.exp (hi * Complex.I) = point (rotation v x).val - point v ∧
+        ∀ θ ∈ Ioo lo hi, ∀ y : G.neighborSet v,
+          Complex.exp (θ * Complex.I) ≠ point y.val - point v := by
+  classical
+  have localOrder (v : V) :=
+    unit_direction_rotation_gaps (fun x : G.neighborSet v => point x.val - point v)
+      (fun x y h => Subtype.ext (injective (sub_left_inj.mp h)))
+      (fun x => by rw [← dist_eq_norm, dist_comm]; exact unit x.property)
+  choose rotation orbit gaps using localOrder
+  exact ⟨rotation, orbit, gaps⟩
+
+#print axioms contact_graph_angular_rotations
+#print axioms unit_direction_rotation_gaps
 #print axioms angle_order_rotation
 #print axioms unit_directions_arg_injective
 

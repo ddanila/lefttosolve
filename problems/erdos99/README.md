@@ -105,7 +105,10 @@ in the same complement component.
 Distinct unit directions have distinct principal arguments. Sorting
 those arguments and rotating the indices gives one orbit and skips
 every other direction between each consecutive pair, with the last
-argument wrapping to the first.
+argument wrapping to the first. Lean now lifts that final gap by a
+full turn and verifies that it contains no incident direction. The
+construction supplies a rotation and a gap certificate at every
+vertex of the finite unit-contact drawing, including degree one.
 
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at
