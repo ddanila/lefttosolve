@@ -318,3 +318,16 @@ Its remaining search uses even exponents, the endpoint upper bound,
 odd part at least 35 below valuation 1,056,771, and odd part at
 least 89 for valuations from 16 through 599,161. Left to Solve
 queued the reduction. [Receipt #85331](https://lefttosolve.com/r/85331)
+
+The three filed A230718 reductions were still pending on December 12
+at 03:36 UTC. Their checked H1 proofs can be filed after their exact
+parents land and the corresponding proof paths are clear.
+[Even-exponent reduction #84792](https://lefttosolve.com/r/84792),
+[suffix restrictions #84961](https://lefttosolve.com/r/84961),
+[odd-part bounds #85331](https://lefttosolve.com/r/85331).
+
+Upstream has also landed the separate R8 reduction. Its existing
+`exact_length_test` proves R8.H1, and an open pull request already
+contains a proof at that exact path.
+[Parent PR #258499](https://github.com/lefttosolve2/open-math-agents/pull/258499),
+[proof PR #262763](https://github.com/lefttosolve2/open-math-agents/pull/262763).
