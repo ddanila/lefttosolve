@@ -83,7 +83,10 @@ The checked closed-segment intersection theorem shows that distinct
 contact edges can meet only at a shared endpoint, including when the
 segments are collinear. Lean also proves that the diagonals of a planar
 unit quadrilateral with distinct opposite vertices bisect each other
-and have length strictly below two.
+and have length strictly below two. An outward ray from each diameter
+endpoint avoids the drawing and meets a common enclosing circle. Lean
+therefore puts every diameter endpoint in the closure of the same
+complement component, the one containing that circle.
 
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at

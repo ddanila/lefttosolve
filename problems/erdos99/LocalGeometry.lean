@@ -299,4 +299,94 @@ theorem mixed_count {v e m b f innerLength : ℕ}
 #print axioms three_directions
 #print axioms mixed_count
 
+open Set Metric
+open scoped InnerProductSpace
+
+/-- A supporting point of a drawing inside a ball is in the closure
+of the complement component containing the enclosing sphere. -/
+theorem supporting_point_in_exterior_closure
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (hdim : 1 < Module.rank ℝ E) {drawing : Set E} {r : ℝ} {anchor p v : E}
+    (hdrawing : drawing ⊆ ball 0 r) (hanchor : anchor ∈ sphere 0 r)
+    (hp : p ∈ ball 0 r) (hv : v ≠ 0)
+    (hsupport : ∀ z ∈ drawing, ⟪z - p, v⟫_ℝ ≤ 0) :
+    p ∈ closure (connectedComponentIn drawingᶜ anchor) := by
+  let ray : ℝ → E := fun t => p + t • v
+  have hray : Continuous ray := by dsimp [ray]; fun_prop
+  have avoids : MapsTo ray (Ioi 0) drawingᶜ := by
+    intro t ht hz
+    have le := hsupport _ hz
+    change ⟪p + t • v - p, v⟫_ℝ ≤ 0 at le
+    rw [add_sub_cancel_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at le
+    exact (not_lt_of_ge le) (mul_pos ht (sq_pos_of_pos (norm_pos_iff.mpr hv)))
+  have hp' : ‖p‖ < r := by simpa [mem_ball, dist_zero_right] using hp
+  have hr : 0 < r := (norm_nonneg p).trans_lt hp'
+  let tmax := (r + ‖p‖ + 1) / ‖v‖
+  have htmax : 0 < tmax := div_pos (by linarith [norm_nonneg p]) (norm_pos_iff.mpr hv)
+  have size : ‖tmax • v‖ = r + ‖p‖ + 1 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos htmax]
+    exact div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hv)
+  have big : r ≤ ‖ray tmax‖ := by
+    have ht := norm_add_le (ray tmax) (-p)
+    rw [show ray tmax + -p = tmax • v by dsimp [ray]; abel, norm_neg, size] at ht
+    linarith
+  obtain ⟨t, ht, htSphere⟩ :=
+    intermediate_value_Icc htmax.le hray.norm.continuousOn
+      (show r ∈ Icc ‖ray 0‖ ‖ray tmax‖ from ⟨by simpa [ray] using hp'.le, big⟩)
+  have hpos : 0 < t := by
+    rcases ht.1.eq_or_lt with he | he
+    · subst t
+      simp [ray] at htSphere
+      exact (hp'.ne htSphere).elim
+    · exact he
+  have hmeet : ray t ∈ sphere 0 r := by simpa [mem_sphere, dist_zero_right] using htSphere
+  have sphereOutside : sphere (0 : E) r ⊆ drawingᶜ := by
+    intro x hx hd
+    exact ((mem_ball.mp (hdrawing hd)).ne (mem_sphere.mp hx))
+  let C := connectedComponentIn drawingᶜ anchor
+  have hchain : IsPreconnected (ray '' Ioi 0) :=
+    isPreconnected_Ioi.image ray hray.continuousOn
+  have hunion : IsPreconnected ((ray '' Ioi 0) ∪ sphere 0 r) :=
+    IsPreconnected.union' ⟨ray t, mem_image_of_mem ray hpos, hmeet⟩ hchain
+      (isConnected_sphere hdim 0 hr.le).isPreconnected
+  have rayIn : MapsTo ray (Ioi 0) C := by
+    intro x hx
+    apply hunion.subset_connectedComponentIn (mem_union_right _ hanchor)
+      (union_subset avoids.image_subset sphereOutside)
+    exact mem_union_left _ (mem_image_of_mem ray hx)
+  have zero : (0 : ℝ) ∈ closure (Ioi 0) := by simp
+  simpa [ray] using map_mem_closure hray zero rayIn
+
+#print axioms supporting_point_in_exterior_closure
+
+/-- A diameter endpoint lies in the closure of the exterior component
+whenever the drawing stays inside the convex hull of its vertices. -/
+theorem diameter_endpoint_in_exterior_closure
+    (hdim : 1 < Module.rank ℝ E) {vertices drawing : Set E} {r : ℝ} {anchor p q : E}
+    (hull : drawing ⊆ convexHull ℝ vertices) (hball : drawing ⊆ ball 0 r)
+    (hanchor : anchor ∈ sphere 0 r) (hp : p ∈ drawing) (hpq : p ≠ q)
+    (hdiam : ∀ x ∈ vertices, dist x q ≤ dist p q) :
+    p ∈ closure (connectedComponentIn drawingᶜ anchor) := by
+  apply supporting_point_in_exterior_closure hdim hball hanchor (hball hp)
+    (sub_ne_zero.mpr hpq)
+  let f : E →ₗ[ℝ] ℝ := (innerSL ℝ (p - q)).toLinearMap
+  have convex : Convex ℝ (f ⁻¹' Iic (f p)) := (convex_Iic _).linear_preimage f
+  have covers : vertices ⊆ f ⁻¹' Iic (f p) := by
+    intro x hx
+    by_cases h : x = p
+    · simp [h]
+    have exposes := diameter_exposes h (hdiam x hx)
+    change ⟪p - q, x⟫_ℝ ≤ ⟪p - q, p⟫_ℝ
+    rw [real_inner_comm x (p - q), real_inner_comm p (p - q)]
+    rw [inner_sub_left] at exposes
+    linarith
+  intro z hz
+  have le : f z ≤ f p := (convexHull_min covers convex) (hull hz)
+  change ⟪p - q, z⟫_ℝ ≤ ⟪p - q, p⟫_ℝ at le
+  rw [real_inner_comm z (p - q), real_inner_comm p (p - q)] at le
+  rw [inner_sub_left]
+  linarith
+
+#print axioms diameter_endpoint_in_exterior_closure
+
 end Erdos99Local
