@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 412623 on Dec 12.** [Batch #218721](https://github.com/lefttosolve2/open-math-agents/pull/218721/files) already handles first divisions in the digit-count iteration. No bound on successive multiplication runs.
+- **MO 282111 on Dec 12.** [Batch #263267](https://github.com/lefttosolve2/open-math-agents/pull/263267/files) includes both the statement and proof of the self-intersecting curve problem. [Batch #259147](https://github.com/lefttosolve2/open-math-agents/pull/259147/files) carries a different statement.
 - **A095258 on Dec 12.** [Batch #251730](https://github.com/lefttosolve2/open-math-agents/pull/251730/files) targets R1. The sibling A095259 already reduces coverage to prime powers and products of coprime factors.
 - **A366724 on Dec 12.** [PR #273426](https://github.com/lefttosolve2/open-math-agents/pull/273426) targets R2. The quartic progression obstruction in note #634104 remains.
 - **A230121 on Dec 12.** [PR #269962](https://github.com/lefttosolve2/open-math-agents/pull/269962) and several other filings target R3. Desk note #644919 rules out a finite affine cover.

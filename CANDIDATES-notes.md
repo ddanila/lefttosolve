@@ -21533,3 +21533,25 @@ it has another positive preimage of its totient. When 173 is absent
 the proof replaces a factor 172 with 173, and when 173 occurs once
 it replaces that factor with 172. This leaves the exact 2-adic
 valuation two and the branch with 173² to consider.
+
+### A276086 · A limited prime-power test
+
+Let D be the arithmetic derivative, p prime and n = p^a m with p not dividing m.
+Desk note #2220394 observes that multiples of p^p stay divisible by p^p,
+whereas the target E(n) has p-adic exponent strictly below p.
+
+For a < p there is a stronger test for a hit at time k ≤ a. Write
+D^j(n) = p^(a−j) u_j for 0 ≤ j ≤ a, starting with u₀ = m.
+The product rule gives u_{j+1} = (a−j)u_j + p D(u_j) for j < a.
+Consequently u_k equals a(a−1)…(a−k+1)m plus a nonnegative multiple of p.
+In particular it is nonzero modulo p. A hit forces the primorial digit
+for p to be exactly a−k, with E(n)/p^(a−k) satisfying the same congruence
+and lower bound. This argument uses no additivity of D.
+
+For k > a the restriction expires. For example D(14) = 9 and
+D(9) = 6, so 2 divides a later positive iterate despite disappearing at the first
+step. The test alone gives no uniform exclusion of late hits. This is a
+mathematical observation, unverified in Lean.
+
+Direct trial factorization checked all 23,183 applicable triples (n,p,k)
+with 1 ≤ n ≤ 10,000 and 1 ≤ k ≤ a < p.
