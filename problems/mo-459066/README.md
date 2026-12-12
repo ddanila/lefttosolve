@@ -6,6 +6,8 @@ The question asks for a normal extension of a number field (K) of degree (n>1) w
 
 [EisensteinUniformizer.lean](EisensteinUniformizer.lean) proves that (X^n-a) is irreducible over a discretely valued field if (a) has valuation one and (n>0). [KummerConstruction.lean](KummerConstruction.lean) uses the Chinese remainder theorem on squares of prime ideals to choose one such parameter at all the prescribed places and at an auxiliary place. If (K) contains a primitive (n)-th root of unity, adjoining one root gives a normal extension of degree (n). The same irreducibility argument at every completion proves the required tensor-product statement.
 
+[CompletionTensor.lean](CompletionTensor.lean) checks that a compatible completion of full local degree realizes the required tensor product as a field. It uses density of the image of the number field and closedness of finite-dimensional subspaces. [WangCharacter.lean](WangCharacter.lean) checks the finite group calculation for the two dyadic coordinates once the surjective coordinate map is available.
+
 ## Character argument for the general case
 
 Enlarge the finite set of places by an auxiliary finite place if it is empty. Choose a continuous character of exact order (n) on each (K_v^\times). Outside the Wang special case, Grunwald–Wang extends these characters to an idèle class character of exponent (n). A local restriction of order (n) forces the global character to have order (n). The associated cyclic extension then has local degree (n) at each prescribed place. [Song Wang, Proposition 2.1 and Theorem 2.2](https://arxiv.org/pdf/1401.0389#page=7)
