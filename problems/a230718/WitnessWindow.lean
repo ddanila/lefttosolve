@@ -489,10 +489,10 @@ private theorem block_mod_65537 {j n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n
   rw [hsum, hmod, ← mul_assoc] at hcount
   exact hcount
 
-private def blockEarlyResidues (j : ℕ) : Finset ((ℕ × ℕ) × ℕ) :=
-  (blockJointResidues j ×ˢ range 16).filter fun ((a, q), t) =>
+private def blockEarlyResidues (j limit : ℕ) : Finset ((ℕ × ℕ) × ℕ) :=
+  (blockJointResidues j ×ˢ range ((limit + 69903) / 69904)).filter fun ((a, q), t) =>
     let v := a + 4112 * q + 69904 * t
-    v < 1056773 ∧ ∃ b : Fin 2, blockLengthPass j 257 a b.val ∧
+    v < limit ∧ ∃ b : Fin 2, blockLengthPass j 257 a b.val ∧
       blockLengthPass j 17 (v % 136) b.val ∧ blockLengthPass65537 j v b.val ∧
         (8 * j * 2 ^ (v % 20) + (3 - b.val)) % 25 ∉
           ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ)
@@ -500,15 +500,15 @@ private def blockEarlyResidues (j : ℕ) : Finset ((ℕ × ℕ) × ℕ) :=
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 10000000 in
 set_option exponentiation.threshold 5000 in
-private theorem seven_early_residues_empty : blockEarlyResidues 1 = ∅ := by decide
+private theorem seven_early_residues_empty : blockEarlyResidues 1 1056773 = ∅ := by decide
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
-private theorem block_valuation_lower {j n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
+private theorem block_valuation_lower {j limit n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
     (hlen : N - k = 8 * j * 2 ^ v + 3 - k % 2)
-    (hempty : blockEarlyResidues j = ∅) : 1056773 ≤ v := by
+    (hempty : blockEarlyResidues j limit = ∅) : limit ≤ v := by
   by_contra! hlt
   have h257 : blockLengthPass j 257 (v % 4112) (k % 2) :=
     block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 257)
@@ -529,7 +529,7 @@ private theorem block_valuation_lower {j n v N k : ℕ} (hn : 0 < n) (hd : 65536
   let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
   have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
     omega
-  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ blockEarlyResidues j := by
+  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ blockEarlyResidues j limit := by
     simp only [blockEarlyResidues, mem_filter, mem_product, mem_range, hvdecomp]
     exact ⟨⟨hj, by omega⟩, hlt, ⟨b, h257, h17, h65537, h5⟩⟩
   rw [hempty] at hm
@@ -973,7 +973,7 @@ theorem witness_odd_part_seventeen_or_large_valuation {n N k : ℕ} (hn : 3 < n)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 10000000 in
 set_option exponentiation.threshold 5000 in
-private theorem three_block_early_residues_empty : blockEarlyResidues 3 = ∅ := by decide +kernel
+private theorem three_block_early_residues_empty : blockEarlyResidues 3 1056773 = ∅ := by decide +kernel
 
 private theorem no_exponent_thirty_four_in_window :
     ∀ (N k : Fin 64), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 34) ≠ N.val ^ 34 := by
@@ -1158,7 +1158,7 @@ theorem witness_odd_part_twenty_one_or_large_valuation {n N k : ℕ} (hn : 3 < n
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 10000000 in
 set_option exponentiation.threshold 5000 in
-private theorem five_block_early_residues_empty : blockEarlyResidues 5 = ∅ := by decide +kernel
+private theorem five_block_early_residues_empty : blockEarlyResidues 5 1056773 = ∅ := by decide +kernel
 
 /-- Throughout the intermediate valuation range, any witness must have
 odd part at least thirty-five. -/
@@ -1310,5 +1310,69 @@ theorem witness_odd_part_twenty_nine_or_large_valuation {n N k : ℕ} (hn : 3 < 
   exact no_exponent_fifty_four_length_eighty_two ⟨N - 83, by omega⟩ (by
     change (∑ i ∈ Ico (N - 83 + 1) (N - 83 + 83), i ^ 54) = (N - 83 + 83) ^ 54
     simpa only [show N - 83 + 1 = k by omega, show N - 83 + 83 = N by omega] using hs)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 10000000 in
+set_option exponentiation.threshold 5000 in
+private theorem seven_block_early_residues_empty :
+    blockEarlyResidues 7 599163 = ∅ := by decide +kernel
+
+/-- In this valuation range, a witness must have odd part at least fifty-one. -/
+theorem witness_odd_part_at_least_fifty_one {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hv16 : 16 ≤ padicValNat 2 n) (hvupper : padicValNat 2 n < 599163) :
+    51 ≤ ordCompl[2] n := by
+  obtain ⟨_, _, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+  let v := padicValNat 2 n
+  let d := ordCompl[2] n
+  change n = d * 2 ^ v at heq
+  change 16 ≤ v at hv16
+  change v < 599163 at hvupper
+  change 51 ≤ d
+  by_contra! hsmall
+  have hd49 : d ≤ 49 := by
+    change Odd d at hodd
+    have := Nat.odd_iff.mp hodd
+    omega
+  have hnupper : n ≤ 49 * 2 ^ v := by
+    rw [heq]
+    exact Nat.mul_le_mul_right _ hd49
+  have hdiv : 65536 ∣ n := by
+    rw [heq]
+    exact dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) d
+  have hp : 16 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 4 ≤ v by omega)
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  change N - k = 2 * 2 ^ (v + 2) * j + 3 - k % 2 at hlen
+  rw [pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hj8 : j ≤ 8 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  by_cases hj2 : j ≤ 2
+  · have := two_dyadic_block_valuation_lower (by omega) hdiv hN hk hs hlen hj hj2
+    omega
+  rcases (show j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 by omega) with
+    h3 | h4 | h5 | h6 | h7 | h8
+  · have hlength : N - k = 8 * 3 * 2 ^ v + 3 - k % 2 := by
+      rw [hlen, h3, show 8 * 2 ^ v * 3 = 8 * 3 * 2 ^ v by ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength three_block_early_residues_empty
+    omega
+  · rw [h4, show 8 * 2 ^ v * 4 = 8 * 2 ^ (v + 2) by rw [pow_add]; ring] at hlen
+    have := one_block_valuation_lower (by omega) hdiv hN hk hs hlen
+    omega
+  · have hlength : N - k = 8 * 5 * 2 ^ v + 3 - k % 2 := by
+      rw [hlen, h5, show 8 * 2 ^ v * 5 = 8 * 5 * 2 ^ v by ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength five_block_early_residues_empty
+    omega
+  · have hlength : N - k = 8 * 3 * 2 ^ (v + 1) + 3 - k % 2 := by
+      rw [hlen, h6, show 8 * 2 ^ v * 6 = 8 * 3 * 2 ^ (v + 1) by rw [pow_succ]; ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength three_block_early_residues_empty
+    omega
+  · have hlength : N - k = 8 * 7 * 2 ^ v + 3 - k % 2 := by
+      rw [hlen, h7, show 8 * 2 ^ v * 7 = 8 * 7 * 2 ^ v by ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength seven_block_early_residues_empty
+    omega
+  · rw [h8, show 8 * 2 ^ v * 8 = 8 * 2 ^ (v + 3) by rw [pow_add]; ring] at hlen
+    have := one_block_valuation_lower (by omega) hdiv hN hk hs hlen
+    omega
 
 end A230718

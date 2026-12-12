@@ -282,3 +282,9 @@ certificate now checks the five-block case as well. In the range
 $16\le v<1056771$, every witness must therefore have odd part at
 least thirty-five. The theorem covering $v<16$ still gives odd part
 at least twenty-nine.
+
+For odd parts up to forty-nine, the endpoint window admits at most
+eight blocks once $v\ge16$. Six and eight blocks reduce to three or
+one block by shifting the valuation. A separate certificate for
+seven blocks excludes $v<599163$. Consequently every witness with
+$16\le v<599163$ has odd part at least fifty-one.
