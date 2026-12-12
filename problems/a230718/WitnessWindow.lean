@@ -1155,4 +1155,139 @@ theorem witness_odd_part_twenty_one_or_large_valuation {n N k : ℕ} (hn : 3 < n
       exact Or.inr (nineteen_times_two_pow_valuation_lower hv hN hk hs)
   · exact Or.inr hval
 
+/-- Throughout the intermediate valuation range, any witness must have
+odd part at least twenty-nine. -/
+theorem witness_odd_part_at_least_twenty_nine {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hv16 : 16 ≤ padicValNat 2 n) (hvupper : padicValNat 2 n < 1056771) :
+    29 ≤ ordCompl[2] n := by
+  obtain ⟨_, _, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+  let v := padicValNat 2 n
+  let d := ordCompl[2] n
+  change n = d * 2 ^ v at heq
+  change 16 ≤ v at hv16
+  change v < 1056771 at hvupper
+  change 29 ≤ d
+  by_contra! hsmall
+  have hd27 : d ≤ 27 := by
+    change Odd d at hodd
+    have := Nat.odd_iff.mp hodd
+    omega
+  have hnupper : n ≤ 27 * 2 ^ v := by
+    rw [heq]
+    exact Nat.mul_le_mul_right _ hd27
+  have hdiv : 65536 ∣ n := by
+    rw [heq]
+    exact dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) d
+  have hp : 16 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 4 ≤ v by omega)
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  change N - k = 2 * 2 ^ (v + 2) * j + 3 - k % 2 at hlen
+  rw [pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hj4 : j ≤ 4 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  by_cases hj2 : j ≤ 2
+  · have := two_dyadic_block_valuation_lower (by omega) hdiv hN hk hs hlen hj hj2
+    omega
+  rcases (show j = 3 ∨ j = 4 by omega) with h3 | h4
+  · have hlength : N - k = 8 * 3 * 2 ^ v + 3 - k % 2 := by
+      rw [hlen, h3, show 8 * 2 ^ v * 3 = 8 * 3 * 2 ^ v by ring]
+    have := block_valuation_lower (by omega) hdiv hN hk hs hlength
+      three_block_early_residues_empty
+    omega
+  · rw [h4, show 8 * 2 ^ v * 4 = 8 * 2 ^ (v + 2) by rw [pow_add]; ring] at hlen
+    have := one_block_valuation_lower (by omega) hdiv hN hk hs hlen
+    omega
+
+private def smallLengthPrimes : Fin 8 → ℕ := ![5, 7, 11, 17, 19, 43, 47, 101]
+
+private theorem small_length_prime (i : Fin 8) : (smallLengthPrimes i).Prime := by
+  fin_cases i <;> norm_num [smallLengthPrimes]
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem small_odd_part_length_table :
+    ∀ (d : Fin 4) (v : Fin 16) (j : Fin 6) (b : Fin 2), 0 < v.val → 0 < j.val →
+      let n := (21 + 2 * d.val) * 2 ^ v.val
+      let L := 8 * 2 ^ v.val * j.val + 3 - b.val
+      6931 * (L + 1) < 10000 * n + 97034 →
+      (L % 9 ≠ 3 ∧ L % 9 ≠ 5) →
+      (∀ i : Fin 8, smallLengthPrimes i - 1 ∣ n →
+        (L - L / smallLengthPrimes i) % smallLengthPrimes i ≤ 2) →
+      n = 54 ∧ L = 82 := by
+  decide +kernel
+
+private theorem no_exponent_fifty_four_length_eighty_two :
+    ∀ x : Fin 9, (∑ i ∈ Ico (x.val + 1) (x.val + 83), i ^ 54) ≠ (x.val + 83) ^ 54 := by
+  decide +kernel
+
+/-- All valuations below 1,056,771 require odd part at least twenty-nine. -/
+theorem witness_odd_part_twenty_nine_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    29 ≤ ordCompl[2] n ∨ 1056771 ≤ padicValNat 2 n := by
+  by_cases hvupper : 1056771 ≤ padicValNat 2 n
+  · exact Or.inr hvupper
+  left
+  by_cases hv16 : 16 ≤ padicValNat 2 n
+  · exact witness_odd_part_at_least_twenty_nine hn hN hk hs hv16 (by omega)
+  by_contra! hsmall
+  obtain ⟨he, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+  have hd21 : 21 ≤ ordCompl[2] n :=
+    (witness_odd_part_twenty_one_or_large_valuation hn hN hk hs).resolve_right (by omega)
+  let d := ordCompl[2] n
+  let v := padicValNat 2 n
+  change n = d * 2 ^ v at heq
+  have hoffset : d = 21 + 2 * ((d - 21) / 2) := by
+    change Odd d at hodd
+    have := Nat.odd_iff.mp hodd
+    change 21 ≤ d at hd21
+    omega
+  have hdfin : (d - 21) / 2 < 4 := by
+    change d < 29 at hsmall
+    omega
+  have hvfin : v < 16 := by
+    change ¬16 ≤ v at hv16
+    omega
+  have hp : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v from hv)
+  have hnupper : n ≤ 27 * 2 ^ v := by
+    rw [heq]
+    change Odd d at hodd
+    change d < 29 at hsmall
+    have := Nat.odd_iff.mp hodd
+    exact Nat.mul_le_mul_right _ (by omega)
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  change N - k = 2 * 2 ^ (v + 2) * j + 3 - k % 2 at hlen
+  rw [pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hj5 : j ≤ 5 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  have hcap : 6931 * ((N - k) + 1) < 10000 * n + 97034 := by omega
+  have h9 := suffix_length_not_three_or_five (by omega) he (by omega) (by omega) hs
+  have htests (i : Fin 8) (hi : smallLengthPrimes i - 1 ∣ n) :
+      ((N - k) - (N - k) / smallLengthPrimes i) % smallLengthPrimes i ≤ 2 :=
+    prime_suffix_count_mod_le_two (small_length_prime i) (by omega) hi (by omega) (by omega) hs
+  have hn' : n = (21 + 2 * ((d - 21) / 2)) * 2 ^ v :=
+    heq.trans (congrArg (· * 2 ^ v) hoffset)
+  rw [hlen] at hcap h9
+  have htn : 6931 * (8 * 2 ^ v * j + 3 - k % 2 + 1) <
+      10000 * ((21 + 2 * ((d - 21) / 2)) * 2 ^ v) + 97034 := by
+    rw [← hn']
+    exact hcap
+  have hc := small_odd_part_length_table ⟨(d - 21) / 2, hdfin⟩ ⟨v, hvfin⟩
+    ⟨j, by omega⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv hj htn h9 (by
+      intro i hi
+      change smallLengthPrimes i - 1 ∣ (21 + 2 * ((d - 21) / 2)) * 2 ^ v at hi
+      rw [← hn'] at hi
+      simpa only [hlen] using htests i hi)
+  obtain ⟨hn54, hL⟩ := hc
+  change (21 + 2 * ((d - 21) / 2)) * 2 ^ v = 54 at hn54
+  change 8 * 2 ^ v * j + 3 - k % 2 = 82 at hL
+  rw [← hn'] at hn54
+  rw [hn54] at hu hs
+  exact no_exponent_fifty_four_length_eighty_two ⟨N - 83, by omega⟩ (by
+    change (∑ i ∈ Ico (N - 83 + 1) (N - 83 + 83), i ^ 54) = (N - 83 + 83) ^ 54
+    simpa only [show N - 83 + 1 = k by omega, show N - 83 + 83 = N by omega] using hs)
+
 end A230718

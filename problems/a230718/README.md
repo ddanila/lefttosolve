@@ -266,3 +266,12 @@ leave only lengths 99 and 195 at exponents 76 and 152, respectively.
 The finite endpoint checks exclude those cases and exponent 38.
 At higher valuations the shared certificate applies, so below
 valuation $1056772$ every witness has odd part at least twenty-one.
+
+For odd parts up to twenty-seven and $v\ge16$, the endpoint window
+allows at most four blocks. Four blocks at $v$ give the same possible
+lengths as one block at $v+2$. Together with the three-block
+certificate, this excludes valuations below $1056771$ in that range.
+For odd parts 21, 23, 25 and 27 below valuation sixteen, eight
+prime-square tests and the endpoint bound leave only exponent 54
+with length 82, which the finite endpoint check excludes. Thus every
+witness below valuation $1056771$ has odd part at least twenty-nine.
