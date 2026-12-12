@@ -1446,4 +1446,205 @@ theorem witness_odd_part_at_least_seventy_three {n N k : ℕ} (hn : 3 < n) (hN :
     have := block_valuation_lower (by omega) hdiv hN hk hs hlength three_block_early_residues_empty
     omega
 
+private def mediumLengthPrimes : Fin 5 → ℕ := ![5, 17, 59, 67, 257]
+
+set_option maxRecDepth 10000 in
+private theorem medium_length_prime (i : Fin 5) : (mediumLengthPrimes i).Prime := by
+  fin_cases i <;> norm_num [mediumLengthPrimes]
+
+private def mediumLengthCases (n L : ℕ) : Prop :=
+  (n = 62 ∧ L ∈ ({18, 19, 34, 35, 51, 67, 82, 83, 98, 99} : Finset ℕ)) ∨
+    (n = 124 ∧ L ∈ ({99, 162, 163} : Finset ℕ)) ∨
+    (n = 248 ∧ L ∈ ({195, 258} : Finset ℕ)) ∨ (n = 992 ∧ L = 1282)
+
+private instance (n L : ℕ) : Decidable (mediumLengthCases n L) := by
+  unfold mediumLengthCases
+  infer_instance
+
+private def mediumLengthTests (n L : ℕ) : Prop :=
+  ∀ i : Fin 5, mediumLengthPrimes i - 1 ∣ n →
+    (L - L / mediumLengthPrimes i) % mediumLengthPrimes i ≤ 2
+
+private instance (n L : ℕ) : Decidable (mediumLengthTests n L) := by
+  unfold mediumLengthTests
+  infer_instance
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem medium_odd_part_length_table :
+    ∀ (d : Fin 3) (v : Fin 16) (j : Fin 7) (b : Fin 2), 0 < v.val → 0 < j.val →
+      let n := (29 + 2 * d.val) * 2 ^ v.val
+      let L := 8 * 2 ^ v.val * j.val + 3 - b.val
+      6931 * (L + 1) < 10000 * n + 97034 →
+      (L % 9 ≠ 3 ∧ L % 9 ≠ 5) →
+      mediumLengthTests n L →
+      mediumLengthCases n L := by
+  decide +kernel
+
+/-- At valuation below sixteen, a witness with odd part below thirty-five
+must be one of three small exponents and have one of the listed lengths. -/
+theorem witness_medium_odd_part_small_valuation_cases {n N k : ℕ}
+    (hn : 3 < n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hsmall : ordCompl[2] n < 35) (hvupper : padicValNat 2 n < 16) :
+    (n = 62 ∧ N - k ∈ ({18, 19, 34, 35, 51, 67, 82, 83, 98, 99} : Finset ℕ)) ∨
+      (n = 124 ∧ N - k ∈ ({99, 162, 163} : Finset ℕ)) ∨
+      (n = 248 ∧ N - k ∈ ({195, 258} : Finset ℕ)) := by
+  obtain ⟨he, hv, hodd, heq⟩ := witness_exponent_decomposition hn hN hk hs
+  have hd29 : 29 ≤ ordCompl[2] n :=
+    (witness_odd_part_twenty_nine_or_large_valuation hn hN hk hs).resolve_right (by omega)
+  let d := ordCompl[2] n
+  let v := padicValNat 2 n
+  change n = d * 2 ^ v at heq
+  have hoffset : d = 29 + 2 * ((d - 29) / 2) := by
+    change Odd d at hodd
+    have := Nat.odd_iff.mp hodd
+    change 29 ≤ d at hd29
+    omega
+  have hdfin : (d - 29) / 2 < 3 := by
+    change d < 35 at hsmall
+    omega
+  have hp : 2 ≤ (2 : ℕ) ^ v := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ v from hv)
+  have hnupper : n ≤ 33 * 2 ^ v := by
+    rw [heq]
+    change Odd d at hodd
+    change d < 35 at hsmall
+    have := Nat.odd_iff.mp hodd
+    exact Nat.mul_le_mul_right _ (by omega)
+  obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+  change N - k = 2 * 2 ^ (v + 2) * j + 3 - k % 2 at hlen
+  rw [pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+  have hj6 : j ≤ 6 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  have hcap : 6931 * ((N - k) + 1) < 10000 * n + 97034 := by omega
+  have h9 := suffix_length_not_three_or_five (by omega) he (by omega) (by omega) hs
+  have htests (i : Fin 5) (hi : mediumLengthPrimes i - 1 ∣ n) :
+      ((N - k) - (N - k) / mediumLengthPrimes i) % mediumLengthPrimes i ≤ 2 :=
+    prime_suffix_count_mod_le_two (medium_length_prime i) (by omega) hi (by omega) (by omega) hs
+  have hn' : n = (29 + 2 * ((d - 29) / 2)) * 2 ^ v :=
+    heq.trans (congrArg (· * 2 ^ v) hoffset)
+  have hc := medium_odd_part_length_table ⟨(d - 29) / 2, hdfin⟩ ⟨v, hvupper⟩
+    ⟨j, by omega⟩ ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv hj
+    (by simpa only [hn', hlen] using hcap) (by simpa only [hlen] using h9)
+    (by
+      intro i hi
+      change mediumLengthPrimes i - 1 ∣ (29 + 2 * ((d - 29) / 2)) * 2 ^ v at hi
+      rw [← hn'] at hi
+      simpa only [hlen] using htests i hi)
+  change mediumLengthCases ((29 + 2 * ((d - 29) / 2)) * 2 ^ v)
+    (8 * 2 ^ v * j + 3 - k % 2) at hc
+  rw [← hn', ← hlen] at hc
+  unfold mediumLengthCases at hc
+  rcases hc with h | h | h | ⟨h992, h1282⟩
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr h)
+  exfalso
+  have htest (p : ℕ) (hprime : p.Prime) (hp : 3 ≤ p) (hdp : p - 1 ∣ 992) :
+      (1282 - 1282 / p) % p = if N % p = 0 then 0 else if N % p ≤ 1282 % p then 2 else 1 := by
+    rw [← h1282]
+    exact prime_suffix_count_endpoint_mod hprime hp (by omega) (h992.symm ▸ hdp)
+      (by omega) (by omega) hs
+  have h3 := htest 3 (by decide) (by decide) (by decide)
+  have h5 := htest 5 (by decide) (by decide) (by decide)
+  have h17 := htest 17 (by decide) (by decide) (by decide)
+  have hoddN := Nat.odd_iff.mp (OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk hs)
+  rw [h992] at hu
+  have h3zero : N % 3 = 0 := by
+    by_contra hz
+    rw [if_neg hz] at h3
+    split at h3 <;> norm_num at h3
+  have h17zero : N % 17 = 0 := by
+    by_contra hz
+    rw [if_neg hz] at h17
+    split at h17 <;> norm_num at h17
+  have h51 : 51 ∣ N := Nat.Coprime.mul_dvd_of_dvd_of_dvd
+    (by decide : Nat.Coprime 3 17) (Nat.dvd_of_mod_eq_zero h3zero) (Nat.dvd_of_mod_eq_zero h17zero)
+  have h51zero := Nat.mod_eq_zero_of_dvd h51
+  have hN_eq : N = 1377 := by omega
+  norm_num [hN_eq] at h5
+
+private def countMatchesEndpoint (p N L : ℕ) : Prop :=
+  (L - L / p) % p = if N % p = 0 then 0 else if N % p ≤ L % p then 2 else 1
+
+private instance (p N L : ℕ) : Decidable (countMatchesEndpoint p N L) := by
+  unfold countMatchesEndpoint
+  infer_instance
+
+private theorem no_medium_window_62 :
+    ∀ (N : Fin 104) (x : Fin 10), let L := (![18, 19, 34, 35, 51, 67, 82, 83, 98, 99] : Fin 10 → ℕ) x
+      N.val % 2 = 1 → L < N.val → countMatchesEndpoint 3 N.val L →
+      (∑ i ∈ Ico (N.val - L) N.val, i ^ 62) ≠ N.val ^ 62 := by decide +kernel
+
+private theorem no_medium_window_124 :
+    ∀ (N : Fin 193) (x : Fin 3), let L := (![99, 162, 163] : Fin 3 → ℕ) x
+      N.val % 2 = 1 → L < N.val → countMatchesEndpoint 3 N.val L → countMatchesEndpoint 5 N.val L →
+      (∑ i ∈ Ico (N.val - L) N.val, i ^ 124) ≠ N.val ^ 124 := by decide +kernel
+
+private theorem no_medium_window_248 :
+    ∀ (N : Fin 372) (x : Fin 2), let L := (![195, 258] : Fin 2 → ℕ) x
+      N.val % 2 = 1 → L < N.val → countMatchesEndpoint 3 N.val L → countMatchesEndpoint 5 N.val L →
+      (∑ i ∈ Ico (N.val - L) N.val, i ^ 248) ≠ N.val ^ 248 := by decide +kernel
+
+/-- At every valuation below 1,056,771, a witness must have odd part at least
+thirty-five. -/
+theorem witness_odd_part_thirty_five_or_large_valuation {n N k : ℕ}
+    (hn : 3 < n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    35 ≤ ordCompl[2] n ∨ 1056771 ≤ padicValNat 2 n := by
+  by_cases hvupper : 1056771 ≤ padicValNat 2 n
+  · exact Or.inr hvupper
+  left
+  by_cases hv16 : 16 ≤ padicValNat 2 n
+  · exact witness_odd_part_at_least_thirty_five hn hN hk hs hv16 (by omega)
+  by_contra! hsmall
+  have hc := witness_medium_odd_part_small_valuation_cases hn hN hk hs hsmall (by omega)
+  have he := OMA.R_OeisA230718_conjecture_R1_H1_R1_H2_R1.exponent_even hn hN hk hs
+  have ho := Nat.odd_iff.mp (OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk hs)
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hu := (witness_endpoint_window hn hN hk hs).2
+  have hL : N - k < N := by omega
+  have hstart : N - (N - k) = k := by omega
+  have hp3 : countMatchesEndpoint 3 N (N - k) :=
+    prime_suffix_count_endpoint_mod (by decide : Nat.Prime 3) (by decide) (by omega)
+      he.two_dvd (by omega) (by omega) hs
+  have hp5 (hd : 4 ∣ n) : countMatchesEndpoint 5 N (N - k) :=
+    prime_suffix_count_endpoint_mod (by decide : Nat.Prime 5) (by decide) (by omega)
+      hd (by omega) (by omega) hs
+  rcases hc with ⟨h62, hlen⟩ | ⟨h124, hlen⟩ | ⟨h248, hlen⟩
+  · rw [h62] at hu hs
+    have find : ∀ L ∈ ({18, 19, 34, 35, 51, 67, 82, 83, 98, 99} : Finset ℕ),
+        ∃ x : Fin 10, (![18, 19, 34, 35, 51, 67, 82, 83, 98, 99] : Fin 10 → ℕ) x = L := by
+      intro L h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    obtain ⟨x, hx⟩ := find _ hlen
+    exact no_medium_window_62 ⟨N, by omega⟩ x ho (hx.symm ▸ hL) (hx.symm ▸ hp3)
+      (by change (∑ i ∈ Ico (N - _) N, i ^ 62) = N ^ 62
+          rwa [hx, hstart])
+  · have h5 := hp5 (h124.symm ▸ (by decide : 4 ∣ 124))
+    rw [h124] at hu hs
+    have find : ∀ L ∈ ({99, 162, 163} : Finset ℕ),
+        ∃ x : Fin 3, (![99, 162, 163] : Fin 3 → ℕ) x = L := by
+      intro L h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with rfl | rfl | rfl <;> decide
+    obtain ⟨x, hx⟩ := find _ hlen
+    exact no_medium_window_124 ⟨N, by omega⟩ x ho (hx.symm ▸ hL) (hx.symm ▸ hp3) (hx.symm ▸ h5)
+      (by change (∑ i ∈ Ico (N - _) N, i ^ 124) = N ^ 124
+          rwa [hx, hstart])
+  · have h5 := hp5 (h248.symm ▸ (by decide : 4 ∣ 248))
+    rw [h248] at hu hs
+    have find : ∀ L ∈ ({195, 258} : Finset ℕ),
+        ∃ x : Fin 2, (![195, 258] : Fin 2 → ℕ) x = L := by
+      intro L h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with rfl | rfl <;> decide
+    obtain ⟨x, hx⟩ := find _ hlen
+    exact no_medium_window_248 ⟨N, by omega⟩ x ho (hx.symm ▸ hL) (hx.symm ▸ hp3) (hx.symm ▸ h5)
+      (by change (∑ i ∈ Ico (N - _) N, i ^ 248) = N ^ 248
+          rwa [hx, hstart])
+
 end A230718

@@ -294,3 +294,11 @@ twelve blocks when $v\ge16$. Ten and twelve blocks reduce to five
 and three by shifting the valuation. Separate certificates check
 nine and eleven blocks, so every witness with $16\le v<599163$
 must have odd part at least seventy-three.
+
+For odd parts 29, 31 and 33 below valuation sixteen, the length sieve
+leaves exponents 62, 124, 248 and 992. At exponent 992 it forces
+length 1282, and the exact endpoint congruences for $3$, $5$ and $17$
+are incompatible within the endpoint window. The other three
+exponents are excluded by finite checks after applying the endpoint
+congruences. Thus the bound of odd part at least thirty-five now
+holds throughout $v<1056771$.
