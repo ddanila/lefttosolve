@@ -1,5 +1,7 @@
 ## Parked
 
+- **A230030.** [Sparse polynomial classification](problems/a230030/README.md) forces Radcliffe’s family for constant term 1 and at most five terms. Reopen with an argument controlling isolated roots or a different family that yields a counterexample.
+
 - **A276493.** [Trial division](problems/a276493/README.md) found no prime factor of the companion below $2^{38}$. Reopen with a targeted large-factor strategy or a new factor of MM127.
 
 - **A257313 R1.H2.** [First crossing](problems/a257313/README.md) proves the permutation claim in Lean from a condition on primes in progressions. Reopen with an argument for cofinal coverage or a way to exclude the exceptional moduli using the greedy history.
