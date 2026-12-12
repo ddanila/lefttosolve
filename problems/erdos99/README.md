@@ -167,8 +167,11 @@ every complement component.
 The sum of principal arguments of successive endpoint-vector ratios
 is continuous off the polygon segments and is an integer multiple of
 a full turn. It is therefore constant on each complement component.
-For the edge-insertion argument, it remains to prove that crossing
-the new edge in the interior of a simple cycle changes this value.
+At an interior point of one edge, away from the other edges, the
+two normal limits differ by exactly one full turn. Lean therefore
+separates the two local sides after insertion when the new edge
+closes such a polygon. The remaining Euler step is to account for
+all components before and after each insertion.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
