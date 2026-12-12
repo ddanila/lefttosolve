@@ -258,3 +258,7 @@ Moved from PLAN.md on 2026-12-09.
 
 - **A364969.** [Batch #260479](https://github.com/lefttosolve2/open-math-agents/pull/260479) contains a reduction directly on R1.H2.R1.H1, the infinite-recurrence seed. [Batch #251203](https://github.com/lefttosolve2/open-math-agents/pull/251203) contains a reduction and both proofs on the alternate R1.H2.R2.H2 branch. The alternate route still requires the mode inequality H1. Leave both efforts with their authors.
 - **MO 515053.** The author of [withdrawn #267565](https://github.com/lefttosolve2/open-math-agents/pull/267565) lists four active exclusion problems. The withdrawn PR does not establish a solution. No independent witness route identified.
+
+- **MO 191593.** [PR #269129](https://github.com/lefttosolve2/open-math-agents/pull/269129) includes the exact proof for order-ten orthogonal Latin squares.
+- **MO 198749.** The site queue showed no pending receipt, but [ten-file batch #193010](https://github.com/lefttosolve2/open-math-agents/pull/193010) includes the alternating quotient proof.
+- **MO 212332.** [PR #175261](https://github.com/lefttosolve2/open-math-agents/pull/175261) includes the exact root. A direct obstruction is that the blockwise stabilizer is normal in the group preserving the block system and S₃ has no normal subgroup of order two.
