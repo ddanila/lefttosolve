@@ -101,7 +101,11 @@ four-edge walk. The summed cycle lengths count two darts per edge.
 Given Euler’s relation, the exterior bound, and the bounded-face
 lower bounds, equality forces each bounded cycle individually to
 have length four. The cycle length is also a return time under the
-face successor.
+face successor. The diameter graph contributes two darts per pair,
+and the matching hypothesis makes their starting vertices distinct.
+Once the exterior walk is shown to visit those vertices, Lean derives
+the exterior bound and proves that equality leaves exactly those
+vertices, each visited once.
 
 [Lean checks the cycle split](FaceSplit.lean) used in an edge-insertion
 approach to Euler’s relation. Exchanging the incoming successors at

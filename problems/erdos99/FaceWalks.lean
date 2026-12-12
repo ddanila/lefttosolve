@@ -254,6 +254,74 @@ theorem faceSuccessor_count [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     · intro c hc
       exact ((Finset.sum_eq_sum_iff_of_le hbounded).mp hexact c hc).symm
 
+/-- Once the exterior walk visits all endpoints of the diameter
+matching, it has at least twice as many slots as diameter pairs.
+At equality every slot is a distinct diameter endpoint. -/
+theorem exterior_slots_of_matching [Fintype V] [DecidableEq V]
+    (diameter : SimpleGraph V) [DecidableRel diameter.Adj]
+    (matching : ∀ ⦃x y z⦄, diameter.Adj x y → diameter.Adj x z → y = z)
+    (outer : Finset G.Dart)
+    (covers : ∀ d : diameter.Dart, ∃ e ∈ outer, e.fst = d.fst) :
+    2 * diameter.edgeFinset.card ≤ outer.card ∧
+      (outer.card = 2 * diameter.edgeFinset.card →
+        outer.image (fun e => e.fst) =
+          Finset.univ.image (fun d : diameter.Dart => d.fst) ∧
+        Set.InjOn (fun e : G.Dart => e.fst) outer) := by
+  let ends := Finset.univ.image (fun d : diameter.Dart => d.fst)
+  let visited := outer.image (fun e => e.fst)
+  have injective : Function.Injective (fun d : diameter.Dart => d.fst) := by
+    intro d e h
+    change d.fst = e.fst at h
+    apply Dart.ext
+    exact Prod.ext h (matching d.adj (h.symm ▸ e.adj))
+  have endsCard : ends.card = 2 * diameter.edgeFinset.card := by
+    rw [show ends.card = Fintype.card diameter.Dart by
+      exact (Finset.card_image_of_injective _ injective).trans Finset.card_univ]
+    exact diameter.dart_card_eq_twice_card_edges
+  have subset : ends ⊆ visited := by
+    intro x hx
+    obtain ⟨d, _, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨e, he, heq⟩ := covers d
+    exact Finset.mem_image.mpr ⟨e, he, heq⟩
+  have h₁ := Finset.card_le_card subset
+  have h₂ : visited.card ≤ outer.card := Finset.card_image_le
+  constructor
+  · omega
+  · intro equality
+    have eq : visited.card = ends.card := by omega
+    exact ⟨(Finset.eq_of_subset_of_card_le subset eq.le).symm,
+      Finset.injOn_of_card_image_eq (by
+        change visited.card = outer.card
+        omega)⟩
+
+/-- The non-strict mixed bound and its equality structure follow
+from the Euler relation and the two face-incidence bounds. -/
+theorem mixed_count_of_face_cycles [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (diameter : SimpleGraph V) [DecidableRel diameter.Adj]
+    (matching : ∀ ⦃x y z⦄, diameter.Adj x y → diameter.Adj x z → y = z)
+    (rotation : ∀ v, Equiv.Perm (G.neighborSet v)) (outer : Equiv.Perm G.Dart)
+    (houter : outer ∈ (faceSuccessor rotation).cycleFactorsFinset)
+    (heuler : G.edgeFinset.card + 1 = Fintype.card V +
+      ((faceSuccessor rotation).cycleFactorsFinset.erase outer).card)
+    (covers : ∀ d : diameter.Dart, ∃ e ∈ outer.support, e.fst = d.fst)
+    (hbounded : ∀ c ∈ (faceSuccessor rotation).cycleFactorsFinset.erase outer,
+      4 ≤ c.support.card) :
+    G.edgeFinset.card + diameter.edgeFinset.card + 2 ≤ 2 * Fintype.card V ∧
+      (G.edgeFinset.card + diameter.edgeFinset.card + 2 = 2 * Fintype.card V →
+        outer.support.image (fun e => e.fst) =
+          Finset.univ.image (fun d : diameter.Dart => d.fst) ∧
+        Set.InjOn (fun e : G.Dart => e.fst) outer.support ∧
+        ∀ c ∈ (faceSuccessor rotation).cycleFactorsFinset.erase outer, c.support.card = 4) := by
+  obtain ⟨hb, hslots⟩ := exterior_slots_of_matching diameter matching outer.support covers
+  obtain ⟨hle, hfaces⟩ := faceSuccessor_count rotation outer diameter.edgeFinset.card
+    houter heuler hb hbounded
+  refine ⟨hle, fun he => ?_⟩
+  obtain ⟨houterEq, hinnerEq⟩ := hfaces he
+  obtain ⟨hverts, hinj⟩ := hslots houterEq
+  exact ⟨hverts, hinj, hinnerEq⟩
+
+#print axioms mixed_count_of_face_cycles
+#print axioms exterior_slots_of_matching
 #print axioms faceSuccessor_count
 #print axioms faceSuccessor_four_distinct_vertices
 #print axioms closed_three_of_faceSuccessor_four
