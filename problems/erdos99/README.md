@@ -77,6 +77,8 @@ parallelogram coordinates strictly between zero and one. For a tiling
 with disjoint tile interiors, edge midpoints outside the interiors,
 and distinct midpoints for distinct edges, any intersection of tracks
 with different directions lies in a tile traversed by both tracks.
+The local geometry now establishes distinct midpoints for distinct
+contact edges and rules out any third vertex on a contact segment.
 
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks, deriving the track
