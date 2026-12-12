@@ -61,6 +61,12 @@ support edges directly as the minimum and maximum of a single linear
 functional. The directions are distinct, so its vertical coefficient
 is nonzero in the first track’s coordinates.
 
+[Lean checks finite track termination](TrackTermination.lean). Given a
+successor on the finite edge set and strict projection increase at
+each step before exit, the first exit occurs in fewer steps than
+there are edges. It also checks strict increase along the resulting
+finite sequence, which will be used to interpolate the midpoint path.
+
 The full finite inequality remains a paper proof. Formalization still
 requires constructing the plane face walks and continuous rhombus
 tracks, proving that each track spans its pair of opposite support
