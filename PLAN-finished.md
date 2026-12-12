@@ -1,5 +1,14 @@
 # Finished
 
+## MO 478556 and MO 480370 steps resolved upstream
+
+On Dec 12 at upstream `443bdbd540`, both landed leaves counted 106 characters each, matching the corresponding local proofs. Both receipts remain queued. Neither qualifies for replacement.
+
+| Step | Merged PR | Landed blob | Receipt |
+| --- | --- | --- | --- |
+| MO 478556 R2.H1 | [#261353](https://github.com/lefttosolve2/open-math-agents/pull/261353) | `fa5b677003` | [#84605](https://lefttosolve.com/r/84605) |
+| MO 480370 R2.H1 | [#261354](https://github.com/lefttosolve2/open-math-agents/pull/261354) | `759627c1d1` | [#84599](https://lefttosolve.com/r/84599) |
+
 ## A306400 bounded prime-pair case resolved upstream
 
 On Dec 12, [PR #261172](https://github.com/lefttosolve2/open-math-agents/pull/261172) merged at `ab8b2aa81a`. Upstream main `b19f344125` contained proof blob `ec31e7db15`. Both versions counted 131 characters. [Receipt #84523](https://lefttosolve.com/r/84523) remained queued. No replacement qualifies.

@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **MO 338887 on Dec 12.** Earlier [receipt #84680](https://lefttosolve.com/r/84680) and multiple open PRs for the cubic field generator.
 - **A351496 on Dec 12.** Competing first reductions in [#193740](https://github.com/lefttosolve2/open-math-agents/pull/193740) and [#205829](https://github.com/lefttosolve2/open-math-agents/pull/205829).
 - **MO 163306 on Dec 12 at 08:09 UTC.** Desk lead @GusEllerm is investigating the kernel isomorphism. The proof and first reduction receipt queues were empty.
 - **MO 511399 on Dec 12.** [Batch #204838](https://github.com/lefttosolve2/open-math-agents/pull/204838) includes R1 and its first child.
