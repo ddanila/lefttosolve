@@ -961,3 +961,5 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [MO 18882](https://mathoverflow.net/questions/18882) | Isolated oscillation and finite-turn constructions are obstructed by the desk arguments. No route to a full linear space. |
 | [MO 484949](https://mathoverflow.net/questions/484949) | Irrational radii give clopen balls but infima over earlier centers can equal the radius. The nonseparable disjointification remains open. |
 | [A364166](https://oeis.org/A364166) | Desk note 916300 reports no triple through 134217726. No feasible affirmative certificate found. |
+| [A234963](https://oeis.org/A234963) | Desk hold for review. [DevSingh05's Lean disproof](https://github.com/DevSingh05/calc/blob/5ddd61df6943ae19c1da4199fb796841841f5970/lean-a234963/OeisA234963/Main.lean#L63) gives a(28113) = 0 for the exact definitions. |
+| [A366029](https://oeis.org/A366029) | [Merged H1](https://github.com/lefttosolve2/open-math-agents/pull/20190) already covers the constructive direction. No route to rule out other pseudoprimes. |
