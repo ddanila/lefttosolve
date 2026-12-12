@@ -83,3 +83,9 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/Erdos101.erdos_101.R3.H2.R1.H2.R3.H2.R1.H3.R1.H3.lean` #249825, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation). Lint rejected it and it was closed the same hour: the wiki file still stated the source step
 - `proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R2.H1.lean` #249827, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation). Lint rejected it and it was closed the same hour: the wiki file still stated the source step
 - `proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R2.H1.lean` #249828, 2026-12-10 20:55 UTC, no receipt (wiki reuse adaptation). Lint rejected it and it was closed the same hour: the wiki file still stated the source step
+- `proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean` #265406, 2026-12-12 06:07 UTC, receipt 86336
+- `reductions/OeisA230718.conjecture.R1.H1.R1.H2.R1.lean` #265414, 2026-12-12 06:07 UTC, receipt 84792
+- `reductions/OeisA230718.conjecture.R1.H1.R5.H2.R1.lean` #265421, 2026-12-12 06:08 UTC, receipt 84961
+- `reductions/OeisA230718.conjecture.R1.H1.R6.H2.R1.lean` #265426, 2026-12-12 06:08 UTC, receipt 85331
+- `reductions/mo-393993.R2.H2.R1.lean` #265432, 2026-12-12 06:09 UTC, receipt 84264
+- `reductions/oeis-a193072.R2.H2.R1.lean` #265448, 2026-12-12 06:10 UTC, receipt 84079

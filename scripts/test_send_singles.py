@@ -221,6 +221,30 @@ class Filing(unittest.TestCase):
         self.assertTrue(api.call_args.args[0].endswith('/git/ref/heads/oma/mo-1-single'))
         sleep.assert_not_called()
 
+    def test_acknowledged_ref_creation_can_precede_visibility(self):
+        created = ({'object': {'sha': 'head'}}, '')
+        missing = (None, 'HTTP 404 Not Found')
+        commit = {'parents': [{'sha': 'base'}], 'files': [
+            {'filename': 'proofs/mo-1.lean', 'status': 'added', 'sha': on_main.blob_id(PROOF)}]}
+        for refreshed in (created, missing, ({'object': {'sha': 'unexpected'}}, '')):
+            responses = [([], ''), missing, ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
+                         created, missing, refreshed]
+            if refreshed == created:
+                responses.extend([(commit, ''), ([], ''), ({'number': 42}, '')])
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'queue_cooldown', return_value=None),
+                  patch.object(send_singles.time, 'sleep') as sleep):
+                number, detail = self.file()
+            sleep.assert_called_once_with(2)
+            self.assertEqual(api.call_args_list[5], api.call_args_list[6])
+            self.assertEqual(api.call_args_list[5].args, ('repos/owner/fork/git/ref/heads/oma/mo-1-single',))
+            self.assertEqual(api.call_count, len(responses))
+            if refreshed == created:
+                self.assertEqual(number, 42)
+            else:
+                self.assertIsNone(number)
+                self.assertIn('needs reconciliation', detail)
+
     def test_empty_commit_diff_gets_one_bounded_read_before_pr_creation(self):
         parents = [{'sha': 'base', 'url': 'https://example.test/commit'}]
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',

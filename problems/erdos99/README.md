@@ -2,7 +2,8 @@
 
 The official checker accepted [the finite H2 proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
 on December 12. [Receipt #86336](https://lefttosolve.com/r/86336)
-is pending. The separate H1 normalization and the root problem remain open.
+corresponds to [upstream PR #265406](https://github.com/lefttosolve2/open-math-agents/pull/265406),
+which passed CI. The separate H1 normalization and the root problem remain open.
 
 The finite H2 of `Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1` asks for
 `e + m + 2 < 2v`, where `e` is the number of unit contacts, `m` is

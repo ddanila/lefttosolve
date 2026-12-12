@@ -131,6 +131,13 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
         if cooldown := queue_cooldown(include_scan_failure=False):
             return None, f'{pending}; {cooldown})'
         shown_ref, detail = api(ref, attempts=1)
+        # A successful create can precede visibility on the read replica.
+        # Retry only the read, and only for an acknowledged write.
+        if (not problem and shown_ref is None and re.match(r'^HTTP 404\b', detail)
+                and not queue_cooldown(include_scan_failure=False)):
+            time.sleep(2)
+            if not queue_cooldown(include_scan_failure=False):
+                shown_ref, detail = api(ref, attempts=1)
         if not isinstance(shown_ref, dict) or shown_ref.get('object', {}).get('sha') != head:
             return None, f'{pending}; {detail or "head not confirmed"})'
     # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
