@@ -4,6 +4,8 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A402170 | R1 proves the first four positive rows. The simultaneous record argument lacks a bound for the union of higher-row blockers. |
+| MO 514678 | R2 covers signed permutations through 105. The large-prime restriction is already in desk note #451274 and the known affine blocks do not cover the residual labels. |
 | MO 269278 | The [source discussion](https://mathoverflow.net/questions/269278) reports no nondegenerate rational triple through height 213281. No construction beyond this search. |
 | A227569 | Six states after fixing the first two labels survived through 10000 by exact scaled deficits. Desk note #436106 reports survival through 10^180. A disproof needs an infinite survival argument. |
 | A357993 | The weights of old unused values are uncontrolled. The desk already has countermodels for arguments based only on the last linear window. |

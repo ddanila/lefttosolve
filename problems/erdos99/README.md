@@ -36,8 +36,11 @@ energy inequality and a finite sequence of higher-order corrections turn
 these motions into strict improvements. The full proof has yet to be
 formalized.
 
-Six standalone Lean files check parts of this argument.
+Seven standalone Lean files check parts of this argument.
 
+- [ContactCrossing](ContactCrossing.lean) proves that unit contact paths
+  between alternating exposed endpoints must intersect. It also proves
+  that a diameter partner supplies the exposing direction.
 - [BoundaryCurrent](BoundaryCurrent.lean) proves the boundary sign given
   alternating-path intersection, the half-turn energy identity and the
   transfer from a current bound to the stress inequality.
@@ -61,7 +64,11 @@ Six standalone Lean files check parts of this argument.
   and a detecting stress at each nonempty step. At most $2^r$ orders suffice
   when $r$ rows survive the first step.
 
-Each file imports Mathlib and checks independently with Lean 4.33.1 under
+[PlanarCurrent](PlanarCurrent.lean) combines ContactCrossing and
+BoundaryCurrent to prove the transfer sign, including touching boundary
+edges. It was checked with both dependencies concatenated.
+
+Each standalone file imports Mathlib and checks independently with Lean 4.33.1 under
 `scripts/capped.sh`. The axiom reports contain only `propext`,
 `Classical.choice` and `Quot.sound`. They establish the helper lemmas. There is no platform
 verdict on H1.

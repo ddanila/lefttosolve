@@ -48,9 +48,27 @@ endpoint. Otherwise testing equilibrium against p on that component
 gives a positive sum of squared contact lengths equal to zero. Color
 the positive diameter endpoints in hull order by component. Two colors
 cannot alternate at four positions, since disjoint connected plane
-networks cannot join alternating terminals in a disk. Here one may use
-the convex hull as disk, perturbing paths slightly into its interior
-away from their endpoints. In the collinear case there is a single
+networks cannot join alternating terminals in a disk. For the [Lean argument](ContactCrossing.lean), identify the plane with
+the complex numbers and let the view of a directed edge ab from z be
+the principal argument of (b−z)/(a−z). If the two paths are disjoint,
+all these views have absolute value at most π/3 by the cosine rule.
+For opposite path edges ab and cd the products of the two ratios on
+the two sides below agree, and both sums lie strictly between −π and π.
+
+    view(d,a,b) + view(a,c,d) = view(b,c,d) + view(c,a,b).
+
+Sum over the pairs of edges. At an exposed terminal z, all directions
+to the other path lie in one open semicircle, so the views add up to
+the view of the endpoint chord. A diameter partner gives a center
+direction for this semicircle. For alternating endpoints x,y,s,d
+in counterclockwise order and paths xs and yd, this would give
+
+    view(d,x,s) − view(y,x,s) = view(s,y,d) − view(x,y,d).
+
+The left side is positive and the right side negative. Thus disjoint
+paths are impossible.
+
+In the collinear case there is a single
 diameter pair and equilibrium summed over a component puts both ends
 in the same component.
 

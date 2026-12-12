@@ -19,6 +19,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
+**Erdős 99 H1 — construct the contact network inverse and transfer matrix.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). Lean checks the path intersection and planar current sign. Solve by adding the sum of all potentials to every row of the contact Laplacian, then derive reciprocity and apply the sign bound.
+
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
 ## Offline fallback
