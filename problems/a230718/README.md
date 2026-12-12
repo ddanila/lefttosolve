@@ -152,3 +152,12 @@ valuation classes for $v\ge2$: $v\equiv4,10,15,21,45\pmod{60}$.
 In these classes, the two candidate lengths are excluded by different
 moduli. Counting the earlier classes modulo $60$, these two congruences
 exclude 23 of the 60 classes for $v\ge2$.
+
+For any prime $p$ with $p-1\mid n$, a suffix length $L$ must satisfy
+$(L-\lfloor L/p\rfloor)\bmod p\le2$. Computing the number of
+multiples from $L$ alone can miss one multiple at an interval
+boundary, and the endpoint can contribute one more to the residue.
+For the odd-part-seven family with $v\ge4$, apply this test with
+$p=17$. Since $2^{136}\equiv1\pmod{289}$, it suffices to test
+$v\bmod136$ and the starting parity. Only 32 of the 136 valuation
+residues admit a parity under this necessary condition.

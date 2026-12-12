@@ -244,4 +244,38 @@ theorem seven_times_two_pow_combined_exclusions {v N k : ℕ} (hv : 2 ≤ v) (hN
   exact htable ⟨v % 60, Nat.mod_lt _ (by decide)⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hnine.1 hnine.2 htwentyfive
 
+/-- For valuation at least four, the length test for the prime 17
+depends only on the valuation modulo 136 and the starting parity. -/
+theorem seven_times_two_pow_mod_seventeen {v N k : ℕ} (hv : 4 ≤ v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (7 * 2 ^ v)) = N ^ (7 * 2 ^ v)) :
+    let r := (8 * 2 ^ (v % 136) + (3 - k % 2)) % 289
+    (r - r / 17) % 17 ≤ 2 := by
+  have hd : 17 - 1 ∣ 7 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv) 7
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hcount := prime_suffix_count_mod_le_two (by decide : Nat.Prime 17) (by positivity)
+    hd (by omega) (by omega) hs
+  let L := N - k
+  change (L - L / 17) % 17 ≤ 2 at hcount
+  have hdiv : L / 17 = 17 * (L / 289) + (L % 289) / 17 := by
+    have := Nat.mod_add_div L 289
+    omega
+  have hsplit : L - L / 17 = 272 * (L / 289) + (L % 289 - L % 289 / 17) := by
+    have := Nat.mod_add_div L 289
+    have := Nat.div_le_self (L % 289) 17
+    omega
+  have hz : (272 * (L / 289)) % 17 = 0 := by omega
+  rw [hsplit, Nat.add_mod, hz, zero_add, Nat.mod_mod] at hcount
+  have hperiod := seven_times_two_pow_length_mod (by omega : 0 < v) hN hk hs
+    (by decide : 2 ^ 136 ≡ 1 [MOD 289])
+  change L % 289 = _ at hperiod
+  rwa [hperiod] at hcount
+
+/-- Exactly 32 valuation residues admit at least one starting parity
+in the necessary test for the prime 17. -/
+theorem seven_times_two_pow_mod_seventeen_residue_count :
+    ((range 136).filter fun a =>
+      ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 289
+        (r - r / 17) % 17 ≤ 2).card = 32 := by decide
+
 end A230718

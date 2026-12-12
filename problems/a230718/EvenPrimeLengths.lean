@@ -56,6 +56,35 @@ theorem prime_prefix_congruence {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
   rw [← Nat.cast_add] at hsum
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hsum.symm
 
+/-- The suffix count computed from its length alone differs from the
+actual count by at most one. The endpoint contributes at most one more. -/
+theorem prime_suffix_count_mod_le_two {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
+    (hd : p - 1 ∣ n) (hk : 0 < k) (hkN : k ≤ N)
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    ((N - k) - (N - k) / p) % p ≤ 2 := by
+  let a := k - 1
+  let L := N - k
+  let carry := (a + L) / p - (a / p + L / p)
+  let endpoint := if p ∣ N then 0 else 1
+  have ha : N - 1 = a + L := by dsimp [a, L]; omega
+  have hlo : a / p + L / p ≤ (a + L) / p := Nat.div_add_div_le_add_div
+  have hhi := Nat.add_div_le_div_add_div_add_one a L p
+  have hcarry : carry ≤ 1 := by dsimp [carry]; omega
+  have hend : endpoint ≤ 1 := by dsimp [endpoint]; split <;> decide
+  have hrel : (a + L - (a + L) / p) + carry = (a - a / p) + (L - L / p) := by
+    have := Nat.div_le_self a p
+    have := Nat.div_le_self L p
+    have := Nat.div_le_self (a + L) p
+    dsimp [carry]
+    omega
+  have h := (prime_prefix_congruence hp hn hd hk hkN he).add_right carry
+  change ((N - 1) - (N - 1) / p) + carry ≡ (a - a / p) + endpoint + carry [MOD p] at h
+  rw [ha, hrel, Nat.add_assoc] at h
+  have hmod := Nat.ModEq.add_left_cancel' (a - a / p) h
+  change (L - L / p) % p = (endpoint + carry) % p at hmod
+  rw [hmod]
+  exact (Nat.mod_le _ _).trans (by omega)
+
 /-- The suffix length minus its number of multiples of an endpoint prime
 is divisible by that prime when its predecessor divides the exponent. -/
 theorem prime_dvd_suffix_nonmultiples {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
