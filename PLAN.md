@@ -74,6 +74,8 @@ For a deferred filing, record the exact path and checked blob, the owner, the de
 
 ## In progress
 
+**MO 365240 H2 and H3.** Exact receipt and PR searches found no filing. [WeightedApproximation.lean](problems/mo-365240/WeightedApproximation.lean) checks the finite weighted error estimate for both cases. For a target section and tolerance ε > 0, take the compact set where the target norm is at least ε. Choose local approximants from the evaluation images and cover the compact set by finitely many open neighborhoods where each chosen approximant is within ε. Use `PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space` on this finite family to obtain compactly supported weights. The next Lean step is to show that multiplying an ideal section by a real compactly supported weight preserves membership. In H2 use the unit transported along the scalar ring equivalence. In H3 this requires an argument for nonunital coefficients, for example continuity and approximate units. Then apply the checked estimate and closedness. Parent blob `089b318027`.
+
 
 
 
