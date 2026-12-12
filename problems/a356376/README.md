@@ -48,3 +48,27 @@ obstacle with integer arithmetic alone.
 The [injectivity proof](../../proofs/oeis-a356376.R1.H1.R1.H1.lean)
 passed the official checker against the staged parent. It requires the
 parent to merge before filing.
+
+## Restriction on a counterexample
+
+[Gaps.lean](Gaps.lean) rules out a constant gap on any tail of an
+infinite chain. Suppose the row numbers increase by g > 0 on such a
+tail. Write A = 2ᵍ and let Dᵢ be the signed change in column from turn
+i to turn i+1. Subtracting successive equations gives
+
+    Dᵢ₊₁ = 4g − A Dᵢ.
+
+A change larger than 4g would force the column to decrease strictly
+every two turns forever. A negative change forces a change larger than
+4g next, and a zero change gives 4g followed by a negative change.
+Thus every change must be positive. After the first turn all columns
+are odd, so every later change is at least 2. Since A ≥ 2g, the next
+change is nonpositive, a contradiction.
+
+The Lean theorem `no_constant_tail` uses only the row increase and
+the equation. It leaves open gaps that keep changing, including
+periodic patterns of length greater than one.
+
+[Site receipt #86794](https://lefttosolve.com/r/86794) and
+[upstream PR #267343](https://github.com/lefttosolve2/open-math-agents/pull/267343)
+cover the reduction. The later gap argument is separate research.

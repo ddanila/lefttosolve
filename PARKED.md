@@ -1,5 +1,7 @@
 ## Parked
 
+- **A356376 R1.H1.R1.H2.** [Gap argument](problems/a356376/README.md) rules out constant spacing on any tail. Resume with a method controlling changing gaps. The parent reduction is pending in [#267343](https://github.com/lefttosolve2/open-math-agents/pull/267343).
+
 - **A247253.** [Lean and finite checks](problems/a247253/README.md) reduce prime order to a uniform condition on earlier choices. Resume with a bound on multiples surviving every blocker or a weaker argument that limits delays relative to the next prime.
 
 - **MO 217529.** [The braid search](problems/mo-217529/README.md) found no opposite terminal signs on shortest paths in four finite matrix orbits. Resume with a new witness construction or a general argument controlling cancellation for arbitrary Coxeter matrices.
