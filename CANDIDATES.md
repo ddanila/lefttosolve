@@ -22,6 +22,8 @@ Notes, scans and partial results for leads from 7 December onward were moved to 
 
 ## Dropped leads
 
+- The 82 new root statements in the upstream tree comparison from `406352` to `4669dde67f` all had an exact-path pending proof receipt at 03:38 UTC on December 12. Skip this batch while those receipts are pending.
+
 - Erdős 982 R1.H2.R2.H2 remains open. The exact obligation asks for a nonempty subset of a diameter side with at most as many incident radius labels as vertices. The merged H1 forest theorem rules this out for every such subset. With H1 available, H2 is equivalent to excluding all realizable comparison tables satisfying its premises. The known label counts give no route to that exclusion. The wiki claim was released. [Merged H1 proof](https://github.com/lefttosolve2/open-math-agents/pull/247797)
 
 - A230718 witness-bound work is parked while the three filed reductions are queued. The checked H1 proofs and their filing dates are in [PLAN.md](PLAN.md). The [witness-bound notes](problems/a230718/README.md) record the current bounds. The remaining unbounded witness search has no route to a full proof within the current time box.
