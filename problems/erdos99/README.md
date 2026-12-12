@@ -100,8 +100,9 @@ the drawing. Its closure contains both bounding radial segments.
 The polar parametrization works across the argument branch cut.
 [Lean verifies the overlap](SectorOverlap.lean) of a sector with
 an inward-facing strip at either boundary ray whenever their radial
-intervals overlap internally. Thus these two local sets can be joined
-in the same complement component.
+intervals overlap internally. The same calculation places arbitrarily small inward normal offsets
+from a fixed point on each bounding ray inside the sector. Lean
+therefore identifies the two inward side components at a corner.
 
 [Lean constructs a cyclic angular rotation](AngularRotation.lean).
 Distinct unit directions have distinct principal arguments. Sorting
