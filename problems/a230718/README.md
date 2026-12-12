@@ -249,3 +249,10 @@ and at most two once $v\ge3$. The tests for $5$, $11$, and $31$ exclude
 all valuations below sixteen. The shared two-block argument then
 requires $v\ge1056772$. Consequently, below that valuation every
 witness has odd part at least seventeen.
+
+For odd part seventeen and $v\ge2$, the endpoint window admits up to
+three dyadic blocks. The prime-square certificate now accepts the
+block count as a parameter, so a separate residue check handles
+three blocks with the same four primes. Small valuations are excluded
+by congruences and finite endpoint checks. Thus an odd-part-seventeen
+witness also requires $v\ge1056772$.

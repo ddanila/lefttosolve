@@ -1,5 +1,9 @@
 # Finished
 
+## A343017 resolved upstream
+
+On 2026-12-12 at 02:52 UTC, native Git at upstream `4063523529` contained the root solution at blob `8dc8b3e7d9fa0415060788ef6040d03c9723fb93`. GitHub confirmed PR #258176 merged at `15e5c8b525`. The stock length tool counted 17,328 characters for the landed proof and 21,354 for our checked proof. The queued receipt requires no retry. [Merged proof #258176](https://github.com/lefttosolve2/open-math-agents/pull/258176) · [Site receipt #74596](https://lefttosolve.com/r/74596)
+
 ## MO 394045 and MO 352189 resolved upstream
 
 On 2026-12-12 at 02:03 UTC, native Git pinned upstream main at `294197a77e1bd430e6339830195952a35973009b`. Both files declare `OMA.solution` against their root statement.

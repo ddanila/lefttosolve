@@ -163,17 +163,23 @@ theorem seven_times_two_pow_length {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
     simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 7)]
   exact one_dyadic_block_length hn hN hk hs hval (by omega)
 
-private theorem one_block_length_mod {v N k period modulus : ℕ}
-    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2)
+private theorem block_length_mod {j v N k period modulus : ℕ}
+    (hlen : N - k = 8 * j * 2 ^ v + 3 - k % 2)
     (hperiod : 2 ^ period ≡ 1 [MOD modulus]) :
-    (N - k) % modulus = (8 * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
+    (N - k) % modulus = (8 * j * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
   have hpow : 2 ^ v ≡ 2 ^ (v % period) [MOD modulus] := by
     conv_lhs => rw [← Nat.mod_add_div v period]
     rw [pow_add, pow_mul]
     simpa using (hperiod.pow (v / period)).mul_left (2 ^ (v % period))
-  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
+  have hsum : N - k = 8 * j * 2 ^ v + (3 - k % 2) := by omega
   rw [hsum]
-  exact (hpow.mul_left 8).add_right (3 - k % 2)
+  exact (hpow.mul_left (8 * j)).add_right (3 - k % 2)
+
+private theorem one_block_length_mod {v N k period modulus : ℕ}
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2)
+    (hperiod : 2 ^ period ≡ 1 [MOD modulus]) :
+    (N - k) % modulus = (8 * 2 ^ (v % period) + (3 - k % 2)) % modulus := by
+  simpa only [mul_one] using block_length_mod (j := 1) (by simpa only [mul_one] using hlen) hperiod
 
 private theorem seven_times_two_pow_length_mod {v N k period modulus : ℕ}
     (hv : 0 < v) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
@@ -261,6 +267,19 @@ theorem seven_times_two_pow_combined_exclusions {v N k : ℕ} (hv : 2 ≤ v) (hN
   exact htable ⟨v % 60, Nat.mod_lt _ (by decide)⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hnine.1 hnine.2 htwentyfive
 
+private theorem block_prime_test {j n v N k p period : ℕ}
+    (hn : 0 < n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hlen : N - k = 8 * j * 2 ^ v + 3 - k % 2)
+    (hp : p.Prime) (hd : p - 1 ∣ n) (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
+    let r := (8 * j * 2 ^ (v % period) + (3 - k % 2)) % (p * p)
+    (r - r / p) % p ≤ 2 := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  have hcount := prime_suffix_count_mod_le_two hp hn
+    hd (by omega) (by omega) hs
+  rw [prefix_count_mod_square hp.pos, block_length_mod hlen hperiod] at hcount
+  exact hcount
+
 private theorem one_block_prime_test {n v N k p period : ℕ}
     (hn : 0 < n) (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
@@ -268,11 +287,8 @@ private theorem one_block_prime_test {n v N k p period : ℕ}
     (hp : p.Prime) (hd : p - 1 ∣ n) (hperiod : 2 ^ period ≡ 1 [MOD p * p]) :
     let r := (8 * 2 ^ (v % period) + (3 - k % 2)) % (p * p)
     (r - r / p) % p ≤ 2 := by
-  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
-  have hcount := prime_suffix_count_mod_le_two hp hn
-    hd (by omega) (by omega) hs
-  rw [prefix_count_mod_square hp.pos, one_block_length_mod hlen hperiod] at hcount
-  exact hcount
+  simpa only [mul_one] using block_prime_test (j := 1) hn hN hk hs
+    (by simpa only [mul_one] using hlen) hp hd hperiod
 
 /-- The suffix length test for a qualifying prime reduces to a
 valuation residue and the starting parity. -/
@@ -324,34 +340,47 @@ theorem seven_times_two_pow_mod_two_fifty_seven_residue_count :
       ∃ b : Fin 2, let r := (8 * 2 ^ a + (3 - b.val)) % 66049
         (r - r / 257) % 257 ≤ 2).card = 64 := by decide
 
-private def oneBlockLengthPass (p a b : ℕ) : Prop :=
-  let r := (8 * 2 ^ a + (3 - b)) % (p * p)
+private def blockLengthPass (j p a b : ℕ) : Prop :=
+  let r := (8 * j * 2 ^ a + (3 - b)) % (p * p)
   (r - r / p) % p ≤ 2
 
-private instance (p a b : ℕ) : Decidable (oneBlockLengthPass p a b) := by
-  unfold oneBlockLengthPass
+private instance (j p a b : ℕ) : Decidable (blockLengthPass j p a b) := by
+  unfold blockLengthPass
   infer_instance
+
+private abbrev oneBlockLengthPass := blockLengthPass 1
 
 /-- A residue modulo 69,904 is represented as its residue modulo 4,112
 and a quotient between zero and sixteen. Both prime tests must allow
 the same parity. -/
-def sevenJointResidues : Finset (ℕ × ℕ) :=
-  (((range 4112).filter (fun a => ∃ b : Fin 2, oneBlockLengthPass 257 a b.val)) ×ˢ
+def blockJointResidues (j : ℕ) : Finset (ℕ × ℕ) :=
+  (((range 4112).filter (fun a => ∃ b : Fin 2, blockLengthPass j 257 a b.val)) ×ˢ
     range 17).filter fun (a, q) =>
-      ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
-        oneBlockLengthPass 17 ((a + 4112 * q) % 136) b.val
+      ∃ b : Fin 2, blockLengthPass j 257 a b.val ∧
+        blockLengthPass j 17 ((a + 4112 * q) % 136) b.val
 
+def sevenJointResidues : Finset (ℕ × ℕ) := blockJointResidues 1
+
+private theorem block_joint_residue {j v k : ℕ}
+    (h257 : blockLengthPass j 257 (v % 4112) (k % 2))
+    (h17 : blockLengthPass j 17 (v % 136) (k % 2)) :
+    (v % 4112, v % 69904 / 4112) ∈ blockJointResidues j := by
+  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
+  have hlarge : blockLengthPass j 257 (v % 4112) b.val := h257
+  have hsmall : blockLengthPass j 17 (v % 136) b.val := h17
+  simp only [blockJointResidues, mem_filter, mem_product, mem_range]
+  exact ⟨⟨⟨Nat.mod_lt _ (by decide), ⟨b, hlarge⟩⟩, by omega⟩,
+    ⟨b, hlarge, hv17.symm ▸ hsmall⟩⟩
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 5000 in
 private theorem one_block_joint_residue {v k : ℕ}
     (h257 : oneBlockLengthPass 257 (v % 4112) (k % 2))
     (h17 : oneBlockLengthPass 17 (v % 136) (k % 2)) :
     (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues := by
-  let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
-  have hv17 : (v % 4112 + 4112 * (v % 69904 / 4112)) % 136 = v % 136 := by omega
-  have hlarge : oneBlockLengthPass 257 (v % 4112) b.val := h257
-  have hsmall : oneBlockLengthPass 17 (v % 136) b.val := h17
-  simp only [sevenJointResidues, mem_filter, mem_product, mem_range]
-  exact ⟨⟨⟨Nat.mod_lt _ (by decide), ⟨b, hlarge⟩⟩, by omega⟩,
-    ⟨b, hlarge, hv17.symm ▸ hsmall⟩⟩
+  change _ ∈ blockJointResidues 1
+  exact block_joint_residue (j := 1) (v := v) (k := k) h257 h17
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
@@ -435,75 +464,83 @@ private theorem two_pow_65537_square (v : ℕ) :
     2 ^ v ≡ 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) [MOD 4295098369] :=
   two_pow_linear_mod v (by decide : 2 ^ 32 ≡ 1 + 4294967295 [MOD 4295098369]) (by decide)
 
-private def sevenLengthPass65537 (v b : ℕ) : Prop :=
-  let r := (8 * 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) + (3 - b)) % 4295098369
+private def blockLengthPass65537 (j v b : ℕ) : Prop :=
+  let r := (8 * j * 2 ^ (v % 32) * (1 + 4294967295 * (v / 32)) + (3 - b)) % 4295098369
   (r - r / 65537) % 65537 ≤ 2
 
-private instance (v b : ℕ) : Decidable (sevenLengthPass65537 v b) := by
-  unfold sevenLengthPass65537
+private instance (j v b : ℕ) : Decidable (blockLengthPass65537 j v b) := by
+  unfold blockLengthPass65537
   infer_instance
 
-private theorem one_block_mod_65537 {n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
+private theorem block_mod_65537 {j n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
-    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) :
-    sevenLengthPass65537 v (k % 2) := by
+    (hlen : N - k = 8 * j * 2 ^ v + 3 - k % 2) :
+    blockLengthPass65537 j v (k % 2) := by
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have hp : Nat.Prime 65537 := by norm_num
   have hcount := prime_suffix_count_mod_le_two hp hn hd (by omega) (by omega) hs
   rw [prefix_count_mod_square hp.pos] at hcount
-  have hsum : N - k = 8 * 2 ^ v + (3 - k % 2) := by omega
-  have hmod := ((two_pow_65537_square v).mul_left 8).add_right (3 - k % 2)
-  change (8 * 2 ^ v + (3 - k % 2)) % (65537 * 65537) =
-    (8 * (2 ^ (v % 32) * (1 + 4294967295 * (v / 32))) + (3 - k % 2)) %
+  have hsum : N - k = 8 * j * 2 ^ v + (3 - k % 2) := by omega
+  have hmod := ((two_pow_65537_square v).mul_left (8 * j)).add_right (3 - k % 2)
+  change (8 * j * 2 ^ v + (3 - k % 2)) % (65537 * 65537) =
+    (8 * j * (2 ^ (v % 32) * (1 + 4294967295 * (v / 32))) + (3 - k % 2)) %
       (65537 * 65537) at hmod
   rw [hsum, hmod, ← mul_assoc] at hcount
   exact hcount
 
-private def sevenEarlyResidues : Finset ((ℕ × ℕ) × ℕ) :=
-  (sevenJointResidues ×ˢ range 16).filter fun ((a, q), t) =>
+private def blockEarlyResidues (j : ℕ) : Finset ((ℕ × ℕ) × ℕ) :=
+  (blockJointResidues j ×ˢ range 16).filter fun ((a, q), t) =>
     let v := a + 4112 * q + 69904 * t
-    v < 1056773 ∧ ∃ b : Fin 2, oneBlockLengthPass 257 a b.val ∧
-      oneBlockLengthPass 17 (v % 136) b.val ∧ sevenLengthPass65537 v b.val ∧
-        (8 * 2 ^ (v % 20) + (3 - b.val)) % 25 ∉
+    v < 1056773 ∧ ∃ b : Fin 2, blockLengthPass j 257 a b.val ∧
+      blockLengthPass j 17 (v % 136) b.val ∧ blockLengthPass65537 j v b.val ∧
+        (8 * j * 2 ^ (v % 20) + (3 - b.val)) % 25 ∉
           ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 10000000 in
 set_option exponentiation.threshold 5000 in
-private theorem seven_early_residues_empty : sevenEarlyResidues = ∅ := by decide
+private theorem seven_early_residues_empty : blockEarlyResidues 1 = ∅ := by decide
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 5000 in
-private theorem one_block_valuation_lower {n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
+private theorem block_valuation_lower {j n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n) (hN : 3 ≤ N)
     (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
-    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) : 1056773 ≤ v := by
+    (hlen : N - k = 8 * j * 2 ^ v + 3 - k % 2)
+    (hempty : blockEarlyResidues j = ∅) : 1056773 ≤ v := by
   by_contra! hlt
-  have h257 : oneBlockLengthPass 257 (v % 4112) (k % 2) :=
-    one_block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 257)
+  have h257 : blockLengthPass j 257 (v % 4112) (k % 2) :=
+    block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 257)
       ((by decide : 256 ∣ 65536).trans hd)
       (by decide : 2 ^ 4112 ≡ 1 [MOD 257 * 257])
-  have h17 : oneBlockLengthPass 17 (v % 136) (k % 2) :=
-    one_block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 17)
+  have h17 : blockLengthPass j 17 (v % 136) (k % 2) :=
+    block_prime_test hn hN hk hs hlen (by decide : Nat.Prime 17)
       ((by decide : 16 ∣ 65536).trans hd)
       (by decide : 2 ^ 136 ≡ 1 [MOD 17 * 17])
-  have hj : (v % 4112, v % 69904 / 4112) ∈ sevenJointResidues :=
-    one_block_joint_residue h257 h17
-  have h65537 := one_block_mod_65537 hn hd hN hk hs hlen
+  have hj : (v % 4112, v % 69904 / 4112) ∈ blockJointResidues j :=
+    block_joint_residue h257 h17
+  have h65537 := block_mod_65537 hn hd hN hk hs hlen
   have h4 : 4 ∣ n := (by decide : 4 ∣ 65536).trans hd
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
   have h5 := suffix_length_exclusions_mod_twenty_five hn h4
     (by omega) (by omega) hs
-  rw [one_block_length_mod hlen (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
+  rw [block_length_mod hlen (by decide : 2 ^ 20 ≡ 1 [MOD 25])] at h5
   let b : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
   have hvdecomp : v % 4112 + 4112 * (v % 69904 / 4112) + 69904 * (v / 69904) = v := by
     omega
-  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ sevenEarlyResidues := by
-    simp only [sevenEarlyResidues, mem_filter, mem_product, mem_range, hvdecomp]
+  have hm : ((v % 4112, v % 69904 / 4112), v / 69904) ∈ blockEarlyResidues j := by
+    simp only [blockEarlyResidues, mem_filter, mem_product, mem_range, hvdecomp]
     exact ⟨⟨hj, by omega⟩, hlt, ⟨b, h257, h17, h65537, h5⟩⟩
-  rw [seven_early_residues_empty] at hm
+  rw [hempty] at hm
   exact notMem_empty _ hm
+
+private theorem one_block_valuation_lower {n v N k : ℕ} (hn : 0 < n) (hd : 65536 ∣ n)
+    (hN : 3 ≤ N) (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n)
+    (hlen : N - k = 8 * 2 ^ v + 3 - k % 2) : 1056773 ≤ v :=
+  block_valuation_lower (j := 1) hn hd hN hk hs (by simpa only [mul_one] using hlen)
+    seven_early_residues_empty
 
 /-- Four prime-square tests give a valuation lower bound above one million. -/
 theorem seven_times_two_pow_valuation_lower_65537 {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
@@ -932,5 +969,80 @@ theorem witness_odd_part_seventeen_or_large_valuation {n N k : ℕ} (hn : 3 < n)
       rw [heq] at hs
       exact Or.inr (fifteen_times_two_pow_valuation_lower hv hN hk hs)
   · exact Or.inr hval
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 10000000 in
+set_option exponentiation.threshold 5000 in
+private theorem three_block_early_residues_empty : blockEarlyResidues 3 = ∅ := by decide +kernel
+
+private theorem no_exponent_thirty_four_in_window :
+    ∀ (N k : Fin 64), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 34) ≠ N.val ^ 34 := by
+  decide +kernel
+
+private theorem no_exponent_sixty_eight_length_ninety_nine :
+    ∀ N : Fin 113, 100 ≤ N.val → (∑ i ∈ Ico (N.val - 99) N.val, i ^ 68) ≠ N.val ^ 68 := by
+  decide +kernel
+
+/-- Odd part seventeen permits up to three dyadic blocks. Separate
+prime-square certificates cover the one-or-two and three-block cases. -/
+theorem seventeen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (17 * 2 ^ v)) = N ^ (17 * 2 ^ v)) : 1056772 ≤ v := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  by_cases hv2 : 2 ≤ v
+  · have hpow : 4 ≤ (2 : ℕ) ^ v := by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hv2
+    have hn : 3 < 17 * 2 ^ v := by omega
+    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hval : padicValNat 2 (17 * 2 ^ v) = v := by
+      rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+      simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 17)]
+    obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+    rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+    have hj3 : j ≤ 3 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+    by_cases hv16 : 16 ≤ v
+    · have hd : 65536 ∣ 17 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 17
+      by_cases hj2 : j ≤ 2
+      · exact two_dyadic_block_valuation_lower (by positivity) hd hN hk hs hlen hj hj2
+      · have h3 : j = 3 := by omega
+        have hlength : N - k = 8 * 3 * 2 ^ v + 3 - k % 2 := by
+          rw [hlen, h3, show 8 * 2 ^ v * 3 = 8 * 3 * 2 ^ v by ring]
+        have := block_valuation_lower (by positivity) hd hN hk hs hlength
+          three_block_early_residues_empty
+        omega
+    exfalso
+    have hcount5 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 5) (by positivity)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv2) 17) (by omega) (by omega) hs
+    have hcount17 (hv4 : 4 ≤ v) : ((N - k) - (N - k) / 17) % 17 ≤ 2 :=
+      prime_suffix_count_mod_le_two (by decide : Nat.Prime 17) (by positivity)
+        (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv4) 17) (by omega) (by omega) hs
+    have hcount137 (hv3 : 3 ≤ v) : ((N - k) - (N - k) / 137) % 137 ≤ 2 :=
+      prime_suffix_count_mod_le_two (by decide : Nat.Prime 137) (by positivity)
+        (Nat.mul_dvd_mul_left 17 (pow_dvd_pow 2 hv3)) (by omega) (by omega) hs
+    have heven : Even (17 * 2 ^ v) :=
+      (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 17
+    have h9 := suffix_length_not_three_or_five (by positivity) heven (by omega) (by omega) hs
+    rw [hlen] at hcount5 hcount17 hcount137 h9
+    have htable : ∀ a : Fin 16, ∀ b : Fin 4, ∀ c : Fin 2, 2 ≤ a.val → 0 < b.val →
+        let L := 8 * 2 ^ a.val * b.val + 3 - c.val
+        (L - L / 5) % 5 ≤ 2 → (4 ≤ a.val → (L - L / 17) % 17 ≤ 2) →
+        (3 ≤ a.val → (L - L / 137) % 137 ≤ 2) →
+        (L % 9 ≠ 3 ∧ L % 9 ≠ 5) → a.val = 2 ∧ L = 99 := by decide
+    obtain ⟨hv_eq, h99⟩ := htable ⟨v, by omega⟩ ⟨j, by omega⟩
+      ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv2 hj hcount5 hcount17 hcount137 h9
+    change v = 2 at hv_eq
+    change 8 * 2 ^ v * j + 3 - k % 2 = 99 at h99
+    have hu := (witness_endpoint_window hn hN hk hs).2
+    rw [hv_eq] at hs hu
+    norm_num at hs hu
+    have hstart : N - 99 = k := by omega
+    have hN100 : 100 ≤ N := by omega
+    exact no_exponent_sixty_eight_length_ninety_nine ⟨N, by omega⟩ hN100
+      (by change (∑ i ∈ Ico (N - 99) N, i ^ 68) = N ^ 68; rwa [hstart])
+  have hv1 : v = 1 := by omega
+  have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
+  rw [hv1] at hs hu
+  norm_num at hs hu
+  exact (no_exponent_thirty_four_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs).elim
 
 end A230718
