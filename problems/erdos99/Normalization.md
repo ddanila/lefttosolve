@@ -116,25 +116,32 @@ For a strictly convex polygon Z, any symmetric matrix M killing affine
 functions on its vertices and nonnegative on nonadjacent off-diagonal
 entries is positive semidefinite.
 
-To prove this, interpolate given vertex heights by the lower convex hull
-of the lifted points. Triangulate flat faces without new vertices. Modulo
-an affine function the resulting convex piecewise affine function is
-a sum of positive multiples of hinges H = max(0,ℓ), where ℓ is affine
-and vanishes along an interior triangulation diagonal. Indeed the
-gradient jump across each diagonal is a nonnegative normal multiple,
-and the corresponding hinge realizes precisely that jump. The line
-of the diagonal meets the polygon only along that diagonal, so after
-subtracting the hinges there are no gradient jumps. Either side can
-be chosen as positive since flipping the hinge changes it by an affine
-function.
+Here is the [Lean-checked proof](PolygonEnergy.lean). Number the
+vertices in boundary order. Given a height vector f, first subtract
+an affine function matching its heights at the first and last vertices.
+Then add a sufficiently large multiple of the signed distance to the
+edge joining these two vertices, taken positive inside the polygon.
+Neither operation changes the energy. The resulting heights are
+nonnegative with both ends zero.
 
-For a hinge H on diagonal ab, (MH)ᵢ ≥ 0 unless i is a or b. At a
-given other i, flip H if necessary to make H vanish at i and its two
-neighbors. This is possible since neither neighboring edge crosses ab.
-Only nonadjacent entries can then contribute, and all are nonnegative.
-For any other hinge G in this triangulation (including H itself),
-choose its positive side so it vanishes at a and b. This is possible
-by noncrossing. Hence GᵀMH ≥ 0. Summing proves the lemma.
+If any positive height remains, choose a maximal consecutive run of
+positive heights. Let a and b be the zero vertices bounding it, and
+let d be the signed area of the triangle with ordered vertices a,i,b,
+as a function of vertex i. This is affine, positive inside the run,
+zero at its endpoints, and negative outside the closed interval. Put
+h = max(d,0). At each vertex i other than a,b the load (Mh)ᵢ is
+nonnegative. Outside the interval only nonadjacent positive heights
+contribute. Inside the interval replace h by h − d, which has the same
+load and is supported strictly outside, again at nonadjacent vertices.
+
+Set c to the minimum of fᵢ/hᵢ over the run and g = f − c h. Then g
+is nonnegative and has fewer positive entries. Both f and g vanish at
+a,b, so their scalar products with Mh are nonnegative. By symmetry,
+
+    fᵀMf = gᵀMg + c (fᵀMh + gᵀMh) ≥ gᵀMg.
+
+Induct on the number of positive entries, ending with the zero vector.
+This also covers the case where the run fills the interior indices.
 
 ### Return to the contact graph
 
@@ -264,5 +271,5 @@ It does not use a prime search, floating-point approximation or an
 assumption that a first-order motion integrates. The Lean proof of H2
 has passed the official checker. The normalization argument above has
 not yet been verified in Lean. In particular a formalization needs the
-disk separation lemma, polygon interpolation lemma and finite-dimensional
+disk separation lemma, boundary network construction and finite-dimensional
 stress argument with the indicated quantifiers.

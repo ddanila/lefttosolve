@@ -13,11 +13,16 @@ energy inequality and a finite sequence of higher-order corrections turn
 these motions into strict improvements. The full proof has yet to be
 formalized.
 
-Four standalone Lean files check parts of this argument.
+Five standalone Lean files check parts of this argument.
 
 - [BoundaryCurrent](BoundaryCurrent.lean) proves the boundary sign given
   alternating-path intersection, the half-turn energy identity and the
   transfer from a current bound to the stress inequality.
+- [PolygonEnergy](PolygonEnergy.lean) proves the convex polygon lemma
+  by reducing the support of the height vector. It assumes strict
+  counterclockwise order, nonnegative matrix entries across cuts and
+  the three affine equilibrium equations. It replaces the triangulation
+  argument in the current route.
 - [HingeEnergy](HingeEnergy.lean) proves the energy bound given the
   decomposition into compatible folds and affine changes in the nullspace.
 - [MotionDimension](MotionDimension.lean) proves that minimal nonnegative

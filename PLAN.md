@@ -19,7 +19,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-No proof in progress. Use `python3 scripts/pipeline.py --live` for current root leads and verify competition before starting.
+**Erdős 99 H1 — construct the convex polygon energy proof by removing positive runs.** Timer: proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.lean [Notes](problems/erdos99/Normalization.md). New idea on December 12. On a consecutive positive run bounded by zeros subtract the chord hinge scaled by the minimum height ratio. This decreases support and preserves nonnegative mixed energy without triangulation. Use finite sums for the stress and Farkas steps and reuse the H2 plane graph modules within the file limit.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
