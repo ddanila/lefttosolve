@@ -945,3 +945,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 - 2026-12-12, [A358535](https://lefttosolve.com/p/oeis-a358535). The desk's alternative legal term 4053222 after 243 terms defeats induction on the growth inequality alone. A proof must exploit minimality.
 - 2026-12-12, [MO 514243](https://lefttosolve.com/p/mo-514243). The desk reports a finite middle-slope check through a billion rows. A local bound using the nearest prime below the first counted row still needs a uniform gap argument.
 - 2026-12-12, [A337497](https://lefttosolve.com/p/oeis-a337497). The desk scan through three million already tests the near misses one below highly composite numbers. No uniform bound on the other digit hits.
+- 2026-12-12, [MO 334650](problems/mo-334650/README.md). A moment argument bounds the quotient for distinct shifted primes above arbitrary cutoffs. Coverage by the exceptional shifts remains open.
