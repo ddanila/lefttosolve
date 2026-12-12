@@ -721,5 +721,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a338929.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a338929.R1.lean"
+  },
+  "reductions/mo-206188.R2.H2.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Upstream lint and stock checker accepted at a3c97ee7b, parent 986b7e947. Open PRs #257895, #114799 and #268245 touch separate branches. This checkout owns direct filing. Next check via GitHub. Verified live site submission 6f60124556995f9cf5804481 and sole receipt #89312 for ddanila. Verified PR #274716 open against main at 4bc684719, adding only the checked blob. No CI result yet.",
+    "head": "`cfa0d789e7bf412038f437304cf86a623c352ac5` (checked Git blob)",
+    "label": "[mo-206188.R2.H2.R1.H2.R1](reductions/mo-206188.R2.H2.R1.H2.R1.lean)",
+    "receipt": 89312,
+    "pr": 274716,
+    "refreshes": 0,
+    "next_utc": "2026-12-12 21:07",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/mo-206188.R2.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/mo-206188.R2.H2.R1.lean"
   }
 }
