@@ -3,7 +3,7 @@
 
     python3 scripts/upstream_lint.py proofs/<id>.lean [...]
 
-It keeps a shallow, blobless, sparse clone of upstream main in .oma/upstream-lint (tools, data, reductions,
+It keeps a shallow, blobless, sparse clone of upstream main in .oma/upstream-lint (tools, data, content, reductions,
 statements), updates it, copies each file to its own path there and runs `tools/lint.py FILE data/catalog.json`,
 exactly as the check-proof workflow does before compiling. Exit status 1 if any file fails.
 
@@ -31,7 +31,7 @@ def refresh():
         CLONE.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(['git', 'clone', '-q', '--depth=1', '--filter=blob:none', '--sparse', UPSTREAM, str(CLONE)],
                        check=True, timeout=600)
-        git('sparse-checkout', 'set', 'tools', 'data', 'reductions', 'statements')
+        git('sparse-checkout', 'set', 'tools', 'data', 'content', 'reductions', 'statements')
     git('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', 'main')
     git('checkout', '-q', '--force', 'FETCH_HEAD')
     return git('rev-parse', '--short', 'HEAD').stdout.strip()

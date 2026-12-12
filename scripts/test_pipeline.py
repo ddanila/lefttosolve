@@ -138,6 +138,33 @@ class Scan(unittest.TestCase):
             pipeline.review_enclosing_prs(['reductions/mo-101.R1.lean'], {})
         self.assertIn('incomplete', report.call_args.args[0])
 
+    def test_settled_status_applies_to_descendants_but_claims_stay_visible(self):
+        records = {
+            'data/status_overrides.json': {'entries': [{'id': 'a', 'status': 'solved'},
+                                                      {'id': 'b', 'status': 'claimed'}]},
+            'data/settled_elsewhere.json': {'entries': {'c': {}}},
+            'data/settled_elsewhere/scan.json': {'entries': {'d': {}}},
+            'content/open_review.json': {'known': {'e': {}}, 'confirmed': {'f': {}}},
+            'content/community_review.json': {'known': {'f': {}, 'g': {}}},
+        }
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            tree = {}
+            for name, data in records.items():
+                raw = json.dumps(data).encode()
+                (directory / name).parent.mkdir(parents=True, exist_ok=True)
+                (directory / name).write_bytes(raw)
+                tree[name] = pipeline.on_main.blob_id(raw)
+            settled = pipeline.settled_roots(tree, directory)
+            self.assertEqual(settled, {f'proofs/{i}.lean' for i in 'acdeg'})
+            tree['content/open_review.json'] = 'f' * 40
+            with patch.object(pipeline.on_main, 'bounded_read', return_value=None), patch('builtins.print'):
+                self.assertEqual(pipeline.settled_roots(tree, directory), {f'proofs/{i}.lean' for i in 'acd'})
+        paths = {f'statements/{i}.lean' for i in 'abcdefg'} | {'reductions/a.R1.H2.R1.lean'}
+        leaves = [('proofs/a.R1.H2.R1.H1.lean', 'reductions/a.R1.H2.R1.lean', True, 5)]
+        self.assertEqual(pipeline.rank(paths, {}, leaves, set(), settled),
+                         [['proofs/b.lean', 'proofs/f.lean'], []])
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}

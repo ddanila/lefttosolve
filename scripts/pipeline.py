@@ -27,14 +27,52 @@ def git(*args):
                           capture_output=True, text=True, timeout=30).stdout.strip()
 
 
+REVIEW = ('content/open_review.json', 'content/community_review.json',
+          'data/status_overrides.json', 'data/settled_elsewhere.json', 'data/settled_elsewhere')
+
+
+def settled_roots(tree, directory):
+    """Match upstream build_data.mjs using only locally available, pinned metadata."""
+    records = {}
+    missing = []
+    for path, sha in tree.items():
+        if path not in REVIEW and not re.fullmatch(r'data/settled_elsewhere/[^/]+\.json', path):
+            continue
+        try:
+            raw = (directory / path).read_bytes()
+        except OSError:
+            raw = b''
+        if on_main.blob_id(raw) != sha:
+            raw = on_main.bounded_read(['git', '--no-lazy-fetch', '-C', str(REPO), 'cat-file', 'blob', sha])
+        try:
+            data = json.loads(raw or b'')
+            if not isinstance(data, dict):
+                raise ValueError
+        except ValueError:
+            missing.append(path)
+            continue
+        records[path] = data
+    review, community, overrides, _, _ = REVIEW
+    ids = set(records.get(review, {}).get('known', {}))
+    if review in records:
+        ids.update(set(records.get(community, {}).get('known', {})) - set(records[review].get('confirmed', {})))
+    for path, data in records.items():
+        if path.startswith('data/settled_elsewhere'):
+            ids.update(data.get('entries', {}))
+    ids.update(e['id'] for e in records.get(overrides, {}).get('entries', []) if e.get('status') == 'solved')
+    if missing:
+        print('Incomplete local review data. Check upstream manually:', *missing)
+    return {f'proofs/{name}.lean' for name in ids}
+
+
 def snapshot(live):
     if live:
-        pinned = on_main.native_main_tree(on_main.EXACT_FOLDERS, git_repo=REPO)
+        pinned = on_main.native_main_tree((*on_main.EXACT_FOLDERS, *REVIEW), git_repo=REPO)
         if not pinned:
             raise SystemExit('Live tree unavailable. Run without --live to screen offline.')
         return pinned[0], pinned[2]
     commit = git('rev-parse', '--verify', 'upstream/main^{commit}')
-    tree = on_main.snapshot_tree(REPO, commit, on_main.EXACT_FOLDERS)
+    tree = on_main.snapshot_tree(REPO, commit, (*on_main.EXACT_FOLDERS, *REVIEW))
     if tree is None:
         raise SystemExit('Local upstream tree unavailable')
     return commit, tree
@@ -146,7 +184,7 @@ def excluded(text):
     return paths
 
 
-def rank(tree, recent, leaves, skip):
+def rank(tree, recent, leaves, skip, settled=frozenset()):
     reduced = {re.sub(r'\.R\d+\.lean$', '.lean', path.replace('reductions/', 'statements/'))
                for path in tree if path.startswith('reductions/')}
     roots, closures = {}, {}
@@ -154,13 +192,13 @@ def rank(tree, recent, leaves, skip):
         if not path.startswith('statements/') or not PATH.fullmatch(path):
             continue
         target = path.replace('statements/', 'proofs/')
-        if target in tree or target in skip:
+        if target in tree or target in skip or target in settled:
             continue
         familiar = path.startswith(('statements/mo-', 'statements/oeis-'))
         roots[target] = (path not in recent, not familiar, path in reduced, recent.get(path, 0), target)
     for target, parent, ready, length in leaves:
         if (parent not in tree or target in tree or target in skip or target in roots
-                or any(p in tree for p in on_main.proof_ancestors(target))):
+                or target in settled or any(p in tree or p in settled for p in on_main.proof_ancestors(target))):
             continue
         familiar = target.startswith(('proofs/mo-', 'proofs/oeis-'))
         closures[target] = (not familiar, not ready, parent not in recent, length or 10**9, target)
@@ -272,7 +310,9 @@ def scan(args):
         print('Local routes:', len(extra), 'candidate steps before deduplication and competition checks')
         leaves = extra + [row for row in wiki_rows
                           if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
-    groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves, skip)
+    settled = settled_roots(tree, ROOT / '.oma/upstream-lint')
+    print('Known or settled IDs in pinned local records:', len(settled))
+    groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves, skip, settled)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.
     old, new = [], []
     recent_set = set(priority)
