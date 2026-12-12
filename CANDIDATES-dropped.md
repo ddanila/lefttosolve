@@ -947,3 +947,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 - 2026-12-12, [A337497](https://lefttosolve.com/p/oeis-a337497). The desk scan through three million already tests the near misses one below highly composite numbers. No uniform bound on the other digit hits.
 - 2026-12-12, [MO 334650](problems/mo-334650/README.md). A moment argument bounds the quotient for distinct shifted primes above arbitrary cutoffs. Coverage by the exceptional shifts remains open.
 - 2026-12-12, [A363097](https://oeis.org/A363097). Desk search through 200 million terms found no counterexample. Five successive totient ratios only bound a finite range and the parity argument leaves odd indices open.
+- 2026-12-12, [MO 462360 H2](https://lefttosolve.com/p/mo-462360.R1.H2). The desk suspended this step for review of [Hexagon 2611.01129v3](https://hexagonmath.org/pdf/2611.01129v3). Recheck the review before attempting the higher-degree case.
