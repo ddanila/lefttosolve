@@ -450,4 +450,66 @@ theorem contact_drawing_local_rays {p : E} (edges : Finset (E × E))
 
 #print axioms contact_drawing_local_rays
 
+/-- A compact subsegment of the interior of a contact edge has a
+connected strip of free space on either chosen side. The strip
+belongs to one complement component along its full length. -/
+theorem contact_edge_side_strip {a b n : E} (edges : Finset (E × E))
+    (hab : dist a b = 1) (hn : n ≠ 0) (north : ⟪b - a, n⟫_ℝ = 0)
+    (unitLength : ∀ e ∈ edges, dist e.1 e.2 = 1)
+    (different : ∀ e ∈ edges,
+      ¬ ((a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1)))
+    (separated : ∀ e ∈ edges, ∀ x ∈ ({a, b} : Set E),
+      ∀ y ∈ ({e.1, e.2} : Set E), x ≠ y → 1 ≤ dist x y)
+    {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (hr : r < 1) :
+    ∃ ε > 0, let strip := (fun z : ℝ × ℝ => AffineMap.lineMap a b z.1 + z.2 • n) ''
+        (Icc l r ×ˢ Ioo 0 ε)
+      IsConnected strip ∧ strip ⊆ (segment ℝ a b ∪ ⋃ e ∈ edges, segment ℝ e.1 e.2)ᶜ := by
+  let other := ⋃ e ∈ edges, segment ℝ e.1 e.2
+  let mid := (AffineMap.lineMap a b) '' Icc l r
+  have closed : IsClosed other := by
+    apply isClosed_biUnion_finset
+    intro e _
+    rw [segment_eq_image_lineMap]
+    exact (isCompact_Icc.image (by rw [AffineMap.coe_lineMap]; fun_prop)).isClosed
+  have hc : Continuous (AffineMap.lineMap a b : ℝ → E) := by
+    rw [AffineMap.coe_lineMap]
+    fun_prop
+  have compact : IsCompact mid := isCompact_Icc.image hc
+  have hmid : mid ⊆ otherᶜ := by
+    rintro q ⟨s, hs, rfl⟩ hother
+    obtain ⟨e, he, hseg⟩ := Set.mem_iUnion₂.mp hother
+    have hq : AffineMap.lineMap a b s ∈ segment ℝ a b :=
+      segment_eq_image_lineMap ℝ a b ▸
+        mem_image_of_mem _ ⟨(hl.trans_le hs.1).le, (hs.2.trans_lt hr).le⟩
+    have hits := (contact_segments_meet_at_vertex hab (unitLength e he)
+      (separated e he) (different e he) hq hseg).1
+    have ne : a ≠ b := by intro he; simp [he] at hab
+    simp [ne, (hl.trans_le hs.1).ne', (hs.2.trans_lt hr).ne] at hits
+  obtain ⟨δ, hδ, hthick⟩ := compact.exists_thickening_subset_open closed.isOpen_compl hmid
+  have hnorm := norm_pos_iff.mpr hn
+  let ε := δ / ‖n‖
+  refine ⟨ε, div_pos hδ hnorm, ?_, ?_⟩
+  · apply ((isConnected_Icc hlr).prod (isConnected_Ioo (div_pos hδ hnorm))).image
+    exact (hc.comp continuous_fst |>.add (continuous_snd.smul continuous_const)).continuousOn
+  · rintro q ⟨⟨s, t⟩, ⟨hs, ht⟩, rfl⟩ hq
+    rcases hq with hq | hq
+    · have along (x : ℝ) : ⟪AffineMap.lineMap a b x - a, n⟫_ℝ = 0 := by
+        rw [AffineMap.lineMap_apply_module', add_sub_cancel_right,
+          real_inner_smul_left, north, mul_zero]
+      obtain ⟨x, _, he⟩ := (segment_eq_image_lineMap ℝ a b).subset hq
+      have h := along x
+      rw [he, show AffineMap.lineMap a b s + t • n - a =
+        (AffineMap.lineMap a b s - a) + t • n by abel,
+        inner_add_left, along, real_inner_smul_left, real_inner_self_eq_norm_sq,
+        zero_add] at h
+      exact (mul_pos ht.1 (sq_pos_of_pos hnorm)).ne' h
+    · have translated : AffineMap.lineMap a b s + t • n ∈ thickening δ mid := by
+        apply Metric.mem_thickening_iff.mpr
+        refine ⟨AffineMap.lineMap a b s, mem_image_of_mem _ hs, ?_⟩
+        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos ht.1]
+        exact (lt_div_iff₀ hnorm).mp ht.2
+      exact hthick translated hq
+
+#print axioms contact_edge_side_strip
+
 end Erdos99Local

@@ -89,7 +89,10 @@ therefore puts every diameter endpoint in the closure of the same
 complement component, the one containing that circle. Lean also
 identifies the drawing inside a small disk at each vertex with the
 rays of its incident edges. Nonincident segments miss that disk by
-finiteness and closedness.
+finiteness and closedness. Along every compact subsegment of an
+edge interior, a sufficiently thin strip on either chosen side is
+connected and avoids the entire drawing. Thus a side can be tracked
+along the edge within one complement component.
 
 [Lean checks the combinatorial face successor](FaceWalks.lean).
 Given local cyclic rotations, reversal followed by the rotation at
