@@ -57,3 +57,13 @@ Because $a$ is odd, this gives $N=3(2\cdot3^j-1)$ for some
 $1\le j\le n$. The omitted prefix is congruent to one modulo five
 because $2^n+3^n$ is divisible by five for odd $n$. Thus $5\nmid N$,
 which excludes $j=1$ and forces $N\ge51$ in this starting case.
+
+[EvenPrimeLengths.lean](EvenPrimeLengths.lean) adds a restriction that
+applies to the remaining even exponents. If $p$ is a prime divisor of
+the right endpoint and $p-1$ divides the exponent, the suffix has more
+than $p$ terms. A suffix of length at most $p$ has at most one multiple
+of $p$, and has at least one nonmultiple because it has at least two
+terms. Each nonmultiple contributes one modulo $p$ by Fermat's theorem.
+The count of such terms is strictly between zero and $p$, contradicting
+the suffix equation modulo $p$. In particular, if the right endpoint
+$N$ is prime, $N-1$ cannot divide the exponent.
