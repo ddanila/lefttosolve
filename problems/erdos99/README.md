@@ -46,8 +46,18 @@ That rhombus has an angle at most 60 degrees, a contradiction.
 
 [Lean checks the local geometry](LocalGeometry.lean). It proves strict exposure at diameter endpoints, the collinearity forced at a half-unit crossing, the rhombus direction bound, and the equality conditions from the face-length count. It also checks the direction obstruction directly: three unit vectors in the plane cannot have all three absolute inner products below one half. This avoids an angle-ordering argument once the three pairs of tracks are known to meet.
 
-The full finite inequality remains a paper proof. The repository has no
-Lean development of the plane face walks or the rhombus paths used here.
+[Lean also checks the track intersection argument](Tracks.lean). A
+continuous track with strictly increasing projection is a continuous
+graph over its projection interval. The two opposite parallel exterior
+edges are support edges, so that interval spans the projection of the
+hull. If another path stays within the interval and has points strictly
+above and below the graph, the intermediate value theorem gives an
+intersection.
+
+The full finite inequality remains a paper proof. Formalization still
+requires constructing the plane face walks and continuous rhombus
+tracks, and deriving the height inequalities from the alternating
+boundary endpoints.
 The separate H1 normalization from a global optimum to a connected
 contact core also remains open.
 [Research on Erdős 99](https://grandchallenge.ai/MATH-PROGRAMME/erdos/problems/0099/)
