@@ -108,7 +108,10 @@ even with other disjoint cycles present. The edge-insertion version
 adds one fresh dart to each of the two resulting lists, so it increases
 the count by one even if an old piece consists of a single dart. The
 geometric argument still needs to show that both insertion positions
-are on the same face walk and realize the checked permutation update.
+are on the same face walk. The checked permutation update reroutes
+only the two predecessors and the two fresh darts. Adding a leaf
+instead splices both fresh darts into one walk and preserves the
+cycle count.
 
 The full finite inequality remains a paper proof. Formalization still
 requires deriving the geometric face walks and Euler count from the
