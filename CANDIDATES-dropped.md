@@ -958,3 +958,6 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | A268298 | [Divisor pairing](https://oeis.org/A268298) leaves a nonvanishing problem for the residual sum. No uniform way to exclude cancellation beyond the cases in the three pending reductions. |
 | A237671 R2.H2 | In [base 40](https://oeis.org/A237671), terms 1264 and 1265 have digits (15,18,21,32,34) and (25,26,30,32,35). Their sorted sum (1,1,5,12,25,29) sets a length record without either input being constant. This rules out a blanket repdigit rule at length five. H2 allows a base-dependent threshold and that remains open. |
 | MO 406938 | [Cyclic power sum](https://mathoverflow.net/questions/406938). Desk notes #1603944 and #811771 report no distinct witness through 580 or in the smooth-base search through 65536. No new construction. |
+| [MO 18882](https://mathoverflow.net/questions/18882) | Isolated oscillation and finite-turn constructions are obstructed by the desk arguments. No route to a full linear space. |
+| [MO 484949](https://mathoverflow.net/questions/484949) | Irrational radii give clopen balls but infima over earlier centers can equal the radius. The nonseparable disjointification remains open. |
+| [A364166](https://oeis.org/A364166) | Desk note 916300 reports no triple through 134217726. No feasible affirmative certificate found. |
