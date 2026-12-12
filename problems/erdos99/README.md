@@ -91,8 +91,10 @@ identifies the drawing inside a small disk at each vertex with the
 rays of its incident edges. Nonincident segments miss that disk by
 finiteness and closedness. Along every compact subsegment of an
 edge interior, a sufficiently thin strip on either chosen side is
-connected and avoids the entire drawing. Thus a side can be tracked
-along the edge within one complement component. At a vertex, any
+connected and avoids the entire drawing. The side component
+is unique: at each interior point, all sufficiently small offsets
+in the chosen normal direction belong to it. Its closure contains
+the entire edge, including both endpoints. At a vertex, any
 angular gap between incident rays gives a connected sector avoiding
 the drawing. Its closure contains both bounding radial segments.
 The polar parametrization works across the argument branch cut.

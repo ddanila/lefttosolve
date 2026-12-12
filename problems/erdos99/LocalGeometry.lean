@@ -588,4 +588,80 @@ theorem contact_vertex_sector {p : ℂ} (edges : Finset (ℂ × ℂ))
 #print axioms contact_vertex_sector
 #print axioms contact_gap_sector
 
+/-- The component on a fixed side of a contact edge is independent of
+the point chosen along its interior and of the sufficiently small offset.
+Its closure contains the whole closed edge. -/
+theorem contact_edge_side_component {a b n : E} (edges : Finset (E × E))
+    (hab : dist a b = 1) (hn : n ≠ 0) (north : ⟪b - a, n⟫_ℝ = 0)
+    (unitLength : ∀ e ∈ edges, dist e.1 e.2 = 1)
+    (different : ∀ e ∈ edges,
+      ¬ ((a = e.1 ∧ b = e.2) ∨ (a = e.2 ∧ b = e.1)))
+    (separated : ∀ e ∈ edges, ∀ x ∈ ({a, b} : Set E),
+      ∀ y ∈ ({e.1, e.2} : Set E), x ≠ y → 1 ≤ dist x y) :
+    let drawing := segment ℝ a b ∪ ⋃ e ∈ edges, segment ℝ e.1 e.2
+    ∃ anchor ∈ drawingᶜ, let C := connectedComponentIn drawingᶜ anchor
+      segment ℝ a b ⊆ closure C ∧
+        ∀ s ∈ Ioo (0 : ℝ) 1, ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+          AffineMap.lineMap a b s + t • n ∈ C := by
+  let drawing := segment ℝ a b ∪ ⋃ e ∈ edges, segment ℝ e.1 e.2
+  let offset := fun z : ℝ × ℝ => AffineMap.lineMap a b z.1 + z.2 • n
+  let mid : ℝ := 1 / 2
+  have hm₀ : 0 < mid := by norm_num [mid]
+  have hm₁ : mid < 1 := by norm_num [mid]
+  have strip (l r : ℝ) := contact_edge_side_strip edges hab hn north unitLength different separated (l := l) (r := r)
+  obtain ⟨δ, hδ, connMid, freeMid⟩ := strip mid mid hm₀ (le_refl mid) hm₁
+  let anchor := offset (mid, δ / 2)
+  have anchorIn : anchor ∈ offset '' (Icc mid mid ×ˢ Ioo 0 δ) :=
+    ⟨(mid, δ / 2), ⟨⟨le_rfl, le_rfl⟩, ⟨by linarith, by linarith⟩⟩, rfl⟩
+  let C := connectedComponentIn drawingᶜ anchor
+  have midIn : offset '' (Icc mid mid ×ˢ Ioo 0 δ) ⊆ C :=
+    connMid.isPreconnected.subset_connectedComponentIn anchorIn freeMid
+  have offsets (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) 1) :
+      ∃ ε > 0, ∀ t ∈ Ioo 0 ε, offset (s, t) ∈ C := by
+    obtain ⟨ε, hε, conn, free⟩ :=
+      strip (min s mid) (max s mid) (lt_min hs.1 hm₀) (min_le_max) (max_lt hs.2 hm₁)
+    let τ := min δ ε / 2
+    have hτ : 0 < τ := half_pos (lt_min hδ hε)
+    have hτδ : τ < δ := by dsimp [τ]; linarith [min_le_left δ ε]
+    have hτε : τ < ε := by dsimp [τ]; linarith [min_le_right δ ε]
+    have bridge : offset (mid, τ) ∈ C :=
+      midIn ⟨(mid, τ), ⟨⟨le_rfl, le_rfl⟩, ⟨hτ, hτδ⟩⟩, rfl⟩
+    have bridgeIn : offset (mid, τ) ∈ offset '' (Icc (min s mid) (max s mid) ×ˢ Ioo 0 ε) :=
+      ⟨(mid, τ), ⟨⟨min_le_right _ _, le_max_right _ _⟩, ⟨hτ, hτε⟩⟩, rfl⟩
+    have target := conn.isPreconnected.subset_connectedComponentIn bridgeIn free
+    rw [← connectedComponentIn_eq bridge] at target
+    exact ⟨ε, hε, fun t ht =>
+      target ⟨(s, t), ⟨⟨min_le_left _ _, le_max_left _ _⟩, ht⟩, rfl⟩⟩
+  refine ⟨anchor, freeMid anchorIn, ?_, offsets⟩
+  change segment ℝ a b ⊆ closure C
+  refine segment_subset_closure_openSegment.trans (closure_minimal ?_ isClosed_closure)
+  rintro q hq
+  obtain ⟨s, hs, rfl⟩ := (openSegment_eq_image_lineMap ℝ _ _).subset hq
+  obtain ⟨ε, hε, hs'⟩ := offsets s hs
+  have cont : Continuous (fun t : ℝ => offset (s, t)) := by dsimp [offset]; fun_prop
+  have zero : (0 : ℝ) ∈ closure (Ioo 0 ε) := by
+    rw [closure_Ioo hε.ne]
+    exact ⟨le_rfl, hε.le⟩
+  simpa [offset] using map_mem_closure cont zero hs'
+
+/-- The component certified by small positive offsets is unique:
+two such components share an offset point at any fixed parameter. -/
+theorem contact_edge_side_component_unique {drawing : Set E} {a b n x y : E}
+    {s : ℝ} (hx : ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+      AffineMap.lineMap a b s + t • n ∈ connectedComponentIn drawingᶜ x)
+    (hy : ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Ioo 0 ε,
+      AffineMap.lineMap a b s + t • n ∈ connectedComponentIn drawingᶜ y) :
+    connectedComponentIn drawingᶜ x = connectedComponentIn drawingᶜ y := by
+  obtain ⟨ε, hε, h₁⟩ := hx
+  obtain ⟨δ, hδ, h₂⟩ := hy
+  let t := min ε δ / 2
+  have ht : 0 < t := half_pos (lt_min hε hδ)
+  have htε : t < ε := by dsimp [t]; linarith [min_le_left ε δ]
+  have htδ : t < δ := by dsimp [t]; linarith [min_le_right ε δ]
+  exact (connectedComponentIn_eq (h₁ t ⟨ht, htε⟩)).trans
+    (connectedComponentIn_eq (h₂ t ⟨ht, htδ⟩)).symm
+
+#print axioms contact_edge_side_component_unique
+#print axioms contact_edge_side_component
+
 end Erdos99Local
