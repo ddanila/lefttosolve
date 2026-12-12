@@ -21596,3 +21596,46 @@ For the first two lifts direct modular arithmetic gives k ≡
 This argument is informal. It gives no distribution theorem for
 Wagstaff primes. Unbounded even values from the merged H1 proof
 also do not supply a seed in a prescribed progression.
+
+## MO 450483 — restrictions on the reduced ratio
+
+For [both equations](https://mathoverflow.net/questions/450483/), write
+the larger and smaller of the absolute numerator and denominator of z
+in lowest terms as A and B. Set U = A − B. Necessarily A ≡ 1 mod 8,
+and either 16 divides B or 16 divides U. For the first equation the
+second alternative strengthens to **432 divides U**. These conditions
+apply to the reduced ratio even if x and y have unrelated denominators.
+
+Indeed the right side is positive, so z > 1 in the first equation,
+and either z > 1 or −1 < z < 0 in the second. In the negative case
+z = −B/A. Multiplying by the fourth power of the denominator makes
+each respective product below a nonzero sum of two rational fourth powers.
+
+1. B U Q, where Q = U² + 3BU + 3B².
+2. A B U (A+B).
+
+For such a sum, every odd prime p other than 1 mod 8 has valuation
+divisible by four. Divide both rational summands' bases by their common
+minimum power of p. Cancellation of two units would give an element of
+order eight modulo p. At 2 the valuation is 0 or 1 mod 4 since two odd
+fourth powers sum to 2 mod 16. In particular any positive integer factor
+coprime to its cofactor at every odd prime has odd part 1 mod 8.
+
+In the first product B is coprime to UQ and Q is odd. The only possible
+common prime of U and Q is 3. If 3 divides U then Q has valuation one
+at 3, since Q/3 ≡ B² mod 3. Hence the valuation of U at 3 is 3 mod 4.
+Let d = 3 in that case, and d = 1 otherwise. The odd parts of B, U and
+Q are respectively 1, d and d mod 8. To check the short residue step,
+take B and U/d modulo 8 from {0,1,2,4}, discard even-even pairs and
+require U² + 3BU + 3B² ≡ d mod 8. Only (d,B,U) = (1,0,1) and (3,1,0)
+survive modulo 8. The even factor has valuation at least three, hence
+at least four by the rule at 2. In the latter case 27 also divides U.
+
+In the second product the factors are pairwise coprime at odd primes.
+Thus each lies in {0,1,2,4,8,9} modulo 16. Testing A,B of which at
+least one is odd, and requiring both A−B and A+B in that set, leaves
+(1,0), (1,1), (1,8), (9,0), (9,8), (9,9). The pairs with B ≡ 8
+give valuation three for the product and are impossible.
+
+These residue checks were enumerated locally. The argument is informal
+and neither produces a rational point nor excludes the surviving families.
