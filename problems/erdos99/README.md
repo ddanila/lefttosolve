@@ -13,7 +13,7 @@ energy inequality and a finite sequence of higher-order corrections turn
 these motions into strict improvements. The full proof has yet to be
 formalized.
 
-Five standalone Lean files check parts of this argument.
+Six standalone Lean files check parts of this argument.
 
 - [BoundaryCurrent](BoundaryCurrent.lean) proves the boundary sign given
   alternating-path intersection, the half-turn energy identity and the
@@ -29,6 +29,10 @@ Five standalone Lean files check parts of this argument.
   stresses span the full stress kernel on a positive support, that balanced
   angular speeds are constant on each minimal support, and that the H2
   count gives a detected motion given the zero-speed rigidity implication.
+- [StrictFarkas](StrictFarkas.lean) proves simultaneous strict feasibility
+  outside the forced equalities by elimination. Given a detecting motion
+  on the remaining support, it chooses a coefficient with positive energy
+  while preserving all strict rows.
 - [StressOrders](StressOrders.lean) proves the kernel invariant and termination
   given nested surviving rows, positive semidefinite stresses, zero pairings
   and a detecting stress at each nonempty step. At most $2^r$ orders suffice

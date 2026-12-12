@@ -219,12 +219,14 @@ by k/2), since all other terms have a lower index in one slot.
 By the finite-dimensional Farkas alternative, R_S uₖ + bₖ ≥ 0 is
 feasible. Moreover it can be made strictly positive simultaneously
 on every row outside T, the union of the supports of stresses on S
-with λᵀbₖ = 0. To see this, normalize stresses by ∑ λₑ = 1 and
-consider the finitely many vertices of the resulting polytope.
-Subtract a sufficiently small positive multiple of the indicator of
-S minus T from bₖ. This preserves all vertex inequalities, hence
-all stress inequalities. If there are no normalized stresses, the
-alternative directly gives strict feasibility. Rows of T must be
+with λᵀbₖ = 0. The Lean proof eliminates one direction of the
+row image at a time. Retain the rows with zero slope and pair every
+lower bound with every upper bound, using positive multipliers to
+cancel their slopes. Mark a pair strict if either input is strict.
+A contradiction after elimination would therefore give a nonnegative
+stress with negative pairing, or a zero pairing using a strict row.
+The former contradicts the invariant and the latter the definition of T.
+Rows of T must be
 zero for every feasible choice by the defining stress equalities.
 
 The next surviving set is precisely T. Any stress supported there
