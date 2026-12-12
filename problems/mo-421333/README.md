@@ -99,3 +99,12 @@ the edge, so $d_0$ at zero is $b_1+b_2$.
 Remaining work includes the explicit deformation, local gaps, contacts
 and one-sided blocking, and assembly against H1. The support file has no
 submission theorem yet.
+
+The same support file now proves the blocking test for all three edge
+contacts (`blocks`), uniqueness at a supporting vertex (`uniquePoint`),
+and closure of the neighbouring interiors at those points (`touch`).
+The lemma `facing` chooses an orientation with strictly inward first-order
+velocity on each cyclic edge. In the edge basis the quarter turn has
+matrix entries $A,B,C,D$. Squaring gives $BC=-1-A^2$ and $D=-A$,
+so the three directional derivatives multiplied by $C$ are
+$(A+C)^2+1$, $A^2+1$, and $C^2$.

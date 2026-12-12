@@ -269,5 +269,180 @@ theorem crossCases (b : Frame) {w : Plane} (hw : w ∈ lattice b)
   · exact ⟨1, .inr (rep.trans (by norm_num))⟩
   · exact ⟨2, .inr (rep.trans (by norm_num))⟩
 
+def point (b : Frame) (i : Fin 3) (s : ℝ) :=
+  AffineMap.lineMap (b (i+2)) (b (i+1)) s
+
+theorem pointCoord (b : Frame) (i j : Fin 3) (s : ℝ) :
+    b.coord j (point b i s) =
+      (1-s) * (if j = i+2 then 1 else 0) + s * (if j = i+1 then 1 else 0) := by
+  rw [point, AffineMap.apply_lineMap, AffineMap.lineMap_apply_module,
+    AffineBasis.coord_apply, AffineBasis.coord_apply, smul_eq_mul, smul_eq_mul]
+
+theorem pointZero (b : Frame) (i : Fin 3) (s : ℝ) : b.coord i (point b i s) = 0 := by
+  rw [pointCoord]
+  rw [if_neg (show i ≠ i+2 by fin_cases i <;> decide), if_neg (show i ≠ i+1 by fin_cases i <;> decide)]
+  ring
+
+theorem inward (b : Frame) (z : Plane) (hz : z ≠ 0) : ∃ i, l b i z < 0 := by
+  by_contra! h
+  have e := sum_l b z
+  have h1 : l b 1 z = 0 := by linarith [h 0, h 1, h 2]
+  have h2 : l b 2 z = 0 := by linarith [h 0, h 1, h 2]
+  exact hz ((expand b z).trans (by rw [h1,h2]; simp))
+
+theorem blocks (b : Frame) {s : ℝ} (hs : 0 < s) (hs' : s < 1)
+    (L : AddSubgroup Plane) (B : Set Plane)
+    (contact : ∀ i, ∃ v ∈ L, point b i s ∈ closure (interior ((fun y => y + v) '' B))) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ z : Plane, z ≠ 0 → ‖z‖ < δ →
+      ∃ v ∈ L, ∃ x ∈ interior (tile b), x + z ∈ closure (interior ((fun y => y + v) '' B)) := by
+  have small : ∀ᶠ z in 𝓝 (0 : Plane), ∀ j, l b j z < min s (1-s) := by
+    rw [eventually_all]
+    intro j
+    refine (l b j).continuous_of_finiteDimensional.continuousAt.eventually (p := fun y => y < min s (1-s)) ?_
+    exact eventually_lt_nhds (by simpa using lt_min hs (sub_pos.mpr hs'))
+  obtain ⟨δ, hδ, ball⟩ := Metric.eventually_nhds_iff_ball.mp small
+  refine ⟨δ, hδ, ?_⟩
+  intro z hz hδz
+  obtain ⟨i, hi⟩ := inward b z hz
+  obtain ⟨v, hv, hp⟩ := contact i
+  refine ⟨v, hv, point b i s - z, ?_, by rwa [sub_add_cancel]⟩
+  rw [tile, b.interior_convexHull]
+  intro j
+  have eq := diff b j (point b i s) (point b i s - z)
+  rw [sub_sub_cancel] at eq
+  by_cases e : j = i
+  · subst j
+    rw [pointZero] at eq
+    linarith
+  have lt := ball z (show z ∈ Metric.ball (0 : Plane) δ by simpa using hδz) j
+  rw [lt_min_iff] at lt
+  rw [pointCoord] at eq
+  have cases : (j = i+1 ∧ j ≠ i+2) ∨ (j = i+2 ∧ j ≠ i+1) := by
+    fin_cases i <;> fin_cases j <;> first | decide | exact (e rfl).elim
+  rcases cases with ⟨a,c⟩|⟨a,c⟩ <;> rw [if_pos a, if_neg c] at eq <;> linarith [lt.1, lt.2]
+
+abbrev Turn := Plane ≃ₗᵢ[ℝ] Plane
+
+def offset (b : Frame) (R : Turn) (s : ℝ) (i : Fin 3) :=
+  point b i s + R (b (i+1))
+
+theorem exposed (b : Frame) (k : Fin 3) (f : Plane →ₗ[ℝ] ℝ)
+    (vert : ∀ j, j ≠ k → 0 < f (b j - b k)) {y : Plane} (hy : y ∈ tile b) :
+    y = b k ∨ 0 < f (y - b k) := by
+  let S := {x : Plane | x = b k ∨ 0 < f (x - b k)}
+  have sub : range b ⊆ S := by
+    rintro _ ⟨j,rfl⟩
+    by_cases h : j = k
+    · exact .inl (congrArg b h)
+    exact .inr (vert j h)
+  have hc : Convex ℝ S := by
+    refine convex_iff_forall_pos.mpr ?_
+    intro x hx z hz a c ha hc he
+    have eq : a • x + c • z - b k = a • (x - b k) + c • (z - b k) := by
+      conv_lhs => rhs; rw [← one_smul ℝ (b k), ← he]
+      module
+    change x = b k ∨ 0 < f (x - b k) at hx
+    change z = b k ∨ 0 < f (z - b k) at hz
+    rcases hx with rfl|hx <;> rcases hz with rfl|hz
+    · exact .inl (by rw [← add_smul, he, one_smul])
+    all_goals
+      right
+      rw [eq, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+      try simp only [sub_self, map_zero, mul_zero, zero_add, add_zero]
+      positivity
+  exact convexHull_min sub hc hy
+
+theorem uniquePoint (b : Frame) (R : Turn) (s : ℝ) (i : Fin 3)
+    (vert : ∀ j, j ≠ i+1 → 0 < l b i (R (b j - b (i+1))))
+    {x y : Plane} (hx : x ∈ tile b) (hy : y ∈ tile b)
+    (eq : x + R y = offset b R s i) : x = point b i s := by
+  rcases exposed b (i+1) ((l b i).comp R.toLinearEquiv.toLinearMap) vert hy with h|h
+  · rw [h, offset] at eq
+    exact add_right_cancel eq
+  · change 0 < l b i (R (y - b (i+1))) at h
+    rw [offset] at eq
+    have e : R (y - b (i+1)) = point b i s - x := by
+      rw [map_sub, sub_eq_sub_iff_add_eq_add, add_comm, eq]
+    rw [e, diff, pointZero] at h
+    linarith [(limits hx i).1]
+
+def second (b : Frame) (R : Turn) (s : ℝ) :=
+  (fun y => offset b R s 0 - R y) '' tile b
+
+theorem touch (b : Frame) (R : Turn) (s : ℝ) (i : Fin 3) (v : Plane)
+    (hv : v = offset b R s i - offset b R s 0) :
+    point b i s ∈ closure (interior ((fun y => y + v) '' second b R s)) := by
+  let e : Plane ≃ₜ Plane := ((R.toHomeomorph.trans (Homeomorph.neg Plane)).trans
+    (Homeomorph.addLeft (offset b R s 0))).trans (Homeomorph.addRight v)
+  have eq : (fun y => y + v) '' second b R s = e '' tile b := by
+    rw [second, image_image]
+    simp only [sub_eq_add_neg]
+    rfl
+  rw [eq, ← e.image_interior, ← e.image_closure]
+  refine ⟨b (i+1), ?_, ?_⟩
+  · have hc : Convex ℝ (tile b) := convex_convexHull _ _
+    rw [hc.closure_interior_eq_closure_of_nonempty_interior
+      ⟨_, b.centroid_mem_interior_convexHull⟩]
+    exact subset_closure (subset_convexHull ℝ _ (mem_range_self _))
+  · change offset b R s 0 + -R (b (i+1)) + v = _
+    rw [hv]
+    unfold offset
+    abel
+
+open scoped EuclideanSpace
+abbrev Facing := Orientation ℝ Plane (Fin 2)
+
+def slope (b : Frame) (o : Facing) (i : Fin 3) :=
+  l b i (o.rightAngleRotation (b (i+2) - b (i+1)))
+
+/-- The three transverse velocities have the same strict sign. -/
+theorem facing (b : Frame) : ∃ o : Facing, ∀ i, 0 < slope b o i := by
+  let o : Facing := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.orientation
+  let J := o.rightAngleRotation
+  let e := b 1 - b 0
+  let f := b 2 - b 0
+  let A := l b 1 (J e)
+  let B := l b 1 (J f)
+  let C := l b 2 (J e)
+  let D := l b 2 (J f)
+  have he : J e = A • e + C • f := expand b _
+  have proj (i : Fin 3) : A * l b i (J e) + C * l b i (J f) = -l b i e := by
+    have hh : J (J e) = -e := o.rightAngleRotation_rightAngleRotation _
+    rw [he, map_add, map_smul, map_smul] at hh
+    simpa only [map_add, map_smul, smul_eq_mul, map_neg] using congrArg (l b i) hh
+  have h1 : A*A+C*B = -1 := by
+    have h := proj 1
+    rw [show l b 1 e = 1 by simp [e, diff]] at h
+    exact h
+  have h2 : A*C+C*D = 0 := by
+    have h := proj 2
+    rw [show l b 2 e = 0 by simp [e, diff], neg_zero] at h
+    exact h
+  have cn : C ≠ 0 := by intro h; rw [h] at h1; nlinarith
+  have hd : D = -A := by apply mul_left_cancel₀ cn; linarith
+  have s0 : slope b o 0 = A + C - B - D := by
+    change l b 0 (J (b 2 - b 1)) = _
+    rw [show b 2 - b 1 = f - e by unfold f e; abel, map_sub, map_sub]
+    unfold A C B D
+    linarith [sum_l b (J e), sum_l b (J f)]
+  have s1 : slope b o 1 = -B := by
+    change l b 1 (J (b 0 - b 2)) = _
+    rw [← neg_sub, map_neg, map_neg]
+  have s2 : slope b o 2 = C := rfl
+  have pos (i : Fin 3) : 0 < C * slope b o i := by
+    fin_cases i
+    · change 0 < C * slope b o 0
+      rw [s0, hd]
+      nlinarith [sq_nonneg (A+C)]
+    · change 0 < C * slope b o 1
+      rw [s1]
+      nlinarith
+    · exact mul_self_pos.mpr cn
+  rcases cn.lt_or_gt with neg|pos'
+  · refine ⟨-o, fun i => ?_⟩
+    rw [slope, Orientation.rightAngleRotation_neg_orientation, map_neg, neg_pos]
+    exact neg_of_mul_pos_right (pos i) neg.le
+  · exact ⟨o, fun i => pos_of_mul_pos_right (pos i) pos'.le⟩
+
 end
 end TrianglePacking
