@@ -60,13 +60,18 @@ which excludes $j=1$ and forces $N\ge51$ in this starting case.
 
 [EvenPrimeLengths.lean](EvenPrimeLengths.lean) adds a restriction that
 applies to the remaining even exponents. If $p$ is a prime divisor of
-the right endpoint and $p-1$ divides the exponent, the suffix has more
-than $p$ terms. A suffix of length at most $p$ has at most one multiple
-of $p$, and has at least one nonmultiple because it has at least two
-terms. Each nonmultiple contributes one modulo $p$ by Fermat's theorem.
-The count of such terms is strictly between zero and $p$, contradicting
-the suffix equation modulo $p$. In particular, if the right endpoint
-$N$ is prime, $N-1$ cannot divide the exponent.
+the right endpoint and $p-1$ divides the positive exponent, the number
+of suffix terms that are coprime to $p$ must be a multiple of $p$.
+Write $L=N-k$. Reflection through $N$ counts those terms among the
+offsets $1,\ldots,L$, so the condition is
+$p\mid L-\lfloor L/p\rfloor$. Each nonmultiple contributes one
+modulo $p$ by Fermat's theorem. For $2\le L\le p$ the count is
+strictly between zero and $p$, which excludes these lengths. In
+particular, if the right endpoint $N$ is prime, $N-1$ cannot divide
+the exponent.
+
+For an even exponent and an endpoint divisible by three, the same count
+requires $L\equiv 0,4,8\pmod 9$.
 
 [EndpointBounds.lean](EndpointBounds.lean) proves that a suffix witness
 with positive starting base must satisfy $n<N\log 2$. Otherwise the
@@ -110,3 +115,8 @@ $v$ is the exponent's 2-adic valuation. At $n=7\cdot2^v$ with
 $v\ge1$, the tighter endpoint upper bound forces $j=1$. The
 length in this family is therefore either $8\cdot2^v+2$ or
 $8\cdot2^v+3$, depending on the starting base's parity.
+
+Combining these lengths with the congruence modulo nine gives an
+additional restriction when $3\mid N$. For $v\equiv 1,4\pmod 6$, $k$
+must be odd. For $v\equiv 2,3\pmod 6$, $k$ must be even. For
+$v\equiv 0,5\pmod 6$, the endpoint cannot be divisible by three.
