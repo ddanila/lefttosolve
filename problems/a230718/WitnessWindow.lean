@@ -1062,4 +1062,80 @@ theorem witness_odd_part_nineteen_or_large_valuation {n N k : ℕ} (hn : 3 < n) 
       exact Or.inr (seventeen_times_two_pow_valuation_lower hv hN hk hs)
   · exact Or.inr hval
 
+private theorem no_exponent_thirty_eight_in_window :
+    ∀ (N k : Fin 69), 3 ≤ N.val → (∑ i ∈ Ico k.val N.val, i ^ 38) ≠ N.val ^ 38 := by
+  decide +kernel
+
+private theorem no_exponent_seventy_six_length_ninety_nine :
+    ∀ x : Fin 24, (∑ i ∈ Ico (x.val + 1) (x.val + 100), i ^ 76) ≠ (x.val + 100) ^ 76 := by
+  decide +kernel
+
+private theorem no_exponent_152_length_195 :
+    ∀ x : Fin 38, (∑ i ∈ Ico (x.val + 1) (x.val + 196), i ^ 152) ≠ (x.val + 196) ^ 152 := by
+  decide +kernel
+
+/-- The three-block certificate also applies to odd part nineteen. -/
+theorem nineteen_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ (19 * 2 ^ v)) = N ^ (19 * 2 ^ v)) : 1056772 ≤ v := by
+  obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
+  by_cases hv2 : 2 ≤ v
+  · have hpow : 4 ≤ (2 : ℕ) ^ v := by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hv2
+    have hn : 3 < 19 * 2 ^ v := by omega
+    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hval : padicValNat 2 (19 * 2 ^ v) = v := by
+      rw [padicValNat.mul (by decide) (by positivity), padicValNat.pow, padicValNat_self]
+      simp [padicValNat.eq_zero_of_not_dvd (by decide : ¬ (2 : ℕ) ∣ 19)]
+    obtain ⟨j, hj, hlen⟩ := witness_length_blocks hn hN hk hs
+    rw [hval, pow_add, show 2 * (2 ^ v * 2 ^ 2) = 8 * 2 ^ v by ring] at hlen
+    have hj3 : j ≤ 3 := dyadic_block_count_le hn hN hk hs hlen (by omega)
+    by_cases hv16 : 16 ≤ v
+    · have hd : 65536 ∣ 19 * 2 ^ v := dvd_mul_of_dvd_right (pow_dvd_pow 2 hv16) 19
+      by_cases hj2 : j ≤ 2
+      · exact two_dyadic_block_valuation_lower (by positivity) hd hN hk hs hlen hj hj2
+      · have h3 : j = 3 := by omega
+        have hlength : N - k = 8 * 3 * 2 ^ v + 3 - k % 2 := by
+          rw [hlen, h3, show 8 * 2 ^ v * 3 = 8 * 3 * 2 ^ v by ring]
+        have := block_valuation_lower (by positivity) hd hN hk hs hlength
+          three_block_early_residues_empty
+        omega
+    exfalso
+    have hcount5 := prime_suffix_count_mod_le_two (by decide : Nat.Prime 5) (by positivity)
+      (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv2) 19) (by omega) (by omega) hs
+    have hcount17 (hv4 : 4 ≤ v) : ((N - k) - (N - k) / 17) % 17 ≤ 2 :=
+      prime_suffix_count_mod_le_two (by decide : Nat.Prime 17) (by positivity)
+        (dvd_mul_of_dvd_right (pow_dvd_pow 2 hv4) 19) (by omega) (by omega) hs
+    have heven : Even (19 * 2 ^ v) :=
+      (even_iff_two_dvd.mpr (dvd_pow_self 2 hv.ne')).mul_left 19
+    have h9 := suffix_length_not_three_or_five (by positivity) heven (by omega) (by omega) hs
+    rw [hlen] at hcount5 hcount17 h9
+    have htable : ∀ a : Fin 16, ∀ b : Fin 4, ∀ c : Fin 2, 2 ≤ a.val → 0 < b.val →
+        let L := 8 * 2 ^ a.val * b.val + 3 - c.val
+        (L - L / 5) % 5 ≤ 2 → (4 ≤ a.val → (L - L / 17) % 17 ≤ 2) →
+        (L % 9 ≠ 3 ∧ L % 9 ≠ 5) → (a.val = 2 ∧ L = 99) ∨ (a.val = 3 ∧ L = 195) := by decide
+    have hc := htable ⟨v, by omega⟩ ⟨j, by omega⟩
+      ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv2 hj hcount5 hcount17 h9
+    have hu := (witness_endpoint_window hn hN hk hs).2
+    rcases hc with ⟨hv_eq, h99⟩ | ⟨hv_eq, h195⟩
+    · change v = 2 at hv_eq
+      change 8 * 2 ^ v * j + 3 - k % 2 = 99 at h99
+      rw [hv_eq] at hs hu
+      norm_num at hs hu
+      exact no_exponent_seventy_six_length_ninety_nine ⟨N - 100, by omega⟩ (by
+        change (∑ i ∈ Ico (N - 100 + 1) (N - 100 + 100), i ^ 76) = (N - 100 + 100) ^ 76
+        simpa only [show N - 100 + 1 = k by omega, show N - 100 + 100 = N by omega] using hs)
+    · change v = 3 at hv_eq
+      change 8 * 2 ^ v * j + 3 - k % 2 = 195 at h195
+      rw [hv_eq] at hs hu
+      norm_num at hs hu
+      exact no_exponent_152_length_195 ⟨N - 196, by omega⟩ (by
+        change (∑ i ∈ Ico (N - 196 + 1) (N - 196 + 196), i ^ 152) = (N - 196 + 196) ^ 152
+        simpa only [show N - 196 + 1 = k by omega, show N - 196 + 196 = N by omega] using hs)
+  have hv1 : v = 1 := by omega
+  have hu := (witness_endpoint_window (by rw [hv1]; decide) hN hk hs).2
+  rw [hv1] at hs hu
+  norm_num at hs hu
+  exact (no_exponent_thirty_eight_in_window ⟨N, by omega⟩ ⟨k, by omega⟩ hN hs).elim
+
 end A230718

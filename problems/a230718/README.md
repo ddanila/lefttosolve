@@ -259,3 +259,10 @@ witness also requires $v\ge1056772$.
 
 Combining the small odd-part exclusions, every witness below
 valuation $1056772$ has odd part at least nineteen.
+
+Odd part nineteen has the same upper limit of three blocks from
+valuation two onward. Below valuation sixteen, the congruence tests
+leave only lengths 99 and 195 at exponents 76 and 152, respectively.
+The finite endpoint checks exclude those cases and exponent 38.
+At higher valuations the shared certificate applies, so below
+valuation $1056772$ every witness has odd part at least twenty-one.
