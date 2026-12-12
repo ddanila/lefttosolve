@@ -137,3 +137,12 @@ The exclusions of lengths $3$ and $5$ modulo nine make two of the
 starting-parity restrictions unconditional on divisibility of $N$.
 At $v\equiv3\pmod6$ the start is even, and at $v\equiv4\pmod6$
 it is odd.
+
+For exponents divisible by four, the prefix congruence with $p=5$
+excludes suffix lengths congruent to
+$3,4,5,9,10,11,15,16,17,19,22,23$ modulo $25$.
+For $n=7\cdot2^v$ with $v\ge2$, both possible lengths are excluded
+when $v\equiv0,2,3,16,17,18\pmod{20}$, because powers of two
+repeat modulo $25$ with period twenty. The only finite check is the
+table of residues, so each exclusion applies to the whole exponent
+class.

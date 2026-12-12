@@ -190,6 +190,50 @@ theorem suffix_length_not_three_or_five {n N k : ℕ} (hn : 0 < n) (heven : Even
     ← Nat.add_mod] at h
   exact h
 
+private theorem prefix_mod_twenty_five (a : ℕ) :
+    (a - a / 5) % 5 = (a % 25 - a % 25 / 5) % 5 := by
+  have hdiv : a / 5 = 5 * (a / 25) + (a % 25) / 5 := by
+    have := Nat.mod_add_div a 25
+    omega
+  have hcount : a - a / 5 = 20 * (a / 25) + (a % 25 - a % 25 / 5) := by
+    have := Nat.mod_add_div a 25
+    have := Nat.div_le_self (a % 25) 5
+    omega
+  have hz : (20 * (a / 25)) % 5 = 0 := by omega
+  rw [hcount, Nat.add_mod, hz, zero_add, Nat.mod_mod]
+
+/-- Length residues excluded modulo 25 when four divides the exponent. -/
+theorem suffix_length_exclusions_mod_twenty_five {n N k : ℕ}
+    (hn : 0 < n) (hd : 4 ∣ n) (hk : 0 < k) (hkN : k ≤ N)
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    (N - k) % 25 ∉ ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ) := by
+  have h := prime_prefix_congruence (by decide : Nat.Prime 5) hn hd hk hkN he
+  let a : Fin 25 := ⟨(N - 1) % 25, Nat.mod_lt _ (by decide)⟩
+  let b : Fin 25 := ⟨(k - 1) % 25, Nat.mod_lt _ (by decide)⟩
+  have hN : 5 ∣ N ↔ (a.val + 1) % 5 = 0 := by
+    change 5 ∣ N ↔ ((N - 1) % 25 + 1) % 5 = 0
+    rw [Nat.dvd_iff_mod_eq_zero]
+    omega
+  have hlen : (N - k) % 25 = (a.val + 25 - b.val) % 25 := by
+    change (N - k) % 25 = ((N - 1) % 25 + 25 - (k - 1) % 25) % 25
+    omega
+  have htable : ∀ a b : Fin 25,
+      ((a.val - a.val / 5) % 5 =
+        ((b.val - b.val / 5) + (if (a.val + 1) % 5 = 0 then 0 else 1)) % 5) →
+        (a.val + 25 - b.val) % 25 ∉
+          ({3, 4, 5, 9, 10, 11, 15, 16, 17, 19, 22, 23} : Finset ℕ) := by decide
+  rw [hlen]
+  apply htable
+  change _ % 5 = _ % 5 at h
+  have hite : (if 5 ∣ N then 0 else 1 : ℕ) = if (a.val + 1) % 5 = 0 then 0 else 1 := by
+    by_cases hdiv : 5 ∣ N
+    · simp [hdiv, hN.mp hdiv]
+    · have hnot : (a.val + 1) % 5 ≠ 0 := fun hz => hdiv (hN.mpr hz)
+      simp [hdiv, hnot]
+  rw [prefix_mod_twenty_five (N - 1), hite, Nat.add_mod, prefix_mod_twenty_five (k - 1),
+    ← Nat.add_mod] at h
+  exact h
+
 /-- A prime right endpoint cannot be one more than a divisor of the
 exponent. -/
 theorem prime_endpoint_pred_not_dvd {n N k : ℕ} (hN : N.Prime) (hn : 0 < n)
