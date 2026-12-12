@@ -1,0 +1,51 @@
+# A338929 · Density one and the omitted primes
+
+[OEIS A338929](https://oeis.org/A338929) asks two questions. The
+[Lean proof](../../proofs/oeis-a338929.R1.H1.lean) proves the first conjecture
+in `A338929Pairs.density_one`. The [reduction](../../reductions/oeis-a338929.R1.lean)
+gives an equivalent test for the second conjecture, which remains open.
+
+## Why almost every prime occurs
+
+For a prime $p>3$, put $m=(p-1)/2$. The only candidate strictly between
+$m$ and $p$ congruent to 1 modulo $m$ is $m+1$. If this is composite,
+$m$ is eligible and produces $p$. Consequently every omission above 3
+has both $p$ and $(p+1)/2$ prime.
+
+Write $L=\lfloor\log_{16} N\rfloor$. For large $L$ choose the Brun sieve
+cutoff $z$ with $z^{3116}\le N$, $z\le 2^L$ and
+$L\le16384\log(z+1)$. For $p\ge2z+3$ in the prime pair set, put
+$t=\lfloor p/2\rfloor$. The forms $2t+1$ and $2t+2$ are $p$ and twice
+the second prime. Neither is divisible by any odd prime through $z$.
+Each $p$ gives a different $t$. The upper sieve therefore bounds the number
+of pairs by
+
+$$2z+3+3N\prod_{2<\ell\le z,\ \ell\text{ prime}}(1-2/\ell).$$
+
+Each factor is at most $(1-1/\ell)^2$. Including the prime 2 costs a
+factor of four. The reciprocal Euler product dominates the harmonic sum
+through $z$, so the bound is $O(N/L^2)$. Chebyshev gives
+$N\le128 L\pi(N)$ for large $N$. The omitted fraction thus tends to zero.
+The proof uses the Brun sieve from the merged Erdős 675 H2 solution
+(including @LordMike's work) and estimates from [MO 288759](../mo-288759/README.md).
+
+## Exact remaining question
+
+For a prime $p>3$, `omit_iff` shows that $p$ is omitted exactly when every
+prime divisor $r$ of $p-1$ admits a prime $q<p$ with
+$(p-1)/r\mid q-1$. Indeed any proper divisor of $p-1$ divides such a
+maximal divisor. The full modulus is ineligible since $p$ is prime.
+Conversely, a maximal divisor without an earlier prime would produce $p$.
+The moduli 1 and 2 have earlier primes 2 and 3.
+
+Infinitely many such omissions would in particular yield infinitely many
+prime pairs $q,2q-1$. The density result alone does not give infinitude.
+A direct check through 50,000 found 102 omissions among 5,133 primes,
+starting with 2, 3, 5, 13, 37, 61, 157 and 421. The divisor test agreed
+with direct enumeration for every prime above 3 in that range.
+
+The two observations follow desk notes #526768 by @nijv and #970039 by
+@GearoidDC. The official checker accepted R1 in 13.02 seconds and H1
+against that staged parent in 16.40 seconds. Only the reduction is eligible
+until the parent lands. See [receipt #88201](https://lefttosolve.com/api/submissions/299f7cf1d86c5298c93f3eee)
+and the [filing inventory](../../filings.json).
