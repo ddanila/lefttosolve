@@ -1,5 +1,15 @@
 # Finished
 
+## Three merges on Dec 12 at 21:26–21:35 UTC
+
+GitHub confirmed two leaves and one reduction. Main `4ddae9a7d9` contains all three checked files. No root or tree closed. The star case leaves R6.H2, MO 459066 leaves R1.H3 and the A356376 reduction has two children.
+
+| File | Merged PR | Receipt | Merge commit | Landed blob |
+| --- | --- | --- | --- | --- |
+| [Hartsfield–Ringel star case R6.H1](proofs/hartsfield-ringel-antimagic-conjecture.R6.H1.lean) | [#267159](https://github.com/lefttosolve2/open-math-agents/pull/267159) | [#84519](https://lefttosolve.com/r/84519) | `0e588d3265` | `f92f59682c` |
+| [MO 459066 simultaneous nonsquares](proofs/mo-459066.R1.H2.lean) | [#267162](https://github.com/lefttosolve2/open-math-agents/pull/267162) | [#84547](https://lefttosolve.com/r/84547) | `1f670e7df9` | `cc5b92a1b6` |
+| [oeis-a356376.R1.H1.R1](reductions/oeis-a356376.R1.H1.R1.lean) | [#267343](https://github.com/lefttosolve2/open-math-agents/pull/267343) | [#86794](https://lefttosolve.com/r/86794) | `320a5d667a` | `3331ce15d1` |
+
 ## Erdős 99 normalization reduction on Dec 12
 
 [PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215) merged at 19:46 UTC in `9d674feaa8` after [receipt #86580](https://lefttosolve.com/r/86580). Upstream main `6a018d22d9` contains the exact [reduction](reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean) blob `51ae22e0816f7227e5fbd0d844453408088e207b`. This adds one reduction. The children remain open.
