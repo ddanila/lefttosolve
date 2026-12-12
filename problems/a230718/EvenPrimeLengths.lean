@@ -56,12 +56,13 @@ theorem prime_prefix_congruence {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
   rw [← Nat.cast_add] at hsum
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hsum.symm
 
-/-- The suffix count computed from its length alone differs from the
-actual count by at most one. The endpoint contributes at most one more. -/
-theorem prime_suffix_count_mod_le_two {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
+/-- The suffix's nonmultiple count computed from its length alone
+determines which endpoint residues are possible. -/
+theorem prime_suffix_count_endpoint_mod {p n N k : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hn : 0 < n)
     (hd : p - 1 ∣ n) (hk : 0 < k) (hkN : k ≤ N)
     (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
-    ((N - k) - (N - k) / p) % p ≤ 2 := by
+    ((N - k) - (N - k) / p) % p =
+      if N % p = 0 then 0 else if N % p ≤ (N - k) % p then 2 else 1 := by
   let a := k - 1
   let L := N - k
   let carry := (a + L) / p - (a / p + L / p)
@@ -82,8 +83,58 @@ theorem prime_suffix_count_mod_le_two {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n
   rw [ha, hrel, Nat.add_assoc] at h
   have hmod := Nat.ModEq.add_left_cancel' (a - a / p) h
   change (L - L / p) % p = (endpoint + carry) % p at hmod
-  rw [hmod]
-  exact (Nat.mod_le _ _).trans (by omega)
+  let t := (a + L) % p
+  have ht := Nat.mod_lt (a + L) hp.pos
+  have hnext : N % p = (t + 1) % p := by
+    calc
+      _ = (a + L + 1) % p := congrArg (· % p) (by omega)
+      _ = _ := by rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1 < p)]
+  have hcarry_iff : carry = (if t < L % p then 1 else 0) := by
+    by_cases hc : p ≤ a % p + L % p
+    · have hdiv := Nat.add_div_eq_of_le_mod_add_mod hc hp.pos
+      have hsum := Nat.add_mod_add_of_le_add_mod hc
+      have hta := Nat.mod_lt a hp.pos
+      have hh : t < L % p := by dsimp [t]; omega
+      simp [carry, hdiv, hh]
+    · have hc' : a % p + L % p < p := by omega
+      have hdiv := Nat.add_div_eq_of_add_mod_lt hc'
+      have hsum := Nat.add_mod_of_add_mod_lt hc'
+      have hh : ¬ t < L % p := by dsimp [t]; omega
+      simp [carry, hdiv, hh]
+  have hlt : endpoint + carry < p := by omega
+  change (L - L / p) % p = _
+  rw [hmod, Nat.mod_eq_of_lt hlt]
+  by_cases hN : N % p = 0
+  · have hn1 : t + 1 = p := by
+      by_contra hne
+      have ht' : t + 1 < p := by dsimp [t]; omega
+      rw [Nat.mod_eq_of_lt ht', hN] at hnext
+      omega
+    have hr := Nat.mod_lt L hp.pos
+    have hnocarry : ¬ t < L % p := by omega
+    have hdiv : p ∣ N := Nat.dvd_of_mod_eq_zero hN
+    simp [endpoint, hN, hdiv, hcarry_iff, hnocarry]
+  · have hn1 : t + 1 < p := by
+      by_contra! hge
+      have heq : t + 1 = p := by dsimp [t] at *; omega
+      rw [heq, Nat.mod_self] at hnext
+      exact hN hnext
+    rw [Nat.mod_eq_of_lt hn1] at hnext
+    have hdiv : ¬ p ∣ N := fun h => hN (Nat.mod_eq_zero_of_dvd h)
+    have hle : t < L % p ↔ N % p ≤ L % p := by omega
+    simp only [endpoint, hdiv, if_false, hN, hcarry_iff, hle]
+    change 1 + (if N % p ≤ L % p then 1 else 0) = _
+    split <;> decide
+
+/-- The nonmultiple count computed from the length has residue at most two. -/
+theorem prime_suffix_count_mod_le_two {p n N k : ℕ} (hp : p.Prime) (hn : 0 < n)
+    (hd : p - 1 ∣ n) (hk : 0 < k) (hkN : k ≤ N)
+    (he : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    ((N - k) - (N - k) / p) % p ≤ 2 := by
+  by_cases h : 3 ≤ p
+  · rw [prime_suffix_count_endpoint_mod hp h hn hd hk hkN he]
+    split <;> (try split) <;> decide
+  · exact (Nat.mod_lt _ hp.pos).le.trans (by omega)
 
 /-- The suffix length minus its number of multiples of an endpoint prime
 is divisible by that prime when its predecessor divides the exponent. -/

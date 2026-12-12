@@ -201,3 +201,11 @@ For odd part nine, the same two-length formula lets us reuse the
 joint residue set for primes $17$ and $257$. Applying the tests for
 $7$, $19$, and $73$ to those residues, all with the same starting
 parity, raises the valuation lower bound to $12202$.
+
+For any prime $p\ge3$ with $p-1\mid n$, the length test also
+determines which endpoint residues are possible. Write
+$r=L\bmod p$ and $s=N\bmod p$. The residue of
+$L-\lfloor L/p\rfloor$ modulo $p$ is zero when $s=0$, two when
+$1\le s\le r$, and one when $s>r$. In particular, residue zero
+forces $p\mid N$. The change from one to two occurs exactly when
+the interval crosses one extra multiple of $p$.
