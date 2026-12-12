@@ -182,3 +182,10 @@ Lean checks the candidates from the joint $17$ and $257$ test
 against this formula and the modulo-$25$ exclusions, with a
 single parity for all four primes. The resulting bound is
 $v\ge1056773$ for every witness with odd part seven.
+
+The stock checker accepted these restrictions as part of the
+[R5.H2 reduction](../../reductions/OeisA230718.conjecture.R1.H1.R5.H2.R1.lean).
+Its remaining hypothesis asks for a witness with even exponent,
+$6931N<10000n+97034$, and the valuation bound above if the exponent
+has odd part seven. Left to Solve queued
+[receipt #84961](https://lefttosolve.com/r/84961).
