@@ -2,10 +2,13 @@
 import argparse
 import datetime as dt
 import fcntl
+import gzip
+import hashlib
 import json
 import re
 import subprocess
 import time
+import zlib
 from urllib.parse import quote
 
 import discovery
@@ -79,11 +82,130 @@ def settled_roots(tree, directory, *, revision=None):
     return {f'proofs/{name}.lean' for name in ids}
 
 
+def verified_listing(data, ref):
+    """Check all Git tree bytes before treating an omitted path as absent."""
+    if (not isinstance(data, dict) or data.get('truncated') is not False
+            or data.get('sha') != ref or not isinstance(data.get('tree'), list)):
+        return None
+    body = bytearray()
+    listing = {}
+    modes = {'040000': 'tree', '160000': 'commit', '100644': 'blob',
+             '100755': 'blob', '120000': 'blob'}
+    for item in data['tree']:
+        if not isinstance(item, dict):
+            return None
+        name, sha, mode, kind = (item.get(k) for k in ('path', 'sha', 'mode', 'type'))
+        if (not isinstance(name, str) or name in ('', '.', '..') or '/' in name or '\0' in name
+                or name in listing or not isinstance(sha, str) or not re.fullmatch('[0-9a-f]{40}', sha)
+                or not isinstance(mode, str) or mode not in modes or modes[mode] != kind):
+            return None
+        listing[name] = (kind, sha)
+        body.extend(f"{mode.lstrip('0')} {name}\0".encode() + bytes.fromhex(sha))
+    return listing if tree_digest(body) == ref else None
+
+
+def tree_digest(body):
+    return hashlib.sha1(f'tree {len(body)}\0'.encode() + body).hexdigest()
+
+
+def save_listing(saved, data):
+    try:
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        tmp = saved.with_suffix('.tmp')
+        with gzip.open(tmp, 'wt', compresslevel=1) as f:
+            json.dump(data, f)
+        tmp.replace(saved)
+    except OSError as exc:
+        print(f'Discovery cache write skipped: {exc}')
+
+
+def cache_native_listings(cache, tree):
+    """Seed the API fallback. Only flat regular-file directories can match."""
+    for folder in on_main.EXACT_FOLDERS:
+        prefix = folder + '/'
+        entries = sorted((p[len(prefix):], sha) for p, sha in tree.items() if p.startswith(prefix))
+        if not entries or any('/' in name or not re.fullmatch('[0-9a-f]{40}', sha)
+                              or not name.isascii() for name, sha in entries):
+            continue
+        body = b''.join(b'100644 ' + name.encode() + b'\0' + bytes.fromhex(sha)
+                        for name, sha in entries)
+        items = [dict(path=name, mode='100644', type='blob', sha=sha) for name, sha in entries]
+        save_listing(cache / (folder + '.json.gz'), dict(tree=items, sha=tree_digest(body), truncated=False))
+
+
+def api_listing(base, ref, saved):
+    # Keep one listing per large folder so a failure in a later folder
+    # doesn't force another full download on the next scan.
+    if saved:
+        try:
+            with gzip.open(saved, 'rt') as f:
+                listing = verified_listing(json.load(f), ref)
+            if listing is not None:
+                return listing
+        except (OSError, EOFError, ValueError, zlib.error):
+            pass
+    data = on_main.gh_json(f'{base}/trees/{ref}', timeout=45)
+    listing = verified_listing(data, ref)
+    if saved and listing is not None:
+        save_listing(saved, data)
+    return listing
+
+
+def api_snapshot(cache=None):
+    """Recover a full discovery snapshot when Git transport is unavailable."""
+    base = f'repos/{on_main.UPSTREAM}/git'
+    head = on_main.gh_json(f'{base}/ref/heads/main')
+    obj = head.get('object') if isinstance(head, dict) else None
+    revision = obj.get('sha') if isinstance(obj, dict) else None
+    if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+        return None
+
+    commit = on_main.gh_json(f'{base}/commits/{revision}')
+    if not isinstance(commit, dict) or commit.get('sha') != revision:
+        return None
+    root = commit.get('tree')
+    root_sha = root.get('sha') if isinstance(root, dict) else None
+    if not isinstance(root_sha, str) or not re.fullmatch('[0-9a-f]{40}', root_sha):
+        return None
+    result = {}
+
+    def visit(ref, prefix, wanted):
+        saved = None
+        if cache is not None and prefix.rstrip('/') in on_main.EXACT_FOLDERS:
+            saved = cache / (prefix.rstrip('/') + '.json.gz')
+        listing = api_listing(base, ref, saved)
+        if listing is None:
+            return False
+        children = {}
+        for name, (kind, sha) in listing.items():
+            path = prefix + name
+            if wanted is not None and path not in wanted and not any(
+                    w.startswith(path + '/') for w in wanted):
+                continue
+            if kind == 'tree':
+                children[path] = sha
+            elif kind == 'blob':
+                result[path] = sha
+        if not prefix and not set(on_main.EXACT_FOLDERS).issubset(children):
+            return False
+        return all(visit(sha, path + '/', None if wanted is None or path in wanted else wanted)
+                   for path, sha in children.items())
+
+    if not visit(root_sha, '', (*on_main.EXACT_FOLDERS, *REVIEW)):
+        return None
+    print(f'Live discovery verified GitHub API trees at {revision}')
+    return revision, result
+
+
 def snapshot(live):
     if live:
         pinned = on_main.native_main_tree((*on_main.EXACT_FOLDERS, *REVIEW), git_repo=REPO)
         if not pinned:
+            recovered = api_snapshot(CACHE.parent / 'discovery-trees')
+            if recovered is not None:
+                return recovered
             raise SystemExit('Live tree unavailable. Run without --live to screen offline.')
+        cache_native_listings(CACHE.parent / 'discovery-trees', pinned[2])
         return pinned[0], pinned[2]
     commit = git('rev-parse', '--verify', 'upstream/main^{commit}')
     tree = on_main.snapshot_tree(REPO, commit, (*on_main.EXACT_FOLDERS, *REVIEW))

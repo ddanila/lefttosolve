@@ -1,5 +1,6 @@
 """Offline checks for active time, lead filtering and queue observations."""
 import datetime as dt
+import hashlib
 import json
 import re
 import unittest
@@ -58,6 +59,93 @@ class Clock(unittest.TestCase):
         self.assertEqual(filed[TARGET] - eligible[TARGET], 50)
         self.assertEqual([pace.category(p) for p in (TARGET, 'proofs/x.R2.H1.lean', 'reductions/x.R1.lean')],
                          ['root', 'leaf', 'reduction'])
+
+
+class LiveSnapshot(unittest.TestCase):
+    def setUp(self):
+        cache = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.object(pipeline, 'CACHE', Path(cache) / 'pipeline.json'))
+        self.api = {}
+        self.commit = '1' * 40
+        self.blob = 'a' * 40
+        self.leaf = self.tree({'a.lean': self.blob})
+        data = self.tree({'catalog.json': self.blob, 'settled_elsewhere': self.tree({'qa.json': self.blob})})
+        self.root = self.tree({'data': data, 'proofs': self.leaf, 'reductions': self.leaf,
+                               'statements': self.leaf, 'unrelated': self.tree({'b': self.blob})})
+        self.api['main'] = {'object': {'sha': self.commit}}
+        self.api[self.commit] = {'sha': self.commit, 'tree': {'sha': self.root}}
+
+    def tree(self, entries):
+        items = []
+        raw = b''
+        for name, sha in sorted(entries.items()):
+            mode, kind = ('040000', 'tree') if sha in self.api else ('100644', 'blob')
+            items.append(dict(path=name, mode=mode, type=kind, sha=sha))
+            raw += (mode.lstrip('0') + ' ' + name + '\0').encode() + bytes.fromhex(sha)
+        digest = hashlib.sha1(f'tree {len(raw)}\0'.encode() + raw).hexdigest()
+        self.api[digest] = dict(sha=digest, truncated=False, tree=items)
+        return digest
+
+    def read(self, path, **kwargs):
+        return self.api[path.rsplit('/', 1)[-1]]
+
+    def test_native_success_avoids_api(self):
+        with patch.object(pipeline.on_main, 'native_main_tree', return_value=(self.commit, self.root, {})), \
+                patch.object(pipeline.on_main, 'gh_json') as api:
+            self.assertEqual(pipeline.snapshot(True), (self.commit, {}))
+            api.assert_not_called()
+
+    def test_fallback_pins_head_and_only_reads_relevant_paths(self):
+        with patch.object(pipeline.on_main, 'native_main_tree', return_value=None), \
+                patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+            expected = {f'{d}/a.lean': self.blob for d in pipeline.on_main.EXACT_FOLDERS}
+            expected['data/settled_elsewhere/qa.json'] = self.blob
+            self.assertEqual(pipeline.snapshot(True), (self.commit, expected))
+            calls = [c.args[0] for c in api.call_args_list]
+            self.assertEqual(sum(p.endswith('/ref/heads/main') for p in calls), 1)
+            self.assertTrue(calls[1].endswith('/commits/' + self.commit))
+            self.assertTrue(calls[2].endswith('/trees/' + self.root))
+            self.assertEqual(len(calls), 8)
+
+    def test_fallback_never_clears_a_missing_or_partial_folder(self):
+        original = self.api[self.leaf]
+        for broken in (None, dict(original, truncated=True), dict(original, tree=[]),
+                       dict(original, sha='f' * 40), dict(original, tree=[{}])):
+            self.api[self.leaf] = broken
+            with self.subTest(broken=broken), patch.object(pipeline.on_main, 'native_main_tree', return_value=None), \
+                    patch.object(pipeline.on_main, 'gh_json', side_effect=self.read):
+                with self.assertRaisesRegex(SystemExit, 'Live tree unavailable'):
+                    pipeline.snapshot(True)
+
+    def test_native_cache_revalidated_against_current_subtree(self):
+        cache = pipeline.CACHE.parent / 'discovery-trees'
+        tree = {f'{d}/a.lean': self.blob for d in pipeline.on_main.EXACT_FOLDERS}
+        pipeline.cache_native_listings(cache, tree)
+        with patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+            self.assertEqual(pipeline.api_snapshot(cache)[0], self.commit)
+            self.assertFalse(any(c.args[0].endswith(self.leaf) for c in api.call_args_list))
+            changed = self.tree({'new.lean': self.blob})
+            saved = cache / 'proofs.json.gz'
+            listed = pipeline.api_listing('git', changed, saved)
+            self.assertEqual(listed, {'new.lean': ('blob', self.blob)})
+            api.reset_mock()
+            self.assertEqual(pipeline.api_listing('git', changed, saved), listed)
+            api.assert_not_called()
+            saved.write_bytes(b'broken')
+            self.assertEqual(pipeline.api_listing('git', changed, saved), listed)
+            api.assert_called_once()
+
+    def test_corrupt_cached_names_and_types_cannot_hide_files(self):
+        original = self.api[self.leaf]
+        for update in (dict(path='b.lean'), dict(type='tree'), dict(path='../x')):
+            data = dict(original, tree=[dict(original['tree'][0], **update)])
+            self.assertIsNone(pipeline.verified_listing(data, self.leaf))
+
+    def test_wrong_commit_rejected_before_trees(self):
+        self.api[self.commit]['sha'] = 'e' * 40
+        with patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+            self.assertIsNone(pipeline.api_snapshot())
+            self.assertEqual(api.call_count, 2)
 
 
 class Scan(unittest.TestCase):
