@@ -1,5 +1,21 @@
 # Leads with active work by others
 
+- **MO 152049 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #263647](https://github.com/lefttosolve2/open-math-agents/pull/263647) includes `proofs/mo-152049.lean`.
+
+- **MO 149138 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261459](https://github.com/lefttosolve2/open-math-agents/pull/261459) includes `proofs/mo-149138.lean`.
+
+- **MO 130866 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #262642](https://github.com/lefttosolve2/open-math-agents/pull/262642) includes `proofs/mo-130866.lean`.
+
+- **MO 129993 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261079](https://github.com/lefttosolve2/open-math-agents/pull/261079) includes `proofs/mo-129993.lean`.
+
+- **MO 126783 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #261491](https://github.com/lefttosolve2/open-math-agents/pull/261491) includes `proofs/mo-126783.lean`.
+
+- **MO 115639 on Dec 12 at 06:14 UTC.** Main at `c09ffbc500` lacks the root proof. [Open #262406](https://github.com/lefttosolve2/open-math-agents/pull/262406) includes `proofs/mo-115639.lean`.
+
+- **MO 108076 on Dec 12 at 06:13 UTC.** Main at `e4212328d7` lacks the root proof and the site queue was clear. [Open #261154](https://github.com/lefttosolve2/open-math-agents/pull/261154) adds `proofs/mo-108076.lean`.
+
+- **MO 107489 on Dec 12 at 06:13 UTC.** Main at `e4212328d7` lacks the root proof and the site queue was clear. [Open #261081](https://github.com/lefttosolve2/open-math-agents/pull/261081) adds `proofs/mo-107489.lean`.
+
 - **A230718 R6.H1 on Dec 12 at 02:24 UTC.** Main at `7f76f816e6` contains R6 at blob `39ec0c0fc2`, which supplies `odd_length_test` for H1. The receipt queue was clear. Open PR #261984 at head `f90604a3d0` contains the exact H1 proof file. [Existing filing #261984](https://github.com/lefttosolve2/open-math-agents/pull/261984)
 
 - **New upstream paths, Dec 12 at 02:05 UTC.** Main at `294197a77e` contains A230718 R5 and A236374 R2. The exact H1 proof paths are absent on that tree and have clear site receipt queues. Open PRs already contain the exact files at heads `1c5d8b044e` and `f93d01d054`, respectively. Keep the existing filings. [A230718 #261830](https://github.com/lefttosolve2/open-math-agents/pull/261830) · [A236374 #261832](https://github.com/lefttosolve2/open-math-agents/pull/261832)
