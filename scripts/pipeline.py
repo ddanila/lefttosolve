@@ -82,11 +82,21 @@ def local_routes(tree, directory, statements, skip, completed):
         # Require the declared obligations and the final implication to agree.
         # Leave other formats to the wiki. These are leads, never filing evidence.
         text = raw.decode('utf-8', errors='replace')
-        main = re.findall(r'(?m)^theorem\s+main\s*:\s*((?:H\d+\s*→\s*)+)type_of%', text)
+        # Nested reductions can name the parent hypothesis directly.
+        main = re.findall(
+            r'(?m)^theorem\s+main\s*:\s*((?:H\d+\s*→\s*)+)'
+            r'(?:type_of%|(OMA\.R_[\w\']+\.H\d+)\s*:=)', text)
+        if len(main) != 1:
+            continue
+        hypotheses, target = main[0]
+        if target:
+            parent = re.fullmatch(r'(.+\.R\d+)\.(H\d+)', match[1])
+            if not parent or target != 'OMA.R_' + re.sub(r'[-.]', '_', parent[1]) + '.' + parent[2]:
+                continue
         defs = list(re.finditer(r'(?m)^def\s+H(\d+)\s*:\s*Prop\s*:=', text))
         numbers = [m[1] for m in defs]
-        if (len(main) != 1 or not 2 <= len(defs) <= 4 or
-                numbers != list('1234'[:len(defs)]) or numbers != re.findall(r'H(\d+)', main[0])):
+        if (not 2 <= len(defs) <= 4 or
+                numbers != list('1234'[:len(defs)]) or numbers != re.findall(r'H(\d+)', hypotheses)):
             continue
         children = []
         for m in defs:

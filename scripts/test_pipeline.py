@@ -79,11 +79,11 @@ class Scan(unittest.TestCase):
             directory = Path(tmp)
             (directory / 'reductions').mkdir()
             tree = {}
-            def branch(name, count=2):
+            def branch(name, count=2, target='type_of% @Target.main'):
                 path = f'reductions/{name}.lean'
                 body = ''.join(f'def H{i} : Prop := P {i}\n' for i in range(1, count+1))
                 body += 'theorem main : ' + ''.join(f'H{i} → ' for i in range(1, count+1))
-                raw = (body + 'type_of% @Target.main := by ...').encode()
+                raw = (body + target + ' := by ...').encode()
                 (directory / path).write_bytes(raw)
                 tree[path] = pipeline.on_main.blob_id(raw)
                 return path
@@ -103,6 +103,15 @@ class Scan(unittest.TestCase):
             grandchild = 'proofs/mo-101.R1.H2.R1.H2.lean'
             self.assertEqual(scan()[0], {child: 'P 2', grandchild: 'P 2'})
             self.assertEqual(scan({child})[0], {grandchild: 'P 2'})
+            branch('mo-101.R1.H2.R1', target='OMA.R_mo_101_R1.H20')
+            self.assertEqual(scan()[0], {child: 'P 2'})
+            branch('mo-101.R1.H2.R1', target='OMA.R_mo_101_R2.H2')
+            self.assertEqual(scan()[0], {child: 'P 2'})
+            branch('mo-101.R1.H2.R1', target='OMA.R_mo_101_R1.H2')
+            self.assertEqual(scan()[0], {child: 'P 2', grandchild: 'P 2'})
+            tree[grandchild] = 'present'
+            self.assertEqual(scan(), ({}, {TARGET, child}))
+            del tree[grandchild]
             tree[nested] = 'stale'
             self.assertEqual(scan()[0], {child: 'P 2'})
             branch('mo-101.R2')
