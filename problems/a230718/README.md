@@ -228,3 +228,9 @@ for $1\le v<16$. From valuation sixteen onward, the endpoint window
 forces one block and the prime-square tests for $5$, $17$, $257$, and
 $65537$ give the same lower bound as for odd part seven, namely
 $v\ge1056773$.
+
+Together these bounds imply that every witness above exponent three
+has odd part at least thirteen or 2-adic valuation at least
+$1056773$. The landed dyadic lower bound excludes odd parts one
+and three, the exclusion for five is unconditional, and the
+prime-square certificates cover seven, nine, and eleven.

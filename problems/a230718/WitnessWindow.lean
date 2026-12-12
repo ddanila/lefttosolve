@@ -9,12 +9,11 @@ open Finset
 
 namespace A230718
 
-private theorem even_witness_length {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
-    (hk : k ∈ Icc 1 (N - 2)) (he : Even n)
+private theorem witness_last_pair {n N k : ℕ} (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
     (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
-    2 * 2 ^ (padicValNat 2 n + 2) + 2 ≤ N - k := by
+    (N - 1) ^ n + (N - 2) ^ n ≤ N ^ n := by
   obtain ⟨hk1, hk2⟩ := mem_Icc.mp hk
-  have ho := OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk hs
   have hsub : ({N - 1, N - 2} : Finset ℕ) ⊆ Ico k N := by
     intro i hi
     simp only [mem_insert, mem_singleton] at hi
@@ -22,8 +21,15 @@ private theorem even_witness_length {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
   have hpair := sum_le_sum_of_subset_of_nonneg (f := fun i : ℕ => i ^ n) hsub
     (fun i _ _ => Nat.zero_le _)
   rw [sum_insert (by simp only [mem_singleton]; omega), sum_singleton, hs] at hpair
+  exact hpair
+
+private theorem even_witness_length {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2)) (he : Even n)
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    2 * 2 ^ (padicValNat 2 n + 2) + 2 ≤ N - k := by
+  have ho := OMA.R_OeisA230718_conjecture_R1_H1_R1.odd_endpoint_of_eq hn hN hk hs
   have hlen := OMA.R_OeisA230718_conjecture_R1_H1_R4.even_length_bound
-    (by omega : 4 ≤ n) he hN hk hpair hs
+    (by omega : 4 ≤ n) he hN hk (witness_last_pair hN hk hs) hs
   rw [Nat.odd_iff.mp ho] at hlen
   have hpow : 0 < (2 : ℕ) ^ (padicValNat 2 n + 2) := by positivity
   omega
@@ -732,5 +738,45 @@ theorem eleven_times_two_pow_valuation_lower {v N k : ℕ} (hv : 0 < v) (hN : 3 
       2 < (L - L / 23) % 23 := by decide
   exact (not_lt_of_ge h23) (htable ⟨v, by omega⟩ ⟨j, by omega⟩
     ⟨k % 2, Nat.mod_lt _ (by decide)⟩ hv hj)
+
+/-- Every witness has odd part at least thirteen or valuation at
+least 1,056,773. -/
+theorem witness_odd_part_or_large_valuation {n N k : ℕ} (hn : 3 < n) (hN : 3 ≤ N)
+    (hk : k ∈ Icc 1 (N - 2))
+    (hs : (∑ i ∈ Ico k N, i ^ n) = N ^ n) :
+    13 ≤ ordCompl[2] n ∨ 1056773 ≤ padicValNat 2 n := by
+  let d := ordCompl[2] n
+  let v := padicValNat 2 n
+  have he := OMA.R_OeisA230718_conjecture_R1_H1_R1_H2_R1.exponent_even hn hN hk hs
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hv : 0 < v := one_le_padicValNat_of_dvd (by omega : n ≠ 0) he.two_dvd
+  have hodd : Odd d := Nat.not_even_iff_odd.mp
+    (fun h => Nat.not_dvd_ordCompl Nat.prime_two (by omega : n ≠ 0) h.two_dvd)
+  have heq : n = d * 2 ^ v := by
+    have hh := Nat.ordProj_mul_ordCompl_eq_self n 2
+    change 2 ^ n.factorization 2 * d = n at hh
+    rw [n.factorization_def Nat.prime_two, mul_comm] at hh
+    exact hh.symm
+  have hgt : 3 < d := by
+    have hb := OMA.R_OeisA230718_conjecture_R1_H1_R4.even_exponent_bound
+      (by omega : 4 ≤ n) he hN hk (witness_last_pair hN hk hs) hs
+    change 3 * 2 ^ v < n at hb
+    rw [heq] at hb
+    by_contra! h
+    exact (not_le_of_gt hb) (Nat.mul_le_mul_right _ h)
+  change 13 ≤ d ∨ 1056773 ≤ v
+  by_cases hd : 13 ≤ d
+  · exact Or.inl hd
+  right
+  have hcases : d = 5 ∨ d = 7 ∨ d = 9 ∨ d = 11 := by
+    have := Nat.odd_iff.mp hodd
+    omega
+  rw [heq] at hs
+  rcases hcases with h | h | h | h <;> rw [h] at hs
+  · exact (no_exponent_five_times_two_pow hv hN hk hs).elim
+  · exact seven_times_two_pow_valuation_lower_65537 hv hN hk hs
+  · have := nine_times_two_pow_valuation_lower_577 hv hN hk hs
+    omega
+  · exact eleven_times_two_pow_valuation_lower hv hN hk hs
 
 end A230718
