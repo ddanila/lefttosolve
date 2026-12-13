@@ -345,21 +345,6 @@
     "proof": "[Checked file](proofs/oeis-a356376.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a356376.R1.H1.R1.lean"
   },
-  "proofs/mo-288759.lean": {
-    "stage": "waiting",
-    "evidence": "Upstream lint and the official checker accepted OMA.disproof in 26.17 seconds on statement 6bdf3a8ee4 at 5fb9bd2597. Owner @ddanila. Native Git confirmed the unchanged statement and absent proof. Both earlier PRs concerned the statement. No rival on the desk, in pending feeds or in the 40 recent PRs including batches. Verified queued receipt #88108 for ddanila against path, blob and SHA-256 at https://lefttosolve.com/api/submissions/1a70781cbe55478e0d21a030. Verified the one-file diff at 38fbedb5ab from @ddanila to upstream main. Upstream check https://github.com/lefttosolve2/open-math-agents/actions/runs/48992004835/job/150688481368 passed on that head. PR open at 15:34 UTC. Recheck merge on the next grouped scan.",
-    "head": "`1c88f9e863edc8b81240184ecac74c48aaf7860e` (checked Git blob)",
-    "label": "[MO 288759 shifted-prime disproof](problems/mo-288759/README.md)",
-    "receipt": 88108,
-    "pr": 272075,
-    "refreshes": 0,
-    "next_utc": null,
-    "competition": "clear",
-    "authorization": "granted",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/mo-288759.lean)",
-    "prerequisite": "statements/mo-288759.lean"
-  },
   "reductions/oeis-a338929.R1.lean": {
     "stage": "waiting",
     "evidence": "Official checker accepted R1 in 13.02 seconds and staged H1 in 16.40 seconds. Main 818fd5a81e confirmed statement 929e6edd7a and no reduction or proof. No competing receipt, PR, batch file or active desk agent. Owner @ddanila. Queued receipt #88201 matches account, Git blob, path and SHA-256 at https://lefttosolve.com/api/submissions/299f7cf1d86c5298c93f3eee. At 15:43 UTC the PR preflight reading the upstream path returned HTTP 429, request 81B3:23ECAE:8DB09C7:DB0013C:6B1D6B84, remaining 4987, reset 1797093055, no Retry-After reported. No branch or PR created. Shared cooldown until 15:58:02 UTC. At 15:58 UTC verified main c47bc23357, unchanged parent, no competing proof or reduction across live feeds and recent batches, and matching queued receipt. Verified the single-file diff at 7c93c55384 from @ddanila to upstream main. Upstream check https://github.com/lefttosolve2/open-math-agents/actions/runs/48995273591/job/150698866370 passed at the verified head. PR open at 16:06 UTC. Check merge before filing H1.",

@@ -1,5 +1,9 @@
 # Finished
 
+## MO 288759 shifted-prime disproof on Dec 13
+
+[PR #272075](https://github.com/lefttosolve2/open-math-agents/pull/272075) merged at 07:28:02 UTC as `6463a5e926` from head `38fbedb5ab` after [receipt #88108](https://lefttosolve.com/r/88108). [Upstream main at 5a15b85e4d](https://github.com/lefttosolve2/open-math-agents/blob/5a15b85e4ddcf2ef17c15c976b3269ec7af6e1ed/proofs/mo-288759.lean) contains the [checked disproof](problems/mo-288759/README.md) at blob `1c88f9e863edc8b81240184ecac74c48aaf7860e`. Count one direct root and no separate leaf or reduction-tree closure.
+
 ## MO 421333 reduction on Dec 13
 
 [PR #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131) merged at 03:01:06 UTC as `7a65e7cf0c` from head `f6f320e729` after [receipt #87630](https://lefttosolve.com/r/87630). [Upstream main at 1d621b3558](https://github.com/lefttosolve2/open-math-agents/blob/1d621b3558c310348f14c18e190f3b64ee873e7b/reductions/mo-421333.R1.lean) contains the checked reduction `35c202907c`.

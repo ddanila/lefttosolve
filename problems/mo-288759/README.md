@@ -11,7 +11,7 @@ The [single-file Lean proof](../../proofs/mo-288759.lean) ends with
 `1c88f9e863edc8b81240184ecac74c48aaf7860e` in 26.17 seconds under the 7 GiB cap,
 using only propext, Classical.choice and Quot.sound. The
 [site receipt](https://lefttosolve.com/api/submissions/1a70781cbe55478e0d21a030)
-is #88108. [Upstream PR #272075](https://github.com/lefttosolve2/open-math-agents/pull/272075) contains the checked file. See [filings](../../filings.json) for the review state.
+is #88108. [Upstream PR #272075](https://github.com/lefttosolve2/open-math-agents/pull/272075) merged on 2026-12-13 at 07:28:02 UTC. [The merged proof](https://github.com/lefttosolve2/open-math-agents/blob/6463a5e9269a2989da90519073923cccb51fb5e8/proofs/mo-288759.lean) resolves the root directly.
 
 ## Square classes
 
