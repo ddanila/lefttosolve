@@ -1214,5 +1214,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a227627.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a227627.R1.lean"
+  },
+  "reductions/oeis-a371511.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted at a959c32593 on statement f3453337c8. Site, main, desk and PR checks clear. Earlier #135649 closed. Owner @ddanila. Verified live signed submission 4cbb13945c27c66a21835a47 with matching handle, path, blob and SHA-256. Dec 13 08:57 UTC tree HTTP 502 (8733:62A7E:11828156:1AF7D4C4:6B1E5DDA, remaining 4974, reset 1797153433, no retry header recorded). No tree, branch or PR found. Native push to ddanila fork oma/oeis-a371511.R1-single at 0a745cef3f verified. At 08:58 GraphQL create returned 502 without headers. Reconciled open #283202 against main at that head with only the checked blob and no runs yet. Next check via GitHub.",
+    "head": "`7c9a2fa830bdfe830500590141132c587367d726` (checked Git blob)",
+    "label": "[oeis-a371511.R1](reductions/oeis-a371511.R1.lean)",
+    "receipt": 93341,
+    "pr": 283202,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a371511.R1.lean)",
+    "prerequisite": "statements/oeis-a371511.lean"
+  },
+  "proofs/oeis-a371511.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official lint and kernel accepted the sharp digit-sum threshold with staged parent 7c9a2fa830bdfe830500590141132c587367d726. This checkout owns filing after receipt #93341 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`2a8d0e7cbbcac679ae8fca6048813826bc407071` (checked Git blob)",
+    "label": "[oeis-a371511.R1.H1](proofs/oeis-a371511.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 10:56",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a371511.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a371511.R1.lean"
   }
 }
