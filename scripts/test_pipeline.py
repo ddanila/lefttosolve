@@ -18,6 +18,31 @@ START = {'op': 'start', 'stage': 'fast', 'lane': 'root', 'target': TARGET, 'at':
 NOW = dt.datetime.fromtimestamp(1000, dt.timezone.utc)
 
 
+class OfflineSnapshot(unittest.TestCase):
+    url = 'https://github.com/lefttosolve2/open-math-agents.git'
+
+    def test_prefers_newer_lint_tracking_ref(self):
+        with patch.object(pipeline, 'git', side_effect=[
+                self.url, '90 old', self.url, '100 new']), patch.object(
+                pipeline.on_main, 'snapshot_tree', return_value={'path': 'blob'}) as read:
+            self.assertEqual(pipeline.snapshot(False), ('new', {'path': 'blob'}))
+            self.assertEqual(read.call_args.args[:2], (pipeline.ROOT / '.oma/upstream-lint', 'new'))
+
+    def test_missing_new_tree_falls_back_without_mixing(self):
+        with patch.object(pipeline, 'git', side_effect=[
+                self.url, '100 new', self.url, '90 old']), patch.object(
+                pipeline.on_main, 'snapshot_tree', side_effect=[None, {'file': 'abc'}]) as read:
+            self.assertEqual(pipeline.snapshot(False), ('old', {'file': 'abc'}))
+            self.assertEqual([call.args[1] for call in read.call_args_list], ['new', 'old'])
+
+    def test_skips_fork_remote(self):
+        with patch.object(pipeline, 'git', side_effect=[
+                self.url, '90 old', 'https://github.com/ddanila/open-math-agents.git']), patch.object(
+                pipeline.on_main, 'snapshot_tree', return_value={}) as read:
+            self.assertEqual(pipeline.snapshot(False), ('old', {}))
+            self.assertEqual(read.call_args.args[:2], (pipeline.REPO, 'old'))
+
+
 class Clock(unittest.TestCase):
     def test_explicit_pauses_and_window_clipping(self):
         events = [START, {'op': 'pause', 'at': 200}, {'op': 'resume', 'at': 3000}]

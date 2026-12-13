@@ -25,8 +25,8 @@ CACHE = ROOT / '.oma/pipeline.json'
 PATH = re.compile(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]{1,200}\.lean")
 
 
-def git(*args):
-    return subprocess.run(['git', '--no-lazy-fetch', '-C', str(REPO), *args], check=True,
+def git(*args, repo=None):
+    return subprocess.run(['git', '--no-lazy-fetch', '-C', str(repo or REPO), *args], check=True,
                           capture_output=True, text=True, timeout=30).stdout.strip()
 
 
@@ -215,11 +215,27 @@ def snapshot(live):
             raise SystemExit('Live tree unavailable. Run without --live to screen offline.')
         cache_native_listings(CACHE.parent / 'discovery-trees', pinned[2])
         return pinned[0], pinned[2]
-    commit = git('rev-parse', '--verify', 'upstream/main^{commit}')
-    tree = on_main.snapshot_tree(REPO, commit, (*on_main.EXACT_FOLDERS, *REVIEW))
-    if tree is None:
-        raise SystemExit('Local upstream tree unavailable')
-    return commit, tree
+    # Shallow clones can have unrelated histories. Rank the advertised
+    # tracking refs by commit time for screening only, never for filing.
+    lint = ROOT / '.oma/upstream-lint'
+    options = []
+    for repo, remote in ((REPO, 'upstream'), (lint, 'origin')):
+        try:
+            url = git('remote', 'get-url', remote, repo=repo)
+            if url.removesuffix('.git') not in (
+                    f'https://github.com/{on_main.UPSTREAM}',
+                    f'git@github.com:{on_main.UPSTREAM}'):
+                continue
+            stamp, commit = git('log', '-1', '--format=%ct %H',
+                                remote + '/main', repo=repo).split()
+            options.append((int(stamp), repo, commit))
+        except (OSError, subprocess.SubprocessError, ValueError):
+            continue
+    for _, repo, commit in sorted(options, key=lambda row: -row[0]):
+        tree = on_main.snapshot_tree(repo, commit, (*on_main.EXACT_FOLDERS, *REVIEW))
+        if tree is not None:
+            return commit, tree
+    raise SystemExit('Local upstream tree unavailable')
 
 
 def one_open(directory, statements=None, claimed=None):
