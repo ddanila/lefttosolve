@@ -1007,3 +1007,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A322155](https://oeis.org/A322155) | [Exact run formula](CANDIDATES-notes.md#a322155-indexed-by-the-skipped-prime) requires infinitely many twins at indices p_j − j. [PR #132784](https://github.com/lefttosolve2/open-math-agents/pull/132784) closed unmerged. |
 | [A203527](https://oeis.org/A203527) | [Deleting a subset of primes](problems/a203527/README.md) fails for arbitrarily large moduli. Revisit with a lower bound for opposite-residue pairs among the actual primes. |
 | [A343897](https://oeis.org/A343897) | [Finite affine witness lists](problems/a343897/README.md) miss a positive proportion of perimeters. Revisit with a uniform nonlinear construction. |
+| [MO 261409](https://mathoverflow.net/questions/261409) | [Two prime-offset certificates](problems/mo-261409/README.md) cover all odd iteration counts under quadratic nonresidue conditions. A degree-uniform argument is still missing. |
