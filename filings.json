@@ -1349,5 +1349,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a266314.R1.H3.R1.lean)",
     "prerequisite": "reductions/oeis-a266314.R1.lean"
+  },
+  "reductions/oeis-a369228.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Stock lint and Lean kernel accepted on 89245043c0. Main 2bf04d7771 has matching statement, tools and parent 1e93dc7733 and no target or enclosing proofs. No conflicting PRs or receipts. This checkout owns filing. Verified [receipt #95002](https://lefttosolve.com/api/submissions/9582e6f3e1eadfb92d8e4210) by handle, path, Git blob and SHA-256.",
+    "head": "`875ac1721eace9585e5897482fa2e9244209e416` (checked Git blob)",
+    "label": "[oeis-a369228.R1.H2.R1](reductions/oeis-a369228.R1.H2.R1.lean)",
+    "receipt": 95002,
+    "pr": 287350,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a369228.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a369228.R1.lean"
   }
 }

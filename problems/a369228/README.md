@@ -75,3 +75,42 @@ finite proof and both research files in dependency order and checks four
 axiom reports. The open source declarations supply types only.
 To regenerate the certificate with SymPy installed, run
 `scripts/capped.sh python3 problems/a369228/generate.py`.
+
+## Exact ties by finite Fourier inversion
+
+The [new reduction](../../reductions/oeis-a369228.R1.H2.R1.lean) gives
+a sufficient criterion for the equal counts in R1.H2. The finite argument
+works for any table of integer differences, including repeated columns.
+
+For each sample $0\le t<N$, let $d_i(t)$ be the difference between
+$\Omega(A_i t+B_i)$ and the count for the first form. Choose a modulus
+$M$ strictly larger than all absolute differences. For a frequency vector
+$w$ modulo $M$, define
+
+$$
+F(w)=\sum_{t<N}\cos(2\pi\langle w,d(t)\rangle/M).
+$$
+
+The sum over all frequencies is $M^K$ times the number of exact ties.
+Indeed, when a coordinate is nonzero, translating that frequency by one
+multiplies the corresponding character sum by a factor different from one.
+The choice of modulus rules out false ties from reduction modulo $M$.
+
+Let $L=4K(1+\sqrt{\log\log N})$ for large $N$. The new H1 asks for
+mean absolute deviation from $\log\log N$ at most $L/(2K)$ for each
+fixed primitive affine form, eventually. Admissibility implies primitivity.
+By the triangle inequality the average sum of absolute differences is at
+most $L$. For frequencies in the box $S$ given by
+$0\le w_i\le M/(4\pi L)$, the inequality $1-\cos x\le |x|$ now yields
+$F(w)\ge N/2$.
+
+The new H2 asks for arbitrarily large samples and a suitable modulus with
+$\sum_w\max(0,-F(w))<N|S|/2$. This gives a positive total and hence a tie.
+Both estimates are hypotheses. The main difficulty is controlling the
+negative contributions away from zero, including frequencies that detect
+parity. The earlier strict rankings give no such bound.
+
+As a small check of the counting identity, for the single difference
+$\Omega(2t+3)-\Omega(2t+1)$ at $N=100$, modulus 4 suffices. Direct
+counting gives 28 ties. The four cosine sums are 100, 8, −4 and 8,
+which total 112.
