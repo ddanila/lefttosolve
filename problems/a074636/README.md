@@ -33,7 +33,39 @@ excursion in each window, contradicting H2. For $m=5$ this forces at least
 32 excursions between times 1024 and 2047 inclusive. Conversely, after a
 zero all sufficiently late blocks have count zero.
 
-## Why this works
+## Small states in the same blocks
+
+For every $m\ge5$ with $K=4^m\ge n$, [`inner_block`](Orbit.lean) gives
+
+$$\exists t\in[K,2K),\qquad 3b_t^2\le t.$$
+
+For example, a start at most 1024 must visit a state of magnitude at most
+26 between times 1024 and 2047. The result allows zero. Consequently
+[`inner_test`](Orbit.lean) says that termination is equivalent to finding
+one such block with no visit satisfying $0<3b_t^2\le t$. Proving this
+exclusion for some block for every seed remains open.
+
+The key is to trace a large excursion back one step. Write $x=b_t$,
+$y=b_{t+1}$ and suppose $2x^2\le3t$ but $2y^2>3(t+1)$ for $t\ge576$.
+A sign change is necessary because otherwise the magnitude cannot grow.
+The floor inequalities give
+
+$$|x|(|x|+|y|-1)\le t.$$
+
+If $3x^2>t$, then $|y|-1<2|x|$, so
+$3(|y|-1)^2<4t$. This contradicts the outgoing bound since $|y|\ge28$.
+Thus the state just before the first exit is small. If the orbit hits
+zero before exiting, that zero itself provides the small state.
+[`inner_visit`](Alternation.lean) therefore bounds the delay from any
+time $k\ge576$ with $2b_k^2\le3k$ by $\lfloor\log_4 k\rfloor+6$.
+
+Finally $|b_K|\le K$ by induction from $|b_t|\le\max(n,t)$.
+While $b_t^2>t$ after time $K$, the magnitude drops by at least one per
+step until reentry. By time $2K-2^m$ the orbit must have reached
+$b_t^2\le t$, since otherwise its magnitude would be at most $2^m$ there.
+The logarithmic delay fits in the remaining $2^m$ positions.
+
+## Why the outer escape works
 
 [Alternation.lean](Alternation.lean) works at any positive time with any
 integer starting state. Write $x,y,z$ for consecutive states at times
@@ -88,7 +120,7 @@ scripts/capped.sh "$d/check" < "$d/bfile"
 ```
 
 Statement blob `df4a094fd16b6ebc180e859d40f2b4cd71613644` contains the
-upstream conjecture placeholder. The three axiom reports in Orbit.lean
+upstream conjecture placeholder. The five axiom reports in Orbit.lean
 contain only propext, Classical.choice and Quot.sound. None uses the conjecture.
 
 The [independent replay](check.cpp) reproduced all 2,000 first hits in

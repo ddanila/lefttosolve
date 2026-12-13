@@ -236,4 +236,86 @@ theorem large_excursion {k : ℕ} {x : ℕ → ℤ} (hk : 576 ≤ k) (orbit : Or
       (by simpa [add_assoc] using orbit (j+1)) same small
   exact ⟨j, by omega, by omega⟩
 
+/-- On a flip, the floor error costs at most one unit of outgoing magnitude. -/
+private theorem flip_cost {t x y : ℤ} (hy : y = step t x) (h : Flip x y) :
+    |x| * (|x| + |y| - 1) ≤ t := by
+  rcases h with ⟨hx, h⟩ | ⟨hx, h⟩
+  · have a := floor_bounds t x hx
+    rw [← hy] at a
+    rw [abs_of_pos hx, abs_of_neg h]
+    nlinarith
+  · have a := neg_bounds t x hx
+    rw [← hy] at a
+    rw [abs_of_neg hx, abs_of_pos h]
+    nlinarith
+
+/-- Leaving the outer band from inside requires a visit to the inner band. -/
+theorem launch {t x y : ℤ} (ht : 576 ≤ t) (hy : y = step t x)
+    (inside : 2*x^2 ≤ 3*t) (outside : 3*(t+1) < 2*y^2) : 3*x^2 ≤ t := by
+  by_contra! h
+  have large : 28 ≤ |y| := by
+    nlinarith [sq_abs y, abs_nonneg y]
+  by_cases flip : Flip x y
+  · have cost := flip_cost hy flip
+    have low : |y|-1 < 2*|x| := by
+      by_contra! bad
+      nlinarith [sq_abs x, mul_le_mul_of_nonneg_left bad (abs_nonneg x)]
+    have prod := mul_le_mul_of_nonneg_right low.le (show 0 ≤ |y|-1 by omega)
+    nlinarith only [prod, cost, sq_abs x, sq_abs y, h, large, outside,
+      mul_nonneg (show 0 ≤ |y|-28 by omega) (abs_nonneg y)]
+  · have dec := (same_sign (by omega) hy (by rintro rfl; norm_num at h; omega)
+      (by rintro rfl; norm_num at outside; omega) flip).2.1
+    nlinarith [sq_abs x, sq_abs y, abs_nonneg y]
+
+/-- Starting in the outer band, one reaches the inner band in logarithmic time.
+This includes a zero, should the iteration terminate in the window. -/
+theorem inner_visit {k : ℕ} {x : ℕ → ℤ} (hk : 576 ≤ k) (orbit : Orbit k x)
+    (start : 2*x 0^2 ≤ 3*(k:ℤ)) :
+    ∃ i ≤ Nat.log 4 k + 6, 3*x i^2 ≤ (k:ℤ)+i := by
+  by_contra! h
+  have survives (i : ℕ) (hi : i ≤ Nat.log 4 k + 6) : x i ≠ 0 := by
+    have hh := h i hi
+    intro he
+    rw [he] at hh
+    nlinarith
+  obtain ⟨i, hi, outside⟩ := large_excursion hk orbit survives
+  apply outside.not_ge
+  clear outside
+  induction i with
+  | zero => simpa using start
+  | succ i ih =>
+    by_contra! bad
+    push_cast at bad
+    rw [← add_assoc] at bad
+    exact (h i (by omega)).not_ge (launch (by omega) (orbit i) (ih (by omega)) bad)
+
+theorem envelope_step {t x : ℤ} (ht : 0 < t) (hx : x ≠ 0) (hy : step t x ≠ 0) :
+    |step t x| ≤ max t |x| := by
+  by_cases flip : Flip x (step t x)
+  · apply le_max_of_le_left
+    have pos : 1 ≤ |x| := by have := abs_pos.mpr hx; omega
+    have cost := flip_cost rfl flip
+    nlinarith [abs_nonneg (step t x)]
+  · exact le_max_of_le_right (same_sign ht rfl hx hy flip).2.1
+
+/-- Until the trajectory returns to the band, its magnitude drops by
+at least one per step provided the initial magnitude is at most k. -/
+theorem descent {k : ℕ} {x : ℕ → ℤ} (hk : 0 < k) (orbit : Orbit k x)
+    (start : |x 0| ≤ k) (j : ℕ)
+    (large : ∀ i ≤ j, (k:ℤ)+i < x i ^ 2) : |x j| + j ≤ k := by
+  induction j with
+  | zero => simpa
+  | succ j ih =>
+    have prev := ih (fun i hi => large i (by omega))
+    have nz (i : ℕ) (hi : i ≤ j+1) : x i ≠ 0 := by
+      have := large i hi
+      rintro he
+      rw [he] at this
+      nlinarith
+    have no : ¬ Flip (x j) (x (j+1)) :=
+      fun h => (large j (by omega)).not_ge (radius (orbit j) h)
+    have := (same_sign (by omega : 0 < (k:ℤ)+j) (orbit j)
+      (nz _ (by omega)) (nz _ (by omega)) no).2.2 (by omega)
+    omega
+
 end Alternation
