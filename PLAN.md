@@ -51,7 +51,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
-[A338929](problems/a338929/README.md) has a merged reduction. Hold our checked H1 while [competing PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361) is open. The infinitude question H2 remains open.
+[A338929](problems/a338929/README.md) has a merged reduction. Hold our checked H1 while [competing PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361) is open. The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
 
 [MO 206188](problems/mo-206188/README.md) parent #274716 merged. Hold H1 for competing #284841. Our [H2 reduction #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) is open. The root remains conditional.
 
@@ -78,6 +78,10 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. This checkout owns checked H1 once [PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) lands and competition is rechecked. H2 remains open.
 
 [A373623](problems/a373623/README.md) has a checked linear waiting bound. This checkout owns H1 after [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) lands and competition is rechecked. H2 asks for arbitrarily large successful powers.
+
+[A344338](problems/a344338/README.md) has a first-crossing reduction in [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655). The finite search below exponent 18 still needs a Lean certificate.
+
+[A095259](problems/a095259/README.md) has a checked growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both conditional estimates remain open.
 
 ## In progress
 

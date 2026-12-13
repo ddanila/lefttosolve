@@ -117,3 +117,18 @@ The upstream statement contains a placeholder for the conjecture. The
 local theorems use its definitions and the type of the remaining obligation.
 Lean reports only propext, Classical.choice and Quot.sound for `single`,
 `geometric`, `criterion`, `first`, `crosses`, `lower` and `tail`.
+
+## Submitted first-crossing reduction
+
+[Receipt 95148](https://lefttosolve.com/r/95148) combines the crossing
+and large-exponent arguments in [one reduction](../../reductions/oeis-a344338.R1.H2.R1.lean).
+After overlap cancellation, the lower interval starts at a, has length u
+and ends before c. The upper interval starts at c and has length v.
+Only the least exponent k ≥ 4 where the upper sum catches up can give
+equality. The proof also enforces both the cutoff and ratio tests.
+
+Adding the gap back gives a lower interval of length c−a. Its sum
+determines which obligation remains. H1 covers sums through 10²⁷ and
+exponents 4 through 17. The computation above supports H1, which still
+needs a Lean proof. The checker verifies the exclusion for larger
+exponents in that range of sums. H2 covers sums above 10²⁷.

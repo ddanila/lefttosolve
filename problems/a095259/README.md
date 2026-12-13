@@ -91,3 +91,23 @@ OMAReductions.R_oeis_a095259_R1. Run lake env lean on the absolute
 path to Overlap.lean under scripts/capped.sh. The greedy lemma is
 from R1. The growth argument builds on @wzwzwz9394's desk note about
 alternating parity and paired growth.
+
+## Separating two sources of exceptional growth
+
+The [reduction](../../reductions/oeis-a095259.R1.H2.R1.lean) submitted
+under [receipt 95150](https://lefttosolve.com/r/95150) splits exceptional
+growth according to whether the earlier term divides its successor.
+Write A and B for the sums of relative growth over the nested and
+non-nested exceptional steps of a block of length n starting at k.
+
+If a positive m never occurs, no multiple of m occurs, by the parent
+divisor lemma. The growth estimate proved in the file gives
+
+    24m(A + B) ≥ log(n+1) − 4m log(2⁶ Tₖ⁶ 3¹²)
+
+once all successors are at least 24. H1 asks that 48mA − log(n+1)
+be bounded above under this avoidance assumption. H2 asks that
+48mB − log(n+1) be unbounded below under the same assumption.
+Adding the two would contradict the estimate. Both conditions remain
+open. Their restriction to sequences avoiding all multiples of m
+matters when interpreting the numerical sample.

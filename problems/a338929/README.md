@@ -77,3 +77,21 @@ merged on Dec 13 at 07:52:34 UTC. The checker accepted the density proof
 against the merged reduction. [PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361)
 by @sashaMSU opened at 07:59:02 UTC for the same H1 path. Our local proof
 has no submission or merge credit.
+
+## Indices with a fixed factor
+
+The [new reduction](../../reductions/oeis-a338929.R1.H2.R1.lean)
+extends the prime-index criterion to $n=dq$ for every fixed
+$d=2^i3^j$ and all sufficiently large primes q. Choose a prime w
+congruent to 1 modulo 12d. For q greater than w, that single w
+handles the divisor test at q. The only other possible prime divisors
+of 12dq are 2 and 3, already handled by the three primality tests.
+This proves an equivalence even when the index is composite.
+
+The [checked H1 proof](../../proofs/oeis-a338929.R1.H2.R1.H1.lean)
+establishes local admissibility for both quadruples for every positive d.
+For a prime dividing d use q = 1. Otherwise multiply an admissible
+residue for d = 1 by the inverse of d. The check for each modulus
+uses its own q. H2 still needs one fixed family with infinitely many
+simultaneous prime values. File H1 after [receipt 95149](https://lefttosolve.com/r/95149)
+lands and competition is rechecked.
