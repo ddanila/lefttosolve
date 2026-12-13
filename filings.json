@@ -1274,5 +1274,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a320722.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a320722.R1.lean"
+  },
+  "reductions/mo-262802.R2.H3.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted the finite search reduction against staged parent ff6d11f59a. On Dec 13 at 09:41 UTC #281598 remains open, parent absent on 82ae723708. This checkout owns filing after parent lands and competition is rechecked. Next check via GitHub.",
+    "head": "`4fa967da6d6e506e476a104b1b521db90d31ceb2` (checked Git blob)",
+    "label": "[mo-262802.R2.H3.R1.H2.R1](reductions/mo-262802.R2.H3.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 11:15",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/mo-262802.R2.H3.R1.H2.R1.lean)",
+    "prerequisite": "reductions/mo-262802.R2.H3.R1.lean"
+  },
+  "proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted the exponent bounds and exact root formula against staged reduction 4fa967da6d. This checkout owns filing after H2.R1 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`801efe90914524c6198bf9096ee0d1996ad6a5cf` (checked Git blob)",
+    "label": "[mo-262802.R2.H3.R1.H2.R1.H1](proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 11:15",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/mo-262802.R2.H3.R1.H2.R1.lean"
   }
 }

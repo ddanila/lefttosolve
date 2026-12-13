@@ -1,3 +1,4 @@
+import OMAReductions.R_mo_262802_R2_H3_R1_H2_R1
 import Mathlib
 
 namespace MO262802
@@ -705,3 +706,27 @@ theorem squarefree_common {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
   rw [bd,B1,d1,mul_one]
 
 end MO262802
+
+open MO262802 in
+theorem OMA.solution : OMA.R_mo_262802_R2_H3_R1_H2_R1.H1 := by
+  intro x z b c hx xz hb bc nc eq
+  obtain ⟨_,bl,cl⟩ := exponent_bounds hx xz hb bc nc eq
+  obtain ⟨lo,hi⟩ := absolute_window hx xz hb bc nc eq
+  have zz : z-1+1 = z := by omega
+  have root := Nat.nthRoot_eq_of_le_of_lt lo.le (by rw [zz]; exact hi)
+  refine ⟨bl,cl,by rw [root,zz],squarefree_common hx xz hb bc nc eq,?_⟩
+  intro dvd b2
+  have hx1 : 1 < x := by
+    by_contra! h
+    obtain rfl : x = 1 := by omega
+    exact nc (by simp)
+  have cut : c < 2*b := by
+    have le := proportional_bound hx1 xz hb dvd eq
+    by_contra! h
+    have hg : 2 ≤ Nat.gcd b c := by
+      rw [show c = 2*b by omega, Nat.gcd_eq_left (dvd_mul_left b 2)]
+      exact b2
+    have := shared_bound hx1 xz b2 bc dvd hg eq
+    omega
+  exact ⟨golden_bound hx1 xz b2 bc cut dvd eq,
+    fun hg => shared_bound hx1 xz b2 bc dvd hg eq⟩

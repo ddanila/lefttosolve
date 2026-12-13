@@ -41,9 +41,20 @@ Both files passed the stock checker against R2 blob 1ec77cc4ad.
 [Receipt #92664](https://lefttosolve.com/api/submissions/5d2afa1bc0b765919d61d7f8)
 covers the reduction. Recheck the parent and competition before filing H1.
 
+### Filing the finite test
+
+The official checker accepted the [finite search reduction](../../reductions/mo-262802.R2.H3.R1.H2.R1.lean)
+and its [H1 proof](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean)
+against the staged parent. After [PR #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598)
+lands, recheck and file both the original H1 and this reduction. Its H1
+proof follows once the reduction lands. The new H2 asks for uniform
+exclusion over all x using bounded exponent lists and the explicit
+integer root. The upper bound on the number of candidates for each x
+is independent of the numerical search through 100000.
+
 ## Proportional bases in H2
 
-[Proportional.lean](Proportional.lean) proves that a solution with
+[The bounds proof](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) proves that a solution with
 $x>1$ and $z=xt$ cannot have $c>2b$. Dividing by $x^b$ gives
 
 $$x^c+(1+t)^b=x^{c-b}t^c.$$
@@ -62,7 +73,7 @@ not settle H2 for other bases. Its axiom audit yielded only
 
 ### Sharper cutoff for the ratio of exponents
 
-The theorem `golden_bound` in [Proportional.lean](Proportional.lean)
+The theorem `golden_bound` in [the bounds proof](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean)
 narrows this range further to $(c-b)c<b^2$, or equivalently
 
 $$1<c/b<(1+\sqrt5)/2.$$
@@ -120,7 +131,7 @@ $$8^{3e}+3^{3e}\le (8^3+3^3)^e < 5^{4e}.$$
 
 ## Arbitrary shared factors
 
-The [Lean file](Proportional.lean) also treats the case where neither
+The [Lean file](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) also treats the case where neither
 base divides the other. Fix $g=\gcd(x,z)>1$, $y=x/g$, $t=z/g$ and
 $e=c-b>0$. Dividing the original equation by $g^b$ gives
 
@@ -148,7 +159,7 @@ The remaining candidates still have to satisfy the original equation.
 ## Determining the upper base without the gcd
 
 Theorems `absolute_window` and `unique_upper_base` in
-[Proportional.lean](Proportional.lean) strengthen the reduced window.
+[the bounds proof](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) strengthen the reduced window.
 Every nonprimitive solution satisfies
 
 $$(z-1)^c<x^{b+c}<z^c.$$
@@ -177,7 +188,7 @@ It suffices to show $(x+z)^b<z^c-(z-1)^c$.
 ## Finite exponent ranges for fixed x
 
 Theorems `exponent_parameters`, `exponent_bounds` and `squarefree_common`
-in [Proportional.lean](Proportional.lean) cover every nonprimitive solution.
+in [the bounds proof](../../proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) cover every nonprimitive solution.
 Put $d=\gcd(b,c)$, $B=b/d$ and $E=(c-b)/d$. There is an integer $h>1$
 such that
 
