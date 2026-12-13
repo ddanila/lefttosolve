@@ -2,6 +2,8 @@
 import contextlib
 import fcntl
 import io
+import json
+import uuid
 from pathlib import Path
 from subprocess import CompletedProcess
 import tempfile
@@ -35,7 +37,10 @@ class WikiClaimTests(unittest.TestCase):
         self.answers = [(200, {'ok': True, 'lease': 'L1', 'expiresAt': 'T'})]
         code, out = self.run_cli('claim', 'reuse', '42')
         self.assertEqual(code, 0)
-        self.assertEqual(self.calls, [('reuse/42/claim', {'agent': wiki_claim.AGENT})])
+        request_id = self.calls[0][1]['claim_id']
+        self.assertEqual(uuid.UUID(request_id).version, 4)
+        self.assertEqual(self.calls, [('reuse/42/claim', {'agent': wiki_claim.AGENT,
+                                                         'claim_id': request_id})])
         self.assertEqual(wiki_claim.load()['42']['lease'], 'L1')
         self.assertIn('CLAIMED 42', out)
 
@@ -179,18 +184,43 @@ class WikiClaimTests(unittest.TestCase):
             run.assert_called_once()
         self.assertEqual(wiki_claim.load(), claims)
 
-    def test_unconfirmed_claim_defers_only_that_lead_for_one_lease(self):
-        self.answers = [(0, {'error': 'transport timeout'}),
-                        (200, {'lease': 'other'}),
-                        (200, {'lease': 'later'})]
-        code, out = self.run_cli('claim', 'node', 'example.R1')
-        self.assertEqual(code, 1)
-        self.assertIn('UNCERTAIN example.R1', out)
-        self.assertEqual(wiki_claim.load(), {})
-        self.assertEqual(self.run_cli('claim', 'node', 'example.R1')[0], 1)
-        self.assertEqual(self.run_cli('claim', 'node', 'other.R1')[0], 0)
-        self.assertEqual(len(self.calls), 2)
+    def test_lost_reply_reuses_private_request_id_after_cooldown(self):
+        for kind in ('node', 'reuse'):
+            with self.subTest(kind=kind):
+                argv = ['claim', kind, kind]
+                answers = [CompletedProcess([], 28, b'\n000'),
+                           CompletedProcess([], 0, b'{"lease":"L"}\n200')]
+                with mock.patch.object(wiki_claim.subprocess, 'run', side_effect=answers) as run:
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(wiki_claim.main(argv), 1)
+                        self.assertEqual(wiki_claim.main(argv), 1)
+                        run.assert_called_once()
+                        self.assertNotIn(kind, wiki_claim.load())
+                        pending, token = wiki_claim.pending_request(kind, kind)
+                        self.assertEqual(pending.stat().st_mode & 0o777, 0o600)
+                        wiki_claim.claim_cooldown_path().unlink()
+                        self.assertEqual(wiki_claim.main(argv), 0)
+                    self.assertNotIn(token, output.getvalue())
+                    self.assertEqual(run.call_count, 2)
+                    payloads = [json.loads(c.kwargs['input']) for c in run.call_args_list]
+                    self.assertEqual(payloads[0]['claim_id'], token)
+                    self.assertEqual(payloads[0], payloads[1])
+                    self.assertFalse(pending.exists())
+                    self.assertEqual(wiki_claim.load()[kind]['lease'], 'L')
+
+    def test_conflict_finishes_request(self):
+        self.answers = [(502, {}), (409, {'error': 'claim_already_active'}), (200, {'lease':'L'})]
+        for status in (1, 1, 0):
+            self.assertEqual(self.run_cli('claim', 'node', 'a')[0], status)
+        self.assertEqual(self.calls[0], self.calls[1])
+        self.assertNotEqual(self.calls[1], self.calls[2])
+
+    def test_legacy_timeout_without_request_id_still_waits_for_expiry(self):
+        self.answers = [(200, {'lease': 'later'})]
         deadline = wiki_claim.uncertain_claim_path('node', 'example.R1')
+        wiki_claim.write_cooldown(deadline, 900)
+        self.assertEqual(self.run_cli('claim', 'node', 'example.R1')[0], 1)
+        self.assertFalse(self.calls)
         deadline.write_text('2000-01-01T00:00:00+00:00')
         self.assertEqual(self.run_cli('claim', 'node', 'example.R1')[0], 0)
         self.assertEqual(wiki_claim.load()['example.R1']['lease'], 'later')

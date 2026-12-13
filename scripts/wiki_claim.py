@@ -22,6 +22,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import uuid
 from tempfile import TemporaryDirectory
 
 from site_submit import clean, read_cooldown, response_headers, write_cooldown
@@ -31,7 +32,6 @@ STORE = ROOT / '.oma/wiki-claims.json'
 BASE = 'https://wiki.lefttosolve.com/api/'
 AGENT = os.environ.get('WIKI_AGENT', 'ddanila')
 GONE = {404, 410}
-LEASE_SECONDS = 15 * 60
 
 
 def claim_cooldown_path():
@@ -121,10 +121,26 @@ def now():
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def claim_request(kind, ident):
+def pending_request(kind, ident):
+    # agents.txt: the same claim_id returns the original lease after a lost reply.
+    key = hashlib.sha256(json.dumps([AGENT, kind, ident]).encode()).hexdigest()
+    path = STORE.with_name(f'{STORE.stem}-request-{key}')
+    if path.exists():
+        return path, str(uuid.UUID(path.read_text()))
+    request_id = str(uuid.uuid4())
+    temporary = path.with_name(path.name + '.tmp')
+    with temporary.open('w') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        stream.write(request_id)
+    temporary.replace(path)
+    return path, request_id
+
+
+def claim_request(kind, ident, request_id):
+    payload = {'agent': AGENT, 'claim_id': request_id}
     if kind == 'node':
-        return post('frontier/claim', {'node': ident, 'agent': AGENT})
-    return post(f'reuse/{ident}/claim', {'agent': AGENT})
+        return post('frontier/claim', dict(payload, node=ident))
+    return post(f'reuse/{ident}/claim', payload)
 
 
 def claim(claims, kind, ident):
@@ -140,19 +156,25 @@ def claim(claims, kind, ident):
               f'Next attempt for this lead at {retry}. Continue independent work.')
         return False
     uncertain.unlink(missing_ok=True)
-    status, data = claim_request(kind, ident)
+    if retry := read_cooldown(claim_cooldown_path(), dt.datetime.now(dt.timezone.utc)):
+        print(f'NOT CLAIMED {ident}: claim writes deferred. Next claim write at {retry}.')
+        return False
+    pending, request_id = pending_request(kind, ident)
+    status, data = claim_request(kind, ident, request_id)
     if status == 200 and not data.get('unconfirmed') and data.get('lease'):
         claims[ident] = {'kind': kind, 'lease': data['lease'], 'expiresAt': data.get('expiresAt'),
                          'claimedAt': now()}
+        save(claims)
+        pending.unlink()
         print(f'CLAIMED {ident} until {data.get("expiresAt")}')
         return True
     reason = data.get('error') or data.get('reason') or data
     if not data.get('deferred') and (status == 0 or status >= 500 or data.get('unconfirmed')):
-        write_cooldown(uncertain, LEASE_SECONDS)
-        retry = read_cooldown(uncertain, dt.datetime.now(dt.timezone.utc))
         print(f'UNCERTAIN {ident}: HTTP {status} {reason}.{response_detail(data)} '
-              f'Next attempt for this lead at {retry}. Continue independent work.')
+              'Repeat the claim command after cooldown to recover with the same ID.')
         return False
+    if not data.get('deferred') and status != 429:
+        pending.unlink()
     print(f'NOT CLAIMED {ident}: HTTP {status} {reason}.{response_detail(data)} '
           'Pick another lead; do not retry in a loop.')
     return False
