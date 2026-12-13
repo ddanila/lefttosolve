@@ -299,7 +299,7 @@ def _rest_search_files(root, deadline, found):
             # can fail for a PR that is readable by number through GraphQL.
             query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
               pullRequest(number:%d){number state headRefOid baseRefOid
-                files(first:100){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}""" % number
+                files(first:5){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}""" % number
             response = read('graphql', ('-f', 'query=' + query))
             if not response or response.get('errors'):
                 return False
@@ -324,7 +324,10 @@ def search_files(targets):
     """
     groups = {}
     for target in targets:
-        root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+$', '', Path(target).stem)
+        stem = Path(target).stem
+        if Path(target).parent.name == 'reductions':
+            stem = re.sub(r'\.R[0-9]+$', '', stem)
+        root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+$', '', stem)
         groups.setdefault(root, set()).add(target)
     found, complete = {}, set()
     deadline = time.monotonic() + 45
@@ -348,6 +351,9 @@ def search_files(targets):
                     i, json.dumps(search), after))
         result = on_main.gh_json('graphql', fields=('-f', 'query={' + ' '.join(parts) + '}'),
                                  label='PR SEARCH')
+        if isinstance(result, dict) and result.get('errors'):
+            # A gateway failure can also arrive as a GraphQL error envelope.
+            result = None
         if result is None and len(batch) > 1:
             # Large diffs can time out even when the search index works.
             # Retry each root once, still subject to the deadline and cooldown.
@@ -355,7 +361,7 @@ def search_files(targets):
             continue
         if result is None and not fallback and batch[0] not in cursors:
             fallback = batch[0]
-        if not result or not isinstance(result, dict) or result.get('errors'):
+        if not isinstance(result, dict):
             continue
         for i, root in enumerate(batch):
             try:

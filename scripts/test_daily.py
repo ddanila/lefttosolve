@@ -152,6 +152,15 @@ class Leads(unittest.TestCase):
                              ({TARGET: 7, leaf: 7}, {TARGET, leaf}))
             self.assertIn('mo-101', api.call_args_list[1].args[0])
             self.assertIn('pullRequest(number:7)', api.call_args.kwargs['fields'][1])
+            self.assertIn('files(first:5)', api.call_args.kwargs['fields'][1])
+        reduction = 'reductions/mo-101.R1.H2.R3.lean'
+        targets = [TARGET, leaf, reduction, 'reductions/mo-101.R1.lean']
+        batch = dict(pr, files=dict(files, nodes=[dict(path=reduction), dict(path=leaf)]))
+        with patch.object(on_main, 'gh_json', side_effect=[
+                {'errors': [{'message': 'Bad Gateway'}]}, page, direct(batch)]) as api:
+            self.assertEqual(discovery.search_files(targets),
+                             ({reduction: 7, leaf: 7}, set(targets)))
+            self.assertEqual(api.call_args_list[0].kwargs['fields'][1].count('mo-101'), 1)
         two = dict(page, items=[item, dict(item, number=8)], total_count=2)
         with patch.object(on_main, 'gh_json', side_effect=[None, two, direct(pr), None]):
             self.assertEqual(discovery.search_files([TARGET]), ({TARGET: 7, leaf: 7}, set()))
