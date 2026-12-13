@@ -995,3 +995,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [MO 455291](https://mathoverflow.net/questions/455291) | Desk searches excluded small Savage Go cycles through 4 by 5. No construction for a larger board. [PR #232071](https://github.com/lefttosolve2/open-math-agents/pull/232071) develops the infinite-play approach. |
 | [A319018](https://oeis.org/A319018) | [PR #275031](https://github.com/lefttosolve2/open-math-agents/pull/275031) covers the boundary and first interior layer. The proposed straight final block already fails at time 12 per the desk. |
 | [A349756](https://oeis.org/A349756) | The positive square case coincides with the A350072 prime shift obstruction. Desk work already tested dependency sieves with quadratic, quartic and sextic prime powers. |
+| [A240824 R1.H1](https://oeis.org/A240824) | Delay 12 is proved. Every third term for delay 6 encodes the classical Hofstadter Q sequence, so the slow-growth construction fails. |
