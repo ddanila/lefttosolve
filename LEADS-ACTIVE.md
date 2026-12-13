@@ -292,3 +292,4 @@ Moved from PLAN.md on 2026-12-09.
 - **A366278.** [Batch #220417](https://github.com/lefttosolve2/open-math-agents/pull/220417) reduces the odd part to fourth powers and odd prime exponents. The wiki release succeeded on retry.
 - **MO 498919.** [PR #158641](https://github.com/lefttosolve2/open-math-agents/pull/158641) supplies the involution-count statement. MSE 1463216 also has [#131910](https://github.com/lefttosolve2/open-math-agents/pull/131910) and [#112119](https://github.com/lefttosolve2/open-math-agents/pull/112119), and MSE 2577336 has [#204767](https://github.com/lefttosolve2/open-math-agents/pull/204767).
 - **MO 270661.** At 01:18 UTC on 2026-12-13 the desk listed @Aranduil as active lead. Recheck before pursuing a Pell construction.
+- **MO 316208.** [Batch #276988](https://github.com/lefttosolve2/open-math-agents/pull/276988) contains the exact root proof adapting A322099.

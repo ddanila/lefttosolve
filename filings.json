@@ -834,5 +834,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a379441.R2.lean)",
     "prerequisite": "statements/oeis-a379441.lean"
+  },
+  "reductions/mo-396438.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Stock checker accepted both hypotheses in 16.96s. Upstream lint passed at de2aeaa76e5. Verified parent 323fd2eb5a, no root or R1 on main. Desk, batches, PR search and receipts clear at 01:50 UTC. This checkout owns filing. Verified queued receipt #91180 by handle, path, Git blob and SHA-256 at https://lefttosolve.com/api/submissions/d3a5a4da3bf7ae17868da519. After a 502, verified the fork branch oma/mo-396438.R1-single at 51785a815bf6c883cccce178fe2a6f22d8caff2c with the checked blob as its sole addition on de2aeaa76e5. No matching PR. The next preflight returned HTTP 429 before PR creation. Next check via GitHub.",
+    "head": "`30cc81697ebd1260eb2a0042a0d5582c4cce4eb7` (checked Git blob)",
+    "label": "[mo-396438.R1](reductions/mo-396438.R1.lean)",
+    "receipt": 91180,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 02:08",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/mo-396438.R1.lean)",
+    "prerequisite": "statements/mo-396438.lean"
   }
 }
