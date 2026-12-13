@@ -105,19 +105,25 @@ def body_of(ident, receipt, agent, model):
             f'Site receipt for this file: https://lefttosolve.com/r/{receipt} (still queued).\n')
 
 
+def native_existing_head(fork, branch):
+    """Only accept a single exact advertised branch. Missing output is inconclusive."""
+    ref = f'refs/heads/{branch}'
+    data = on_main.bounded_read(
+        ['git', '-c', 'protocol.version=2', 'ls-remote', '--refs', '--exit-code',
+         f'https://github.com/{fork}.git', ref], timeout=25)
+    match = re.fullmatch(rb'([0-9a-f]{40})\t' + re.escape(ref.encode()) + rb'\n', data or b'')
+    return match[1].decode() if match else None
+
+
 def native_ref_matches(fork, branch, head):
     """Confirm a known ref after an acknowledged create and a failed REST read."""
     if not re.fullmatch(r'[0-9a-f]{40}', head):
         return False
-    ref = f'refs/heads/{branch}'
-    result = on_main.bounded_read(
-        ['git', '-c', 'protocol.version=2', 'ls-remote', '--refs', '--exit-code',
-         f'https://github.com/{fork}.git', ref], timeout=25)
-    return result == f'{head}\t{ref}\n'.encode()
+    return native_existing_head(fork, branch) == head
 
 
 def native_single_diff(fork, branch, revision, head, path, blob):
-    """Verify an empty REST diff against the actual fork ref in an isolated bare repo."""
+    """Verify an unavailable REST diff against the actual fork ref in an isolated bare repo."""
     if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (head, revision, blob)):
         return False
     with TemporaryDirectory(prefix='single-diff-') as repo:
@@ -150,6 +156,12 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     ref = f'repos/{fork}/git/ref/heads/{branch}'
     existing, problem = api(ref, attempts=1)
     head = existing.get('object', {}).get('sha') if isinstance(existing, dict) else None
+    if (not head and re.match(r'^HTTP 50[0234]\b', problem)
+            and re.fullmatch(r'[0-9a-f]{40}', revision)
+            and not queue_cooldown(include_scan_failure=False)):
+        head = native_existing_head(fork, branch)
+        if cooldown := queue_cooldown(include_scan_failure=False):
+            return None, f'branch lookup deferred ({cooldown})'
     if not head:
         if 'HTTP 404' not in problem:
             return None, f'branch ref unverified ({problem or "unexpected ref"})'
@@ -197,13 +209,15 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     parents = [parent['sha'] for parent in shown.get('parents', [])] if shown else None
     blob = on_main.blob_id(data)
     verified = not problem and parents == [revision] and files == [(path, 'added', blob)]
-    if (files == [] and parents == [revision] and not problem and shown.get('sha') == head
+    missing_diff = files == [] and parents == [revision] and not problem and shown.get('sha') == head
+    failed_read = shown is None and re.match(r'^HTTP 50[0234]\b', problem)
+    if ((missing_diff or failed_read)
             and not queue_cooldown(include_scan_failure=False)):
         verified = native_single_diff(fork, branch, revision, head, path, blob)
         if verified and (cooldown := queue_cooldown(include_scan_failure=False)):
             return None, f'branch {branch} at {head} verified, PR deferred ({cooldown})'
         if verified:
-            print(f'  Native Git verified {path} at {head} after an empty REST diff')
+            print(f'  Native Git verified {path} at {head} after an unavailable REST diff')
     if not verified:
         return None, f'branch {branch} at {head} did not verify as exactly this file on pinned upstream main ({problem or files})'
     request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))

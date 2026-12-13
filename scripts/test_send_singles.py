@@ -225,6 +225,28 @@ class Filing(unittest.TestCase):
         self.assertEqual(api.call_count, 2)
         self.assertIn('/git/ref/heads/', api.call_args.args[0])
 
+    def test_existing_branch_survives_gateway_errors_only_with_exact_diff(self):
+        base, head = 'b' * 40, 'a' * 40
+        for advertised, verified in ((None, False), (head, False), (head, True)):
+            responses = [([], ''), (None, 'HTTP 500 unexpected end of JSON input')]
+            if advertised:
+                responses.append((None, 'HTTP 502'))
+            if verified:
+                responses.extend([([], ''), ({'number': 42}, '')])
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'queue_cooldown', return_value=None),
+                  patch.object(send_singles, 'native_existing_head', return_value=advertised),
+                  patch.object(send_singles, 'native_single_diff', return_value=verified) as diff):
+                result = send_singles.file_one(
+                    'proofs/mo-1.lean', PROOF, '31000', 'owner', 'owner/fork', base, 'tree',
+                    SimpleNamespace(agent='codex', model='gpt-6'))
+            self.assertEqual(result[0], 42 if verified else None)
+            if advertised:
+                diff.assert_called_once_with('owner/fork', 'oma/mo-1-single', base, head,
+                                             'proofs/mo-1.lean', on_main.blob_id(PROOF))
+            writes = [c.args[0] for c in api.call_args_list if len(c.args) > 2]
+            self.assertEqual(writes, [f'repos/{send_singles.UPSTREAM}/pulls'] if verified else [])
+
     def test_native_ref_requires_one_exact_head_and_name(self):
         head = 'a' * 40
         line = f'{head}\trefs/heads/oma/mo-1-single\n'.encode()

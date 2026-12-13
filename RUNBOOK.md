@@ -66,6 +66,8 @@ Allow the first empty commit after one hour without a check. Allow a second afte
 
 ## Outages
 
+For an existing single-file branch, the sender can recover from HTTP 500, 502, 503 or 504 on a ref or commit read. It checks the advertised fork ref with native Git when the ref read fails. If the commit read fails, a shallow fetch must verify the exact head, sole parent and single added file with the checked blob. Missing native output after a failed ref read leaves the branch unverified. Shared cooldowns still apply. Reconcile uncertain writes separately.
+
 Keep service-specific cooldowns. Record the failing operation, UTC time, HTTP status, request ID, retry and quota headers, last verified result and next UTC check. Preserve the owner and attempted path, blob, branch and head. Check the existing result before another write. A timeout does not establish failure.
 
 - For an uncertain receipt use `python3 scripts/site_submit.py --verify-receipt ATTEMPT NUMBER` or `--verify-attempt ATTEMPT SUBMISSION`.
