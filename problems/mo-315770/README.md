@@ -107,8 +107,8 @@ No floating point comparison enters the proof.
 
 For three or more distinct prime factors, H2 asks for one divisor $d>1$
 whose deletion leaves a reduced denominator different from $d+1$.
-An integral total would force equality for every deletion. That general
-obstruction remains open.
+An integral total would force equality for every deletion. The remaining
+obstruction concerns four or more distinct prime factors.
 
 [Receipt 93970](https://lefttosolve.com/api/submissions/681ef7312e8fa56684fc67f8)
 covers the reduction. H1 must wait for the reduction to land.
@@ -118,3 +118,35 @@ sum directly. Its axiom report lists only propext, Classical.choice and
 Quot.sound. To rebuild with the same environment as the cube example, run
 
     problems/mo-315770/check-cube.sh --two-primes
+
+## Three distinct prime factors
+
+[H1](../../proofs/mo-315770.R1.H2.R3.H2.R1.H1.lean) proves that the
+shifted divisor sum is never an integer for $n=p^a q^b r^c$ with
+$p<q<r$ prime and arbitrary positive exponents.
+
+Each of 597 cases fixes some variables and gives the rest lower bounds.
+For a lower estimate, keep only terms independent of varying primes
+and use the minimum exponents. For an upper estimate, take the shifted
+sum at the minimum bases and exponents, then bound all additional terms
+by the corresponding unshifted geometric tails. Lean checks both bounds
+strictly between consecutive integers and checks that the cases cover
+all inputs. There is no upper cutoff on primes or exponents.
+
+Run `python3 problems/mo-315770/three_boxes.py` from the repository root
+to regenerate and compare the case tree. Lean checks it independently.
+
+The [reduction](../../reductions/mo-315770.R1.H2.R3.H2.R1.lean)
+uses just three deletions. Write $n=xy$ with $x,y>1$. If deleting
+each term indexed by $d$ in $\\{x,y,n\\}$ leaves denominator $d+1$,
+then the total denominator divides all three numbers $x+1,y+1,n+1$.
+It divides $(n+1)+(y+1)-y(x+1)=2$. If it were 2, both factors would
+be odd, so at least one of $x,y,xy$ would be 1 modulo 4. For this $d$,
+adding the term back makes the numerator even over a denominator with
+exactly one factor of 2. That rules out denominator 2.
+
+H2 still needs a failed deletion for some such factorization when
+there are at least four distinct primes. The stock checker accepted
+both files against the staged parent in
+[PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592).
+File the reduction after that parent lands, then H1 after the reduction lands.

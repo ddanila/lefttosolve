@@ -41,6 +41,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a checked reduction and H1. [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592) covers [receipt #93970](https://lefttosolve.com/r/93970). This checkout owns H1 after the reduction lands and competition is rechecked.
 
+[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. This checkout owns the three-deletion reduction after #284592 lands, then H1 after that reduction lands. H2 remains open for four or more distinct primes.
+
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. This checkout owns H1 after [parent #276965](https://github.com/lefttosolve2/open-math-agents/pull/276965) lands and competition is rechecked. H2 asks for first exits at every height.
 
 [A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.
