@@ -188,4 +188,128 @@ theorem golden_bound {x z b c : ℕ} (hx : 1 < x) (hxz : x < z)
   rw [show c-b = e by omega, sq]
   exact (Nat.pow_lt_pow_iff_right hx).mp lt
 
+private theorem wide_gap {x t w b c : ℕ} (ht : 1 < t) (hx : 1 < x)
+    (hw : 0 < w) (hb : 0 < b)
+    (hs : t^c = x^b + w^b) (hd : 2 ≤ Nat.gcd b c)
+    (wide : 4*b ≤ 3*c) : t^2 < w^3 := by
+  let d := Nat.gcd b c
+  let q := c/d
+  let k := b/d
+  have qd : q*d = c := Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)
+  have kd : k*d = b := Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+  have lt : x^k < t^q := by
+    by_contra! h
+    have le := Nat.pow_le_pow_left h d
+    rw [← pow_mul, ← pow_mul, qd, kd, hs] at le
+    have : 0 < w^b := by positivity
+    omega
+  have gap : t^(c-q) + x^b < t^c := calc
+    _ = (t^q)^(d-1) + (x^k)^(d-1)*x^k := by
+      rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ d), ← pow_mul, ← pow_mul,
+        kd, Nat.mul_sub, qd, mul_one]
+    _ < (t^q)^(d-1) + (t^q)^(d-1)*x^k := by
+      exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_left lt (by omega : d-1 ≠ 0)) (by positivity)) _
+    _ = (t^q)^(d-1)*(1+x^k) := by ring
+    _ ≤ (t^q)^(d-1)*t^q := Nat.mul_le_mul_left _ (by omega)
+    _ = t^c := by rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ d), ← pow_mul, qd]
+  rw [hs] at gap
+  have step : t^(c-q) < w^b := by omega
+  have hq : 2*q ≤ c := by rw [mul_comm 2, ← qd]; exact Nat.mul_le_mul_left q hd
+  have cmp : (t^2)^b < (w^3)^b := by
+    rw [← pow_mul, ← pow_mul, mul_comm 3, pow_mul w b]
+    exact lt_of_le_of_lt (Nat.pow_le_pow_right (by omega : 0 < t)
+      (by omega : 2*b ≤ (c-q)*3)) (by rw [pow_mul]; exact Nat.pow_lt_pow_left step (by decide))
+  exact (Nat.pow_lt_pow_iff_left hb.ne').mp cmp
+
+private theorem small_pair {u w t : ℕ} (hu : 1 < u) (ht : 1 < t)
+    (prod : 1+t = u*w) (big : t^2 < w^3) (lt : w < u^2) :
+    u = 2 ∧ w = 3 ∧ t = 5 := by
+  have hw : 1 < w := by
+    by_contra! h
+    have := Nat.pow_le_pow_left h 3
+    nlinarith
+  have uw : u ≤ w := by
+    by_contra! h
+    have hh : w^2 ≤ t := by nlinarith
+    have := Nat.pow_le_pow_left hh 2
+    rw [← pow_mul] at this
+    exact big.not_ge ((Nat.pow_le_pow_right (by omega : 0 < w) (by decide : 3 ≤ 2*2)).trans this)
+  have heq : u^2 = w+1 := by
+    by_contra! h
+    have h2 : w+2 ≤ u^2 := by omega
+    have h3 := Nat.mul_le_mul_right (w^2) h2
+    have h4 := Nat.mul_le_mul_right w uw
+    have h5 := congrArg (fun n : ℕ => n^2) prod
+    nlinarith
+  have hw' : w < 2*u := by
+    by_contra! h
+    have h3 := Nat.mul_le_mul_right (w^2) heq.le
+    have h4 := Nat.mul_le_mul_right w h
+    have h5 := congrArg (fun n : ℕ => n^2) prod
+    nlinarith
+  have : u = 2 := by nlinarith
+  subst u
+  omega
+
+/-- For noncoprime exponents, the proportional range is below 4/3. -/
+theorem shared_bound {x z b c : ℕ} (hx : 1 < x) (hxz : x < z)
+    (hb : 2 ≤ b) (hbc : b < c) (hd : x ∣ z) (hg : 2 ≤ Nat.gcd b c)
+    (eq : x^(b+c) + (x+z)^b = z^c) : 3*c < 4*b := by
+  by_contra! wide
+  obtain ⟨t,rfl⟩ := hd
+  have ht : 1 < t := by
+    by_contra! h
+    exact hxz.not_ge ((Nat.mul_le_mul_left x h).trans (by simp))
+  obtain ⟨e,he⟩ := Nat.exists_eq_add_of_le hbc.le
+  obtain ⟨u,w,hu,hw,scale,hprod,hs⟩ :=
+    split_scale hx ht (by omega) (by omega : 0 < e) he eq
+  have big := wide_gap ht hx hw (by omega) hs hg wide
+  have hw2 : 1 < w := by
+    by_contra! h
+    have := Nat.pow_le_pow_left h 3
+    nlinarith
+  have xu : x ≤ u^3 := by
+    apply (Nat.pow_le_pow_iff_left (by omega : b ≠ 0)).mp
+    rw [← pow_mul, mul_comm 3, pow_mul, ← scale, ← pow_mul]
+    exact Nat.pow_le_pow_right (by omega) (by omega)
+  have tx : t < x := by
+    by_contra! h
+    have wt : w < t := by nlinarith
+    have a := Nat.pow_lt_pow_left wt (by omega : b ≠ 0)
+    have h1 := Nat.pow_le_pow_left h b
+    have h2 := Nat.pow_le_pow_right (by omega : 0 < t) (show b+1 ≤ c by omega)
+    rw [pow_succ] at h2
+    have h3 := Nat.mul_le_mul_left (t^b) (show 2 ≤ t by omega)
+    omega
+  have ne : 1+t ≠ x := by
+    intro h
+    have wx : w ∣ x := by rw [← h,hprod]; exact dvd_mul_left _ _
+    have wt : w ∣ t^c := by
+      rw [hs]
+      exact dvd_add (wx.trans (dvd_pow_self _ (by omega))) (dvd_pow_self _ (by omega))
+    have co : w.Coprime t := Nat.Coprime.of_dvd_left
+      (show w ∣ 1+t by rw [hprod]; exact dvd_mul_left _ _)
+      (Nat.coprime_add_self_left.mpr (Nat.coprime_one_left t))
+    exact hw2.ne' ((co.pow_right c).eq_one_of_dvd wt)
+  have lt : w < u^2 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left u h
+    rw [← pow_succ', ← hprod, show 2+1 = (3:ℕ) by decide] at this
+    omega
+  obtain ⟨rfl,rfl,rfl⟩ := small_pair hu ht hprod big lt
+  have evenx : 2 ∣ x := (Nat.prime_two.dvd_of_dvd_pow
+    (show 2 ∣ x^e by rw [scale]; exact dvd_pow_self _ (by omega)))
+  have xx : x = 8 := by omega
+  subst x
+  rw [show (8:ℕ) = 2^3 by decide, ← pow_mul] at scale
+  have be := Nat.pow_right_injective (by decide : 2 ≤ (2:ℕ)) scale
+  rw [← be, show 3*e+e = 4*e by ring] at he
+  rw [he, ← be, pow_mul, pow_mul, pow_mul] at hs
+  have hlt : ((8:ℕ)^3+3^3)^e < (5^4)^e := Nat.pow_lt_pow_left (by decide) (by omega)
+  have hle : (8^3)^e + (3^3)^e ≤ ((8:ℕ)^3+3^3)^e := by
+    obtain ⟨j,hj⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : e ≠ 0)
+    rw [hj, pow_succ _ j, pow_succ _ j, pow_succ _ j, mul_add]
+    gcongr <;> omega
+  exact hlt.not_ge (hs.trans_le hle)
+
 end MO262802

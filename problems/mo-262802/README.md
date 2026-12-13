@@ -90,3 +90,30 @@ $$u^c+w^b<t^{c-1}(u+1)\le t^c=x^b+w^b.$$
 
 Raise $u^c<x^b$ to power $b$ and use $u^b=x^e$ to obtain
 $x^{ec}<x^{b^2}$. The proof uses no numerical search.
+
+### Shared factors of the exponents
+
+For proportional bases and $d=\gcd(b,c)\ge2$, Lean theorem
+`shared_bound` improves the ratio cutoff to $c/b<4/3$. It only
+requires $1<x<z$, $x\mid z$, $2\le b<c$ and the original equation,
+in addition to the common factor assumption.
+
+Suppose $4b\le3c$. Use the same $t,u,w$ as above. Put
+$V=t^{c/d}$ and $U=x^{b/d}$. Since $V>U>0$ and $d\ge2$,
+
+$$w^b=V^d-U^d>(V-U)V^{d-1}\ge t^{c-c/d}.$$
+
+Cubing gives $w^3>t^2$ since $3(c-c/d)\ge2b$. Meanwhile
+$x^{c-b}=u^b$ gives $x\le u^3$. We have $w<t$, so $x\le t$
+would imply $t^c<2t^b\le t^c$. Also $x=t+1$ would make $w$
+divide both $t^c$ and $t+1$, impossible as $w>1$. Thus
+$uw=t+1<x\le u^3$, or $w<u^2$.
+
+Now $u\le w$, since otherwise $t=uw-1\ge w^2$. Expanding
+$(uw-1)^2<w^3$ gives $(u^2-w)w^2<2uw-1$. Hence the positive
+integer $u^2-w$ is less than two and equals one. This also gives
+$w<2u$, forcing $u=2$, $w=3$, $t=5$. Then $6<x\le8$ and
+$x^{c-b}=2^b$, so $x=8$. With $e=c-b$ we get $b=3e$ and
+$c=4e$, contradicting
+
+$$8^{3e}+3^{3e}\le (8^3+3^3)^e < 5^{4e}.$$
