@@ -28,11 +28,66 @@ last example comes from the OEIS entry. Lean identifies each new composite
 by counting the composites below it, multiplies it into the prefix and
 checks the three cubes directly against that product.
 
-For the search, factor the product as B·g³ with B cube-free. For divisors
-t of g, seek x³ + y³ + z³ = B·t³ with x ≤ y ≤ z. Reject remainders that
-are not cubic residues modulo 7, 9, 13, 19, 31, 37 or 43. Multiply a
-successful triple by g/t. At index 49 the search stopped at t = 10.
-Larger divisors are untested. The search limit gives no disproof.
+[Extension.lean](Extension.lean) adds 20 identities and proves
+`CubeWindow.through72` for every required index through **72**. The kernel
+checks that the composite list has the right ranks and that the cubes
+sum to the actual product. The previously checked H1 is unchanged.
 
-H2 remains open. The finite certificates and the exact criterion alone
-do not establish the conjecture for all n.
+## The modular search
+
+[Window.lean](Window.lean) proves that a positive target $N$ is a sum
+of three nonnegative cubes exactly when the following search succeeds.
+
+1. Choose $d$ with $N\le d^3\le4N$.
+2. Solve $z^3\equiv N\pmod d$ with $0\le z<d$ and $3z^3\le N$.
+3. Apply the square test above to $(z,d)$.
+
+Indeed, order the roots as $x\ge y\ge z$ and set $d=x+y$.
+Expanding the cube gives $d^3\ge x^3+y^3+z^3$, while
+$4(x^3+y^3)-d^3=3d(x-y)^2\ge0$. Every residue yields at most
+one candidate for the smallest root. The [witness finder](search.cpp)
+factors each $d$, lifts modular roots to prime powers and combines
+them by the Chinese remainder theorem. It calls the smallest root
+`x` and the two larger roots `y,z`.
+
+For smaller searches, write the product as $B g^3$ with $B$ cube-free.
+Choose $t\mid g$, search for $B t^3$, then multiply each root by $g/t$.
+For example at index 49 the earlier search stopped at $t=10$. At $t=18$
+the new search gives
+
+$$81016325718900\cdot18^3=171587^3+437596^3+726621^3.$$
+
+The [replay inputs](scales.txt) give the index, $B$, the successful
+scale and a terminating zero. Other scales can be inserted before zero.
+A miss says nothing about untested scales. The computer search is used
+only to find witnesses.
+
+**Remaining obligation.** `CubeWindow.reduce` proves the original
+conjecture assuming the modular test succeeds at every index above 72
+whose product is not a cube multiple of an earlier eligible product.
+This still requires an unbounded argument.
+
+## Reproduction
+
+From the repository root with the pinned Lean and Mathlib environment,
+the upstream statement blob `e7fb41fb19` and the local R1 and H1 files:
+
+```bash
+set -e
+d=$(mktemp -d .oma/cubes.XXXXXX)
+mkdir "$d/OMAStatements" "$d/OMAReductions"
+cp .oma/upstream-lint/statements/oeis-a337366.lean "$d/OMAStatements/S_oeis_a337366.lean"
+cp reductions/oeis-a337366.R1.lean "$d/OMAReductions/R_oeis_a337366_R1.lean"
+cp proofs/oeis-a337366.R1.H1.lean "$d/Small.lean"
+cp problems/a337366/{Window,Extension}.lean "$d/"
+export LEAN_PATH="$PWD/$d:$LEAN_PATH"
+for f in OMAStatements/S_oeis_a337366 OMAReductions/R_oeis_a337366_R1 Small Window Extension; do
+  scripts/capped.sh lean -j3 -DautoImplicit=false -o "$d/$f.olean" "$d/$f.lean"
+done
+g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a337366/search.cpp -o "$d/search"
+scripts/capped.sh "$d/search" < problems/a337366/scales.txt
+```
+
+The statement contains the upstream conjecture placeholder. The three
+axiom reports for the new theorems list only `propext`, `Classical.choice`
+and `Quot.sound`.

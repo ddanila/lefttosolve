@@ -23,11 +23,11 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.
 
-[A337366](problems/a337366/README.md) has checked cube identities through 48. This checkout owns H1 after [parent #276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) lands and competition is rechecked. H2 remains open.
+[A337366](problems/a337366/README.md) has a checked H1 through 48. The local Lean extension covers all required indices through 72 and reduces larger cases to a bounded modular search. This checkout owns H1 after [parent #276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) lands and competition is rechecked. H2 remains open.
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
-[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending.
+[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending. H2 also has competing receipt #92002.
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 
