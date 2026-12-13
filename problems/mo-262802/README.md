@@ -40,3 +40,22 @@ are separate.
 Both files passed the stock checker against R2 blob 1ec77cc4ad.
 [Receipt #92664](https://lefttosolve.com/api/submissions/5d2afa1bc0b765919d61d7f8)
 covers the reduction. Recheck the parent and competition before filing H1.
+
+## Proportional bases in H2
+
+[Proportional.lean](Proportional.lean) proves that a solution with
+$x>1$ and $z=xt$ cannot have $c>2b$. Dividing by $x^b$ gives
+
+$$x^c+(1+t)^b=x^{c-b}t^c.$$
+
+Since $x^{c-b}$ divides both the right side and $x^c$, it divides
+$(1+t)^b$. For $c>2b$ this implies $(1+t)^b>x^b$, hence $t\ge x$.
+But $t\ge 2$ gives $1+t\le t^2$, so $(1+t)^b<t^c$.
+The left side is then strictly below $2t^c$, whereas the right side
+is at least $2t^c$.
+
+At $c=2b$ the H1 gap condition simplifies to $b<2$. The remaining
+H2 hypotheses exclude $b=1$ when $x$ divides $z$. Thus only
+$b<c<2b$ remains for proportional bases. This local Lean lemma does
+not settle H2 for other bases. Its axiom audit yielded only
+`propext`, `Classical.choice` and `Quot.sound`.
