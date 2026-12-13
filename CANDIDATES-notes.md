@@ -21639,3 +21639,39 @@ give valuation three for the product and are impossible.
 
 These residue checks were enumerated locally. The argument is informal
 and neither produces a rational point nor excludes the surviving families.
+
+### A372032 and the role of greediness
+
+[PR #177454](https://github.com/lefttosolve2/open-math-agents/pull/177454)
+merged R2 and R2.H2. At upstream `99446617df` the two routes still require
+R1.H3 or R2.H1. Some desk notes incorrectly describe that PR as a root proof.
+
+Here is an obstruction to deriving R1.H3 from the XOR recurrence,
+injectivity, positivity, R1.H1 and R1.H2 alone. Even an arbitrarily long
+finite prefix of genuine greedy choices can be preserved.
+
+View the sequence as a binary tree indexed from 1, with children at twice
+the index and its successor. Start with a finite prefix ending after a
+complete sibling pair. Fix any positive nonpower of two $m$ absent from
+the prefix. Repeat the following construction.
+
+* Take the unexpanded leaf of least index, with label $p$. Let $x$ be
+  the least unused positive label other than $m$.
+* Choose a power of two $B$ larger than every used label, $m$ and $x$.
+  Give the leaf children $B$ and $B+p$. Give the child labelled $B$
+  children $x$ and $B+x$.
+
+Both sibling pairs XOR to their parent, since the high bit is fresh.
+The three labels at least $B$ are distinct because $p$ and $x$ are
+positive and distinct. All four new labels are fresh and avoid $m$.
+The least unexpanded index strictly increases, so every node eventually
+has children. The least eligible unused label also strictly increases.
+Thus the range is exactly the positive integers except $m$.
+
+This range contains every power of two, as required by R1.H1. For the
+only missing positive target $m$, XOR with $m$ sends every occurring
+value back into the range, so R1.H2 holds with zero exceptions. Every
+$2^e+m$ occurs while $m$ does not, violating R1.H3 for this alternative
+sequence. The construction drops the greedy minimum rule after the
+prefix. A proof for the actual sequence needs additional information
+such as the time by which each XOR partner must already be occupied.
