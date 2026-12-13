@@ -37,3 +37,31 @@ split by parity. The square-divisor argument handles all odd primes as well.
 The stock checker accepted both files using the statement at upstream
 12d6c2a44d. [Receipt #92585](https://lefttosolve.com/api/submissions/4d03ec35ff11dedd2d08f405)
 covers the reduction. Check the merged parent and competition before filing H1.
+
+## Reducing the sixteen families further
+
+The [follow-up reduction](../../reductions/oeis-a300362.R1.H2.R1.lean)
+removes 9 as an independent base. For primes p ≥ 5 the pair at p² scales
+to 9p². For p = 3 the tuples (81,0,0,0) and (61,30,44,2) work at 81.
+The remaining H2 still requires the p² case itself.
+
+The [rotation proof](../../proofs/oeis-a300362.R1.H2.R1.H1.lean) gives two
+representations at 7p² whenever p = a²+b² for unequal positive a,b. This
+includes every prime p congruent to 1 modulo 4. At p = 5 the construction
+gives (1,112,68,116) and (65,80,100,100) at index 175.
+
+Write N = p². Keep x+2y = 9N and z+2w = 12N. In the complementary
+coordinates u = 2x−y and v = 2z−w, the norm equation becomes
+u²+v² = 20N². Start with p(a²−b²,2ab), swap the entries and choose signs
+to get (C,S) with C congruent to N and S congruent to 0 modulo 5.
+The proof checks this orientation modulo 5, including p = 5.
+Then (u,v) = (−2C−4S,4C−2S) works for either sign of S. The radius
+√20 N is less than 9N/2, so the inverse coordinates are nonnegative.
+The congruences ensure integrality, w is even, and S ≠ 0 separates the
+two x values.
+
+The stock checker accepted both staged files. Once R1 lands, recheck and
+file the finite proof and follow-up reduction. The rotation proof depends
+on that second reduction. Its remaining hypothesis still requires the
+squarefree cases and fifteen prime-square families, with only primes
+congruent to 3 modulo 4 at base 7.

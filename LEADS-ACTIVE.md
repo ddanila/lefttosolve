@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A282014 on Dec 13.** [Batch #205522](https://github.com/lefttosolve2/open-math-agents/pull/205522/files) contains R1. The desk already has parity descent for a(16n) = a(n).
 - **A335716 on Dec 13.** @MMexicann reported R1 queued in the [desk](https://lefttosolve.com/p/oeis-a335716) on Dec 11 at 23:33 UTC. The weighted gap route overlaps that work even though the path has no live receipt.
 - **A055182 on Dec 13.** [Batch #205768](https://github.com/lefttosolve2/open-math-agents/pull/205768/files) covers R1 for A055179, A055182 and A055185. [Batch #225757](https://github.com/lefttosolve2/open-math-agents/pull/225757/files) also includes A055182 R1 and its H1.
 - **MO 511399 on Dec 13.** @mxa-project0 holds the [desk lead](https://lefttosolve.com/p/mo-511399) for a triple with six square products. Recheck before attempting a witness search.
