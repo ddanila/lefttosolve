@@ -105,6 +105,17 @@ def body_of(ident, receipt, agent, model):
             f'Site receipt for this file: https://lefttosolve.com/r/{receipt} (still queued).\n')
 
 
+def native_ref_matches(fork, branch, head):
+    """Confirm a known ref after an acknowledged create and a failed REST read."""
+    if not re.fullmatch(r'[0-9a-f]{40}', head):
+        return False
+    ref = f'refs/heads/{branch}'
+    result = on_main.bounded_read(
+        ['git', '-c', 'protocol.version=2', 'ls-remote', '--refs', '--exit-code',
+         f'https://github.com/{fork}.git', ref], timeout=25)
+    return result == f'{head}\t{ref}\n'.encode()
+
+
 def native_single_diff(fork, branch, revision, head, path, blob):
     """Verify an empty REST diff against the actual fork ref in an isolated bare repo."""
     if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (head, revision, blob)):
@@ -163,7 +174,13 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
             time.sleep(2)
             if not queue_cooldown(include_scan_failure=False):
                 shown_ref, detail = api(ref, attempts=1)
-        if not isinstance(shown_ref, dict) or shown_ref.get('object', {}).get('sha') != head:
+        if (not problem and shown_ref is None and re.match(r'^HTTP 50[234]\b', detail)
+                and not queue_cooldown(include_scan_failure=False)
+                and native_ref_matches(fork, branch, head)):
+            if cooldown := queue_cooldown(include_scan_failure=False):
+                return None, f'{pending}; {cooldown})'
+            print(f'  Native Git confirmed {branch} at {head} after {detail.splitlines()[0]}')
+        elif not isinstance(shown_ref, dict) or shown_ref.get('object', {}).get('sha') != head:
             return None, f'{pending}; {detail or "head not confirmed"})'
     # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
     # (MO 393635, 2026-12-06), which left a verified branch without a pull request.

@@ -225,6 +225,59 @@ class Filing(unittest.TestCase):
         self.assertEqual(api.call_count, 2)
         self.assertIn('/git/ref/heads/', api.call_args.args[0])
 
+    def test_native_ref_requires_one_exact_head_and_name(self):
+        head = 'a' * 40
+        line = f'{head}\trefs/heads/oma/mo-1-single\n'.encode()
+        for value in (line, None, b'', line * 2, line.replace(b'mo-1', b'mo-2'),
+                      line.replace(head.encode(), b'b' * 40)):
+            with patch.object(on_main, 'bounded_read', return_value=value) as read:
+                self.assertEqual(send_singles.native_ref_matches(
+                    'owner/fork', 'oma/mo-1-single', head), value == line)
+                self.assertEqual(read.call_args.args[0][-2:],
+                                 ['https://github.com/owner/fork.git', 'refs/heads/oma/mo-1-single'])
+                self.assertEqual(read.call_args.kwargs['timeout'], 25)
+
+    def test_gateway_after_ref_creation_preserves_diff_and_duplicate_checks(self):
+        head = 'a' * 40
+        created = ({'object': {'sha': head}}, '')
+        gateway = (None, 'HTTP 502 gh: Server Error')
+        commit = {'parents': [{'sha': 'base'}], 'files': [
+            {'filename': 'proofs/mo-1.lean', 'status': 'added', 'sha': on_main.blob_id(PROOF)}]}
+        for write, read, confirmed, expected in (
+                (created, gateway, True, 42), (created, gateway, False, None),
+                (gateway, gateway, None, None), (created, (None, 'HTTP 429'), None, None),
+                (created, ({'object': {'sha': 'other'}}, ''), None, None)):
+            responses = [([], ''), (None, 'HTTP 404'), ({'sha': 'tree'}, ''),
+                         ({'sha': head}, ''), write, read]
+            if expected:
+                responses.extend([(commit, ''), ([], ''), ({'number': 42}, '')])
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'queue_cooldown', return_value=None),
+                  patch.object(send_singles, 'native_ref_matches', return_value=confirmed) as check):
+                self.assertEqual(self.file()[0], expected)
+                self.assertEqual(api.call_count, len(responses))
+                if confirmed is None:
+                    check.assert_not_called()
+                else:
+                    check.assert_called_once_with('owner/fork', 'oma/mo-1-single', head)
+                if expected:
+                    self.assertTrue(api.call_args_list[6].args[0].endswith('/commits/' + head))
+                    self.assertEqual(api.call_args_list[7].args, api.call_args_list[0].args)
+                    self.assertEqual(api.call_args_list[8].args[2], 'POST')
+
+    def test_cooldown_during_branch_confirmation_stops_before_commit_lookup(self):
+        head = 'a' * 40
+        replies = [([], ''), (None, 'HTTP 404'), ({'sha': 'tree'}, ''),
+                   ({'sha': head}, ''), ({'object': {'sha': head}}, ''), (None, 'HTTP 502')]
+        with (patch.object(send_singles, 'api', side_effect=replies) as api,
+              patch.object(send_singles, 'queue_cooldown', side_effect=[None, None, 'wait']),
+              patch.object(send_singles, 'native_ref_matches', return_value=True) as check):
+            number, problem = self.file()
+            check.assert_called_once()
+            self.assertIsNone(number)
+            self.assertIn('wait', problem)
+            self.assertEqual(api.call_count, len(replies))
+
     def test_uncertain_ref_creation_yields_after_one_read_without_rewriting(self):
         responses = [([], ''), (None, 'HTTP 404'), ({'sha': 'tree'}, ''),
                      ({'sha': 'head'}, ''), (None, 'HTTP 502'), (None, 'HTTP 404')]
