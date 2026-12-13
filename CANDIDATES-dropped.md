@@ -1008,3 +1008,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A203527](https://oeis.org/A203527) | [Deleting a subset of primes](problems/a203527/README.md) fails for arbitrarily large moduli. Revisit with a lower bound for opposite-residue pairs among the actual primes. |
 | [A343897](https://oeis.org/A343897) | [Finite affine witness lists](problems/a343897/README.md) miss a positive proportion of perimeters. Revisit with a uniform nonlinear construction. |
 | [MO 261409](https://mathoverflow.net/questions/261409) | [Two prime-offset certificates](problems/mo-261409/README.md) cover all odd iteration counts under quadratic nonresidue conditions. A degree-uniform argument is still missing. |
+| [A117150](https://oeis.org/A117150) | [Parity coding](problems/a117150/README.md) bounds short cycles in density and excludes a return from 4 for one million steps. Revisit with a bound specific to the infinite orbit of 4. |
