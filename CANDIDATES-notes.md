@@ -21675,3 +21675,31 @@ $2^e+m$ occurs while $m$ does not, violating R1.H3 for this alternative
 sequence. The construction drops the greedy minimum rule after the
 prefix. A proof for the actual sequence needs additional information
 such as the time by which each XOR partner must already be occupied.
+
+### A322155 indexed by the skipped prime
+
+Write $p_j$ for prime number $j$, $c_j$ for positive nonprime number $j$
+(including 1), and $d_j=p_j-c_j$. Desk note #549348 points out that
+equal consecutive differences require twin primes. One can eliminate
+the nonprime enumeration entirely.
+
+For every $j\ge 3$, the prime $q=p_j$ lies between consecutive nonprimes
+$q-1$ and $q+1$. There are exactly $(q-1)-(j-1)=q-j$ positive nonprimes
+up to $q-1$. Conversely, every nonprime gap of two arises this way.
+From index 2 onward the nonprime gaps are at most two and the prime
+gaps at least two. Thus $d$ is nondecreasing there, with equality at
+index $n$ precisely when
+
+$$n=p_j-j\quad(j\ge3),\qquad p_{n+1}=p_n+2.$$
+
+Two consecutive equalities would force three primes spaced by two.
+One must be divisible by three, so the only such triple is 3, 5, 7.
+It gives the initial run at indices 2 through 4. Every subsequent
+run has length exactly two. Its value is $p_{p_j-j}-p_j+1$, hence odd,
+and successive run values strictly increase. Infinitude requires
+infinitely many twin starts at the particular indices $p_j-j$.
+
+A sieve through 200000 gave 17984 primes. Direct comparison of successive
+differences and the index formula (omitting index 3 as a continuation)
+agreed on all 280 run starts through index 17983. The first ten were
+2, 7, 10, 20, 28, 43, 52, 57, 60 and 83.
