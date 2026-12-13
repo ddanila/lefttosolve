@@ -41,7 +41,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. This checkout owns H1 after [R2 PR #279423](https://github.com/lefttosolve2/open-math-agents/pull/279423) lands and competition is rechecked. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
-[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. This checkout owns both after [R2 PR #279781](https://github.com/lefttosolve2/open-math-agents/pull/279781) lands and competition is rechecked. H3 remains open for exponents 3 through 7.
+[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. This checkout owns both after [R2 PR #279781](https://github.com/lefttosolve2/open-math-agents/pull/279781) lands and competition is rechecked. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
 
 ## In progress
 

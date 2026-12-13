@@ -1,5 +1,7 @@
 ## Parked
 
+- **A280074 root.** [Fourth-power search](problems/a280074/README.md#fourth-powers-and-the-remaining-cube-case) excludes such blocks computationally through the mixed witness. Lean proves H3 from that exclusion and the residual cube case. Reopen with a compact certificate for the search or a sieve exploiting the eight cube primes and eight square primes, which can overlap only at 2.
+
 - **A074636 root.** [The inner visit test](problems/a074636/README.md#small-states-in-the-same-blocks) guarantees a time with $3b_t^2\le t$ in each late block. Reopen with a way to exclude nonzero small visits in one block or control the large excursion count in R2.H2. Filing H1 still waits on R2.
 
 - **A369228 R1.H2.** [The CRT construction](problems/a369228/README.md) realizes arbitrary strict rankings unconditionally. Equal residual factor counts would imply every finite Liouville sign pattern. Revisit with a way to force exact ties or bypass simultaneous balance. The reduction and checked length 1–12 proof remain active.

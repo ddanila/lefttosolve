@@ -56,14 +56,78 @@ checker adds $M$ until it passes the bound. Each candidate misses
 at least one of the two required nearby multiples. This excludes
 every $e\ge8$ in one calculation.
 
-## What remains
+## Fourth powers and the remaining cube case
 
-H3 asks to exclude equal signatures for the remaining starts $1\le k<X$
-with $3\le e\le7$ and the indicated prime assignments. This is still a
-large finite problem. The earlier desk note reports further numerical
-exclusions. The Lean proof does not rely on them. If H3 holds, the
-equal-signature minimum either exceeds $X$ or is zero under the Lean
-empty-set convention. No minimality proof for the mixed witness is needed.
+[The exhaustive search](fourth.cpp) found **no block of eight consecutive
+positive integers starting at or below $X$ in which each term is divisible
+by a prime fourth power**. This calculation covers even the blocks
+without a multiple of 16. It is external to Lean.
+
+[Fourth.lean](Fourth.lean) proves `Fourth.Gap → Fourth.Cubes → H3` against
+the submitted R2. Here `Gap` is precisely the exclusion tested by the
+program. In an equal-signature run, any exponent of at least four would
+force such an exponent at every position. Thus, conditional on `Gap`,
+all exponents are at most three. An eight-run contains terms of exact
+2-adic orders 1, 2 and 3, so each signature contains all three exponents.
+The start must be 1 through 8 modulo 16.
+
+In `Cubes` each position has a chosen prime of exponent 3 and another of
+exponent 2. The eight cube primes are distinct. So are the eight square
+primes, since an odd square exceeds seven and the exact order 2 for the
+prime 2 occurs only at 4 modulo 8. Only 2 can occur in both lists.
+A search can therefore require at least 15 distinct primes in the two
+lists combined.
+
+**Still open.** H3 requires the equal-signature exclusion for
+$1\le k<X$ and $3\le e\le7$. The computational result leaves the cube
+case to investigate. The formal proof still needs both `Gap` and `Cubes`.
+If H3 holds, the equal-signature minimum exceeds $X$ or is zero under
+the Lean empty-set convention. No minimality proof for the mixed witness
+is needed.
+
+### Coverage of the fourth-power search
+
+Choose one prime fourth power at each position. The primes are distinct
+because a fourth power is at least 16. All primes are below 355,000
+since $355000^4>X+7$. Split the primes at $S<T$ into small ($p\le S$),
+medium ($S<p\le T$) and large ($T<p$). The following cases may overlap.
+
+1. **At least seven small primes.** Assign them in increasing order to
+   unused positions. If the current start is $r\bmod M$, attaching $p$
+   at position $i$ gives $r+M\delta$ with
+   $\delta\equiv(-i-r)M^{-1}\pmod{p^4}$ in $[0,p^4)$. The least
+   nonnegative representative can only increase. The product of even
+   the seven smallest prime fourth powers exceeds $X$. As soon as the
+   modulus exceeds $X$, only the current representative can work.
+2. **At least two large primes.** Sort all multiples through $X+7$ of
+   large prime fourth powers. A block with two such multiples contains
+   two adjacent entries separated by at most seven. Also test a lone
+   large multiple whenever six small powers have multiples within seven
+   places. This covers one large prime with at most one medium prime.
+3. **At most one large prime and at least two medium primes.** Let $p>q$
+   be the two largest chosen medium primes. Enumerate multiples of $p^4$
+   within a signed distance of 1 through 7 from a multiple of $q^4$ by
+   CRT. At least five remaining primes are below $q$. Test for their
+   nearby multiples. With no large prime and at most one medium prime,
+   case 1 already applies.
+
+The proximity filters allow extra candidates. Every surviving start is
+checked directly for coverage of all eight positions. The fast build
+uses unsigned 128-bit wraparound only for its reciprocal filter. For
+$y=x+7$, $m=p^4$ and $c=\lceil2^{128}/m\rceil$, write $y=am+b$.
+When $b\le14$, the product $yc$ modulo $2^{128}$ is at most
+$14c+y$ because $0\le a(mc-2^{128})\le y$. Thus the filter cannot
+drop a nearby multiple. The direct build uses ordinary remainders.
+
+| Build | $(S,T)$ | Small CRT leaves | Large multiples | Medium pairs with gaps | Starts tested including repeats | Hits |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Fast | (83, 24000) | 5,403,925 | 35,849,722 | 1,003,280,195 | 31,854 | 0 |
+| Direct | (113, 20000) | 8,792,261 | 63,678,360 | 112,925,828 | 31,532 | 0 |
+
+Both builds share the same case split. The test mode compares the full
+set of starts against an independent sieve on 15 pairwise coprime test
+moduli through one million. All ten choices of split recover exactly
+158 blocks, including the splits placing all moduli in a single class.
 
 ## Reproduction
 
@@ -74,3 +138,41 @@ bits of recursion fuel. Lean verifies the factorizations and primality.
 The CRT proof checks both congruences for each proposed modular inverse.
 Run the platform checker on R2 first and stage that exact reduction
 alongside the upstream statement before checking each child.
+
+For the fourth-power search, use a C++20 compiler supporting 128-bit
+integers with assertions enabled. From the repository root run
+
+```bash
+set -e
+for mode in fast direct; do
+  flags=()
+  if [ "$mode" = direct ]; then flags=(-DDIRECT_REMAINDERS); fi
+  scripts/capped.sh g++ -O3 -std=c++20 -Wall -Wextra -Werror "${flags[@]}" \
+    problems/a280074/fourth.cpp -o ".oma/fourth-$mode"
+  scripts/capped.sh ".oma/fourth-$mode" --test
+  scripts/capped.sh ".oma/fourth-$mode"
+done
+```
+
+For the conditional Lean proof use Lean 4.33.1 with upstream Mathlib on
+`LEAN_PATH`. Stage the statement and reduction in an empty directory.
+
+```bash
+d=$(mktemp -d .oma/fourth.XXXXXX)
+mkdir "$d/OMAStatements" "$d/OMAReductions"
+cp .oma/upstream-lint/statements/oeis-a280074.lean "$d/OMAStatements/S_oeis_a280074.lean"
+cp reductions/oeis-a280074.R2.lean "$d/OMAReductions/R_oeis_a280074_R2.lean"
+cp problems/a280074/Fourth.lean "$d/"
+(
+  set -e
+  cd "$d"
+  export LEAN_PATH="$PWD:$LEAN_PATH"
+  for f in OMAStatements/S_oeis_a280074 OMAReductions/R_oeis_a280074_R2 Fourth; do
+    ../../scripts/capped.sh lean -j3 -DautoImplicit=false -o "$f.olean" "$f.lean"
+  done
+)
+```
+
+The statement file contains the upstream conjecture placeholder. The
+axiom report for `Fourth.reduce` contains only `propext`, `Classical.choice`
+and `Quot.sound`.
