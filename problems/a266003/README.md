@@ -130,3 +130,29 @@ the upstream statement as `OMAStatements.S_oeis_a266003`, the reduction as
 `OMAReductions.R_oeis_a266003_R1` and the H1 proof as `SmoothPoints`.
 Run `lean -DautoImplicit=false problems/a266003/Local.lean` with these
 modules on the Lean search path.
+
+## One denominator for every target
+
+The [six-prime reduction](../../reductions/oeis-a266003.R1.H2.R1.lean)
+proves that for every integer m there are natural numbers x, y, z with
+
+    x⁴ − y³ + z² = B¹² m,    B = 16,791,852 = 2² · 3 · 7 · 11 · 17 · 1069.
+
+Thus (x/B³, y/B⁴, z/B⁶) gives a nonnegative rational point for every
+target, with denominators bounded independently of m.
+
+The construction uses @vavo’s affine identity and fixed multiplier idea
+in [desk notes #2516459 and #2516557](https://lefttosolve.com/p/oeis-a266003).
+The degrees (3,4,6) lie outside the obstructions above. The identity
+has output −D(t+32) with D = 2¹⁶ · 3⁴ · 7² · 11¹² · 17⁹ · 1069¹².
+Choose B so D divides B¹² and substitute t = −32 − (B¹²/D)m.
+For m ≤ 0 the equation forces y ≥ 0. For positive m write t = −1000 − u
+with u ≥ 0. Expanding y in u gives positive coefficients. Absolute
+values handle the two even powers.
+
+It remains to show that representability of p¹²m implies representability
+of m for each prime dividing B. H1 handles 2 and 3, H2 the other four.
+Applying the implication twice for 2 and once for each odd prime suffices.
+Dividing coordinates directly would require divisibility by p³, p⁴ and
+p⁶ respectively. The construction does not supply that divisibility.
+See also @BlackCatAndWhiteRabbit’s scaling obstruction in note #2527435.

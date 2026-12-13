@@ -55,9 +55,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 206188](problems/mo-206188/README.md) parent #274716 merged. Hold H1 for competing #284841. Our [H2 reduction #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) is open. The root remains conditional.
 
-[A253897](problems/a253897/README.md) has a checked H1 certificate. This checkout owns the H1 filing after [parent #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387) lands and competition is rechecked. H2 remains open. The local equivalence with A252984 is proved.
+[A253897](problems/a253897/README.md) has a merged reduction. Hold our H1 while [#285454](https://github.com/lefttosolve2/open-math-agents/pull/285454) competes for that file. The local equivalence with A252984 is proved.
 
-[A266003](problems/a266003/README.md) has a checked H1 proof and an unconditional theorem for every modulus. This checkout owns H1 after [parent #275519](https://github.com/lefttosolve2/open-math-agents/pull/275519) lands and competition is rechecked. H2 remains open.
+[A266003](problems/a266003/README.md) has a merged reduction. Hold our H1 while [#285453](https://github.com/lefttosolve2/open-math-agents/pull/285453) competes for that file. The new H2 reduction proves a uniform denominator bound. Prime descent remains open.
 
 [A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after [R1 #275903](https://github.com/lefttosolve2/open-math-agents/pull/275903) lands and competition is rechecked. H3 remains open. The local proof of the root assumes Bunyakovsky’s conjecture.
 

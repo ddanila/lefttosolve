@@ -1,5 +1,14 @@
 # Finished
 
+## A253897 and A266003 reductions on Dec 13
+
+[A253897 #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387)
+merged at 12:53:27 UTC as 45a8acca4f, receipt 89517.
+[A266003 #275519](https://github.com/lefttosolve2/open-math-agents/pull/275519)
+merged at 13:16:07 UTC as e0a2d409e6, receipt 89699.
+Main 976ba67db8 matches our checked blobs 4bd247678b and 04af44ec7f.
+Count two reductions. Both roots remain open.
+
 ## MO 206188 reduction and A230718 coverage on Dec 13
 
 [MO 206188 #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716)
