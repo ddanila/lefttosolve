@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A219552 on Dec 13.** [Batch #251976](https://github.com/lefttosolve2/open-math-agents/pull/251976/files) covers finite survival and [batch #272603](https://github.com/lefttosolve2/open-math-agents/pull/272603/files) covers two-step merges. Desk #2486719 describes the denominator constraint on rational affine cycles.
+- **MO 441001 on Dec 13.** [Batch #265958](https://github.com/lefttosolve2/open-math-agents/pull/265958/files) splits shifts modulo six. The desk already excludes covering systems with primes up to 1,000 and reports searches for 19 periods through 60,480.
 - **A091443 on Dec 13.** [Batch #258639](https://github.com/lefttosolve2/open-math-agents/pull/258639/files) includes R1. The desk already discusses the bounded prime support case, including the Mersenne prime obstruction.
 - **arXiv 2002.12874 R1.H1 on Dec 13.** [Batch #275875](https://github.com/lefttosolve2/open-math-agents/pull/275875/files) contains the exact Dyck-path coefficient identity proof.
 - **A276188 on Dec 13.** @vick33 reports an accepted local check of the [Pell reduction](https://github.com/vick33/open-math-agents/blob/dc9aecd4f0d9d8fd63efd274a2f8cb258397c90f/reductions/oeis-a276188.R1.lean) on the desk. Avoid duplicating R1.
