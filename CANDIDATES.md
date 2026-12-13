@@ -15,7 +15,7 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| [A065075 R1.H2](https://lefttosolve.com/p/oeis-a065075.R1.H2) | Certify decimal blocks beyond 2,000 for the digit-sum orbit | Main 58c7071b75 contains H1. No competing PR or receipt found. Wiki claim timed out at 23:55 UTC and the desk returned no usable brief. Retry the claim and screens. Next check at 2026-12-13 00:11 UTC. Next check via GitHub. |
+| [A065075 R1.H2](https://lefttosolve.com/p/oeis-a065075.R1.H2) | Certify decimal blocks beyond 2,000 for the digit-sum orbit | Main 4348bf0489 contains H1. No rival PR, pending H2 receipt or wiki failure found. The wiki claim timed out again at 00:11 UTC. Reconcile ownership and check the desk before proof work. Next check at 2026-12-13 00:27 UTC. Next check via GitHub. |
 
 Use `python3 scripts/pipeline.py --live` when Ready is low. The generated list in `.oma/pipeline.json` only passes preliminary filters. Check claims, exact PRs including batches, the desk and all six screens before promoting a lead. Aim for three screened choices when available. Start the first sound proof promptly.
 

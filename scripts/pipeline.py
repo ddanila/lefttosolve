@@ -160,6 +160,14 @@ def api_snapshot(cache=None):
     if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
         return None
 
+    # A shallow lint fetch may already contain the exact live commit even
+    # when the filing checkout is behind and large tree API requests fail.
+    for repo in (ROOT / '.oma/upstream-lint', REPO):
+        pinned = on_main.reuse_live_git_tree(
+            repo, (*on_main.EXACT_FOLDERS, *REVIEW), revision=revision)
+        if pinned is not None:
+            return revision, pinned[2]
+
     commit = on_main.gh_json(f'{base}/commits/{revision}')
     if not isinstance(commit, dict) or commit.get('sha') != revision:
         return None

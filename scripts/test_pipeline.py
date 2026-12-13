@@ -95,6 +95,22 @@ class LiveSnapshot(unittest.TestCase):
             self.assertEqual(pipeline.snapshot(True), (self.commit, {}))
             api.assert_not_called()
 
+    def test_api_head_reuses_exact_local_commit_before_large_tree_reads(self):
+        tree = {'proofs/a.lean': self.blob}
+        for index in (0, 1):
+            replies = [None] * index + [(self.commit, self.root, tree)]
+            with self.subTest(index=index), patch.object(
+                    pipeline.on_main, 'reuse_live_git_tree', side_effect=replies) as reuse, \
+                    patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+                self.assertEqual(pipeline.api_snapshot(), (self.commit, tree))
+                api.assert_called_once()
+                self.assertTrue(api.call_args.args[0].endswith('/ref/heads/main'))
+                for call, repo in zip(reuse.call_args_list,
+                                      (pipeline.ROOT / '.oma/upstream-lint', pipeline.REPO)):
+                    self.assertEqual(call.args, (repo, (*pipeline.on_main.EXACT_FOLDERS,
+                                                        *pipeline.REVIEW)))
+                    self.assertEqual(call.kwargs, {'revision': self.commit})
+
     def test_fallback_pins_head_and_only_reads_relevant_paths(self):
         with patch.object(pipeline.on_main, 'native_main_tree', return_value=None), \
                 patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
