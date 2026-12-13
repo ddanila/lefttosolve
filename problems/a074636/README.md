@@ -14,6 +14,25 @@ Moreover, a zero must occur by the penultimate position of any such window.
 For example, at $k=1024$ the test uses positions 1024 through 1036 and
 certifies a zero by 1035. Finding a window for every start remains open.
 
+## From local escape to a counting problem
+
+The [R2 reduction](../../reductions/oeis-a074636.R2.lean) has [receipt #91499](https://lefttosolve.com/r/91499). It uses two claims.
+
+* [H1](../../proofs/oeis-a074636.R2.H1.lean) gives a large excursion in each
+  short window that stays nonzero through its penultimate position. This
+  holds for every signed initial state at time $k\ge576$. The upstream
+  checker accepted this proof against the staged reduction.
+* H2 asks for each positive start to have some $m\ge5$ for which fewer
+  than $2^m$ indices $t$ in $[4^m,2\cdot4^m)$ satisfy $2b_t^2>3t$.
+  This remains open.
+
+The interval fits $2^m$ disjoint windows of length $m+8$, since
+$m+8\le2^m$. Each window starts at a time whose base-four logarithm
+has integer part $m$. If the orbit never hits zero, H1 supplies a distinct
+excursion in each window, contradicting H2. For $m=5$ this forces at least
+32 excursions between times 1024 and 2047 inclusive. Conversely, after a
+zero all sufficiently late blocks have count zero.
+
 ## Why this works
 
 [Alternation.lean](Alternation.lean) works at any positive time with any

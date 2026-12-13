@@ -824,5 +824,35 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/mo-396438.R1.lean)",
     "prerequisite": "statements/mo-396438.lean"
+  },
+  "reductions/oeis-a074636.R2.lean": {
+    "stage": "waiting",
+    "evidence": "Upstream lint at 10dacf15b7 and stock checker accepted in 12.56s. Verified both hypotheses and statement df4a094fd1 on main. No R2 or enclosing solution. Desk clear. PRs #213414, #205063 and #192926 cover only R1.H1 for this root. This checkout owns filing. Receipt #91499 queued at https://lefttosolve.com/api/submissions/2f3d9de45637fb1e43420492. Verified ddanila, exact path, Git blob and SHA-256. Fork branch oma/oeis-a074636.R2-single verified at b8201624aa5d539d1d33d6e5bc0c9d2cf7d1bb30 after REST 422 and native push. On 2026-12-13 03:33:41 UTC the prerequisite lookup returned HTTP 429 before PR creation (84A9:871F2:ED5BD6E:16EB2AA7:6B1E1214, remaining 4969, reset 1797134116, no retry header reported). Reconcile branch and PR after 03:48:41 UTC. Next check via GitHub.",
+    "head": "`1ce686f4e4949216d02a0ab17068cd58758ed6ea` (checked Git blob)",
+    "label": "[oeis-a074636.R2](reductions/oeis-a074636.R2.lean)",
+    "receipt": 91499,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a074636.R2.lean)",
+    "prerequisite": "statements/oeis-a074636.lean"
+  },
+  "proofs/oeis-a074636.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted the signed escape estimate against staged R2 1ce686f4e4. This checkout owns H1 after parent receipt #91499 lands. Verify parent, repeat checks and inspect competition first. Next check via GitHub.",
+    "head": "`1c6a606972292d870d8fc1d755be2fdf1927288b` (checked Git blob)",
+    "label": "[oeis-a074636.R2.H1](proofs/oeis-a074636.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 05:29",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a074636.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a074636.R2.lean"
   }
 }

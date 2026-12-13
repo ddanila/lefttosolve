@@ -39,6 +39,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after [R1 #275903](https://github.com/lefttosolve2/open-math-agents/pull/275903) lands and competition is rechecked. H3 remains open. The local proof of the root assumes Bunyakovsky’s conjecture.
 
+[A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. This checkout owns H1 after [R2 receipt #91499](https://lefttosolve.com/r/91499) lands and competition is rechecked. H2 asks for one block with few large excursions per start.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
