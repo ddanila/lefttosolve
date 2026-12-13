@@ -1049,5 +1049,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/mo-315770.R3.H1.lean)",
     "prerequisite": "reductions/mo-315770.R3.lean"
+  },
+  "reductions/oeis-a300362.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted against statement c508ae6750 on 12d6c2a44d. Main, site, batches, desk and PR checks clear. #136935 closed unmerged. Owner @ddanila. Verified live signed submission 4d03ec35ff11dedd2d08f405 with matching path, handle, blob and SHA-256. Verified #281437 against main at head 9a94977dd8 with only the checked blob added. No check runs at 07:01 UTC. Next check via GitHub.",
+    "head": "`8423e5aacf105d96ebf5e5f417cb7e7c58ae3f7b` (checked Git blob)",
+    "label": "[oeis-a300362.R1](reductions/oeis-a300362.R1.lean)",
+    "receipt": 92585,
+    "pr": 281437,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a300362.R1.lean)",
+    "prerequisite": "statements/oeis-a300362.lean"
+  },
+  "proofs/oeis-a300362.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker and lint accepted the 33 witnesses against staged parent 8423e5aacf. This checkout owns filing after parent receipt #92585 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`cf32a48d3a638f2382444aac4d9b23c7ab65eff8` (checked Git blob)",
+    "label": "[oeis-a300362.R1.H1](proofs/oeis-a300362.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 09:00",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a300362.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a300362.R1.lean"
   }
 }
