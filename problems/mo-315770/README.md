@@ -77,3 +77,44 @@ H1, then checks the theorem and prints its axioms.
 
 This research file covers one infinite family. H2 still quantifies
 over all positive cofactors.
+
+## All numbers with exactly two distinct prime factors
+
+The [reduction](../../reductions/mo-315770.R1.H2.R3.lean) and
+[checked H1](../../proofs/mo-315770.R1.H2.R3.H1.lean) together rule out
+every $n=p^a q^b$ with primes $p<q$ and positive exponents $a,b$.
+The rectangle decomposition follows @jangsa's coprime split in R2.
+This covers arbitrarily large exponents on both primes.
+
+Write $F(a,b)$ for the sum of $1/(p^i q^j+1)$ over the rectangle
+$0\le i\le a$, $0\le j\le b$. Let $G$ be the corresponding sum
+without the shift. Both $F$ and $G-F$ increase under inclusion.
+For any lower corner $(u,v)$ inside the rectangle this gives
+
+$$
+F(u,v)\le F(a,b)\le F(u,v)+G(a,b)-G(u,v).
+$$
+
+The unshifted sum factors into two geometric sums. Use an exact factor
+for a fixed exponent and the infinite geometric bound otherwise.
+For a range of primes, bound the shifted sum above at the smallest bases
+and below using terms independent of the varying bases.
+
+Lean verifies 28 cases. The closest crossing for bases 2 and 3 occurs
+with $b=2$, where $F(5,2)<2$ but $F(6,2)>2$. The proof compares
+rationals exactly and uses a separate upper bound below 3 for all $a\ge6$.
+No floating point comparison enters the proof.
+
+For three or more distinct prime factors, H2 asks for one divisor $d>1$
+whose deletion leaves a reduced denominator different from $d+1$.
+An integral total would force equality for every deletion. That general
+obstruction remains open.
+
+[Receipt 93970](https://lefttosolve.com/api/submissions/681ef7312e8fa56684fc67f8)
+covers the reduction. H1 must wait for the reduction to land.
+
+[TwoPrimeSum.lean](TwoPrimeSum.lean) applies H1 to the original divisor
+sum directly. Its axiom report lists only propext, Classical.choice and
+Quot.sound. To rebuild with the same environment as the cube example, run
+
+    problems/mo-315770/check-cube.sh --two-primes

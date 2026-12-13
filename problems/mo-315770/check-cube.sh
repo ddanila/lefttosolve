@@ -18,6 +18,14 @@ build_module() {
     scripts/capped.sh lean -j3 -DautoImplicit=false --root="$d" -o "$d/$2.olean" "$d/$2.lean"
 }
 build_module "$src" OMAStatements/S_mo_315770
+if [[ ${1:-} == --two-primes ]]; then
+    test "$(git hash-object .oma/upstream-lint/reductions/mo-315770.R1.lean)" = 399a51c853d7819536f1ec94795eaed404961286
+    build_module .oma/upstream-lint/reductions/mo-315770.R1.lean OMAReductions/R_mo_315770_R1
+    build_module reductions/mo-315770.R1.H2.R3.lean OMAReductions/R_mo_315770_R1_H2_R3
+    build_module proofs/mo-315770.R1.H2.R3.H1.lean RectangleProof
+    scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-315770/TwoPrimeSum.lean
+    exit 0
+fi
 build_module reductions/mo-315770.R3.lean OMAReductions/R_mo_315770_R3
 build_module proofs/mo-315770.R3.H1.lean CubeIdentity
 scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-315770/Cube.lean

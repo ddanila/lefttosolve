@@ -39,6 +39,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770](problems/mo-315770/README.md) has a checked lcm identity. This checkout owns H1 after [parent #281305](https://github.com/lefttosolve2/open-math-agents/pull/281305) lands and competition is rechecked. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. General H2 remains open.
 
+[MO 315770 two-prime case](problems/mo-315770/README.md) has a checked reduction and H1. Reconcile the PR for [receipt #93970](https://lefttosolve.com/r/93970) before another write. This checkout owns H1 after the reduction lands and competition is rechecked.
+
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. This checkout owns H1 after [parent #276965](https://github.com/lefttosolve2/open-math-agents/pull/276965) lands and competition is rechecked. H2 asks for first exits at every height.
 
 [A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.
