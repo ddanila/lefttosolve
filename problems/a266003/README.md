@@ -67,6 +67,56 @@ with the pinned Mathlib. The file prints the axioms of both results.
 Higher-degree parametrizations and constructions that vary with the
 target remain possible.
 
+## Cubic and quartic inputs
+
+[Quartic.lean](Quartic.lean) strengthens the degree obstruction.
+For arbitrary rational polynomials of degrees at most **3, 4, 4**,
+respectively, if
+
+$$x(t)^4-y(t)^3+z(t)^2=mt+n$$
+
+for every rational $t$, then $m=0$. Replacing $y$ by $-y$ gives
+the same restriction for the all-plus expression in
+[Sun's rational 4-3-2 problem](https://mathoverflow.net/questions/415268).
+Desk notes #2403598 and #2403752 by @wtho704 motivate looking first for
+signed representations. The result only excludes a uniform affine
+identity of these degrees. It leaves individual representations,
+rational functions and higher degrees open.
+
+If the cubic coefficient of $x$ vanishes, the top coefficients force
+the degrees back down to the bounds in `Linear.lean`. Otherwise the
+leading coefficients $A,E$ of $x,y$ satisfy $A^4=E^3$. Substituting
+$t\mapsto(A/E)t-B/(3A)$, where $B$ is the quadratic coefficient of
+$x$, gives
+
+$$x=t^3+at+b,\quad y=t^4+ct^2+dt+e,\quad z=gt^4+ht^3+it^2+jt+k.$$
+
+The degree-twelve and degree-eleven terms cancel. Eleven evaluations
+recover the remaining coefficients by interpolation. The top three give
+$c=4a/3$, $d=4b/3$, $e=(2a^2+3g^2)/9$. If $g=0$ or $b=0$, the
+remaining equations force zero slope directly. Otherwise solve for
+$h,i,j,k$ in descending order. The degree-three and degree-two
+equations reduce to simultaneous polynomial equations in $a/g$ and
+$b^2/g^3$. Explicit Bézout identities eliminate the second variable.
+One branch contradicts positivity and the other requires a rational
+root of a degree-eighteen polynomial. Its homogenization vanishes
+modulo 11 only when both inputs vanish, impossible for a reduced fraction.
+
+Run from the repository root with the pinned Lean and Mathlib environment.
+
+```bash
+set -e
+d=$(mktemp -d .oma/quartic.XXXXXX)
+cp problems/a266003/{Linear,Quartic}.lean "$d/"
+export LEAN_PATH="$PWD/$d:$LEAN_PATH"
+for f in Linear Quartic; do
+  scripts/capped.sh lean -j3 -DautoImplicit=false -o "$d/$f.olean" "$d/$f.lean"
+done
+```
+
+The axiom report for `QuarticObstruction.noAffine` lists only
+`propext`, `Classical.choice` and `Quot.sound`.
+
 ## Remaining step
 
 H2 asks for an integral local-global principle on targets without a
