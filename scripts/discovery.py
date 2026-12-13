@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import urlencode
 
 import on_main
 import site_submit
@@ -272,6 +273,49 @@ def recent_files():
         return None
 
 
+def _rest_search_files(root, deadline, found):
+    """Keep verified paths even if a later PR fails. Return whether all were checked."""
+    def read(path, fields=()):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        return on_main.gh_json(path, timeout=min(8, remaining), fields=fields, label='PR SEARCH')
+
+    query = urlencode({'q': f'repo:{on_main.UPSTREAM} is:pr is:open {root}', 'per_page': 5})
+    try:
+        page = read('search/issues?' + query)
+        total, items = page['total_count'], page['items']
+        if (page['incomplete_results'] is not False or type(total) is not int or
+                not isinstance(items, list) or len(items) != total or total > 5):
+            return False
+        seen = set()
+        for item in items:
+            number = item['number']
+            if (type(number) is not int or number <= 0 or number in seen or
+                    item['state'] != 'open' or not item['pull_request']):
+                return False
+            seen.add(number)
+            # Request filenames alone. REST /files also computes patches and
+            # can fail for a PR that is readable by number through GraphQL.
+            query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
+              pullRequest(number:%d){number state headRefOid baseRefOid
+                files(first:100){totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}""" % number
+            response = read('graphql', ('-f', 'query=' + query))
+            if not response or response.get('errors'):
+                return False
+            row = response['data']['repository']['pullRequest']
+            if (row['number'] != number or row['state'] != 'OPEN' or
+                    not row['headRefOid'] or not row['baseRefOid']):
+                return False
+            paths = _batch_paths(row, deadline)
+            if paths is None:
+                return False
+            found.update(dict.fromkeys(paths, number))
+        return True
+    except (TypeError, KeyError, AttributeError):
+        return False
+
+
 def search_files(targets):
     """Supplement the recent sample with older PRs mentioning each root.
 
@@ -289,6 +333,7 @@ def search_files(targets):
     # Revisit busy roots after the first page of every group. A single
     # popular problem must not consume the entire search window.
     totals, seen, cursors = {}, {}, {}
+    fallback = None
     while batches:
         if time.monotonic() >= deadline:
             break
@@ -308,6 +353,8 @@ def search_files(targets):
             # Retry each root once, still subject to the deadline and cooldown.
             batches[:0] = [[root] for root in batch]
             continue
+        if result is None and not fallback and batch[0] not in cursors:
+            fallback = batch[0]
         if not result or not isinstance(result, dict) or result.get('errors'):
             continue
         for i, root in enumerate(batch):
@@ -342,6 +389,9 @@ def search_files(targets):
                             batches.append([root])
             except (TypeError, KeyError, AttributeError):
                 continue
+    # Finish the normal queue first. Spend only the remaining time on one root.
+    if fallback and _rest_search_files(fallback, deadline, found):
+        complete.update(groups[fallback])
     return found, complete
 
 

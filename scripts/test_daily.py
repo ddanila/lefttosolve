@@ -126,13 +126,51 @@ class Leads(unittest.TestCase):
 
     def test_search_transport_retry_preserves_other_roots(self):
         empty = {'data': {'r0': {'issueCount': 0, 'nodes': [], 'pageInfo': {'hasNextPage': False}}}}
-        with patch.object(on_main, 'gh_json', side_effect=[None, None, empty]) as api:
+        with patch.object(on_main, 'gh_json', side_effect=[None, None, empty, None]) as api:
             self.assertEqual(discovery.search_files([TARGET, 'proofs/mo-102.lean']),
                              ({}, {'proofs/mo-102.lean'}))
-            self.assertEqual(api.call_count, 3)
+            self.assertEqual(api.call_count, 4)
+            self.assertIn("search/issues?", api.call_args.args[0])
         with (patch.object(on_main, 'gh_json', return_value=None) as api,
               patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 46])):
             self.assertEqual(discovery.search_files([TARGET, 'proofs/mo-102.lean']), ({}, set()))
+            self.assertEqual(api.call_count, 1)
+
+    def test_rest_search_recovers_actual_batch_files_after_gateway_failure(self):
+        leaf = 'proofs/mo-101.R1.H2.lean'
+        item = dict(number=7, state='open', pull_request={'url': 'pr'})
+        page = dict(items=[item], total_count=1, incomplete_results=False)
+        files = dict(totalCount=2, nodes=[dict(path=leaf), dict(path=TARGET)],
+                     pageInfo=dict(hasNextPage=False))
+        pr = dict(number=7, state='OPEN', headRefOid='head', baseRefOid='base', files=files)
+
+        def direct(row):
+            return {'data': {'repository': {'pullRequest': row}}}
+
+        with patch.object(on_main, 'gh_json', side_effect=[None, page, direct(pr)]) as api:
+            self.assertEqual(discovery.search_files([TARGET, leaf]),
+                             ({TARGET: 7, leaf: 7}, {TARGET, leaf}))
+            self.assertIn('mo-101', api.call_args_list[1].args[0])
+            self.assertIn('pullRequest(number:7)', api.call_args.kwargs['fields'][1])
+        two = dict(page, items=[item, dict(item, number=8)], total_count=2)
+        with patch.object(on_main, 'gh_json', side_effect=[None, two, direct(pr), None]):
+            self.assertEqual(discovery.search_files([TARGET]), ({TARGET: 7, leaf: 7}, set()))
+        for bad in (dict(page, incomplete_results=True), dict(page, total_count=2),
+                    dict(page, items=[dict(item, state='closed')])):
+            with patch.object(on_main, 'gh_json', side_effect=[None, bad]):
+                self.assertEqual(discovery.search_files([TARGET]), ({}, set()))
+        for bad in (None, dict(direct(pr), errors=['partial']), direct(dict(pr, number=8)),
+                    direct(dict(pr, state='CLOSED')), direct(dict(pr, files=dict(files, totalCount=3)))):
+            with patch.object(on_main, 'gh_json', side_effect=[None, page, bad]):
+                self.assertEqual(discovery.search_files([TARGET]), ({}, set()))
+
+    def test_rest_search_empty_and_deadline(self):
+        empty = dict(items=[], total_count=0, incomplete_results=False)
+        with patch.object(on_main, 'gh_json', side_effect=[None, empty]):
+            self.assertEqual(discovery.search_files([TARGET]), ({}, {TARGET}))
+        with (patch.object(on_main, 'gh_json', return_value=None) as api,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 46])):
+            self.assertEqual(discovery.search_files([TARGET]), ({}, set()))
             self.assertEqual(api.call_count, 1)
 
     def test_named_search_incomplete_results_never_clear(self):
