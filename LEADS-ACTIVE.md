@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A373623 on Dec 13.** [Open R1 #111362](https://github.com/lefttosolve2/open-math-agents/pull/111362/files) and merged R2 cover the split. [Linear waiting bound](problems/a373623/README.md) improves even coverage. Odd prime recurrence remains open.
 - **MO 273933 on Dec 13.** [Open batch #258539](https://github.com/lefttosolve2/open-math-agents/pull/258539/files) at `fdbea0173c` adds the Fibonacci leftover reduction R1. Desk notes report the remaining Wall–Sun–Sun obstruction.
 - **MO 514938 on Dec 13.** [Batch #224565](https://github.com/lefttosolve2/open-math-agents/pull/224565) has one changed file. [R1 at its head](https://github.com/sunidhiashtekar/open-math-agents/blob/235485287ebfcf9fdc5478ec239e8750d46032d4/reductions/mo-514938.R1.lean) (blob `12e5e8fe41`) handles cancellation and regularity. Both remaining prime-existence cases assume every prime in the open interval from d−b to d+b is congruent to −b modulo a.
 - **A397128 on Dec 13.** [Open #121502](https://github.com/lefttosolve2/open-math-agents/pull/121502/files) covers R1. [Merged #167262](https://github.com/lefttosolve2/open-math-agents/pull/167262) added R2. The remaining difficulty is recurrence of exact prime supports in the lexicographically least sequence.
