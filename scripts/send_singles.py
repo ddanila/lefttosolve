@@ -22,7 +22,7 @@ A file gets a pull request only when all of this holds:
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
   - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
 
-Named paths use one shallow Git tree for the base and all prerequisites. If that read
+Named paths reuse a verified live Git tree or fetch it for the base and all prerequisites. If that read
 fails, use a fresh API base and check its exact paths. --git-head disables the fallback.
 Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
 for writes that worked. Exit status: 0 done or nothing to do; 1 a read, write or explicitly requested path needs follow-up.
@@ -317,7 +317,7 @@ def main():
                         help='local checkout for reading the verified main tree without lazy fetching')
     transport = parser.add_mutually_exclusive_group()
     transport.add_argument('--git-head', action='store_true',
-                           help='require a shallow upstream tree via native Git, without a REST fallback')
+                           help='require a live upstream tree via native Git, without a REST fallback')
     transport.add_argument('--graphql-paths', action='store_true',
                            help='read explicitly selected paths at one pinned upstream commit via GraphQL')
     parser.add_argument('--agent', default='codex')
@@ -339,7 +339,7 @@ def main():
     tree, statements = {}, set()
     native = None
     if options.paths and not options.graphql_paths:
-        native = on_main.native_main_tree(selected_paths(plan_rows))
+        native = on_main.native_main_tree(selected_paths(plan_rows), git_repo=options.git_repo)
         if native is None and options.git_head:
             sys.exit('send_singles: native upstream tree unavailable. Nothing sent')
     if native is not None:

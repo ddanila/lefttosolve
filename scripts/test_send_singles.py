@@ -105,7 +105,7 @@ class ExactPathPreflight(unittest.TestCase):
               patch('builtins.print')):
             self.assertEqual(send_singles.main(), 1)
         lookup.assert_called_once_with([proof])
-        native.assert_called_once_with([proof, statement])
+        native.assert_called_once_with([proof, statement], git_repo=send_singles.ROOT.parent/'open-math-agents')
         api.assert_called_once_with('user')
         return file_one
 

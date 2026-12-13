@@ -5,7 +5,7 @@
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
   python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
   python3 scripts/on_main.py --ancestors --fallback proofs/mo-123456.R1.H1.lean
-  python3 scripts/on_main.py --git-head PATH ...  # shallow Git tree audit, without REST
+  python3 scripts/on_main.py --git-head PATH ...  # live Git tree audit, without REST
   python3 scripts/on_main.py --git-head --save-blobs DIR PATH ...  # keep hash-verified input files
   python3 scripts/on_main.py --git-head --save-blobs DIR --checker-files PATH ...
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
@@ -191,7 +191,11 @@ def reuse_live_git_tree(repo, paths, *, blob_cache=None, revision=None):
 
 
 def native_main_tree(paths, *, blob_cache=None, git_repo=None):
-    """Fetch one live tree without changing refs in the filing checkout."""
+    """Read one live tree without changing refs in the filing checkout."""
+    if git_repo is not None:
+        local = reuse_live_git_tree(git_repo, paths, blob_cache=blob_cache)
+        if local is not None:
+            return local
     with TemporaryDirectory(prefix='on-main-') as repo:
         git = ['git', '-C', repo]
         if bounded_read(git + ['init', '--quiet', '--bare']) is None:
@@ -201,8 +205,7 @@ def native_main_tree(paths, *, blob_cache=None, git_repo=None):
                                f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
                         timeout=25) is None:
             print('ON MAIN: native Git fetch failed or exceeded 25 seconds', file=sys.stderr)
-            return (reuse_live_git_tree(git_repo, paths, blob_cache=blob_cache)
-                    if git_repo is not None else None)
+            return None
         refs = bounded_read(git + ['rev-parse', 'FETCH_HEAD^{commit}', 'FETCH_HEAD^{tree}'])
         hashes = (refs or b'').split()
         if len(hashes) != 2 or any(not re.fullmatch(rb'[0-9a-f]{40}', sha) for sha in hashes):
@@ -432,7 +435,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--batch', action='store_true')
     parser.add_argument('--git-head', action='store_true',
-                        help='fetch a shallow upstream tree via native Git, without REST')
+                        help='read the live upstream tree via native Git, without REST')
     parser.add_argument('--save-blobs', type=Path, metavar='DIR',
                         help='save exact native Git files and their commit manifest to a new directory')
     parser.add_argument('--checker-files', action='store_true',

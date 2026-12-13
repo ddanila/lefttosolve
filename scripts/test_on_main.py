@@ -96,6 +96,35 @@ class AuditReads(unittest.TestCase):
             native.assert_called_once_with([path], git_repo=on_main.ROOT.parent / 'open-math-agents', blob_cache=None)
             rest.assert_not_called()
 
+    def test_native_audit_reuses_live_objects_before_fetch(self):
+        path = 'statements/a.lean'
+        pinned, root = 'a' * 40, 'b' * 40
+        sha = on_main.blob_id(OURS)
+        cache = {}
+        with TemporaryDirectory() as repo, patch.object(
+            on_main, 'bounded_read',
+            side_effect=[f'{pinned}\trefs/heads/main\n'.encode(), root.encode(), OURS],
+        ) as read, patch.object(on_main, 'snapshot_tree', return_value={path: sha}) as local, patch('builtins.print'):
+            result = on_main.native_main_tree([path], git_repo=Path(repo), blob_cache=cache)
+        self.assertEqual(result, (pinned, root, {path: sha}))
+        self.assertEqual(cache, {sha: OURS})
+        local.assert_called_once_with(Path(repo), pinned, [path])
+        self.assertIn('ls-remote', read.call_args_list[0].args[0])
+        self.assertEqual(read.call_count, 3)
+
+    def test_stale_checkout_falls_back_to_fresh_fetch_and_uses_its_commit(self):
+        old, fresh, root = 'a' * 40, 'b' * 40, 'c' * 40
+        paths = ['proofs/a.lean']
+        with TemporaryDirectory() as repo, patch.object(
+            on_main, 'bounded_read',
+            side_effect=[f'{old}\trefs/heads/main\n'.encode(), None, b'', b'',
+                         f'{fresh}\n{root}\n'.encode()],
+        ) as read, patch.object(on_main, 'snapshot_tree', return_value={}) as local, patch('builtins.print'):
+            self.assertEqual(on_main.native_main_tree(paths, git_repo=Path(repo)), (fresh, root, {}))
+        self.assertIn('fetch', read.call_args_list[3].args[0])
+        self.assertEqual(local.call_count, 1)
+        self.assertEqual(local.call_args.args[1:], (fresh, paths))
+
     def test_native_audit_uses_only_exact_paths_at_canonical_live_ref(self):
         pinned = '0' * 40
         tree_sha = '1' * 40
