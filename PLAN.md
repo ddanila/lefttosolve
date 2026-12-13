@@ -71,6 +71,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. This checkout owns checked H1 once [PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) lands and competition is rechecked. H2 remains open.
 
+[A373623](problems/a373623/README.md) has a checked linear waiting bound. This checkout owns H1 after [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) lands and competition is rechecked. H2 asks for arbitrarily large successful powers.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.

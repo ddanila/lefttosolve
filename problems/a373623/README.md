@@ -40,11 +40,11 @@ $$
 \le 3h A + 2A^2.
 $$
 
-Thus $|E|\le A\le3h$. [Incidence.lean](Incidence.lean) proves this
+Thus $|E|\le A\le3h$. [The Lean proof](../../proofs/oeis-a373623.R2.H2.R1.H1.lean) proves this
 finite-set result, including the maximum selection and the intersection
 bound, from the stated controlling-prime condition. Its only axioms
-are propext, Classical.choice and Quot.sound. The sequence application
-below is informal.
+are propext, Classical.choice and Quot.sound. The same file verifies the index bound against the upstream sequence.
+The separate density estimate below is informal.
 
 ## Consequences
 
@@ -65,3 +65,22 @@ were checked against greedy minimality and the bounds. They contain
 4720 odd terms. A positive proportion of odd terms does not ensure
 that any particular odd prime divides arbitrarily late targets.
 That is the outstanding obstacle to a permutation proof.
+
+## The remaining test
+
+The [reduction](../../reductions/oeis-a373623.R2.H2.R1.lean) uses
+the index bound to turn the R2 condition at a fixed doubled odd prime
+power $m=2p^j$ into a finite test. Check through position $7(m-2)+1$
+and include one more term for the right neighbor. When $m$ appears,
+it must have an even predecessor or an odd successor. Injectivity
+ensures the same value cannot occur later.
+
+The finite rule takes the minimum eligible value up to
+$(1+\sum l)\operatorname{target}(l)$ for history $l$. This endpoint
+itself is unused and divisible by the target. Lean checks that the rule
+agrees with the sequence defined using an infimum. The cutoff is a
+correctness bound and can be expensive in direct evaluation.
+
+The remaining hypothesis asks for arbitrarily large successful powers
+for each odd prime. Both the reduction and its waiting-time proof passed
+the stock checker, with the reduction staged for the latter.
