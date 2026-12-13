@@ -27,7 +27,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
-[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending. H2 also has competing receipt #92002.
+[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending. H1 has competing receipt #92047. H2 has #92002 and [PR #280253](https://github.com/lefttosolve2/open-math-agents/pull/280253).
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 
@@ -42,6 +42,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. This checkout owns H1 after [R2 PR #279423](https://github.com/lefttosolve2/open-math-agents/pull/279423) lands and competition is rechecked. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
 [A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. This checkout owns both after [R2 PR #279781](https://github.com/lefttosolve2/open-math-agents/pull/279781) lands and competition is rechecked. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
+
+[A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 
 ## In progress
 

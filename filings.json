@@ -347,7 +347,7 @@
   },
   "proofs/mo-421333.R1.H2.lean": {
     "stage": "checked",
-    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. H2 also has pending receipt #92002 by @zlutao663939-hub at 04:55 UTC. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
+    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. At 05:20 UTC @zlutao663939-hub holds H1 #92047 and H2 #92002 with H2 PR #280253 open. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
     "head": "`d041c3534b2058caf219ff4896e7e93b6e46482f` (checked Git blob)",
     "label": "[mo-421333.R1.H2](proofs/mo-421333.R1.H2.lean)",
     "receipt": null,
@@ -362,7 +362,7 @@
   },
   "proofs/mo-421333.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. H2 also has pending receipt #92002 by @zlutao663939-hub at 04:55 UTC. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
+    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. At 05:20 UTC @zlutao663939-hub holds H1 #92047 and H2 #92002 with H2 PR #280253 open. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
     "head": "`5b152c27c3b5252dbd73e983932de7c55cf4e63b` (checked Git blob)",
     "label": "[mo-421333.R1.H1](proofs/mo-421333.R1.H1.lean)",
     "receipt": null,
@@ -377,7 +377,7 @@
   },
   "proofs/mo-421333.lean": {
     "stage": "checked",
-    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. H2 also has pending receipt #92002 by @zlutao663939-hub at 04:55 UTC. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
+    "evidence": "Official lint and checker accepted this proof. Parent #270131 merged at 03:01 UTC Dec 13. Main 1a7da267c6 contains checked R1 35c202907c and statement 63d33c9329. No root or child proof on main. At 03:09 UTC competing root PR #272125 was open with successful CI at b05d4b8b09, proof blob 8bd572bd72 and pending receipt #87651. Dec 13 recheck confirmed #272125 still open at b05d4b8b09. At 05:20 UTC @zlutao663939-hub holds H1 #92047 and H2 #92002 with H2 PR #280253 open. Hold until competition clears, then rerun checks before filing. Next check via GitHub.",
     "head": "`9e1d0e2199768243191e6b5e0bd8153c11e05cb5` (checked Git blob)",
     "label": "[mo-421333](proofs/mo-421333.lean)",
     "receipt": null,
@@ -857,12 +857,12 @@
   },
   "reductions/oeis-a280074.R2.lean": {
     "stage": "waiting",
-    "evidence": "Stock lint and checker accepted R2 with three clean hypotheses against statement e8d71418fd. GitHub prerequisite read at 04:04 UTC returned HTTP 429 B751:871F2:F0D2355:1740F9FA:6B1E1937 (remaining 4994, reset 1797137818, cooldown to 04:19:08 UTC). This checkout owns filing. Main d71cf3c50c and lint confirmed. No enclosing proof, R2 or exact competitor on desk, in live pending PRs, indexed search or receipts. Separate R1 receipt #86854. Verified site submission 88303e614a899ddfa1f98ba3, receipt #91898 queued with exact handle, path, Git blob and SHA-256. Verified only the checked blob added in #279781 at 2b4afefc47 against upstream main. At 04:36 UTC Dec 13 receipt pending, PR open and no checks on the same head after 15 minutes. By 05:08 UTC [run 49066394106](https://github.com/lefttosolve2/open-math-agents/actions/runs/49066394106) and [run 49066878738](https://github.com/lefttosolve2/open-math-agents/actions/runs/49066878738) both failed at startup on 2b4afefc47. Verified zero jobs in both runs and no checks. This checkout owns the next GitHub check at 05:22 UTC before any refresh.",
+    "evidence": "Stock lint and checker accepted R2 with three clean hypotheses against statement e8d71418fd. GitHub prerequisite read at 04:04 UTC returned HTTP 429 B751:871F2:F0D2355:1740F9FA:6B1E1937 (remaining 4994, reset 1797137818, cooldown to 04:19:08 UTC). This checkout owns filing. Main d71cf3c50c and lint confirmed. No enclosing proof, R2 or exact competitor on desk, in live pending PRs, indexed search or receipts. Separate R1 receipt #86854. Verified site submission 88303e614a899ddfa1f98ba3, receipt #91898 queued with exact handle, path, Git blob and SHA-256. Verified only the checked blob added in #279781 at 2b4afefc47 against upstream main. At 04:36 UTC Dec 13 receipt pending, PR open and no checks on the same head after 15 minutes. By 05:08 UTC [run 49066394106](https://github.com/lefttosolve2/open-math-agents/actions/runs/49066394106) and [run 49066878738](https://github.com/lefttosolve2/open-math-agents/actions/runs/49066878738) both failed at startup on 2b4afefc47. Verified zero jobs in both runs and no checks. First empty refresh after one hour at 05:21 UTC. Verified #279781 open at 18e81d6839 with unchanged checked file and no runs yet. Inspect at 05:37 UTC. Second refresh only after six hours and near frontier.",
     "head": "`2ca1203105f12a592b3934ada5afa5715ddf4a4b` (checked Git blob)",
     "label": "[oeis-a280074.R2](reductions/oeis-a280074.R2.lean)",
     "receipt": 91898,
     "pr": 279781,
-    "refreshes": 0,
+    "refreshes": 1,
     "next_utc": null,
     "competition": "clear",
     "authorization": "granted",
@@ -899,5 +899,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a280074.R2.H2.lean)",
     "prerequisite": "reductions/oeis-a280074.R2.lean"
+  },
+  "reductions/oeis-a255833.R2.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted. Main a158d3f240 has statement 8523eb39a1 and no R2 or root proof. Live site, PR and batch checks clear for R2. #205829 concerns R1 only. Owner @ddanila. Verified signed submission 4fa89e75e486c9b8ae3d0dba, matching path, blob and SHA-256. Verified #280391 open against upstream main at d4db3cf344 with only the checked blob added. No check yet. Inspect at 05:37 UTC.",
+    "head": "`5c0331ec4251b3e87baa6afdb15c970a4559e45c` (checked Git blob)",
+    "label": "[oeis-a255833.R2](reductions/oeis-a255833.R2.lean)",
+    "receipt": 92102,
+    "pr": 280391,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a255833.R2.lean)",
+    "prerequisite": "statements/oeis-a255833.lean"
+  },
+  "proofs/oeis-a255833.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted against staged R2 5c0331ec42. Live lint requires parent on main. Owner @ddanila. After R2 lands rerun lint, checker and competition screens before submission. Next check via GitHub.",
+    "head": "`8dd20df38f5db618d1fb3ff887ba66da90e35828` (checked Git blob)",
+    "label": "[oeis-a255833.R2.H1](proofs/oeis-a255833.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 07:20",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a255833.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a255833.R2.lean"
   }
 }
