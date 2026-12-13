@@ -997,3 +997,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [A349756](https://oeis.org/A349756) | The positive square case coincides with the A350072 prime shift obstruction. Desk work already tested dependency sieves with quadratic, quartic and sextic prime powers. |
 | [A240824 R1.H1](https://oeis.org/A240824) | Delay 12 is proved. Every third term for delay 6 encodes the classical Hofstadter Q sequence, so the slow-growth construction fails. |
 | [MSE 4806891](https://math.stackexchange.com/questions/4806891) | Desk #552616 already verifies equivalence to the signed circumdisk case of Guy D19. The disk condition alone cannot force an interior point. |
+| [A386482](https://oeis.org/A386482) | Desk #2419677 already controls the order of descending runs. A missing odd multiple of three can still be skipped by an exit through a different prime at the end of a run. |

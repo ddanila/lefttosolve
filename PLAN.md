@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[MO 262802](problems/mo-262802/README.md) has a checked exponent bound for nonprimitive solutions. This checkout owns H1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands and competition is rechecked. H2 remains open.
+
 [A300362](problems/a300362/README.md) has a checked finite proof and a second reduction. This checkout owns H1 and H2.R1 after [parent #281437](https://github.com/lefttosolve2/open-math-agents/pull/281437) lands, then the rotation proof after H2.R1 lands. Recheck competition at each merge. Squarefree indices and fifteen prime-square families remain, with only primes 3 mod 4 at 7.
 
 [MO 315770](problems/mo-315770/README.md) has a checked lcm identity. This checkout owns H1 after [parent #281305](https://github.com/lefttosolve2/open-math-agents/pull/281305) lands and competition is rechecked. H2 remains open for unbounded cofactors.
