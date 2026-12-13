@@ -173,3 +173,39 @@ It suffices to show $(x+z)^b<z^c-(z-1)^c$.
   $(x+z)^b<3z^b$. For $z\ge6$ the gap is at least $3z^b$ by
   induction starting at $b=3$. For $b=2$ use $z>2x\ge8$ and expand
   the cubic gap. For $b=1$ the common factor excludes $z=x+1$.
+
+## Finite exponent ranges for fixed x
+
+Theorems `exponent_parameters`, `exponent_bounds` and `squarefree_common`
+in [Proportional.lean](Proportional.lean) cover every nonprimitive solution.
+Put $d=\gcd(b,c)$, $B=b/d$ and $E=(c-b)/d$. There is an integer $h>1$
+such that
+
+$$g=h^B,\qquad h^{B+E}\mid x+z,\qquad Ed<B+E.$$
+
+Indeed $g^E=u^B$ by cancelling the common exponent in the scale identity.
+Coprimality of $B,E$ gives $g=h^B$ and $u=h^E$. For the last inequality
+write $U=x^B y^{B+E}$ and $V=t^{B+E}$. Then
+
+$$t^{c-(B+E)}=V^{d-1}\le V^d-U^d=w^b<t^b.$$
+
+With $L=\lfloor\log_2 x\rfloor$, the resulting search bounds are
+
+$$z\le x^2,\qquad b\le L^2,\qquad
+c\le\max\{\lfloor\log_2(x+x^2)\rfloor,L(L+1)\}.$$
+
+The upper base bound follows from the strict window and $b<c$.
+Also $2^B\le g\le x$. If $d=1$, then $2^c\le x+z$.
+If $d\ge2$, then $E+d-2\le E(d-1)<B$, so $d\le B$ and
+$c=Bd+Ed\le B(d+E)\le B(B+1)$. A squarefree gcd forces $B=1$,
+hence $d=b=1$.
+
+[search.py](search.py) iterates these parameters without floating-point
+arithmetic. It searches the progression $z\equiv-x\pmod{h^{B+E}}$
+by comparing powers, then checks the gcd and original equation directly.
+
+Running `python3 problems/mo-262802/search.py 100000` returned only
+$(x,z,b,c)=(3,6,1,2)$. A direct enumeration for $x\le25$, $x<z\le x^2$,
+$1\le b\le16$ and $b<c\le20$ agreed with the script. Lean verifies the
+bounds. The finite search is a separate computational check, and there
+is no uniform upper bound on $x$ here.

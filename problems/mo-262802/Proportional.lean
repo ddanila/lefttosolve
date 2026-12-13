@@ -572,4 +572,136 @@ theorem unique_upper_base {x z v b c : ℕ} (hx : 0 < x)
   have := (Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)).mp (lv.trans uz)
   omega
 
+/-- Removing the common exponent gives integral parameters.
+Here B=b/d and E=(c-b)/d, where d=gcd(b,c). -/
+theorem exponent_parameters {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) :
+    ∃ B E d h : ℕ, 0 < B ∧ 0 < E ∧ 0 < d ∧ 1 < h ∧ B.Coprime E ∧
+      b = B*d ∧ c = (B+E)*d ∧ E*d < B+E ∧
+      Nat.gcd x z = h^B ∧ h^(B+E) ∣ x+z := by
+  let g := Nat.gcd x z
+  let y := x/g
+  let t := z/g
+  let d := Nat.gcd b c
+  let B := b/d
+  let E := (c-b)/d
+  have hd : 0 < d := Nat.gcd_pos_of_pos_left c hb
+  have bd : B*d = b := Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+  have ed : E*d = c-b := Nat.div_mul_cancel
+    (Nat.dvd_sub (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _))
+  have cd : (B+E)*d = c := by rw [add_mul]; omega
+  have bp : 0 < B := Nat.pos_of_ne_zero (by intro h; rw [h,zero_mul] at bd; omega)
+  have ep : 0 < E := Nat.pos_of_ne_zero (by intro h; rw [h,zero_mul] at ed; omega)
+  have co : B.Coprime E := by
+    have hh := Nat.coprime_div_gcd_div_gcd
+      (Nat.gcd_pos_of_pos_left (c-b) hb)
+    rw [Nat.gcd_sub_self_right bc.le] at hh
+    exact hh
+  obtain ⟨u,w,hu,hw,wt,scale,prod,hs,_⟩ := reduced_window hx xz hb bc nc eq
+  have roots : g^E = u^B := by
+    apply Nat.pow_left_injective hd.ne'
+    dsimp only
+    rw [← pow_mul, ← pow_mul, bd, ed]
+    exact scale
+  obtain ⟨h,gh,uh⟩ := Nat.exists_eq_pow_of_exponent_coprime_of_pow_eq_pow co.symm roots
+  have hp : 1 < h := by
+    by_contra! hle
+    have := Nat.pow_le_pow_left hle E
+    rw [one_pow, ← uh] at this
+    omega
+  refine ⟨B,E,d,h,bp,ep,hd,hp,co,bd.symm,cd.symm,?_,gh,?_⟩
+  · let U := x^B*y^(B+E)
+    let V := t^(B+E)
+    have diff : U^d + w^b = V^d := by
+      unfold U V
+      rw [mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, bd, cd]
+      exact hs.symm
+    have step : U+1 ≤ V := (Nat.pow_lt_pow_iff_left hd.ne').mp
+      (by rw [← diff]; exact Nat.lt_add_of_pos_right (by positivity))
+    have gap : U^d + t^(c-(B+E)) ≤ V^d := calc
+      _ = U*U^(d-1) + V^(d-1) := by
+        rw [← pow_succ', Nat.sub_add_cancel hd]
+        unfold V
+        rw [← pow_mul, Nat.mul_sub, cd, mul_one]
+      _ ≤ U*V^(d-1) + V^(d-1) := by gcongr; omega
+      _ = (U+1)*V^(d-1) := by ring
+      _ ≤ V*V^(d-1) := Nat.mul_le_mul_right _ step
+      _ = V^d := by rw [← pow_succ', Nat.sub_add_cancel hd]
+    have small : w^b < t^b := Nat.pow_lt_pow_left wt hb.ne'
+    by_contra! big
+    have := Nat.pow_le_pow_right (show 0 < t from hw.trans wt)
+      (show b ≤ c-(B+E) by omega)
+    omega
+  · refine ⟨w,?_⟩
+    rw [pow_add, ← gh, ← uh, mul_assoc, ← prod, mul_add]
+    symm
+    exact congrArg₂ (· + ·) (Nat.mul_div_cancel' (Nat.gcd_dvd_left x z))
+      (Nat.mul_div_cancel' (Nat.gcd_dvd_right x z))
+
+/-- For each lower base, both exponents have explicit finite ranges. -/
+theorem exponent_bounds {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) :
+    let L := Nat.log 2 x
+    z ≤ x^2 ∧ b ≤ L^2 ∧ c ≤ max (Nat.log 2 (x+x^2)) (L*(L+1)) := by
+  intro L
+  obtain ⟨B,E,d,h,bp,ep,dp,hp,_,bd,cd,gap,gh,dvd⟩ :=
+    exponent_parameters hx xz hb bc nc eq
+  have zz : z ≤ x^2 := by
+    have low := (absolute_window hx xz hb bc nc eq).1
+    have bound : x^(b+c) ≤ (x^2)^c := by
+      rw [← pow_mul]
+      exact Nat.pow_le_pow_right hx (by omega)
+    have := (Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)).mp (low.trans_le bound)
+    omega
+  have size : B ≤ L := Nat.le_log_of_pow_le (by decide : 1 < 2)
+    ((Nat.pow_le_pow_left hp B).trans (gh.symm.trans_le (Nat.le_of_dvd hx (Nat.gcd_dvd_left x z))))
+  have joint (hd : d ≠ 1) : E+d ≤ B+1 := by
+    have h2 : 2 ≤ d := by omega
+    have aux := Nat.mul_le_mul_left E h2
+    nlinarith [Nat.mul_le_mul (show 1 ≤ E by omega) h2,
+      Nat.mul_le_mul_right (d-2) (show 1 ≤ E by omega),
+      Nat.mul_sub E d 2]
+  have ds : d ≤ B := by
+    by_cases hd : d = 1
+    · omega
+    · have := joint hd
+      omega
+  refine ⟨zz,by rw [bd,sq]; exact Nat.mul_le_mul size (ds.trans size),?_⟩
+  rw [cd]
+  by_cases hd : d = 1
+  · rw [hd,mul_one]
+    apply le_max_of_le_left
+    apply Nat.le_log_of_pow_le (by decide)
+    exact (Nat.pow_le_pow_left hp (B+E)).trans
+      ((Nat.le_of_dvd (by omega : 0 < x+z) dvd).trans (by omega))
+  · apply le_max_of_le_right
+    have := joint hd
+    calc
+      _ = B*d + E*d := add_mul ..
+      _ ≤ B*d + B*E := Nat.add_le_add_left (by rw [mul_comm E]; exact Nat.mul_le_mul_right _ ds) _
+      _ = B*(E+d) := by ring
+      _ ≤ L*(L+1) := Nat.mul_le_mul size (by omega)
+
+/-- For b greater than one the common factor must contain a square. -/
+theorem squarefree_common {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) (sf : Squarefree (Nat.gcd x z)) :
+    b = 1 := by
+  obtain ⟨B,E,d,h,bp,ep,dp,hp,_,bd,_,gap,gh,_⟩ :=
+    exponent_parameters hx xz hb bc nc eq
+  have B1 : B = 1 := by
+    by_contra! hne
+    have div : h*h ∣ Nat.gcd x z := by
+      rw [gh, ← sq]
+      exact pow_dvd_pow _ (by omega)
+    have := Nat.isUnit_iff.mp (sf h div)
+    omega
+  have d1 : d = 1 := by
+    by_contra! hne
+    have := Nat.mul_le_mul_left E (show 2 ≤ d by omega)
+    omega
+  rw [bd,B1,d1,mul_one]
+
 end MO262802
