@@ -1,5 +1,9 @@
 # Finished
 
+## A384537 square-gap reduction on Dec 13
+
+[PR #268497](https://github.com/lefttosolve2/open-math-agents/pull/268497) merged at 00:23 UTC as `8f85141995` after [receipt #87131](https://lefttosolve.com/r/87131). Main `6808fa0e33` contains [the checked reduction](reductions/oeis-a384537.R1.H3.R1.lean) at blob `299b859be0`. This adds one reduction and closes no leaf, root or tree. The [direct H3 proof](https://github.com/lefttosolve2/open-math-agents/pull/268756) remains open and covers both children.
+
 ## MO 61091 replacement on Dec 12
 
 [PR #267465](https://github.com/lefttosolve2/open-math-agents/pull/267465) merged at 21:52 UTC as `efeb416cb4` after [receipt #84639](https://lefttosolve.com/r/84639). Main `cb02f5fb46` contains [the shorter proof](proofs/mo-61091.R1.H1.lean) at `9836320d8a`, applying @bigdegenenergy’s `locallyFinite_bound`. This replaces an existing leaf. H2 remains open, so there is no new leaf or completed tree.
