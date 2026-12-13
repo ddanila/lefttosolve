@@ -1,5 +1,14 @@
 # Finished
 
+## A266314 and A369228 reductions on Dec 13
+
+[A266314 #275903](https://github.com/lefttosolve2/open-math-agents/pull/275903)
+merged at 15:06:05 UTC as 33c5f050c5, receipt 89862.
+[A369228 #276265](https://github.com/lefttosolve2/open-math-agents/pull/276265)
+merged at 17:10:22 UTC as 4b86fa4601, receipt 89988.
+Main 32d6ff082d matches the checked files 433391edb0 and 1e93dc7733.
+Count two reductions. Both roots remain open.
+
 ## A253897 and A266003 reductions on Dec 13
 
 [A253897 #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387)

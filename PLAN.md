@@ -59,7 +59,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A266003](problems/a266003/README.md) has a merged reduction. Hold our H1 while [#285453](https://github.com/lefttosolve2/open-math-agents/pull/285453) competes for that file. The new H2 reduction proves a uniform denominator bound. Prime descent remains open.
 
-[A266314](problems/a266314/README.md) has checked cubic and quintic proofs. This checkout owns both after [R1 #275903](https://github.com/lefttosolve2/open-math-agents/pull/275903) lands and competition is rechecked. H3 remains open. The local proof of the root assumes Bunyakovsky’s conjecture.
+[A266314](problems/a266314/README.md) has a merged R1. Hold H1 and H2 for competing PRs #286234 and #286175. The submitted H3 reduction needs two prime-value results.
+
+[A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. Equal residual factor counts remain open.
 
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. This checkout owns H1 after [R2 PR #279423](https://github.com/lefttosolve2/open-math-agents/pull/279423) lands and competition is rechecked. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 

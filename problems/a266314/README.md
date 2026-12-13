@@ -113,3 +113,20 @@ cached Lean and Mathlib installation and upstream statements. The script
 checks the axiom reports. The open upstream declaration is used for
 its type only. The hypothesis `PrimeValues` remains an argument to the
 theorem even though the axiom report contains only standard axioms.
+
+## The nonsquare condition in H3
+
+The [H3 reduction](../../reductions/oeis-a266314.R1.H3.R1.lean) adapts
+both polynomial constructions to the stricter nonsquare requirement.
+For a perfect power target it asks for one prime value of the cyclotomic
+factor at an index $u>|b|$. For other targets it asks for one prime
+value of the normalized binomial at $u>|m|$. Lean proves irreducibility,
+absence of fixed prime divisors and the required signs and residues.
+The existence of those prime values remains conditional.
+
+In each case the constructed value is $2^k t^2 r$ with $t>0$ and
+$r$ prime congruent to 1 modulo 4. Its valuation at $r$ is
+$2v_r(t)+1$, even when $r$ divides $t$. This rules out squares.
+Every prime $q$ congruent to 3 modulo 4 has valuation $2v_q(t)$.
+The non-power case uses $t=1$. The argument therefore meets both
+requirements of H3 without imposing a coprimality condition on $t$.
