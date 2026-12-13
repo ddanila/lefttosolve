@@ -304,7 +304,7 @@ def shorter(ours, theirs):
     return theirs-ours >= 20 and ours <= theirs*0.95
 
 
-def our_pull_requests(waiting_numbers=(), *, handle=None):
+def our_pull_requests(waiting_numbers=(), *, handle=None, rejections_only=False):
     """Return open PR paths and accepted PR paths still listed as waiting."""
     if handle is None:
         user = gh_json('user')
@@ -312,7 +312,8 @@ def our_pull_requests(waiting_numbers=(), *, handle=None):
     if not handle:
         return None
     found, accepted = {}, {}
-    for view in ('', 'open-rejections'):      # the second view lists pull requests the merger has already declined
+    views = ('open-rejections',) if rejections_only else ('', 'open-rejections')
+    for view in views:
         answer = bounded_read(['curl', '-q', '--fail', '--silent', '--get', f'{SITE}/api/pending',
                                '--data-urlencode', f'handle={handle}',
                                *(['--data-urlencode', f'view={view}'] if view else [])])

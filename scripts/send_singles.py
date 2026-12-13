@@ -64,6 +64,23 @@ def api(path, body=None, method=None, attempts=2, pause=2, timeout=15):
     return None, problem
 
 
+def exact_pending(path, handle):
+    """Recover a single named filing when the account-wide listing is unavailable."""
+    import discovery
+    # discovery.pending queries the ddanila feed.
+    if handle.casefold() != 'ddanila':
+        return None
+    paths = sorted({path, *on_main.proof_ancestors(path)})
+    pending = discovery.pending(paths, ROOT / '.oma', dt.datetime.now(dt.timezone.utc))
+    if pending is None or set(pending) != set(paths) or any(v is not None for v in pending.values()):
+        return None
+    rejected = on_main.our_pull_requests(handle=handle, rejections_only=True)
+    if rejected is None or any(p in rejected[0] for p in paths):
+        return None
+    print('send_singles: checked exact pending paths and open rejections after listing failure')
+    return {}
+
+
 def listed():
     return recorded_paths(RECORD)
 
@@ -381,6 +398,8 @@ def main():
                 sys.exit(f'send_singles: could not read {folder}/ on main ({problem}). Nothing sent; retry with exact paths')
             tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
     ours = on_main.our_pull_requests(handle=handle)
+    if ours is None and len(options.paths) == 1 and len(plan_rows) == 1:
+        ours = exact_pending(plan_rows[0][0], handle)
     if isinstance(ours, tuple):          # (open, accepted but still listed as waiting): only the open ones block a filing
         ours = ours[0]
     if ours is None:

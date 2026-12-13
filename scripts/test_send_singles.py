@@ -20,6 +20,25 @@ HEAD = f'`{on_main.blob_id(PROOF)[:10]}` (proof Git blob)'
 
 
 class Choosing(unittest.TestCase):
+    def test_exact_fallback_checks_parents_and_rejections(self):
+        path = 'reductions/mo-1.R2.H2.R1.lean'
+        clear = {path: None, 'proofs/mo-1.lean': None, 'proofs/mo-1.R2.H2.lean': None}
+        with (patch('discovery.pending', return_value=clear) as pending,
+              patch.object(on_main, 'our_pull_requests', return_value=({}, {})) as rejected):
+            self.assertEqual(send_singles.exact_pending(path, 'ddanila'), {})
+            self.assertEqual(pending.call_args.args[0], sorted(clear))
+            rejected.assert_called_once_with(handle='ddanila', rejections_only=True)
+            for result in (None, ({path: 10}, {})):
+                rejected.return_value = result
+                self.assertIsNone(send_singles.exact_pending(path, 'ddanila'))
+            rejected.return_value = ({}, {})
+            for result in (None, {}, {path: None}, {**clear, 'proofs/mo-1.lean': 42}):
+                pending.return_value = result
+                self.assertIsNone(send_singles.exact_pending(path, 'ddanila'))
+            pending.return_value = clear
+            self.assertIsNone(send_singles.exact_pending(path, 'someone-else'))
+
+
     def choose(self, rivals='None recorded', tree=(), statements=('statements/mo-1.lean',), skip=(), head=HEAD):
         take, left = send_singles.choose([('proofs/mo-1.lean', '31000', head, rivals)], dict.fromkeys(tree, 'x'),
                                          set(statements), set(skip), read=lambda path: PROOF)
