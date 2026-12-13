@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[A320722](problems/a320722/README.md) has a checked five-exponent count. This checkout owns H1 after [parent #283329](https://github.com/lefttosolve2/open-math-agents/pull/283329) lands and competition is rechecked. H2 asks for a uniform exponent bound at persistence nine.
+
 [A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. This checkout owns H1 after [parent #283202](https://github.com/lefttosolve2/open-math-agents/pull/283202) lands and competition is rechecked. H2 asks whether the least prime attains the bound.
 
 [A227627](problems/a227627/README.md) has a checked reduction and an exact characterization of the divisors supported on new primes. This checkout owns H1 after [parent #282937](https://github.com/lefttosolve2/open-math-agents/pull/282937) lands and competition is rechecked. H2 remains open.

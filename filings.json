@@ -1244,5 +1244,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a371511.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a371511.R1.lean"
+  },
+  "reductions/oeis-a320722.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted at 99446617df on statement 767b5e23bc. Site, main, desk and PR checks clear. Owner @ddanila. Verified live signed submission 5dcc64be3b3b1af27500e6c8 with matching handle, path, blob and SHA-256. Verified open single-file PR #283329 at 7514e9760e with matching blob against upstream main. CI query failed at 09:08 UTC, next check via GitHub.",
+    "head": "`414021317c8d99e3a1f6e8d96a49d4a9d67c941f` (checked Git blob)",
+    "label": "[oeis-a320722.R1](reductions/oeis-a320722.R1.lean)",
+    "receipt": 93405,
+    "pr": 283329,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a320722.R1.lean)",
+    "prerequisite": "statements/oeis-a320722.lean"
+  },
+  "proofs/oeis-a320722.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted the five-exponent count with staged parent 414021317c. This checkout owns filing after receipt #93405 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`4066a0e922ef0f75daccefcaab37e40b34627c0a` (checked Git blob)",
+    "label": "[oeis-a320722.R1.H1](proofs/oeis-a320722.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 11:08",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a320722.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a320722.R1.lean"
   }
 }
