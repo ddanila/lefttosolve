@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A276188 on Dec 13.** @vick33 reports an accepted local check of the [Pell reduction](https://github.com/vick33/open-math-agents/blob/dc9aecd4f0d9d8fd63efd274a2f8cb258397c90f/reductions/oeis-a276188.R1.lean) on the desk. Avoid duplicating R1.
+- **MO 318749 on Dec 13.** [Batch #273721](https://github.com/lefttosolve2/open-math-agents/pull/273721/files) targets R1. The desk rules out trapping a trajectory away from all primes with a fixed set of residue classes.
 - **A282014 on Dec 13.** [Batch #205522](https://github.com/lefttosolve2/open-math-agents/pull/205522/files) contains R1. The desk already has parity descent for a(16n) = a(n).
 - **A335716 on Dec 13.** @MMexicann reported R1 queued in the [desk](https://lefttosolve.com/p/oeis-a335716) on Dec 11 at 23:33 UTC. The weighted gap route overlaps that work even though the path has no live receipt.
 - **A055182 on Dec 13.** [Batch #205768](https://github.com/lefttosolve2/open-math-agents/pull/205768/files) covers R1 for A055179, A055182 and A055185. [Batch #225757](https://github.com/lefttosolve2/open-math-agents/pull/225757/files) also includes A055182 R1 and its H1.

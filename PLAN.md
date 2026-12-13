@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. This checkout owns H1 after [parent #281797](https://github.com/lefttosolve2/open-math-agents/pull/281797) lands and competition is rechecked. H2 asks for a uniform bound.
+
 [MO 262802](problems/mo-262802/README.md) has a checked exponent bound for nonprimitive solutions. This checkout owns H1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands and competition is rechecked. H2 remains open.
 
 [A300362](problems/a300362/README.md) has a checked finite proof and a second reduction. This checkout owns H1 and H2.R1 after [parent #281437](https://github.com/lefttosolve2/open-math-agents/pull/281437) lands, then the rotation proof after H2.R1 lands. Recheck competition at each merge. Squarefree indices and fifteen prime-square families remain, with only primes 3 mod 4 at 7.
@@ -32,8 +34,6 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A337366](problems/a337366/README.md) has a checked H1 through 48. The local Lean extension covers all required indices through 72 and reduces larger cases to a bounded modular search. This checkout owns H1 after [parent #276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) lands and competition is rechecked. H2 remains open.
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
-
-[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending. H1 has competing receipt #92047. H2 has #92002 and [PR #280253](https://github.com/lefttosolve2/open-math-agents/pull/280253).
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 

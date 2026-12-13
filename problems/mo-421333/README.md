@@ -7,8 +7,9 @@ arbitrarily close to one. The [standalone proof](../../proofs/mo-421333.lean)
 passed upstream lint and the official Lean checker directly against the
 original statement. The [construction](../../proofs/mo-421333.R1.H1.lean)
 and [disk estimate](../../proofs/mo-421333.R1.H2.lean) also passed separately
-against the staged reduction. See [filings](../../filings.json) for live
-submission status.
+against the staged reduction. Our [reduction](https://github.com/lefttosolve2/open-math-agents/pull/270131)
+merged. Another contributor's [root proof](https://github.com/lefttosolve2/open-math-agents/pull/272125)
+then merged on December 13, 2026, so we retired all three local proof filings.
 
 There is prior work. LTS note #1895230 by @jdnsjxhbsjdhj cites #1851852
 and #1851879 for two periodic orbits approaching density one even with

@@ -1,0 +1,35 @@
+# A278919 — finiteness at fixed counts
+
+[OEIS A278919](https://oeis.org/A278919) asks whether only finitely many
+integers $k\ge 3$ satisfy $\varphi(k-2)\mid\sigma(k-1)+1$.
+An exact sieve through 66,000 found 3, 4, 5, 17, 26, 257 and 65537.
+The proof below works for arbitrary $k$.
+
+## What the proof establishes
+
+Write $n=k-1$ and $q=(\sigma(n)+1)/\varphi(n-1)$. For a solution, $q$ is a
+positive integer. Pairing complementary divisors and applying Euler's product gives
+
+$$
+\sum_{d\mid n}\frac1d+\frac1n
+=q\left(1-\frac1n\right)\prod_{p\mid n-1,\ p\text{ prime}}\left(1-\frac1p\right).
+$$
+
+Fix $r=\tau(n)$ and $s=\omega(n-1)$. If infinitely many solutions had
+these counts, list them in increasing order and record $n,q$, the $r$
+divisors and the $s$ distinct primes. Dickson's lemma gives two vectors
+in that order with every coordinate weakly increasing. The extra $1/n$
+makes the left side strictly decrease. Every factor on the right is
+nonnegative and weakly increases. This proves [H1](../../proofs/oeis-a278919.R1.H1.lean).
+
+The [reduction](../../reductions/oeis-a278919.R1.lean) takes a finite union
+over count pairs. Any infinite increasing sequence of solutions must therefore
+have $\tau(k-1)+\omega(k-2)$ tending to infinity. The argument gives no
+uniform bound on this sum. Proving such a bound is H2 and would finish the
+conjecture. The proof uses fixed vector lengths.
+
+## Filing
+
+Official lint and kernel checks passed for R1 on statement `2d4f2c639a`
+and H1 on staged R1 `7f6fb2422f`. [Receipt #92726](https://lefttosolve.com/api/submissions/677c44439652e78c60248c7d)
+covers R1. Recheck upstream and competition before filing H1 after R1 merges.

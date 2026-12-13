@@ -2,7 +2,9 @@
 
 ## MO 421333 reduction on Dec 13
 
-[PR #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131) merged at 03:01:06 UTC as `7a65e7cf0c` from head `f6f320e729` after [receipt #87630](https://lefttosolve.com/r/87630). [Upstream main at 1d621b3558](https://github.com/lefttosolve2/open-math-agents/blob/1d621b3558c310348f14c18e190f3b64ee873e7b/reductions/mo-421333.R1.lean) contains the checked reduction `35c202907c`. Both children and the root remain open. [Competing root #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) holds all three filings.
+[PR #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131) merged at 03:01:06 UTC as `7a65e7cf0c` from head `f6f320e729` after [receipt #87630](https://lefttosolve.com/r/87630). [Upstream main at 1d621b3558](https://github.com/lefttosolve2/open-math-agents/blob/1d621b3558c310348f14c18e190f3b64ee873e7b/reductions/mo-421333.R1.lean) contains the checked reduction `35c202907c`.
+
+[Root #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) by @mjkang-estrella merged at 07:19:16 UTC as `b9487a9b71`. [Main at 5e94c58c6f](https://github.com/lefttosolve2/open-math-agents/blob/5e94c58c6f13e13e3feffbc6cc80e6a9ecd3ca5a/proofs/mo-421333.lean) contains that proof at blob `8bd572bd72`. Retired our [standalone proof and two children](problems/mo-421333/README.md) without filing. Our contribution remains one merged reduction, with no new credited root, leaf or completed tree.
 
 ## A384537 square-gap proof on Dec 13
 
