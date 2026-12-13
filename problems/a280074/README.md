@@ -85,6 +85,87 @@ If H3 holds, the equal-signature minimum exceeds $X$ or is zero under
 the Lean empty-set convention. No minimality proof for the mixed witness
 is needed.
 
+### Bounding the common signature
+
+The following calculation is external to Lean. Assuming the fourth-power
+exclusion, let $(a,b,c)$ count the primes of exact exponents 1, 2 and 3
+in each term. All three counts are positive. The product bound below
+allows 33 signatures. A further CRT search excludes three, leaving **30
+signatures to investigate**. In particular every term has at most nine
+distinct prime factors and at most thirteen counted with multiplicity.
+
+| Cubes $c$ | Squares $b$ | Possible $a$ after filtering |
+| ---: | ---: | ---: |
+| 1 | 1 | 1–7 |
+| 1 | 2 | 1–6 |
+| 1 | 3 | 1–4 |
+| 1 | 4 | 1–2 |
+| 2 | 1 | 1–5 |
+| 2 | 2 | 1–3 |
+| 2 | 3 | 1 |
+| 3 | 1 | 1–2 |
+
+For each $j=1,2,3$, list a prime $p$ once for every term divisible by
+$p^j$. The list lengths are $8(a+b+c),8(b+c),8c$. Multiplying all three
+lists gives the product of the eight terms, at most $(X+7)^8$.
+In list $j$ the multiplicity of $p$ is at most $1+\lfloor7/p^j\rfloor$.
+Fill each list in increasing order with these maximum multiplicities
+until it has the required length. The resulting product $L$ is a lower
+bound. Already the first 128 entries in list one exceed the limit in
+product, so it suffices to check $a+b+c\le15$.
+
+In each list let $q$ be the next prime entry after that initial segment.
+If an actual list lacks an occurrence of $p<q$ from the segment, the
+replacement costs a factor of at least $q/p$. These penalties multiply
+because every missing occurrence needs a separate replacement. Their
+product cannot exceed $(X+7)^8/L$.
+
+[The generator](signatures.py) rounds this budget up and treats the
+three tightest cases as follows.
+
+| $(a,b,c)$ | Next entries | Budget | Odd primes tested | Patterns |
+| --- | --- | ---: | --- | ---: |
+| (8,1,1) | 373, 53, 23 | 10 | 3–41 | 400 |
+| (3,1,3) | 229, 131, 97 | 89 | 3–31 | 64 |
+| (1,2,3) | 181, 173, 97 | 1036 | 3–31 | 320 |
+
+For each tested prime choose the largest $e$ such that some term is
+divisible by $p^e$, capped at the number of lists with $p<q$.
+Charge one missing occurrence in each such list above $e$. This
+undercharges when a prime is missing more than once. Keep all patterns
+within budget.
+
+[The search](signatures.cpp) requires the start to be congruent to
+$-i$ modulo each chosen power for some $0\le i<8$. Split the powers
+into two groups and sum the corresponding CRT basis contributions in
+each, negating the second group. Modulo the product $M$ of the powers,
+every possible start is a difference of these two sums. Since $M>X$,
+sorting and scanning for differences from 1 through $X$ covers every
+candidate, including wraparound. The generator verifies $M<2^{126}$,
+so even the doubled intervals fit unsigned 128-bit arithmetic.
+For each start check the residue modulo 16 and recalculate penalties
+from the actual counts, rounding down after each multiplication.
+
+Run from the repository root with a fresh scratch directory.
+
+```bash
+set -e
+d=$(mktemp -d .oma/signatures.XXXXXX)
+scripts/capped.sh python3 problems/a280074/signatures.py > "$d/jobs"
+g++ -std=c++17 -O3 -Wall -Wextra problems/a280074/signatures.cpp -o "$d/scan"
+scripts/capped.sh "$d/scan" < "$d/jobs"
+```
+
+The expected result is `784 patterns, 12667063 starts, 0 survivors`.
+Starts are counted with repetitions across patterns. Reversing the
+power list on every input line and recompiling with
+`-O2 -fsanitize=undefined -fno-sanitize-recover=all` gave the same totals.
+As a cross-check, writing $P(n)$ for the product of the first $n$ primes,
+the initial bound is also
+$5040 P(8(a+b+c)-7) P(8(b+c)-1) P(8c)$.
+The constant counts extra copies of 2, 3, 5 and 7 in the first list
+and one extra 2 in the second.
+
 ### Coverage of the fourth-power search
 
 Choose one prime fourth power at each position. The primes are distinct

@@ -1,6 +1,6 @@
 ## Parked
 
-- **A280074 root.** [Fourth-power search](problems/a280074/README.md#fourth-powers-and-the-remaining-cube-case) excludes such blocks computationally through the mixed witness. Lean proves H3 from that exclusion and the residual cube case. Reopen with a compact certificate for the search or a sieve exploiting the eight cube primes and eight square primes, which can overlap only at 2.
+- **A280074 root.** [Fourth-power search](problems/a280074/README.md#fourth-powers-and-the-remaining-cube-case) excludes such blocks computationally through the mixed witness. Lean proves H3 from that exclusion and the residual cube case. A [product bound and CRT filter](problems/a280074/README.md#bounding-the-common-signature) leave 30 signatures computationally. Reopen with a compact certificate or a way to handle sparse signatures such as (1,1,1), where the product bound gives too much slack.
 
 - **A074636 root.** [The inner visit test](problems/a074636/README.md#small-states-in-the-same-blocks) guarantees a time with $3b_t^2\le t$ in each late block. Reopen with a way to exclude nonzero small visits in one block or control the large excursion count in R2.H2. Filing H1 still waits on R2.
 
