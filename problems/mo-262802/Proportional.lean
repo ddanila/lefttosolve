@@ -53,29 +53,32 @@ theorem proportional_tail {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
   rw [Nat.gcd_eq_left (dvd_mul_left b 2), Nat.mul_div_cancel _ hb] at gap
   omega
 
-/-- Splitting the coprime factors of (1+t)^b yields an integral scale u. -/
-theorem split_scale {x t b c e : ℕ} (hx : 1 < x) (ht : 1 < t) (hb : 0 < b)
-    (he : 0 < e) (hce : c = b+e)
-    (eq : x^(b+c) + (x+x*t)^b = (x*t)^c) :
-    ∃ u w : ℕ, 1 < u ∧ 0 < w ∧ x^e = u^b ∧ 1+t = u*w ∧ t^c = x^b + w^b := by
-  have scaled : x^c + (1+t)^b = x^e * t^c := by
+/-- Remove any nontrivial common factor x leaving coprime bases y and t.
+The remaining difference of powers is itself a b-th power. -/
+theorem split_common {x y t b c e : ℕ} (hx : 1 < x) (ht : y < t) (cop : y.Coprime t)
+    (hb : 0 < b) (he : 0 < e) (hce : c = b+e)
+    (eq : (x*y)^(b+c) + (x*y+x*t)^b = (x*t)^c) :
+    ∃ u w : ℕ, 1 < u ∧ 0 < w ∧ x^e = u^b ∧ y+t = u*w ∧
+      t^c = (x*y)^b*y^c + w^b := by
+  have scaled : x^e*((x*y)^b*y^c) + (y+t)^b = x^e * t^c := by
     apply Nat.eq_of_mul_eq_mul_left (pow_pos (by omega : 0 < x) b)
-    rw [Nat.mul_add, ← pow_add, ← mul_pow, Nat.mul_add, mul_one, eq, mul_pow,
-        ← mul_assoc, ← pow_add, ← hce]
-  rw [show x^c = x^e*x^b by rw [← pow_add]; congr 1; omega] at scaled
-  have dvd : x^e ∣ (1+t)^b := (Nat.dvd_add_right (dvd_mul_right _ _)).mp
+    rw [Nat.mul_add, ← mul_pow x (y+t), Nat.mul_add x y t, ← mul_assoc, ← pow_add,
+        ← hce, ← mul_assoc (x^b) (x^e), ← pow_add, ← hce, ← mul_pow x t, ← eq, pow_add, mul_pow _ _ c]
+    ring
+  have dvd : x^e ∣ (y+t)^b := (Nat.dvd_add_right (dvd_mul_right _ _)).mp
     (scaled.symm ▸ dvd_mul_right _ _)
   obtain ⟨r, hr⟩ := dvd
   rw [hr, ← Nat.mul_add] at scaled
   have sum := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < x^e) scaled
   have cp : (x^e).Coprime t := Nat.Coprime.of_dvd_left
-    (show x^e ∣ (1+t)^b from ⟨r,hr⟩) ((Nat.coprime_add_self_left.mpr
-      (Nat.coprime_one_left t)).pow_left b)
+    (show x^e ∣ (y+t)^b from ⟨r,hr⟩) ((Nat.coprime_add_self_left.mpr
+      (cop)).pow_left b)
   have cr : (x^e).Coprime r := by
     have cx : x.Coprime t := cp.of_dvd_left (dvd_pow_self _ he.ne')
-    have h := (cx.pow_left b).pow_right c
+    have h := cx.pow_right c
     rw [← sum] at h
-    exact ((Nat.coprime_self_add_right.mp h).of_dvd_left (dvd_pow_self _ hb.ne')).pow_left e
+    exact ((Nat.coprime_add_iff_right (show x ∣ (x*y)^b*y^c from
+      dvd_mul_of_dvd_left ((dvd_mul_right x y).trans (dvd_pow_self _ hb.ne')) _)).mp h).pow_left e
   obtain ⟨u, hu⟩ := exists_eq_pow_of_mul_eq_pow (show IsUnit (gcd (x^e) r) by
     change IsUnit (Nat.gcd _ _); rw [cr.gcd_eq_one]; exact isUnit_one) hr.symm
   obtain ⟨w, hw⟩ := exists_eq_pow_of_mul_eq_pow (show IsUnit (gcd r (x^e)) by
@@ -87,10 +90,18 @@ theorem split_scale {x t b c e : ℕ} (hx : 1 < x) (ht : 1 < t) (hb : 0 < b)
     exact (Nat.pow_lt_pow_iff_left hb.ne').mp (by simpa using h : 1^b < u^b)
   · by_contra! h
     rw [hw, show w = 0 by omega, zero_pow hb.ne', mul_zero] at hr
-    exact (by positivity : 0 < (1+t)^b).ne' hr
+    have : 0 < t := by omega
+    exact (by positivity : 0 < (y+t)^b).ne' hr
   · apply Nat.pow_left_injective hb.ne'
     dsimp only
     rw [mul_pow, ← hu, ← hw, hr]
+
+/-- Splitting the coprime factors of (1+t)^b yields an integral scale u. -/
+theorem split_scale {x t b c e : ℕ} (hx : 1 < x) (ht : 1 < t) (hb : 0 < b)
+    (he : 0 < e) (hce : c = b+e)
+    (eq : x^(b+c) + (x+x*t)^b = (x*t)^c) :
+    ∃ u w : ℕ, 1 < u ∧ 0 < w ∧ x^e = u^b ∧ 1+t = u*w ∧ t^c = x^b + w^b := by
+  simpa using split_common hx ht (Nat.coprime_one_left t) hb he hce (by simpa using eq)
 
 private theorem odd_sum {n : ℕ} (h : Odd n) (a : ℕ) : a+1 ∣ a^n+1 := by
   have t := h.add_dvd_pow_add_pow (a : ℤ) 1
@@ -311,5 +322,75 @@ theorem shared_bound {x z b c : ℕ} (hx : 1 < x) (hxz : x < z)
     rw [hj, pow_succ _ j, pow_succ _ j, pow_succ _ j, mul_add]
     gcongr <;> omega
   exact hlt.not_ge (hs.trans_le hle)
+
+/-- For any nonprimitive solution the reduced upper base is determined by
+the lower base, exponents and gcd, with a strict one-sided error bound. -/
+theorem reduced_window {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) :
+    let g := Nat.gcd x z
+    let y := x/g
+    let t := z/g
+    ∃ u w : ℕ, 1 < u ∧ 0 < w ∧ w < t ∧ g^(c-b) = u^b ∧
+      y+t = u*w ∧ t^c = x^b*y^c + w^b ∧
+      (t-1)*t^(c-1) < x^b*y^c ∧ x^b*y^c < t^c := by
+  intro g y t
+  have gp : 0 < g := Nat.gcd_pos_of_pos_left z hx
+  have hg : 1 < g := by
+    have gn : g ≠ 1 := nc
+    omega
+  have gy : g*y = x := Nat.mul_div_cancel' (Nat.gcd_dvd_left x z)
+  have gt : g*t = z := Nat.mul_div_cancel' (Nat.gcd_dvd_right x z)
+  have yt : y < t := by
+    by_contra! h
+    have := Nat.mul_le_mul_left g h
+    omega
+  obtain ⟨u,w,hu,hw,scale,prod,hs⟩ :=
+    split_common hg yt (Nat.coprime_div_gcd_div_gcd gp) hb
+      (Nat.sub_pos_of_lt bc) (Nat.add_sub_of_le bc.le).symm (by rw [gy,gt]; exact eq)
+  rw [gy] at hs
+  have wt : w < t := by nlinarith
+  have small : w^b < t^(c-1) :=
+    (Nat.pow_lt_pow_left wt hb.ne').trans_le (Nat.pow_le_pow_right (by omega) (by omega))
+  refine ⟨u,w,hu,hw,wt,scale,prod,hs,?_,by rw [hs]; exact Nat.lt_add_of_pos_right (by positivity)⟩
+  have ht : (t-1)*t^(c-1) + t^(c-1) = t^c := by
+    rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega : 1 ≤ t),
+      ← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ c)]
+  omega
+
+/-- The window forces a unique integer t by two strict power inequalities. -/
+theorem reduced_unique {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) :
+    let g := Nat.gcd x z
+    let N := x^b*(x/g)^c
+    ∀ n : ℕ, n^c < N ↔ n < z/g := by
+  intro g N n
+  let t := z/g
+  obtain ⟨_,_,_,_,_,_,_,_,lo,hi⟩ := reduced_window hx hxz hb bc nc eq
+  change (t-1)*t^(c-1) < N at lo
+  change N < t^c at hi
+  constructor
+  · intro hn
+    exact (Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)).mp (hn.trans hi)
+  · intro hn
+    change n < t at hn
+    apply lt_of_le_of_lt _ lo
+    calc
+      n^c = n*n^(c-1) := by rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ c)]
+      _ ≤ (t-1)*t^(c-1) := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left hn.le _)
+
+/-- No shared-factor solution can have x^b a perfect c-th power. -/
+theorem no_exact_power {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) (r : ℕ) : x^b ≠ r^c := by
+  intro h
+  let g := Nat.gcd x z
+  let n := r*(x/g)
+  have he : x^b*(x/g)^c = n^c := by rw [h, ← mul_pow]
+  obtain ⟨_,_,_,_,_,_,_,_,_,hi⟩ := reduced_window hx hxz hb bc nc eq
+  have hn : n < z/g := (Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)).mp
+    (he.symm.trans_lt hi)
+  exact (reduced_unique hx hxz hb bc nc eq n).mpr hn |>.ne he.symm
 
 end MO262802

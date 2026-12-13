@@ -117,3 +117,30 @@ $x^{c-b}=2^b$, so $x=8$. With $e=c-b$ we get $b=3e$ and
 $c=4e$, contradicting
 
 $$8^{3e}+3^{3e}\le (8^3+3^3)^e < 5^{4e}.$$
+
+## Arbitrary shared factors
+
+The [Lean file](Proportional.lean) also treats the case where neither
+base divides the other. Fix $g=\gcd(x,z)>1$, $y=x/g$, $t=z/g$ and
+$e=c-b>0$. Dividing the original equation by $g^b$ gives
+
+$$(y+t)^b=g^e(t^c-x^b y^c).$$
+
+Every prime dividing $g$ divides $y+t$. Since $y,t$ are coprime,
+such a prime cannot divide $t$, and hence cannot divide the second
+factor on the right. Theorem `split_common` separates the two coprime
+factors into perfect powers. There are integers $u>1$ and $w>0$ with
+
+$$g^e=u^b,\qquad y+t=uw,\qquad t^c=x^b y^c+w^b.$$
+
+Because $y<t$, we have $w<t$. In particular $0<w^b<t^{c-1}$.
+Writing $N=x^b y^c$, theorem `reduced_window` yields
+
+$$(t-1)^c\le (t-1)t^{c-1}<N<t^c.$$
+
+For fixed $x,b,c$ and a proposed gcd $g$, this leaves exactly one
+candidate for $z$. Compute the integer $c$-th root of $N$ rounded
+down, add one and multiply by $g$. Theorem `reduced_unique` proves
+the comparison for every natural index. If $x^b=r^c$ then $N=(ry)^c$,
+which violates the strict inequalities (`no_exact_power`).
+The remaining candidates still have to satisfy the original equation.
