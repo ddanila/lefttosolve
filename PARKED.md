@@ -1,5 +1,7 @@
 ## Parked
 
+- **A269363 R2.H1.R1.H2.** [Prime descent](problems/a269363/README.md#descent-on-prime-factors) works in Lean for three infinite families. Reopen with a construction of a fibbinary multiple with smaller prime cofactors for general primes, or a method that avoids this sufficient condition. The checked H1 filing remains active.
+
 - **A337366 root.** [The Lean extension](problems/a337366/README.md#the-modular-search) covers the required indices through 72. Further finite searches cannot establish H2. Reopen with a construction giving a modular cube root that passes the square test for every remaining product.
 
 - **A280074 root.** [Fourth-power search](problems/a280074/README.md#fourth-powers-and-the-remaining-cube-case) excludes such blocks computationally through the mixed witness. Lean proves H3 from that exclusion and the residual cube case. A [product bound and CRT filter](problems/a280074/README.md#bounding-the-common-signature) leave 30 signatures computationally. Reopen with a compact certificate or a way to handle sparse signatures such as (1,1,1), where the product bound gives too much slack.

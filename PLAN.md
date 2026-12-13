@@ -49,6 +49,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 87240](problems/mo-87240/README.md) reduces the prime product question to a common-slope case of Dickson’s conjecture. This checkout owns checked H1 once [R2 PR #280737](https://github.com/lefttosolve2/open-math-agents/pull/280737) lands and competition is rechecked.
 
+[A269363](problems/a269363/README.md) has a checked common-neighbor proof. This checkout owns filing H1 when [PR #280906](https://github.com/lefttosolve2/open-math-agents/pull/280906) lands and competition is rechecked. The H2 descent is conditional.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
