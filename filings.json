@@ -1127,7 +1127,7 @@
   },
   "reductions/oeis-a015827.R1.lean": {
     "stage": "waiting",
-    "evidence": "Official lint and kernel accepted on statement 9009133f13 at e38a7ba11e. Site, main, desk and PR checks clear. Earlier PRs concern the statement. Owner @ddanila. Verified live signed submission 56a9f00efed98f984b1e367a with matching handle, path, blob and SHA-256. After HTTP 500 (952B:2109D3:10A47592:19BFEAFC:6B1E4F6E) confirmed no PR by branch and commit, then reused the exact fork commit. Verified #282301 to main from 3f2488a926 adds only the checked blob. No check runs at 07:57 UTC. Next check via GitHub.",
+    "evidence": "Official lint and kernel accepted on statement 9009133f13 at e38a7ba11e. Site, main, desk and PR checks clear. Earlier PRs concern the statement. Owner @ddanila. Verified live signed submission 56a9f00efed98f984b1e367a with matching handle, path, blob and SHA-256. After HTTP 500 (952B:2109D3:10A47592:19BFEAFC:6B1E4F6E) confirmed no PR by branch and commit, then reused the exact fork commit. Verified #282301 to main from 3f2488a926 adds only the checked blob. CI job 150987288208 passed at head 3f2488a926. Next check via GitHub.",
     "head": "`1b4271a0e4436161a0008ef534834c7ee8651fa2` (checked Git blob)",
     "label": "[oeis-a015827.R1](reductions/oeis-a015827.R1.lean)",
     "receipt": 92956,
@@ -1154,5 +1154,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a015827.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a015827.R1.lean"
+  },
+  "reductions/oeis-a307734.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted on statement 040897b53e at ba7ecba039. Site, main, desk and PR checks clear. Owner @ddanila. Verified live signed submission 89e907c040566f247278a64d with matching handle, path, blob and SHA-256. Reconciled uncertain creation. Verified #282530 to main from 12becbd442 adds only the checked blob. No check runs at 08:13 UTC. Next check via GitHub.",
+    "head": "`d395606e568cf8891e0514dca9697a91675b017d` (checked Git blob)",
+    "label": "[oeis-a307734.R1](reductions/oeis-a307734.R1.lean)",
+    "receipt": 93049,
+    "pr": 282530,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a307734.R1.lean)",
+    "prerequisite": "statements/oeis-a307734.lean"
+  },
+  "proofs/oeis-a307734.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official lint and kernel accepted the stopping law with staged parent d395606e568cf8891e0514dca9697a91675b017d. This checkout owns filing after receipt #93049 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`cf04c34c74897d323bd0339910b03a8f1f5b9689` (checked Git blob)",
+    "label": "[oeis-a307734.R1.H1](proofs/oeis-a307734.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 10:10",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a307734.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a307734.R1.lean"
   }
 }

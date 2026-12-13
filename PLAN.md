@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[A307734](problems/a307734/README.md) has a checked stopping law for all inputs above one. This checkout owns H1 after [parent #282530](https://github.com/lefttosolve2/open-math-agents/pull/282530) lands and competition is rechecked. H2 asks for unbounded factorial depths.
+
 [A015827](problems/a015827/README.md) has a checked classification of three prime-pair families. This checkout owns H1 after [parent #282301](https://github.com/lefttosolve2/open-math-agents/pull/282301) lands and competition is rechecked. H2 asks for unbounded prime pairs on the three lines.
 
 [A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. This checkout owns H1 after [parent #282077](https://github.com/lefttosolve2/open-math-agents/pull/282077) lands and competition is rechecked. H2 asks for a uniform bound on odd steps to a hit.
