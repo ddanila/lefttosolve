@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. This checkout owns H1 after [parent #282077](https://github.com/lefttosolve2/open-math-agents/pull/282077) lands and competition is rechecked. H2 asks for a uniform bound on odd steps to a hit.
+
 [A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. This checkout owns H1 after [parent #281797](https://github.com/lefttosolve2/open-math-agents/pull/281797) lands and competition is rechecked. H2 asks for a uniform bound.
 
 [MO 262802](problems/mo-262802/README.md) has a checked exponent bound for nonprimitive solutions. This checkout owns H1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands and competition is rechecked. H2 remains open.

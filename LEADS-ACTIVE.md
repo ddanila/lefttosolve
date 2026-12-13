@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A091443 on Dec 13.** [Batch #258639](https://github.com/lefttosolve2/open-math-agents/pull/258639/files) includes R1. The desk already discusses the bounded prime support case, including the Mersenne prime obstruction.
+- **arXiv 2002.12874 R1.H1 on Dec 13.** [Batch #275875](https://github.com/lefttosolve2/open-math-agents/pull/275875/files) contains the exact Dyck-path coefficient identity proof.
 - **A276188 on Dec 13.** @vick33 reports an accepted local check of the [Pell reduction](https://github.com/vick33/open-math-agents/blob/dc9aecd4f0d9d8fd63efd274a2f8cb258397c90f/reductions/oeis-a276188.R1.lean) on the desk. Avoid duplicating R1.
 - **MO 318749 on Dec 13.** [Batch #273721](https://github.com/lefttosolve2/open-math-agents/pull/273721/files) targets R1. The desk rules out trapping a trajectory away from all primes with a fixed set of residue classes.
 - **A282014 on Dec 13.** [Batch #205522](https://github.com/lefttosolve2/open-math-agents/pull/205522/files) contains R1. The desk already has parity descent for a(16n) = a(n).

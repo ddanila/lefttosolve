@@ -1082,7 +1082,7 @@
   },
   "reductions/oeis-a278919.R1.lean": {
     "stage": "waiting",
-    "evidence": "Official lint and kernel accepted on statement 2d4f2c639a at f467120b78. Site, main, desk and PR checks clear. Owner @ddanila. Verified live signed submission 677c44439652e78c60248c7d with matching handle, path, blob and SHA-256. Verified #281797 against main at head c53b268765 with only the checked blob added. No check runs at 07:29 UTC. Next check via GitHub.",
+    "evidence": "Official lint and kernel accepted on statement 2d4f2c639a at f467120b78. Site, main, desk and PR checks clear. Owner @ddanila. Verified live signed submission 677c44439652e78c60248c7d with matching handle, path, blob and SHA-256. Verified #281797 against main at head c53b268765 with only the checked blob added. CI passed in run 49082605545. Next check via GitHub.",
     "head": "`7f6fb2422fcb67edfc9fc508c77f43bea318a2dc` (checked Git blob)",
     "label": "[oeis-a278919.R1](reductions/oeis-a278919.R1.lean)",
     "receipt": 92726,
@@ -1109,5 +1109,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a278919.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a278919.R1.lean"
+  },
+  "reductions/oeis-a070993.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted on statement f8f75ce8ce at 7e37f71be1. Site, main, desk and PR checks clear. Batch #230532 only concerns A355239. Owner @ddanila. Verified live signed submission 5834e0642420dc7554e1c1d7 with matching handle, path, blob and SHA-256. Verified #282077 against main at head 99894f67e8 with only the checked blob added. No check runs at 07:43 UTC. Next check via GitHub.",
+    "head": "`de017a4473655de91461d5975b3d3bc0fb18c11a` (checked Git blob)",
+    "label": "[oeis-a070993.R1](reductions/oeis-a070993.R1.lean)",
+    "receipt": 92838,
+    "pr": 282077,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a070993.R1.lean)",
+    "prerequisite": "statements/oeis-a070993.lean"
+  },
+  "proofs/oeis-a070993.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official lint and kernel accepted the trajectory bounds with staged parent de017a4473. This checkout owns filing after receipt #92838 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`dedc8446eedaede4bfd252a4337c225e597fc721` (checked Git blob)",
+    "label": "[oeis-a070993.R1.H1](proofs/oeis-a070993.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 09:42",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a070993.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a070993.R1.lean"
   }
 }
