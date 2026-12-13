@@ -27,7 +27,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
-[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [#270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending.
+[MO 421333](problems/mo-421333/README.md) passed the official checker as a standalone proof and as two children of [merged #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131). [Competing root PR #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) passed CI. Hold new filings while that PR is open or receipt #87651 is pending.
 
 [A338929](problems/a338929/README.md) has a checked density proof H1. Wait for [reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) to merge before filing H1. The infinitude question H2 remains open.
 

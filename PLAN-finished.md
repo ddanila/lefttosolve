@@ -1,5 +1,9 @@
 # Finished
 
+## MO 421333 reduction on Dec 13
+
+[PR #270131](https://github.com/lefttosolve2/open-math-agents/pull/270131) merged at 03:01:06 UTC as `7a65e7cf0c` from head `f6f320e729` after [receipt #87630](https://lefttosolve.com/r/87630). [Upstream main at 1d621b3558](https://github.com/lefttosolve2/open-math-agents/blob/1d621b3558c310348f14c18e190f3b64ee873e7b/reductions/mo-421333.R1.lean) contains the checked reduction `35c202907c`. Both children and the root remain open. [Competing root #272125](https://github.com/lefttosolve2/open-math-agents/pull/272125) holds all three filings.
+
 ## A384537 square-gap proof on Dec 13
 
 [PR #268756](https://github.com/lefttosolve2/open-math-agents/pull/268756) merged at 00:47:22 UTC as `99b6679f2c` from head `09e0edbb97` after [receipt #87210](https://lefttosolve.com/r/87210). [Upstream main at c8e8ba2b4c](https://github.com/lefttosolve2/open-math-agents/blob/c8e8ba2b4c2c586ad958736d02b14adc4503342e/proofs/oeis-a384537.R1.H3.lean) has the checked [H3 proof](proofs/oeis-a384537.R1.H3.lean) at blob `32f487b6431332f01b4b592174ba2cc4265bb72d`. It includes both branches of H3.R1, so the two staged proofs were retired without separate submissions. Count one merged leaf, zero roots and zero completed trees. R1 still needs H1 and H2.
