@@ -295,3 +295,5 @@ Moved from PLAN.md on 2026-12-09.
 - **MO 316208.** [Batch #276988](https://github.com/lefttosolve2/open-math-agents/pull/276988) contains the exact root proof adapting A322099.
 - **MO 169218.** Receipt #10375 by @faddat is pending. [PR #266754](https://github.com/lefttosolve2/open-math-agents/pull/266754) contains the exact root proof.
 - **A182590.** [Batch #251129](https://github.com/lefttosolve2/open-math-agents/pull/251129/files) at `0427e525bd` contains @para1lel’s R1 reduction to prime squares and distinct semiprimes. Both site queues were clear at 02:16 UTC on Dec 13, but the batch remains open.
+- **A180638.** [PR #278629](https://github.com/lefttosolve2/open-math-agents/pull/278629/files) contains the exact root proof. The queue also lists receipt #70352 by @pankajarm.
+- **MO 372557.** Root receipt #60756 by @yhay81 and a second receipt #65589 by @kent234535 were pending on Dec 13. Recheck both before pursuing the matrix equivalence.
