@@ -792,13 +792,13 @@
   },
   "proofs/oeis-a327975.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Stock lint and official checker accepted the sharp bound against staged parent 6cca015820. This checkout owns filing after parent receipt #90600 lands. Recheck parent bytes and competition first. Next check via GitHub.",
+    "evidence": "Stock lint and official checker accepted the sharp bound against staged parent 6cca015820. This checkout owns filing after parent receipt #90600 lands. Recheck parent bytes and competition first. Parent #276965 still open at 28dd783768 and absent from d31e07c71b at 01:02 UTC. Next check via GitHub.",
     "head": "`485e2c4724672ab7708b8e88ab8b8ab03ba16dd3` (checked Git blob)",
     "label": "[oeis-a327975.R1.H1](proofs/oeis-a327975.R1.H1.lean)",
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-13 01:10",
+    "next_utc": "2026-12-13 03:02",
     "competition": "unknown",
     "authorization": "unconfirmed",
     "platform": "deferred",
@@ -819,5 +819,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/mo-300832.R1.H2.R1.H2.R1.lean)",
     "prerequisite": "reductions/mo-300832.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a379441.R2.lean": {
+    "stage": "waiting",
+    "evidence": "Stock checker accepted both hypotheses in 14.21s. Lint and native Git at d31e07c71b confirm statement 9138080494, no root proof and no R2. The two open batches #193747 and #194679 only touch R1.H1 for this problem. This checkout owns filing. Verified queued receipt #90995 by handle, path and both hashes at https://lefttosolve.com/api/submissions/afaaa15f38728a5ed1506893. After a failed branch read, confirmed no branch or PR. Reconciled the subsequent uncertain create to open PR #277639 from ddanila:oma/oeis-a379441.R2-single against upstream main. Verified one file and its checked blob at head 14494131e1c3b0b8773c83d33073264d687519a8. At 01:02 UTC no checks or workflow runs yet. This checkout owns CI follow-up. Next check via GitHub.",
+    "head": "`08f01725fbacff4f8b46bc1cce23694630736fb8` (checked Git blob)",
+    "label": "[oeis-a379441.R2](reductions/oeis-a379441.R2.lean)",
+    "receipt": 90995,
+    "pr": 277639,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 01:17",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a379441.R2.lean)",
+    "prerequisite": "statements/oeis-a379441.lean"
   }
 }
