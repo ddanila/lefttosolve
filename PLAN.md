@@ -51,7 +51,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A338929](problems/a338929/README.md) has a merged reduction. Hold our checked H1 while [competing PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361) is open. The infinitude question H2 remains open.
 
-[MO 206188](problems/mo-206188/README.md) has a checked H1 proof and H2 reduction. This checkout owns both filings after [parent #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716) lands and competition is rechecked. The conditional root is research only.
+[MO 206188](problems/mo-206188/README.md) parent #274716 merged. Hold H1 for competing #284841. Our [H2 reduction #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) is open. The root remains conditional.
 
 [A253897](problems/a253897/README.md) has a checked H1 certificate. This checkout owns the H1 filing after [parent #275387](https://github.com/lefttosolve2/open-math-agents/pull/275387) lands and competition is rechecked. H2 remains open. The local equivalence with A252984 is proved.
 

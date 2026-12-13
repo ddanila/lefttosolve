@@ -1,5 +1,18 @@
 # Finished
 
+## MO 206188 reduction and A230718 coverage on Dec 13
+
+[MO 206188 #274716](https://github.com/lefttosolve2/open-math-agents/pull/274716)
+merged at 11:34:24 UTC as f36ef7b261. [Main at c55de23f50](https://github.com/lefttosolve2/open-math-agents/blob/c55de23f50bac08d10aaf1f199c244d8a55ee3ba/reductions/mo-206188.R2.H2.R1.H2.R1.lean)
+has the checked blob cfa0d789e7. Count one reduction and zero roots,
+leaves or completed trees.
+
+The same upstream snapshot matches the three A230718 wrappers for R1,
+R5 and R6. @derek1403 filed [#274279](https://github.com/lefttosolve2/open-math-agents/pull/274279),
+[#274297](https://github.com/lefttosolve2/open-math-agents/pull/274297)
+and [#274334](https://github.com/lefttosolve2/open-math-agents/pull/274334).
+All three merged. Retire our duplicate drafts without claiming credit.
+
 ## A338929 reduction on Dec 13
 
 [PR #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) merged at 07:52:34 UTC as `8f993e3ee6` from `7c93c55384` after [receipt #88201](https://lefttosolve.com/r/88201). [Upstream main at e163a8a8b0](https://github.com/lefttosolve2/open-math-agents/blob/e163a8a8b002557fd045e360d29aba5a088f4b23/reductions/oeis-a338929.R1.lean) contains our exact reduction `9586aba065bf219c6ae0be0a36e6a02c18d62a02`. Count one reduction, zero roots, leaves or completed trees. [Our H1](problems/a338929/README.md) is held for a competing PR. H2 remains open.

@@ -20,7 +20,7 @@ If every index is either d^k for d ≥ 2 and a fixed k ≥ 2, or t^j for j ≥ 1
 
 ## H1 · Verified index dichotomy
 
-The [Lean proof](../../proofs/mo-206188.R2.H2.R1.H2.R1.H1.lean) passed the official checker with [the proposed parent](https://github.com/lefttosolve2/open-math-agents/pull/274716) staged. It works directly with subgroups of G.
+The [Lean proof](../../proofs/mo-206188.R2.H2.R1.H2.R1.H1.lean) passed the official checker against [the merged parent](https://github.com/lefttosolve2/open-math-agents/pull/274716). Hold for [competing H1 #284841](https://github.com/lefttosolve2/open-math-agents/pull/284841). It works directly with subgroups of G.
 
 Choose a maximal proper normal subgroup C of A strictly above B. Its k distinct G-conjugates intersect in B by chiefness, so k ≥ 2. Each quotient A/C has the same order t. Noncommutativity modulo B and chiefness imply A = [A,A]B. Consequently each quotient is nontrivial and perfect, so t ≥ 5.
 
@@ -33,7 +33,7 @@ In both cases [G:M] = [A:K]. Together with the reduction this proves lifting acr
 
 ## H2 · Simple sections
 
-The [second reduction](../../reductions/mo-206188.R2.H2.R1.H2.R1.H2.R1.lean) passed the official checker with the proposed parent staged. Choose a maximal normal C satisfying A ∩ C = B. The image of A in G/C is simple and lies in every nontrivial normal subgroup. A successful lift in G/C can fail in G only at a maximal overgroup M of H and B missing both A and C.
+The [second reduction](../../reductions/mo-206188.R2.H2.R1.H2.R1.H2.R1.lean) passed the official checker against the merged parent. [Receipt #94150](https://lefttosolve.com/r/94150) and [PR #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) cover this file. Choose a maximal normal C satisfying A ∩ C = B. The image of A in G/C is simple and lies in every nontrivial normal subgroup. A successful lift in G/C can fail in G only at a maximal overgroup M of H and B missing both A and C.
 
 If such an M exists, then MA = MC = G. Since [C,A] ≤ B, the intersection M ∩ A is normalized by C and M, so simplicity forces M ∩ A = B. Put X = H(M ∩ C). The indices of XA and XC in G both equal [M:X], so uniqueness implies XA = XC. Every other bad supplement containing C would contain XC and hence A, a contradiction. Those missing C have the same order as M and must equal M. A single proper supplement cannot contain an entire coset of A.
 
