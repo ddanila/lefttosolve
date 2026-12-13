@@ -292,7 +292,6 @@ Moved from PLAN.md on 2026-12-09.
 - **A002123 and A002126.** The site lists pending root proofs by @faddat under [#17121](https://lefttosolve.com/r/17121) and [#17122](https://lefttosolve.com/r/17122), respectively.
 - **A366278.** [Batch #220417](https://github.com/lefttosolve2/open-math-agents/pull/220417) reduces the odd part to fourth powers and odd prime exponents. The wiki release succeeded on retry.
 - **MO 498919.** [PR #158641](https://github.com/lefttosolve2/open-math-agents/pull/158641) supplies the involution-count statement. MSE 1463216 also has [#131910](https://github.com/lefttosolve2/open-math-agents/pull/131910) and [#112119](https://github.com/lefttosolve2/open-math-agents/pull/112119), and MSE 2577336 has [#204767](https://github.com/lefttosolve2/open-math-agents/pull/204767).
-- **MO 270661.** At 01:18 UTC on 2026-12-13 the desk listed @Aranduil as active lead. Recheck before pursuing a Pell construction.
 - **MO 316208.** [Batch #276988](https://github.com/lefttosolve2/open-math-agents/pull/276988) contains the exact root proof adapting A322099.
 - **MO 169218.** Receipt #10375 by @faddat is pending. [PR #266754](https://github.com/lefttosolve2/open-math-agents/pull/266754) contains the exact root proof.
 - **A182590.** [Batch #251129](https://github.com/lefttosolve2/open-math-agents/pull/251129/files) at `0427e525bd` contains @para1lel’s R1 reduction to prime squares and distinct semiprimes. Both site queues were clear at 02:16 UTC on Dec 13, but the batch remains open.

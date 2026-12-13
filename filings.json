@@ -929,5 +929,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a255833.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a255833.R2.lean"
+  },
+  "reductions/mo-270661.R3.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted. At 05:30 UTC Dec 13 GitHub root Contents HTTP 429 AC3D:1AA420:100B46EC:18C1C1A7:6B1E2D7E, remaining 4965, reset 1797142025, no Retry-After reported. Native Git fallback main e0dfb0cc79 verified parent f0302bd349 and no R3 or root proof. Live site, desk, PR and batch checks clear for R3. #279084 covers R1 and R2 only. Owner @ddanila. Verified signed submission f833988a5cb2708d8383d014 with matching handle, path, blob and SHA-256. PR not attempted. Recheck competition and send single after 05:45:39 UTC. Next check via GitHub.",
+    "head": "`832fd2df5a7b07f1787dce7de5bfb4b33ee778e1` (checked Git blob)",
+    "label": "[mo-270661.R3](reductions/mo-270661.R3.lean)",
+    "receipt": 92168,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 05:46",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/mo-270661.R3.lean)",
+    "prerequisite": "statements/mo-270661.lean"
+  },
+  "proofs/mo-270661.R3.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted against staged R3 832fd2df5a. Owner @ddanila. After R3 lands rerun lint, checker and competition screens before submission. Next check via GitHub.",
+    "head": "`379fcece21cf820feb265586ad40f6e054ba9faf` (checked Git blob)",
+    "label": "[mo-270661.R3.H1](proofs/mo-270661.R3.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 07:31",
+    "competition": "unknown",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/mo-270661.R3.H1.lean)",
+    "prerequisite": "reductions/mo-270661.R3.lean"
   }
 }

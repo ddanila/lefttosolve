@@ -45,6 +45,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 
+[MO 270661](problems/mo-270661/README.md) has a checked Pell family of triples. This checkout owns the R3 PR after the GitHub cooldown at 05:46 UTC and H1 once R3 lands. H2 asks for arbitrarily late unit gaps between triple starts.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
