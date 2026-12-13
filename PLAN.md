@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
+[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. This checkout owns H1 after [parent #281305](https://github.com/lefttosolve2/open-math-agents/pull/281305) lands and competition is rechecked. H2 remains open for unbounded cofactors.
+
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. This checkout owns H1 after [parent #276965](https://github.com/lefttosolve2/open-math-agents/pull/276965) lands and competition is rechecked. H2 asks for first exits at every height.
 
 [A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.

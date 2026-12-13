@@ -902,13 +902,13 @@
   },
   "reductions/oeis-a255833.R2.lean": {
     "stage": "waiting",
-    "evidence": "Official lint and kernel accepted. Main a158d3f240 has statement 8523eb39a1 and no R2 or root proof. Live site, PR and batch checks clear for R2. #205829 concerns R1 only. Owner @ddanila. Verified signed submission 4fa89e75e486c9b8ae3d0dba, matching path, blob and SHA-256. Verified #280391 open against upstream main at d4db3cf344 with only the checked blob added. At 05:46 UTC verified open on unchanged head with no check or workflow run. Recheck at 06:22 UTC before considering a refresh. At 06:22 UTC no checks or workflows. HTTP 500 on the first ref update, both fork and PR verified unchanged at d4db3cf344 before retry. At 06:23 verified one empty refresh on the fork at e1da0295e2, parent d4db3cf344, same tree 922995219f. Upstream PR still showed the former head at 06:26 with no run on the new commit. Reconcile PR and check status before any further action. Next check via GitHub.",
+    "evidence": "Official lint and kernel accepted. Main a158d3f240 has statement 8523eb39a1 and no R2 or root proof. Live site, PR and batch checks clear for R2. #205829 concerns R1 only. Owner @ddanila. Verified signed submission 4fa89e75e486c9b8ae3d0dba, matching path, blob and SHA-256. Verified #280391 open against upstream main at d4db3cf344 with only the checked blob added. At 05:46 UTC verified open on unchanged head with no check or workflow run. Recheck at 06:22 UTC before considering a refresh. At 06:22 UTC no checks or workflows. HTTP 500 on the first ref update, both fork and PR verified unchanged at d4db3cf344 before retry. At 06:23 verified one empty refresh on the fork at e1da0295e2, parent d4db3cf344, same tree 922995219f. Upstream PR still showed the former head at 06:26 with no run on the new commit. Reconcile PR and check status before any further action. Next check via GitHub. At 06:45 UTC the fork still shows e1da0295e2 without checks and the open PR shows d4db3cf344. Next check via GitHub.",
     "head": "`5c0331ec4251b3e87baa6afdb15c970a4559e45c` (checked Git blob)",
     "label": "[oeis-a255833.R2](reductions/oeis-a255833.R2.lean)",
     "receipt": 92102,
     "pr": 280391,
     "refreshes": 1,
-    "next_utc": "2026-12-13 06:39",
+    "next_utc": "2026-12-13 08:48",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
@@ -1019,5 +1019,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a269363.R2.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a269363.R2.H1.R1.lean"
+  },
+  "reductions/mo-315770.R3.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted against statement 332363e16b on 91d475fe9d. Rechecked main, site, batches, desk and PRs. Only R1 paths contested. Owner @ddanila. Verified live signed submission 0de5008d77dafb59e62ec7fc with matching path, handle, blob and SHA-256. Verified #281305 against main at head eafca6886b with only the checked blob added. No check runs at 06:49 UTC. Next check via GitHub.",
+    "head": "`fac0e697a000da737d6d075e5662de00c659e25e` (checked Git blob)",
+    "label": "[mo-315770.R3](reductions/mo-315770.R3.lean)",
+    "receipt": 92540,
+    "pr": 281305,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/mo-315770.R3.lean)",
+    "prerequisite": "statements/mo-315770.lean"
+  },
+  "proofs/mo-315770.R3.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted H1 against staged parent fac0e697a0. This checkout owns filing after parent receipt #92540 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`af4c82facb179956afc7ea6be1af62fa6b2703e7` (checked Git blob)",
+    "label": "[mo-315770.R3.H1](proofs/mo-315770.R3.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 08:48",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/mo-315770.R3.H1.lean)",
+    "prerequisite": "reductions/mo-315770.R3.lean"
   }
 }
