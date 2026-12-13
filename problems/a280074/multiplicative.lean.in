@@ -1,0 +1,6 @@
+private theorem sd_mul {m n : ℕ} (h : Nat.Coprime m n) : sd (m*n) = sd m * sd n := by
+  simpa only [mul_zeta_apply, sigma_zero_apply, sd] using
+    ((isMultiplicative_sigma (k := 0)).mul isMultiplicative_zeta).map_mul_of_coprime h
+private theorem sd_pp {p : ℕ} (hp : p.Prime) (e : ℕ) :
+    sd (p^e) = ∑ i ∈ Finset.range (e+1), (i+1) := by
+  simp only [sd, Nat.sum_divisors_prime_pow hp, ← sigma_zero_apply, sigma_zero_apply_prime_pow hp]
