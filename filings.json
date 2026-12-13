@@ -1112,13 +1112,13 @@
   },
   "proofs/oeis-a070993.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Official lint and kernel accepted the trajectory bounds with staged parent de017a4473. This checkout owns filing after receipt #92838 lands and competition is rechecked. Next check via GitHub.",
+    "evidence": "Official lint and kernel accepted the trajectory bounds with staged parent de017a4473. This checkout owns filing after receipt #92838 lands and competition is rechecked. Dec 13 at 09:45 UTC #282077 open at 99894f67e8. Parent absent on 655be299b5, no H1 receipt. Next check via GitHub.",
     "head": "`dedc8446eedaede4bfd252a4337c225e597fc721` (checked Git blob)",
     "label": "[oeis-a070993.R1.H1](proofs/oeis-a070993.R1.H1.lean)",
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-13 09:42",
+    "next_utc": "2026-12-13 11:45",
     "competition": "clear",
     "authorization": "granted",
     "platform": "deferred",
@@ -1304,5 +1304,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mo-262802.R2.H3.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a210452.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Official lint and kernel accepted at 36e61acce9 on parent 6ca0b13308. Live site, main and desk clear. Batch #193378 concerns only the sibling. Owner @ddanila. Verified live signed submission 045a703bf8da4bb50020f7c8 with matching handle, path, blob and SHA-256. Verified open single-file PR #283633 at 8587bd023c against main. No CI runs listed yet. Next check via GitHub.",
+    "head": "`1292cec365c9d551c1294a329da9c1545665a78f` (checked Git blob)",
+    "label": "[oeis-a210452.R1.H2.R1](reductions/oeis-a210452.R1.H2.R1.lean)",
+    "receipt": 93566,
+    "pr": 283633,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a210452.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a210452.R1.lean"
+  },
+  "proofs/oeis-a210452.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted the practical multiplication lemma with staged parent 1292cec365. This checkout owns filing after receipt #93566 lands and competition is rechecked. Next check via GitHub.",
+    "head": "`34e5d81fab89942db66eb3bea467d5c78487141f` (checked Git blob)",
+    "label": "[oeis-a210452.R1.H2.R1.H1](proofs/oeis-a210452.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-13 11:53",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a210452.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a210452.R1.H2.R1.lean"
   }
 }

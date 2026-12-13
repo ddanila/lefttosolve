@@ -69,6 +69,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A269363](problems/a269363/README.md) has a checked common-neighbor proof. This checkout owns filing H1 when [PR #280906](https://github.com/lefttosolve2/open-math-agents/pull/280906) lands and competition is rechecked. The H2 descent is conditional.
 
+[A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. This checkout owns checked H1 once [PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) lands and competition is rechecked. H2 remains open.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
