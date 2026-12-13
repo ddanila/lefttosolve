@@ -69,3 +69,11 @@ For composite indices even the three prime conditions can fail to
 predict omission. At $n=110$ the primes are 1321, 661 and 881.
 The divisor $1320/5=264$ has no earlier prime congruent to 1, since
 265, 529, 793 and 1057 are all composite. Thus 1321 occurs.
+
+## Filing
+
+[Our reduction #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396)
+merged on Dec 13 at 07:52:34 UTC. The checker accepted the density proof
+against the merged reduction. [PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361)
+by @sashaMSU opened at 07:59:02 UTC for the same H1 path. Our local proof
+has no submission or merge credit.

@@ -1593,12 +1593,17 @@ if __name__ == '__main__':
         sys.stdout.flush()
     if options.local_only:
         local = local_snapshot(at, actions, deferred, offline)
+        parents = ledger.parent_queue(PLAN.parent) if '<!-- filing-inventory -->' in plan else {}
+        local['pending_parent_prs'] = list(parents)
         if options.json:
             print(json.dumps(local, indent=2))
         else:
             if not actions and not offline['offline_work']['ready']:
                 print('LOCAL CHECK: no immediate actions')
             show_saved_frontier(local)
+            if parents:
+                print(f'PR QUEUE: oldest tracked parent with checked children is #{min(parents)}. '
+                      'Check near the frontier with python3 scripts/check_pr_heads.py --parents')
             show_cooldowns(local)
             show_background(local['watchers'])
         sys.exit(3 if actions else 0)

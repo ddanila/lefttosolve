@@ -5,6 +5,7 @@ import json
 import re
 import sys
 
+import inventory
 from on_main import UPSTREAM, blob_id, counted, gh_json
 
 
@@ -67,11 +68,24 @@ def observations(response, numbers, proof=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('numbers', type=int, nargs='+')
+    parser.add_argument('numbers', type=int, nargs='*')
+    parser.add_argument('--parents', action='store_true',
+                        help='check the ten oldest parent PRs with checked children, including deferred ones')
     parser.add_argument('--proof', metavar='PATH', help='also verify and count this exact proof at each head')
     args = parser.parse_args()
     numbers = list(dict.fromkeys(args.numbers))
-    if len(numbers) > 10 or any(number < 1 or number > 2147483647 for number in numbers):
+    parents = {}
+    if args.parents:
+        if numbers or args.proof:
+            parser.error('--parents cannot be combined with PR numbers or --proof')
+        parents = inventory.parent_queue(inventory.ROOT)
+        numbers = list(parents)[:10]
+        if len(parents) > 10:
+            print(f'PR HEADS: checking oldest 10 of {len(parents)} parent PRs', file=sys.stderr)
+        if not numbers:
+            print('[]')
+            return 0
+    if not numbers or len(numbers) > 10 or any(number < 1 or number > 2147483647 for number in numbers):
         parser.error('provide one to ten valid PR numbers')
     if args.proof and not re.fullmatch(r"proofs/[A-Za-z0-9_.'-]+\.lean", args.proof):
         parser.error('provide one exact proofs/NAME.lean path')
@@ -80,6 +94,12 @@ def main():
         for error in response['errors']:
             print(f"PR HEADS: {error.get('message', 'GraphQL error')}", file=sys.stderr)
     results = list(observations(response, numbers, args.proof))
+    if args.parents:
+        for row in results:
+            row['checked_children'] = parents[row['number']]
+            if row.get('state') == 'MERGED':
+                print(f"REVIEW merged parent #{row['number']}: verify main, checker and competition for "
+                      + ', '.join(row['checked_children']), file=sys.stderr)
     print(json.dumps(results, indent=2))
     return 0 if all(row['available'] and row.get('proof_status') != 'unavailable'
                     for row in results) else 2

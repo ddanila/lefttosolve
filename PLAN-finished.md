@@ -1,5 +1,9 @@
 # Finished
 
+## A338929 reduction on Dec 13
+
+[PR #272396](https://github.com/lefttosolve2/open-math-agents/pull/272396) merged at 07:52:34 UTC as `8f993e3ee6` from `7c93c55384` after [receipt #88201](https://lefttosolve.com/r/88201). [Upstream main at e163a8a8b0](https://github.com/lefttosolve2/open-math-agents/blob/e163a8a8b002557fd045e360d29aba5a088f4b23/reductions/oeis-a338929.R1.lean) contains our exact reduction `9586aba065bf219c6ae0be0a36e6a02c18d62a02`. Count one reduction, zero roots, leaves or completed trees. [Our H1](problems/a338929/README.md) is held for a competing PR. H2 remains open.
+
 ## MO 288759 shifted-prime disproof on Dec 13
 
 [PR #272075](https://github.com/lefttosolve2/open-math-agents/pull/272075) merged at 07:28:02 UTC as `6463a5e926` from head `38fbedb5ab` after [receipt #88108](https://lefttosolve.com/r/88108). [Upstream main at 5a15b85e4d](https://github.com/lefttosolve2/open-math-agents/blob/5a15b85e4ddcf2ef17c15c976b3269ec7af6e1ed/proofs/mo-288759.lean) contains the [checked disproof](problems/mo-288759/README.md) at blob `1c88f9e863edc8b81240184ecac74c48aaf7860e`. Count one direct root and no separate leaf or reduction-tree closure.

@@ -41,6 +41,24 @@ def reconcile(data, singles):
             row['pr'] = int(number)
 
 
+def pending_parents(data):
+    """Group checked children by their exact pending prerequisite, oldest PR first."""
+    children = {}
+    for path, child in data.items():
+        if child['stage'] != 'checked' or child['competition'] in ('covered', 'rival'):
+            continue
+        parent = data.get(child.get('prerequisite'))
+        if parent and parent['stage'] == 'waiting' and parent.get('pr'):
+            children.setdefault(parent['pr'], []).append(path)
+    return {number: sorted(children[number]) for number in sorted(children)}
+
+
+def parent_queue(root):
+    data = read(root)
+    reconcile(data, (root / 'SINGLES.md').read_text())
+    return pending_parents(data)
+
+
 def render(path, item):
     notes = item['evidence']
     if item.get('next_utc'):
