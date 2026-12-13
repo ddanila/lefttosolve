@@ -393,4 +393,183 @@ theorem no_exact_power {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
     (he.symm.trans_lt hi)
   exact (reduced_unique hx hxz hb bc nc eq n).mpr hn |>.ne he.symm
 
+/-- For gaps of at least two, the correction is smaller than z^(c-1). -/
+private theorem wide_correction {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (bc : b+2 ≤ c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) (large : 2^b ≤ x^(c-b)) :
+    (x+z)^b < z^(c-1) := by
+  have hz : 0 < z := by omega
+  by_cases h : 2*b < c
+  · calc
+      _ < (2*z)^b := Nat.pow_lt_pow_left (by omega) hb.ne'
+      _ = 2^b*z^b := mul_pow ..
+      _ ≤ z^b*z^b := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) _)
+      _ ≤ z^(c-1) := by rw [← pow_add]; exact Nat.pow_le_pow_right hz (by omega)
+  have lower : x^(b+c) < z^c := by rw [← eq]; exact Nat.lt_add_of_pos_right (by positivity)
+  have dbl : 2*x ≤ z := by
+    by_cases h4 : 4 ≤ x
+    · apply (Nat.pow_le_pow_iff_left (by omega : c ≠ 0)).mp
+      rw [mul_pow]
+      apply le_trans _ lower.le
+      rw [pow_add]
+      exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_right (by decide : 0 < 2)
+        (by omega : c ≤ 2*b)).trans (by rw [pow_mul]; exact Nat.pow_le_pow_left h4 b))
+    have hg : 1 < Nat.gcd x z := by
+      have := Nat.gcd_pos_of_pos_left z hx
+      have : Nat.gcd x z ≠ 1 := nc
+      omega
+    obtain ⟨k,hk⟩ := Nat.gcd_dvd_left x z
+    obtain ⟨j,hj⟩ := Nat.gcd_dvd_right x z
+    have hk1 : k = 1 := by
+      by_contra! hne
+      have hp : k ≠ 0 := by intro h0; rw [h0,mul_zero] at hk; omega
+      have := Nat.mul_le_mul (show 2 ≤ Nat.gcd x z by omega) (show 2 ≤ k by omega)
+      omega
+    rw [hk1,mul_one] at hk
+    have hj2 : 2 ≤ j := by
+      by_contra! hj1
+      have := Nat.mul_le_mul_left (Nat.gcd x z) (show j ≤ 1 by omega)
+      omega
+    nlinarith
+  have cube : x^3 ≤ z^2 := by
+    apply (Nat.pow_le_pow_iff_left (by omega : c ≠ 0)).mp
+    rw [← pow_mul, ← pow_mul, mul_comm 2, pow_mul z c]
+    exact le_trans (Nat.pow_le_pow_right hx (by omega : 3*c ≤ (b+c)*2))
+      (by rw [pow_mul]; exact Nat.pow_le_pow_left lower.le 2)
+  have bound : 8^b ≤ z^((c-b-1)*4) := calc
+    _ = (2^b)^3 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    _ ≤ (x^(c-b))^3 := Nat.pow_le_pow_left large _
+    _ = (x^3)^(c-b) := by rw [← pow_mul, ← pow_mul, mul_comm]
+    _ ≤ (z^2)^(c-b) := Nat.pow_le_pow_left cube _
+    _ ≤ _ := by rw [← pow_mul]; exact Nat.pow_le_pow_right hz (by omega)
+  have fourth : (x+z)^4 < 8*z^4 := by
+    have := Nat.pow_le_pow_left (show 2*(x+z) ≤ 3*z by omega) 4
+    rw [mul_pow,mul_pow] at this
+    have : 0 < z^4 := by positivity
+    omega
+  apply (Nat.pow_lt_pow_iff_left (by decide : 4 ≠ 0)).mp
+  calc
+    _ = ((x+z)^4)^b := by rw [← pow_mul, ← pow_mul, mul_comm]
+    _ < (8*z^4)^b := Nat.pow_lt_pow_left fourth hb.ne'
+    _ = 8^b*(z^4)^b := mul_pow ..
+    _ ≤ z^((c-b-1)*4)*(z^4)^b := Nat.mul_le_mul_right _ bound
+    _ = _ := by rw [← pow_mul, ← pow_add, ← pow_mul]; congr 1; omega
+
+private theorem consecutive_correction {x z b : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (nc : ¬ x.Coprime z) (large : 2^b ≤ x)
+    (eq : x^(b+(b+1)) + (x+z)^b = z^(b+1)) :
+    (z-1)^(b+1) + (x+z)^b < z^(b+1) := by
+  have hz : 0 < z := by omega
+  have far : b*x < z := by
+    have low : b ≤ 2^(b-1) := by
+      have hh := Nat.lt_two_pow_self (n := b-1)
+      omega
+    apply (Nat.pow_lt_pow_iff_left (by omega : b+1 ≠ 0)).mp
+    rw [mul_pow]
+    have hpow : b^(b+1) ≤ x^b := calc
+      _ ≤ (2^(b-1))^(b+1) := Nat.pow_le_pow_left low _
+      _ ≤ (2^b)^b := by
+        rw [← pow_mul, ← pow_mul]
+        apply Nat.pow_le_pow_right (by decide)
+        rw [Nat.sub_mul]
+        apply Nat.sub_le_iff_le_add.mpr; nlinarith
+      _ ≤ _ := Nat.pow_le_pow_left large _
+    exact lt_of_le_of_lt (Nat.mul_le_mul_right _ hpow)
+      (by rw [← pow_add, ← eq]; exact Nat.lt_add_of_pos_right (by positivity))
+  have sub : z-1+1 = z := by omega
+  by_cases h : b = 1
+  · subst b
+    have gap : x+1 < z := by
+      by_contra! h
+      apply nc
+      rw [show z = x+1 by omega, Nat.coprime_self_add_right]
+      simp
+    simp only [pow_one]
+    have q := congrArg (fun a : ℕ => a^2) sub
+    norm_num at q ⊢
+    nlinarith
+  by_cases h2 : b = 2
+  · subst b
+    have z8 : 8 ≤ z := by omega
+    have q := Nat.pow_le_pow_left (show 2*(x+z) ≤ 3*z by omega) 2
+    have cub := congrArg (fun a : ℕ => a^3) sub
+    generalize z-1 = y at sub cub ⊢
+    subst z
+    norm_num at *
+    nlinarith [Nat.mul_le_mul_right y (show 7 ≤ y by omega)]
+  have z6 : 6 ≤ z := by
+    have := Nat.pow_le_pow_right (by decide : 0 < 2) (show 3 ≤ b by omega)
+    omega
+  -- Same exponential estimate as succ_pow_lt_three in @UlteriorAI's R2.
+  have estimate : (b+1)^b < 3*b^b := by
+    have hr : 0 < (b : ℝ) := by exact_mod_cast hb
+    have hid : (1+(b : ℝ)⁻¹)*(b : ℝ) = (b : ℝ)+1 := by field_simp
+    have hl := Real.one_add_inv_pow_le_exp (n := b) |>.trans_lt Real.exp_one_lt_three
+    have hlt : ((b : ℝ)+1)^b < 3*(b : ℝ)^b := by
+      rw [← hid, mul_pow]
+      exact mul_lt_mul_of_pos_right hl (pow_pos hr _)
+    exact_mod_cast hlt
+  have corr : (x+z)^b < 3*z^b := by
+    apply Nat.lt_of_mul_lt_mul_left (a := b^b)
+    calc
+      _ = (b*(x+z))^b := (mul_pow ..).symm
+      _ ≤ ((b+1)*z)^b := Nat.pow_le_pow_left (by nlinarith) _
+      _ = (b+1)^b*z^b := mul_pow ..
+      _ < 3*b^b*z^b := Nat.mul_lt_mul_of_pos_right estimate (by positivity)
+      _ = _ := by ring
+  have gap (n : ℕ) (hn : 3 ≤ n) : (z-1)^(n+1) + 3*z^n ≤ z^(n+1) := by
+    induction n, hn using Nat.le_induction with
+    | base =>
+      have q := congrArg (fun a : ℕ => a^4) sub
+      generalize z-1 = y at sub ⊢
+      subst z
+      norm_num
+      nlinarith [Nat.mul_le_mul_right (y^2) (show 5 ≤ y by omega), Nat.mul_le_mul_right y (show 5 ≤ y by omega)]
+    | succ n hn ih =>
+      rw [pow_succ (z-1) (n+1), pow_succ z (n+1), pow_succ z n]
+      have hmul := Nat.mul_le_mul_right z ih
+      rw [pow_succ z n] at hmul
+      nlinarith only [hmul, Nat.mul_le_mul_left ((z-1)^(n+1)) (Nat.sub_le z 1)]
+  exact lt_of_lt_of_le (Nat.add_lt_add_left corr _) (gap b (by omega))
+
+/-- The unreduced upper base is fixed by x,b,c alone. -/
+theorem absolute_window {x z b c : ℕ} (hx : 0 < x) (xz : x < z)
+    (hb : 0 < b) (bc : b < c) (nc : ¬ x.Coprime z)
+    (eq : x^(b+c) + (x+z)^b = z^c) :
+    (z-1)^c < x^(b+c) ∧ x^(b+c) < z^c := by
+  obtain ⟨u,_,hu,_,_,scale,_⟩ := reduced_window hx xz hb bc nc eq
+  have large : 2^b ≤ x^(c-b) := calc
+    _ ≤ u^b := Nat.pow_le_pow_left hu b
+    _ = (Nat.gcd x z)^(c-b) := scale.symm
+    _ ≤ _ := Nat.pow_le_pow_left (Nat.le_of_dvd hx (Nat.gcd_dvd_left x z)) _
+  refine ⟨?_,by rw [← eq]; exact Nat.lt_add_of_pos_right (by positivity)⟩
+  have gap : (z-1)^c + (x+z)^b < z^c := by
+    by_cases h : c = b+1
+    · subst c
+      rw [Nat.add_sub_cancel_left, pow_one] at large
+      exact consecutive_correction hx xz hb nc large eq
+    have corr := wide_correction hx xz hb (by omega) nc eq large
+    calc
+      _ < (z-1)*z^(c-1) + z^(c-1) := by
+        apply Nat.add_lt_add_of_le_of_lt _ corr
+        calc
+          _ = (z-1)*(z-1)^(c-1) := by rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ c)]
+          _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.sub_le z 1) _)
+      _ = z^c := by rw [← Nat.succ_mul, Nat.succ_eq_add_one,
+          Nat.sub_add_cancel (by omega : 1 ≤ z), ← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ c)]
+  omega
+
+theorem unique_upper_base {x z v b c : ℕ} (hx : 0 < x)
+    (xz : x < z) (xv : x < v) (hb : 0 < b) (bc : b < c)
+    (nz : ¬ x.Coprime z) (nv : ¬ x.Coprime v)
+    (ez : x^(b+c) + (x+z)^b = z^c)
+    (ev : x^(b+c) + (x+v)^b = v^c) : z = v := by
+  obtain ⟨lz,uz⟩ := absolute_window hx xz hb bc nz ez
+  obtain ⟨lv,uv⟩ := absolute_window hx xv hb bc nv ev
+  have cmp := Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)
+    (a := z-1) (b := v)
+  have := cmp.mp (lz.trans uv)
+  have := (Nat.pow_lt_pow_iff_left (by omega : c ≠ 0)).mp (lv.trans uz)
+  omega
+
 end MO262802

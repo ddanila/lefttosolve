@@ -144,3 +144,32 @@ down, add one and multiply by $g$. Theorem `reduced_unique` proves
 the comparison for every natural index. If $x^b=r^c$ then $N=(ry)^c$,
 which violates the strict inequalities (`no_exact_power`).
 The remaining candidates still have to satisfy the original equation.
+
+## Determining the upper base without the gcd
+
+Theorems `absolute_window` and `unique_upper_base` in
+[Proportional.lean](Proportional.lean) strengthen the reduced window.
+Every nonprimitive solution satisfies
+
+$$(z-1)^c<x^{b+c}<z^c.$$
+
+For fixed $x,b,c$ compute the integer $c$-th root of $x^{b+c}$
+rounded down and add one. This is the only candidate for $z$.
+An exact root rules out a solution. The equation and common factor
+condition still need to be checked.
+
+Write $e=c-b$. The scale identity above gives $2^b\le x^e$.
+It suffices to show $(x+z)^b<z^c-(z-1)^c$.
+
+* If $c>2b$, then $(x+z)^b<(2z)^b\le z^{c-1}$.
+* If $b+2\le c\le2b$, then $z\ge2x$. For $x\ge4$ this follows
+  from $x^b\ge2^c$ and $z^c>x^{b+c}$. A smaller positive $x$
+  sharing a nontrivial factor with $z$ must divide it. Also
+  $x^3\le z^2$, so $8^b\le x^{3e}\le z^{2e}\le z^{4(e-1)}$.
+  Since $(x+z)^4<8z^4$, taking fourth powers gives
+  $(x+z)^b<z^{c-1}$. In both ranges the gap is at least $z^{c-1}$.
+* If $c=b+1$, then $x\ge2^b$ and $z>bx$ by $b\le2^{b-1}$.
+  For $b\ge3$ the exponential estimate from @UlteriorAI's R2 gives
+  $(x+z)^b<3z^b$. For $z\ge6$ the gap is at least $3z^b$ by
+  induction starting at $b=3$. For $b=2$ use $z>2x\ge8$ and expand
+  the cubic gap. For $b=1$ the common factor excludes $z=x+1$.
