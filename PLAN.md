@@ -33,7 +33,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. This checkout owns H1 after [parent #281797](https://github.com/lefttosolve2/open-math-agents/pull/281797) lands and competition is rechecked. H2 asks for a uniform bound.
 
-[MO 262802](problems/mo-262802/README.md) has a checked exponent bound for nonprimitive solutions. This checkout owns H1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands and competition is rechecked. For proportional bases H2 now needs only b < c < 2b. Nonproportional cases remain open.
+[MO 262802](problems/mo-262802/README.md) has a checked exponent bound for nonprimitive solutions. This checkout owns H1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands and competition is rechecked. For proportional bases H2 now needs only b < c with (c−b)c < b². Nonproportional cases remain open.
 
 [A300362](problems/a300362/README.md) has a checked finite proof and a second reduction. This checkout owns H1 and H2.R1 after [parent #281437](https://github.com/lefttosolve2/open-math-agents/pull/281437) lands, then the rotation proof after H2.R1 lands. Recheck competition at each merge. Squarefree indices and fifteen prime-square families remain, with only primes 3 mod 4 at 7.
 

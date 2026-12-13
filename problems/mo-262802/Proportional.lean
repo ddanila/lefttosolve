@@ -53,4 +53,139 @@ theorem proportional_tail {x z b c : ℕ} (hx : 0 < x) (hxz : x < z)
   rw [Nat.gcd_eq_left (dvd_mul_left b 2), Nat.mul_div_cancel _ hb] at gap
   omega
 
+/-- Splitting the coprime factors of (1+t)^b yields an integral scale u. -/
+theorem split_scale {x t b c e : ℕ} (hx : 1 < x) (ht : 1 < t) (hb : 0 < b)
+    (he : 0 < e) (hce : c = b+e)
+    (eq : x^(b+c) + (x+x*t)^b = (x*t)^c) :
+    ∃ u w : ℕ, 1 < u ∧ 0 < w ∧ x^e = u^b ∧ 1+t = u*w ∧ t^c = x^b + w^b := by
+  have scaled : x^c + (1+t)^b = x^e * t^c := by
+    apply Nat.eq_of_mul_eq_mul_left (pow_pos (by omega : 0 < x) b)
+    rw [Nat.mul_add, ← pow_add, ← mul_pow, Nat.mul_add, mul_one, eq, mul_pow,
+        ← mul_assoc, ← pow_add, ← hce]
+  rw [show x^c = x^e*x^b by rw [← pow_add]; congr 1; omega] at scaled
+  have dvd : x^e ∣ (1+t)^b := (Nat.dvd_add_right (dvd_mul_right _ _)).mp
+    (scaled.symm ▸ dvd_mul_right _ _)
+  obtain ⟨r, hr⟩ := dvd
+  rw [hr, ← Nat.mul_add] at scaled
+  have sum := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < x^e) scaled
+  have cp : (x^e).Coprime t := Nat.Coprime.of_dvd_left
+    (show x^e ∣ (1+t)^b from ⟨r,hr⟩) ((Nat.coprime_add_self_left.mpr
+      (Nat.coprime_one_left t)).pow_left b)
+  have cr : (x^e).Coprime r := by
+    have cx : x.Coprime t := cp.of_dvd_left (dvd_pow_self _ he.ne')
+    have h := (cx.pow_left b).pow_right c
+    rw [← sum] at h
+    exact ((Nat.coprime_self_add_right.mp h).of_dvd_left (dvd_pow_self _ hb.ne')).pow_left e
+  obtain ⟨u, hu⟩ := exists_eq_pow_of_mul_eq_pow (show IsUnit (gcd (x^e) r) by
+    change IsUnit (Nat.gcd _ _); rw [cr.gcd_eq_one]; exact isUnit_one) hr.symm
+  obtain ⟨w, hw⟩ := exists_eq_pow_of_mul_eq_pow (show IsUnit (gcd r (x^e)) by
+    change IsUnit (Nat.gcd _ _); rw [cr.symm.gcd_eq_one]; exact isUnit_one)
+      ((Nat.mul_comm r (x^e)).trans hr.symm)
+  refine ⟨u,w,?_,?_,hu,?_,by rw [← hw,sum]⟩
+  · have h := one_lt_pow₀ hx he.ne'
+    rw [hu] at h
+    exact (Nat.pow_lt_pow_iff_left hb.ne').mp (by simpa using h : 1^b < u^b)
+  · by_contra! h
+    rw [hw, show w = 0 by omega, zero_pow hb.ne', mul_zero] at hr
+    exact (by positivity : 0 < (1+t)^b).ne' hr
+  · apply Nat.pow_left_injective hb.ne'
+    dsimp only
+    rw [mul_pow, ← hu, ← hw, hr]
+
+private theorem odd_sum {n : ℕ} (h : Odd n) (a : ℕ) : a+1 ∣ a^n+1 := by
+  have t := h.add_dvd_pow_add_pow (a : ℤ) 1
+  rw [one_pow] at t
+  exact_mod_cast t
+
+/-- The extra factor cannot equal one in the narrow range. -/
+theorem not_unit {x t b c e : ℕ} (ht : 1 < t) (hb : 2 ≤ b) (he : 0 < e)
+    (heb : e < b) (hce : c = b+e) (hu : x^e = (1+t)^b)
+    (hs : t^c = x^b + 1) : False := by
+  have hc : Even c := by
+    by_contra h
+    have odd := Nat.not_even_iff_odd.mp h
+    have dvd : 1+t ∣ x^b := (dvd_pow_self (1+t) (by omega : b ≠ 0)).trans
+      (hu ▸ pow_dvd_pow x heb.le)
+    have h1 := odd_sum odd t
+    rw [hs, add_comm t] at h1
+    have : 1+t ∣ 2 := (Nat.dvd_add_right dvd).mp (by simpa [add_assoc] using h1)
+    have := Nat.le_of_dvd (by decide : 0 < 2) this
+    omega
+  have bo : Odd b := by
+    by_contra h
+    obtain ⟨k,hk⟩ := Nat.not_odd_iff_even.mp h
+    obtain ⟨j,hj⟩ := hc
+    rw [hk,hj,pow_add,pow_add] at hs
+    have hl : x^k < t^j := by
+      by_contra! hle
+      have := Nat.mul_self_le_mul_self hle
+      omega
+    have hp : 0 < x^k := by
+      by_contra! h
+      have := one_lt_pow₀ ht (by omega : j ≠ 0)
+      have hh := Nat.mul_self_le_mul_self (show 2 ≤ t^j by omega)
+      rw [show x^k = 0 by omega] at hs
+      omega
+    nlinarith
+  have eo : Odd e := by grind
+  have t2 : t = 2 := by
+    have h1 := odd_sum eo (x^b)
+    rw [← hs,← pow_mul,mul_comm,pow_mul,hu] at h1
+    have hm : t ∣ ((1+t)^b)^b + 1 := (dvd_pow_self t (by omega : c ≠ 0)).trans h1
+    have hh : 1+t ≡ 1 [MOD t] := by simp [Nat.ModEq]
+    have hn := ((hh.pow b).pow b).add_right 1
+    rw [one_pow,one_pow] at hn
+    have h2 := Nat.le_of_dvd (by decide : 0 < 1+1) ((hn.dvd_iff (dvd_refl t)).mp hm)
+    omega
+  subst t
+  have hv : (x^b : ℕ) ≡ 7 [MOD 8] := by
+    have dv : 8 ∣ 2^c := pow_dvd_pow 2 (show 3 ≤ c by omega)
+    rw [hs] at dv
+    unfold Nat.ModEq
+    omega
+  have h8 := hv.pow e
+  rw [← pow_mul,mul_comm,pow_mul,hu] at h8
+  obtain ⟨k,hk⟩ := bo
+  obtain ⟨j,hj⟩ := eo
+  have h3 : 3^b ≡ 3 [MOD 8] := by
+    rw [hk,pow_add,pow_mul]
+    simpa using ((show 3^2 ≡ 1 [MOD 8] by decide).pow k).mul_right 3
+  have h7 : 7^e ≡ 7 [MOD 8] := by
+    rw [hj,pow_add,pow_mul]
+    simpa using ((show 7^2 ≡ 1 [MOD 8] by decide).pow j).mul_right 7
+  exact (by decide : ¬ 3 ≡ 7 [MOD 8]) ((h3.pow b).trans h3 |>.symm |>.trans (h8.trans h7))
+
+/-- The remaining proportional range lies below the golden ratio. -/
+theorem golden_bound {x z b c : ℕ} (hx : 1 < x) (hxz : x < z)
+    (hb : 2 ≤ b) (hbc : b < c) (hcb : c < 2*b) (hd : x ∣ z)
+    (eq : x^(b+c) + (x+z)^b = z^c) : (c-b)*c < b^2 := by
+  obtain ⟨t,rfl⟩ := hd
+  have ht : 1 < t := by
+    by_contra! h
+    exact hxz.not_ge ((Nat.mul_le_mul_left x h).trans (by simp))
+  obtain ⟨e,he⟩ := Nat.exists_eq_add_of_le hbc.le
+  obtain ⟨u,w,hu,hw,scale,hprod,hs⟩ :=
+    split_scale hx ht (by omega) (by omega : 0 < e) he eq
+  have hw2 : 2 ≤ w := by
+    by_contra! h
+    obtain rfl : w = 1 := by omega
+    rw [mul_one] at hprod
+    rw [one_pow] at hs
+    exact not_unit ht hb (by omega) (by omega) he (by rw [hprod,scale]) hs
+  have hus : u+1 ≤ t := by nlinarith
+  have hws : w ≤ t := by nlinarith
+  have strict : u^c + w^b < t^c := calc
+    _ = u^(c-1)*u + w^b := by rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ c)]
+    _ < t^(c-1)*u + t^(c-1) := Nat.add_lt_add_of_lt_of_le
+      (Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_left hus (by omega)) (by omega))
+      ((Nat.pow_le_pow_left hws b).trans (Nat.pow_le_pow_right (by omega) (by omega)))
+    _ = t^(c-1)*(u+1) := by rw [mul_add,mul_one]
+    _ ≤ t^(c-1)*t := Nat.mul_le_mul_left _ hus
+    _ = t^c := by rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ c)]
+  rw [hs] at strict
+  have lt := Nat.pow_lt_pow_left (Nat.lt_of_add_lt_add_right strict) (by omega : b ≠ 0)
+  rw [← pow_mul, mul_comm c b, pow_mul, ← scale, ← pow_mul, ← pow_mul] at lt
+  rw [show c-b = e by omega, sq]
+  exact (Nat.pow_lt_pow_iff_right hx).mp lt
+
 end MO262802

@@ -59,3 +59,34 @@ H2 hypotheses exclude $b=1$ when $x$ divides $z$. Thus only
 $b<c<2b$ remains for proportional bases. This local Lean lemma does
 not settle H2 for other bases. Its axiom audit yielded only
 `propext`, `Classical.choice` and `Quot.sound`.
+
+### Sharper cutoff for the ratio of exponents
+
+The theorem `golden_bound` in [Proportional.lean](Proportional.lean)
+narrows this range further to $(c-b)c<b^2$, or equivalently
+
+$$1<c/b<(1+\sqrt5)/2.$$
+
+Write $e=c-b$ and $z=xt$. From the scaled equation,
+
+$$(1+t)^b=x^e(t^c-x^b).$$
+
+Every prime dividing $x$ divides $1+t$, so it cannot divide $t$.
+Thus the two factors on the right are coprime. Each is a perfect
+$b$-th power, giving integers $u>1$ and $w>0$ with
+
+$$x^e=u^b,\qquad 1+t=uw,\qquad t^c=x^b+w^b.$$
+
+Suppose $w=1$. Then $t+1$ divides $x^b$ since $e<b$. Reducing
+$t^c=x^b+1$ modulo $t+1$ forces $c$ even. If $b$ were even,
+two positive squares would differ by one, so $b$ and $e$ are odd.
+Now $(x^b)^e=(1+t)^{b^2}$ gives $-1\equiv1\pmod t$, hence $t=2$.
+Modulo eight the same identity gives $7\equiv3$, since $c\ge3$.
+This excludes $w=1$.
+
+Consequently $t=uw-1\ge u+1$ and $t\ge w$. Since $b\le c-1$,
+
+$$u^c+w^b<t^{c-1}(u+1)\le t^c=x^b+w^b.$$
+
+Raise $u^c<x^b$ to power $b$ and use $u^b=x^e$ to obtain
+$x^{ec}<x^{b^2}$. The proof uses no numerical search.
