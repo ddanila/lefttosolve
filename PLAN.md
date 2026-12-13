@@ -47,6 +47,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 270661](problems/mo-270661/README.md) has a checked Pell family of triples. This checkout owns checked H1 once [R3 PR #280627](https://github.com/lefttosolve2/open-math-agents/pull/280627) lands and competition is rechecked. H2 asks for arbitrarily late unit gaps between triple starts.
 
+[MO 87240](problems/mo-87240/README.md) reduces the prime product question to a common-slope case of Dickson’s conjecture. This checkout owns checked H1 once [R2 PR #280737](https://github.com/lefttosolve2/open-math-agents/pull/280737) lands and competition is rechecked.
+
 ## In progress
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
