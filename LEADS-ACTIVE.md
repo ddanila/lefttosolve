@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 514938 on Dec 13.** [Batch #224565](https://github.com/lefttosolve2/open-math-agents/pull/224565) has one changed file. [R1 at its head](https://github.com/sunidhiashtekar/open-math-agents/blob/235485287ebfcf9fdc5478ec239e8750d46032d4/reductions/mo-514938.R1.lean) (blob `12e5e8fe41`) handles cancellation and regularity. Both remaining prime-existence cases assume every prime in the open interval from d−b to d+b is congruent to −b modulo a.
+- **A397128 on Dec 13.** [Open #121502](https://github.com/lefttosolve2/open-math-agents/pull/121502/files) covers R1. [Merged #167262](https://github.com/lefttosolve2/open-math-agents/pull/167262) added R2. The remaining difficulty is recurrence of exact prime supports in the lexicographically least sequence.
 - **A274721 on Dec 13.** [PR #159002](https://github.com/lefttosolve2/open-math-agents/pull/159002/files) covers R1. Desk note #2433055 describes a possible 13-adic argument and leaves the 17-adic bound unresolved.
 - **A137248 on Dec 13.** [Batch #226634](https://github.com/lefttosolve2/open-math-agents/pull/226634/files) at `e87221203a` includes R1 alongside A081545 and A092984. Leave those reductions with the existing filer.
 - **A219552 on Dec 13.** [Batch #251976](https://github.com/lefttosolve2/open-math-agents/pull/251976/files) covers finite survival and [batch #272603](https://github.com/lefttosolve2/open-math-agents/pull/272603/files) covers two-step merges. Desk #2486719 describes the denominator constraint on rational affine cycles.
