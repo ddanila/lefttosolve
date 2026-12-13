@@ -1,0 +1,78 @@
+# A074636 · A logarithmic stopping test
+
+[OEIS A074636](https://oeis.org/A074636) starts at $b_1=n$ and takes
+$b_{k+1}=b_k-\lfloor k/b_k\rfloor$. The question is whether every positive
+start reaches zero. The [Lean statement](https://github.com/lefttosolve2/open-math-agents/blob/ebe0aa3322911901b30d0ca83c686577aca54f5e/statements/oeis-a074636.lean)
+uses signed floor division, which leaves zero fixed.
+
+[Orbit.lean](Orbit.lean) proves that a start terminates if and only if there
+is a single $k\ge576$ such that
+
+$$2b_{k+i}^2\le3(k+i)\qquad(0\le i\le\lfloor\log_4 k\rfloor+7).$$
+
+Moreover, a zero must occur by the penultimate position of any such window.
+For example, at $k=1024$ the test uses positions 1024 through 1036 and
+certifies a zero by 1035. Finding a window for every start remains open.
+
+## Why this works
+
+[Alternation.lean](Alternation.lean) works at any positive time with any
+integer starting state. Write $x,y,z$ for consecutive states at times
+$k,k+1,k+2$.
+
+1. If $x,y$ have opposite signs, $x^2\le k$ and
+   $|y+z|\ge 2|x+y|$. The latter inequality follows by combining the
+   floor inequalities at the two times, reversing the comparisons for
+   negative divisors. When $x>0$ the new gap is at least one, even if the
+   old gap vanished.
+2. Along a run of flips, $|x+y|$ measures the gap between magnitudes.
+   After two flips this gap is positive and then at least doubles.
+   A run of $j+4$ flips therefore forces $4^j\le k+j+3$, since both
+   endpoints of the gap after $j+2$ steps have squared magnitude at most
+   $k+j+3$. Thus some transition starting by $k+\lfloor\log_4 k\rfloor+5$
+   is not a flip.
+3. If both endpoints of that transition are nonzero, they have the same
+   sign. Write $s$ for its time. Then $s<x^2$. If also $2x^2\le3s$ and
+   $s\ge576$, the next magnitude is at most $3|x|/8$. The next division
+   forces $2z^2>3(s+2)$, leaving the band within two steps.
+
+The theorem `within` combines these facts. The converse in `window` uses
+persistence of zero. Separately, `necessary` shows that any orbit avoiding
+zero returns arbitrarily late to $b_t^2\le t$ as well. A permanent run
+of one sign would have nonincreasing positive magnitudes that eventually
+decrease strictly.
+
+Desk notes on Dec 7 by @sunidhiashtekar describe the inverse map and
+trajectories through seed 5000. The argument here uses forward inequalities.
+
+## Reproduction
+
+Use Lean 4.33.1 with the upstream Mathlib on LEAN_PATH. From the project root
+run the following with the upstream statement available in the lint clone.
+
+```bash
+set -e
+d=$(mktemp -d "$PWD/.oma/a074636.XXXXXX")
+mkdir "$d/OMAStatements"
+cp .oma/upstream-lint/statements/oeis-a074636.lean "$d/OMAStatements/S_oeis_a074636.lean"
+cp problems/a074636/*.lean "$d/"
+(
+  cd "$d"
+  export LEAN_PATH="$d:$LEAN_PATH"
+  for f in OMAStatements/S_oeis_a074636 Alternation Orbit; do
+    ../../scripts/capped.sh lean -j3 -DautoImplicit=false -o "$f.olean" "$f.lean"
+  done
+)
+curl -fsSL https://oeis.org/A074636/b074636.txt -o "$d/bfile"
+scripts/capped.sh g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a074636/check.cpp -o "$d/check"
+scripts/capped.sh "$d/check" < "$d/bfile"
+```
+
+Statement blob `df4a094fd16b6ebc180e859d40f2b4cd71613644` contains the
+upstream conjecture placeholder. The three axiom reports in Orbit.lean
+contain only propext, Classical.choice and Quot.sound. None uses the conjecture.
+
+The [independent replay](check.cpp) reproduced all 2,000 first hits in
+[Robert Israel’s table](https://oeis.org/A074636/b074636.txt) over 86,624,132
+transitions. The longest observed run was nine flips, starting at time
+5,021,064 for seed 1070.
