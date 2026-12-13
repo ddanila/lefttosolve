@@ -430,6 +430,20 @@ class Scan(unittest.TestCase):
             self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), set())
             log.assert_called_once_with('Incomplete local review data. Check upstream manually:', path)
 
+    def test_grouped_archive_ids_stop_at_prose(self):
+        text = ('- **A146126, A259781 and A259782 on Dec 12.** More info.\n'
+                '| A383779, A383780 | compare A000001 |\n'
+                '| MO 143577, MO 262444, A269904 R1.H1, A327263 | see MO 101 |\n'
+                '- **A000002.** Related examples, MO 900 and A000003.\n'
+                '| A000004, see also A000005, A000006 | unrelated |')
+        self.assertEqual(pipeline.excluded(text), {
+            'proofs/oeis-a146126.lean', 'proofs/oeis-a259781.lean', 'proofs/oeis-a259782.lean',
+            'proofs/oeis-a383779.lean', 'proofs/oeis-a383780.lean',
+            'proofs/mo-143577.lean', 'proofs/mo-262444.lean',
+            'proofs/oeis-a269904.R1.H1.lean', 'proofs/oeis-a327263.lean',
+            'proofs/oeis-a000002.lean', 'proofs/oeis-a000004.lean',
+        })
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}

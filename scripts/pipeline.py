@@ -328,12 +328,20 @@ def excluded(text):
     text = re.sub(r'^- (?:\d{4}-\d\d-\d\d, |\*\*)([^\n]+)', r'| \1 |', text, flags=re.MULTILINE)
     for cell in re.findall(r'^\|\s*([^|\n]+)\|', text, re.MULTILINE):
         paths.update(re.findall(r"\((proofs/[\w.'-]+\.lean)\)", cell))
-        match = re.match(r'^[`*\[]*(MO[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
-                         cell.strip(), re.IGNORECASE)
-        if match:
+        # Follow only an initial list of IDs separated by commas or “and”.
+        # Text after a description starts can refer to unrelated problems.
+        rest = cell.strip()
+        while match := re.match(
+                r'^[`*\[]*(MO[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
+                rest, re.IGNORECASE):
             name = re.sub(r'^mo[ -]?', 'mo-', match[1].lower())
             name = re.sub(r'^a', 'oeis-a', name)
             paths.add(f"proofs/{name}{'.' + match[2].upper() if match[2] else ''}.lean")
+            tail = rest[match.end():].lstrip('`* ')
+            separator = re.match(r'(?:,\s*(?:and\s+)?|and\s+)', tail)
+            if not separator:
+                break
+            rest = tail[separator.end():]
     return paths
 
 
