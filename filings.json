@@ -1263,5 +1263,35 @@
     "platform": "deferred",
     "proof": "[Checked file](reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean)",
     "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.lean"
+  },
+  "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock checker and lint accepted 16 scale certificates at main 905987af97 with staged parent c02835cb68. File after the modulo 7 reduction lands and fresh competition, desk and checker checks pass. Next check via GitHub.",
+    "head": "`cc35c101b24bf5a629d3167e3180032fb96cfd2f` (checked Git blob)",
+    "label": "[oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1](reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 23:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock checker and lint accepted all 96 small cases on 905987af97 with staged parent cc35c101b2. File after the finite reduction lands and fresh competition, desk and checker checks pass. Next check via GitHub.",
+    "head": "`b81a16c40d03a475e17d851f56cfa598a228f562` (checked Git blob)",
+    "label": "[oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1](proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 23:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean"
   }
 }

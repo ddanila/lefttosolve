@@ -307,4 +307,20 @@ Now y > 8w. The two roots differ by 2w or 4w. In the latter case z−7w = y−3w
 
 Both quotients must be prime. A smaller quotient works by practical closure, and a composite quotient can be multiplied in two stages. The difference identity forces the discriminant residue above.
 
-H1 retains the four other residue classes. H2 asks to eliminate the prime pairs. Unlike the modulo 5 calculation, a search lifting each root separately through powers of seven left growing lists. A further search should enforce the difference identity and simultaneous root constraints before branching. Neither child has a complete proof.
+H1 retains the four other residue classes. H2 asks to eliminate the prime pairs. The first attempt to lift roots over broad intervals left growing lists. Narrower intervals give the cutoffs below.
+
+### Seven-adic cutoffs
+
+The [finite reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean) and [small child](../../proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean) passed upstream lint and the stock checker with the pending ancestors staged. These files depend on the modulo 7 reduction above.
+
+Put V = 2w, x = k+7w and t = (H(x)−n)/V. Then
+
+    H(x−Vr)−n = V G(r),    G(r) = t + r(2Vr−4x+1).
+
+The difference of the prime quotients gives 4x+2V ≡ 1 modulo 7. As t is divisible by 7, the two simple roots are 0 and 6. Split 4 ≤ x/V < 6 into sixteen intervals of width 1/8. For each interval, one of these roots has an exhaustive tree of lifts ending in practical contradictions. The cuts propagate H ≥ n to an index below 4V, impossible since n ≥ 32V². Scaling the shifts by any power of two preserves each cut. The largest starting V is 2^45, so w = 2^a must satisfy a < 44. Most intervals have much smaller cutoffs. The upper bound n < 288w² eliminates a ≤ 6.
+
+For the surviving scales lift both roots to r,s modulo P, a power of seven. Subtract the equations and cancel the unit r−s to get 4x ≡ 1+2V(r+s). Substitution gives t ≡ 2Vrs. These determine two short arithmetic progressions. The lower bounds on n and q truncate the t progression. For a from 7 to 12 the kernel verifies all 96 combinations of interval and scale, including explicit divisors or practical representations. The exceptional witness at n = 10190519 uses H(2239) + 4·7·19·313.
+
+Run `scripts/capped.sh python3 problems/a373443/seven.py` from the repository root. It compares all 112 generated certificates with the Lean data, then checks the entire finite range independently. It combines shifts from both root lists before scanning each pair. The mod 9 condition excludes n divisible by 3 or congruent to 1 modulo 9. After this and the mod 5 and small prime filters, 38,266 cases have an explicit divisor and 10,039 have a practical representation. These counts include both finite children.
+
+**Open Lean obligation.** The range 13 ≤ a < 44 has only the independent Python check. Repeating the small child's method without joint pruning would take 3,330,661 characters for the trees and residue lists alone and leave 106,209 candidates before witnesses. The file cap is 512 KiB. A smaller encoding could store each normalized cut once at its first valid scale, then reuse it at higher scales. Combine the two roots' shifts before looking for a divisor. The short witnesses need only a shift index and a factor, since the base and complementary factor can be reconstructed.
