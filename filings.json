@@ -1152,7 +1152,7 @@
     "receipt": 97947,
     "pr": 295345,
     "refreshes": 0,
-    "next_utc": "2026-12-14 22:45",
+    "next_utc": "2026-12-15 00:51",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
@@ -1167,7 +1167,7 @@
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-14 22:45",
+    "next_utc": "2026-12-15 00:51",
     "competition": "unknown",
     "authorization": "granted",
     "platform": "deferred",
@@ -1182,7 +1182,7 @@
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-14 22:45",
+    "next_utc": "2026-12-15 00:51",
     "competition": "unknown",
     "authorization": "granted",
     "platform": "deferred",
@@ -1292,6 +1292,21 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted 131 bands on 905987af97 with pending ancestors including cc35c101b2 staged. Use MIMALLOC_PURGE_DELAY=0 for rechecks. Parent absent from main and #295462 open. Recheck competition, desk and checker after prerequisite merges. Next check via GitHub.",
+    "head": "`8ded3804c1c5f1c82ef998b2397f199d3d0d957f` (checked Git blob)",
+    "label": "[oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2](proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 23:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean"
   }
 }

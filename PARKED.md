@@ -1,6 +1,5 @@
 ## Parked
 
-- **A373443, adjacent primes with 13 ≤ a < 44.** [The finite check](problems/a373443/README.md#seven-adic-cutoffs) succeeds in Python. Separate Lean tables exceed the file limit. Reopen with shared cuts across scales and a compact joint witness checker.
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
 
 - **A300362 R1.H2.R1.H2.R1.H2.** [Reflection](problems/a300362/README.md#reflecting-the-second-coordinate-pair) handles 5(h² + 45t²) for h ≤ 6t and t positive. Reopen with a construction outside that range or one that reaches squarefree indices coprime to 5.
