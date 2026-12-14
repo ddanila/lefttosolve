@@ -1,5 +1,16 @@
 # Finished
 
+## Six further reductions verified December 14
+
+All six files match main 1db8b8ee95. These merges do not establish any root or leaf proofs.
+
+- oeis-a213085.R1 [#276032](https://github.com/lefttosolve2/open-math-agents/pull/276032) merged 2026-12-13T16:12:38Z as e4ad13cc8f, receipt 89920.
+- oeis-a309158.R1 [#276479](https://github.com/lefttosolve2/open-math-agents/pull/276479) merged 2026-12-13T17:55:12Z as e4aa20017c, receipt 90193.
+- oeis-a327969.R1 [#276598](https://github.com/lefttosolve2/open-math-agents/pull/276598) merged 2026-12-13T18:03:58Z as d098d76fd5, receipt 90300.
+- mo-300832.R1.H2.R1.H2.R1 [#277370](https://github.com/lefttosolve2/open-math-agents/pull/277370) merged 2026-12-13T22:37:39Z as 90af149324, receipt 90865.
+- oeis-a379441.R2 [#277639](https://github.com/lefttosolve2/open-math-agents/pull/277639) merged 2026-12-14T01:09:22Z as a4d5b1a1bc, receipt 90995.
+- mo-396438.R1 [#278278](https://github.com/lefttosolve2/open-math-agents/pull/278278) merged 2026-12-14T03:23:40Z as c547ce33c3, receipt 91180.
+
 ## December 14 verification
 
 Ten merged reductions match main c16bc4a650. No root or leaf credit counted here.
