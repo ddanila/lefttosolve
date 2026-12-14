@@ -128,3 +128,43 @@ and in the second x < p². Thus both differ from the scaled seed
 Lean 4.33.1 verified both theorems against the merged reduction.
 Both axiom checks returned only `propext`, `Classical.choice` and
 `Quot.sound`. The hypotheses leave primes uncovered, including 11.
+
+## Removing the congruence restriction for two sectors
+
+[Sector.lean](Sector.lean) proves that a(7p²) > 1 whenever
+p = u² + 2b² with u,b positive and either 5u ≤ 6b or 5b ≤ 3u.
+This removes the condition 5 ∣ ub in that range. Lean examples include
+p = 3, 11, 19 and 43. At p = 11 the second tuple is (365,502,428,386).
+Its roots are 37 and 20, whereas scaling gives 33 and 22.
+
+For 3u ≥ 5b the construction selects one of six polynomial tuples.
+The table specifies which congruences to use, in order, and where to
+switch from the near formula to the far one.
+
+| Case | Condition modulo 5 | Switch to far at |
+| --- | --- | --- |
+| A | u = b or u = 3b | u ≥ 6b |
+| B | u = 2b or u = 4b | u ≥ 4b |
+| C | ub = 0 | u ≥ 4b |
+
+Each formula gives 5x, 5y, 5z and 5w/2. Their residues vanish by a
+calculation in ℤ/5ℤ. For an upper cutoff cb in the table, write
+h = 3u − 5b and l = cb − u. In the near range both are nonnegative
+and l is positive. Multiplying the quartics by (3c − 5)⁴ expresses
+them as polynomials with nonnegative coefficients in h and l.
+The same test on a coordinate difference separates the new tuple from
+the scaled seed. Case B uses y because its x difference changes sign.
+In the far range the parameters are u − cb and b.
+
+For 5u ≤ 6b use the pair (2b,u), whose norm is 2p. Its first parameter
+is even. Every numerator, including that for w/2, is divisible by four,
+and both roots are even. Dividing by four preserves the parity condition
+on w and yields the claimed pair of representations at 7p².
+
+The theorem `A300362Sector.residual` uses the binary prime representation
+argument from [@derek1403's proof of A352629](https://github.com/lefttosolve2/open-math-agents/blob/c16bc4a650/proofs/oeis-a352629.R1.H2.R1.H2.lean).
+For primes p ≡ 3 mod 8 the full 7p² assertion is equivalent to checking
+only 6b < 5u and 3u < 5b. This middle interval still requires a proof.
+The result makes no assertion about every prime congruent to 7 mod 8.
+Lean 4.33.1 verified the equivalence with only `propext`,
+`Classical.choice` and `Quot.sound`.
