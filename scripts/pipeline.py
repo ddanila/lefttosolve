@@ -393,6 +393,12 @@ def matching_closures(ranked, routes, statements, pattern):
             and pattern.search(' '.join(statements[path].split()))]
 
 
+def fresh_roots_first(roots, tracked):
+    """Keep the mixed order, but revisit trees with pending filings last."""
+    underway = {ancestor for path in tracked for ancestor in on_main.proof_ancestors(path)}
+    return sorted(roots, key=underway.__contains__)
+
+
 def rank(tree, recent, leaves, skip, settled=frozenset()):
     reduced = {re.sub(r'\.R\d+\.lean$', '.lean', path.replace('reductions/', 'statements/'))
                for path in tree if path.startswith('reductions/')}
@@ -581,7 +587,7 @@ def scan(args):
     # A stable daily sample avoids showing the same low-numbered sequences on every page.
     salt = dt.datetime.now(dt.timezone.utc).date().isoformat()
     old.sort(key=lambda path: on_main.blob_id((salt + path).encode()))
-    groups[0] = interleave(mix(new), mix(old))
+    groups[0] = fresh_roots_first(interleave(mix(new), mix(old)), tracked)
     if args.catalog_pattern is not None:
         catalog = catalog_roots(tree, args.catalog_pattern, skip | settled)
         statements.update(catalog)

@@ -493,6 +493,13 @@ class Scan(unittest.TestCase):
             'proofs/oeis-a000002.lean', 'proofs/oeis-a000004.lean',
         })
 
+    def test_pending_descendants_defer_roots_without_hiding_them(self):
+        roots = ['proofs/oeis-a327859.lean', TARGET, 'proofs/x.lean', 'proofs/y.lean']
+        tracked = ['reductions/oeis-a327859.R1.H2.R2.H1.R1.lean', 'proofs/x.R2.H1.lean']
+        self.assertEqual(pipeline.fresh_roots_first(roots, tracked),
+                         [TARGET, 'proofs/y.lean', roots[0], 'proofs/x.lean'])
+        self.assertEqual(pipeline.fresh_roots_first(roots, []), roots)
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}
