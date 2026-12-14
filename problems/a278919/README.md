@@ -32,4 +32,6 @@ conjecture. The proof uses fixed vector lengths.
 
 Official lint and kernel checks passed for R1 on statement `2d4f2c639a`
 and H1 on staged R1 `7f6fb2422f`. [Receipt #92726](https://lefttosolve.com/api/submissions/677c44439652e78c60248c7d)
-covers R1. Recheck upstream and competition before filing H1 after R1 merges.
+covers R1, merged in [#281797](https://github.com/lefttosolve2/open-math-agents/pull/281797).
+H1 passed the stock checker again against the landed parent.
+[Receipt #98046](https://lefttosolve.com/r/98046) and [PR #295531](https://github.com/lefttosolve2/open-math-agents/pull/295531) match the checked proof.

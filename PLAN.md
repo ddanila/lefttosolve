@@ -39,7 +39,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. This checkout owns H1 after [parent #282077](https://github.com/lefttosolve2/open-math-agents/pull/282077) lands and competition is rechecked. H2 asks for a uniform bound on odd steps to a hit.
 
-[A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. This checkout owns H1 after [parent #281797](https://github.com/lefttosolve2/open-math-agents/pull/281797) lands and competition is rechecked. H2 asks for a uniform bound.
+[A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. R1 merged. H1 is in [PR #295531](https://github.com/lefttosolve2/open-math-agents/pull/295531). H2 asks for a uniform bound.
 
 [MO 262802](problems/mo-262802/README.md) R2.H3.R1 landed in [#281598](https://github.com/lefttosolve2/open-math-agents/pull/281598). Hold H1 behind [#295322](https://github.com/lefttosolve2/open-math-agents/pull/295322). This checkout owns the checked H2.R1.H1 bounds after [#295326](https://github.com/lefttosolve2/open-math-agents/pull/295326) lands. Recheck competition then. H2.R1.H2 remains open for unbounded x.
 
