@@ -19,7 +19,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). The squarefree and large-square cases remain open.
+[A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). CI passed. This checkout owns the checked modulo 5 reduction H1.R1 after the parent merges. Recheck the exact path and competition before filing. The large-square case remains open.
 
 [A327859](problems/a327859/README.md) has a second-digit reduction in [#295393](https://github.com/lefttosolve2/open-math-agents/pull/295393). CI passed. The repeated-prime case now requires q ≥ 241 or a larger prime factor. Both branches remain open.
 

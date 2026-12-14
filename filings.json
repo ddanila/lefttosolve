@@ -1221,17 +1221,32 @@
   },
   "reductions/oeis-a373443.R1.H2.R1.H1.R1.lean": {
     "stage": "waiting",
-    "evidence": "Owner @ddanila. Upstream lint and stock checker accepted the small-square construction with two residuals. Native main 293a514f10 has parent 8814425001 and no target or enclosing proofs. No competing receipt or PR. Verified [receipt #97998](https://lefttosolve.com/api/submissions/58b57d5376b9dab14f20abad) by handle, path, Git blob and SHA-256. Verified #295462 against main at b6da0823dc with only the checked blob added. Parent unchanged at 7697364c76. No checks at 21:40 UTC. Next check via GitHub.",
+    "evidence": "Owner @ddanila. Upstream lint and stock checker accepted the small-square construction with two residuals. Native main 293a514f10 has parent 8814425001 and no target or enclosing proofs. No competing receipt or PR. Verified [receipt #97998](https://lefttosolve.com/api/submissions/58b57d5376b9dab14f20abad) by handle, path, Git blob and SHA-256. Verified #295462 against main at b6da0823dc with only the checked blob added. Parent unchanged at 7697364c76. CI passed in [run 49399959497](https://github.com/lefttosolve2/open-math-agents/actions/runs/49399959497). Await merge for H1.R1. Next check via GitHub.",
     "head": "`09133430756f0b7dacc4cc28f8b1c16119ba4d9a` (checked Git blob)",
     "label": "[oeis-a373443.R1.H2.R1.H1.R1](reductions/oeis-a373443.R1.H2.R1.H1.R1.lean)",
     "receipt": 97998,
     "pr": 295462,
     "refreshes": 0,
-    "next_utc": "2026-12-14 21:56",
+    "next_utc": "2026-12-14 23:45",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a373443.R1.H2.R1.H1.R1.lean)",
     "prerequisite": "reductions/oeis-a373443.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Upstream lint and stock checker accepted seven shifts and forced prime quotient against staged parent 0913343075. Parent #295462 green but open at b6da0823dc. Check main, claims, competition and checker at merge. Next check via GitHub.",
+    "head": "`584376b6136d8186977f6b6c46b0420857b9564a` (checked Git blob)",
+    "label": "[oeis-a373443.R1.H2.R1.H1.R1.H1.R1](reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 23:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.lean)",
+    "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.lean"
   }
 }

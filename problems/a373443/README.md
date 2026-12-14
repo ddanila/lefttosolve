@@ -259,3 +259,14 @@ a separate treatment using powers of two.
 The multiplier argument uses
 `OMA.R_oeis_a373443_R1_H2_R1.A373443Bridge.pracMul`
 and `twoPrac` in the exact upstream parent.
+
+## Seven shifts modulo 5
+
+The [checked reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.lean) for the squarefree branch uses a different argument from the interval tables above. Its main shift lemma works without assuming squarefreeness. Set H(k) = k(2k−1) and choose a power of two v with 32v² ≤ n < 128v². Assume v ≥ 5.
+
+Take the binary root x below 8v. If H(x) < n, the practical base 8v works. Otherwise 4v ≤ x < 8v. When D = 8n+1 is a nonzero square modulo 5, there are two usable residue classes of shifts i for which H(x−iv) ≡ n modulo 5. Even shifts give the base 10v and odd shifts give 5v. For the latter, bounding the gap from the preceding root by 55v² suffices.
+
+* If D ≡ 4v² modulo 5, shifts 1 through 7 cover every possibility.
+* If D ≡ v² modulo 5, a surviving exception has 6v < x < 8v, 4x ≡ v+1 modulo 5, and H(x) ≡ n modulo 40v. At shift three, n−H(x−3v) = 5vq with 11v < q ≤ 16v. If q were composite, each of two nontrivial factors would be at most 8v. Multiplying 5v by them successively would give a practical number. Thus q must be prime.
+
+The other residual has n modulo 5 in {2,3,4}. The reduction was checked with the exact pending [parent PR #295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). Filing requires the parent to land.
