@@ -332,3 +332,13 @@ There is no table of witnesses. First try gcd with 128! and the divisor 149 on e
 Run `scripts/capped.sh python3 problems/a373443/large.py > /tmp/SevenCodes.lean` to regenerate the block from `namespace SevenCodes` through `end SevenCodes`. The depths and batch sizes affect runtime only. Checking the largest band (V = 2^35, interval 47) in one declaration with `scripts/capped.sh lean -j3 .oma/pass185/hard.lean` reached a 7 GiB peak and was killed. Separate kernel decisions now cover consecutive rows of the Cartesian product. The proof joins them and checks that they cover the full list.
 
 The first full runs of `scripts/capped.sh bash tools/check.sh "$file" "$result"` with three threads and with one thread both reached 7 GiB and were killed. The declarations alone used about 1.4 GiB. Set `MIMALLOC_PURGE_DELAY=0` for the checker so that freed pages are returned immediately. This leaves the memory limit and kernel checks unchanged. The stock checker accepted the 321,860-byte proof in 9 min 18 s at a 2.9 GiB peak with the pending ancestors staged on 905987af97. Check the upstream CI result when filing, as the remote allocator settings may differ.
+
+## Large square cofactors
+
+[LargeSquare.lean](LargeSquare.lean) proves an equivalent form of the pending large-square H2 against parent blob `0913343075`. Write 8n+1 = p²r with p prime. The parent gives r < 16p² and n < 2q⁴ whenever q² divides 8n+1. Every cofactor left after dividing by an odd square is 1 modulo 8 and a nonsquare modulo 9. It is at least 17, since 1 and 9 are squares. If q² divides r, write r = q²s. Then s ≥ 17 forces q < p, contradicting 8n+1 = (pq)²s < 16q⁴. Thus r is squarefree and p is the unique repeated prime. This allows p to divide r once.
+
+For any decomposition r = 8d + u² with pu ≡ 3 modulo 4, set k = (pu+1)/4. Then n = dp² + H(k). For practical d, the product dp² is practical exactly when p ≤ σ(d)+1. Sufficiency follows from two applications of the parent multiplier lemma. For necessity, represent p−1 by distinct divisors of dp². Each is less than p, hence already divides d.
+
+For example, 8·1980269+1 = 101²·1553 and 1553 = 8·128 + 23². This gives 1980269 = 1305728 + H(581), verified in Lean. The arguments work for any size of p, but the lift cannot cover all cofactors on its own. For fixed r the possible d are bounded, so sufficiently large p exceed every σ(d)+1. Those cases need a representation with a different construction.
+
+Lean 4.33.1 checked the file locally. The axiom audit for `normal_form` and `multiplier_iff` reported only propext, Classical.choice and Quot.sound. H2 remains open.

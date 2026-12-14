@@ -19,7 +19,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). CI passed. After it merges, file the checked modulo 5 reduction H1.R1. Once that lands, file the checked prime-quotient proof H2 and the modulo 7 reduction H1.R1 separately. Recheck each path and competition first. The two-prime case has a checked finite reduction and both children. File the reduction after the modulo 7 reduction, then both children once their parent lands. Use MIMALLOC_PURGE_DELAY=0 for the larger child. Four other residues and the large-square case remain open.
+[A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). CI passed. After it merges, file the checked modulo 5 reduction H1.R1. Once that lands, file the checked prime-quotient proof H2 and the modulo 7 reduction H1.R1 separately. Recheck each path and competition first. The two-prime case has a checked finite reduction and both children. File the reduction after the modulo 7 reduction, then both children once their parent lands. Use MIMALLOC_PURGE_DELAY=0 for the larger child. Four other residues and the large-square case remain open. The [large-square normal form](problems/a373443/README.md#large-square-cofactors) leaves squarefree cofactors without a practical lift.
 
 [A327859](problems/a327859/README.md) has a second-digit reduction in [#295393](https://github.com/lefttosolve2/open-math-agents/pull/295393). CI passed. The repeated-prime case now requires q ≥ 241 or a larger prime factor. Both branches remain open.
 
