@@ -1,3 +1,4 @@
+import problems.a373443.Coverage
 import OMAReductions.R_oeis_a373443_R1_H2_R1_H1_R1
 
 /-! A normal form for the large-square branch of A373443.
@@ -117,21 +118,30 @@ theorem lift {n p r : ℕ} (e : 8*n+1 = p^2*r) (hp : p.Prime)
       congrArg (fun z : ℕ => k*z) (Nat.sub_add_cancel hk')]
   omega
 
-/-- An equivalent target without a universal bound over prime squares. -/
+/-- At each cofactor the possible multipliers now lie in a finite interval. -/
+theorem multiplier_bound {n p r : ℕ} (hn : n ∈ S) (e : 8*n+1 = p^2*r)
+    (hr : 5 < r) (ho : Odd r) : p^2 < 2^80*r^3 := by
+  have h : n < 2^77*r^4 :=
+    lt_of_not_ge fun h => A373443Coverage.polynomial hr ho e h hn
+  apply Nat.lt_of_mul_lt_mul_right (a := r)
+  nlinarith only [e,h]
+
+/-- An equivalent target with both a lower and an upper bound on p². -/
 theorem normal_form : OMA.R_oeis_a373443_R1_H2_R1_H1_R1.H2 ↔
     ∀ n ∈ S, ∀ p r : ℕ, p.Prime → 8*n+1 = p^2*r →
       (¬ ∃ x : ℕ, 8*n+1 ≡ x^2 [MOD 9]) →
       Squarefree r → r%8 = 1 → (¬ ∃ x : ℕ, r ≡ x^2 [MOD 9]) →
-      17 ≤ r → r < 16*p^2 → ¬ Lifts p r → n ≤ 1332329 := by
+      17 ≤ r → r < 16*p^2 → p^2 < 2^80*r^3 → ¬ Lifts p r → n ≤ 1332329 := by
   constructor
-  · intro h n hn p r hp e h9 hs _ _ _ hr _
+  · intro h n hn p r hp e h9 hs _ _ _ hr _ _
     refine h n hn h9 ?_ ⟨p,r,hp,e,hr⟩
     intro q hq hd
     rw [unique e hp hs hq hd]
     nlinarith [Nat.mul_le_mul_left (p^2) hr.le]
   · rintro h n hn h9 hl ⟨p,r,hp,e,hr⟩
     obtain ⟨h8,h9',h17⟩ := cofactor e h9
-    exact h n hn p r hp e h9 (squarefree e hr h9 hl) h8 h9' h17 hr (fun h => lift e hp h hn)
+    exact h n hn p r hp e h9 (squarefree e hr h9 hl) h8 h9' h17 hr
+      (multiplier_bound hn e (by omega) ⟨r/2,by omega⟩) (fun h => lift e hp h hn)
 
 end A373443LargeSquare
 

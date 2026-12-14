@@ -351,7 +351,39 @@ The proof avoids the analytic sieve in the earlier notes. It uses the binary lif
 
 1. Fix odd q > 1. For a ≥ q and b ≥ 1, the modulus d = 2ᵃqᵇ is practical. The divisors qᵇ and qᵇ⁻¹ of its odd part give σ(d) ≥ (2+1/q)d. Thus a hexagonal root modulo d suffices throughout 2d² ≤ n ≤ (2+1/q)d².
 2. Normalize each q²ⁱ by dividing by the largest power of four at most q²ⁱ. Among 8q+1 such values in [1,4), two fall in the same interval of width 1/(2q). Clearing denominators gives products A > B of powers of two and q with 2qA² ≤ (2q+1)B². For c = 2ᵃq the intervals from cBᴮ through cAᴮ overlap when replacing one B at a time by A. Since Aᴮ ≥ 2Bᴮ, doubling c leaves no gap. This proves eventual coverage of the scales using integer arithmetic alone.
-3. Suppose r = t²+qℓ with t coprime to q. Write (t+√r)ᵇ = x+y√r. Then x² ≡ ry² modulo qᵇ and y is invertible there, since y ≡ (2t)ᵇ⁻¹ modulo q. For 8n+1 = p²r solve ys ≡ px and 4k ≡ s+1 modulo qᵇ. The binary lift gives a hexagonal root modulo d. Taking t = 2 and q = r−4 covers each fixed odd r > 5. Taking p = 1 and t a unit root of 8n+1 modulo q covers every sufficiently large n in those residue classes.
+3. Suppose r = t²+qℓ with t coprime to q. Write (t+√r)ᵇ = x+y√r. Then x² ≡ ry² modulo qᵇ and y is invertible there, since y ≡ (2t)ᵇ⁻¹ modulo q. For 8n+1 = p²r solve ys ≡ px and 4k ≡ s+1 modulo qᵇ. The binary lift gives a hexagonal root modulo d. Taking t = 2 and q = r−4 would cover each fixed odd r > 5. The formal proof now uses the stronger polynomial argument below for this case. Taking p = 1 and t a unit root of 8n+1 modulo q covers every sufficiently large n in those residue classes.
 4. Each odd prime rules out at least a third of the discriminant residues for sufficiently large exceptions. Indeed the squares of 1 through (q−1)/2 are distinct. The Chinese remainder theorem multiplies the remaining counts. For any positive k this gives a modulus m with at most m/(2k) surviving classes. Count the initial segment separately and group later n by quotient and discriminant residue modulo m. Eventually k times the number of exceptions below X is at most X.
 
-Lean 4.33.1 checked the file. The axiom audits of `fixed_modulus`, `eventual`, `finite_bounded`, `sparse` and `density_zero` in namespace `A373443Coverage` reported only propext, Classical.choice and Quot.sound. In particular any infinite sequence of distinct large-square exceptions must have cofactors escaping every fixed bound. A uniform estimate for growing cofactors is still needed.
+Lean 4.33.1 checked the file. The axiom audits of `fixed_modulus`, `eventual`, `finite_bounded`, `sparse` and `density_zero` in namespace `A373443Coverage` reported only propext, Classical.choice and Quot.sound. In particular any infinite sequence of distinct large-square exceptions must have cofactors escaping every fixed bound. The polynomial estimate below also applies when the cofactor grows.
+
+## Polynomial threshold for growing cofactors
+
+`A373443Coverage.polynomial` proves that for odd r > 5 and any natural p,
+
+    8n + 1 = p²r   and   n ≥ 2^77 r⁴   imply   n ∉ S.
+
+This bound allows r to grow with n. It requires neither primality of p nor coprimality with r. For the exact large-square H2, [LargeSquare.lean](LargeSquare.lean) now proves an equivalence with a target restricted to
+
+    r < 16p²   and   p² < 2^80 r³.
+
+The first inequality comes from the original small-square argument. The new upper bound follows from the strict inequality n < 2^77 r⁴ and integrality. The interval is finite for each r, but r remains unbounded and the interval is too large for exhaustive computation.
+
+### Construction
+
+Put h = ⌊√r⌋. Among the even squares immediately below and above r, at least one differs from r by an odd number between 3 and 6h. Take a prime factor q of that difference. This gives a square root of r modulo q, possibly zero. We need a second odd modulus that can vary in small steps. Use
+
+    M(i) = 4i² − r,    D(i) = 2ᵃ q M(i).
+
+The second difference of M is 8, so in any three consecutive indices at least one M(i) is coprime to q. At that index CRT combines the root modulo q with 2i modulo M(i). Multiplication by p gives a square root of 8n+1. As both moduli are odd, this yields a hexagonal root, which lifts to D(i) by the binary lemma.
+
+Take T = 192h and choose the largest a with 2D(T+2)² ≤ n. The lower bound on n ensures 2ᵃq ≥ 2^19 r and 2ᵃ > q. Throughout T ≤ i ≤ 288h+3 we have M(i) ≤ 2^19 r. Thus both multiplications, first by q and then by M(i), preserve practicality. The divisors M(i) and qM(i) of the odd part give σ(D(i)) ≥ (2+1/q)D(i).
+
+At the far endpoint M(288h+3) ≥ 2M(T+2), enough to cover the next doubling. For t ≥ T the overlap estimate is
+
+    2q M(t+3)² ≤ (2q+1) M(t)².
+
+Choose t such that 2D(t+2)² ≤ n < 2D(t+3)². Every index from t to t+2 now satisfies both coverage inequalities. Choose the coprime one. The final multiplier is within the divisor-sum bound.
+
+### Rechecking
+
+Use Lean 4.33.1 with the parent modules on LEAN_PATH. Compile [Coverage.lean](Coverage.lean) first with `-o BUILD/problems/a373443/Coverage.olean` and include BUILD on LEAN_PATH when checking LargeSquare.lean. Coverage uses the merged parent blob `8814425001`. LargeSquare also imports pending parent `0913343075`. Local checks passed and the axiom audits of `polynomial`, `multiplier_bound` and `normal_form` reported only propext, Classical.choice and Quot.sound.
