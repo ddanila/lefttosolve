@@ -36,7 +36,10 @@ split by parity. The square-divisor argument handles all odd primes as well.
 
 The stock checker accepted both files using the statement at upstream
 12d6c2a44d. [Receipt #92585](https://lefttosolve.com/api/submissions/4d03ec35ff11dedd2d08f405)
-covers the reduction. Check the merged parent and competition before filing H1.
+covers the merged reduction. H1 has competing submissions.
+[Receipt #97853](https://lefttosolve.com/api/submissions/e51294439db575811dcd8deb)
+and [PR #295198](https://github.com/lefttosolve2/open-math-agents/pull/295198)
+cover the follow-up reduction.
 
 ## Reducing the sixteen families further
 
@@ -65,3 +68,29 @@ file the finite proof and follow-up reduction. The rotation proof depends
 on that second reduction. Its remaining hypothesis still requires the
 squarefree cases and fifteen prime-square families, with only primes
 congruent to 3 modulo 4 at base 7.
+
+## Descent at primes congruent to 3 modulo 4
+
+[Rigidity.lean](Rigidity.lean) proves an exact count for **every** base n.
+Write x + 2y = r² and z + 2w = 3s². For p prime congruent to 3 modulo 4,
+the tuples at p²n with p dividing both r and s are precisely the tuples at
+n scaled by p². Consequently
+
+    a(p²n) = a(n) + #{tuples at p²n with p ∤ r or p ∤ s}.
+
+To see why, first suppose the index and both linear forms are divisible
+by p. Modulo p the norm equation gives 5(y² + w²) = 0. Since p differs
+from 5 and −1 is a nonsquare, y and w vanish, then x and z vanish too.
+Divide all coordinates by p. When both roots were multiples of p, the
+index and linear forms are still divisible by p, so repeat. The final
+roots are r/p and s/p, and the final w is even since p is odd. This
+argument includes p = 3 without cancelling 3 in the residue field.
+
+In particular, at 7p² the rotation above fixes r = 3p and s = 2p.
+For these primes it can only reproduce a scaled tuple. At any base with
+a single representation a second tuple requires changing at least one
+root modulo p. Constructing such tuples uniformly remains open.
+
+Lean 4.33.1 checked the file against statement c508ae6750 and merged
+reduction 8423e5aacf. The axiom audit for `A300362Descent.count` lists
+only `propext`, `Classical.choice` and `Quot.sound`.

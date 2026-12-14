@@ -1,5 +1,7 @@
 ## Parked
 
+- **A300362 R1.H2.R1.H2.** [Exact count](problems/a300362/README.md#descent-at-primes-congruent-to-3-modulo-4) rules out any gain from keeping both roots divisible by p at inert primes. Reopen with a construction changing at least one root modulo p, or an independent squarefree argument.
+
 - **A386311 and A352743.** [The prefix equivalence and reciprocal rule](problems/a386311/README.md) are verified in Lean. Reopen with a uniform proof that each consecutive prime gap divides twice the preceding reduced numerator, or a specific failing index.
 
 - **A269363 R2.H1.R1.H2.** [Prime descent](problems/a269363/README.md#descent-on-prime-factors) works in Lean for three infinite families. Reopen with a construction of a fibbinary multiple with smaller prime cofactors for general primes, or a method that avoids this sufficient condition. The checked H1 filing remains active.
