@@ -1,4 +1,4 @@
-import OMAReductions.R_oeis_a300362_R1
+import OMAReductions.R_oeis_a300362_R1_H2_R1_H2_R1
 import Mathlib
 
 /-! Second representations at 7(u² + 2b²)², without restrictions modulo 5.
@@ -439,13 +439,13 @@ private theorem nearB (u b : ℕ) (hl : 5*b ≤ 3*u)
     · exact ⟨-B^2 + 10*B*(k : ℤ) + 2*(k : ℤ)^2, by ring⟩
     · exact ⟨-2*B^2 + 2*B*(k : ℤ) + 4*(k : ℤ)^2, by ring⟩
 
-private theorem nearC (u b : ℕ) (hl : 5*b ≤ 3*u)
+private theorem nearC (u b : ℕ) (hl : 6*b ≤ 5*u)
     (hh : u < 4*b) (hm : (u : ZMod 5)*(b : ZMod 5) = 0) :
     Good u (u^2+2*b^2) := by
   let U : ℤ := u
   let B : ℤ := b
   let l := 4*B - U
-  let h := 3*U - 5*B
+  let h := 5*U - 6*B
   have lp : 0 < l := by unfold l B U; omega
   have hp : 0 ≤ h := by unfold h U B; omega
   let X := 25*U^4 - 8*U^2*B^2 + 100*B^4
@@ -463,31 +463,31 @@ private theorem nearC (u b : ℕ) (hl : 5*b ≤ 3*u)
   · left
     push_cast
     change X ≠ 5*(U^2+2*B^2)^2
-    have e : 2401*(X - 5*(U^2+2*B^2)^2) = 4752*h^4 + 22752*h^3*l + 40868*h^2*l^2 + 34360*h*l^3 + 12680*l^4 := by
+    have e : 38416*(X - 5*(U^2+2*B^2)^2) = 4752*h^4 + 26496*h^3*l + 55472*h^2*l^2 + 65440*h*l^3 + 50720*l^4 := by
       dsimp [X,h,l]
       ring
-    have ep : 0 < 4752*h^4 + 22752*h^3*l + 40868*h^2*l^2 + 34360*h*l^3 + 12680*l^4 := by positivity
+    have ep : 0 < 4752*h^4 + 26496*h^3*l + 55472*h^2*l^2 + 65440*h*l^3 + 50720*l^4 := by positivity
     omega
   · refine ⟨?_,?_,?_,?_⟩
-    · have e : 2401*X = 6372*h^4 + 32112*h^3*l + 62128*h^2*l^2 + 56720*h*l^3 + 21925*l^4 := by
+    · have e : 38416*X = 6372*h^4 + 38736*h^3*l + 94072*h^2*l^2 + 123920*h*l^3 + 87700*l^4 := by
         dsimp [X,h,l]
         ring
-      have ep : 0 ≤ 6372*h^4 + 32112*h^3*l + 62128*h^2*l^2 + 56720*h*l^3 + 21925*l^4 := by positivity
+      have ep : 0 ≤ 6372*h^4 + 38736*h^3*l + 94072*h^2*l^2 + 123920*h*l^3 + 87700*l^4 := by positivity
       omega
-    · have e : 2401*Y = 7704*h^4 + 45324*h^3*l + 92056*h^2*l^2 + 74870*h*l^3 + 19840*l^4 := by
+    · have e : 38416*Y = 7704*h^4 + 59832*h^3*l + 142504*h^2*l^2 + 103640*h*l^3 + 3760*l^4 := by
         dsimp [Y,h,l]
         ring
-      have ep : 0 ≤ 7704*h^4 + 45324*h^3*l + 92056*h^2*l^2 + 74870*h*l^3 + 19840*l^4 := by positivity
+      have ep : 0 ≤ 7704*h^4 + 59832*h^3*l + 142504*h^2*l^2 + 103640*h*l^3 + 3760*l^4 := by positivity
       omega
-    · have e : 2401*Z = 5040*h^4 + 29736*h^3*l + 74060*h^2*l^2 + 88396*h*l^3 + 41300*l^4 := by
+    · have e : 38416*Z = 5040*h^4 + 39312*h^3*l + 148064*h^2*l^2 + 272944*h*l^3 + 195440*l^4 := by
         dsimp [Z,h,l]
         ring
-      have ep : 0 ≤ 5040*h^4 + 29736*h^3*l + 74060*h^2*l^2 + 88396*h*l^3 + 41300*l^4 := by positivity
+      have ep : 0 ≤ 5040*h^4 + 39312*h^3*l + 148064*h^2*l^2 + 272944*h*l^3 + 195440*l^4 := by positivity
       omega
-    · have e : 2401*W = 900*h^4 + 10926*h^3*l + 36700*h^2*l^2 + 46751*h*l^3 + 20050*l^4 := by
+    · have e : 38416*W = 900*h^4 + 18252*h^3*l + 86644*h^2*l^2 + 142364*h*l^3 + 72640*l^4 := by
         dsimp [W,h,l]
         ring
-      have ep : 0 ≤ 900*h^4 + 10926*h^3*l + 36700*h^2*l^2 + 46751*h*l^3 + 20050*l^4 := by positivity
+      have ep : 0 ≤ 900*h^4 + 18252*h^3*l + 86644*h^2*l^2 + 142364*h*l^3 + 72640*l^4 := by positivity
       omega
   · have check : ∀ u b : ZMod 5, (u*b = 0) →
         25*u^4 - 8*u^2*b^2 + 100*b^4 = 0 ∧
@@ -510,6 +510,77 @@ private theorem nearC (u b : ℕ) (hl : 5*b ≤ 3*u)
     · exact ⟨-3*B^2 + 6*B*(k : ℤ) + 6*(k : ℤ)^2, by ring⟩
     · exact ⟨6*B*(k : ℤ), by ring⟩
 
+private theorem middleB (u b : ℕ) (hl : 11*b ≤ 7*u)
+    (hh : 3*u < 5*b) (hm : (u : ZMod 5) = 2*(b : ZMod 5) ∨ (u : ZMod 5) = 4*(b : ZMod 5)) :
+    Good u (u^2+2*b^2) := by
+  let U : ℤ := u
+  let B : ℤ := b
+  let l := 5*B - 3*U
+  let h := 7*U - 11*B
+  have lp : 0 < l := by unfold l B U; omega
+  have hp : 0 ≤ h := by unfold h U B; omega
+  let X := -7*U^4 + 72*U^3*B + 8*U^2*B^2 - 144*U*B^3 - 28*B^4
+  let Y := 26*U^4 + 54*U^3*B - 4*U^2*B^2 - 108*U*B^3 + 104*B^4
+  let Z := 20*U^4 - 36*U^3*B + 116*U^2*B^2 + 72*U*B^3 + 80*B^4
+  let W := -5*U^4 + 9*U^3*B + 106*U^2*B^2 - 18*U*B^3 - 20*B^4
+  apply both _ _ X Y Z W (3*U^2 + 6*U*B - 6*B^2) (6*U*B)
+  · push_cast
+    dsimp [X,Y,Z,W,U,B]
+    ring
+  · dsimp [X,Y,U,B]
+    ring
+  · dsimp [Z,W,U,B]
+    ring
+  · left
+    push_cast
+    change X ≠ 5*(U^2+2*B^2)^2
+    have e : 16*(5*(U^2+2*B^2)^2 - X) = 6528*h^4 + 64416*h^3*l + 237072*h^2*l^2 + 385920*h*l^3 + 234576*l^4 := by
+      dsimp [X,h,l]
+      ring
+    have ep : 0 < 6528*h^4 + 64416*h^3*l + 237072*h^2*l^2 + 385920*h*l^3 + 234576*l^4 := by positivity
+    omega
+  · refine ⟨?_,?_,?_,?_⟩
+    · have e : 16*X = 2717*h^4 + 19004*h^3*l + 45278*h^2*l^2 + 38940*h*l^3 + 5229*l^4 := by
+        dsimp [X,h,l]
+        ring
+      have ep : 0 ≤ 2717*h^4 + 19004*h^3*l + 45278*h^2*l^2 + 38940*h*l^3 + 5229*l^4 := by positivity
+      omega
+    · have e : 16*Y = 29444*h^4 + 260228*h^3*l + 862556*h^2*l^2 + 1270860*h*l^3 + 702288*l^4 := by
+        dsimp [Y,h,l]
+        ring
+      have ep : 0 ≤ 29444*h^4 + 260228*h^3*l + 862556*h^2*l^2 + 1270860*h*l^3 + 702288*l^4 := by positivity
+      omega
+    · have e : 16*Z = 41300*h^4 + 375944*h^3*l + 1283552*h^2*l^2 + 1948056*h*l^3 + 1108908*l^4 := by
+        dsimp [Z,h,l]
+        ring
+      have ep : 0 ≤ 41300*h^4 + 375944*h^3*l + 1283552*h^2*l^2 + 1948056*h*l^3 + 1108908*l^4 := by positivity
+      omega
+    · have e : 16*W = 20050*h^4 + 181414*h^3*l + 615202*h^2*l^2 + 926706*h*l^3 + 523188*l^4 := by
+        dsimp [W,h,l]
+        ring
+      have ep : 0 ≤ 20050*h^4 + 181414*h^3*l + 615202*h^2*l^2 + 926706*h*l^3 + 523188*l^4 := by positivity
+      omega
+  · have check : ∀ u b : ZMod 5, (u = 2*b ∨ u = 4*b) →
+        -7*u^4 + 72*u^3*b + 8*u^2*b^2 - 144*u*b^3 - 28*b^4 = 0 ∧
+        26*u^4 + 54*u^3*b - 4*u^2*b^2 - 108*u*b^3 + 104*b^4 = 0 ∧
+        20*u^4 - 36*u^3*b + 116*u^2*b^2 + 72*u*b^3 + 80*b^4 = 0 ∧
+        -5*u^4 + 9*u^3*b + 106*u^2*b^2 - 18*u*b^3 - 20*b^4 = 0 := by decide
+    dsimp [X,Y,Z,W,U,B]
+    simp only [dvd_five]
+    push_cast
+    exact check u b hm
+  · rintro ⟨k,hk⟩
+    have hu : U = 2*(k : ℤ) := by unfold U; omega
+    dsimp [X,Y,Z,W]
+    rw [hu]
+    refine ⟨?_,?_,?_,?_,?_,?_⟩
+    · exact ⟨-7*B^4 - 72*B^3*(k : ℤ) + 8*B^2*(k : ℤ)^2 + 144*B*(k : ℤ)^3 - 28*(k : ℤ)^4, by ring⟩
+    · exact ⟨26*B^4 - 54*B^3*(k : ℤ) - 4*B^2*(k : ℤ)^2 + 108*B*(k : ℤ)^3 + 104*(k : ℤ)^4, by ring⟩
+    · exact ⟨20*B^4 + 36*B^3*(k : ℤ) + 116*B^2*(k : ℤ)^2 - 72*B*(k : ℤ)^3 + 80*(k : ℤ)^4, by ring⟩
+    · exact ⟨-5*B^4 - 9*B^3*(k : ℤ) + 106*B^2*(k : ℤ)^2 + 18*B*(k : ℤ)^3 - 20*(k : ℤ)^4, by ring⟩
+    · exact ⟨-3*B^2 + 6*B*(k : ℤ) + 6*(k : ℤ)^2, by ring⟩
+    · exact ⟨6*B*(k : ℤ), by ring⟩
+
 /-- The entire sector 3u ≥ 5b > 0, including both axes modulo 5. -/
 private theorem sector (u b : ℕ) (hb : 0 < b) (hu : 5*b ≤ 3*u) :
     Good u (u^2+2*b^2) := by
@@ -522,7 +593,7 @@ private theorem sector (u b : ℕ) (hb : 0 < b) (hu : 5*b ≤ 3*u) :
     · exact nearB u b hu h hm
     · exact farB u b hb h hm
   · rcases lt_or_ge u (4*b) with h | h
-    · exact nearC u b hu h hm
+    · exact nearC u b (by omega) h hm
     · exact farC u b hb h hm
 
 /-- The two outer sectors of the binary quadratic form. -/
@@ -639,14 +710,9 @@ private theorem binary_prime : ∀ p : ℕ, p.Prime → (p % 8 = 1 ∨ p % 8 = 3
     rw [sq_abs, sq_abs]
     linarith
 
-/-- For primes 3 modulo 8, exactly the central range remains to be proved. -/
-theorem residual :
-    (∀ p : ℕ, p.Prime → p % 8 = 3 → 1 < a (7*p^2)) ↔
-    (∀ u b : ℕ, 6*b < 5*u → 3*u < 5*b → (u^2+2*b^2).Prime →
-      (u^2+2*b^2) % 8 = 3 → 1 < a (7*(u^2+2*b^2)^2)) := by
-  constructor
-  · exact fun _h u b _ _ => _h _
-  intro inner p hp hm
+/-- The noncentral cases for primes 3 modulo 8. -/
+theorem outer : OMA.R_oeis_a300362_R1_H2_R1_H2_R1.H1 := by
+  intro p hp hm outside
   obtain ⟨u,b,rfl⟩ := binary_prime p hp (Or.inr hm)
   have hu : 0 < u := by
     by_contra! h
@@ -658,6 +724,24 @@ theorem residual :
     exact ⟨u,by rw [show b = 0 by omega]; ring⟩
   by_cases side : 5*u ≤ 6*b ∨ 5*b ≤ 3*u
   · exact seven u b hu hb side
-  exact inner u b (by omega) (by omega) hp hm
+  by_cases hd : 5 ∣ u*b
+  · have hz := (ZMod.natCast_eq_zero_iff (u*b) 5).mpr hd
+    rw [Nat.cast_mul] at hz
+    exact (nearC u b (by omega) (by omega) hz).1
+  have cases : ∀ u b : ZMod 5, u*b ≠ 0 →
+      (u = b ∨ u = 3*b) ∨ (u = 2*b ∨ u = 4*b) := by decide
+  have nz := mt (ZMod.natCast_eq_zero_iff (u*b) 5).mp hd
+  rw [Nat.cast_mul] at nz
+  rcases cases u b nz with h | h
+  · by_cases small : 14*b < 11*u
+    · exact (outside ⟨u,b,rfl,hd,.inl ⟨h,small,by omega⟩⟩).elim
+    have swap : ∀ u b : ZMod 5, (u = b ∨ u = 3*b) → 2*b = 2*u ∨ 2*b = 4*u := by decide
+    have hs := middleB (2*b) u (by omega) (by omega) (by push_cast; exact swap u b h)
+    exact hs.2 (even_two_mul _) _ (by ring)
+  · by_cases small : 7*u < 11*b
+    · exact (outside ⟨u,b,rfl,hd,.inr ⟨h,by omega,small⟩⟩).elim
+    exact (middleB u b (by omega) (by omega) h).1
 
 end A300362Sector
+
+theorem OMA.solution : OMA.R_oeis_a300362_R1_H2_R1_H2_R1.H1 := A300362Sector.outer

@@ -1143,5 +1143,35 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a095259.R1.H2.R1.lean)",
     "prerequisite": "reductions/oeis-a095259.R1.lean"
+  },
+  "reductions/oeis-a300362.R1.H2.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and official checker accepted on staged parent 9179a891ad. Dec 14 20:08 UTC #295198 green but open at ff6d54737e. No pending exact receipt. This checkout owns filing after parent lands and competition and bytes are rechecked. Next check via GitHub.",
+    "head": "`56403488a35f6edb43970a97becd7cc02e2fe7d2` (checked Git blob)",
+    "label": "[oeis-a300362.R1.H2.R1.H2.R1](reductions/oeis-a300362.R1.H2.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 22:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a300362.R1.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a300362.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and official checker accepted seven polynomial constructions against staged sector reduction 56403488a3. This checkout owns filing after that reduction merges and competition and bytes are rechecked. Next check via GitHub.",
+    "head": "`e73effd389c6a5733b04e42026a7bca8c4c603f9` (checked Git blob)",
+    "label": "[oeis-a300362.R1.H2.R1.H2.R1.H1](proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 22:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a300362.R1.H2.R1.H2.R1.lean"
   }
 }

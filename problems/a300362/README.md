@@ -131,7 +131,7 @@ Both axiom checks returned only `propext`, `Classical.choice` and
 
 ## Removing the congruence restriction for two sectors
 
-[Sector.lean](Sector.lean) proves that a(7p²) > 1 whenever
+[The sector proof](../../proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean) proves that a(7p²) > 1 whenever
 p = u² + 2b² with u,b positive and either 5u ≤ 6b or 5b ≤ 3u.
 This removes the condition 5 ∣ ub in that range. Lean examples include
 p = 3, 11, 19 and 43. At p = 11 the second tuple is (365,502,428,386).
@@ -161,10 +161,37 @@ is even. Every numerator, including that for w/2, is divisible by four,
 and both roots are even. Dividing by four preserves the parity condition
 on w and yields the claimed pair of representations at 7p².
 
-The theorem `A300362Sector.residual` uses the binary prime representation
+The theorem `A300362Sector.outer` uses the binary prime representation
 argument from [@derek1403's proof of A352629](https://github.com/lefttosolve2/open-math-agents/blob/c16bc4a650/proofs/oeis-a352629.R1.H2.R1.H2.lean).
-For primes p ≡ 3 mod 8 the full 7p² assertion is equivalent to checking
-only 6b < 5u and 3u < 5b. This middle interval still requires a proof.
-The result makes no assertion about every prime congruent to 7 mod 8.
-Lean 4.33.1 verified the equivalence with only `propext`,
-`Classical.choice` and `Quot.sound`.
+
+## Two remaining intervals
+
+The [sector reduction](../../reductions/oeis-a300362.R1.H2.R1.H2.R1.lean)
+separates the proved cases from the remaining obligation. Its first
+child is independently useful because it constructs a second tuple
+uniformly across infinitely many indices using seven polynomial
+identities. The other child remains open.
+
+For p ≡ 3 mod 8 prime, write p = u² + 2b². If 5 divides ub, the
+near C formula stays valid down to 5u ≥ 6b. Use h = 5u − 6b and
+l = 4b − u in its positivity certificate. This closes the whole gap
+for that case. Otherwise the only remaining ranges are
+
+| u/b modulo 5 | Remaining real interval for u/b |
+| --- | --- |
+| 1 or 3 | (14/11, 5/3) |
+| 2 or 4 | (6/5, 11/7) |
+
+The seventh construction uses the same roots as near C and a different
+choice of the complementary coordinates. For residues 2 and 4 it
+covers 11/7 ≤ u/b < 5/3. Its nonnegative variables are 7u − 11b
+and 5b − 3u. For residues 1 and 3, exchanging (u,b) for (2b,u)
+changes the residue to 2 or 4 and the slope to 2b/u. This covers
+6/5 < u/b ≤ 14/11. For example, the new cases include p = 467
+from (15,11), 1019 from (21,17) and 3307 from (43,27).
+The pair (9,7) at p = 179 is still in the second interval.
+
+Stock lint and the official checker accepted both staged files against
+the parent in #295198. The checker reported only `propext`,
+`Classical.choice` and `Quot.sound`. Recheck after each prerequisite
+merges. The other prime-square families and squarefree cases remain.
