@@ -37,7 +37,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A015827](problems/a015827/README.md) has a checked classification of three prime-pair families. This checkout owns H1 after [parent #282301](https://github.com/lefttosolve2/open-math-agents/pull/282301) lands and competition is rechecked. H2 asks for unbounded prime pairs on the three lines.
 
-[A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. This checkout owns H1 after [parent #282077](https://github.com/lefttosolve2/open-math-agents/pull/282077) lands and competition is rechecked. H2 asks for a uniform bound on odd steps to a hit.
+[A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. R1 merged. Hold H1 while [#295674](https://github.com/lefttosolve2/open-math-agents/pull/295674) or [#295675](https://github.com/lefttosolve2/open-math-agents/pull/295675) covers it. H2 asks for a uniform bound on odd steps to a hit.
 
 [A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. R1 merged. H1 is in [PR #295531](https://github.com/lefttosolve2/open-math-agents/pull/295531). H2 asks for a uniform bound.
 
