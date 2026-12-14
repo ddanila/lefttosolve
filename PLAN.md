@@ -19,7 +19,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A205989](problems/a205989/README.md) has a checked long division proof. This checkout owns H1 once [#295345](https://github.com/lefttosolve2/open-math-agents/pull/295345) lands. Recheck competition and the exact definitions first. H2 remains open for denominators at least 1.5 times the block count below the least candidate prime.
+[A205989](problems/a205989/README.md) has a checked long division proof and a second reduction. This checkout owns H1 and H2.R1 once [#295345](https://github.com/lefttosolve2/open-math-agents/pull/295345) lands. Recheck exact paths, competition and checker at the merge. The remaining questions concern a prime bound and a bounded search for each block length from two onward.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 

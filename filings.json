@@ -1188,5 +1188,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a205989.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a205989.R1.lean"
+  },
+  "reductions/oeis-a205989.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted in 12.06 seconds against staged parent b7e947b065. Powers of seven give a covering denominator at most 14N. Least-factor isolation excludes candidates with p + floor(sqrt p) ≤ 2N + 1. Owner @ddanila after #295345 lands. Wiki child absent before merge. Recheck competition, parent and checker. Next check via GitHub.",
+    "head": "`eaa8c7b6f8d50b5af161df8e10080c847224d295` (checked Git blob)",
+    "label": "[oeis-a205989.R1.H2.R1](reductions/oeis-a205989.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-14 22:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a205989.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a205989.R1.lean"
   }
 }
