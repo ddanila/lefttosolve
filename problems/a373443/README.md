@@ -1,5 +1,19 @@
 # A373443 practical numbers plus hexagonal numbers
 
+## Small square divisors of the discriminant
+
+[OEIS A373443](https://oeis.org/A373443) asks whether 1332329 is the largest exception to representation as a practical number plus a hexagonal number. See [Somu and Tran, Table 1](https://cs.uwaterloo.ca/journals/JIS/VOL27/Somu/somu5.pdf). The [merged singular branch](https://github.com/lefttosolve2/open-math-agents/pull/169062) uses the jump from 3 to 9.
+
+[Our reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.lean) gives a sufficient condition for every positive n. Write D = 8n + 1. If an odd b ≥ 3 satisfies b² ∣ D and 2b⁴ ≤ n, then n has the required representation. The argument allows composite b.
+
+Choose the largest power of two u with 2(ub)² ≤ n. Then n < 8(ub)² and b < 2u. Combining the binary root with 4k ≡ 1 modulo b by CRT gives k < ub. Since 8H(k)+1 = (4k−1)² for positive k, the positive remainder n−H(k) is divisible by ub². Starting from the practical number u, both multiplications by b preserve practicality. The remaining quotient is less than ub² because b² ≥ 9, so one last multiplication works.
+
+This includes infinitely many inputs on the unresolved branch. For example n ≡ 128 (mod 225) gives D ≡ 0 (mod 25) and D ≡ 8 (mod 9), so b = 5 works from n ≥ 1250.
+
+The remaining cases both require D to be a nonsquare modulo 9. Either D is squarefree, or every squared prime divisor p² has n < 2p⁴ and D = p²r with r < 16p². The proof does not give a short root when the discriminant has no small square divisor.
+
+## Counting exceptions
+
 The exact R1.H2.R1 parent separates the exceptions for which
 8n+1 is a nonsquare modulo 9. The following argument applies
 to all residues and bounds the number of exceptions.

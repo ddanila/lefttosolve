@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). The squarefree and large-square cases remain open.
+
 [A327859](problems/a327859/README.md) has a second-digit reduction in [#295393](https://github.com/lefttosolve2/open-math-agents/pull/295393). CI passed. The repeated-prime case now requires q ≥ 241 or a larger prime factor. Both branches remain open.
 
 [A205989](problems/a205989/README.md) has a checked long division proof and a second reduction. This checkout owns H1 and H2.R1 once [#295345](https://github.com/lefttosolve2/open-math-agents/pull/295345) lands. Recheck exact paths, competition and checker at the merge. The remaining questions concern a prime bound and a bounded search for each block length from two onward.
