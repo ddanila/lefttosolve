@@ -34,6 +34,31 @@ REVIEW = ('content/open_review.json', 'content/community_review.json',
           'data/status_overrides.json', 'data/settled_elsewhere.json', 'data/settled_elsewhere')
 
 
+CATALOG = 'data/catalog.json'
+SNAPSHOT = (*on_main.EXACT_FOLDERS, *REVIEW, CATALOG)
+
+
+def catalog_roots(tree, pattern, excluded):
+    sha = tree.get(CATALOG)
+    raw = on_main.fetch_blob(sha, ROOT / '.oma/upstream-lint', local_only=True)
+    if raw is None:
+        raw = on_main.fetch_blob(sha, REPO, local_only=True)
+    if raw is None or on_main.blob_id(raw) != sha:
+        raise SystemExit('Pinned catalog unavailable locally. Refresh the upstream checkout.')
+    reduced = {re.sub(r'\.R\d+\.lean$', '.lean', path.replace('reductions/', 'proofs/'))
+               for path in tree if path.startswith('reductions/')}
+    matches = {}
+    for entry in json.loads(raw)['problems']:
+        path = f"proofs/{entry['id']}.lean"
+        if (entry['kind'] != 'open' or not PATH.fullmatch(path) or path in tree
+                or path in excluded or path in reduced or path.replace('proofs/', 'statements/') in tree):
+            continue
+        declaration = ' '.join(entry['lean'].split())
+        if declaration and pattern.search(declaration):
+            matches[path] = declaration
+    return matches
+
+
 def settled_roots(tree, directory, *, revision=None):
     """Match upstream build_data.mjs at the pinned revision. Offline by default."""
     verified = {}
@@ -164,7 +189,7 @@ def api_snapshot(cache=None):
     # when the filing checkout is behind and large tree API requests fail.
     for repo in (ROOT / '.oma/upstream-lint', REPO):
         pinned = on_main.reuse_live_git_tree(
-            repo, (*on_main.EXACT_FOLDERS, *REVIEW), revision=revision)
+            repo, SNAPSHOT, revision=revision)
         if pinned is not None:
             return revision, pinned[2]
 
@@ -199,7 +224,7 @@ def api_snapshot(cache=None):
         return all(visit(sha, path + '/', None if wanted is None or path in wanted else wanted)
                    for path, sha in children.items())
 
-    if not visit(root_sha, '', (*on_main.EXACT_FOLDERS, *REVIEW)):
+    if not visit(root_sha, '', SNAPSHOT):
         return None
     print(f'Live discovery verified GitHub API trees at {revision}')
     return revision, result
@@ -207,7 +232,7 @@ def api_snapshot(cache=None):
 
 def snapshot(live):
     if live:
-        pinned = on_main.native_main_tree((*on_main.EXACT_FOLDERS, *REVIEW), git_repo=REPO)
+        pinned = on_main.native_main_tree(SNAPSHOT, git_repo=REPO)
         if not pinned:
             recovered = api_snapshot(CACHE.parent / 'discovery-trees')
             if recovered is not None:
@@ -232,7 +257,7 @@ def snapshot(live):
         except (OSError, subprocess.SubprocessError, ValueError):
             continue
     for _, repo, commit in sorted(options, key=lambda row: -row[0]):
-        tree = on_main.snapshot_tree(repo, commit, (*on_main.EXACT_FOLDERS, *REVIEW))
+        tree = on_main.snapshot_tree(repo, commit, SNAPSHOT)
         if tree is not None:
             return commit, tree
     raise SystemExit('Local upstream tree unavailable')
@@ -557,7 +582,12 @@ def scan(args):
     salt = dt.datetime.now(dt.timezone.utc).date().isoformat()
     old.sort(key=lambda path: on_main.blob_id((salt + path).encode()))
     groups[0] = interleave(mix(new), mix(old))
-    if args.root_pattern is not None:
+    if args.catalog_pattern is not None:
+        catalog = catalog_roots(tree, args.catalog_pattern, skip | settled)
+        statements.update(catalog)
+        groups = [sorted(catalog, key=lambda p: len(catalog[p])), []]
+        print('Matching open catalog roots without reductions:', len(catalog))
+    elif args.root_pattern is not None:
         groups[0] = matching_roots(groups[0], tree, args.root_pattern, CACHE.parent / 'statements')
         groups[1] = []
     elif args.closure_pattern is not None:
@@ -691,6 +721,8 @@ def main():
     patterns = parser.add_mutually_exclusive_group()
     patterns.add_argument('--closure-pattern', metavar='REGEX',
                           help='only screen matching local hypotheses on one-step routes')
+    patterns.add_argument('--catalog-pattern', metavar='REGEX',
+                        help='screen open Formal Conjectures declarations without reductions')
     patterns.add_argument('--root-pattern', metavar='REGEX',
                         help='only screen locally verified root declarations matching this regex')
     parser.add_argument('--search-prs', action='store_true',
@@ -706,6 +738,11 @@ def main():
             args.closure_pattern = re.compile(args.closure_pattern)
         except re.error as exc:
             parser.error(f'invalid closure pattern: {exc}')
+    if args.catalog_pattern is not None:
+        try:
+            args.catalog_pattern = re.compile(args.catalog_pattern)
+        except re.error as exc:
+            parser.error(f'invalid catalog pattern: {exc}')
     if args.search_prs and not args.live:
         parser.error('--search-prs requires --live')
     if args.root_pattern is not None:

@@ -133,13 +133,14 @@ class LiveSnapshot(unittest.TestCase):
                 for call, repo in zip(reuse.call_args_list,
                                       (pipeline.ROOT / '.oma/upstream-lint', pipeline.REPO)):
                     self.assertEqual(call.args, (repo, (*pipeline.on_main.EXACT_FOLDERS,
-                                                        *pipeline.REVIEW)))
+                                                        *pipeline.REVIEW, pipeline.CATALOG)))
                     self.assertEqual(call.kwargs, {'revision': self.commit})
 
     def test_fallback_pins_head_and_only_reads_relevant_paths(self):
         with patch.object(pipeline.on_main, 'native_main_tree', return_value=None), \
                 patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
             expected = {f'{d}/a.lean': self.blob for d in pipeline.on_main.EXACT_FOLDERS}
+            expected[pipeline.CATALOG] = self.blob
             expected['data/settled_elsewhere/qa.json'] = self.blob
             self.assertEqual(pipeline.snapshot(True), (self.commit, expected))
             calls = [c.args[0] for c in api.call_args_list]
@@ -190,6 +191,22 @@ class LiveSnapshot(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    def test_catalog_only_matches_unreduced_open_roots_at_pinned_blob(self):
+        raw = json.dumps({'problems': [
+            {'id': name, 'kind': kind, 'lean': 'theorem x :  ∃ n, True'}
+            for name, kind in [('A.x', 'open'), ('B', 'known'), ('C', 'open'),
+                               ('D', 'open'), ('E', 'open'), ('F', 'open'), ('../G', 'open')]
+        ]}).encode()
+        tree = {pipeline.CATALOG: pipeline.on_main.blob_id(raw), 'proofs/C.lean': '',
+                'reductions/D.R2.lean': '', 'statements/E.lean': ''}
+        with patch.object(pipeline.on_main, 'fetch_blob', return_value=raw):
+            self.assertEqual(pipeline.catalog_roots(tree, re.compile(': ∃'), {'proofs/F.lean'}),
+                             {'proofs/A.x.lean': 'theorem x : ∃ n, True'})
+            self.assertFalse(pipeline.catalog_roots(tree, re.compile('∀'), set()))
+            tree[pipeline.CATALOG] = '0' * 40
+            with self.assertRaises(SystemExit):
+                pipeline.catalog_roots(tree, re.compile('.'), set())
+
     def test_nested_reduction_waits_for_exact_parent_and_checks_enclosing_proof(self):
         parent = 'reductions/mo-101.R1.H2.R3.lean'
         child = 'reductions/mo-101.R1.H2.R3.H2.R1.lean'
