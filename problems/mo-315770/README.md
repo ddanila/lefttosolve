@@ -150,3 +150,23 @@ there are at least four distinct primes. The stock checker accepted
 both files against the staged parent in
 [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592).
 File the reduction after that parent lands, then H1 after the reduction lands.
+
+### Four-prime feasibility
+
+The direct extension of the three-prime tree exceeds the upstream
+512 KiB proof cap. Using exact fractions, the first 5,000 completed
+nodes alone take 602,700 ASCII bytes, excluding prime gaps and the
+supporting lemmas. Even restarting with odd primes takes 611,000 bytes
+for the same prefix. These counts measure the encoding, not a lower
+bound on proof length in general.
+
+To reproduce, extend the three_boxes.py recursion to four coordinates,
+using PQTS for the prime splits and ijkl for exponent splits. Start
+at (2,3,5,7) or (3,5,7,11) with all exponents one. Measure
+`len("\n".join(nodes))` immediately after appending node 5,000.
+A next test would group fourth primes into intervals. With the first
+three bases fixed, evaluating the minimum powers at the **largest**
+fourth base gives a lower bound throughout an interval. Keep the
+existing upper bound at the smallest base and split only intervals
+that still meet an integer. This would still leave five or more
+distinct prime factors open.

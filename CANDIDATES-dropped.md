@@ -1025,3 +1025,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 - **A352233 R1.H2.** [The Goldbach count](https://oeis.org/A352233) must avoid exactly ten for every even n > 632. Odd n allow only the pair with 2. A finite search leaves the entire even tail open.
 - **A350430 R1.H2.** [Sixth-power representations](https://oeis.org/A350430) persist when N is multiplied by any positive integer, but extra primitive solutions can appear. Scaling alone cannot exclude exactly six for all N > 6.
 | A234517 R1.H2 | A long-double sieve through 20,000,000 found no discrepancy between the two truncated suffix record sets above 6. This is exploratory evidence only. [H2](https://lefttosolve.com/p/oeis-a234517.R1.H2) needs both a witness and a certified global tail. |
+| [MO 315770](problems/mo-315770/README.md#four-prime-feasibility) | Direct four-prime case tree exceeds the proof cap even for odd inputs. Test intervals before generating Lean. |
