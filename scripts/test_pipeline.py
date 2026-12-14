@@ -228,6 +228,13 @@ class Scan(unittest.TestCase):
             self.assertEqual(list(pipeline.filing_reviews(records, tree)), [])
 
 
+    def test_closure_pattern_filters_ranked_local_goals_before_paging(self):
+        goals = dict(a='∃ x : ℕ, True', b='∀ x, False', wiki='∃ y', c='∃  \n z', skipped='∃ w')
+        routes = [(k, 'parent', False, 10) for k in ('a', 'b', 'c', 'skipped')]
+        ranked = ['wiki', 'b', 'c', 'a']
+        result = pipeline.matching_closures(ranked, routes, goals, re.compile(r'^∃ [a-z]'))
+        self.assertEqual(result, ['c', 'a'])
+
     def test_root_pattern_uses_ranked_pinned_statements_before_queue_checks(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / 'upstream-lint/statements'

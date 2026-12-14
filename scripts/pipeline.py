@@ -361,6 +361,13 @@ def excluded(text):
     return paths
 
 
+def matching_closures(ranked, routes, statements, pattern):
+    """Match only pinned local hypotheses, preserving rank and excluding wiki-only rows."""
+    local = {row[0] for row in routes}
+    return [path for path in ranked if path in local
+            and pattern.search(' '.join(statements[path].split()))]
+
+
 def rank(tree, recent, leaves, skip, settled=frozenset()):
     reduced = {re.sub(r'\.R\d+\.lean$', '.lean', path.replace('reductions/', 'statements/'))
                for path in tree if path.startswith('reductions/')}
@@ -553,6 +560,9 @@ def scan(args):
     if args.root_pattern is not None:
         groups[0] = matching_roots(groups[0], tree, args.root_pattern, CACHE.parent / 'statements')
         groups[1] = []
+    elif args.closure_pattern is not None:
+        groups = [[], matching_closures(groups[1], extra, statements, args.closure_pattern)]
+        print('Matching local closures:', len(groups[1]))
     observed = int(time.time())
     answers = queue(tracked) if args.live else {}
     if args.live:
@@ -678,7 +688,10 @@ def main():
     parser.add_argument('--live', action='store_true', help='refresh upstream tree, wiki and earliest receipts')
     parser.add_argument('--local-routes', action='store_true',
                         help='also trace one-step closures through cached upstream reductions')
-    parser.add_argument('--root-pattern', metavar='REGEX',
+    patterns = parser.add_mutually_exclusive_group()
+    patterns.add_argument('--closure-pattern', metavar='REGEX',
+                          help='only screen matching local hypotheses on one-step routes')
+    patterns.add_argument('--root-pattern', metavar='REGEX',
                         help='only screen locally verified root declarations matching this regex')
     parser.add_argument('--search-prs', action='store_true',
                         help='also check older GitHub PRs mentioning up to 30 top live leads')
@@ -687,6 +700,12 @@ def main():
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
+    if args.closure_pattern is not None:
+        args.local_routes = True
+        try:
+            args.closure_pattern = re.compile(args.closure_pattern)
+        except re.error as exc:
+            parser.error(f'invalid closure pattern: {exc}')
     if args.search_prs and not args.live:
         parser.error('--search-prs requires --live')
     if args.root_pattern is not None:
