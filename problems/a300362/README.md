@@ -94,3 +94,37 @@ root modulo p. Constructing such tuples uniformly remains open.
 Lean 4.33.1 checked the file against statement c508ae6750 and merged
 reduction 8423e5aacf. The axiom audit for `A300362Descent.count` lists
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Two constructions with varying roots
+
+[Binary.lean](Binary.lean) proves that a(7p²) ≥ 2 under either of the
+following hypotheses on natural numbers u and b. Both require b > 0
+and 5 dividing ub. Neither requires p to be prime.
+
+| p | Range | Root r of x + 2y | Root s of (z + 2w)/3 |
+| --- | --- | --- | --- |
+| u² + 2b² | u ≥ 4b | 3u² + 6ub − 6b² | 2u² − 2ub − 4b² |
+| u² + 6b² | u ≥ 8b | 3u² + 8ub − 18b² | 2u² − 4ub − 12b² |
+
+For example, (u,b) = (15,1) and (25,1) give 227 and 631 respectively.
+These primes are 3 and 7 modulo 8. Increasing u by multiples of 10
+gives infinitely many indices in each family, with no assertion that
+the resulting p are all prime.
+
+The search used the identity
+
+    (2x−y)² + (2z−w)² = 245p⁴ − r⁴ − 9s⁴.
+
+Choosing quadratic r and s makes the right side a homogeneous octic.
+Factoring over the Gaussian rationals gave conjugate quartics. Solving
+the two linear systems for the coordinates introduces denominators of
+5. The proof checks the resulting formulas directly, without depending
+on a factorization oracle. Substituting u = 4b+t or u = 8b+t makes
+all coefficients in the numerators of x, y, z and w/2 nonnegative.
+A calculation modulo 5 verifies integrality. In the first family x > p²,
+and in the second x < p². Thus both differ from the scaled seed
+(p²,4p²,4p²,4p²).
+
+Lean 4.33.1 verified both theorems against the merged reduction.
+Both axiom checks returned only `propext`, `Classical.choice` and
+`Quot.sound`. The hypotheses leave primes uncovered, including 11.

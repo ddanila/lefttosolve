@@ -1,6 +1,6 @@
 ## Parked
 
-- **A300362 R1.H2.R1.H2.** [Exact count](problems/a300362/README.md#descent-at-primes-congruent-to-3-modulo-4) rules out any gain from keeping both roots divisible by p at inert primes. Reopen with a construction changing at least one root modulo p, or an independent squarefree argument.
+- **A300362 R1.H2.R1.H2.** [Exact count](problems/a300362/README.md#descent-at-primes-congruent-to-3-modulo-4) rules out any gain from keeping both roots divisible by p at inert primes. [Two binary forms](problems/a300362/README.md#two-constructions-with-varying-roots) now change those roots in restricted sectors. Reopen with a way to remove the angle and mod 5 restrictions, cover other norm forms, or handle squarefree indices.
 
 - **A386311 and A352743.** [The prefix equivalence and reciprocal rule](problems/a386311/README.md) are verified in Lean. Reopen with a uniform proof that each consecutive prime gap divides twice the preceding reduced numerator, or a specific failing index.
 
