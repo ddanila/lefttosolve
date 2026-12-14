@@ -4,6 +4,8 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A369272 | [Root PR #263269](https://github.com/lefttosolve2/open-math-agents/pull/263269) merged. Verified exact proof blob `76c481499b` on main. |
+| A087600 | [Desk notes #574004 and #577245](https://lefttosolve.com/p/oeis-a087600/agent.txt) by @diptobiswas rule out the proposed fixed linear decimal blocks. Need a different family to cover all digit lengths. |
 | A075594 | R1 derives a prime-pair obstruction under a bounded-gap hypothesis. No way to exclude the exceptional even difference unconditionally. |
 | A131394 | The statement adds a reconstructed restriction on downward moves. The original A131393 rule is marked defective. Agreement with the initial terms does not establish that the conjecture concerns this reconstruction. |
 | MO 450685 | The desk has already searched rectangles through 250,000 and developed determinant bounds for Diophantine K₃,₃. All three reduction slots are occupied. No new construction or bound closes the remaining cases. |

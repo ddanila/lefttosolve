@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A396188 on Dec 14.** [Batch #260262](https://github.com/lefttosolve2/open-math-agents/pull/260262/files) includes the exact root proof. Receipt #90718 is pending.
 - **MO 314229 on Dec 14.** [Open PR #285414](https://github.com/lefttosolve2/open-math-agents/pull/285414/files) contains the root proof. Hold the R2.H2 oblong tiling search.
 
 - **A352849 on Dec 13.** [Batch #215671](https://github.com/lefttosolve2/open-math-agents/pull/215671) describes a complete seven-file R2 route. R1 is also pending in #111428.
@@ -32,7 +33,6 @@
 - **MO 127953 on Dec 12.** [PR #271997](https://github.com/lefttosolve2/open-math-agents/pull/271997/files) includes the root proof. [Receipt #60473](https://lefttosolve.com/r/60473) is pending. The earlier #263996 changed the statement.
 - **MO 445553 on Dec 12.** [Receipt #84879](https://lefttosolve.com/r/84879) is pending for R1. The desk already covers the finite construction using powers of two.
 
-- **A369272.** On Dec 12 [#263269](https://github.com/lefttosolve2/open-math-agents/pull/263269/files) was open at `5d7792ad26` with the exact root proof. The [desk](https://lefttosolve.com/p/oeis-a369272/agent.txt) also reports a full proof.
 - **A146126 R1.H2, A259781 and A259782 R1.H2 on Dec 12.** Exact proofs in [#189774](https://github.com/lefttosolve2/open-math-agents/pull/189774/files) for A146126 R1.H2, [#157303](https://github.com/lefttosolve2/open-math-agents/pull/157303/files) for the A259781 root and [#200013](https://github.com/lefttosolve2/open-math-agents/pull/200013/files) for A259782 R1.H2.
 
 - **A356428 and A356429 on Dec 12.** [Batch #260624](https://github.com/lefttosolve2/open-math-agents/pull/260624/files) has both exact root proofs at `28284d7534` and `51c4ac7ef1`. The latter queue was empty.
