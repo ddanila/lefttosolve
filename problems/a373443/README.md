@@ -387,3 +387,12 @@ Choose t such that 2D(t+2)² ≤ n < 2D(t+3)². Every index from t to t+2 now sa
 ### Rechecking
 
 Use Lean 4.33.1 with the parent modules on LEAN_PATH. Compile [Coverage.lean](Coverage.lean) first with `-o BUILD/problems/a373443/Coverage.olean` and include BUILD on LEAN_PATH when checking LargeSquare.lean. Coverage uses the merged parent blob `8814425001`. LargeSquare also imports pending parent `0913343075`. Local checks passed and the axiom audits of `polynomial`, `multiplier_bound` and `normal_form` reported only propext, Classical.choice and Quot.sound.
+
+### Large-square submission
+
+The [single-file reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.H2.R1.lean) contains the quartic exclusion, squarefree cofactor argument and practical lift. The independent result is uniform coverage for all n ≥ 2^77 r⁴, even as r grows. It also removes repeated prime factors of multiplicity four or more and rules out two different repeated primes. Both children exclude cofactors that admit the practical lift.
+
+* H1 has 8n+1 = p²r with p not dividing r. For each squarefree r it suffices to consider r/16 < p² < 2^80 r³.
+* H2 has 8n+1 = p³s with p·s squarefree. Here s < 16p follows from the original large-square condition. The quartic estimate gives no further restriction in this case.
+
+Neither child is solved. Upstream lint and the stock checker accepted the reduction with parent blob `0913343075` staged. Filing awaits [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462).
