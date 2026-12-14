@@ -270,3 +270,23 @@ Take the binary root x below 8v. If H(x) < n, the practical base 8v works. Other
 * If D ≡ v² modulo 5, a surviving exception has 6v < x < 8v, 4x ≡ v+1 modulo 5, and H(x) ≡ n modulo 40v. At shift three, n−H(x−3v) = 5vq with 11v < q ≤ 16v. If q were composite, each of two nontrivial factors would be at most 8v. Multiplying 5v by them successively would give a practical number. Thus q must be prime.
 
 The other residual has n modulo 5 in {2,3,4}. The reduction was checked with the exact pending [parent PR #295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). Filing requires the parent to land.
+
+### Prime quotient closed locally
+
+The [H2 proof](../../proofs/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H2.lean) passed upstream lint and the stock kernel checker with both pending ancestors staged. File it only after the modulo 5 reduction lands. The proof covers arbitrarily large inputs.
+
+For n above the target, v = 2^a has a ≥ 7. The shift polynomial
+
+    G(r) = (3−r)(4x−1−2v(3+r)) − 5q
+
+satisfies H(x−vr)−n = vG(r) over the integers. Its roots 0 and 3 modulo 5 have nonzero derivative modulo 5, so each lifts to every power of 5. The proof tracks all five possible next digits at each fork.
+
+Write v = VM with M a power of two and LM ≤ x < UM. Start with H(x) ≥ n. From H(x−yM) ≥ n, move to a shift z between y and L. Choose a power of two w ≥ 4 dividing V and z, and a power d of 5 with z ≡ Vr modulo d for a known root r. Then m = wMd divides n−H(x−zM). It is practical. The certificate checks
+
+    (z−y)(4U−2(z+y)) ≤ wd((2w−1)(5d−1)/4 + 1).
+
+Multiplying by M² bounds the drop in H by m(σ(m)+1). A positive residual would therefore be practical, contradicting membership in S. This propagates H ≥ n up to z ≥ 3V, where the positive quotient forces H < n.
+
+Below x/v = 7.5 two shifts suffice. Above that threshold, split at 7.75. For V = 2^41 the trees exclude every lift of 3 in both bands, covering all a ≥ 41. For 7 ≤ a ≤ 40 the surviving pairs r,s determine 4x and 5q modulo the final power of 5 by subtracting the root equations and cancelling s−r. The finite check leaves 96 pairs after the original bound and congruence. Explicit divisors exclude 77 and practical representations exclude 19.
+
+Run `scripts/capped.sh python3 problems/a373443/prime_quotient.py` from the repository root to reproduce and compare all 70 certificate blocks. Add `--emit` to print them. The generator is outside the trusted proof. Lean verifies the chains, exhaustive branching, finite scans and witnesses.
