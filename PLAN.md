@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A205989](problems/a205989/README.md) has a checked long division proof. This checkout owns H1 once [#295345](https://github.com/lefttosolve2/open-math-agents/pull/295345) lands. Recheck competition and the exact definitions first. H2 remains open for denominators at least 1.5 times the block count below the least candidate prime.
+
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
 [A320722](problems/a320722/README.md) has a checked five-exponent count. This checkout owns H1 after [parent #283329](https://github.com/lefttosolve2/open-math-agents/pull/283329) lands and competition is rechecked. H2 asks for a uniform exponent bound at persistence nine.
