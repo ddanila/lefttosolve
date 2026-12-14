@@ -195,3 +195,36 @@ Stock lint and the official checker accepted both staged files against
 the parent in #295198. The checker reported only `propext`,
 `Classical.choice` and `Quot.sound`. Recheck after each prerequisite
 merges. The other prime-square families and squarefree cases remain.
+
+## Reflecting the second coordinate pair
+
+[Reflection.lean](Reflection.lean) proves **a(5(h² + 45t²)) > 1**
+for natural numbers t > 0 and 0 ≤ h ≤ 6t. This gives infinitely many
+indices, including the squarefree examples 305 and 905. It does not
+assert that infinitely many of these indices are squarefree.
+
+Set U = h² + 20th − 5t² and V = 2h² − 10th − 10t². For each sign take
+
+    x = 80t² + 2U       y = 160t² − U
+    z = 60t² ± 2V       w = 120t² ∓ V.
+
+The two forms are x + 2y = (20t)² and z + 2w = 3(10t)².
+The bounds −40t² ≤ U ≤ 160t² and |V| ≤ 30t² ensure nonnegative
+coordinates. Both w values are even. The squared norm is
+
+    50000t⁴ + 5(U² + V²) = 25(h² + 45t²)².
+
+The reflection would fix the tuple only if (2h − 5t)² = 5(3t)²,
+which would make 5 a rational square.
+
+For 3 ∤ p, suppose u² + 5v² equals p or 2p with 0 < v ≤ u ≤ 5v.
+Then **a(5p²) > 1**. Indeed, 3 divides uv by reduction modulo 3.
+Taking k = uv/3 and H = |u² − 5v²| gives
+
+    (u² + 5v²)² = H² + 45(2k)²,    H ≤ 12k.
+
+Use (h,t) = (H,2k) in the first case. In the second H is even, so
+use (H/2,k). The examples p = 29 and p = 7 both use u = 3, with
+v = 2 and v = 1 respectively. Lean 4.33.1 verified both theorems
+against merged parent 8423e5aacf with only `propext`, `Classical.choice`
+and `Quot.sound`.

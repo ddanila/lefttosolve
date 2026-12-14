@@ -1,5 +1,7 @@
 ## Parked
 
+- **A300362 R1.H2.R1.H2.R1.H2.** [Reflection](problems/a300362/README.md#reflecting-the-second-coordinate-pair) handles 5(h² + 45t²) for h ≤ 6t and t positive. Reopen with a construction outside that range or one that reaches squarefree indices coprime to 5.
+
 - **A300362 R1.H2.R1.H2.** [Exact count](problems/a300362/README.md#descent-at-primes-congruent-to-3-modulo-4) rules out any gain from keeping both roots divisible by p at inert primes. [Two binary forms](problems/a300362/README.md#two-constructions-with-varying-roots) now change those roots in restricted sectors. [Seven formulas](proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean) now cover 5 ∣ ub at every slope and give two smaller intervals for the remaining residues. Reopen H2 with a construction for those intervals, primes 7 mod 8 or squarefree indices.
 
 - **A386311 and A352743.** [The prefix equivalence and reciprocal rule](problems/a386311/README.md) are verified in Lean. Reopen with a uniform proof that each consecutive prime gap divides twice the preceding reduced numerator, or a specific failing index.
