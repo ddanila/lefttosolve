@@ -162,6 +162,7 @@ int main(int argc, char **argv) {
         s |= (bit(std::bit_width(required)+9)-1) & ~low;
       }
       if (period) {
+        if (!peak_possible(s & low)) continue;
         // Each used symbol occurs 10*c times with c >= 1. Each ten visits
         // emit 45 in total. Telescoping the recurrence requires
         // sum(c_i * (i-base(i))) = 45*period/100.
@@ -176,7 +177,7 @@ int main(int argc, char **argv) {
       }
       ++tested;
       Search search{s,cap};
-      if (density ? search.unresolved<true>(required) : search.unresolved<false>(required)) {
+      if ((density || period) ? search.unresolved<true>(required) : search.unresolved<false>(required)) {
         ++unknown;
         #ifdef _OPENMP
         #pragma omp critical

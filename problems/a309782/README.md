@@ -56,9 +56,26 @@ The first two arguments give the maximum support size and node limit per set. Th
 | 9 | 48,619 | 601 | 37,511,855 | 46 |
 | 10 | 43,749 | 2,159 | 1,060,169,209 | 67 |
 | 11 | 31,788 | 4,143 | 22,351,734,284 | 89 |
-| 12 at period 120 | 99 | 30 | 1,384,278,111 | 74 |
+| 12 at period 120 | 99 | 24 | 756,859,532 | 73 |
 
-All rows above finished without a cutoff. Thus a cycle missing a digit must use at least twelve requests and have period at least 140. The period-140 extension reached the three-billion-node limit on three of the size-twelve sets, leaving this period open.
+All rows above finished without a cutoff. Thus a cycle missing a digit must use at least twelve requests and have period at least 140. The original period-140 extension reached the three-billion-node limit on three size-twelve sets.
+
+## Period 140
+
+The exact-period mode now applies the largest-digit test and the mandatory repeats described below. Neither uses the assumption that 1 and 2 are missing. Every member of the support must occur, so the repeat rules apply to all its members.
+
+At period 140 there are fourteen blocks of ten visits, with total weight 63. At most eight different one-digit requests occur on a cycle missing a digit. Six different two-digit requests already cost at least 9+10+11+12+13+14 = 69. Thus the support has at most thirteen members. With thirteen, exactly five have two digits. They cost at least 55, so the one extra block must have weight zero and repeat a one-digit request.
+
+```sh
+scripts/capped.sh .oma/orbits 14 10000000000 140 12
+scripts/capped.sh python3 problems/a309782/periods.py
+```
+
+[The independent count](periods.py) enumerates multisets of extra weights and checks the mandatory transitions with one-based requests. It agrees with the C++ counts before and after propagation. It does not repeat the traversal.
+
+The size-twelve search resolved all 610 sets, of which 185 required traversal (74,023,281,526 nodes, maximum depth 110). The size-thirteen search resolved all 99 sets, of which 48 required traversal (163,331,966,832 nodes, maximum depth 124). No branch hit either cutoff. Combining these cases with the support bound and divisibility by 20, **a periodic orbit missing a digit must have period at least 160**. This computational result leaves arbitrary periods open and does not establish the Lean hitting bound.
+
+A separate relaxation counted occurrences of triples (a,b,d), requiring equal incoming and outgoing totals for each pair and equal frequencies of all digits emitted by a. It still admitted fractional solutions on size-thirteen supports missing 1 and 2. The traversal retains the order of the emissions, which these equalities lose.
 
 The grouped search separately rules out all sets with at most five one-digit requests. After the largest-digit test the size-four case used 40,447 nodes and the nine size-five cases used 386,442,775 nodes, with no cutoff. The node counts are reproducibility checks, not bounds on the period.
 
@@ -75,7 +92,7 @@ scripts/capped.sh python3 problems/a309782/density.py
 
 For each required request a and emitted digit d, store a row of possible successors b using the mandatory transition test. If the row contains only a, the next visit to a is immediate and emits e = (d+1) mod 10. Conversely, **every** visit to a emitting e has just such a predecessor. In cyclic order, the preceding visit to a emitted d and was forced to repeat a immediately. This forces the successor in row (a,e) to be f(a)+d. During traversal we also require that the preceding request was a when entering such a row. The initial anchor itself needs no predecessor test, since skipping a constraint only enlarges the search.
 
-In the other direction, remove a from row (a,d) whenever row (a,e) cannot be followed by f(a)+d. Iterate both rules until stable, discarding the support if any row empties. All required rows occur on an exact-support cycle, so the rules preserve every such cycle. These rules apply only to the new exact-support mode. The modes with optional requests retain the earlier traversal.
+In the other direction, remove a from row (a,d) whenever row (a,e) cannot be followed by f(a)+d. Iterate both rules until stable, discarding the support if any row empties. All required rows occur on an exact-support cycle, so the rules preserve every such cycle. These rules apply in the density and exact-period modes. The modes with optional requests retain the earlier traversal.
 
 The size-twelve run started from the 546 sets left by the one-digit tests, including the requirement of at least six recurring one-digit requests. There were 245 sets after propagation. The search visited **90,433,292,139 nodes**, reached depth 122 and finished with zero unresolved sets. Thus a periodic orbit omitting both 1 and 2 requires at least **thirteen** requests. This result is independent of the period. The one-based Python check independently reproduces the two set counts and the density arithmetic. It does not repeat the full traversal.
 
