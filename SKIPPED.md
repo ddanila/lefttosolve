@@ -1,5 +1,9 @@
 ## Skipped
 
+- **[A356376 injectivity](proofs/oeis-a356376.R1.H1.R1.H1.lean), Dec 14.** @derek1403’s [#276434](https://github.com/lefttosolve2/open-math-agents/pull/276434) merged December 13 at 17:46 UTC. Main contains their blob `1d831cf48a`. No local receipt or PR.
+- **[MO 431922](proofs/mo-431922.lean), Dec 14.** [Receipt #30015](https://lefttosolve.com/api/submissions/41bea0c864b61a9e6f55f5d1) was rejected after a week behind #159116. Main already contains `931c6c11ea`.
+- **[A005479 R1.H2.R2.H1](proofs/oeis-a005479.R1.H2.R2.H1.lean), Dec 14.** [Receipt #33471](https://lefttosolve.com/api/submissions/29c1258a5451c133773a756c) expired after 96 hours. Main already contains `0a13615cdb`. Both rejected receipts would now be length replacements only.
+
 - **[Erdős 1052 R4.H1](proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R2.H3.R4.H1.lean).** At 02:38 UTC on Dec 13, upstream `9296d601b3` contained proof blob `00ac58fd10` from [commit aa65795b19](https://github.com/lefttosolve2/open-math-agents/commit/aa65795b19802ed2d3ae074a4afbb3829a0b2b5b), the head of [#108927](https://github.com/lefttosolve2/open-math-agents/pull/108927). The PR still displayed as open. Upstream prooflen counted 5,182 characters there and 3,525 in our checked adaptation `d06a650659`. Retired the unsubmitted replacement to prioritize open paths.
 
 - **[Erdős 1052 R2 branch](proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean).** Upstream `8751e68a03` contains the exact proof blob `310fb87fb7` seen in [#109012](https://github.com/lefttosolve2/open-math-agents/pull/109012). Upstream prooflen counted 3,541 characters there and 16,293 in our unsubmitted proof. Retired the duplicate.

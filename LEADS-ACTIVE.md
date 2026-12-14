@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 314229 on Dec 14.** [Open PR #285414](https://github.com/lefttosolve2/open-math-agents/pull/285414/files) contains the root proof. Hold the R2.H2 oblong tiling search.
+
 - **A352849 on Dec 13.** [Batch #215671](https://github.com/lefttosolve2/open-math-agents/pull/215671) describes a complete seven-file R2 route. R1 is also pending in #111428.
 - **A373623 on Dec 13.** [Open R1 #111362](https://github.com/lefttosolve2/open-math-agents/pull/111362/files) and merged R2 cover the split. [Linear waiting bound](problems/a373623/README.md) improves even coverage. Odd prime recurrence remains open.
 - **MO 273933 on Dec 13.** [Open batch #258539](https://github.com/lefttosolve2/open-math-agents/pull/258539/files) at `fdbea0173c` adds the Fibonacci leftover reduction R1. Desk notes report the remaining Wall–Sun–Sun obstruction.

@@ -1,8 +1,8 @@
 {
   "proofs/oeis-a279142.R1.H2.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 14:30",
-    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 20:00 UTC receipt #85456 remained pending. Main e3180f2bec lacked the exact and enclosing proofs. Verified the exact file in open PRs #263335 and #263781 and enclosing H2 in #184616. Hold for competition. Next check via GitHub. 02:08 UTC Dec 13 check against 54b63c83a7. Receipt #85456 pending. Exact PR #263335 and enclosing #184616 still open. #263781 closed without merge. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Path absent. Path has #85456 @ddanila. #263335 open at be5a2343b2. #184616 open at e623192e1b. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #263335, #184616. Site shows pending receipt #85456 by @ddanila. Next check via GitHub.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "The stock Lean checker accepted the nine cell equalities in 31 seconds using the parent’s verified generation-17 table and one local update. Native Git at `813d59ddce` confirmed parent blob `be90ed6820` and absent exact and enclosing proofs. The signed receipt is queued and matches the account, exact path, Git blob and SHA-256. The remaining H2 concerns times from 13 onward. At 20:00 UTC receipt #85456 remained pending. Main e3180f2bec lacked the exact and enclosing proofs. Verified the exact file in open PRs #263335 and #263781 and enclosing H2 in #184616. Hold for competition. Next check via GitHub. 02:08 UTC Dec 13 check against 54b63c83a7. Receipt #85456 pending. Exact PR #263335 and enclosing #184616 still open. #263781 closed without merge. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Path absent. Path has #85456 @ddanila. #263335 open at be5a2343b2. #184616 open at e623192e1b. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #263335, #184616. Site shows pending receipt #85456 by @ddanila. Next check via GitHub. Dec 14 19:45 UTC site confirms #85456 queued. Hold behind PRs #263335 and #184616. Next check via GitHub.",
     "label": "[A279142 generation-12 base case](proofs/oeis-a279142.R1.H2.R1.H1.lean)",
     "receipt": 85456,
     "pr": null,
@@ -14,8 +14,8 @@
   },
   "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 12:46",
-    "evidence": "Stock checker accepted the adapted sibling certificate at upstream `44d1acef518`, parent `0d405f7e38`. Native Git confirmed the proof absent at `3d9431fe7c`; the parent bytes match. At 01:30 UTC receipt #84180 remained queued and matched the account, exact path, Git blob and SHA-256. Native Git at `a6c6531b52` found the proof and its enclosing proofs absent. Wiki reuse 857392 marked submitted. At 19:20 UTC #84180 remained queued. Main e123e2b365 lacked the leaf and its enclosing proofs. Exact rival #168988 remains open at 1160efb0db. 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #168988 at 1160efb0db. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #84180 by @ddanila. Next check via GitHub.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "Stock checker accepted the adapted sibling certificate at upstream `44d1acef518`, parent `0d405f7e38`. Native Git confirmed the proof absent at `3d9431fe7c`; the parent bytes match. At 01:30 UTC receipt #84180 remained queued and matched the account, exact path, Git blob and SHA-256. Native Git at `a6c6531b52` found the proof and its enclosing proofs absent. Wiki reuse 857392 marked submitted. At 19:20 UTC #84180 remained queued. Main e123e2b365 lacked the leaf and its enclosing proofs. Exact rival #168988 remains open at 1160efb0db. 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #168988 at 1160efb0db. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #84180 by @ddanila. Next check via GitHub. Dec 14 19:45 UTC site confirms #84180 queued. Hold behind PR #168988. Next check via GitHub.",
     "label": "[Erdős 1052 residue-40 leaf](proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
     "receipt": 84180,
     "pr": null,
@@ -27,8 +27,8 @@
   },
   "proofs/mo-467751.R1.H1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 14:30",
-    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `bounded_frequencies` from parent blob `1e9c6a2ed3`. Native Git confirmed the prerequisite and absent leaf and root proofs. The desk returned `not_found_or_solved` while the exact brief listed the step. Receipt #84596 matched the account, exact path, Git blob and SHA-256. At 18:23 UTC main ec5678fe31 retained 81dedeb2d6 (3,621 characters against our 115). Receipt #84596 is pending. Open batch #185956 at 9c2e330b10 still includes proofs/mo-467751.lean at 81b3b606a6. Hold while that enclosing proof competes. 02:08 UTC Dec 13 check against 54b63c83a7. Main retains 81dedeb2d6. Receipt #84596 pending and enclosing batch #185956 open at 9c2e330b10. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Main retains 81dedeb2d6. Path has #84596 @ddanila. #185956 open at 9c2e330b10. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #185956. Site shows pending receipt #84596 by @ddanila. Next check via GitHub.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "Stock checker accepted the application of @bigdegenenergy’s `bounded_frequencies` from parent blob `1e9c6a2ed3`. Native Git confirmed the prerequisite and absent leaf and root proofs. The desk returned `not_found_or_solved` while the exact brief listed the step. Receipt #84596 matched the account, exact path, Git blob and SHA-256. At 18:23 UTC main ec5678fe31 retained 81dedeb2d6 (3,621 characters against our 115). Receipt #84596 is pending. Open batch #185956 at 9c2e330b10 still includes proofs/mo-467751.lean at 81b3b606a6. Hold while that enclosing proof competes. 02:08 UTC Dec 13 check against 54b63c83a7. Main retains 81dedeb2d6. Receipt #84596 pending and enclosing batch #185956 open at 9c2e330b10. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Main retains 81dedeb2d6. Path has #84596 @ddanila. #185956 open at 9c2e330b10. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #185956. Site shows pending receipt #84596 by @ddanila. Next check via GitHub. Dec 14 19:45 UTC site confirms #84596 queued. Hold behind PR #185956 and an incumbent proof on main. Next check via GitHub.",
     "label": "[MO 467751 exact frequency cases](proofs/mo-467751.R1.H1.lean)",
     "receipt": 84596,
     "pr": null,
@@ -40,8 +40,8 @@
   },
   "proofs/mo-478719.R2.H2.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 14:30",
-    "evidence": "Stock checker accepted both sharp bounds for countably infinite domains. Live native Git at `a40a4642d2` confirmed parent blob `1e03bde8fa` and absent leaf and root proofs. Receipt #84637 is queued and matches the account, exact path, Git blob and SHA-256. At 18:42 UTC receipt #84637 remained pending, upstream 097afdcb4c lacked exact and root proofs and open rival #261510 retained the same verified head aa83b853a4. Await resolution. 02:08 UTC Dec 13 check against 54b63c83a7. No leaf or root proof on main. Receipt #84637 pending and rival #261510 open at aa83b853a4. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Path absent. Path has #84637 @ddanila. #261510 open at aa83b853a4. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #261510. Site shows pending receipt #84637 by @ddanila. Next check via GitHub.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "Stock checker accepted both sharp bounds for countably infinite domains. Live native Git at `a40a4642d2` confirmed parent blob `1e03bde8fa` and absent leaf and root proofs. Receipt #84637 is queued and matches the account, exact path, Git blob and SHA-256. At 18:42 UTC receipt #84637 remained pending, upstream 097afdcb4c lacked exact and root proofs and open rival #261510 retained the same verified head aa83b853a4. Await resolution. 02:08 UTC Dec 13 check against 54b63c83a7. No leaf or root proof on main. Receipt #84637 pending and rival #261510 open at aa83b853a4. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Path absent. Path has #84637 @ddanila. #261510 open at aa83b853a4. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #261510. Site shows pending receipt #84637 by @ddanila. Next check via GitHub. Dec 14 19:45 UTC site confirms #84637 queued. Hold behind PR #261510. Next check via GitHub.",
     "label": "[MO 478719 arbitrary observation count](proofs/mo-478719.R2.H2.lean)",
     "receipt": 84637,
     "pr": null,
@@ -53,8 +53,8 @@
   },
   "reductions/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H2.R2.H4.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H1.R1.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 14:08",
-    "evidence": "The stock checker accepted the four-way first-prime split. Native Git at `aed6d05bc9` confirmed parent blob `c70b42b5dc` and absent reduction and enclosing proofs. Receipt #84655 is queued and matches the account, exact path, Git blob and SHA-256. Once this lands, check prerequisites for the already verified child files. At 18:42 UTC main 097afdcb4c retained parent c70b42b5dc with no enclosing proof or exact reduction. Our pending receipt #84655 still faces direct proof receipt #74659 by @AndrewRegnier. 02:08 UTC Dec 13 check against 54b63c83a7. Both paths absent. The direct proof receipt #74659 still competes with reduction #84655. Next check via site receipts. At 06:10 UTC Dec 13 site receipts #84655 and #74659 both still pending. Next check via site receipts. At 08:01 UTC Dec 13 verified both receipts are still pending. Next check via site receipts. Dec 13 09:54 UTC. Receipt #84655 queued. Earlier direct proof receipt #74659 still listed. Next check via site receipts. Dec 13 12:08 UTC. Receipt #84655 still queued behind competing proof #74659. Next check via site receipts.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "The stock checker accepted the four-way first-prime split. Native Git at `aed6d05bc9` confirmed parent blob `c70b42b5dc` and absent reduction and enclosing proofs. Receipt #84655 is queued and matches the account, exact path, Git blob and SHA-256. Once this lands, check prerequisites for the already verified child files. At 18:42 UTC main 097afdcb4c retained parent c70b42b5dc with no enclosing proof or exact reduction. Our pending receipt #84655 still faces direct proof receipt #74659 by @AndrewRegnier. 02:08 UTC Dec 13 check against 54b63c83a7. Both paths absent. The direct proof receipt #74659 still competes with reduction #84655. Next check via site receipts. At 06:10 UTC Dec 13 site receipts #84655 and #74659 both still pending. Next check via site receipts. At 08:01 UTC Dec 13 verified both receipts are still pending. Next check via site receipts. Dec 13 09:54 UTC. Receipt #84655 queued. Earlier direct proof receipt #74659 still listed. Next check via site receipts. Dec 13 12:08 UTC. Receipt #84655 still queued behind competing proof #74659. Next check via site receipts. Dec 14 19:45 UTC site confirms #84655 queued. Hold behind direct proof receipt #74659. Next check via site receipts.",
     "label": "[Erdős 470 fixed-prime reduction](reductions/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H2.R2.H4.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H1.R1.lean)",
     "receipt": 84655,
     "pr": null,
@@ -66,8 +66,8 @@
   },
   "proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H2.lean": {
     "stage": "waiting",
-    "next_utc": "2026-12-13 12:46",
-    "evidence": "Stock checker accepted the graphic matroid packing proof. At 05:37 UTC receipt #74356 still appeared in the exact-path queue under @ddanila. Native Git at `4c918076ee` found the proof and its enclosing proofs absent. #248886 remained open at `920fb09063` with exact blob `12319e5702`. Keep the existing receipt. Next check via GitHub. 06:06 UTC review. Exact PR #248886. Keep our pending receipt without a duplicate PR.  [Lean development](problems/alon-tarsi/BinaryCut.lean). 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #248886 at 920fb09063. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #74356 by @ddanila. Next check via GitHub.",
+    "next_utc": "2026-12-14 21:45",
+    "evidence": "Stock checker accepted the graphic matroid packing proof. At 05:37 UTC receipt #74356 still appeared in the exact-path queue under @ddanila. Native Git at `4c918076ee` found the proof and its enclosing proofs absent. #248886 remained open at `920fb09063` with exact blob `12319e5702`. Keep the existing receipt. Next check via GitHub. 06:06 UTC review. Exact PR #248886. Keep our pending receipt without a duplicate PR.  [Lean development](problems/alon-tarsi/BinaryCut.lean). 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #248886 at 920fb09063. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #74356 by @ddanila. Next check via GitHub. Dec 14 19:45 UTC site confirms #74356 queued. Hold behind PR #248886. Next check via GitHub.",
     "label": "[Alon–Tarsi binary 4-flow H2](proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H2.lean)",
     "receipt": 74356,
     "pr": null,
@@ -194,19 +194,6 @@
     "authorization": "unconfirmed",
     "platform": "ready"
   },
-  "proofs/mo-431922.lean": {
-    "stage": "waiting",
-    "next_utc": "2026-12-13 12:46",
-    "evidence": "Official checker accepted our 2,047-character disproof. At 05:40 UTC upstream `be142fbb5c` retained the 6,855-character incumbent. Our exact receipt #30015 remained queued. #228860 remained closed without merge and #159116 stayed open at 7fc3824e8b. Keep the existing filing. 06:06 UTC review. Exact PR #159116 remains open against the incumbent. Keep our pending receipt without a duplicate PR. 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #159116 at 7fc3824e8b. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #30015 by @ddanila. Next check via GitHub.",
-    "label": "[MO 431922](proofs/mo-431922.lean)",
-    "receipt": 30015,
-    "pr": null,
-    "head": "`5a15e4f96a` (disproof Git blob)",
-    "refreshes": 0,
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "review"
-  },
   "proofs/mo-259824.lean": {
     "stage": "checked",
     "next_utc": "2026-12-13 14:30",
@@ -233,19 +220,6 @@
     "competition": "rival",
     "authorization": "unconfirmed",
     "platform": "ready"
-  },
-  "proofs/oeis-a005479.R1.H2.R2.H1.lean": {
-    "stage": "waiting",
-    "next_utc": "2026-12-13 12:46",
-    "evidence": "At 05:40 UTC our exact receipt #33471 remained queued. Upstream `be142fbb5c` retained the 1,272-character incumbent and our checked file counts 804. Earlier #195343 remains open at e5b0a9c566 with 858 characters, and #201759 and #197191 are also open. Keep the existing filing. 06:06 UTC review. Exact PRs #195343, #197191 and #201759 remain open against the incumbent. Keep our pending receipt without a duplicate PR. 04:35 UTC Dec 13 recheck against main 76002f1a5b. Still open #195343 at e5b0a9c566, #197191 at 89271771a3, #201759 at 0015a14a2d. Continue to hold while opposed. Next check via GitHub. Dec 13 at 08:39 UTC. All listed competing PRs remain open at the same heads. Next check via GitHub. Dec 13 10:46 UTC. All listed competing PRs still open with unchanged heads. Site reports pending receipt #33471 by @ddanila. Next check via GitHub.",
-    "label": "[A005479 R1.H2.R2.H1](proofs/oeis-a005479.R1.H2.R2.H1.lean)",
-    "receipt": 33471,
-    "pr": null,
-    "head": "`1018284056` (local proof blob)",
-    "refreshes": 0,
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "review"
   },
   "proofs/oeis-a103959.R1.H1.lean": {
     "stage": "waiting",
@@ -299,21 +273,6 @@
     "competition": "rival",
     "authorization": "unconfirmed",
     "platform": "review"
-  },
-  "proofs/oeis-a356376.R1.H1.R1.H1.lean": {
-    "stage": "checked",
-    "evidence": "Official checker accepted the injectivity proof against staged reduction 3331ce15d1. This checkout owns filing after receipt #86794 lands. At 18:23 UTC main ec5678fe31 lacked the parent. Open PR #267343 still contains only the expected 3331ce15d1 and receipt #86794 is pending. Recheck parent bytes and competition first. 20:42 UTC recheck. Main still lacked the parent and #267343 remained open at e24bb05064. Next check via GitHub. At 21:45 UTC the exact parent was present on main 4ddae9a7d9. No pending site receipt. Hold for @derek1403’s open passing PR #276434 on the identical path. This checkout owns the next competition check via GitHub. Lint and official checker accepted again at 412546608. 02:08 UTC Dec 13 check against 54b63c83a7. Main has parent 3331ce15d1. No leaf receipt. Exact rival #276434 open at 4719d9476f. Next check via GitHub. Dec 13 04:21 UTC recheck at d71cf3c50c. Main retains parent 3331ce15d1. Path has no pending receipt. #276434 open at 4719d9476f. Next check via GitHub. At 08:19 UTC Dec 13 the same competing PR heads remained open and the pending receipt status was unchanged. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Competing heads remain open and live receipt status unchanged. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Competing PRs still open #276434. Site shows no pending receipt. Next check via GitHub.",
-    "head": "`7cf1d87fd7dded5fbc41705119e8d0e4e521d4a8` (checked Git blob)",
-    "label": "[oeis-a356376.R1.H1.R1.H1](proofs/oeis-a356376.R1.H1.R1.H1.lean)",
-    "receipt": null,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-13 14:30",
-    "competition": "rival",
-    "authorization": "granted",
-    "platform": "deferred",
-    "proof": "[Checked file](proofs/oeis-a356376.R1.H1.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a356376.R1.H1.R1.lean"
   },
   "proofs/oeis-a338929.R1.H1.lean": {
     "stage": "checked",

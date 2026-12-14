@@ -46,9 +46,10 @@ a chain from any omitted value ≥ 8. This characterizes the remaining
 obstacle with integer arithmetic alone.
 
 The [injectivity proof](../../proofs/oeis-a356376.R1.H1.R1.H1.lean)
-passed the official checker again against the merged parent. Hold it
-while [#276434](https://github.com/lefttosolve2/open-math-agents/pull/276434)
-covers the same child.
+passed the official checker again against the merged parent. [PR #276434](https://github.com/lefttosolve2/open-math-agents/pull/276434)
+by @derek1403 merged on December 13 and covers this child. The open
+[batch #276846](https://github.com/lefttosolve2/open-math-agents/pull/276846)
+proposes a further reduction of H2.
 
 ## Restriction on a counterexample
 
