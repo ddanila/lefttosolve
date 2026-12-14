@@ -342,3 +342,16 @@ For any decomposition r = 8d + u² with pu ≡ 3 modulo 4, set k = (pu+1)/4. The
 For example, 8·1980269+1 = 101²·1553 and 1553 = 8·128 + 23². This gives 1980269 = 1305728 + H(581), verified in Lean. The arguments work for any size of p, but the lift cannot cover all cofactors on its own. For fixed r the possible d are bounded, so sufficiently large p exceed every σ(d)+1. Those cases need a representation with a different construction.
 
 Lean 4.33.1 checked the file locally. The axiom audit for `normal_form` and `multiplier_iff` reported only propext, Classical.choice and Quot.sound. H2 remains open.
+
+## Density zero and fixed cofactors
+
+[Coverage.lean](Coverage.lean) proves that the proportion of exceptions below X tends to zero. This applies to the whole set S, without a squarefreeness or congruence assumption. It also proves finiteness of the exceptions with 8n+1 = p²r and 5 < r ≤ R for **each fixed R**, even for composite p. The threshold depends on R. Neither conclusion gives the exact maximum 1332329.
+
+The proof avoids the analytic sieve in the earlier notes. It uses the binary lift and practical multiplier from upstream reduction `8814425001`.
+
+1. Fix odd q > 1. For a ≥ q and b ≥ 1, the modulus d = 2ᵃqᵇ is practical. The divisors qᵇ and qᵇ⁻¹ of its odd part give σ(d) ≥ (2+1/q)d. Thus a hexagonal root modulo d suffices throughout 2d² ≤ n ≤ (2+1/q)d².
+2. Normalize each q²ⁱ by dividing by the largest power of four at most q²ⁱ. Among 8q+1 such values in [1,4), two fall in the same interval of width 1/(2q). Clearing denominators gives products A > B of powers of two and q with 2qA² ≤ (2q+1)B². For c = 2ᵃq the intervals from cBᴮ through cAᴮ overlap when replacing one B at a time by A. Since Aᴮ ≥ 2Bᴮ, doubling c leaves no gap. This proves eventual coverage of the scales using integer arithmetic alone.
+3. Suppose r = t²+qℓ with t coprime to q. Write (t+√r)ᵇ = x+y√r. Then x² ≡ ry² modulo qᵇ and y is invertible there, since y ≡ (2t)ᵇ⁻¹ modulo q. For 8n+1 = p²r solve ys ≡ px and 4k ≡ s+1 modulo qᵇ. The binary lift gives a hexagonal root modulo d. Taking t = 2 and q = r−4 covers each fixed odd r > 5. Taking p = 1 and t a unit root of 8n+1 modulo q covers every sufficiently large n in those residue classes.
+4. Each odd prime rules out at least a third of the discriminant residues for sufficiently large exceptions. Indeed the squares of 1 through (q−1)/2 are distinct. The Chinese remainder theorem multiplies the remaining counts. For any positive k this gives a modulus m with at most m/(2k) surviving classes. Count the initial segment separately and group later n by quotient and discriminant residue modulo m. Eventually k times the number of exceptions below X is at most X.
+
+Lean 4.33.1 checked the file. The axiom audits of `fixed_modulus`, `eventual`, `finite_bounded`, `sparse` and `density_zero` in namespace `A373443Coverage` reported only propext, Classical.choice and Quot.sound. In particular any infinite sequence of distinct large-square exceptions must have cofactors escaping every fixed bound. A uniform estimate for growing cofactors is still needed.
