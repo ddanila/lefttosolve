@@ -2540,8 +2540,13 @@ in 164.96 seconds under the 6 GiB cap with swap disabled. The audit
 of `OMA.solution` found only `propext`, `Classical.choice`, and
 `Quot.sound`. The proof SHA-256 is
 `6b120a256765d8859441ea25bf12cbf87cb4dbe8027c04eed6e6f9e480a80803`.
-Submission waits for the reduction to merge and the official
-recheck against the merged definitions.
+
+**Filing closed on December 14.** The [R1 on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/651fb9fb880c4dd4cca90a0c73a649acead02401/reductions/oeis-a383586.R1.lean#L179-L190)
+has blob `c75a51d254` and declares only H1 and H2. The official linter
+rejects this preview because R1 does not declare H3. Keep the seven
+witnesses for reuse. They cover only the far tails of the merged H2,
+which also needs the intervening totals. The preview cannot be filed
+under that hypothesis by renaming it.
 
 In the same proposed reduction, H1 asks for exact diameters at the
 listed totals for depths four through ten. H2 asks for obstructions
