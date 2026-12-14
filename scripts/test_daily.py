@@ -301,7 +301,32 @@ class Leads(unittest.TestCase):
             queries = [call.kwargs['fields'][1] for call in read.call_args_list[4:6]]
             self.assertEqual([q.count(':pullRequest(') for q in queries], [2, 3])
             self.assertIn('p3:pullRequest(', queries[1])
-        for failure in ([None, None], [{'errors': ['partial']}]):
+        # A failed split gets at most one REST subgroup. Verify the pinned
+        # revisions after reading the filenames, including multi-file PRs.
+        first = dict(sample[0], changed_files=2)
+        second = dict(sample[1], changed_files=1)
+        files = [{'filename': '1.lean'}, {'filename': TARGET}]
+        failed = [*replies[:3], None, None]
+        recovered = [*failed, files, first, [{'filename': '2.lean'}], second]
+        with patch.object(on_main, 'gh_json', side_effect=[*recovered, group(1), *replies[4:]]) as read:
+            self.assertEqual(discovery.recent_files(),
+                             {**{f'{i}.lean': i for i in range(1, 41)}, TARGET: 1})
+            self.assertTrue(read.call_args_list[5].args[0].endswith('/1/files?per_page=100'))
+            self.assertTrue(read.call_args_list[6].args[0].endswith('/pulls/1'))
+        for change in (dict(number=2), dict(state='closed'), dict(head={'sha': 'new'}),
+                       dict(base={'sha': 'new'}), dict(changed_files=101), dict(changed_files=1)):
+            with patch.object(on_main, 'gh_json', side_effect=[*failed, files, dict(first, **change)]):
+                self.assertIsNone(discovery.recent_files())
+        for bad in (None, [], files[:1]*2, [{}], [{'filename': ''}], [{'filename': 5}]):
+            with patch.object(on_main, 'gh_json', side_effect=[*failed, bad]):
+                self.assertIsNone(discovery.recent_files())
+        with patch.object(on_main, 'gh_json', side_effect=[*recovered, None]):
+            self.assertIsNone(discovery.recent_files())
+        with (patch.object(on_main, 'gh_json', side_effect=[*failed, files]) as read,
+              patch.object(discovery.time, 'monotonic', side_effect=[0, 1, 2, 43, 44, 46])):
+            self.assertIsNone(discovery.recent_files())
+            self.assertEqual(read.call_args_list[-1].kwargs['timeout'], 1)
+        for failure in ([None, None, None], [{'errors': ['partial']}]):
             with patch.object(on_main, 'gh_json', side_effect=[*replies[:3], *failure]):
                 self.assertIsNone(discovery.recent_files())
         for bad in (None, sample[1:], sample[:-1] + sample[:1]):

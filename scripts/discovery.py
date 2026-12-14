@@ -180,6 +180,29 @@ def _batch_paths(row, deadline):
         files = current['files']
 
 
+def _rest_diff(number, refs, deadline):
+    """Recover a small diff between the open-PR sample and a second revision check."""
+    def read(suffix):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        return on_main.gh_json(f'repos/{on_main.UPSTREAM}/pulls/{number}{suffix}',
+                               timeout=min(5, remaining), label='DISCOVERY')
+
+    files = read('/files?per_page=100')
+    if not isinstance(files, list) or not 1 <= len(files) <= 100:
+        return None
+    paths = {item['filename'] for item in files}
+    if len(paths) != len(files) or not all(isinstance(p, str) and p for p in paths):
+        return None
+    current = read('')
+    if (not current or current['number'] != number or current['state'] != 'open'
+            or not all(refs) or (current['head']['sha'], current['base']['sha']) != refs
+            or type(current['changed_files']) is not int or current['changed_files'] != len(paths)):
+        return None
+    return paths
+
+
 def _recent_by_number(deadline):
     """Avoid the expensive open-PR connection by resolving a REST sample by ID."""
     if time.monotonic() >= deadline:
@@ -199,8 +222,10 @@ def _recent_by_number(deadline):
         numbers = list(refs)
         found = {}
         groups = [numbers[i:i+5] for i in range(0, 40, 5)]
+        rescued = False
         while groups:
-            if time.monotonic() >= deadline:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
                 return None
             group = groups.pop(0)
             parts = ['p%d:pullRequest(number:%d){number state headRefOid baseRefOid '
@@ -209,11 +234,20 @@ def _recent_by_number(deadline):
             query = ('{repository(owner:"lefttosolve2",name:"open-math-agents"){' +
                      ' '.join(parts) + '}}')
             response = on_main.gh_json('graphql', fields=('-f', 'query=' + query),
-                                       label='DISCOVERY')
+                                       timeout=min(6, remaining), label='DISCOVERY')
             # A single slow diff can time out the whole group. Split only
             # transport failures once, retaining the pinned REST sample.
             if response is None and len(group) == 5:
                 groups[:0] = [group[:2], group[2:]]
+                continue
+            # Rescue just one failed subgroup, never fan out across all 40 PRs.
+            if response is None and not rescued:
+                rescued = True
+                for n in group:
+                    paths = _rest_diff(n, refs[n], deadline)
+                    if paths is None:
+                        return None
+                    found.update(dict.fromkeys(paths, n))
                 continue
             if not response or response.get('errors'):
                 return None
