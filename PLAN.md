@@ -37,19 +37,19 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 262802](problems/mo-262802/README.md) has checked bounds and a finite test for each x. This checkout owns H1 and H2.R1 after [parent #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) lands, then H2.R1.H1 when H2.R1 lands. Recheck competition at each merge. H2.R1.H2 remains open for unbounded x.
 
-[A300362](problems/a300362/README.md) has a checked finite proof and a second reduction. This checkout owns H1 and H2.R1 after [parent #281437](https://github.com/lefttosolve2/open-math-agents/pull/281437) lands, then the rotation proof after H2.R1 lands. Recheck competition at each merge. Squarefree indices and fifteen prime-square families remain, with only primes 3 mod 4 at 7.
+[A300362](problems/a300362/README.md) has merged parent #281437. Hold H1 behind rival #294991. [PR #295198](https://github.com/lefttosolve2/open-math-agents/pull/295198) covers H2.R1 receipt #97853. This checkout owns the checked rotation proof once #295198 merges and competition is rechecked. Squarefree indices and fifteen prime-square families remain, with only primes 3 mod 4 at 7.
 
-[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. This checkout owns H1 after [parent #281305](https://github.com/lefttosolve2/open-math-agents/pull/281305) lands and competition is rechecked. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. General H2 remains open.
+[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. Parent #281305 merged. Hold the checked work while rival filings are pending. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. General H2 remains open.
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a checked reduction and H1. [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592) covers [receipt #93970](https://lefttosolve.com/r/93970). This checkout owns H1 after the reduction lands and competition is rechecked.
 
 [MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. This checkout owns the three-deletion reduction after #284592 lands, then H1 after that reduction lands. H2 remains open for four or more distinct primes.
 
-[A327975](problems/a327975/README.md) has a checked sharp inverse bound. This checkout owns H1 after [parent #276965](https://github.com/lefttosolve2/open-math-agents/pull/276965) lands and competition is rechecked. H2 asks for first exits at every height.
+[A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. Hold the checked work while rival filings are pending. H2 asks for first exits at every height.
 
-[A263267](problems/a263267/README.md) has a checked divisor bound. This checkout owns H1 after [parent #276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) lands and competition is rechecked. H2 asks for unbounded common ancestors.
+[A263267](problems/a263267/README.md) has a checked divisor bound. Parent #276884 merged. Hold the checked work while rival filings are pending. H2 asks for unbounded common ancestors.
 
-[A337366](problems/a337366/README.md) has a checked H1 through 48. The local Lean extension covers all required indices through 72 and reduces larger cases to a bounded modular search. This checkout owns H1 after [parent #276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) lands and competition is rechecked. H2 remains open.
+[A337366](problems/a337366/README.md) has a checked H1 through 48. The local Lean extension covers all required indices through 72 and reduces larger cases to a bounded modular search. Parent #276820 merged. Hold the checked work while rival filings are pending. H2 remains open.
 
 [A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
@@ -65,17 +65,17 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. The submitted Fourier reduction leaves a mean-deviation bound and a bound on negative Fourier contributions open.
 
-[A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. This checkout owns H1 after [R2 PR #279423](https://github.com/lefttosolve2/open-math-agents/pull/279423) lands and competition is rechecked. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
+[A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 merged. Hold the checked work while rival filings are pending. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
-[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. This checkout owns both after [R2 PR #279781](https://github.com/lefttosolve2/open-math-agents/pull/279781) lands and competition is rechecked. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
+[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. Hold the checked work while rival filings are pending. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
 
 [A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 
-[MO 270661](problems/mo-270661/README.md) has a checked Pell family of triples. This checkout owns checked H1 once [R3 PR #280627](https://github.com/lefttosolve2/open-math-agents/pull/280627) lands and competition is rechecked. H2 asks for arbitrarily late unit gaps between triple starts.
+[MO 270661](problems/mo-270661/README.md) has a checked Pell family of triples. Parent #280627 merged. Hold the checked work while rival filings are pending. H2 asks for arbitrarily late unit gaps between triple starts.
 
-[MO 87240](problems/mo-87240/README.md) reduces the prime product question to a common-slope case of Dickson’s conjecture. This checkout owns checked H1 once [R2 PR #280737](https://github.com/lefttosolve2/open-math-agents/pull/280737) lands and competition is rechecked.
+[MO 87240](problems/mo-87240/README.md) reduces the prime product question to a common-slope case of Dickson’s conjecture. Parent #280737 merged. Hold the checked work while rival filings are pending.
 
-[A269363](problems/a269363/README.md) has a checked common-neighbor proof. This checkout owns filing H1 when [PR #280906](https://github.com/lefttosolve2/open-math-agents/pull/280906) lands and competition is rechecked. The H2 descent is conditional.
+[A269363](problems/a269363/README.md) has a checked common-neighbor proof. Parent #280906 merged. Hold the checked work while rival filings are pending. The H2 descent is conditional.
 
 [A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. This checkout owns checked H1 once [PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) lands and competition is rechecked. H2 remains open.
 

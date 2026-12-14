@@ -1,5 +1,20 @@
 # Finished
 
+## December 14 verification
+
+Ten merged reductions match main c16bc4a650. No root or leaf credit counted here.
+
+- oeis-a337366.R1 [#276820](https://github.com/lefttosolve2/open-math-agents/pull/276820) merged 2026-12-13T19:18:38Z as 17cda87033, receipt 90427.
+- oeis-a263267.R1 [#276884](https://github.com/lefttosolve2/open-math-agents/pull/276884) merged 2026-12-13T20:43:23Z as cc6fa170cf, receipt 90550.
+- oeis-a327975.R1 [#276965](https://github.com/lefttosolve2/open-math-agents/pull/276965) merged 2026-12-13T19:48:39Z as 07282846af, receipt 90600.
+- oeis-a074636.R2 [#279423](https://github.com/lefttosolve2/open-math-agents/pull/279423) merged 2026-12-14T06:28:23Z as f05744280e, receipt 91499.
+- oeis-a280074.R2 [#279781](https://github.com/lefttosolve2/open-math-agents/pull/279781) merged 2026-12-14T07:49:35Z as 0fa4f0c826, receipt 91898.
+- mo-270661.R3 [#280627](https://github.com/lefttosolve2/open-math-agents/pull/280627) merged 2026-12-14T13:30:23Z as 3beecbedd1, receipt 92168.
+- mo-87240.R2 [#280737](https://github.com/lefttosolve2/open-math-agents/pull/280737) merged 2026-12-14T13:51:32Z as 7f1abcc203, receipt 92242.
+- oeis-a269363.R2.H1.R1 [#280906](https://github.com/lefttosolve2/open-math-agents/pull/280906) merged 2026-12-14T14:29:43Z as b5fbb5ebfe, receipt 92294.
+- mo-315770.R3 [#281305](https://github.com/lefttosolve2/open-math-agents/pull/281305) merged 2026-12-14T16:32:52Z as 9adecfadc6, receipt 92540.
+- oeis-a300362.R1 [#281437](https://github.com/lefttosolve2/open-math-agents/pull/281437) merged 2026-12-14T18:40:31Z as 54b103c1a1, receipt 92585.
+
 ## A266314 and A369228 reductions on Dec 13
 
 [A266314 #275903](https://github.com/lefttosolve2/open-math-agents/pull/275903)
