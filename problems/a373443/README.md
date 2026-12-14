@@ -290,3 +290,21 @@ Multiplying by M² bounds the drop in H by m(σ(m)+1). A positive residual would
 Below x/v = 7.5 two shifts suffice. Above that threshold, split at 7.75. For V = 2^41 the trees exclude every lift of 3 in both bands, covering all a ≥ 41. For 7 ≤ a ≤ 40 the surviving pairs r,s determine 4x and 5q modulo the final power of 5 by subtracting the root equations and cancelling s−r. The finite check leaves 96 pairs after the original bound and congruence. Explicit divisors exclude 77 and practical representations exclude 19.
 
 Run `scripts/capped.sh python3 problems/a373443/prime_quotient.py` from the repository root to reproduce and compare all 70 certificate blocks. Add `--emit` to print them. The generator is outside the trusted proof. Lean verifies the chains, exhaustive branching, finite scans and witnesses.
+
+### A pair of prime quotients modulo seven
+
+The [next reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean) treats the squarefree residual after the modulo 5 argument. The new estimate itself works without assuming squarefreeness.
+
+For n above the target choose the unique power of two w with 128w² ≤ n < 512w². Suppose n modulo 7 is 0, 1 or 3, precisely the classes where 8n+1 is a nonzero square modulo 7. **Every exception then has n < 288w² and 8n+1 ≡ 16w² modulo 7.** This rules out two of the three classes at each scale and all three throughout the interval from 288w² to 512w² exclusive. This uniform exclusion is the independent reason for the reduction.
+
+Take the binary root x below 16w. If H(x) < n, the power of two already gives a representation. Combine x modulo 2w with the two roots modulo 7 to obtain y < z < 14w. The larger root is at least 2w. If x exceeds z by at most 10w, the drop in H is at most 440w², covered by the practical modulus 14w. A larger difference must equal 12w, permitting modulus 28w. Hence n ≤ H(z), and the same 14w bound yields n ≤ H(y).
+
+Now y > 8w. The two roots differ by 2w or 4w. In the latter case z−7w = y−3w gives a representation with modulus 7w. In the former, put k = y−7w. This gives w < k < 5w and
+
+    n = H(k) + 7wp = H(k+2w) + 7wq
+    15w < q < p ≤ 34w
+    7q + 8k + 8w = 7p + 2.
+
+Both quotients must be prime. A smaller quotient works by practical closure, and a composite quotient can be multiplied in two stages. The difference identity forces the discriminant residue above.
+
+H1 retains the four other residue classes. H2 asks to eliminate the prime pairs. Unlike the modulo 5 calculation, a search lifting each root separately through powers of seven left growing lists. A further search should enforce the difference identity and simultaneous root constraints before branching. Neither child has a complete proof.
