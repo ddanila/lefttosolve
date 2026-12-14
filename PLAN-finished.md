@@ -1,5 +1,9 @@
 # Finished
 
+## MO 262802 reduction verified December 14
+
+[PR #281598](https://github.com/lefttosolve2/open-math-agents/pull/281598) merged R2.H3.R1 at 20:24 UTC as 012a9ca8fe. Main 651fb9fb88 matches checked blob ff6d11f59a, receipt #92664. The root and both new branches remain open.
+
 ## Six further reductions verified December 14
 
 All six files match main 1db8b8ee95. These merges do not establish any root or leaf proofs.
