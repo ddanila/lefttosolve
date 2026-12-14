@@ -954,6 +954,25 @@ def plan_actions(at):
             + plan_log_actions(text))
 
 
+def group_actions(actions, least=3):
+    """Merge display lines that differ only in the item name, e.g. 28 due filing checks."""
+    pattern = re.compile(r'^(FILE NOW|CHECK FILING|FILING DEFERRED) (.+?): (.+)$', re.S)
+    groups = {}
+    for action in actions:
+        match = pattern.match(action)
+        key = (match.group(1), match.group(3)) if match else action
+        groups.setdefault(key, []).append(match.group(2) if match else None)
+    lines = []
+    for key, names in groups.items():
+        if isinstance(key, tuple) and len(names) >= least:
+            lines.append(f'{key[0]} ({len(names)}): {", ".join(names)}: {key[1]}')
+        elif isinstance(key, tuple):
+            lines.extend(f'{key[0]} {name}: {key[1]}' for name in names)
+        else:
+            lines.append(key)
+    return lines
+
+
 def separate_deferred(actions):
     immediate, deferred = [], []
     for action in actions:
@@ -1253,7 +1272,7 @@ def show(data, todo_only=False):
         print('DO NOW: queue check incomplete. Continue with eligible local work.')
     else:
         print('DO NOW: nothing. Carry on with the problem in progress')
-    for number, action in enumerate(data.get('do_now', []), 1):
+    for number, action in enumerate(group_actions(data.get('do_now', [])), 1):
         print(f'  {number}. {action}')
     print()
     if todo_only:
@@ -1588,7 +1607,7 @@ if __name__ == '__main__':
     offline = offline_report(plan)
     if not options.json:
         show_offline_report(offline)
-        for action in actions + deferred:
+        for action in group_actions(actions + deferred):
             print(f'LOCAL CHECK: {action}')
         sys.stdout.flush()
     if options.local_only:

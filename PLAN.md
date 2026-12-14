@@ -4,6 +4,8 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
+Trial merger slots (54 instead of 16) expire at 22:00 UTC on 2026-12-15. On 2026-12-16 read upstream `.github/merger-workers`; if the trial lapsed, expect verdicts up to three times slower and stretch the PR-queue check intervals rather than refreshing.
+
 <!-- filing-inventory -->
 
 ## Waiting on the platform

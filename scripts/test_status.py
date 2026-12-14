@@ -94,6 +94,21 @@ class ResearchNoteTests(unittest.TestCase):
 
 
 
+class GroupActionTests(unittest.TestCase):
+    def test_identical_details_are_merged_and_order_is_kept(self):
+        due = 'The scheduled check is due. Verify it'
+        actions = ['READY QUEUE EMPTY: screen leads', f'CHECK FILING a: {due}', f'CHECK FILING MO 1: {due}',
+                   'CHECK FILING b: other detail', f'CHECK FILING c.R1: {due}']
+        self.assertEqual(status.group_actions(actions), [
+            'READY QUEUE EMPTY: screen leads',
+            f'CHECK FILING (3): a, MO 1, c.R1: {due}',
+            'CHECK FILING b: other detail'])
+
+    def test_pairs_stay_separate(self):
+        actions = ['FILE NOW a: go', 'FILE NOW b: go']
+        self.assertEqual(status.group_actions(actions), actions)
+
+
 class PlanLogTests(unittest.TestCase):
     def test_one_state_paragraph_is_fine_and_a_log_is_flagged(self):
         state = '## Waiting\n\nAt 19:39 UTC the merger was near #1.\n\n| a | b |\n'
