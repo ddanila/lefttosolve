@@ -1,5 +1,9 @@
 # Finished
 
+## A210452 reduction verified December 15
+
+[PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) merged at 02:56 UTC as d5cbb086f7. Main matches our checked 1292cec365. The two children are still open.
+
 ## A189760 reduction verified December 15
 
 [Parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) merged December 13 at 18:26 UTC as 29aadfb127. Main 744a34575e matches the checked reduction b7e7bfcf27. Both children still need upstream confirmation.

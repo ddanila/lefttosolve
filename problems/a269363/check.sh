@@ -31,3 +31,14 @@ audit(Path(sys.argv[1]).read_text(), ['A269363.' + name for name in
 PY
 g++ -std=c++17 -O3 -Wall -Wextra problems/a269363/descent.cpp -o "$work/scan"
 scripts/capped.sh "$work/scan"
+
+scripts/capped.sh lean -j3 -DautoImplicit=false -DrelaxedAutoImplicit=false problems/a269363/Carry.lean | tee "$work/carry-audit"
+PYTHONPATH=scripts python3 - "$work/carry-audit" <<'PYTHON'
+from check import audit
+from pathlib import Path
+import sys
+audit(Path(sys.argv[1]).read_text(), ['A269363.Carry.' + name for name in
+      ('quotient', 'connected', 'gap', 'edge')])
+PYTHON
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic problems/a269363/carries.cpp -o "$work/carries"
+scripts/capped.sh "$work/carries" "${CARRY_LIMIT:-262144}"

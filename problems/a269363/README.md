@@ -71,4 +71,37 @@ Run `bash problems/a269363/check.sh` from the repository root with the
 cached Lean toolchain and mathlib. Set `OMA_UPSTREAM` to an upstream
 checkout containing the statement and R2 if the lint checkout is absent.
 The imported upstream statement contains its placeholder. The script
-audits the four final Lean theorems separately and runs the C++ scan.
+audits the descent and carry theorems separately and runs both C++ scans.
+
+## Binary carry criterion
+
+[Carry.lean](Carry.lean) gives a different sufficient condition for the static graph. It puts no smoothness or size restriction on the cofactor. For each q ≡ 1 modulo 4 in a band
+
+    3·2^k ≤ 2q < 4·2^k
+
+ask whether q is a quotient of two odd fibbinary numbers. If this holds throughout these bands, the graph is connected.
+
+To see why these bands suffice, take an odd prime p and set n = p or 3p so that n ≡ 1 modulo 4. Write 2^k ≤ n < 2^(k+1). The normalized mantissa n/2^k lies in [1,2). If it is at least 3/2, take q = n. In [6/5,3/2), take q = 5n. In [1,6/5), take q = 25n. In each case q is in a band above. A quotient q = R/L gives a product identity for p because 5 is fibbinary and the factor 3 in n can be moved to the other side using 9. Use two factors of 5 for 25.
+
+The direct quotient test cannot hold for all q. If a positive fibbinary word begins at bit j then its value is strictly less than (4/3)·2^j, by comparison with an alternating word. Consequently no direct quotient lies in [(4/3)·2^k,(3/2)·2^k]. For example, 45 is in this gap.
+
+### The finite graph for each q
+
+After the forced low bits 01 on both sides, the carry is ⌊q/4⌋ and both preceding bits are zero. A state (c,i,j) records the carry and the preceding input and output bits. From a state choose bits a,b with i+a ≤ 1 and j+b ≤ 1, and solve
+
+    c + qa = b + 2r.
+
+Move to (r,a,b). There are at most 4q states since 0 ≤ c < q is invariant. Stop at any state with carry zero. The Lean theorem `quotient` proves equivalence in both directions. Reading a path builds two finite words. Conversely, peeling one bit at a time from the two words yields a path, by induction on the remaining output.
+
+[The exact search](carries.cpp) visited the finite graph for all 524,287 eligible q through 4,194,304. Every search reached zero. The largest search enqueued 75,226 states at q = 3,932,161. The default check stops at 262,144. To reproduce the longer run use `CARRY_LIMIT=4194304 bash problems/a269363/check.sh`.
+
+These checks leave the universal assertion `UpperTest` open. A counterexample to the test would only invalidate this sufficient condition. The original graph also allows products of several fibbinary numbers on both sides.
+
+### The first odd multiplier in each band
+
+Lean proves `edge` without any finite cutoff. Put X = 2^k with k ≥ 2 and q = 3X+1. For even k set c = 1, and for odd k set c = 5. Then a = (X−c)/3 is odd and fibbinary. Indeed, the starting cases k = 2 and k = 3 both give a = 1. Replacing X by 4X replaces a by X+a, with a separating zero since 2a < X.
+
+* For even k take L = X+a. Then qL = 4X²+a.
+* For odd k take L = 4X+X+a. Then qL = 16X²+a.
+
+All the added powers are separated from earlier bits. This supplies an explicit path at the first odd integer above each lower boundary. The argument does not require the multiplier to be prime.

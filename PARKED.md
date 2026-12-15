@@ -10,7 +10,7 @@
 
 - **A386311 and A352743.** [The prefix equivalence and reciprocal rule](problems/a386311/README.md) are verified in Lean. Reopen with a uniform proof that each consecutive prime gap divides twice the preceding reduced numerator, or a specific failing index.
 
-- **A269363 R2.H1.R1.H2.** [Prime descent](problems/a269363/README.md#descent-on-prime-factors) works in Lean for three infinite families. Reopen with a construction of a fibbinary multiple with smaller prime cofactors for general primes, or a method that avoids this sufficient condition. The checked H1 filing remains active.
+- **A269363 R2.H1.R1.H2.** [Binary carries](problems/a269363/README.md#binary-carry-criterion) bypass prime descent. Lean verifies the first odd integer of each upper band and an exact graph search passes through 4,194,304. Reopen with an argument forcing the initial carry to reach zero throughout each band or a construction that avoids the direct quotient. The checked H1 filing remains active.
 
 - **A337366 root.** [The Lean extension](problems/a337366/README.md#the-modular-search) covers the required indices through 72. Further finite searches cannot establish H2. Reopen with a construction giving a modular cube root that passes the square test for every remaining product.
 
