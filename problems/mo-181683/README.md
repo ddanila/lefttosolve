@@ -10,13 +10,13 @@ gives $2d<11h^2$. For the tail $h>2048$,
 [The-Little-Bee's quotient step](https://github.com/lefttosolve2/open-math-agents/pull/243512)
 retains the integer $e=7h-6d+432c$, where $c=(d^4-1)/(4r^2s)$.
 The [new reduction](../../reductions/mo-181683.R2.H2.R1.H2.R1.lean)
-adds two necessary inequalities proved in [Lean](../../proofs/mo-181683.R2.H2.R1.H2.R1.H1.lean).
+adds four necessary inequalities proved in [Lean](../../proofs/mo-181683.R2.H2.R1.H2.R1.H1.lean).
 
 $$
 d^3 < 4500h^5,\qquad d^5 < 51h^8+10^6d^4.
 $$
 
-For $d>10^6$ the second gives $(d-10^6)^5<51h^8$, hence
+For $d>10^6$ the first cubic gives $(d-10^6)^5<51h^8$, hence
 $d=O(h^{8/5})$. The bound applies to the whole tail. For instance at
 $h=10000$ the original quadratic inequality permits $549999999$,
 while the second inequality permits at most $5730229$.
@@ -34,12 +34,45 @@ three cancel through degree five. Restore the constant before estimating.
 For example, the quadratic form is
 $107811(11h^2-2de)-142659he-1552e^2$.
 Substitution of $e=7h-6d+432c$ makes this a multiple of four.
-For the cubic, choose a linear combination of the two remaining forms
+For the first cubic, choose a linear combination of the two remaining forms
 so the leading terms from both the homogeneous part and the restored
 constant are positive. The resulting form in the proof is a multiple
 of 216. For $d\ge h$ write $G=FR^3/216$. Direct polynomial expansion
 shows $G>0$ and $d^5G<(51h^8+10^6d^4)R^3$. Since $F/216$ is a
 positive integer, $G\ge R^3$. For $d<h$ the inequality is immediate.
+
+## A second cubic and a quartic
+
+The second cubic cancels through degree four in $d$. This improves
+the decay but loses the sign. Substituting $e=7h-6d+432c$ makes the
+form $144P$, with
+
+$$
+P\equiv 3d^3+3d^2h+3dh^2+4h^3+3h^2c\pmod 9.
+$$
+
+If $P=0$, reducing modulo three forces $3\mid h$. Reducing again
+modulo nine forces $3\mid d$. This contradicts
+$d^4-1=4(3d+h)^2(2d+h)c$ modulo three. Thus the cubic is either at
+least 144 or at most $-144$. Expanding in the two cases gives
+$d<270000000000$ or $d^2<133h^3$, respectively. For instance at
+$h=10^9$ the new cutoff is $364691650576209$, down from
+$551460023985849$ using the first cubic.
+
+The quartic cancels through degree four in $d$ as well. In the proof
+we use integer coordinates $d,h,c$ and clear the denominator
+$W=4(3d+h)^2(2d+h)$ with $Wc=d^4-1$. The resulting polynomial in
+$d,h$ has only one negative coefficient, the constant term. Grouping
+terms in powers of $h^4-16$ proves positivity and gives
+
+$$
+d^9 < 3\cdot10^{19}h d^8 + 2\cdot10^{11}h^{13}.
+$$
+
+If $d\ge 6\cdot10^{19}h$, the first term is at most half the left
+side, so $d^9<4\cdot10^{11}h^{13}$. Otherwise the linear bound applies.
+This yields $d=O(h^{13/9})$. The constant is large, so both cubics
+remain useful at smaller scales.
 
 The official checker accepted the reduction and H1 on December 15
 against the staged parent blob `cf740ba413`. Wait for #243512 before

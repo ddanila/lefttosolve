@@ -63,7 +63,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
 
-[MO 181683](problems/mo-181683/README.md) has checked subquadratic bounds. This checkout owns the reduction after [#243512](https://github.com/lefttosolve2/open-math-agents/pull/243512) lands and H1 after the reduction lands. H2 remains open.
+[MO 181683](problems/mo-181683/README.md) has four checked bounds, the strongest asymptotically giving d = O(h^(13/9)). This checkout owns the reduction after [#243512](https://github.com/lefttosolve2/open-math-agents/pull/243512) lands and H1 after the reduction lands. H2 remains open.
 
 [MO 206188](problems/mo-206188/README.md) has both #284841 and #285004 on main. The simple-section reduction still needs cyclic and noncyclic outer quotient cases.
 

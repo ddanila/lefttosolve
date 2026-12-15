@@ -1386,8 +1386,8 @@
   },
   "reductions/mo-181683.R2.H2.R1.H2.R1.lean": {
     "stage": "checked",
-    "evidence": "Stock checker accepted both hypotheses in 29s against staged parent cf740ba413 from @The-Little-Bee PR #243512 at e48f4aa8dd. Dec 15 05:27 UTC. Parent absent on main. No pending receipt. This checkout owns filing after parent merge and fresh checks. Next check via GitHub.",
-    "head": "`681f6d413e85e91b9dfcf1c206b16fdbee03b404` (checked Git blob)",
+    "evidence": "Stock checker accepted the four-bound reduction in 11s against staged parent cf740ba413 from @The-Little-Bee PR #243512 at e48f4aa8dd. Dec 15 05:32 UTC. Parent absent on main. No pending receipt. This checkout owns filing after parent merge and fresh checks. Next check via GitHub.",
+    "head": "`8890a6d24c8176677d3703728a4384c54d2b00b0` (checked Git blob)",
     "label": "[mo-181683.R2.H2.R1.H2.R1](reductions/mo-181683.R2.H2.R1.H2.R1.lean)",
     "receipt": null,
     "pr": null,
@@ -1401,8 +1401,8 @@
   },
   "proofs/mo-181683.R2.H2.R1.H2.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Stock checker accepted the two auxiliary forms in 20s with staged parent 681f6d413e. Await #243512 and our reduction. Dec 15 05:27 UTC. Parent absent on main. No pending receipt. This checkout owns filing after parent merge and fresh checks. Next check via GitHub.",
-    "head": "`887dd0c3265f870bf1b31b6a8cc5834873cb01cd` (checked Git blob)",
+    "evidence": "Stock checker accepted all four forms including the mod-nine argument and quartic in 30s against staged parent 8890a6d24c. Await #243512 and our reduction. Dec 15 05:32 UTC. Parent absent on main. No pending receipt. This checkout owns filing after parent merge and fresh checks. Next check via GitHub.",
+    "head": "`7fa368e24cf9d3c1b1369755e412a19ac7e87e5e` (checked Git blob)",
     "label": "[mo-181683.R2.H2.R1.H2.R1.H1](proofs/mo-181683.R2.H2.R1.H2.R1.H1.lean)",
     "receipt": null,
     "pr": null,
