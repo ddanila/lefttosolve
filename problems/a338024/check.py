@@ -18,7 +18,7 @@ def emit(history, letter):
 START = ("S", "S", 0)
 
 
-def transitions():
+def transitions(weights):
     """Enumerate all reachable edges. None denotes the common terminal."""
     pending = [START]
     seen = {START}
@@ -29,6 +29,8 @@ def transitions():
             if before.endswith(letter):
                 continue
             new_before, cost_in = emit(before, letter)
+            if cost_in[0] not in weights:
+                continue
             targets = [1] if letter == "E" else [int(letter), (int(letter) + 1) % 4]
             for target in targets:
                 steps = (target - peg) % 4
@@ -62,32 +64,60 @@ def verify(edges):
     raise ValueError("Negative cycle in the certificate")
 
 
+def extend(seq):
+    seq.append(seq[-1] + seq[-2] + seq[-3] - 2 * seq[-5])
+
+
 def check():
     weights = {}
     for line in Path(__file__).with_name("weights.txt").read_text().splitlines():
         key, *values = line.split()
-        if key in weights or len(values) != 6:
+        if key in weights or len(values) != 11:
             raise ValueError(key)
-        seq = list(map(int, values))
-        seq.append(seq[-1] + 2 * seq[-3])
+        seq = [0] + list(map(int, values))
+        extend(seq)
         weights[key] = seq
-    scale = 1584
-    if weights["SE"][:6] != [396 * x for x in (4, 20, 36, 31, 84, 148)]:
+    scale = 16
+    if weights["SE"][1:12] != [
+        scale * x for x in (1, 6, 15, 28, 53, 92, 167, 280, 481, 822, 1399)
+    ]:
         raise ValueError("Wrong boundary values")
-    graph = list(transitions())
-    for i in range(7):
+
+    graph = list(transitions(weights))
+    live = {None}
+    while more := {u for u, v, *_ in graph if v in live} - live:
+        live.update(more)
+    graph = [edge for edge in graph if edge[1] in live]
+    if START not in live or any(
+        x not in weights for _, _, _, outs, _ in graph for x in outs
+    ):
+        raise ValueError("Projection failed to preserve the allowed keys")
+
+    for n in range(1, 13):
+
+        def cost(keys, j, difference=n >= 9):
+            return sum(
+                weights[x][j] - (weights[x][j - 2] if difference else 0) for x in keys
+            )
+
         edges = []
         for u, v, ins, outs, d in graph:
-            budget = scale * d if i == 0 else sum(weights[x][i - 1] for x in outs)
-            edges.append((u, v, budget - sum(weights[x][i] for x in ins)))
+            budget = (scale * d if n <= 8 else 0) + cost(outs, n - 1)
+            edges.append((u, v, budget - cost(ins, n)))
         verify(edges)
-    print(f"Verified seven inequalities on {len(graph)} transitions.")
+    print(f"Verified twelve inequalities on {len(graph)} transitions.")
     seq = weights["SE"].copy()
-    while len(seq) < 15:
-        seq.append(seq[-1] + 2 * seq[-3])
-    for n in range(1, len(seq) + 1):
-        # Each disk makes 1 modulo 4 moves.
-        lower = n + 4 * ((sum(seq[:n]) - scale * n + 4 * scale - 1) // (4 * scale))
+    predicted = [0, 1, 6, 15, 28, 57, 98, 179, 304, 521, 894, 1519]
+    while len(predicted) <= 18:
+        extend(predicted)
+    while len(seq) <= 18:
+        extend(seq)
+    # From n=12, two-step differences obey the positive cubic recurrence.
+    gap = [1000 * b - 919 * scale * a for b, a in zip(seq, predicted, strict=True)]
+    if min(gap[15:17]) < 0 or any(gap[j] < gap[j - 2] for j in (16, 17, 18)):
+        raise ValueError("Ratio check failed")
+    for n in range(1, len(seq)):
+        lower = n + 4 * ((seq[n] - scale * n + 4 * scale - 1) // (4 * scale))
         print(f"{n} disks: at least {lower} moves")
 
 

@@ -1,22 +1,30 @@
 # A338024 · A lower bound for four cyclic pegs
 
 Let $D_n$ be the minimum cost of moving a tower of $n$ disks from peg 0
-to peg 1. Moves go forward by one modulo four. Define
+to peg 1. Moves go forward by one modulo four. Write $f_n$ for the
+[OEIS prediction](https://oeis.org/A338024). **For all $n\ge15$,
+$D_n\ge0.919 f_n$.** The certificate also gives 822 moves for ten
+disks, up from 670 with the earlier bound. The prediction is 894.
+
+More precisely, $D_n\ge B_n$ for every $n\ge0$, where
 
 $$
-(b_1,\ldots,b_6)=(4,20,36,31,84,148),\qquad
-b_j=b_{j-1}+2b_{j-3}\quad(j\ge7).
+(B_0,\ldots,B_{11})=(0,1,6,15,28,53,92,167,280,481,822,1399),
 $$
 
-Then **$4D_n\ge\sum_{j=1}^n b_j$**. Also $D_n\equiv n\pmod4$,
-since every disk advances once modulo four. For ten disks these bounds
-give 670 moves. The [OEIS recurrence](https://oeis.org/A338024) predicts 894.
+$$
+B_n=B_{n-1}+B_{n-2}+B_{n-3}-2B_{n-5}\quad(n\ge12).
+$$
 
-The lower bound has the predicted exponential growth rate. For the positive
-root $r>1$ of $r^3=r^2+2$, each $b_j/r^j$ from the seventh onward is a
-convex combination of two previous ratios. Thus the ratios stay between
-positive constants. The predicted generating function has denominator
-$(1-x^2)(1-x-2x^3)$, with simple smallest-modulus root $1/r$.
+Every disk advances once modulo four, so round up to the next integer
+congruent to $n$ modulo four if necessary.
+
+To check the ratio, put $g_n=1000B_n-919f_n$. Both sequences have the
+same recurrence from index 12. Hence $h_n=g_n-g_{n-2}$ satisfies
+$h_n=h_{n-1}+2h_{n-3}$ there. Direct checks give $g_{15},g_{16}\ge0$
+and $h_{16},h_{17},h_{18}\ge0$. The latter three propagate by induction,
+so the gap stays nonnegative on both parities.
+
 The [upstream upper construction](https://github.com/lefttosolve2/open-math-agents/blob/7afe19557ab18c6eafc02c2c26b9274649dfb533/proofs/oeis-a338024.R1.H2.lean)
 attains the predicted lengths for large towers. The missing lower bound
 in R1.H3 asks for the exact lengths. This certificate is independent
@@ -43,24 +51,38 @@ disk made extra full turns. Suppress consecutive duplicates again.
 For each word $w$, read from S through E. Each letter after S contributes
 a weight indexed by that letter and up to four preceding symbols. If the
 key contains neither endpoint, rotate all its digits so the first becomes
-zero. Sum column $j$ of [weights.txt](weights.txt) over these keys and
-divide by 1584 to obtain $W_j(w)$. For $j\ge7$ extend the columns by
-the same recurrence as $b_j$. The empty checkpoint word has key SE,
-so $W_j(\varnothing)=b_j/4$.
+zero. Call a word admissible if all its keys occur in
+[weights.txt](weights.txt). The empty word is admissible. The verifier
+checks closure under projection as follows.
 
-For every projection from $w$ to $v$ let $m$ be the sum of the distances
-$d$ above. The certificate gives
+Enumerate reachable pairs of input and output suffixes together with
+the current peg of the largest disk. Try each input letter with a listed
+key and each legal checkpoint peg. Discard edges whose destination cannot
+reach the terminal, since no complete projection uses them. Check that
+every emitted key on every remaining edge is listed. This gives a closed
+set of 56 keys with 1,835 transitions.
+
+Let $W_n(w)$ be the sum of column $n$ over the keys of $w$, divided by
+16. Use zero for column zero and extend each row from column 12 by the
+recurrence for $B$. In particular $W_n(\varnothing)=B_n$ by row SE.
+
+For a projection $w\to v$ let $m$ be the sum of the distances $d$.
+Define the slack
 
 $$
-W_1(w)\le m,\qquad W_{j+1}(w)\le W_j(v)\quad(1\le j\le6).
+L_n=m+W_{n-1}(v)-W_n(w).
 $$
 
-All later inequalities follow by adding the previous inequality and twice
-the one three indices back. Induct on the number of disks. For zero disks
-the empty sum suffices. For $n>0$ the largest disk pays at least $W_1(w)$,
-and by induction the remaining moves pay at least the sum of
-$W_1(v),\ldots,W_{n-1}(v)$. Together they pay at least
-$\sum_{j=1}^n W_j(w)$. Apply this to the empty word.
+The verifier checks $L_n\ge0$ for $1\le n\le8$ and
+$L_n-L_{n-2}\ge0$ for $9\le n\le12$. For $n\ge13$ these differences
+obey the positive cubic recurrence above, since both columns $n$ and
+$n-1$ now satisfy the five-term relation. Thus $L_n\ge0$ for all
+positive $n$.
+
+Induct on the disk count to show that any walk realizing an admissible
+word costs at least $W_n(w)$. The zero-disk bound is zero. Otherwise the
+largest disk pays at least $m$ and the remaining disks pay at least
+$W_{n-1}(v)$ by induction. Apply the result to the empty word.
 
 ## Reproduction
 
@@ -69,7 +91,7 @@ The weights were found by linear programming. Verification needs only
 standard Python integers. The graph remembers the two suffixes and
 the largest disk's peg. Each edge reads one letter, tries each allowed
 next peg and emits the corresponding output. For each inequality assign
-edges the right side minus the left, scaled by 1584. A zero-cost edge
+edges the right side minus the left, scaled by 16. A zero-cost edge
 returns the terminal to the start. The verifier finds vertex potentials
 whose increase on each edge is at most that edge's cost. Summing around
 any complete walk proves nonnegative total cost. No bound on word length
