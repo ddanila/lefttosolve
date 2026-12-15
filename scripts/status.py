@@ -705,12 +705,16 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt
     return actions
 
 
-def unboxed_actions(text, work, hours=3):
-    """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
-    known = '\n'.join(entry for entry in time_box_entries(text)
+def unboxed_actions(text, work, hours=3, handed_limit=120):
+    """A screen that turned into proof work: Lean or several commits on a problem that has no time box.
+
+    A problem that is filed, checked or parked may get short follow-up (records, a refreshed check).
+    Longer work on it is new research on its open part and needs its own time box too.
+    """
+    boxed = '\n'.join(entry for entry in time_box_entries(text)
                       if 'Timer: ' in entry or (stamp('Started', entry) and stamp('Box ends', entry)))
     waiting = section(text, 'Waiting on the platform')
-    known += waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
+    handed = waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
     filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
                            waiting, re.M))
     actions = []
@@ -718,10 +722,18 @@ def unboxed_actions(text, work, hours=3):
                  if (match := re.match(r'(Erdos\d+)\.erdos_', ident)))
     for name, (count, lean, minutes) in sorted(work.items()):
         # A proof finished within 30 minutes needs no entry (GOAL.md, the fast lane); after that it needs a box.
-        if (name in filed or f'Timer: proofs/{name}.lean' in known or f'](problems/{name}/' in known
+        if (f'Timer: proofs/{name}.lean' in boxed or f'](problems/{name}/' in boxed
                 or not (lean or count >= 4) or minutes < FAST_LANE_MINUTES):
             continue
         what = 'Lean files' if lean else 'more than a screen'
+        if name in filed or f'](problems/{name}/' in handed:
+            if minutes < handed_limit:
+                continue
+            actions.append(f'NO TIME BOX on {name}: {count} commits with {what} over {minutes} minutes on a problem '
+                           'that is already filed, checked or parked. Follow-up research on its open part is new '
+                           'proof work: give it an "In progress" entry with "Timer: PATH" and a box, or stop and '
+                           'record the obstacle')
+            continue
         actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '
                        'not list it as in progress. The fast lane is 30 active minutes. Move it to "In progress" with '
                        '"Timer: PATH" now, or stop and record it in CANDIDATES.md')

@@ -684,6 +684,14 @@ class Unboxed(unittest.TestCase):
         text = plan()+'\n## Checked, not filed\n\n| `a5` | [notes](problems/a5/README.md) |\n'
         self.assertEqual(status.unboxed_actions(text, {'a5': (6, True, 90)}), [])
 
+    def test_long_follow_up_on_a_filed_or_parked_problem_needs_a_box(self):
+        text = plan()+'\n## Checked, not filed\n\n| `a5` | [notes](problems/a5/README.md) |\n'
+        self.assertEqual(status.unboxed_actions(text, {'a5': (6, True, 119)}), [])
+        [action] = status.unboxed_actions(text, {'a5': (12, True, 150)})
+        self.assertIn('already filed, checked or parked', action)
+        parked = plan(parked='| [A5](problems/a5/README.md) | x | y |\n')
+        self.assertEqual(len(status.unboxed_actions(parked, {'a5': (12, True, 150)})), 1)
+
     def test_waiting_row_recognizes_the_filed_path_after_a_proof_is_moved(self):
         text = plan().replace('\nrows\n', (
             '\n| [MO 368169](proofs/mo-368169.lean) | [Receipt](https://lefttosolve.com/r/31639) |\n'
