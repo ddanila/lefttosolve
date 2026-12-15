@@ -159,6 +159,32 @@ class LiveSnapshot(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, 'Live tree unavailable'):
                     pipeline.snapshot(True)
 
+    def test_reuse_verified_subtree_without_live_commit(self):
+        repo = pipeline.CACHE.parent
+        (repo / '.git').mkdir()
+        raw = f'100644 blob {self.blob}\ta.lean\0'.encode()
+        with patch.object(pipeline, 'REPO', repo), patch.object(pipeline, 'ROOT', repo), \
+                patch.object(pipeline.on_main, 'bounded_read', return_value=raw) as git, \
+                patch.object(pipeline.on_main, 'gh_json') as api:
+            self.assertEqual(pipeline.api_listing('git', self.leaf, None),
+                             {'a.lean': ('blob', self.blob)})
+            self.assertIn('--no-lazy-fetch', git.call_args.args[0])
+            self.assertEqual(git.call_args.args[0][-1], self.leaf)
+            api.assert_not_called()
+
+    def test_partial_or_stale_local_listing_falls_back_to_api(self):
+        repo = pipeline.CACHE.parent
+        (repo / '.git').mkdir()
+        raw = f'100644 blob {self.blob}\ta.lean\0'.encode()
+        for bad in (None, b'', raw[:-1], raw.replace(b'a.lean', b'b.lean'), b'bad\0', b'\xff\0'):
+            with self.subTest(bad=bad), patch.object(pipeline, 'REPO', repo), \
+                    patch.object(pipeline, 'ROOT', repo), \
+                    patch.object(pipeline.on_main, 'bounded_read', return_value=bad), \
+                    patch.object(pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+                self.assertEqual(pipeline.api_listing('git', self.leaf, None),
+                                 {'a.lean': ('blob', self.blob)})
+                api.assert_called_once()
+
     def test_native_cache_revalidated_against_current_subtree(self):
         cache = pipeline.CACHE.parent / 'discovery-trees'
         tree = {f'{d}/a.lean': self.blob for d in pipeline.on_main.EXACT_FOLDERS}

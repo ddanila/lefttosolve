@@ -158,6 +158,32 @@ def cache_native_listings(cache, tree):
         save_listing(cache / (folder + '.json.gz'), dict(tree=items, sha=tree_digest(body), truncated=False))
 
 
+def local_listing(ref):
+    """Reuse an unchanged subtree even when neither clone has the live commit."""
+    if not re.fullmatch('[0-9a-f]{40}', ref):
+        return None
+    for repo in (ROOT / '.oma/upstream-lint', REPO):
+        if not (repo / '.git').exists():
+            continue
+        raw = on_main.bounded_read(
+            ['git', '--no-lazy-fetch', '--no-replace-objects', '-C', str(repo),
+             'ls-tree', '-z', ref], timeout=5)
+        if raw is None or (raw and not raw.endswith(b'\0')):
+            continue
+        rows = []
+        try:
+            for entry in raw.decode().split('\0')[:-1]:
+                metadata, path = entry.split('\t', 1)
+                mode, kind, sha = metadata.split()
+                rows.append(dict(mode=mode, type=kind, sha=sha, path=path))
+        except ValueError:
+            continue
+        listing = verified_listing(dict(tree=rows, sha=ref, truncated=False), ref)
+        if listing is not None:
+            return listing
+    return None
+
+
 def api_listing(base, ref, saved):
     # Keep one listing per large folder so a failure in a later folder
     # doesn't force another full download on the next scan.
@@ -169,6 +195,9 @@ def api_listing(base, ref, saved):
                 return listing
         except (OSError, EOFError, ValueError, zlib.error):
             pass
+    listing = local_listing(ref)
+    if listing is not None:
+        return listing
     data = on_main.gh_json(f'{base}/trees/{ref}', timeout=45)
     listing = verified_listing(data, ref)
     if saved and listing is not None:
