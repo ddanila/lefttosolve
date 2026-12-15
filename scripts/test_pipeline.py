@@ -289,6 +289,34 @@ class Scan(unittest.TestCase):
             source.write_bytes(b'stale')
             self.assertEqual(pipeline.discovery.sources(tree, [TARGET], directory / 'cache', False), {})
 
+    def test_pending_routes_need_every_sibling_and_pinned_bytes(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'reductions').mkdir()
+            tree = {}
+            for suffix, target in [('R1', 'type_of% @Target.main'),
+                                   ('R1.H2.R1', 'OMA.R_mo_101_R1.H2')]:
+                path = f'reductions/mo-101.{suffix}.lean'
+                raw = ('def H1 : Prop := P\ndef H2 : Prop := Q\n'
+                       f'theorem main : H1 → H2 → {target} := by ...').encode()
+                (directory / path).write_bytes(raw)
+                tree[path] = pipeline.on_main.blob_id(raw)
+            leaf = 'proofs/mo-101.R1.H2.R1.H2.lean'
+            found = {'proofs/mo-101.R1.H1.lean': 20, leaf: 21,
+                     'reductions/mo-101.R1.H2.R1.H1.R1.lean': 22}
+
+            def pending():
+                return pipeline.pending_routes(tree, directory, [leaf], found)
+
+            self.assertNotIn(TARGET, pending())
+            tree['proofs/mo-101.R1.H2.R1.H1.lean'] = 'present'
+            self.assertEqual(pending()[TARGET], [20, 21])
+            self.assertNotIn(leaf, tree)
+            tree[leaf] = 'present'
+            self.assertEqual(pending()[TARGET], [20])
+            tree[path] = 'changed'
+            self.assertNotIn(TARGET, pending())
+
     def test_one_leaf_competition_follows_only_pinned_closure_routes(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

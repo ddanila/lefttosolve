@@ -287,7 +287,7 @@ def one_open(directory, statements=None, claimed=None):
                 yield target, leaf['file'], bool(leaf.get('ready')), len(leaf.get('statement', ''))
 
 
-def local_routes(tree, directory, statements, skip, completed, closing=None):
+def pinned_routes(tree, directory):
     """Screen standard H1 → ... → Hk reductions, using only matching Git blobs."""
     branches = {}
     goals = {}
@@ -331,6 +331,34 @@ def local_routes(tree, directory, statements, skip, completed, closing=None):
             goals[child] = (path, goal)
         branches.setdefault(match[1], []).append(children)
 
+    return branches, goals, solved
+
+
+def pending_routes(tree, directory, targets, found):
+    """Report competing PRs only when one pinned route has every child covered."""
+    roots = {re.split(r'\.R\d+\.H\d+', path[7:-5], maxsplit=1)[0] for path in targets}
+    relevant = {p: sha for p, sha in tree.items()
+                if re.split(r'\.R\d+\.', p.partition('/')[2], maxsplit=1)[0].removesuffix('.lean') in roots}
+    branches, _, solved = pinned_routes(relevant, directory)
+    coverage = {node: set() for node in solved}
+    for path, number in found.items():
+        if number and path.startswith('proofs/') and PATH.fullmatch(path):
+            coverage.setdefault(path[7:-5], {number})
+    pending = {}
+    for node in sorted(branches, key=len, reverse=True):
+        options = [set().union(*(coverage[c] for c in children))
+                   for children in branches[node] if all(c in coverage for c in children)]
+        if node in coverage:
+            options.append(coverage[node])
+        if options:
+            coverage[node] = min(options, key=len)
+            if coverage[node]:
+                pending[f'proofs/{node}.lean'] = sorted(coverage[node])
+    return pending
+
+
+def local_routes(tree, directory, statements, skip, completed, closing=None):
+    branches, goals, solved = pinned_routes(tree, directory)
     # Deeper steps are processed first. Any complete alternative solves its parent.
     for node in sorted(branches, key=len, reverse=True):
         if any(all(c in solved for c in children) for children in branches[node]):
@@ -699,6 +727,7 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None):
                          key=lambda r: -r['score']) for rows in candidates]
         targets = [r['path'] for r in interleave(*ranked)[:30]]
         found, complete = discovery.search_files(targets)
+        pending = pending_routes(tree, ROOT / '.oma/upstream-lint', targets, found)
         print(f'Older PR search: {len(complete)}/{len(targets)} complete. Unchecked leads are UNKNOWN.')
         for rows in candidates:
             kept = []
@@ -707,6 +736,12 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None):
                 paths = competition_checks(path, tree, found, closing)
                 if label := discovery.competition_reason(path, {}, {}, found, paths):
                     blocks[path] = {'reason': label, 'until': observed + 7200}
+                    continue
+                covered = next((p for p in (path, *on_main.proof_ancestors(path)) if p in pending), None)
+                if covered:
+                    numbers = ', '.join(f'#{n}' for n in pending[covered])
+                    blocks[path] = {'reason': f'Pending route for {covered} via PRs {numbers}',
+                                    'until': observed + 7200}
                     continue
                 if path not in complete:
                     row['screen'] = 'unknown'
