@@ -1,5 +1,9 @@
 # Finished
 
+## A373623 reduction verified December 15
+
+[PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged at 03:14 UTC as 0c258ebc4a. Main 96fc421be6 contains the checked reduction 581eaf854f from receipt #93672. H1 and H2 remain separate obligations.
+
 ## A210452 reduction verified December 15
 
 [PR #283633](https://github.com/lefttosolve2/open-math-agents/pull/283633) merged at 02:56 UTC as d5cbb086f7. Main matches our checked 1292cec365. The two children are still open.
