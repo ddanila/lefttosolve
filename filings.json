@@ -1413,5 +1413,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a194428.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a194428.R1.lean"
+  },
+  "proofs/oeis-a394660.R2.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted in 48.90 s. Reuses @ordinarybob’s H1_holds in staged #255310 blob 6ca412c537d4e69f6ce48af3718dcd9b0dd2c601. Recheck exact parent on main, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`79622ff9d2c0414e8d2d5d36be2084a1b12f6f47` (checked Git blob)",
+    "label": "[oeis-a394660.R2.H1.R1.H1](proofs/oeis-a394660.R2.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:45",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a394660.R2.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a394660.R2.H1.R1.lean"
   }
 }
