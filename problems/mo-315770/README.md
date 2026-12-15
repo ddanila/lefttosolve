@@ -227,8 +227,39 @@ entire remaining region.
 
 On December 15, 2026, Lean checked the 432,430-byte standalone proof
 in 725 seconds under the 7 GiB cap. Its only axioms were `propext`,
-`Classical.choice` and `Quot.sound`. Upstream submission requires
-#296285 to land, a further reduction to isolate this case, and the
-official checker on the resulting submission file.
+`Classical.choice` and `Quot.sound`.
 
-Five or more distinct prime factors remain open.
+For the [submission file](../../proofs/mo-315770.R1.H2.R3.H2.R1.H2.R1.H1.lean),
+run `scripts/capped.sh python3 problems/mo-315770/generate_four.py --submission`.
+This mode imports the reduction, scopes each option to its theorem and
+declares `OMA.solution`. The official checker accepted the 507,517-byte file
+in 719 seconds against the staged reduction. Both generator modes reproduced
+the checked files byte for byte.
+
+Once [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285)
+lands, recheck and file the three-prime proof and the reduction below.
+The four-prime proof depends on that reduction landing.
+
+### A necessary condition for larger supports
+
+Write $S=\sum_{d\mid n}1/(d+1)$, $D=\sum_{d\mid n}1/(d(d+1))$
+and $\sigma(n)=\sum_{d\mid n}d$. Pairing each divisor with $n/d$ gives
+$\sigma(n)=n(S+D)$. Telescoping over all integers from 1 to $n$ gives
+$0\le D<1$. If $S$ is an integer, $nD$ must therefore equal
+$\sigma(n)\bmod n$.
+
+The [reduction](../../reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean)
+uses $k=\lfloor\sqrt n\rfloor$ and the estimate
+
+$$
+E=n\left(\sum_{d\mid n,\ d\le k}\frac1{d(d+1)}
+          +\sum_{d\mid n,\ d>k}\frac1{d^2}\right).
+$$
+
+For each large divisor the excess before scaling is $1/(d^2(d+1))$.
+Taking out $1/(k+1)$ and telescoping gives
+$0\le E-nD\le n/(k+1)^2<1$. Hence an integral $S$ requires
+$\lfloor E\rfloor=\sigma(n)\bmod n$. The second sum can be computed
+using the squares of complementary divisors below $n/(k+1)$, divided
+by $n^2$. The remaining problem is to rule out integrality for numbers
+with at least five distinct prime factors that pass this test.

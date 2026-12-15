@@ -51,7 +51,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a merged reduction in #284592. H1 is in [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284), receipt #98450.
 
-[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. Lean also verifies [four distinct prime factors](problems/mo-315770/README.md#four-distinct-primes). After #296285 lands, a further reduction is needed to separate this case from five or more distinct prime factors, which remain open.
+[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. Lean also verifies [four distinct prime factors](problems/mo-315770/README.md#four-distinct-primes). After #296285 lands, this checkout also owns the [checked reduction](problems/mo-315770/README.md#a-necessary-condition-for-larger-supports), then its checked four-prime H1 once the reduction lands. H2 remains open for larger supports passing the residue test.
 
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. Hold the checked work while rival filings are pending. H2 asks for first exits at every height.
 

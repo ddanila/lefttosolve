@@ -5,6 +5,7 @@ theorem. The generator is untrusted. Lean checks the split points, prime
 gaps, leaf arithmetic and assembly, including every chunk boundary.
 """
 
+from argparse import ArgumentParser
 from bisect import bisect_right
 from itertools import pairwise
 from pathlib import Path
@@ -40,6 +41,9 @@ count = 0
 def emit(c, term):
     global count
     count += 1
+    if submission:
+        print("set_option maxHeartbeats 4000000 in")
+        print("set_option maxRecDepth 8192 in")
     print(f"theorem t{count} : {c}.safe := {term}")
     return f"t{count}"
 
@@ -100,11 +104,21 @@ def visit(lo, hi, m, f):
 
 
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--submission", action="store_true", help="emit the OMA solution")
+    submission = parser.parse_args().submission
+    parent = "R_mo_315770_R1_H2_R3_H2_R1_H2_R1"
     source = iter("".join((HERE / "four.tree").read_text().split()))
-    print((HERE / "Boxes.lean").read_text(), end="")
-    print(
-        "namespace ShiftedBoxes\nset_option maxHeartbeats 4000000\nset_option maxRecDepth 8192"
-    )
+    base = (HERE / "Boxes.lean").read_text()
+    if submission:
+        print(f"import OMAReductions.{parent}")
+        base = "".join(
+            line for line in base.splitlines(True) if not line.startswith("#print")
+        )
+    print(base, end="")
+    print("namespace ShiftedBoxes")
+    if not submission:
+        print("set_option maxHeartbeats 4000000\nset_option maxRecDepth 8192")
     t = name(visit(list(range(4)), [None] * 4, [1] * 4, set()))
     print(f"theorem allCells : root.safe := normalize (c := root) {t}")
     if next(source, None) is not None:
@@ -112,6 +126,10 @@ if __name__ == "__main__":
     print("""theorem four_prime_sum (p a : Four) (hp : ∀ i, (p i).Prime)
     (ord : StrictMono p) (pos : ∀ i, 0 < a i) :
     ∀ z : ℤ, (∑ d ∈ (value p a).divisors, 1 / ((d : ℚ)+1)) ≠ z :=
-  finish allCells p a hp ord pos
-#print axioms four_prime_sum
-end ShiftedBoxes""")
+  finish allCells p a hp ord pos""")
+    if not submission:
+        print("#print axioms four_prime_sum")
+    print("end ShiftedBoxes")
+    if submission:
+        print(f"\ntheorem OMA.solution : OMA.{parent}.H1 :=")
+        print("  ShiftedBoxes.four_prime_sum")

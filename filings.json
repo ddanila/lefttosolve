@@ -1383,5 +1383,35 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/mo-461569.R1.H3.R1.H1.R1.lean)",
     "prerequisite": "reductions/mo-461569.R1.H3.R1.lean"
+  },
+  "reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted the four-prime split and square-root residue condition in 16s. No pending receipt at 04:59 UTC. Staged parent cb4d7bae2f. Main 31df2faed3 lacks #296285 and enclosing proofs. This checkout owns filing after parent merge and fresh competition checks. Next check via GitHub.",
+    "head": "`f90524851cfd87253593d4858c1a2ca81dfa0438` (checked Git blob)",
+    "label": "[mo-315770.R1.H2.R3.H2.R1.H2.R1](reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 06:41",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/mo-315770.R1.H2.R3.H2.R1.lean"
+  },
+  "proofs/mo-315770.R1.H2.R3.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted OMA.solution in 719s (507517 bytes). All four-prime cases verified. Staged parent f90524851c. Main 31df2faed3 lacks #296285 and enclosing proofs. This checkout owns filing after parent merge and fresh competition checks. Next check via GitHub.",
+    "head": "`bfaefeefdf1e6b7e421a4b1d79f5d134547aa416` (checked Git blob)",
+    "label": "[mo-315770.R1.H2.R3.H2.R1.H2.R1.H1](proofs/mo-315770.R1.H2.R3.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 06:41",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/mo-315770.R1.H2.R3.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean"
   }
 }
