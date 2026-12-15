@@ -731,8 +731,9 @@ def unboxed_actions(text, work, hours=3, handed_limit=120):
                 continue
             actions.append(f'NO TIME BOX on {name}: {count} commits with {what} over {minutes} minutes on a problem '
                            'that is already filed, checked or parked. Follow-up research on its open part is new '
-                           'proof work: give it an "In progress" entry with "Timer: PATH" and a box, or stop and '
-                           'record the obstacle')
+                           'proof work. Box it ("Timer: PATH") only if a named, finite obligation remains and the work clearly '
+                           'leads to a solve; partial bounds do not count. Otherwise stop, record the obstacle and switch '
+                           '(GOAL.md, Time boxes)')
             continue
         actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '
                        'not list it as in progress. The fast lane is 30 active minutes. Move it to "In progress" with '

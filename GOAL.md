@@ -33,6 +33,8 @@ Use [the active clock](RUNBOOK.md#daily-workflow). Allow five active minutes for
 
 At halfway, decide whether the exact outstanding obligation fits the remaining time and checker budget. Give a concrete route for yes. No or uncertain means stop and park. At expiry record the result or single obstacle and switch. Reopening parked work requires a written new idea. Resuming an interrupted job preserves time spent.
 
+**Extend a box only when the work is clearly heading to a solve.** That means a named, finite remaining obligation, such as a bounded search, a listed set of cases or a Lean file that compiles except for a few steps, plus evidence that it fits the extension. Write the obligation and the new end time under In progress. Partial results do not justify more time. Examples are a better bound, a growth rate, a special case or one more excluded family when the step needs the full statement. Without a clear route to a solve, stop, record the obstacle and switch. Do not grind. The same applies to follow-up research on the open part of a problem after another part was filed.
+
 ## While proving
 
 Verify the statement first. Search wiki lemmas and credit reused work. Check any adaptation against the exact target including `OMA.solution`. Run upstream lint and the official checker on the final bytes at their destination path. Recheck recovered bytes and changed dependencies. Submit a statement only after the complete proof passes locally.
