@@ -72,3 +72,30 @@ in a Lean 4.33.1 mathlib project containing the file. The result is a
 standalone research lemma. It leaves open whether a surviving power
 can precede the first candidate prime, and the range $k≥2N$ still needs
 a separate argument.
+
+## Halving even denominators below 4N
+
+The theorem `halve` in [ShortCover.lean](ShortCover.lean) proves that
+if $2q<4N$ covers every block, then $q$ covers every block too.
+Thus a least covering denominator below $4N$ must be odd. In fact it is
+coprime to 10 by `least_coprime`. The last block needs a remainder
+within $k/N$ of $k$, and every common divisor of 10 and $k$ divides
+that distance in remainder units. A factor of 5 therefore forces $k≥5N$.
+
+For $k=2q$ the same argument gives $q≥N$. The initial block is zero.
+All positive blocks therefore occur in the tail, where the digits are
+those of $5/q$. Since $q<2N$, the last block requires remainder $q-1$.
+This remainder cannot come from the starting numerator 5 because
+$q≥N≥10$. Hence 10 is coprime to $q$.
+
+The order of 10 modulo $q$ is at least $N-1$ by counting the positive
+blocks. When $q≤2N-2$, this exceeds half of $φ(q)$, so the powers of
+10 run through all units, including 5. At the boundary $q=2N-1$,
+the identity $10^{n+1}=5q+5$ gives the required remainder directly.
+Thus the expansion of $1/q$ contains the tail of $1/(2q)$. Its first
+block is zero because $q$ is odd and $q≥N$.
+
+Run `scripts/capped.sh python3 problems/a205989/check.py` from the
+repository root to check all 4,437 denominators below $4N$ for the
+first three block lengths. The 66 even covering cases all passed
+halving. The argument leaves odd candidates in $[2N,4N)$ open.

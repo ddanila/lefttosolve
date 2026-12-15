@@ -259,6 +259,140 @@ theorem short_list {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k) (small : k < 2*10^n)
   rw [root]
   exact ⟨pr,eq,gap⟩
 
+-- After the initial block of 1/(2q) the numerators modulo q are 5·10^i.
+private theorem tail {n q : ℕ} (big : 10 ≤ 10^n) (hk : 2*10^n ≤ 2*q)
+    (cover : Covers n (2*q)) :
+    ∀ a < 10^n, 0 < a → ∃ i : ℕ, 10^n * ((5*10^i) % q) / q = a := by
+  intro a ha pos
+  obtain ⟨i,hi⟩ := cover a ha
+  cases i with
+  | zero =>
+    rw [pow_zero, Nat.mod_eq_of_lt (by omega : 1 < 2*q), mul_one,
+      Nat.div_eq_of_lt (by omega : 10^n < 2*q)] at hi
+    omega
+  | succ i =>
+    refine ⟨i, ?_⟩
+    rw [pow_succ', show 10 * 10^i = 2 * (5*10^i) by ring, Nat.mul_mod_mul_left,
+      mul_left_comm, Nat.mul_div_mul_left _ _ (by decide : 0 < 2)] at hi
+    exact hi
+
+private theorem tail_coprime {N q : ℕ} (big : 10 ≤ N) (lo : N ≤ q) (small : q < 2*N)
+    (cover : ∀ a < N, 0 < a → ∃ i : ℕ, N * ((5*10^i) % q) / q = a) :
+    Nat.Coprime 10 q := by
+  obtain ⟨i,hi⟩ := cover (N-1) (by omega) (by omega)
+  have hlo := (Nat.le_div_iff_mul_le (by omega : 0 < q)).mp hi.ge
+  rw [Nat.sub_mul, one_mul] at hlo
+  have hr := Nat.mod_lt (5*10^i) (by omega : 0 < q)
+  have last : (5*10^i) % q = q-1 := by
+    by_contra ne
+    have := Nat.mul_le_mul_left N (show (5*10^i) % q + 2 ≤ q by omega)
+    have : N*q ≤ N*((5*10^i)%q)+q := by omega
+    nlinarith
+  have nz : i ≠ 0 := by
+    intro e
+    rw [e, pow_zero, mul_one, Nat.mod_eq_of_lt (by omega : 5 < q)] at last
+    omega
+  apply Nat.Coprime.of_dvd_left (dvd_mul_of_dvd_right (dvd_pow_self 10 nz) 5)
+  rw [← cop_mod, last, Nat.coprime_self_sub_left (by omega : 0 < q)]
+  exact Nat.coprime_one_left q
+
+private theorem five {n q : ℕ} (big : 10 ≤ 10^n) (lo : 10^n ≤ q) (small : q < 2*10^n)
+    (co : Nat.Coprime 10 q)
+    (cover : ∀ a < 10^n, 0 < a → ∃ i : ℕ, 10^n * ((5*10^i) % q) / q = a) :
+    ∃ j : ℕ, 10^j % q = 5 := by
+  have hk : 0 < q := by omega
+  by_cases edge : q+1 = 2*10^n
+  · refine ⟨n+1, ?_⟩
+    rw [pow_succ, show 10^n*10 = 5+5*q by omega, Nat.add_mul_mod_self_right,
+      Nat.mod_eq_of_lt (by omega : 5 < q)]
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let D := orderOf u
+  have dvd : D ∣ Nat.totient q := by
+    rw [← ZMod.card_units_eq_totient]
+    exact orderOf_dvd_card
+  have dp : 0 < D := Nat.pos_of_dvd_of_pos dvd (Nat.totient_pos.mpr hk)
+  have e : D = orderOf (10 : ZMod q) := by
+    simpa [u] using (orderOf_units (y := u)).symm
+  let f := fun i : ℕ => 10^n * ((5*10^i) % q) / q
+  have sub : Finset.Ico 1 (10^n) ⊆ (Finset.range D).image f := by
+    intro a ha
+    obtain ⟨pos,lt⟩ := Finset.mem_Ico.mp ha
+    obtain ⟨i,rfl⟩ := cover a lt pos
+    refine Finset.mem_image.mpr ⟨i % D, Finset.mem_range.mpr (Nat.mod_lt i dp), ?_⟩
+    have eq : 10^(i%D) % q = 10^i % q := by
+      rw [e, ← rem_pow, pow_mod_orderOf, rem_pow]
+    unfold f
+    rw [Nat.mul_mod, eq, ← Nat.mul_mod]
+  have bound := (Finset.card_le_card sub).trans Finset.card_image_le
+  rw [Nat.card_Ico, Finset.card_range] at bound
+  have upper := Nat.totient_lt q (by omega : 1 < q)
+  apply hit co hk _ (by omega) (co.of_dvd_left (by decide : 5 ∣ 10))
+  change D = _
+  obtain ⟨m,hm⟩ := dvd
+  rcases m with _ | _ | m
+  · simp at hm; omega
+  · simpa using hm.symm
+  · have := Nat.mul_le_mul_left D (show 2 ≤ m+1+1 by omega)
+    omega
+
+private theorem last_gap {n k d : ℕ} (big : 10 ≤ 10^n) (hk : 0 < k)
+    (cover : Covers n k) (ten : d ∣ 10) (dvd : d ∣ k) : d*10^n ≤ k := by
+  obtain ⟨i,hi⟩ := cover (10^n-1) (by omega)
+  have hlo := (Nat.le_div_iff_mul_le hk).mp hi.ge
+  rw [Nat.sub_mul, one_mul] at hlo
+  have hr := Nat.mod_lt (10^i) hk
+  have le : 10^n*k ≤ 10^n*(10^i%k)+k := by omega
+  have nk : 10^n ≤ k := by
+    have := Nat.mul_le_mul_left (10^n) (show 10^i%k+1 ≤ k by omega)
+    nlinarith
+  have nz : i ≠ 0 := by
+    intro e
+    rw [e, pow_zero, Nat.mod_eq_of_lt (by omega : 1 < k), mul_one] at le
+    nlinarith
+  have dd : d ∣ 10^i % k :=
+    (Nat.dvd_mod_iff dvd).mpr (dvd_pow ten nz)
+  have diff := Nat.le_of_dvd (by omega : 0 < k-10^i%k) (Nat.dvd_sub dvd dd)
+  have := Nat.mul_le_mul_left (10^n) (show 10^i%k+d ≤ k by omega)
+  nlinarith
+
+theorem halve {n q : ℕ} (hn : 1 ≤ n) (hq : 0 < q) (small : 2*q < 4*10^n)
+    (cover : Covers n (2*q)) : Covers n q := by
+  have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have lower := last_gap big (by omega) cover (by decide : 2 ∣ 10) (dvd_mul_right 2 q)
+  have lo : 10^n ≤ q := by omega
+  have h := tail big lower cover
+  have co := tail_coprime big lo (by omega) h
+  obtain ⟨j,hj⟩ := five big lo (by omega) co h
+  intro a ha
+  by_cases zero : a = 0
+  · obtain ⟨m,hm⟩ := odd_of_coprime co
+    have even : 2 ∣ 10^n := dvd_pow (by decide : 2 ∣ 10) (by omega)
+    refine ⟨0, ?_⟩
+    rw [pow_zero, Nat.mod_eq_of_lt (by omega : 1 < q), mul_one,
+      Nat.div_eq_of_lt (by omega : 10^n < q), zero]
+  obtain ⟨i,hi⟩ := h a ha (by omega)
+  refine ⟨j+i, ?_⟩
+  rw [pow_add, Nat.mul_mod, hj, ← Nat.mod_eq_of_lt (by omega : 5 < q), ← Nat.mul_mod]
+  exact hi
+
+theorem least_coprime {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k) (small : k < 4*10^n)
+    (cover : Covers n k) (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    Nat.Coprime 10 k := by
+  have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have h5 : ¬5 ∣ k := by
+    intro h
+    have := last_gap big hk cover (by decide : 5 ∣ 10) h
+    omega
+  have h2 : ¬2 ∣ k := by
+    rintro ⟨q,rfl⟩
+    have := least q (by omega) (halve hn (by omega) small cover)
+    omega
+  exact Nat.coprime_mul_iff_left.mpr
+    ⟨Nat.prime_two.coprime_iff_not_dvd.mpr h2, (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr h5⟩
+
 #print axioms covers_iff
 #print axioms short_list
+#print axioms halve
+#print axioms least_coprime
 end ShortCover
