@@ -1102,4 +1102,440 @@ theorem least_decimal_part {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
 #print axioms remove_four
 #print axioms remove_five
 #print axioms least_decimal_part
+
+private theorem window {N q t b y : ℕ} (big : 100 ≤ N) (lo : 3*N < q)
+    (hi : 2*q < 7*N) (cop : q.Coprime t) (ht : 0 < t) (dv : t ∣ N)
+    (room : (b+1)*t ≤ 100) (hy : y < t) (nz : 0 < y ∨ 0 < b)
+    (tail : ∀ a < N, 0 < a → ∃ i : ℕ, N*((25*10^i)%q)/q = a) :
+    ∃ s : ℕ, 3*t*b < s ∧ 2*s < 7*t*(b+1) ∧ s%t = y ∧
+      ∃ i : ℕ, s ≡ t*(25*10^i) [MOD q] := by
+  let _ : NeZero t := ⟨by omega⟩
+  let z := ((q : ZMod t)⁻¹ * (-(y : ZMod t))).val
+  have zt : z < t := ZMod.val_lt _
+  have inv : (q : ZMod t)⁻¹ * q = 1 := by
+    simpa only [ZMod.natCast_zmod_val] using ZMod.val_inv_mul cop
+  have ze : (q : ZMod t)*z = -(y : ZMod t) := by
+    unfold z
+    rw [ZMod.natCast_zmod_val, ← mul_assoc, mul_comm (q : ZMod t), inv, one_mul]
+  obtain ⟨l,hl⟩ := dv
+  have bl : b < l := by
+    by_contra! h
+    have := Nat.mul_le_mul_right t h
+    nlinarith
+  have bound : z*l+b < N := by
+    have := Nat.mul_le_mul_right l (show z+1 ≤ t by omega)
+    nlinarith
+  have positive : 0 < z*l+b := by
+    by_contra! h
+    have hz : z = 0 := by nlinarith
+    rw [hz,Nat.cast_zero,mul_zero,eq_neg_iff_add_eq_zero,zero_add] at ze
+    have := congrArg ZMod.val ze
+    rw [ZMod.val_natCast,Nat.mod_eq_of_lt hy,ZMod.val_zero] at this
+    omega
+  obtain ⟨i,e⟩ := tail _ bound positive
+  let r := (25*10^i)%q
+  have left : (z*l+b)*q ≤ N*r := (Nat.le_div_iff_mul_le (by omega : 0 < q)).mp e.ge
+  have right : N*r < (z*l+b+1)*q :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < q)).mp (Nat.lt_succ_of_le e.le)
+  have kle := Nat.mul_le_mul_left t left
+  have klt := (Nat.mul_lt_mul_left ht).mpr right
+  have base : z*q ≤ t*r := by
+    apply Nat.le_of_mul_le_mul_left _ (by omega : 0 < N)
+    rw [hl] at kle ⊢
+    linarith only [kle, Nat.zero_le (t*b*q)]
+  let s := t*r-z*q
+  have es : s + z*q = t*r := Nat.sub_add_cancel base
+  have ls : t*b*q ≤ N*s := by
+    rw [hl] at kle ⊢
+    linarith only [kle, congrArg (fun x => t*l*x) es]
+  have us : N*s < t*(b+1)*q := by
+    rw [hl] at klt ⊢
+    nlinarith [congrArg (fun x => t*l*x) es]
+  have sy : s%t = y := by
+    have he := congrArg (fun x : ℕ => (x : ZMod t)) es
+    simp only [Nat.cast_add,Nat.cast_mul,ZMod.natCast_self,zero_mul,mul_comm (z : ZMod t),ze] at he
+    have ee : (s : ZMod t) = y := sub_eq_zero.mp (by simpa [sub_eq_add_neg] using he)
+    exact Eq.trans ((ZMod.natCast_eq_natCast_iff _ _ _).mp ee) (Nat.mod_eq_of_lt hy)
+  refine ⟨s,?_,?_,sy,i,?_⟩
+  · rcases Nat.eq_zero_or_pos b with h|h
+    · subst b; simp; by_contra! h; simp [show s=0 by omega] at sy; omega
+    apply Nat.lt_of_mul_lt_mul_left (a:=N)
+    linarith only [ls, Nat.mul_lt_mul_of_pos_left lo (Nat.mul_pos ht h)]
+  · apply Nat.lt_of_mul_lt_mul_left (a:=N)
+    linarith only [us, Nat.mul_lt_mul_of_pos_left hi (Nat.mul_pos ht (Nat.succ_pos b))]
+  · have eq : s ≡ t*r [MOD q] := by
+      rw [← es]
+      exact (Nat.modEq_iff_dvd' (by omega)).mpr (by simp)
+    exact eq.trans ((Nat.mod_modEq _ _).mul_left t)
+
+private theorem color_exists {q : ℕ} (hq : 0 < q) (co : Nat.Coprime 10 q)
+    (idx : 3 * orderOf (10 : ZMod q) = q.totient)
+    (miss : ¬ ∃ i : ℕ, 10^i ≡ 2 [MOD q]) :
+    ∃ C : ℕ → ℕ, (∀ a, C a < 3) ∧ C 1 = 0 ∧ C 2 = 1 ∧ C 5 = 2 ∧
+      (∀ a b : ℕ, (a*b).Coprime q → C (a*b) = (C a+C b)%3) ∧
+      ∀ t s i : ℕ, t.Coprime q → s ≡ t*(25*10^i) [MOD q] →
+        s.Coprime q ∧ C s = (C t+1)%3 := by
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let H := Subgroup.zpowers u
+  have card : H.index * orderOf (10 : ZMod q) = q.totient := by
+    have h := H.index_mul_card
+    unfold H at *
+    rw [Nat.card_zpowers, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      ← orderOf_units] at h
+    simpa [u] using h
+  have pos := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have he : Nat.card ((ZMod q)ˣ ⧸ H) = 3 :=
+    Nat.eq_of_mul_eq_mul_right pos (card.trans idx.symm)
+  let v : ℕ → (ZMod q)ˣ := fun a => if h : a.Coprime q then ZMod.unitOfCoprime a h else 1
+  let g : ℕ → ((ZMod q)ˣ ⧸ H) := fun a => QuotientGroup.mk (v a)
+  have c2 := co.of_dvd_left (by decide : 2 ∣ 10)
+  have c5 := co.of_dvd_left (by decide : 5 ∣ 10)
+  have ne : g 2 ≠ 1 := by
+    intro e
+    have mem : v 2 ∈ H := (QuotientGroup.eq_one_iff _).mp e
+    obtain ⟨i,hi⟩ := mem_powers_iff_mem_zpowers.mpr mem
+    change u^i = v 2 at hi
+    apply miss
+    refine ⟨i,(ZMod.natCast_eq_natCast_iff _ _ _).mp ?_⟩
+    simp only [v,dif_pos c2] at hi
+    simpa [u] using congrArg (fun w : (ZMod q)ˣ => (w : ZMod q)) hi
+  have ord : orderOf (g 2) = 3 := by
+    let _ : Fact (Nat.Prime 3) := ⟨by decide⟩
+    apply orderOf_eq_prime _ ne
+    rw [← he]
+    exact pow_card_eq_one'
+  let f : Fin 3 → ((ZMod q)ˣ ⧸ H) := fun i => (g 2)^i.val
+  have bij : Function.Bijective f := by
+    apply (Fintype.bijective_iff_injective_and_card _).mpr
+    rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, he]
+    refine ⟨?_,rfl⟩
+    intro i j h
+    exact Fin.ext (pow_injOn_Iio_orderOf (x:=g 2) (ord.symm ▸ i.isLt) (ord.symm ▸ j.isLt) h)
+  choose L hL using fun a => bij.surjective (g a)
+  let C := fun a => (L a).val
+  have val (a : ℕ) {b : ℕ} (hb : b < 3) (e : g a = g 2 ^ b) : C a = b :=
+    congrArg Fin.val (bij.injective (show f (L a) = f ⟨b,hb⟩ from (hL a).trans e))
+  have cm (a b : ℕ) (h : (a*b).Coprime q) : C (a*b) = (C a+C b)%3 := by
+    obtain ⟨ha,hb⟩ := Nat.coprime_mul_iff_left.mp h
+    apply val _ (Nat.mod_lt _ (by decide))
+    have ev : v (a*b) = v a * v b := by
+      apply Units.ext
+      simp only [v,dif_pos h,dif_pos ha,dif_pos hb,ZMod.coe_unitOfCoprime,Units.val_mul,Nat.cast_mul]
+    have em : g (a*b) = g a * g b := by unfold g; rw [ev,QuotientGroup.mk_mul]
+    rw [em, ← ord, pow_mod_orderOf, pow_add]
+    exact congrArg₂ (· * ·) (hL a).symm (hL b).symm
+  have one : C 1 = 0 := by
+    apply val _ (by decide : 0 < 3)
+    have h : v 1 = 1 := by apply Units.ext; simp [v]
+    unfold g
+    rw [h, QuotientGroup.mk_one,pow_zero]
+  have two := val 2 (by decide : 1 < 3) (pow_one _).symm
+  have ten (i : ℕ) : C (10^i) = 0 := by
+    apply val _ (by decide : 0 < 3)
+    rw [pow_zero]
+    apply (QuotientGroup.eq_one_iff _).mpr
+    refine mem_powers_iff_mem_zpowers.mp ⟨i,?_⟩
+    change u^i = v (10^i)
+    apply Units.ext
+    simp only [v,dif_pos (co.pow_left i)]
+    simp [u]
+  have five : C 5 = 2 := by
+    have h := cm 2 5 co
+    have z := ten 1
+    norm_num at h z
+    have : C 5 < 3 := (L 5).isLt
+    omega
+  refine ⟨C,fun a => (L a).isLt,one,two,five,cm,?_⟩
+  intro t s i ht hs
+  have c25 : Nat.Coprime 25 q := c5.mul_left c5
+  have ci := co.pow_left i
+  have cr := ht.mul_left (c25.mul_left ci)
+  have cs : s.Coprime q := by
+    rw [← cop_mod, show s%q = _ from hs, cop_mod]
+    exact cr
+  have ev : v s = v (t*(25*10^i)) := by
+    apply Units.ext
+    simp only [v,dif_pos cs,dif_pos cr,ZMod.coe_unitOfCoprime]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).mpr hs
+  have hc : C s = C (t*(25*10^i)) := by
+    apply val _ (L _).isLt
+    exact (show g s = g (t*(25*10^i)) from congrArg QuotientGroup.mk ev).trans (hL _).symm
+  have h25 := cm 5 5 c25
+  norm_num [five] at h25
+  exact ⟨cs,by rw [hc, cm _ _ cr, cm _ _ (c25.mul_left ci),ten,h25]⟩
+
+set_option maxHeartbeats 3000000 in
+private theorem incompatible (C : ℕ → ℕ) (bound : ∀ a, C a < 3)
+    (h0 : ((1 + 1) % 3) = 1 ∨ 2 = 1 ∨ ((1 + C 3) % 3) = 1)
+    (h1 : C 7 = 1 ∨ ((1 + ((1 + 1) % 3)) % 3) = 1 ∨ ((C 3 + C 3) % 3) = 1 ∨ ((1 + 2) % 3) = 1)
+    (h2 : C 7 = 2 ∨ ((C 3 + C 3) % 3) = 2 ∨ C 11 = 2 ∨ C 13 = 2)
+    (h3 : ((1 + 2) % 3) = 1 ∨ C 11 = 1 ∨ ((1 + ((1 + C 3) % 3)) % 3) = 1 ∨ C 13 = 1)
+    (h4 : 1 = 0 ∨ C 7 = 0 ∨ ((1 + ((1 + C 3) % 3)) % 3) = 0 ∨ C 17 = 0)
+    (h5 : ((C 3 + C 3) % 3) = 1 ∨ C 19 = 1 ∨ C 29 = 1)
+    (h6 : ((2 + 2) % 3) = 2 ∨ ((C 3 + ((C 3 + C 3) % 3)) % 3) = 2 ∨ C 29 = 2 ∨ C 31 = 2 ∨ ((C 3 + C 11) % 3) = 2)
+    (h7 : ((2 + 2) % 3) = 0 ∨ C 29 = 0 ∨ ((C 3 + C 11) % 3) = 0 ∨ C 37 = 0 ∨ C 41 = 0)
+    (h8 : ((1 + C 17) % 3) = 0 ∨ ((C 3 + C 13) % 3) = 0 ∨ ((1 + ((1 + C 11) % 3)) % 3) = 0 ∨ ((C 7 + C 7) % 3) = 0)
+    (h9 : C 17 = 2 ∨ C 37 = 2 ∨ ((C 3 + C 19) % 3) = 2)
+    (h10 : 0 = 2 ∨ ((C 3 + C 7) % 3) = 2 ∨ C 41 = 2 ∨ C 61 = 2)
+    (h11 : C 31 = 1 ∨ C 41 = 1 ∨ ((C 3 + C 17) % 3) = 1 ∨ C 61 = 1)
+    (h12 : 0 = 2 ∨ ((1 + C 13) % 3) = 2 ∨ ((C 3 + C 17) % 3) = 2 ∨ ((1 + ((1 + C 19) % 3)) % 3) = 2) : False := by
+  have b3 := bound 3
+  have b11 := bound 11
+  have b19 := bound 19
+  have e3 : C 3 = 0 := by clear * - h0 b3; omega
+  have e7 : C 7 = 1 := by clear * - h1 e3; omega
+  have e17 : C 17 = 0 := by clear * - h4 e3 e7; omega
+  have e11 : C 11 = 1 := by clear * - h2 h3 h8 e3 e7 e17 b11; omega
+  have e13 : C 13 = 2 := by clear * - h2 e3 e7 e11; omega
+  have e19 : C 19 = 0 := by clear * - h12 e3 e13 e17 b19; omega
+  have e29 : C 29 = 1 := by clear * - h5 e3 e19; omega
+  have e31 : C 31 = 2 := by clear * - h6 e3 e11 e29; omega
+  have e37 : C 37 = 2 := by clear * - h9 e3 e17 e19; omega
+  have e41 : C 41 = 0 := by clear * - h7 e3 e11 e29 e37; omega
+  have e61 : C 61 = 2 := by clear * - h10 e3 e7 e41; omega
+  clear * - h11 e3 e17 e31 e41 e61
+  omega
+
+set_option maxHeartbeats 3000000 in
+private theorem obstruction {N q : ℕ} (big : 100 ≤ N) (lo : 3*N < q)
+    (hi : 2*q < 7*N) (co : Nat.Coprime 10 q) (hundred : 100 ∣ N)
+    (tail : ∀ a < N, 0 < a → ∃ i : ℕ, N*((25*10^i)%q)/q = a)
+    (idx : 3 * orderOf (10 : ZMod q) = q.totient)
+    (miss : ¬ ∃ i : ℕ, 10^i ≡ 2 [MOD q]) : False := by
+  obtain ⟨C,bound,one,two,five,mul,hit⟩ := color_exists (by omega) co idx miss
+  have cop (t : ℕ) (dv : t ∣ 100) : t.Coprime q := (co.pow_left 2).of_dvd_left dv
+  have win (t b y : ℕ) (dv : t ∣ 100) (ht : 0 < t) (room : (b+1)*t ≤ 100)
+      (hy : y < t) (nz : 0 < y ∨ 0 < b) :=
+    window big lo hi (cop t dv).symm ht (dv.trans hundred) room hy nz tail
+  have same (a : ℕ) : a.Coprime q → C a = C a := fun _ => rfl
+  have c1 : Nat.Coprime 1 q → C 1 = 0 := fun _ => one
+  have c2 : Nat.Coprime 2 q → C 2 = 1 := fun _ => two
+  have c5 : Nat.Coprime 5 q → C 5 = 2 := fun _ => five
+  have prodC (a b : ℕ) {u v : ℕ} (ca : a.Coprime q → C a = u) (cb : b.Coprime q → C b = v)
+      (h : (a*b).Coprime q) : C (a*b) = (u+v)%3 := by
+    obtain ⟨ha,hb⟩ := Nat.coprime_mul_iff_left.mp h
+    rw [mul a b h,ca ha,cb hb]
+  apply incompatible C bound
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 1 1 0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 1 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 1 := hs.trans (by rw [c1 ct])
+    have cases : s = 4 ∨ s = 5 ∨ s = 6 := by omega
+    rcases cases with rfl|rfl|rfl
+    · left; exact ((prodC 2 2 c2 c2) cs).symm.trans e
+    · right; left; exact (c5 cs).symm.trans e
+    · right; right; exact ((prodC 2 3 c2 (same 3)) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 1 2 0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 1 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 1 := hs.trans (by rw [c1 ct])
+    have cases : s = 7 ∨ s = 8 ∨ s = 9 ∨ s = 10 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact ((same 7) cs).symm.trans e
+    · right; left; exact ((prodC 2 4 c2 (prodC 2 2 c2 c2)) cs).symm.trans e
+    · right; right; left; exact ((prodC 3 3 (same 3) (same 3)) cs).symm.trans e
+    · right; right; right; exact ((prodC 2 5 c2 c5) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 2 1 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 2 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 2 := hs.trans (by rw [c2 ct])
+    have cases : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact ((same 7) cs).symm.trans e
+    · right; left; exact ((prodC 3 3 (same 3) (same 3)) cs).symm.trans e
+    · right; right; left; exact ((same 11) cs).symm.trans e
+    · right; right; right; exact ((same 13) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 1 3 0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 1 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 1 := hs.trans (by rw [c1 ct])
+    have cases : s = 10 ∨ s = 11 ∨ s = 12 ∨ s = 13 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact ((prodC 2 5 c2 c5) cs).symm.trans e
+    · right; left; exact ((same 11) cs).symm.trans e
+    · right; right; left; exact ((prodC 2 6 c2 (prodC 2 3 c2 (same 3))) cs).symm.trans e
+    · right; right; right; exact ((same 13) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 5 0 2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 5 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 0 := hs.trans (by rw [c5 ct])
+    have cases : s = 2 ∨ s = 7 ∨ s = 12 ∨ s = 17 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact (c2 cs).symm.trans e
+    · right; left; exact ((same 7) cs).symm.trans e
+    · right; right; left; exact ((prodC 2 6 c2 (prodC 2 3 c2 (same 3))) cs).symm.trans e
+    · right; right; right; exact ((same 17) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 10 0 9 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 10 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 1 := hs.trans (by rw [(prodC 2 5 c2 c5) ct])
+    have cases : s = 9 ∨ s = 19 ∨ s = 29 := by omega
+    rcases cases with rfl|rfl|rfl
+    · left; exact ((prodC 3 3 (same 3) (same 3)) cs).symm.trans e
+    · right; left; exact ((same 19) cs).symm.trans e
+    · right; right; exact ((same 29) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 2 4 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 2 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 2 := hs.trans (by rw [c2 ct])
+    have cases : s = 25 ∨ s = 27 ∨ s = 29 ∨ s = 31 ∨ s = 33 := by omega
+    rcases cases with rfl|rfl|rfl|rfl|rfl
+    · left; exact ((prodC 5 5 c5 c5) cs).symm.trans e
+    · right; left; exact ((prodC 3 9 (same 3) (prodC 3 3 (same 3) (same 3))) cs).symm.trans e
+    · right; right; left; exact ((same 29) cs).symm.trans e
+    · right; right; right; left; exact ((same 31) cs).symm.trans e
+    · right; right; right; right; exact ((prodC 3 11 (same 3) (same 11)) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 4 2 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 4 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 0 := hs.trans (by rw [(prodC 2 2 c2 c2) ct])
+    have cases : s = 25 ∨ s = 29 ∨ s = 33 ∨ s = 37 ∨ s = 41 := by omega
+    rcases cases with rfl|rfl|rfl|rfl|rfl
+    · left; exact ((prodC 5 5 c5 c5) cs).symm.trans e
+    · right; left; exact ((same 29) cs).symm.trans e
+    · right; right; left; exact ((prodC 3 11 (same 3) (same 11)) cs).symm.trans e
+    · right; right; right; left; exact ((same 37) cs).symm.trans e
+    · right; right; right; right; exact ((same 41) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 5 2 4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 5 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 0 := hs.trans (by rw [c5 ct])
+    have cases : s = 34 ∨ s = 39 ∨ s = 44 ∨ s = 49 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact ((prodC 2 17 c2 (same 17)) cs).symm.trans e
+    · right; left; exact ((prodC 3 13 (same 3) (same 13)) cs).symm.trans e
+    · right; right; left; exact ((prodC 2 22 c2 (prodC 2 11 c2 (same 11))) cs).symm.trans e
+    · right; right; right; exact ((prodC 7 7 (same 7) (same 7)) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 20 0 17 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 20 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 2 := hs.trans (by rw [(prodC 2 10 c2 (prodC 2 5 c2 c5)) ct])
+    have cases : s = 17 ∨ s = 37 ∨ s = 57 := by omega
+    rcases cases with rfl|rfl|rfl
+    · left; exact ((same 17) cs).symm.trans e
+    · right; left; exact ((same 37) cs).symm.trans e
+    · right; right; exact ((prodC 3 19 (same 3) (same 19)) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 20 0 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 20 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 2 := hs.trans (by rw [(prodC 2 10 c2 (prodC 2 5 c2 c5)) ct])
+    have cases : s = 1 ∨ s = 21 ∨ s = 41 ∨ s = 61 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact (c1 cs).symm.trans e
+    · right; left; exact ((prodC 3 7 (same 3) (same 7)) cs).symm.trans e
+    · right; right; left; exact ((same 41) cs).symm.trans e
+    · right; right; right; exact ((same 61) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 10 1 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 10 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 1 := hs.trans (by rw [(prodC 2 5 c2 c5) ct])
+    have cases : s = 31 ∨ s = 41 ∨ s = 51 ∨ s = 61 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact ((same 31) cs).symm.trans e
+    · right; left; exact ((same 41) cs).symm.trans e
+    · right; right; left; exact ((prodC 3 17 (same 3) (same 17)) cs).symm.trans e
+    · right; right; right; exact ((same 61) cs).symm.trans e
+  · obtain ⟨s,lb,ub,rem,i,hi⟩ := win 25 0 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 25 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct hi
+    have e : C s = 2 := hs.trans (by rw [(prodC 5 5 c5 c5) ct])
+    have cases : s = 1 ∨ s = 26 ∨ s = 51 ∨ s = 76 := by omega
+    rcases cases with rfl|rfl|rfl|rfl
+    · left; exact (c1 cs).symm.trans e
+    · right; left; exact ((prodC 2 13 c2 (same 13)) cs).symm.trans e
+    · right; right; left; exact ((prodC 3 17 (same 3) (same 17)) cs).symm.trans e
+    · right; right; right; exact ((prodC 2 38 c2 (prodC 2 19 c2 (same 19))) cs).symm.trans e
+
+/-- The remaining index-three case for the factor four. The upper bound
+on 4q forces the block width q/N below 7/2. -/
+theorem remove_four_three {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q)
+    (co : Nat.Coprime 10 q) (small : 4*q < 14*10^n)
+    (idx : 3 * orderOf (10 : ZMod q) = q.totient)
+    (cover : Covers n (4*q)) : Covers n q := by
+  let D := orderOf (10 : ZMod q)
+  have dp : 0 < D := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have red (i : ℕ) : 10^(i%D) % q = 10^i % q := by
+    unfold D
+    rw [← rem_pow,pow_mod_orderOf,rem_pow]
+  have low := prefix_count (by decide : 0 < 4) (by decide : 10^4 = 4*2500) cover
+    (fun j => 10^n*(2500*10^j % q)/q) D (by
+      intro i
+      refine ⟨i%D,Nat.mod_lt _ dp,?_⟩
+      rw [Nat.mul_mod 2500,red,← Nat.mul_mod])
+  have phi := Nat.totient_le q
+  change 3*D = _ at idx
+  have tail : ∀ a < 10^n, 0 < a → ∃ i : ℕ, 10^n*((25*10^i)%q)/q = a := by
+    intro a ha pos
+    obtain ⟨i,hi⟩ := cover a ha
+    by_cases h : i < 2
+    · have h10 : 10^i % (4*q) ≤ 10 :=
+        (Nat.mod_le _ _).trans (Nat.pow_le_pow_right (by decide : 0 < 10) (show i ≤ 1 by omega))
+      have := Nat.mul_le_mul_left (10^n) h10
+      rw [Nat.div_eq_of_lt (by nlinarith : 10^n*(10^i%(4*q)) < 4*q)] at hi
+      omega
+    obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ i by omega)
+    rw [pow_add, show 10^2 = 4*25 by decide, mul_assoc 4, Nat.mul_mod_mul_left,
+      mul_left_comm, Nat.mul_div_mul_left _ _ (by decide : 0 < 4)] at hi
+    exact ⟨l,hi⟩
+  let f := fun i : ℕ => 10^n*((25*10^i)%q)/q
+  have sub : Finset.Ico 1 (10^n) ⊆ (Finset.range D).image f := by
+    intro a ha
+    obtain ⟨pos,lt⟩ := Finset.mem_Ico.mp ha
+    obtain ⟨i,rfl⟩ := tail a lt pos
+    refine Finset.mem_image.mpr ⟨i%D, Finset.mem_range.mpr (Nat.mod_lt _ dp), ?_⟩
+    unfold f
+    rw [Nat.mul_mod 25,red,← Nat.mul_mod]
+  have b := (Finset.card_le_card sub).trans Finset.card_image_le
+  rw [Nat.card_Ico, Finset.card_range] at b
+  have even := (Nat.totient_even (show 2 < q by omega)).two_dvd
+  have en : 2 ∣ 10^n := dvd_pow (by decide : 2 ∣ 10) (by omega)
+  have upper := Nat.totient_lt q (by omega)
+  have lo : 3*10^n < q := by omega
+  have two : ∃ j : ℕ, 10^j ≡ 2 [MOD q] := by
+    by_contra miss
+    exact obstruction big lo (by omega) co (pow_dvd_pow 10 hn) tail idx miss
+  obtain ⟨j,hj⟩ := two
+  have cycle : 10^D ≡ 1 [MOD q] := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    simp [D,pow_orderOf_eq_one]
+  let t := D*(j+1)-j
+  have sum : j+t = D*(j+1) := by
+    have := Nat.mul_le_mul_right (j+1) (show 1 ≤ D by omega)
+    unfold t
+    omega
+  have five : 10^(t+1) ≡ 5 [MOD q] := by
+    calc
+      10^(t+1) = 2*10^t*5 := by rw [pow_succ]; ring
+      _ ≡ 10^j*10^t*5 [MOD q] := (hj.symm.mul_right _).mul_right _
+      _ ≡ 5 [MOD q] := by
+        rw [← pow_add,sum,pow_mul]
+        simpa using (cycle.pow (j+1)).mul_right 5
+  intro a ha
+  by_cases z : a = 0
+  · exact ⟨0,by rw [pow_zero,Nat.mod_eq_of_lt (by omega : 1 < q),mul_one,
+      Nat.div_eq_of_lt (by omega : 10^n < q),z]⟩
+  obtain ⟨i,hi⟩ := tail a ha (by omega)
+  refine ⟨(t+1)*2+i,?_⟩
+  rw [pow_add,pow_mul,show (10^(t+1))^2*10^i % q = 25*10^i % q from
+    (five.pow 2).mul_right _,hi]
+
+/-- For at least two digits, every least cover below 14N is either
+coprime to ten or twice a number coprime to ten. -/
+theorem least_no_four {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+    (small : k < 14*10^n) (cover : Covers n k)
+    (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    Nat.Coprime 10 k ∨ ∃ q m : ℕ, k = 2*q ∧ Nat.Coprime 10 q ∧
+      2 ≤ m ∧ m ≤ 6 ∧ m * orderOf (10 : ZMod q) = q.totient := by
+  obtain ⟨d,q,m,rfl,co,idx,hd⟩ := least_decimal_part hn hk small cover least
+  rcases hd with ⟨rfl,_⟩|⟨rfl,low,high⟩|⟨rfl,rfl⟩
+  · exact Or.inl (by simpa using co)
+  · exact Or.inr ⟨q,m,rfl,co,low,high,idx⟩
+  have pq : 0 < q := by omega
+  have := least q pq (remove_four_three hn pq co small idx cover)
+  omega
+
+#print axioms remove_four_three
+#print axioms least_no_four
 end ShortCover

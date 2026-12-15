@@ -83,14 +83,13 @@ def check(n):
                     if k // d not in all_covers:
                         raise ValueError(f"Removal failed at {n=}, {k=}, {d=}")
                     removed += 1
-                if d in (4, 5) and index == 2:
+                if (d == 4 and index in (2, 3)) or (d == 5 and index == 2):
                     smaller = k // d if d == 4 else 2 * (k // d)
                     if smaller not in all_covers:
-                        raise ValueError(f"Index-two transfer failed at {n=}, {k=}")
+                        raise ValueError(f"Decimal-factor transfer failed at {n=}, {k=}")
                 if not all_covers and not (
                         (d == 1 and 1 <= index <= 13)
-                        or (d == 2 and 2 <= index <= 6)
-                        or (d == 4 and index == 3)):
+                        or (d == 2 and 2 <= index <= 6)):
                     raise ValueError(f"Least split failed at {n=}, {k=}")
                 all_covers.add(k)
             shifted += 1
