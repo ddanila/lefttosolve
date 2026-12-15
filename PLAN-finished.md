@@ -1,5 +1,9 @@
 # Finished
 
+## A307734 reduction verified December 15
+
+[PR #282530](https://github.com/lefttosolve2/open-math-agents/pull/282530) merged R1 at 00:07 UTC as 16dd113634. Main matches checked blob d395606e56 from [receipt #93049](https://lefttosolve.com/r/93049). H1 and H2 remain open.
+
 ## A070993 reduction verified December 14
 
 [PR #282077](https://github.com/lefttosolve2/open-math-agents/pull/282077) merged R1 at 22:51 UTC as 2b3ff05104. Main 49c9fcc7c2 matches checked blob de017a4473 from [receipt #92838](https://lefttosolve.com/r/92838). H1 and H2 remain separate obligations.
