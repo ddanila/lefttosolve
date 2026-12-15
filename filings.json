@@ -1398,5 +1398,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a057702.R2.H2.lean)",
     "prerequisite": "reductions/oeis-a057702.R2.lean"
+  },
+  "proofs/oeis-a194428.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted in 10.67 s against staged #286192 blob 7e407795cd4196a0332713a501460acb61c4333a. Steps 6 and 86 coincide for 1 through 9. Older #115176 targets H1 of a different version. Recheck exact parent, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`27608d4902bac3b525c4212a598d8481166cc8f9` (checked Git blob)",
+    "label": "[oeis-a194428.R1.H2](proofs/oeis-a194428.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:40",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a194428.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a194428.R1.lean"
   }
 }
