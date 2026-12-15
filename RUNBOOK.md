@@ -21,6 +21,8 @@ Choose the stage and lane in [GOAL](GOAL.md#time-boxes). Supply a reason after t
 
 ## Discovery
 
+Read up to ten statements or reductions from the last pipeline snapshot with `python3 scripts/read_lead.py statements/mo-65029.lean reductions/oeis-a263977.R1.H2.R1.lean`. Add `--live` for missing blobs. This uses the shared GitHub cooldown and stops remote requests on the first failure while continuing local reads. UNKNOWN means the bytes were unavailable or failed verification. Recheck current main before filing.
+
 Run `python3 scripts/pipeline.py --live --limit 10 --pages 3`. The first run compares upstream main with the local upstream/main ref. Later runs report changes. Use `--all` for the whole inventory or `--offset N` to move through candidates. Offline screening tries the upstream tracking refs in the sibling and lint checkouts in descending commit time order. It reads a single local tree and cached wiki pages. Commit time is only a ranking heuristic. Verify live main before filing. The scan never takes leases. Live scans flag pending enclosing proof PRs for tracked files separately from exact receipts. Verify flagged PRs on GitHub before changing the ledger.
 
 When a parent PR is near the merge frontier, run `python3 scripts/check_pr_heads.py --parents` before a slower live scan and between proof jobs. Local status shows the oldest tracked parent beside the saved frontier. One read checks the ten lowest PR numbers with checked children that have no recorded rival or covering proof, even before the next routine review. A merge alert names the affected children. Verify the exact files on main and follow [filings](#filings) immediately. An unavailable row still needs a live check. The command leaves the inventory unchanged.
