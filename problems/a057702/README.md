@@ -30,6 +30,19 @@ The blocks bound the amount of kernel evaluation per equality.
 
 The stock checker accepted H1 in 47 seconds against the staged reduction
 in [PR #285288](https://github.com/lefttosolve2/open-math-agents/pull/285288),
-Git blob `f34a27675e0ef77a8e9dcec135746c728456c435`. H2 needs actual
-representations for the remaining positive even numbers through 7038.
-H3 asks for representations above 7038 without an upper bound.
+Git blob `f34a27675e0ef77a8e9dcec135746c728456c435`. The same checker
+accepted [H2](../../proofs/oeis-a057702.R2.H2.lean) in 43 seconds against
+that reduction.
+
+H2 proves the list is exhaustive through 7038. After 128 rounds the
+819 survivors have no further deletions because every remaining step
+exceeds the list length. The lemma `sound` transfers survival to the
+shorter sieve used to define each lucky number. Among these survivors,
+262 have a lucky neighbor at distance two. Shifting their membership
+bits by each twin and taking the union encodes the possible sums.
+The proof extracts two actual twin lucky summands from any set bit.
+Together with the listed exceptions the bits cover all 3519 positive
+evens through 7038. The script above also checks the 17 H2 checkpoints
+and enumerates the pair sums independently.
+
+H3 remains open and asks for representations above 7038 without an upper bound.

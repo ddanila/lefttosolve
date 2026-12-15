@@ -1383,5 +1383,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a057702.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a057702.R2.lean"
+  },
+  "proofs/oeis-a057702.R2.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted the finite complement in 43 s against staged parent #285288 blob f34a27675e0ef77a8e9dcec135746c728456c435. Recheck parent on main, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`fbc9da1acfcac42d5439cd9b635ab056cd6542ce` (checked Git blob)",
+    "label": "[oeis-a057702.R2.H2](proofs/oeis-a057702.R2.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:30",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a057702.R2.H2.lean)",
+    "prerequisite": "reductions/oeis-a057702.R2.lean"
   }
 }
