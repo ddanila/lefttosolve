@@ -36,3 +36,39 @@ Let $K$ be the first power of seven strictly greater than $2N$, so $K≤14N$. Ev
 $v_7(10^{6m}-1)=1+v_7(m)$ for positive $m$. Therefore 10 has order $6·7^a$ modulo $7^{a+1}$ and hits every unit. Each interval $[bK/N,(b+1)K/N)$ contains the two consecutive integers immediately above $bK/N$. At least one is a unit.
 
 Consequently $p>K$ would itself disprove minimality. The theorem `necessary` proves $p≤K$ from the original remaining obligation. The new H1 asks for this necessary prime bound. H2 asks to eliminate the remaining denominators below both $p$ and $K$ when $p$ exceeds the threshold above. These two statements still range over all $n≥2$. The finite bound for each $n$ does not give a uniform proof of either.
+
+## Exact criterion below twice the block count
+
+[ShortCover.lean](ShortCover.lean) proves an equivalence for every $n≥1$
+and $0<k<2N$, where $N=10^n$. All blocks occur in the remainder formula
+if and only if the following conditions hold together.
+
+* The denominator is a prime power $k=p^m$ with $m≥1$, coprime to 10.
+* The order of 10 modulo $k$ equals $φ(k)$.
+* The spacing satisfies $2N<k+p$.
+
+For necessity, the last block forces coprimality. The order must be at
+least $N$ and divides $φ(k)<2N$, so it equals $φ(k)$. This makes the
+unit group cyclic. Mathlib's classification for odd moduli forces a prime
+power since $k≥N>1$. The isolated remainder argument above gives the
+spacing for composite $k$. For prime $k$ it follows from $N<k$.
+
+For sufficiency, fix a block $b<N$ and put $r=⌊bk/N⌋+1$.
+Then $t=Nr-bk$ lies in $[1,N]$. If $p$ divides $r$, it divides $t$.
+Since $k$ is odd, $2t≠k$. A positive difference $2t-k$ would be a
+multiple of $p$ smaller than $p$, so $2t≤k-p$. Hence $t+N<k$ and
+$r+1$ still lies in the same block. In either case we have a unit
+in the desired interval, and maximal order ensures a power of 10 hits it.
+
+For a composite denominator the theorem `short_list` gives
+$2≤m≤⌊\log_2(2N)⌋$ and $p=⌊(2N)^{1/m}⌋$, since
+$p^m<2N<p^m+p≤(p+1)^m$. This leaves at most one base per exponent.
+Direct enumeration of the decimal orbits for all 2,217 denominators
+in the three ranges $n=1,2,3$ agreed with the criterion, giving
+2, 8 and 56 covering denominators respectively.
+
+Replay with `lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false ShortCover.lean`
+in a Lean 4.33.1 mathlib project containing the file. The result is a
+standalone research lemma. It leaves open whether a surviving power
+can precede the first candidate prime, and the range $k≥2N$ still needs
+a separate argument.
