@@ -4,6 +4,8 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A388408 | For every prime 5 ≤ p < 30000 with 3^3991680 ≡ 1 mod p, marked the classes where 128·3^k ≡ ±1 mod p through one period. The union misses 383030 of 3991680 classes, starting at k = 8. This cover cannot prove R1.H1. Revisit with a way to control the uncovered progressions. |
+| A104772 | If 2k ≥ 6 lacks a Goldbach pair then the encoder returns 0 and the decoder returns 0. The proposed round trip therefore requires binary Goldbach. |
 | A273294 R1 | H2 has a quaternion factorization route, but H4 requires a witness for every nonmultiple of 16 below 217942742279. No feasible Lean certificate or analytic replacement for this range identified. |
 | A336897 | Desk #2443211 (@wzwzwz9394) identifies terminal odd states outside the greedy orbit. The prime and power-of-two criterion gives no route to exclude a terminal state reachable from 1. |
 | A061303 | [Merged R1](https://github.com/lefttosolve2/open-math-agents/pull/132046/files) already handles primes below 128. For p ≥ 128 both branches would follow from a prime 1 mod p below 2p(p+2)+1, since q ≥ p+2 and t ≥ 2. No uniform bound of that strength established. Revisit with a simultaneous argument exploiting both moduli. |
