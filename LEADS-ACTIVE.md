@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **A257918 on Dec 15.** [PR #263116](https://github.com/lefttosolve2/open-math-agents/pull/263116/files) by @Aranduil adds a reduction for R1.H2 (blob a6c93bac17). It asks for gaps above the current term and coverage of small negative differences. The positive-difference surjectivity proof remains conditional.
 - **A373623 on Dec 15.** Our checked H1 predates the parent merge. Desk note #2648323 at 03:16 UTC identifies @William7743 working on the same incidence bound. Recheck before filing.
 - **A270533 on Dec 15.** The finite step through 20,824 proposed in [#226811](https://github.com/lefttosolve2/open-math-agents/pull/226811) is covered by `finite_range` through 1,000,000 in [#205149](https://github.com/lefttosolve2/open-math-agents/pull/205149/files). The competing versions use the same R1 path with different H1 statements.
 - **A401194 on Dec 15.** [PR #288959](https://github.com/lefttosolve2/open-math-agents/pull/288959/files) contains the exact root proof path. The claimed counterexample also targets R1.H1. Await upstream verification.
