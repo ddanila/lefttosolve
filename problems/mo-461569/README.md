@@ -1,4 +1,4 @@
-# A square at distance 1124 from an odd power of ten
+# Squares with digit sum nine and suffix 24
 
 [The question](https://mathoverflow.net/questions/461569) concerns squares with small digit sum. The [Lean proof](../../proofs/mo-461569.R1.H3.R1.H3.lean) settles the single-power case H3 of the suffix reduction [#180486](https://github.com/lefttosolve2/open-math-agents/pull/180486).
 
@@ -8,7 +8,7 @@ For y ≥ 202, the map (x,y) ↦ (19x − 60y, 19y − 6x) preserves the equatio
 
 The inverse map has a single cycle through both seeds modulo 112. Its y coordinates in order are 8, 68, 0, 44, 104, 100, 0, 12. Thus 16 dividing y forces 7 to divide y. This excludes every k ≥ 4, and smaller k cannot give x > 375501.
 
-The argument leaves the two-power equation and the digit-sum branches open.
+The [two-power proof](../../proofs/mo-461569.R1.H3.R1.H4.lean) below settles H4. H1 and H2, the two digit-sum branches, are separate obligations.
 
 ## Two powers and the surviving residue classes
 
@@ -25,7 +25,7 @@ Both families contain small solutions before imposing the lower bounds, namely 4
 
 ## Variable moduli for the two-power equation
 
-The following argument goes beyond Gap.lean. Run [verify_gap.py](verify_gap.py) to reproduce the finite parts. The script uses integer arithmetic and checks entire cycles, with no bound on a or b.
+The official Lean checker accepted [the full H4 proof](../../proofs/mo-461569.R1.H3.R1.H4.lean) in 96.43 seconds. It proves the exclusion even without the lower bound on x. Run [verify_gap.py](verify_gap.py) to reproduce the finite parts. The script uses integer arithmetic and checks entire cycles, with no bound on a or b.
 
 Suppose x² = 1024 + 10^a + 10^b with a odd, b even, 4 ≤ b ≤ a. For each L in {120, 360, 480, 840, 1320}, the only possible exponent pairs modulo L are (3,0), (3+L/2,0), (5,2). The sieve enumerates parity-compatible pairs at 120 and lifts them separately to each other L. For every test prime p it verifies 10^L ≡ 1 and checks membership in the set of all squares modulo p.
 
