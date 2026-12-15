@@ -87,6 +87,11 @@ def check(n):
                     smaller = k // d if d == 4 else 2 * (k // d)
                     if smaller not in all_covers:
                         raise ValueError(f"Decimal-factor transfer failed at {n=}, {k=}")
+                if d == 2 and ((index == 2 and k < 5*count) or (index == 3 and k < 8*count)):
+                    if k // 2 not in all_covers:
+                        raise ValueError(f"Shift by five failed at {n=}, {k=}, {index=}")
+                if not all_covers and k < 5*count and d != 1:
+                    raise ValueError(f"Least coprimality failed at {n=}, {k=}")
                 if not all_covers and not (
                         (d == 1 and 1 <= index <= 13)
                         or (d == 2 and 2 <= index <= 6)):
