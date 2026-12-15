@@ -667,4 +667,234 @@ theorem local_criterion {n k B : ℕ} (hk : 0 < k) (small : k < B*10^n)
     exact block
 
 #print axioms local_criterion
+
+/-- After four digits, a denominator d*q with d dividing 10000 has
+the same blocks as the shifted numerator c = 10000/d over q. -/
+private theorem shift_four {d c q : ℕ} (hd : 0 < d) (eq : 10^4 = d*c)
+    (n i : ℕ) :
+    10^n * (10^(4+i) % (d*q)) / (d*q) = 10^n * (c*10^i % q) / q := by
+  rw [pow_add, eq, mul_assoc d, Nat.mul_mod_mul_left, mul_left_comm,
+    Nat.mul_div_mul_left _ _ hd]
+
+private theorem prefix_count {n d c q : ℕ} (hd : 0 < d) (eq : 10^4 = d*c)
+    (cover : Covers n (d*q)) (f : ℕ → ℕ) (s : ℕ)
+    (tail : ∀ i : ℕ, ∃ j < s, f j = 10^n * (c*10^i % q) / q) :
+    10^n ≤ 4+s := by
+  let g := fun i : ℕ => 10^n * (10^i % (d*q)) / (d*q)
+  have sub : Finset.range (10^n) ⊆
+      (Finset.range 4).image g ∪ (Finset.range s).image f := by
+    intro a ha
+    obtain ⟨i,rfl⟩ := cover a (Finset.mem_range.mp ha)
+    apply Finset.mem_union.mpr
+    by_cases h : i < 4
+    · exact Or.inl (Finset.mem_image.mpr ⟨i,Finset.mem_range.mpr h,rfl⟩)
+    obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (show 4 ≤ i by omega)
+    rw [shift_four hd eq]
+    obtain ⟨l,hl,e⟩ := tail j
+    exact Or.inr (Finset.mem_image.mpr ⟨l,Finset.mem_range.mpr hl,e⟩)
+  have := (Finset.card_le_card sub).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add Finset.card_image_le Finset.card_image_le))
+  simpa using this
+
+private theorem scale_bound {n d s : ℕ} (big : 100 ≤ 10^n)
+    (low : 10^n ≤ 4+s) (high : d*s < 14*10^n) : d < 15 := by
+  by_contra! h
+  have := Nat.mul_le_mul_right s h
+  omega
+
+/-- All factors of two and five are captured by the first four digits. -/
+theorem decimal_split {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+    (small : k < 14*10^n) (cover : Covers n k) :
+    ∃ d q c : ℕ, k = d*q ∧ 10^4 = d*c ∧
+      d ∈ ({1,2,4,5,8,10} : Finset ℕ) ∧ Nat.Coprime 10 q ∧ c.Coprime q := by
+  let d := Nat.gcd (10^4) k
+  let q := k / d
+  let c := 10^4 / d
+  have hd : 0 < d := Nat.gcd_pos_of_pos_left _ (by decide : 0 < 10^4)
+  have eq : 10^4 = d*c := (Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)).symm
+  have ek : k = d*q := (Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)).symm
+  have hq : 0 < q := Nat.pos_of_ne_zero (by intro h; rw [h,mul_zero] at ek; omega)
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have low := prefix_count hd eq (q:=q) (ek ▸ cover) (fun j => 10^n*j/q) q
+    (fun i => ⟨_,Nat.mod_lt (c*10^i) hq,rfl⟩)
+  have h := scale_bound big low (d:=d) (by omega)
+  have dvd : d ∣ 10^4 := ⟨c,eq⟩
+  have options : d ∈ ({1,2,4,5,8,10} : Finset ℕ) := by
+    have tab : ∀ i : Fin 15, i.val ∣ 10^4 → i.val ∈ ({1,2,4,5,8,10} : Finset ℕ) := by decide
+    exact tab ⟨d,h⟩ dvd
+  have cc : c.Coprime q := Nat.coprime_div_gcd_div_gcd hd
+  refine ⟨d,q,c,ek,eq,options,cc.of_dvd_left ?_,cc⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at options
+  rcases options with h|h|h|h|h|h <;> rw [h] at eq <;> norm_num at eq <;> omega
+
+/-- Coverage including the initial four positions and the shifted unit orbit.
+The product of the discarded factor and the index is at most fourteen. -/
+theorem shifted_criterion {n d q c : ℕ} (hn : 2 ≤ n) (hd : 0 < d) (hq : 0 < q)
+    (eq : 10^4 = d*c) (small : d*q < 14*10^n) (co : Nat.Coprime 10 q) :
+    Covers n (d*q) ↔
+      ∃ m : ℕ, 1 ≤ m ∧ d*m ≤ 14 ∧ m * orderOf (10 : ZMod q) = q.totient ∧
+        ∀ a < 10^n, (∃ i : Fin 4, 10^n * (10^i.val % (d*q)) / (d*q) = a) ∨
+          ∃ j : Fin 14,
+            let r := firstPoint n q a + j.val
+            r < q ∧ 10^n*r/q = a ∧
+            ∃ e : Fin m, ∃ w : (ZMod q)ˣ,
+              (c : ZMod q) * (10^e.val * (w : ZMod q)^m) = r := by
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let H := Subgroup.zpowers u
+  let D := orderOf (10 : ZMod q)
+  have card : H.index * D = q.totient := by
+    have h := H.index_mul_card
+    unfold H at *
+    rw [Nat.card_zpowers, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      ← orderOf_units] at h
+    simpa [u,D] using h
+  have hp := Nat.totient_pos.mpr hq
+  have pos : 0 < D := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ card) hp
+  have qs : q < 14*10^n := lt_of_le_of_lt (Nat.le_mul_of_pos_left q hd) small
+  have rem (i : ℕ) : ((c : ZMod q) * 10^i).val = (c*10^i) % q := by
+    rw [← ZMod.val_natCast, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  constructor
+  · intro cover
+    have hm : 0 < H.index := Nat.pos_of_dvd_of_pos (dvd_of_mul_right_eq _ card) hp
+    have low : 10^n ≤ 4+D := by
+      apply prefix_count hd eq cover (fun j => 10^n * (c*10^j % q) / q)
+      intro i
+      refine ⟨i%D, Nat.mod_lt _ pos, ?_⟩
+      rw [← rem, ← rem]
+      unfold D
+      rw [pow_mod_orderOf]
+    refine ⟨H.index,hm,?_,card,?_⟩
+    · have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+      apply Nat.le_of_lt_succ
+      apply scale_bound big low
+      rw [mul_assoc,card]
+      exact lt_of_le_of_lt (Nat.mul_le_mul_left d (Nat.totient_le q)) small
+    intro a ha
+    obtain ⟨i,hi⟩ := cover a ha
+    by_cases h : i < 4
+    · exact Or.inl ⟨⟨i,h⟩,hi⟩
+    obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le (show 4 ≤ i by omega)
+    rw [shift_four hd eq] at hi
+    obtain ⟨j,hj⟩ := offset hq qs hi
+    refine Or.inr ⟨j,?_⟩
+    dsimp only
+    rw [← hj]
+    refine ⟨Nat.mod_lt _ hq,hi,?_⟩
+    obtain ⟨e,w,hw⟩ := (power_test u (u^l) rfl hm).mp ⟨l,rfl⟩
+    refine ⟨e,w,?_⟩
+    simpa [u] using congrArg (fun v : (ZMod q)ˣ => (c : ZMod q) * (v : ZMod q)) hw
+  · rintro ⟨m,hm,_,he,test⟩ a ha
+    have idx : H.index = m := Nat.eq_of_mul_eq_mul_right pos (card.trans he.symm)
+    rcases test a ha with ⟨i,hi⟩ | ⟨j,hr,block,e,w,hw⟩
+    · exact ⟨i.val,hi⟩
+    obtain ⟨i,hi⟩ := (power_test u (u^e.val*w^m) idx hm).mpr ⟨e,w,rfl⟩
+    have cast : (10 : ZMod q)^i = 10^e.val * (w : ZMod q)^m := by
+      simpa [u] using congrArg (fun v : (ZMod q)ˣ => (v : ZMod q)) hi
+    refine ⟨4+i,?_⟩
+    rw [shift_four hd eq, ← rem, cast, hw, ZMod.val_natCast, Nat.mod_eq_of_lt hr]
+    exact block
+
+private theorem reflect_block {n q r a : ℕ} (co : Nat.Coprime 10 q)
+    (hr : r < q) (pos : 0 < r) (ha : a < 10^n)
+    (eq : 10^n * r / q = 10^n - 1 - a) :
+    10^n * (q-r) / q = a := by
+  have pq : 0 < q := by omega
+  have nd : ¬ q ∣ 10^n*r := by
+    intro h
+    exact (Nat.not_dvd_of_pos_of_lt pos hr) ((co.symm.pow_right n).dvd_of_dvd_mul_left h)
+  have hlo := (Nat.le_div_iff_mul_le pq).mp eq.ge
+  have hhi := (Nat.div_lt_iff_lt_mul pq).mp (Nat.lt_succ_of_le eq.le)
+  have ne : (10^n-1-a)*q ≠ 10^n*r := fun e => nd ⟨_,by rw [← e,mul_comm]⟩
+  have h := congrArg (· * q) (show 10^n - 1 - a + 1 + a = 10^n by omega)
+  simp only [Nat.succ_eq_add_one,add_mul,one_mul] at h hhi
+  apply Nat.div_eq_of_lt_le
+  · rw [Nat.mul_sub]; omega
+  · rw [Nat.mul_sub,add_mul,one_mul]; omega
+
+/-- A full unit orbit after removing the decimal factor already covers
+all blocks. Reflect the upper half to avoid the initial positions. -/
+theorem remove_full {n d q c : ℕ} (hn : 2 ≤ n)
+    (hd : d ∈ ({1,2,4,5,8,10} : Finset ℕ))
+    (hq : 0 < q) (eq : 10^4 = d*c)
+    (co : Nat.Coprime 10 q) (cover : Covers n (d*q))
+    (period : orderOf (10 : ZMod q) = q.totient) : Covers n q := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  have pd : 0 < d := by omega
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have ord : orderOf (ZMod.unitOfCoprime 10 co) = q.totient := by
+    rw [← orderOf_units]
+    simpa using period
+  have low := prefix_count pd eq cover (fun j => 10^n*j/q) q
+    (fun i => ⟨_,Nat.mod_lt (c*10^i) hq,rfl⟩)
+  have large : 20 < d*q := by nlinarith
+  have dvd : d ∣ 10^3 := by
+    rcases hd with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  have upper : ∀ a < 10^n, 10^n ≤ 2*a →
+      ∃ r : ℕ, r < q ∧ 0 < r ∧ r.Coprime q ∧ 10^n*r/q = a := by
+    intro a ha high
+    obtain ⟨i,hi⟩ := cover a ha
+    have li := (Nat.le_div_iff_mul_le (by omega : 0 < d*q)).mp hi.ge
+    have di : d ∣ 10^i := by
+      by_cases h : 3 ≤ i
+      · exact dvd.trans (pow_dvd_pow _ h)
+      have h1 := Nat.mul_le_mul_right (d*q) high
+      by_cases two : i = 2
+      · by_cases eight : d = 8
+        · have g : 200 < d*q := by rw [eight]; omega
+          have h2 := Nat.mul_le_mul_left (10^n) (Nat.mod_le (10^i) (d*q))
+          rw [two] at li h2
+          nlinarith
+        rw [two]
+        rcases hd with rfl|rfl|rfl|rfl|rfl|rfl <;> first | decide | contradiction
+      have h10 : 10^i % (d*q) ≤ 10 :=
+        (Nat.mod_le _ _).trans (Nat.pow_le_pow_right (by decide : 0 < 10) (show i ≤ 1 by omega))
+      have h2 := Nat.mul_le_mul_left (10^n) h10
+      exfalso
+      nlinarith
+    obtain ⟨x,hx⟩ := di
+    have cx : x.Coprime q := (co.pow_left i).of_dvd_left ⟨d,by rw [hx,mul_comm]⟩
+    rw [hx,Nat.mul_mod_mul_left,mul_left_comm,Nat.mul_div_mul_left _ _ pd] at hi
+    refine ⟨x%q,Nat.mod_lt _ hq,?_,cop_mod.mpr cx,hi⟩
+    by_contra! h
+    rw [show x%q = 0 by omega,mul_zero,Nat.zero_div] at hi
+    omega
+  intro a ha
+  by_cases high : 10^n ≤ 2*a
+  · obtain ⟨r,hr,_,cr,er⟩ := upper a ha high
+    obtain ⟨i,hi⟩ := hit co hq ord hr cr
+    exact ⟨i,by rw [hi,er]⟩
+  have even : 2 ∣ 10^n := dvd_pow (by decide : 2 ∣ 10) (by omega)
+  obtain ⟨r,hr,pr,cr,er⟩ := upper (10^n-1-a) (by omega) (by omega)
+  have rc : (q-r).Coprime q := by
+    rw [Nat.coprime_self_sub_left hr.le]
+    exact cr
+  obtain ⟨i,hi⟩ := hit co hq ord (by omega : q-r < q) rc
+  exact ⟨i,by rw [hi]; exact reflect_block co hr pr ha er⟩
+
+/-- A nontrivial decimal factor forces a proper subgroup at the least cover. -/
+theorem least_split {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+    (small : k < 14*10^n) (cover : Covers n k)
+    (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    ∃ d q m : ℕ, k = d*q ∧ d ∈ ({1,2,4,5} : Finset ℕ) ∧ Nat.Coprime 10 q ∧
+      0 < m ∧ d*m ≤ 14 ∧ m * orderOf (10 : ZMod q) = q.totient ∧
+      (d ≠ 1 → 2 ≤ m) := by
+  obtain ⟨d,q,c,rfl,eq,hd,co,_⟩ := decimal_split hn hk small cover
+  have pd := Nat.pos_of_mul_pos_right hk
+  have pq := Nat.pos_of_mul_pos_left hk
+  obtain ⟨m,pm,bm,om,_⟩ := (shifted_criterion hn pd pq eq small co).mp cover
+  have proper : d ≠ 1 → 2 ≤ m := by
+    intro ne
+    by_contra! h
+    rw [show m = 1 by omega, one_mul] at om
+    have := least q pq (remove_full hn hd pq eq co cover om)
+    nlinarith [show 2 ≤ d by omega]
+  refine ⟨d,q,m,rfl,?_,co,pm,bm,om,proper⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd ⊢
+  rcases hd with rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+
+#print axioms decimal_split
+#print axioms shifted_criterion
+#print axioms remove_full
+#print axioms least_split
 end ShortCover

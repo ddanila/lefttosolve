@@ -162,3 +162,45 @@ $φ(k)$ and constructs the power residues. It matched complete decimal
 orbits for all 6,216 coprime cases with $n=1,2,3$ and $1≤k<14N$.
 It uses $B=4$ below $4N$ and $B=14$ above that cutoff. This check
 does not exclude larger counterexamples.
+
+## Removing factors of two and five below 14N
+
+For $n≥2$, let $k<14N$ be a covering denominator and put
+$d=\gcd(10000,k)$, $q=k/d$ and $c=10000/d$. After the first four
+starting positions the remainders come from $c/ q$. Thus at most
+$4+q$ blocks occur. Since $N≥100$, this gives $d<15$. The only
+divisors of 10000 that small are 1, 2, 4, 5, 8 and 10. For each,
+$10$ divides $c$, so $\gcd(c,q)=1$ implies $\gcd(10,q)=1$.
+This proves that $d$ contains every factor of two and five from $k$.
+
+Write $D$ for the order of ten modulo $q$ and $m=φ(q)/D$.
+The sharper count $N≤4+D$ gives $dm≤14$ because
+$dmD=dφ(q)≤k<14N$. The theorem `shifted_criterion` gives an exact
+test. Check the first four positions directly. For every other block,
+use the previous residue test with denominator $q$, fourteen candidate
+remainders and the congruence $r≡c·10^e w^m\pmod q$.
+
+If $m=1$, every unit modulo $q$ occurs in the expansion of $1/q$.
+The theorem `remove_full` proves that $q$ already covers all blocks.
+For a block in the upper half, its position $i$ in $1/k$ satisfies
+$d∣10^i$. Indeed $q≥N-4≥96$, so the first two positions are too
+small. At $i=2$ only $d=8$ could fail divisibility, and then
+$100/k<1/2$. For $i≥3$ divisibility holds in every case.
+Cancelling $d$ yields a unit remainder for $q$. Reflecting $r$ to
+$q-r$ exchanges blocks $a$ and $N-1-a$, since $Nr/q$ cannot be an
+integer for these unit remainders. This gives the lower half as well.
+
+Consequently `least_split` restricts the least cover to the following
+cases. The ranges are necessary conditions only.
+
+| Decimal factor $d$ | Possible index $m$ |
+| --- | --- |
+| 1 | 1 through 13 |
+| 2 | 2 through 7 |
+| 4 | 2 or 3 |
+| 5 | 2 |
+
+For $d=1$ the original unshifted criterion sharpens $m≤14$ to $m<14$.
+The scan in [check.py](check.py) matched complete orbits on all 15,398
+denominators below $14N$ for $n=2,3$. In 690 cases with $d>1$ and
+$m=1$, the smaller denominator also covered every block.

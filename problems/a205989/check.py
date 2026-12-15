@@ -24,18 +24,27 @@ def component_totients(k):
         yield k - 1
 
 
-def residue_test(count, k, bound):
+def residue_test(count, k, bound, *, scale=None):
     """Determine the index by modular exponentiation, independently of orbit()."""
     phi = prod(component_totients(k))
     divisors = {d for i in range(1, isqrt(phi) + 1) if phi % i == 0
                 for d in (i, phi // i)}
     order = min(d for d in divisors if pow(10, d, k) == 1 % k)
     index = phi // order
-    if index >= bound:
+    if scale is None:
+        prefix, shift = set(), 1
+        if index >= bound:
+            return False, None
+    else:
+        prefix = {count * (10**i % (scale*k)) // (scale*k) for i in range(4)}
+        shift = 10000 // scale
+    if scale is not None and scale * index > 14:
         return False, None
     powers = {pow(w, index, k) for w in range(k) if gcd(w, k) == 1}
-    allowed = {10**e * x % k for x in powers for e in range(index)}
+    allowed = {shift * 10**e * x % k for x in powers for e in range(index)}
     for a in range(count):
+        if a in prefix:
+            continue
         first = (a*k + count - 1) // count
         if not any(r in allowed and count*r // k == a for r in range(first, first+bound)):
             return False, index
@@ -47,10 +56,11 @@ def check(n):
     covers = set()
     split = []
     indices = [0]*4
-    tested = 0
+    tested = shifted = removed = 0
+    all_covers = set()
     for k in range(1, 14 * count):
         bound = 4 if k < 4 * count else 14
-        if bound == 14 and gcd(k, 10) != 1:
+        if n == 1 and bound == 14 and gcd(k, 10) != 1:
             continue
         residues = orbit(k)
         covered = len({count * r // k for r in residues}) == count
@@ -61,6 +71,22 @@ def check(n):
             tested += 1
             if passed and bound == 4:
                 indices[index] += 1
+        if n >= 2:
+            d = gcd(k, 10000)
+            passed, index = False, None
+            if d in (1, 2, 4, 5, 8, 10):
+                passed, index = residue_test(count, k // d, 14, scale=d)
+            if passed != covered:
+                raise ValueError(f"Shifted criterion failed at {n=}, {k=}, {d=}")
+            if passed:
+                if d > 1 and index == 1:
+                    if k // d not in all_covers:
+                        raise ValueError(f"Removal failed at {n=}, {k=}, {d=}")
+                    removed += 1
+                if not all_covers and d not in (1, 2, 4, 5):
+                    raise ValueError(f"Least split failed at {n=}, {k=}")
+                all_covers.add(k)
+            shifted += 1
         if bound == 14:
             continue
         if covered:
@@ -94,7 +120,7 @@ def check(n):
         raise ValueError(f"Least denominator failed at {n=}")
     short = sum(k < 2 * count for k in covers)
     even = sum(k % 2 == 0 for k in covers)
-    print(f"{n=}: {tested} coprime tests below 14N, {short} covers below 2N, {even} even covers below 4N, {split=}, index counts {indices[1:]}")
+    print(f"{n=}: {tested} coprime tests and {shifted} shifted tests below 14N, {short} covers below 2N, {even} even covers below 4N, {split=}, index counts {indices[1:]}, {removed} full-orbit removals")
 
 
 if __name__ == "__main__":
