@@ -149,3 +149,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1.lean` #295933, 2026-12-15 01:14 UTC, receipt 98287
 - `proofs/mo-461569.R1.H3.R1.H3.lean` #295958, 2026-12-15 01:26 UTC, receipt 98310
 - `proofs/mo-461569.R1.H3.R1.H4.lean` #296017, 2026-12-15 01:52 UTC, receipt 98355
+- `reductions/mo-461569.R1.H3.R1.H2.R1.lean` #296048, 2026-12-15 02:09 UTC, receipt 98373

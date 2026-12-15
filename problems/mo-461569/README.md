@@ -47,3 +47,9 @@ Use t²+1 instead. Here t² ≡ −1, so 10^a contributes ±1000t with the sign 
 Put M = t²+1, D = dt + sc and N = c²+d². The odd number D is positive. Since M ≡ 1 modulo 4, negating the numerator preserves its Jacobi symbol. Reciprocity therefore implies (M / D) = (D / M) ≥ 0. Multiplication by d² preserves nonnegativity, but d²M ≡ N modulo D. Hence (N / D) ≥ 0.
 
 For each pair and each odd residue of u modulo 4 the certificate finds an r giving (N / D) = −1 at every state modulo 4N. This contradiction eliminates the last case. The finite work is independent of the size of a and b.
+
+## The negative root modulo 50
+
+The [two-and-three argument](TwoThree.md) now has a [Lean reduction](../../reductions/mo-461569.R1.H3.R1.H2.R1.lean) for H2. It proves that x² = 2·10^a + 3·10^b + 4 forces x ≤ 48, even if a = b. Thus the product k(25k−2) cannot have a single 5 or a 2 and a 3 as its only nonzero digits for a candidate above the threshold. The official checker accepted the reduction in 33.32 seconds. [Receipt 98373](https://lefttosolve.com/r/98373) records intake.
+
+The remaining cases require distinct ideas. With one 1 and one 4, the fixed sieve also admits the genuine parametric family (10^m+2)². Its positive sign modulo 50 is excluded in H2. An argument using the sign of the root is needed. With three or more nonzero digits, first separate the partitions of five by their multiplicities before lifting the exponents.
