@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 461569 positive odd branch.** [Quadratic gap](problems/mo-461569/README.md#a-quadratic-gap-in-the-odd-case) proves m ≥ 7, b ≥ 6m² and x > 10^147 in Lean. Reopen with control of the Catalan residue for k ≥ 3m−1 or an independent exponent upper bound.
+
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
 
 - **A300362 R1.H2.R1.H2.R1.H2.** [Reflection](problems/a300362/README.md#reflecting-the-second-coordinate-pair) handles 5(h² + 45t²) for h ≤ 6t and t positive. Reopen with a construction outside that range or one that reaches squarefree indices coprime to 5.

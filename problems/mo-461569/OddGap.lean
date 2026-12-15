@@ -1,0 +1,512 @@
+import Mathlib
+
+/-!
+# A quadratic exponent gap for the positive branch of MO 461569
+
+The statement in the first child of #296082 allows any odd m ≥ 3 and b > 2m.
+We prove b ≥ 6m² and m ≥ 7. The remaining large exponents are open.
+
+DigitLift proves the bound for a root of t(t+1) = u + 10^b/4 divisible by 10.
+DecimalGap uses the order of ten modulo primes to select that root.
+-/
+namespace DigitLift
+open PowerSeries
+
+private def C : PowerSeries ℤ := PowerSeries.mk (fun n => (catalan n : ℤ))
+
+private theorem fixC : C * C * X + 1 = C := by
+  ext n
+  cases n with
+  | zero => simp [C]
+  | succ n =>
+    rw [map_add, coeff_one, if_neg n.succ_ne_zero, add_zero, coeff_succ_mul_X, coeff_mul]
+    simp [C,catalan_succ']
+
+/-- Truncate the formal solution u C(−u) after the term of degree k. -/
+private noncomputable def S (u : ℤ) (k : ℕ) := u * ((trunc k C).eval (-u))
+
+private theorem approx (u : ℤ) (k : ℕ) : u^(k+1) ∣ S u k * (S u k + 1) - u := by
+  let p := trunc k C
+  have ht : trunc k ((p : PowerSeries ℤ) * (p : PowerSeries ℤ) * X + 1 - (p : PowerSeries ℤ)) = 0 := by
+    rw [map_sub,map_add,← trunc_trunc_mul ((p : PowerSeries ℤ) * (p : PowerSeries ℤ)), show
+      trunc k ((p : PowerSeries ℤ) * (p : PowerSeries ℤ)) = trunc k (C*C) from trunc_trunc_mul_trunc C C,
+      trunc_trunc_mul,←map_add,fixC]
+    simp [p]
+  have hd : Polynomial.X^k ∣ p*p*Polynomial.X + 1 - p := by
+    apply Polynomial.X_pow_dvd_iff.mpr
+    intro i hi
+    have h := congrArg (fun q : Polynomial ℤ => q.coeff i) ht
+    rw [coeff_trunc,if_pos hi,Polynomial.coeff_zero] at h
+    rw [← Polynomial.coeff_coe]
+    simpa using h
+  obtain ⟨q,hq⟩ := hd
+  have hh := congrArg (Polynomial.eval (-u)) hq
+  simp only [Polynomial.eval_sub,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_X,
+    Polynomial.eval_one,Polynomial.eval_pow,show (-u)^k=(-1)^k*u^k by rw [←mul_pow,neg_one_mul]] at hh
+  refine ⟨-((-1)^k * q.eval (-u)),?_⟩
+  change u*p.eval (-u)*(u*p.eval (-u)+1)-u = _
+  linear_combination -u * hh
+
+private theorem step (u : ℤ) (k : ℕ) :
+    S u (k+1) = S u k + u * catalan k * (-u)^k := by
+  unfold S
+  rw [trunc_succ,Polynomial.eval_add,Polynomial.eval_monomial]
+  simp only [C,coeff_mk]
+  ring
+
+private theorem bound {u : ℤ} (hu : 1 ≤ u) (k : ℕ) :
+    |S u k| ≤ 4^k*u^k := by
+  induction k with
+  | zero => simp [S]
+  | succ k ih =>
+    rw [step]
+    apply (abs_add_le _ _).trans
+    have hc : (catalan k : ℤ) ≤ 4^k := by
+      exact_mod_cast (show catalan k ≤ 4^k by
+        rw [catalan_eq_centralBinom_div]
+        exact (Nat.div_le_self _ _).trans (Nat.centralBinom_le_four_pow k))
+    rw [abs_mul,abs_pow,abs_neg,abs_mul,abs_of_nonneg (by omega : 0 ≤ u),
+      abs_of_nonneg (by positivity : 0 ≤ (catalan k : ℤ)),pow_succ,pow_succ]
+    have h := mul_le_mul_of_nonneg_right hc (show 0 ≤ u*u^k by positivity)
+    linarith only [ih,h,abs_nonneg (S u k),mul_le_mul_of_nonneg_right hu (show 0 ≤ (4:ℤ)^k*u^k by positivity)]
+
+private theorem neg {u : ℤ} (hu : 1 ≤ u) {k : ℕ} (he : Even k)
+    (hk : 4^k ≤ u) : S u k ≤ 0 := by
+  cases k with
+  | zero => simp [S]
+  | succ k =>
+    have ho : Odd k := by obtain ⟨j,hj⟩ := he; exact ⟨j-1,by omega⟩
+    have hc : (1:ℤ) ≤ catalan k := by
+      exact_mod_cast (show 1 ≤ catalan k by
+        have h := succ_mul_catalan_eq_centralBinom k
+        by_contra! h0
+        rw [show catalan k = 0 by omega,mul_zero] at h
+        have := Nat.centralBinom_pos k
+        omega)
+    rw [step,ho.neg_pow]
+    rw [pow_succ] at hk
+    have h : (4:ℤ)^k ≤ u * catalan k := by nlinarith
+    linarith only [(le_abs_self (S u k)).trans (bound hu k),
+      mul_le_mul_of_nonneg_right h (show 0 ≤ u^k by positivity)]
+
+private theorem lift {u t : ℤ} (ht : 10 ∣ t) (hu : 10 ∣ u)
+    {m k : ℕ} (hm : u ∣ 10^m)
+    (h : u^(k+1) ∣ t*(t+1)-u) : u^(k+1) ∣ t-S u k := by
+  have hs : 10 ∣ S u k := dvd_mul_of_dvd_left hu _
+  have co : IsCoprime (10:ℤ) (t+S u k+1) := by
+    obtain ⟨a,ha⟩ := dvd_add ht hs
+    exact ⟨-a,1,by rw [ha];ring⟩
+  apply ((co.pow_left.of_isCoprime_of_dvd_left hm).pow_left).dvd_of_dvd_mul_right
+  convert dvd_sub h (approx u k) using 1
+  ring
+
+private theorem exclude {t u : ℤ} {m k : ℕ} (ht : 10 ∣ t) (hu : 10 ∣ u)
+    (hp : 0 < t) (hm : u ∣ 10^m) (he : Even k) (hk : 4*4^k ≤ u)
+    (hs : 2*t ≤ u^(k+1)) (h : u^(k+1) ∣ t*(t+1)-u) : False := by
+  have hu1 : 1 ≤ u := by have := pow_pos (show (0:ℤ) < 4 by decide) k; omega
+  have hn := neg hu1 he (by omega)
+  have hlo := Int.le_of_dvd (show 0 < t-S u k by omega) (lift ht hu hm h)
+  have hhi := mul_le_mul_of_nonneg_right hk (show 0 ≤ u^k by positivity)
+  have ha := bound hu1 k
+  rw [abs_of_nonpos hn] at ha
+  rw [pow_succ] at hlo hs
+  linarith
+
+private theorem scale {a : ℤ} (ha : 100000 ≤ a) (l : ℕ) (hl : 3 ≤ l) :
+    2*16^l*a^2 ≤ a^l := by
+  induction l,hl using Nat.le_induction with
+  | base => nlinarith [mul_le_mul_of_nonneg_right ha (sq_nonneg a)]
+  | succ l hl ih =>
+    rw [pow_succ 16 l,pow_succ a l]
+    linarith only [mul_le_mul_of_nonneg_left (show 16 ≤ a by omega)
+      (show 0 ≤ a^l by positivity),ih]
+
+private theorem ratio (m k : ℕ) (hk : k+3 ≤ 3*m) : 16*4*4^k ≤ (10:ℤ)^(m*2) := by
+  calc
+    _ = (4:ℤ)^(k+3) := by rw [pow_add];ring
+    _ ≤ 4^(3*m) := pow_le_pow_right₀ (by decide) hk
+    _ ≤ 10^(m*2) := by
+      rw [mul_comm m 2,pow_mul,pow_mul]
+      exact pow_le_pow_left₀ (by decide) (by decide) _
+
+/-- One even truncation rules out a full interval of leading exponents. -/
+private theorem block {m b k : ℕ} {u t : ℤ} (hm : 5 ≤ m)
+    (hu : 16*u = 10^(m*2)) (ht : 10 ∣ t) (hp : 0 < t)
+    (eq : 4*(t*(t+1)-u) = 10^b)
+    (he : Even k) (hk : k+3 ≤ 3*m) (hl : 2 ≤ k)
+    (lo : m*2*(k+1) ≤ b) (hi : b < m*2*(k+3)) : False := by
+  have ha : (100000:ℤ) ≤ 10^m := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) hm
+  have h10 : (10:ℤ) ∣ u := by
+    have := dvd_trans (by decide : (160:ℤ) ∣ 10^5)
+      (pow_dvd_pow (10:ℤ) (show 5 ≤ m*2 by omega))
+    omega
+  have hr := ratio m k hk
+  have hu0 : 0 < u := by have := pow_pos (show (0:ℤ) < 10 by decide) (m*2); omega
+  apply exclude ht h10 hp (show u ∣ 10^(m*2) by rw [←hu];exact dvd_mul_left _ _) he (by omega)
+  · have hs := scale ha (k+1) (by omega)
+    have hpow : 2*(10:ℤ)^(m*(k+3)) ≤ u^(k+1) := by
+      apply le_of_mul_le_mul_left _ (show (0:ℤ) < 16^(k+1) by positivity)
+      rw [←mul_pow,hu,pow_mul _ m 2, ← pow_mul _ 2 (k+1), pow_mul _ m (k+3)]
+      have h := mul_le_mul_of_nonneg_right hs (show 0 ≤ ((10:ℤ)^m)^(k+1) by positivity)
+      rw [show k+3=k+1+2 by omega, pow_add _ (k+1) 2, mul_comm 2 (k+1),pow_mul _ (k+1) 2]
+      linarith
+    have hupper := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) hi.le
+    rw [show m*2*(k+3)=m*(k+3)*2 by ring,pow_mul] at hupper
+    have hlo := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10)
+      (show m*2 ≤ b by nlinarith)
+    have hh : t ≤ 10^(m*(k+3)) := by by_contra! h; have := mul_self_lt_mul_self (show (0:ℤ) ≤ 10^(m*(k+3)) by positivity) h; nlinarith only [this,hlo,hu,hupper,hp,eq]
+    omega
+  · have := pow_dvd_pow (10:ℤ) lo
+    rw [pow_mul _ (m*2),←hu,mul_pow] at this
+    obtain ⟨z,hz⟩ := this
+    refine ⟨4*16^k*z,?_⟩
+    rw [pow_succ 16] at hz
+    linarith only [eq,hz]
+
+/-- Below 6m, the first two congruences already force t = u. -/
+private theorem small {m b : ℕ} {u t : ℤ} (hm : 5 ≤ m)
+    (hu : 16*u = 10^(m*2)) (ht : 10 ∣ t) (hp : 0 < t)
+    (eq : 4*(t*(t+1)-u) = 10^b)
+    (lo : m*2 < b) (hi : b < m*6) : False := by
+  have ha : (100000:ℤ) ≤ 10^m := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) hm
+  have h10 : (10:ℤ) ∣ u := by
+    have := dvd_trans (by decide : (160:ℤ) ∣ 10^5)
+      (pow_dvd_pow (10:ℤ) (show 5 ≤ m*2 by omega))
+    omega
+  have hu0 : 1 ≤ u := by have := pow_pos (show (0:ℤ) < 10 by decide) (m*2); omega
+  have hmul : u ∣ (10:ℤ)^(m*2) := by rw [←hu];exact dvd_mul_left _ _
+  have he : t=u := by
+    by_cases h : b < m*4
+    · have hdiv : 10*u ∣ t*(t+1)-u := by
+        obtain ⟨z,hz⟩ := pow_dvd_pow (10:ℤ) (show m*2+1 ≤ b by omega)
+        rw [pow_succ,← hu] at hz
+        exact ⟨4*z,by linarith only [eq,hz]⟩
+      have hd : u ∣ t := by
+        have hh := lift ht h10 hmul (k:=0) (by rw [pow_one];exact dvd_trans (dvd_mul_left _ _) hdiv)
+        simpa [S] using hh
+      have hx : 10*u ∣ t-u := by
+        rw [show t-u=t*(t+1)-u-t*t by ring]
+        exact dvd_sub hdiv (mul_dvd_mul ht hd)
+      have hy := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) h.le
+      rw [show m*4=m*2*2 by ring,pow_mul,←hu] at hy
+      have ht' : t < 10*u := by
+        by_contra! hge
+        nlinarith [mul_self_le_mul_self (show 0 ≤ 10*u by omega) hge]
+      rcases lt_trichotomy t u with hlt | htu | hgt
+      · have := Int.le_of_dvd (show 0 < -(t-u) by omega) (dvd_neg.mpr hx); omega
+      · exact htu
+      · have := Int.le_of_dvd (show 0 < t-u by omega) hx; omega
+    · have hdiv : u^2 ∣ t*(t+1)-u := by
+        obtain ⟨z,hz⟩ := pow_dvd_pow (10:ℤ) (show m*2*2 ≤ b by omega)
+        rw [pow_mul,←hu] at hz
+        exact ⟨64*z, by linarith only [eq,hz]⟩
+      have hx := lift ht h10 hmul (k:=1) hdiv
+      change u^2 ∣ t-S u 1 at hx
+      rw [show S u 1 = u by rw [step u 0];simp [S]] at hx
+      have hy := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) hi.le
+      rw [show m*6=m*3*2 by ring,pow_mul] at hy
+      have hlo := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) lo.le
+      have htt : t ≤ 10^(m*3) := by
+        by_contra! hg
+        have := mul_self_lt_mul_self (show (0:ℤ) ≤ 10^(m*3) by positivity) hg
+        nlinarith only [this,hlo,hu,hy,hp,eq]
+      have hbig : 10^(m*3) < u^2 := by
+        have hsq := congrArg (· ^ 2) hu
+        rw [pow_mul] at hsq ⊢
+        nlinarith only [hsq,mul_lt_mul_of_pos_right (show (256:ℤ) < 10^m by omega)
+          (show (0:ℤ) < (10^m)^3 by positivity)]
+      rcases lt_trichotomy t u with hlt | htu | hgt
+      · have := Int.le_of_dvd (show 0 < -(t-u) by omega) (dvd_neg.mpr hx); nlinarith
+      · exact htu
+      · have := Int.le_of_dvd (show 0 < t-u by omega) hx; omega
+  subst t
+  have h64 : 64*(10:ℤ)^b = 10^(m*4) := by
+    rw [show m*4=m*2*2 by ring,pow_mul,←hu]
+    linarith
+  have hpos : (0:ℤ) < 10^b := by positivity
+  by_cases h : m*4 ≤ b+1
+  · have := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) h
+    rw [pow_succ] at this
+    omega
+  have := pow_le_pow_right₀ (by decide : (1:ℤ) ≤ 10) (show b+2 ≤ m*4 by omega)
+  rw [pow_add] at this
+  linarith
+
+private theorem growth {m b : ℕ} {u t : ℤ} (hm : 5 ≤ m)
+    (hu : 16*u = 10^(m*2)) (ht : 10 ∣ t) (hp : 0 < t)
+    (eq : 4*(t*(t+1)-u) = 10^b)
+    (ho : m%2=1) (lo : m*2 < b) : m*2*(3*m) ≤ b := by
+  by_contra! h
+  by_cases hh : b < m*6
+  · exact small hm hu ht hp eq lo hh
+  let j := (b-m*2)/(m*4)
+  have lj : j*(m*4) ≤ b-m*2 := Nat.div_mul_le_self _ _
+  have uj : b-m*2 < (j+1)*(m*4) := Nat.lt_mul_div_succ _ (by omega) |>.trans_eq (mul_comm _ _)
+  have j1 : 1 ≤ j := by
+    apply Nat.one_le_iff_ne_zero.mpr
+    intro hj
+    rw [hj] at uj
+    omega
+  have j2 : j+j+3 ≤ 3*m := by
+    by_contra! hj
+    have hg : 3*m ≤ j+j+1 := by omega
+    nlinarith [Nat.sub_add_cancel lo.le, Nat.mul_le_mul_right (m*2) hg]
+  apply block hm hu ht hp eq (show Even (j+j) from ⟨j,rfl⟩) (by omega) (by omega)
+  · nlinarith [Nat.sub_add_cancel lo.le]
+  · nlinarith [Nat.sub_add_cancel lo.le]
+end DigitLift
+open scoped NumberTheorySymbols
+namespace DecimalGap
+
+private def ev : ℕ → ℕ → ℕ → ℤ
+  | 0, _, _ => 0
+  | n+1, a, b =>
+    if b = 1 then 1
+    else if a = 0 then 0
+    else if a%2 = 0 then
+      if b%8 = 3 ∨ b%8 = 5 then -ev n (a/2) b else ev n (a/2) b
+    else if a%4 = 3 ∧ b%4 = 3 then -ev n (b%a) a else ev n (b%a) a
+
+private theorem ev_ok (n a b : ℕ) (hb : b%2 = 1) (nz : ev n a b ≠ 0) :
+    ev n a b = J(a | b) := by
+  induction n generalizing a b with
+  | zero => exact (nz rfl).elim
+  | succ n ih =>
+    rw [ev] at nz ⊢
+    split_ifs at nz ⊢ with h1 h0 h2 h8 h4
+    · simp [h1]
+    · contradiction
+    · rw [← jacobiSym.even_odd (by omega : (a:ℤ)%2 = 0) hb, if_pos h8,
+        ih _ _ hb (by simpa using nz), Int.natCast_ediv, Nat.cast_ofNat]
+    · rw [← jacobiSym.even_odd (by omega : (a:ℤ)%2 = 0) hb, if_neg h8,
+        ih _ _ hb nz, Int.natCast_ediv, Nat.cast_ofNat]
+    · rw [← jacobiSym.quadratic_reciprocity_if (by omega : a%2=1) hb, if_pos h4,
+        ih _ _ (by omega) (by simpa using nz), Int.natCast_mod, ← jacobiSym.mod_left]
+    · rw [← jacobiSym.quadratic_reciprocity_if (by omega : a%2=1) hb, if_neg h4,
+        ih _ _ (by omega) nz, Int.natCast_mod, ← jacobiSym.mod_left]
+private def hit (p b : ℕ) := ev 64 (p%b) b == -1
+
+private lemma hit_ok {p b : ℕ} (h : hit p b = true) (hb : b%2=1) :
+    J(p | b) = -1 := by
+  have he : ev 64 (p%b) b = -1 := beq_iff_eq.mp h
+  rw [← show J(↑(p%b) | b) = J(p | b) by rw [Int.natCast_mod, ← jacobiSym.mod_left],
+      ← ev_ok 64 _ _ hb (by omega), he]
+private def avoid (ps : List ℕ) (a b : ℕ) : Bool :=
+  ps.any fun p => hit (10^a+4*10^b+4) p
+
+private theorem avoid_false {x a b L : ℕ} (e : x^2 = 10^a+4*10^b+4)
+    {ps : List ℕ} (hs : ∀ p ∈ ps, p%2 = 1 ∧ 10^L%p = 1%p) :
+    avoid ps (a%L) (b%L) = false := by
+  by_contra h
+  have h : avoid ps (a%L) (b%L) = true := by cases he : avoid ps (a%L) (b%L) <;> simp_all
+  obtain ⟨p,hp,ht⟩ := List.any_eq_true.mp h
+  obtain ⟨ho,hh⟩ := hs p hp
+  have per (n : ℕ) : 10^n ≡ 10^(n%L) [MOD p] := by
+    have H : 10^L ≡ 1 [MOD p] := hh
+    have t := (H.pow (n/L)).mul_left (10^(n%L))
+    rwa [← pow_mul, ← pow_add, Nat.mod_add_div, one_pow, mul_one] at t
+  have t := ((per a).add ((per b).mul_left 4)).add (Nat.ModEq.refl 4)
+  rw [← e] at t
+  have j := hit_ok ht ho
+  have j' : J(↑(x^2 : ℕ) | p) = -1 := by
+    rw [← j]; apply jacobiSym.mod_left'
+    unfold Nat.ModEq at t
+    rw [← Int.natCast_mod, ← Int.natCast_mod, t]
+  rw [Nat.cast_pow, jacobiSym.pow_left] at j'
+  nlinarith [sq_nonneg J(↑x | p)]
+
+private def ps := [11,17,73,101,137,353,449,641,1409]
+
+private theorem table : ∀ i j : Fin 32, avoid ps i.val j.val = false →
+    i.val%2=0 ∧ (j.val%2=1 → i.val%16=2*j.val%16) := by decide +kernel
+
+private theorem residue {x a b : ℕ} (e : x^2 = 10^a+4*10^b+4) :
+    a%2=0 ∧ (b%2=1 → a%16=2*b%16) := by
+  have t := table ⟨_,Nat.mod_lt a (by decide)⟩ ⟨_,Nat.mod_lt b (by decide)⟩
+    (avoid_false e (by decide +kernel))
+  simp only at t
+  omega
+
+private lemma prime16 {p y : ℕ} (hp : Nat.Prime p) (hy : 2 ∣ y) (hd : p ∣ y^8+1) :
+    p%16=1 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have ho : p ≠ 2 := by
+    rintro rfl
+    have h2 : 2 ∣ y^8 := dvd_pow hy (by decide)
+    omega
+  have hy4 : (y : ZMod p)^8 = -1 := by
+    apply eq_neg_of_add_eq_zero_left
+    have := (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    push_cast at this
+    exact this
+  have ne : (-1:ZMod p) ≠ 1 := by
+    intro he
+    have h : ((2:ℕ):ZMod p) = 0 := by
+      rw [show (2:ℕ)=1+1 by decide,Nat.cast_add,Nat.cast_one,← he]
+      have h := congrArg (fun z : ZMod p => z + 1) he
+      simp only [neg_add_cancel] at h
+      rw [he]; exact h.symm
+    exact ho ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp
+      ((ZMod.natCast_eq_zero_iff _ _).mp h))
+  have hz : (y : ZMod p) ≠ 0 := by
+    intro h; rw [h,zero_pow (by decide : 8 ≠ 0)] at hy4
+    exact (by simp : (0 : ZMod p) ≠ -1) hy4
+  have h8 : (y:ZMod p)^16 = 1 := by rw [show 16=8*2 by decide,pow_mul,hy4,neg_one_sq]
+  have ord : orderOf (y:ZMod p) = 16 :=
+    orderOf_eq_prime_pow (p:=2) (n:=3) (by change (y:ZMod p)^8 ≠ 1; rwa [hy4]) h8
+  have hdiv := orderOf_dvd_iff_pow_eq_one.mpr (ZMod.pow_card_sub_one_eq_one hz)
+  rw [ord] at hdiv
+  have := hp.one_lt
+  omega
+
+private theorem all16 {y : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^8+1) : d%16=1 := by
+  induction d using Nat.recOnMul with
+  | zero => simp at hd
+  | one => decide
+  | prime p hp => exact prime16 hp hy hd
+  | mul a b ha hb =>
+    rw [Nat.mul_mod,ha ((dvd_mul_right a b).trans hd),hb ((dvd_mul_left b a).trans hd)]
+private theorem split16 {y n s w : ℕ} (hy : 2 ∣ y) (e : s*w = 2^n*(y^8+1))
+    (ho : s%2 = 1) : s%16=1 ∧ w%16=2^n%16 := by
+  have hc : Nat.Coprime s (2^n) :=
+    ((by decide : Nat.Prime 2).coprime_iff_not_dvd.mpr (by omega : ¬2 ∣ s)).symm.pow_right n
+  have hw : 2^n ∣ w := hc.symm.dvd_of_dvd_mul_left (e.symm ▸ dvd_mul_right _ _)
+  have hs : s ∣ y^8+1 := hc.dvd_of_dvd_mul_left (e ▸ dvd_mul_right _ _)
+  obtain ⟨z,rfl⟩ := hw
+  have hz : z ∣ y^8+1 := by
+    rw [mul_left_comm] at e
+    exact ⟨s,by rw [mul_comm]; exact (Nat.eq_of_mul_eq_mul_left (by positivity) e).symm⟩
+  exact ⟨all16 hy s hs,by rw [Nat.mul_mod,all16 hy z hz,mul_one,Nat.mod_mod]⟩
+
+private theorem parity {y m z w : ℕ} (hy : 2 ∣ y) (hm : 3 ≤ m) (ho : m%2=1)
+    (e : z*w = 2^(m-2)*(y^8+1))
+    (h : 5^m*w+1 = z + 2*(2^(m-2)*5^m)) : 5 ≤ m ∧ 2 ∣ w := by
+  by_cases hm3 : m=3
+  · subst m
+    norm_num at h
+    have hh : z%2=1 ∨ w%2=1 := by omega
+    have he := congrArg (· % 16) h
+    rw [Nat.mul_mod 125, Nat.add_mod z] at he
+    rcases hh with hh|hh
+    · have hp := split16 hy e hh
+      rw [hp.1,hp.2] at he
+      norm_num at he
+    · rw [mul_comm] at e
+      have hp := split16 hy e hh
+      rw [hp.1,hp.2] at he
+      norm_num at he
+  have hm5 : 5 ≤ m := by omega
+  refine ⟨hm5,?_⟩
+  by_contra hw
+  rw [mul_comm] at e
+  have hp := split16 hy e (by omega)
+  have hz : 8 ∣ 2^(m-2) := pow_dvd_pow 2 (show 3 ≤ m-2 by omega)
+  have h5 : 5^m%8=5 := by
+    conv_lhs => arg 1; arg 2; rw [← Nat.mod_add_div m 2]
+    rw [ho,pow_add,pow_mul,Nat.mul_mod,Nat.pow_mod (5^2)]
+    norm_num
+  have hd := dvd_mul_of_dvd_left hz (5^m)
+  have he := congrArg (· % 8) h
+  rw [Nat.add_mod (5^m*w),Nat.mul_mod (5^m),h5] at he
+  omega
+
+/-- Restrict the original odd exponent equation, without an upper bound on m. -/
+theorem cutoff {x m b : ℕ} (hx : 375501 < x)
+    (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
+    (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
+    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b := by
+  have hd8 : 8 ∣ b-m := by
+    have := (residue e).2 (by omega)
+    omega
+  have hq : 5^m ∣ x-2 := (pow_dvd_pow 5 (show m ≤ m*2 by omega)).trans h5
+  have hm4 : 4 ∣ 10^m := dvd_trans (by decide : 4 ∣ (10:ℕ)^3) (pow_dvd_pow _ hm)
+  have hx4 : 4 ∣ x+2 := by
+    have he := congrArg (· % 8) e
+    have ha : 8 ∣ 10^(m*2) := dvd_trans (by decide : 8 ∣ (10:ℕ)^3) (pow_dvd_pow _ (by omega))
+    have hc : 8 ∣ 4*10^b := dvd_mul_of_dvd_right
+      (dvd_trans (by decide : 8 ∣ (10:ℕ)^3) (pow_dvd_pow _ (by omega))) _
+    rw [Nat.pow_mod x] at he
+    have t : x%8 < 8 := Nat.mod_lt _ (by decide)
+    generalize ux : x%8 = u at he t
+    interval_cases u <;> norm_num at he <;> omega
+  have hl : 10^m < x := by
+    rw [pow_mul] at e
+    by_contra! h
+    have := Nat.pow_le_pow_left h 2
+    omega
+  have hW : 4*5^m ∣ x+10^m-2 := by
+    rw [Nat.sub_add_comm (show 2 ≤ x by omega)]
+    exact ((by decide : Nat.Coprime 4 5).pow_right m).mul_dvd_of_dvd_of_dvd
+      (by omega) (dvd_add hq (pow_dvd_pow_of_dvd (by decide : 5 ∣ (10:ℕ)) m))
+  obtain ⟨w,hw⟩ := hW
+  obtain ⟨s,hs⟩ := (by omega : 4 ∣ x+2-10^m)
+  obtain ⟨j,hj⟩ := hd8
+  have y2 : 2 ∣ 10^j := dvd_pow (by decide) (by omega)
+  have ht : 10^m = 4*(2^(m-2)*5^m) := by
+    rw [← mul_assoc,show 4*(2:ℕ)^(m-2) = 2^m by
+      rw [show (4:ℕ)=2^2 by decide, ← pow_add,show 2+(m-2)=m by omega], ← mul_pow]
+    rfl
+  have hs' : x+2 = 10^m+4*s := by omega
+  have hw' : x+10^m = 2+4*5^m*w := by omega
+  have prod : s*w = 2^(m-2)*((10^j)^8+1) := by
+    have hprod : (4*s)*(4*5^m*w) = 4*10^m*((10^j)^8+1) := by
+      have hb1 : (10:ℕ)^b=10^m*(10^j)^8 := by rw [←pow_mul,←pow_add,show m+j*8=b by omega]
+      rw [pow_mul,hb1] at e
+      zify at e hs' hw' ⊢
+      linear_combination e - (4*5^m*(w:ℤ))*hs' - ((x:ℤ)+2-10^m)*hw'
+    rw [ht] at hprod
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 16*(5:ℕ)^m by positivity)
+    convert hprod using 1 <;> ring
+  obtain ⟨hm5,hw2⟩ := parity y2 hm ho prod (by nlinarith only [hs',hw',ht])
+  have hm7 : 7 ≤ m := by
+    by_contra! h
+    have hm' : m=5 := by omega
+    have hh : 5^m*w+1 = s + 2*(2^(m-2)*5^m) := by nlinarith only [hs',hw',ht]
+    rw [hm'] at hh prod
+    norm_num at hh
+    have hh1 : s%2=1 := by omega
+    have hh2 := split16 y2 prod hh1
+    have hh3 := congrArg (· % 16) hh
+    rw [Nat.mul_mod 3125, Nat.add_mod s,hh2.1,hh2.2] at hh3
+    norm_num at hh3
+  have hm8 : 8 ∣ 10^m := dvd_trans (by decide : 8 ∣ (10:ℕ)^3) (pow_dvd_pow _ hm)
+  have hw8 : 8 ∣ 4*5^m*w := by
+    obtain ⟨i,hi⟩ := hw2
+    exact ⟨5^m*i,by rw [hi];ring⟩
+  have h40 : 40 ∣ x-2 := by
+    have := (pow_dvd_pow 5 (show 1 ≤ m by omega)).trans hq
+    norm_num at this
+    omega
+  obtain ⟨t,htt⟩ := h40
+  have hxt : x = 2+40*t := by omega
+  obtain ⟨u,hu⟩ := dvd_trans (by decide : 16 ∣ (10:ℕ)^4)
+    (pow_dvd_pow 10 (show 4 ≤ m*2 by omega))
+  refine ⟨hm7,⟨j,hj⟩,?_⟩
+  apply DigitLift.growth (u:=u) (t:=10*(t:ℤ)) hm5 (by exact_mod_cast hu.symm)
+    (dvd_mul_right _ _) (by omega) _ ho hb
+  zify at e hu hxt
+  rw [hxt,hu] at e
+  linarith only [e]
+
+private theorem comparePower {a b x : ℕ} (h : a*2 ≤ b) (hx : 10^b < x^2) : 10^a < x := by
+  by_contra! hle
+  have hh := Nat.pow_le_pow_left hle 2
+  rw [←pow_mul] at hh
+  exact (not_lt_of_ge (hh.trans (Nat.pow_le_pow_right (by decide) h))) hx
+
+theorem lower_bound {x m b : ℕ} (hx : 375501 < x)
+    (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
+    (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
+    6*m^2 ≤ b ∧ 295 ≤ b ∧ 10^147 < x := by
+  obtain ⟨hm7,hd8,hg⟩ := cutoff hx hm ho hb hd h5 e
+  have hb' : 6*m^2 ≤ b := by linarith
+  have h295 : 295 ≤ b := by
+    by_cases h : m=7
+    · subst m; norm_num at hb'; omega
+    have := Nat.pow_le_pow_left (show 8 ≤ m by omega) 2
+    omega
+  refine ⟨hb',h295,comparePower (b:=b) (by omega) ?_⟩
+  rw [e]
+  linarith only [Nat.zero_le (10^(m*2)), Nat.zero_le (10^b)]
+
+end DecimalGap

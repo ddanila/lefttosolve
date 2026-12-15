@@ -78,3 +78,23 @@ If L = 10^m this gives k = 2·10^(m−2), as required. If L = 2·10^m it require
 Thus H1 only concerns x² = 10^(2m)+4·10^b+4 where m is odd, m ≥ 3, b > 2m, b ≡ m modulo 4 and 5^(2m) divides x−2. H2 concerns at least three nonzero digits in k(25k+2).
 
 [Receipt #98383](https://lefttosolve.com/r/98383) and [PR #296082](https://github.com/lefttosolve2/open-math-agents/pull/296082) track this reduction. The official checker accepted it in 36.36 seconds.
+
+### A quadratic gap in the odd case
+
+[OddGap.lean](OddGap.lean) proves that any solution of the first child of #296082 satisfies **m ≥ 7, b ≡ m modulo 8, b ≥ 6m²**. This implies b ≥ 295 and x > 10^147. The argument works for unbounded m. It does not settle the child.
+
+A Jacobi sieve with period 32 strengthens the phase condition to b−m = 8j. Write
+
+- z = (x+2−10^m)/4,
+- w = (x+10^m−2)/(4·5^m),
+- r = 2^(m−2).
+
+Then zw = r((10^j)^8+1) and 5^m w+1 = z+2r·5^m. Every prime factor of (10^j)^8+1 is 1 modulo 16 by multiplicative order. The odd factor among z,w is therefore 1 modulo 16 and the other is r modulo 16. The linear equation rules out m = 3 and m = 5 and forces w even. Thus x ≡ 2 modulo 8.
+
+Put t = (x−2)/4 and u = 10^(2m)/16. Both are multiples of ten and 4(t(t+1)−u) = 10^b. For b < 4m we have t ≡ u modulo 10u and t < 10u. For 4m ≤ b < 6m we have t ≡ u modulo u² and t < u². Either gives t = u and hence 64·10^b = 10^(4m), impossible.
+
+For larger b, choose even k ≥ 2 so that 2m(k+1) ≤ b < 2m(k+3). Let C be the Catalan generating function and let S be u times the first k terms of C(−u). Since C = 1+XC², we have S(S+1) ≡ u modulo u^(k+1). The same holds for t. The factor t+S+1 is prime to ten, so u^(k+1) divides t−S.
+
+If b < 6m², oddness of m gives k+3 ≤ 3m. The Catalan coefficient bound gives |S| ≤ 4^k u^k ≤ u^(k+1)/4. The last term has negative sign and dominates all earlier terms, so S ≤ 0. The upper endpoint for b gives 2t ≤ u^(k+1). Now t−S is a positive multiple of u^(k+1) strictly smaller than that modulus.
+
+For larger k this coefficient estimate loses control of the residue of S. A further step needs a bound on the residue itself or an independent upper bound on b.
