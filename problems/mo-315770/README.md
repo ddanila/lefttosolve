@@ -111,7 +111,7 @@ An integral total would force equality for every deletion. The remaining
 obstruction concerns four or more distinct prime factors.
 
 [Receipt 93970](https://lefttosolve.com/api/submissions/681ef7312e8fa56684fc67f8)
-covers the reduction. H1 must wait for the reduction to land.
+covers the merged reduction. [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284) contains H1 and passed CI.
 
 [TwoPrimeSum.lean](TwoPrimeSum.lean) applies H1 to the original divisor
 sum directly. Its axiom report lists only propext, Classical.choice and
@@ -149,24 +149,64 @@ H2 still needs a failed deletion for some such factorization when
 there are at least four distinct primes. The stock checker accepted
 both files against the staged parent in
 [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592).
-File the reduction after that parent lands, then H1 after the reduction lands.
+That parent merged. The reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285). File H1 after it lands.
 
-### Four-prime feasibility
+## Four distinct primes
 
-The direct extension of the three-prime tree exceeds the upstream
-512 KiB proof cap. Using exact fractions, the first 5,000 completed
-nodes alone take 602,700 ASCII bytes, excluding prime gaps and the
-supporting lemmas. Even restarting with odd primes takes 611,000 bytes
-for the same prefix. These counts measure the encoding, not a lower
-bound on proof length in general.
+For $n=p^a q^b r^c s^d$ with $p<q<r<s$ prime and all four exponents
+positive, the shifted divisor sum is never an integer. The proof combines
+a general interval estimate with a finite calculation using exact
+rationals. The interval estimate and divisor identity are verified in
+[Lean](Boxes.lean). The finite calculation currently runs in
+[Python](four_boxes.py), so this is not yet a complete Lean submission.
 
-To reproduce, extend the three_boxes.py recursion to four coordinates,
-using PQTS for the prime splits and ijkl for exponent splits. Start
-at (2,3,5,7) or (3,5,7,11) with all exponents one. Measure
-`len("\n".join(nodes))` immediately after appending node 5,000.
-A next test would group fourth primes into intervals. With the first
-three bases fixed, evaluating the minimum powers at the **largest**
-fourth base gives a lower bound throughout an interval. Keep the
-existing upper bound at the smallest base and split only intervals
-that still meet an integer. This would still leave five or more
-distinct prime factors open.
+### Interval estimate
+
+For a vector of bases $p$ and exponents $a$, let $F(p,a)$ sum
+$1/(1+\prod_j p_j^{x_j})$ over $0\le x_j\le a_j$. Unique factorization
+identifies this grid with the divisors when the bases are distinct primes
+(`ShiftedBoxes.divisors`).
+
+In one region let $P$ and $Q$ be the lower and upper prime endpoints.
+Each exponent is fixed at its minimum $m_j$ or can increase without
+bound. Put $l_j=m_j$ for bounded prime intervals and $l_j=0$ otherwise.
+For unbounded primes use $Q_j=P_j$ in the following formula, since the
+exponent on that axis is always zero in the lower sum. Write
+$R(p,a)=\sum_{k=0}^a p^{-k}$ and use $U_j=R(P_j,m_j)$ on fixed exponent
+axes and $U_j=P_j/(P_j-1)$ otherwise. Then
+
+$$
+F(Q,l)\le F(p,a)\le F(P,m)+\prod_j U_j-\prod_j R(P_j,m_j).
+$$
+
+For the lower bound keep just the smaller grid and increase its bases.
+For the upper bound decrease every base to its minimum and bound the
+extra terms outside the minimum grid by unshifted reciprocals. The
+difference of products counts this tail without charging for the minimum
+grid twice. If both bounds lie strictly between the same consecutive
+integers, the entire region is excluded (`ShiftedBoxes.exclude`).
+
+### Checking the partition
+
+Run `scripts/capped.sh python3 problems/mo-315770/four_boxes.py`.
+The [tree](four.tree) contains 46,905 instructions, read in preorder.
+Each dot ends a branch with the exact two-sided test. Instructions 0–3
+split an exponent into its minimum and all larger values. Instructions
+4–7 split the corresponding prime axis at a pivot. Use the minimum prime
+below 20, twice the minimum on an unbounded interval otherwise, and the
+integer midpoint for other bounded intervals. The left subtree keeps
+primes at most the pivot, the right subtree keeps all larger primes.
+
+The checker stores endpoints as prime indices. Strict ordering means
+that a cut on one axis also bounds earlier indices from above on the
+left and later indices from below on the right. The sieve limit supplies
+the finite cut points only. All four initial upper bounds are infinite,
+and no split discards the unbounded tail. The largest lower endpoint
+encountered was 835391. All 23,453 leaves passed. The smallest distance
+from a bounding endpoint to the next integer was about $8.66\times10^{-14}$.
+Rounding is used only to display that distance.
+
+The earlier explicit Lean encoding exceeded 512 KiB after just 5,000
+nodes. The new tree uses one character per node plus line breaks.
+Formal replay must still verify the prime cuts, cover and leaf arithmetic
+within the checker budget. Five or more distinct prime factors remain open.

@@ -51,7 +51,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a merged reduction in #284592. H1 is in [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284), receipt #98450.
 
-[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. H2 remains open for four or more distinct primes.
+[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. An exact rational calculation covers [four distinct prime factors](problems/mo-315770/README.md#four-distinct-primes). Formal tree replay and larger supports remain open.
 
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. Hold the checked work while rival filings are pending. H2 asks for first exits at every height.
 
