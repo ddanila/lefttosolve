@@ -85,7 +85,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A269363](problems/a269363/README.md) has a checked common-neighbor proof. Parent #280906 merged. Hold the checked work while rival filings are pending. The H2 descent is conditional.
 
-[A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. Hold checked H1 behind @vavo’s [PR #296146](https://github.com/lefttosolve2/open-math-agents/pull/296146). H2 remains open.
+[A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. Hold checked H1 while either [#296146](https://github.com/lefttosolve2/open-math-agents/pull/296146) or [#296147](https://github.com/lefttosolve2/open-math-agents/pull/296147) is active. H2 remains open.
 
 [A373623](problems/a373623/README.md) has a checked linear waiting bound. This checkout owns H1 after [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) lands and competition is rechecked. H2 asks for arbitrarily large successful powers.
 

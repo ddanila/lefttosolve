@@ -771,7 +771,7 @@
   },
   "proofs/oeis-a210452.R1.H2.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Owner @ddanila. Parent #283633 merged matching 1292cec365. Upstream lint and official kernel accepted on 5e9409f9523 in 21.51 s. No exact or covering proof there. Hold behind exact PR #296146 by @vavo, open at 49680f5877 on Dec 15 at 03:02 UTC. Next check via GitHub.",
+    "evidence": "Owner @ddanila. Parent #283633 merged matching 1292cec365. Upstream lint and official kernel accepted on 5e9409f9523 in 21.51 s. No exact or covering proof there. Both upstream PRs add this exact path. Hold while either is active. Dec 15 03:13 UTC. #296146 open at 49680f5877. #296147 open at a9df8ec275. Next check via GitHub.",
     "head": "`34e5d81fab89942db66eb3bea467d5c78487141f` (checked Git blob)",
     "label": "[oeis-a210452.R1.H2.R1.H1](proofs/oeis-a210452.R1.H2.R1.H1.lean)",
     "receipt": null,
