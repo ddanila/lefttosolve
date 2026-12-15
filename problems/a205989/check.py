@@ -87,6 +87,11 @@ def check(n):
                     smaller = k // d if d == 4 else 2 * (k // d)
                     if smaller not in all_covers:
                         raise ValueError(f"Decimal-factor transfer failed at {n=}, {k=}")
+                if d == 2 and k > 4*count and k // 2 not in all_covers:
+                    q = k // 2
+                    powers = orbit(q)
+                    if q - 5 in powers or (index == 2 and q - 1 not in powers):
+                        raise ValueError(f"Reflection failed at {n=}, {k=}, {index=}")
                 if d == 2 and ((index == 2 and k < 5*count) or (index == 3 and k < 8*count)):
                     if k // 2 not in all_covers:
                         raise ValueError(f"Shift by five failed at {n=}, {k=}, {index=}")

@@ -1826,4 +1826,111 @@ theorem least_coprime_five {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
   omega
 
 #print axioms least_coprime_five
+
+private theorem signed_orbit {q : ℕ} (co : Nat.Coprime 10 q)
+    (neg : ∃ j : ℕ, (10 : ZMod q)^j = -5) :
+    ∃ i : ℕ, (10 : ZMod q)^i = -2 := by
+  obtain ⟨j,hj⟩ := neg
+  let u := ZMod.unitOfCoprime 10 co
+  have inv : ∃ i : ℕ, u^i = (u^j)⁻¹ := by
+    have mem : (u^j)⁻¹ ∈ Subgroup.zpowers u :=
+      (Subgroup.zpowers u).inv_mem (mem_powers_iff_mem_zpowers.mp ⟨j,rfl⟩)
+    exact mem_powers_iff_mem_zpowers.mpr mem
+  obtain ⟨i,hi⟩ := inv
+  have eq : (10 : ZMod q)^i * 10^j = 1 := by
+    have h : u^i * u^j = 1 := by rw [hi, inv_mul_cancel]
+    simpa [u] using congrArg (fun w : (ZMod q)ˣ => (w : ZMod q)) h
+  rw [hj] at eq
+  refine ⟨i+1,?_⟩
+  rw [pow_succ]
+  linear_combination -2 * eq
+
+/-- A negative shift reverses the order of the blocks. The power giving
+minus two recovers the last block, whose reflection would be zero. -/
+theorem reflect_tail {n q : ℕ} (hn : 1 ≤ n) (co : Nat.Coprime 10 q)
+    (large : 2*10^n < q) (cover : Covers n (2*q))
+    (neg : ∃ j : ℕ, (10 : ZMod q)^j = -5) : Covers n q := by
+  have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have pq : 0 < q := by omega
+  let _ : NeZero q := ⟨by omega⟩
+  have h := tail big (by omega) cover
+  have last := signed_orbit co neg
+  obtain ⟨j,hj⟩ := neg
+  intro a ha
+  have mirror (r i : ℕ) (hr : r < q) (pr : 0 < r)
+      (b : 10^n*r/q = 10^n-1-a) (eq : (10 : ZMod q)^i = -(r : ZMod q)) :
+      ∃ i : ℕ, 10^n*(10^i%q)/q = a := by
+    let _ : NeZero (r : ZMod q) :=
+      ⟨fun z => Nat.not_dvd_of_pos_of_lt pr hr ((ZMod.natCast_eq_zero_iff _ _).mp z)⟩
+    refine ⟨i,?_⟩
+    rw [← rem_pow,eq,ZMod.val_neg_of_ne_zero,ZMod.val_natCast,Nat.mod_eq_of_lt hr]
+    exact reflect_block co hr pr ha b
+  by_cases z : 10^n-1-a = 0
+  · obtain ⟨i,hi⟩ := last
+    exact mirror 2 i (by omega) (by decide)
+      (by rw [z,mul_comm,Nat.div_eq_of_lt large]) (by simpa using hi)
+  obtain ⟨i,hi⟩ := h (10^n-1-a) (by omega) (by omega)
+  have pr : 0 < 5*10^i % q := by
+    by_contra! h0
+    rw [show 5*10^i%q = 0 by omega,mul_zero,Nat.zero_div] at hi
+    omega
+  refine mirror _ (j+i) (Nat.mod_lt _ pq) pr hi ?_
+  rw [pow_add,hj]
+  simp
+
+/-- At index two a failure of halving forces the orbit to contain minus one. -/
+theorem index_two_sign {n q : ℕ} (hn : 1 ≤ n) (co : Nat.Coprime 10 q)
+    (large : 2*10^n < q) (cover : Covers n (2*q))
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient)
+    (miss : ¬ Covers n q) : ∃ i : ℕ, (10 : ZMod q)^i = -1 := by
+  classical
+  have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have hq : 0 < q := by omega
+  have h := tail big (by omega) cover
+  have hp : ¬ ∃ j : ℕ, (10 : ZMod q)^j = 5 := by
+    rintro ⟨j,hj⟩
+    apply miss
+    intro a ha
+    by_cases z : a = 0
+    · exact ⟨0,by rw [pow_zero,Nat.mod_eq_of_lt (by omega : 1 < q),mul_one,
+        Nat.div_eq_of_lt (by omega : 10^n < q),z]⟩
+    obtain ⟨i,hi⟩ := h a ha (by omega)
+    have e : 10^j ≡ 5 [MOD q] := (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa using hj)
+    exact ⟨j+i,by rw [pow_add,show 10^j*10^i % q = 5*10^i % q from e.mul_right _,hi]⟩
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let H := Subgroup.zpowers u
+  have card : H.index * orderOf (10 : ZMod q) = q.totient := by
+    have h := H.index_mul_card
+    unfold H at *
+    rw [Nat.card_zpowers, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      ← orderOf_units] at h
+    simpa [u] using h
+  have pos := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have he : Nat.card ((ZMod q)ˣ ⧸ H) = 2 :=
+    Nat.eq_of_mul_eq_mul_right pos (card.trans idx.symm)
+  let w := ZMod.unitOfCoprime 5 (co.of_dvd_left (by decide : 5 ∣ 10))
+  have liftPow (v : (ZMod q)ˣ) (e : (QuotientGroup.mk v : (ZMod q)ˣ ⧸ H) = 1) :
+      ∃ i : ℕ, (10 : ZMod q)^i = v := by
+    have mem : v ∈ H := (QuotientGroup.eq_one_iff _).mp e
+    obtain ⟨i,hi⟩ := mem_powers_iff_mem_zpowers.mpr mem
+    change u^i = v at hi
+    exact ⟨i, by simpa [u] using congrArg (fun x : (ZMod q)ˣ => (x : ZMod q)) hi⟩
+  have wp : (QuotientGroup.mk w : (ZMod q)ˣ ⧸ H) ≠ 1 := by
+    intro e
+    exact hp (by simpa [w] using liftPow w e)
+  have univ : ({1, QuotientGroup.mk w} : Finset ((ZMod q)ˣ ⧸ H)) = Finset.univ := by
+    apply Finset.eq_univ_of_card
+    rw [← Nat.card_eq_fintype_card,he]
+    simp [Ne.symm wp]
+  have m := Finset.mem_univ (QuotientGroup.mk (-w) : (ZMod q)ˣ ⧸ H)
+  rw [← univ,Finset.mem_insert,Finset.mem_singleton] at m
+  rcases m with e|e
+  · exact (miss (reflect_tail hn co large cover (by simpa [w] using liftPow (-w) e))).elim
+  have mem : w⁻¹ * (-w) ∈ H := QuotientGroup.eq.mp e.symm
+  have neg : (-1 : (ZMod q)ˣ) ∈ H := by simpa using mem
+  simpa using liftPow (-1) ((QuotientGroup.eq_one_iff _).mpr neg)
+
+#print axioms reflect_tail
+#print axioms index_two_sign
 end ShortCover
