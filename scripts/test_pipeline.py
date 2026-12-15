@@ -533,6 +533,49 @@ class Scan(unittest.TestCase):
             self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), set())
             log.assert_called_once_with('Incomplete local review data. Check upstream manually:', path)
 
+    def test_review_rest_fallback_pins_hash_and_reuses_only_verified_bytes(self):
+        raw = b'{"known":{"landed":{}}}'
+        sha = pipeline.on_main.blob_id(raw)
+        tree = {'content/open_review.json': sha}
+        expected = {'proofs/landed.lean'}
+        with TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'fetch_blob') as fetch, \
+                patch.object(pipeline.on_main, 'native_blobs', return_value=None), \
+                patch.object(pipeline.on_main, 'pinned_raw_blobs', return_value=None), \
+                patch('builtins.print') as log:
+            directory = Path(tmp)
+            fetch.side_effect = lambda key, *args, local_only=False: None if local_only else raw
+            self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), expected)
+            self.assertEqual(fetch.call_args.args, (sha,))
+            fetch.reset_mock()
+            self.assertEqual(pipeline.settled_roots(tree, directory), expected)
+            fetch.assert_called_once_with(sha, pipeline.REPO, local_only=True)
+            log.assert_not_called()
+            (directory / '.oma/review-cache' / sha).write_bytes(b'{"known":{"wrong":{}}}')
+            self.assertEqual(pipeline.settled_roots(tree, directory), set())
+            log.assert_called_once_with('Incomplete local review data. Check upstream manually:',
+                                        'content/open_review.json')
+
+    def test_review_rest_budget_includes_malformed_and_mismatched_replies(self):
+        paths = [f'data/settled_elsewhere/{i}.json' for i in range(3)]
+        tree = {path: pipeline.on_main.blob_id(path.encode()) for path in paths}
+        calls = []
+
+        def read(sha, *args, local_only=False):
+            if local_only:
+                return None
+            calls.append(sha)
+            if len(calls) == 1:
+                raise ValueError('bad base64')
+            return b'{"entries":{"wrong":{}}}'
+
+        with TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'fetch_blob', side_effect=read), \
+                patch.object(pipeline.on_main, 'native_blobs', return_value=None), \
+                patch.object(pipeline.on_main, 'pinned_raw_blobs', return_value=None), \
+                patch('builtins.print') as log:
+            self.assertEqual(pipeline.settled_roots(tree, Path(tmp), revision='rev'), set())
+            self.assertEqual(calls, list(tree.values())[:2])
+            log.assert_called_once_with('Incomplete local review data. Check upstream manually:', *paths)
+
     def test_grouped_archive_ids_stop_at_prose(self):
         text = ('- **A146126, A259781 and A259782 on Dec 12.** More info.\n'
                 '| A383779, A383780 | compare A000001 |\n'

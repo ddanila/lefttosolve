@@ -63,6 +63,7 @@ def settled_roots(tree, directory, *, revision=None):
     """Match upstream build_data.mjs at the pinned revision. Offline by default."""
     verified = {}
     pending = {}
+    cache = directory / '.oma' / 'review-cache'
     for path, sha in tree.items():
         if path not in REVIEW and not re.fullmatch(r'data/settled_elsewhere/[^/]+\.json', path):
             continue
@@ -72,6 +73,11 @@ def settled_roots(tree, directory, *, revision=None):
             raw = b''
         if on_main.blob_id(raw) != sha:
             raw = on_main.fetch_blob(sha, REPO, local_only=True)
+        if raw is None and re.fullmatch(r'[0-9a-f]{40}', sha):
+            try:
+                raw = (cache / sha).read_bytes()
+            except OSError:
+                pass
         if raw is None or on_main.blob_id(raw) != sha:
             pending[path] = sha
         else:
@@ -79,10 +85,30 @@ def settled_roots(tree, directory, *, revision=None):
     if pending and revision:
         recovered = (on_main.native_blobs(REPO, pending.values())
                      or on_main.pinned_raw_blobs(revision, pending) or {})
+        # A large review file can fail on both transports. Limit REST
+        # retries across the entire scan and honor the shared API cooldown.
+        attempts = 0
         for path, sha in pending.items():
             raw = recovered.get(sha)
             if raw is not None and on_main.blob_id(raw) == sha:
                 verified[path] = raw
+                continue
+            if attempts >= 2 or not re.fullmatch(r'[0-9a-f]{40}', sha):
+                continue
+            attempts += 1
+            try:
+                raw = on_main.fetch_blob(sha)
+            except (ValueError, TypeError):
+                continue
+            if raw is None or on_main.blob_id(raw) != sha:
+                continue
+            verified[path] = raw
+            # Recheck the digest on every read, including interrupted writes.
+            try:
+                cache.mkdir(parents=True, exist_ok=True)
+                (cache / sha).write_bytes(raw)
+            except OSError as exc:
+                print(f'Review cache write skipped: {exc}')
     missing = sorted(pending.keys() - verified.keys())
     records = {}
     for path, raw in verified.items():
