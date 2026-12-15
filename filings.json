@@ -1413,5 +1413,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a394660.R2.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a394660.R2.H1.R1.lean"
+  },
+  "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted in 41.74 s against merged #103490 blob be6c7197f06ad68e985188432c52fe98803801fa. Main 6c53cbc757 has no H1 or enclosing proof. No competing PR, desk teammate or pending receipt. Verified live receipt #98287 for submission 2ea3fc9b897a1c877a982742 by handle, path, Git blob and SHA-256. Verified #295933 open against main at e1636c9ef8 with only the exact proof added. No check reported at 01:14 UTC. Inspect CI at 15 minutes. Next check via GitHub.",
+    "head": "`4219c6b6a2a076e3b269a26319e26436ce4a8e70` (checked Git blob)",
+    "label": "[Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1](proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1.lean)",
+    "receipt": 98287,
+    "pr": 295933,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 01:29",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.lean"
   }
 }
