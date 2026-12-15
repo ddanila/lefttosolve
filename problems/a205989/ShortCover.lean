@@ -897,4 +897,209 @@ theorem least_split {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
 #print axioms shifted_criterion
 #print axioms remove_full
 #print axioms least_split
+
+private theorem square_hit {q t : ℕ} (hq : 0 < q) (co : Nat.Coprime 10 q)
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient) (ct : t.Coprime q) :
+    ∃ i : ℕ, 10^i ≡ t^2 [MOD q] := by
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let H := Subgroup.zpowers u
+  have card : H.index * orderOf (10 : ZMod q) = q.totient := by
+    have h := H.index_mul_card
+    unfold H at *
+    rw [Nat.card_zpowers, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      ← orderOf_units] at h
+    simpa [u] using h
+  have pos := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have he : H.index = 2 := Nat.eq_of_mul_eq_mul_right pos (card.trans idx.symm)
+  let w := ZMod.unitOfCoprime t ct
+  obtain ⟨i,hi⟩ := (power_test u (w^2) he (by decide)).mpr ⟨0,w,by simp⟩
+  refine ⟨i,(ZMod.natCast_eq_natCast_iff _ _ _).mp ?_⟩
+  simpa [u,w] using congrArg (fun v : (ZMod q)ˣ => (v : ZMod q)) hi
+
+/-- At index two, discarding the factor four preserves every block. -/
+theorem remove_four {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q) (co : Nat.Coprime 10 q)
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient)
+    (cover : Covers n (4*q)) : Covers n q := by
+  let D := orderOf (10 : ZMod q)
+  have dp : 0 < D := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have low := prefix_count (by decide : 0 < 4) (by decide : 10^4 = 4*2500) cover
+    (fun j => 10^n*(2500*10^j % q)/q) D (by
+      intro i
+      refine ⟨i%D,Nat.mod_lt _ dp,?_⟩
+      have rem : 10^(i%D) % q = 10^i % q := by
+        unfold D
+        rw [← rem_pow,pow_mod_orderOf,rem_pow]
+      rw [Nat.mul_mod 2500, rem, ← Nat.mul_mod])
+  have phi := Nat.totient_le q
+  change 2*D = _ at idx
+  obtain ⟨j,hj⟩ := square_hit hq co idx (co.of_dvd_left (by decide : 5 ∣ 10))
+  let f := fun i : ℕ => 10^n * (10^i % q) / q
+  have tail : ∀ a < 10^n, (2 ≤ a ∨ (0 < a ∧ 10*10^n < 4*q)) → ∃ i, f i = a := by
+    intro a ha two
+    obtain ⟨i,hi⟩ := cover a ha
+    by_cases h : i < 2
+    · have h10 : 10^i % (4*q) ≤ 10 :=
+        (Nat.mod_le _ _).trans (Nat.pow_le_pow_right (by decide : 0 < 10) (show i ≤ 1 by omega))
+      have lb := (Nat.le_div_iff_mul_le (by omega : 0 < 4*q)).mp hi.ge
+      have := Nat.mul_le_mul_left (10^n) h10
+      rcases two with two|⟨pos,large⟩ <;> nlinarith
+    obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ i by omega)
+    rw [pow_add, show 10^2 = 4*5^2 by decide, mul_assoc 4, Nat.mul_mod_mul_left,
+      mul_left_comm, Nat.mul_div_mul_left _ _ (by decide : 0 < 4)] at hi
+    refine ⟨j+l,?_⟩
+    unfold f
+    rw [pow_add, show 10^j*10^l % q = 5^2*10^l % q from hj.mul_right _]
+    exact hi
+  have zero : f 0 = 0 := by
+    unfold f
+    rw [pow_zero,Nat.mod_eq_of_lt (by omega : 1 < q), mul_one,Nat.div_eq_of_lt (by omega)]
+  have sub : Finset.range (10^n) ⊆ insert 1 ((Finset.range D).image f) := by
+    intro a ha
+    by_cases h : a = 1
+    · simp [h]
+    apply Finset.mem_insert_of_mem
+    have ex : ∃ i, f i = a := by
+      by_cases z : a = 0
+      · exact ⟨0,by rw [zero,z]⟩
+      exact tail a (Finset.mem_range.mp ha) (Or.inl (by omega))
+    obtain ⟨i,rfl⟩ := ex
+    refine Finset.mem_image.mpr ⟨i%D,Finset.mem_range.mpr (Nat.mod_lt _ dp),?_⟩
+    unfold f D
+    rw [← rem_pow,pow_mod_orderOf,rem_pow]
+  have count := (Finset.card_le_card sub).trans (Finset.card_insert_le _ _)
+  have size := Finset.card_image_le (f:=f) (s:=Finset.range D)
+  rw [Finset.card_range] at count size
+  have := Nat.totient_lt q (by omega)
+  obtain ⟨l,hl⟩ := square_hit hq co idx (co.of_dvd_left (by decide : 2 ∣ 10))
+  intro a ha
+  by_cases z : a = 0
+  · exact ⟨0,zero.trans z.symm⟩
+  by_cases o : a = 1
+  · subst a
+    by_cases edge : q+1 = 2*10^n
+    · have h : 10^(l+n) % q = 2 := by
+        rw [pow_add, show 10^l*10^n % q = 2^2*10^n % q from hl.mul_right _,
+          show 2^2*10^n = 2+2*q by omega, Nat.add_mul_mod_self_right,
+          Nat.mod_eq_of_lt (by omega : 2 < q)]
+      exact ⟨l+n,by rw [h]; apply Nat.div_eq_of_lt_le <;> omega⟩
+    have odd := odd_of_coprime co
+    obtain ⟨v,hv⟩ := odd
+    by_cases large : 10*10^n < 4*q
+    · exact tail 1 ha (Or.inr ⟨by decide,large⟩)
+    refine ⟨l,?_⟩
+    rw [show 10^l % q = 4 from Eq.trans hl (Nat.mod_eq_of_lt (by omega : 2^2 < q))]
+    apply Nat.div_eq_of_lt_le <;> omega
+  exact tail a ha (Or.inl (by omega))
+
+/-- For index two, the shifted orbits of 1/(5q) and 1/(2q) coincide:
+multiplication by 25 is a power of ten and 2·25 = 5·10. -/
+theorem remove_five {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q) (co : Nat.Coprime 10 q)
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient)
+    (cover : Covers n (5*q)) : Covers n (2*q) := by
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have low := last_gap (by omega) (by omega) cover (by decide : 5 ∣ 10) (dvd_mul_right 5 q)
+  obtain ⟨j,hj⟩ := square_hit hq co idx (co.of_dvd_left (by decide : 5 ∣ 10))
+  let D := orderOf (10 : ZMod q)
+  have dp : 0 < D := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  have cycle : 10^D ≡ 1 [MOD q] := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    simp [D,pow_orderOf_eq_one]
+  intro a ha
+  obtain ⟨i,hi⟩ := cover a ha
+  cases i with
+  | zero =>
+    rw [pow_zero,Nat.mod_eq_of_lt (by omega : 1 < 5*q),mul_one,
+      Nat.div_eq_of_lt (by omega : 10^n < 5*q)] at hi
+    exact ⟨0,by rw [pow_zero,Nat.mod_eq_of_lt (by omega : 1 < 2*q),mul_one,
+      Nat.div_eq_of_lt (by omega : 10^n < 2*q),hi]⟩
+  | succ i =>
+    rw [pow_succ',show 10 * 10^i = 5*(2*10^i) by ring, Nat.mul_mod_mul_left,
+      mul_left_comm,Nat.mul_div_mul_left _ _ (by decide : 0 < 5)] at hi
+    let t := i+D*(j+1)-j
+    have sum : j+t = i+D*(j+1) := by
+      have := Nat.mul_le_mul_right (j+1) (show 1 ≤ D by omega)
+      unfold t
+      omega
+    have r : 5*10^(t+1) ≡ 2*10^i [MOD q] := by
+      calc
+        5*10^(t+1) = 2*(5^2*10^t) := by rw [pow_succ]; ring
+        _ ≡ 2*(10^j*10^t) [MOD q] := (hj.symm.mul_right _).mul_left _
+        _ = 2*(10^i*(10^D)^(j+1)) := by rw [← pow_add,sum,pow_add,pow_mul]
+        _ ≡ 2*10^i [MOD q] := by simpa using ((cycle.pow (j+1)).mul_left (10^i)).mul_left 2
+    refine ⟨(t+1)+1,?_⟩
+    rw [pow_succ',show 10 * 10^(t+1) = 2*(5*10^(t+1)) by ring, Nat.mul_mod_mul_left,
+      mul_left_comm,Nat.mul_div_mul_left _ _ (by decide : 0 < 2),
+      show 5*10^(t+1)%q = 2*10^i%q from r,hi]
+
+private theorem two_period {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q)
+    (co : Nat.Coprime 10 q) (cover : Covers n (2*q)) :
+    10^n ≤ orderOf (10 : ZMod q) + 1 := by
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have low := last_gap (by omega) (by omega) cover (by decide : 2 ∣ 10) (dvd_mul_right 2 q)
+  have ex := tail (by omega) low cover
+  let D := orderOf (10 : ZMod q)
+  let _ : NeZero q := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  have dp : 0 < D := by
+    have e : D = orderOf u := by simpa [u,D] using (orderOf_units (y:=u))
+    rw [e]
+    exact orderOf_pos u
+  let f := fun i : ℕ => 10^n * ((5*10^i) % q) / q
+  have sub : Finset.Ico 1 (10^n) ⊆ (Finset.range D).image f := by
+    intro a ha
+    obtain ⟨pos,lt⟩ := Finset.mem_Ico.mp ha
+    obtain ⟨i,rfl⟩ := ex a lt pos
+    refine Finset.mem_image.mpr ⟨i%D, Finset.mem_range.mpr (Nat.mod_lt _ dp), ?_⟩
+    have e : 10^(i%D) % q = 10^i % q := by
+      unfold D
+      rw [← rem_pow,pow_mod_orderOf,rem_pow]
+    unfold f
+    rw [Nat.mul_mod 5,e,← Nat.mul_mod]
+  have b := (Finset.card_le_card sub).trans Finset.card_image_le
+  rw [Nat.card_Ico, Finset.card_range] at b
+  unfold D at b
+  omega
+
+/-- Only powers of two can remain in the decimal part of a least cover.
+A factor four requires index three, and a factor two needs index 2 to 6. -/
+theorem least_decimal_part {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+    (small : k < 14*10^n) (cover : Covers n k)
+    (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    ∃ d q m : ℕ, k = d*q ∧ Nat.Coprime 10 q ∧
+      m * orderOf (10 : ZMod q) = q.totient ∧
+      ((d = 1 ∧ 1 ≤ m ∧ m ≤ 13) ∨ (d = 2 ∧ 2 ≤ m ∧ m ≤ 6) ∨ (d = 4 ∧ m = 3)) := by
+  obtain ⟨d,q,m,rfl,hd,co,pm,bm,om,proper⟩ := least_split hn hk small cover least
+  have pq : 0 < q := Nat.pos_of_mul_pos_left hk
+  have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  refine ⟨d,q,m,rfl,co,om,?_⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  rcases hd with rfl|rfl|rfl|rfl
+  · rw [one_mul] at cover small
+    obtain ⟨j,hj,bj,ej,_⟩ := (local_criterion pq small co).mp cover
+    have eq := Nat.eq_of_mul_eq_mul_right
+      (Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ om) (Nat.totient_pos.mpr pq)) (om.trans ej.symm)
+    omega
+  · have lower := two_period hn pq co cover
+    have phi := Nat.totient_le q
+    by_cases h : m = 7
+    · subst m
+      have even := (Nat.totient_even (show 2 < q by omega)).two_dvd
+      have en : 2 ∣ 10^n := dvd_pow (by decide : 2 ∣ 10) (by omega)
+      omega
+    omega
+  · by_cases h : m = 2
+    · subst m
+      have := least q pq (remove_four hn pq co om cover)
+      omega
+    omega
+  · have h : m = 2 := by omega
+    subst m
+    have := least (2*q) (by omega) (remove_five hn pq co om cover)
+    omega
+
+#print axioms remove_four
+#print axioms remove_five
+#print axioms least_decimal_part
 end ShortCover

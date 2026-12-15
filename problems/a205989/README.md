@@ -204,3 +204,35 @@ For $d=1$ the original unshifted criterion sharpens $m≤14$ to $m<14$.
 The scan in [check.py](check.py) matched complete orbits on all 15,398
 denominators below $14N$ for $n=2,3$. In 690 cases with $d>1$ and
 $m=1$, the smaller denominator also covered every block.
+
+## Eliminating the factor five
+
+The stronger theorem `least_decimal_part` narrows the preceding table
+for every $n≥2$ and least covering denominator $k<14N$.
+
+| Decimal factor $d$ | Remaining index $m$ |
+| --- | --- |
+| 1 | 1 through 13 |
+| 2 | 2 through 6 |
+| 4 | 3 |
+
+At index two, every square of a unit modulo $q$ is a power of ten.
+In particular $25$ is a power of ten. For $5q$, the first block is
+zero and the rest come from $2/q$. For $2q$, the first block is also
+zero and the rest come from $5/q$. The identity $2·25=5·10$ puts
+both numerators in the same orbit. Thus $5q$ cannot be least.
+
+For $4q$ at index two, all blocks starting after the first two
+positions come from $25/q$, so they occur in $1/q$. The period $D$
+satisfies $D≥N-4$ and $2D=φ(q)$, making $q≥2N-8$. Thus the first
+two positions can only give blocks zero and one. Zero already occurs
+in $1/q$, so at least $N-1$ blocks occur there and $q≥2N-1$.
+At equality, multiplying the square remainder 4 by $N$ gives
+remainder 2, which produces block one. For $2N<q≤5N/2$ the remainder
+4 itself gives block one. For larger $q$ both initial positions of
+$1/(4q)$ give zero, so the tail must contain block one. This proves
+`remove_four`.
+
+Finally, $2q$ must produce every positive block in its periodic tail,
+so $D≥N-1$. If $m=7$, evenness of $φ(q)=7D$ makes $D$ even, hence
+$D≥N$. This contradicts $2q<14N$.
