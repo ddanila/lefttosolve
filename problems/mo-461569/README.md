@@ -22,3 +22,28 @@ The sieve first tests squares at nine primes where 10^60 ≡ 1. Of 900 parity-co
 Since 5 cannot divide both x−32 and x+32, one factor contains all of 5^b. Also 32 divides x for b ≥ 10. Consequently x+32 ≥ 32·5^b. Comparing squares gives 10^a > 100·25^b, and 25^28 > 10^39 gives the stated linear gap.
 
 Both families contain small solutions before imposing the lower bounds, namely 45² = 10³ + 1 + 1024 and 318² = 10⁵ + 10² + 1024. Any finite set of tests modulo numbers coprime to ten admits arbitrarily large lifts of these examples, even with the gap. A full proof needs a further argument that uses the size or factorization of x. The constant term after extracting 10^a varies with b, so the two seeds in the H3 proof no longer suffice.
+
+## Variable moduli for the two-power equation
+
+The following argument goes beyond Gap.lean. Run [verify_gap.py](verify_gap.py) to reproduce the finite parts. The script uses integer arithmetic and checks entire cycles, with no bound on a or b.
+
+Suppose x² = 1024 + 10^a + 10^b with a odd, b even, 4 ≤ b ≤ a. For each L in {120, 360, 480, 840, 1320}, the only possible exponent pairs modulo L are (3,0), (3+L/2,0), (5,2). The sieve enumerates parity-compatible pairs at 120 and lifts them separately to each other L. For every test prime p it verifies 10^L ≡ 1 and checks membership in the set of all squares modulo p.
+
+The choice of family is consistent by reduction modulo 3. Thus there is a seed (A,B) in {(3,0),(5,2)} with both differences a−A and b−B divisible by 55440 = 16·3465, the lcm of the half-periods. Both differences are positive since b ≥ 4. Write them as 2^k·u and 2^k·v with k ≥ 4, u,v multiples of 3465 and at least one odd.
+
+For any odd r dividing 3465 put t = 10^(r·2^k). Modulo t+1 the equation makes the following number a square.
+
+| Seed | u even, v odd | u odd, v even | both odd |
+| --- | ---: | ---: | ---: |
+| (3,0) | 2023 | 25 | 23 |
+| (5,2) | 100924 | −98876 | −99076 |
+
+Indeed, division by r preserves parity. For every entry C except 25 the certificate finds an r with Jacobi symbol (C / (t+1)) equal to −1, impossible for a square. For fixed C it suffices to know 10^(2^k) modulo 4|C| by quadratic reciprocity. Starting at k = 4, the next state is the square of the current state modulo 4|C|. The first repeated state ends the check.
+
+### The entry 25
+
+Use t²+1 instead. Here t² ≡ −1, so 10^a contributes ±1000t with the sign positive precisely when ru ≡ 1 modulo 4, since r is its own inverse modulo 4. Also 10^b contributes +1 if 4 divides v and −1 otherwise. In the first case divide out the square 25, which is invertible modulo t²+1. Thus c + s·d·t must be a square, with (c,d) either (41,40) or (1023,1000), and s the sign just described.
+
+Put M = t²+1, D = dt + sc and N = c²+d². The odd number D is positive. Since M ≡ 1 modulo 4, negating the numerator preserves its Jacobi symbol. Reciprocity therefore implies (M / D) = (D / M) ≥ 0. Multiplication by d² preserves nonnegativity, but d²M ≡ N modulo D. Hence (N / D) ≥ 0.
+
+For each pair and each odd residue of u modulo 4 the certificate finds an r giving (N / D) = −1 at every state modulo 4N. This contradiction eliminates the last case. The finite work is independent of the size of a and b.
