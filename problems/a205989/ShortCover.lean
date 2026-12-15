@@ -395,4 +395,182 @@ theorem least_coprime {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k) (small : k < 4*10^
 #print axioms short_list
 #print axioms halve
 #print axioms least_coprime
+
+private theorem combine_periods {a b s t : ℕ} (cop : a.Coprime b)
+    (hs : 10^s ≡ 1 [MOD a]) (ht : 10^t ≡ 1 [MOD b]) :
+    10^(s.lcm t) ≡ 1 [MOD a*b] := by
+  apply (Nat.modEq_and_modEq_iff_modEq_mul cop).mp
+  constructor
+  · obtain ⟨i,hi⟩ := Nat.dvd_lcm_left s t
+    rw [hi, pow_mul]
+    simpa using hs.pow i
+  · obtain ⟨i,hi⟩ := Nat.dvd_lcm_right s t
+    rw [hi, pow_mul]
+    simpa using ht.pow i
+
+private theorem split_period {a b : ℕ} (ha : 2 < a) (hb : 2 < b)
+    (cop : a.Coprime b) (co : Nat.Coprime 10 (a*b)) :
+    ∃ t : ℕ, 0 < t ∧ Even t ∧ 2*t ≤ (a*b).totient ∧ 10^t ≡ 1 [MOD a*b] := by
+  obtain ⟨ca,cb⟩ := Nat.coprime_mul_iff_right.mp co
+  have ea := (Nat.totient_even ha).two_dvd
+  have eb := (Nat.totient_even hb).two_dvd
+  have pos := Nat.lcm_pos (Nat.totient_pos.mpr (by omega : 0 < a))
+    (Nat.totient_pos.mpr (by omega : 0 < b))
+  refine ⟨_,pos,even_iff_two_dvd.mpr (ea.trans (Nat.dvd_lcm_left _ _)), ?_,
+    combine_periods cop (Nat.ModEq.pow_totient ca) (Nat.ModEq.pow_totient cb)⟩
+  rw [Nat.totient_mul cop, ← Nat.gcd_mul_lcm a.totient b.totient]
+  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd
+    (Nat.gcd_pos_of_pos_left _ (Nat.totient_pos.mpr (by omega))) (Nat.dvd_gcd ea eb))
+
+private theorem period_lower {n k t : ℕ} (cover : Covers n k)
+    (ht : 0 < t) (period : 10^t ≡ 1 [MOD k]) : 10^n ≤ t := by
+  let f := fun i : ℕ => 10^n * (10^i % k) / k
+  have sub : Finset.range (10^n) ⊆ (Finset.range t).image f := by
+    intro a ha
+    obtain ⟨i,rfl⟩ := cover a (Finset.mem_range.mp ha)
+    refine Finset.mem_image.mpr ⟨i % t, Finset.mem_range.mpr (Nat.mod_lt i ht), ?_⟩
+    have e : 10^i ≡ 10^(i%t) [MOD k] := by
+      conv_lhs => arg 2; rw [← Nat.mod_add_div i t]
+      rw [pow_add, pow_mul]
+      simpa using (period.pow (i/t)).mul_left (10^(i%t))
+    unfold f
+    rw [show 10^i % k = 10^(i%t) % k from e]
+  simpa using (Finset.card_le_card sub).trans Finset.card_image_le
+
+/-- A split into three pairwise coprime factors greater than two requires
+at least four times the block count, even without a minimality hypothesis. -/
+theorem three_factors {n a b c : ℕ} (ha : 2 < a) (hb : 2 < b) (hc : 2 < c)
+    (ab : a.Coprime b) (abc : (a*b).Coprime c)
+    (co : Nat.Coprime 10 (a*b*c)) (cover : Covers n (a*b*c)) :
+    4*10^n < a*b*c := by
+  obtain ⟨cab,cc⟩ := Nat.coprime_mul_iff_right.mp co
+  obtain ⟨t,pt,et,bt,ht⟩ := split_period ha hb ab cab
+  have pc := Nat.totient_pos.mpr (by omega : 0 < c)
+  have lower := period_lower cover (Nat.lcm_pos pt pc)
+    (combine_periods abc ht (Nat.ModEq.pow_totient cc))
+  have g : 2 ≤ Nat.gcd t c.totient := Nat.le_of_dvd
+    (Nat.gcd_pos_of_pos_left _ pt) (Nat.dvd_gcd et.two_dvd (Nat.totient_even hc).two_dvd)
+  calc
+    4*10^n ≤ 2*(Nat.gcd t c.totient * Nat.lcm t c.totient) := by
+      have := Nat.mul_le_mul g lower
+      omega
+    _ = 2*t*c.totient := by rw [Nat.gcd_mul_lcm, mul_assoc]
+    _ ≤ (a*b*c).totient := by rw [Nat.totient_mul abc]; exact Nat.mul_le_mul_right _ bt
+    _ < a*b*c := by
+      apply Nat.totient_lt
+      have h : 1 < a*b := by nlinarith
+      nlinarith
+
+/-- For any nontrivial coprime split of an odd cover below 4N, the
+two totients have gcd two and the decimal period is their lcm. -/
+theorem split_order {n a b : ℕ} (ha : 2 < a) (hb : 2 < b)
+    (cop : a.Coprime b) (small : a*b < 4*10^n) (cover : Covers n (a*b))
+    (co : Nat.Coprime 10 (a*b)) :
+    Nat.gcd a.totient b.totient = 2 ∧
+    orderOf (10 : ZMod (a*b)) = Nat.lcm a.totient b.totient := by
+  have hk : 1 < a*b := by nlinarith
+  obtain ⟨ca,cb⟩ := Nat.coprime_mul_iff_right.mp co
+  have period := combine_periods cop (Nat.ModEq.pow_totient ca) (Nat.ModEq.pow_totient cb)
+  have pos := Nat.lcm_pos (Nat.totient_pos.mpr (by omega : 0 < a))
+    (Nat.totient_pos.mpr (by omega : 0 < b))
+  have lower := period_lower cover pos period
+  have upper := Nat.totient_lt _ hk
+  rw [Nat.totient_mul cop, ← Nat.gcd_mul_lcm a.totient b.totient] at upper
+  have g : Nat.gcd a.totient b.totient = 2 := by
+    have e := Nat.dvd_gcd (Nat.totient_even ha).two_dvd (Nat.totient_even hb).two_dvd
+    have p := Nat.gcd_pos_of_pos_left b.totient (Nat.totient_pos.mpr (by omega : 0 < a))
+    by_contra ne
+    have := Nat.mul_le_mul (show 4 ≤ Nat.gcd a.totient b.totient by omega) lower
+    omega
+  rw [g] at upper
+  refine ⟨g, ?_⟩
+  have dvd : orderOf (10 : ZMod (a*b)) ∣ Nat.lcm a.totient b.totient := by
+    apply orderOf_dvd_of_pow_eq_one
+    simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr period
+  have hp := Nat.pos_of_dvd_of_pos dvd pos
+  have h := period_lower cover hp (by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    simp [pow_orderOf_eq_one])
+  obtain ⟨m,hm⟩ := dvd
+  rcases m with _ | _ | m
+  · simp at hm; omega
+  · simpa using hm.symm
+  · have := Nat.mul_le_mul_left (orderOf (10 : ZMod (a*b))) (show 2 ≤ m+1+1 by omega)
+    omega
+
+private theorem extract {k : ℕ} (hk : 1 < k) (odd : Odd k) (np : ¬ IsPrimePow k) :
+    ∃ a b : ℕ, k = a*b ∧ 2 < a ∧ 2 < b ∧ IsPrimePow a ∧ a.Coprime b := by
+  let p := k.minFac
+  let m := k.factorization p
+  let b := k / p^m
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hm : 0 < m := by
+    simp [m, pos_iff_ne_zero, ← Finsupp.mem_support_iff, Nat.support_factorization,
+      show k ≠ 0 by omega, hp, show p ∣ k from Nat.minFac_dvd k]
+  have he : p^m*b = k := Nat.ordProj_mul_ordCompl_eq_self k p
+  have hb : b ≠ 1 := by
+    intro e
+    apply np
+    exact (exists_ordCompl_eq_one_iff_isPrimePow (by omega)).mpr ⟨p,hp,e⟩
+  have ha := Nat.one_lt_pow hm.ne' hp.one_lt
+  have bp : 0 < b := Nat.pos_of_ne_zero (by intro z; rw [z,mul_zero] at he; omega)
+  rw [← he, Nat.odd_mul] at odd
+  obtain ⟨u,hu⟩ := odd.1
+  obtain ⟨v,hv⟩ := odd.2
+  exact ⟨_,_,he.symm,by omega,by omega,⟨p,m,hp.prime,hm,rfl⟩,
+    (Nat.coprime_ordCompl hp (show k ≠ 0 by omega)).pow_left m⟩
+
+/-- An odd cover below 4N has at most two prime-power components. In the
+two-component case the powers of ten visit exactly half of the units. -/
+theorem odd_classification {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k)
+    (small : k < 4*10^n) (cover : Covers n k)
+    (odd : Odd k) :
+    IsPrimePow k ∨ ∃ a b : ℕ, k = a*b ∧ IsPrimePow a ∧ IsPrimePow b ∧
+      a.Coprime b ∧ Nat.gcd a.totient b.totient = 2 ∧
+      2 * orderOf (10 : ZMod k) = k.totient := by
+  have co : Nat.Coprime 10 k := by
+    have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+    have h5 : ¬5 ∣ k := by
+      intro h
+      have := last_gap big hk cover (by decide : 5 ∣ 10) h
+      omega
+    obtain ⟨j,hj⟩ := odd
+    exact Nat.coprime_mul_iff_left.mpr
+      ⟨Nat.prime_two.coprime_iff_not_dvd.mpr (by omega),
+        (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr h5⟩
+  have big : 10 ≤ 10^n := by simpa using Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have nontriv : 1 < k := by
+    by_contra! h
+    obtain ⟨i,hi⟩ := cover 1 (by omega)
+    simp [show k = 1 by omega] at hi
+    omega
+  by_cases np : IsPrimePow k
+  · exact Or.inl np
+  obtain ⟨a,b,rfl,ha,hb,pa,cop⟩ := extract nontriv (odd_of_coprime co) np
+  obtain ⟨g,ord⟩ := split_order ha hb cop small cover co
+  refine Or.inr ⟨a,b,rfl,pa,?_,cop,g,?_⟩
+  · by_contra nb
+    have ob := odd_of_coprime (Nat.coprime_mul_iff_right.mp co).2
+    obtain ⟨u,v,rfl,hu,hv,_,uv⟩ := extract (by omega) ob nb
+    rw [← mul_assoc] at co cover small
+    obtain ⟨au,av⟩ := Nat.coprime_mul_iff_right.mp cop
+    exact small.not_ge (three_factors ha hu hv au
+      (Nat.coprime_mul_iff_left.mpr ⟨av,uv⟩) co cover).le
+  · rw [ord, Nat.totient_mul cop, ← g, Nat.gcd_mul_lcm]
+
+/-- A least cover below 4N has at most two prime-power components. In the
+two-component case the powers of ten visit exactly half of the units. -/
+theorem least_classification {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k)
+    (small : k < 4*10^n) (cover : Covers n k)
+    (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    IsPrimePow k ∨ ∃ a b : ℕ, k = a*b ∧ IsPrimePow a ∧ IsPrimePow b ∧
+      a.Coprime b ∧ Nat.gcd a.totient b.totient = 2 ∧
+      2 * orderOf (10 : ZMod k) = k.totient := by
+  exact odd_classification hn hk small cover
+    (odd_of_coprime (least_coprime hn hk small cover least))
+
+#print axioms odd_classification
+#print axioms three_factors
+#print axioms split_order
+#print axioms least_classification
 end ShortCover

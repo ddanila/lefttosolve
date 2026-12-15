@@ -99,3 +99,37 @@ Run `scripts/capped.sh python3 problems/a205989/check.py` from the
 repository root to check all 4,437 denominators below $4N$ for the
 first three block lengths. The 66 even covering cases all passed
 halving. The argument leaves odd candidates in $[2N,4N)$ open.
+
+## Restricting odd denominators below four times the block count
+
+For $n≥1$ and $N=10^n$, the new `odd_classification` and
+`least_classification` theorems in [ShortCover.lean](ShortCover.lean)
+give two possibilities for an odd covering denominator $k<4N$.
+The same alternatives hold for the least covering denominator in this
+range by the halving theorem.
+
+* $k$ is a prime power.
+* $k=ab$ for coprime prime powers $a,b>1$. Then
+  $\gcd(φ(a),φ(b))=2$ and the decimal period is
+  $\operatorname{lcm}(φ(a),φ(b))=φ(k)/2$.
+
+The last block excludes a factor of five, so an odd cover is coprime
+to ten. Every positive period of its remainders is at least $N$ since
+each starting position supplies one block. For a coprime split into
+factors greater than two, Euler's theorem gives the least common
+multiple of their totients as a period. Both totients are even. If
+their gcd were at least four, this period would be at most $φ(k)/4<N$.
+Thus the gcd is two. The period $φ(k)/2$ is smaller than $2N$, so no
+proper divisor can be the order of ten.
+
+With three pairwise coprime factors greater than two, the first two
+already give an even period at most half their product of totients.
+Taking its least common multiple with the third totient saves another
+factor of two, again impossible. Extracting the full power of the
+least prime twice gives precisely such a split whenever at least
+three distinct primes divide $k$.
+
+The orbit scan in [check.py](check.py) found no odd cover with two
+prime-power components for $n=1,2,3$. This leaves the general
+two-component case open. The classification also permits a single
+prime power and does not bound the first candidate prime.
