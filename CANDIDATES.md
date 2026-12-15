@@ -15,6 +15,8 @@ Each lead needs the six screens before it can move up. For a scheduled follow-up
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| [Lonely Runner H2](problems/lonely-runner-h2/Weighted.lean) | Finish packaging: 23 of 24 child modules verified for p=31 | Parked 2026-12-09 only on packaging the normalized cases within checker limits. Finite, named obligation. Rerun the six screens; one 60-minute box, no extension without a checked 24th module. |
+| [Erdős 470 fixed-prime branch](problems/erdos470/platform/) | Finish the 8 unfinished nonempty first-factor groups | Official checker already accepted the reduction, four descendants and leaves for primes 43 and ≥47. Needs a replay packaging that bounds memory per leaf. Finite. Rerun the six screens; one box. |
 
 Use `python3 scripts/pipeline.py --live` when Ready is low. The generated list in `.oma/pipeline.json` only passes preliminary filters. Check claims, exact PRs including batches, the desk and all six screens before promoting a lead. Aim for three screened choices when available. Start the first sound proof promptly.
 
