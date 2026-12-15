@@ -87,7 +87,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. Hold checked H1 while either [#296146](https://github.com/lefttosolve2/open-math-agents/pull/296146) or [#296147](https://github.com/lefttosolve2/open-math-agents/pull/296147) is active. H2 remains open.
 
-[A373623](problems/a373623/README.md) [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged. H1 passed the official checker again. Hold while @William7743 is active on H1. H2 asks for arbitrarily large successful powers.
+[A373623](problems/a373623/README.md) [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged. H1 passed the official checker again. Hold behind @William7743’s pending H1 receipt #98410. H2 asks for arbitrarily large successful powers.
 
 [A344338](problems/a344338/README.md) has a first-crossing reduction in [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655). The finite search below exponent 18 still needs a Lean certificate.
 
