@@ -1308,5 +1308,20 @@
     "platform": "deferred",
     "proof": "[Checked file](reductions/oeis-a373443.R1.H2.R1.H1.R1.H2.R1.lean)",
     "prerequisite": "reductions/oeis-a373443.R1.H2.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a330076.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted all fourteen inequalities in 27 s against staged parent #205829 blob 9fb4ed91dce8b1aaf62c4fd09b3ed44cf7f1c1f3. Parent open and absent on main. Recheck parent, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`3002ef04a8ac592e9a591055b060337db2f83dd7` (checked Git blob)",
+    "label": "[oeis-a330076.R1.H2](proofs/oeis-a330076.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a330076.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a330076.R1.lean"
   }
 }

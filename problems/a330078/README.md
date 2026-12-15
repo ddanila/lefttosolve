@@ -27,3 +27,16 @@ alone has 91 entries totaling 2,593,420 bytes, above the ordinary 512 KiB
 single-file limit. This measures the published representation only. The
 external modules are unavailable in the submission environment. Revisit
 if upstream accepts the library or a compact independent certificate emerges.
+
+## Direct proof of the fourteen A330076 exceptions
+
+[H2](../../proofs/oeis-a330076.R1.H2.lean) checks each strict inequality
+by kernel evaluation of the catalog definition. It uses no external
+certificates. For example, 5040 has 60 divisors, and the sum over their
+1,770 ordered pairs with increasing entries exceeds 60. The other
+inclusion, H1, still needs a proof excluding all further exceptions.
+
+The stock checker accepted H2 in 27 seconds against the exact reduction
+from [PR #205829](https://github.com/lefttosolve2/open-math-agents/pull/205829),
+Git blob `9fb4ed91dce8b1aaf62c4fd09b3ed44cf7f1c1f3`. Recheck the
+parent and competing work before filing when the child becomes available.
