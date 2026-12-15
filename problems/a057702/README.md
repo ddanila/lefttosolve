@@ -46,3 +46,7 @@ evens through 7038. The script above also checks the 17 H2 checkpoints
 and enumerates the pair sums independently.
 
 H3 remains open and asks for representations above 7038 without an upper bound.
+
+Parent #285288 merged. On December 15 the desk reported passing proofs
+for both steps. Hold our copies behind [H1 #296734](https://github.com/lefttosolve2/open-math-agents/pull/296734)
+and [H2 #296739](https://github.com/lefttosolve2/open-math-agents/pull/296739).

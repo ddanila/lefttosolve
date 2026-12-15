@@ -91,3 +91,17 @@ scripts/capped.sh "$d/search" < problems/a337366/scales.txt
 The statement contains the upstream conjecture placeholder. The three
 axiom reports for the new theorems list only `propext`, `Classical.choice`
 and `Quot.sound`.
+
+## Scaling the bounded search
+
+Revisit H2 because the modular test can run on a quotient B of the
+product by any cube t³. This divides the endpoints of the interval for
+d by t. A successful test lifts by multiplying all roots by t. Allowing
+t = 1 preserves completeness. This gives another reduction and a finite
+certificate for indices 49 through 72. The unbounded conjecture remains open.
+
+The [scaled reduction](../../reductions/oeis-a337366.R1.H2.R1.lean)
+also enforces $2z\le d$ and $d^3+4z^3\le4B$ before the square test.
+The stock checker accepted it in 19 seconds and the [24 certificates](../../proofs/oeis-a337366.R1.H2.R1.H1.lean)
+in 17 seconds. [Receipt 99115](https://lefttosolve.com/r/99115)
+covers the reduction. The certificates depend on its merge.
