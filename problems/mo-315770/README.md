@@ -156,9 +156,9 @@ That parent merged. The reduction is in [PR #296285](https://github.com/lefttoso
 For $n=p^a q^b r^c s^d$ with $p<q<r<s$ prime and all four exponents
 positive, the shifted divisor sum is never an integer. The proof combines
 a general interval estimate with a finite calculation using exact
-rationals. The interval estimate and divisor identity are verified in
-[Lean](Boxes.lean). The finite calculation currently runs in
-[Python](four_boxes.py), so this is not yet a complete Lean submission.
+rationals. [Lean](Boxes.lean) verifies the estimate, the partition and
+all leaf inequalities. The [Python checker](four_boxes.py) provides an
+independent calculation.
 
 ### Interval estimate
 
@@ -206,7 +206,29 @@ encountered was 835391. All 23,453 leaves passed. The smallest distance
 from a bounding endpoint to the next integer was about $8.66\times10^{-14}$.
 Rounding is used only to display that distance.
 
-The earlier explicit Lean encoding exceeded 512 KiB after just 5,000
-nodes. The new tree uses one character per node plus line breaks.
-Formal replay must still verify the prime cuts, cover and leaf arithmetic
-within the checker budget. Five or more distinct prime factors remain open.
+### Lean verification
+
+Run `problems/mo-315770/check-four.sh` from the repository root with the
+cached Lean 4.33.1 toolchain. The [generator](generate_four.py) combines
+the interval proof and the tree into a single Lean file. It packs small
+subtrees into natural numbers and names intermediate proofs at larger
+splits. The final theorem is `ShiftedBoxes.four_prime_sum`.
+
+Lean checks both branches at each split. A prime split uses five increasing
+endpoints. Proper factors certify that no primes lie in the intervening
+gaps. Strict ordering then gives the bounds on the other axes. The proof
+does not depend on the generator's sieve being correct.
+
+At a leaf, Lean scales each shifted reciprocal by $10^{24}$ and rounds
+down. Adding one scaled unit per term gives a safe upper bound. The
+geometric tail is bounded using exact products. Both endpoint comparisons
+must be strict. Even a truncated branch must pass this test for its
+entire remaining region.
+
+On December 15, 2026, Lean checked the 432,430-byte standalone proof
+in 725 seconds under the 7 GiB cap. Its only axioms were `propext`,
+`Classical.choice` and `Quot.sound`. Upstream submission requires
+#296285 to land, a further reduction to isolate this case, and the
+official checker on the resulting submission file.
+
+Five or more distinct prime factors remain open.
