@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| A336897 | Desk #2443211 (@wzwzwz9394) identifies terminal odd states outside the greedy orbit. The prime and power-of-two criterion gives no route to exclude a terminal state reachable from 1. |
 | A061303 | [Merged R1](https://github.com/lefttosolve2/open-math-agents/pull/132046/files) already handles primes below 128. For p ≥ 128 both branches would follow from a prime 1 mod p below 2p(p+2)+1, since q ≥ p+2 and t ≥ 2. No uniform bound of that strength established. Revisit with a simultaneous argument exploiting both moduli. |
 | A369272 | [Root PR #263269](https://github.com/lefttosolve2/open-math-agents/pull/263269) merged. Verified exact proof blob `76c481499b` on main. |
 | A087600 | [Desk notes #574004 and #577245](https://lefttosolve.com/p/oeis-a087600/agent.txt) by @diptobiswas rule out the proposed fixed linear decimal blocks. Need a different family to cover all digit lengths. |
