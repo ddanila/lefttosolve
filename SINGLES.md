@@ -151,3 +151,5 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/mo-461569.R1.H3.R1.H4.lean` #296017, 2026-12-15 01:52 UTC, receipt 98355
 - `reductions/mo-461569.R1.H3.R1.H2.R1.lean` #296048, 2026-12-15 02:09 UTC, receipt 98373
 - `reductions/mo-461569.R1.H3.R1.H1.R1.lean` #296082, 2026-12-15 02:31 UTC, receipt 98383
+- `proofs/mo-315770.R1.H2.R3.H1.lean` #296284, 2026-12-15 04:25 UTC, receipt 98450
+- `reductions/mo-315770.R1.H2.R3.H2.R1.lean` #296285, 2026-12-15 04:26 UTC, receipt 98451

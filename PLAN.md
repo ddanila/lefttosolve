@@ -49,9 +49,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770](problems/mo-315770/README.md) has a checked lcm identity. Parent #281305 merged. Hold the checked work while rival filings are pending. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. General H2 remains open.
 
-[MO 315770 two-prime case](problems/mo-315770/README.md) has a checked reduction and H1. [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592) covers [receipt #93970](https://lefttosolve.com/r/93970). This checkout owns H1 after the reduction lands and competition is rechecked.
+[MO 315770 two-prime case](problems/mo-315770/README.md) has a merged reduction in #284592. H1 is in [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284), receipt #98450.
 
-[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. This checkout owns the three-deletion reduction after #284592 lands, then H1 after that reduction lands. H2 remains open for four or more distinct primes.
+[MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. H2 remains open for four or more distinct primes.
 
 [A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. Hold the checked work while rival filings are pending. H2 asks for first exits at every height.
 

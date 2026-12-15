@@ -1,5 +1,9 @@
 # Finished
 
+## MO 315770 two-prime reduction verified December 15
+
+[PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592) merged at 04:20 UTC as 86a4c11e5a. Main 429b57d97b contains the checked reduction 9ab979ab58 from [receipt #93970](https://lefttosolve.com/r/93970). Its two children remain separate obligations.
+
 ## A373623 reduction verified December 15
 
 [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged at 03:14 UTC as 0c258ebc4a. Main 96fc421be6 contains the checked reduction 581eaf854f from receipt #93672. H1 and H2 remain separate obligations.
