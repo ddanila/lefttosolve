@@ -1338,5 +1338,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a256619.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a256619.R1.lean"
+  },
+  "proofs/oeis-a352943.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted injectivity in 11 s against staged parent #205829 blob 8217ab88789c79520209819d0ce733e7f004d385. Recheck parent, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`4375a5533d5bcc40db7db906272487e75788b958` (checked Git blob)",
+    "label": "[oeis-a352943.R1.H2](proofs/oeis-a352943.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a352943.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a352943.R1.lean"
+  },
+  "proofs/oeis-a352943.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted positivity in 11 s against staged parent #205829 blob 8217ab88789c79520209819d0ce733e7f004d385. Recheck parent, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`aaa2124b38dcfbcf3a2dbabc48f13c8a8752be49` (checked Git blob)",
+    "label": "[oeis-a352943.R1.H1](proofs/oeis-a352943.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a352943.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a352943.R1.lean"
   }
 }
