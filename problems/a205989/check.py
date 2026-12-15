@@ -1,5 +1,5 @@
 """Cross-check ShortCover.lean by enumerating complete remainder orbits."""
-from math import gcd, isqrt
+from math import gcd, isqrt, prod
 
 
 def orbit(k):
@@ -24,13 +24,45 @@ def component_totients(k):
         yield k - 1
 
 
+def residue_test(count, k, bound):
+    """Determine the index by modular exponentiation, independently of orbit()."""
+    phi = prod(component_totients(k))
+    divisors = {d for i in range(1, isqrt(phi) + 1) if phi % i == 0
+                for d in (i, phi // i)}
+    order = min(d for d in divisors if pow(10, d, k) == 1 % k)
+    index = phi // order
+    if index >= bound:
+        return False, None
+    powers = {pow(w, index, k) for w in range(k) if gcd(w, k) == 1}
+    allowed = {10**e * x % k for x in powers for e in range(index)}
+    for a in range(count):
+        first = (a*k + count - 1) // count
+        if not any(r in allowed and count*r // k == a for r in range(first, first+bound)):
+            return False, index
+    return True, index
+
+
 def check(n):
     count = 10**n
     covers = set()
     split = []
-    for k in range(1, 4 * count):
+    indices = [0]*4
+    tested = 0
+    for k in range(1, 14 * count):
+        bound = 4 if k < 4 * count else 14
+        if bound == 14 and gcd(k, 10) != 1:
+            continue
         residues = orbit(k)
         covered = len({count * r // k for r in residues}) == count
+        if gcd(k, 10) == 1:
+            passed, index = residue_test(count, k, bound)
+            if passed != covered:
+                raise ValueError(f"Residue criterion failed at {n=}, {k=}")
+            tested += 1
+            if passed and bound == 4:
+                indices[index] += 1
+        if bound == 14:
+            continue
         if covered:
             covers.add(k)
             if k % 2:
@@ -62,7 +94,7 @@ def check(n):
         raise ValueError(f"Least denominator failed at {n=}")
     short = sum(k < 2 * count for k in covers)
     even = sum(k % 2 == 0 for k in covers)
-    print(f"{n=}: {short} covers below 2N, {even} even covers below 4N, {split=}")
+    print(f"{n=}: {tested} coprime tests below 14N, {short} covers below 2N, {even} even covers below 4N, {split=}, index counts {indices[1:]}")
 
 
 if __name__ == "__main__":

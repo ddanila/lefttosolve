@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-A205989. An exact coverage criterion below twice the block count.
+A205989. Coverage criteria for decimal denominators and their remainder orbits.
 The isolation argument is from our A205989 R1.H2.R1 reduction.
 -/
 
@@ -573,4 +573,98 @@ theorem least_classification {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k)
 #print axioms three_factors
 #print axioms split_order
 #print axioms least_classification
+
+/-- The ceiling of the left endpoint of the block interval. -/
+def firstPoint (n k a : ℕ) := (a*k + 10^n - 1) / 10^n
+
+private theorem offset {n k a r B : ℕ} (hk : 0 < k) (small : k < B*10^n)
+    (block : 10^n*r / k = a) : ∃ j : Fin B, r = firstPoint n k a + j.val := by
+  have pos : 0 < 10^n := by positivity
+  have lo := (Nat.le_div_iff_mul_le hk).mp block.ge
+  have hi := (Nat.div_lt_iff_lt_mul hk).mp (show 10^n*r / k < a+1 by omega)
+  rw [add_mul, one_mul] at hi
+  have le : firstPoint n k a ≤ r := by
+    apply (Nat.div_le_iff_le_mul pos).mpr
+    rw [mul_comm r]
+    omega
+  have ceil : a*k ≤ firstPoint n k a * 10^n := by
+    have := (Nat.div_le_iff_le_mul pos).mp (le_refl (firstPoint n k a))
+    omega
+  have lt : r < firstPoint n k a + B := by
+    by_contra! h
+    have := Nat.mul_le_mul_right (10^n) h
+    rw [add_mul, mul_comm r] at this
+    omega
+  exact ⟨⟨r-firstPoint n k a, by omega⟩, by simp; omega⟩
+
+private theorem power_test {G : Type} [CommGroup G] [Finite G] (u v : G)
+    {m : ℕ} (idx : (Subgroup.zpowers u).index = m) (hm : 0 < m) :
+    (∃ i : ℕ, u^i = v) ↔ ∃ j : Fin m, ∃ w : G, u^j.val * w^m = v := by
+  constructor
+  · rintro ⟨i,rfl⟩
+    refine ⟨⟨i%m, Nat.mod_lt _ hm⟩, u^(i/m), ?_⟩
+    rw [← pow_mul, mul_comm (i/m), ← pow_add]
+    exact congrArg (u ^ ·) (Nat.mod_add_div i m)
+  · rintro ⟨j,w,rfl⟩
+    have h := (Subgroup.zpowers u).pow_index_mem w
+    rw [idx] at h
+    obtain ⟨i,hi⟩ := mem_powers_iff_mem_zpowers.mpr h
+    change u^i = w^m at hi
+    exact ⟨j.val+i, by rw [pow_add, hi]⟩
+
+/-- At each block only B consecutive remainders need testing. For
+index two the residue test is a square or ten times a square. -/
+theorem local_criterion {n k B : ℕ} (hk : 0 < k) (small : k < B*10^n)
+    (co : Nat.Coprime 10 k) :
+    Covers n k ↔
+      ∃ m : ℕ, 1 ≤ m ∧ m < B ∧ m * orderOf (10 : ZMod k) = k.totient ∧
+        ∀ a < 10^n, ∃ j : Fin B,
+          let r := firstPoint n k a + j.val
+          r < k ∧ 10^n*r/k = a ∧
+          ∃ e : Fin m, ∃ w : (ZMod k)ˣ, (10 : ZMod k)^e.val * (w : ZMod k)^m = r := by
+  let _ : NeZero k := ⟨by omega⟩
+  let u := ZMod.unitOfCoprime 10 co
+  let H := Subgroup.zpowers u
+  have card : H.index * orderOf (10 : ZMod k) = k.totient := by
+    have h := H.index_mul_card
+    unfold H at *
+    rw [Nat.card_zpowers, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      ← orderOf_units] at h
+    simpa [u] using h
+  have hp := Nat.totient_pos.mpr hk
+  have pos : 0 < orderOf (10 : ZMod k) := Nat.pos_of_dvd_of_pos
+    (dvd_of_mul_left_eq _ card) hp
+  constructor
+  · intro cover
+    have hm : 0 < H.index := Nat.pos_of_dvd_of_pos (dvd_of_mul_right_eq _ card) hp
+    have lower := period_lower cover pos (by
+      apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+      simp [pow_orderOf_eq_one])
+    refine ⟨H.index,hm,?_,card,?_⟩
+    · by_contra! h
+      have := Nat.mul_le_mul (show B ≤ H.index by omega) lower
+      have := Nat.totient_le k
+      omega
+    intro a ha
+    obtain ⟨i,hi⟩ := cover a ha
+    obtain ⟨j,hj⟩ := offset hk small hi
+    refine ⟨j, ?_⟩
+    dsimp only
+    rw [← hj]
+    refine ⟨Nat.mod_lt _ hk,hi,?_⟩
+    obtain ⟨e,w,hw⟩ := (power_test u (u^i) rfl hm).mp ⟨i,rfl⟩
+    refine ⟨e,w,?_⟩
+    simpa [u] using congrArg (fun v : (ZMod k)ˣ => (v : ZMod k)) hw
+  · rintro ⟨m,hm,_,eq,test⟩ a ha
+    have idx : H.index = m := Nat.eq_of_mul_eq_mul_right pos (card.trans eq.symm)
+    obtain ⟨j,hr,block,e,w,hw⟩ := test a ha
+    obtain ⟨i,hi⟩ := (power_test u (u^e.val*w^m) idx hm).mpr ⟨e,w,rfl⟩
+    have cast := congrArg (fun v : (ZMod k)ˣ => (v : ZMod k)) hi
+    have h : (10 : ZMod k)^i = ↑(firstPoint n k a + j.val) := by
+      exact Eq.trans (by simpa [u] using cast : (10 : ZMod k)^i = (10 : ZMod k)^e.val * (w : ZMod k)^m) hw
+    refine ⟨i,?_⟩
+    rw [← rem_pow, h, ZMod.val_natCast, Nat.mod_eq_of_lt hr]
+    exact block
+
+#print axioms local_criterion
 end ShortCover
