@@ -98,3 +98,32 @@ class PRHeadTests(unittest.TestCase):
         self.assertEqual(data[8]['checked_children'], ['9'])
         self.assertIn('REVIEW merged parent #9', err.getvalue())
         self.assertFalse(data[0]['available'])
+
+    def test_watch_stops_on_merge_closure_or_unavailable(self):
+        import check_pr_heads as heads
+        from unittest.mock import patch
+
+        def response(state):
+            pull = dict(number=9, headRefOid='a' * 40, state=state)
+            return {'data': {'repository': {'pr9': pull}}}
+
+        for state in ('MERGED', 'CLOSED', None):
+            with (self.subTest(state=state),
+                  patch.object(heads, 'gh_json', side_effect=[response('OPEN'), response(state) if state else None]),
+                  patch.object(heads.time, 'sleep') as sleep):
+                row, = heads.observe_until_change([9], None, 300)
+                self.assertEqual(row.get('state'), state)
+                self.assertEqual(row['available'], state is not None)
+                sleep.assert_called_once_with(40)
+
+    def test_watch_caps_last_sleep_and_returns_latest_head(self):
+        import check_pr_heads as heads
+        from unittest.mock import call, patch
+        reads = [{'data': {'repository': {'pr9': dict(number=9, headRefOid=c * 40, state='OPEN')}}}
+                 for c in 'abc']
+        with (patch.object(heads, 'gh_json', side_effect=reads),
+              patch.object(heads.time, 'monotonic', side_effect=[0, 1, 42, 51]),
+              patch.object(heads.time, 'sleep') as sleep):
+            row, = heads.observe_until_change([9], None, 50)
+            self.assertEqual(row['head'], 'c' * 40)
+            self.assertEqual(sleep.call_args_list, [call(40), call(8)])
