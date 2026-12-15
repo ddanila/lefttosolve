@@ -1,5 +1,13 @@
 # Finished
 
+## Three OEIS reductions verified December 15
+
+* [A227627](problems/a227627/README.md) R1 [#282937](https://github.com/lefttosolve2/open-math-agents/pull/282937) merged at 01:44 UTC as d61897a0a8. Upstream main 7cae8e48a1 matches blob 9440aaa8f7 from [receipt #93167](https://lefttosolve.com/r/93167).
+* [A371511](problems/a371511/README.md) R1 [#283202](https://github.com/lefttosolve2/open-math-agents/pull/283202) merged at 01:53 UTC as 2232d81259. Upstream main 7cae8e48a1 matches blob 7c9a2fa830 from [receipt #93341](https://lefttosolve.com/r/93341).
+* [A320722](problems/a320722/README.md) R1 [#283329](https://github.com/lefttosolve2/open-math-agents/pull/283329) merged at 01:57 UTC as dfc606b7d1. Upstream main 7cae8e48a1 matches blob 414021317c from [receipt #93405](https://lefttosolve.com/r/93405).
+
+A338929 R1.H1 was covered by [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). Main 7cae8e48a1 contains c7aef7a18d, distinct from our unfiled baba7e2976. No merge credit.
+
 ## A015827 reduction verified December 15
 
 [PR #282301](https://github.com/lefttosolve2/open-math-agents/pull/282301) merged R1 at 00:52 UTC as c19c662762. Main 0fb2378a78 matches checked blob 1b4271a0e4 from [receipt #92956](https://lefttosolve.com/r/92956). Both hypotheses remain open.

@@ -52,4 +52,17 @@ For each pair and each odd residue of u modulo 4 the certificate finds an r givi
 
 The [two-and-three argument](TwoThree.md) now has a [Lean reduction](../../reductions/mo-461569.R1.H3.R1.H2.R1.lean) for H2. It proves that x² = 2·10^a + 3·10^b + 4 forces x ≤ 48, even if a = b. Thus the product k(25k−2) cannot have a single 5 or a 2 and a 3 as its only nonzero digits for a candidate above the threshold. The official checker accepted the reduction in 33.32 seconds. [Receipt 98373](https://lefttosolve.com/r/98373) records intake.
 
-The remaining cases require distinct ideas. With one 1 and one 4, the fixed sieve also admits the genuine parametric family (10^m+2)². Its positive sign modulo 50 is excluded in H2. An argument using the sign of the root is needed. With three or more nonzero digits, first separate the partitions of five by their multiplicities before lifting the exponents.
+### One and four
+
+The [Lean proof of H1](../../proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) treats x² = 10^A + 4·10^B + 4 with x = 50k−2. A periodic residue test forces A even and, if B is odd, A ≡ 2B modulo 8. The sign of x matters because the positive family x = 10^m+2 survives the test.
+
+If the larger exponent is even, write its term as L² with L equal to 10^m or 2·10^m. Let n be the smaller exponent. Comparing with (L+1)² gives n ≥ m. The factor x−2 is prime to 5, so 5^n divides x+2. Thus x+2−L is a positive multiple of 5^m. The upper bound on x from the two powers of ten makes this gap too small.
+
+Otherwise B > A = 2m. Then m is odd and B−m = 4j. Squares modulo 16 exclude m = 1. For m ≥ 3 set r = 2^(m−2), s = (x+2−10^m)/(4·5^m) and w = (x+10^m−2)/4. Factoring the difference of squares gives
+
+- sw = r((10^j)^4+1)
+- w+1 = 5^m s + 2r·5^m.
+
+Every prime dividing (10^j)^4+1 is 1 modulo 8 because 10^j has order eight modulo that prime. Exactly one of s and w is odd. Hence their residues modulo 8 are 1 and r in some order. Neither order satisfies the second equation since 5^m ≡ 5 and r ≡ 0 or 2.
+
+The remaining H2 asks about products with at least three nonzero digits. The possible partitions of five are 3+1+1, 2+2+1, 2+1+1+1 and 1+1+1+1+1.

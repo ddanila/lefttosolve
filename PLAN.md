@@ -19,6 +19,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[MO 461569](problems/mo-461569/README.md#one-and-four) has a [one-and-four proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) waiting on [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048). Recheck the path and competition at merge. The sibling with at least three nonzero digits remains open.
+
 [A373443](problems/a373443/README.md) has a small-square reduction in [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). CI passed. After it merges, file the checked modulo 5 reduction H1.R1 and the [large-square reduction](reductions/oeis-a373443.R1.H2.R1.H1.R1.H2.R1.lean) H2.R1 separately. Once that lands, file the checked prime-quotient proof H2 and the modulo 7 reduction H1.R1 separately. Recheck each path and competition first. The two-prime case has a checked finite reduction and both children. File the reduction after the modulo 7 reduction, then both children once their parent lands. Use MIMALLOC_PURGE_DELAY=0 for the larger child. Four other residues and the large-square case remain open. The [large-square normal form](problems/a373443/README.md#large-square-cofactors) leaves squarefree cofactors without a practical lift. [Coverage](problems/a373443/README.md#density-zero-and-fixed-cofactors) proves density zero and finiteness for bounded cofactors. The [polynomial bound](problems/a373443/README.md#polynomial-threshold-for-growing-cofactors) restricts large-square exceptions to r < 16p² and p² < 2^80 r³. The remaining interval needs an argument uniform in r.
 
 [A327859](problems/a327859/README.md) has a second-digit reduction in [#295393](https://github.com/lefttosolve2/open-math-agents/pull/295393). CI passed. The repeated-prime case now requires q ≥ 241 or a larger prime factor. Both branches remain open.
@@ -27,11 +29,11 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
-[A320722](problems/a320722/README.md) has a checked five-exponent count. This checkout owns H1 after [parent #283329](https://github.com/lefttosolve2/open-math-agents/pull/283329) lands and competition is rechecked. H2 asks for a uniform exponent bound at persistence nine.
+[A320722](problems/a320722/README.md) has a checked five-exponent count. R1 merged. Hold H1 behind pending receipt #98372 by @William7743. H2 asks for a uniform exponent bound at persistence nine.
 
-[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. This checkout owns H1 after [parent #283202](https://github.com/lefttosolve2/open-math-agents/pull/283202) lands and competition is rechecked. H2 asks whether the least prime attains the bound.
+[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. Hold H1 behind open [PR #296026](https://github.com/lefttosolve2/open-math-agents/pull/296026) by @jacobtop-tcg at b22e3b4113. H2 asks whether the least prime attains the bound.
 
-[A227627](problems/a227627/README.md) has a checked reduction and an exact characterization of the divisors supported on new primes. This checkout owns H1 after [parent #282937](https://github.com/lefttosolve2/open-math-agents/pull/282937) lands and competition is rechecked. H2 remains open.
+[A227627](problems/a227627/README.md) has a checked reduction and an exact characterization of the divisors supported on new primes. R1 merged. Hold H1 behind pending receipt #98364 by @William7743. H2 remains open.
 
 [A307734](problems/a307734/README.md) R1 merged in #282530. Hold the checked H1 stopping law behind [competing PR #295793](https://github.com/lefttosolve2/open-math-agents/pull/295793). H2 asks for unbounded factorial depths.
 
@@ -57,9 +59,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A337366](problems/a337366/README.md) has a checked H1 through 48. The local Lean extension covers all required indices through 72 and reduces larger cases to a bounded modular search. Parent #276820 merged. Hold the checked work while rival filings are pending. H2 remains open.
 
-[A189760](problems/a189760/README.md) has a checked 45-step certificate. This checkout owns H1 after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
+[A189760](problems/a189760/README.md) has a checked 45-step certificate. The other agent is handling H1. Leave filing to that agent after [parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) lands and competition is rechecked. The prime extension hypothesis H2 remains open.
 
-[A338929](problems/a338929/README.md) has a merged reduction. Hold our checked H1 while [competing PR #282361](https://github.com/lefttosolve2/open-math-agents/pull/282361) is open. The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
+[A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
 
 [MO 206188](problems/mo-206188/README.md) parent #274716 merged. Hold H1 for competing #284841. Our [H2 reduction #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) is open. The root remains conditional.
 
