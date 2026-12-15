@@ -13,6 +13,7 @@ and all three were rejected in four seconds: the wiki had not renamed their solu
 It does not compile anything: a file that passes still needs the official checker.
 """
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -26,7 +27,15 @@ def git(*args, check=True):
     return subprocess.run(['git', '-C', str(CLONE), *args], check=check, capture_output=True, text=True, timeout=300)
 
 
-def refresh():
+def refresh(revision=None):
+    """Reuse the lint checkout only at a main commit verified by the caller."""
+    if revision and re.fullmatch('[0-9a-f]{40}', revision) and (CLONE / '.git').is_dir():
+        if (git('rev-parse', 'HEAD').stdout.strip() == revision
+                and not git('status', '--porcelain', '--untracked-files=all', '--',
+                            'tools', 'data', 'content').stdout
+                and not git('diff', '--quiet', 'HEAD', '--', 'reductions', 'statements',
+                            check=False).returncode):
+            return revision[:12]
     if not (CLONE / '.git').is_dir():
         CLONE.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(['git', 'clone', '-q', '--depth=1', '--filter=blob:none', '--sparse', UPSTREAM, str(CLONE)],

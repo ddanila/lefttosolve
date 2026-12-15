@@ -431,7 +431,7 @@ def main():
     # The platform's own lint, from upstream main, before anything is sent (scripts/upstream_lint.py).
     try:
         import upstream_lint
-        print(f'send_singles: upstream lint at main {upstream_lint.refresh()}')
+        print(f'send_singles: upstream lint at main {upstream_lint.refresh(revision)}')
         for path in list(take):
             ok, errors = upstream_lint.lint(path, take[path][0])
             if not ok:
