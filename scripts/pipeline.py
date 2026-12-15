@@ -456,7 +456,7 @@ def fresh_roots_first(roots, tracked):
     return sorted(roots, key=underway.__contains__)
 
 
-def rank(tree, recent, leaves, skip, settled=frozenset()):
+def rank(tree, recent, leaves, skip, settled=frozenset(), *, unreduced=False):
     reduced = {re.sub(r'\.R\d+\.lean$', '.lean', path.replace('reductions/', 'statements/'))
                for path in tree if path.startswith('reductions/')}
     roots, closures = {}, {}
@@ -464,7 +464,7 @@ def rank(tree, recent, leaves, skip, settled=frozenset()):
         if not path.startswith('statements/') or not PATH.fullmatch(path):
             continue
         target = path.replace('statements/', 'proofs/')
-        if target in tree or target in skip or target in settled:
+        if target in tree or target in skip or target in settled or (unreduced and path in reduced):
             continue
         familiar = path.startswith(('statements/mo-', 'statements/oeis-'))
         roots[target] = (path not in recent, not familiar, path in reduced, recent.get(path, 0), target)
@@ -614,11 +614,11 @@ def scan(args):
     skip.update(excluded(active))
     skip.update(excluded((ROOT / 'CANDIDATES.md').read_text()))
     skip.update(pace.exclusions(pace.read(pace.JOURNAL), int(time.time())))
-    if args.live:
+    if args.live and not args.unreduced:
         wiki = wiki_leads.read_leads(wiki_leads.CACHE_DIRECTORY, 'one-open')
         print('Wiki first page', wiki['source'], wiki.get('observed_utc', ''), 'other pages cached')
     statements = {}
-    wiki_rows = list(one_open(wiki_leads.CACHE_DIRECTORY, statements, skip))
+    wiki_rows = [] if args.unreduced else list(one_open(wiki_leads.CACHE_DIRECTORY, statements, skip))
     leaves = wiki_rows
     closing = {}
     if args.local_routes:
@@ -630,7 +630,8 @@ def scan(args):
                           if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
     settled = settled_roots(tree, ROOT / '.oma/upstream-lint', revision=commit if args.live else None)
     print('Known or settled IDs in pinned local records:', len(settled))
-    groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves, skip, settled)
+    groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves,
+                  skip, settled, unreduced=args.unreduced)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.
     old, new = [], []
     recent_set = set(priority)
@@ -795,6 +796,8 @@ def main():
                         help='screen open Formal Conjectures declarations without reductions')
     patterns.add_argument('--root-pattern', metavar='REGEX',
                         help='only screen locally verified root declarations matching this regex')
+    parser.add_argument('--unreduced', action='store_true',
+                        help='only screen statement roots without a merged reduction, optionally with --root-pattern')
     parser.add_argument('--search-prs', action='store_true',
                         help='also check older GitHub PRs mentioning up to 30 top live leads')
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
@@ -802,6 +805,8 @@ def main():
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
+    if args.unreduced and (args.closure_pattern is not None or args.catalog_pattern is not None or args.local_routes):
+        parser.error('--unreduced selects statement roots only, incompatible with closures or catalog mode')
     if args.closure_pattern is not None:
         args.local_routes = True
         try:

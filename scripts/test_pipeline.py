@@ -554,6 +554,15 @@ class Scan(unittest.TestCase):
                          [TARGET, 'proofs/y.lean', roots[0], 'proofs/x.lean'])
         self.assertEqual(pipeline.fresh_roots_first(roots, []), roots)
 
+    def test_unreduced_checks_all_reduction_numbers_before_pagination(self):
+        tree = {'statements/new.lean', 'statements/older.lean', 'statements/old.lean',
+                'reductions/new.R12.lean', 'reductions/older.R1.lean',
+                'statements/done.lean', 'proofs/done.lean', 'statements/settled.lean'}
+        args = (tree, {'statements/new.lean': 1}, [], set(), {'proofs/settled.lean'})
+        self.assertEqual(pipeline.rank(*args)[0],
+                         ['proofs/new.lean', 'proofs/old.lean', 'proofs/older.lean'])
+        self.assertEqual(pipeline.rank(*args, unreduced=True)[0], ['proofs/old.lean'])
+
     def test_recent_roots_and_uncovered_last_steps_only(self):
         tree = {'statements/new.lean', 'statements/mo-101.lean', 'statements/mo-102.lean',
                 'statements/x.lean', 'proofs/x.lean', 'reductions/x.R1.lean', 'reductions/y.R1.lean'}
