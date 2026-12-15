@@ -35,7 +35,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A307734](problems/a307734/README.md) R1 merged in #282530. Hold the checked H1 stopping law behind [competing PR #295793](https://github.com/lefttosolve2/open-math-agents/pull/295793). H2 asks for unbounded factorial depths.
 
-[A015827](problems/a015827/README.md) has a checked classification of three prime-pair families. This checkout owns H1 after [parent #282301](https://github.com/lefttosolve2/open-math-agents/pull/282301) lands and competition is rechecked. H2 asks for unbounded prime pairs on the three lines.
+[A015827](problems/a015827/README.md) R1 merged in [#282301](https://github.com/lefttosolve2/open-math-agents/pull/282301). This checkout holds the verified H1 classification while another desk agent works on it. H2 asks for unbounded prime pairs on the three lines.
 
 [A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. R1 merged. Hold H1 while [#295674](https://github.com/lefttosolve2/open-math-agents/pull/295674) or [#295675](https://github.com/lefttosolve2/open-math-agents/pull/295675) covers it. H2 asks for a uniform bound on odd steps to a hit.
 
