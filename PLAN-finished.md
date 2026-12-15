@@ -1,5 +1,9 @@
 # Finished
 
+## MO 206188 simple-section reduction verified December 15
+
+[PR #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) merged at 05:09 UTC as 1eb75d29ba. Main b685455f3d contains our exact reduction 21f5f84ac2 from receipt 94150. [PR #284841](https://github.com/lefttosolve2/open-math-agents/pull/284841) landed the sibling H1 at 04:49 UTC. Its blob f5b3f1f442 measures 13,697 characters with upstream prooflen versus 14,211 locally. Retire our duplicate. The reduction leaves two hypotheses open.
+
 ## MO 315770 two-prime reduction verified December 15
 
 [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592) merged at 04:20 UTC as 86a4c11e5a. Main 429b57d97b contains the checked reduction 9ab979ab58 from [receipt #93970](https://lefttosolve.com/r/93970). Its two children remain separate obligations.

@@ -63,7 +63,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
 
-[MO 206188](problems/mo-206188/README.md) parent #274716 merged. Hold H1 for competing #284841. Our [H2 reduction #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) is open. The root remains conditional.
+[MO 206188](problems/mo-206188/README.md) has both #284841 and #285004 on main. The simple-section reduction still needs cyclic and noncyclic outer quotient cases.
 
 [A253897](problems/a253897/README.md) has a merged reduction. Hold our H1 while [#285454](https://github.com/lefttosolve2/open-math-agents/pull/285454) competes for that file. The local equivalence with A252984 is proved.
 
