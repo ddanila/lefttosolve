@@ -726,13 +726,13 @@
   },
   "proofs/oeis-a307734.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Owner @ddanila. Parent #282530 merged unchanged. Stock lint and checker accepted H1 again in 11 s. Dec 15 00:13 UTC no PR or receipt, but desk confirmed active lead @bdolan02. Released checker lease. Recheck desk, receipts and PRs before filing. Next check via GitHub.",
+    "evidence": "Owner @ddanila. Parent #282530 merged unchanged. Stock lint and checker accepted H1 in 11 s. Dec 15 00:21 UTC. Still opposed by #295793 at 76716e5d20 on the exact path. No pending site receipt. Hold filing. Next check via GitHub.",
     "head": "`cf04c34c74897d323bd0339910b03a8f1f5b9689` (checked Git blob)",
     "label": "[oeis-a307734.R1.H1](proofs/oeis-a307734.R1.H1.lean)",
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-15 00:28",
+    "next_utc": "2026-12-15 02:20",
     "competition": "rival",
     "authorization": "granted",
     "platform": "deferred",
@@ -1323,5 +1323,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a292083.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a292083.R1.lean"
+  },
+  "proofs/oeis-a256619.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted the thirteen prime-free intervals in 14 s against staged parent #205829 blob 2f0a947689b302a6c65c11793f6c597918849226. Recheck parent, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`fd2ba0a027e1a62af9435f54f66ae545817b0a08` (checked Git blob)",
+    "label": "[oeis-a256619.R1.H2](proofs/oeis-a256619.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:10",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a256619.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a256619.R1.lean"
   }
 }
