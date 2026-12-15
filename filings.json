@@ -1368,5 +1368,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a352943.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a352943.R1.lean"
+  },
+  "proofs/oeis-a057702.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Stock lint and checker accepted 63 twin lucky sum exclusions in 47 s against staged parent #285288 blob f34a27675e0ef77a8e9dcec135746c728456c435. Recheck parent on main, competition and site eligibility after merge. Next check via GitHub.",
+    "head": "`12c6d25d9b564712589def7ae4fd8b9be0b5ec18` (checked Git blob)",
+    "label": "[oeis-a057702.R2.H1](proofs/oeis-a057702.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:30",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a057702.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a057702.R2.lean"
   }
 }
