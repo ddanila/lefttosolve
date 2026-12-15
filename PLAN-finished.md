@@ -1,5 +1,9 @@
 # Finished
 
+## A189760 reduction verified December 15
+
+[Parent #276706](https://github.com/lefttosolve2/open-math-agents/pull/276706) merged December 13 at 18:26 UTC as 29aadfb127. Main 744a34575e matches the checked reduction b7e7bfcf27. Both children still need upstream confirmation.
+
 ## Three OEIS reductions verified December 15
 
 * [A227627](problems/a227627/README.md) R1 [#282937](https://github.com/lefttosolve2/open-math-agents/pull/282937) merged at 01:44 UTC as d61897a0a8. Upstream main 7cae8e48a1 matches blob 9440aaa8f7 from [receipt #93167](https://lefttosolve.com/r/93167).
