@@ -5,13 +5,19 @@ from pathlib import Path
 
 def emit(history, letter):
     """Return the updated suffix and the (possibly empty) list of weight keys."""
-    if history.endswith(letter):
-        return history, []
+    if letter != "E":
+        x = int(letter)
+        p = 0 if history == "S" else (int(history[-1]) % 4 + int(history[-1]) // 4) % 4
+        if history != "S" and int(history[-1]) % 4 == x:
+            return history, []
+        letter = str(x + 4 * int(p == (x + 1) % 4))
     word = history + letter
     if "S" in word or "E" in word:
         key = word
     else:
-        key = "".join(str((int(x) - int(word[0])) % 4) for x in word)
+        key = "".join(
+            str((int(x) - int(word[0])) % 4 + 4 * (int(x) // 4)) for x in word
+        )
     return word[-4:], [key]
 
 
@@ -26,7 +32,7 @@ def transitions(weights):
         source = pending.pop()
         before, after, peg = source
         for letter in "0123E":
-            if before.endswith(letter):
+            if letter != "E" and before != "S" and int(before[-1]) % 4 == int(letter):
                 continue
             new_before, cost_in = emit(before, letter)
             if cost_in[0] not in weights:
@@ -68,6 +74,23 @@ def extend(seq):
     seq.append(seq[-1] + seq[-2] + seq[-3] - 2 * seq[-5])
 
 
+def small_distance(n):
+    """Breadth-first search with disks indexed from smallest to largest."""
+    start = (0,) * n
+    queue = [start]
+    distances = {start: 0}
+    for state in queue:
+        for i, p in enumerate(state):
+            q = (p + 1) % 4
+            if p in state[:i] or q in state[:i]:
+                continue
+            dest = state[:i] + (q,) + state[i + 1 :]
+            if dest not in distances:
+                distances[dest] = distances[state] + 1
+                queue.append(dest)
+    return distances[(1,) * n]
+
+
 def check():
     weights = {}
     for line in Path(__file__).with_name("weights.txt").read_text().splitlines():
@@ -77,9 +100,10 @@ def check():
         seq = [0] + list(map(int, values))
         extend(seq)
         weights[key] = seq
-    scale = 16
+    scale = 1593
     if weights["SE"][1:12] != [
-        scale * x for x in (1, 6, 15, 28, 53, 92, 167, 280, 481, 822, 1399)
+        27 * x
+        for x in (59, 354, 885, 1652, 3127, 5498, 9993, 17092, 29347, 50694, 86125)
     ]:
         raise ValueError("Wrong boundary values")
 
@@ -113,11 +137,16 @@ def check():
     while len(seq) <= 18:
         extend(seq)
     # From n=12, two-step differences obey the positive cubic recurrence.
-    gap = [1000 * b - 919 * scale * a for b, a in zip(seq, predicted, strict=True)]
-    if min(gap[15:17]) < 0 or any(gap[j] < gap[j - 2] for j in (16, 17, 18)):
+    gap = [1000 * b - 963 * scale * a for b, a in zip(seq, predicted, strict=True)]
+    if min(gap[16:18]) < 0 or any(gap[j] < gap[j - 2] for j in (16, 17, 18)):
         raise ValueError("Ratio check failed")
     for n in range(1, len(seq)):
         lower = n + 4 * ((seq[n] - scale * n + 4 * scale - 1) // (4 * scale))
+        if n <= 7:
+            exact = small_distance(n)
+            if exact != predicted[n] or lower > exact:
+                raise ValueError(f"Distance mismatch at {n=}")
+            lower = exact
         print(f"{n} disks: at least {lower} moves")
 
 
