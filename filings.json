@@ -1386,13 +1386,13 @@
   },
   "reductions/mo-461569.R1.H3.R1.H2.R1.lean": {
     "stage": "waiting",
-    "evidence": "Owner @ddanila. Uniform exclusion x>48 for the 2+3 digit pattern using Jacobi cycles and a quartic modulus. The 1+4 and three-or-more nonzero digit cases remain open. Official lint and kernel accepted in 33.32 s. Main 7cae8e48a19 verified parent cb6ea3e896 and absent target and ancestor proofs. No overlapping PR, receipt or desk teammate. Live submission e71f796f91d2e9045d95857e receipt #98373 queued. Verified handle, exact path, Git blob and SHA-256. Verified #296048 open against main at 720f9ed7b8 with only matching blob 8ec249179d added. No check reported at 02:10 UTC. Inspect CI at 15 minutes. Next check via GitHub.",
+    "evidence": "Owner @ddanila. Uniform exclusion x>48 for the 2+3 digit pattern using Jacobi cycles and a quartic modulus. The 1+4 and three-or-more nonzero digit cases remain open. Official lint and kernel accepted in 33.32 s. Main 7cae8e48a19 verified parent cb6ea3e896 and absent target and ancestor proofs. No overlapping PR, receipt or desk teammate. Live submission e71f796f91d2e9045d95857e receipt #98373 queued. Verified handle, exact path, Git blob and SHA-256. Verified #296048 open against main at 720f9ed7b8 with only matching blob 8ec249179d added. No check reported at 02:10 UTC. Still no check at 02:27 UTC on 720f9ed7b8. Review at one hour before any refresh. Next check via GitHub.",
     "head": "`8ec249179d3660f892068b05a81faa6ea939399c` (checked Git blob)",
     "label": "[mo-461569.R1.H3.R1.H2.R1](reductions/mo-461569.R1.H3.R1.H2.R1.lean)",
     "receipt": 98373,
     "pr": 296048,
     "refreshes": 0,
-    "next_utc": "2026-12-15 02:25",
+    "next_utc": "2026-12-15 03:10",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
@@ -1413,5 +1413,20 @@
     "platform": "review",
     "proof": "[Checked file](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mo-461569.R1.H3.R1.H2.R1.lean"
+  },
+  "reductions/mo-461569.R1.H3.R1.H1.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Positive root reduced to odd leading exponent and three or more digits. Official lint and kernel accepted in 36.36 s with both hypotheses verified. Main b2dcb7cba66 includes cb6ea3e896 and no target or covering proof. No competing receipt or PR. Verified queued receipt #98383 by handle, exact path and both hashes at https://lefttosolve.com/api/submissions/2f32b07e10fa8b142d323e5c. Verified #296082 open on main at 54f7533805 with exactly one matching addition. No checks at 02:31 UTC. Inspect CI at 15 minutes. Next check via GitHub.",
+    "head": "`1c8fde8299f1edddeff30b0630b0624719157354` (checked Git blob)",
+    "label": "[mo-461569.R1.H3.R1.H1.R1](reductions/mo-461569.R1.H3.R1.H1.R1.lean)",
+    "receipt": 98383,
+    "pr": 296082,
+    "refreshes": 0,
+    "next_utc": "2026-12-15 02:47",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/mo-461569.R1.H3.R1.H1.R1.lean)",
+    "prerequisite": "reductions/mo-461569.R1.H3.R1.lean"
   }
 }

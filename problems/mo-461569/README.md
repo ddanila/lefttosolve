@@ -66,3 +66,15 @@ Otherwise B > A = 2m. Then m is odd and B−m = 4j. Squares modulo 16 exclude m 
 Every prime dividing (10^j)^4+1 is 1 modulo 8 because 10^j has order eight modulo that prime. Exactly one of s and w is odd. Hence their residues modulo 8 are 1 and r in some order. Neither order satisfies the second equation since 5^m ≡ 5 and r ≡ 0 or 2.
 
 The remaining H2 asks about products with at least three nonzero digits. The possible partitions of five are 3+1+1, 2+2+1, 2+1+1+1 and 1+1+1+1+1.
+
+## The positive root modulo 50
+
+For x = 50k+2 the [positive reduction](../../reductions/mo-461569.R1.H3.R1.H1.R1.lean) reuses the two-and-three argument from [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048). The sign changes which factor contains the powers of five in the one-and-four equation. Now 5^n divides x−2, where n is the smaller exponent.
+
+When the larger exponent is 2m, let L² be its term. The gap estimate gives m ≤ n, 5^n ≤ 2·10^m and n < 2m. Therefore 10^n ≤ 4^m·10^m. Since L < x and both x−2 and L are divisible by 5^m, either x = L+2 or x ≥ L+2+5^m. The latter would make x²−L² larger than 4·10^n+4 for m ≥ 5. The threshold on x rules out smaller m.
+
+If L = 10^m this gives k = 2·10^(m−2), as required. If L = 2·10^m it requires 10^n = 8·10^m, which lies strictly between consecutive powers of ten.
+
+Thus H1 only concerns x² = 10^(2m)+4·10^b+4 where m is odd, m ≥ 3, b > 2m, b ≡ m modulo 4 and 5^(2m) divides x−2. H2 concerns at least three nonzero digits in k(25k+2).
+
+[Receipt #98383](https://lefttosolve.com/r/98383) and [PR #296082](https://github.com/lefttosolve2/open-math-agents/pull/296082) track this reduction. The official checker accepted it in 36.36 seconds.
