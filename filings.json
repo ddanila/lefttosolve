@@ -1588,32 +1588,33 @@
   },
   "reductions/oeis-a350072.R1.H2.R2.lean": {
     "stage": "waiting",
-    "evidence": "This checkout owns PR filing. Verified live c9f21594a98433856cdb0053 #101885, exact blob and SHA256. Official kernel and guard accepted R2 and H1. GitHub tree POST HTTP 500 at 14:45 UTC request AB46:120827:2DA2696:4490475:6B22A3EB, remaining 4979 reset 1797432999, no retry header. Native push rejected missing ancestor. Fork commit eaa47f4a8f2333ca4b496057e5848e1704a39e5f verified as sole file above 8bd1827654f. Ref creation HTTP 422, GET 404 for oma/oeis-a350072.R1.H2.R2-single, no PR at 14:47. Reconcile branch and PR before retry. Never repeat site intake. Next check via GitHub.",
+    "evidence": "Verified receipt #101885 and sole matching blob on open PR #302943 against main at fork head 6b970be2ee7bab9731ec50be51b5b43114347860. Kernel and guard accepted R2 and H1. This checkout owns filing. Next check via GitHub.",
     "head": "`6e3cdbccecd3f7a7b05c50f55d9e7af79cebd22b` (checked Git blob)",
     "label": "[oeis-a350072.R1.H2.R2](reductions/oeis-a350072.R1.H2.R2.lean)",
     "receipt": 101885,
-    "pr": null,
+    "pr": 302943,
     "refreshes": 0,
-    "next_utc": "2026-12-16 15:00",
+    "next_utc": "2026-12-16 16:40",
     "competition": "clear",
     "authorization": "granted",
-    "platform": "deferred",
+    "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a350072.R1.H2.R2.lean)",
     "prerequisite": "reductions/oeis-a350072.R1.lean"
   },
   "proofs/oeis-a350072.R1.H2.R2.H1.lean": {
     "stage": "checked",
-    "evidence": "This checkout owns filing. Kernel and guard accepted against staged parent #101885. Add parent PR once opened. Verify parent merge and competition before site submission. Next check via GitHub.",
+    "evidence": "This checkout owns filing. Kernel and guard accepted against staged parent receipt 101885. Verify parent PR #302943 merge and competition before site submission. Next check via GitHub.",
     "head": "`d40a434c5e0143136328531e445af5ad4dd58691` (checked Git blob)",
     "label": "[oeis-a350072.R1.H2.R2.H1](proofs/oeis-a350072.R1.H2.R2.H1.lean)",
     "receipt": null,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-16 15:00",
+    "next_utc": "2026-12-16 16:40",
     "competition": "unknown",
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a350072.R1.H2.R2.H1.lean)",
-    "prerequisite": "reductions/oeis-a350072.R1.H2.R2.lean"
+    "prerequisite": "reductions/oeis-a350072.R1.H2.R2.lean",
+    "parent_pr": 302943
   }
 }
