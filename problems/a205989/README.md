@@ -401,30 +401,47 @@ its initial block is zero. This proves the index-two transfer
 The orbit check in [check.py](check.py) also checks the extended
 transfer and the least-denominator bound for n = 2 and n = 3.
 
-### Extending the cutoff to 2393N/400
+### Reaching six times the block count
 
-For n ≥ 3, `least_coprime_2393` proves that a least cover below
-5.9825N is coprime to ten. As before, only k = 2q with index two
-needs attention. The order is at least N−1, so index three would
-require q ≥ 3N−3 > 2393N/800 for N ≥ 1000. The earlier theorem
-covers 10q < 29N and equality is impossible since q is odd.
+For n ≥ 2, `least_coprime_six` proves that a least cover below 6N
+is coprime to ten. This implies the earlier 2393N/400 bound for n ≥ 3.
+By the previous results we need only exclude k = 2q with 29N < 10q
+and q < 3N. Equality at the lower endpoint is impossible since q is
+odd and 100 divides N. The order is at least N−1 so the index is at
+most three. Index three is handled by `remove_two_three`.
 
-Use the same labels and blocks as above, now with t dividing 1000.
-The possible s satisfy
+At index two suppose q fails to cover. Then −1 is a power of ten
+modulo q by reflection, so 3 cannot divide q. Use the same labels
+as above. For z = 1, 2 choose the block numbered z⌊N/3⌋+1. If its
+remainder is r, put s = 3r−zq. Since N ≡ 1 mod 3 we get
 
-    29tb < 10s,    800s < 2393t(b+1),    s ≡ y mod t.
+    (3−z)q ≤ Ns < (6−z)q.
 
-A Boolean search suggested 22 rows. Lean derives all the row
-constraints directly from coverage in `thousandWindows`. The first
-three deductions give C(89) = C(41) = C(11) = 1. Split on C(3),
-then on C(13) when C(3) = 0. The three branches contradict the rows
-(t,b,y) = (10,0,7), (2,2,1) and (5,0,2), respectively.
-The tight upper bound comes from (200,3,193), where s = 2393 would
-introduce a fourth choice. Each row uses only the factorization of
-the chosen unit, so there is no assumption that all the listed primes
-are coprime to q.
+Thus 9 ≤ s+3z < 18 and s ≡ −zq mod 3. The required label of s
+is opposite to that of 3. Here are all the choices.
 
-This leaves coprime denominators and larger decimal factors open.
+| z | q ≡ 1 mod 3 | q ≡ 2 mod 3 |
+|---|---|---|
+| 1 | 8, 11, 14 | 7, 10, 13 |
+| 2 | 4, 7, 10 | 5, 8, 11 |
+
+Five ordinary windows complete the proof. Write C(p) as p's label.
+
+| t | b | y | Possible s | Consequence |
+|---|---|---|---|---|
+| 1 | 3 | 0 | 9, 10, 11 | C(11) = 1 |
+| 5 | 2 | 4 | 34, 39, 44 | C(17) = 1 or C(3) = C(13) |
+| 2 | 2 | 1 | 13, 15, 17 | C(13) = 0 or C(3) = 1 or C(17) = 0 |
+| 2 | 4 | 0 | 24, 26, 28 | C(3) = 1 or C(13) = 1 or C(7) = 0 |
+| 5 | 0 | 2 | 2, 7, 12 | C(7) = 0 or C(3) = 0 |
+
+For q ≡ 1 the two thirds force C(7) = 1, hence C(3) = 0
+and C(13) = 1. For q ≡ 2 the second third forces C(3) = 0,
+then the first third forces C(7) = 1 or C(13) = 1. Either way
+C(13) = 1 by the fourth ordinary window. The second and third
+ordinary windows now give opposite labels for 17.
+
+This leaves the coprime candidates and the range from 6N open.
 
 ## At most four distinct primes
 
