@@ -150,3 +150,41 @@ Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-181683/Slopes.l
 in the upstream mathlib environment. Both axiom checks report only
 propext, Classical.choice and Quot.sound. The intervals between the
 excluded neighborhoods remain open.
+
+## Continued fractions for the nonminimal Pell branch
+
+The [new upstream reduction](https://github.com/lefttosolve2/open-math-agents/blob/56d976e198a1da164612500acb4b3e49e9341e88/reductions/mo-181683.R1.H2.R1.H3.R1.lean) gives a separate route through simultaneous Pell solutions. This section uses the local variables of its H2, so h here is **not** the gap parameter from the opening section. Put
+
+    F(t) = (1 + (t+h)²)(t²−1) − h².
+
+A counterexample in this branch requires h ≥ 3, 0 < x < c, c² < 2x², h³ dividing Δ = c²−x², h⁴ < 17Δ, and
+
+    x⁴ F(c/x) = e h²,    e ∈ {−1,1}.
+
+### An unbounded spacing constraint
+
+Let α be the unique root of F between 1 and √2. The endpoint signs are opposite, and for t ≥ 1 the derivative exceeds 2h². The polynomial is monic with integer coefficients, so α is irrational. Also h divides x⁴+e by the equation and h³ dividing Δ. Hence x is coprime to h. Any common prime divisor of c and x would divide h by the displayed equation, so c/x is reduced.
+
+The mean value theorem gives
+
+    0 < |α − c/x| < 1/(2x⁴).
+
+In particular c/x must be a continued fraction convergent by Legendre's criterion. To see the criterion here, write the reduced fraction using its two finite continued fraction expansions. In either expansion its preceding convergent a/b has b < x, since x > 1. Appending a real tail greater than one covers the open interval from c/x to (c+a)/(x+b). The two intervals lie on opposite sides by the alternating determinant identity. Each has length 1/(x(x+b)) > 1/(2x²), so one contains α.
+
+For two solutions c/x and C/X at the same h with X > x, put D = |cX−Cx| ≥ 1. The error bound implies
+
+    D < X/(2x³) + x/(2X³).
+
+First X > x³, since otherwise the right side is at most 1/2 + 1/(2x²). Then 2Dx³ < X + x⁴/X³ < X + 1. Integrality yields **X ≥ 2Dx³ ≥ 2x³**. If the two ratios agree modulo h³, which makes sense because x and X are units there, D is a multiple of h³ and the gap improves to X ≥ 2h³x³.
+
+### Exact finite check
+
+[quartic.py](quartic.py) excludes this branch for 3 ≤ h ≤ 10,000 and x ≤ 10^64. It evaluates x⁴ F(c/x) with integers. From successive convergents a/b and c/x the next partial quotient is the largest k for which (a+kc)/(b+kx) stays on the side of α containing a/b. The intermediate fractions move monotonically toward c/x, and the next complete quotient lies strictly between k and k+1. The script doubles the trial coefficient then bisects. If the denominator bound truncates a step, it tests the last in-range intermediate fraction as well.
+
+Run from the repository root.
+
+```sh
+scripts/capped.sh /usr/bin/time -v python3 problems/mo-181683/quartic.py 10000 1$(printf '%064d' 0)
+```
+
+The check found zero hits in 5.02 seconds with peak memory 14,876 KiB. An independent check bracketed α between consecutive multiples of 2^−600 for h from 3 to 103 and for 1000, 9999 and 10000. Both endpoints gave identical convergent lists through denominator 10^64, all included by the search. This external check leaves unbounded h and x and the simultaneous least-solution branch unresolved.
