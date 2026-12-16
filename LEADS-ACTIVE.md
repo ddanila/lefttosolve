@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Erdős 470 odd weird R1.H1.R2.H4.R1.H3 on Dec 16.** [Open PR #132374](https://github.com/lefttosolve2/open-math-agents/pull/132374/files) contains this ancestor proof at blob `6b4c784b8e`. It covers all three new boxes with prefix 3, 5, 13, 19, 23, 31.
+- **A357449 R1.H1 on Dec 16.** [Open PR #300894](https://github.com/lefttosolve2/open-math-agents/pull/300894/files) contains the proof through 20 at blob `8a4b574740`. Surjectivity above 20 remains separate.
 - **MO 433461 on Dec 16.** The exact root proof appears in open PRs [#301307](https://github.com/lefttosolve2/open-math-agents/pull/301307/files), [#301308](https://github.com/lefttosolve2/open-math-agents/pull/301308/files) and [batch #271637](https://github.com/lefttosolve2/open-math-agents/pull/271637/files).
 - **arXiv 2005.05505 R1 on Dec 16.** @asieke's [open batch #267836](https://github.com/lefttosolve2/open-math-agents/pull/267836/files) includes `proofs/arxiv-2005.05505.lean`, covering all three new children.
 - **Erdős 470 on Dec 16.** Hold both children of `Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H4.R2.H4.R1.H2.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H2.R1.H2.R3.H2.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H4.R1.H3.R1.H2.R1`. @para1lel's [open batch #294997](https://github.com/lefttosolve2/open-math-agents/pull/294997/files) includes the immediate parent proof at blob `7b8dc353df`.
