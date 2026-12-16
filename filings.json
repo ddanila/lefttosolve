@@ -2269,5 +2269,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a350877.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a350877.R1.lean"
+  },
+  "reductions/oeis-a282349.R1.H2.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the symmetric pair reduction and uniform density proof. Main e65e281a08 has matching statement, checker and lint. No enclosing proof or rival R1. Signed receipt 102000 queued with matching hashes, submission 77de230c51153c2ef7baf035. Verified sole blob on open PR #303299 at 68e0699a87 against d0d6c9a421. Next check via GitHub.",
+    "head": "`a1b5e733dddcc44524c973beb8dde4a2c654fe91` (checked Git blob)",
+    "label": "[oeis-a282349.R1.H2.R1.H2.R1](reductions/oeis-a282349.R1.H2.R1.H2.R1.lean)",
+    "receipt": 102000,
+    "pr": 303299,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:50",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a282349.R1.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a282349.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a282349.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent a1b5e733dd. This checkout will check main for #303299 before filing. Next check via GitHub.",
+    "head": "`9c3890804294f3e225dd575262b69a9d4670d774` (checked Git blob)",
+    "label": "[oeis-a282349.R1.H2.R1.H2.R1.H1](proofs/oeis-a282349.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:50",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a282349.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a282349.R1.H2.R1.H2.R1.lean"
   }
 }
