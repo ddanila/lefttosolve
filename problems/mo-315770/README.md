@@ -357,3 +357,72 @@ $$p^e q^{b(b+1)+1}<q^{e^2}.$$
 Now $4(b(b+1)+1)≥e^2$ for either parity. Raising to the fourth power
 gives the claimed cutoff. Together with the fourth-power case this
 leaves $e≥5$ and $q≤p<q^{3e/4}$ in the prime-power branch.
+
+### A sharper cutoff from cyclotomic factors
+
+For **e ≥ 24**, passing all the prime-power tests forces **p⁵ < q³ᵉ**.
+This is a paper refinement of the Lean window argument. It does not
+exclude smaller primes. The following calculation uses the indices in
+the [submitted reduction](../../reductions/mo-315770.R3.H2.R1.lean).
+
+Take $L=\prod_{j=1}^e\Phi_j(q^2)$, where $\Phi_j$ denotes the j-th
+cyclotomic polynomial. Each $q^{2i}-1$ for $1\le i\le e$ divides L
+by cyclotomic factorization. Each nonzero reduced distance between
+powers of q is $q^i-1$ for such an i. All shifted divisors except 2
+divide L as well. If q is odd then 2 divides L, and otherwise
+$pq^i+1$ is odd for positive i. Thus every $pq^i+1$ for $1\le i\le e$
+divides L under the survival assumption.
+
+Set $r=\lfloor(4e+2)/5\rfloor$. Apply `combine` from
+[Windows.lean](Windows.lean) with $a=e-r+1$ and $n=r-1$. It gives
+
+$$
+p^r q^{re-r(r-1)/2}
+< \prod_{i=e-r+1}^e (pq^i+1)
+\le L\prod_{i=1}^{r-1}(q^i-1)
+\le L q^{r(r-1)/2}.
+$$
+
+Consequently $p^5\ge q^{3e}$ would require
+$\log_q L > r(8e/5+1-r)$. We show the reverse inequality.
+
+Put $S=2\sum_{j=1}^e\varphi(j)$. Möbius inversion of the cyclotomic
+factorization gives
+
+$$
+\log_q L-S=\sum_{d=1}^e\log_q(1-q^{-2d})\sum_{k\le e/d}\mu(k).
+$$
+
+The absolute value is at most
+$e\sum_{d\ge1}1/(d(4^d-1)\log 2)<2e/3$.
+Indeed $-\log(1-x)\le x/(1-x)$, $4^d-1\ge3\cdot4^{d-1}$
+and $\log 2>2/3$ by strict convexity of $1/x$ on [1,2].
+
+For $24\le e<100$ the [exact check](cyclotomic.py) counts coprime
+integers to verify $S+2e/3<r(8e/5+1-r)$ directly. For larger e,
+count integers coprime to j using only primes dividing 210 to get
+
+$$
+S\le 2\sum_{j=1}^e j\sum_{d\mid\gcd(j,210)}\mu(d)/d
+=\sum_{d\mid210}\mu(d)\lfloor e/d\rfloor(\lfloor e/d\rfloor+1).
+$$
+
+Writing $t_d=e\bmod d$, each summand is
+$\mu(d)(e^2+(d-2t_d)e+t_d(t_d-d))/d^2$.
+Over all 210 residue classes the summed coefficients are at most
+627/1000, 7/6 and 2, respectively. On the other hand, with
+$u=r-4e/5$ we have $|u|\le2/5$, hence
+
+$$
+r(8e/5+1-r)=16e^2/25+4e/5+u-u^2
+\ge 16e^2/25+4e/5-1.
+$$
+
+Subtracting the upper bound for $S+2e/3$ leaves at least
+$(13e^2-1034e-3000)/1000$, positive and increasing from e = 100.
+This contradicts the required strict inequality.
+
+Run `scripts/capped.sh python3 problems/mo-315770/cyclotomic.py` for
+the coefficient and small-exponent checks. The new estimate still
+leaves the range $q\le p<q^{3e/5}$ for e ≥ 24. For e from 5 through
+23 the earlier Lean bound continues to apply.
