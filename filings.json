@@ -291,21 +291,6 @@
     "proof": "[Checked file](proofs/oeis-a189760.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a189760.R1.lean"
   },
-  "proofs/oeis-a074636.R2.H1.lean": {
-    "stage": "checked",
-    "evidence": "Stock lint and checker accepted the signed escape estimate against staged R2 1ce686f4e4. This checkout owns H1 after parent receipt #91499 lands. Verify parent, repeat checks and inspect competition first. At 05:07 UTC Dec 13, #279423 is open and R2 absent from main 448e4b0c6d. Next check via GitHub. Dec 13 at 09:10 UTC #279423 open at b8201624aa. R2 absent on 82ea8985d0, no H1 receipt. Next check via GitHub. Dec 13 12:08 UTC. Prerequisite absent on main c55de23f50. #279423 open at b8201624aa. Next check via GitHub. Dec 14 21:28 UTC parent landed. Rival PR #292481 by @longvvy open. Next check via GitHub. Dec 15 03:12 UTC. #292481 open at 689f32e60a. Next check via GitHub. Dec 15 05:12 UTC. #292481 open at 689f32e60a. No pending receipt. Next check via GitHub. Dec 16 06:00 UTC. No exact or enclosing proof on main at 6875b3e928. Hold behind PR #292481. Next check via GitHub. Dec 16 06:37 UTC. Verified the sole changed file in open PR #292481 at 689f32e60a matches this path. Next check via GitHub. Dec 16 08:00 UTC. #292481 still open at 689f32e60a. no pending receipt. Next check via GitHub. Dec 16 09:42 UTC at 978a7b144d. #292481 open at 689f32e60a. Next check via GitHub.",
-    "head": "`1c6a606972292d870d8fc1d755be2fdf1927288b` (checked Git blob)",
-    "label": "[oeis-a074636.R2.H1](proofs/oeis-a074636.R2.H1.lean)",
-    "receipt": null,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-16 11:42",
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "deferred",
-    "proof": "[Checked file](proofs/oeis-a074636.R2.H1.lean)",
-    "prerequisite": "reductions/oeis-a074636.R2.lean"
-  },
   "proofs/oeis-a280074.R2.H1.lean": {
     "stage": "checked",
     "evidence": "Stock lint and checker accepted H1 on staged R2 2ca1203105. This checkout owns filing after the parent lands and competition and checked bytes are reverified. Next check via GitHub. Dec 13 at 08:19 UTC parent absent at 58f92f86d0. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Parent open and absent from main. No pending child receipt. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Parent #279781 open and absent on main. Site shows no pending receipt. Next check via GitHub. Dec 14 21:28 UTC parent landed. Rival pending receipt #96669 by @William7743. Next check via GitHub. Dec 15 03:12 UTC. Pending #96669 @William7743. Next check via site receipts. Dec 15 05:12 UTC. Pending receipt #96669 by @William7743. Next check via site receipts. Dec 16 06:00 UTC. No exact or enclosing proof on main at 6875b3e928. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 08:00 UTC. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 09:42 UTC at 978a7b144d. Hold behind receipt #96669 @William7743. Next check via site receipts.",

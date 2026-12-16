@@ -75,7 +75,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. The merged Fourier reduction leaves a mean-deviation bound and a bound on negative Fourier contributions open.
 
-[A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 merged. Hold the checked work while rival filings are pending. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
+[A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 and the competing H1 [#292481](https://github.com/lefttosolve2/open-math-agents/pull/292481) merged. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
 [A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. Hold the checked work while rival filings are pending. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
 

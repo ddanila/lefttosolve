@@ -1,5 +1,9 @@
 # Finished
 
+## A074636 R2.H1 covered on December 16
+
+@longvvy’s [#292481](https://github.com/lefttosolve2/open-math-agents/pull/292481) merged at 09:49 UTC. The [upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/c9cb567e6c2f632f3a6b8b02f015825142de0afb/proofs/oeis-a074636.R2.H1.lean) has blob `af6b890e0485`. Our [checked proof](proofs/oeis-a074636.R2.H1.lean) has blob `1c6a60697229` and had no receipt or PR. Exclude this leaf from our merge count.
+
 ## Competing proofs verified December 16
 
 Main `d4a7114bc76b` covers these seven steps. None had a receipt or PR of ours. Keep the local proofs for reference and exclude these steps from our merge count.
