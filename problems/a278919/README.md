@@ -66,3 +66,28 @@ count and the number of primes dividing $n-1$. Neither is proved.
 The official checker accepted blob `69ae19a3b4` in 10.31 seconds at
 upstream `74555aae2d`. [Receipt #101559](https://lefttosolve.com/r/101559)
 matches the checked file in [PR #301553](https://github.com/lefttosolve2/open-math-agents/pull/301553).
+
+## Powers of two
+
+[PowerSolutions.classify](Powers.lean) proves that for every natural e,
+$2^e+1$ belongs to S exactly when $e=2^i$ for $0≤i≤5$.
+This gives 3, 5, 17, 257, 65537 and 4294967297. The final value
+exceeds the range of the earlier sieve.
+
+For $e>0$, summing the divisors of $2^e$ gives $2^{e+1}-1$.
+Thus $\varphi(2^e-1)$ must divide $2^{e+1}$. Euler's theorem implies
+that $e$ divides this totient. Indeed, reducing its exponent modulo e
+would otherwise give $2^r≡1$ modulo $2^e-1$ with $0<r<e$.
+Hence e is a power of two. If $64$ divides e, then $641$ divides
+$2^{64}-1$ and therefore $2^e-1$. Its totient 640 has a factor 5,
+which is impossible.
+
+Conversely, for the six remaining exponents the totient equals $2^{e-1}$.
+Induct from $e=1$ using the coprime factors $2^e-1$ and $2^e+1$
+of $2^{2e}-1$. At the five steps the second factor is prime.
+The case $e=0$ fails the lower bound on k.
+
+Run `bash problems/a278919/check-powers.sh` from the repository root.
+It rebuilds the upstream statement at blob `2d4f2c639a` and checks
+the classification independently of the conjecture. The proof uses
+only `propext`, `Classical.choice` and `Quot.sound`.
