@@ -31,6 +31,8 @@ def residue_test(count, k, bound, *, scale=None):
                 for d in (i, phi // i)}
     order = min(d for d in divisors if pow(10, d, k) == 1 % k)
     index = phi // order
+    if (2 * index) % (1 << len(list(component_totients(k)))):
+        raise ValueError(f"Index divisibility failed at {k=}, {index=}")
     if scale is None:
         prefix, shift = set(), 1
         if index >= bound:
@@ -79,6 +81,9 @@ def check(n):
             if passed != covered:
                 raise ValueError(f"Shifted criterion failed at {n=}, {k=}, {d=}")
             if passed:
+                support = len(list(component_totients(k)))
+                if support > 4 or (support == 4 and (d, index) not in ((1, 8), (2, 4))):
+                    raise ValueError(f"Prime count failed at {n=}, {k=}, {d=}, {index=}")
                 if d > 1 and index == 1:
                     if k // d not in all_covers:
                         raise ValueError(f"Removal failed at {n=}, {k=}, {d=}")

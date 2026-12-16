@@ -2107,4 +2107,121 @@ theorem least_coprime_extended {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
 
 #print axioms remove_two_extended
 #print axioms least_coprime_extended
+
+/-- Combining even component periods saves at least one factor of two
+at each coprime product. The witness for modulus one is two. -/
+private theorem component_period (q : ℕ) (co : Nat.Coprime 10 q) :
+    ∃ t : ℕ, 0 < t ∧ Even t ∧ 2^q.primeFactors.card*t ∣ 2*q.totient ∧
+      10^t ≡ 1 [MOD q] := by
+  induction q using Nat.recOnPrimeCoprime with
+  | zero => simp at co
+  | prime_pow p e hp =>
+    by_cases h : e = 0
+    · subst e
+      exact ⟨2, by decide, by decide, by simp, by simp [Nat.ModEq]⟩
+    have big : 2 < p^e := by
+      have cp := co.of_dvd_right (dvd_pow_self p h)
+      have : p ≠ 2 := by rintro rfl; norm_num at cp
+      have := hp.two_le
+      exact lt_of_lt_of_le (by omega : 2 < p) (Nat.le_self_pow h p)
+    exact ⟨_,Nat.totient_pos.mpr (by omega : 0 < p^e),Nat.totient_even big,
+      by simp [Nat.primeFactors_prime_pow h hp],Nat.ModEq.pow_totient co⟩
+  | coprime a b ha hb cop ia ib =>
+    obtain ⟨ca,cb⟩ := Nat.coprime_mul_iff_right.mp co
+    obtain ⟨s,ps,es,ds,hs⟩ := ia ca
+    obtain ⟨t,pt,et,dt,ht⟩ := ib cb
+    refine ⟨_,Nat.lcm_pos ps pt,even_iff_two_dvd.mpr (es.two_dvd.trans
+      (Nat.dvd_lcm_left _ _)),?_,combine_periods cop hs ht⟩
+    rw [Nat.primeFactors_mul (by omega) (by omega), Finset.card_union_of_disjoint
+      cop.disjoint_primeFactors, pow_add, Nat.totient_mul cop]
+    apply Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2)
+    have g := Nat.dvd_gcd es.two_dvd et.two_dvd
+    have d := Nat.mul_dvd_mul g (dvd_refl (Nat.lcm s t))
+    rw [Nat.gcd_mul_lcm] at d
+    rw [show 2*(2*(a.totient*b.totient)) = 2*a.totient*(2*b.totient) by ring]
+    apply dvd_trans _ (Nat.mul_dvd_mul ds dt)
+    rw [mul_mul_mul_comm (2^a.primeFactors.card) s, mul_left_comm 2]
+    exact Nat.mul_dvd_mul (dvd_refl _) d
+
+theorem index_support {q m : ℕ} (co : Nat.Coprime 10 q)
+    (idx : m * orderOf (10 : ZMod q) = q.totient) : 2^q.primeFactors.card ∣ 2*m := by
+  obtain ⟨t,pt,_,dt,ht⟩ := component_period q co
+  have dvd : orderOf (10 : ZMod q) ∣ t := by
+    apply orderOf_dvd_of_pow_eq_one
+    simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr ht
+  rw [← idx, ← mul_assoc] at dt
+  exact Nat.dvd_of_mul_dvd_mul_right (Nat.pos_of_dvd_of_pos dvd pt)
+    ((Nat.mul_dvd_mul (dvd_refl _) dvd).trans dt)
+
+/-- Four distinct factors force one of two exact indices. -/
+theorem support_cases {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+    (small : k < 14*10^n) (cover : Covers n k) :
+    k.primeFactors.card ≤ 3 ∨
+    (k.primeFactors.card = 4 ∧
+      ((Nat.Coprime 10 k ∧ 8 * orderOf (10 : ZMod k) = k.totient) ∨
+       ∃ q : ℕ, k = 2*q ∧ Nat.Coprime 10 q ∧ 4 * orderOf (10 : ZMod q) = q.totient)) := by
+  obtain ⟨d,q,c,rfl,eq,hd,co,_⟩ := decimal_split hn hk small cover
+  have pd := Nat.pos_of_mul_pos_right hk
+  have pq := Nat.pos_of_mul_pos_left hk
+  obtain ⟨m,pm,bm,om,_⟩ := (shifted_criterion hn pd pq eq small co).mp cover
+  have dv := index_support co om
+  have le := Nat.le_of_dvd (by omega : 0 < 2*m) dv
+  have bound : 2^(d*q).primeFactors.card ≤ 2^d.primeFactors.card * (2*m) := by
+    rw [Nat.primeFactors_mul pd.ne' pq.ne']
+    apply le_trans _ (Nat.mul_le_mul_left _ le)
+    rw [← pow_add]
+    exact Nat.pow_le_pow_right (by decide) (Finset.card_union_le _ _)
+  have c2 : (2:ℕ).primeFactors.card = 1 := by simp [Nat.prime_two.primeFactors]
+  have c4 : (4:ℕ).primeFactors.card = 1 := by
+    rw [show 4 = 2^2 by decide, Nat.primeFactors_prime_pow (by decide) Nat.prime_two]
+    simp
+  have c5 : (5:ℕ).primeFactors.card = 1 := by simp [(by decide : Nat.Prime 5).primeFactors]
+  have c8 : (8:ℕ).primeFactors.card = 1 := by
+    rw [show 8 = 2^3 by decide, Nat.primeFactors_prime_pow (by decide) Nat.prime_two]
+    simp
+  have c10 : (10:ℕ).primeFactors.card = 2 := by
+    rw [show 10 = 2*5 by decide, Nat.primeFactors_mul (by decide) (by decide),
+      Finset.card_union_of_disjoint (by decide : Nat.Coprime 2 5).disjoint_primeFactors, c2, c5]
+  by_cases few : (d*q).primeFactors.card ≤ 3
+  · exact .inl few
+  have low := Nat.pow_le_pow_right (by decide : 0 < 2)
+    (show 4 ≤ (d*q).primeFactors.card by omega)
+  have cut : (d*q).primeFactors.card ≤ 4 := by
+    by_contra! h
+    have high := Nat.pow_le_pow_right (by decide : 0 < 2)
+      (show 5 ≤ (d*q).primeFactors.card by omega)
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+    have b : 2^d.primeFactors.card ≤ d := by
+      rcases hd with rfl|rfl|rfl|rfl|rfl|rfl <;> simp only [Nat.primeFactors_one, Finset.card_empty, c2, c4, c5, c8, c10] <;> decide
+    have bd := bound.trans (Nat.mul_le_mul_right _ b)
+    rw [mul_left_comm] at bd
+    omega
+  refine .inr ⟨by omega,?_⟩
+  have size := low.trans bound
+  have loose := Finset.card_union_le d.primeFactors q.primeFactors
+  rw [← Nat.primeFactors_mul pd.ne' pq.ne'] at loose
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  rcases hd with rfl|rfl|rfl|rfl|rfl|rfl
+  · rw [one_mul] at cut few ⊢
+    rw [show q.primeFactors.card = 4 by omega] at dv
+    rw [show m = 8 by omega] at om
+    exact .inl ⟨co,om⟩
+  · rw [c2] at size loose
+    have t : 3 ≤ q.primeFactors.card := by
+      by_contra! h
+      have := Nat.pow_le_pow_right (by decide : 0 < 2) (show q.primeFactors.card ≤ 2 by omega)
+      omega
+    have := (pow_dvd_pow 2 t).trans dv
+    rw [show m = 4 by omega] at om
+    exact .inr ⟨q,rfl,co,om⟩
+  · rw [c4] at size
+    omega
+  · rw [c5] at size
+    omega
+  · rw [c8] at size
+    omega
+  · rw [c10] at size
+    omega
+
+#print axioms support_cases
 end ShortCover

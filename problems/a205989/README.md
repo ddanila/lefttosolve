@@ -400,3 +400,35 @@ its initial block is zero. This proves the index-two transfer
 
 The orbit check in [check.py](check.py) also checks the extended
 transfer and the least-denominator bound for n = 2 and n = 3.
+
+## At most four distinct primes
+
+For n ≥ 2 and N = 10ⁿ, every covering denominator k below 14N has
+at most four distinct prime factors. This includes every denominator
+strictly below the covering power of seven used in H2. That power itself
+has just one prime factor.
+
+Write d = gcd(k, 10000), q = k/d. For a cover in this range,
+`decimal_split` and `shifted_criterion` give gcd(q,10) = 1,
+d in {1,2,4,5,8,10} and dm ≤ 14, where m is the index of the powers
+of ten in the units modulo q. The new `support_cases` theorem in
+[ShortCover.lean](ShortCover.lean) gives exactly two possibilities
+when k has four distinct prime factors.
+
+| d | q | m | Order of 10 modulo q |
+|---|---|---|---|
+| 1 | k | 8 | φ(q)/8 |
+| 2 | k/2 | 4 | φ(q)/4 |
+
+To see why, let ω count distinct prime factors. For every q coprime
+to ten there is a positive even period t with $2^{ω(q)}t\mid2φ(q)$.
+For q = 1 take t = 2. For an odd prime power take its totient.
+On combining coprime components take the lcm of their periods.
+The gcd is even, giving the extra factor of two needed for induction.
+Since the order divides t, cancelling it gives $2^{ω(q)}\mid2m$.
+
+Consequently $2^{ω(k)}≤2^{ω(d)}2m≤2dm≤28$. Four factors require
+$2^{ω(d)}2m≥16$. Testing the six values of d leaves 1 and 2, and
+the divisibility condition then forces the two indices in the table.
+These are necessary conditions. Excluding the surviving denominators
+before the first candidate prime remains open.
