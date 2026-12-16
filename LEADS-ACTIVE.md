@@ -381,3 +381,6 @@ Moved from PLAN.md on 2026-12-09.
 - **A186144** (proofs/oeis-a186144.lean) is in [batch #269801](https://github.com/lefttosolve2/open-math-agents/pull/269801/files). Verified open December 16.
 - **A225767** (proofs/oeis-a225767.lean) is in [#115048](https://github.com/lefttosolve2/open-math-agents/pull/115048/files). Verified open December 16.
 - **MO 134753** (proofs/mo-134753.lean) is in [#281824](https://github.com/lefttosolve2/open-math-agents/pull/281824/files) alongside a statement change. Verified open December 16.
+
+- **A370740 R1.H1** (proofs/oeis-a370740.R1.H1.lean) has pending [receipt #79395](https://lefttosolve.com/r/79395) by @chenran818. H2–H4 are on main at `881349418a`. Released the desk on December 16.
+- **A364246 R1.H2** (proofs/oeis-a364246.R1.H2.lean) has pending [receipt #81838](https://lefttosolve.com/r/81838) by @chenran818 on December 16.

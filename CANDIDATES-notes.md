@@ -21735,3 +21735,44 @@ The [prime support bound](problems/erdos273/README.md) excludes every
 common half-period with at most four distinct prime factors, allowing
 arbitrary exponents and primes. With exactly five factors only
 {2,3,5,7,p} for primes 11 ≤ p ≤ 43 survive the exact weighted test.
+
+### A256224 — a density bound for missing three-prime supports, December 16
+
+This is a paper argument only. It uses TheBeems' [anchor_window](https://github.com/lefttosolve2/open-math-agents/blob/881349418a1f8355a0b3f6f2c7e4dfc652549aac/reductions/oeis-a256224.R2.H1.R1.lean#L322-L330)
+from merged PR #285798, checked against blob `70187fa3d0ea`.
+
+Fix any set of n ≥ 3 primes. Call a triple bad if some positive integer
+with exactly those prime factors never occurs. The number of bad triples is
+at most
+
+    n(n−2) + n²(n−1)/18.
+
+In particular, at least two thirds of triples have **all** exponent
+patterns represented in the limit inferior as n grows, uniformly in the
+choice of primes.
+
+Choose one missing witness for each bad triple. Take B larger than all the
+chosen witnesses, which is possible because there are only finitely many
+triples. For each anchor p use anchor_window at B to color the other
+primes. Mark the unordered pair {p,q} if q gets color 2 at p. At most
+one pair per anchor is marked. Discard triples containing any marked pair
+at a cost of at most n(n−2) triples. In each remaining bad triple pqr,
+q and r have opposite binary colors at p, since equal colors would
+certify occurrence of the chosen witness. This holds at all three anchors.
+
+Let E be the remaining bad triples, and D(p,q) the set of third vertices
+completing pq to an edge in E. For pqr in E the sets D(p,q), D(p,r)
+and D(q,r) are pairwise disjoint. A common vertex of the first two
+would have to be opposite to both q and r at p, which is impossible.
+The other two intersections use the same argument at q and r.
+
+Write d for the sizes of these sets. Sum the three degrees over every
+edge. Each pair contributes its degree squared, so Σ d² ≤ n|E|.
+Also Σ d = 3|E|. Cauchy–Schwarz gives
+9|E|² ≤ binom(n,2)n|E|. This proves the claimed bound, including the
+empty case, on restoring discarded triples.
+
+The coloring conditions alone allow a single bad triple. At each of its
+three anchors give its other two vertices opposite colors. Thus they do
+not force zero exceptions. A further argument would need information
+relating the greedy choices at different times. Keep the proof parked.
