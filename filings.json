@@ -1509,5 +1509,50 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a205989.R1.H2.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and checker accepted the three intended hypotheses against staged parent eaa8c7b6f8d50b5af161df8e10080c847224d295. This checkout owns filing after parent lands. Recheck all screens and dependencies. Next check via GitHub.",
+    "head": "`6ebd9aba5d0120406d708f02db85996ac4cb5962` (checked Git blob)",
+    "label": "[oeis-a205989.R1.H2.R1.H2.R1](reductions/oeis-a205989.R1.H2.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 15:44",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/oeis-a205989.R1.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a205989.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted H1 with staged parent 6ebd9aba5d0120406d708f02db85996ac4cb5962. This checkout owns filing after the finite search reduction lands. Recheck all dependencies and competition. Next check via GitHub.",
+    "head": "`25e8fa3fe21657e0844840ba25e5f6c8b2d883fc` (checked Git blob)",
+    "label": "[oeis-a205989.R1.H2.R1.H2.R1.H1](proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 15:44",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a205989.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted H2 with staged parent 6ebd9aba5d0120406d708f02db85996ac4cb5962. This checkout owns filing after the finite search reduction lands. Recheck all dependencies and competition. Next check via GitHub.",
+    "head": "`cf8d29575782d41c36ea474f7ff42f03e99403b6` (checked Git blob)",
+    "label": "[oeis-a205989.R1.H2.R1.H2.R1.H2](proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 15:44",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a205989.R1.H2.R1.H2.R1.lean"
   }
 }

@@ -563,3 +563,28 @@ upstream statement, R1, the long division proof and the range theorem.
 To regenerate the certificates run `python3 problems/a205989/witnesses.py`.
 The range proof gives no upper bound for the first candidate beyond
 length 100. The general submission still needs that case.
+
+## Staged reduction to finite residue tests
+
+The [finite search reduction](../../reductions/oeis-a205989.R1.H2.R1.H2.R1.lean)
+depends on the [second reduction](../../reductions/oeis-a205989.R1.H2.R1.lean).
+If any positive denominator below the first candidate covers all blocks,
+choose the least such denominator k. A cover with 2k < 3N would itself
+be a candidate by R1, so minimality preserves the lower bound on k.
+The upper bound follows from the original counterexample and the
+power-of-seven estimate.
+
+* [H1](../../proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean) supplies a candidate
+  with 2p ≤ 3N for every length from 2 to 100. This contradicts k < p.
+* [H2](../../proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean) limits the least
+  cover to at most four distinct prime factors. Below 2N it is a
+  prime power with maximal order. Below 7.92N it is coprime to ten.
+  Otherwise it can also be twice a denominator coprime to ten.
+  For each block the shifted criterion tests four initial positions
+  and at most fourteen candidate remainders.
+* H3 remains open. For lengths above 100 it must exclude denominators
+  passing all these tests below both the first candidate and the
+  power-of-seven bound. The search is finite for fixed n and p.
+  There is no uniform bound on n.
+
+The separate prime-gap obligation R1.H2.R1.H1 is also open.
