@@ -25,3 +25,26 @@ of r in statement blob f7cc61d237d281aa557ff4249bca2ecb36bae8cc,
 omitting the conjecture. With OMAStatements.S_oeis_a282226 built and
 on LEAN_PATH, run `scripts/capped.sh lean -j1 -DautoImplicit=false problems/a282226/Growth.lean`.
 The axiom report lists propext, Classical.choice and Quot.sound.
+
+## Exact scaling
+
+[Exact.lean](Exact.lean) proves **r(16m) = r(m)**. In a representation
+of 16m, the squares modulo 8 force all four coordinates to be even.
+The first coordinate x is an even square, so x/2 is still even.
+After halving, the sum of squares is 4m. The number of odd coordinates
+must be zero or four, and the even first coordinate rules out four.
+Thus every coordinate was divisible by four. Dividing by four preserves
+both square conditions because 4u is a square exactly when u is.
+Multiplication by four on tuples gives the inverse.
+
+Consequently any positive witness yields arbitrarily large ones. For
+each count above one, existence is equivalent to existence at a positive
+input indivisible by 16. In particular, the count 101 recurs at
+12586 · 16^j for every natural j. This symmetry does not produce new
+counts. The growth construction also fails to interpolate on its own.
+At n = 1 it goes from r(1) = 2 to r(10000) = 14 by direct enumeration.
+
+Build Growth.lean as Growth.olean on LEAN_PATH first, then run
+`scripts/capped.sh lean -j1 -DautoImplicit=false problems/a282226/Exact.lean`.
+The axiom reports for exact_scale, tail_iff and arbitrarily_large contain
+only propext, Classical.choice and Quot.sound.
