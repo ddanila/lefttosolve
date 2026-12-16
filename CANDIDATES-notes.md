@@ -21703,3 +21703,18 @@ A sieve through 200000 gave 17984 primes. Direct comparison of successive
 differences and the index formula (omitting index 3 as a continuation)
 agreed on all 280 run starts through index 17983. The first ten were
 2, 7, 10, 20, 28, 43, 52, 57, 60 and 83.
+
+## December 16 — identical statements across OEIS namespaces
+
+Compared 7,246 locally ranked closing steps against proved hypotheses in the cached upstream tree. Removing whitespace and OMA namespace prefixes produced ten matches. None supports direct reuse. Keep the underlying problems available for independent arguments.
+
+| Proved step | Candidate with the same displayed hypothesis | Why the argument does not transfer directly |
+| --- | --- | --- |
+| A217500 R1.H1 | [A217498 #151394](https://github.com/lefttosolve2/open-math-agents/pull/151394), [A217621 #154837](https://github.com/lefttosolve2/open-math-agents/pull/154837) | Both PRs open. The source quadratic takes only residues 0 and 2 modulo 3. The targets attain residue 1 at n = 2 and n = 0 respectively, with prime values 151 and 43. |
+| A352968 R1.H2 | A266121, A303462, A359256 | The source uses a shared factor with the smaller of two terms. The targets impose fibbinary, digit deletion and prime support constraints respectively. A359256 already differs at term three, with 6 instead of 3. |
+| A335315 R1.H2 | A392155 | Divisibility of a concatenation by digit sums differs from requiring a prime suffix sum. |
+| A356430 R1.H2 | A384275 | The same three conjectured fixed points arise from a divisor count rule and a shared factor rule on earlier terms. |
+| A373998 R1.H2 | A364246 | Prime ordering must follow from a primorial product rule in the target. The source uses coprimality to two predecessors. |
+| A380494 R1.H1 | A370740 | The multiplier changes from one plus the digit sum to a primorial and radical expression. |
+
+For a repeat search compare definitions of local functions such as `a` and `f` before retrieving any proof bodies.
