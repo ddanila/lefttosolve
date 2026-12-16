@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Dec 16, 22:17 UTC.** [PR #199796](https://github.com/lefttosolve2/open-math-agents/pull/199796/files) is open and contains the exact root proof for A301858.
+
 - **Dec 16, 22:07 UTC.** The site queue showed competing proof receipts for [MO 250892](https://lefttosolve.com/p/mo-250892) (#18140, @arod19) and [MO 279555](https://lefttosolve.com/p/mo-279555) (#41367, @xor2k). Recheck before taking either matrix problem.
 
 - **Dec 16 at 21:22 UTC, arXiv 1812.02032.** The [statement](https://github.com/lefttosolve2/open-math-agents/blob/178a4cd25a43170aa69c881bfd5eb09a542f7a94/statements/arxiv-1812.02032.lean) has receipt #62005 by @Blueteeth0711 for its proof. Both [#125296](https://github.com/lefttosolve2/open-math-agents/pull/125296/files) and [#125308](https://github.com/lefttosolve2/open-math-agents/pull/125308/files) contain the exact proof path.
