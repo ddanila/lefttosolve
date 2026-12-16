@@ -70,6 +70,42 @@ $$
 The unresolved case allows both the reduced numerator and $L_n/a_n$
 to diverge fast enough for this inequality to hold.
 
+## A density restriction on repeated prime factors
+
+A rational sum forces a set of indices of natural density one on which
+each $b_j$ is coprime to **every** earlier denominator. In particular,
+if a fixed prime divides the denominators on a set of positive upper
+density, the sum is irrational. This covers the case of eventually
+even denominators even if the ratio product is unbounded.
+
+To see this, set $L_0=1$, $g_j=\gcd(b_j,L_j)$ and
+$E_N=\sum_{j<N}\log(b_j/a_j)$. The update
+$L_{j+1}g_j=L_jb_j$ and $\prod_{j<N}a_j=a_N/2$ give the exact identity
+
+$$
+E_N=\log(2L_N/a_N)+\sum_{j<N}\log g_j.
+$$
+
+By the prefix argument above, rationality makes the first term tend to
+positive infinity. Also $E_N=o(N)$ by Cesàro averaging since
+$b_j/a_j\to1$. Thus for every $D\ge2$ and all sufficiently large $N$,
+
+$$
+\#\{j<N:g_j\ge D\}\log D
+\le E_N-\log(2L_N/a_N)\le E_N.
+$$
+
+Take $D=2$. All indices outside this exceptional set have $g_j=1$.
+For any finite set of primes, at most one first occurrence per prime
+can escape the exceptional set. Hence almost all denominators avoid
+the entire finite set. Every fixed block length also admits arbitrarily
+late runs of fresh denominators, since finitely many translates of a
+density-zero set still have density zero.
+
+This is a paper consequence of the LCM argument. The estimate alone
+cannot settle the problem: it gives no contradiction for a sequence
+of pairwise coprime denominators.
+
 ## A criterion using only finite prefixes
 
 Put $b=b_n$, $c=b_{n+1}$, $t=T_n$, $u=T_{n+1}$ and $v=T_{n+2}$.
