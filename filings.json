@@ -2449,5 +2449,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a337497.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a337497.R1.lean"
+  },
+  "reductions/oeis-a261177.R1.H1.R1.H3.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the Delacorte reduction with parent cbcd996bed. No competing reduction or enclosing proof. Next check via GitHub. Queued receipt #102095 matches handle, path, Git blob and SHA-256. Verified PR #303578 at head cdb3632707 targets main with one matching file.",
+    "head": "`277e1b03e292f5b79939e41243b4a5344e5e89d9` (checked Git blob)",
+    "label": "[oeis-a261177.R1.H1.R1.H3.R1](reductions/oeis-a261177.R1.H1.R1.H3.R1.lean)",
+    "receipt": 102095,
+    "pr": 303578,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 21:12",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a261177.R1.H1.R1.H3.R1.lean)",
+    "prerequisite": "reductions/oeis-a261177.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent 277e1b03e2. This checkout will check main for #303578 before filing. Next check via GitHub.",
+    "head": "`5334f2dae3b83937eacfd4624f2acd271b7205ec` (checked Git blob)",
+    "label": "[oeis-a261177.R1.H1.R1.H3.R1.H1](proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 21:12",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a261177.R1.H1.R1.H3.R1.lean"
   }
 }
