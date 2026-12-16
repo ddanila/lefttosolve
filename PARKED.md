@@ -1,5 +1,7 @@
 ## Parked
 
+- **A399521.** [Translated squares](problems/a399521/README.md) force period factors. All 153 tests pass through row 130. Reopen with an argument forcing the matching cells for arbitrary rows.
+
 - **A179481 R1.H2.** [Signed orbits](problems/a179481/README.md#every-strict-record-has-a-full-signed-orbit) exclude all records except full primes and full composites with at most two distinct prime factors. Reopen with a prime supply argument for those composites.
 
 - **A109227 R1.H1.** [Prime prefix search](problems/a109227/README.md) excludes every eligible index through 1,007. Reopen with a larger probable prime and a practical route to a Lean certificate.
