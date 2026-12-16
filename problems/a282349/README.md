@@ -38,3 +38,49 @@ From the repository root, run
 scripts/capped.sh g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a282349/centers.cpp -o .oma/a282349-centers
 scripts/capped.sh .oma/a282349-centers
 ```
+
+## Bounding the exceptional set with prime centers
+
+The H1 family misses at most O(N^(2/3) log N) positive integers up to N.
+This argument is on paper. It does not show that the exceptional set is finite.
+
+Take real X ≥ 64 and 6X³ ≤ n ≤ 7X³. For any prime p in [X, 21X/20],
+we have 5p³ ≤ n ≤ 7p³. Fix b = n mod 32. Use all indices 0 ≤ t < p with
+
+    O(t) ≡ b − 6O(p) − 4p (mod 32).
+
+These occupy a single class modulo 32 since the odd factor in the difference
+of the cubics makes O a permutation modulo 32. There are at least p/64
+such indices. Their images O(t) modulo p form a set S_p of size at least
+p/192 since a cubic over this field takes any value at most three times.
+
+If n mod p belongs to S_p, choose a corresponding t. Then
+n − 6O(p) − O(t) is divisible by p and congruent to 4p modulo 32.
+Thus division by 4p gives an integer r congruent to 1 modulo 8.
+It lies in [0,p²] since 6O(p) + O(t) ≤ 7O(p) ≤ 5p³ and 6O(p) ≥ 4p³.
+H1 applies. As a finite check, for each prime from 65 through 2000 and
+each b, we checked the image bound and the extreme r values for every
+allowed t in the interval 5p³ ≤ n ≤ 7p³.
+
+Write n = b + 32u and let M be the number of consecutive u in the block.
+For each of the h primes define
+
+    f_p(u) = 1_{(b+32u) mod p ∈ S_p} − |S_p|/p.
+
+Each function has mean zero over a period p and absolute value at most
+one. For distinct primes p and q, the Chinese remainder theorem gives
+zero sum for f_p f_q over a period pq. Only the incomplete period can
+contribute, by at most pq in absolute value. Expanding the square gives
+
+    ∑_u (∑_p f_p(u))² ≤ Mh + h(h−1)(21X/20)².
+
+For every missed n the squared sum is at least (h/192)². By the prime
+number theorem h is asymptotic to X/(20 log X), so the missed count
+is O(X² log X) after summing over the 32 choices of b. Cover [1,N]
+by successive blocks with upper endpoints N, 6N/7, (6/7)²N, and so on,
+absorbing the bounded initial range into the constant. The geometric
+sum gives the claimed estimate.
+
+The obstacle is a pointwise guarantee. Even one n avoiding every S_p
+in its block can satisfy this estimate. A shifted pair could cover such
+an n, but we still need the two-square condition above.
