@@ -19,6 +19,44 @@ START = {'op': 'start', 'stage': 'fast', 'lane': 'root', 'target': TARGET, 'at':
 NOW = dt.datetime.fromtimestamp(1000, dt.timezone.utc)
 
 
+class ArchiveReviews(unittest.TestCase):
+    def test_only_visible_uncovered_untracked_paths(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'proofs').mkdir()
+            (root / 'reductions').mkdir()
+            paths = [TARGET, 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.R1.H1.lean',
+                     'reductions/e.R1.H2.R1.lean', 'reductions/f.R1.lean']
+            for path in paths:
+                (root / path).touch()
+            tree = dict.fromkeys(['statements/mo-101.lean', 'statements/b.lean', 'proofs/b.lean',
+                                  'proofs/e.lean', 'reductions/e.R1.lean', 'statements/f.lean'], 'sha')
+            self.assertEqual(list(pipeline.archive_reviews(root, {TARGET}, tree)),
+                             ['REVIEW reductions/f.R1.lean (parent statements/f.lean sha)'])
+
+    def test_parent_exists_but_hypothesis_changed(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'proofs').mkdir()
+            (root / 'proofs/a.R1.H3.lean').touch()
+            parent = 'reductions/a.R1.lean'
+            source = root / '.oma/upstream-lint' / parent
+            source.parent.mkdir(parents=True)
+            tree = {parent: 'stale'}
+
+            def review():
+                return next(pipeline.archive_reviews(root, set(), tree))
+
+            self.assertIn('missing or stale', review())
+            source.write_text('/- def H3 : Prop := True -/\ndef H30 : Prop := True')
+            self.assertIn('missing or stale', review())
+            tree[parent] = pipeline.on_main.blob_id(source.read_bytes())
+            self.assertIn('no standard H3 declaration', review())
+            source.write_text('def H3 : Prop := True')
+            tree[parent] = pipeline.on_main.blob_id(source.read_bytes())
+            self.assertTrue(review().startswith('REVIEW '))
+
+
 class ChangedInputs(unittest.TestCase):
     def test_covered_reduction_does_not_hide_uncovered_input(self):
         path = 'reductions/Erdos940.erdos_940.variants.three_powerful.R2.H3.R2.lean'

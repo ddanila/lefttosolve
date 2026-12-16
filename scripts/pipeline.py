@@ -590,6 +590,35 @@ def state(path, tree, answers):
     return answers.get(path, 'queue unknown')
 
 
+def archive_reviews(root, tracked, tree):
+    """Report untracked local paths with a visible parent and no enclosing proof."""
+    from watch_submission import strip_lean
+
+    for folder in ('proofs', 'reductions'):
+        for file in sorted((root / folder).glob('*.lean')):
+            path = file.relative_to(root).as_posix()
+            if not PATH.fullmatch(path) or path in tracked or path in tree:
+                continue
+            if any(p in tree for p in on_main.proof_ancestors(path)):
+                continue
+            node = re.sub(r'\.R\d+$', '', file.stem) if folder == 'reductions' else file.stem
+            step = re.fullmatch(r'(.+\.R\d+)\.(H\d+)', node)
+            parent = f'reductions/{step[1]}.lean' if step else f'statements/{node}.lean'
+            if parent not in tree:
+                continue
+            label = 'REVIEW'
+            if step:
+                try:
+                    raw = (root / '.oma/upstream-lint' / parent).read_bytes()
+                except OSError:
+                    raw = None
+                if raw is None or on_main.blob_id(raw) != tree[parent]:
+                    label = 'UNKNOWN parent source missing or stale'
+                elif f'def{step[2]}:Prop:=' not in strip_lean(raw.decode()):
+                    label = f'UNKNOWN no standard {step[2]} declaration'
+            yield f'{label} {path} (parent {parent} {tree[parent]})'
+
+
 def filing_reviews(records, tree):
     """Keep actionable landings visible until reconciled, even on unchanged scans."""
     for path, row in records.items():
@@ -657,6 +686,12 @@ def scan(args):
     plan = ledger.plan(ROOT / 'PLAN.md')
     records = ledger.read(ROOT)
     tracked = sorted(set(inventory(plan)) | set(records))
+    if getattr(args, 'archive', False):
+        rows = list(archive_reviews(ROOT, set(tracked), tree))
+        print(f'Archive review: {len(rows)} to inspect')
+        for row in rows:
+            print(row)
+        return
     if args.live:
         for review in filing_reviews(records, tree):
             print(review, flush=True)
@@ -859,6 +894,8 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None, 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live', action='store_true', help='refresh upstream tree, wiki and earliest receipts')
+    parser.add_argument('--archive', action='store_true',
+                        help='only inspect local files outside the filing inventory against the selected tree')
     parser.add_argument('--local-routes', action='store_true',
                         help='also trace one-step closures through cached upstream reductions')
     patterns = parser.add_mutually_exclusive_group()
