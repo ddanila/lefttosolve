@@ -603,14 +603,35 @@ class Scan(unittest.TestCase):
             expected = {'proofs/landed.lean'}
             self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), expected)
             fallback.assert_not_called()
+            cached = directory / '.oma/review-cache' / sha
+            self.assertEqual(cached.read_bytes(), raw)
+            cached.unlink()
             native.return_value = None
             fallback.return_value = {sha: raw}
             self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), expected)
-            fallback.assert_called_once_with('rev', tree)
+            fallback.assert_called_once_with('rev', tree, partial=True)
+            self.assertEqual(cached.read_bytes(), raw)
+            cached.unlink()
             log.assert_not_called()
             fallback.return_value = {sha: b'{"known":{"wrong":{}}}'}
             self.assertEqual(pipeline.settled_roots(tree, directory, revision='rev'), set())
             log.assert_called_once_with('Incomplete local review data. Check upstream manually:', path)
+
+    def test_partial_raw_review_keeps_verified_files_and_retries_only_missing(self):
+        first = b'{"known":{"first":{}}}'
+        second = b'{"known":{"second":{}}}'
+        a, b = map(pipeline.on_main.blob_id, (first, second))
+        tree = {'content/open_review.json': a, 'content/community_review.json': b}
+        with TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'fetch_blob') as fetch, \
+                patch.object(pipeline.on_main, 'native_blobs', return_value=None) as native, \
+                patch.object(pipeline.on_main, 'pinned_raw_blobs', return_value={b: second}) as raw:
+            fetch.side_effect = lambda key, *args, local_only=False: None if local_only else first
+            expected = {'proofs/first.lean', 'proofs/second.lean'}
+            for _ in range(2):
+                self.assertEqual(pipeline.settled_roots(tree, Path(tmp), revision='rev'), expected)
+            raw.assert_called_once_with('rev', tree, partial=True)
+            native.assert_called_once()
+            self.assertEqual([c.args for c in fetch.call_args_list if not c.kwargs.get('local_only')], [(a,)])
 
     def test_review_rest_fallback_pins_hash_and_reuses_only_verified_bytes(self):
         raw = b'{"known":{"landed":{}}}'

@@ -84,24 +84,22 @@ def settled_roots(tree, directory, *, revision=None):
             verified[path] = raw
     if pending and revision:
         recovered = (on_main.native_blobs(REPO, pending.values())
-                     or on_main.pinned_raw_blobs(revision, pending) or {})
+                     or on_main.pinned_raw_blobs(revision, pending, partial=True) or {})
         # A large review file can fail on both transports. Limit REST
         # retries across the entire scan and honor the shared API cooldown.
         attempts = 0
         for path, sha in pending.items():
             raw = recovered.get(sha)
-            if raw is not None and on_main.blob_id(raw) == sha:
-                verified[path] = raw
-                continue
-            if attempts >= 2 or not re.fullmatch(r'[0-9a-f]{40}', sha):
-                continue
-            attempts += 1
-            try:
-                raw = on_main.fetch_blob(sha)
-            except (ValueError, TypeError):
-                continue
             if raw is None or on_main.blob_id(raw) != sha:
-                continue
+                if attempts >= 2 or not re.fullmatch(r'[0-9a-f]{40}', sha):
+                    continue
+                attempts += 1
+                try:
+                    raw = on_main.fetch_blob(sha)
+                except (ValueError, TypeError):
+                    continue
+                if raw is None or on_main.blob_id(raw) != sha:
+                    continue
             verified[path] = raw
             # Recheck the digest on every read, including interrupted writes.
             try:
