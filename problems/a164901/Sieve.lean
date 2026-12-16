@@ -143,7 +143,7 @@ arithmetic coefficient. The auxiliary primes are strictly below L². -/
 theorem squareBound {a : ℕ → ℕ} (ha : IsA164901 a) (L U : ℕ)
     (hl : 2 < L) (hu : 6 ≤ U) :
     ((Ico (U+5) (L^2)).filter Nat.Prime).card * (roots a L U).card ≤
-    3 * (L^2 + (roots a L U).card * (U^2 - L^2)) := by
+    2 * (L^2 + (roots a L U).card * (U^2 - L^2)) := by
   classical
   let S := (Ioo U (L^2)).filter (IsTerm a)
   let P := roots a L U
@@ -168,35 +168,43 @@ theorem squareBound {a : ℕ → ℕ} (ha : IsA164901 a) (L U : ℕ)
         (pu.trans_lt (mem_Ioo.mp hx').1) ((mem_Ioo.mp hx').2.trans_le le)
         ((mem_Ioo.mp hy').2.trans_le le))
   let T := (Ico (U+5) (L^2)).filter Nat.Prime
-  have sub : T ⊆ S ∪ S.image (· + 2) ∪ S.image (· + 4) := by
+  -- At most one shift of a term can be prime here, by reduction modulo 3.
+  let shift := fun x : ℕ => if x % 3 = 1 then x + 4 else x + 2
+  have sub : T ⊆ S ∪ S.image shift := by
     intro q hq
     obtain ⟨hq',pq⟩ := mem_filter.mp hq
     obtain ⟨lo,hi⟩ := mem_Ico.mp hq'
     by_cases h : IsTerm a q
-    · exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨mem_Ioo.mpr (by omega),h⟩))
+    · exact mem_union_left _ (mem_filter.mpr ⟨mem_Ioo.mpr (by omega),h⟩)
+    have hq3 : ¬ 3 ∣ q := by
+      intro hd
+      rcases (Nat.dvd_prime pq).mp hd with hh|hh <;> omega
+    apply mem_union_right
+    apply mem_image.mpr
     rcases absent_prime ha q pq (by omega) h with t|t
-    · exact mem_union_left _ (mem_union_right _ (mem_image.mpr
-        ⟨q-2,mem_filter.mpr ⟨mem_Ioo.mpr (by omega),t⟩,by omega⟩))
-    · exact mem_union_right _ (mem_image.mpr
-        ⟨q-4,mem_filter.mpr ⟨mem_Ioo.mpr (by omega),t⟩,by omega⟩)
-  have size : T.card ≤ 3*S.card := by
-    apply (card_le_card sub).trans
-    have h := card_union_le S (S.image (· + 2))
-    have h' := card_union_le (S ∪ S.image (· + 2)) (S.image (· + 4))
-    have h2 : (S.image (· + 2)).card ≤ S.card := card_image_le
-    have h4 : (S.image (· + 4)).card ≤ S.card := card_image_le
+    · refine ⟨q-2,mem_filter.mpr ⟨mem_Ioo.mpr (by omega),t⟩,?_⟩
+      unfold shift
+      split <;> omega
+    · refine ⟨q-4,mem_filter.mpr ⟨mem_Ioo.mpr (by omega),t⟩,?_⟩
+      obtain ⟨i,hi',he⟩ := t
+      have ht := not_three_dvd ha i hi'
+      unfold shift
+      split <;> omega
+  have size : T.card ≤ 2*S.card := by
+    have hu := (card_le_card sub).trans (card_union_le S (S.image shift))
+    have hi : (S.image shift).card ≤ S.card := card_image_le
     omega
   exact (Nat.mul_le_mul_right P.card size).trans
-    (by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 3 small)
+    (by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 2 small)
 
 theorem dyadic {a : ℕ → ℕ} (ha : IsA164901 a) (L K : ℕ) (hl : 6 ≤ L)
-    (hk : 24 * L^2 < K * ((Ico (2*L+5) (L^2)).filter Nat.Prime).card) :
+    (hk : 16 * L^2 < K * ((Ico (2*L+5) (L^2)).filter Nat.Prime).card) :
     (roots a L (2*L)).card ≤ K^2 := by
   classical
   let T := ((Ico (2*L+5) (L^2)).filter Nat.Prime).card
-  change 24 * L^2 < K * T at hk
+  change 16 * L^2 < K * T at hk
   have ht : 0 < T := Nat.pos_of_mul_pos_left (by omega : 0 < K*T)
-  let slot := fun p : ℕ => 6*p^2 / T
+  let slot := fun p : ℕ => 4*p^2 / T
   have maps : ∀ p ∈ roots a L (2*L), slot p ∈ range K := by
     intro p hp
     have hu := (mem_Icc.mp (mem_filter.mp hp).1).2
@@ -210,17 +218,17 @@ theorem dyadic {a : ℕ → ℕ} (ha : IsA164901 a) (L K : ℕ) (hl : 6 ≤ L)
   have ne := card_pos.mp (Nat.zero_lt_of_lt hi)
   let l := F.min' ne
   let u := F.max' ne
-  have spec : ∀ p ∈ F, ((L ≤ p ∧ p ≤ 2*L) ∧ p.Prime ∧ IsTerm a (p^2)) ∧ 6*p^2/T = i := by
+  have spec : ∀ p ∈ F, ((L ≤ p ∧ p ≤ 2*L) ∧ p.Prime ∧ IsTerm a (p^2)) ∧ 4*p^2/T = i := by
     intro p hp
     simpa [F,roots,slot] using hp
   obtain ⟨⟨⟨ll,lu⟩,_⟩,sl⟩ := spec l (min'_mem _ _)
   obtain ⟨⟨⟨ul,uu⟩,_⟩,su⟩ := spec u (max'_mem _ _)
-  have gap : 6*(u^2-l^2) < T := by
-    have e := Nat.mod_add_div (6*l^2) T
-    have e' := Nat.mod_add_div (6*u^2) T
+  have gap : 4*(u^2-l^2) < T := by
+    have e := Nat.mod_add_div (4*l^2) T
+    have e' := Nat.mod_add_div (4*u^2) T
     rw [sl] at e
     rw [su] at e'
-    have r := Nat.mod_lt (6*u^2) ht
+    have r := Nat.mod_lt (4*u^2) ht
     omega
   have sub : F ⊆ roots a l u := by
     intro p hp
@@ -230,7 +238,7 @@ theorem dyadic {a : ℕ → ℕ} (ha : IsA164901 a) (L K : ℕ) (hl : 6 ≤ L)
     exact filter_subset_filter _ (Ico_subset_Ico (by omega) (Nat.pow_le_pow_left ll 2))
   let R := (roots a l u).card
   have est := (Nat.mul_le_mul_right R aux).trans (squareBound ha l u (by omega) (by omega))
-  change T*R ≤ 3*(l^2 + R*(u^2-l^2)) at est
+  change T*R ≤ 2*(l^2 + R*(u^2-l^2)) at est
   have many := Nat.mul_le_mul_right T (show K ≤ R from hi.le.trans (card_le_card sub))
   nlinarith only [est,many,hk,Nat.mul_le_mul_right R gap.le,Nat.pow_le_pow_left lu 2]
 
@@ -252,7 +260,7 @@ private theorem count_le (L : ℕ) :
 
 private theorem analytic (x t : ℝ) (hx : 4096 ≤ x)
     (h : (x^2 * Real.log 2 - Real.log (x^2 + 1)) / Real.log (x^2) ≤
-      2*x+5+t+1) : 24*x^2 < 96*Real.log x*t := by
+      2*x+5+t+1) : 16*x^2 < 64*Real.log x*t := by
   have xp : 0 < x := by linarith
   have e := Real.log_le_sub_one_of_pos (show 0 < x/64 by positivity)
   rw [Real.log_div xp.ne' (by norm_num)] at e
@@ -272,7 +280,7 @@ private theorem analytic (x t : ℝ) (hx : 4096 ≤ x)
 
 /-- The number of prime roots in each dyadic interval is O(log² L). -/
 theorem sparse {a : ℕ → ℕ} (ha : IsA164901 a) (L : ℕ) (hl : 4096 ≤ L) :
-    (roots a L (2*L)).card ≤ ⌈96 * Real.log (L : ℝ)⌉₊ ^ 2 := by
+    (roots a L (2*L)).card ≤ ⌈64 * Real.log (L : ℝ)⌉₊ ^ 2 := by
   apply dyadic ha _ _ (by omega)
   let T := ((Ico (2*L+5) (L^2)).filter Nat.Prime).card
   have co : (Nat.primeCounting (L^2) : ℝ) ≤ 2*(L:ℝ)+5+T+1 := by

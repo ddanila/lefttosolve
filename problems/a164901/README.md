@@ -11,11 +11,11 @@ For every sequence satisfying the definition and every integer L ≥ 4096,
 
 $$
 \#\{p\in[L,2L]:p\text{ prime and }p^2\text{ a term}\}
-\le \lceil 96\log L\rceil^2 .
+\le \lceil 64\log L\rceil^2 .
 $$
 
 This is an asymptotic restriction. For example, at L = 4096 the bound is
-638401 and there are only 464 primes in that interval. Even one exceptional
+284089 and there are only 464 primes in that interval. Even one exceptional
 root with p² + 4 prime would violate H2. Revisit with a way to force an
 earlier pair summing to a multiple of that individual p.
 
@@ -37,11 +37,55 @@ $$
 $$
 
 Every prime in [u + 5, l²) belongs to S, S + 2 or S + 4 by R1.
-Let T count primes in [2L + 5, L²). For any K with KT > 24L², group the
-eligible roots in [L, 2L] by the K possible values of ⌊6p²/T⌋.
-In a nonempty group let l and u be its endpoints. Then 6(u² − l²) < T
-and TR ≤ 3|S|R, giving R ≤ K. This proves `dyadic`.
-Mathlib's Chebyshev bound supplies K = ⌈96 log L⌉.
+No term is divisible by 3. Thus for each term x in S, at most one of
+x + 2 and x + 4 can be prime. Use x + 4 when x ≡ 1 modulo 3 and
+x + 2 otherwise. The union of S and its image under this shift suffices.
+Let T count primes in [2L + 5, L²). For any K with KT > 16L², group the
+eligible roots in [L, 2L] by the K possible values of ⌊4p²/T⌋.
+In a nonempty group let l and u be its endpoints. Then 4(u² − l²) < T
+and TR ≤ 2|S|R, giving R ≤ K. This proves `dyadic`.
+Mathlib's Chebyshev bound supplies K = ⌈64 log L⌉.
+
+## A logarithmic bound on paper
+
+The following Fourier argument gives **fewer than 58 log L roots**
+for L ≥ 4096. Only the preceding squared bound is formalized here.
+
+Use the whole interval at once, taking $N=L^2$, $l=L$, $u=2L$.
+Write $M=|S|$. The prime count estimate in `analytic` and the two
+choices above give $2M\ge T>N/(4\log L)$.
+For every eligible prime p the residue multiplicities $m_j$ of S have
+at most $(p-1)/2$ nonzero entries, since opposite residues are forbidden
+and zero is excluded. Define
+
+$$
+F(t)=\sum_{s\in S} e^{2\pi i(s-N/2)t},\qquad f(t)=|F(t)|^2.
+$$
+
+By orthogonality of the p-th roots of unity and Cauchy–Schwarz,
+
+$$
+\sum_{a=1}^{p-1}f(a/p)=p\sum_j m_j^2-M^2\ge M^2.
+$$
+
+All these reduced fractions over all eligible primes are separated on
+the unit circle by at least $\delta=1/(4N)$, by cross multiplication.
+On the interval I of length δ centered at each sample t,
+
+$$
+f(t)\le \delta^{-1}\int_I f + \tfrac12\int_I |f'|.
+$$
+
+Indeed average the fundamental theorem of calculus between t and each
+point in I. On each side of t a derivative value is used over at most
+half the interval. The intervals have disjoint interiors. Orthogonality
+on [0,1] gives $\int f=M$ and $\int |F'|^2\le\pi^2 N^2 M$ because
+$|s-N/2|\le N/2$. Thus $\int |f'|\le 2\pi N M$ by Cauchy–Schwarz.
+Summing gives $RM^2\le(4+\pi)NM$, hence
+$R<8(4+\pi)\log L<58\log L$.
+
+This controls the number of exceptions but does not force any particular
+prime p with p² + 4 prime to have an earlier pair summing to zero modulo p.
 
 ## Reproduce
 
