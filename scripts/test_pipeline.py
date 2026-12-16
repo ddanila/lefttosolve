@@ -424,6 +424,29 @@ class Scan(unittest.TestCase):
             tree[parent] = 'stale'
             self.assertEqual(routes(), {})
 
+    def test_local_routes_scope_reused_names_to_reopened_namespace(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'reductions').mkdir()
+            path = 'reductions/mo-101.R1.lean'
+            ns = 'OMA.R_mo_101_R1'
+
+            def scan(extra='', owner=ns):
+                raw = (f'namespace {ns}\ndef H1 : Prop := P 1\ndef H2 : Prop := P 2\n'
+                       f'end {ns}\nnamespace Helper\ndef H2 : Prop := Wrong\nend Helper\n'
+                       f'namespace {owner}\n{extra}'
+                       'theorem main : H1 → H2 → type_of% @Target.main := by ...\n'
+                       f'end {owner}\n').encode()
+                (directory / path).write_bytes(raw)
+                tree = {path: pipeline.on_main.blob_id(raw), 'proofs/mo-101.R1.H1.lean': 'present'}
+                statements = {}
+                list(pipeline.local_routes(tree, directory, statements, set(), set()))
+                return statements
+
+            self.assertEqual(scan(), {'proofs/mo-101.R1.H2.lean': 'P 2'})
+            self.assertEqual(scan('def H2 : Prop := Duplicate\n'), {})
+            self.assertEqual(scan(owner='Helper'), {})
+
     def test_local_routes_accept_h2_defined_before_h1(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

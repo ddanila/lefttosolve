@@ -372,6 +372,22 @@ def pinned_routes(tree, directory):
             if not parent or target != 'OMA.R_' + re.sub(r'[-.]', '_', parent[1]) + '.' + parent[2]:
                 continue
         defs = list(re.finditer(r'(?m)^def\s+H(\d+)\s*:\s*Prop\s*:=', text))
+        # Copied helper reductions can have their own H1, H2, etc. Only
+        # disambiguate when the file's namespace is explicitly delimited.
+        # It may be reopened for main after the helper proofs.
+        if len(defs) > hypotheses.count('→'):
+            namespace = re.escape('OMA.R_' + re.sub(r'[-.]', '_', path[11:-5]))
+            markers = list(re.finditer(
+                rf'(?m)^(namespace|end)[ \t]+{namespace}[ \t]*$', text))
+            if not markers or len(markers) % 2 or any(
+                    m[1] != ('namespace' if i % 2 == 0 else 'end')
+                    for i, m in enumerate(markers)):
+                continue
+            spans = [(a.end(), b.start()) for a, b in zip(markers[::2], markers[1::2])]
+            mains = list(re.finditer(r'(?m)^theorem\s+main\s*:', text))
+            if len(mains) != 1 or not any(a < mains[0].start() < b for a, b in spans):
+                continue
+            defs = [m for m in defs if any(a < m.start() < b for a, b in spans)]
         # Some reductions define H2 before referring to it in H1. Only the
         # implication needs canonical order. Keep the exact multiplicities.
         numbers = sorted(m[1] for m in defs)
@@ -382,7 +398,7 @@ def pinned_routes(tree, directory):
         for m in defs:
             child = path[11:-5] + '.H' + m[1]
             children.append(child)
-            goal = re.split(r'\n(?:\s*\n|/|def |theorem |lemma |--)', text[m.end():].strip(), maxsplit=1)[0]
+            goal = re.split(r'\n(?:\s*\n|/|def |theorem |lemma |end |namespace |--)', text[m.end():].strip(), maxsplit=1)[0]
             goals[child] = (path, goal)
         branches.setdefault(match[1], []).append(children)
 
