@@ -1,5 +1,7 @@
 ## Parked
 
+- **A208059 R1.H2.** [Sign runs](problems/a208059/README.md#timing-the-zero-test-in-a-hypothetical-infinite-orbit) locate the deciding word asymptotically. Reopen with a condition forcing zero overshoot at a crossing.
+
 - **A337497 R1.H2.** [Record scan](problems/a337497/README.md#checking-every-k-through-100-million) verifies the inequality externally through 100 million. Reopen with a uniform higher-digit estimate.
 
 - **MSE 5038841.** [Forced seed mergers](problems/mse-5038841/README.md) exclude 47,883 odd residue classes after the first climb. Reopen with a way to handle arbitrarily long second climbs without waiting for division by five.
