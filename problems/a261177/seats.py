@@ -156,7 +156,30 @@ end Delacorte
 """
 
 
-def solve(n, slack, fragments=None):
+def required_seats(roots, groups, rents, slack):
+    """For each completed root, seats that cannot be filled later at each residual budget."""
+    # A remaining seat can go to a free label or to a later component.
+    # Ignore all conflicts and penalties, which only makes more choices possible.
+    minimum = min(rents)
+    possible = [0] * (slack + 1)
+    for k, w in enumerate(rents):
+        if w - minimum <= slack:
+            possible[w - minimum] |= 1 << k
+    full = (1 << len(rents)) - 1
+    required = {}
+    for i in reversed(roots):
+        covered = 0
+        required[i] = []
+        for mask in possible:
+            covered |= mask
+            required[i].append(full ^ covered)
+        for mask, w in groups[i].items():
+            assert 0 <= w <= slack
+            possible[w] |= mask & full
+    return required
+
+
+def solve(n, slack, fragments=None, *, strict=False):
     board = Board(n)
     data = json.loads(Path(__file__).with_name("prices.json").read_text())
     scale = data["scale"]
@@ -207,7 +230,7 @@ def solve(n, slack, fragments=None):
         return table
 
     if n == 7:
-        roots = [9, 11, 14, 8, 6, 4, 7, 35, 49, 5, 25, 13, 17, 19, 23, 3, 2]
+        roots = [9, 8, 14, 6, 11, 4, 35, 5, 25, 7, 49, 13, 3, 17, 19, 23, 2]
         finish = {8: 8, 49: 7, 6: 6, 4: 4, 25: 5, 2: 2, 3: 3}
     elif n == 8:
         roots = [
@@ -218,8 +241,8 @@ def solve(n, slack, fragments=None):
             6,
             25,
             10,
-            7,
             35,
+            7,
             49,
             11,
             5,
@@ -283,6 +306,10 @@ def solve(n, slack, fragments=None):
             - (2 if n % 2 == 0 and size // d % 2 else 0)
         )
 
+    rents = [rent[orbit(*a)] - size * norm(a) for a in cells]
+    if strict:
+        assert fragments is None
+        required = required_seats(roots, groups, rents, slack)
     sets = {0: 0}
     for i in roots:
         if i == 2 and fragments is not None:
@@ -304,6 +331,8 @@ def solve(n, slack, fragments=None):
                     shift = size * (extra.index(d) + 1)
                     loss += penalty(d, (key >> shift) & low)
                     key &= ~(low << shift)
+                if strict and (loss > slack or required[i][slack - loss] & ~key):
+                    continue
                 if loss < new.get(key, slack + 1):
                     new[key] = loss
         sets = new
@@ -314,7 +343,6 @@ def solve(n, slack, fragments=None):
     free = [i for i in board.weights if i == 1 or (i > size // 2 and phi(i) == i - 1)]
     assert sorted(i for i, root in owners.items() if root not in roots) == free
     assert all(board.weights[i] == size for i in free)
-    rents = [rent[orbit(*a)] - size * norm(a) for a in cells]
     if fragments is not None:
         fragments.append(emit_lean(n, slack, ceiling, [w - min(rents) for w in rents], sets.items()))
         fragments.append(last_join)
@@ -338,10 +366,15 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lean", type=Path, help="write the terminal Lean certificates")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--strict", action="store_true", help="only search for strict record improvements")
+    mode.add_argument("--lean", type=Path, help="write the terminal Lean certificates")
     args = parser.parse_args()
     fragments = [] if args.lean else None
     for side, budget in [(7, 200), (8, 220)]:
-        print("Upper bound", side, solve(side, budget, fragments), flush=True)
+        slack = budget - 4 if args.strict else budget
+        bound = solve(side, slack, fragments, strict=args.strict)
+        assert bound == RECORDS[side]
+        print("Upper bound", side, bound, flush=True)
     if args.lean:
         args.lean.write_text("\n".join(fragments))

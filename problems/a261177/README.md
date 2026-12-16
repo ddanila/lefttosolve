@@ -205,8 +205,8 @@ either group since their sizes are 24 and 32.
 
 The final score bounds are conditional on coverage of the input tables
 and the score accounting inequality. In particular these checks do not
-certify the earlier component searches or the prices. The intermediate
-table after roots 9 and 11 on side seven has 2,617,576 rows. Even one
+certify the earlier component searches or the prices. In the original order the intermediate
+table after roots 9 and 11 on side seven had 2,617,576 rows. Even one
 byte per row would exceed the file limit.
 
 The first combined check, run with
@@ -228,3 +228,42 @@ root=$PWD
 cd "${XDG_CACHE_HOME:-$HOME/.cache}/lefttosolve-lean/mathlib"
 "$root/scripts/capped.sh" lake env lean -j1 -DElab.async=false -DautoImplicit=false "$root/.oma/All.lean"
 ```
+
+## Earlier penalties and remaining seats
+
+Side seven now joins 8 immediately after 9, then 14 and 6 before 11.
+This charges the penalties for divisors 8 and 6 before the large join
+with 11. Side eight visits 35 before 7. The checks on the final owner
+of each divisor are unchanged.
+
+Run `scripts/capped.sh python3 problems/a261177/seats.py --strict`
+to search only for scores strictly above the records. The objective
+is four times an integer, so the loss budgets drop from 200 and 220
+to 196 and 216. At budget 196 the original order on side seven
+reached 2,190,033 rows. Changing only the order gave 160,633.
+
+The strict search also precomputes a mask for every suffix of the
+component order and each remaining budget. Take the union of all seats
+covered by any affordable row of any remaining component, including
+singleton options at the adjusted rents for free labels. Every seat
+outside this union must already be occupied. This test ignores conflicts
+and future penalties, so it can retain impossible completions. It is
+safe to discard a placement when even this union misses an unfilled seat.
+
+With both changes the maximum numbers of rows after a join were 153,249
+and 178,343 respectively. Both final tables were empty. These figures
+refer to the joined tables, excluding temporary component calculations.
+The unit test `python3 problems/a261177/test_seats.py` compares the mask
+calculation with direct per-seat enumeration on a small example.
+
+Running the full search with the new order generated the identical
+terminal certificate. The side-seven peak fell from 2,617,576 to 225,954
+rows at budget 200. The side-eight peak stayed at 222,491 at budget 220.
+
+[Suffix.lean](Suffix.lean) proves the necessary mask inclusion and its
+preservation when a cheaper representative replaces an occupied mask.
+The proof assumes each vacant seat can be supplied within the remaining
+budget. The axiom report for `Delacorte.Suffix.cheaper` lists only
+`propext` and `Quot.sound`. Formal verification of the full search
+still requires deriving this premise from board coverage and proving
+that the earlier tables cover all relevant placements.
