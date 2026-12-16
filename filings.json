@@ -1648,5 +1648,21 @@
     "proof": "[Checked file](proofs/oeis-a256224.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a256224.R1.H2.R1.lean",
     "parent_pr": 290792
+  },
+  "proofs/oeis-a282226.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted r 12586 = 101 against staged parent cee151ad036d9d242837449487af96bb86f09cde. Adapted accepted H1 by @walterreade. Verify #290792 merge and competition before site submission. Next check via GitHub.",
+    "head": "`4e1db59a277f12c5930f0ef39719546393a609c0` (checked Git blob)",
+    "label": "[oeis-a282226.R1.H2.R1.H1](proofs/oeis-a282226.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:00",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a282226.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a282226.R1.H2.R1.lean",
+    "parent_pr": 290792
   }
 }
