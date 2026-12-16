@@ -91,3 +91,27 @@ Run `bash problems/a278919/check-powers.sh` from the repository root.
 It rebuilds the upstream statement at blob `2d4f2c639a` and checks
 the classification independently of the conjecture. The proof uses
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Parity and the prime count
+
+[ParitySolutions.restrictions](Parity.lean) proves that every solution
+except $k=4$ satisfies both
+
+$$k-1=x^2\text{ or }2x^2,\qquad
+\omega(k-2)≤v_2(\sigma(k-1)+1).$$
+
+Here $v_2$ counts factors of two with multiplicity. For $k≥5$ the
+totient of $k-2$ is even, so $\sigma(k-1)$ is odd. Each odd prime power
+in $k-1$ must have an even exponent, since the divisor sum of an odd
+prime to an odd exponent has an even number of odd summands.
+
+Write $N=k-2$. Each odd prime dividing N contributes at least one factor
+of two to the totient through its predecessor. If N is even, then $N+1$
+is an odd square, hence $8\mid N$. The quotient of N by the product of
+its distinct primes supplies the extra factor of two needed to count 2.
+The defining divisibility transfers the bound to $\sigma(k-1)+1$.
+At $k=3$ both claims hold directly. At $k=4$ the square condition fails.
+
+Run `bash problems/a278919/check-powers.sh` to rebuild both proofs.
+A uniform upper bound for the valuation on solutions would imply H2.
+The inequality alone gives no such uniform bound.
