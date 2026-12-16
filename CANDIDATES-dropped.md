@@ -1113,3 +1113,6 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | A182145 | [Desk note #700460](https://lefttosolve.com/p/oeis-a182145) reports XOR 30 leading XOR 2 by 29,311,799 over the exact 2,126,795,280 pairs. No kernel certificate within budget for that prime stream. |
 | A329576 | [Block extension](problems/a329576/README.md) gives a valid permutation and separately a least valid sequence. The insertion uses large intermediate terms, so surjectivity of the least sequence remains open. |
 | MO 403116 R2.H1 | [Desk](https://lefttosolve.com/p/mo-403116) has no candidate group. Need a finite group with nonzero mod-two cohomology in degree two and vanishing in degrees four through six. |
+| MO 343425 | [Desk](https://lefttosolve.com/p/mo-343425). Taking the full set and l = 1 still requires one irrational ζ′(k) at an integer k ≥ 2. Distinct real values alone do not suffice. |
+| MO 462318 | [Desk](https://lefttosolve.com/p/mo-462318) returned reported_solved_elsewhere on Dec 16. The report awaits review. |
+| A350694 R1.H2 | [Desk](https://lefttosolve.com/p/oeis-a350694). For even n above 10000, a factor 2 forces r = 2 and leaves only q = (n−2)/2 with q and q+4 both prime. The remaining all-odd case needs simultaneous primality of p, q, n−pq and n−pq+p+q. No uniform construction. |
