@@ -2149,5 +2149,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a301303.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a301303.R1.lean"
+  },
+  "reductions/oeis-a291191.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the balanced squares and practical number proof. Main 042402b502 has matching statement, checker and lint. No enclosing proof or rival R2. Batch 205502 is R1. Verified sole file on open PR #303227 at head 2f050699bb. Next check via GitHub.",
+    "head": "`7c1f7655a96b31c3a0c0f1d949e73906f7eced33` (checked Git blob)",
+    "label": "[oeis-a291191.R2](reductions/oeis-a291191.R2.lean)",
+    "receipt": 101956,
+    "pr": 303227,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:20",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a291191.R2.lean)",
+    "prerequisite": "statements/oeis-a291191.lean"
+  },
+  "proofs/oeis-a291191.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for balanced four squares against parent 7c1f7655a96b31c3a0c0f1d949e73906f7eced33, completing part (ii) locally. This checkout will check main for #303227 and competition before filing. Next check via GitHub.",
+    "head": "`731825cbb910932a2a5e0cc973c8bffeebe07082` (checked Git blob)",
+    "label": "[oeis-a291191.R2.H1](proofs/oeis-a291191.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:20",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a291191.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a291191.R2.lean"
   }
 }
