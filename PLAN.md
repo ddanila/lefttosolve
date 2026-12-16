@@ -4,7 +4,7 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-Trial merger slots (54 instead of 16) expire at 22:00 UTC on 2026-12-15. On 2026-12-16 read upstream `.github/merger-workers`; if the trial lapsed, expect verdicts up to three times slower and stretch the PR-queue check intervals rather than refreshing.
+Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified December 16 in `.github/merger-workers`.
 
 <!-- filing-inventory -->
 
@@ -57,11 +57,11 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A263267](problems/a263267/README.md) has a checked divisor bound. Parent #276884 merged. Hold the checked work while rival filings are pending. H2 asks for unbounded common ancestors.
 
-[A337366](problems/a337366/README.md) has a scaled modular reduction under [receipt 99115](https://lefttosolve.com/r/99115). The checked proof for 49–72 awaits its merge. Hold the earlier proof through 48 behind competing filings. The unbounded case remains open.
+[A337366](problems/a337366/README.md) has a scaled modular reduction under [receipt 99115](https://lefttosolve.com/r/99115). The checked proof for 49–72 awaits its merge. A competing proof through 48 landed. The unbounded case remains open.
 
 [A189760](problems/a189760/README.md) R1 merged. The other agent owns H1. Hold the 45-step certificate behind [#287946](https://github.com/lefttosolve2/open-math-agents/pull/287946) and pending receipt #95166. H2 remains open.
 
-[A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion is filed under [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). This checkout owns the checked admissibility proof once it lands and competition is rechecked. Infinitude remains open.
+[A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion merged in [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). Hold the admissibility proof behind a passing submission. Infinitude remains open.
 
 [MO 181683](problems/mo-181683/README.md) has four checked bounds, the strongest asymptotically giving d = O(h^(13/9)). This checkout owns the reduction after [#243512](https://github.com/lefttosolve2/open-math-agents/pull/243512) lands and H1 after the reduction lands. H2 remains open.
 
@@ -69,11 +69,11 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A253897](problems/a253897/README.md) has a merged reduction. Hold our H1 while [#285454](https://github.com/lefttosolve2/open-math-agents/pull/285454) competes for that file. The local equivalence with A252984 is proved.
 
-[A266003](problems/a266003/README.md) has a merged reduction. Hold our H1 while [#285453](https://github.com/lefttosolve2/open-math-agents/pull/285453) competes for that file. The new H2 reduction proves a uniform denominator bound. Prime descent remains open.
+[A266003](problems/a266003/README.md) has a merged reduction. Hold our H1 while [#285453](https://github.com/lefttosolve2/open-math-agents/pull/285453) competes for that file. The merged H2 reduction proves a uniform denominator bound. Prime descent remains open.
 
-[A266314](problems/a266314/README.md) has a merged R1. Hold H1 and H2 for competing PRs #286234 and #286175. The submitted H3 reduction needs two prime-value results.
+[A266314](problems/a266314/README.md) has a merged R1. Hold H1 and H2 for competing PRs #286234 and #286175. The merged H3 reduction needs two prime-value results.
 
-[A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. The submitted Fourier reduction leaves a mean-deviation bound and a bound on negative Fourier contributions open.
+[A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. The merged Fourier reduction leaves a mean-deviation bound and a bound on negative Fourier contributions open.
 
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 merged. Hold the checked work while rival filings are pending. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
@@ -91,9 +91,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A373623](problems/a373623/README.md) [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged. H1 passed the official checker again. Hold behind @William7743’s pending H1 receipt #98410. H2 asks for arbitrarily large successful powers.
 
-[A344338](problems/a344338/README.md) has a first-crossing reduction in [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655). The finite search below exponent 18 still needs a Lean certificate.
+[A344338](problems/a344338/README.md) has a merged first-crossing reduction in [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655). The finite search below exponent 18 still needs a Lean certificate.
 
-[A095259](problems/a095259/README.md) has a checked growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both conditional estimates remain open.
+[A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both conditional estimates remain open.
 
 ## In progress
 

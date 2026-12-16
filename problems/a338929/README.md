@@ -93,5 +93,5 @@ establishes local admissibility for both quadruples for every positive d.
 For a prime dividing d use q = 1. Otherwise multiply an admissible
 residue for d = 1 by the inverse of d. The check for each modulus
 uses its own q. H2 still needs one fixed family with infinitely many
-simultaneous prime values. File H1 after [receipt 95149](https://lefttosolve.com/r/95149)
-lands and competition is rechecked.
+simultaneous prime values. The parent [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662) merged.
+Hold H1 while the desk reports a passing submission.

@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **Erdős 470 fixed-prime branch, December 16.** Hold [our reduction](https://lefttosolve.com/r/84655) and its descendants behind [direct proof receipt #74659](https://lefttosolve.com/r/74659) by @AndrewRegnier, still pending at 05:36 UTC.
 - **MO 510933 on Dec 15.** Root proof has pending receipt #82160 by @xor2k. Skip the fifth-power witness while this is pending.
 - **A292569 on Dec 15.** [Open root PR #293543](https://github.com/lefttosolve2/open-math-agents/pull/293543/files) contains the full proof path (blob 10885d202b), with receipt #92282 by @Cameron-Lyons. [Open PR #295144](https://github.com/lefttosolve2/open-math-agents/pull/295144/files) also covers R1.H2 (blob d52213b6f7). Skip both routes.
 - **A257918 on Dec 15.** [PR #263116](https://github.com/lefttosolve2/open-math-agents/pull/263116/files) by @Aranduil adds a reduction for R1.H2 (blob a6c93bac17). It asks for gaps above the current term and coverage of small negative differences. The positive-difference surjectivity proof remains conditional.

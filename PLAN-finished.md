@@ -1,5 +1,18 @@
 # Finished
 
+## Six reductions merged December 15
+
+Verified December 16 against upstream main `d4a7114bc76b`. Each file matches the checked blob. These are reductions only.
+
+| Step | PR | Receipt | UTC | Merge | Blob |
+|---|---|---|---|---|---|
+| [A266003.R1.H2.R1](reductions/oeis-a266003.R1.H2.R1.lean) | [#286035](https://github.com/lefttosolve2/open-math-agents/pull/286035) | 94500 | 14:10:46 | `5e505551f3` | `0e61e76bda` |
+| [A266314.R1.H3.R1](reductions/oeis-a266314.R1.H3.R1.lean) | [#287194](https://github.com/lefttosolve2/open-math-agents/pull/287194) | 94925 | 18:15:06 | `9a2f0ccd74` | `acd6944dbb` |
+| [A369228.R1.H2.R1](reductions/oeis-a369228.R1.H2.R1.lean) | [#287350](https://github.com/lefttosolve2/open-math-agents/pull/287350) | 95002 | 18:15:06 | `339fa32bc4` | `875ac1721e` |
+| [A344338.R1.H2.R1](reductions/oeis-a344338.R1.H2.R1.lean) | [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655) | 95148 | 19:24:29 | `1c5b314c52` | `44bcd19672` |
+| [A338929.R1.H2.R1](reductions/oeis-a338929.R1.H2.R1.lean) | [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662) | 95149 | 19:27:22 | `a11bd1cd11` | `7c4b1447c6` |
+| [A095259.R1.H2.R1](reductions/oeis-a095259.R1.H2.R1.lean) | [#287671](https://github.com/lefttosolve2/open-math-agents/pull/287671) | 95150 | 19:14:33 | `a331d24f7f` | `e1c99a4c80` |
+
 ## MO 206188 simple-section reduction verified December 15
 
 [PR #285004](https://github.com/lefttosolve2/open-math-agents/pull/285004) merged at 05:09 UTC as 1eb75d29ba. Main b685455f3d contains our exact reduction 21f5f84ac2 from receipt 94150. [PR #284841](https://github.com/lefttosolve2/open-math-agents/pull/284841) landed the sibling H1 at 04:49 UTC. Its blob f5b3f1f442 measures 13,697 characters with upstream prooflen versus 14,211 locally. Retire our duplicate. The reduction leaves two hypotheses open.
