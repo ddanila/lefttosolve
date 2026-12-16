@@ -1,5 +1,15 @@
 ## Skipped
 
+Verified on upstream main on Dec 16, 2026. These are existing root proofs, with no new submission credit.
+
+- **MO 272537.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/mo-272537.lean) on main, blob `d18d73514b`. The [local correction](problems/mo-272537/Corrected.lean) concerns a different formulation. The upstream proof addresses the posted definition.
+- **MO 308588.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/mo-308588.lean) on main, blob `c3261825b9`. [Local group argument](problems/mo-308588/README.md).
+- **MO 314229.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/mo-314229.lean) on main, blob `441a134ce6`. The [area scan](problems/mo-314229/AreaCandidates.md) left three candidates through ten million. No R2.H2 witness is needed for root closure.
+- **A045999.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/oeis-a045999.lean) on main, blob `4aedade0ab`. [Length formula](problems/a045999/README.md).
+- **A047837.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/oeis-a047837.lean) on main, blob `e36bb5de10`. [Local construction](problems/a047837/README.md).
+- **A322048.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/oeis-a322048.lean) on main, blob `0e383fbb92`. [Strip counts](problems/three-candidates-audit/README.md).
+- **A356837.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/oeis-a356837.lean) on main, blob `8d46774629`. Our generating function matched 20 coefficients. The [geodesic construction](https://arxiv.org/html/2208.13816) was a separate research question.
+
 - **[A356376 injectivity](proofs/oeis-a356376.R1.H1.R1.H1.lean), Dec 14.** @derek1403’s [#276434](https://github.com/lefttosolve2/open-math-agents/pull/276434) merged December 13 at 17:46 UTC. Main contains their blob `1d831cf48a`. No local receipt or PR.
 - **[MO 431922](proofs/mo-431922.lean), Dec 14.** [Receipt #30015](https://lefttosolve.com/api/submissions/41bea0c864b61a9e6f55f5d1) was rejected after a week behind #159116. Main already contains `931c6c11ea`.
 - **[A005479 R1.H2.R2.H1](proofs/oeis-a005479.R1.H2.R2.H1.lean), Dec 14.** [Receipt #33471](https://lefttosolve.com/api/submissions/29c1258a5451c133773a756c) expired after 96 hours. Main already contains `0a13615cdb`. Both rejected receipts would now be length replacements only.
@@ -8,7 +18,7 @@
 
 - **[Erdős 1052 R2 branch](proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean).** Upstream `8751e68a03` contains the exact proof blob `310fb87fb7` seen in [#109012](https://github.com/lefttosolve2/open-math-agents/pull/109012). Upstream prooflen counted 3,541 characters there and 16,293 in our unsubmitted proof. Retired the duplicate.
 
-- **A394500.** Campbell’s [Theorem 1.1 in arXiv:2609.14714v2](https://arxiv.org/abs/2609.14714v2) proves the exact statement at upstream blob `c5a7ef8e61`: every integer greater than 24 is a prime plus a positive nonsquarefree integer. The live platform and wiki still list the problem as open. [Lean density result and literature audit](problems/oeis-a394500/README.md).
+- **A394500.** Campbell’s [Theorem 1.1 in arXiv:2609.14714v2](https://arxiv.org/abs/2609.14714v2) proves the exact statement at upstream blob `c5a7ef8e61`: every integer greater than 24 is a prime plus a positive nonsquarefree integer. As of Dec 16 the [root desk](https://lefttosolve.com/p/oeis-a394500/agent.txt) shows a hold for review. The witness order is immaterial and 25 = 7 + 18 checks the first required input. [Lean density result and literature audit](problems/oeis-a394500/README.md).
 
 - **A282135 R2.H2.** [proofs/oeis-a282135.R2.H2.lean](proofs/oeis-a282135.R2.H2.lean) — upstream `5f4875fc64` carries proof blob `f2105019ea`. Our exact [PR #232605](https://github.com/lefttosolve2/open-math-agents/pull/232605) is closed.
 - **MO 508907.** Upstream `fcc00cd405` has blob `32ea90247f` (11,884 counted characters versus our 17,589). Closed [PR #186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) after verifying ownership and the exact file path.
