@@ -683,8 +683,13 @@ def matching_roots(roots, tree, pattern, cache):
 def input_priority(changed, cached):
     """History only affects ordering. Snapshot and competition errors stay visible."""
     try:
-        recent = git('log', '--min-parents=1', '-100', '--format=', '--name-only', '--diff-filter=A',
-                     'upstream/main', '--', 'statements', 'reductions').splitlines()
+        # Limit commits before filtering. A pathspec makes Git walk arbitrarily
+        # far back for 100 matching commits on proof-heavy branches.
+        history = git('log', '--min-parents=1', '-100', '--format=', '--name-status',
+                      '--no-renames', '--first-parent', '--diff-merges=first-parent',
+                      'upstream/main').splitlines()
+        recent = [row[2:] for row in history
+                  if row.startswith(('A\tstatements/', 'A\treductions/'))]
     except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
         print(f'Local history unavailable ({type(error).__name__}). Ranking by changes and cached paths.',
               flush=True)

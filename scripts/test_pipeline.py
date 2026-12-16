@@ -67,8 +67,15 @@ class ChangedInputs(unittest.TestCase):
                 log.assert_called_once()
 
     def test_history_supplements_snapshot_and_cached_paths(self):
-        with patch.object(pipeline, 'git', return_value='c\nb\nd'):
-            self.assertEqual(pipeline.input_priority(['b'], ['a', 'c']), ['b', 'a', 'c', 'd'])
+        first, cached, extra = 'statements/a.lean', 'reductions/b.lean', 'statements/c.lean'
+        rows = [f'A\t{cached}', 'M\tstatements/changed.lean', 'D\treductions/old.lean',
+                'A\tproofs/d.lean', f'A\t{first}', f'A\t{extra}']
+        with patch.object(pipeline, 'git', return_value='\n'.join(rows)) as log:
+            self.assertEqual(pipeline.input_priority([first], [cached]), [first, cached, extra])
+            self.assertIn('-100', log.call_args.args)
+            self.assertIn('--first-parent', log.call_args.args)
+            self.assertIn('--diff-merges=first-parent', log.call_args.args)
+            self.assertNotIn('--', log.call_args.args)
 
     def test_covered_reduction_does_not_hide_uncovered_input(self):
         path = 'reductions/Erdos940.erdos_940.variants.three_powerful.R2.H3.R2.lean'
