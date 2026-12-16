@@ -606,13 +606,12 @@ private theorem no_adjacent {a b c d : ℕ} (ha : Odd a) (hb : Odd b)
   clear eq
   interval_cases t <;> norm_num at E <;> omega
 
-private theorem contract_odd {x y : ℕ} (hx : Odd x) (hy : Odd y)
-    (hne : x ≠ y) (hg : x.gcd y ≠ 1) : 3 * nextValue x y ≤ x+y+9 := by
+private theorem contract_bound {x y k : ℕ} (hk : k ≤ 4) (hx : Odd x) (hy : Odd y)
+    (hne : x ≠ y) (hg : k ≤ x.gcd y) : k * nextValue x y ≤ x+y+k*k := by
   let g := x.gcd y
   let q := (x+y)/g
-  have og : Odd g := hx.of_dvd_nat (Nat.gcd_dvd_left x y)
-  change g ≠ 1 at hg
-  rw [Nat.odd_iff] at hx hy og
+  change k ≤ g at hg
+  rw [Nat.odd_iff] at hx hy
   have hq : q = x/g + y/g := Nat.add_div_of_dvd_right (Nat.gcd_dvd_left x y)
   have h₁ : x/g*g = x := Nat.div_mul_cancel (Nat.gcd_dvd_left x y)
   have h₂ : y/g*g = y := Nat.div_mul_cancel (Nat.gcd_dvd_right x y)
@@ -621,13 +620,24 @@ private theorem contract_odd {x y : ℕ} (hx : Odd x) (hy : Odd y)
   have h₅ : y/g ≠ 0 := by intro e; rw [e, zero_mul] at h₂; omega
   have h : g*q = x+y := Nat.mul_div_cancel' (dvd_add (Nat.gcd_dvd_left x y)
     (Nat.gcd_dvd_right x y))
-  change 3*(g+q) ≤ x+y+9
+  change k*(g+q) ≤ x+y+k*k
   have px : 1 ≤ x/g := Nat.pos_of_ne_zero h₄
   have py : 1 ≤ y/g := Nat.pos_of_ne_zero h₅
-  have L : 3 ≤ q := by omega
-  have G : 3 ≤ g := by omega
+  have hodd : Odd x := Nat.odd_iff.mpr hx
+  have hodd' : Odd y := Nat.odd_iff.mpr hy
+  have ox := Nat.odd_iff.mp (hodd.of_dvd_nat (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left x y)))
+  have oy := Nat.odd_iff.mp (hodd'.of_dvd_nat (Nat.div_dvd_of_dvd (Nat.gcd_dvd_right x y)))
+  change x/g % 2 = 1 at ox
+  change y/g % 2 = 1 at oy
+  have L : k ≤ q := by omega
+  have G : k ≤ g := hg
   zify at L G h ⊢
   nlinarith only [h, mul_nonneg (sub_nonneg.mpr G) (sub_nonneg.mpr L)]
+
+private theorem contract_odd {x y : ℕ} (hx : Odd x) (hy : Odd y)
+    (hne : x ≠ y) (hg : x.gcd y ≠ 1) : 3 * nextValue x y ≤ x+y+9 := by
+  have og := Nat.odd_iff.mp (hx.of_dvd_nat (Nat.gcd_dvd_left x y))
+  exact contract_bound (k := 3) (by decide) hx hy hne (by omega)
 
 private theorem small_four : ∀ a b : Fin 32, a.val%2=1 → b.val%2=1 →
     st a.val b.val 4 ≠ (a.val,b.val) := by decide +kernel
@@ -803,4 +813,120 @@ theorem odd_short_gaps (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
   omega
 
 #print axioms odd_short_gaps
+
+private def nearby : ℕ → ℕ → ℕ → Bool
+  | 0, _, _ => false
+  | k+1, x, y =>
+    let z := nextValue x y
+    (x.gcd y == 1 && (y.gcd z == 1 || z.gcd (nextValue y z) == 1)) ||
+      nearby k y z
+
+set_option maxHeartbeats 4000000 in
+private theorem small_nearby : ∀ i j : Fin 100,
+    nearby 16 (2*i.val+1) (2*j.val+1) = true := by decide +kernel
+
+private theorem triple_bound {x y z w v : ℕ} (hx : Odd x) (hy : Odd y)
+    (hz : Odd z) (hw : Odd w) (hxy : x ≠ y) (hzw : z ≠ w)
+    (g : x.gcd y ≠ 1) (h : z.gcd w ≠ 1)
+    (Z : z = nextValue x y) (W : w = 1+(y+z)) (V : v = nextValue z w)
+    (mass : x+3*y ≤ w+3*v+9) : x+y ≤ 200 := by
+  have L := contract_odd hx hy hxy g
+  have R := contract_odd hz hw hzw h
+  rw [← Z] at L
+  rw [← V] at R
+  by_cases hg : 4 ≤ x.gcd y
+  · have U := contract_bound (k := 4) le_rfl hx hy hxy hg
+    rw [← Z] at U
+    omega
+  have hh : 4 ≤ z.gcd w := by
+    have og := Nat.odd_iff.mp (hx.of_dvd_nat (Nat.gcd_dvd_left x y))
+    have oh := Nat.odd_iff.mp (hz.of_dvd_nat (Nat.gcd_dvd_left z w))
+    by_contra! hsmall
+    have dy := Nat.gcd_dvd_right x y
+    have dz := Nat.gcd_dvd_left z w
+    have dw := Nat.gcd_dvd_right z w
+    rw [show x.gcd y = 3 by omega] at dy
+    rw [show z.gcd w = 3 by omega] at dz dw
+    omega
+  have U := contract_bound (k := 4) le_rfl hz hw hzw hh
+  rw [← V] at U
+  omega
+
+/-- Coprime updates one or two steps apart occur arbitrarily late. -/
+theorem odd_two_step_gaps (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
+    ∃ n ≥ N, gcdAt x y n = 1 ∧ (gcdAt x y (n+1) = 1 ∨ gcdAt x y (n+2) = 1) := by
+  classical
+  let a := term x y
+  let g := fun i => (a i).gcd (a (i+1))
+  let mass := fun i => a i + 3*a (i+1)
+  have odd (i : ℕ) : Odd (a i) := (odd_pair_at x y hx hy i).1
+  have step (i : ℕ) : a (i+2) = nextValue (a i) (a (i+1)) := rfl
+  change ∃ n ≥ N, g n = 1 ∧ (g (n+1) = 1 ∨ g (n+2) = 1)
+  by_contra! sep
+  have large (i : ℕ) (hi : N ≤ i) : 200 < a i + a (i+1) := by
+    have no (k j : ℕ) (hj : N ≤ j) : nearby k (a j) (a (j+1)) = false := by
+      induction k generalizing j with
+      | zero => rfl
+      | succ k ih =>
+        rw [nearby]
+        change ((g j == 1 && (g (j+1) == 1 || g (j+2) == 1)) ||
+          nearby k (a (j+1)) (a (j+2))) = false
+        rw [ih (j+1) (by omega)]
+        by_cases e : g j = 1
+        · obtain ⟨u,v⟩ := sep j hj e
+          simp [u,v]
+        · simp [e]
+    have hn := no 16 i hi
+    obtain ⟨u, hu⟩ := odd i
+    obtain ⟨v, hv⟩ := odd (i+1)
+    by_contra! h
+    rw [hu, hv] at hn
+    exact Bool.false_ne_true (hn.symm.trans (small_nearby ⟨u, by omega⟩ ⟨v, by omega⟩))
+  have ne (i : ℕ) (hi : N ≤ i) : a i ≠ a (i+1) := by
+    intro e
+    have h : g (i+1) = 1 := by
+      by_contra bad
+      exact before_nonunit (odd i) bad e
+    have hn := (sep (i+1) (by omega) h).1
+    have z := step i
+    rw [← e, nextValue_self _ (odd i).pos] at z
+    have w : a (i+3) = nextValue (a (i+1)) (a (i+2)) := step (i+1)
+    change (a (i+1)).gcd (a (i+2)) = 1 at h
+    simp only [nextValue, h, Nat.div_one] at w
+    have d := Nat.gcd_dvd_left (a (i+2)) (a (i+3))
+    have f := Nat.gcd_dvd_right (a (i+2)) (a (i+3))
+    have one := Nat.dvd_sub (dvd_add d d) f
+    rw [show a (i+2) + a (i+2) - a (i+3) = 1 by omega] at one
+    exact hn (Nat.dvd_one.mp one)
+  have ex : ∃ t, ∃ i ≥ N, g i ≠ 1 ∧ mass i = t := by
+    by_cases h : g N = 1
+    · exact ⟨_, N+1, by omega, (sep N le_rfl h).1, rfl⟩
+    exact ⟨_, N, le_rfl, h, rfl⟩
+  obtain ⟨n, hn, gn, eq⟩ := Nat.find_spec ex
+  have low (j : ℕ) (hj : N ≤ j) (gj : g j ≠ 1) : mass n ≤ mass j := by
+    rw [eq]
+    exact Nat.find_min' ex ⟨j, hj, gj, rfl⟩
+  have single (i : ℕ) (hi : N ≤ i) (gi : g i ≠ 1) (slack : mass i ≤ mass n + 9) :
+      g (i+1) ≠ 1 ∧ mass (i+1) + a (i+1) ≤ mass i + 9 := by
+    by_cases e : g (i+1) = 1
+    · obtain ⟨u,v⟩ := sep (i+1) (by omega) e
+      have W := step (i+1)
+      change (a (i+1)).gcd (a (i+2)) = 1 at e
+      simp only [nextValue, e, Nat.div_one] at W
+      have bound := triple_bound (odd i) (odd (i+1)) (odd (i+2)) (odd (i+3))
+        (ne i hi) (ne (i+2) (by omega)) gi u (step i) W (step (i+2))
+        (slack.trans (Nat.add_le_add_right (low (i+3) (by omega) v) 9))
+      exact False.elim ((large i hi).not_ge bound)
+    have L := contract_odd (odd i) (odd (i+1)) (ne i hi) gi
+    rw [← step i] at L
+    refine ⟨e, ?_⟩
+    change a (i+1) + 3*a (i+2) + a (i+1) ≤ a i + 3*a (i+1) + 9
+    omega
+  obtain ⟨u, h⟩ := single n hn gn (by omega)
+  obtain ⟨v, j⟩ := single (n+1) (by omega) u (by omega)
+  have := low (n+1+1) (by omega) v
+  have := large (n+1) (by omega)
+  omega
+
+#print axioms odd_two_step_gaps
 end A351871

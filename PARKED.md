@@ -165,7 +165,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A401614](problems/a401614/README.md) | Lean lower bounds; extension proved for 1 ≤ n ≤ 10 | The size-12 kernel search exceeds the platform memory limit |
 | [A401735/A401736](problems/a401736/README.md) | Lean reduction; checked through coordinate 512 | Unbounded diagonal of the greedy colouring |
 | [A402181](problems/a402181/README.md) | Lean reduction; scanned to exponent 100,000,000 | The unbounded tail (a zero-free power bound) |
-| [A351871](problems/a351871/README.md) | Lean reductions | Odd cycles of length ≥ 5 with a coprime gap ≤ 4; bounded returns for seeds with an even coordinate |
+| [A351871](problems/a351871/README.md) | Lean reductions | Odd cycles of length ≥ 5 with a coprime gap ≤ 2; bounded returns for seeds with an even coordinate |
 | [A262922](problems/a262922/README.md) | Partial result for small and odd strides | General stride |
 | [A263613](problems/a263613/README.md) | Checked through 24-digit roots in base four | Proof that the known family exhausts all palindromic cubes |
 | [A402459](problems/a402459/README.md) | Checked through 600 ternary digits | The unrestricted H2 target |

@@ -178,6 +178,37 @@ For a hypothetical cycle this gives a place to start. Rotate to
 a minimum coprime output and consider its next one to four steps.
 The remaining obstacle is excluding a return after further updates.
 
+## A gap of at most two occurs arbitrarily late
+
+`odd_two_step_gaps` improves the gap to two when the starting
+update need not minimize the coprime output. Every hypothetical odd
+cycle must therefore contain two coprime updates at distance one or
+two, even if its period is arbitrarily large.
+
+Suppose all coprime updates in a tail are at least three apart.
+Equal consecutive terms x,x would give x,x+2 and then x+2,2x+3,
+both coprime pairs. Hence adjacent terms differ. For an update
+x,y → y,z of nonunit GCD g, the two distinct odd quotients x/g
+and y/g sum to at least four. Thus kz ≤ x+y+k² for k = 3 and,
+when g ≥ 4, also for k = 4.
+
+Minimize M = x+3y over all nonunit steps in the tail. Consider
+any nonunit step with weight at most M+9. If the next step is
+coprime, write the terms as x,y,z,w,v with w = 1+y+z. Both
+(z,w) and (w,v) have nonunit GCD, so x+3y ≤ w+3v+9.
+The GCDs of (x,y) and (z,w) cannot both be three, since that
+would make y,z,w divisible by three. Applying the k = 4 bound
+to one update and k = 3 to the other gives x+y ≤ 200.
+The Lean kernel checks that every odd pair with both coordinates
+below 200 has two coprime updates one or two steps apart, the
+first within the next 16 positions. This contradicts separation.
+
+Consequently the step after a minimum must be nonunit. Its weight
+is at most M+9−y, so the same reasoning applies again. Two such
+updates give weight at most M+18−y−z, forcing y+z ≤ 18, again
+inside the checked box. This excludes every eventually separated
+orbit. It leaves the possibility of cycles containing short gaps.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
