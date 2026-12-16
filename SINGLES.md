@@ -158,3 +158,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `reductions/mo-315770.R3.H2.R1.lean` #301658, 2026-12-16 07:49 UTC, receipt 101564
 - `reductions/oeis-a371511.R1.H2.R1.lean` #301811, 2026-12-16 08:30 UTC, receipt 101591
 - `reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean` #302649, 2026-12-16 12:49 UTC, receipt 101776
+- `proofs/oeis-a393111.R1.H2.R1.H1.lean` #302725, 2026-12-16 13:12 UTC, receipt 101780
