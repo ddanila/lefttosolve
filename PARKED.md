@@ -1,5 +1,7 @@
 ## Parked
 
+- **A251413.** [Prime delays](problems/a251413/README.md) are excluded for the first 483,054 prime introductions above five. Reopen with a bound on the smallest unused odd multiple of the shared prime at each introduction.
+
 - **A351497.** [Prime terms](problems/a351497/README.md#unbounded-prime-terms) are unbounded. [Prime order fails](problems/a351497/README.md#prime-terms-occur-out-of-order). Reopen with a way to bound the delay before prescribed primes enter the leaders.
 
 - **A205989 R1.H2.R1.H2.** [Six quadratic windows](problems/a205989/README.md#six-quadratic-conditions-below-29n5) force a least cover below 29N/5 to be coprime to ten. Resume with a new constraint for the coprime search or the remaining decimal factors. The checked files awaiting #295345 are independent of this research.
