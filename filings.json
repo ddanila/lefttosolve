@@ -2419,5 +2419,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a208059.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a208059.R1.lean"
+  },
+  "reductions/oeis-a337497.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the divisor bound reduction. Main e17588c3eb has matching statement, checker and lint. Verified single-file PR #303494 head f26009f437 matches receipt #102060. Next check via GitHub.",
+    "head": "`44f8f37e3dfbbcd893bb9adf10892d78812cc1dc` (checked Git blob)",
+    "label": "[oeis-a337497.R1](reductions/oeis-a337497.R1.lean)",
+    "receipt": 102060,
+    "pr": 303494,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:38",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a337497.R1.lean)",
+    "prerequisite": "statements/oeis-a337497.lean"
+  },
+  "proofs/oeis-a337497.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent 44f8f37e3d. This checkout will check main for #303494 before filing. Next check via GitHub.",
+    "head": "`9c8a8ecaae2917a425b210cd568fa5a1522d4f5b` (checked Git blob)",
+    "label": "[oeis-a337497.R1.H1](proofs/oeis-a337497.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:38",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a337497.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a337497.R1.lean"
   }
 }
