@@ -1,5 +1,7 @@
 ## Parked
 
+- **A179786.** [Lean gap bounds](problems/a179786/README.md) cover growing neighborhoods of rational squares and k(k+1) for k ≥ 15000. All records survived a scan through one billion. Reopen with control of the remaining distant bases.
+
 - **A386525.** [Lean bound and sieve](problems/a386525/README.md) give at most O(K^(1/3) log K) terms ending through K and no 14-term run through 2^37. Reopen with a construction forcing consecutive minima.
 
 - **A211200 R1.H2.R1.H2.** [Prime certificates](problems/a211200/README.md) cover levels 7 through 15. Reopen for a uniform argument at larger thresholds. Check competing reduction #300544 first.
