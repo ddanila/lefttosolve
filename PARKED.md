@@ -1,5 +1,7 @@
 ## Parked
 
+- **A351497.** [Prime powers](problems/a351497/README.md) divide arbitrarily late terms. Reopen with a way to force factors into the two largest terms or bypass the leader recurrence.
+
 - **A205989 R1.H2.R1.H2.** [Six quadratic windows](problems/a205989/README.md#six-quadratic-conditions-below-29n5) force a least cover below 29N/5 to be coprime to ten. Resume with a new constraint for the coprime search or the remaining decimal factors. The checked files awaiting #295345 are independent of this research.
 
 - **A085264 R1.H4.** [Prime-square inputs](problems/a085264/README.md) give an eventual one-sided gap of O(j^0.52) on paper. Resume with a mechanism forcing exact counts.
