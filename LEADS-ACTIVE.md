@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 177308, MO 225012, MO 242174, MO 304620, MO 110556.** Dec 16 at 23:24 UTC. Statements present at `9c4003d246`, root proofs absent. First pending receipts in the same order were [#97123](https://lefttosolve.com/r/97123), [#97197](https://lefttosolve.com/r/97197), [#57195](https://lefttosolve.com/r/57195), [#97219](https://lefttosolve.com/r/97219) and [#97060](https://lefttosolve.com/r/97060). All by @xor2k except #57195 by @pankajarm.
+
 - **A365059.** Dec 16 at 23:01 UTC. Open [batch #259559](https://github.com/lefttosolve2/open-math-agents/pull/259559/files) contains the exact root proof.
 - **A379441 R2.H1, A379441 R1.H3.** Dec 16 at 23:01 UTC. Verified competing reductions on the first-square step in [#302001](https://github.com/lefttosolve2/open-math-agents/pull/302001/files) and the alternate route in [#295398](https://github.com/lefttosolve2/open-math-agents/pull/295398/files). R2.H2 still requires a recurring admissible move.
 - **MO 506281 R1.H2, MO 506281 R3.H2.** Dec 16 at 23:00 UTC. Verified open reductions for the odd-part search in [#283679](https://github.com/lefttosolve2/open-math-agents/pull/283679/files) and the prime-power search in [#283673](https://github.com/lefttosolve2/open-math-agents/pull/283673/files). [#289565](https://github.com/lefttosolve2/open-math-agents/pull/289565/files) proposes R2.
