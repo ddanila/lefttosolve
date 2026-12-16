@@ -2209,5 +2209,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a275300.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a275300.R2.lean"
+  },
+  "reductions/oeis-a291150.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the prime triple reduction. Main e65e281a08 has matching statement, checker and lint. No enclosing proof or rival R2. Batch 205522 is R1. Signed receipt 101968 queued with matching hashes, submission 38eed2743745fa756ec25205. Verified sole blob on open PR #303272 at 2e229335a4. Next check via GitHub.",
+    "head": "`6def37e7051c4dd3e855fe9e493a96eb94da405d` (checked Git blob)",
+    "label": "[oeis-a291150.R2](reductions/oeis-a291150.R2.lean)",
+    "receipt": 101968,
+    "pr": 303272,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:32",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a291150.R2.lean)",
+    "prerequisite": "statements/oeis-a291150.lean"
+  },
+  "proofs/oeis-a291150.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent 6def37e705. This checkout will check main for #303272 before filing. Next check via GitHub.",
+    "head": "`57e1987f4ca82e40809ec84abf1543ea46277844` (checked Git blob)",
+    "label": "[oeis-a291150.R2.H1](proofs/oeis-a291150.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:32",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a291150.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a291150.R2.lean"
   }
 }
