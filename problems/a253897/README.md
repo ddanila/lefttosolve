@@ -42,3 +42,27 @@ Run `bash problems/a253897/check.sh` from the project root using the
 cached Lean and Mathlib installation and the upstream statements in
 `.oma/upstream-lint`. The two statement modules contain the original
 open declarations. Their proofs are never used.
+
+## The first skip after a restart
+
+Suppose the first k terms are exactly 1 through k in some order. Write
+S = k(k+1)/2. For k ≥ 3 the next term equals k+1 precisely when k+2
+is composite. Indeed the divisibility test for k+1 simplifies to
+k+2 dividing twice k!. A prime k+2 cannot divide this product. A composite
+k+2 divides k! using two distinct factors, or for a square a² using
+a and 2a.
+
+[Barrier.lean](Barrier.lean) also gives an upper bound on the next term
+for k ≥ 23, even when k+2 is prime. Put N = k+2 and r = ⌊√N⌋. Choose
+t from r and r−1 with the parity of N. The integers (N+t)/2 and N−t
+are distinct and lie between 1 and k, so their product divides k!.
+Subtracting S from that product gives a fresh admissible candidate
+k+1+(N−t²)/2 ≤ k+1+2r. The greedy choice can only be smaller or equal.
+The Lean theorems verify the arithmetic test and candidate bound.
+Run the file with Mathlib and autoImplicit disabled.
+
+Running `scripts/capped.sh python3 problems/a253897/restarts.py` from the
+repository root found a record gap of 154 between returns at lengths 2709
+and 2863. The last return through 12000 was at 11985, giving H2 for every
+b ≤ 11985 by taking n = 11935. The jump bound assumes an exact prefix,
+so it gives no control over the time until the next return.

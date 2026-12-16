@@ -1,5 +1,7 @@
 ## Parked
 
+- **A253897 and A252984.** [First skip](problems/a253897/README.md#the-first-skip-after-a-restart) bounded in Lean. Reopen with a bound on the delay until a skipped term is chosen.
+
 - **MO 262802 R2.H3.R1.H2.R1.H2.** [Prime power obstruction](problems/mo-262802/README.md#prime-power-lower-bases) excludes shared exponents when x is a prime power. Reopen with a bound for coprime exponents or a way to handle multiple prime factors.
 
 - **A179786.** [Lean gap bounds](problems/a179786/README.md) cover growing neighborhoods of rational squares and k(k+1) for k ≥ 15000. All records survived a scan through one billion. Reopen with control of the remaining distant bases.
