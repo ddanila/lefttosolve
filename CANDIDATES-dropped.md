@@ -903,7 +903,7 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 - 2026-12-12, [MO 406938](https://mathoverflow.net/questions/406938). Prior searches through 580 and smooth bases through 65,536 leave no clear finite witness route.
 - 2026-12-12, [MO 415350](https://mathoverflow.net/questions/415350). Prior desk work covered y ≤ 20,000,000 and x ≤ 10¹². Extending those searches offers no general argument.
 - 2026-12-12, [A266152](https://oeis.org/A266152). Local solvability leaves the integral construction open. No suitable identity found.
-- 2026-12-12, [A087597 R1.H2](https://lefttosolve.com/p/oeis-a087597.R1.H2). Prior desk work excludes constant upper blocks and all widths through 52. A new construction must pass both square-denominator tests.
+- 2026-12-12, [A087597 R1.H2](https://lefttosolve.com/p/oeis-a087597.R1.H2). [Width sieve](problems/a087597/README.md) excludes widths through 210. Seek a different construction.
 - 2026-12-12, [A087485](https://lefttosolve.com/p/oeis-a087485). Prior work excludes up to six distinct prime factors and squarefree cases through nine. The H2 desk also excludes seven factors without 7.
 - 2026-12-12, [A293662](https://oeis.org/A293662). The rotation condition restricts individual digits but gives no evident uniform length bound for unequal-digit circular primes in base 9.
 - 2026-12-12, [A141492](https://oeis.org/A141492). An estimate for the exponential remainder still needs a uniform separation of 10ⁿ/(n log 10) from the next half integer.

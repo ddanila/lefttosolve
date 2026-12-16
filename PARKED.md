@@ -1,5 +1,7 @@
 ## Parked
 
+- **A087597 R1.H2.** [Width sieve](problems/a087597/README.md) excludes widths through 210. Reopen with a surviving square denominator pair or a different construction.
+
 - **A253897 and A252984.** [First skip](problems/a253897/README.md#the-first-skip-after-a-restart) bounded in Lean. Reopen with a bound on the delay until a skipped term is chosen.
 
 - **MO 262802 R2.H3.R1.H2.R1.H2.** [Prime power obstruction](problems/mo-262802/README.md#prime-power-lower-bases) excludes shared exponents when x is a prime power. Reopen with a bound for coprime exponents or a way to handle multiple prime factors.
