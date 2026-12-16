@@ -1070,3 +1070,11 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 
 - **Perfect komi R1, Dec 16.** At `a9ea66814e91` the split restates the two strategy obligations on the full 19×19 board. Neither a smaller board nor a bound for one player alone proves the root. No strategy certificate for either side.
 - **Erdős 114, Dec 16.** The new split at `48117dcc3b1a` separates degrees 13, 14 and 15. Each child still requires deriving coefficient bounds for arbitrary complex polynomials from the Hausdorff measure limit. Checking the finite arrays alone cannot prove those inequalities.
+
+### Dec 16 at upstream `978a7b144d`
+
+- **MO 260431 R1.** The [root proof](https://github.com/lefttosolve2/open-math-agents/blob/978a7b144deb6ecd4e42c655d7500a775912a059/proofs/mo-260431.lean) is already on main at blob `812dbefa8f`. Skip both shattering steps.
+- **Mathoverflow17560 R4.** The [landed R1.H1 proof](https://github.com/lefttosolve2/open-math-agents/blob/978a7b144deb6ecd4e42c655d7500a775912a059/proofs/Mathoverflow17560.mathoverflow_17560.R1.H1.lean) gives R4.H1 using just the rational witness with equality reversed and integrality of 2ˣ. R4.H2 still requires excluding positive irrational exponents making both powers integral. The available step would duplicate the rational case without closing a route.
+- **Meyniel R3.H2.R1.H2.R1.H1.R1.** The diameter-two argument does not cover either remaining child. H1 allows triangle-free graphs of diameter three without assuming bipartiteness, and H2 permits larger diameter. No strategy giving the required uniform square-root bound.
+- **Minimal sudoku R2.** Both sides need rigorous bounds for the count of labelled minimal proper grids. No certificate for either endpoint of the interval from 30 to 32 times 10³⁶.
+- **Universal graphs R2.** Post's theorem separates the two enumerability obligations. Enumerating finite forbidden subgraphs does not decide existence of a single countable graph containing induced copies of all countable free graphs. No procedure for both directions.
