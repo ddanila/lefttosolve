@@ -1,5 +1,7 @@
 ## Parked
 
+- **A055183 root.** [Disjoint skip sets](problems/a055183/README.md#covering-counts-with-two-labels) suffice in Lean. Reopen with a way to force pairs at unbounded horizons. Keep the existing R2 filing checks active.
+
 - **A087597 R1.H2.** [Width sieve](problems/a087597/README.md) excludes widths through 210. Reopen with a surviving square denominator pair or a different construction.
 
 - **A253897 and A252984.** [First skip](problems/a253897/README.md#the-first-skip-after-a-restart) bounded in Lean. Reopen with a bound on the delay until a skipped term is chosen.

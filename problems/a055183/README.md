@@ -31,3 +31,46 @@ H2 remains open. A sufficient next step would be to bound B above
 and the sum of leads in the last half of each dyadic interval below
 by powers of T with strictly larger exponent for the sum. The samples
 cannot establish such estimates.
+
+## Covering counts with two labels
+
+[Lags.lean](Lags.lean) gives a separate route to the root. Take any label
+v absent at stage t and present at stage t+1. List all reports of v in
+chronological order, starting at rank zero and including repetitions.
+If report r comes from stage t+i, put i+r in the skip set. Ignore zero.
+
+Indeed, write R(j) for the number of reports before stage j. At stage
+t+i+1 the count is i+R(t+i+1). For i positive its previous value was
+i−1+R(t+i). Thus the positive counts skipped by this update are exactly
+i+r for R(t+i) ≤ r < R(t+i+1). At birth the same rule works after
+removing zero. By stage t+D+1 the count is at least D+1. So the skip
+set through lag D detects exactly which positive counts up to D+1
+this label failed to attain.
+
+For two labels born from stages t and u, disjoint positive skip sets
+through D+1 imply every integer in [1,D+1] occurs by stage max(t,u)+D+2.
+The labels may vary with D. The proof uses the report recurrence from
+[our R2](../../reductions/oeis-a055183.R2.lean), which credits
+@istamenkovic's seed-four work. Neither label needs to be a record.
+
+Run `scripts/capped.sh python3 problems/a055183/pairs.py`. For each
+target B = D+1, the search uses labels with first report before B.
+It checks the union against a separate bitmap of actually attained
+counts in the same replay through stage 2B.
+
+| B | v | w | t | u | Skips by v | Skips by w |
+|---:|---:|---:|---:|---:|---:|---:|
+|16|22|1|12|0|2|5|
+|32|60|52|26|28|7|12|
+|64|202|203|60|57|7|8|
+|128|564|536|115|120|11|13|
+|256|1673|1067|254|222|16|18|
+|512|3905|4287|457|487|21|23|
+|1024|12334|9054|1003|803|33|40|
+
+Lean 4.33.1 checked `skip_iff`, `pair_cover` and `cofinal_pairs` with
+autoImplicit disabled, importing the statement (blob b3441708fe) and
+the local R2 (blob 1bd8f8655c) under their OMA module names. The axiom
+reports contain only propext, Classical.choice and Quot.sound. The
+table is external evidence. No uniform bound on intersections of skip
+sets has been established. This criterion does not prove R2.H2.
