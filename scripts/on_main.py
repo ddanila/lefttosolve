@@ -120,7 +120,7 @@ def native_blobs(repo, hashes):
     return data
 
 
-def pinned_raw_blobs(revision, tree):
+def pinned_raw_blobs(revision, tree, *, partial=False):
     """Recover bytes from raw GitHub using the already verified Git tree."""
     deadline = monotonic() + 15
     data = {}
@@ -129,12 +129,16 @@ def pinned_raw_blobs(revision, tree):
             continue
         remaining = deadline - monotonic()
         if remaining <= 0:
+            if partial:
+                break
             print('ON MAIN: pinned raw read exceeded the 15-second bundle deadline', file=sys.stderr)
             return None
         url = f'https://raw.githubusercontent.com/{UPSTREAM}/{revision}/{quote(path)}'
         raw = bounded_read(['curl', '--fail', '--silent', '--show-error', url],
                            timeout=min(5, remaining))
         if raw is None or blob_id(raw) != sha:
+            if partial:
+                continue
             print(f'ON MAIN: pinned raw read could not verify {path} at {revision}', file=sys.stderr)
             return None
         data[sha] = raw

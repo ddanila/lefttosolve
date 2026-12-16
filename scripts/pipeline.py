@@ -687,7 +687,7 @@ def scan(args):
     answers = queue(tracked) if args.live else {}
     if args.live:
         review_enclosing_prs(tracked, tree)
-    leads, blocks = shortlist(groups, statements, tree, args, previous, observed, closing)
+    leads, blocks = shortlist(groups, statements, tree, args, previous, observed, closing, revision=commit)
     states = {p: state(p, tree, answers) for p in tracked}
     print('Inventory', len(states), 'tracked. Queue absence alone never confirms a merge.')
     for path, value in states.items():
@@ -728,7 +728,7 @@ def competition_checks(target, tree, recent, closing):
     return list(dict.fromkeys(paths))
 
 
-def shortlist(groups, statements, tree, args, previous, observed, closing=None):
+def shortlist(groups, statements, tree, args, previous, observed, closing=None, *, revision=None):
     closing = closing or {}
     live = args.live
     recent = discovery.recent_files() if live else None
@@ -756,7 +756,7 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None):
             labels = {p: discovery.classify(p, receipts, prs, recent, checks[p]) for p in group}
             if lane == 'root':
                 wanted = [p for p, label in labels.items() if label in ('screen', 'unknown')]
-                statements.update(discovery.sources(tree, wanted, CACHE.parent / 'statements', live))
+                statements.update(discovery.sources(tree, wanted, CACHE.parent / 'statements', live, revision=revision))
             for path, label in labels.items():
                 if label not in ('screen', 'unknown'):
                     blocks[path] = {'reason': label, 'until': observed + 7200}

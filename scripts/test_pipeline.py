@@ -301,6 +301,22 @@ class Scan(unittest.TestCase):
                 self.assertEqual(pipeline.matching_roots(
                     roots, tree, re.compile('∃ n : ℕ'), Path(tmp) / 'statements'), ['proofs/open.lean'])
 
+    def test_partial_raw_discovery_keeps_only_verified_statements(self):
+        tree = {f'statements/mo-{i}.lean': pipeline.on_main.blob_id(str(i).encode())
+                for i in range(100, 115)}
+        paths = [p.replace('statements/', 'proofs/') for p in tree]
+        with TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'native_blobs', return_value=None), \
+                patch.object(pipeline.on_main, 'bounded_read') as read:
+            cache = Path(tmp)
+            read.side_effect = lambda cmd, **kw: b'101' if cmd[0] == 'curl' else b''
+            result = pipeline.discovery.sources(tree, paths, cache, True, revision='a' * 40)
+            self.assertEqual(result, {TARGET: '101'})
+            self.assertEqual(read.call_count, 13)
+            self.assertIn('/' + 'a' * 40 + '/statements/mo-101.lean', read.call_args_list[2].args[0][-1])
+            read.reset_mock()
+            self.assertEqual(pipeline.discovery.sources(tree, paths, cache, False, revision='a' * 40), result)
+            read.assert_not_called()
+
     def test_statement_checkout_fallback_requires_exact_blob(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

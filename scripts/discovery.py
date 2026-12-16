@@ -69,7 +69,7 @@ def assess(path, text, index):
     return {'score': score, 'signals': signals, 'examples': examples[:2]}
 
 
-def sources(tree, paths, cache, live):
+def sources(tree, paths, cache, live, *, revision=None):
     """Load verified statement blobs in one bounded Git fetch. Never execute Lean."""
     wanted = {p: tree[p.replace('proofs/', 'statements/')] for p in paths
               if p.replace('proofs/', 'statements/') in tree}
@@ -91,12 +91,18 @@ def sources(tree, paths, cache, live):
             found[sha] = data
     missing = set(wanted.values()) - found.keys()
     if live and missing:
+        recovered = {}
         with tempfile.TemporaryDirectory() as repo:
             if on_main.bounded_read(['git', 'init', '--quiet', '--bare', repo]) is not None:
-                for sha, data in (on_main.native_blobs(repo, missing) or {}).items():
-                    if len(data) <= 512 * 1024:
-                        (cache / sha).write_bytes(data)
-                        found[sha] = data
+                recovered = on_main.native_blobs(repo, missing) or {}
+        # Discovery can use individual verified statements even when the bundle fails.
+        if not recovered and revision and re.fullmatch('[0-9a-f]{40}', revision):
+            pending = {p.replace('proofs/', 'statements/'): h for p, h in wanted.items() if h in missing}
+            recovered = on_main.pinned_raw_blobs(revision, dict(list(pending.items())[:12]), partial=True)
+        for sha, data in recovered.items():
+            if sha in missing and len(data) <= 512 * 1024 and on_main.blob_id(data) == sha:
+                (cache / sha).write_bytes(data)
+                found[sha] = data
     return {p: found[h].decode(errors='replace') for p, h in wanted.items() if h in found}
 
 
