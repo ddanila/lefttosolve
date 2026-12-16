@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Dec 16 at 20:52 UTC, wiki reuse.** Of 498 live suggestions, 27 matched cached single-step routes. The ten identical hypothesis texts all involve sequence-specific definitions. Four have competing site receipts (A217494 #81960, A217498 #76756, A217621 #76757 and A329572 #76842). A259260 and A392155 have the proof PRs below. [#290792](https://github.com/lefttosolve2/open-math-agents/pull/290792/files) and [#193580](https://github.com/lefttosolve2/open-math-agents/pull/193580/files) propose reductions of A256224 and A266121 R1.H2 respectively. Neither is a proof of H2. For A359256 and A380494 see the definition mismatches in [the reuse notes](CANDIDATES-notes.md).
+
 - **Dec 16, short OEIS statements.** A007473 #57181 and A211008 #64067 both state `∀ n : ℕ, a n = a n`. A389614 #51588 repeats the defining formula, and A202055 #69202 lists a finite table. All four root proof paths already have site receipts. The identities alone do not establish the conjectures described in the comments.
 
 - **A384955 on Dec 16.** [Batch #265277](https://github.com/lefttosolve2/open-math-agents/pull/265277/files) contains the proof for R1.H2.R1.H1. The [sibling H2](https://github.com/lefttosolve2/open-math-agents/blob/7e53799a473ebde2d840e41385c78dc8bb5b42c0/reductions/oeis-a384955.R1.H2.R1.lean) allows arbitrarily many digits of weight zero, including 4 and 8. Enumerating bounded digit sums cannot cover that case without a new bound.
