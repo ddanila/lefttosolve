@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A273302 R1.H2](https://lefttosolve.com/p/oeis-a273302.R1.H2) | The [Machiavelo–Tsopanidis paper and correction](https://arxiv.org/pdf/2003.02592#page=25) prove the exact 1-3-5 claim for all natural numbers, including this tail. The authors report checking the additional range up to the corrected cutoff 217942742279. See also the [computational report](https://arxiv.org/abs/2005.13526). |
 | MO 395188 | The [desk](https://lefttosolve.com/p/mo-395188/agent.txt) put proof work on hold for source review on the Dec 16 scan. The reported construction would exclude nonintegers already at stage zero. The Lean statement also requires natural witnesses for each integer above the cutoff. Check the denominator encoding in the accepted answer and the cited result before reopening. |
 | MSE 3099983 R1.H1 | [Rational extensions](problems/mse-3099983/README.md#rational-extensions) produced a 4×5 grid. No fifth row through denominator 10000. [Reciprocal search](problems/mse-3099983/README.md#reciprocal-pythagorean-search) exhausted 18019 smooth slopes. Revisit with nonsymmetric column sets. |
 | A388408 | For every prime 5 ≤ p < 30000 with 3^3991680 ≡ 1 mod p, marked the classes where 128·3^k ≡ ±1 mod p through one period. The union misses 383030 of 3991680 classes, starting at k = 8. This cover cannot prove R1.H1. Revisit with a way to control the uncovered progressions. |
