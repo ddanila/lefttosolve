@@ -84,3 +84,27 @@ Both lifting methods recover starts 61,501,443 and 874,166,593 from
 @shayan621993's desk note #2419806. The control checks the returned
 primes by trial division. It retains the target's modulo-35 restriction
 and makes no claim to list all shorter runs.
+
+## Transferring the exclusion to R1.H1
+
+The [R1 window](https://github.com/lefttosolve2/open-math-agents/blob/440392050383e100276d370bfd82543dc9665181/reductions/oeis-a400690.R1.lean)
+must have **m ≥ 62,298,863,484,143** under the same computational evidence.
+Here m is the multiplier of 210, distinct from the block index b in R2.
+
+Indeed, primes at offsets 11 through 199 in this window are all greater
+than three, so each has offset 6j ± 1 with 2 ≤ j ≤ 33. Let i and k be the
+block indices of the two prime endpoints. Their distance is at most
+6(k−i)+2, so a span greater than 111 requires k−i ≥ 19 and thus i ≤ 14.
+Every intervening block is occupied. Otherwise take the last prime
+before an empty block, starting at or after the left endpoint. The next
+prime is at least 6·2−2 = 10 away, contradicting the R1 requirement of
+a prime within the next eight offsets at that position.
+
+Consequently b = 35m+i satisfies the residue and occupancy conditions
+of R2.H1. The only possible discrepancy is R2's strict lower cutoff.
+Run `scripts/capped.sh python3 problems/a400690/prefix.py` to check
+1 ≤ b ≤ 1,000,000 by ordinary Eratosthenes sieving through 6,000,115.
+The longest occupied prefix at an allowed start has length 18.
+The larger search above therefore forces b ≥ 2,180,460,221,945,007.
+Taking the quotient by 35 gives the stated bound. This rules out
+duplicating the block search with a direct scan of small R1 windows.
