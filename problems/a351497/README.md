@@ -111,3 +111,48 @@ theorem prime_demo : ∃ c : ℕ → ℕ, Valid c ∧ LexLeast c ∧
   exact ⟨c,hv,hl,A351497.prime_term hg pair ht⟩
 #print axioms prime_demo
 ```
+
+## Prime terms occur out of order
+
+The [OEIS comment](https://oeis.org/A351497/internal) about primes
+occurring in natural order fails for **terms**. The first-appearance
+theorem above concerns **prime factors**. These are different events.
+
+| One-based term index | Prime term | Second largest before selection | Largest before selection |
+| ---: | ---: | ---: | ---: |
+| 4,594,538 | 2,376,859 | 4,753,718 | 4,753,735 |
+| 9,193,406 | 2,376,851 | 9,507,404 | 9,507,411 |
+
+The smaller prime first becomes a term over four million positions
+later. Both primes occur, so this example is compatible with the
+permutation conjecture. It rules out deducing all prime terms from
+unboundedness by assuming increasing order.
+
+[prime_order.cpp](prime_order.cpp) verifies both numbers by trial
+division and runs two calculations. This is a computational
+counterexample to the ordering claim, outside the Lean statement.
+
+1. Starting with (2,3) at jump zero, scan integers above the lower
+   leader s until one shares a factor with s and is coprime to the
+   upper leader M. This uses no table of used terms. Smaller choices
+   do not change the leaders and every earlier term above s equals M,
+   which is ineligible. A prime above 3 can first occur only when it
+   divides s. It is then eligible since the leaders are coprime, and
+   must occur before the next jump. The first divisible lower leaders
+   for the two primes occur at jumps 2,181,785 and 4,363,562.
+2. Replay every term using the original greedy rule. For each distinct
+   prime p dividing s, search unused multiples of p coprime to M and
+   take the minimum over these searches. A cursor for (p,d) passes
+   only multiples already used or sharing a factor with d. It applies
+   whenever d divides M. During one search the least common multiple
+   of observed blockers always divides M. The replay also scans every
+   smaller candidate directly through index 5,000 and checks the
+   published value a(176478) = 42. A failed search below the allocation
+   limit stops the program with an error.
+
+Run from the repository root.
+
+```sh
+g++ -std=c++17 -pedantic -Wall -Wextra -Werror -O3 problems/a351497/prime_order.cpp -o /tmp/a351497-order
+scripts/capped.sh /tmp/a351497-order
+```
