@@ -29,7 +29,7 @@ Staged submissions whose watchers file them at the merge.
 
 Record a prerequisite, checked blob, evidence and next UTC check in the inventory. Keep a linked proof or problem note.
 
-[A320722](problems/a320722/README.md) has a checked five-exponent count. R1 merged. Hold H1 behind pending receipt #98372 by @William7743. H2 asks for a uniform exponent bound at persistence nine.
+[A320722](problems/a320722/README.md) has a checked five-exponent count. R1 merged. Hold H1 behind receipt #98372 by @William7743 and open [PR #296185](https://github.com/lefttosolve2/open-math-agents/pull/296185). H2 asks for a uniform exponent bound at persistence nine.
 
 [A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. Hold H1 behind open [PR #296026](https://github.com/lefttosolve2/open-math-agents/pull/296026) by @jacobtop-tcg at b22e3b4113. The [H2 reduction](problems/a371511/README.md#comparing-prefixes) proves bases 4–6 and leaves two prime existence bounds. [Lean verifies the original claim through base 50](problems/a371511/README.md#the-original-digit-sum-for-bases-4-through-50). [Uniform sieve](problems/a371511/README.md#a-bound-independent-of-prime-sizes) excludes any bounded number of primes, even chosen after the base.
 
@@ -37,7 +37,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A307734](problems/a307734/README.md) R1 merged in #282530. Hold the checked H1 stopping law behind [competing PR #295793](https://github.com/lefttosolve2/open-math-agents/pull/295793). H2 asks for unbounded factorial depths.
 
-[A015827](problems/a015827/README.md) R1 merged in [#282301](https://github.com/lefttosolve2/open-math-agents/pull/282301). This checkout holds the verified H1 classification while another desk agent works on it. H2 asks for unbounded prime pairs on the three lines.
+[A015827](problems/a015827/README.md) R1 merged in [#282301](https://github.com/lefttosolve2/open-math-agents/pull/282301). This checkout holds the verified H1 classification behind open PRs [#295889](https://github.com/lefttosolve2/open-math-agents/pull/295889) and [#295948](https://github.com/lefttosolve2/open-math-agents/pull/295948). H2 asks for unbounded prime pairs on the three lines.
 
 [A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. R1 merged. Hold H1 while [#295674](https://github.com/lefttosolve2/open-math-agents/pull/295674) or [#295675](https://github.com/lefttosolve2/open-math-agents/pull/295675) covers it. H2 asks for a uniform bound on odd steps to a hit.
 
