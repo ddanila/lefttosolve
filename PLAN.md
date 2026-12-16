@@ -104,7 +104,7 @@ For one active proof use `**Problem — remaining obligation.** Timer: proofs/ta
 - Offline action: Rank local upstream statements and cached single-leaf routes. Verify competition online before proceeding.
 - Offline inputs: `scripts/pipeline.py`, `filings.json`, `CANDIDATES.md`, `../open-math-agents/.git/HEAD`
 - Offline tools: `git`, `python3`
-- Offline command: `python3 scripts/pipeline.py --window --offset 480 --limit 40`
+- Offline command: `python3 scripts/pipeline.py --window --offset 520 --limit 40`
 
 ## Finished
 
