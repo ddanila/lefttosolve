@@ -1,5 +1,7 @@
 ## Parked
 
+- **A327969 R1.H1.R1.H3.** [Primorial predecessors](problems/a327969/README.md#predecessors-of-primorials) have an odd common square and an even number of distinct larger primes. Reopen with an orbit restriction excluding those shapes.
+
 - **A251413.** [Prime delays](problems/a251413/README.md) are excluded for the first 483,054 prime introductions above five. Reopen with a bound on the smallest unused odd multiple of the shared prime at each introduction.
 
 - **A351497.** [Prime terms](problems/a351497/README.md#unbounded-prime-terms) are unbounded. [Prime order fails](problems/a351497/README.md#prime-terms-occur-out-of-order). Reopen with a way to bound the delay before prescribed primes enter the leaders.

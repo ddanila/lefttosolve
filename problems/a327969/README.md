@@ -43,3 +43,31 @@ prime, and both its successors are even. This is why the second test
 only needs runs beginning at two modulo four. Within an odd run only
 $D$ can give another odd output. The tests still quantify over unbounded
 paths. They do not establish nonreachability for 128.
+
+## Predecessors of primorials
+
+The [merged follow-up](https://github.com/lefttosolve2/open-math-agents/pull/292811)
+asks in H3 whether D(y) can be a nonempty primorial for a reachable y.
+[Inverse.lean](Inverse.lean) gives restrictions for all y, independent
+of reachability. Write P for the product of the first k primes, r for
+the next prime and m = gcd(y,P). If D(y) = P, then
+
+- y is odd and y = m²z with z squarefree and coprime to P.
+- Every prime of z is at least r. The number of such primes is even.
+- Either y = m² or m²(2r+1) ≤ P.
+
+Indeed a prime p dividing y survives in D(y) exactly when p² divides
+y. If its exponent is one, only the summand at p is nonzero modulo p.
+A cube factor would force p² to divide the derivative. This proves
+the square decomposition. An even y would have 4 dividing y and
+hence 4 dividing its derivative. For odd y, each cofactor is odd,
+so the derivative has the parity of the total prime multiplicity.
+Removing m² preserves that parity. When z > 1, two distinct primes
+p and q of z contribute at least m²q and m²p respectively.
+
+In particular no input differentiates to 2, and only 9 differentiates
+to 6. The earlier sharpness example gives D(9) = 6. These exclusions
+leave larger primorials and the question of reaching 9 from 128 open.
+
+Lean 4.33.1 checked `inverse`, `gap` and `first_two` against R1
+blob `1cab1b377fb3` with propext, Classical.choice and Quot.sound.
