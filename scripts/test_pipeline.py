@@ -592,6 +592,21 @@ class Scan(unittest.TestCase):
             self.assertEqual(calls, list(tree.values())[:2])
             log.assert_called_once_with('Incomplete local review data. Check upstream manually:', *paths)
 
+    def test_archive_mse_and_catalog_leaves_preserve_exact_scope(self):
+        text = ('| MSE 3219050 R1.H3.R2.H2 | see MSE 3219051 |\n'
+                '| MSE 3286093 R2 | reduction only |\n'
+                '| A000001.R1.H2.R1.H2 | nested OEIS |\n'
+                '| [mse-5153990](url) | reason |\n'
+                '| [Erdos340.erdos_340.variants._33_mem_sub.R2.H2](url) | reason |\n'
+                '| MinimalPrime.base_seventeen R1.H2.R1.H2 | reason |\n'
+                '| MinimalPrime.base_seventeen.R1.H2.R1 | reduction only |')
+        self.assertEqual(pipeline.excluded(text), {
+            'proofs/oeis-a000001.R1.H2.R1.H2.lean',
+            'proofs/mse-3219050.R1.H3.R2.H2.lean', 'proofs/mse-5153990.lean',
+            'proofs/Erdos340.erdos_340.variants._33_mem_sub.R2.H2.lean',
+            'proofs/MinimalPrime.base_seventeen.R1.H2.R1.H2.lean',
+        })
+
     def test_grouped_archive_ids_stop_at_prose(self):
         text = ('- **A146126, A259781 and A259782 on Dec 12.** More info.\n'
                 '| A383779, A383780 | compare A000001 |\n'

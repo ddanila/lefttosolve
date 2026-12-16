@@ -455,10 +455,22 @@ def excluded(text):
         # Follow only an initial list of IDs separated by commas or “and”.
         # Text after a description starts can refer to unrelated problems.
         rest = cell.strip()
+        # Catalog paths preserve case. Require a complete leaf suffix so a
+        # linked title or a reduction label never hides the entire problem.
+        catalog = re.match(
+            r"^[`*\[]*([A-Z][\w']*(?:\.[\w']+)+?)[ .]+((?:R\d+\.H\d+\.)*R\d+\.H\d+)"
+            r"(?=$|[\s\]`*,]|\.(?:\s|$))", rest)
+        if catalog and not re.fullmatch(r'(?:A|MO|MSE)\d+', catalog[1].split('.')[0]):
+            path = f'proofs/{catalog[1]}.{catalog[2]}.lean'
+            if PATH.fullmatch(path):
+                paths.add(path)
+                continue
         while match := re.match(
-                r'^[`*\[]*(MO[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
+                r'^[`*\[]*(M(?:O|SE)[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
                 rest, re.IGNORECASE):
-            name = re.sub(r'^mo[ -]?', 'mo-', match[1].lower())
+            if match[1].lower().startswith('mse') and re.match(r'[ .]+R\d+\b', rest[match.end():], re.I):
+                break
+            name = re.sub(r'^(mo|mse)[ -]?', r'\1-', match[1].lower())
             name = re.sub(r'^a', 'oeis-a', name)
             paths.add(f"proofs/{name}{'.' + match[2].upper() if match[2] else ''}.lean")
             tail = rest[match.end():].lstrip('`* ')
