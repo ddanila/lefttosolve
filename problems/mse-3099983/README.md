@@ -121,3 +121,71 @@ passed at least one cross test. No orientation of an extra row admitted
 two distinct extra columns for the same middle edge. This excludes the
 searched family only. An arbitrary grid need not have a zero corner or
 a reciprocal middle rectangle.
+
+## Fixing only one gap
+
+The [one-gap search](gaps.cpp) excludes a 5×5 integer grid containing
+any of **41 particular pairwise differences** on either side. The
+differences are taken from the two lists of squared roots in
+[the original examples](anchors.py) and the first row and first column
+of the 4×5 table above. No second pair is fixed. Other labels have no
+imposed size cutoff.
+
+Translate the two fixed rows to 0 and D. All possible columns are
+squares u² such that u² + D is square. Use the factor pairs of D to
+list them in increasing order. For each possible smallest selected
+column u² and each larger column v², list every nonnegative w for
+which w² + (v−u)(v+u) is square. This time the resulting row label is
+w² − u², which can be negative. A given w identifies one row and its
+list of compatible larger columns. Discard the original two rows.
+A 5×5 grid exists for this D exactly when three remaining lists share
+at least four larger columns. For the reverse implication, translate
+the minimum row to zero. The new column labels are nonnegative since
+the corresponding sums were squares.
+
+The full difference of column squares need not fit in 64 bits. Both
+v−u and v+u are at most D because each original root is at most D/2.
+The code factors them separately, and uses 128-bit unsigned integers
+for their product and the extra roots. The smaller divisor is at most
+D, so pruning larger partial divisors loses nothing. Before searching,
+the program compares its factor enumeration for gaps 1 through 500
+with direct square tests.
+
+Over the 41 gaps there were 27,526 extra rows compatible with a chosen
+minimum and at least four larger columns, counting across all choices
+of gap and minimum. Only 35 pairs shared at least four larger columns.
+Each shared exactly four. No triple passed. The [Python check](rectangles.py)
+reconstructs all 20 squares for each of those 35 rectangles. Moving the
+least row to zero and dividing the labels by the square of the gcd of
+all roots leaves eight distinct rectangles.
+
+## Exchanging a column for a row
+
+For each rectangle, omit each of its five columns in turn. Use the
+[factorization for rational extensions](#rational-extensions) on the
+other four, choosing two roots of the same parity so the difference
+of their squares is divisible by four. Search every new row x/d² whose
+roots have reduced denominator d ≤ 10,000. The original four rows
+must reappear. If the omitted column also works, clearing denominators
+gives a 5×5 solution. Otherwise, add the row, clear denominators,
+transpose, normalize and repeat for every previously unseen rectangle.
+
+Exactly ten normalized rectangles occur. With the zero-based numbering
+printed by the program, the possible moves form the chains
+3 ↔ 2 ↔ 4 ↔ 0, 6 ↔ 8 and 7 ↔ 9, with 1 and 5 isolated. The two
+new rectangles come from moves with denominators 17 and 19. For
+example, from the table above omit the column 286104² and add
+231815001600/19² to the row set. After clearing denominators and
+transposing, the first row of roots is 28728, 482328, 1040193,
+1790712, 4646488. Its only move goes back to the original table.
+
+Thus even arbitrarily many such exchanges with the per-step denominator
+bound cannot complete a grid starting here. This leaves other starting
+gaps and larger denominators open. These are computational exclusions
+outside Lean.
+
+```sh
+scripts/capped.sh g++ -std=c++20 -O3 -Wall -Wextra -Werror problems/mse-3099983/gaps.cpp -o .oma/gaps
+scripts/capped.sh .oma/gaps > .oma/gaps.txt
+scripts/capped.sh python3 problems/mse-3099983/rectangles.py < .oma/gaps.txt
+```
