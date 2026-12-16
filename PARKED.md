@@ -1,5 +1,7 @@
 ## Parked
 
+- **A326825.** [Lean parity barrier](problems/a326825/README.md) excludes confinement to five consecutive levels. Reopen with a way to control paths leaving every such band.
+
 - **MO 181683, nonminimal Pell branch.** [Continued fractions](problems/mo-181683/README.md#continued-fractions-for-the-nonminimal-pell-branch) force cubic spacing and exclude h ≤ 10,000 with x ≤ 10^64. Reopen this branch with a bound on the first solution. The separate filing dependencies remain tracked.
 
 - **A228616.** [Modular pivots](problems/a228616/README.md) exclude singular orders from 8 through 100,000. Reopen with an argument forcing nonzero rational pivots or a singular matrix.
