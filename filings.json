@@ -1280,5 +1280,50 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a131749.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a131749.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a051694.R1.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns Fibonacci index 6 at prime 7. Upstream lint and stock checker accepted against [#293292](https://github.com/lefttosolve2/open-math-agents/pull/293292) parent blob b7c1d381f4115d4e975ab75f03b34ad9a3107f34. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`29774ec554ad20a6bded5c5fc23335661ebc1c16` (checked Git blob)",
+    "label": "[oeis-a051694.R1.H1.R1.H1](proofs/oeis-a051694.R1.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a051694.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a051694.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a051694.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns Fibonacci index 8 at prime 7. Upstream lint and stock checker accepted against [#293292](https://github.com/lefttosolve2/open-math-agents/pull/293292) parent blob 4ec32b1aff23a094746fe35fa877feacb759acf8. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`ee21ab92e23f93229d37068bf4e1de3d9f2f4d84` (checked Git blob)",
+    "label": "[oeis-a051694.R1.H2.R1.H1](proofs/oeis-a051694.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a051694.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a051694.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a348348.R1.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns The prime pair 3 and 5 for n = 1. Upstream lint and stock checker accepted against [#293292](https://github.com/lefttosolve2/open-math-agents/pull/293292) parent blob 023d8f38023debfd40226ea65ed412eac5ad70b6. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`0c5e5c95e139d8982d9a2143bb66ea0ea3c249f5` (checked Git blob)",
+    "label": "[oeis-a348348.R1.H1.R1.H1](proofs/oeis-a348348.R1.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a348348.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a348348.R1.H1.R1.lean"
   }
 }
