@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO roots on Dec 16.** Verified exact proof files for [209368 #285890](https://github.com/lefttosolve2/open-math-agents/pull/285890/files) and [469838 #301051](https://github.com/lefttosolve2/open-math-agents/pull/301051/files). Hold both while opposed.
+
 - **A327969 on Dec 16.** Both first children below our merged R1 have open proof PRs after the two further reductions. [#302316](https://github.com/lefttosolve2/open-math-agents/pull/302316) covers R1.H1.R1.H1. [#302507](https://github.com/lefttosolve2/open-math-agents/pull/302507) covers R1.H2.R1.H1 despite an empty site queue for that path. The latter handles odd squarefree composites with evenly many prime factors. R1.H2.R1.H2 still needs the starting node congruent to two modulo four and reachable odd composites with an odd number of prime factors.
 
 - **MO roots on Dec 16.** Verified open proof files for [275576](https://github.com/lefttosolve2/open-math-agents/pull/302503) and [300663](https://github.com/lefttosolve2/open-math-agents/pull/302518) on the new statements. The polynomial system [234254](https://github.com/lefttosolve2/open-math-agents/pull/296263) and block matrix [67270](https://github.com/lefttosolve2/open-math-agents/pull/290740) also have open root proofs.
