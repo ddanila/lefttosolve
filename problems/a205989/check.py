@@ -97,7 +97,7 @@ def check(n):
                     powers = orbit(q)
                     if q - 5 in powers or (index == 2 and q - 1 not in powers):
                         raise ValueError(f"Reflection failed at {n=}, {k=}, {index=}")
-                short = k < 6*count
+                short = 100*k < 792*count if n >= 3 else k < 6*count
                 if d == 2 and ((index == 2 and short) or (index == 3 and k < 8*count)):
                     if k // 2 not in all_covers:
                         raise ValueError(f"Shift by five failed at {n=}, {k=}, {index=}")

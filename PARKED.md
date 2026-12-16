@@ -6,7 +6,7 @@
 
 - **A351497.** [Prime terms](problems/a351497/README.md#unbounded-prime-terms) are unbounded. [Prime order fails](problems/a351497/README.md#prime-terms-occur-out-of-order). Reopen with a way to bound the delay before prescribed primes enter the leaders.
 
-- **A205989 R1.H2.R1.H2.** [Two thirds and five ordinary windows](problems/a205989/README.md#reaching-six-times-the-block-count) force a least cover below 6N to be coprime to ten for n ≥ 2. Resume with a new constraint for the coprime search or the remaining decimal factors. The checked files awaiting #295345 are independent of this research.
+- **A205989 R1.H2.R1.H2.** [Two thirds and five ordinary windows](problems/a205989/README.md#reaching-six-times-the-block-count) force a least cover below 6N to be coprime to ten for n ≥ 2. [General windows](problems/a205989/README.md#quadratic-windows-through-792n) reach 7.92N for n ≥ 3 with Python checking the finite label contradiction. Resume with a new constraint for the coprime search or the remaining decimal factors. The checked files awaiting #295345 are independent of this research.
 
 - **A085264 R1.H4.** [Prime-square inputs](problems/a085264/README.md) give an eventual one-sided gap of O(j^0.52) on paper. Resume with a mechanism forcing exact counts.
 

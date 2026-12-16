@@ -443,6 +443,53 @@ ordinary windows now give opposite labels for 17.
 
 This leaves the coprime candidates and the range from 6N open.
 
+### Quadratic windows through 7.92N
+
+For n ≥ 3 the same coprimality conclusion extends to k < 7.92N
+by a mixed Lean and Python argument. The full Lean result above
+still stops at 6N. [Windows.lean](Windows.lean) proves the general
+remainder bounds. [windows.py](windows.py) checks the finite
+contradiction using only the standard library and the list of
+[648 windows](windows.json). The window choices came from a Z3
+search. No solver or precomputed labels are needed for replay.
+
+Suppose a least cover in the new range shares a factor with ten.
+As above k = 2q, with q coprime to ten, 3N < q < 3.96N and order
+at least N−1. The endpoint 3N is even. Index four or higher would
+force q ≥ 4(N−1) > 3.96N. Index three is excluded by
+`remove_two_three`. At index two, reflection gives 3 ∤ q, and
+2 and 5 both have label one since otherwise q itself covers.
+
+Each case specifies the residue e of q modulo 3 and an interval
+LN < 100q < KN. No internal endpoint can give equality since
+1000 divides N and 10 does not divide q. Each row gives t, b, y with
+t dividing 3000. Thus t is a unit modulo q. Choose z in [0,t)
+with zq ≡ −y modulo t. For a = ⌊zN/t⌋+b the offset is
+
+    u = ta − zN = tb − h,     h = (−1000ye) mod t.
+
+Indeed N ≡ 1000 modulo 3000 and qe ≡ 1 modulo 3. The row checks
+ensure 0 < a < N and u ≥ 0. By `decimal_window`, coverage gives
+a remainder r from the shifted orbit and s = tr−zq with
+
+    Lu < 100s < K(u+t),     s ≡ y modulo t.
+
+The chosen s is a unit and has label opposite to t. Extend the
+label assignment to all primes by assigning arbitrary bits to primes
+dividing q. This can only add choices. The checker factors every
+possible s by trial division and forms the XOR of its prime labels
+and those of t, with multiplicity. Each row requires at least one
+of its XORs to equal one.
+
+For a singleton row the checker substitutes that equation throughout.
+Otherwise it tries both values of a common XOR. Each substitution
+eliminates a variable, and each branch must end with an impossible
+row. The 18 interval cases cover both residues through K = 396.
+
+Run `scripts/capped.sh python3 problems/a205989/windows.py` from the
+repository root. The remaining cases include coprime candidates and
+the interval from 7.92N onwards.
+
 ## At most four distinct primes
 
 For n ≥ 2 and N = 10ⁿ, every covering denominator k below 14N has
