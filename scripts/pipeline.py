@@ -680,6 +680,18 @@ def matching_roots(roots, tree, pattern, cache):
     return matches
 
 
+def input_priority(changed, cached):
+    """History only affects ordering. Snapshot and competition errors stay visible."""
+    try:
+        recent = git('log', '--min-parents=1', '-100', '--format=', '--name-only', '--diff-filter=A',
+                     'upstream/main', '--', 'statements', 'reductions').splitlines()
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+        print(f'Local history unavailable ({type(error).__name__}). Ranking by changes and cached paths.',
+              flush=True)
+        recent = []
+    return list(dict.fromkeys([*changed, *cached, *recent]))[:5000]
+
+
 def scan(args):
     previous = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     commit, tree = snapshot(args.live)
@@ -704,9 +716,7 @@ def scan(args):
     if args.live and baseline is not None:
         changed = sorted((p for p in paths if paths[p] != baseline.get(p)),
                          key=lambda p: (not p.startswith('statements/'), p))
-    recent = git('log', '--min-parents=1', '-100', '--format=', '--name-only', '--diff-filter=A',
-                 'upstream/main', '--', 'statements', 'reductions').splitlines()
-    priority = list(dict.fromkeys([*changed, *previous.get('recent', []), *recent]))[:5000]
+    priority = input_priority(changed, previous.get('recent', []))
     skip = set(tracked) | filing.recorded_paths(ROOT / 'SINGLES.md')
     skip.update(pace.receipts(ROOT / '.oma/site-receipts.tsv', 0))
     prior = (ROOT / 'CANDIDATES-dropped.md').read_text() + '\n' + status.section(plan, 'Parked') + '\n' + status.section(plan, 'Skipped')

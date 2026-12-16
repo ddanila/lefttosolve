@@ -3,6 +3,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,6 +59,17 @@ class ArchiveReviews(unittest.TestCase):
 
 
 class ChangedInputs(unittest.TestCase):
+    def test_ranking_survives_history_failure(self):
+        for error in (subprocess.TimeoutExpired('git', 30), subprocess.CalledProcessError(128, 'git')):
+            with self.subTest(error=error), patch.object(pipeline, 'git', side_effect=error), \
+                    patch('builtins.print') as log:
+                self.assertEqual(pipeline.input_priority(['b', 'a'], ['c', 'b']), ['b', 'a', 'c'])
+                log.assert_called_once()
+
+    def test_history_supplements_snapshot_and_cached_paths(self):
+        with patch.object(pipeline, 'git', return_value='c\nb\nd'):
+            self.assertEqual(pipeline.input_priority(['b'], ['a', 'c']), ['b', 'a', 'c', 'd'])
+
     def test_covered_reduction_does_not_hide_uncovered_input(self):
         path = 'reductions/Erdos940.erdos_940.variants.three_powerful.R2.H3.R2.lean'
         proof = 'proofs/Erdos940.erdos_940.variants.three_powerful.R2.H3.lean'
