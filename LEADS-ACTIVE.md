@@ -377,3 +377,7 @@ Moved from PLAN.md on 2026-12-09.
 - **A338024 R1.H3, Dec 16.** [PR #292957](https://github.com/lefttosolve2/open-math-agents/pull/292957/files) targets the missing exact lower bound. Blob `d1581517f7c4` uses a potential on walks after deleting disks and a separate base certificate. Its check was skipped. Hold the [local approximation](problems/a338024/README.md) pending a decision on that PR.
 
 - **Dec 16 at upstream `978a7b144d`.** Verified the exact root path for [MO 207945 in #302160](https://github.com/lefttosolve2/open-math-agents/pull/302160/files) and R2.H1 paths for [MO 509684 in #302123](https://github.com/lefttosolve2/open-math-agents/pull/302123/files) and [MO 511219 in #302176](https://github.com/lefttosolve2/open-math-agents/pull/302176/files). The first reduction already contains the seed certificate for 257. Its H2 still needs arbitrarily large qualifying primes. The second leaves log-concavity for every triangulation from the heptagon onward. The pending receipt feed showed no MO 511219 H1 receipt despite the open PR.
+
+- **A186144** (proofs/oeis-a186144.lean) is in [batch #269801](https://github.com/lefttosolve2/open-math-agents/pull/269801/files). Verified open December 16.
+- **A225767** (proofs/oeis-a225767.lean) is in [#115048](https://github.com/lefttosolve2/open-math-agents/pull/115048/files). Verified open December 16.
+- **MO 134753** (proofs/mo-134753.lean) is in [#281824](https://github.com/lefttosolve2/open-math-agents/pull/281824/files) alongside a statement change. Verified open December 16.
