@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 293890 on Dec 16.** [#302424](https://github.com/lefttosolve2/open-math-agents/pull/302424/files), [#302425](https://github.com/lefttosolve2/open-math-agents/pull/302425/files) and [#302426](https://github.com/lefttosolve2/open-math-agents/pull/302426/files) each contain only `proofs/mo-293890.lean`. All three are open.
+
 - **OEIS closing steps, Dec 16.** Open proof files cover A259260 R1.H2 in [#260436](https://github.com/lefttosolve2/open-math-agents/pull/260436/files), A217621 R1.H1 in [#154837](https://github.com/lefttosolve2/open-math-agents/pull/154837/files) and the A392155 root in [#293715](https://github.com/lefttosolve2/open-math-agents/pull/293715/files). Each has the same hypothesis text as an existing lemma for a different sequence.
 
 - **Three permutation conjectures, Dec 16.** Open reductions under R1.H2 cover [A266121](https://github.com/lefttosolve2/open-math-agents/pull/193580/files), [A303462](https://github.com/lefttosolve2/open-math-agents/pull/290600/files) and [A359256](https://github.com/lefttosolve2/open-math-agents/pull/270480/files). All three surjectivity goals match A352968 word for word, but the recurrences differ. A266121 still needs unbounded visits to powers of two and connectivity of the graph on numbers congruent to one modulo four whose edges have fibbinary products. A proof of connectivity alone would leave the first condition open.

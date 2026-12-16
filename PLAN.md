@@ -77,7 +77,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 and the competing H1 [#292481](https://github.com/lefttosolve2/open-math-agents/pull/292481) merged. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
-[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. Hold the checked work while rival filings are pending. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
+[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. H2 landed in [#292907](https://github.com/lefttosolve2/open-math-agents/pull/292907). Hold H1 behind [#294189](https://github.com/lefttosolve2/open-math-agents/pull/294189) and receipt #96669. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
 
 [A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 

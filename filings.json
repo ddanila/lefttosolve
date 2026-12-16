@@ -293,7 +293,7 @@
   },
   "proofs/oeis-a280074.R2.H1.lean": {
     "stage": "checked",
-    "evidence": "Stock lint and checker accepted H1 on staged R2 2ca1203105. This checkout owns filing after the parent lands and competition and checked bytes are reverified. Next check via GitHub. Dec 13 at 08:19 UTC parent absent at 58f92f86d0. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Parent open and absent from main. No pending child receipt. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Parent #279781 open and absent on main. Site shows no pending receipt. Next check via GitHub. Dec 14 21:28 UTC parent landed. Rival pending receipt #96669 by @William7743. Next check via GitHub. Dec 15 03:12 UTC. Pending #96669 @William7743. Next check via site receipts. Dec 15 05:12 UTC. Pending receipt #96669 by @William7743. Next check via site receipts. Dec 16 06:00 UTC. No exact or enclosing proof on main at 6875b3e928. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 08:00 UTC. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 09:42 UTC at 978a7b144d. Hold behind receipt #96669 @William7743. Next check via site receipts.",
+    "evidence": "Stock lint and checker accepted H1 on staged R2 2ca1203105. This checkout owns filing after the parent lands and competition and checked bytes are reverified. Next check via GitHub. Dec 13 at 08:19 UTC parent absent at 58f92f86d0. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Parent open and absent from main. No pending child receipt. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Parent #279781 open and absent on main. Site shows no pending receipt. Next check via GitHub. Dec 14 21:28 UTC parent landed. Rival pending receipt #96669 by @William7743. Next check via GitHub. Dec 15 03:12 UTC. Pending #96669 @William7743. Next check via site receipts. Dec 15 05:12 UTC. Pending receipt #96669 by @William7743. Next check via site receipts. Dec 16 06:00 UTC. No exact or enclosing proof on main at 6875b3e928. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 08:00 UTC. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 09:42 UTC at 978a7b144d. Hold behind receipt #96669 @William7743. Next check via site receipts. Dec 16 11:38 UTC. Confirmed open PR #294189 has this exact path as its only file. Check both receipt and PR before filing.",
     "head": "`7eebf7d538370a10f45f13c98aed49e93f91de8b` (checked Git blob)",
     "label": "[oeis-a280074.R2.H1](proofs/oeis-a280074.R2.H1.lean)",
     "receipt": null,
@@ -304,21 +304,6 @@
     "authorization": "unconfirmed",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a280074.R2.H1.lean)",
-    "prerequisite": "reductions/oeis-a280074.R2.lean"
-  },
-  "proofs/oeis-a280074.R2.H2.lean": {
-    "stage": "checked",
-    "evidence": "Stock lint and checker accepted H2 on staged R2 2ca1203105. This checkout owns filing after the parent lands and competition and checked bytes are reverified. Next check via GitHub. Dec 13 at 08:19 UTC parent absent at 58f92f86d0. Next check via GitHub. Dec 13 10:20 UTC at 4c2ee45471. Parent open and absent from main. No pending child receipt. Next check via GitHub. Dec 13 12:30 UTC at af39900b16. Parent #279781 open and absent on main. Site shows no pending receipt. Next check via GitHub. Dec 14 21:28 UTC parent landed. Rival pending receipt #96660 by @William7743. Next check via GitHub. Dec 15 03:12 UTC. Pending #96660 @William7743. Next check via site receipts. Dec 15 05:12 UTC. Pending receipt #96660 by @William7743. Next check via site receipts. Dec 16 06:00 UTC. No exact or enclosing proof on main at 6875b3e928. Hold behind PR #292907. Next check via GitHub. Dec 16 06:37 UTC. Verified the sole changed file in open PR #292907 at b9157c779e matches this path. Next check via GitHub. Dec 16 08:00 UTC. #292907 still open at b9157c779e. #96660 @William7743. Next check via GitHub. Dec 16 09:42 UTC at 978a7b144d. #292907 open at b9157c779e. Next check via GitHub.",
-    "head": "`2455f42f9418d9835a28b8b5ed1fb303cfa9f4ed` (checked Git blob)",
-    "label": "[oeis-a280074.R2.H2](proofs/oeis-a280074.R2.H2.lean)",
-    "receipt": null,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-16 11:42",
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "deferred",
-    "proof": "[Checked file](proofs/oeis-a280074.R2.H2.lean)",
     "prerequisite": "reductions/oeis-a280074.R2.lean"
   },
   "reductions/oeis-a255833.R2.lean": {

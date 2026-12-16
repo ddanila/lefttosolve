@@ -7,7 +7,10 @@ of runs of equal prime signatures, [A034173](https://oeis.org/A034173).
 The listed minima agree through length seven.
 
 The [reduction receipt](https://lefttosolve.com/r/91898) covers R2. H1 and H2
-were checked locally against that parent. H3 remains open.
+were checked locally against that parent. Another proof of H2 merged in
+[#292907](https://github.com/lefttosolve2/open-math-agents/pull/292907).
+[#294189](https://github.com/lefttosolve2/open-math-agents/pull/294189)
+covers H1 and remains open as of December 16. H3 remains open.
 
 ## A certified upper bound
 
