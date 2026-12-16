@@ -70,9 +70,42 @@ $$
 The unresolved case allows both the reduced numerator and $L_n/a_n$
 to diverge fast enough for this inequality to hold.
 
+## A criterion using only finite prefixes
+
+Put $b=b_n$, $c=b_{n+1}$, $t=T_n$, $u=T_{n+1}$ and $v=T_{n+2}$.
+Eventually $bt<2$, $cu<2$ and $cv<2u$ by the tail limits. Since
+$bt=1+bu$, we also have $bu<1$. The identity
+
+$$
+(r_n-1)btc=b^2-c+b^2cv-bcu
+$$
+
+gives $c|r_n-1|\le |b^2-c|+4b$. Indeed the last two terms on the
+right each have magnitude at most $2b$, and $bt\ge1$.
+
+The $4b$ term disappears after normalization. Put $X_n=L_n/a_n^2$.
+Since $L_{n+1}\le b_n L_n$ and $a_{n+1}=a_n^2$, we have
+$X_{n+1}\le (b_n/a_n^2)X_n\le X_n/2$ eventually. Thus
+$4L_nb/(a_nc)=4X_n(b/a_n)(a_{n+1}/c)\to0$.
+
+Consequently any rational sum requires the finite quantity
+
+$$
+\frac{L_n |b_n^2-b_{n+1}|}{a_n b_{n+1}}
+$$
+
+to stay bounded away from zero eventually. In particular, infinitely
+many exact squarings imply irrationality regardless of how large the
+normalized LCM becomes between those indices. This still leaves the
+case where the weighted square deviation has a positive lower bound.
+
 ## Lean verification
 
-[Prefix.lean](Prefix.lean) proves three results.
+[Prefix.lean](Prefix.lean) proves six results.
+
+* `Prefix263.frequent_squares` handles infinitely many exact squarings.
+* `Prefix263.square_error` proves the finite criterion above.
+* `Prefix263.finite_error` proves the intermediate bound with the $4b$ term.
 
 * `Prefix263.weighted` proves irrationality if for every $ε>0$ there
   are arbitrarily late indices with $L_n|r_n-1| < ε a_n$. This permits
@@ -92,9 +125,9 @@ in [upstream R4](https://github.com/lefttosolve2/open-math-agents/blob/db20c91b5
 Lean 4.33.1 Formal Conjectures environment, compile that file as
 `OMAReductions.R_Erdos263_erdos_263_parts_i_R4` with its original imports,
 then run `lean -DautoImplicit=false Prefix.lean` with the compiled module
-on `LEAN_PATH`. All three axiom checks report only `propext`, `Classical.choice`
+on `LEAN_PATH`. All six axiom checks report only `propext`, `Classical.choice`
 and `Quot.sound`. The open case still needs a contradiction when the
-LCM ratio diverges and the weighted error stays bounded away from zero.
+LCM ratio diverges and the weighted square deviation stays bounded away from zero.
 
 ## Filing
 
