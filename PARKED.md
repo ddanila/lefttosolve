@@ -1,5 +1,7 @@
 ## Parked
 
+- **A109227 R1.H1.** [Prime prefix search](problems/a109227/README.md) excludes every eligible index through 1,007. Reopen with a larger probable prime and a practical route to a Lean certificate.
+
 - **A303401.** [Local solvability](problems/a303401/README.md) rules out a fixed congruence obstruction through modulus 10^96. Reopen with a way to control witness sizes or prove an exact representation.
 
 - **A252865.** [New prime factors](problems/a252865/README.md) give two sufficient bounds verified through five million terms. Reopen with uniform control of temporarily excluded multiples.
