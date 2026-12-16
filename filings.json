@@ -1849,5 +1849,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a282463.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a282463.R2.lean"
+  },
+  "reductions/oeis-a282561.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted exact scaling and axis pairs. Main eb60830636 has matching statement, checker and lint. No enclosing proof or rival R2. Batch #205522 contains no matching file. Receipt #101913 queued with matching hashes. PR #303070 open at a2adf1132f with matching blob, checks pending. Next check via GitHub.",
+    "head": "`8a2e465cb2da414291daaafd5e75ed7cae2fb7a9` (checked Git blob)",
+    "label": "[oeis-a282561.R2](reductions/oeis-a282561.R2.lean)",
+    "receipt": 101913,
+    "pr": 303070,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:00",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a282561.R2.lean)",
+    "prerequisite": "statements/oeis-a282561.lean"
+  },
+  "proofs/oeis-a282561.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for zero and the nine bases against parent 8a2e465cb2. This checkout will check main for #303070 before filing. Next check via GitHub.",
+    "head": "`ed9d8125103526257a841afebca9b46d9ec26000` (checked Git blob)",
+    "label": "[oeis-a282561.R2.H1](proofs/oeis-a282561.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:00",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a282561.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a282561.R2.lean"
   }
 }
