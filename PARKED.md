@@ -1,5 +1,7 @@
 ## Parked
 
+- **A252865.** [New prime factors](problems/a252865/README.md) give two sufficient bounds verified through five million terms. Reopen with uniform control of temporarily excluded multiples.
+
 - **MO 193603.** [Cycle search](problems/mo-193603/README.md) excludes nontrivial cycles with maximum at most 200 million. Reopen with a way to control excursions above the cutoff or construct a cycle algebraically.
 
 - **A362855.** [Squarefree first-use criterion](problems/a362855/README.md) reduces surjectivity to repeated occurrences of P or P/p for each prime p. Reopen with a recurrence argument and a route to the least-missing-value condition.

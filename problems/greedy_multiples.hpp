@@ -11,7 +11,7 @@ namespace greedy_multiples {
 // For each prime p of s, search multiples of p below the best candidate.
 // A cursor (p,d) certifies that every earlier positive multiple of p is
 // used or shares a factor with d. Only consult it for d dividing m.
-template<int limit, bool odd_only>
+template<int limit, bool odd_only, bool squarefree = false>
 class Candidates {
     static constexpr int stride = odd_only ? 2 : 1;
     static_assert(limit > 5 && limit < 700000000);
@@ -55,6 +55,10 @@ public:
         for (int p = 2; p < limit; ++p) {
             if (factor[p]) continue;
             first[p] = p;
+            if constexpr (squarefree) {
+                const std::int64_t sq = std::int64_t(p) * p;
+                for (auto k = sq; k < limit; k += sq) used[k] = true;
+            }
             for (int y = p; y < limit; y += p) factor[y] = p;
         }
         used[1] = used[odd_only ? 5 : 2] = used[3] = true;
@@ -62,6 +66,7 @@ public:
 
     int largest_factor(int n) const { return factor.at(n); }
 
+    // In squarefree mode this also includes all excluded nonsquarefree values.
     bool contains(int n) const { return used.at(n); }
 
     int take(int s, int m, bool audit) {
