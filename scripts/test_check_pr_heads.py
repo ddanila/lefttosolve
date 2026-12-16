@@ -1,9 +1,46 @@
 import unittest
+from unittest.mock import patch
 
-from check_pr_heads import observations, query_for
+from check_pr_heads import compare_fork, observations, query_for
 
 
 class PRHeadTests(unittest.TestCase):
+    def test_compare_single_fork_branches_without_api(self):
+        records = {f'reductions/p{i}.R1.lean': {'stage': 'waiting', 'pr': i} for i in (1, 2, 3)}
+        pulls = ''.join(f"{'a'*40}\trefs/pull/{i}/head\n" for i in (1, 2, 3))
+        branches = ''.join(f"{sha*40}\trefs/heads/oma/p{i}.R1-single\n"
+                           for i, sha in [(1, 'a'), (2, 'b')])
+        with patch('check_pr_heads.bounded_read', side_effect=[pulls.encode(), branches.encode()]) as read:
+            rows = list(compare_fork('owner', [1, 2, 3], records))
+        self.assertEqual([row['comparison'] for row in rows], ['match', 'different', 'unknown'])
+        self.assertEqual(read.call_count, 2)
+        self.assertIn('https://github.com/owner/open-math-agents.git', read.call_args.args[0])
+        self.assertNotIn('state', rows[0])
+
+    def test_legacy_branch_or_multiple_candidates(self):
+        records = {'proofs/p.lean': {'stage': 'waiting', 'pr': 1}}
+        pull = b'a'*40 + b'\trefs/pull/1/head\n'
+        fork = b'a'*40 + b'\trefs/heads/oma/p-refile\n'
+        for refs, expected in [(fork, 'match'), (fork + fork.replace(b'refile', b'proof'), 'unknown')]:
+            with patch('check_pr_heads.bounded_read', side_effect=[pull, refs]):
+                row, = compare_fork('owner', [1], records)
+                self.assertEqual(row['comparison'], expected)
+
+    def test_unreliable_git_advertisements_do_not_match(self):
+        records = {'proofs/p.lean': {'stage': 'waiting', 'pr': 1}}
+        line = b'a'*40 + b'\trefs/pull/1/head\n'
+        fork = b'a'*40 + b'\trefs/heads/oma/p-single\n'
+        for raw in (None, line + line, line[1:], line.replace(b'head', b'merge')):
+            with patch('check_pr_heads.bounded_read', side_effect=[raw, fork]):
+                row, = compare_fork('owner', [1], records)
+                self.assertEqual(row['comparison'], 'unknown')
+        records['proofs/q.lean'] = records['proofs/p.lean']
+        with patch('check_pr_heads.bounded_read', return_value=line) as read:
+            row, = compare_fork('owner', [1], records)
+            self.assertIsNone(row['expected_branch'])
+            self.assertEqual(row['comparison'], 'unknown')
+            read.assert_called_once()
+
     def test_partial_response_preserves_exact_head(self):
         head = 'a' * 40
         pull = {'number': 42, 'headRefOid': head, 'state': 'OPEN'}

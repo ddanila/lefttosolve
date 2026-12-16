@@ -7,7 +7,7 @@ import sys
 import time
 
 import inventory
-from on_main import UPSTREAM, blob_id, counted, gh_json
+from on_main import UPSTREAM, blob_id, bounded_read, counted, gh_json
 
 
 def query_for(numbers, proof=None):
@@ -84,6 +84,42 @@ def observe_until_change(numbers, proof, seconds):
         time.sleep(min(40, remaining))
 
 
+def advertised(repository, refs):
+    """Only trust an exact, unambiguous ref and a full commit ID."""
+    if not refs:
+        return {}
+    raw = bounded_read(['git', 'ls-remote', '--refs', f'https://github.com/{repository}.git',
+                        *sorted(refs)], timeout=15)
+    tips = {}
+    for line in (raw or b'').decode('utf-8', errors='replace').splitlines():
+        sha, _, ref = line.partition('\t')
+        if ref in refs:
+            tips[ref] = sha if ref not in tips and re.fullmatch('[0-9a-f]{40}', sha) else None
+    return tips
+
+
+def compare_fork(owner, numbers, records):
+    """Compare Git advertisements only. Branch naming is a convention, not ownership evidence."""
+    pulls = {n: f'refs/pull/{n}/head' for n in numbers}
+    branches = {}
+    for path, item in records.items():
+        n = item.get('pr')
+        if n in pulls and item['stage'] == 'waiting':
+            branches.setdefault(n, []).append(path.split('/')[1][:-5])
+    upstream = advertised(UPSTREAM, set(pulls.values()))
+    candidates = {n: [f'refs/heads/oma/{ids[0]}-{suffix}' for suffix in ('single', 'refile', 'proof')]
+                  for n, ids in branches.items() if len(ids) == 1}
+    fork = advertised(owner + '/' + UPSTREAM.split('/')[1],
+                      {ref for refs in candidates.values() for ref in refs})
+    for n in numbers:
+        present = [ref for ref in candidates.get(n, []) if ref in fork]
+        branch = present[0] if len(present) == 1 else None
+        head, tip = upstream.get(pulls[n]), fork.get(branch)
+        comparison = 'unknown' if not head or not tip else 'match' if head == tip else 'different'
+        yield dict(number=n, pull_head=head, expected_branch=branch,
+                   fork_head=tip, comparison=comparison)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('numbers', type=int, nargs='*')
@@ -92,7 +128,14 @@ def main():
     parser.add_argument('--proof', metavar='PATH', help='also verify and count this exact proof at each head')
     parser.add_argument('--watch-seconds', type=int, help='with --parents, poll every 40 seconds until a '
                         'merge, closure, unavailable row or deadline (1–1800 seconds)')
+    parser.add_argument('--compare-fork', metavar='OWNER',
+                        help='compare Git refs only, without checking PR state or CI')
     args = parser.parse_args()
+    if args.compare_fork is not None:
+        if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9-]{0,38}', args.compare_fork):
+            parser.error('expected a GitHub owner name')
+        if args.proof or args.watch_seconds is not None:
+            parser.error('--compare-fork cannot verify proof bytes or watch PR state')
     if args.watch_seconds is not None and (not args.parents or not 1 <= args.watch_seconds <= 1800):
         parser.error('--watch-seconds requires --parents and a duration from 1 to 1800 seconds')
     numbers = list(dict.fromkeys(args.numbers))
@@ -111,6 +154,10 @@ def main():
         parser.error('provide one to ten valid PR numbers')
     if args.proof and not re.fullmatch(r"proofs/[A-Za-z0-9_.'-]+\.lean", args.proof):
         parser.error('provide one exact proofs/NAME.lean path')
+    if args.compare_fork:
+        rows = list(compare_fork(args.compare_fork, numbers, inventory.read(inventory.ROOT)))
+        print(json.dumps(rows, indent=2))
+        return 0 if all(row['comparison'] == 'match' for row in rows) else 2
     results = observe_until_change(numbers, args.proof, args.watch_seconds or 0)
     if args.parents:
         for row in results:
