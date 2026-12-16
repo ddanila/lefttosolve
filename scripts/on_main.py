@@ -204,11 +204,13 @@ def native_main_tree(paths, *, blob_cache=None, git_repo=None):
         git = ['git', '-C', repo]
         if bounded_read(git + ['init', '--quiet', '--bare']) is None:
             return None
+        # Large upstream trees can take 35–45s even without blobs. Avoid an early API fallback.
+        fetch_timeout = 75
         if bounded_read(git + ['-c', 'protocol.version=2', 'fetch', '--quiet', '--no-tags',
                                '--depth=1', '--filter=blob:none',
                                f'https://github.com/{UPSTREAM}.git', 'refs/heads/main'],
-                        timeout=25) is None:
-            print('ON MAIN: native Git fetch failed or exceeded 25 seconds', file=sys.stderr)
+                        timeout=fetch_timeout) is None:
+            print(f'ON MAIN: native Git fetch failed or exceeded {fetch_timeout} seconds', file=sys.stderr)
             return None
         refs = bounded_read(git + ['rev-parse', 'FETCH_HEAD^{commit}', 'FETCH_HEAD^{tree}'])
         hashes = (refs or b'').split()

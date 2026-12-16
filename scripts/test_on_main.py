@@ -137,7 +137,7 @@ class AuditReads(unittest.TestCase):
         fetch = read.call_args_list[1]
         self.assertEqual(fetch.args[0][-2:],
                          [f'https://github.com/{on_main.UPSTREAM}.git', 'refs/heads/main'])
-        self.assertEqual(fetch.kwargs['timeout'], 25)
+        self.assertEqual(fetch.kwargs['timeout'], 75)
         self.assertEqual(local.call_args.args[1:], (pinned, paths))
         gh.assert_not_called()
 
