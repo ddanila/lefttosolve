@@ -347,3 +347,5 @@ Moved from PLAN.md on 2026-12-09.
 
 - **December 16 statement scan** at upstream `d4a7114bc76b`. Of 277 additions since `50a8d8fba5`, 271 survived the main-path and flagged-statement filters, 221 had pending receipts and 13 more had pending PRs. The desk reported passing proofs for [MO 383039](https://lefttosolve.com/p/mo-383039) and [MO 479581](https://lefttosolve.com/p/mo-479581) under pending PRs [#298482](https://github.com/lefttosolve2/open-math-agents/pull/298482) and [#300610](https://github.com/lefttosolve2/open-math-agents/pull/300610) respectively. Check the desk before treating the remaining paths as available.
 - **[MO 510933](https://lefttosolve.com/p/mo-510933)** has a passing proof and pending [receipt 82160](https://lefttosolve.com/r/82160). Hold the explicit fifth-power witness.
+
+- **MO 36108 and MO 372240, Dec 16.** Open PRs [#301881](https://github.com/lefttosolve2/open-math-agents/pull/301881/files) and [#301800](https://github.com/lefttosolve2/open-math-agents/pull/301800/files) contain the respective root proof files. For MO 36108 also check #301877, #301876 and #301875 if #301881 closes.
