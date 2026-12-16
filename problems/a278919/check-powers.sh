@@ -16,5 +16,7 @@ done
 module="$d/OMAStatements/S_oeis_a278919"
 cp "$src" "$module.lean"
 scripts/capped.sh lean -j3 -DautoImplicit=false --root="$d" -o "$module.olean" "$module.lean"
-scripts/capped.sh lean -j3 -DautoImplicit=false problems/a278919/Powers.lean
+cp problems/a278919/Powers.lean "$d/PowerProof.lean"
+scripts/capped.sh lean -j3 -DautoImplicit=false --root="$d" -o "$d/PowerProof.olean" "$d/PowerProof.lean"
+scripts/capped.sh lean -j3 -DautoImplicit=false problems/a278919/Repunits.lean
 scripts/capped.sh lean -j3 -DautoImplicit=false problems/a278919/Parity.lean

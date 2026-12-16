@@ -115,3 +115,33 @@ At $k=3$ both claims hold directly. At $k=4$ the square condition fails.
 Run `bash problems/a278919/check-powers.sh` to rebuild both proofs.
 A uniform upper bound for the valuation on solutions would imply H2.
 The inequality alone gives no such uniform bound.
+
+## Odd prime powers
+
+[Repunits.lean](Repunits.lean) treats $k=p^e+1≥5$ with p an odd
+prime. Every solution satisfies
+
+$$p≡1\pmod4,\quad e≡2\pmod4,\quad p\nmid e,\quad 3\nmid e.$$
+
+Both $p+1$ and the entire repunit $R=1+p+\cdots+p^{e-1}$ are squarefree.
+
+Put $N=p^e-1=(p-1)R$. The defining test is $\varphi(N)\mid pR+2$.
+Thus every common divisor of R and $\varphi(N)$ divides 2.
+An odd prime square dividing R would force its prime into the totient.
+If 4 divided R, then 8 would divide N, forcing 4 into the totient.
+These contradictions give squarefreeness.
+
+The totient is even, so R and e are even. For each divisor of e the
+shorter repunit divides R. In particular $p+1$ divides R, giving the
+restriction on p. If 4 divided e, the four-term repunit
+$(p+1)(p^2+1)$ would put a factor of 4 into R.
+
+The [order argument](Powers.lean) gives $e\mid\varphi(N)$, hence
+$p\nmid e$ since $p\nmid pR+2$. If 3 divided e then p would differ
+from 3. For p congruent to 1 modulo 3 the three-term repunit is divisible
+by 3, and for p congruent to 2 the two-term repunit is divisible by 3.
+Either case contradicts the common divisor test.
+
+Run `bash problems/a278919/check-powers.sh` for all three files.
+The restrictions allow unbounded exponents and do not yet bound the
+number of distinct prime factors of N uniformly.

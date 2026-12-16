@@ -15,31 +15,30 @@ private theorem sum_two (e : ℕ) : sigma (2^e) + 1 = 2^(e+1) := by
     rw [Finset.sum_range_succ _ (e+1), pow_succ 2 (e+1)]
     omega
 
-private theorem order (e : ℕ) (he : 0 < e) : e ∣ (2^e-1).totient := by
-  let m := 2^e-1
+theorem exponent_dvd (p e : ℕ) (hp : 1 < p) (he : 0 < e) : e ∣ (p^e-1).totient := by
+  let m := p^e-1
   let t := m.totient
-  have hc : Nat.Coprime 2 m := by
-    obtain ⟨a, ha⟩ := even_iff_two_dvd.mpr (dvd_pow_self 2 he.ne')
-    apply Nat.coprime_two_left.mpr
-    have hh : 0 < 2^e := by positivity
-    exact ⟨a-1, by unfold m; omega⟩
-  have base : 1 ≡ 2^e [MOD m] :=
-    (Nat.modEq_iff_dvd' (show 0 < (2:ℕ)^e by positivity : 1 ≤ (2:ℕ)^e)).mpr (dvd_refl _)
-  have rem : 1 ≡ 2^(t%e) [MOD m] := by
-    have h := (base.pow (t/e)).mul_right (2^(t%e))
+  have hpos : 0 < p := by omega
+  have hc : Nat.Coprime p m := by
+    apply Nat.Coprime.of_dvd_left (dvd_pow_self p he.ne')
+    exact (Nat.coprime_self_sub_right (pow_pos hpos e)).mpr (Nat.coprime_one_right _)
+  have base : 1 ≡ p^e [MOD m] :=
+    (Nat.modEq_iff_dvd' (show 0 < (p:ℕ)^e by have := hp; positivity : 1 ≤ (p:ℕ)^e)).mpr (dvd_refl _)
+  have rem : 1 ≡ p^(t%e) [MOD m] := by
+    have h := (base.pow (t/e)).mul_right (p^(t%e))
     rw [one_pow, one_mul, ← pow_mul, ← pow_add, Nat.div_add_mod] at h
     exact ((Nat.ModEq.pow_totient hc).symm).trans h.symm
   apply Nat.dvd_of_mod_eq_zero
   change t % e = 0
   by_contra hn
-  have lt := Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.mod_lt t he)
-  have gt := one_lt_pow₀ (by decide : 1 < (2:ℕ)) hn
-  exact (Nat.not_le_of_lt (by unfold m; omega : 2^(t%e)-1 < m))
+  have lt := Nat.pow_lt_pow_right hp (Nat.mod_lt t he)
+  have gt := one_lt_pow₀ hp hn
+  exact (Nat.not_le_of_lt (by unfold m; omega : p^(t%e)-1 < m))
     (Nat.le_of_dvd (by omega) ((Nat.modEq_iff_dvd' gt.le).mp rem))
 
 private theorem small (e : ℕ) (he : 0 < e) (hd : (2^e-1).totient ∣ 2^(e+1)) :
     ∃ i ≤ 5, e = 2^i := by
-  obtain ⟨i,_,rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp ((order e he).trans hd)
+  obtain ⟨i,_,rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp ((exponent_dvd 2 e (by decide) he).trans hd)
   refine ⟨i,?_,rfl⟩
   by_contra! hi
   have hm : 641 ∣ 2^(2^i)-1 := (by decide : 641 ∣ 2^64-1).trans
