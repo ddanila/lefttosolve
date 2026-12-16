@@ -21728,3 +21728,5 @@ The [six-term conjecture](https://oeis.org/A230811) needs an argument beyond add
 - Write n−1 = 2ˢd with d odd for each tested term. At both multiples of 3 the sign test passes modulo 3 at r = 0 since 2ᵈ ≡ −1. The multiple of 5 is 5 modulo 8, so s = 2 and 2²ᵈ ≡ −1 modulo 5 at r = 1.
 
 An exact CRT check with every prime through 1000 reproduced these gcds and signs. This only tests the listed prime powers. The unknown cofactor must pass the same branch of the strong test. A promising new argument would have to constrain those cofactors or link them across positions.
+
+[The simultaneous construction](problems/a230811/README.md) now proves in Lean that each position can also have arbitrarily many distinct large prime factors of exact valuation one passing the prescribed branch. A lower bound on their count cannot close the gap.
