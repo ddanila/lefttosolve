@@ -55,3 +55,25 @@ A failure of either bound alone would not refute the original conjecture.
 The stock checker accepted blob `eefff45b23` in 10.98 seconds.
 [Receipt #101591](https://lefttosolve.com/r/101591) matches both hashes.
 [Upstream PR #301811](https://github.com/lefttosolve2/open-math-agents/pull/301811) contains the same file.
+
+## The original digit sum for bases 4 through 50
+
+[Range.lean](Range.lean) combines the arithmetic bound and the prefix
+comparison. For each base from 7 to 50, [Certificates.lean](Certificates.lean)
+exhibits a prime below the relevant cutoff. The proof uses the least
+qualifying prime only through its defining minimum property. It does
+not need to compute that minimum or assume that the OEIS table is complete.
+
+The search fixed the leading digits to 101 or 1022 and permuted the
+unused digits. For base 50 it chose low digits successively to make
+the predecessor divisible by a large power of two. This made the
+remaining factorization smaller. The search accepted a prime only
+when it could also certify the prime factors of its predecessor recursively.
+
+The checked file contains all 44 witnesses and their recursive Lucas
+certificates. The verifier adapts [the A236442 checker](../a236442/lucas.lean.in)
+to variable exponent lengths. Lean also checks every required digit,
+the absence of the forbidden digit, and the strict cutoff.
+Run `bash problems/a371511/check-range.sh` from the repository root.
+It exposes the prefix lemmas in a temporary module and leaves the
+filed reduction unchanged. The two uniform bounds remain open above 50.
