@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **Dec 16, short OEIS statements.** A007473 #57181 and A211008 #64067 both state `∀ n : ℕ, a n = a n`. A389614 #51588 repeats the defining formula, and A202055 #69202 lists a finite table. All four root proof paths already have site receipts. The identities alone do not establish the conjectures described in the comments.
+
+- **A384955 on Dec 16.** [Batch #265277](https://github.com/lefttosolve2/open-math-agents/pull/265277/files) contains the proof for R1.H2.R1.H1. The [sibling H2](https://github.com/lefttosolve2/open-math-agents/blob/7e53799a473ebde2d840e41385c78dc8bb5b42c0/reductions/oeis-a384955.R1.H2.R1.lean) allows arbitrarily many digits of weight zero, including 4 and 8. Enumerating bounded digit sums cannot cover that case without a new bound.
+
 - **Dec 16, 20:36 UTC, root receipts.** The site listed @xor2k #41245 for the finite matrix identities in MO 49878. Other exact proof paths with earlier receipts were A345267 #77084, MO 258536 #18408, MO 400809 #22961, MO 250339 #48341, MO 324640 #17152, MO 144285 #96810, MO 234254 #96911, MO 253704 #98449 and MO 45421 #97119. Recheck the queue and upstream before revisiting these paths.
 
 - **Dec 16, exact hypothesis matches.** At `440392050383`, 17 possible tree closures had the same hypothesis text up to whitespace as a proved step. Check batch files even when titles omit the ID. [#246667](https://github.com/lefttosolve2/open-math-agents/pull/246667/files) contains A167161 H2, A217498 H1, A217500 H2, A217621 H1, A336431 H1 and A384275 H2 under R1. [#246698](https://github.com/lefttosolve2/open-math-agents/pull/246698/files) contains A217494 R1.H1 and [#246700](https://github.com/lefttosolve2/open-math-agents/pull/246700/files) contains A329572 R1.H2. All three batches were open.
