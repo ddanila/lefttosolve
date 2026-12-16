@@ -1969,5 +1969,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a273826.R1.H2.R1.H1.R1.lean"
+  },
+  "reductions/oeis-a263992.R1.H2.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the modular root construction. Main 4a69afa0e5 has matching statement, parent, checker and lint. No enclosing proof or rival R2. Batch #296583 isolates 10001 at R1. Receipt #101920 queued with matching hashes. PR #303142 open at 314d1c71df with matching blob, checks pending. Next check via GitHub.",
+    "head": "`837bedd49973afbe07743506ca55758f7ed186b1` (checked Git blob)",
+    "label": "[oeis-a263992.R1.H2.R2](reductions/oeis-a263992.R1.H2.R2.lean)",
+    "receipt": 101920,
+    "pr": 303142,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:25",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a263992.R1.H2.R2.lean)",
+    "prerequisite": "reductions/oeis-a263992.R1.lean"
+  },
+  "proofs/oeis-a263992.R1.H2.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for primitive lattice representations against parent 837bedd499. This checkout will check main for #303142 before filing. Next check via GitHub.",
+    "head": "`86c8e8b1246387c9b5926af233a7f0f04038d828` (checked Git blob)",
+    "label": "[oeis-a263992.R1.H2.R2.H1](proofs/oeis-a263992.R1.H2.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:25",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a263992.R1.H2.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a263992.R1.H2.R2.lean"
   }
 }
