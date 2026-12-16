@@ -808,7 +808,12 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None, 
     live = args.live
     recent = discovery.recent_files() if live else None
     blocks = {p: item for p, item in previous.get('blocks', {}).items() if item['until'] > observed}
-    pages = [[p for p in group if p not in blocks][args.offset:] for group in groups]
+    if getattr(args, 'window', False):
+        # Slice before filtering so expiring holds do not shift page boundaries.
+        pages = [[p for p in group[args.offset:args.offset + args.limit] if p not in blocks]
+                 for group in groups]
+    else:
+        pages = [[p for p in group if p not in blocks][args.offset:] for group in groups]
     index = discovery.proof_index(ROOT)
     candidates = [[], []]
     width = max(30, args.limit * 3)
@@ -912,6 +917,8 @@ def main():
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')
+    parser.add_argument('--window', action='store_true',
+                        help='inspect only the next --limit positions per lane from --offset, before holds')
     parser.add_argument('--offset', type=int, default=0)
     args = parser.parse_args()
     if args.unreduced and (args.closure_pattern is not None or args.catalog_pattern is not None or args.local_routes):

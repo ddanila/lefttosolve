@@ -571,6 +571,21 @@ class Scan(unittest.TestCase):
         self.assertEqual(pending.call_args.args[0], [TARGET])
         report.assert_called_once_with(f'REVIEW enclosing PR #123 on {TARGET} affects', reduction, child)
 
+    def test_fixed_windows_keep_positions_when_holds_expire(self):
+        paths = [f'proofs/mo-{i}.lean' for i in range(100, 105)]
+        args = SimpleNamespace(live=False, limit=2, offset=0, window=True)
+        previous = {'blocks': {paths[0]: {'until': 101}}}
+        with (TemporaryDirectory() as tmp,
+              patch.object(pipeline, 'CACHE', Path(tmp) / 'pipeline.json'),
+              patch.object(pipeline.discovery, 'proof_index', return_value={}),
+              patch.object(pipeline.discovery, 'sources', return_value={}),
+              patch.object(pipeline.discovery, 'assess', return_value={'score': 1})):
+            first, _ = pipeline.shortlist([paths, []], {}, {}, args, previous, 100)
+            args.offset = 2
+            second, _ = pipeline.shortlist([paths, []], {}, {}, args, previous, 102)
+        self.assertEqual([r['path'] for r in first], paths[1:2])
+        self.assertEqual([r['path'] for r in second], paths[2:4])
+
     def test_stale_feed_still_blocks_verified_pr_without_clearing_unknowns(self):
         other = 'proofs/mo-102.lean'
         args = SimpleNamespace(live=True, pages=1, limit=2, offset=0, search_prs=True)
