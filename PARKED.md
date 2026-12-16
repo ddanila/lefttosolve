@@ -1,5 +1,7 @@
 ## Parked
 
+- **MSE 5038841.** [Forced seed mergers](problems/mse-5038841/README.md) exclude 47,883 odd residue classes after the first climb. Reopen with a way to handle arbitrarily long second climbs without waiting for division by five.
+
 - **A327969 R1.H1.R1.H3.** [Primorial predecessors](problems/a327969/README.md#predecessors-of-primorials) have an odd common square and an even number of distinct larger primes. Reopen with an orbit restriction excluding those shapes.
 
 - **A251413.** [Prime delays](problems/a251413/README.md) are excluded for the first 483,054 prime introductions above five. Reopen with a bound on the smallest unused odd multiple of the shared prime at each introduction.
