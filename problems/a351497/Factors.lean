@@ -275,4 +275,143 @@ theorem smaller_prime_earlier {c : ℕ → ℕ} (vc : Valid c) (gc : Greedy c)
   exact (Nat.mul_lt_mul_of_pos_left lt hr.pos).not_ge (big.trans small)
 
 #print axioms smaller_prime_earlier
+
+/-- The jump rule from the A351497 desk notes by @aukaukauk, as formalized
+in @mariebks's PR #259559. Index j records a change in the two leaders. -/
+structure Leaders (s M x : ℕ → ℕ) : Prop where
+  start : s 0 = 2
+  top : M 0 = 3
+  above : ∀ j, s j < x j
+  cop : ∀ j, Nat.Coprime (x j) (M j)
+  least : ∀ j y, s j < y → 1 < Nat.gcd y (s j) → Nat.Coprime y (M j) → x j ≤ y
+  lower : ∀ j, s (j+1) = min (M j) (x j)
+  upper : ∀ j, M (j+1) = max (M j) (x j)
+  growth : ∀ j, j+2 ≤ s j ∧ s j < M j
+
+namespace Leaders
+
+variable {s M x : ℕ → ℕ}
+
+theorem coprime (h : Leaders s M x) (j : ℕ) : Nat.Coprime (s j) (M j) := by
+  cases j with
+  | zero => rw [h.start, h.top]; decide
+  | succ j =>
+    rw [h.lower, h.upper]
+    rcases le_total (M j) (x j) with e | e
+    · rw [min_eq_left e, max_eq_right e]
+      exact (h.cop j).symm
+    · rw [min_eq_right e, max_eq_left e]
+      exact h.cop j
+
+/-- Each upper leader becomes the lower leader when overtaken. -/
+theorem later (h : Leaders s M x) (j : ℕ) : ∃ k, s k = M j := by
+  by_contra! no
+  have stays (n : ℕ) : M (j+n) = M j := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      have hn := no (j+n+1)
+      rw [h.lower, ih] at hn
+      rw [← Nat.add_assoc, h.upper, ih]
+      omega
+  have := h.growth (j + M j)
+  have := stays (M j)
+  omega
+
+/-- The interval just above D·D! contains no B-smooth integer when D = B!. -/
+private theorem interval {B D a : ℕ} (d : D = B.factorial) (ha : 0 < a) (ad : a ≤ D) :
+    ∃ p : ℕ, p.Prime ∧ B < p ∧ p ∣ D*D.factorial+a := by
+  obtain ⟨u, hu⟩ := Nat.dvd_factorial ha ad
+  have pos := Nat.factorial_pos D
+  rw [hu] at pos
+  have up : 0 < u := Nat.pos_of_mul_pos_left pos
+  have dp : 0 < D := by omega
+  obtain ⟨p,hp,pd⟩ := Nat.exists_prime_and_dvd (show D*u+1 ≠ 1 by
+    have := Nat.mul_pos dp up
+    omega)
+  refine ⟨p,hp,?_,?_⟩
+  · by_contra! le
+    have hd : p ∣ D := d.symm ▸ Nat.dvd_factorial hp.pos le
+    exact hp.not_dvd_one ((Nat.dvd_add_iff_right (dvd_mul_of_dvd_left hd u)).mpr pd)
+  · rw [hu, show D*(a*u)+a = a*(D*u+1) by ring]
+    exact dvd_mul_of_dvd_right pd _
+
+/-- Some lower leader at most D·D!+D has a prime divisor exceeding B. -/
+theorem large_factor (h : Leaders s M x) (B : ℕ) (hb : 3 ≤ B) :
+    let D := B.factorial
+    ∃ j p : ℕ, s j ≤ D*D.factorial+D ∧ p.Prime ∧ B < p ∧ p ∣ s j := by
+  let D := B.factorial
+  let F := D*D.factorial
+  have dp : 0 < D := Nat.factorial_pos _
+  have df : D ≤ F := Nat.le_mul_of_pos_right _ (Nat.factorial_pos _)
+  have bd : B ≤ D := Nat.self_le_factorial _
+  change ∃ j p : ℕ, s j ≤ F+D ∧ p.Prime ∧ B < p ∧ p ∣ s j
+  by_contra! no
+  have smooth (j p : ℕ) (hj : s j ≤ F+D) (hp : p.Prime) (hd : p ∣ s j) : p ∣ D := by
+    apply Nat.dvd_factorial hp.pos
+    by_contra! e
+    exact no j p hj hp e hd
+  have ex : ∃ i, F < M i := ⟨F, by have := h.growth F; omega⟩
+  let i := Nat.find ex
+  have cross : F < M i := Nat.find_spec ex
+  have upperBound : M i ≤ F+D := by
+    have ip : i ≠ 0 := by intro e; rw [e, h.top] at cross; omega
+    let j := i-1
+    have ji : i = j+1 := by unfold j; omega
+    have mj : M j ≤ F := le_of_not_gt (Nat.find_min ex (show j < i by omega))
+    have sj := h.growth j
+    obtain ⟨k, hk⟩ := h.later j
+    have good : Nat.Coprime (s j+D) (M j) := by
+      apply Nat.coprime_of_dvd'
+      intro p hp ps pm
+      have pd := smooth k p (by omega) hp (hk.symm ▸ pm)
+      have hd := Nat.dvd_gcd ((Nat.dvd_add_iff_left pd).mpr ps) pm
+      rwa [(h.coprime j).gcd_eq_one] at hd
+    obtain ⟨q,hq,qs⟩ := Nat.exists_prime_and_dvd (show s j ≠ 1 by omega)
+    have qd := smooth j q (by omega) hq qs
+    have share : 1 < Nat.gcd (s j+D) (s j) := by
+      exact hq.one_lt.trans_le (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ (by omega))
+        (Nat.dvd_gcd (dvd_add qs qd) qs))
+    have := h.least j (s j+D) (by omega) share good
+    rw [ji, h.upper]
+    omega
+  obtain ⟨k,hk⟩ := h.later i
+  obtain ⟨p,hp,pb,pd⟩ := interval (B := B) (D := D) (a := M i-F) rfl (by omega) (by omega)
+  change p ∣ F+(M i-F) at pd
+  rw [show F+(M i-F) = s k by omega] at pd
+  exact no k p (by omega) hp pb pd
+
+end Leaders
+#print axioms Leaders.large_factor
+
+/-- At each jump all nontrivial divisors of the lower leader have
+already appeared as terms. -/
+theorem divisors_before_jump {c : ℕ → ℕ} (gc : Greedy c) (k : ℕ) (hk : 3 ≤ k)
+    (jump : second c k < c k) (cop : Nat.Coprime (second c k) (largest c k))
+    (d : ℕ) (hd : 1 < d) (div : d ∣ second c k) (pos : 0 < second c k) :
+    ∃ i < k, c i = d := by
+  by_contra! no
+  have share : 1 < d.gcd (second c k) := by rwa [Nat.gcd_eq_left div]
+  have small := gc k hk d (by omega) no share (Nat.Coprime.of_dvd_left div cop)
+  exact jump.not_ge (small.trans (Nat.le_of_dvd pos div))
+
+/-- The clock bound in the jump construction gives an explicit index
+bound for a prime term exceeding any given B ≥ 3. -/
+theorem prime_term {c s M x t : ℕ → ℕ} (gc : Greedy c) (h : Leaders s M x)
+    (clock : ∀ j, 3 ≤ t j ∧ s j = second c (t j) ∧ M j = largest c (t j) ∧
+      x j = c (t j) ∧ 2 ≤ s j ∧ s j < M j ∧ t j ≤ s j + 1 ∧ t j < t (j+1))
+    (B : ℕ) (hb : 3 ≤ B) :
+    let D := B.factorial
+    ∃ i ≤ D*D.factorial+D, (c i).Prime ∧ B < c i := by
+  obtain ⟨j,p,bnd,pr,gt,dvd⟩ := h.large_factor B hb
+  obtain ⟨time,hs,hm,hx,low,_,up,_⟩ := clock j
+  have jump := h.above j
+  have cop := h.coprime j
+  rw [hs, hm] at cop
+  rw [hs, hx] at jump
+  rw [hs] at dvd
+  obtain ⟨i,hi,eq⟩ := divisors_before_jump gc _ time jump cop p pr.one_lt dvd (by omega)
+  exact ⟨i, by omega, eq.symm ▸ pr, by omega⟩
+
+#print axioms prime_term
 end A351497

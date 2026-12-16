@@ -51,3 +51,63 @@ and [R2](https://github.com/lefttosolve2/open-math-agents/pull/259559)
 ask for recurrence among the leaders. To advance, one needs a reason
 that a prescribed prime cannot remain confined to lower terms, plus
 control of coprimality with the maximum for composite candidates.
+
+## Unbounded prime terms
+
+`prime_term` shows that for every B ≥ 3 there is a **prime term**
+larger than B by index D·D! + D, where D = B!. This strengthens the
+factor result in a different direction. The bound is deliberately
+large and the proof never evaluates the factorials.
+
+Use the jumps described in @aukaukauk's notes and formalized in
+[PR #259559](https://github.com/lefttosolve2/open-math-agents/pull/259559).
+Let s < M be the leaders just before a jump. The incoming term x
+is the smallest integer above s sharing a factor with s and coprime
+to M. The new leaders are M and x in increasing order.
+
+1. The leaders are coprime, initially and after each jump. Every M
+   eventually becomes the lower leader, since s grows without bound.
+   Every divisor d > 1 of s has already occurred by this jump.
+   Otherwise d would be eligible and the chosen x could not exceed s.
+2. Suppose every lower leader through value F+D has only prime factors
+   ≤ B, where F = D·D!. Consider the first upper leader exceeding F.
+   Immediately before this jump both leaders are ≤ F. All their prime
+   factors divide D, including those of M since it later becomes a
+   lower leader. Thus s+D shares a factor with s and is coprime to M.
+   The new upper leader lies in (F,F+D].
+3. Each F+a with 1 ≤ a ≤ D equals a·(D·(D!/a)+1). The second factor
+   exceeds one and is 1 modulo every prime ≤ B. This contradicts the
+   assumption when the new upper leader becomes the lower one.
+
+Thus some lower leader s ≤ F+D has a prime divisor p > B. The jump
+time is at most s+1 by distinctness, and p occurs strictly before it.
+This proves unboundedness without establishing that each particular
+prime occurs. The next issue is whether the leaders can skip a given
+prime forever despite taking on arbitrarily large prime divisors.
+
+### Checking the connection to the greedy construction
+
+The local theorem uses the jump hypotheses explicitly. To check the
+existential conclusion, concatenate the pinned R2 file (Git blob
+`3244908a88d1b4c823669afa861de6c6b7adf611`), this directory's
+`Factors.lean` without its import line, and the following Lean code.
+This application passed Lean 4.33.1 with only the three standard
+axioms. Neither open child of R2 is assumed.
+
+```lean
+open OMA.R_oeis_a351497_R2
+theorem prime_demo : ∃ c : ℕ → ℕ, Valid c ∧ LexLeast c ∧
+    ∀ B : ℕ, 3 ≤ B → let D := B.factorial
+                     ∃ i ≤ D*D.factorial+D, (c i).Prime ∧ B < c i := by
+  obtain ⟨c,hv,hl,hs,hm,hg⟩ := greedy_exists
+  obtain ⟨s,M,x,t,ho,ht⟩ := jump_orbit hv hs hm hg
+  have pair : A351497.Leaders s M x := by
+    refine ⟨ho.1, ho.2.1, ?_, ?_, ?_, ?_, ?_, (increasing ho).2⟩
+    · exact fun j => (ho.2.2 j).1
+    · exact fun j => (ho.2.2 j).2.2.1
+    · exact fun j => (ho.2.2 j).2.2.2.1
+    · exact fun j => (ho.2.2 j).2.2.2.2.1
+    · exact fun j => (ho.2.2 j).2.2.2.2.2
+  exact ⟨c,hv,hl,A351497.prime_term hg pair ht⟩
+#print axioms prime_demo
+```
