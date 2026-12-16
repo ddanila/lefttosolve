@@ -1,5 +1,7 @@
 ## Parked
 
+- **A179481 R1.H2.** [Signed orbits](problems/a179481/README.md#every-strict-record-has-a-full-signed-orbit) exclude all records except full primes and full composites with at most two distinct prime factors. Reopen with a prime supply argument for those composites.
+
 - **A109227 R1.H1.** [Prime prefix search](problems/a109227/README.md) excludes every eligible index through 1,007. Reopen with a larger probable prime and a practical route to a Lean certificate.
 
 - **A303401.** [Local solvability](problems/a303401/README.md) rules out a fixed congruence obstruction through modulus 10^96. Reopen with a way to control witness sizes or prove an exact representation.
