@@ -22,8 +22,28 @@ exponent separately. Equal totals across different exponents are allowed.
 | 7 through 89 | 6,160,219 |
 | 90 and above | 0 |
 
-Lean independently proves the bound for all n ≥ 18. The conclusion for
-4 ≤ n ≤ 17 relies on the C++ checks.
+Lean independently proves the bound for all n ≥ 11. The conclusion for
+4 ≤ n ≤ 10 relies on the C++ checks.
+
+## Kernel verification for exponents 11–17
+
+[Finite.lean](Finite.lean) extends `tail` to `extendedTail`. Each row
+lists the sums of all nonempty intervals ending at d. Extending the
+previous row by dⁿ and including the singleton generates every entry.
+A merge tree preserves the entries even if its comparison budget runs
+out. Lean checks strict increase of the result by kernel reduction.
+After cancelling any overlap, a collision would put the same sum in
+two rows with distinct endpoints. Both endpoints fit in the table
+because the next power exceeds 10²⁷.
+
+At n = 11 the table contains 40,470 sums ending at or below 284.
+The n = 10 trial with 125,751 sums exited 137 under the 7 GiB cap
+(`bash .oma/pass299/lean .oma/pass299/bench.lean`, testing
+`check 10 501 9` with recursion depth 500000). Observed RSS reached
+10,687,084 KiB including shared mappings. The exact peak was unavailable.
+A smaller check could partition endpoints into blocks and prove disjointness
+for every pair of blocks. The finite upstream obligation still needs all
+seven lower exponents.
 
 ## A single exponent for each shape
 
@@ -110,13 +130,14 @@ git -C .oma/upstream-lint show "$rev:reductions/oeis-a344338.R1.lean" > "$r.lean
 export LEAN_PATH="$work:$LEAN_PATH"
 scripts/capped.sh lean -R "$work" -o "$s.olean" "$s.lean"
 scripts/capped.sh lean -R "$work" -o "$r.olean" "$r.lean"
-scripts/capped.sh lean -DautoImplicit=false problems/a344338/Collision.lean
+scripts/capped.sh lean -DautoImplicit=false -R problems/a344338 -o "$work/Collision.olean" problems/a344338/Collision.lean
+scripts/capped.sh lean -j3 -DautoImplicit=false -R problems/a344338 problems/a344338/Finite.lean
 ```
 
 The upstream statement contains a placeholder for the conjecture. The
 local theorems use its definitions and the type of the remaining obligation.
 Lean reports only propext, Classical.choice and Quot.sound for `single`,
-`geometric`, `criterion`, `first`, `crosses`, `lower` and `tail`.
+`geometric`, `criterion`, `first`, `crosses`, `lower`, `tail` and `extendedTail`.
 
 ## Submitted first-crossing reduction
 
