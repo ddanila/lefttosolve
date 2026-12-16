@@ -5,7 +5,7 @@ from functools import lru_cache
 from itertools import product
 from pathlib import Path
 
-from bounds import Board, norm, orbit, phi
+from bounds import Board, RECORDS, norm, orbit, phi
 
 
 def add(a, b):
@@ -80,7 +80,83 @@ def close_pair(left, right, factor, slack):
     return top, out
 
 
-def solve(n, slack):
+def emit_lean(n, slack, ceiling, rents, rows):
+    """Output a Lean fragment for the terminal table, after Join.lean."""
+    assert all(w >= 0 for w in rents)
+    assert (ceiling - slack) % 4 == 0
+    score = (ceiling - slack) // 4
+    entries = ",\n  ".join(f"({m}, {loss})" for m, loss in sorted(rows))
+    return f"""namespace Delacorte
+def rents{n} : List ℕ := {rents}
+
+def rows{n} : Table := [
+  {entries}]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem terminal{n} : checkFinal {slack} rents{n} rows{n} = true := by
+  decide +kernel
+
+theorem limit{n} {{feasible : ℕ → ℕ → Prop}} (cov : Covers {slack} feasible rows{n})
+    {{mask loss score : ℕ}} (h : feasible mask loss)
+    (account : 4 * score + loss + unused rents{n} mask ≤ {ceiling}) :
+    score ≤ {score} := by
+  have bound := final_sound cov terminal{n} h
+  omega
+
+#print axioms limit{n}
+end Delacorte
+"""
+
+
+def emit_join(n, slack, shift, left, right):
+    """Retain the original packed masks, including the even-label field."""
+    def entries(table):
+        return ",\n  ".join(f"({m}, {loss})" for m, loss in sorted(table))
+
+    chunks = []
+    left = sorted(left)
+    for i in range(0, len(left), 96):
+        chunks.append(f"""def block{n}_{i} : Table := [
+  {entries(left[i:i+96])}]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem part{n}_{i} :
+    checkJoin {slack} (clearHigh {n}) (evenPenalty {n} {shift}) block{n}_{i} right{n} rows{n} = true := by
+  decide +kernel
+""")
+    union = f"block{n}_0"
+    proof = f"part{n}_0"
+    for i in range(96, len(left), 96):
+        union = f"({union} ++ block{n}_{i})"
+        proof = f"(join_append {proof} part{n}_{i})"
+    blocks = "\n".join(chunks)
+    return f"""namespace Delacorte
+def right{n} : Table := [
+  {entries(right)}]
+
+{blocks}
+def left{n} : Table := {union}
+
+theorem lastJoin{n} :
+    checkJoin {slack} (clearHigh {n}) (evenPenalty {n} {shift}) left{n} right{n} rows{n} = true :=
+  {proof}
+
+theorem packed{n} {{left right : ℕ → ℕ → Prop}}
+    (l : Covers {slack} left left{n}) (r : Covers {slack} right right{n})
+    {{mask loss score : ℕ}}
+    (h : combine (clearHigh {n}) (evenPenalty {n} {shift}) left right mask loss)
+    (account : 4 * score + loss + unused rents{n} mask ≤ {4 * RECORDS[n] + slack}) :
+    score ≤ {RECORDS[n]} :=
+  limit{n} (join_sound l r lastJoin{n}) h account
+
+#print axioms packed{n}
+end Delacorte
+"""
+
+
+def solve(n, slack, fragments=None):
     board = Board(n)
     data = json.loads(Path(__file__).with_name("prices.json").read_text())
     scale = data["scale"]
@@ -209,6 +285,10 @@ def solve(n, slack):
 
     sets = {0: 0}
     for i in roots:
+        if i == 2 and fragments is not None:
+            assert roots[-1] == 2 and finish[2] == 2
+            last_join = emit_join(n, slack, size * (extra.index(2) + 1),
+                                  sets.items(), groups[i].items())
         options = sorted((w, y) for y, w in groups[i].items())
         new = {}
         for x, v in sets.items():
@@ -235,6 +315,9 @@ def solve(n, slack):
     assert sorted(i for i, root in owners.items() if root not in roots) == free
     assert all(board.weights[i] == size for i in free)
     rents = [rent[orbit(*a)] - size * norm(a) for a in cells]
+    if fragments is not None:
+        fragments.append(emit_lean(n, slack, ceiling, [w - min(rents) for w in rents], sets.items()))
+        fragments.append(last_join)
     adjusted = []
     for mask, loss in sets.items():
         assert mask.bit_count() + len(free) == size and mask <= low
@@ -252,5 +335,13 @@ def solve(n, slack):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lean", type=Path, help="write the terminal Lean certificates")
+    args = parser.parse_args()
+    fragments = [] if args.lean else None
     for side, budget in [(7, 200), (8, 220)]:
-        print("Upper bound", side, solve(side, budget), flush=True)
+        print("Upper bound", side, solve(side, budget, fragments), flush=True)
+    if args.lean:
+        args.lean.write_text("\n".join(fragments))

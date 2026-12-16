@@ -178,3 +178,53 @@ scripts/capped.sh python3 problems/a261177/seats.py
 ```
 
 Run `lake env lean -j4 /absolute/path/to/problems/a261177/Moments.lean` under the same cap in the Lean 4.33.1 mathlib environment. The axiom report for `centered_score` lists only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Last disjoint join and unused seats
+
+[Join.lean](Join.lean) checks a join by comparing each disjoint pair
+within the budget with an output row of no greater loss. Its coverage
+invariant only requires a representative for each feasible input mask
+within budget. Replacing a placement by a cheaper row with the same mask
+preserves the overlap test, the next mask and the penalty. The penalty
+is nonnegative, so both children of any placement within budget also
+fall within budget.
+
+[Terminal.lean.inc](Terminal.lean.inc) records the inputs to the last
+join before assigning the free labels. Each packed mask has the occupied
+seats in the low field. The field starting at bit 294 for side seven or
+bit 576 for side eight contains the positions of even labels. These
+are the final unpaid divisor groups. The checker recomputes their
+squared vector sums, discards the high fields and checks the resulting
+losses against the terminal table. There is no parity correction for
+either group since their sizes are 24 and 32.
+
+| Side | Left rows | Right rows | Output masks | Minimum loss including unused seats |
+| --- | ---: | ---: | ---: | ---: |
+| 7 | 488 | 21 | 18 | 200 |
+| 8 | 892 | 12 | 135 | 220 |
+
+The final score bounds are conditional on coverage of the input tables
+and the score accounting inequality. In particular these checks do not
+certify the earlier component searches or the prices. The intermediate
+table after roots 9 and 11 on side seven has 2,617,576 rows. Even one
+byte per row would exceed the file limit.
+
+The first combined check, run with
+`scripts/capped.sh lake env lean -j2 -DautoImplicit=false All.lean`,
+terminated after 92 seconds under the 7 GiB limit. The last observed
+scope peak was 6,824,140,800 bytes. The revised generator groups at most
+96 left rows per theorem and combines the checks with `join_append`.
+
+The combined file is 258,448 bytes. Lean 4.33.1 verified both
+`Delacorte.packed7` and `Delacorte.packed8` with only `propext` and
+`Quot.sound`. Reproduce from the repository root with the cached toolchain
+on PATH and the corresponding Mathlib checkout.
+
+```sh
+scripts/capped.sh python3 problems/a261177/seats.py --lean .oma/terminal.inc
+cmp .oma/terminal.inc problems/a261177/Terminal.lean.inc
+cat problems/a261177/Join.lean .oma/terminal.inc >.oma/All.lean
+root=$PWD
+cd "${XDG_CACHE_HOME:-$HOME/.cache}/lefttosolve-lean/mathlib"
+"$root/scripts/capped.sh" lake env lean -j1 -DElab.async=false -DautoImplicit=false "$root/.oma/All.lean"
+```
