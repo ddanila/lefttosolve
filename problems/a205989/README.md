@@ -359,3 +359,44 @@ positive shift would also give coverage, with remainder one for block
 zero. At index two they belong to the same coset. Their ratio gives
 $-1∈H$ (`index_two_sign`). In particular, a least cover in the remaining
 index-two range requires an orbit containing $-1$ and excluding $5$.
+
+### Six quadratic conditions below 29N/5
+
+For n ≥ 2, **a least covering denominator k with 5k < 29N is
+coprime to ten**. The theorem `least_coprime_extended` in
+[ShortCover.lean](ShortCover.lean) extends the previous cutoff of 5N.
+The prime bound and the general coprime case are still open.
+
+It suffices to treat 5N ≤ k < 29N/5. If k shares a factor with ten,
+`least_no_four` gives k = 2q, with q coprime to ten and the index of
+H = ⟨10⟩ in the units modulo q at least two. The order is at least N−1.
+Index at least three would give q ≥ 3(N−1) > 29N/10. Thus the index
+is two. Since q is odd and 4 divides N, we have 5N < 2q.
+
+Suppose 2 is outside H. Label a unit by 0 in H and 1 outside it.
+Labels add modulo two, and both 2 and 5 have label 1. In each row
+choose z in [0,t) with −zq ≡ y modulo t. The positive block zN/t+b
+comes from a remainder r in 5H. Thus s = tr−zq is a unit with
+
+    5tb < 2s,    10s < 29t(b+1),    s ≡ y mod t.
+
+The required label of s is the label of t plus one modulo two.
+Only the chosen s and its factors need to be units.
+
+| t | b | y | Possible s | Required label | Consequence |
+|---|---|---|---|---|---|
+| 10 | 0 | 9 | 9, 19 | 1 | C(19) = 1 |
+| 25 | 0 | 24 | 24, 49 | 1 | C(3) = 0 |
+| 25 | 1 | 20 | 70, 95, 120 | 1 | C(7) = 1 |
+| 50 | 0 | 28 | 28, 78, 128 | 0 | C(13) = 1 |
+| 50 | 0 | 46 | 46, 96 | 0 | C(23) = 1 |
+| 50 | 1 | 30 | 130, 180, 230, 280 | 0 | Impossible |
+
+The final four choices are 10·13, 5·6², 10·23 and 40·7. Every
+one has label 1 if it is a unit. Therefore 2 belongs to H, so
+5 = 10/2 does too. The positive blocks all occur for 1/q, and
+its initial block is zero. This proves the index-two transfer
+`remove_two_extended` and contradicts minimality of 2q.
+
+The orbit check in [check.py](check.py) also checks the extended
+transfer and the least-denominator bound for n = 2 and n = 3.

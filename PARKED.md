@@ -1,5 +1,7 @@
 ## Parked
 
+- **A205989 R1.H2.R1.H2.** [Six quadratic windows](problems/a205989/README.md#six-quadratic-conditions-below-29n5) force a least cover below 29N/5 to be coprime to ten. Resume with a new constraint for the coprime search or the remaining decimal factors. The checked files awaiting #295345 are independent of this research.
+
 - **A085264 R1.H4.** [Prime-square inputs](problems/a085264/README.md) give an eventual one-sided gap of O(j^0.52) on paper. Resume with a mechanism forcing exact counts.
 
 - **A307734 R1.H2.** [Consecutive counts](problems/a307734/README.md#two-consecutive-large-counts) give eventual depth at least seven. Reopen with estimates for multiplicities at unbounded rounds.
