@@ -327,14 +327,14 @@ private theorem residue {x a b : ℕ} (e : x^2 = 10^a+4*10^b+4) :
   simp only at t
   omega
 
-private lemma prime16 {p y : ℕ} (hp : Nat.Prime p) (hy : 2 ∣ y) (hd : p ∣ y^8+1) :
-    p%16=1 := by
+private lemma primeOrder {p y k : ℕ} (hp : Nat.Prime p) (hy : 2 ∣ y) (hd : p ∣ y^(2^k)+1) :
+    p ≡ 1 [MOD 2^(k+1)] := by
   have : Fact p.Prime := ⟨hp⟩
   have ho : p ≠ 2 := by
     rintro rfl
-    have h2 : 2 ∣ y^8 := dvd_pow hy (by decide)
+    have h2 : 2 ∣ y^(2^k) := dvd_pow hy (by positivity)
     omega
-  have hy4 : (y : ZMod p)^8 = -1 := by
+  have hy4 : (y : ZMod p)^(2^k) = -1 := by
     apply eq_neg_of_add_eq_zero_left
     have := (ZMod.natCast_eq_zero_iff _ _).mpr hd
     push_cast at this
@@ -349,23 +349,53 @@ private lemma prime16 {p y : ℕ} (hp : Nat.Prime p) (hy : 2 ∣ y) (hd : p ∣ 
     exact ho ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp
       ((ZMod.natCast_eq_zero_iff _ _).mp h))
   have hz : (y : ZMod p) ≠ 0 := by
-    intro h; rw [h,zero_pow (by decide : 8 ≠ 0)] at hy4
+    intro h; rw [h,zero_pow (by positivity : 2^k ≠ 0)] at hy4
     exact (by simp : (0 : ZMod p) ≠ -1) hy4
-  have h8 : (y:ZMod p)^16 = 1 := by rw [show 16=8*2 by decide,pow_mul,hy4,neg_one_sq]
-  have ord : orderOf (y:ZMod p) = 16 :=
-    orderOf_eq_prime_pow (p:=2) (n:=3) (by change (y:ZMod p)^8 ≠ 1; rwa [hy4]) h8
+  have h8 : (y:ZMod p)^(2^(k+1)) = 1 := by rw [pow_succ 2 k,pow_mul,hy4,neg_one_sq]
+  have ord : orderOf (y:ZMod p) = 2^(k+1) :=
+    orderOf_eq_prime_pow (p:=2) (n:=k) (by change (y:ZMod p)^(2^k) ≠ 1; rwa [hy4]) h8
   have hdiv := orderOf_dvd_iff_pow_eq_one.mpr (ZMod.pow_card_sub_one_eq_one hz)
   rw [ord] at hdiv
-  have := hp.one_lt
-  omega
+  exact ((Nat.modEq_iff_dvd' hp.one_lt.le).mpr hdiv).symm
 
-private theorem all16 {y : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^8+1) : d%16=1 := by
+private theorem allOrder {y k : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^(2^k)+1) : d ≡ 1 [MOD 2^(k+1)] := by
   induction d using Nat.recOnMul with
   | zero => simp at hd
-  | one => decide
-  | prime p hp => exact prime16 hp hy hd
+  | one => exact Nat.ModEq.refl _
+  | prime p hp => exact primeOrder hp hy hd
   | mul a b ha hb =>
-    rw [Nat.mul_mod,ha ((dvd_mul_right a b).trans hd),hb ((dvd_mul_left b a).trans hd)]
+    simpa using (ha ((dvd_mul_right a b).trans hd)).mul (hb ((dvd_mul_left b a).trans hd))
+
+private theorem all16 {y : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^8+1) : d%16=1 :=
+  allOrder (k:=3) hy d hd
+
+private theorem phase {s w m b : ℕ} (hb : m < b) (hw : 2 ∣ w)
+    (prod : s*w = 2^(m-2)*(10^(b-m)+1))
+    (lin : 5^m*w+1 = s + 2*(2^(m-2)*5^m)) : ¬2^(m-2) ∣ b-m := by
+  rintro ⟨i,hi⟩
+  have iy : 2 ∣ 10^i := dvd_pow (by decide) (by intro h; rw [h,mul_zero] at hi; omega)
+  rw [hi,mul_comm _ i,pow_mul] at prod
+  have so : s%2 = 1 := by
+    have := dvd_mul_of_dvd_right hw (5^m)
+    omega
+  have cop : Nat.Coprime s (2^(m-2)) :=
+    ((by decide : Nat.Prime 2).coprime_iff_not_dvd.mpr (by omega : ¬2 ∣ s)).symm.pow_right _
+  have sd := cop.dvd_of_dvd_mul_left (prod ▸ dvd_mul_right s w)
+  have ss := allOrder (k:=m-2) iy s sd
+  have linmod : 5^m*w+1 ≡ 1 [MOD 2^(m-2+1)] := by
+    rw [lin]
+    have zero : 2*(2^(m-2)*5^m) ≡ 0 [MOD 2^(m-2+1)] :=
+      Nat.modEq_zero_iff_dvd.mpr (by rw [pow_succ',←mul_assoc]; exact dvd_mul_right _ _)
+    simpa using ss.add zero
+  have wd : 2^(m-2+1) ∣ w := by
+    apply ((by decide : Nat.Coprime 2 5).pow_left (m-2+1) |>.pow_right m).dvd_of_dvd_mul_left
+    exact Nat.modEq_zero_iff_dvd.mp (linmod.add_right_cancel' 1)
+  have dv := dvd_mul_of_dvd_right wd s
+  rw [prod,pow_succ] at dv
+  have := Nat.dvd_of_mul_dvd_mul_left (show 0 < (2:ℕ)^(m-2) by positivity) dv
+  have := dvd_pow iy (show 2^(m-2) ≠ 0 by positivity)
+  omega
+
 private theorem split16 {y n s w : ℕ} (hy : 2 ∣ y) (e : s*w = 2^n*(y^8+1))
     (ho : s%2 = 1) : s%16=1 ∧ w%16=2^n%16 := by
   have hc : Nat.Coprime s (2^n) :=
@@ -411,10 +441,10 @@ private theorem parity {y m z w : ℕ} (hy : 2 ∣ y) (hm : 3 ≤ m) (ho : m%2=1
   omega
 
 /-- Restrict the original odd exponent equation, without an upper bound on m. -/
-theorem cutoff {x m b : ℕ} (hx : 375501 < x)
+theorem cutoffPhase {x m b : ℕ} (hx : 375501 < x)
     (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
     (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
-    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b := by
+    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b ∧ ¬2^(m-2) ∣ b-m := by
   have hd8 : 8 ∣ b-m := by
     have := (residue e).2 (by omega)
     omega
@@ -481,12 +511,21 @@ theorem cutoff {x m b : ℕ} (hx : 375501 < x)
   have hxt : x = 2+40*t := by omega
   obtain ⟨u,hu⟩ := dvd_trans (by decide : 16 ∣ (10:ℕ)^4)
     (pow_dvd_pow 10 (show 4 ≤ m*2 by omega))
-  refine ⟨hm7,⟨j,hj⟩,?_⟩
+  have ph := phase (s:=s) (show m < b by omega) hw2
+    (by rw [hj,mul_comm 8,pow_mul]; exact prod) (by nlinarith only [hs',hw',ht])
+  refine ⟨hm7,⟨j,hj⟩,?_,ph⟩
   apply DigitLift.growth (u:=u) (t:=10*(t:ℤ)) hm5 (by exact_mod_cast hu.symm)
     (dvd_mul_right _ _) (by omega) _ ho hb
   zify at e hu hxt
   rw [hxt,hu] at e
   linarith only [e]
+
+theorem cutoff {x m b : ℕ} (hx : 375501 < x)
+    (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
+    (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
+    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b := by
+  obtain ⟨h,i,j,_⟩ := cutoffPhase hx hm ho hb hd h5 e
+  exact ⟨h,i,j⟩
 
 private theorem comparePower {a b x : ℕ} (h : a*2 ≤ b) (hx : 10^b < x^2) : 10^a < x := by
   by_contra! hle
@@ -509,4 +548,143 @@ theorem lower_bound {x m b : ℕ} (hx : 375501 < x)
   rw [e]
   linarith only [Nat.zero_le (10^(m*2)), Nat.zero_le (10^b)]
 
+
+/-- Test only residues that disagree in the next bit. -/
+private theorem liftBit {x a b : ℕ} (e : x^2 = 10^a+4*10^b+4)
+    (ps : List ℕ) (L r step count : ℕ)
+    (per : ∀ p ∈ ps, p%2 = 1 ∧ 10^L%p = 1%p)
+    (tab : ∀ i : Fin count, avoid ps (a%L) (r+step*i.val) = true)
+    (bound : b%L/step < count) (bad : r+step*(b%L/step) = b%L) : False := by
+  have hit := tab ⟨_,bound⟩
+  change avoid ps (a%L) (r+step*(b%L/step)) = true at hit
+  rw [bad, avoid_false e per] at hit
+  exact Bool.false_ne_true hit
+
+private theorem lift7 {x b : ℕ} (e : x^2 = 10^14+4*10^b+4)
+    (h8 : b%8 = 7) : b%32 = 7 := by
+  have h16 : b%16 = 7 := by
+    by_contra bad
+    exact liftBit e [1409] 32 15 16 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h32 : b%32 = 7 := by
+    by_contra bad
+    exact liftBit e [97, 577, 19] 576 23 32 18
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h32
+
+private theorem lift9 {x b : ℕ} (e : x^2 = 10^18+4*10^b+4)
+    (h8 : b%8 = 1) : b%128 = 9 := by
+  have h16 : b%16 = 9 := by
+    by_contra bad
+    exact liftBit e [353, 449] 32 1 16 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h32 : b%32 = 9 := by
+    by_contra bad
+    exact liftBit e [769] 192 25 32 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h64 : b%64 = 9 := by
+    by_contra bad
+    exact liftBit e [12289, 3457] 384 41 64 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h128 : b%128 = 9 := by
+    by_contra bad
+    exact liftBit e [15361] 256 73 128 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h128
+
+private theorem lift11 {x b : ℕ} (e : x^2 = 10^22+4*10^b+4)
+    (h8 : b%8 = 3) : b%512 = 11 := by
+  have h16 : b%16 = 11 := by
+    by_contra bad
+    exact liftBit e [1409] 32 3 16 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h32 : b%32 = 11 := by
+    by_contra bad
+    exact liftBit e [769, 37] 192 27 32 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h64 : b%64 = 11 := by
+    by_contra bad
+    exact liftBit e [12289, 19, 1153] 1152 43 64 18
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h128 : b%128 = 11 := by
+    by_contra bad
+    exact liftBit e [41, 257, 3541, 10753, 40961] 2560 75 128 20
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 11 := by
+    by_contra bad
+    exact liftBit e [39937, 10753] 3072 139 256 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 11 := by
+    by_contra bad
+    exact liftBit e [37, 39937] 3072 267 512 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h512
+
+set_option maxHeartbeats 1600000 in
+private theorem lift13 {x b : ℕ} (e : x^2 = 10^26+4*10^b+4)
+    (h8 : b%8 = 5) : b%2048 = 13 := by
+  have h16 : b%16 = 13 := by
+    by_contra bad
+    exact liftBit e [1409] 32 5 16 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h32 : b%32 = 13 := by
+    by_contra bad
+    exact liftBit e [19841] 64 29 32 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h64 : b%64 = 13 := by
+    by_contra bad
+    exact liftBit e [15361, 257] 256 45 64 4
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h128 : b%128 = 13 := by
+    by_contra bad
+    exact liftBit e [193, 10753, 39937, 64513] 3072 77 128 24
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 13 := by
+    by_contra bad
+    exact liftBit e [7841, 32257, 113, 29] 3584 141 256 14
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 13 := by
+    by_contra bad
+    exact liftBit e [64513] 3072 269 512 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h1024 : b%1024 = 13 := by
+    by_contra bad
+    exact liftBit e [577, 7, 61441, 184321] 18432 525 1024 18
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h2048 : b%2048 = 13 := by
+    by_contra bad
+    exact liftBit e [193, 7841, 32257, 86017] 86016 1037 2048 42
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h2048
+
+theorem stronger {x m b : ℕ} (hx : 375501 < x)
+    (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
+    (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
+    15 ≤ m ∧ 1351 ≤ b ∧ 10^675 < x := by
+  obtain ⟨hm7,hd8,hg,ph⟩ := cutoffPhase hx hm ho hb hd h5 e
+  have hm15 : 15 ≤ m := by
+    by_contra! h
+    rcases (by omega : m=7 ∨ m=9 ∨ m=11 ∨ m=13) with rfl|rfl|rfl|rfl
+    · have := lift7 e (by omega)
+      norm_num at ph
+      omega
+    · have := lift9 e (by omega)
+      norm_num at ph
+      omega
+    · have := lift11 e (by omega)
+      norm_num at ph
+      omega
+    · have := lift13 e (by omega)
+      norm_num at ph
+      omega
+  have h1351 : 1351 ≤ b := by
+    have := Nat.pow_le_pow_left hm15 2
+    have : 1350 ≤ b := by nlinarith
+    omega
+  refine ⟨hm15,h1351,comparePower (b:=b) (by omega) ?_⟩
+  rw [e]
+  linarith only [Nat.zero_le (10^(m*2)), Nat.zero_le (10^b)]
+
+#print axioms cutoffPhase
+#print axioms stronger
 end DecimalGap

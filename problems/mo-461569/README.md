@@ -98,3 +98,41 @@ For larger b, choose even k ≥ 2 so that 2m(k+1) ≤ b < 2m(k+3). Let C be the 
 If b < 6m², oddness of m gives k+3 ≤ 3m. The Catalan coefficient bound gives |S| ≤ 4^k u^k ≤ u^(k+1)/4. The last term has negative sign and dominates all earlier terms, so S ≤ 0. The upper endpoint for b gives 2t ≤ u^(k+1). Now t−S is a positive multiple of u^(k+1) strictly smaller than that modulus.
 
 For larger k this coefficient estimate loses control of the residue of S. A further step needs a bound on the residue itself or an independent upper bound on b.
+
+### Upper bound on the power of two in the gap
+
+[DecimalGap.stronger](OddGap.lean) raises the necessary bounds to
+**m ≥ 15, b ≥ 1351 and x > 10^675**. The exclusions for m = 7, 9,
+11 and 13 cover all b without a search cutoff.
+
+For every possible m, `cutoffPhase` gives
+
+$$3 ≤ v_2(b-m) ≤ m-3.$$
+
+For the upper bound assume $2^{m-2}$ divides $b-m$. Put
+$i=(b-m)/2^{m-2}$ and $y=10^i$. Every prime p dividing
+$y^{2^{m-2}}+1$ is odd and y has order $2^{m-1}$ modulo p.
+Thus every divisor of $10^{b-m}+1$ is 1 modulo $2^{m-1}$.
+With the earlier notation, z is odd, so it is such a divisor.
+The linear relation $5^m w+1=z+2^{m-1}5^m$ then forces
+$2^{m-1}$ to divide w. This contradicts the exact power $2^{m-2}$
+in zw.
+
+For each of the four excluded m, start at $b≡m$ modulo 8.
+If the congruence holds modulo s but fails modulo 2s, b has just one
+possible residue modulo 2s. Choose a multiple L of 2s. For every lift
+of this residue modulo L, a Jacobi symbol of the proposed square is
+negative at one of the listed odd moduli. Lean checks both the finite
+table and that ten raised to L is 1 modulo each modulus. For example,
+when m = 7 the modulus 1409 excludes b = 15 or 31 modulo 32.
+Then 97, 577 and 19 together exclude all 18 lifts of 23 modulo 32
+to residues modulo 576. That would give $32∣b-7$, already impossible.
+
+For m = 9, 11 and 13 the respective contradictions occur at 128, 512
+and 2048. The proof for m = 13 uses periods up to 86016. A uniform
+way to force these lifts for arbitrary odd m remains open. The earlier
+quadratic gap gives $b≥6·15^2$ and parity raises this to 1351.
+
+Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-461569/OddGap.lean`
+in the upstream mathlib environment. Both new axiom checks report only
+propext, Classical.choice and Quot.sound.
