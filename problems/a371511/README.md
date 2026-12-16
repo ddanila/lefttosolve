@@ -77,3 +77,33 @@ the absence of the forbidden digit, and the strict cutoff.
 Run `bash problems/a371511/check-range.sh` from the repository root.
 It exposes the prefix lemmas in a temporary module and leaves the
 filed reduction unchanged. The two uniform bounds remain open above 50.
+
+## No fixed finite set of primes suffices
+
+[Sieve.lean](Sieve.lean) proves that for every positive M and every
+base $n≥4M+3$, some integer below the appropriate prefix cutoff has all
+the required digits, omits $n-1$, has the predicted digit sum, and is
+coprime to M. For any finite set of primes take M to be their product.
+Run `bash problems/a371511/check-range.sh --sieve` to reproduce the check.
+
+Fix the prefix 101 or 1022 and put $D=4M+1$ in the units place.
+The remaining digits include M disjoint pairs of consecutive values.
+Put these pairs in consecutive positions immediately above D, and
+fill the positions up to the prefix with the remaining digits.
+
+Track reachable residues modulo M as each pair becomes available for
+permutation. At each step the old residues remain available. Exchanging
+the new pair also gives every old residue plus $w=n^{2i+1}(n-1)$,
+where i counts the earlier pairs. The nonempty set cannot grow strictly
+M times. At some step it is closed under addition of w.
+
+Take a representative A there. No prime dividing both M and A divides
+w. Indeed a prime dividing n would divide D, which is coprime to M.
+A prime dividing $n-1$ would divide the digit sum, contrary to its
+coprimality with $n-1$. Now let t be the product of primes dividing M
+but not A. Then $A+tw$ is coprime to M. Its residue is reachable by
+closure, so a valid arrangement survives the sieve.
+
+The survivor can still be composite. In particular this argument
+does not allow M to include all primes up to the square root of the
+largest candidate at a given base.
