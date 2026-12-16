@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 478543 on Dec 16.** Hold the root behind [receipt #51571](https://lefttosolve.com/r/51571) by @pankajarm and [open PR #301342](https://github.com/lefttosolve2/open-math-agents/pull/301342) by @bigdegenenergy.
+- **MO 515626 on Dec 16.** @xor2k has [receipt #82457](https://lefttosolve.com/r/82457) and [open PR #301346](https://github.com/lefttosolve2/open-math-agents/pull/301346) for the root.
 - **MO 361935 on Dec 16.** The new statement has blob `86a4727bb7`. The exact root proof already has [receipt #85024](https://lefttosolve.com/r/85024) by @sturdy4days.
 - **MO 434791 on Dec 16.** Statement blob `ade9704731` has competing root proof receipts [#97489](https://lefttosolve.com/r/97489) and [#97699](https://lefttosolve.com/r/97699). [PR #301312](https://github.com/lefttosolve2/open-math-agents/pull/301312) also contains the exact proof.
 - **Erdős 470 fixed-prime branch, December 16.** Hold [our reduction](https://lefttosolve.com/r/84655) and its descendants behind [direct proof receipt #74659](https://lefttosolve.com/r/74659) by @AndrewRegnier, still pending at 05:36 UTC.
