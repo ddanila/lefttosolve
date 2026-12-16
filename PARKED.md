@@ -1,5 +1,7 @@
 ## Parked
 
+- **A337497 R1.H2.** [Record scan](problems/a337497/README.md#checking-every-k-through-100-million) verifies the inequality externally through 100 million. Reopen with a uniform higher-digit estimate.
+
 - **MSE 5038841.** [Forced seed mergers](problems/mse-5038841/README.md) exclude 47,883 odd residue classes after the first climb. Reopen with a way to handle arbitrarily long second climbs without waiting for division by five.
 
 - **A327969 R1.H1.R1.H3.** [Primorial predecessors](problems/a327969/README.md#predecessors-of-primorials) have an odd common square and an even number of distinct larger primes. Reopen with an orbit restriction excluding those shapes.
