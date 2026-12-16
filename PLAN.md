@@ -53,9 +53,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 315770 three-prime case](problems/mo-315770/README.md) is verified for all exponents. The three-deletion reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285), receipt #98451. This checkout owns H1 after it lands. Lean also verifies [four distinct prime factors](problems/mo-315770/README.md#four-distinct-primes). After #296285 lands, this checkout also owns the [checked reduction](problems/mo-315770/README.md#a-necessary-condition-for-larger-supports), then its checked four-prime H1 once the reduction lands. H2 remains open for larger supports passing the residue test.
 
-[A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. Hold the checked work while rival filings are pending. H2 asks for first exits at every height.
+[A327975](problems/a327975/README.md) has a checked sharp inverse bound. Parent #276965 merged. A competing H1 landed. H2 asks for first exits at every height.
 
-[A263267](problems/a263267/README.md) has a checked divisor bound. Parent #276884 merged. Hold the checked work while rival filings are pending. H2 asks for unbounded common ancestors.
+[A263267](problems/a263267/README.md) has a checked divisor bound. Parent #276884 merged. A competing H1 landed. H2 asks for unbounded common ancestors.
 
 [A337366](problems/a337366/README.md) has a scaled modular reduction under [receipt 99115](https://lefttosolve.com/r/99115). The checked proof for 49–72 awaits its merge. A competing proof through 48 landed. The unbounded case remains open.
 
@@ -67,11 +67,11 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [MO 206188](problems/mo-206188/README.md) has both #284841 and #285004 on main. The simple-section reduction still needs cyclic and noncyclic outer quotient cases.
 
-[A253897](problems/a253897/README.md) has a merged reduction. Hold our H1 while [#285454](https://github.com/lefttosolve2/open-math-agents/pull/285454) competes for that file. The local equivalence with A252984 is proved.
+[A253897](problems/a253897/README.md) has a merged reduction. A competing H1 landed. The local equivalence with A252984 is proved.
 
-[A266003](problems/a266003/README.md) has a merged reduction. Hold our H1 while [#285453](https://github.com/lefttosolve2/open-math-agents/pull/285453) competes for that file. The merged H2 reduction proves a uniform denominator bound. Prime descent remains open.
+[A266003](problems/a266003/README.md) has a merged reduction. A competing H1 landed. The merged H2 reduction proves a uniform denominator bound. Prime descent remains open.
 
-[A266314](problems/a266314/README.md) has a merged R1. Hold H1 and H2 for competing PRs #286234 and #286175. The merged H3 reduction needs two prime-value results.
+[A266314](problems/a266314/README.md) has a merged R1. Competing proofs landed for H1 and H2. The merged H3 reduction needs two prime-value results.
 
 [A369228](problems/a369228/README.md) has a merged R1. Hold H1 for competing batch #287117. The merged Fourier reduction leaves a mean-deviation bound and a bound on negative Fourier contributions open.
 

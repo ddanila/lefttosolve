@@ -1041,3 +1041,6 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | [MO 426829](https://lefttosolve.com/p/mo-426829) | December 16 desk reports statement_under_review. The adjunctions are background to the source question. |
 | [MO 515053](https://mathoverflow.net/questions/515053) | The source reports a large unsuccessful search. No construction for a nontrivial signed fifth-power identity. Released December 16. |
 | [MO 198749](https://mathoverflow.net/questions/198749) | The source reports a negative search through degree 126. No generating pair in higher degree available for certification. |
+| [MO 501888](https://mathoverflow.net/questions/501888) | December 16. The digit orbit and order bounds are already covered by work reported on the H2 desk and [#262699](https://github.com/lefttosolve2/open-math-agents/pull/262699). No route through the remaining exceptional orders. |
+| [A108129 R1.H2](https://lefttosolve.com/p/OeisA108129.conjecture.R1.H2) | The index bound still leaves unbounded prime witnesses. The 127333–190966 band alone has 196 hard cases beyond exponent 3000 in its upstream reduction. |
+| [A072217 R1.H2](https://oeis.org/A072217) | The 18-digit cutoff bounds starting values only. A proof must also rule out arbitrarily late first palindromes for unresolved reverse-and-add trajectories. |

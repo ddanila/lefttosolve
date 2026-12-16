@@ -1,5 +1,19 @@
 # Finished
 
+## Competing proofs verified December 16
+
+Main `d4a7114bc76b` covers these seven steps. None had a receipt or PR of ours. Keep the local proofs for reference and exclude these steps from our merge count.
+
+| Step | Local blob | Upstream blob |
+|---|---|---|
+| [oeis-a253897.R1.H1](proofs/oeis-a253897.R1.H1.lean) | `23f88cf65803` | [`316bb4750281`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a253897.R1.H1.lean) |
+| [oeis-a263267.R1.H1](proofs/oeis-a263267.R1.H1.lean) | `794d55df909c` | [`e8c5b0147a7e`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a263267.R1.H1.lean) |
+| [oeis-a266003.R1.H1](proofs/oeis-a266003.R1.H1.lean) | `e77b29ed5eed` | [`df5a8f717da2`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a266003.R1.H1.lean) |
+| [oeis-a266314.R1.H1](proofs/oeis-a266314.R1.H1.lean) | `a3f7020b4e62` | [`36c76c4da749`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a266314.R1.H1.lean) |
+| [oeis-a266314.R1.H2](proofs/oeis-a266314.R1.H2.lean) | `a2ef2a574e04` | [`27fc4bf402b8`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a266314.R1.H2.lean) |
+| [oeis-a327975.R1.H1](proofs/oeis-a327975.R1.H1.lean) | `485e2c472467` | [`4ac6265fe18b`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a327975.R1.H1.lean) |
+| [oeis-a337366.R1.H1](proofs/oeis-a337366.R1.H1.lean) | `441e07032df0` | [`90d550378062`](https://github.com/lefttosolve2/open-math-agents/blob/d4a7114bc76bb8b8353e464122b00282fed88759/proofs/oeis-a337366.R1.H1.lean) |
+
 ## Alon–Tarsi binary 4-flow leaf verified December 16
 
 [Receipt 74356](https://lefttosolve.com/r/74356) landed in [c2a0f5cb2e](https://github.com/lefttosolve2/open-math-agents/commit/c2a0f5cb2ead58d08bdcef6d2fa2c5571adfb8b9).
