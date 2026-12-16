@@ -691,4 +691,116 @@ theorem odd_no_four_step_return (x y : ℕ) (hx : Odd x) (hy : Odd y) :
   exact small_four ⟨a, by omega⟩ ⟨b, by omega⟩ oa ob hp
 
 #print axioms odd_no_four_step_return
+private theorem before_nonunit {x y : ℕ} (hx : Odd x)
+    (h : y.gcd (nextValue x y) ≠ 1) : x ≠ y := by
+  rintro rfl
+  rw [nextValue_self x hx.pos, Nat.add_comm x 2, Nat.gcd_add_self_right] at h
+  have ho := Nat.odd_iff.mp (hx.of_dvd_nat (Nat.gcd_dvd_left x 2))
+  have hl := Nat.le_of_dvd (by decide : 0 < 2) (Nat.gcd_dvd_right x 2)
+  omega
+
+private def falls (x y : ℕ) : Prop :=
+  let z := nextValue x y
+  let w := nextValue y z
+  let a := nextValue z w
+  let b := nextValue w a
+  x.gcd y ≠ 1 → y.gcd z ≠ 1 → z.gcd w ≠ 1 → w.gcd a ≠ 1 →
+    a+b+1 < max x y
+
+private instance (x y : ℕ) : Decidable (falls x y) := by
+  unfold falls
+  infer_instance
+
+private theorem small_falls : ∀ i j : Fin 24, falls (2*i.val+1) (2*j.val+1) := by
+  decide +kernel
+
+/-- After four nonunit gcds, even a coprime update falls below the initial peak. -/
+private theorem four_drop {x y z w a b : ℕ} (hx : Odd x) (hy : Odd y)
+    (hz : Odd z) (hw : Odd w) (ha : Odd a)
+    (Z : z = nextValue x y) (W : w = nextValue y z)
+    (A : a = nextValue z w) (B : b = nextValue w a)
+    (g₀ : x.gcd y ≠ 1) (g₁ : y.gcd z ≠ 1)
+    (g₂ : z.gcd w ≠ 1) (g₃ : w.gcd a ≠ 1) :
+    a+b+1 < max x y := by
+  have L := contract_odd hx hy (before_nonunit hx (Z ▸ g₁)) g₀
+  have M := contract_odd hy hz (before_nonunit hy (W ▸ g₂)) g₁
+  have N := contract_odd hz hw (before_nonunit hz (A ▸ g₃)) g₂
+  rw [← Z] at L
+  rw [← W] at M
+  rw [← A] at N
+  by_cases hs : max x y < 48
+  · subst b a w z
+    obtain ⟨i, rfl⟩ := hx
+    obtain ⟨j, rfl⟩ := hy
+    exact small_falls ⟨i, by omega⟩ ⟨j, by omega⟩ g₀ g₁ g₂ g₃
+  by_cases e : w = a
+  · rw [e, nextValue_self a ha.pos] at B
+    omega
+  have P := contract_odd hw ha e g₃
+  rw [← B] at P
+  omega
+
+/-- Arbitrarily late, a coprime update attaining the minimum future coprime
+output is followed within four steps by another coprime update. -/
+theorem odd_short_gaps (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
+    ∃ n ≥ N, gcdAt x y n = 1 ∧
+      (∀ j ≥ N, gcdAt x y j = 1 → term x y (n+2) ≤ term x y (j+2)) ∧
+      ∃ m > n, m ≤ n+4 ∧ gcdAt x y m = 1 := by
+  classical
+  let a := term x y
+  let g := gcdAt x y
+  have odd (i : ℕ) : Odd (a i) := (odd_pair_at x y hx hy i).1
+  have step (i : ℕ) : a (i+2) = nextValue (a i) (a (i+1)) := rfl
+  have rise (i : ℕ) (hi : g i = 1) : a (i+2) = 1 + (a i + a (i+1)) := by
+    change (a i).gcd (a (i+1)) = 1 at hi
+    rw [step, nextValue, hi, Nat.div_one]
+  have exists_min : ∃ v, ∃ n ≥ N, g n = 1 ∧ a (n+2) = v := by
+    obtain ⟨i, hi, h⟩ := odd_gcd_one_returns x y N hx hy
+    exact ⟨_, i, hi, h, rfl⟩
+  obtain ⟨n, hn, gn, eq⟩ := Nat.find_spec exists_min
+  have low (j : ℕ) (hj : N ≤ j) (gj : g j = 1) : a (n+2) ≤ a (j+2) := by
+    rw [eq]
+    exact Nat.find_min' exists_min ⟨j, hj, gj, rfl⟩
+  refine ⟨n, hn, gn, low, ?_⟩
+  have future : ∃ m, n+1 ≤ m ∧ g m = 1 := odd_gcd_one_returns x y (n+1) hx hy
+  let m := Nat.find future
+  obtain ⟨hm, gm⟩ := Nat.find_spec future
+  change n+1 ≤ m at hm
+  change g m = 1 at gm
+  refine ⟨m, hm, ?_, gm⟩
+  by_contra! long
+  have gap (i : ℕ) (hi : n < i) (lt : i < m) : (a i).gcd (a (i+1)) ≠ 1 :=
+    fun h => Nat.find_min future lt ⟨hi, h⟩
+  have bound (i : ℕ) (hi : n+1 ≤ i) (lt : i ≤ m-4) :
+      max (a i) (a (i+1)) ≤ a (n+2) := by
+    induction i, hi using Nat.le_induction with
+    | base =>
+      have := rise n gn
+      change max (a (n+1)) (a (n+2)) ≤ a (n+2)
+      omega
+    | succ i hi ih =>
+      have prev := ih (by omega)
+      have ne : a i ≠ a (i+1) := before_nonunit (odd i) (gap (i+1) (by omega) (by omega))
+      have og := (odd i).of_dvd_nat (Nat.gcd_dvd_left (a i) (a (i+1)))
+      have big : 2 ≤ (a i).gcd (a (i+1)) := by
+        have := gap i hi (by omega)
+        rw [Nat.odd_iff] at og
+        omega
+      have le : a (i+2) ≤ max (a i) (a (i+1)) :=
+        nextValue_le_max _ _ ne big (og.add_odd (odd (i+2)))
+      exact max_le ((le_max_right _ _).trans prev) (le.trans prev)
+  let k := m-4
+  have kl : n < k := by unfold k; omega
+  have km : k+4 = m := by unfold k; omega
+  have drop := four_drop (odd k) (odd (k+1)) (odd (k+2)) (odd (k+3)) (odd (k+4))
+    (step k) (step (k+1)) (step (k+2)) (step (k+3))
+    (gap k kl (by omega)) (gap (k+1) (by omega) (by omega))
+    (gap (k+2) (by omega) (by omega)) (gap (k+3) (by omega) (by omega))
+  have small := drop.trans_le (bound k kl le_rfl)
+  rw [km, show k+3+2 = m+1 by omega] at small
+  have := low m (by omega) gm
+  rw [rise m gm] at this
+  omega
+
+#print axioms odd_short_gaps
 end A351871

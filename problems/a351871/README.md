@@ -150,6 +150,34 @@ Both g = gcd(x,y) and q = (x+y)/g are at least three, so
 bounds a and b below 32. Lean checks the remaining pairs by kernel
 reduction. Odd periods of length five or more remain open.
 
+## Short gaps occur arbitrarily late
+
+For every odd seed and every cutoff N, `odd_short_gaps` in
+[ConstantGcd.lean](ConstantGcd.lean) finds a coprime pair at index
+n ≥ N whose output is minimal among all coprime updates from N on.
+The next coprime pair occurs at most four steps later. This holds
+for infinite orbits whether or not they are bounded. It places no
+uniform upper bound on the gaps at other indices.
+
+The key estimate is `four_drop`. Write x,y,z,w,a,b for six consecutive
+terms and M = max(x,y). If the first four updates have nonunit GCD,
+then a+b+1 < M. Indeed, equal odd inputs give a coprime pair at the
+next step, so the first three pairs have distinct inputs. Apply
+3z ≤ x+y+9 successively. If w ≠ a, the four bounds give
+81(a+b+1) ≤ 59M+1008. If w = a, then b = a+2 and 2a ≤ z+9,
+so a+b+1 ≤ 2M/3+15. Both suffice from M = 48 onward. Kernel
+reduction checks the 24 × 24 smaller odd pairs.
+
+If the next coprime pair after n were at m ≥ n+5, the maximum
+of the two current terms could not increase from n+1 through m−4.
+Each intervening update has distinct inputs and nonunit GCD.
+Starting at m−4, the estimate then makes the coprime output at m
+strictly smaller than the output at n, contradicting minimality.
+
+For a hypothetical cycle this gives a place to start. Rotate to
+a minimum coprime output and consider its next one to four steps.
+The remaining obstacle is excluding a return after further updates.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
