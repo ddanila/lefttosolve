@@ -480,12 +480,13 @@ def excluded(text):
                 paths.add(path)
                 continue
         while match := re.match(
-                r'^[`*\[]*(M(?:O|SE)[ -]?\d+|(?:oeis-)?A\d+)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
+                r'^[`*\[]*(M(?:O|SE)[ -]?\d+|(?:oeis-)?A\d+|arxiv[ -]\d{4}\.\d{4,5})\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
                 rest, re.IGNORECASE):
-            if match[1].lower().startswith('mse') and re.match(r'[ .]+R\d+\b', rest[match.end():], re.I):
+            if match[1].lower().startswith(('mse', 'arxiv')) and re.match(r'[ .]+R\d+\b', rest[match.end():], re.I):
                 break
             name = re.sub(r'^(mo|mse)[ -]?', r'\1-', match[1].lower())
-            name = re.sub(r'^a', 'oeis-a', name)
+            name = re.sub(r'^arxiv ', 'arxiv-', name)
+            name = re.sub(r'^a(?=\d)', 'oeis-a', name)
             paths.add(f"proofs/{name}{'.' + match[2].upper() if match[2] else ''}.lean")
             tail = rest[match.end():].lstrip('`* ')
             separator = re.match(r'(?:,\s*(?:and\s+)?|and\s+)', tail)

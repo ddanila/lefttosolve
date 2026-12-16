@@ -729,6 +729,19 @@ class Scan(unittest.TestCase):
             self.assertEqual(calls, list(tree.values())[:2])
             log.assert_called_once_with('Incomplete local review data. Check upstream manually:', *paths)
 
+    def test_archive_arxiv_ids_keep_leaf_and_reduction_scope(self):
+        text = ('- **arXiv 2609.17321, arXiv 2302.10044.** See arXiv 2101.12345.\n'
+                '| [arxiv-1201.1234](url) | related arXiv 2202.12345 |\n'
+                '| arXiv 2002.12874 R1.H1, A237260 R1.H1 | batch |\n'
+                '| arxiv-2310.12345.R1.H2.R2.H3 | nested |\n'
+                '| arXiv 2401.12345 R1 | reduction only |\n'
+                '| arXiv 2401.123456 | malformed |')
+        self.assertEqual(pipeline.excluded(text), {
+            'proofs/arxiv-2609.17321.lean', 'proofs/arxiv-2302.10044.lean',
+            'proofs/arxiv-1201.1234.lean', 'proofs/arxiv-2002.12874.R1.H1.lean',
+            'proofs/oeis-a237260.R1.H1.lean', 'proofs/arxiv-2310.12345.R1.H2.R2.H3.lean',
+        })
+
     def test_archive_mse_and_catalog_leaves_preserve_exact_scope(self):
         text = ('| MSE 3219050 R1.H3.R2.H2 | see MSE 3219051 |\n'
                 '| MSE 3286093 R2 | reduction only |\n'
