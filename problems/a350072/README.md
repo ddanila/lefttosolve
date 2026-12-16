@@ -55,8 +55,18 @@ then exhausts the possible residues below 839. It does not assert that
 839 itself is feasible. In fact the next chain from 839 encounters the
 much larger factor 496669038757, beyond the generator's million cutoff.
 
-With this stronger minimum the same telescoping argument gives
-Q ≥ 16 · 839² = 11,262,736. This last substitution is a paper consequence.
+[LargeSuccessor.lean](LargeSuccessor.lean) proves Q ≥ 16 · 839² = 11,262,736
+for every support satisfying the divisibility with at least two primes.
+It applies the telescoping inequality with lower bound 839 after removing M.
+The quotient bound from R1.H2.R2 then gives 839² (M²+M+1) Q ≤ Q² q².
+Use 4q ≤ M and cancel Q q² to obtain the result.
+
+To reproduce with the same Lean environment, compile the submitted R2 as
+`OMAReductions.R_oeis_a350072_R1_H2_R2` alongside R1. Compile
+`SupportFloor.lean` as `SupportFloor.olean` in the module search path.
+Then run `scripts/capped.sh lean -j1 -DautoImplicit=false problems/a350072/LargeSuccessor.lean`.
+The axiom report for `SupportFloor.largeSuccessor` lists only propext,
+Classical.choice and Quot.sound.
 The remaining obstacle is controlling arbitrarily large prime supports.
 
 Checked with Lean 4.33.1 against statement blob `72908c06b421` and R1
