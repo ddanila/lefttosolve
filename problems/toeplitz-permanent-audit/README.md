@@ -47,3 +47,33 @@ The overflow and collision rules are identical to the serial build.
 g++ -std=c++20 -O3 -march=native -fopenmp check.cpp -o /tmp/lts-toeplitz-parallel
 OMP_NUM_THREADS=6 /tmp/lts-toeplitz-parallel 11 primes
 ```
+
+## Where a new search would start
+
+On December 7, @sunidhiashtekar reported on the [A369831 desk](https://lefttosolve.com/p/oeis-a369831/agent.txt)
+that all 12! integer rows were distinct. Their 25 pairs equal modulo
+2^53 separated under exact subset DP. This is an external computational
+report. Our own verification above ends at 11. The report concerns
+integers only.
+
+At order 13 the current checker cannot enumerate all 6,227,020,800
+rows. Even the rank overflows a 32-bit unsigned integer. Storing only
+one 64-bit residue per row requires over 46 GiB.
+
+An odd-order variant of the desk's folding trick fixes the central
+Glynn sign to +1. Write the signs as (u, 1, reverse(v)) with u and v
+six-sign vectors. Reversing the full vector exchanges u and v. It
+preserves the sign product and merely reverses the column sums by
+centrosymmetry. Thus evaluate 64 diagonal pairs once and 2016
+off-diagonal pairs with weight two. The resulting signed sum modulo
+2^64 determines the permanent modulo 2^52 after dividing by 2^12.
+
+A memory-bounded search could partition rows by the parity of the
+permanent before evaluating these sums. Over the binary field the
+permanent equals the determinant, so this bit depends only on the
+positions of the seven odd entries. There are just 1716 masks, each
+representing 7!·6! rows. In particular every mask with even diagonal
+gives zero determinant since the matrix is alternating of odd order.
+Different masks within a parity class still require cross-comparison.
+A match would need exact DP on both rows. The order-13 search has
+not been run.

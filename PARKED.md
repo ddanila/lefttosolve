@@ -205,7 +205,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 | [A262922](problems/a262922/README.md) | Partial result for small and odd strides | General stride |
 | [A263613](problems/a263613/README.md) | Checked through 24-digit roots in base four | Proof that the known family exhausts all palindromic cubes |
 | [A402459](problems/a402459/README.md) | Checked through 600 ternary digits | The unrestricted H2 target |
-| [A369831/A369833](problems/toeplitz-permanent-audit/README.md) | Checked at sizes 10 and 11 | No proof approach yet |
+| [A369831/A369833](problems/toeplitz-permanent-audit/README.md) | Checked at sizes 10 and 11, external integer search through 12 | Order 13 exceeds the current rank and memory limits |
 | [A322048](problems/three-candidates-audit/README.md) | Depth-twenty strip counts proved | An all-scale exclusion of interior births |
 | [A045999](problems/a045999/README.md) | Lean length formula for every index; derived the landed statement's duration formula | Earlier whole-statement PR #107579 and receipt #41260 cover all four claims |
 | [A047837](problems/a047837/README.md) | Fractional and complementary construction work | Competing proof #74764 (@MattGaiser) passed CI and awaits review |
