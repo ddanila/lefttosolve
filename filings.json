@@ -1616,5 +1616,21 @@
     "proof": "[Checked file](proofs/oeis-a350072.R1.H2.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a350072.R1.H2.R2.lean",
     "parent_pr": 302943
+  },
+  "proofs/oeis-a376287.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted c 34470 = 101 against staged parent blob 15f15fefdff89df78b9ddf3eb789abe4376a7627. Sieve adapted from #191392. Desk not_found_or_solved. Verify #295372 merge, exact dependency and competition before site submission. Next check via GitHub.",
+    "head": "`aedff509d1c7e7fb3820eeb6d573035e779299ce` (checked Git blob)",
+    "label": "[oeis-a376287.R1.H2.R1.H1](proofs/oeis-a376287.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:00",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a376287.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a376287.R1.H2.R1.lean",
+    "parent_pr": 295372
   }
 }
