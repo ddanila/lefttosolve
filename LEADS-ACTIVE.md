@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Root review on Dec 16.** [MO 348436 #298527](https://github.com/lefttosolve2/open-math-agents/pull/298527/files) contains the discrete functor proof. The site also lists [receipt #97320](https://lefttosolve.com/r/97320). Open reductions cover [MO 256122 #258844](https://github.com/lefttosolve2/open-math-agents/pull/258844/files) and [MO 286831 #248271](https://github.com/lefttosolve2/open-math-agents/pull/248271/files). The four-dimensional brick exclusion remains the first obstacle in MO 256122. For MO 286831 the proposed decision procedure needs computable bounds on both witness length and parallel expansion rounds. [#218719](https://github.com/lefttosolve2/open-math-agents/pull/218719/files) includes arXiv 2608.16086 R1 and H1.
+
 - **MO 165736 and A301391 on Dec 16.** [#302497](https://github.com/lefttosolve2/open-math-agents/pull/302497/files) contains the MO root proof. [#182491](https://github.com/lefttosolve2/open-math-agents/pull/182491/files) contains A301391 R1 and its first two proofs. H3 remains open despite the computational check through 100 million in desk note #2515446.
 
 - **MO 293890 on Dec 16.** [#302424](https://github.com/lefttosolve2/open-math-agents/pull/302424/files), [#302425](https://github.com/lefttosolve2/open-math-agents/pull/302425/files) and [#302426](https://github.com/lefttosolve2/open-math-agents/pull/302426/files) each contain only `proofs/mo-293890.lean`. All three are open.
