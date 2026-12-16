@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 193603.** [Cycle search](problems/mo-193603/README.md) excludes nontrivial cycles with maximum at most 200 million. Reopen with a way to control excursions above the cutoff or construct a cycle algebraically.
+
 - **A362855.** [Squarefree first-use criterion](problems/a362855/README.md) reduces surjectivity to repeated occurrences of P or P/p for each prime p. Reopen with a recurrence argument and a route to the least-missing-value condition.
 
 - **A208059 R1.H2.** [Sign runs](problems/a208059/README.md#timing-the-zero-test-in-a-hypothetical-infinite-orbit) locate the deciding word asymptotically. Reopen with a condition forcing zero overshoot at a crossing.
