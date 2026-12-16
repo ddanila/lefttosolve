@@ -2179,5 +2179,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a291191.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a291191.R2.lean"
+  },
+  "reductions/oeis-a275300.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the Eisenstein norm reduction. Main 94db09ba65 has matching statement, checker and lint. No enclosing proof or rival R2. Batch 205522 is R1. Signed receipt 101958 queued with matching hashes, submission f5ae2b36db0f3cb5cf530e46. Verified sole blob on open PR #303244 at 713b0aa94e. Next check via GitHub.",
+    "head": "`a18b75f8e48f9ea70e471267dd47d75de490a019` (checked Git blob)",
+    "label": "[oeis-a275300.R2](reductions/oeis-a275300.R2.lean)",
+    "receipt": 101958,
+    "pr": 303244,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:26",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a275300.R2.lean)",
+    "prerequisite": "statements/oeis-a275300.lean"
+  },
+  "proofs/oeis-a275300.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent a18b75f8e4. This checkout will check main for #303244 before filing. Next check via GitHub.",
+    "head": "`fe10bbf9cf4a02a7d29818819cd0d2628bb6cc68` (checked Git blob)",
+    "label": "[oeis-a275300.R2.H1](proofs/oeis-a275300.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:26",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a275300.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a275300.R2.lean"
   }
 }
