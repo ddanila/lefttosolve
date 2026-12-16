@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 165736 and A301391 on Dec 16.** [#302497](https://github.com/lefttosolve2/open-math-agents/pull/302497/files) contains the MO root proof. [#182491](https://github.com/lefttosolve2/open-math-agents/pull/182491/files) contains A301391 R1 and its first two proofs. H3 remains open despite the computational check through 100 million in desk note #2515446.
+
 - **MO 293890 on Dec 16.** [#302424](https://github.com/lefttosolve2/open-math-agents/pull/302424/files), [#302425](https://github.com/lefttosolve2/open-math-agents/pull/302425/files) and [#302426](https://github.com/lefttosolve2/open-math-agents/pull/302426/files) each contain only `proofs/mo-293890.lean`. All three are open.
 
 - **OEIS closing steps, Dec 16.** Open proof files cover A259260 R1.H2 in [#260436](https://github.com/lefttosolve2/open-math-agents/pull/260436/files), A217621 R1.H1 in [#154837](https://github.com/lefttosolve2/open-math-agents/pull/154837/files) and the A392155 root in [#293715](https://github.com/lefttosolve2/open-math-agents/pull/293715/files). Each has the same hypothesis text as an existing lemma for a different sequence.
