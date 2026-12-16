@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 515160 and 514728 on Dec 16.** Both exact receipt queries were clear. GitHub lists `proofs/mo-515160.lean` in [#300887](https://github.com/lefttosolve2/open-math-agents/pull/300887/files) and `proofs/mo-514728.lean` in [#300765](https://github.com/lefttosolve2/open-math-agents/pull/300765/files). Skip both roots while the PRs are open.
+
 - **A386437 and MO 230767 on Dec 16.** Verified [#269140](https://github.com/lefttosolve2/open-math-agents/pull/269140/files) contains the density proof R1.H2 at `8b283c13f2`. [#191713](https://github.com/lefttosolve2/open-math-agents/pull/191713/files) contains the splitting subspace reduction R1 at `2dbcd25a7e`. Both are open. Skip those paths.
 
 - **MO 218026, 284663 and 324638 on Dec 16.** Verified open root proof files for [218026](https://github.com/lefttosolve2/open-math-agents/pull/302202/files) and [284663](https://github.com/lefttosolve2/open-math-agents/pull/302193/files). The [#302212 diff](https://github.com/lefttosolve2/open-math-agents/pull/302212.diff) confirms the exact MO 324638 root proof as well.

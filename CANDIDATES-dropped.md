@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| MO 395188 | The [desk](https://lefttosolve.com/p/mo-395188/agent.txt) put proof work on hold for source review on the Dec 16 scan. The reported construction would exclude nonintegers already at stage zero. The Lean statement also requires natural witnesses for each integer above the cutoff. Check the denominator encoding in the accepted answer and the cited result before reopening. |
 | MSE 3099983 R1.H1 | [Rational extensions](problems/mse-3099983/README.md#rational-extensions) produced a 4×5 grid. No fifth row through denominator 10000. [Reciprocal search](problems/mse-3099983/README.md#reciprocal-pythagorean-search) exhausted 18019 smooth slopes. Revisit with nonsymmetric column sets. |
 | A388408 | For every prime 5 ≤ p < 30000 with 3^3991680 ≡ 1 mod p, marked the classes where 128·3^k ≡ ±1 mod p through one period. The union misses 383030 of 3991680 classes, starting at k = 8. This cover cannot prove R1.H1. Revisit with a way to control the uncovered progressions. |
 | A104772 | If 2k ≥ 6 lacks a Goldbach pair then the encoder returns 0 and the decoder returns 0. The proposed round trip therefore requires binary Goldbach. |
