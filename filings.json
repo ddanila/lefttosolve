@@ -1436,17 +1436,32 @@
   },
   "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean": {
     "stage": "waiting",
-    "evidence": "Stock lint and official kernel checker accepted in 26 seconds. Verified R4 parent blob 7b0bc02f3f25 on main, target and enclosing proofs absent. Verified queued receipt #101776 matches @ddanila, path, Git blob and SHA-256. This checkout owns filing.",
+    "evidence": "Stock lint and official kernel checker accepted in 26 seconds. Verified R4 parent blob 7b0bc02f3f25 on main, target and enclosing proofs absent. Verified queued receipt #101776 matches @ddanila, path, Git blob and SHA-256. This checkout owns filing. Dec 16 12:50 UTC. Verified fork and open #302649 head 6c36a07fae65 with only the checked blob. No CI result yet. Next check via GitHub.",
     "head": "`bb79fc9a3ac73e5365cf44937a8fa133703f2a57` (checked Git blob)",
     "label": "[Erdos263.erdos_263.parts.i.R4.H1.R1](reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean)",
     "receipt": 101776,
-    "pr": null,
+    "pr": 302649,
     "refreshes": 0,
-    "next_utc": null,
+    "next_utc": "2026-12-16 13:42",
     "competition": "clear",
     "authorization": "granted",
     "platform": "ready",
     "proof": "[Checked file](reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean)",
     "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.lean"
+  },
+  "proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and official checker accepted with staged parent bb79fc9a3ac7. This checkout owns H1 after receipt #101776 lands. Verify prerequisite and competition before filing. Next check via GitHub.",
+    "head": "`6449717df317849175394328734c8017c929ac9c` (checked Git blob)",
+    "label": "[Erdos263.erdos_263.parts.i.R4.H1.R1.H1](proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 13:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean)",
+    "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean"
   }
 }

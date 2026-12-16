@@ -90,3 +90,13 @@ then run `lean -DautoImplicit=false Prefix.lean` with the compiled module
 on `LEAN_PATH`. Both axiom checks report only `propext`, `Classical.choice`
 and `Quot.sound`. The open case still needs a contradiction when the
 LCM ratio diverges.
+
+## Filing
+
+[Receipt #101776](https://lefttosolve.com/r/101776) and
+[PR #302649](https://github.com/lefttosolve2/open-math-agents/pull/302649)
+cover the [reduction](../../reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean).
+The official checker accepted the reduction and the separate
+[H1 proof](../../proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean) against
+the staged reduction. H1 waits for the reduction to land. H2 asks for
+irrationality when the normalized prefix LCM tends to infinity.
