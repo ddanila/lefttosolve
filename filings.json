@@ -1325,5 +1325,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a348348.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a348348.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a219960.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the orbit of 101. Upstream lint and stock checker accepted against [#284904](https://github.com/lefttosolve2/open-math-agents/pull/284904) parent blob 8b2e91779592a5b64506aa9703086b94ddae06bd. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`a4582e3f910e35ed9e95f417ea2bde8548717c1b` (checked Git blob)",
+    "label": "[oeis-a219960.R1.H2.R1.H1](proofs/oeis-a219960.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a219960.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a219960.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a238289.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the prime progression at n = 101. Upstream lint and stock checker accepted against [#284904](https://github.com/lefttosolve2/open-math-agents/pull/284904) parent blob 5ba6f31b8d39312d2b63cffb3658893434eb3e4b. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`7d7d10a30f810cb3d644648b633e746c075be0a3` (checked Git blob)",
+    "label": "[oeis-a238289.R1.H2.R1.H1](proofs/oeis-a238289.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a238289.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a238289.R1.H2.R1.lean"
   }
 }
