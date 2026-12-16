@@ -72,8 +72,13 @@ to diverge fast enough for this inequality to hold.
 
 ## Lean verification
 
-[Prefix.lean](Prefix.lean) proves two results.
+[Prefix.lean](Prefix.lean) proves three results.
 
+* `Prefix263.weighted` proves irrationality if for every $ε>0$ there
+  are arbitrarily late indices with $L_n|r_n-1| < ε a_n$. This permits
+  an unbounded LCM ratio. For a rational sum with denominator $q$,
+  take $ε=1/(2q)$ and use $a_nT_n<2$ eventually. Then
+  $qL_nT_n|r_n-1|<1$, contradicting the integer gap.
 * `Prefix263.irrational` handles every fixed positive bound C for which
   there are arbitrarily late indices with $L_n \le C a_n$.
 * `Prefix263.gap` proves the eventual inequality
@@ -87,9 +92,9 @@ in [upstream R4](https://github.com/lefttosolve2/open-math-agents/blob/db20c91b5
 Lean 4.33.1 Formal Conjectures environment, compile that file as
 `OMAReductions.R_Erdos263_erdos_263_parts_i_R4` with its original imports,
 then run `lean -DautoImplicit=false Prefix.lean` with the compiled module
-on `LEAN_PATH`. Both axiom checks report only `propext`, `Classical.choice`
+on `LEAN_PATH`. All three axiom checks report only `propext`, `Classical.choice`
 and `Quot.sound`. The open case still needs a contradiction when the
-LCM ratio diverges.
+LCM ratio diverges and the weighted error stays bounded away from zero.
 
 ## Filing
 

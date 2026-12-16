@@ -143,11 +143,13 @@ theorem gap (b : ℕ → ℕ) (T : ℕ → ℝ)
   intro i hi
   simpa [Real.dist_eq] using hN i (hn.trans hi)
 
-/-- A bounded subsequence of prefix LCM ratios suffices for irrationality. -/
-theorem irrational (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
+/-- The normalized LCM may diverge if the tail-ratio error compensates for it. -/
+theorem weighted (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
     (hrat : Tendsto (fun n : ℕ => ((2 ^ 2 ^ n : ℕ) : ℝ) / b n) atTop (𝓝 1))
-    (C : ℝ) (hc : 0 < C)
-    (often : ∀ N : ℕ, ∃ n ≥ N, (((Finset.range n).lcm b : ℕ) : ℝ) ≤ C * ((2 ^ 2 ^ n : ℕ) : ℝ)) :
+    (often : ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n ≥ N,
+      let T := fun i : ℕ => ∑' k : ℕ, (1:ℝ) / (b (i + k) : ℝ)
+      (((Finset.range n).lcm b : ℕ) : ℝ) * |(b n : ℝ) * T (n+1) / T n - 1| <
+        ε * ((2 ^ 2 ^ n : ℕ) : ℝ)) :
     Irrational (∑' n : ℕ, (1 : ℝ) / b n) := by
   rw [Irrational]
   rintro ⟨r, hr⟩
@@ -178,26 +180,57 @@ theorem irrational (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
   have hS0 : T 0 = (r.num : ℝ) / r.den := by
     simpa [T, Rat.cast_def] using hr.symm
   have prodT := OMA263B.a_mul_T_tendsto_one b hb hrat hsum
-  let K := (r.den : ℝ) * C * 2
-  have hk : 0 < K := by unfold K; positivity
   obtain ⟨N,hN⟩ := eventually_atTop.1
-    ((Metric.tendsto_nhds.mp (ratio b T hrat' prodT) (1/K) (by positivity)).and
+    ((gap b T hb hTpos hTrec hrat' prodT).and
       (prodT.eventually (gt_mem_nhds (show (1:ℝ) < 2 by norm_num))))
-  obtain ⟨n,hn,hl⟩ := often N
+  obtain ⟨n,hn,hl⟩ := often (1 / (2 * r.den)) (by positivity) N
   obtain ⟨z,hz⟩ := Erdos263Integrality.y_int (L := L) (T := T) hb hdvd hTrec hq hS0 n
-  apply impossible b T hb hTpos hTrec hrat' n
-  refine propagate b T hb hTpos hTrec K hk n ?_ (r.den * L n)
-    (Nat.mul_pos hq (hLpos n)) z (by rw [Nat.cast_mul]; exact hz) ?_
-  · intro i hi
-    simpa [Real.dist_eq] using (hN i (hn.trans hi)).1
-  · rw [← hz]
-    calc
-      _ ≤ (r.den : ℝ) * (C * ((2 ^ 2 ^ n : ℕ) : ℝ)) * T n :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hl (by positivity)) (hTpos n).le
-      _ = (r.den : ℝ) * C * (((2 ^ 2 ^ n : ℕ) : ℝ) * T n) := by ring
-      _ ≤ K := mul_le_mul_of_nonneg_left (hN n hn).2.le (by positivity)
+  have g := (hN n hn).1 (r.den * L n) (Nat.mul_pos hq (hLpos n)) z
+    (by rw [Nat.cast_mul]; exact hz)
+  rw [← hz] at g
+  let E := |(b n : ℝ) * T (n+1) / T n - 1|
+  let A := ((2 ^ 2 ^ n : ℕ) : ℝ)
+  change (L n : ℝ) * E < 1 / (2 * r.den) * A at hl
+  have hq' : 0 < (r.den : ℝ) := by exact_mod_cast hq
+  apply lt_irrefl (1:ℝ)
+  calc
+    1 ≤ (r.den : ℝ) * L n * T n * E := g
+    _ = (L n * E) * (r.den * T n) := by ring
+    _ < (1 / (2 * r.den) * A) * (r.den * T n) :=
+      mul_lt_mul_of_pos_right hl (mul_pos hq' (hTpos n))
+    _ = A * T n / 2 := by field_simp
+    _ < 1 := by rw [div_lt_iff₀ (by norm_num : (0:ℝ) < 2), one_mul]; exact (hN n hn).2
+
+/-- A bounded subsequence of prefix LCM ratios suffices for irrationality. -/
+theorem irrational (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
+    (hrat : Tendsto (fun n : ℕ => ((2 ^ 2 ^ n : ℕ) : ℝ) / b n) atTop (𝓝 1))
+    (C : ℝ) (hc : 0 < C)
+    (often : ∀ N : ℕ, ∃ n ≥ N, (((Finset.range n).lcm b : ℕ) : ℝ) ≤ C * ((2 ^ 2 ^ n : ℕ) : ℝ)) :
+    Irrational (∑' n : ℕ, (1 : ℝ) / b n) := by
+  have hrat' : Tendsto (fun n : ℕ => (b n : ℝ) / (((2:ℕ) ^ 2 ^ n : ℕ) : ℝ)) atTop (𝓝 1) := by
+    have h := hrat.inv₀ (by norm_num : (1:ℝ) ≠ 0)
+    simpa [Pi.inv_def, inv_div] using h
+  have hsum : Summable (fun n : ℕ => (1:ℝ) / (b n : ℝ)) :=
+    Erdos263P1Lcm.summable_inv_b hb hrat'
+  set T : ℕ → ℝ := fun n => ∑' k : ℕ, (1:ℝ) / (b (n + k) : ℝ) with hTdef
+  have prodT := OMA263B.a_mul_T_tendsto_one b hb hrat hsum
+  apply weighted b hb hrat
+  intro ε he N
+  obtain ⟨M,hM⟩ := eventually_atTop.1
+    (Metric.tendsto_nhds.mp (ratio b T hrat' prodT) (ε/C) (by positivity))
+  obtain ⟨n,hn,hl⟩ := often (max N M)
+  refine ⟨n, (le_max_left _ _).trans hn, ?_⟩
+  have h := hM n ((le_max_right _ _).trans hn)
+  rw [Real.dist_eq] at h
+  let A := ((2 ^ 2 ^ n : ℕ) : ℝ)
+  calc
+    _ ≤ C * A * |(b n : ℝ) * T (n+1) / T n - 1| :=
+      mul_le_mul_of_nonneg_right hl (abs_nonneg _)
+    _ < C * A * (ε/C) := mul_lt_mul_of_pos_left h (by unfold A; positivity)
+    _ = ε * A := by field_simp
 
 end Prefix263
 #print axioms Prefix263.irrational
 
 #print axioms Prefix263.gap
+#print axioms Prefix263.weighted
