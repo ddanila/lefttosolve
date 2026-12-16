@@ -18,6 +18,26 @@ START = {'op': 'start', 'stage': 'fast', 'lane': 'root', 'target': TARGET, 'at':
 NOW = dt.datetime.fromtimestamp(1000, dt.timezone.utc)
 
 
+class ChangedInputs(unittest.TestCase):
+    def test_covered_reduction_does_not_hide_uncovered_input(self):
+        path = 'reductions/Erdos940.erdos_940.variants.three_powerful.R2.H3.R2.lean'
+        proof = 'proofs/Erdos940.erdos_940.variants.three_powerful.R2.H3.lean'
+        other = 'reductions/mo-101.R1.lean'
+        changes = [path, other, 'reductions/mo-102.R1.lean']
+        self.assertEqual(pipeline.changed_input_lines(changes, {proof}, 1),
+                         ['INPUT ' + other, f'COVERED {path} by {proof}'])
+
+    def test_root_covers_descendants_but_sibling_does_not(self):
+        root = 'statements/mo-101.lean'
+        nested = 'reductions/mo-101.R1.H2.R1.lean'
+        changes = [root, nested]
+        self.assertEqual(pipeline.changed_input_lines(changes, {TARGET}, 2),
+                         [f'COVERED {p} by {TARGET}' for p in changes])
+        sibling = 'proofs/mo-101.R1.H1.lean'
+        self.assertEqual(pipeline.changed_input_lines(changes, {sibling}, 2),
+                         ['INPUT ' + p for p in changes])
+
+
 class OfflineSnapshot(unittest.TestCase):
     url = 'https://github.com/lefttosolve2/open-math-agents.git'
 

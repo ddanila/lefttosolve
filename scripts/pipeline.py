@@ -515,6 +515,20 @@ def rank(tree, recent, leaves, skip, settled=frozenset(), *, unreduced=False):
     return [[p for p in sorted(group, key=group.get)] for group in (roots, closures)]
 
 
+def changed_input_lines(changed, tree, limit):
+    """Report direct proof coverage without spending open input slots on it."""
+    uncovered, covered = [], []
+    for path in changed:
+        proofs = ([path.replace('statements/', 'proofs/', 1)] if path.startswith('statements/')
+                  else on_main.proof_ancestors(path))
+        proof = next((p for p in proofs if p in tree), None)
+        if proof:
+            covered.append(f'COVERED {path} by {proof}')
+        else:
+            uncovered.append(f'INPUT {path}')
+    return uncovered[:limit] + covered[:limit]
+
+
 def inventory(text):
     waiting = status.section(text, 'Waiting on the platform')
     paths = set(re.findall(r"^\|\s*\[[^\]]+\]\(((?:proofs|reductions)/[\w.'-]+\.lean)\)",
@@ -708,8 +722,8 @@ def scan(args):
     if args.live:
         print(len(changed), 'new or changed inputs since baseline')
         discovery.pr_times(ROOT)
-        for path in changed[:args.limit]:
-            print('INPUT', path)
+        for line in changed_input_lines(changed, tree, args.limit):
+            print(line)
         polls = {p: [match[1], observed] for p, value in states.items()
                  if (match := re.fullmatch(r'#(\d+) @ddanila', value))}
         temporary = CACHE.with_suffix('.tmp')
