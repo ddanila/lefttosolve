@@ -1265,5 +1265,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a371511.R1.H2.R1.lean)",
     "prerequisite": "reductions/oeis-a371511.R1.lean"
+  },
+  "proofs/oeis-a131749.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns row 501. Upstream lint and stock checker accepted against @thread3d PR [#293292](https://github.com/lefttosolve2/open-math-agents/pull/293292) parent blob 8e0c740fb5ef8dab752ed53110c82fc1187bc0a7. Parent absent on main and no pending receipt at 10:54 UTC. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`31dca96869b565b97fffad3e49f7a1bbcf0ee179` (checked Git blob)",
+    "label": "[oeis-a131749.R1.H2.R1.H1](proofs/oeis-a131749.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a131749.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a131749.R1.H2.R1.lean"
   }
 }

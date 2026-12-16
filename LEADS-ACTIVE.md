@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A386437 and MO 230767 on Dec 16.** Verified [#269140](https://github.com/lefttosolve2/open-math-agents/pull/269140/files) contains the density proof R1.H2 at `8b283c13f2`. [#191713](https://github.com/lefttosolve2/open-math-agents/pull/191713/files) contains the splitting subspace reduction R1 at `2dbcd25a7e`. Both are open. Skip those paths.
+
 - **MO 218026, 284663 and 324638 on Dec 16.** Verified open root proof files for [218026](https://github.com/lefttosolve2/open-math-agents/pull/302202/files) and [284663](https://github.com/lefttosolve2/open-math-agents/pull/302193/files). The [#302212 diff](https://github.com/lefttosolve2/open-math-agents/pull/302212.diff) confirms the exact MO 324638 root proof as well.
 
 - **A391205 on Dec 16.** @William7743 has [receipt #96272](https://lefttosolve.com/r/96272) for the next reduction at R1.H1.R3.H2.R1.H2. The two even branches R1.H2.R1.H1 and H2 also have reductions pending under [#96922](https://lefttosolve.com/r/96922) and [#96974](https://lefttosolve.com/r/96974). Check those reductions before working on decimal lifts.
