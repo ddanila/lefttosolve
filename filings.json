@@ -1370,5 +1370,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a014015.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a254639.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the witness r(17572) = 101. Upstream lint and stock checker accepted against [#294248](https://github.com/lefttosolve2/open-math-agents/pull/294248) parent blob c4e441e2a63461059a8f32dbe777a0e9754f07a7. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`324f6ef4587161393426f3e943e6df6019cad5ae` (checked Git blob)",
+    "label": "[oeis-a254639.R1.H2.R1.H1](proofs/oeis-a254639.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a254639.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a254639.R1.H2.R1.lean"
   }
 }

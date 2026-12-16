@@ -55,6 +55,19 @@ The full proof of H1 passed kernel checking against the exact upstream
 statement and reduction under Lean 4.33.1. The axiom audit reported
 `propext`, `Classical.choice` and `Quot.sound`. The unbounded H2 remains open.
 
+## Count 101
+
+The [Lean certificate](../../proofs/oeis-a254639.R1.H2.R1.H1.lean) proves
+that 17,572 has exactly 101 representations. It reuses the counting
+identity from our local proof for counts through 100. Direct enumeration
+and a separate square test for the triangular summand agree with
+[Sun’s table](https://oeis.org/A254639/b254639.txt). The proof establishes
+existence only. Minimality is outside the proposed step.
+
+Upstream lint and the official checker accepted the file against
+[PR #294248](https://github.com/lefttosolve2/open-math-agents/pull/294248)
+at reduction blob `c4e441e2a6`. The filing depends on that split landing.
+
 ## Extended finite screen
 
 The integer convolution in [check_extended_witnesses.cpp](check_extended_witnesses.cpp)
