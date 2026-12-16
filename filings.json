@@ -1585,5 +1585,20 @@
     "proof": "[Checked file](proofs/oeis-a055183.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a055183.R2.lean",
     "parent_pr": 302875
+  },
+  "reductions/oeis-a350072.R1.H2.R2.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted R1.H2.R2. Upstream 8bd1827654f has unchanged statement and R1. Six PR file lists checked, no enclosing proof or rival R2, sibling R1 credited. Next check via GitHub.",
+    "head": "`6e3cdbccecd3f7a7b05c50f55d9e7af79cebd22b` (checked Git blob)",
+    "label": "[oeis-a350072.R1.H2.R2](reductions/oeis-a350072.R1.H2.R2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 16:40",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a350072.R1.H2.R2.lean)",
+    "prerequisite": "reductions/oeis-a350072.R1.lean"
   }
 }
