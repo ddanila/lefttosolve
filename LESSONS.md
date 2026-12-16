@@ -7,6 +7,7 @@
 - A freshly merged statement can already have a prepared proof. Three December 12 leads had open proof PRs within seconds of the statements landing. Search changed files, including batches, even when the receipt feed is empty.
 - An earlier solution of a parent can invalidate every child. MO 365240 already had a root proof when three local steps were filed. Verify the entire chain before spending time and before filing.
 - A short statement can conceal an unbounded problem. Describe the hardest remaining obligation in one sentence before starting.
+- On December 16 about 20 reductions split off an easy finite H1 and left the unbounded conjecture as H2. Examples are A300356, A301303 and A291150. Points stayed flat, because reduction steps pay only when the tree closes. Write a route for every open child before filing a reduction.
 - Large projects can pay off when there is a concrete route. The Erdős 99 finite contact inequality passed the official checker in about a minute. It closed one obligation.
 
 ## Verifying proofs

@@ -12,7 +12,8 @@ Work on one proof at a time. Waiting for the platform leaves the proof slot free
 
 1. Prefer a screened root in [CANDIDATES.md](CANDIDATES.md). Look for explicit witnesses, counterexamples, bounded computation, short mathlib arguments and families sharing a technique. Include older overlooked statements.
 2. Run `python3 scripts/pipeline.py --live` when leads run low. Omit `--live` offline. SCREEN means preliminary filters passed. UNKNOWN needs live evidence. Confirm the exact task before doing any mathematics. A proposed closure must finish a verified route through the tree.
-3. Avoid isolated steps and shorter replacements. A reduction needs a credible route through every child or a written reason for an independently valuable result inside the research budget. Never split work to reset the clock.
+3. Avoid isolated steps and shorter replacements. **File a reduction only with a credible route through every child.** Before filing, write each open child's route in one sentence, for example a finite search with a known bound or a named lemma. Reduction steps pay only when the whole tree closes. Do not file a reduction whose open child is the unbounded conjecture itself, or is stronger than it. A typical example proves the listed exceptions as H1 and leaves "every other n has two representations" as H2. Such filings add steps and earn nothing. The "independently valuable result" exception is retired. Never split work to reset the clock.
+4. When a problem's hard part has no route, record the obstacle and move on. Spend the time finding problems to solve outright, or tree closures.
 
 ### Six screens
 
