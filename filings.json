@@ -1999,5 +1999,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a263992.R1.H2.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a263992.R1.H2.R2.lean"
+  },
+  "reductions/oeis-a279616.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the modular root construction. Main c0c546074e has matching statement, checker and lint. Verified single file at head e92bbf52ec. No enclosing proof or rival R2. PR #161248 is R1 only. Next check via GitHub.",
+    "head": "`7514347375b52138284fa273c1995735c1b627f0` (checked Git blob)",
+    "label": "[oeis-a279616.R2](reductions/oeis-a279616.R2.lean)",
+    "receipt": 101926,
+    "pr": 303157,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:32",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a279616.R2.lean)",
+    "prerequisite": "statements/oeis-a279616.lean"
+  },
+  "proofs/oeis-a279616.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for the binary norm against parent 7514347375. This checkout will check main for #303157 before filing. Next check via GitHub.",
+    "head": "`b6ac9b4df25136a033f5503687e581a6b20c4c4d` (checked Git blob)",
+    "label": "[oeis-a279616.R2.H1](proofs/oeis-a279616.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:32",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a279616.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a279616.R2.lean"
   }
 }
