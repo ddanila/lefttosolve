@@ -27,9 +27,11 @@ if [[ ${1:-} == --two-primes ]]; then
     exit 0
 fi
 build_module reductions/mo-315770.R3.lean OMAReductions/R_mo_315770_R3
-if [[ ${1:-} == --fourth ]]; then
+if [[ ${1:-} == --fourth || ${1:-} == --windows ]]; then
     build_module reductions/mo-315770.R3.H2.R1.lean OMAReductions/R_mo_315770_R3_H2_R1
-    scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-315770/Fourth.lean
+    target=Fourth
+    if [[ $1 == --windows ]]; then target=Windows; fi
+    scripts/capped.sh lean -j3 -DautoImplicit=false "problems/mo-315770/$target.lean"
     exit 0
 fi
 build_module proofs/mo-315770.R3.H1.lean CubeIdentity

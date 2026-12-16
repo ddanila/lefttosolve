@@ -324,3 +324,36 @@ Reducing the identity modulo $q^4$ gives $t≡q-1+pq^2$.
 That representative lies strictly between $q^3$ and $q^4$, a contradiction.
 The prime-power branch still needs exponents at least five. Any extension
 of the argument needs a new common multiple covering the additional shifts.
+
+### A uniform cutoff for prime powers
+
+[Windows.lean](Windows.lean) proves that a survivor for $m=q^e$ with
+$e≥3$ must satisfy $p^4<q^{3e}$. Run
+`bash problems/mo-315770/check-cube.sh --windows` to check the proof.
+It only requires $p>0$, so it also applies before a primality test on $p$.
+
+Set $b=⌊e/2⌋$ and
+
+$$L=\frac{\prod_{j=b+1}^e(q^{2j}-1)}{q^2-1}.$$
+
+Each $q^{2i}-1$ for $1≤i≤e$ divides $L$. Double the index until it
+lies in the product and take the factor $q^2-1$ from a different term.
+There are at least two terms. As for fourth powers, all shifted divisors
+and reduced distances divide $q^e L$. Hence every $A_i=pq^i+1$ for
+$1≤i≤e$ divides $L$ if all tests pass.
+
+For consecutive indices $a$ through $a+n$, their product divides
+$L\prod_{j=1}^n(q^j-1)$. Induct by combining the two overlapping
+shorter products. Multiply each divisibility by its missing endpoint,
+then use $q^n A_a-A_{a+n}=q^n-1$. This accounts for common factors
+without assuming the $A_i$ are pairwise coprime.
+
+Taking all indices from 1 through $e$ gives $(pq)^e<L$, since each
+$A_i>pq\cdot q^{i-1}$ and the extra product is at most
+$\prod_{i=1}^e q^{i-1}$. As $q^2-1≥q$, this yields
+
+$$p^e q^{b(b+1)+1}<q^{e^2}.$$
+
+Now $4(b(b+1)+1)≥e^2$ for either parity. Raising to the fourth power
+gives the claimed cutoff. Together with the fourth-power case this
+leaves $e≥5$ and $q≤p<q^{3e/4}$ in the prime-power branch.
