@@ -1879,5 +1879,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a282561.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a282561.R2.lean"
+  },
+  "reductions/oeis-a272332.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted exact scaling and both cubic families. Main eb60830636 has matching statement, checker and lint. No enclosing proof or rival R1. PR #138121 closed unmerged. Next check via GitHub.",
+    "head": "`d0ceb094e1872e03e4e531fbf7e91dfb411075f9` (checked Git blob)",
+    "label": "[oeis-a272332.R1](reductions/oeis-a272332.R1.lean)",
+    "receipt": 101914,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:04",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a272332.R1.lean)",
+    "prerequisite": "statements/oeis-a272332.lean"
+  },
+  "proofs/oeis-a272332.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution through 10264 against parent d0ceb094e1. This checkout will check main for the parent before filing. Next check via GitHub.",
+    "head": "`9557a41e4d9243a3693d9736a90eea1f6914f7d4` (checked Git blob)",
+    "label": "[oeis-a272332.R1.H1](proofs/oeis-a272332.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:04",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a272332.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a272332.R1.lean"
   }
 }
