@@ -228,3 +228,39 @@ use (H/2,k). The examples p = 29 and p = 7 both use u = 3, with
 v = 2 and v = 1 respectively. Lean 4.33.1 verified both theorems
 against merged parent 8423e5aacf with only `propext`, `Classical.choice`
 and `Quot.sound`.
+
+## Reflection away from multiples of five
+
+[Shifted.lean](Shifted.lean) proves **a(1219s² + 2432sk + 1218k²) > 1**
+for all nonnegative s,k with s+k positive. For example, (1,3) gives
+the prime 19477. The previous reflected family only reached multiples
+of five.
+
+To recover the formulas put t = s+k, H = 3s−2k and D = 54t. Use
+
+    n = (H² + D²)/5 + 634t²
+    U + iV = (1 + 2i)((H + iD)² + 3170t²)/5.
+
+The choice H ≡ −2t modulo 5 makes the divisions below exact.
+Taking norms gives 5n² − U² − V² = (18t)⁴ + 9(30t)⁴ because
+4·54²·634 = 18⁴ + 9·30⁴. Solve the two linear systems
+
+    x + 2y = (18t)²       2x − y = U
+    z + 2w = 3(30t)²      2z − w = ±V.
+
+Expanding x, y, z and w/2 gives natural coefficients in s,k for
+both signs. The two z values differ by 48t² + 88s² + 80sk > 0.
+
+**No finite set of square classes suffices.** Given a bound B,
+take t ≡ 4 modulo 5 divisible by every positive d ≤ B coprime to 5.
+Start at 4 and multiply by the fourth power of each such d.
+Set s = 1 and k = t−1. Then n = 5 + t(1218t−4) ≡ 2 modulo 5.
+If n = d m² with d ≤ B, then d is coprime to 5 and divides t,
+so d divides 5. This forces d = 1, impossible since 2 is a nonsquare
+modulo 5. This proves unbounded squarefree parts. It does not show
+that n itself is always squarefree or cover all squarefree inputs.
+
+Lean 4.33.1 checked the prime example and both theorems against
+reduction blob 8423e5aacf with automatic implicit arguments disabled.
+The axiom reports for `pair` and `escape` list only `propext`,
+`Classical.choice` and `Quot.sound`.
