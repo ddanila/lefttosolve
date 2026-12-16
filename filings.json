@@ -1909,5 +1909,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a272332.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a272332.R1.lean"
+  },
+  "reductions/oeis-a273826.R1.H2.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted norm composition. Main 2f87fa78bb has matching statement, both parents, checker and lint. No enclosing proof or rival on the branch. Batch #296110 concerns R2 only. Receipt #101917 queued with matching hashes. PR #303117 open at a523c6bd81 with matching blob, checks pending. Next check via GitHub.",
+    "head": "`3bb5b422b97c4c72fdbd5afd5732ee60a181ee4a` (checked Git blob)",
+    "label": "[oeis-a273826.R1.H2.R1.H2.R1](reductions/oeis-a273826.R1.H2.R1.H2.R1.lean)",
+    "receipt": 101917,
+    "pr": 303117,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:14",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a273826.R1.H2.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a273826.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a273826.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for the binary norm factorization against parent 3bb5b422b9. This checkout will check main for #303117 before filing. Next check via GitHub.",
+    "head": "`c294c06c022fcc8b12f1b1dd3f4ddf586ba09852` (checked Git blob)",
+    "label": "[oeis-a273826.R1.H2.R1.H2.R1.H1](proofs/oeis-a273826.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:14",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a273826.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a273826.R1.H2.R1.H2.R1.lean"
   }
 }
