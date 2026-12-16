@@ -1123,3 +1123,4 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | A214444 | [Block-start invariant](problems/a214444/README.md) rules out coalescence. Equal positive tails would require two parallel trajectories at a fixed distance congruent to 2 modulo 4. Neither this nor eventual stalling has been excluded. |
 | A089381 | [Escape invariant and search](problems/a089381/README.md). Every noncycling orbit must eventually stay in multiples of 11. No tested repeated insertion gave a counterexample, and the invariant set remains unbounded. |
 | A074482 and A074483 | [Periodic quotient changes force a constant increment](problems/a074482/README.md). A counterexample must have aperiodic quotient changes, and no argument forces eventual periodicity. |
+| A357449 | [Record-jump bound and scan](problems/a357449/README.md). The maximum is O(n log n), but that allows individual gaps to persist. The first missing integer after five million terms is 4,884,733. |
