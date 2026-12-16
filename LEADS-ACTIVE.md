@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 346489 on Dec 16.** The revised six-vertex Laplacian problem has three open PRs containing only `proofs/mo-346489.lean`. See [#303668](https://github.com/lefttosolve2/open-math-agents/pull/303668/files), [#303669](https://github.com/lefttosolve2/open-math-agents/pull/303669/files) and [#303672](https://github.com/lefttosolve2/open-math-agents/pull/303672/files).
+
 - **MO roots on Dec 16.** Verified exact proof files for [209368 #285890](https://github.com/lefttosolve2/open-math-agents/pull/285890/files) and [469838 #301051](https://github.com/lefttosolve2/open-math-agents/pull/301051/files). Hold both while opposed.
 
 - **A327969 on Dec 16.** Both first children below our merged R1 have open proof PRs after the two further reductions. [#302316](https://github.com/lefttosolve2/open-math-agents/pull/302316) covers R1.H1.R1.H1. [#302507](https://github.com/lefttosolve2/open-math-agents/pull/302507) covers R1.H2.R1.H1 despite an empty site queue for that path. The latter handles odd squarefree composites with evenly many prime factors. R1.H2.R1.H2 still needs the starting node congruent to two modulo four and reachable odd composites with an odd number of prime factors.
