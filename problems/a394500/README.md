@@ -2,8 +2,9 @@
 
 The tail in R1.H2.R1.H2.R1.H4 asks for each n>15000 to be
 written as p+k with p prime and k positive and nonsquarefree.
-The three finite sibling bands have open PRs 246770, 246772
-and 246775 as of the December 10 check.
+All three finite sibling proofs H1–H3 are present on upstream
+[main at 1e78b6584d](https://github.com/lefttosolve2/open-math-agents/tree/1e78b6584d35cafae84cf2bc28057b1f5258bc79/proofs).
+H4 is the remaining step on this route.
 
 ## Residue cover
 
@@ -281,9 +282,37 @@ the earlier primorial. It proves the bound for `log x`
 and bounds each of the three normalized error terms by
 one tenth. The proof uses a finite exponential-series
 bound at 14369 and elementary inequalities for larger q.
-The explicit ordinary theta lower bound, progression
-estimate, and prime-modulus zero estimate remain analytic
-inputs.
+For this cutoff the ordinary theta bound is still a premise.
+
+### Removing the ordinary theta premise for q ≥ 32768
+
+The same module proves `chebyshev_cutoff` using Mathlib's
+`Chebyshev.theta_ge`. For q ≥ 32768 the inequality
+`log q ≤ 0.058 √q` gives both `0.55 q ≤ log x` and
+`16·9.645908801·(log q)² ≤ log x`. The normalized error proof
+now works with the weaker linear bound. The exponential in the
+exceptional term is at most exp(−20), which still suffices.
+
+[The large-base witness](A394500LargeBase.lean) combines these checks
+with `prime_of_progression_estimate` to return the residue and strict
+primorial bound required by `exact_H4_of_prime_lt_primorial`. The sole
+remaining analytic hypothesis in this range is the lower bound for
+theta in the chosen progression, including the exceptional-zero allowance.
+This leaves the bases 61 ≤ q < 32768 for a separate certificate or estimate.
+
+With Lean 4.33.1 and Mathlib on `LEAN_PATH`, run from the project root
+
+```bash
+d=$(mktemp -d .oma/large-base.XXXXXX)
+export LEAN_PATH="$d:$LEAN_PATH"
+for m in A394500AnalyticCutoff A394500ProgressionEstimate A394500LargeBase; do
+  scripts/capped.sh lean -j3 -DautoImplicit=false -R problems/a394500 \
+    -o "$d/$m.olean" "problems/a394500/$m.lean" || break
+done
+```
+
+Lean reports only `propext`, `Classical.choice` and `Quot.sound` for
+`chebyshev_cutoff` and `large_base_witness`.
 
 [The polynomial tail lemma](A394500PolynomialTail.lean)
 gives an alternative formal route. Bertrand's postulate
