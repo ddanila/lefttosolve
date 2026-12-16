@@ -296,6 +296,7 @@ each reduced distance divides the corresponding original distance.
 
 The stock checker accepted blob `265d0aead9` in 12.48 seconds.
 [Receipt #101564](https://lefttosolve.com/r/101564) matches both hashes.
+[Upstream PR #301658](https://github.com/lefttosolve2/open-math-agents/pull/301658) contains that same file.
 
 Running `scripts/capped.sh python3 problems/mo-315770/sieve.py` checks both
 divisibility directions and compares the outcomes at every divisor through
