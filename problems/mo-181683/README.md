@@ -78,3 +78,40 @@ The official checker accepted the reduction and H1 on December 15
 against the staged parent blob `cf740ba413`. Wait for #243512 before
 filing the reduction, then for the reduction before filing H1. H2
 still requires excluding solutions inside the smaller interval.
+
+## Mixed sixth and second degrees
+
+[The sextic](Sextic.lean) gives an additional necessary condition
+
+$$d^{14}<5·10^{37}h^{20}+4·10^{47}h^7d^9+3·10^{50}d^{12}.$$
+
+At least one summand exceeds a third of the left side. Dividing by the
+corresponding power of d leaves one of the following inequalities.
+
+$$d^{14}<15·10^{37}h^{20},\quad d^5<12·10^{47}h^7,\quad d^2<9·10^{50}.$$
+
+The maximum exponent of h after taking roots is $10/7$, below $13/9$.
+The constants matter. At $h=10^{100}$ the quartic is stronger. At
+$h=10^{200}$ the quartic permits d up to about $1.395·10^{290}$
+and the sextic only about $3.314·10^{289}$. These cutoffs compare the
+two polynomial inequalities in isolation.
+
+To reproduce the form, take the 28 monomials $c^i d^j h^l$ of total
+degree 6 or 2 with $j<4$. The relation $d^4=Wc+1$ eliminates higher
+powers of d. Replace each monomial by $(d^4-1)^i W^{6-i}d^j h^l$.
+Set the coefficients of $d^a h^{24-a}$ for $5≤a≤24$ and
+$d^a h^{20-a}$ for $14≤a≤20$ to zero. The resulting 27 linear
+constraints have a one-dimensional nullspace. Clear denominators,
+divide out the common factor and choose the sign making the coefficient
+of $d^4h^{20}$ positive.
+
+The quadratic terms cancel errors caused by the constant in $d^4-1$.
+Grouping by powers of $h^4-16$ makes the remaining coefficients positive
+in both the expansion of $PW^6$ and the difference between the proposed
+upper bound times $W^6$ and $d^{14}PW^6$. Integrality then gives $P≥1$.
+The argument leaves smaller values of d unresolved.
+
+Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-181683/Sextic.lean`
+in the upstream mathlib environment. Lean 4.33.1 checked the standalone
+theorem with only propext, Classical.choice and Quot.sound. The staged
+reduction and its H1 proof are unchanged.
