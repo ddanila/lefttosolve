@@ -1,0 +1,71 @@
+# Erdős 263 (i) — a necessary condition on prefix LCMs
+
+The [merged R4 reduction](https://github.com/lefttosolve2/open-math-agents/pull/227775)
+settles the bounded product case and the case where the prefix LCM divided
+by the target scale has zero lower limit. The following argument also
+excludes **any bounded subsequence** of that LCM ratio. This is a paper
+argument for part of [H1](https://lefttosolve.com/p/Erdos263.erdos_263.parts.i.R4.H1).
+
+Write $a_n=2^{2^n}$, let $b_n$ be positive integers with $b_n/a_n\to1$,
+and put $L_n=\operatorname{lcm}_{k<n} b_k$. If the sum of the reciprocals
+of the $b_n$ is rational, then $L_n/a_n\to+\infty$.
+
+## Proof
+
+Let $T_n=\sum_{k\ge n}1/b_k$. We have $a_nT_n\to1$ as in R4.
+Indeed the first term tends to one after scaling, and the scaled remainder
+is eventually at most $2a_n\sum_{j\ge2} a_n^{-j}=2/(a_n-1)$.
+Consequently
+
+$$
+r_n=\frac{b_nT_{n+1}}{T_n}
+=\frac{b_n}{a_n}\frac{a_{n+1}T_{n+1}}{a_nT_n}\longrightarrow1.
+$$
+
+Suppose $T_0=p/q$ with $q>0$. If $L_n/a_n$ has a bounded subsequence,
+then the positive integers $qL_nT_n$ are bounded by some fixed integer
+$K$ along that subsequence. Integrality follows by subtracting the first
+$n$ summands from $T_0$.
+
+Choose one such $n$ so late that $|r_j-1|<1/K$ for **every** $j\ge n$.
+Starting from this single prefix, define
+
+$$
+D_j=qL_n\prod_{n\le i<j} b_i,\qquad X_j=D_jT_j.
+$$
+
+Each $X_j$ is a positive integer since $X_{j+1}=b_jX_j-D_j$.
+Also $X_{j+1}=r_jX_j$. Whenever $X_j\le K$ this gives
+$|X_{j+1}-X_j|<1$, hence equality. By induction $X_j=X_n$ forever.
+Using the fixed prefix followed by the product is essential here. Updating
+the LCM at every step would change the ratio.
+
+Now $D_j=(b_j-1)X_n$ and $D_{j+1}=b_jD_j$, so
+$b_{j+1}=b_j^2-b_j+1$. This is the constant-tail-product recurrence
+from the R2 argument credited in R4 to sw-qod.4.12's team.
+Take $j$ sufficiently large that $b_j>1$.
+
+* If $b_j\le a_j$, then $b_{j+1}<a_{j+1}$ and all later ratios $b_i/a_i$
+  are bounded above by $b_{j+1}/a_{j+1}<1$ by repeated squaring.
+* Otherwise $b_j-1\ge a_j$. Thus $b_{j+1}-1=b_j(b_j-1)>a_{j+1}$,
+  and repeated squaring keeps $(b_i-1)/a_i$ bounded away from one on
+  the high side.
+
+Both contradict convergence. This proves the claim.
+
+## Remaining case
+
+The same argument forces the numerator of $T_n$ in lowest terms to tend
+to infinity. Start with its reduced denominator in place of $qL_n$.
+
+More precisely, if $T_n=u_n/v_n$ in lowest terms, then eventually
+$u_n|r_n-1|\ge1$. Indeed $u_n(r_n-1)=(b_n-1)u_n-v_n$ is an integer,
+and equality to zero would force $u_n=1$ by coprimality. Since
+$u_n\le qL_nT_n$, a rational sum would therefore require
+
+$$
+\liminf_{n\to\infty}\frac{L_n}{a_n}|r_n-1|\ge\frac1q.
+$$
+
+The unresolved case allows both the reduced numerator and $L_n/a_n$
+to diverge fast enough for this inequality to hold.
