@@ -2239,5 +2239,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a291150.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a291150.R2.lean"
+  },
+  "reductions/oeis-a350877.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the Sisyphus odd recurrence reduction. Main e65e281a08 has matching statement, checker and lint. No enclosing proof or rival R1. Signed receipt 101973 queued with matching hashes, submission f3dc69473def523943dc3b2b. Verified sole blob on open PR #303294 at 92c0f188bc. Next check via GitHub.",
+    "head": "`aaa2a68352aa398a0ffa82ef2bf79b2b01f6b2b8` (checked Git blob)",
+    "label": "[oeis-a350877.R1](reductions/oeis-a350877.R1.lean)",
+    "receipt": 101973,
+    "pr": 303294,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:39",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a350877.R1.lean)",
+    "prerequisite": "statements/oeis-a350877.lean"
+  },
+  "proofs/oeis-a350877.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent aaa2a68352. This checkout will check main for #303294 before filing. Next check via GitHub.",
+    "head": "`4d9143038d59d9b65adfd272df2e60418253dfa5` (checked Git blob)",
+    "label": "[oeis-a350877.R1.H1](proofs/oeis-a350877.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:39",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a350877.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a350877.R1.lean"
   }
 }
