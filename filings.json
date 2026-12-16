@@ -2029,5 +2029,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a279616.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a279616.R2.lean"
+  },
+  "reductions/oeis-a399375.R1.H2.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the power sieve and six finite certificates. Main 3e65e243a9 has matching statement, parent, checker and lint. No enclosing proof or rival R2. Batch #220204 isolates prime powers at R1. Verified sole file at head a55b966c68 on open PR #303182. Next check via GitHub.",
+    "head": "`55ad1ba5595e0f8a90216bd032acfb7d7607639f` (checked Git blob)",
+    "label": "[oeis-a399375.R1.H2.R2](reductions/oeis-a399375.R1.H2.R2.lean)",
+    "receipt": 101934,
+    "pr": 303182,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:51",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a399375.R1.H2.R2.lean)",
+    "prerequisite": "reductions/oeis-a399375.R1.lean"
+  },
+  "proofs/oeis-a399375.R1.H2.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for the binary run congruence against parent blob 55ad1ba5595e0f8a90216bd032acfb7d7607639f. This checkout will check main for #303182 and competition before filing. Next check via GitHub.",
+    "head": "`4178b1e3819ca8ea5f0d20b219971fbe793d5ca0` (checked Git blob)",
+    "label": "[oeis-a399375.R1.H2.R2.H1](proofs/oeis-a399375.R1.H2.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:51",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a399375.R1.H2.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a399375.R1.H2.R2.lean"
   }
 }
