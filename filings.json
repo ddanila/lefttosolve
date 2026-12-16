@@ -1728,12 +1728,12 @@
     "parent_pr": 303021
   },
   "reductions/oeis-a282014.R2.lean": {
-    "stage": "checked",
-    "evidence": "This checkout owns filing. Kernel and guard accepted exact scaling by 16. Main b5d040f81e has matching statement, checker and lint. Only sibling R1 in PR #205522. No enclosing proof or rival R2. Next check via GitHub.",
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted R2 and H1. Verified live receipt 101904 submission 5142517a9feb0c7c7e79746d, exact hashes. Only sibling R1 in PR #205522. Verified sole matching blob on PR #303027 at fork head 3714820b8570fab19dd762296eccd65b9978ae5b. Next check via GitHub.",
     "head": "`63bf67dc62c781cf749f22867c3c361411e472b8` (checked Git blob)",
     "label": "[oeis-a282014.R2](reductions/oeis-a282014.R2.lean)",
-    "receipt": null,
-    "pr": null,
+    "receipt": 101904,
+    "pr": 303027,
     "refreshes": 0,
     "next_utc": "2026-12-16 17:34",
     "competition": "clear",
@@ -1741,5 +1741,21 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a282014.R2.lean)",
     "prerequisite": "statements/oeis-a282014.lean"
+  },
+  "proofs/oeis-a282014.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted all 630 inputs against receipt 101904. Verify parent #303027 merge and competition before site submission. Next check via GitHub.",
+    "head": "`9f7fd61374625adbd71769280a8729505c1e71c8` (checked Git blob)",
+    "label": "[oeis-a282014.R2.H1](proofs/oeis-a282014.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:34",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a282014.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a282014.R2.lean",
+    "parent_pr": 303027
   }
 }
