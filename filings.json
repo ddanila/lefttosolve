@@ -1588,12 +1588,12 @@
   },
   "reductions/oeis-a350072.R1.H2.R2.lean": {
     "stage": "waiting",
-    "evidence": "Verified receipt #101885 and sole matching blob on open PR #302943 against main at fork head 6b970be2ee7bab9731ec50be51b5b43114347860. Kernel and guard accepted R2 and H1. This checkout owns filing. Dec 16 16:36 UTC. Reduction blob verified on open head 6b970be2ee, absent on main. Next check via GitHub.",
+    "evidence": "Verified receipt #101885 and sole matching blob on open PR #302943 against main at fork head 6b970be2ee7bab9731ec50be51b5b43114347860. Kernel and guard accepted R2 and H1. This checkout owns filing. Dec 16 16:36 UTC. Reduction blob verified on open head 6b970be2ee, absent on main. Next check via GitHub. Dec 16 17:47 UTC. No runs after 168 minutes. This checkout pushed one empty refresh to the verified matching fork branch. Upstream #302943 now open at c4984196db4da6deb3ab984e2b680846de6a6b3f, same sole blob, no check yet. Next check via GitHub. Dec 16 17:52 UTC. Run 49863656357 in progress at c4984196db. No further refresh. Next check via GitHub.",
     "head": "`6e3cdbccecd3f7a7b05c50f55d9e7af79cebd22b` (checked Git blob)",
     "label": "[oeis-a350072.R1.H2.R2](reductions/oeis-a350072.R1.H2.R2.lean)",
     "receipt": 101885,
     "pr": 302943,
-    "refreshes": 0,
+    "refreshes": 1,
     "next_utc": "2026-12-16 18:36",
     "competition": "clear",
     "authorization": "granted",
@@ -2272,7 +2272,7 @@
   },
   "reductions/oeis-a282349.R1.H2.R1.H2.R1.lean": {
     "stage": "waiting",
-    "evidence": "This checkout owns filing. Kernel and guard accepted the symmetric pair reduction and uniform density proof. Main e65e281a08 has matching statement, checker and lint. No enclosing proof or rival R1. Signed receipt 102000 queued with matching hashes, submission 77de230c51153c2ef7baf035. Verified sole blob on open PR #303299 at 68e0699a87 against d0d6c9a421. Next check via GitHub.",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the symmetric pair reduction and uniform density proof. Main e65e281a08 has matching statement, checker and lint. No enclosing proof or rival R1. Signed receipt 102000 queued with matching hashes, submission 77de230c51153c2ef7baf035. Verified sole blob on open PR #303299 at 68e0699a87 against d0d6c9a421. Next check via GitHub. Dec 16 17:52 UTC. Run 49863887732 in progress at 68e0699a87. Next check via GitHub.",
     "head": "`a1b5e733dddcc44524c973beb8dde4a2c654fe91` (checked Git blob)",
     "label": "[oeis-a282349.R1.H2.R1.H2.R1](reductions/oeis-a282349.R1.H2.R1.H2.R1.lean)",
     "receipt": 102000,
