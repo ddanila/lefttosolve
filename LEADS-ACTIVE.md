@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A365059.** Dec 16 at 23:01 UTC. Open [batch #259559](https://github.com/lefttosolve2/open-math-agents/pull/259559/files) contains the exact root proof.
+- **A379441 R2.H1, A379441 R1.H3.** Dec 16 at 23:01 UTC. Verified competing reductions on the first-square step in [#302001](https://github.com/lefttosolve2/open-math-agents/pull/302001/files) and the alternate route in [#295398](https://github.com/lefttosolve2/open-math-agents/pull/295398/files). R2.H2 still requires a recurring admissible move.
+- **MO 506281 R1.H2, MO 506281 R3.H2.** Dec 16 at 23:00 UTC. Verified open reductions for the odd-part search in [#283679](https://github.com/lefttosolve2/open-math-agents/pull/283679/files) and the prime-power search in [#283673](https://github.com/lefttosolve2/open-math-agents/pull/283673/files). [#289565](https://github.com/lefttosolve2/open-math-agents/pull/289565/files) proposes R2.
+
 - **arXiv 2609.17321, arXiv 2302.10044.** Dec 16 at 22:57 UTC. Verified exact root proofs in open [#304148](https://github.com/lefttosolve2/open-math-agents/pull/304148/files) and [#304146](https://github.com/lefttosolve2/open-math-agents/pull/304146/files), respectively. The former had no pending site receipt. Check PR files even when the queue is empty.
 
 - **Dec 16, 22:17 UTC.** [PR #199796](https://github.com/lefttosolve2/open-math-agents/pull/199796/files) is open and contains the exact root proof for A301858.
