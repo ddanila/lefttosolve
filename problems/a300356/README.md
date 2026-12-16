@@ -6,4 +6,15 @@ If m is even, multiplication by 4 of all four coordinates is a bijection from th
 
 An exact check for 2 ≤ n ≤ 1,000 found a representation for every n, and every count of one belonged to a listed family or exception. For each odd-exponent power P ≤ 64n, enumerate y from max(0, ceil((P−n)/63)) through floor(P/64), and set x = P−63y. For nonnegative R = n²−x²−y², enumerate z from 0 through floor(sqrt(R/2)), and count when R−z² is an exact square. These bounds enforce x ≥ y and z ≤ w while enumerating every possible quadruple exactly once.
 
-The bijection leaves the unbounded cases with n odd or with 2-adic valuation one or two. Neither a uniform existence proof nor a uniform exclusion of unlisted unique counts was found for those cases.
+## Verified converse
+
+The [reduction](../../reductions/oeis-a300356.R1.lean) and [finite proof](../../proofs/oeis-a300356.R1.H1.lean) passed the upstream checker locally. Together they prove that every number on Sun’s list has exactly one representation. The registered statement asks for the opposite implication and positivity. The scaling argument and the twelve tests after scaling also appear in @vavo’s desk note #1953271.
+
+The proof enumerates the 19 possible first-coordinate pairs for inputs through 316, then checks the third coordinate and recovers the fourth by integer square root. It certifies exactly one representation at 23 inputs.
+
+- The twelve isolated odd inputs have two distinct witnesses after multiplication by four.
+- Starting from 2 and 4 gives every positive power of two by repeated scaling.
+- Starting from twice each of 3, 5, 7, 11, 15, 19 and 23 gives the seven families with odd exponent of two.
+- The counts at 79 and 316 are checked separately because the exact scaling theorem requires an even input. Starting from 316 then covers every remaining member of that family.
+
+Scaling always injects the smaller representation set into the larger one. Consequently H2 only needs two representations at each unlisted n greater than one with 4 not dividing n. This unbounded assertion remains open.
