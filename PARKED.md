@@ -1,5 +1,7 @@
 ## Parked
 
+- **A386525.** [Lean bound and sieve](problems/a386525/README.md) give at most O(K^(1/3) log K) terms ending through K and no 14-term run through 2^37. Reopen with a construction forcing consecutive minima.
+
 - **A211200 R1.H2.R1.H2.** [Prime certificates](problems/a211200/README.md) cover levels 7 through 15. Reopen for a uniform argument at larger thresholds. Check competing reduction #300544 first.
 
 - **A306238 R1.H2.** [Wilson certificates](problems/a306238/README.md) give an infinite family with a quantitative count. Need a way to control composite candidates when the first odd quotient occurs above 2n.
