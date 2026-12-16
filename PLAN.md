@@ -31,7 +31,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A320722](problems/a320722/README.md) has a checked five-exponent count. R1 merged. Hold H1 behind pending receipt #98372 by @William7743. H2 asks for a uniform exponent bound at persistence nine.
 
-[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. Hold H1 behind open [PR #296026](https://github.com/lefttosolve2/open-math-agents/pull/296026) by @jacobtop-tcg at b22e3b4113. H2 asks whether the least prime attains the bound.
+[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. Hold H1 behind open [PR #296026](https://github.com/lefttosolve2/open-math-agents/pull/296026) by @jacobtop-tcg at b22e3b4113. The [H2 reduction](problems/a371511/README.md#comparing-prefixes) proves bases 4–6 and leaves two prime existence bounds.
 
 [A227627](problems/a227627/README.md) has a checked reduction and an exact characterization of the divisors supported on new primes. R1 merged. Hold H1 behind pending receipt #98364 by @William7743. H2 remains open.
 

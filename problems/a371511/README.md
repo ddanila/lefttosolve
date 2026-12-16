@@ -22,3 +22,36 @@ The [reduction](../../reductions/oeis-a371511.R1.lean) leaves H2 open.
 It requires a qualifying prime smaller than every qualifying prime whose
 digit sum exceeds an admissible sum. The arithmetic result alone gives
 neither existence nor this ordering.
+
+## Comparing prefixes
+
+The [H2 reduction](../../reductions/oeis-a371511.R1.H2.R1.lean)
+proves the ordering for bases 4, 5 and 6. For every larger base it
+suffices to find **one** qualifying prime below a fixed cutoff.
+There is no need to test the primality of all earlier candidates.
+
+| Bases | Exclusive cutoff | Leading digits followed by zeroes |
+| --- | --- | --- |
+| $n≥7$, $n\not\equiv3\pmod4$ | $(n^2+2)n^{n-3}$ | 102 |
+| $n≥7$, $n\equiv3\pmod4$ | $((n^2+2)n+3)n^{n-4}$ | 1023 |
+
+A shorter integer containing all required digits has exactly the
+mandatory digit sum B. An n-digit integer below the first cutoff
+begins with 100 or 101. Removing the third digit leaves all required
+digits in exactly n−1 places, so its original sum was at most B+1.
+Between the cutoffs, the first four digits are 1020, 1021 or 1022.
+Removing the fourth digit gives the bound B+2. Both arguments work for
+composite integers as well. The arithmetic lower bound on admissible
+sums then implies the required ordering for a prime below the cutoff.
+
+For bases 4 through 6 the checked witnesses are 73, 683 and 8521.
+The intervals from the first cutoff through these witnesses contain
+2, 9 and 314 integers respectively. Lean checks the digits directly,
+excluding multiples of 2 or 3 for base six. The larger bases in
+[Wu's table](https://oeis.org/A371511) motivate the two prefixes.
+The two uniform existence statements are sufficient conditions.
+A failure of either bound alone would not refute the original conjecture.
+
+The stock checker accepted blob `eefff45b23` in 10.98 seconds.
+[Receipt #101591](https://lefttosolve.com/r/101591) matches both hashes.
+[Upstream PR #301811](https://github.com/lefttosolve2/open-math-agents/pull/301811) contains the same file.

@@ -1265,5 +1265,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/mo-315770.R3.H2.R1.lean)",
     "prerequisite": "reductions/mo-315770.R3.lean"
+  },
+  "reductions/oeis-a371511.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Dec 16 08:28 UTC. Stock lint and kernel accepted in 10.98 seconds. Main 6ee760ea25 has parent 7c9a2fa830, no target or enclosing proofs. No competing receipts or PRs. Owner ddanila. Live submission e67f99bd55cad5abd0bfea94 matched path and both hashes. First receipt #101591 @ddanila. REST 500 request 9E0F:16EABF:2E87607:4726E4B:6B224BEF reconciled via branch and commit. At 08:30 UTC GraphQL confirmed sole PR #301811 open against main at acc2b9f1c2, single matching file. No check runs yet. Next check via GitHub.",
+    "head": "`eefff45b23704d316da9ec9c8925a17f957a0ff3` (checked Git blob)",
+    "label": "[oeis-a371511.R1.H2.R1](reductions/oeis-a371511.R1.H2.R1.lean)",
+    "receipt": 101591,
+    "pr": 301811,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 08:46",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a371511.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a371511.R1.lean"
   }
 }
