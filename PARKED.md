@@ -1,5 +1,7 @@
 ## Parked
 
+- **A307734 R1.H2.** [Consecutive counts](problems/a307734/README.md#two-consecutive-large-counts) give eventual depth at least seven. Reopen with estimates for multiplicities at unbounded rounds.
+
 - **Erdős 686 ratios 4 and 25.** [Exact lattice search](problems/erdos686/Lattice.md) found no witness for lengths 3 through 40 with doubled midpoint below 2^128. Reopen with a construction outside that range.
 
 - **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
