@@ -94,6 +94,7 @@ Keep service-specific cooldowns. Record the failing operation, UTC time, HTTP st
 
 - For an uncertain receipt use `python3 scripts/site_submit.py --verify-receipt ATTEMPT NUMBER` or `--verify-attempt ATTEMPT SUBMISSION`.
 - For due path checks use `python3 scripts/on_main.py --git-head PATH ...`. Offline use `--snapshot FULL_COMMIT` for screening only. Group exact PR checks with `python3 scripts/check_pr_heads.py NUMBER ...`.
+- For tracked single-file PRs use `python3 scripts/check_pr_heads.py --audit NUMBER ...` or `--audit --parents`. The audit excludes external parents, which lack a tracked local file. Use plain `--parents` for their merge states. The read-only audit groups up to ten PRs into requests of three, compares local Git blobs with the PR and main, and checks CI at the observed head. Exit 2 means incomplete evidence. Inspect each row even on exit 0. A match on main still needs merge verification.
 - Use the independent offline action from PLAN.md while waiting. Review watcher state before resuming any stopped watcher. If all actions remain blocked for three consecutive turns, record the common dependency and recovery condition.
 
 [Detailed recovery procedures](RECOVERY.md) retain incident-specific examples, including delayed visibility after a successful branch create. Follow the current filing and refresh policies above.

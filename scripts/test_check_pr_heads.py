@@ -192,3 +192,50 @@ class PRHeadTests(unittest.TestCase):
             row, = heads.observe_until_change([9], None, 50)
             self.assertEqual(row['head'], 'c' * 40)
             self.assertEqual(sleep.call_args_list, [call(40), call(8)])
+
+
+class AuditTests(unittest.TestCase):
+    def read(self, commit='a', error='NOT_FOUND', missing=True):
+        from check_pr_heads import audit_heads, blob_id
+        head = dict(oid=commit*40, file=dict(oid=blob_id(b'proof')),
+                    statusCheckRollup=dict(state='SUCCESS'))
+        pr = dict(number=4, headRefOid='a'*40, state='OPEN',
+                  commits=dict(nodes=[dict(commit=head)]))
+        target = dict(oid='b'*40)
+        if missing:
+            target['f4'] = None
+        response = dict(data=dict(repository=dict(pr4=pr, ref=dict(target=target))))
+        if error:
+            response['errors'] = [dict(type=error, path=['repository', 'ref', 'target', 'f4'])]
+        with patch('check_pr_heads.gh_json', side_effect=[None, response]) as read, \
+                patch('pathlib.Path.read_bytes', return_value=b'proof'):
+            rows = list(audit_heads([1, 2, 3, 4], {n: f'proofs/p{n}.lean' for n in range(1, 5)}))
+        self.assertEqual(read.call_count, 2)
+        self.assertTrue(all(not r['available'] for r in rows[:3]))
+        return rows[3]
+
+    def test_scoped_missing_file_after_unavailable_batch(self):
+        row = self.read()
+        self.assertEqual((row['head_file'], row['main_file'], row['ci']),
+                         ('match', 'absent', 'SUCCESS'))
+
+    def test_wrong_commit_cannot_supply_checks_or_blob(self):
+        row = self.read(commit='c')
+        self.assertEqual((row['head_file'], row['ci']), ('unknown', 'unknown'))
+
+    def test_transport_or_schema_errors_do_not_establish_absence(self):
+        self.assertEqual(self.read(error='FORBIDDEN')['main_file'], 'unknown')
+        self.assertEqual(self.read(error=None, missing=False)['main_file'], 'unknown')
+
+    def test_other_file_on_main(self):
+        from check_pr_heads import file_status
+        self.assertEqual(file_status({'f': {'oid': 'c'*40}}, 'f', 'd'*40), 'different')
+        self.assertEqual(file_status({'f': {}}, 'f', 'd'*40), 'unknown')
+
+    def test_parent_audit_selects_only_tracked_files(self):
+        import check_pr_heads as heads
+        with (patch('sys.argv', ['check_pr_heads.py', '--parents', '--audit']),
+              patch.object(heads.inventory, 'parent_queue', return_value={}) as parents,
+              patch('builtins.print')):
+            self.assertEqual(heads.main(), 0)
+            parents.assert_called_once_with(heads.inventory.ROOT, include_external=False)

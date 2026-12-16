@@ -120,6 +120,72 @@ def compare_fork(owner, numbers, records):
                    fork_head=tip, comparison=comparison)
 
 
+def audit_heads(numbers, paths):
+    """Check up to three files per request. Never infer absence from an API error."""
+    owner, repo = UPSTREAM.split('/')
+    for start in range(0, len(numbers), 3):
+        group = numbers[start:start+3]
+        pulls, files = [], []
+        for n in group:
+            path = json.dumps(paths[n])
+            pulls.append(f'''pr{n}:pullRequest(number:{n}) {{
+              number state mergedAt headRefOid mergeCommit {{ oid }}
+              commits(last:1) {{ nodes {{ commit {{ oid
+                file(path:{path}) {{ oid }}
+                statusCheckRollup {{ state }}
+              }} }} }}
+            }}''')
+            files.append(f'f{n}:file(path:{path}) {{ oid }}')
+        query = f'''query {{ repository(owner:"{owner}",name:"{repo}") {{
+          {" ".join(pulls)}
+          ref(qualifiedName:"refs/heads/main") {{ target {{ oid ... on Commit {{
+            {" ".join(files)}
+          }} }} }}
+        }} }}'''
+        response = gh_json('graphql', fields=('-f', 'query=' + query), label='PR AUDIT') or {}
+        repo_data = (response.get('data') or {}).get('repository') or {}
+        main = (repo_data.get('ref') or {}).get('target') or {}
+        for row in observations(response, group):
+            n = row['number']
+            path = paths[n]
+            row.update(path=path, head_file='unknown', main_file='unknown', ci='unknown')
+            errors = response.get('errors') or []
+            # Commit.file reports a missing path as a field-level NOT_FOUND.
+            missing = {f'f{i}' for i in group if f'f{i}' in main and main[f'f{i}'] is None}
+            if not row['available'] or any(
+                    e.get('type') != 'NOT_FOUND' or
+                    e.get('path') not in [['repository', 'ref', 'target', key] for key in missing]
+                    for e in errors):
+                yield row
+                continue
+            try:
+                local = blob_id((inventory.ROOT / path).read_bytes())
+            except OSError as error:
+                print(f'PR AUDIT: {error}', file=sys.stderr)
+                yield row
+                continue
+            nodes = (repo_data[f'pr{n}'].get('commits') or {}).get('nodes') or []
+            head = ((nodes[0] or {}).get('commit') or {}) if len(nodes) == 1 else {}
+            if head.get('oid') == row['head']:
+                row['head_file'] = file_status(head, 'file', local)
+                row['ci'] = (head.get('statusCheckRollup') or {}).get('state') or 'unknown'
+            if re.fullmatch('[0-9a-f]{40}', main.get('oid') or ''):
+                row['main'] = main['oid']
+                row['main_file'] = file_status(main, f'f{n}', local)
+            yield row
+
+
+def file_status(commit, field, local):
+    if field not in commit:
+        return 'unknown'
+    if commit[field] is None:
+        return 'absent'
+    oid = commit[field].get('oid')
+    if not re.fullmatch('[0-9a-f]{40}', oid or ''):
+        return 'unknown'
+    return 'match' if oid == local else 'different'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('numbers', type=int, nargs='*')
@@ -131,7 +197,11 @@ def main():
                         'merge, closure, unavailable row or deadline (1–1800 seconds)')
     parser.add_argument('--compare-fork', metavar='OWNER',
                         help='compare Git refs only, without checking PR state or CI')
+    parser.add_argument('--audit', action='store_true',
+                        help='compare tracked files and CI in groups of three, excluding external parents')
     args = parser.parse_args()
+    if args.audit and (args.proof or args.compare_fork or args.watch_seconds):
+        parser.error('--audit cannot be combined with --proof, --compare-fork or --watch-seconds')
     if args.compare_fork is not None:
         if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9-]{0,38}', args.compare_fork):
             parser.error('expected a GitHub owner name')
@@ -146,7 +216,7 @@ def main():
     if args.parents:
         if numbers or args.proof:
             parser.error('--parents cannot be combined with PR numbers or --proof')
-        parents = inventory.parent_queue(inventory.ROOT, include_external=not args.compare_fork)
+        parents = inventory.parent_queue(inventory.ROOT, include_external=not (args.compare_fork or args.audit))
         page = args.parent_page or 1
         start = (page - 1) * 10
         numbers = list(parents)[start:start + 10]
@@ -163,7 +233,17 @@ def main():
         rows = list(compare_fork(args.compare_fork, numbers, inventory.read(inventory.ROOT)))
         print(json.dumps(rows, indent=2))
         return 0 if all(row['comparison'] == 'match' for row in rows) else 2
-    results = observe_until_change(numbers, args.proof, args.watch_seconds or 0)
+    if args.audit:
+        records = inventory.read(inventory.ROOT)
+        paths = {}
+        for n in numbers:
+            matches = [p for p, r in records.items() if r.get('pr') == n]
+            if len(matches) != 1 or not re.fullmatch(r"(?:proofs|reductions)/[A-Za-z0-9_.'-]+[.]lean", matches[0]):
+                parser.error(f'expected one tracked Lean file for #{n}')
+            paths[n] = matches[0]
+        results = list(audit_heads(numbers, paths))
+    else:
+        results = observe_until_change(numbers, args.proof, args.watch_seconds or 0)
     if args.parents:
         for row in results:
             row['checked_children'] = parents[row['number']]
@@ -171,6 +251,8 @@ def main():
                 print(f"REVIEW {row['state'].lower()} parent #{row['number']}: verify main, checker and competition for "
                       + ', '.join(row['checked_children']), file=sys.stderr)
     print(json.dumps(results, indent=2))
+    if args.audit and any('unknown' in (r['head_file'], r['main_file'], r['ci']) for r in results):
+        return 2
     return 0 if all(row['available'] and row.get('proof_status') != 'unavailable'
                     for row in results) else 2
 
