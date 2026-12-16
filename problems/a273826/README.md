@@ -41,3 +41,27 @@ values, and the two witnesses above apply.
 
 The remaining step H2 must rule out unlisted singletons among the
 four shapes. The separate branch without a zero cross term remains open.
+
+## Excluding square multiples with a modular root of −5
+
+The [other branch](https://lefttosolve.com/p/oeis-a273826.R1.H2.R1.H1)
+assumes no representation has zero cross term. The
+[reduction](../../reductions/oeis-a273826.R1.H2.R1.H1.R1.lean) rules out
+every positive n = g²m where m ≡ 3 mod 4 and r² ≡ −5 mod m.
+
+The [lattice proof](../../proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean)
+maps the grid from 0 to ⌊√m⌋ in each coordinate to i − rj modulo m.
+There are more points than residues. Subtract two points with the
+same image to obtain 0 < a² + 5b² = km < 6m. The upper bound is
+strict because m cannot be a square. Modulo four this excludes
+k = 1 and 5, and k = 4 would force both coordinates even, giving
+the same contradiction after halving.
+
+If k = 3 choose t = ±b with a ≡ t mod 3 and write a = 3v + t.
+Then (v + 2t)² + 5v² = 2m. Thus in either remaining case we have
+u² + 5v² = 2m with u and v nonnegative after taking absolute values.
+For s = (u+v)/2 the tuple g(s,v,−v,s−v) has norm n and cross term
+zero. For example, m = 7 admits r = 3, giving (2,1,−1,1) at g = 1.
+
+The remaining step concerns inputs with no zero cross term outside
+this family. The construction alone makes no uniqueness claim.

@@ -1939,5 +1939,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a273826.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a273826.R1.H2.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a273826.R1.H2.R1.H1.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted zero cross term construction. Main d75c28e9b8 has matching statement, both parents, checker and lint. No enclosing proof or rival on the branch. Batch #296110 concerns R2 only. Receipt #101918 queued with matching hashes. PR #303132 open at b2f9c2e5a0 with matching blob, checks pending. Next check via GitHub.",
+    "head": "`c792a02684d780ef7d4d87fce114c34e724ad048` (checked Git blob)",
+    "label": "[oeis-a273826.R1.H2.R1.H1.R1](reductions/oeis-a273826.R1.H2.R1.H1.R1.lean)",
+    "receipt": 101918,
+    "pr": 303132,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:18",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a273826.R1.H2.R1.H1.R1.lean)",
+    "prerequisite": "reductions/oeis-a273826.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for the lattice lemma against parent c792a02684. This checkout will check main for #303132 before filing. Next check via GitHub.",
+    "head": "`158b0ad998714ff14da4ac52b843635bb5545d2b` (checked Git blob)",
+    "label": "[oeis-a273826.R1.H2.R1.H1.R1.H1](proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 18:18",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a273826.R1.H2.R1.H1.R1.lean"
   }
 }
