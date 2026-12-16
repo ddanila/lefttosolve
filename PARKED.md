@@ -42,7 +42,7 @@
 
 - **A394555.** [Prime-power lifting](problems/a394555/README.md) rules out 35 binary exponent pairs for every larger prime and eight two-prime ranges up to the 512th power of the smaller prime. R2.H1 needs a positive witness. A three-prime construction would bypass this reduction.
 
-- **A261177.** [Exact Delacorte search](problems/a261177/README.md) gives 21,350 on side six with 7,680 maximizing boards. Lean checks the score identity. H3 still needs a kernel-checkable search and upper bounds for sides seven and eight, where the price bounds including five-multiple centroids leave gaps of 50 and 55. Enforcing distinct seats within standalone triples gave no improvement. Try tracking seat-class capacities across components.
+- **A261177.** [Exact Delacorte searches](problems/a261177/README.md) give 21,350, 57,192 and 137,617 for sides six through eight. Tracking occupied seats across components closes both remaining numerical gaps. Lean checks the general score identity. To finish H3, certify the packing bounds for sides five through eight. Try a reflected verifier that checks loss increments and disjoint mask joins, starting with side five.
 
 - **A230030.** [Sparse polynomial classification](problems/a230030/README.md) forces Radcliffe’s family for constant term 1 and at most five terms. Reopen with an argument controlling isolated roots or a different family that yields a counterexample.
 

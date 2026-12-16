@@ -1,8 +1,8 @@
-# A261177 · A global maximum for the 6 × 6 Delacorte problem
+# A261177 · Delacorte maxima on sides six through eight
 
-**The maximum is 21,350. Exactly 7,680 labelled boards attain it**, counting rotations and reflections separately. This is a computer-assisted result. The exhaustive argument is implemented twice, in [C++](six.cpp) and [Python](check.py). [Lean](Moments.lean) checks the general score identity used by both programs. The search itself is outside Lean.
+**The side-six maximum is 21,350. Exactly 7,680 labelled boards attain it**, counting rotations and reflections separately. This is a computer-assisted result. The exhaustive argument is implemented twice, in [C++](six.cpp) and [Python](check.py). [Lean](Moments.lean) checks the general score identity used by both programs. The search itself is outside Lean.
 
-[OEIS A261177](https://oeis.org/A261177) lists contest records and describes the terms beyond side five as conjectural. The [upstream R1 reduction](https://github.com/lefttosolve2/open-math-agents/blob/d58ce7cdbf5a3f664582840cdcfbef15bcd9790a/reductions/oeis-a261177.R1.lean) already contains the lower certificates, including `lower_6`. The [remaining H3](https://github.com/lefttosolve2/open-math-agents/blob/d58ce7cdbf5a3f664582840cdcfbef15bcd9790a/reductions/oeis-a261177.R1.H1.R1.lean) requires Lean upper bounds for sides five through eight. Sides seven and eight remain unresolved here.
+[OEIS A261177](https://oeis.org/A261177) lists contest records and describes the terms beyond side five as conjectural. The [upstream R1 reduction](https://github.com/lefttosolve2/open-math-agents/blob/d58ce7cdbf5a3f664582840cdcfbef15bcd9790a/reductions/oeis-a261177.R1.lean) already contains the lower certificates, including `lower_6`. The [remaining H3](https://github.com/lefttosolve2/open-math-agents/blob/d58ce7cdbf5a3f664582840cdcfbef15bcd9790a/reductions/oeis-a261177.R1.H1.R1.lean) requires Lean upper bounds for sides five through eight. The [new exhaustive search](#exact-bounds-for-sides-seven-and-eight) matches the records on sides seven and eight as well.
 
 One maximizing board returned by the search is
 
@@ -86,6 +86,84 @@ For sides seven through thirteen keep all penalties for groups of two through fi
 
 [optimize.py](optimize.py) optionally generates prices by linear programming. A maximizing placement for each component supplies a constraint on its maximum as a function of prices. The exact verifier recomputes all maxima from the rounded prices, so the validity of the bounds is independent of convergence or numerical tolerances.
 
+## Exact bounds for sides seven and eight
+
+[seats.py](seats.py) gives computer-assisted upper bounds of **57,192**
+and **137,617** respectively. Both match the Lean lower certificates
+`lower_7` and `lower_8` in [upstream R1](https://github.com/lefttosolve2/open-math-agents/blob/2d7e08e8f496e94fa5c41b790fac2a1101818efc/reductions/oeis-a261177.R1.lean).
+I also recomputed both lower scores from the original pair sum.
+The Lean [normalization](../../proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean)
+rewrites the exact upstream objective using the position of each label
+and drops every divisor with fewer than two multiples.
+The [remaining packing bound](../../reductions/oeis-a261177.R1.H1.R1.H3.R1.lean)
+for sides five to eight still needs a Lean proof. The Python exhaustion
+is separate from that proof.
+
+### Retaining individual squares
+
+Counting how many seats are used in each symmetry class did not suffice.
+Both boards admitted ties at the old price ceilings under those counts.
+Instead the program uses the full signed coordinate pair, with a bit
+for each occupied seat. A second set of masks records which seats hold
+multiples of each divisor with at least six multiples, except divisor one.
+Its centroid on a complete board is zero. When the last component
+containing a multiple arrives, subtract the squared centroid penalty
+less the parity minimum already charged, then forget that divisor's mask.
+
+For each partial vector sum store the best relaxed net score B, allowing
+collisions, and a table of losses for disjoint assignments. For a fixed
+mask tuple only the smallest loss matters. The tuple and vector sum
+determine all future interactions. Combining entries with maxima A and B
+and losses u and v into a state with maximum C and penalty P gives loss
+
+    u + v + (C − (A + B − P)).
+
+The parenthesized term is nonnegative by the definition of C. This also
+holds when the parent maximum uses a collision. Thus a partial loss above
+the entire budget can never lead to a record. The first root is placed
+in one closed octant by a symmetry of the square. No reflection or
+rotation of an individual subtree is assumed after its seats are fixed.
+
+The code checks the label partition and every divisor group. It verifies
+that each late penalty is charged precisely when its final label arrives
+and that the relaxed maxima agree with the orbit calculation. After all
+constrained labels have been placed, the remaining labels are 1 and
+primes above half the board size. They have identical radial weights and
+no further penalties, so the final loss depends only on the unused seats.
+
+| Side | Relaxed ceiling | Budget in four times the score | Masks before free labels | Minimum total loss | Upper bound |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7 | 57,242 | 200 | 18 | 200 | 57,192 |
+| 8 | 137,672 | 220 | 135 | 220 | 137,617 |
+
+At the optimum there are three final occupied-seat masks for side seven
+and one for side eight in this orientation. These counts do not count
+labelled boards. A second side-seven run reversed the child order, used
+the opposite octant, swapped the joins at 11 and 14, and excluded every
+loss at most 196. That is enough to exclude any strict improvement.
+
+## Checking the Lean reduction
+
+The initial official checker runs for the new reduction hit the 7 GiB
+scope limit while building upstream R1 (blob `1bdcdf7933`), before
+checking the new theorem. The command was
+`scripts/capped.sh bash tools/check.sh reductions/oeis-a261177.R1.H1.R1.H3.R1.lean red.json`
+in the staged project with three Lean workers, then one. The measured
+peak was 7,516,192,768 bytes in each scope. A third attempt
+with one worker, synchronous elaboration and immediate memory purging
+also hit the 7 GiB limit during the build.
+
+To isolate the cost of the unchanged upstream library, we ran
+`CAP_GB=16 scripts/capped.sh lake build OMAReductions.R_oeis_a261177_R1`
+in the staged formal-conjectures project with
+`weakLeanArgs = ["-DElab.async=false", "-j1"]` and
+`MIMALLOC_PURGE_DELAY=0`. That exploratory build peaked at 8,557,883,392
+bytes. Lake reused this import for the official 7 GiB checks. The
+[reduction](../../reductions/oeis-a261177.R1.H1.R1.H3.R1.lean) and
+[normalization proof](../../proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean)
+passed the guard and kernel audit with scope peaks of 858,611,712 and
+859,111,424 bytes respectively. H2 still requires formalizing the search.
+
 ## Reproduction
 
 Run from the repository root, one job at a time. The Python cross-check needs NumPy. The price verifier uses the standard library only. The optional generator needs SciPy.
@@ -96,6 +174,7 @@ scripts/capped.sh .oma/six
 scripts/capped.sh python3 problems/a261177/check.py
 scripts/capped.sh python3 problems/a261177/bounds.py
 scripts/capped.sh python3 problems/a261177/check_bounds.py
+scripts/capped.sh python3 problems/a261177/seats.py
 ```
 
 Run `lake env lean -j4 /absolute/path/to/problems/a261177/Moments.lean` under the same cap in the Lean 4.33.1 mathlib environment. The axiom report for `centered_score` lists only `propext`, `Classical.choice` and `Quot.sound`.

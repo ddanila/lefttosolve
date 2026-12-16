@@ -1,0 +1,256 @@
+"""Enumerate near-optimal signed placements with exact seat occupancy."""
+
+import json
+from functools import lru_cache
+from itertools import product
+from pathlib import Path
+
+from bounds import Board, norm, orbit, phi
+
+
+def add(a, b):
+    return a[0] + b[0], a[1] + b[1]
+
+
+def merge(left, right, slack):
+    # First maximize without checking collisions. Conditional on the
+    # vector sum, any larger loss is permanent even in the relaxation.
+    top = {}
+    for a, (v, _) in left.items():
+        for b, (w, _) in right.items():
+            c = add(a, b)
+            if c not in top or top[c] < v + w:
+                top[c] = v + w
+    out = {c: (v, {}) for c, v in top.items()}
+    for a, (v, xs) in left.items():
+        for b, (w, ys) in right.items():
+            best, masks = out[add(a, b)]
+            extra = best - v - w
+            if extra > slack:
+                continue
+            for x, u in xs.items():
+                if u + extra > slack:
+                    continue
+                for y, t in ys.items():
+                    loss = u + t + extra
+                    if x & y or loss > slack:
+                        continue
+                    key = x | y
+                    if loss < masks.get(key, slack + 1):
+                        masks[key] = loss
+    return out
+
+
+def close(table, factor, slack):
+    best = max(v - factor * norm(p) for p, (v, _) in table.items())
+    out = {}
+    for p, (v, masks) in table.items():
+        extra = best - v + factor * norm(p)
+        if extra <= slack:
+            for m, loss in masks.items():
+                if loss + extra < out.get(m, slack + 1):
+                    out[m] = loss + extra
+    return best, out
+
+
+def close_pair(left, right, factor, slack):
+    # Apply the penalty before joining masks, so impossible vector
+    # pairs never generate a Cartesian product of placements.
+    scores = [
+        (v + w - factor * norm(add(a, b)), xs, ys)
+        for a, (v, xs) in left.items()
+        for b, (w, ys) in right.items()
+    ]
+    top = max(s for s, _, _ in scores)
+    out = {}
+    for value, xs, ys in scores:
+        extra = top - value
+        if extra > slack:
+            continue
+        for x, u in xs.items():
+            if u + extra > slack:
+                continue
+            for y, t in ys.items():
+                loss = u + t + extra
+                if loss > slack or x & y:
+                    continue
+                key = x | y
+                if loss < out.get(key, slack + 1):
+                    out[key] = loss
+    return top, out
+
+
+def solve(n, slack):
+    board = Board(n)
+    data = json.loads(Path(__file__).with_name("prices.json").read_text())
+    scale = data["scale"]
+    assert all(v % scale == 0 for v in data[str(n)])
+    prices = [v // scale for v in data[str(n)]]
+    cells = list(product(range(1 - n, n, 2), repeat=2))
+    rent = dict(zip(board.cells, prices, strict=True))
+    empty = {(0, 0): (0, {0: 0})}
+    size = n * n
+    low = (1 << size) - 1
+
+    def component(tree):
+        i, children = tree
+        # Each field has one bit per seat. Field zero records occupied
+        # seats, the others record multiples of still unpaid divisors.
+        # Overlap in any field implies overlap in field zero.
+        tag = 1 + sum(1 << (size * j) for j, d in enumerate(extra, 1) if i % d == 0)
+        # Fix the first root in one octant by a square symmetry.
+        table = {
+            a: (board.weights[i] * norm(a) - rent[orbit(*a)], {tag << k: 0})
+            for k, a in enumerate(cells)
+            if i != roots[0] or 0 <= a[0] <= a[1]
+        }
+        for d, sub in children:
+            parts = [empty, empty]
+            for j, t in sub.items():
+                k = (j // d) % 2
+                parts[k] = merge(parts[k], component(t), slack)
+            if size // d >= 4:
+                even = parts[0]
+                if (i // d) % 2:
+                    parts[0] = {
+                        p: (v - phi(2 * d) * norm(p), ids)
+                        for p, (v, ids) in even.items()
+                    }
+                else:
+                    for a, (v, ids) in table.items():
+                        group = merge({a: (v, ids)}, even, slack)
+                        group = {
+                            p: (w - phi(2 * d) * norm(p), js)
+                            for p, (w, js) in group.items()
+                        }
+                        table[a] = close_pair(group, parts[1], phi(d), slack)
+                    continue
+            other = merge(*parts, slack)
+            for a, value in table.items():
+                table[a] = close_pair({a: value}, other, phi(d), slack)
+        return table
+
+    if n == 7:
+        roots = [9, 11, 14, 8, 6, 4, 7, 35, 49, 5, 25, 13, 17, 19, 23, 3, 2]
+        finish = {8: 8, 49: 7, 6: 6, 4: 4, 25: 5, 2: 2, 3: 3}
+    elif n == 8:
+        roots = [
+            12,
+            14,
+            8,
+            9,
+            6,
+            25,
+            10,
+            7,
+            35,
+            49,
+            11,
+            5,
+            13,
+            4,
+            17,
+            19,
+            3,
+            23,
+            29,
+            31,
+            2,
+        ]
+        finish = {8: 8, 9: 9, 10: 10, 49: 7, 6: 6, 5: 5, 4: 4, 3: 3, 2: 2}
+    else:
+        raise ValueError(n)
+    extra = list(finish.values())
+    assert len(set(roots)) == len(roots)
+    assert len(set(extra)) == len(extra)
+    assert sorted(extra) == list(range(2, size // 6 + 1))
+
+    # Check that every divisor penalty occurs exactly once and only
+    # after all of its multiples have been placed.
+    owners = {}
+    factors = []
+
+    def visit(tree, root):
+        i, children = tree
+        assert i not in owners
+        owners[i] = root
+        for d, group in children:
+            assert {i, *group} == set(range(d, size + 1, d))
+            factors.append(d)
+            if size // d >= 4:
+                factors.append(2 * d)
+            for child in group.values():
+                visit(child, root)
+
+    for tree in board.trees:
+        visit(tree, tree[0])
+    assert sorted(owners) == list(range(1, size + 1))
+    assert sorted(factors + extra) == list(range(2, size // 2 + 1))
+    for last, d in finish.items():
+        assert max(
+            roots.index(owners[i]) for i in range(d, size + 1, d)
+        ) == roots.index(last)
+
+    maxima = board.maxima(prices, 1)
+    groups = {}
+    for tree, (value, _) in zip(board.trees, maxima, strict=True):
+        if tree[0] in roots:
+            best, groups[tree[0]] = close(component(tree), 0, slack)
+            assert best == value
+
+    @lru_cache(None)
+    def penalty(d, bits):
+        selected = [a for k, a in enumerate(cells) if (bits >> k) & 1]
+        assert len(selected) == size // d
+        return phi(d) * (
+            norm(tuple(map(sum, zip(*selected))))
+            - (2 if n % 2 == 0 and size // d % 2 else 0)
+        )
+
+    sets = {0: 0}
+    for i in roots:
+        options = sorted((w, y) for y, w in groups[i].items())
+        new = {}
+        for x, v in sets.items():
+            for w, y in options:
+                if v + w > slack:
+                    break
+                if x & y:
+                    continue
+                key = x | y
+                loss = v + w
+                if i in finish:
+                    d = finish[i]
+                    shift = size * (extra.index(d) + 1)
+                    loss += penalty(d, (key >> shift) & low)
+                    key &= ~(low << shift)
+                if loss < new.get(key, slack + 1):
+                    new[key] = loss
+        sets = new
+        print(n, i, len(groups[i]), len(sets), flush=True)
+    ceiling = (
+        sum(v for v, _ in maxima) + sum(rent[orbit(*a)] for a in cells) - board.floor
+    )
+    free = [i for i in board.weights if i == 1 or (i > size // 2 and phi(i) == i - 1)]
+    assert sorted(i for i, root in owners.items() if root not in roots) == free
+    assert all(board.weights[i] == size for i in free)
+    rents = [rent[orbit(*a)] - size * norm(a) for a in cells]
+    adjusted = []
+    for mask, loss in sets.items():
+        assert mask.bit_count() + len(free) == size and mask <= low
+        adjusted.append(
+            loss
+            + sum(w - min(rents) for j, w in enumerate(rents) if not (mask >> j) & 1)
+        )
+    print(
+        "minimum",
+        min(adjusted, default=None),
+        "in budget",
+        sum(x <= slack for x in adjusted),
+    )
+    return (ceiling - min([slack + 1] + adjusted)) // 4
+
+
+if __name__ == "__main__":
+    for side, budget in [(7, 200), (8, 220)]:
+        print("Upper bound", side, solve(side, budget), flush=True)
