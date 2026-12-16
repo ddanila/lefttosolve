@@ -1,5 +1,7 @@
 ## Parked
 
+- **A306592.** [Local solvability](problems/a306592/README.md) holds for every modulus with the fifth term zero. Reopen with an argument controlling witness sizes.
+
 - **A326825.** [Lean parity barrier](problems/a326825/README.md) excludes confinement to five consecutive levels. Reopen with a way to control paths leaving every such band.
 
 - **MO 181683, nonminimal Pell branch.** [Continued fractions](problems/mo-181683/README.md#continued-fractions-for-the-nonminimal-pell-branch) force cubic spacing and exclude h ≤ 10,000 with x ≤ 10^64. Reopen this branch with a bound on the first solution. The separate filing dependencies remain tracked.
