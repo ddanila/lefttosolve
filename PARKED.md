@@ -1,5 +1,7 @@
 ## Parked
 
+- **A306238 R1.H2.** [Wilson certificates](problems/a306238/README.md) give an infinite family with a quantitative count. Need a way to control composite candidates when the first odd quotient occurs above 2n.
+
 - **A198443 R1.H2.** [Record search and near-square exclusion](problems/a198443/README.md) cover bases through 2^30 and x = k² + a with 4|a|³ ≤ k thereafter. Need a uniform lower bound away from squares.
 
 - **A306592.** [Local solvability](problems/a306592/README.md) holds for every modulus with the fifth term zero. Reopen with an argument controlling witness sizes.
