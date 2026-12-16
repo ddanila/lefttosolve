@@ -6,6 +6,7 @@ import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import quote
 
@@ -531,6 +532,25 @@ class Scan(unittest.TestCase):
             pipeline.review_enclosing_prs(tracked, {landed, 'proofs/mo-102.lean'})
         self.assertEqual(pending.call_args.args[0], [TARGET])
         report.assert_called_once_with(f'REVIEW enclosing PR #123 on {TARGET} affects', reduction, child)
+
+    def test_stale_feed_still_blocks_verified_pr_without_clearing_unknowns(self):
+        other = 'proofs/mo-102.lean'
+        args = SimpleNamespace(live=True, pages=1, limit=2, offset=0, search_prs=True)
+        with (TemporaryDirectory() as tmp,
+              patch.object(pipeline, 'CACHE', Path(tmp) / 'pipeline.json'),
+              patch.object(pipeline.discovery, 'recent_files', return_value={}),
+              patch.object(pipeline.discovery, 'proof_index', return_value={}),
+              patch.object(pipeline.discovery, 'pending', return_value=None),
+              patch.object(pipeline, 'queue', return_value={}),
+              patch.object(pipeline.discovery, 'sources', return_value={}),
+              patch.object(pipeline.discovery, 'assess', return_value={'score': 1}),
+              patch.object(pipeline.discovery, 'search_files',
+                           return_value=({TARGET: 123}, {TARGET, other})) as search,
+              patch('builtins.print')):
+            leads, blocks = pipeline.shortlist([[TARGET, other], []], {}, {}, args, {}, 100)
+        search.assert_called_once_with([TARGET, other])
+        self.assertIn('PR #123', blocks[TARGET]['reason'])
+        self.assertEqual([(r['path'], r['screen']) for r in leads], [(other, 'unknown')])
 
     def test_incomplete_enclosing_lookup_warns(self):
         with patch.object(pipeline.discovery, 'pending', return_value=None), patch('builtins.print') as report:

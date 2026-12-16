@@ -821,9 +821,15 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None, 
     order = {'screen': 0, 'research': 1, 'unknown': 2}
     if live and getattr(args, 'search_prs', False):
         # Search the strongest leads first and bound the extra API work.
-        ranked = [sorted((r for r in rows if r['screen'] == 'screen'),
-                         key=lambda r: -r['score']) for rows in candidates]
-        targets = [r['path'] for r in interleave(*ranked)[:30]]
+        # A stale site feed can leave every lead unknown. GitHub can
+        # still identify competitors, but cannot clear missing site checks.
+        targets = []
+        for label in ('screen', 'unknown'):
+            ranked = [sorted((r for r in rows if r['screen'] == label),
+                             key=lambda r: -r['score']) for rows in candidates]
+            targets.extend(r['path'] for r in interleave(*ranked)[:30 - len(targets)])
+            if len(targets) == 30:
+                break
         found, complete = discovery.search_files(targets)
         pending = pending_routes(tree, ROOT / '.oma/upstream-lint', targets, found)
         print(f'Older PR search: {len(complete)}/{len(targets)} complete. Unchecked leads are UNKNOWN.')
