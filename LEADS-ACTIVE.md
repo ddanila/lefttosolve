@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Dec 16, exact hypothesis matches.** At `440392050383`, 17 possible tree closures had the same hypothesis text up to whitespace as a proved step. Check batch files even when titles omit the ID. [#246667](https://github.com/lefttosolve2/open-math-agents/pull/246667/files) contains A167161 H2, A217498 H1, A217500 H2, A217621 H1, A336431 H1 and A384275 H2 under R1. [#246698](https://github.com/lefttosolve2/open-math-agents/pull/246698/files) contains A217494 R1.H1 and [#246700](https://github.com/lefttosolve2/open-math-agents/pull/246700/files) contains A329572 R1.H2. All three batches were open.
+
 - **MO 346489 on Dec 16.** The revised six-vertex Laplacian problem has three open PRs containing only `proofs/mo-346489.lean`. See [#303668](https://github.com/lefttosolve2/open-math-agents/pull/303668/files), [#303669](https://github.com/lefttosolve2/open-math-agents/pull/303669/files) and [#303672](https://github.com/lefttosolve2/open-math-agents/pull/303672/files).
 
 - **MO roots on Dec 16.** Verified exact proof files for [209368 #285890](https://github.com/lefttosolve2/open-math-agents/pull/285890/files) and [469838 #301051](https://github.com/lefttosolve2/open-math-agents/pull/301051/files). Hold both while opposed.
