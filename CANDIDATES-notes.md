@@ -21718,3 +21718,13 @@ Compared 7,246 locally ranked closing steps against proved hypotheses in the cac
 | A380494 R1.H1 | A370740 | The multiplier changes from one plus the digit sum to a primorial and radical expression. |
 
 For a repeat search compare definitions of local functions such as `a` and `f` before retrieving any proof bodies.
+
+## A230811 and fixed prime divisors
+
+The [six-term conjecture](https://oeis.org/A230811) needs an argument beyond adding fixed prime divisors to the sieve in [PR #272944](https://github.com/lefttosolve2/open-math-agents/pull/272944). Take any finite set of primes. Demand x ≡ 2641 modulo 12600 and x ≡ −1 modulo every listed prime p ≥ 11. The moduli are coprime, so infinitely many positive x work.
+
+- For 0 ≤ i ≤ 5, the residue 2i−1 ranges from −1 to 9 and is odd, so p cannot divide x+2i.
+- The six gcds with 12600 = 8·9·25·7 are 1,3,5,1,3,1. Thus x ≡ 121 modulo 2520, no term is divisible by 25, and every listed prime that occurs has exponent one.
+- Write n−1 = 2ˢd with d odd for each tested term. At both multiples of 3 the sign test passes modulo 3 at r = 0 since 2ᵈ ≡ −1. The multiple of 5 is 5 modulo 8, so s = 2 and 2²ᵈ ≡ −1 modulo 5 at r = 1.
+
+An exact CRT check with every prime through 1000 reproduced these gcds and signs. This only tests the listed prime powers. The unknown cofactor must pass the same branch of the strong test. A promising new argument would have to constrain those cofactors or link them across positions.
