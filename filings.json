@@ -1465,17 +1465,17 @@
     "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean"
   },
   "proofs/oeis-a393111.R1.H2.R1.H1.lean": {
-    "stage": "checked",
-    "evidence": "This checkout owns filing. Stock lint and kernel accepted in 33s. Parent d7cd29c30fea and free path on d2005fd31b. No pending target or enclosing proof receipt or matching open PR. Batch #186492 rejected earlier proof. Dec 16 12:56 UTC parent read at 58612b76a0 returned HTTP 429 request 957D:379B93:1AB0366:27FD56B:6B228A81, remaining 4937 reset 1797425905, no retry header seen. API cooldown until 13:11:33 UTC. No write yet. Next check via GitHub.",
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Stock lint and kernel accepted in 33s. Parent d7cd29c30fea and free path on d2005fd31b. No pending target or enclosing proof receipt or matching open PR. Batch #186492 rejected earlier proof. Dec 16 12:56 UTC parent read at 58612b76a0 returned HTTP 429 request 957D:379B93:1AB0366:27FD56B:6B228A81, remaining 4937 reset 1797425905, no retry header seen. API cooldown until 13:11:33 UTC. Native Git verified parent d7cd29c30fea and free paths at 58612b76a0. Verified queued receipt #101780 by @ddanila matches path, Git blob and SHA-256. No open competitors. This checkout owns follow-up PR after the shared API cooldown. Next check via GitHub.",
     "head": "`81654637b1dc67c54e928f59623ad1c77145b9d1` (checked Git blob)",
     "label": "[oeis-a393111.R1.H2.R1.H1](proofs/oeis-a393111.R1.H2.R1.H1.lean)",
-    "receipt": null,
+    "receipt": 101780,
     "pr": null,
     "refreshes": 0,
     "next_utc": "2026-12-16 13:12",
     "competition": "clear",
     "authorization": "granted",
-    "platform": "deferred",
+    "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a393111.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a393111.R1.H2.R1.lean"
   }
