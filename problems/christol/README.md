@@ -78,3 +78,44 @@ requested coefficient identity with d = 3.
 The preprint's existence argument does not supply the polynomials for
 these cases. A direct formalization would need either those witnesses
 with coefficient proofs or a formal proof of the existence theorem.
+
+## Why two direct constructions fail
+
+The merged [A275452 proof](https://github.com/lefttosolve2/open-math-agents/blob/881349418a1f8355a0b3f6f2c7e4dfc652549aac/proofs/oeis-a275452.lean#L389)
+and [A275453 proof](https://github.com/lefttosolve2/open-math-agents/blob/881349418a1f8355a0b3f6f2c7e4dfc652549aac/proofs/oeis-a275453.lean#L478)
+both use triplication of a single rising factorial. This forces the three
+upper parameters to be equal modulo 1 after multiplying by 3. No row above
+passes this test, even after integer shifts or permuting parameters.
+
+A second possible construction would split off one upper parameter with
+one factorial. For **every** choice of the remaining pair X,Y, the factor
+
+    b(n) = (X/D)_n (Y/D)_n / ((L/D)_n n!)
+
+has infinitely many distinct primes in its reduced denominators. Thus
+no fixed nonzero rational rescaling of the variable can make this factor
+a rational diagonal over the rationals. A rational function regular at
+the origin has Taylor coefficients integral away from finitely many
+primes, as one sees by first normalizing its denominator to constant
+term one and then expanding geometrically.
+
+To check the finite step, run
+`scripts/capped.sh python3 problems/christol/check_splits.py`.
+For pairs AB, AC, BC in that order, the script prints a unit k modulo D
+such that the least residues of kX and kY both exceed that of kL.
+For example, the three units for A275051 are 4, 7, 1.
+
+By Dirichlet's theorem choose arbitrarily large primes p with kp ≡ 1
+modulo D. For T in {X,Y,L} let r(T) be the least residue of kT.
+In the product of T + Dj for j starting at zero, the first multiple of
+p occurs at j(T) = (p r(T) − T)/D. Indeed this is an integer in [0,p)
+for p > D, and there is only one root modulo p. Take n = j(L) + 1.
+For p > 2D the ordering of these indices agrees with that of the
+residues, and n < p. Only the lower rising factorial has a multiple
+of p, namely p r(L), divisible by p exactly once. Consequently b(n)
+has valuation −1 at p.
+
+This argument rules out the indicated split. The full coefficient has
+an additional upper parameter that can cancel this denominator. The
+question of an explicit construction for the full diagonal remains open
+in this checkout.

@@ -384,3 +384,6 @@ Moved from PLAN.md on 2026-12-09.
 
 - **A370740 R1.H1** (proofs/oeis-a370740.R1.H1.lean) has pending [receipt #79395](https://lefttosolve.com/r/79395) by @chenran818. H2–H4 are on main at `881349418a`. Released the desk on December 16.
 - **A364246 R1.H2** (proofs/oeis-a364246.R1.H2.lean) has pending [receipt #81838](https://lefttosolve.com/r/81838) by @chenran818 on December 16.
+
+- **MO 391547, MO 424040, MO 448180, MO 455218, MO 456764** had pending exact root receipts #78510, #48760, #55616, #49297 and #48602 respectively on December 16.
+- **A007478, A143105, A229075** had pending exact root receipts #57182, #65549 and #41270 respectively on December 16.
