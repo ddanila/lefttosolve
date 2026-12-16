@@ -115,3 +115,38 @@ Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-181683/Sextic.l
 in the upstream mathlib environment. Lean 4.33.1 checked the standalone
 theorem with only propext, Classical.choice and Quot.sound. The staged
 reduction and its H1 proof are unchanged.
+
+## Excluding rational slopes inside the range
+
+[Slopes.lean](Slopes.lean) gives a restriction independent of the
+large-d estimates. For every integer $j≥0$ and $1≤b<d$,
+a candidate satisfying the upstream defect equation and residue must obey
+
+$$d<7b^3(bh-jd)^2.$$
+
+Thus for fixed d and b the distance from $bh$ to the nearest multiple
+of d must exceed $\sqrt{d/(7b^3)}$. For example, with $d=7000000$,
+h must be more than 1000 away from **every** multiple of d. The
+condition with $b=2$ also rules out $|2h-jd|≤353$ for odd j.
+In particular, if $bh≡±1\pmod d$ then $7b^3>d$.
+
+To see why, put $s=2d+h$, $a=2b+j$ and $t=bs-ad$. The congruence
+for e and the defect equation give $d^4-1=4(s+d)^2sc$ with c a
+positive integer. Since s is coprime to d and $0<b<d$, t cannot vanish.
+Assume $7b^3t^2≤d$. Then $7b^3≤d$ and $7t≥-d$. In particular $a<d$,
+since otherwise $2bs≥d^2$, contradicting $4s^3<d^4$ after cubing.
+
+Define the integer
+$$E=4a^2(a+b)^3c+b^3((3a+b)t-a(a+b)d).$$
+For $W=(ad+t)((a+b)d+t)^2$ the exact identity is
+$$EW=b^3(t^2N-a^2(a+b)^3),$$
+where
+$$N=(3a+b)t^2+(8a^2+8ab+2b^2)dt+(6a^3+10a^2b+5ab^2+b^3)d^2.$$
+Expanding in the nonnegative variables $a-2b$, $b-1$, $d+7t$ and d
+gives $(a+b)^3d^2<N$ and $dN<7W$. The first makes E positive.
+The second yields $dE<7b^3t^2≤d$, impossible for a positive integer E.
+
+Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-181683/Slopes.lean`
+in the upstream mathlib environment. Both axiom checks report only
+propext, Classical.choice and Quot.sound. The intervals between the
+excluded neighborhoods remain open.
