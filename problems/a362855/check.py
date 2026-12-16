@@ -23,6 +23,9 @@ def check(limit):
     visits = Counter()
     start_mex = mex
     debuts = tests = bounds = 0
+    active = [2, 3]
+    forced = 1
+    counts = returns = outside = 0
     for i in range(4, limit+1):
         c = gcd(product, x)
         k = product // c
@@ -38,6 +41,22 @@ def check(limit):
             assert sum(gcd(j, c) == 1 for j in range(1, d)) <= x // c
             bounds += 1
         y = k*d
+        assert y % forced == 0
+        forced = 1
+        q = next((p for p in reversed(active) if k % p == 0), 1)
+        for p in active:
+            if p >= q:
+                break
+            if x % p:
+                continue
+            assert d-1 <= (d-1)//p + x//p
+            counts += 1
+            outside += k % largest != 0
+            if x//p + 1 < p:
+                assert d <= x//p + 1 and y % p
+                if i < limit:
+                    forced = p
+                    returns += 1
         seen.add(y)
         while mex in seen:
             mex += 1
@@ -53,10 +72,12 @@ def check(limit):
                 assert x > c
             debuts += 1
             product *= d
+            active.append(d)
             largest = d
             visits.clear()
             start_mex = mex
         previous, x = x, y
+    print("prime tests, forced returns, tests without largest prime in controller:", counts, returns, outside)
     print(limit, debuts, tests, bounds, largest, mex)
 
 

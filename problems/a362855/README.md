@@ -68,3 +68,41 @@ two-term rule.
 The interval argument does not force the required squarefree terms to
 occur infinitely often. The separate assertion about every prefix's
 least missing value being prime or powerful also remains open.
+
+## Counting successors divisible by one prime
+
+Write x for the current term at index at least three, and Kd for its
+successor with controller K. Suppose p divides x and q divides K, with
+p and q prime and p < q. The prime q need not be the largest active prime.
+[Successors.lean](Successors.lean) proves
+
+    d − 1 ≤ floor((d − 1)/p) + x/p.
+
+For every 1 ≤ j < d with p not dividing j, the term Kj already occurred.
+It differs from x since p divides neither K nor j. Since q divides Kj,
+the ordered debut lemma ensures p was active by that occurrence. The
+controller following Kj therefore contains p. It also divides x, since
+every prime then active that is absent from x divides K. Hence the
+successor of Kj is a positive multiple of p at most x, by greediness
+while x is still available. Distinct j have distinct successors.
+Counting these multiples and adding back the skipped j proves the bound.
+
+If x/p + 1 < p, this implies d ≤ x/p + 1. Indeed, at d = p the
+left side minus the floor is already p − 1 and never decreases.
+Thus p does not divide Kd and must divide the term two places after x.
+At a debut of prime r the multiplier equals r, so necessarily
+
+    x ≥ p (r − 1 − floor((r − 1)/p)).
+
+Lean 4.33.1 checked `prime_count`, `small_cofactor` and `before_debut`
+using only propext, Classical.choice and Quot.sound. Build the upstream
+statement, R1 and R1.H2.R1 in that order under their OMA module names
+(Git blobs d1493d6488, 14f5d1b5ae and a5c2e7dddb respectively), then
+check Successors.lean with autoImplicit disabled.
+
+The 2,500,000-term replay above checks the inequality 24,094,006 times,
+including 11,275,478 tests with the largest active prime absent from K.
+It checks all 150 predicted two-step returns. This forces divisibility
+only. A later multiple of p need not equal p, and these bounds do not
+force the controllers needed for surjectivity or classify every minimum
+missing value.
