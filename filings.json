@@ -1355,5 +1355,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a238289.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a238289.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the scaled fractional-part bound 620154 at index 20. Upstream lint and stock checker accepted against [#284904](https://github.com/lefttosolve2/open-math-agents/pull/284904) parent blob f684014d174dd842272e10a26f64178444ff37dd. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`de1ab49cd1a4ee76b0e00e9fbae142b907d9d1b0` (checked Git blob)",
+    "label": "[oeis-a014015.R1.H1.R1.H2.R1.H1](proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a014015.R1.H1.R1.H2.R1.lean"
   }
 }
