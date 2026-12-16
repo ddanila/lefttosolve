@@ -1556,12 +1556,12 @@
     "prerequisite": "reductions/oeis-a205989.R1.H2.R1.H2.R1.lean"
   },
   "reductions/oeis-a055183.R2.lean": {
-    "stage": "checked",
-    "evidence": "This checkout owns filing. Kernel and guard accepted R2 and H1. Main d6c8136 has statement and no root or R2. Exact PR and receipt checks clear. Next check via GitHub.",
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted R2 and H1. Main d6c8136 has statement and no root or R2. Exact PR and receipt checks clear. Verified live submission 4ab675c8d299910bc1e6a6d7 #101839 and sole matching PR #302875 file at fork head 80831f7648f3605fd2f65d560944fc505562e4c7. Next check via GitHub.",
     "head": "`1bd8f8655cfd451b31a659eaf467ac85749c06a1` (checked Git blob)",
     "label": "[oeis-a055183.R2](reductions/oeis-a055183.R2.lean)",
-    "receipt": null,
-    "pr": null,
+    "receipt": 101839,
+    "pr": 302875,
     "refreshes": 0,
     "next_utc": "2026-12-16 15:44",
     "competition": "clear",
@@ -1569,5 +1569,21 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a055183.R2.lean)",
     "prerequisite": "statements/oeis-a055183.lean"
+  },
+  "proofs/oeis-a055183.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted against staged R2. After #302875 merges verify parent blob, competition and receipts before submitting H1.",
+    "head": "`b97a6125885dda63fee6c654d75ece629acd2f02` (checked Git blob)",
+    "label": "[oeis-a055183.R2.H1](proofs/oeis-a055183.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 15:44",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a055183.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a055183.R2.lean",
+    "parent_pr": 302875
   }
 }
