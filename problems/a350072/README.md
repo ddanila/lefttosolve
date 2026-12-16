@@ -39,3 +39,31 @@ every base p ≥ 17 below Q. Hence C ≤ (13/10)³² < 4624.
 H2 still requires excluding strongly connected supports with at least
 17 primes and this gap. The next constraint to investigate is how the
 prime factors of G(M) fit into the smaller successors' valuation bounds.
+
+## Stronger minimum-prime bound
+
+[SupportFloor.lean](SupportFloor.lean) is a separate local theorem. It
+strengthens the lower bound on every member of S from 17 to 839.
+It does not change the file submitted under receipt #101885.
+
+Every prime divisor r of G(p) must be s(u) for some u in S. Since u
+is prime, it is uniquely the prime immediately before r. For example,
+17 forces 293 via r = 307. Then 293 forces 86137 via r = 86143.
+But 86137 is 1 modulo 6, contradicting R1's squarefree residue lemma.
+The certificate checks 86 exclusions, including intermediate primes,
+then exhausts the possible residues below 839. It does not assert that
+839 itself is feasible. In fact the next chain from 839 encounters the
+much larger factor 496669038757, beyond the generator's million cutoff.
+
+With this stronger minimum the same telescoping argument gives
+Q ≥ 16 · 839² = 11,262,736. This last substitution is a paper consequence.
+The remaining obstacle is controlling arbitrarily large prime supports.
+
+Checked with Lean 4.33.1 against statement blob `72908c06b421` and R1
+blob `f522cd34808c`. With their modules in LEAN_PATH run
+`scripts/capped.sh lean -j1 -DautoImplicit=false problems/a350072/SupportFloor.lean`.
+The axiom report lists propext, Classical.choice and Quot.sound.
+Two exploratory runs of `bash .oma/pass332/lean .oma/pass332/min.lean`
+hit the 7 GiB cap at 14:52:12 and 14:53:05 UTC on December 16.
+The checked version separates the prime gaps and forced exclusions
+into lemmas and enumerates only the residue class 5 modulo 6.
