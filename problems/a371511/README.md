@@ -111,29 +111,35 @@ largest candidate at a given base.
 ## A bound independent of prime sizes
 
 [Uniform.lean](Uniform.lean) lets an adversary choose up to k primes
-**after seeing the base**. Put $m=k(k+1)+1$ and $M=m!$. For every
+**after seeing the base**. For every $n ≥ 14(k!)^2$ there is a qualifying
+digit arrangement below the relevant cutoff, with exactly the predicted
+digit sum, divisible by none of those primes. For two, three and four
+primes the thresholds are 56, 504 and 8064 respectively.
 
-$$n≥(k+4)M+2+(k+1)(mM+1)+1$$
+Start with $h=k$ and $M=1$. While some remaining prime is at most
+$h^2$, remove it, multiply M by it and decrease h by one. This preserves
+$M(h!)^2 ≤ (k!)^2$. At termination at most h primes remain and all
+are at least $m=h^2+1$. The lemma `budget` bounds the space needed by
 
-there is a qualifying digit arrangement below the relevant cutoff,
-with exactly the predicted digit sum, divisible by none of those primes.
+$$(h+4)M+2+(h+1)(mM+1)+1 ≤ 14M(h!)^2 ≤ n.$$
 
-First pick a units digit $D=(i+4)M+1$ for $0≤i≤k$. No prime at most
-m divides it, and each larger prime excludes at most one i. This
+Pick a units digit $D=(i+4)M+1$ for $0≤i≤h$. No prime dividing M
+divides D, and each remaining prime excludes at most one i. This
 handles every forbidden prime dividing n. Those dividing $n-1$ are
 already excluded by the digit sum.
 
-Reserve $k+1$ blocks of $mM+1$ consecutive digit values each. In each
+Reserve $h+1$ blocks of $mM+1$ consecutive digit values each. In each
 block arrange an adjacent pair whose swap increases the number by
 $M(n-1)t n^j$, where j is its lower position and $1≤t≤m$.
-Choose t so the swap increments are pairwise distinct modulo every
-remaining forbidden prime larger than m. Each comparison with a prior
-increment modulo one prime forbids at most one t. There are fewer
-than m such comparisons at each step.
+Choose t so the swap increments are pairwise distinct modulo each
+remaining prime that divides neither n nor $n-1$. Each comparison
+with a prior increment modulo one prime forbids at most one t.
+There are at most h prior increments and h primes, hence fewer than
+m comparisons even for the final block.
 
 Apply the fixed-modulus sieve to the lower digits, keeping those blocks
 intact. Each single swap preserves coprimality with M. Each remaining
-prime blocks at most one of the $k+1$ choices, so some swap works.
+prime blocks at most one of the $h+1$ choices or none at all, so some swap works.
 Thus the minimum number of primes needed to cover all these arrangements
 grows beyond every fixed bound. This still allows a different composite
 factor for each arrangement. Run `bash problems/a371511/check-range.sh --sieve`
