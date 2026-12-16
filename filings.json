@@ -1819,5 +1819,35 @@
     "proof": "[Checked file](proofs/oeis-a300791.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a300791.R1.lean",
     "parent_pr": 303042
+  },
+  "reductions/oeis-a282463.R2.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted diagonal pairs and scaling injection. Main e8b7c9386e has matching statement, checker and lint. No enclosing proof or rival R2. Batch #205522 only splits positivity and uniqueness at R1. Receipt #101912 queued with matching hashes. PR #303064 open at c20c257530 with matching blob, checks pending. Next check via GitHub.",
+    "head": "`20495480261ab4f429f44099f97739bd46c6226b` (checked Git blob)",
+    "label": "[oeis-a282463.R2](reductions/oeis-a282463.R2.lean)",
+    "receipt": 101912,
+    "pr": 303064,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:54",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a282463.R2.lean)",
+    "prerequisite": "statements/oeis-a282463.lean"
+  },
+  "proofs/oeis-a282463.R2.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution through 3911 against parent 2049548026. This checkout will check main for #303064 before filing. Next check via GitHub.",
+    "head": "`7be40fca26704b6cdc01297b06a01e1622a80173` (checked Git blob)",
+    "label": "[oeis-a282463.R2.H1](proofs/oeis-a282463.R2.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:54",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a282463.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a282463.R2.lean"
   }
 }
