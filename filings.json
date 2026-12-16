@@ -2119,5 +2119,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a300396.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a300396.R1.lean"
+  },
+  "reductions/oeis-a301303.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the exact singleton converse and scaled witnesses. Main 440c3ee201 has matching statement, checker and lint. No enclosing proof or rival R1. Sixth power and parity descent. Verified sole file on open PR #303222 at head 9738f6bdd2. Next check via GitHub.",
+    "head": "`aa9709a7f2420b496d9ffceafa83639ebbbe1a70` (checked Git blob)",
+    "label": "[oeis-a301303.R1](reductions/oeis-a301303.R1.lean)",
+    "receipt": 101952,
+    "pr": 303222,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:11",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a301303.R1.lean)",
+    "prerequisite": "statements/oeis-a301303.lean"
+  },
+  "proofs/oeis-a301303.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution for eleven singleton counts and eight scaled pairs against parent aa9709a7f2420b496d9ffceafa83639ebbbe1a70. This checkout will check main for #303222 and competition before filing. Next check via GitHub.",
+    "head": "`0c90fcce5e739065df78184b45b9ad97b65497f3` (checked Git blob)",
+    "label": "[oeis-a301303.R1.H1](proofs/oeis-a301303.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 19:11",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a301303.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a301303.R1.lean"
   }
 }
