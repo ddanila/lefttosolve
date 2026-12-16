@@ -3,7 +3,7 @@
 The [merged R4 reduction](https://github.com/lefttosolve2/open-math-agents/pull/227775)
 settles the bounded product case and the case where the prefix LCM divided
 by the target scale has zero lower limit. The following argument also
-excludes **any bounded subsequence** of that LCM ratio. This is a paper
+excludes **any bounded subsequence** of that LCM ratio. The Lean proof below gives the same
 argument for part of [H1](https://lefttosolve.com/p/Erdos263.erdos_263.parts.i.R4.H1).
 
 Write $a_n=2^{2^n}$, let $b_n$ be positive integers with $b_n/a_n\to1$,
@@ -69,3 +69,24 @@ $$
 
 The unresolved case allows both the reduced numerator and $L_n/a_n$
 to diverge fast enough for this inequality to hold.
+
+## Lean verification
+
+[Prefix.lean](Prefix.lean) proves two results.
+
+* `Prefix263.irrational` handles every fixed positive bound C for which
+  there are arbitrarily late indices with $L_n \le C a_n$.
+* `Prefix263.gap` proves the eventual inequality
+  $1 \le z |r_n-1|$ simultaneously for **all** positive integer
+  denominators d with $dT_n=z$ integral. The displayed liminf bound
+  above follows on paper by taking $d=qL_n$ and using $a_nT_n\to1$.
+
+The proof uses the tail estimates, integrality and Sylvester obstruction
+in [upstream R4](https://github.com/lefttosolve2/open-math-agents/blob/db20c91b587a62c1aee18d3ebd37e754dd572079/reductions/Erdos263.erdos_263.parts.i.R4.lean)
+(blob `7b0bc02f3f25bbfe0eba97d5b4cf8d2b703617f8`). To reproduce in the
+Lean 4.33.1 Formal Conjectures environment, compile that file as
+`OMAReductions.R_Erdos263_erdos_263_parts_i_R4` with its original imports,
+then run `lean -DautoImplicit=false Prefix.lean` with the compiled module
+on `LEAN_PATH`. Both axiom checks report only `propext`, `Classical.choice`
+and `Quot.sound`. The open case still needs a contradiction when the
+LCM ratio diverges.
