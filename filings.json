@@ -2359,5 +2359,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a352920.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a352920.R1.lean"
+  },
+  "reductions/oeis-a377903.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the decimal queue reduction. Main d9bd0b0dff has matching statement, checker and lint. Verified single-file PR #303444 head 02ba6750e0 matches receipt #102039. Next check via GitHub.",
+    "head": "`4af56872951d5da399acf9b9e3c9561c0be98cbc` (checked Git blob)",
+    "label": "[oeis-a377903.R1](reductions/oeis-a377903.R1.lean)",
+    "receipt": 102039,
+    "pr": 303444,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:23",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a377903.R1.lean)",
+    "prerequisite": "statements/oeis-a377903.lean"
+  },
+  "proofs/oeis-a377903.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent 4af5687295. This checkout will check main for #303444 before filing. Next check via GitHub.",
+    "head": "`5d3ec07f4f8cdbb9e9e6715310b64279a9077864` (checked Git blob)",
+    "label": "[oeis-a377903.R1.H1](proofs/oeis-a377903.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:23",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a377903.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a377903.R1.lean"
   }
 }
