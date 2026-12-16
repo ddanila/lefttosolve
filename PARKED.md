@@ -114,6 +114,8 @@
 
 - **Erdős 686 ratio 25.** Started: 2026-12-11 20:12 UTC. Box ends: 2026-12-11 20:42 UTC. Lean proves an upper bound on the smaller index for every square ratio at length four, excluding both ratio 4 and ratio 25 at that length. The other lengths remain open. [Lean proof](problems/erdos686/LengthFour.lean).
 
+- **A286885 R2.H2.** [Lean excludes all bounded-denominator rational isometries](problems/a286885/README.md#no-bounded-list-of-rational-isometries-suffices) on arbitrarily large squarefree composite shells. Resume with unbounded denominators or a direct construction of a separate representation.
+
 - **A286885 R1.H2.R1.H2.** Started: 2026-12-11 20:10 UTC. Box ends: 2026-12-11 20:40 UTC. Lean checks the binary divisibility obstruction. The Chinese remainder theorem rules out every fixed bound on the third coordinate for infinitely many composite inputs, and the unrestricted representation remains open. [Proof notes](problems/a286885/README.md).
 
 - **Erdős 686 ratio four.** Started: 2026-12-11 20:06 UTC. Box ends: 2026-12-11 20:36 UTC. Lean excludes length four for all positive binomial coefficients by factoring the difference of two squares. Length three and the unbounded lengths at least five remain after the parent reduction. [Lean proof](problems/erdos686/LengthFour.lean).
