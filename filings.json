@@ -1385,5 +1385,50 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a254639.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a254639.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a255160.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the witness r(6311) = 101. Upstream lint and stock checker accepted against [#294248](https://github.com/lefttosolve2/open-math-agents/pull/294248) parent blob b9a3e307a3f2df3e231c20b3ecf9e4981694a857. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`cd70335568dfb07cc27f7b63bb38fc4221f955a0` (checked Git blob)",
+    "label": "[oeis-a255160.R1.H2.R1.H1](proofs/oeis-a255160.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a255160.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a255160.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a254677.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the witness r(13662) = 101. Upstream lint and stock checker accepted against [#294248](https://github.com/lefttosolve2/open-math-agents/pull/294248) parent blob 012c13fbe6aa9a8250e42ac9fd38bae55d79172c. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`b772958746bbbf811565e6eb4fc30d6ed7b81cfa` (checked Git blob)",
+    "label": "[oeis-a254677.R1.H2.R1.H1](proofs/oeis-a254677.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a254677.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a254677.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a254680.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns the witness r(14416) = 101. Upstream lint and stock checker accepted against [#294248](https://github.com/lefttosolve2/open-math-agents/pull/294248) parent blob 24b9d47f397591d487f9189cc57d281409f9d766. Recheck merge, bytes and competition before filing. Next check via GitHub.",
+    "head": "`5621238a6f27b0d4203407a64590ea4132ba0f2b` (checked Git blob)",
+    "label": "[oeis-a254680.R1.H2.R1.H1](proofs/oeis-a254680.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 11:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a254680.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a254680.R1.H2.R1.lean"
   }
 }
