@@ -1726,5 +1726,20 @@
     "proof": "[Checked file](proofs/oeis-a282013.R2.H1.lean)",
     "prerequisite": "reductions/oeis-a282013.R2.lean",
     "parent_pr": 303021
+  },
+  "reductions/oeis-a282014.R2.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted exact scaling by 16. Main b5d040f81e has matching statement, checker and lint. Only sibling R1 in PR #205522. No enclosing proof or rival R2. Next check via GitHub.",
+    "head": "`63bf67dc62c781cf749f22867c3c361411e472b8` (checked Git blob)",
+    "label": "[oeis-a282014.R2](reductions/oeis-a282014.R2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 17:34",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a282014.R2.lean)",
+    "prerequisite": "statements/oeis-a282014.lean"
   }
 }
