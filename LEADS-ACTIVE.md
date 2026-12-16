@@ -389,3 +389,4 @@ Moved from PLAN.md on 2026-12-09.
 
 - **MO 391547, MO 424040, MO 448180, MO 455218, MO 456764** had pending exact root receipts #78510, #48760, #55616, #49297 and #48602 respectively on December 16.
 - **A007478, A143105, A229075** had pending exact root receipts #57182, #65549 and #41270 respectively on December 16.
+- **A055180 R1.H1 on Dec 16.** Verified the finite prefix proof through 179 in the file list of [#301546](https://github.com/lefttosolve2/open-math-agents/pull/301546/files) and a competing reduction in [#292460](https://github.com/lefttosolve2/open-math-agents/pull/292460/files). The empty root receipt queue misses both. The unbounded step still needs a proof that some count hits each missing value without jumping over it.
