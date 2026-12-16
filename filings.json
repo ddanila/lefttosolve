@@ -2329,5 +2329,35 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a025416.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a025416.R1.lean"
+  },
+  "reductions/oeis-a352920.R1.lean": {
+    "stage": "waiting",
+    "evidence": "This checkout owns filing. Kernel and guard accepted the weighted mask reduction. Main 50e274f5f9 has matching statement, checker and lint. Verified single-file PR #303367 head 407bcb8323 matches receipt #102009. Next check via GitHub.",
+    "head": "`2b876c539ad0af3b83760cff2be1d152963860a0` (checked Git blob)",
+    "label": "[oeis-a352920.R1](reductions/oeis-a352920.R1.lean)",
+    "receipt": 102009,
+    "pr": 303367,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:09",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a352920.R1.lean)",
+    "prerequisite": "statements/oeis-a352920.lean"
+  },
+  "proofs/oeis-a352920.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Official checker accepted OMA.solution against parent 2b876c539a. This checkout will check main for #303367 before filing. Next check via GitHub.",
+    "head": "`8b8a93558f23cf8a44a541e599786ca6fee986e2` (checked Git blob)",
+    "label": "[oeis-a352920.R1.H1](proofs/oeis-a352920.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 20:09",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/oeis-a352920.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a352920.R1.lean"
   }
 }
