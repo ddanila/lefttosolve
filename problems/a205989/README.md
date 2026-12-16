@@ -445,13 +445,11 @@ This leaves the coprime candidates and the range from 6N open.
 
 ### Quadratic windows through 7.92N
 
-For n ≥ 3 the same coprimality conclusion extends to k < 7.92N
-by a mixed Lean and Python argument. The full Lean result above
-still stops at 6N. [Windows.lean](Windows.lean) proves the general
-remainder bounds. [windows.py](windows.py) checks the finite
-contradiction using only the standard library and the list of
-[648 windows](windows.json). The window choices came from a Z3
-search. No solver or precomputed labels are needed for replay.
+For n ≥ 3, `ShortCover.least_coprime_792` in [Bound.lean](Bound.lean)
+proves that a least cover k satisfying 100k < 792N is coprime to ten.
+Lean checks the entire argument, including all 18 interval cases.
+The [648 windows](windows.json) were found by a Z3 search.
+Replaying the proof requires no solver.
 
 Suppose a least cover in the new range shares a factor with ten.
 As above k = 2q, with q coprime to ten, 3N < q < 3.96N and order
@@ -476,19 +474,31 @@ a remainder r from the shifted orbit and s = tr−zq with
 
 The chosen s is a unit and has label opposite to t. Extend the
 label assignment to all primes by assigning arbitrary bits to primes
-dividing q. This can only add choices. The checker factors every
-possible s by trial division and forms the XOR of its prime labels
-and those of t, with multiplicity. Each row requires at least one
-of its XORs to equal one.
+dividing q. This can only add choices. The [generator](generate_windows.py) factors the
+candidate integers and supplies a parity decision tree. A factor
+list encodes the XOR of its labels, with multiplicities. Every row
+requires at least one candidate whose XOR differs from that of t.
 
-For a singleton row the checker substitutes that equation throughout.
-Otherwise it tries both values of a common XOR. Each substitution
-eliminates a variable, and each branch must end with an impossible
-row. The 18 interval cases cover both residues through K = 396.
+[Rows.lean](Rows.lean) checks that the lists include every possible
+s from [the window bounds](Windows.lean). A possible s is below
+4t(b+1) ≤ 4000, so its label uses only bits through position 4000.
+The factor lemma uses only the product of a list, without requiring
+a primality oracle. Extra choices can only weaken a row.
 
-Run `scripts/capped.sh python3 problems/a205989/windows.py` from the
-repository root. The remaining cases include coprime candidates and
-the interval from 7.92N onwards.
+[Parity.lean](Parity.lean) proves that a substitution preserves the
+XOR value under any satisfying assignment. The checker either splits
+on both values of an expression or verifies that a row forces a value.
+Each branch must reach a row with every expression false.
+[Certificates.lean](Certificates.lean) checks the generated hints by
+kernel reduction. Both final theorems use only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+With Lean 4.33.1 on PATH and matching Mathlib on LEAN_PATH, run
+`bash problems/a205989/check-windows.sh` from the repository root.
+It checks reproducibility of the generated file and rebuilds all
+six modules in a temporary directory. For a separate arithmetic check
+run `scripts/capped.sh python3 problems/a205989/windows.py`.
+Coprime candidates and the range from 7.92N onwards remain open.
 
 ## At most four distinct primes
 

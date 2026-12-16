@@ -260,7 +260,7 @@ theorem short_list {n k : ℕ} (hn : 1 ≤ n) (hk : 0 < k) (small : k < 2*10^n)
   exact ⟨pr,eq,gap⟩
 
 -- After the initial block of 1/(2q) the numerators modulo q are 5·10^i.
-private theorem tail {n q : ℕ} (big : 10 ≤ 10^n) (hk : 2*10^n ≤ 2*q)
+theorem tail {n q : ℕ} (big : 10 ≤ 10^n) (hk : 2*10^n ≤ 2*q)
     (cover : Covers n (2*q)) :
     ∀ a < 10^n, 0 < a → ∃ i : ℕ, 10^n * ((5*10^i) % q) / q = a := by
   intro a ha pos
@@ -1033,7 +1033,7 @@ theorem remove_five {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q) (co : Nat.Coprime 10
       mul_left_comm,Nat.mul_div_mul_left _ _ (by decide : 0 < 2),
       show 5*10^(t+1)%q = 2*10^i%q from r,hi]
 
-private theorem two_period {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q)
+theorem two_period {n q : ℕ} (hn : 2 ≤ n) (hq : 0 < q)
     (co : Nat.Coprime 10 q) (cover : Covers n (2*q)) :
     10^n ≤ orderOf (10 : ZMod q) + 1 := by
   have big : 100 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
@@ -1172,7 +1172,7 @@ private theorem window {N q t b y K X L A B M : ℕ} (big : M ≤ N) (lo : L*N <
       exact (Nat.modEq_iff_dvd' (by omega)).mpr (by simp)
     exact eq.trans ((Nat.mod_modEq _ _).mul_left t)
 
-private theorem color_exists {q d : ℕ} (prime : Nat.Prime d) (size : d=2 ∨ d=3) (hq : 0 < q) (co : Nat.Coprime 10 q)
+theorem color_exists {q d : ℕ} (prime : Nat.Prime d) (size : d=2 ∨ d=3) (hq : 0 < q) (co : Nat.Coprime 10 q)
     (idx : d * orderOf (10 : ZMod q) = q.totient)
     (miss : ¬ ∃ i : ℕ, 10^i ≡ 2 [MOD q]) :
     ∃ C : ℕ → ℕ, (∀ a, C a < d) ∧ C 1 = 0 ∧ C 2 = 1 ∧ C 5 = d-1 ∧
@@ -1707,7 +1707,7 @@ private theorem obstructionFive {N q : ℕ} (big : 100 ≤ N) (lo : 3*N < q)
     · right; right; left; exact ((prodC 3 21 (same 3) (prodC 3 7 (same 3) (same 7))) cs).symm.trans e
     · right; right; right; exact ((prodC 2 44 c2 (prodC 2 22 c2 (prodC 2 11 c2 (same 11)))) cs).symm.trans e
 
-private theorem cover_of_two {n q : ℕ} (lo : 10^n < q) (hq : 1 < q)
+theorem cover_of_two {n q : ℕ} (lo : 10^n < q) (hq : 1 < q)
     (dp : 0 < orderOf (10 : ZMod q))
     (tail : ∀ a < 10^n, 0 < a → ∃ i : ℕ, 10^n*((5*10^i)%q)/q = a)
     (two : ∃ j : ℕ, 10^j ≡ 2 [MOD q]) : Covers n q := by
