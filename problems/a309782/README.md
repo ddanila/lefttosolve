@@ -113,3 +113,32 @@ Among digits 2 through 9 no two consecutive digits are missing by the largest-di
 * At x = 2 the total is (r+h)/9. If 2 occurs, add x−2 up to x = 3. If 2 is absent, the new search gives r+h ≥ 13, enough for the entire interval up to 3. In either case the count at 3 is at least 13/9. For x ≥ 3 add (x−3)/2 using the covered digit 3 and the pairing argument. This gives at least 13x/27.
 
 Divide by x and take the lower limit. [Density.lean](Density.lean) checks the block pairing, interpolation and rational inequalities under the stated hypotheses. The orbit argument and support bounds are separate. The Python check also computes what would follow if size thirteen were excluded when 1 and 2 are missing. That stronger premise is unverified.
+
+## Checking both adjacent transitions
+
+[LocalRows.lean](LocalRows.lean) treats a periodic request word s indexed
+by the integers. At time i the request a emits d and is followed by b.
+The following row must start at b and lead to first(b)+d. If a=b, its
+emitted digit must be (d+1) mod 10. Conversely, if the previous phase of
+b could only be followed by b, this visit to b must immediately follow b.
+Periodicity supplies an earlier visit even across the period boundary.
+
+Keep a triple (a,d,b) only if it has both an incoming and an outgoing
+link with these properties. The Lean theorem `DigitRows.cyclic_trim`
+proves that any number of rounds preserves every actual transition,
+assuming the initial table covers the word. The only axioms reported
+were propext, Classical.choice and Quot.sound.
+
+Run `scripts/capped.sh python3 problems/a309782/links.py` after the
+one-based repeat test. This measures the extra pruning separately from
+the C++ traversal. The counts concern candidate supports missing 1 and 2
+with at least six single digits, including 3 and 9.
+
+| Size | Supports after repeat test | Tables tightened | Triples removed | Supports eliminated |
+| --- | ---: | ---: | ---: | ---: |
+| 12 | 245 | 145 | 2180 | 0 |
+| 13 | 161 | 115 | 1825 | 0 |
+
+The two-sided test still permits separate local choices that need not
+agree on later returns to a request. It gives no improvement to the
+density bound by itself.
