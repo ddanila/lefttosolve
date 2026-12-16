@@ -401,6 +401,31 @@ its initial block is zero. This proves the index-two transfer
 The orbit check in [check.py](check.py) also checks the extended
 transfer and the least-denominator bound for n = 2 and n = 3.
 
+### Extending the cutoff to 2393N/400
+
+For n ≥ 3, `least_coprime_2393` proves that a least cover below
+5.9825N is coprime to ten. As before, only k = 2q with index two
+needs attention. The order is at least N−1, so index three would
+require q ≥ 3N−3 > 2393N/800 for N ≥ 1000. The earlier theorem
+covers 10q < 29N and equality is impossible since q is odd.
+
+Use the same labels and blocks as above, now with t dividing 1000.
+The possible s satisfy
+
+    29tb < 10s,    800s < 2393t(b+1),    s ≡ y mod t.
+
+A Boolean search suggested 22 rows. Lean derives all the row
+constraints directly from coverage in `thousandWindows`. The first
+three deductions give C(89) = C(41) = C(11) = 1. Split on C(3),
+then on C(13) when C(3) = 0. The three branches contradict the rows
+(t,b,y) = (10,0,7), (2,2,1) and (5,0,2), respectively.
+The tight upper bound comes from (200,3,193), where s = 2393 would
+introduce a fourth choice. Each row uses only the factorization of
+the chosen unit, so there is no assumption that all the listed primes
+are coprime to q.
+
+This leaves coprime denominators and larger decimal factors open.
+
 ## At most four distinct primes
 
 For n ≥ 2 and N = 10ⁿ, every covering denominator k below 14N has

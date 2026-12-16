@@ -1103,9 +1103,9 @@ theorem least_decimal_part {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
 #print axioms remove_five
 #print axioms least_decimal_part
 
-private theorem window {N q t b y K X L A B : ℕ} (big : 100 ≤ N) (lo : L*N < q*A)
+private theorem window {N q t b y K X L A B M : ℕ} (big : M ≤ N) (lo : L*N < q*A)
     (hi : B*q < K*N) (cop : q.Coprime t) (ht : 0 < t) (dv : t ∣ N)
-    (room : (b+1)*t ≤ 100) (hy : y < t) (nz : 0 < y ∨ 0 < b)
+    (room : (b+1)*t ≤ M) (hy : y < t) (nz : 0 < y ∨ 0 < b)
     (tail : ∀ a < N, 0 < a → ∃ i : ℕ, N*((X*10^i)%q)/q = a) :
     ∃ s : ℕ, L*t*b < s*A ∧ B*s < K*t*(b+1) ∧ s%t = y ∧
       ∃ i : ℕ, s ≡ t*(X*10^i) [MOD q] := by
@@ -2224,4 +2224,583 @@ theorem support_cases {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
     omega
 
 #print axioms support_cases
+set_option maxHeartbeats 9000000 in
+private theorem thousandWindows {N q : ℕ} (big : 1000 ≤ N) (lo : 29*N < q*10)
+    (hi : 800*q < 2393*N) (co : Nat.Coprime 10 q) (hundred : 1000 ∣ N)
+    (tail : ∀ a < N, 0 < a → ∃ i : ℕ, N*((5*10^i)%q)/q = a)
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient)
+    (miss : ¬ ∃ i : ℕ, 10^i ≡ 2 [MOD q]) : False := by
+  obtain ⟨C,bound,one,two,five,mul,hit25⟩ :=
+    color_exists (d:=2) (by decide) (by decide) (by omega) co idx miss
+  have cop (t : ℕ) (dv : t ∣ 1000) : t.Coprime q := (co.pow_left 3).of_dvd_left dv
+  have win (t b y : ℕ) (dv : t ∣ 1000) (ht : 0 < t) (room : (b+1)*t ≤ 1000)
+      (hy : y < t) (nz : 0 < y ∨ 0 < b) :=
+    window big lo hi (cop t dv).symm ht (dv.trans hundred) room hy nz tail
+  have hit (t s i : ℕ) (ct : t.Coprime q) (e : s ≡ t*(5*10^i) [MOD q]) :
+      s.Coprime q ∧ C s = (C t+1)%2 := by
+    have eq : s*5 ≡ t*(25*10^i) [MOD q] := by
+      convert e.mul_right 5 using 1
+      ring
+    obtain ⟨cs,he⟩ := hit25 _ _ _ ct eq
+    rw [mul _ _ cs,five] at he
+    have := bound s
+    exact ⟨(Nat.coprime_mul_iff_left.mp cs).1,by omega⟩
+  have atom (a : ℕ) : a.Coprime q → C a = C a := fun _ => rfl
+  have c2 : Nat.Coprime 2 q → C 2 = 1 := fun _ => two
+  have c5 : Nat.Coprime 5 q → C 5 = 1 := fun _ => five
+  have prodC (a b : ℕ) {u v : ℕ} (ca : a.Coprime q → C a = u) (cb : b.Coprime q → C b = v)
+      (h : (a*b).Coprime q) : C (a*b) = (u+v)%2 := by
+    obtain ⟨ha,hb⟩ := Nat.coprime_mul_iff_left.mp h
+    rw [mul a b h,ca ha,cb hb]
+  have h89 : C 89 = 1 := by
+    obtain ⟨s,lb,ub,rem,i,he⟩ := win 40 0 9 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 40 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+    rw [(prodC 2 20 c2 (prodC 2 10 c2 (prodC 2 5 c2 c5))) ct] at hs
+    have cases : s = 9 ∨ s = 49 ∨ s = 89 := by omega
+    rcases cases with rfl|rfl|rfl
+    · rw [(prodC 3 3 (atom 3) (atom 3)) cs] at hs
+      have b3 := bound 3
+      clear * - hs b3
+      omega
+    · rw [(prodC 7 7 (atom 7) (atom 7)) cs] at hs
+      have b7 := bound 7
+      clear * - hs b7
+      omega
+    · skip
+      have b89 := bound 89
+      clear * - hs b89
+      omega
+  have h41 : C 41 = 1 := by
+    obtain ⟨s,lb,ub,rem,i,he⟩ := win 40 0 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 40 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+    rw [(prodC 2 20 c2 (prodC 2 10 c2 (prodC 2 5 c2 c5))) ct] at hs
+    have cases : s = 1 ∨ s = 41 ∨ s = 81 := by omega
+    rcases cases with rfl|rfl|rfl
+    · skip
+      rw [one] at hs
+      clear * - hs
+      omega
+    · skip
+      have b41 := bound 41
+      clear * - hs b41
+      omega
+    · rw [(prodC 3 27 (atom 3) (prodC 3 9 (atom 3) (prodC 3 3 (atom 3) (atom 3)))) cs] at hs
+      have b3 := bound 3
+      clear * - hs b3
+      omega
+  have h11 : C 11 = 1 := by
+    obtain ⟨s,lb,ub,rem,i,he⟩ := win 1 3 0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 1 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+    rw [one] at hs
+    have cases : s = 9 ∨ s = 10 ∨ s = 11 := by omega
+    rcases cases with rfl|rfl|rfl
+    · rw [(prodC 3 3 (atom 3) (atom 3)) cs] at hs
+      have b3 := bound 3
+      clear * - hs b3
+      omega
+    · rw [(prodC 2 5 c2 c5) cs] at hs
+      clear * - hs
+      omega
+    · skip
+      have b11 := bound 11
+      clear * - hs b11
+      omega
+  rcases (show C 3 = 0 ∨ C 3 = 1 by have := bound 3; omega) with h3|h3
+  · rcases (show C 13 = 0 ∨ C 13 = 1 by have := bound 13; omega) with h13|h13
+    · have h47 : C 47 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 40 6 32 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 40 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 20 c2 (prodC 2 10 c2 (prodC 2 5 c2 c5))) ct] at hs
+        have cases : s = 712 ∨ s = 752 ∨ s = 792 ∨ s = 832 := by omega
+        rcases cases with rfl|rfl|rfl|rfl
+        · rw [(prodC 2 356 c2 (prodC 2 178 c2 (prodC 2 89 c2 (atom 89)))) cs] at hs
+          have b89 := bound 89
+          clear * - hs b89 h89
+          omega
+        · rw [(prodC 2 376 c2 (prodC 2 188 c2 (prodC 2 94 c2 (prodC 2 47 c2 (atom 47))))) cs] at hs
+          have b47 := bound 47
+          clear * - hs b47
+          omega
+        · rw [(prodC 2 396 c2 (prodC 2 198 c2 (prodC 2 99 c2 (prodC 3 33 (atom 3) (prodC 3 11 (atom 3) (atom 11)))))) cs] at hs
+          have b3 := bound 3
+          have b11 := bound 11
+          clear * - hs b3 h3 b11 h11
+          omega
+        · rw [(prodC 2 416 c2 (prodC 2 208 c2 (prodC 2 104 c2 (prodC 2 52 c2 (prodC 2 26 c2 (prodC 2 13 c2 (atom 13))))))) cs] at hs
+          have b13 := bound 13
+          clear * - hs b13 h13
+          omega
+      have h43 : C 43 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 125 0 47 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 125 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 5 25 c5 (prodC 5 5 c5 c5)) ct] at hs
+        have cases : s = 47 ∨ s = 172 ∨ s = 297 := by omega
+        rcases cases with rfl|rfl|rfl
+        · skip
+          have b47 := bound 47
+          clear * - hs b47 h47
+          omega
+        · rw [(prodC 2 86 c2 (prodC 2 43 c2 (atom 43))) cs] at hs
+          have b43 := bound 43
+          clear * - hs b43
+          omega
+        · rw [(prodC 3 99 (atom 3) (prodC 3 33 (atom 3) (prodC 3 11 (atom 3) (atom 11)))) cs] at hs
+          have b3 := bound 3
+          have b11 := bound 11
+          clear * - hs b3 h3 b11 h11
+          omega
+      have h163 : C 163 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 20 2 3 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 20 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 10 c2 (prodC 2 5 c2 c5)) ct] at hs
+        have cases : s = 123 ∨ s = 143 ∨ s = 163 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 3 41 (atom 3) (atom 41)) cs] at hs
+          have b3 := bound 3
+          have b41 := bound 41
+          clear * - hs b3 h3 b41 h41
+          omega
+        · rw [(prodC 11 13 (atom 11) (atom 13)) cs] at hs
+          have b11 := bound 11
+          have b13 := bound 13
+          clear * - hs b11 h11 b13 h13
+          omega
+        · skip
+          have b163 := bound 163
+          clear * - hs b163
+          omega
+      have h59 : C 59 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 10 1 9 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 10 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 5 c2 c5) ct] at hs
+        have cases : s = 39 ∨ s = 49 ∨ s = 59 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 3 13 (atom 3) (atom 13)) cs] at hs
+          have b3 := bound 3
+          have b13 := bound 13
+          clear * - hs b3 h3 b13 h13
+          omega
+        · rw [(prodC 7 7 (atom 7) (atom 7)) cs] at hs
+          have b7 := bound 7
+          clear * - hs b7
+          omega
+        · skip
+          have b59 := bound 59
+          clear * - hs b59
+          omega
+      have h7 : C 7 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 4 4 0 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 4 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 2 c2 c2) ct] at hs
+        have cases : s = 48 ∨ s = 52 ∨ s = 56 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 2 24 c2 (prodC 2 12 c2 (prodC 2 6 c2 (prodC 2 3 c2 (atom 3))))) cs] at hs
+          have b3 := bound 3
+          clear * - hs b3 h3
+          omega
+        · rw [(prodC 2 26 c2 (prodC 2 13 c2 (atom 13))) cs] at hs
+          have b13 := bound 13
+          clear * - hs b13 h13
+          omega
+        · rw [(prodC 2 28 c2 (prodC 2 14 c2 (prodC 2 7 c2 (atom 7)))) cs] at hs
+          have b7 := bound 7
+          clear * - hs b7
+          omega
+      have h53 : C 53 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 25 0 3 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 25 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 5 5 c5 c5) ct] at hs
+        have cases : s = 3 ∨ s = 28 ∨ s = 53 := by omega
+        rcases cases with rfl|rfl|rfl
+        · skip
+          have b3 := bound 3
+          clear * - hs b3 h3
+          omega
+        · rw [(prodC 2 14 c2 (prodC 2 7 c2 (atom 7))) cs] at hs
+          have b7 := bound 7
+          clear * - hs b7 h7
+          omega
+        · skip
+          have b53 := bound 53
+          clear * - hs b53
+          omega
+      have h131 : C 131 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 25 1 6 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 25 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 5 5 c5 c5) ct] at hs
+        have cases : s = 81 ∨ s = 106 ∨ s = 131 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 3 27 (atom 3) (prodC 3 9 (atom 3) (prodC 3 3 (atom 3) (atom 3)))) cs] at hs
+          have b3 := bound 3
+          clear * - hs b3 h3
+          omega
+        · rw [(prodC 2 53 c2 (atom 53)) cs] at hs
+          have b53 := bound 53
+          clear * - hs b53 h53
+          omega
+        · skip
+          have b131 := bound 131
+          clear * - hs b131
+          omega
+      have h331 : C 331 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 200 0 131 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 200 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 100 c2 (prodC 2 50 c2 (prodC 2 25 c2 (prodC 5 5 c5 c5)))) ct] at hs
+        have cases : s = 131 ∨ s = 331 ∨ s = 531 := by omega
+        rcases cases with rfl|rfl|rfl
+        · skip
+          have b131 := bound 131
+          clear * - hs b131 h131
+          omega
+        · skip
+          have b331 := bound 331
+          clear * - hs b331
+          omega
+        · rw [(prodC 3 177 (atom 3) (prodC 3 59 (atom 3) (atom 59))) cs] at hs
+          have b3 := bound 3
+          have b59 := bound 59
+          clear * - hs b3 h3 b59 h59
+          omega
+      have h1993 : C 1993 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 1000 0 993 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 1000 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 500 c2 (prodC 2 250 c2 (prodC 2 125 c2 (prodC 5 25 c5 (prodC 5 5 c5 c5))))) ct] at hs
+        have cases : s = 993 ∨ s = 1993 := by omega
+        rcases cases with rfl|rfl
+        · rw [(prodC 3 331 (atom 3) (atom 331)) cs] at hs
+          have b3 := bound 3
+          have b331 := bound 331
+          clear * - hs b3 h3 b331 h331
+          omega
+        · skip
+          have b1993 := bound 1993
+          clear * - hs b1993
+          omega
+      have h17 : C 17 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 200 3 193 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 200 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 100 c2 (prodC 2 50 c2 (prodC 2 25 c2 (prodC 5 5 c5 c5)))) ct] at hs
+        have cases : s = 1793 ∨ s = 1993 ∨ s = 2193 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 11 163 (atom 11) (atom 163)) cs] at hs
+          have b11 := bound 11
+          have b163 := bound 163
+          clear * - hs b11 h11 b163 h163
+          omega
+        · skip
+          have b1993 := bound 1993
+          clear * - hs b1993 h1993
+          omega
+        · rw [(prodC 3 731 (atom 3) (prodC 17 43 (atom 17) (atom 43))) cs] at hs
+          have b3 := bound 3
+          have b17 := bound 17
+          have b43 := bound 43
+          clear * - hs b3 h3 b17 b43 h43
+          omega
+
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 10 0 7 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 10 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 2 5 c2 c5) ct] at hs
+      have cases : s = 7 ∨ s = 17 ∨ s = 27 := by omega
+      rcases cases with rfl|rfl|rfl
+      · skip
+        have b7 := bound 7
+        clear * - hs b7 h7
+        omega
+      · skip
+        have b17 := bound 17
+        clear * - hs b17 h17
+        omega
+      · rw [(prodC 3 9 (atom 3) (prodC 3 3 (atom 3) (atom 3))) cs] at hs
+        have b3 := bound 3
+        clear * - hs b3 h3
+        omega
+    · have h17 : C 17 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 5 2 4 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 5 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [c5 ct] at hs
+        have cases : s = 34 ∨ s = 39 ∨ s = 44 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 2 17 c2 (atom 17)) cs] at hs
+          have b17 := bound 17
+          clear * - hs b17
+          omega
+        · rw [(prodC 3 13 (atom 3) (atom 13)) cs] at hs
+          have b3 := bound 3
+          have b13 := bound 13
+          clear * - hs b3 h3 b13 h13
+          omega
+        · rw [(prodC 2 22 c2 (prodC 2 11 c2 (atom 11))) cs] at hs
+          have b11 := bound 11
+          clear * - hs b11 h11
+          omega
+      have h499 : C 499 = 0 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 125 1 124 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 125 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 5 25 c5 (prodC 5 5 c5 c5)) ct] at hs
+        have cases : s = 374 ∨ s = 499 ∨ s = 624 := by omega
+        rcases cases with rfl|rfl|rfl
+        · rw [(prodC 2 187 c2 (prodC 11 17 (atom 11) (atom 17))) cs] at hs
+          have b11 := bound 11
+          have b17 := bound 17
+          clear * - hs b11 h11 b17 h17
+          omega
+        · skip
+          have b499 := bound 499
+          clear * - hs b499
+          omega
+        · rw [(prodC 2 312 c2 (prodC 2 156 c2 (prodC 2 78 c2 (prodC 2 39 c2 (prodC 3 13 (atom 3) (atom 13)))))) cs] at hs
+          have b3 := bound 3
+          have b13 := bound 13
+          clear * - hs b3 h3 b13 h13
+          omega
+      have h83 : C 83 = 1 := by
+        obtain ⟨s,lb,ub,rem,i,he⟩ := win 250 0 249 (by decide) (by decide) (by decide) (by decide) (by decide)
+        have ct := cop 250 (by decide)
+        obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+        rw [(prodC 2 125 c2 (prodC 5 25 c5 (prodC 5 5 c5 c5))) ct] at hs
+        have cases : s = 249 ∨ s = 499 := by omega
+        rcases cases with rfl|rfl
+        · rw [(prodC 3 83 (atom 3) (atom 83)) cs] at hs
+          have b3 := bound 3
+          have b83 := bound 83
+          clear * - hs b3 h3 b83
+          omega
+        · skip
+          have b499 := bound 499
+          clear * - hs b499 h499
+          omega
+
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 2 2 1 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 2 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [c2 ct] at hs
+      have cases : s = 13 ∨ s = 15 ∨ s = 17 := by omega
+      rcases cases with rfl|rfl|rfl
+      · skip
+        have b13 := bound 13
+        clear * - hs b13 h13
+        omega
+      · rw [(prodC 3 5 (atom 3) c5) cs] at hs
+        have b3 := bound 3
+        clear * - hs b3 h3
+        omega
+      · skip
+        have b17 := bound 17
+        clear * - hs b17 h17
+        omega
+  · have h73 : C 73 = 0 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 25 1 21 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 25 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 5 5 c5 c5) ct] at hs
+      have cases : s = 96 ∨ s = 121 ∨ s = 146 := by omega
+      rcases cases with rfl|rfl|rfl
+      · rw [(prodC 2 48 c2 (prodC 2 24 c2 (prodC 2 12 c2 (prodC 2 6 c2 (prodC 2 3 c2 (atom 3)))))) cs] at hs
+        have b3 := bound 3
+        clear * - hs b3 h3
+        omega
+      · rw [(prodC 11 11 (atom 11) (atom 11)) cs] at hs
+        have b11 := bound 11
+        clear * - hs b11 h11
+        omega
+      · rw [(prodC 2 73 c2 (atom 73)) cs] at hs
+        have b73 := bound 73
+        clear * - hs b73
+        omega
+    have h13 : C 13 = 0 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 5 0 3 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 5 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [c5 ct] at hs
+      have cases : s = 3 ∨ s = 8 ∨ s = 13 := by omega
+      rcases cases with rfl|rfl|rfl
+      · skip
+        have b3 := bound 3
+        clear * - hs b3 h3
+        omega
+      · rw [(prodC 2 4 c2 (prodC 2 2 c2 c2)) cs] at hs
+        clear * - hs
+        omega
+      · skip
+        have b13 := bound 13
+        clear * - hs b13
+        omega
+    have h47 : C 47 = 1 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 40 6 32 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 40 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 2 20 c2 (prodC 2 10 c2 (prodC 2 5 c2 c5))) ct] at hs
+      have cases : s = 712 ∨ s = 752 ∨ s = 792 ∨ s = 832 := by omega
+      rcases cases with rfl|rfl|rfl|rfl
+      · rw [(prodC 2 356 c2 (prodC 2 178 c2 (prodC 2 89 c2 (atom 89)))) cs] at hs
+        have b89 := bound 89
+        clear * - hs b89 h89
+        omega
+      · rw [(prodC 2 376 c2 (prodC 2 188 c2 (prodC 2 94 c2 (prodC 2 47 c2 (atom 47))))) cs] at hs
+        have b47 := bound 47
+        clear * - hs b47
+        omega
+      · rw [(prodC 2 396 c2 (prodC 2 198 c2 (prodC 2 99 c2 (prodC 3 33 (atom 3) (prodC 3 11 (atom 3) (atom 11)))))) cs] at hs
+        have b3 := bound 3
+        have b11 := bound 11
+        clear * - hs b3 h3 b11 h11
+        omega
+      · rw [(prodC 2 416 c2 (prodC 2 208 c2 (prodC 2 104 c2 (prodC 2 52 c2 (prodC 2 26 c2 (prodC 2 13 c2 (atom 13))))))) cs] at hs
+        have b13 := bound 13
+        clear * - hs b13 h13
+        omega
+    have h17 : C 17 = 1 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 5 2 4 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 5 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [c5 ct] at hs
+      have cases : s = 34 ∨ s = 39 ∨ s = 44 := by omega
+      rcases cases with rfl|rfl|rfl
+      · rw [(prodC 2 17 c2 (atom 17)) cs] at hs
+        have b17 := bound 17
+        clear * - hs b17
+        omega
+      · rw [(prodC 3 13 (atom 3) (atom 13)) cs] at hs
+        have b3 := bound 3
+        have b13 := bound 13
+        clear * - hs b3 h3 b13 h13
+        omega
+      · rw [(prodC 2 22 c2 (prodC 2 11 c2 (atom 11))) cs] at hs
+        have b11 := bound 11
+        clear * - hs b11 h11
+        omega
+    have h499 : C 499 = 0 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 125 1 124 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 125 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 5 25 c5 (prodC 5 5 c5 c5)) ct] at hs
+      have cases : s = 374 ∨ s = 499 ∨ s = 624 := by omega
+      rcases cases with rfl|rfl|rfl
+      · rw [(prodC 2 187 c2 (prodC 11 17 (atom 11) (atom 17))) cs] at hs
+        have b11 := bound 11
+        have b17 := bound 17
+        clear * - hs b11 h11 b17 h17
+        omega
+      · skip
+        have b499 := bound 499
+        clear * - hs b499
+        omega
+      · rw [(prodC 2 312 c2 (prodC 2 156 c2 (prodC 2 78 c2 (prodC 2 39 c2 (prodC 3 13 (atom 3) (atom 13)))))) cs] at hs
+        have b3 := bound 3
+        have b13 := bound 13
+        clear * - hs b3 h3 b13 h13
+        omega
+    have h83 : C 83 = 0 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 250 0 249 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 250 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 2 125 c2 (prodC 5 25 c5 (prodC 5 5 c5 c5))) ct] at hs
+      have cases : s = 249 ∨ s = 499 := by omega
+      rcases cases with rfl|rfl
+      · rw [(prodC 3 83 (atom 3) (atom 83)) cs] at hs
+        have b3 := bound 3
+        have b83 := bound 83
+        clear * - hs b3 h3 b83
+        omega
+      · skip
+        have b499 := bound 499
+        clear * - hs b499 h499
+        omega
+    have h7 : C 7 = 1 := by
+      obtain ⟨s,lb,ub,rem,i,he⟩ := win 10 2 3 (by decide) (by decide) (by decide) (by decide) (by decide)
+      have ct := cop 10 (by decide)
+      obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+      rw [(prodC 2 5 c2 c5) ct] at hs
+      have cases : s = 63 ∨ s = 73 ∨ s = 83 := by omega
+      rcases cases with rfl|rfl|rfl
+      · rw [(prodC 3 21 (atom 3) (prodC 3 7 (atom 3) (atom 7))) cs] at hs
+        have b3 := bound 3
+        have b7 := bound 7
+        clear * - hs b3 h3 b7
+        omega
+      · skip
+        have b73 := bound 73
+        clear * - hs b73 h73
+        omega
+      · skip
+        have b83 := bound 83
+        clear * - hs b83 h83
+        omega
+
+    obtain ⟨s,lb,ub,rem,i,he⟩ := win 5 0 2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    have ct := cop 5 (by decide)
+    obtain ⟨cs,hs⟩ := hit _ _ _ ct he
+    rw [c5 ct] at hs
+    have cases : s = 2 ∨ s = 7 ∨ s = 12 := by omega
+    rcases cases with rfl|rfl|rfl
+    · norm_num [two] at hs
+    · skip
+      have b7 := bound 7
+      clear * - hs b7 h7
+      omega
+    · rw [(prodC 2 6 c2 (prodC 2 3 c2 (atom 3))) cs] at hs
+      have b3 := bound 3
+      clear * - hs b3 h3
+      omega
+
+theorem remove_two_2393 {n q : ℕ} (hn : 3 ≤ n) (hq : 0 < q)
+    (co : Nat.Coprime 10 q) (small : 800*q < 2393*10^n)
+    (idx : 2 * orderOf (10 : ZMod q) = q.totient)
+    (cover : Covers n (2*q)) : Covers n q := by
+  by_cases narrow : 10*q < 29*10^n
+  · exact remove_two_extended (by omega) hq co narrow idx cover
+  have big : 1000 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have hundred : 1000 ∣ 10^n := pow_dvd_pow 10 hn
+  have lo : 29*10^n < q*10 := by
+    obtain ⟨v,hv⟩ := odd_of_coprime co
+    obtain ⟨w, hw⟩ := hundred
+    omega
+  have tail := tail (by omega) (by omega : 2*10^n ≤ 2*q) cover
+  have hit : ∃ j : ℕ, 10^j ≡ 2 [MOD q] := by
+    by_contra miss
+    exact thousandWindows big lo (by omega) co hundred tail idx miss
+  let D := orderOf (10 : ZMod q)
+  have dp : 0 < D := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ idx) (Nat.totient_pos.mpr hq)
+  exact cover_of_two (by omega) (by omega) dp tail hit
+
+/-- A least covering denominator below 2393N/400 is coprime to ten. -/
+theorem least_coprime_2393 {n k : ℕ} (hn : 3 ≤ n) (hk : 0 < k)
+    (small : 400*k < 2393*10^n) (cover : Covers n k)
+    (least : ∀ q : ℕ, 0 < q → Covers n q → k ≤ q) :
+    Nat.Coprime 10 k := by
+  by_cases narrow : k < 5*10^n
+  · exact least_coprime_five (by omega) hk narrow cover least
+  rcases least_no_four (by omega) hk (by omega) cover least with co|⟨q,m,rfl,co,hm,_,idx⟩
+  · exact co
+  have hq : 0 < q := by omega
+  have big : 1000 ≤ 10^n := Nat.pow_le_pow_right (by decide : 0 < 10) hn
+  have count := two_period (by omega) hq co cover
+  have phi := Nat.totient_le q
+  have two : m = 2 := by
+    by_contra ne
+    have := Nat.mul_le_mul_right (orderOf (10 : ZMod q)) (show 3 ≤ m by omega)
+    omega
+  subst m
+  have := least q hq (remove_two_2393 hn hq co (by omega) idx cover)
+  omega
+
+#print axioms remove_two_2393
+#print axioms least_coprime_2393
 end ShortCover
