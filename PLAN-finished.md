@@ -1,5 +1,12 @@
 # Finished
 
+## Alon–Tarsi binary 4-flow leaf verified December 16
+
+[Receipt 74356](https://lefttosolve.com/r/74356) landed in [c2a0f5cb2e](https://github.com/lefttosolve2/open-math-agents/commit/c2a0f5cb2ead58d08bdcef6d2fa2c5571adfb8b9).
+The [checked proof](proofs/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R2.H2.R1.H1.R1.H2.R1.H2.lean) matches the receipt SHA-256 and upstream blob `9c86deed6820e41bfe83f05fe3c6185874218e69` at `d4a7114bc76b`.
+Both children of `R2.H2.R1.H1.R1.H2.R1` are on main. Count one merged leaf.
+The R2 route still needs `R2.H2.R1.H1.R1.H3.R1.H2`, `R2.H3.R1.H1`, `R2.H3.R1.H2`.
+
 ## Six reductions merged December 15
 
 Verified December 16 against upstream main `d4a7114bc76b`. Each file matches the checked blob. These are reductions only.
