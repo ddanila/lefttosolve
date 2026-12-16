@@ -42,7 +42,7 @@
 
 - **A074636 root.** [The inner visit test](problems/a074636/README.md#small-states-in-the-same-blocks) guarantees a time with $3b_t^2\le t$ in each late block. Reopen with a way to exclude nonzero small visits in one block or control the large excursion count in R2.H2. Filing H1 still waits on R2.
 
-- **A369228 R1.H2.** [The Fourier reduction](problems/a369228/README.md#exact-ties-by-finite-fourier-inversion) gives a sufficient criterion for exact ties. Revisit with a second-moment proof for a single affine form or a bound on the negative part of the joint transform.
+- **A369228 R1.H2.** [The Fourier reduction](problems/a369228/README.md#exact-ties-by-finite-fourier-inversion) gives a sufficient criterion for exact ties. The [single-form proof](problems/a369228/README.md#mean-deviation-for-one-affine-form) has Lean checks for the finite inequalities. The arithmetic inputs still need formalization. Revisit when there is a route to the joint negative-frequency bound in H2.
 
 - **MO 206188 root.** [The conditional Lean proof](problems/mo-206188/README.md) needs the prescribed-coset generation assertion for finite nonabelian simple groups reported on [page 2 of arXiv:2403.17291](https://arxiv.org/pdf/2403.17291#page=2). Revisit with a formal proof or a way to bypass this input. The two checked filings under #274716 remain active.
 

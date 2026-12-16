@@ -114,3 +114,55 @@ As a small check of the counting identity, for the single difference
 $\Omega(2t+3)-\Omega(2t+1)$ at $N=100$, modulus 4 suffices. Direct
 counting gives 28 ties. The four cosine sums are 100, 8, −4 and 8,
 which total 112.
+
+## Mean deviation for one affine form
+
+This paper proof addresses R1.H2.R1.H1. [Moments.lean](Moments.lean)
+checks the finite inequalities called variance and absolute below.
+The arithmetic estimates supplying their hypotheses remain to formalize.
+
+Fix positive coprime $a,b$. Write $L=\log\log N$, $x=\lfloor\sqrt N\rfloor$
+and let $P$ consist of primes up to $x$ that do not divide $a$. Set
+$\mu=\sum_{p\in P}1/p$. For $0\le t<N$ write $Y(t)=\Omega(at+b)$ and
+$X(t)=\sum_{p\in P} I_p(t)$, where $I_p$ indicates divisibility of $at+b$ by $p$.
+
+**Center.** We have $\mu=L+O_a(1)$. Indeed, for $x\ge 2$ the Euler
+product over primes up to $x$ at exponent one includes the harmonic
+sum through $x$, hence is at least $\log x$. Its logarithm is at most
+$\sum_{p\le x}1/p+1$ by $-\log(1-u)\le u/(1-u)$ and
+$\sum_{m\ge2}1/(m(m-1))=1$. For the reverse estimate set $s=1+1/\log x$.
+The corresponding product at exponent $s$ is bounded by
+$\sum_{n\ge1}n^{-s}\le1+\log x$, so $\sum_{p\le x}p^{-s}\le\log(1+\log x)$.
+The change in the prime sum is at most
+$\sum_{p\le x}(\log p)/p\,/\,\log x\le2$, since
+$$
+\frac{x}{2}\sum_{p\le x}\frac{\log p}{p}
+\le\sum_{p\le x}\lfloor x/p\rfloor\log p
+\le\log(x!)\le x\log x.
+$$
+Removing primes dividing $a$ costs a constant, and $\log\log x=L+O(1)$.
+
+**Variance.** Each prime gives one residue class modulo $p$, so
+$\sum_t I_p(t)$ differs from $N/p$ by at most one. For distinct primes
+the simultaneous count is at most $N/(pq)+1$ by the Chinese remainder
+theorem. On the diagonal use $I_p^2=I_p$. Since $|P|^2\le N$ and
+$2|P|\mu\le N$ eventually, variance with weights $1/p$ gives
+$\sum_t(X(t)-\mu)^2\le N(\mu+2)$.
+
+**Discarded factors.** No prime dividing $a$ divides a value. At most
+two distinct primes above $x$ divide any value for $N>(a+b)^2$, since
+three would have product greater than $N^{3/2}$. To count repetitions,
+use that the values are distinct positive integers at most $U=(a+b)N$.
+Each occurrence after the first contributes one prime power of exponent
+at least two dividing the value. Thus
+$$
+0\le\sum_t(Y(t)-X(t))\le 2N+
+\sum_{p^j\le U,\ j\ge2}\lfloor U/p^j\rfloor
+\le 2N+U\sum_{m\ge2}\frac1{m(m-1)}=2N+U.
+$$
+
+Eventually $\mu+2\le2L$ and
+$\sum_t(|Y(t)-X(t)|+|\mu-L|)=O_{a,b}(N)\le N\sqrt L/2$.
+Applying absolute gives $\sum_t|Y(t)-L|\le 2N(1+\sqrt L)$ as required.
+This argument gives no bound on the negative part of the joint
+Fourier transform in the sibling H2.
