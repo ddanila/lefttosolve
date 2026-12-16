@@ -21730,3 +21730,8 @@ The [six-term conjecture](https://oeis.org/A230811) needs an argument beyond add
 An exact CRT check with every prime through 1000 reproduced these gcds and signs. This only tests the listed prime powers. The unknown cofactor must pass the same branch of the strong test. A promising new argument would have to constrain those cofactors or link them across positions.
 
 [The simultaneous construction](problems/a230811/README.md) now proves in Lean that each position can also have arbitrarily many distinct large prime factors of exact valuation one passing the prescribed branch. A lower bound on their count cannot close the gap.
+
+The [prime support bound](problems/erdos273/README.md) excludes every
+common half-period with at most four distinct prime factors, allowing
+arbitrary exponents and primes. With exactly five factors only
+{2,3,5,7,p} for primes 11 ≤ p ≤ 43 survive the exact weighted test.
