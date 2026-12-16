@@ -1,5 +1,7 @@
 ## Parked
 
+- **Erdős 686 ratios 4 and 25.** [Exact lattice search](problems/erdos686/Lattice.md) found no witness for lengths 3 through 40 with doubled midpoint below 2^128. Reopen with a construction outside that range.
+
 - **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
 
 - **MO 461569 positive odd branch.** [Quadratic gap](problems/mo-461569/README.md#a-quadratic-gap-in-the-odd-case) proves m ≥ 7, b ≥ 6m² and x > 10^147 in Lean. Reopen with control of the Catalan residue for k ≥ 3m−1 or an independent exponent upper bound.
