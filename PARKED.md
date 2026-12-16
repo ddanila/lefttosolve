@@ -66,7 +66,7 @@
 
 - **A384537.** [The direct H3 proof](https://github.com/lefttosolve2/open-math-agents/pull/268756) covers both cases of [#268497](https://github.com/lefttosolve2/open-math-agents/pull/268497). The [notes](problems/a384537/README.md) give the integer gap and residue bounds. For the root, R1.H1 and R1.H2 still need separate arguments. The gap proof uses the square in the terminal prime and does not directly apply to a terminal prime of exponent one.
 
-- **A095259.** [Adjacent divisors](problems/a095259/README.md) shows that a missing value forces at least logarithmic relative growth on exceptional steps. The first 20,000 terms have 1,614 such pairs. Resume with a mechanism forcing divisibility at pairs where neither term divides the other.
+- **A095259.** [Adjacent divisors](problems/a095259/README.md) shows that a missing value forces at least logarithmic relative growth on exceptional steps. The first 20,000 terms have 1,614 such pairs. Resume with a bound on growth from the small cofactors surviving the three residue tests.
 
 - **A331729.** [Spacing theorems](problems/a331729/README.md) force a short gap after any failure and prove three Ulam numbers in (m,3m). Resume with an argument excluding a single isolated failure in (m,2m).
 

@@ -111,3 +111,26 @@ be bounded above under this avoidance assumption. H2 asks that
 Adding the two would contradict the estimate. Both conditions remain
 open. Their restriction to sequences avoiding all multiples of m
 matters when interpreting the numerical sample.
+
+## Three tests on a common multiplier
+
+Write x = ga and y = gb for adjacent terms, where g is their gcd.
+Both divide the middle total, so it equals gabc for a positive integer c.
+The three successive totals are then
+
+    Tᵢ = x(bc − 1),    Tᵢ₊₁ = gabc,    Tᵢ₊₂ = y(ac + 1).
+
+If m is missing, a total divisible by m forces the greedy choice to
+be strictly smaller than m. Eventually all choices are at least m
+by injectivity. Thus m divides none of bc − 1, c and ac + 1 on this
+tail. This applies also when neither term divides the other.
+
+The growth bound forces arbitrarily late exceptional pairs, since
+otherwise the exceptional sum on a late tail would vanish. Cancelling
+gab in the exceptional inequality gives w(y)c < g. For example,
+when g ≤ 2w(y), the only possible multiplier on an exceptional pair
+is 1, so b ≡ 1 or a ≡ −1 modulo m would rule out that pair on the tail.
+
+Lean checked `cofactor_test` and `exceptional_cofactors` in
+[Overlap.lean](Overlap.lean) with only the same three standard axioms.
+The remaining issue is to bound the growth from surviving multipliers.

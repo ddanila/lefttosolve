@@ -93,7 +93,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A344338](problems/a344338/README.md) has a merged first-crossing reduction in [#287655](https://github.com/lefttosolve2/open-math-agents/pull/287655). The finite search below exponent 18 still needs a Lean certificate.
 
-[A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both conditional estimates remain open.
+[A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
 

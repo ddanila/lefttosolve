@@ -544,4 +544,101 @@ theorem inverse_of_sublog
 #print axioms inverse_of_sublog
 #print axioms inverse_of_bounded_mass
 #print axioms inverse_of_small_gcd
+/-- The two reduced terms determine three consecutive totals up to one
+common multiplier. A missing modulus excludes three residue tests on it. -/
+theorem cofactor_test (m i : ℕ) (hm : 0 < m) (missing : ∀ j, d j ≠ m)
+    (large : ∀ j, i ≤ j → j ≤ i+2 → m ≤ d j) :
+    ∃ a b c : ℕ, let g := Nat.gcd (d i) (d (i+1))
+                 d i = g*a ∧ d (i+1) = g*b ∧
+                 T (i+1) = d i * (b*c) ∧ T (i+1) = d (i+1) * (a*c) ∧
+                 0 < c ∧ ¬ m ∣ b*c-1 ∧ ¬ m ∣ c ∧ ¬ m ∣ a*c+1 := by
+  have avoid : ∀ j, i ≤ j → j ≤ i+2 → ¬ m ∣ T j := by
+    intro j lo hi hit
+    have absent : m ∉ prefixA095258 j := by
+      intro h
+      obtain ⟨k, _, hk⟩ := (in_prefix j).mp h
+      exact missing k hk
+    exact missing j (le_antisymm ((greedy j).2.2.2 m hm absent hit) (large j lo hi))
+  have hx : 0 < d i := (greedy i).1
+  have hy : 0 < d (i+1) := (greedy (i+1)).1
+  have hg := Nat.gcd_pos_of_pos_left (d (i+1)) hx
+  obtain ⟨a, ha⟩ := Nat.gcd_dvd_left (d i) (d (i+1))
+  obtain ⟨b, hb⟩ := Nat.gcd_dvd_right (d i) (d (i+1))
+  have h₁ : d i ∣ T (i+1) := by rw [step]; exact dvd_add (greedy i).2.2.1 dvd_rfl
+  have h₂ : d (i+1) ∣ T (i+1) := (greedy (i+1)).2.2.1
+  obtain ⟨c, hc⟩ := Nat.lcm_dvd h₁ h₂
+  have eq := Nat.gcd_mul_lcm (d i) (d (i+1))
+  have left : T (i+1) = d i * (b*c) := by
+    apply Nat.eq_of_mul_eq_mul_left hg
+    rw [hc, ← mul_assoc, eq]
+    calc
+      _ = d i * (Nat.gcd (d i) (d (i+1)) * b) * c := by rw [← hb]
+      _ = _ := by ring
+  have right : T (i+1) = d (i+1) * (a*c) := by
+    apply Nat.eq_of_mul_eq_mul_left hg
+    rw [hc, ← mul_assoc, eq]
+    calc
+      _ = (Nat.gcd (d i) (d (i+1)) * a) * d (i+1) * c := by rw [← ha]
+      _ = _ := by ring
+  refine ⟨a,b,c,ha,hb,left,right,?_,?_,?_,?_⟩
+  · have := pos (i+1)
+    by_contra! h
+    simp [show c = 0 by omega] at left
+    omega
+  · intro h
+    apply avoid i le_rfl (by omega)
+    have e : T i = d i * (b*c-1) := by
+      rw [Nat.mul_sub, mul_one, ← left, step, Nat.add_sub_cancel]
+    rw [e]
+    exact dvd_mul_of_dvd_right h _
+  · intro h
+    apply avoid (i+1) (by omega) (by omega)
+    rw [left]
+    exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right h _) _
+  · intro h
+    apply avoid (i+2) (by omega) le_rfl
+    rw [step (i+1), right, ← Nat.mul_succ]
+    exact dvd_mul_of_dvd_right h _
+
+#print axioms cofactor_test
+
+open Filter in
+theorem exceptional_cofactors (m N : ℕ) (hm : 0 < m) (missing : ∀ j, d j ≠ m) :
+    ∃ i ≥ N, ∃ a b c : ℕ, let g := Nat.gcd (d i) (d (i+1))
+                          d i = g*a ∧ d (i+1) = g*b ∧
+                          T (i+1) = d i * (b*c) ∧
+                          0 < c ∧ weight (d (i+1)%6) * c < g ∧
+                          ¬ m ∣ b*c-1 ∧ ¬ m ∣ c ∧ ¬ m ∣ a*c+1 := by
+  have tend : Tendsto d atTop atTop := by
+    simpa [Nat.cofinite_eq_atTop] using inj.tendsto_cofinite
+  obtain ⟨L,hL⟩ := eventually_atTop.1 (tend.eventually (eventually_ge_atTop (m+24)))
+  let k := N+L
+  have hit : ∃ i ≥ k, weight (d (i+1)%6) * T (i+1) < d (i+1) * d i := by
+    by_contra! h
+    have zero : ∀ n, mass k n = 0 := by
+      intro n
+      apply sum_eq_zero
+      intro j _
+      exact if_pos (h _ (Nat.le_add_right k j))
+    let C := (2^6 * ((T k:ℝ)^6 * Real.exp (6*0)) * 3^12)^(4*m)
+    obtain ⟨j,hj⟩ := exists_nat_gt C
+    have cn : 0 ≤ C := by unfold C; positivity
+    have jp : 0 < j := by exact_mod_cast (cn.trans_lt hj)
+    have p := pressure k m j hm missing (fun i hi =>
+      le_trans (by omega : 24 ≤ m+24) (hL (i+1) (by unfold k at hi; omega))) jp
+    rw [zero] at p
+    have u : (j:ℝ)+1 ≤ C := p
+    linarith
+  obtain ⟨i,hi,lt⟩ := hit
+  unfold k at hi
+  obtain ⟨a,b,c,ha,hb,left,_,hc,h₁,h₂,h₃⟩ :=
+    cofactor_test m i hm missing (fun j hj _ => le_trans (by omega : m ≤ m+24) (hL j (by omega)))
+  refine ⟨i,by omega,a,b,c,ha,hb,left,hc,?_,h₁,h₂,h₃⟩
+  apply lt_of_mul_lt_mul_right _ (Nat.zero_le (b * d i))
+  calc
+    _ = weight (d (i+1)%6) * T (i+1) := by rw [left]; ring
+    _ < _ := lt
+    _ = _ := by rw [← mul_assoc, ← hb]
+
+#print axioms exceptional_cofactors
 end DivisorOverlap
