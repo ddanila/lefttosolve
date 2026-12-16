@@ -15,11 +15,23 @@ UPSTREAM = 'https://github.com/lefttosolve2/open-math-agents/pull/'
 FIELDS = {'waiting': 'Waiting on the platform', 'checked': 'Checked, not filed'}
 
 
+def validate_parent(path, item):
+    number = item.get('parent_pr')
+    if number is None:
+        return
+    target = item.get('prerequisite') or ''
+    if (type(number) is not int or not 1 <= number <= 2147483647
+            or not re.fullmatch(r"reductions/[\w.'-]+\.R[0-9]+\.lean", target)
+            or not Path(path).stem.startswith(Path(target).stem + '.H')):
+        raise ValueError(f'Invalid external parent PR or prerequisite for {path}')
+
+
 def read(root):
     data = json.loads((root / FILE).read_text())
     for path, item in data.items():
         if not re.fullmatch(r"(?:proofs|reductions)/[\w.'-]+\.lean", path) or item['stage'] not in FIELDS:
             raise ValueError(f'Invalid filing {path}')
+        validate_parent(path, item)
         if any('|' in str(value) or '\n' in str(value) for value in item.values()):
             raise ValueError(f'Use single-line evidence without table delimiters in {path}')
         if item.get('competition') not in ('clear', 'unknown', 'rival', 'covered'):
@@ -41,7 +53,7 @@ def reconcile(data, singles):
             row['pr'] = int(number)
 
 
-def pending_parents(data):
+def pending_parents(data, *, include_external=True):
     """Group checked children by their exact pending prerequisite, oldest PR first."""
     children = {}
     for path, child in data.items():
@@ -50,13 +62,15 @@ def pending_parents(data):
         parent = data.get(child.get('prerequisite'))
         if parent and parent['stage'] == 'waiting' and parent.get('pr'):
             children.setdefault(parent['pr'], []).append(path)
+        elif include_external and not parent and child.get('parent_pr'):
+            children.setdefault(child['parent_pr'], []).append(path)
     return {number: sorted(children[number]) for number in sorted(children)}
 
 
-def parent_queue(root):
+def parent_queue(root, *, include_external=True):
     data = read(root)
     reconcile(data, (root / 'SINGLES.md').read_text())
-    return pending_parents(data)
+    return pending_parents(data, include_external=include_external)
 
 
 def render(path, item):
@@ -123,6 +137,12 @@ def track(data, args):
            'proof': f'[Checked file]({path})', 'prerequisite': args.prerequisite}
     if not args.prerequisite or any('|' in x or '\n' in x for x in [args.prerequisite]):
         raise ValueError('invalid prerequisite')
+    parent_pr = getattr(args, 'parent_pr', None)
+    if parent_pr is None and old.get('prerequisite') == args.prerequisite:
+        parent_pr = old.get('parent_pr')
+    if parent_pr is not None:
+        row['parent_pr'] = parent_pr
+        validate_parent(path, row)
     data[path] = row
 
 
@@ -137,6 +157,7 @@ def main():
     parser.add_argument('--authorization', choices=['unconfirmed', 'granted'], default='unconfirmed')
     parser.add_argument('--platform', choices=['ready', 'review', 'uncertain', 'deferred'], default='review')
     parser.add_argument('--next-utc')
+    parser.add_argument('--parent-pr', type=int, help='external upstream PR containing the prerequisite')
     parser.add_argument('--prerequisite', default='See evidence')
     args = parser.parse_args()
     file = ROOT / FILE

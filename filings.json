@@ -919,7 +919,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a330076.R1.H2.lean)",
-    "prerequisite": "reductions/oeis-a330076.R1.lean"
+    "prerequisite": "reductions/oeis-a330076.R1.lean",
+    "parent_pr": 205829
   },
   "proofs/oeis-a292083.R1.H2.lean": {
     "stage": "checked",
@@ -934,7 +935,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a292083.R1.H2.lean)",
-    "prerequisite": "reductions/oeis-a292083.R1.lean"
+    "prerequisite": "reductions/oeis-a292083.R1.lean",
+    "parent_pr": 205829
   },
   "proofs/oeis-a256619.R1.H2.lean": {
     "stage": "checked",
@@ -949,7 +951,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a256619.R1.H2.lean)",
-    "prerequisite": "reductions/oeis-a256619.R1.lean"
+    "prerequisite": "reductions/oeis-a256619.R1.lean",
+    "parent_pr": 205829
   },
   "proofs/oeis-a352943.R1.H2.lean": {
     "stage": "checked",
@@ -964,7 +967,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a352943.R1.H2.lean)",
-    "prerequisite": "reductions/oeis-a352943.R1.lean"
+    "prerequisite": "reductions/oeis-a352943.R1.lean",
+    "parent_pr": 205829
   },
   "proofs/oeis-a352943.R1.H1.lean": {
     "stage": "checked",
@@ -979,7 +983,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a352943.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a352943.R1.lean"
+    "prerequisite": "reductions/oeis-a352943.R1.lean",
+    "parent_pr": 205829
   },
   "proofs/oeis-a057702.R2.H1.lean": {
     "stage": "checked",
@@ -1039,7 +1044,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a394660.R2.H1.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a394660.R2.H1.R1.lean"
+    "prerequisite": "reductions/oeis-a394660.R2.H1.R1.lean",
+    "parent_pr": 255310
   },
   "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R2.H1.R2.H2.R1.H1.R1.H1.lean": {
     "stage": "waiting",
@@ -1174,7 +1180,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](reductions/mo-181683.R2.H2.R1.H2.R1.lean)",
-    "prerequisite": "reductions/mo-181683.R2.H2.R1.lean"
+    "prerequisite": "reductions/mo-181683.R2.H2.R1.lean",
+    "parent_pr": 243512
   },
   "proofs/mo-181683.R2.H2.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1279,7 +1286,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a131749.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a131749.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a131749.R1.H2.R1.lean",
+    "parent_pr": 293292
   },
   "proofs/oeis-a051694.R1.H1.R1.H1.lean": {
     "stage": "checked",
@@ -1294,7 +1302,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a051694.R1.H1.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a051694.R1.H1.R1.lean"
+    "prerequisite": "reductions/oeis-a051694.R1.H1.R1.lean",
+    "parent_pr": 293292
   },
   "proofs/oeis-a051694.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1309,7 +1318,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a051694.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a051694.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a051694.R1.H2.R1.lean",
+    "parent_pr": 293292
   },
   "proofs/oeis-a348348.R1.H1.R1.H1.lean": {
     "stage": "checked",
@@ -1324,7 +1334,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a348348.R1.H1.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a348348.R1.H1.R1.lean"
+    "prerequisite": "reductions/oeis-a348348.R1.H1.R1.lean",
+    "parent_pr": 293292
   },
   "proofs/oeis-a219960.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1339,7 +1350,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a219960.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a219960.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a219960.R1.H2.R1.lean",
+    "parent_pr": 284904
   },
   "proofs/oeis-a238289.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1354,7 +1366,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a238289.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a238289.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a238289.R1.H2.R1.lean",
+    "parent_pr": 284904
   },
   "proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1369,7 +1382,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a014015.R1.H1.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a014015.R1.H1.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a014015.R1.H1.R1.H2.R1.lean",
+    "parent_pr": 284904
   },
   "proofs/oeis-a254639.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1384,7 +1398,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a254639.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a254639.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a254639.R1.H2.R1.lean",
+    "parent_pr": 294248
   },
   "proofs/oeis-a255160.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1399,7 +1414,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a255160.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a255160.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a255160.R1.H2.R1.lean",
+    "parent_pr": 294248
   },
   "proofs/oeis-a254677.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1414,7 +1430,8 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a254677.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a254677.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a254677.R1.H2.R1.lean",
+    "parent_pr": 294248
   },
   "proofs/oeis-a254680.R1.H2.R1.H1.lean": {
     "stage": "checked",
@@ -1429,6 +1446,7 @@
     "authorization": "granted",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a254680.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a254680.R1.H2.R1.lean"
+    "prerequisite": "reductions/oeis-a254680.R1.H2.R1.lean",
+    "parent_pr": 294248
   }
 }

@@ -125,6 +125,7 @@ def main():
     parser.add_argument('numbers', type=int, nargs='*')
     parser.add_argument('--parents', action='store_true',
                         help='check the ten oldest parent PRs with checked children, including deferred ones')
+    parser.add_argument('--parent-page', type=int, help='select a page of ten parents, starting at 1')
     parser.add_argument('--proof', metavar='PATH', help='also verify and count this exact proof at each head')
     parser.add_argument('--watch-seconds', type=int, help='with --parents, poll every 40 seconds until a '
                         'merge, closure, unavailable row or deadline (1–1800 seconds)')
@@ -138,15 +139,19 @@ def main():
             parser.error('--compare-fork cannot verify proof bytes or watch PR state')
     if args.watch_seconds is not None and (not args.parents or not 1 <= args.watch_seconds <= 1800):
         parser.error('--watch-seconds requires --parents and a duration from 1 to 1800 seconds')
+    if args.parent_page is not None and (not args.parents or args.parent_page < 1):
+        parser.error('--parent-page requires --parents and a positive page number')
     numbers = list(dict.fromkeys(args.numbers))
     parents = {}
     if args.parents:
         if numbers or args.proof:
             parser.error('--parents cannot be combined with PR numbers or --proof')
-        parents = inventory.parent_queue(inventory.ROOT)
-        numbers = list(parents)[:10]
+        parents = inventory.parent_queue(inventory.ROOT, include_external=not args.compare_fork)
+        page = args.parent_page or 1
+        start = (page - 1) * 10
+        numbers = list(parents)[start:start + 10]
         if len(parents) > 10:
-            print(f'PR HEADS: checking oldest 10 of {len(parents)} parent PRs', file=sys.stderr)
+            print(f'PR HEADS: checking page {page} of {(len(parents)+9)//10} ({len(parents)} parent PRs)', file=sys.stderr)
         if not numbers:
             print('[]')
             return 0

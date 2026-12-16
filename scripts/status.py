@@ -1636,6 +1636,10 @@ if __name__ == '__main__':
             if parents:
                 print(f'PR QUEUE: oldest tracked parent with checked children is #{min(parents)}. '
                       'Check near the frontier with python3 scripts/check_pr_heads.py --parents')
+                if len(parents) > 10:
+                    pages = (len(parents) + 9) // 10
+                    print(f'PR QUEUE: {len(parents)} parents across {pages} pages. '
+                          'Use --parent-page 2 for the next ten.')
             show_cooldowns(local)
             show_background(local['watchers'])
         sys.exit(3 if actions else 0)

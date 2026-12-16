@@ -116,6 +116,34 @@ class PRHeadTests(unittest.TestCase):
         self.assertEqual(list(result), [10, 20])
         self.assertEqual(result, {10: ['c'], 20: ['a', 'b']})
 
+    def test_external_batch_parent_is_observed_but_never_compared_to_our_fork(self):
+        from inventory import pending_parents, validate_parent
+        rows = {}
+        for name in ('a', 'b'):
+            path = f'proofs/{name}.R1.H2.lean'
+            rows[path] = dict(stage='checked', competition='unknown', parent_pr=71,
+                              prerequisite=f'reductions/{name}.R1.lean')
+            validate_parent(path, rows[path])
+        self.assertEqual(pending_parents(rows), {71: sorted(rows)})
+        self.assertEqual(pending_parents(rows, include_external=False), {})
+        with self.assertRaises(ValueError):
+            validate_parent('proofs/other.R1.H2.lean', rows[path])
+        with self.assertRaises(ValueError):
+            validate_parent(path, dict(rows[path], parent_pr=-1))
+        rows['reductions/b.R1.lean'] = dict(stage='waiting', pr=99)
+        self.assertEqual(pending_parents(rows)[99], [path])
+
+    def test_second_page_queries_only_remaining_parents(self):
+        import check_pr_heads as heads
+        from io import StringIO
+        with (patch('sys.argv', ['check_pr_heads.py', '--parents', '--parent-page', '2']),
+              patch.object(heads.inventory, 'parent_queue', return_value={i: [] for i in range(1, 13)}),
+              patch.object(heads, 'observe_until_change', return_value=[]) as poll,
+              patch('sys.stdout', new_callable=StringIO),
+              patch('sys.stderr', new_callable=StringIO)):
+            heads.main()
+        poll.assert_called_once_with([11, 12], None, 0)
+
     def test_parent_mode_reports_merge_and_preserves_partial_failure(self):
         import check_pr_heads as heads
         import json
