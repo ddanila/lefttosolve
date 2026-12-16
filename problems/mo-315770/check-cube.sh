@@ -27,5 +27,10 @@ if [[ ${1:-} == --two-primes ]]; then
     exit 0
 fi
 build_module reductions/mo-315770.R3.lean OMAReductions/R_mo_315770_R3
+if [[ ${1:-} == --fourth ]]; then
+    build_module reductions/mo-315770.R3.H2.R1.lean OMAReductions/R_mo_315770_R3_H2_R1
+    scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-315770/Fourth.lean
+    exit 0
+fi
 build_module proofs/mo-315770.R3.H1.lean CubeIdentity
 scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-315770/Cube.lean

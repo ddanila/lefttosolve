@@ -1250,5 +1250,20 @@
     "platform": "ready",
     "proof": "[Checked file](reductions/oeis-a278919.R1.H2.R1.lean)",
     "prerequisite": "reductions/oeis-a278919.R1.lean"
+  },
+  "reductions/mo-315770.R3.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Dec 16 07:31 UTC. Official lint and kernel accepted in 12.48 seconds. At 6f9892cd08 parent fac0e697a0 matches. Target and enclosing proofs absent. No competing receipt or PR. Owner ddanila. Live submission ee3a81701ec62a6a2ee344de matches path, Git blob and SHA-256. Receipt #101564 @ddanila first. Next check via GitHub.",
+    "head": "`265d0aead97c7865684704b6d574ab45381ae9a9` (checked Git blob)",
+    "label": "[mo-315770.R3.H2.R1](reductions/mo-315770.R3.H2.R1.lean)",
+    "receipt": 101564,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": null,
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/mo-315770.R3.H2.R1.lean)",
+    "prerequisite": "reductions/mo-315770.R3.lean"
   }
 }

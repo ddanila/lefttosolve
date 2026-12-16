@@ -263,3 +263,63 @@ $\lfloor E\rfloor=\sigma(n)\bmod n$. The second sum can be computed
 using the squares of complementary divisors below $n/(k+1)$, divided
 by $n^2$. The remaining problem is to rule out integrality for numbers
 with at least five distinct prime factors that pass this test.
+
+## Simplifying every extension test
+
+The [R3.H2 reduction](../../reductions/mo-315770.R3.H2.R1.lean) removes
+the cofactors 1, primes, prime squares and prime cubes. The remaining
+questions are higher prime powers and cofactors with several distinct
+primes. Both use smaller moduli.
+
+For the largest divisor, put
+
+$$
+B(m)=\operatorname{lcm}\big(\{d+1:d\mid m\}\cup
+\{d-1:d\mid m,\ d>1\}\big).
+$$
+
+If the first test passes, $pm+1$ divides $B(m)$. Indeed each original
+distance $m-s$ is $s(d-1)$ for $d=m/s$. Thus the original modulus divides
+$mB(m)$, and $pm+1$ is coprime to m. Conversely each $d-1$ divides the
+corresponding distance, so this test is exact.
+
+When m is prime or a prime square, each divisor $d>1$ is m or has
+$d^2=m$. Hence $d^2-1$ divides $m^2-1$. The extra 2 from $d=1$
+divides m or $m^2-1$. Thus passing would imply
+$m^2-1=(pm+1)c$. Modulo m this gives $c≥m-1$, impossible for
+$m≥2$ and $p≥2$. The prime cube case uses the two-test argument above.
+
+At any proper divisor r replace every distance $|r-s|$ by
+$|r-s|/\gcd(r,|r-s|)$. The original modulus divides r times the new
+one and $pr+1$ is coprime to r. The reverse implication follows since
+each reduced distance divides the corresponding original distance.
+
+The stock checker accepted blob `265d0aead9` in 12.48 seconds.
+[Receipt #101564](https://lefttosolve.com/r/101564) matches both hashes.
+
+Running `scripts/capped.sh python3 problems/mo-315770/sieve.py` checks both
+divisibility directions and compares the outcomes at every divisor through
+$n=200000$. Exactly 436 inputs passed the first test and none passed them all.
+
+### Fourth powers
+
+Run `bash problems/mo-315770/check-cube.sh --fourth` to rebuild
+[the exponent-four case](Fourth.lean) against the submitted reduction.
+The proof needs only $p≥q$ and primality of $q$.
+
+Set $L=(q^8-1)(q^4+q^2+1)$. For $1≤j≤4$, $q^{2j}-1$ divides $L$.
+Each distance between distinct divisors of $q^4$ is therefore a divisor
+of $q^4L$, as is each shifted divisor (use parity for 2). The reduced
+distances divide the original ones. Coprimality with $q$ then shows that
+passing the tests at $q^4,q^3,q^2$ would give
+$A=pq^4+1,B=pq^3+1,C=pq^2+1$ all dividing $L$.
+
+The integer $t=q^3L/A-(q^2+q)L/B+L/C$ satisfies
+
+$$ABCt=(q-1)(q^6-1)(q^8-1).$$
+
+Thus $0<p^3q^9t<q^{15}$, so $p<q^2$ and $0<t<q^3$.
+Reducing the identity modulo $q^4$ gives $t≡q-1+pq^2$.
+That representative lies strictly between $q^3$ and $q^4$, a contradiction.
+The prime-power branch still needs exponents at least five. Any extension
+of the argument needs a new common multiple covering the additional shifts.

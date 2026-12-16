@@ -1,9 +1,9 @@
 """Finite experiment for mo-315770.R3.H2, using the largest prime divisor."""
 
-from math import lcm
+from math import gcd, lcm
 
 
-def scan(limit):
+def scan(limit, *, cross_check=False):
     largest = [0] * (limit + 1)
     divisors = [[] for _ in range(limit // 2 + 1)]
     for s in range(1, limit + 1):
@@ -22,10 +22,26 @@ def scan(limit):
         base = lcm(*(s + 1 for s in ds))
 
         def passes(r):
-            modulus = lcm(base, *(abs(r - s) for s in ds if s != r))
-            return modulus % (p * r + 1) == 0
+            if r == m:
+                modulus = lcm(base, *(s - 1 for s in ds if s > 1))
+            else:
+                modulus = lcm(base, *(abs(r - s) // gcd(r, s) for s in ds if s != r))
+            result = modulus % (p * r + 1) == 0
+            if cross_check:
+                original = lcm(base, *(abs(r - s) for s in ds if s != r))
+                if original % modulus or (r * modulus) % original:
+                    raise ValueError(f"Incorrect modulus at {n=}, {r=}")
+                if result != (original % (p * r + 1) == 0):
+                    raise ValueError(f"Changed outcome at {n=}, {r=}")
+            return result
 
-        if passes(m):
+        if cross_check:
+            tests = [passes(r) for r in ds]
+            if tests[-1]:
+                first.append(n)
+                if all(tests):
+                    survivors.append(n)
+        elif passes(m):
             first.append(n)
             if all(passes(r) for r in ds if r != m):
                 survivors.append(n)
@@ -33,6 +49,6 @@ def scan(limit):
 
 
 if __name__ == "__main__":
-    first, survivors = scan(200_000)
+    first, survivors = scan(200_000, cross_check=True)
     print(len(first), first[:10])
     print(len(survivors), survivors)
