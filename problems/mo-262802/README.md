@@ -225,3 +225,33 @@ $(x,z,b,c)=(3,6,1,2)$. A direct enumeration for $x\le25$, $x<z\le x^2$,
 $1\le b\le16$ and $b<c\le20$ agreed with the script. Lean verifies the
 bounds. The finite search is a separate computational check, and there
 is no uniform upper bound on $x$ here.
+
+## Prime power lower bases
+
+If x is a prime power and x and z share a prime, then b and c are coprime.
+To check [the Lean extension](PrimePower.inc), assemble it from the repository
+root and run Lean in the same Mathlib environment as the bounds proof.
+
+```sh
+{
+  sed -n '2,/^end MO262802/p' proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean
+  cat problems/mo-262802/PrimePower.inc
+} > /tmp/Check.lean
+lake env lean -j2 -DautoImplicit=false /tmp/Check.lean
+```
+
+Write $x=p^m$. The parameterization above gives $g=\gcd(x,z)=h^B$
+and $h^{B+E}\mid x+z$. Thus $p\mid h$ and $pg\mid x+z$.
+If $g<x$, then $pg\mid x$ and hence $pg\mid z$, contradicting the gcd.
+So $z=xt$. The scaling lemma gives $uw=1+t$ with $u\ge2$ and
+$t^c=x^b+w^b$. In particular $w<t$ and $\gcd(t,w)=1$.
+
+Suppose $d=\gcd(b,c)\ge2$. Set $A=t^{B+E}$ and $W=w^B$.
+Then $r=A-W\ge t^B(t-1)\ge2^B>B\ge d$.
+But $r$ divides $A^d-W^d=p^{mb}$, which is at least $r^2$.
+Since both are powers of p, $r^2$ divides the difference.
+Expanding $(W+r)^d$ modulo $r^2$ gives $r\mid dW^{d-1}$.
+Coprimality forces $r\mid d$, a contradiction.
+
+The remaining H2 still includes coprime exponents and lower bases
+with multiple distinct prime factors.
