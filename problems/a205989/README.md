@@ -432,3 +432,35 @@ $2^{ω(d)}2m≥16$. Testing the six values of d leaves 1 and 2, and
 the divisibility condition then forces the two indices in the table.
 These are necessary conditions. Excluding the surviving denominators
 before the first candidate prime remains open.
+
+## Wilson for lengths 1 through 100
+
+[WilsonRange.wilson](Range.lean) proves that for each integer $1≤n≤100$
+there exists a prime p that is simultaneously the least candidate and
+the least positive denominator whose reciprocal contains every block
+of n digits. The theorem uses the original definitions of `Cands` and
+`AllBlocks`. It includes existence of p in this range.
+
+For $2≤n≤100$ the proof exhibits a candidate q with $2q≤3·10^n$.
+The least candidate p is then at most q. If a smaller positive
+denominator covered all blocks, the [long division theorem](../../proofs/oeis-a205989.R1.H1.lean)
+and `candidate_of_small` in [R1](../../reductions/oeis-a205989.R1.lean)
+would make it a candidate too. The witness q need not be minimal.
+For example at length two the certificate uses 113.
+At length one, 17 works as an upper bound. The extra denominators
+15 and 16 cannot give digit 9, since that would require remainder
+14 or 15 respectively, incompatible with powers of ten.
+
+Each certificate factors $q-1$ and checks $10^{q-1}≡1$ modulo q
+and $10^{(q-1)/r}≢1$ for every prime r dividing $q-1$.
+Lucas's criterion proves primality and the order test proves that
+10 generates the units. Lean checks the modular exponentiation by
+repeated squaring and verifies the entire factor list. No assumption
+about prime gaps or the correctness of the Python search is needed.
+
+From the repository root with the prebuilt toolchain, run
+`bash problems/a205989/check-range.sh`. The script rebuilds the
+upstream statement, R1, the long division proof and the range theorem.
+To regenerate the certificates run `python3 problems/a205989/witnesses.py`.
+The range proof gives no upper bound for the first candidate beyond
+length 100. The general submission still needs that case.
