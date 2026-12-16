@@ -73,3 +73,51 @@ order are $fa^2$ and $gb^2$ with $fg=G$. Enumerating every such pair
 recovers u by absolute difference. Each remaining square multiplied by
 $d^2$ must be an integer square. For $d≤10000$ exactly the four displayed
 rows pass. Larger denominators and other column sets remain open.
+
+## Reciprocal Pythagorean search
+
+Another family has a zero corner. Four positive labels on each side must
+then be squares, and each cross sum must be square. Start with two
+reciprocal pairs of formal labels, $z,1/z$ on the rows and $y,1/y$ on
+the columns, with $y,z>1$. Divide every label by z at the end. Write
+P for the rational numbers $p>1$ such that $1+p^2$ is a rational square.
+
+For distinct $p,q$ in P with $p<q$, join $pq$ to $q/p$. On any edge
+both the product and ratio of the endpoints are squares that stay square
+after adding one. This remains true if either endpoint is inverted.
+In a connected component all labels therefore have the same square class.
+After dividing by z the labels are rational squares and each cross sum
+on an edge is a rational square too.
+
+Take a middle edge y–z. Each other neighbour x of y gives two possible
+extra rows x and 1/x, and similarly a neighbour w of z supplies columns.
+Check $1+xw$ and $1+x/w$ for squareness without any size restriction.
+These two tests determine all four cross sums. Keep the successful
+orientations individually, so the two new rows can come from different
+neighbours and so can the columns. Also try 1 as a single extra label
+wherever possible. Two extra rows sharing two extra columns would finish
+the grid after appending zero to both sides and clearing denominators.
+
+[The generator](slopes.cpp) uses the larger leg divided by the smaller
+leg of a primitive Pythagorean triple with Euclidean parameters
+$1≤n<m≤20000$ and no prime above 61 dividing $mn(m-n)(m+n)$.
+Each endpoint of a useful middle edge has degree at least two even
+before adding 1, since 1 alone cannot supply two distinct extra labels.
+The filter takes the smaller of the hashes of a value and its inverse.
+Collisions can retain extra edges but cannot remove a required edge.
+[The exact pass](cycles.py) reconstructs the rational endpoints and
+rechecks their square conditions.
+
+```sh
+g++ -std=c++17 -O3 problems/mse-3099983/slopes.cpp -o .oma/slopes
+scripts/capped.sh .oma/slopes >.oma/slopes.txt
+scripts/capped.sh python3 problems/mse-3099983/cycles.py <.oma/slopes.txt
+```
+
+The 18,019 slopes gave 149,119 retained edges and 188,737 distinct
+vertices before the unit test. One vertex allowed the unit extension.
+Across 80,013 choices of middle edge and additional neighbours, 364
+passed at least one cross test. No orientation of an extra row admitted
+two distinct extra columns for the same middle edge. This excludes the
+searched family only. An arbitrary grid need not have a zero corner or
+a reciprocal middle rectangle.
