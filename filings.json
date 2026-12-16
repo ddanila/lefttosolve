@@ -1478,5 +1478,36 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a393111.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a393111.R1.H2.R1.lean"
+  },
+  "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted both intended hypotheses with staged parent bb79fc9a3ac73e5365cf44937a8fa133703f2a57. This checkout owns filing after #302649 merges. Recheck parent bytes, competition, desk and site first. Next check via GitHub.",
+    "head": "`dcef1115cc862e1fdcb1458a029355ea200e4c4b` (checked Git blob)",
+    "label": "[Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1](reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 13:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean)",
+    "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean",
+    "parent_pr": 302649
+  },
+  "proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Stock lint and kernel accepted OMA.solution with staged parent dcef1115cc862e1fdcb1458a029355ea200e4c4b. This checkout owns filing after the square deviation reduction lands. Recheck dependencies and competition. Next check via GitHub.",
+    "head": "`652156c27fa7a6d43f20454572bde144590450ea` (checked Git blob)",
+    "label": "[Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1](proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 13:42",
+    "competition": "unknown",
+    "authorization": "granted",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean"
   }
 }

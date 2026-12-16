@@ -138,3 +138,11 @@ The official checker accepted the reduction and the separate
 [H1 proof](../../proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean) against
 the staged reduction. H1 waits for the reduction to land. H2 asks for
 irrationality when the normalized prefix LCM tends to infinity.
+
+The [finite square deviation reduction](../../reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean)
+and its [small-error proof](../../proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean) passed the official checker
+with staged dependencies. The reduction uses the integer gap from #302649.
+Check that parent on main before filing the reduction, then wait for the
+reduction to land before filing its proof. The remaining H2 asks for
+irrationality with divergent normalized LCM and a uniform positive lower
+bound on the weighted square deviation.
