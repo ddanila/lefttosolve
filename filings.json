@@ -1554,5 +1554,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a205989.R1.H2.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a055183.R2.lean": {
+    "stage": "checked",
+    "evidence": "This checkout owns filing. Kernel and guard accepted R2 and H1. Main d6c8136 has statement and no root or R2. Exact PR and receipt checks clear. Next check via GitHub.",
+    "head": "`1bd8f8655cfd451b31a659eaf467ac85749c06a1` (checked Git blob)",
+    "label": "[oeis-a055183.R2](reductions/oeis-a055183.R2.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 15:44",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a055183.R2.lean)",
+    "prerequisite": "statements/oeis-a055183.lean"
   }
 }
