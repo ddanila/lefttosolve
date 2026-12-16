@@ -107,3 +107,34 @@ closure, so a valid arrangement survives the sieve.
 The survivor can still be composite. In particular this argument
 does not allow M to include all primes up to the square root of the
 largest candidate at a given base.
+
+## A bound independent of prime sizes
+
+[Uniform.lean](Uniform.lean) lets an adversary choose up to k primes
+**after seeing the base**. Put $m=k(k+1)+1$ and $M=m!$. For every
+
+$$n≥(k+4)M+2+(k+1)(mM+1)+1$$
+
+there is a qualifying digit arrangement below the relevant cutoff,
+with exactly the predicted digit sum, divisible by none of those primes.
+
+First pick a units digit $D=(i+4)M+1$ for $0≤i≤k$. No prime at most
+m divides it, and each larger prime excludes at most one i. This
+handles every forbidden prime dividing n. Those dividing $n-1$ are
+already excluded by the digit sum.
+
+Reserve $k+1$ blocks of $mM+1$ consecutive digit values each. In each
+block arrange an adjacent pair whose swap increases the number by
+$M(n-1)t n^j$, where j is its lower position and $1≤t≤m$.
+Choose t so the swap increments are pairwise distinct modulo every
+remaining forbidden prime larger than m. Each comparison with a prior
+increment modulo one prime forbids at most one t. There are fewer
+than m such comparisons at each step.
+
+Apply the fixed-modulus sieve to the lower digits, keeping those blocks
+intact. Each single swap preserves coprimality with M. Each remaining
+prime blocks at most one of the $k+1$ choices, so some swap works.
+Thus the minimum number of primes needed to cover all these arrangements
+grows beyond every fixed bound. This still allows a different composite
+factor for each arrangement. Run `bash problems/a371511/check-range.sh --sieve`
+to check both sieve arguments.

@@ -20,7 +20,8 @@ build_module() {
 build_module "$src" OMAStatements/S_oeis_a371511
 build_module reductions/oeis-a371511.R1.lean OMAReductions/R_oeis_a371511_R1
 build_module proofs/oeis-a371511.R1.H1.lean ArithmeticBound
-scripts/capped.sh lean -j3 -DautoImplicit=false problems/a371511/Sieve.lean
+build_module problems/a371511/Sieve.lean Sieve
+scripts/capped.sh lean -j3 -DautoImplicit=false problems/a371511/Uniform.lean
 if [[ ${1:-} == --sieve ]]; then exit 0; fi
 # Expose the local lemmas in a temporary module without changing the filed reduction.
 sed 's/^private //' reductions/oeis-a371511.R1.H2.R1.lean > "$d/prefix.lean"

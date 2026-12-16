@@ -128,30 +128,26 @@ private theorem grow (M n D r i : ℕ) (hm : 0 < M) (hn : 1 < n)
         rwa [ht.gcd_eq_one] at g))
     exact Nat.succ_le_of_lt (prev.trans_lt (Finset.card_lt_card strict))
 
-private theorem cut_range {a b c : ℕ} (h : a ≤ b) (h' : b ≤ c) :
+theorem cut_range {a b c : ℕ} (h : a ≤ b) (h' : b ≤ c) :
     List.range' a (c-a) = List.range' a (b-a) ++ List.range' b (c-b) := by
   have hh := List.range'_append (s:=a) (m:=b-a) (n:=c-b) (step:=1)
   rw [one_mul, Nat.add_sub_of_le h,show b-a+(c-b) = c-a by omega] at hh
   exact hh.symm
 
-private theorem arrange (M n r : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n)
-    (hr : r ≤ 3) (top : List ℕ)
-    (sum : ((List.range' r (n-1-r)).sum + top.sum).Coprime (n-1)) :
-    ∃ l : List ℕ, l.Perm (List.range' r (n-1-r)) ∧ M.Coprime (Nat.ofDigits n (l ++ top)) := by
+theorem arrangeTo (M n r D H : ℕ) (hm : 0 < M) (hn : 1 < n)
+    (lo : r+2*M ≤ D) (hi : D < H) (unit : M.Coprime D)
+    (top : List ℕ)
+    (sum : ((List.range' r (H-r)).sum + top.sum).Coprime (n-1)) :
+    ∃ l : List ℕ, l.Perm (List.range' r (H-r)) ∧ l.head? = some D ∧ M.Coprime (Nat.ofDigits n (l ++ top)) := by
   classical
-  let D := 4*M+1
   let block := List.range' r (2*M)
   let a := List.range' (r+2*M) (D-(r+2*M))
-  let b := List.range' (D+1) (n-1-(D+1))
-  have split : List.range' r (n-1-r) = (block ++ a) ++ D::b := by
-    rw [cut_range (b:=D) (by unfold D; omega) (by unfold D; omega),
-      cut_range (a:=r) (c:=D) (b:=r+2*M) (by omega) (by unfold D; omega),
-      show r+2*M-r = 2*M by omega, show n-1-D = n-1-(D+1)+1 by unfold D; omega,
+  let b := List.range' (D+1) (H-(D+1))
+  have split : List.range' r (H-r) = (block ++ a) ++ D::b := by
+    rw [cut_range (b:=D) (by omega) (by omega),
+      cut_range (a:=r) (c:=D) (b:=r+2*M) (by omega) (by omega),
+      show r+2*M-r = 2*M by omega, show H-D = H-(D+1)+1 by omega,
       List.range'_succ]
-  have unit : M.Coprime D := by
-    apply Nat.coprime_of_dvd
-    intro p hp h d
-    exact hp.not_dvd_one ((Nat.dvd_add_iff_right (dvd_mul_of_dvd_right h 4)).mpr d)
   let T := (a ++ b) ++ top
   have hs : (D+block.sum+T.sum).Coprime (n-1) := by
     rw [split] at sum
@@ -162,20 +158,35 @@ private theorem arrange (M n r : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n)
     omega
   by_contra! h
   have bad (v : List ℕ) (pv : v.Perm block) : ¬ M.Coprime (value n D v T) := by
-    have perm : (D :: ((v ++ a) ++ b)).Perm (List.range' r (n-1-r)) := by
+    have perm : (D :: ((v ++ a) ++ b)).Perm (List.range' r (H-r)) := by
       rw [split]
       exact ((pv.append_right a).append_right b |>.cons D).trans List.perm_middle.symm
-    simpa [value,T] using h _ perm
+    simpa [value,T] using h _ perm rfl
   have low := grow M n D r M hm (by omega) unit T hs bad
   have hi : (reach M n D block T).card ≤ M := by
     unfold reach
     exact (Finset.card_filter_le _ _).trans (Finset.card_range _).le
   exact (Nat.not_succ_le_self M) (low.trans hi)
 
-/-- For any fixed finite sieve, all sufficiently large bases admit a survivor
-below the corresponding A371511 cutoff, with the predicted digit sum. -/
-theorem survivor (M n : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n) :
-    ∃ p : ℕ, M.Coprime p ∧ (∀ d < n-1, d ∈ Nat.digits n p) ∧ n-1 ∉ Nat.digits n p ∧
+private theorem arrange (M n r : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n)
+    (hr : r ≤ 3) (top : List ℕ)
+    (sum : ((List.range' r (n-1-r)).sum + top.sum).Coprime (n-1)) :
+    ∃ l : List ℕ, l.Perm (List.range' r (n-1-r)) ∧ M.Coprime (Nat.ofDigits n (l ++ top)) := by
+  classical
+  let D := 4*M+1
+  have unit : M.Coprime D := by
+    apply Nat.coprime_of_dvd
+    intro p hp h d
+    exact hp.not_dvd_one ((Nat.dvd_add_iff_right (dvd_mul_of_dvd_right h 4)).mpr d)
+  obtain ⟨l,pl,_,cl⟩ := arrangeTo M n r D (n-1) hm (by omega)
+    (by unfold D; omega) (by unfold D; omega) unit top sum
+  exact ⟨l,pl,cl⟩
+
+theorem assemble (n : ℕ) (hn : 7 ≤ n) (P : ℕ → Prop)
+    (make : ∀ r ≤ 3, ∀ top : List ℕ,
+      ((List.range' r (n-1-r)).sum + top.sum).Coprime (n-1) →
+      ∃ l : List ℕ, l.Perm (List.range' r (n-1-r)) ∧ P (Nat.ofDigits n (l ++ top))) :
+    ∃ p : ℕ, P p ∧ (∀ d < n-1, d ∈ Nat.digits n p) ∧ n-1 ∉ Nat.digits n p ∧
       (Nat.digits n p).sum = (if n%4 = 3 then 2 else 1) + (n-2)*(n-1)/2 ∧
       p < if n%4 = 3 then ((n^2+2)*n+3)*n^(n-4) else (n^2+2)*n^(n-3) := by
   let r := if n%4 = 3 then 3 else 2
@@ -195,7 +206,7 @@ theorem survivor (M n : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n) :
     rw [sum]
     have h := (DigitThreshold.threshold hh).1.2
     split <;> rename_i h3 <;> simpa [h3] using h
-  obtain ⟨l,perm,cop⟩ := arrange M n r hm hn hr top hc
+  obtain ⟨l,perm,cop⟩ := make r hr top hc
   have len : l.length = n-1-r := perm.length_eq.trans List.length_range'
   have mem (d : ℕ) : d ∈ l ++ top ↔ d < n-1 := by
     rw [List.mem_append,perm.mem_iff,List.mem_range'_1]
@@ -237,6 +248,14 @@ theorem survivor (M n : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n) :
     apply Nat.mul_le_mul_right
     simp only [Nat.ofDigits_cons, Nat.ofDigits_nil]
     exact le_of_eq (by ring)
+
+/-- For any fixed finite sieve, all sufficiently large bases admit a survivor
+below the corresponding A371511 cutoff, with the predicted digit sum. -/
+theorem survivor (M n : ℕ) (hm : 0 < M) (hn : 4*M+3 ≤ n) :
+    ∃ p : ℕ, M.Coprime p ∧ (∀ d < n-1, d ∈ Nat.digits n p) ∧ n-1 ∉ Nat.digits n p ∧
+      (Nat.digits n p).sum = (if n%4 = 3 then 2 else 1) + (n-2)*(n-1)/2 ∧
+      p < if n%4 = 3 then ((n^2+2)*n+3)*n^(n-4) else (n^2+2)*n^(n-3) := by
+  exact assemble n (by omega) (M.Coprime) (fun r hr top hc => arrange M n r hm hn hr top hc)
 
 /-- No finite set of primes can block all the admissible permutations. -/
 theorem finite_sieve (S : Finset ℕ) (pr : ∀ q ∈ S, q.Prime)
