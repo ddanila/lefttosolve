@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **OEIS closing steps, Dec 16.** Open proof files cover A259260 R1.H2 in [#260436](https://github.com/lefttosolve2/open-math-agents/pull/260436/files), A217621 R1.H1 in [#154837](https://github.com/lefttosolve2/open-math-agents/pull/154837/files) and the A392155 root in [#293715](https://github.com/lefttosolve2/open-math-agents/pull/293715/files). Each has the same hypothesis text as an existing lemma for a different sequence.
+
+- **Three permutation conjectures, Dec 16.** Open reductions under R1.H2 cover [A266121](https://github.com/lefttosolve2/open-math-agents/pull/193580/files), [A303462](https://github.com/lefttosolve2/open-math-agents/pull/290600/files) and [A359256](https://github.com/lefttosolve2/open-math-agents/pull/270480/files). All three surjectivity goals match A352968 word for word, but the recurrences differ. A266121 still needs unbounded visits to powers of two and connectivity of the graph on numbers congruent to one modulo four whose edges have fibbinary products. A proof of connectivity alone would leave the first condition open.
+
 - **MO 515160 and 514728 on Dec 16.** Both exact receipt queries were clear. GitHub lists `proofs/mo-515160.lean` in [#300887](https://github.com/lefttosolve2/open-math-agents/pull/300887/files) and `proofs/mo-514728.lean` in [#300765](https://github.com/lefttosolve2/open-math-agents/pull/300765/files). Skip both roots while the PRs are open.
 
 - **A386437 and MO 230767 on Dec 16.** Verified [#269140](https://github.com/lefttosolve2/open-math-agents/pull/269140/files) contains the density proof R1.H2 at `8b283c13f2`. [#191713](https://github.com/lefttosolve2/open-math-agents/pull/191713/files) contains the splitting subspace reduction R1 at `2dbcd25a7e`. Both are open. Skip those paths.
