@@ -154,3 +154,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `proofs/mo-315770.R1.H2.R3.H1.lean` #296284, 2026-12-15 04:25 UTC, receipt 98450
 - `reductions/mo-315770.R1.H2.R3.H2.R1.lean` #296285, 2026-12-15 04:26 UTC, receipt 98451
 - `reductions/oeis-a337366.R1.H2.R1.lean` #297322, 2026-12-15 09:02 UTC, receipt 99115
+- `reductions/oeis-a278919.R1.H2.R1.lean` #301553, 2026-12-16 07:23 UTC, receipt 101559

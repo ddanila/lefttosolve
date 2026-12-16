@@ -1235,5 +1235,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a337366.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a337366.R1.H2.R1.lean"
+  },
+  "reductions/oeis-a278919.R1.H2.R1.lean": {
+    "stage": "waiting",
+    "evidence": "Dec 16 07:19 UTC. Stock checker accepted in 10.31 seconds. Upstream lint passed. At 74555aae2d the exact parent 7f6fb2422f is present and the target and enclosing proofs are absent. No competing receipts or PRs. Owner ddanila. Live submission 2f59225f702091b39660d3bc matches path, Git blob and SHA-256. Receipt #101559 @ddanila first. Next check via GitHub. Dec 16 07:24 UTC. REST create returned HTTP 500 (AE63:26921D:2404169:36EED8F:6B223C2B). Reconciled empty by branch and commit before GraphQL create. Verified #301553 open against main at 923abd2390 with exactly the checked blob. No check runs yet. Next check via GitHub.",
+    "head": "`69ae19a3b4a2ce25f4c27b20ddb723e1fb5131c0` (checked Git blob)",
+    "label": "[oeis-a278919.R1.H2.R1](reductions/oeis-a278919.R1.H2.R1.lean)",
+    "receipt": 101559,
+    "pr": 301553,
+    "refreshes": 0,
+    "next_utc": "2026-12-16 08:10",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/oeis-a278919.R1.H2.R1.lean)",
+    "prerequisite": "reductions/oeis-a278919.R1.lean"
   }
 }

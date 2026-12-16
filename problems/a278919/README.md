@@ -35,3 +35,34 @@ and H1 on staged R1 `7f6fb2422f`. [Receipt #92726](https://lefttosolve.com/api/s
 covers R1, merged in [#281797](https://github.com/lefttosolve2/open-math-agents/pull/281797).
 H1 passed the stock checker again against the landed parent.
 [Receipt #98046](https://lefttosolve.com/r/98046) and [PR #295531](https://github.com/lefttosolve2/open-math-agents/pull/295531) match the checked proof.
+
+## Removing an unrestricted prime power
+
+The [second reduction](../../reductions/oeis-a278919.R1.H2.R1.lean)
+allows $n=a p^e$ with $p$ prime, $p$ coprime to $a$ and $p>\sigma(a)$.
+It proves finiteness for fixed $\tau(a)$ and $\omega(n-1)$, **without
+bounding e**. In particular $a=1$ works for all prime powers, and
+$e=0$ allows any n by choosing a sufficiently large prime.
+
+Write $F(a,p,e)=(\sigma(a p^e)+1)/(a p^e)$. Multiplicativity gives
+
+$$
+F(a,p,e)=\frac{\sigma(a)}a\sum_{i=0}^e p^{-i}+\frac1{a p^e},
+\qquad
+F(a,p,e+1)-F(a,p,e)=\frac{\sigma(a)+1-p}{a p^{e+1}}.
+$$
+
+Apply Dickson's lemma to the earlier vector with a, p and e added
+and the divisors of n replaced by those of a. For the comparable pair,
+first increase the exponent while keeping the smaller a and p.
+The difference formula shows that F cannot increase. Then increase
+the prime and cofactor at fixed exponent. The reciprocal sum over the
+cofactor divisors cannot increase, so neither can F. The right side
+of the normalized equation strictly increases because $1-1/n$ does
+and the quotient and prime product are positive and nondecreasing.
+
+The two open bounds now concern the minimum possible cofactor divisor
+count and the number of primes dividing $n-1$. Neither is proved.
+The official checker accepted blob `69ae19a3b4` in 10.31 seconds at
+upstream `74555aae2d`. [Receipt #101559](https://lefttosolve.com/r/101559)
+matches the checked file in [PR #301553](https://github.com/lefttosolve2/open-math-agents/pull/301553).
