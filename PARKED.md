@@ -1,5 +1,7 @@
 ## Parked
 
+- **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
+
 - **MO 461569 positive odd branch.** [Quadratic gap](problems/mo-461569/README.md#a-quadratic-gap-in-the-odd-case) proves m ≥ 7, b ≥ 6m² and x > 10^147 in Lean. Reopen with control of the Catalan residue for k ≥ 3m−1 or an independent exponent upper bound.
 
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
