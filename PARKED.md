@@ -10,7 +10,7 @@
 
 - **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
 
-- **MO 461569 positive odd branch.** [Order bound](problems/mo-461569/README.md#upper-bound-on-the-power-of-two-in-the-gap) gives 3 ≤ v₂(b−m) ≤ m−3 and excludes every m below 15. Lean verifies b ≥ 1351 and x > 10^675. Reopen with a uniform lifting argument for odd m or an independent upper bound on b.
+- **MO 461569 positive odd branch.** [Uniform lifts](problems/mo-461569/README.md#uniform-lifts-for-odd-exponents) give 6 ≤ v₂(b−m) ≤ m−3 for all remaining m. Lean verifies m ≥ 15, b ≥ 1551 and x > 10^775. Reopen with a lifting argument for unbounded powers of two or an independent upper bound on b.
 
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
 

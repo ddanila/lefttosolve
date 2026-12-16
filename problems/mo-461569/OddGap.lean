@@ -687,4 +687,136 @@ theorem stronger {x m b : ℕ} (hx : 375501 < x)
 
 #print axioms cutoffPhase
 #print axioms stronger
+/-- Lift a pair of residues to all possible pairs at a multiple of the period. -/
+private theorem nextPeriod {x a b L : ℕ} (e : x^2 = 10^a+4*10^b+4)
+    {prev : List (ℕ × ℕ)} (mem : (a%L,b%L) ∈ prev)
+    (n : ℕ) (ps : List ℕ) (out : List (ℕ × ℕ))
+    (hl : 0 < L) (hn : 0 < n)
+    (per : ∀ p ∈ ps, p%2 = 1 ∧ 10^(L*n)%p = 1%p)
+    (table : ∀ r ∈ prev, ∀ i j : Fin n,
+      avoid ps (r.1+L*i.val) (r.2+L*j.val) = false →
+        (r.1+L*i.val,r.2+L*j.val) ∈ out) :
+    (a%(L*n),b%(L*n)) ∈ out := by
+  have lift (z : ℕ) : ∃ i : Fin n, z%(L*n) = z%L+L*i.val := by
+    have h := Nat.mod_lt z (Nat.mul_pos hl hn)
+    refine ⟨⟨z%(L*n)/L, (Nat.div_lt_iff_lt_mul hl).mpr (by rwa [mul_comm n])⟩, ?_⟩
+    simpa only [Nat.mod_mod_of_dvd z (dvd_mul_right L n)] using
+      (Nat.mod_add_div (z%(L*n)) L).symm
+  obtain ⟨i,hi⟩ := lift a
+  obtain ⟨j,hj⟩ := lift b
+  have ok := avoid_false e per
+  rw [hi,hj] at ok ⊢
+  exact table _ mem i j ok
+
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 8192 in
+private theorem phase8 {x m b : ℕ} (e : x^2 = 10^(m*2)+4*10^b+4)
+    (odd : m%2=1) (hm : m < b) (hd : 8 ∣ b-m) : 16 ∣ b-m := by
+  by_contra bad
+  have seed : ∀ j : Fin 16, avoid [1409, 641, 353] ((2*(2*j.val+1)+16)%32) (2*j.val+1) = false →
+      (((2*(2*j.val+1)+16)%32),2*j.val+1) ∈ ([(6, 27)] : List (ℕ × ℕ)) :=
+    by decide +kernel
+  have r0 : ((m*2)%32, b%32) ∈ ([(6, 27)] : List (ℕ × ℕ)) := by
+    have ok := avoid_false (L:=32) (ps:=[1409, 641, 353]) e (by decide +kernel)
+    have h : b%32 = 2*(b%32/2)+1 := by omega
+    have h' : (m*2)%32 = (2*(b%32)+16)%32 := by omega
+    rw [h',h] at ok ⊢
+    exact seed ⟨b%32/2, by omega⟩ ok
+  have r1 := nextPeriod e r0 3 [37, 97, 206209] []
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  exact List.not_mem_nil r1
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 8192 in
+private theorem phase16 {x m b : ℕ} (e : x^2 = 10^(m*2)+4*10^b+4)
+    (odd : m%2=1) (hm : m < b) (hd : 16 ∣ b-m) : 32 ∣ b-m := by
+  by_contra bad
+  have seed : ∀ j : Fin 32, avoid [19841] ((2*(2*j.val+1)+32)%64) (2*j.val+1) = false →
+      (((2*(2*j.val+1)+32)%64),2*j.val+1) ∈ ([(6, 51), (10, 21), (14, 23), (18, 25), (18, 57), (22, 27), (30, 31), (34, 33), (42, 5), (42, 37), (46, 7), (46, 39), (50, 9), (50, 41), (54, 11), (62, 15)] : List (ℕ × ℕ)) :=
+    by decide +kernel
+  have r0 : ((m*2)%64, b%64) ∈ ([(6, 51), (10, 21), (14, 23), (18, 25), (18, 57), (22, 27), (30, 31), (34, 33), (42, 5), (42, 37), (46, 7), (46, 39), (50, 9), (50, 41), (54, 11), (62, 15)] : List (ℕ × ℕ)) := by
+    have ok := avoid_false (L:=64) (ps:=[19841]) e (by decide +kernel)
+    have h : b%64 = 2*(b%64/2)+1 := by omega
+    have h' : (m*2)%64 = (2*(b%64)+32)%64 := by omega
+    rw [h',h] at ok ⊢
+    exact seed ⟨b%64/2, by omega⟩ ok
+  have r1 := nextPeriod e r0 3 [37, 193, 769, 97] [(10, 149), (14, 151), (30, 159), (46, 167), (54, 75), (62, 79), (94, 95), (110, 7), (114, 105), (118, 11), (134, 115), (146, 121), (150, 27), (162, 33), (170, 37), (190, 143)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r2 := nextPeriod e r1 2 [12289, 3457] [(14, 151), (30, 351), (54, 75), (94, 95), (94, 287), (114, 297), (118, 11), (146, 313), (170, 37), (190, 335), (222, 351), (246, 267), (310, 203), (382, 143), (382, 335)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r3 := nextPeriod e r2 3 [23041, 1153, 577, 98641, 19] [(766, 527), (766, 1103), (990, 351)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r4 := nextPeriod e r3 5 [264961, 3541, 7681, 61] [(1918, 4559), (4446, 1503), (5374, 3407)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r5 := nextPeriod e r4 2 [434689, 453377] [(4446, 7263)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r6 := nextPeriod e r5 7 [4481, 45613, 13441, 29] []
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  exact List.not_mem_nil r6
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 8192 in
+private theorem phase32 {x m b : ℕ} (e : x^2 = 10^(m*2)+4*10^b+4)
+    (odd : m%2=1) (hm : m < b) (hd : 32 ∣ b-m) : 64 ∣ b-m := by
+  by_contra bad
+  have seed : ∀ j : Fin 64, avoid [] ((2*(2*j.val+1)+64)%128) (2*j.val+1) = false →
+      (((2*(2*j.val+1)+64)%128),2*j.val+1) ∈ ([(2, 33), (2, 97), (6, 35), (6, 99), (10, 37), (10, 101), (14, 39), (14, 103), (18, 41), (18, 105), (22, 43), (22, 107), (26, 45), (26, 109), (30, 47), (30, 111), (34, 49), (34, 113), (38, 51), (38, 115), (42, 53), (42, 117), (46, 55), (46, 119), (50, 57), (50, 121), (54, 59), (54, 123), (58, 61), (58, 125), (62, 63), (62, 127), (66, 1), (66, 65), (70, 3), (70, 67), (74, 5), (74, 69), (78, 7), (78, 71), (82, 9), (82, 73), (86, 11), (86, 75), (90, 13), (90, 77), (94, 15), (94, 79), (98, 17), (98, 81), (102, 19), (102, 83), (106, 21), (106, 85), (110, 23), (110, 87), (114, 25), (114, 89), (118, 27), (118, 91), (122, 29), (122, 93), (126, 31), (126, 95)] : List (ℕ × ℕ)) :=
+    by decide +kernel
+  have r0 : ((m*2)%128, b%128) ∈ ([(2, 33), (2, 97), (6, 35), (6, 99), (10, 37), (10, 101), (14, 39), (14, 103), (18, 41), (18, 105), (22, 43), (22, 107), (26, 45), (26, 109), (30, 47), (30, 111), (34, 49), (34, 113), (38, 51), (38, 115), (42, 53), (42, 117), (46, 55), (46, 119), (50, 57), (50, 121), (54, 59), (54, 123), (58, 61), (58, 125), (62, 63), (62, 127), (66, 1), (66, 65), (70, 3), (70, 67), (74, 5), (74, 69), (78, 7), (78, 71), (82, 9), (82, 73), (86, 11), (86, 75), (90, 13), (90, 77), (94, 15), (94, 79), (98, 17), (98, 81), (102, 19), (102, 83), (106, 21), (106, 85), (110, 23), (110, 87), (114, 25), (114, 89), (118, 27), (118, 91), (122, 29), (122, 93), (126, 31), (126, 95)] : List (ℕ × ℕ)) := by
+    have ok := avoid_false (L:=128) (ps:=[]) e (by decide +kernel)
+    have h : b%128 = 2*(b%128/2)+1 := by omega
+    have h' : (m*2)%128 = (2*(b%128)+64)%128 := by omega
+    rw [h',h] at ok ⊢
+    exact seed ⟨b%128/2, by omega⟩ ok
+  have r1 := nextPeriod e r0 3 [37, 12289, 3457, 769, 97] [(2, 97), (6, 99), (10, 101), (14, 103), (22, 107), (42, 309), (46, 119), (50, 121), (54, 315), (58, 317), (74, 133), (74, 325), (82, 329), (98, 145), (98, 337), (106, 341), (110, 343), (118, 347), (122, 157), (126, 159), (126, 351), (138, 165), (138, 357), (142, 359), (162, 177), (166, 371), (174, 375), (182, 187), (182, 379), (210, 201), (214, 203), (218, 13), (226, 17), (246, 219), (258, 33), (258, 225), (266, 37), (274, 233), (286, 47), (290, 241), (294, 51), (294, 243), (302, 55), (302, 247), (306, 57), (310, 251), (326, 3), (326, 195), (334, 263), (338, 73), (338, 265), (342, 75), (358, 275), (362, 85), (370, 89)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r2 := nextPeriod e r1 2 [15361, 434689, 257, 453377] [(302, 439), (306, 57), (326, 195), (338, 457), (434, 505), (642, 417), (690, 57), (710, 195), (710, 579), (742, 659)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r3 := nextPeriod e r2 3 [23041, 577, 1153, 13249, 3169] [(1202, 2041), (1510, 2195), (1838, 1207), (1874, 1225), (2178, 1953)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r4 := nextPeriod e r3 5 [264961, 241, 7681, 61, 181] [(1510, 2195), (4142, 3511), (6446, 10423)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r5 := nextPeriod e r4 2 [40961, 138241, 10753] [(1510, 2195)]
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  have r6 := nextPeriod e r5 7 [241921, 45613, 161281, 473089, 17921] []
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  exact List.not_mem_nil r6
+
+theorem phase64 {x m b : ℕ} (e : x^2 = 10^(m*2)+4*10^b+4)
+    (odd : m%2=1) (hm : m < b) (hb : b%2=1) : 64 ∣ b-m := by
+  have h := (residue e).2 (by omega)
+  exact phase32 e odd hm (phase16 e odd hm (phase8 e odd hm (by omega)))
+
+#print axioms phase64
+
+/-- The uniform sieve starts the lift. Two more bits for m = 15
+raise the global lower bound on b. -/
+theorem combined {x m b : ℕ} (hx : 375501 < x)
+    (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
+    (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
+    64 ∣ b-m ∧ 1551 ≤ b ∧ 10^775 < x := by
+  have hm15 := (stronger hx hm ho hb hd h5 e).1
+  have h64 := phase64 e ho (by omega) (by omega)
+  have hg := (lower_bound hx hm ho hb hd h5 e).1
+  have bound : 1551 ≤ b := by
+    by_cases h : m = 15
+    · subst m
+      have h128 : b%128 = 15 := by
+        by_contra bad
+        exact liftBit e [257,15361] 256 79 128 2
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      have h256 : b%256 = 15 := by
+        by_contra bad
+        exact liftBit e [13,39937,10753] 3072 143 256 12
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      norm_num at hg
+      omega
+    · have := Nat.pow_le_pow_left (show 17 ≤ m by omega) 2
+      nlinarith
+  refine ⟨h64,bound,comparePower (b:=b) (by omega) ?_⟩
+  rw [e]
+  linarith only [Nat.zero_le (10^(m*2)), Nat.zero_le (10^b)]
+
+#print axioms combined
 end DecimalGap

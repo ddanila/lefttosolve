@@ -136,3 +136,29 @@ quadratic gap gives $b≥6·15^2$ and parity raises this to 1351.
 Run `scripts/capped.sh lean -j3 -DautoImplicit=false problems/mo-461569/OddGap.lean`
 in the upstream mathlib environment. Both new axiom checks report only
 propext, Classical.choice and Quot.sound.
+
+### Uniform lifts for odd exponents
+
+[DecimalGap.phase64](OddGap.lean) treats every pair of odd exponents
+$m<b$ satisfying $x^2=10^{2m}+4·10^b+4$. It gives $64∣b-m$
+without a cutoff on either exponent.
+
+For $g=8,16,32$ suppose that g divides the gap but 2g does not.
+Then $2m≡2b+2g$ modulo 4g. Only the odd residues of b need testing
+at this first period. Store the surviving pairs of residues of $(2m,b)$.
+When the period L changes to nL, each coordinate can independently
+increase by $iL$ with $0≤i<n$. The lemma `nextPeriod` checks that all
+possible pairs survive into the next list unless a negative Jacobi
+symbol rules them out. The final list is empty in each case.
+
+| g | Periods | Pairs retained at each step |
+| --- | --- | --- |
+| 8 | 32, 96 | 1, 0 |
+| 16 | 64, 192, 384, 1152, 5760, 11520, 80640 | 16, 16, 15, 3, 3, 1, 0 |
+| 32 | 128, 384, 768, 2304, 11520, 23040, 161280 | 64, 55, 10, 5, 3, 1, 0 |
+
+For m = 15 two additional lifts give $b≡15$ modulo 256.
+The first such b above the quadratic cutoff 1350 is 1551.
+For odd m above 15 the quadratic cutoff alone is at least 1734.
+Thus `combined` gives **b ≥ 1551 and x > 10^775** on the positive
+odd branch. The unresolved range has $6≤v_2(b-m)≤m-3$.
