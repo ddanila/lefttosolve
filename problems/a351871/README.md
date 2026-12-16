@@ -129,6 +129,27 @@ a = h into the second equality gives (h − 1)b = (h + 1)²,
 which contradicts that lower bound for h ≥ 7. The Lean theorem
 `odd_no_three_step_return` has no bound on the seed coordinates.
 
+## No odd cycle of length four
+
+The Lean theorem `odd_no_four_step_return` excludes every odd seed.
+Rotate a hypothetical cycle a,b,c,d so gcd(a,b) = 1 and c = a+b+1.
+
+If two adjacent pairs are coprime, rotate so d = b+c+1 as well.
+Then gcd(c,d) = gcd(d,a) = t. Indeed the former divides b+1 and a,
+while the latter divides 2(b+1) and is odd, so it divides b+1 and c.
+Multiplying the two remaining updates by t and subtracting gives
+t(a−b) = b+1. Hence r = a−b is at least two. Substitution gives
+t²r + 2 = t² + t + 4tr + 2r. For t ≥ 10, using r ≥ 2 gives
+t² ≤ 9t+2, impossible. No smaller positive odd t works either.
+
+Otherwise gcd(c,d) cannot be one since a < c. For each of the
+three noncoprime updates on x,y, the inputs differ. In particular
+d = a would give b = a+2 and c = 2b−1, contradicting gcd(b,c) > 1.
+Both g = gcd(x,y) and q = (x+y)/g are at least three, so
+(g−3)(q−3) ≥ 0 gives 3z ≤ x+y+9. Combining the three inequalities
+bounds a and b below 32. Lean checks the remaining pairs by kernel
+reduction. Odd periods of length five or more remain open.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates

@@ -546,4 +546,149 @@ theorem no_two_step_return (x y : ℕ) (hx : 0 < x) : st x y 2 ≠ (x, y) := by
 /-- Three is the shortest possible cycle length among positive seeds. -/
 theorem three_step_return_example : st 27 32 3 = (27, 32) := by decide
 
+private theorem scaled_next (x y : ℕ) :
+    x.gcd y * nextValue x y = (x.gcd y)^2 + (x+y) := by
+  unfold nextValue
+  rw [mul_add, Nat.mul_div_cancel' (dvd_add (Nat.gcd_dvd_left x y)
+    (Nat.gcd_dvd_right x y)), pow_two]
+
+private theorem no_adjacent {a b c d : ℕ} (ha : Odd a) (hb : Odd b)
+    (A : nextValue a b = c) (B : nextValue b c = d)
+    (C : nextValue c d = a) (D : nextValue d a = b)
+    (g₁ : a.gcd b = 1) (g₂ : b.gcd c = 1) : False := by
+  simp only [nextValue, g₁, Nat.div_one] at A
+  simp only [nextValue, g₂, Nat.div_one] at B
+  let t := c.gcd d
+  let u := d.gcd a
+  have tc : t ∣ c := Nat.gcd_dvd_left _ _
+  have td : t ∣ d := Nat.gcd_dvd_right _ _
+  have ua : u ∣ a := Nat.gcd_dvd_right _ _
+  have ud : u ∣ d := Nat.gcd_dvd_left _ _
+  have ou := Nat.odd_iff.mp (ha.of_dvd_nat ua)
+  have eq : t = u := by
+    apply Nat.dvd_antisymm
+    · have h : t ∣ b+1 := by rw [show b+1 = d-c by omega]; exact Nat.dvd_sub td tc
+      apply Nat.dvd_gcd td
+      rw [show a = c-(b+1) by omega]
+      exact Nat.dvd_sub tc h
+    · have co : Nat.Coprime u 2 :=
+        (Nat.prime_two.coprime_iff_not_dvd.mpr (by omega : ¬2 ∣ u)).symm
+      have h : u ∣ b+1 := by
+        apply co.dvd_of_dvd_mul_left
+        rw [show 2*(b+1) = d-a by omega]
+        exact Nat.dvd_sub ud ua
+      apply Nat.dvd_gcd _ ud
+      rw [show c = a+(b+1) by omega]
+      exact dvd_add ua h
+  have X := scaled_next c d
+  have Y := scaled_next d a
+  rw [C] at X
+  rw [D, ← show t = d.gcd a from eq] at Y
+  change t*a = t^2 + (c+d) at X
+  have ab : b < a := by
+    by_contra! h
+    have := Nat.mul_le_mul_left t h
+    omega
+  let r := a-b
+  have ar : a = b+r := by omega
+  rw [Nat.odd_iff] at ha hb
+  have hr : 2 ≤ r := by omega
+  have tr : t*r = b+1 := by rw [ar, mul_add] at X; omega
+  have E : t^2*r + 2 = t^2 + t + 4*t*r + 2*r := by
+    nlinarith only [Y, A, B, ar, tr, congrArg (t * ·) tr]
+  have ht : t < 10 := by
+    by_contra! h
+    zify at h E hr
+    have := mul_nonneg (show 0 ≤ (t:ℤ)^2-4*t-2 by nlinarith)
+      (show 0 ≤ (r:ℤ)-2 by omega)
+    nlinarith
+  have ot : t%2 = 1 := by omega
+  clear eq
+  interval_cases t <;> norm_num at E <;> omega
+
+private theorem contract_odd {x y : ℕ} (hx : Odd x) (hy : Odd y)
+    (hne : x ≠ y) (hg : x.gcd y ≠ 1) : 3 * nextValue x y ≤ x+y+9 := by
+  let g := x.gcd y
+  let q := (x+y)/g
+  have og : Odd g := hx.of_dvd_nat (Nat.gcd_dvd_left x y)
+  change g ≠ 1 at hg
+  rw [Nat.odd_iff] at hx hy og
+  have hq : q = x/g + y/g := Nat.add_div_of_dvd_right (Nat.gcd_dvd_left x y)
+  have h₁ : x/g*g = x := Nat.div_mul_cancel (Nat.gcd_dvd_left x y)
+  have h₂ : y/g*g = y := Nat.div_mul_cancel (Nat.gcd_dvd_right x y)
+  have h₃ : x/g ≠ y/g := by intro e; rw [e] at h₁; omega
+  have h₄ : x/g ≠ 0 := by intro e; rw [e, zero_mul] at h₁; omega
+  have h₅ : y/g ≠ 0 := by intro e; rw [e, zero_mul] at h₂; omega
+  have h : g*q = x+y := Nat.mul_div_cancel' (dvd_add (Nat.gcd_dvd_left x y)
+    (Nat.gcd_dvd_right x y))
+  change 3*(g+q) ≤ x+y+9
+  have px : 1 ≤ x/g := Nat.pos_of_ne_zero h₄
+  have py : 1 ≤ y/g := Nat.pos_of_ne_zero h₅
+  have L : 3 ≤ q := by omega
+  have G : 3 ≤ g := by omega
+  zify at L G h ⊢
+  nlinarith only [h, mul_nonneg (sub_nonneg.mpr G) (sub_nonneg.mpr L)]
+
+private theorem small_four : ∀ a b : Fin 32, a.val%2=1 → b.val%2=1 →
+    st a.val b.val 4 ≠ (a.val,b.val) := by decide +kernel
+/-- Odd cycles cannot close in four steps, regardless of seed size. -/
+theorem odd_no_four_step_return (x y : ℕ) (hx : Odd x) (hy : Odd y) :
+    st x y 4 ≠ (x, y) := by
+  intro hcycle
+  have hperiod (n : ℕ) : st x y (n + 4) = st x y n := by
+    induction n with
+    | zero => exact hcycle
+    | succ n ih =>
+      exact congrArg (fun p : ℕ × ℕ => (p.2, nextValue p.1 p.2)) ih
+  obtain ⟨n, _, hg⟩ := odd_gcd_one_returns x y 0 hx hy
+  let a := (st x y n).1
+  let b := (st x y n).2
+  obtain ⟨ha, hb⟩ := odd_pair_at x y hx hy n
+  change Odd a at ha
+  change Odd b at hb
+  change a.gcd b = 1 at hg
+  let c := nextValue a b
+  let d := nextValue b c
+  obtain ⟨hc, hd⟩ := odd_pair_at x y hx hy (n+2)
+  change Odd c at hc
+  change Odd d at hd
+  have hp := hperiod n
+  change (nextValue c d, nextValue d (nextValue c d)) = (a,b) at hp
+  have C : nextValue c d = a := congrArg Prod.fst hp
+  have D : nextValue d (nextValue c d) = b := congrArg Prod.snd hp
+  rw [C] at D
+  have A : nextValue a b = c := rfl
+  have B : nextValue b c = d := rfl
+  by_cases g₂ : b.gcd c = 1
+  · exact no_adjacent ha hb A B C D hg g₂
+  by_cases g₄ : d.gcd a = 1
+  · exact no_adjacent hd ha D A B C g₄ hg
+  simp only [nextValue, hg, Nat.div_one] at A
+  have g₃ : c.gcd d ≠ 1 := by
+    intro e
+    simp only [nextValue, e, Nat.div_one] at C
+    omega
+  have oa := Nat.odd_iff.mp ha
+  have ob := Nat.odd_iff.mp hb
+  have cd : c ≠ d := by
+    intro e
+    rw [← e, nextValue_self c (by omega)] at C
+    omega
+  have da : d ≠ a := by
+    intro e
+    rw [e, nextValue_self a (by omega)] at D
+    have h : b.gcd c ∣ c-b :=
+      Nat.dvd_sub (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _)
+    have h' : b.gcd c ∣ b-(c-b) := Nat.dvd_sub (Nat.gcd_dvd_left _ _) h
+    rw [show b-(c-b) = 1 by omega] at h'
+    exact g₂ (Nat.dvd_one.mp h')
+  have L := contract_odd hb hc (by omega) g₂
+  have M := contract_odd hc hd cd g₃
+  have N := contract_odd hd ha da g₄
+  rw [B] at L
+  rw [C] at M
+  rw [D] at N
+  exact small_four ⟨a, by omega⟩ ⟨b, by omega⟩ oa ob hp
+
+#print axioms odd_no_four_step_return
 end A351871
