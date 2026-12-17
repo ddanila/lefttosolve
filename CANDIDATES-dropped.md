@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A261304](problems/a261304/README.md) | Lean proves a composite exit needs logarithmically many jumps. Eight of the first 29 blocks reach the threshold despite prime exits. A count alone does not suffice. |
 | [A321576](problems/a321576/README.md) | Lean covers all composites with least prime factor below 89. Larger least factors require a uniform Mersenne divisor argument. |
 | [A271865](problems/a271865/README.md) | Lean bounds missing labels through N by √N + 2√(⌊√N⌋+2) + 9. Individual omissions can persist under this bound. A proof needs to rule out an infinite chain of surviving ranks. |
 | [A327701](problems/a327701/README.md) | Direct replay verified all 80816 remaining bases through 100000. Large prime gaps alone cannot force an escape. The residue schedule remains open. |
