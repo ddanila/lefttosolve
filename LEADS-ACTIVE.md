@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **MO 175738, 130105 and 43774.** Dec 17 at 00:15 UTC. Open PRs [#284740](https://github.com/lefttosolve2/open-math-agents/pull/284740/files), [#284388](https://github.com/lefttosolve2/open-math-agents/pull/284388/files) and [#285611](https://github.com/lefttosolve2/open-math-agents/pull/285611/files) each contain the corresponding root proof.
+
+- **MO 349494, 361701, 368634 and 379064.** Dec 17 at 00:16 UTC. The four incoming statements at `bb653b5768` have pending root receipts [#97316](https://lefttosolve.com/r/97316), [#97232](https://lefttosolve.com/r/97232), [#57821](https://lefttosolve.com/r/57821) and [#57440](https://lefttosolve.com/r/57440), respectively.
+
 - **MO 177308, MO 225012, MO 242174, MO 304620, MO 110556.** Dec 16 at 23:24 UTC. Statements present at `9c4003d246`, root proofs absent. First pending receipts in the same order were [#97123](https://lefttosolve.com/r/97123), [#97197](https://lefttosolve.com/r/97197), [#57195](https://lefttosolve.com/r/57195), [#97219](https://lefttosolve.com/r/97219) and [#97060](https://lefttosolve.com/r/97060). All by @xor2k except #57195 by @pankajarm.
 
 - **A365059.** Dec 16 at 23:01 UTC. Open [batch #259559](https://github.com/lefttosolve2/open-math-agents/pull/259559/files) contains the exact root proof.
