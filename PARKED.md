@@ -1,5 +1,7 @@
 ## Parked
 
+- **Erdos891.erdos_891.variants.case_k_2 R1.H2.R1.H1.** [Composite exponents](problems/erdos891/README.md#boundary-cases-with-composite-exponents) settled in Lean. Need an argument for both prime exponent families.
+
 - **A301303 R1.H2.** [Split primes](problems/a301303/README.md#split-primes) cover nine bases in Lean. Seed 1, inert primes and sixth-power-free inputs remain open.
 
 - **A259916.** [Dual test](problems/a259916/README.md) rules out sparse changes to real characters. Reopen with control of nonpretentious correlations at shifted primes or a construction outside coprime squarefree multipliers.

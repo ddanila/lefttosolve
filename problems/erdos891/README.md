@@ -54,3 +54,27 @@ by a finite residue table. It also rules out combining two table
 factors with a single additional prime obtained by growth. The argument
 does not rule out methods that produce two varying primes or prove
 that a particular cofactor cannot be a prime power.
+
+## Boundary cases with composite exponents
+
+[Rays.lean](Rays.lean) proves that H1 is equivalent to its restriction to
+prime exponents. It uses a local copy of the exact H1 statement from the
+[merged reduction](https://github.com/lefttosolve2/open-math-agents/blob/0e97acb499ad3e2a081808ed1810d8f00329b923/reductions/Erdos891.erdos_891.variants.case_k_2.R1.H2.R1.lean).
+The proof adapts @bdharris26's fresh-prime argument to odd powers of 3.
+
+Write M = c xⁿ for (x,c) equal to (2,3) or (3,2). If n = de is odd
+and d,e ≥ 2, all three windows contain M − c = c(xⁿ − 1). The first
+power gives a prime p dividing xᵈ − 1 but not x − 1. The next gives a
+prime q dividing xⁿ − 1 but not xᵈ − 1. Neither equals c. For x = 2,
+odd powers are 2 modulo 3. For x = 3, the old factor 2 already divides
+both x − 1 and xᵈ − 1. Thus c, p and q are three distinct prime divisors.
+
+The fresh prime exists because uʳ − 1 exceeds r(u − 1). At an old odd
+prime, lifting the exponent gives the same valuation on both sides.
+At 2, the bases in use are even or 3 modulo 4, and r is odd, so the
+valuation cannot increase either.
+
+Checked with Lean 4.33.1 using `scripts/capped.sh lake env lean -j2 -DautoImplicit=false problems/erdos891/Rays.lean`
+in the matching mathlib environment. The theorem `Erdos891Rays.boundary_iff`
+uses propext, Classical.choice and Quot.sound. For prime n the factorization
+n = de is unavailable. Neither prime family is settled by this argument.
