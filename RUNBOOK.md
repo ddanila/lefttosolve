@@ -69,6 +69,8 @@ For wiki work use `python3 scripts/wiki_claim.py claim node NODE` or `claim reus
 
 Use the platform desk's `tools/oma.sh next --problem ID --exact` for the selected lead and release unused leases. Look for actual changed files, including enclosing proofs and batches. Check the live frontier. Search `https://wiki.lefttosolve.com/api/search` for helper lemmas. Preserve attribution with `-- Source: LINK (via LTS Wiki)` or `-- uses note #N`. Promote only fully screened leads to Ready.
 
+When refreshing an existing lint checkout, `scripts/upstream_lint.py` allows 75 seconds for the main fetch. On timeout it stops the Git process group and tries once from a clean temporary bare repository. It imports the fetched commit by hash and removes the temporary remote. A failed fallback stops lint. Do not start a second refresh or use a stale `FETCH_HEAD`. Explicit Git errors propagate without this retry.
+
 For reductions inspect the checker JSON's `hypotheses` array before filing. Upstream lint at `e56d127a8a` accepted a file while including the following `private theorem` in the displayed H2. A plain `theorem` immediately after the final hypothesis gave the correct boundary.
 
 ## Filings

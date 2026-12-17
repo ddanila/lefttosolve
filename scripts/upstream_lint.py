@@ -13,18 +13,61 @@ and all three were rejected in four seconds: the wiki had not renamed their solu
 It does not compile anything: a file that passes still needs the official checker.
 """
 import json
+import os
 import re
 from pathlib import Path
+import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 CLONE = ROOT / '.oma' / 'upstream-lint'
 UPSTREAM = 'https://github.com/lefttosolve2/open-math-agents.git'
 
 
-def git(*args, check=True):
-    return subprocess.run(['git', '-C', str(CLONE), *args], check=check, capture_output=True, text=True, timeout=300)
+def git(*args, check=True, repo=None, timeout=300):
+    # Git can leave a transport helper running if only its parent is killed.
+    cmd = ['git', '-C', str(repo or CLONE), *args]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, start_new_session=True) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.communicate()
+            raise
+        result = subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+        if check:
+            result.check_returncode()
+        return result
+
+
+def fetch_main():
+    options = ('-q', '--no-tags', '--no-auto-maintenance', '--depth=1', '--filter=blob:none')
+    try:
+        git('fetch', *options, 'origin', 'refs/heads/main', timeout=75)
+    except subprocess.TimeoutExpired:
+        print('Lint fetch timed out. Fetching main in a fresh bare repository.', file=sys.stderr)
+        # A long-lived shallow checkout can stall during negotiation. Import
+        # just the new tree locally and let sparse checkout obtain its blobs.
+        with TemporaryDirectory(prefix='lint-main-') as tmp:
+            git('init', '-q', '--bare', repo=tmp)
+            git('config', 'uploadpack.allowFilter', 'true', repo=tmp)
+            git('fetch', *options, UPSTREAM, 'refs/heads/main:refs/heads/main',
+                repo=tmp, timeout=75)
+            revision = git('rev-parse', 'refs/heads/main^{commit}', repo=tmp).stdout.strip()
+            url = Path(tmp).resolve().as_uri()
+            try:
+                git('fetch', *options, '--no-write-fetch-head', url, 'refs/heads/main', timeout=30)
+            finally:
+                # A filtered fetch registers its URL as a promisor remote.
+                git('config', '--local', '--remove-section', 'remote.' + url, check=False)
+            return revision
+    return git('rev-parse', 'FETCH_HEAD^{commit}').stdout.strip()
 
 
 def refresh(revision=None):
@@ -41,8 +84,8 @@ def refresh(revision=None):
         subprocess.run(['git', 'clone', '-q', '--depth=1', '--filter=blob:none', '--sparse', UPSTREAM, str(CLONE)],
                        check=True, timeout=600)
         git('sparse-checkout', 'set', 'tools', 'data', 'content', 'reductions', 'statements')
-    git('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', 'main')
-    git('checkout', '-q', '--force', 'FETCH_HEAD')
+    target = fetch_main()
+    git('checkout', '-q', '--force', '--detach', target)
     return git('rev-parse', '--short', 'HEAD').stdout.strip()
 
 
