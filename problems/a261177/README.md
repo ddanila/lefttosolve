@@ -396,3 +396,22 @@ large searches are therefore strict bounds of 228772 on side seven
 and `eight` take those inequalities as hypotheses. Neither depends on
 the conjecture in the imported statement. H3 also requires sides five
 and six.
+
+### Radial weights and penalties
+
+[Radial.lean](Radial.lean) imports Symmetry.lean. The label permutation
+maps cells carrying multiples of d bijectively to the first ⌊n²/d⌋
+positive multiples. Thus every divisor above n²/2 contributes a
+singleton moment of zero. Theorem `collect` exchanges the remaining
+sums to recover the weights in bounds.py.
+
+Theorem `priced_score` proves the exact score identity with arbitrary
+signed seat prices. On an even board each centered coordinate is odd,
+so the two coordinate sums of any odd number of cells have squares
+at least one each. Theorem `relaxed_score` keeps any chosen subset of
+divisor charges exact and uses this parity bound for the rest. Include
+deferred charges in the exact subset when replaying the strict search.
+
+The next accounting step is to partition the weighted cells and exact
+charges among the actual component trees, deferred penalties and free
+labels. The concrete mask certificates also remain to be checked.
