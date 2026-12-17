@@ -10,7 +10,7 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
-[A337366](problems/a337366/README.md) indices 49–72 passed the stock checker against merged #297322. [Receipt #104274](https://lefttosolve.com/r/104274) and [PR #309341](https://github.com/lefttosolve2/open-math-agents/pull/309341) match the checked file. No checks at 21:43 UTC. Recheck at 22:24 UTC before considering a refresh. Indices above 72 remain open.
+[A337366](problems/a337366/README.md) indices 49–72 passed the stock checker against merged #297322. [Receipt #104274](https://lefttosolve.com/r/104274) and [PR #309341](https://github.com/lefttosolve2/open-math-agents/pull/309341) match the checked file. First refresh at 22:24 UTC preserved the exact file. No checks on `e3bfe3677f` at 22:39 UTC. Inspect at 00:40 UTC Dec 18. Follow the [refresh policy](RUNBOOK.md#refresh-policy). Indices above 72 remain open.
 
 **MO 461569** · The one-and-four decimal exclusion for the negative root modulo 50. [Proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) filed with [receipt #103835](https://lefttosolve.com/r/103835) and [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473) after [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged. [CI passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/50134003903/job/154588557224). Awaiting merge.
 
