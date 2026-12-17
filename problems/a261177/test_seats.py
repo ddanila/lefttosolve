@@ -2,10 +2,29 @@
 
 import unittest
 
-from seats import required_seats
+from seats import compatible_cost, fits, required_seats
 
 
 class SuffixTests(unittest.TestCase):
+    def test_compatible_cost(self):
+        low = 511
+        rows = {1: 5, 513: 1, 256: 2, 258: 4, 3: 6}
+        for limit in (1, 2, 4, 5):
+            cost = compatible_cost(rows, low, 6, limit)
+            for used in range(low + 1):
+                best = min((v for k, v in rows.items() if not k & used), default=7)
+                self.assertLessEqual(cost(used), best)
+                if limit > 4:
+                    self.assertEqual(cost(used), best)
+        self.assertEqual(compatible_cost({}, low, 6)(0), 7)
+
+    def test_collective_budget(self):
+        bounds = [compatible_cost(group, 7, 5) for group in
+                  ({1: 0, 2: 3}, {1: 1, 4: 2})]
+        self.assertFalse(fits(1, 4, bounds))
+        self.assertTrue(fits(1, 5, bounds))
+        self.assertTrue(fits(0, 1, bounds))
+
     def test_all_suffixes_and_budgets(self):
         # High bits hold deferred penalties, never additional seats.
         roots = [4, 3, 2]

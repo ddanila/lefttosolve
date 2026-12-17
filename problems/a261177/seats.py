@@ -156,6 +156,62 @@ end Delacorte
 """
 
 
+def compatible_cost(rows, low, slack, limit=512):
+    """Lower bound on the loss of one future group given occupied seats.
+
+    Index distinct seat masks by increasing price, ignoring deferred fields.
+    Any omitted mask costs at least the last retained price. If the table
+    is exhausted, slack + 1 suffices to reject an impossible continuation.
+    """
+    assert limit > 0
+    options = sorted((cost, key) for key, cost in rows.items())
+    prices = []
+    blocked = {}
+    seen = set()
+    for w, y in options:
+        mask = y & low
+        if mask in seen:
+            continue
+        if len(prices) == limit:
+            break
+        seen.add(mask)
+        while mask:
+            bit = mask & -mask
+            blocked[bit] = blocked.get(bit, 0) | (1 << len(prices))
+            mask -= bit
+        prices.append(w)
+    fallback = prices[-1] if len(prices) == limit else slack + 1
+    # Each byte lookup marks all rows conflicting with any seat in it.
+    tables = []
+    for shift in range(0, low.bit_length(), 8):
+        tab = [0]
+        for j in range(8):
+            b = blocked.get(1 << (shift + j), 0)
+            tab += [x | b for x in tab]
+        tables.append(tab)
+    full = (1 << len(prices)) - 1
+
+    def least(mask):
+        candidates = full
+        for tab in tables:
+            candidates &= ~tab[mask & 255]
+            mask >>= 8
+        if not candidates:
+            return fallback
+        return prices[(candidates & -candidates).bit_length() - 1]
+
+    return least
+
+
+def fits(used, remaining, bounds):
+    # Ignore conflicts among future groups and their nonnegative penalties.
+    for cost in bounds:
+        remaining -= cost(used)
+        if remaining < 0:
+            return False
+    return True
+
+
 def required_seats(roots, groups, rents, slack):
     """For each completed root, seats that cannot be filled later at each residual budget."""
     # A remaining seat can go to a free label or to a later component.
@@ -310,8 +366,9 @@ def solve(n, slack, fragments=None, *, strict=False):
     if strict:
         assert fragments is None
         required = required_seats(roots, groups, rents, slack)
+        costs = {j: compatible_cost(groups[j], low, slack) for j in roots[1:]}
     sets = {0: 0}
-    for i in roots:
+    for pos, i in enumerate(roots):
         if i == 2 and fragments is not None:
             assert roots[-1] == 2 and finish[2] == 2
             last_join = emit_join(n, slack, size * (extra.index(2) + 1),
@@ -335,7 +392,11 @@ def solve(n, slack, fragments=None, *, strict=False):
                     continue
                 if loss < new.get(key, slack + 1):
                     new[key] = loss
-        sets = new
+        if strict and pos + 1 < len(roots):
+            bounds = [costs[j] for j in roots[pos + 1:]]
+            sets = {k: v for k, v in new.items() if fits(k & low, slack - v, bounds)}
+        else:
+            sets = new
         print(n, i, len(groups[i]), len(sets), flush=True)
     ceiling = (
         sum(v for v, _ in maxima) + sum(rent[orbit(*a)] for a in cells) - board.floor

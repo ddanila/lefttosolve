@@ -267,3 +267,32 @@ budget. The axiom report for `Delacorte.Suffix.cheaper` lists only
 `propext` and `Quot.sound`. Formal verification of the full search
 still requires deriving this premise from board coverage and proving
 that the earlier tables cover all relevant placements.
+
+## Minimum cost of compatible rows
+
+After the seat test, the strict search asks how much each remaining
+component must lose to avoid the seats already taken. Sum the minima.
+A completion has to pay at least this much, even if the cheapest rows
+collide with one another. Discard the partial placement if this sum
+exceeds the remaining budget.
+
+For each component, sort rows by loss and keep the first occurrence of
+each seat mask, ignoring deferred fields. Index up to 512 distinct masks.
+Each byte of occupied seats selects a bitmap of conflicting rows. The
+first surviving row has minimum compatible loss. If none survives, use
+the last indexed loss when the index is full, since omitted masks cost
+at least that much. Otherwise use one more than the entire budget.
+
+The strict run retained at most 81,996 rows on side seven and 54,268 on
+side eight after filtering each join. These counts exclude the temporary
+table before filtering. Both final tables were empty, giving the same
+upper bounds of 57,192 and 137,617. The small tests compare the lookup
+with enumeration on all 512 patterns of nine seats and check the sum
+against a shared budget.
+
+[Compatible.lean](Compatible.lean) proves that a feasible completion
+survives this sum test, including after replacing a prefix by a cheaper
+one. It assumes each chosen row either costs at least the fallback or
+has an indexed representative of equal or lower cost on the same seats.
+The bitmap implementation and coverage of the actual component tables
+remain to be certified.
