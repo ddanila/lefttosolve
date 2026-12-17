@@ -1,5 +1,7 @@
 ## Parked
 
+- **A259916.** [Dual test](problems/a259916/README.md) rules out sparse changes to real characters. Reopen with control of nonpretentious correlations at shifted primes or a construction outside coprime squarefree multipliers.
+
 - **MO 385398.** [Path collision](problems/mo-385398/README.md) proves divisibility by n+1 term by term in even dimension. Reopen with a nonvanishing test for the quotient or a different modulus.
 
 - **MO 490792.** [Finite sieve obstruction](problems/mo-490792/README.md) verified in Lean for both residues modulo 42. Reopen with a factorization outside perfect powers or a prime witness.
