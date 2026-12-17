@@ -2,10 +2,8 @@ import SortedTiles
 
 namespace OMA.S_oeis_a383586.SortedTiles
 
-/-- At sweep position x all remaining reads have first tile index at most
-2*x+1. The doubled vessel also prevents an all-odd successor. -/
-theorem live {a b : State} {x : ℕ} (limit : a 0 / 128 ≤ x) (h : pour a b) :
-    (b ∘ Tuple.sort b) 0 / 128 ≤ 2*x+1 ∧ ∃ i, Even ((b ∘ Tuple.sort b) i) := by
+theorem liveRow {a b : State} (h : pour a b) :
+    (b ∘ Tuple.sort b) 0 ≤ 2 * a 0 ∧ ∃ i, Even ((b ∘ Tuple.sort b) i) := by
   have sm := Tuple.monotone_sort b
   have small : (b ∘ Tuple.sort b) 0 ≤ b 0 := by
     have q := sm (Fin.zero_le ((Tuple.sort b).symm 0))
@@ -21,6 +19,38 @@ theorem live {a b : State} {x : ℕ} (limit : a 0 / 128 ≤ x) (h : pour a b) :
     simp only [Function.comp_apply, Equiv.apply_symm_apply]
     rw [hb, Function.update_of_ne ne, Function.update_self]
     exact even_two_mul _
+
+/-- At sweep position x all remaining reads have first tile index at most
+2*x+1. The doubled vessel also prevents an all-odd successor. -/
+theorem live {a b : State} {x : ℕ} (limit : a 0 / 128 ≤ x) (h : pour a b) :
+    (b ∘ Tuple.sort b) 0 / 128 ≤ 2*x+1 ∧ ∃ i, Even ((b ∘ Tuple.sort b) i) := by
+  obtain ⟨le, he⟩ := liveRow h
+  exact ⟨by omega, he⟩
+
+/-- Within each fixed (a,b) row, store all c unless a and b are odd.
+In the latter case c runs from b+1 in steps of two. -/
+def rowIndex (a b c : ℕ) :=
+  if a % 2 = 1 ∧ b % 2 = 1 then (c-b)/2 else c-b
+
+def rowLength (S a b : ℕ) :=
+  let n := (S-a-b)/2-b+1
+  if a % 2 = 1 ∧ b % 2 = 1 then n/2 else n
+
+def decode (a b i : ℕ) :=
+  if a % 2 = 1 ∧ b % 2 = 1 then b+2*i+1 else b+i
+
+theorem pack {S a b c : ℕ} (lo : b ≤ c) (hi : a+b+2*c ≤ S)
+    (keep : a % 2 = 0 ∨ b % 2 = 0 ∨ c % 2 = 0) :
+    rowIndex a b c < rowLength S a b ∧ decode a b (rowIndex a b c) = c := by
+  simp only [rowIndex, rowLength, decode]
+  split_ifs <;> omega
+
+theorem unpack {S a b i : ℕ} (rowOK : a+3*b ≤ S) (hi : i < rowLength S a b) :
+    b ≤ decode a b i ∧ a+b+2*decode a b i ≤ S ∧
+    (a % 2 = 0 ∨ b % 2 = 0 ∨ decode a b i % 2 = 0) ∧
+    rowIndex a b (decode a b i) = i := by
+  simp only [rowIndex, rowLength, decode] at *
+  split_ifs at * <;> omega
 
 /-- Thus one of eight parity classes in the first three coordinates can
 be dropped for even totals. The final output must still check all classes. -/
@@ -87,3 +117,6 @@ end OMA.S_oeis_a383586.SortedTiles
 #print axioms OMA.S_oeis_a383586.SortedTiles.enumerate
 #print axioms OMA.S_oeis_a383586.SortedTiles.peaks
 #print axioms OMA.S_oeis_a383586.SortedTiles.readSweep
+#print axioms OMA.S_oeis_a383586.SortedTiles.liveRow
+#print axioms OMA.S_oeis_a383586.SortedTiles.pack
+#print axioms OMA.S_oeis_a383586.SortedTiles.unpack

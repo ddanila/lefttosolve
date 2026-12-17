@@ -2691,3 +2691,35 @@ Lean verified the slice ranges and peak counts. Each retained tile costs
 The largest case leaves about 1.38 GiB for Lean, indexing and temporary
 data under the 7 GiB limit. Actual reclamation, runtime and the
 reachability tables themselves remain unverified.
+
+### Exact minimum rows
+
+[sweep.cpp](sweep.cpp) replaces slabs of width 128 with individual
+minimum amounts a. It releases old slices above 2a. For fixed a,b, the
+third coordinate ranges from b to ⌊(S−a−b)/2⌋. When a and b are both
+odd, only b+1, b+3, … are stored. [Sweep.lean](Sweep.lean) proves the
+exact cutoff (`liveRow`) and both directions of this indexing rule
+(`pack`, `unpack`). These lemmas do not verify the C++ implementation.
+
+From the repo root, with the cap enabled, run
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra problems/a383586/sweep.cpp -o /tmp/vessel-sweep
+scripts/capped.sh /tmp/vessel-sweep test
+scripts/capped.sh /usr/bin/time -v /tmp/vessel-sweep 2876
+```
+
+The test compared every sorted state at all even totals 2–64 and depths
+0–5 with direct recursion over labeled pours. At 2,876 the sweep took
+46.71 seconds and peaked at 29,340 KiB RSS. It reproduced 165,577,386
+states reachable within seven pours and all 166,060,800 within eight.
+One state still missing at seven was (1, 892, 958, 1025).
+[DepthEightLower.lean](DepthEightLower.lean) already proves the lower
+bound with another witness.
+
+For a storage estimate, round each slice's summed row lengths up to a
+multiple of 64 bits. Maximize the sum of slices 0 through 2a of the old
+layer plus slices a through ⌊S/4⌋ of the new one. The resulting bit
+arrays alone occupy 23,621,536 bytes at 2,876, 322,180,752 at 6,880 and
+5,290,086,104 at 17,496. Only the first endpoint was run with this
+implementation. Verifying the upper bounds in the Lean kernel remains open.
