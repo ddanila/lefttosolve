@@ -296,3 +296,34 @@ $$0<v^b-(r^{d-1})^b\le(d+1)WT^{d-2}\le t^B T^{d-2}.$$
 But $v^b>T^{d-1}$, and $b(C-B)\ge C(d-1)$ because $B\ge d$ and $C-B\ge1$. Hence $v^{b-1}>t^B T^{d-2}$. This contradicts the minimum gap of at least $v^{b-1}$ below $v^b$.
 
 Taking $d$ prime gives the stated result. This rules out a common exponent factor even when $x$ has many prime factors, provided some prime in the common factor is absent from $x$. Cases where all those primes divide $x$, coprime exponents and nonproportional bases still need separate arguments.
+
+## Even upper exponent and proportional bases
+
+[Ratio.inc](Ratio.inc) gives three necessary conditions for solutions
+with $z=xt$, $1<x<z$ and $0<b<c$.
+
+* If $c$ is even, $t$ is a sum of two squares. Reducing
+  $x^c+(1+t)^b=x^{c-b}t^c$ modulo $t$ shows that $x^{c/2}$ squares
+  to $-1$. Apply Mathlib's `Nat.eq_sq_add_sq_of_isSquare_mod_neg_one`.
+* If $x$ is also even, write $d=\gcd(b,c)$, $b=Bd$, $c=(B+E)d$.
+  The exponent parameters give $x=h^B$ and $h^E\mid 1+t$. Thus
+  $h$ is even. A sum of two squares cannot be 3 modulo 4, so
+  $4\nmid 1+t$. This forces $E=1$ and $h\equiv2\pmod4$.
+  In particular, if $b,c$ are coprime then $c=b+1$.
+* If both exponents are even, `shared_prime` forces $x$ even, so the
+  previous conclusion applies. The inequality $3c<4b$ gives $B≥4$,
+  and `prime_power_nonprimitive` excludes $h=2$. Hence $h≥6$ and
+  $x≥1296$. These conditions leave infinitely many parameters.
+
+Lean 4.33.1 checked `ratio_squares`, `ratio_parameters` and
+`even_parameters` with only propext, Classical.choice and Quot.sound.
+Run from the repository root with Mathlib on LEAN_PATH.
+
+```sh
+{
+  sed -n '2,/^end MO262802/p' proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean
+  echo 'namespace MO262802'
+  cat problems/mo-262802/{Shared,PrimePower,Ratio}.inc
+} > .oma/Ratio.lean
+scripts/capped.sh lean -j2 -DautoImplicit=false .oma/Ratio.lean
+```
