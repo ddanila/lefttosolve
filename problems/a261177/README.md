@@ -354,3 +354,29 @@ These lemmas verify the abstract filters. A full certificate still needs
 the board-to-component construction and concrete join and terminal
 checks. The current join checker requires an output row for each
 affordable disjoint pair before either filter is applied.
+
+### Component coverage
+
+[Component.lean](Component.lean) imports Join.lean. Each vector bucket
+stores a signed upper bound and rows of mask losses. A collision can
+make the bound unattainable. The invariant still requires a row for
+every placement within budget of that bound.
+
+* `leaf_sound` starts with each allowed cell's original index, packed
+  tag and weighted squared norm minus rent.
+* `pair_sound` checks the extra loss between the output bound and the
+  sum of the input bounds after charges. It must be nonnegative. It
+  adds to the two input losses, so a gap above budget allows the checker
+  to skip the mask product. Vector addition gives the merge key.
+  A constant key and a charge on the sum implement paired closure.
+* `close_sound` pairs with the empty placement and forgets the vector.
+  It proves the score bound and supplies the `Covers` predicate expected
+  by the subsequent seat joins.
+
+Three kernel examples use a relaxed score of −2 and attainable score
+of −4. Omitting the sole disjoint mask fails at budget two and passes
+at budget one.
+
+The concrete proof must still derive allowed cells, tags and charges
+from the board and divisor trees, justify the symmetry restriction,
+connect scores to the objective and replay the actual certificates.
