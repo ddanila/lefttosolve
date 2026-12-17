@@ -310,7 +310,18 @@ unblocked row gives the same cost as the recursive minimum.
 examples exercise a cross-byte conflict and an exhausted table.
 Compile Compatible.lean as module Compatible before checking Bitmap.lean.
 
-These proofs describe the algorithm in Lean. They still require the
-actual component tables to cover all feasible choices, sorted prices
-and a valid fallback. The earlier joins and those input obligations
-remain open for the full upper bound.
+[Prefix.lean](Prefix.lean) constructs the index from component rows.
+It drops over-budget rows, masks off deferred fields and sorts by cost.
+After retaining a row it removes all later copies of its seat mask.
+With capacity 512 use `extra = 511`. The last retained price is a lower
+bound on omitted prices when the index fills. Otherwise the fallback
+is one above budget. Ties may be ordered differently from Python.
+
+The theorem `table_survives` proves that pruning preserves a feasible
+selection of input rows without assuming a sorted or covering index.
+Two kernel examples test duplicate projected masks at the cutoff and
+a table with spare capacity. Compile Bitmap.lean as module Bitmap first.
+
+The remaining upper bound needs a proof that the board enumeration
+and earlier joins supply rows for every feasible board, followed by
+verification of the concrete search.
