@@ -23,7 +23,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A327977 H2](proofs/oeis-a327977.R1.H2.lean) passed the official checker against [#255439](https://github.com/lefttosolve2/open-math-agents/pull/255439). This checkout owns filing after R1 lands. Recheck the parent blob and competing proofs first. H1 still needs preimages of 7 at every depth.
+[A327977 H2](proofs/oeis-a327977.R1.H2.lean) passed the official checker against [#255439](https://github.com/lefttosolve2/open-math-agents/pull/255439). This checkout owns filing after R1 lands. Recheck the parent blob and competing proofs first. [H1](problems/a327977/README.md) is equivalent to unbounded prime factors occurring exactly once.
 
 [MO 461569](problems/mo-461569/README.md#one-and-four) has a [one-and-four proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) waiting on [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048). Recheck the path and competition at merge. The sibling with at least three nonzero digits remains open.
 
