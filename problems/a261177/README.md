@@ -378,5 +378,21 @@ of −4. Omitting the sole disjoint mask fails at budget two and passes
 at budget one.
 
 The concrete proof must still derive allowed cells, tags and charges
-from the board and divisor trees, justify the symmetry restriction,
+from the board and divisor trees,
 connect scores to the objective and replay the actual certificates.
+
+### From upstream scores to the normalized search
+
+[Symmetry.lean](Symmetry.lean) imports the upstream statement module
+and Moments.lean. Reflect either axis to make the chosen label's two
+centered coordinates nonnegative, then swap axes if needed. Reindexing
+both sums by this permutation preserves every pair distance and the
+upstream score. This proves the first-root restriction in seats.py.
+
+The theorem `exact_score` identifies the divisor score with four times
+the upstream value. The remaining normalized inequalities for the two
+large searches are therefore strict bounds of 228772 on side seven
+(label 9) and 550472 on side eight (label 12). The theorems `seven`
+and `eight` take those inequalities as hypotheses. Neither depends on
+the conjecture in the imported statement. H3 also requires sides five
+and six.
