@@ -2662,3 +2662,32 @@ would need to stream or compress the layers and verify the actual moves
 and coverage. The endpoint lower bounds also remain separate obligations.
 The local Lean check used the statement and R1 as imported modules under
 the 7 GiB cap. The audited theorems use only standard axioms.
+
+### Reusing storage between layers
+
+[Sweep.lean](Sweep.lean) verifies a decreasing sweep of the first tile
+index. Compile SortedTiles as a module before checking Sweep. While
+processing slice x, every unfinished state has smallest amount below
+128(x+1). The old minimum vessel can at most double in a pour. Sorting
+the result therefore gives a first tile index at most 2x+1. Old slices
+above that index can be released. The new layer occupies slices from x
+upwards, including the whole slice in progress.
+
+The receiver doubles, so a successor has an even entry. For even totals,
+three odd stored amounts would force a fourth odd amount. Thus intermediate
+tiles need only seven of the eight equally sized parity classes. The
+final pass checks every class and can discard each output immediately.
+The Lean theorem `readSweep` gives the original reachability recurrence
+using a table required to be correct only on the retained entries.
+
+| Total | Peak live tiles | Packed payload in MiB |
+| ---: | ---: | ---: |
+| 2,876 | 225 | 49.22 |
+| 6,880 | 1,944 | 425.25 |
+| 17,496 | 26,321 | 5,757.72 |
+
+Lean verified the slice ranges and peak counts. Each retained tile costs
+7 × 128³ / 8 bits. These are payload estimates for a proposed evaluator.
+The largest case leaves about 1.38 GiB for Lean, indexing and temporary
+data under the 7 GiB limit. Actual reclamation, runtime and the
+reachability tables themselves remain unverified.
