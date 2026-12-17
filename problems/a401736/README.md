@@ -32,3 +32,37 @@ Run `python3 problems/a401736/check_colors.py` to independently
 verify the first-appearance bound through coordinate 512.
 The initial colors 0 through 11 first occur at diagonal indices
 0, 1, 3, 6, 12, 22, 28, 47, 102, 118, 239 and 455.
+
+## The first non-dyadic row period
+
+The indicator of color 2 in row 79 has least eventual period **6144**.
+In particular, no power of two is a period even after discarding an
+arbitrary initial segment. Every row before 79 has eventual period
+dividing 2048. Thus even a low-color version of the argument that
+shifts columns by large powers of two to reproduce earlier witnesses
+fails in general.
+
+[The certificate](periods.py) evaluates the defining mex recurrence
+on rows 0 through 79 and columns 0 through 13999. For rows 0 through h,
+the preceding h full columns determine the next column once its index
+is at least h. Compute it from top to bottom. Every side d is at most
+h, and the corner in the current column is in an earlier row.
+
+For h = 78 the last 78 columns equal those 2048 places earlier. For
+h = 79 the last 79 columns equal those 6144 places earlier. Determinism
+extends each equality forever. Comparing backwards in the computed
+rectangle gives starting columns 6123 and 6575 respectively.
+
+In row 79, columns 6575 and 9647 have colors 2 and 3. Columns 6579
+and 8627 have colors 2 and 4. Both mismatches recur every 6144 columns,
+excluding periods 3072 and 2048 even for the binary indicator of color 2.
+Any eventual period acts as a rotation preserving the repeating block,
+so its gcd with 6144 does too. Every proper divisor of 6144 divides
+3072 or 2048. This proves minimality. It leaves open arguments using
+general common periods, which still need to handle transient colors.
+
+Run from the repository root with assertions enabled.
+
+```sh
+scripts/capped.sh python3 problems/a401736/periods.py
+```
