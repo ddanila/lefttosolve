@@ -1,5 +1,7 @@
 ## Parked
 
+- **A373444 R1.H2.R1.H2.** [Explicit obstruction](problems/a373444/README.md) to a multiplier proof using only 2 and 5 with exponent of 5 at least 25. Reopen with additional factors or a covering argument that can use smaller powers.
+
 - **A394514 R1.H2.** [Intervals](problems/a394514/README.md) proves a recurring prime or arbitrarily long consecutive blocks. Resume with a way to force a specified missing value in both cases.
 
 - **Three consecutive integral Fibonacci means.** [Prime-power transfer](problems/fibonacci-means/README.md) restricts the first odd index. Reopen with a construction or an argument covering squarefree indices as well.
