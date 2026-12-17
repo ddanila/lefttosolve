@@ -23,6 +23,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A291438 H1](problems/a291438/README.md) passed for all 499 multipliers under [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). Verify the parent blob before filing. #291770 has an incompatible H1.
+
 [A327977 H2](proofs/oeis-a327977.R1.H2.lean) passed the official checker against [#255439](https://github.com/lefttosolve2/open-math-agents/pull/255439). This checkout owns filing after R1 lands. Recheck the parent blob and competing proofs first. [H1](problems/a327977/README.md) is equivalent to unbounded prime factors occurring exactly once.
 
 [MO 461569](problems/mo-461569/README.md#one-and-four) has a [one-and-four proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) waiting on [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048). Recheck the path and competition at merge. The sibling with at least three nonzero digits remains open.
@@ -104,7 +106,7 @@ For one active proof use `**Problem — remaining obligation.** Timer: proofs/ta
 - Offline action: Rank local upstream statements and cached single-leaf routes. Verify competition online before proceeding.
 - Offline inputs: `scripts/pipeline.py`, `filings.json`, `CANDIDATES.md`, `../open-math-agents/.git/HEAD`
 - Offline tools: `git`, `python3`
-- Offline command: `python3 scripts/pipeline.py --window --offset 3760 --limit 40`
+- Offline command: `python3 scripts/pipeline.py --window --offset 3800 --limit 40`
 
 ## Finished
 
