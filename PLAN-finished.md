@@ -1,5 +1,16 @@
 # Finished
 
+## Four reductions merged on December 17
+
+Verified the checked blobs on upstream main `73105980d9`.
+
+| Reduction | Receipt | PR | Merge UTC | Blob |
+|---|---|---|---|---|
+| [oeis-a337366.R1.H2.R1](reductions/oeis-a337366.R1.H2.R1.lean) | [#99115](https://lefttosolve.com/r/99115) | [#297322](https://github.com/lefttosolve2/open-math-agents/pull/297322) | 20:45:30 | `a297805a01f6` |
+| [oeis-a373443.R1.H2.R1.H1.R1](reductions/oeis-a373443.R1.H2.R1.H1.R1.lean) | [#97998](https://lefttosolve.com/r/97998) | [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462) | 13:34:59 | `09133430756f` |
+| [oeis-a205989.R1](reductions/oeis-a205989.R1.lean) | [#97947](https://lefttosolve.com/r/97947) | [#295345](https://github.com/lefttosolve2/open-math-agents/pull/295345) | 13:32:33 | `b7e947b06579` |
+| [oeis-a300362.R1.H2.R1](reductions/oeis-a300362.R1.H2.R1.lean) | [#97853](https://lefttosolve.com/r/97853) | [#295198](https://github.com/lefttosolve2/open-math-agents/pull/295198) | 12:42:44 | `9179a891ad5c` |
+
 ## MO 315770 and MO 461569 reductions merged on December 17
 
 MO 315770 [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged at 16:13 UTC with [receipt #98451](https://lefttosolve.com/r/98451). The [reduction](reductions/mo-315770.R1.H2.R3.H2.R1.lean) matches upstream blob `cb4d7bae2fdd27aec5cf1ba29b2d0db47c03552e` at cedd0ffd1c39. The H1 proof is tracked separately in [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472).

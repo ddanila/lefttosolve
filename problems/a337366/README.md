@@ -105,4 +105,7 @@ also enforces $2z\le d$ and $d^3+4z^3\le4B$ before the square test.
 The stock checker accepted it in 19 seconds and the [24 certificates](../../proofs/oeis-a337366.R1.H2.R1.H1.lean)
 in 17 seconds. [Receipt 99115](https://lefttosolve.com/r/99115)
 covers the reduction in [PR #297322](https://github.com/lefttosolve2/open-math-agents/pull/297322).
-The certificates depend on its merge.
+The reduction merged on December 17. Rechecking the certificates against
+the merged reduction took 15.41 seconds. [Receipt #104274](https://lefttosolve.com/r/104274)
+and [PR #309341](https://github.com/lefttosolve2/open-math-agents/pull/309341)
+both match proof blob `402bf1439c5e`. H2 still requires all indices above 72.
