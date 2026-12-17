@@ -1,5 +1,7 @@
 ## Parked
 
+- **MSE 3336724.** [Vieta descent](problems/mse-3336724/README.md) classifies factorizations with a proper factor greater than one congruent to one modulo k. No passing case through 10¹⁸ in this family. Reopen with a construction outside the family or a global order argument.
+
 - **A055183 root.** [Disjoint skip sets](problems/a055183/README.md#covering-counts-with-two-labels) suffice in Lean. Reopen with a way to force pairs at unbounded horizons. Keep the existing R2 filing checks active.
 
 - **A087597 R1.H2.** [Width sieve](problems/a087597/README.md) excludes widths through 210. Reopen with a surviving square denominator pair or a different construction.
