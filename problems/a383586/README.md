@@ -2638,3 +2638,27 @@ affine certificate. Checking the last two pours directly leaves 3,334
 stored nodes. Lean verified the [node data and conditional assembly](depth-seven-family-one/DepthEightResidualCutoffTwoAssembly.lean).
 The first 2,432 node checks passed under the 6 GiB cap with swap disabled.
 The obstruction theorem for these totals requires the remaining checks.
+
+## Sorted tiles for the three remaining endpoints
+
+[SortedTiles.lean](SortedTiles.lean) uses the 128-cube layout from
+[@sashaMSU’s merged proof](https://github.com/lefttosolve2/open-math-agents/blob/25129b6d8c682056a51fa5b4418786cef4a07025/proofs/oeis-a383586.R1.H1.R2.H1.lean)
+and permutation invariance from R1. Sort the four amounts and keep the
+largest implicit. A tile with indices x ≤ y ≤ z intersects the sorted
+simplex exactly when 128(x + y + 2z) ≤ S. The lower corner witnesses
+sufficiency. Lean verified the row bounds, counts, bit-address uniqueness
+at fixed total, sorting after each pour, and transfer from tile coverage
+to the original diameter upper bound.
+
+| Total | Tiles | Dense bytes per layer |
+| ---: | ---: | ---: |
+| 2,876 | 136 | 35,651,584 |
+| 6,880 | 1,350 | 353,894,400 |
+| 17,496 | 19,464 | 5,102,370,816 |
+
+Each tile uses 128³ bits. These are storage calculations, excluding Lean
+overhead. Two dense layers at 17,496 already require 9.50 GiB. A checker
+would need to stream or compress the layers and verify the actual moves
+and coverage. The endpoint lower bounds also remain separate obligations.
+The local Lean check used the statement and R1 as imported modules under
+the 7 GiB cap. The audited theorems use only standard axioms.
