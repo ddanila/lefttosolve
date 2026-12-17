@@ -335,5 +335,22 @@ nonnegative and clearing settled fields preserves the seat bits.
 The checked join and price filter therefore preserve this weaker
 coverage invariant. Compile Join.lean and Prefix.lean as modules first.
 
-This handles the price filter alone. The separate required-seat test
-in strict mode still needs justification or must be omitted in replay.
+[Strict.lean](Strict.lean) adds the required-seat filter. Compile
+Suffix.lean and Prune.lean as modules first. Theorem `strict_step`
+preserves coverage through both tests. Before the join, an empty seat
+either belongs to the group about to be purchased or has a witness
+in the remaining suffix. The latter witness stays affordable because
+the earlier residual budget is at least as large. Lean applies the
+seat filter after the price filter on the same rows. Both predicates
+depend only on the row and fixed suffix data.
+
+At the end, `strict_final` uses each unoccupied seat's contribution to
+the unused rent sum as its individual affordability witness. Thus a
+placement beating the budget cannot have been discarded. The two-seat
+kernel example checks that identical masks can have different outcomes
+when their remaining budgets differ.
+
+These lemmas verify the abstract filters. A full certificate still needs
+the board-to-component construction and concrete join and terminal
+checks. The current join checker requires an output row for each
+affordable disjoint pair before either filter is applied.
