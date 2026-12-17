@@ -20,7 +20,7 @@
 
 - **A253897 and A252984.** [First skip](problems/a253897/README.md#the-first-skip-after-a-restart) bounded in Lean. Reopen with a bound on the delay until a skipped term is chosen.
 
-- **MO 262802 R2.H3.R1.H2.R1.H2.** [Power gaps](problems/mo-262802/README.md#odd-proportional-bases-with-even-exponents) exclude odd proportional bases with both exponents even. The prime-power result also excludes any shared exponent factor for prime-power lower bases. Reopen with a method for coprime exponents or a way to control the common factor of two for even bases.
+- **MO 262802 R2.H3.R1.H2.R1.H2.** [Geometric quotient](problems/mo-262802/README.md#every-shared-exponent-prime-divides-the-lower-base) proves every shared exponent prime divides x for proportional bases. Prime-power lower bases force coprime exponents. Reopen with a method for coprime exponents, a shared prime dividing x or nonproportional bases.
 
 - **A179786.** [Lean gap bounds](problems/a179786/README.md) cover growing neighborhoods of rational squares and k(k+1) for k ≥ 15000. All records survived a scan through one billion. Reopen with control of the remaining distant bases.
 

@@ -280,3 +280,19 @@ $$4W=2(v^b-a^b)>3t^B,$$
 contradicting $3W\le2t^B$.
 
 For even $x$ the two factors can share a factor of two. For nonproportional bases their product has an extra factor that need not be a b-th power. Neither case is covered by this argument, and coprime exponents remain open.
+
+## Every shared exponent prime divides the lower base
+
+[Shared.inc](Shared.inc) generalizes the even-exponent argument. For any proportional solution with $x>1$ and $0<b<c$, every prime dividing both $b$ and $c$ divides $x$. To reproduce the Lean check, substitute Shared.inc for Even.inc in the command above.
+
+Suppose a common divisor $d\ge2$ of the exponents is coprime to $x$. Write $b=Bd$, $c=Cd$. The earlier bounds $d(c-b)<c$ and $3c<4b$ imply $d\le B$ and $B\ge4$. Put $T=t^C$, $W=w^B$ as in the scaling argument, so $T^d-W^d=x^b$. Since $3w\le2t$, induction from $B=4$ gives $(B+1)W\le t^B$.
+
+Write $Q=(T^d-W^d)/(T-W)$. Every prime dividing $T-W$ divides $x$ and is coprime to $W$. Modulo such a prime, $Q$ is congruent to $dW^{d-1}$, so it cannot vanish. Thus $T-W=r^b$ and $Q=v^b$ by coprimality.
+
+The quotient lies in a short interval. Since $2W\le T$, the geometric series after the leading term contributes at most $2WT^{d-2}$. The difference between $T^{d-1}$ and $(T-W)^{d-1}$ is at most $(d-1)WT^{d-2}$. Consequently
+
+$$0<v^b-(r^{d-1})^b\le(d+1)WT^{d-2}\le t^B T^{d-2}.$$
+
+But $v^b>T^{d-1}$, and $b(C-B)\ge C(d-1)$ because $B\ge d$ and $C-B\ge1$. Hence $v^{b-1}>t^B T^{d-2}$. This contradicts the minimum gap of at least $v^{b-1}$ below $v^b$.
+
+Taking $d$ prime gives the stated result. This rules out a common exponent factor even when $x$ has many prime factors, provided some prime in the common factor is absent from $x$. Cases where all those primes divide $x$, coprime exponents and nonproportional bases still need separate arguments.
