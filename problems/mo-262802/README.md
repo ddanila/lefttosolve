@@ -255,3 +255,28 @@ Coprimality forces $r\mid d$, a contradiction.
 
 The remaining H2 still includes coprime exponents and lower bases
 with multiple distinct prime factors.
+
+## Odd proportional bases with even exponents
+
+[Even.inc](Even.inc) rules out every solution with odd $x>1$, $x\mid z$ and both exponents even. This includes arbitrary numbers of distinct prime factors of $x$. To reproduce the check alongside the staged H1 lemmas, run
+
+```sh
+{
+  sed -n '2,/^end MO262802/p' proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean
+  echo 'namespace MO262802'
+  cat problems/mo-262802/Even.inc
+} > /tmp/Even.lean
+scripts/capped.sh lake env lean -j2 -DautoImplicit=false /tmp/Even.lean
+```
+
+Write $z=xt$, $b=2B$ and $c=2C$. The scaling lemma gives $1+t=uw$ for $u\ge2$ and $t^c=x^b+w^b$. Since $t\ge2$, we have $3w\le2t$ (check $w=1$ separately). Put $T=t^C$ and $W=w^B$.
+
+The factors $T-W$ and $T+W$ multiply to $x^b$. Their gcd divides $2W$ and is coprime to $W$ since $t,w$ are coprime. Oddness of $x$ therefore makes the factors coprime. Write them as $a^b$ and $v^b$ respectively, with $a<v$.
+
+For $v\ge2$ we have $a^b\le(v-1)^2v^{b-2}$, so
+$$2(v^b-a^b)\ge 3v^{b-1}.$$
+But $C\ge B+1$ implies $C(b-1)\ge Bb$, and $v^b>T$ gives $v^{b-1}>t^B$. Thus
+$$4W=2(v^b-a^b)>3t^B,$$
+contradicting $3W\le2t^B$.
+
+For even $x$ the two factors can share a factor of two. For nonproportional bases their product has an extra factor that need not be a b-th power. Neither case is covered by this argument, and coprime exponents remain open.
