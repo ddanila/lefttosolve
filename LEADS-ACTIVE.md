@@ -1,5 +1,8 @@
 # Leads with active work by others
 
+- **MO 154661 R1.H1 and Erdős 567 part ii R1.H2.R4.H1.** Dec 17 at 03:39 UTC. Verified exact proof files in [#305185](https://github.com/lefttosolve2/open-math-agents/pull/305185/files) and [#305176](https://github.com/lefttosolve2/open-math-agents/pull/305176/files). The zeta reduction already includes the lemma left_half_plane_simple.
+- **MO 141131 R1.H1.** Dec 17 at 03:40 UTC. One other active desk worker on the finite-orbit case.
+- **New MO roots at 7974653d36.** Dec 17 at 03:40 UTC. @xor2k holds pending receipts for 241744 (#97465), 284067 (#97522), 297737 (#97939), 336945 (#97477), 402619 (#97478), 419959 (#97479), 425664 (#97680), 449132 (#97485), 472444 (#97504), 480598 (#97744) and 500868 (#97558).
 - **MO 161095 R3.H1 and MO 141953 R2.H1.** Dec 17 at 03:30 UTC. Verified the exact files in [#305100](https://github.com/lefttosolve2/open-math-agents/pull/305100/files) and [#305098](https://github.com/lefttosolve2/open-math-agents/pull/305098/files) despite empty site queues.
 - **MO 93179 R1.H1.** Dec 17 at 03:31 UTC. One other active desk worker. The older PR #174171 concerns only the statement.
 - **New MO roots at 10dc708fb4.** Dec 17 at 03:32 UTC. Pending receipts for 154934 (#63853), 200527 (#55872), 204165 (#98431), 210703 (#103197), 211034 (#103209), 225740 (#98423) and 272476 (#103206).
