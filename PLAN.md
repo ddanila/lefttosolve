@@ -10,13 +10,13 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
-[A266951 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305706) has [receipt #103318](https://lefttosolve.com/r/103318). The checker accepted packed witnesses for 2 through 10,000. H2 above 10,000 remains open.
+[A266951 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305706) has [receipt #103318](https://lefttosolve.com/r/103318). The checker accepted [packed witnesses](problems/a266951/README.md) for 2 through 10,000. No CI result as of Dec 17 at 05:27 UTC. H2 above 10,000 remains open.
 
 [MO 178693 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305479) has [receipt #103264](https://lefttosolve.com/r/103264). CI passed at dbc022bb1c. Earlier [#305475](https://github.com/lefttosolve2/open-math-agents/pull/305475) also passed on the same path. Hold refresh. H2 remains open.
 
-[MO 199797 R1.H1.R1.H3](https://github.com/lefttosolve2/open-math-agents/pull/305043) has [receipt #103191](https://lefttosolve.com/r/103191). The finite-alphabet composition proof passed the official checker. Monitor CI and merge. The sampling and rounding steps remain separate.
+[MO 199797 R1.H1.R1.H3](https://github.com/lefttosolve2/open-math-agents/pull/305043) has [receipt #103191](https://lefttosolve.com/r/103191). The finite-alphabet composition proof passed the official checker. CI passed. Awaiting merge. The sampling and rounding steps remain separate.
 
-[Erdős 402, equality variant](https://github.com/lefttosolve2/open-math-agents/pull/305021) has [receipt #103189](https://lefttosolve.com/r/103189). The short-interval step for 2k ≤ Y < 4k passed the official checker. This checkout monitors CI and merge. The longer intervals remain open.
+[Erdős 402, equality variant](https://github.com/lefttosolve2/open-math-agents/pull/305021) has [receipt #103189](https://lefttosolve.com/r/103189). The short-interval step for 2k ≤ Y < 4k passed the official checker. CI passed. Awaiting merge. The longer intervals remain open.
 
 Use the [filing workflow](RUNBOOK.md#filings) to update the inventory. Keep pending writes with one owner. Reconcile a timed-out write before attempting another.
 
@@ -102,6 +102,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
+
+Research paused on December 17. No active proof. The bounded-step and batch review found no additional unopposed filing ready to send. On resumption check #305706 and the filing queue first. [A261177](problems/a261177/README.md#concrete-component-schedules) remains parked pending a compact certificate for the component searches and earlier joins.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
