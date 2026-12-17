@@ -1,5 +1,7 @@
 ## Parked
 
+- **Three consecutive integral Fibonacci means.** [Prime-power transfer](problems/fibonacci-means/README.md) restricts the first odd index. Reopen with a construction or an argument covering squarefree indices as well.
+
 - **MSE 3336724.** [Vieta descent](problems/mse-3336724/README.md) classifies factorizations with a proper factor greater than one congruent to one modulo k. No passing case through 10¹⁸ in this family. Reopen with a construction outside the family or a global order argument.
 
 - **A055183 root.** [Disjoint skip sets](problems/a055183/README.md#covering-counts-with-two-labels) suffice in Lean. Reopen with a way to force pairs at unbounded horizons. Keep the existing R2 filing checks active.
