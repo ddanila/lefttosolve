@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **MO 362193 and MO 446144.** Dec 17 at 01:00 UTC. [Open PR #286070](https://github.com/lefttosolve2/open-math-agents/pull/286070/files) and [open PR #246483](https://github.com/lefttosolve2/open-math-agents/pull/246483/files) contain the respective root proofs. The first pending receipts are #41398 by @xor2k and #22067 by @zhibuzhibu.
 - **MSE 3206134.** Dec 17 at 00:37 UTC. [Open batch #285845](https://github.com/lefttosolve2/open-math-agents/pull/285845/files) contains R4 and proofs of H1 through H3. Its H4 still requires a digit mismatch for every admissible progression, with no fixed length bound.
 - **MO 294527.** Dec 17 at 00:37 UTC. [Open PR #170850](https://github.com/lefttosolve2/open-math-agents/pull/170850/files) covers R1.H1. R1.H2 still has an unbounded nonprimality condition. A GMP scan rejected all 445 concatenations congruent to 6 modulo 7 at indices 1 through 4000.
 - **MO 145263 and MSE 698138.** Dec 17 at 00:31 UTC. Earlier root receipts [#13562](https://lefttosolve.com/r/13562) and [#48847](https://lefttosolve.com/r/48847) are pending.
