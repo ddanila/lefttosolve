@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A327701](problems/a327701/README.md) | Direct replay verified all 80816 remaining bases through 100000. Large prime gaps alone cannot force an escape. The residue schedule remains open. |
 | [A267488](problems/a267488/README.md) | A smaller base requires p < 3^φ(d) for its order d modulo p. Enumerated lifted roots for primes through 2000 and exponents 4–100. The order and prime remain unbounded. |
 | [A236673](problems/a236673/README.md) | Checked through exponent 1000000. Counting suffixes gives density one, but arbitrarily large powers miss 2 at both ends for any fixed width. H2 requires every exponent above 10000. |
 | [MO 299705](https://mathoverflow.net/questions/299705) | No finite prime cover can settle even one of the four remaining even residues modulo 8. Choose a positive m in that residue divisible by all odd primes in the cover by CRT. Then f(m) is 1 modulo each of them and odd. Include 3, 5, 7, 11, 13 and 17 to escape the merged congruence exclusions as well. |
