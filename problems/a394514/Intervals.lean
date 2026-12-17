@@ -72,15 +72,18 @@ lemma full_recur (h : Full) : Recur := by
   rw [← eq]
   exact dg.trans (Nat.gcd_dvd_left _ _)
 
-lemma strip (no : ¬Recur) (m L : ℕ) (hm : 1 < m) :
-    ∃ u n : ℕ, L < u ∧ ∀ w : ℕ, u < w → w ≤ u+L → 1 < Nat.gcd w m → w ∈ terms n := by
-  have bound (p : ℕ) : ∃ B, p.Prime → ∀ n, B < Y n → p ∣ Y n → ¬(p ∣ X n ∨ p ∣ Z n) := by
+lemma recurrence_bound (no : ¬Recur) (p : ℕ) : ∃ B, p.Prime → ∀ n, B < Y n → p ∣ Y n → ¬(p ∣ X n ∨ p ∣ Z n) := by
     by_cases hp : p.Prime
     · by_contra h
       push Not at h
       exact no ⟨p,hp,fun B => by obtain ⟨_,n,a,b,c⟩ := h B; exact ⟨n,a,b,c⟩⟩
     exact ⟨0,fun h => (hp h).elim⟩
-  choose f hf using bound
+
+lemma wide (no : ¬Recur) (m L : ℕ) (hm : 1 < m) :
+    ∃ n r : ℕ, r.Prime ∧ L < r ∧ Y n = m*r ∧ r ≤ min (X n) (Z n) ∧
+      ∀ w : ℕ, min (X n) (Z n) < w → w < min (X n) (Z n)+r →
+        1 < Nat.gcd w m → w ∈ terms n := by
+  choose f hf using recurrence_bound no
   obtain ⟨n,r,hn,hr,large,e⟩ := moving (fun h => no (full_recur h)) m
     (max L ((Finset.range (m+1)).sup f)) hm
   have ry : r ≤ Y n := by rw [e]; nlinarith
@@ -108,9 +111,72 @@ lemma strip (no : ¬Recur) (m L : ℕ) (hm : 1 < m) :
   have width := Nat.le_of_dvd (by omega : 0 < max (X n) (Z n) - min (X n) (Z n)) gap
   have := Nat.le_of_dvd hx rx
   have := Nat.le_of_dvd (by omega : 0 < Z n) rz
-  refine ⟨min (X n) (Z n),n,by omega,fun w lo hi g => interval (by omega) ?_ lo (by omega)⟩
+  refine ⟨n,r,hr,by omega,e,by omega,fun w lo hi g => interval (by omega) ?_ lo (by omega)⟩
   exact lt_of_lt_of_le g (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ (by omega))
     (Nat.dvd_gcd (Nat.gcd_dvd_left w m) ((Nat.gcd_dvd_right w m).trans (by rw [e]; exact dvd_mul_right ..))))
+
+lemma strip (no : ¬Recur) (m L : ℕ) (hm : 1 < m) :
+    ∃ u n : ℕ, L < u ∧ ∀ w : ℕ, u < w → w ≤ u+L → 1 < Nat.gcd w m → w ∈ terms n := by
+  obtain ⟨n,r,_,hr,_,h,fill⟩ := wide no m L hm
+  exact ⟨_,n,hr.trans_le h,fun w lo hi => fill w lo (by omega)⟩
+
+lemma smooth_bound (no : ¬Recur) (T : ℕ) :
+    ∃ B, ∀ w n : ℕ, w ∈ terms n → B < w → ∃ p : ℕ, p.Prime ∧ p ∣ w ∧ T < p := by
+  choose f hf using recurrence_bound no
+  refine ⟨max 2 ((Finset.range (T+1)).sup f),fun w n hw h => ?_⟩
+  obtain ⟨i,_,e⟩ := centre (by omega : 2 < w) n hw
+  have g : 1 < Nat.gcd (Z i) (Y i) := column_next_gcd i
+  obtain ⟨p,hp,d⟩ := Nat.exists_prime_and_dvd (by omega : Nat.gcd (Z i) (Y i) ≠ 1)
+  have dy := d.trans (Nat.gcd_dvd_right _ _)
+  refine ⟨p,hp,e ▸ dy,?_⟩
+  by_contra! hle
+  have := Finset.le_sup (f := f) (Finset.mem_range.mpr (by omega : p < T+1))
+  exact hf p hp i (by omega) dy (.inr (d.trans (Nat.gcd_dvd_left _ _)))
+
+theorem deep_valleys (no : ¬Recur) (m C L : ℕ) (hm : 1 < m) :
+    ∃ n r : ℕ, r.Prime ∧ L < r ∧ Y n = m*r ∧ C * Y n < min (X n) (Z n) := by
+  obtain ⟨B,hB⟩ := smooth_bound no (C*m*m + m + 1)
+  obtain ⟨n,r,pr,hr,e,h,fill⟩ := wide no m (L+B+m) hm
+  refine ⟨n,r,pr,by omega,e,?_⟩
+  let u := min (X n) (Z n)
+  change r ≤ u at h
+  change C * Y n < u
+  by_contra! small
+  let k := Nat.log m (r-1)
+  let q := m^k
+  have hq : q ≤ r-1 := Nat.pow_log_le_self m (by omega)
+  have up : r-1 < q*m := by
+    simpa [q,k,pow_succ] using Nat.lt_pow_succ_log_self hm (r-1)
+  have dk : m ∣ q := by
+    have hk : k ≠ 0 := by
+      intro hk
+      have : q = 1 := by simp [q,hk]
+      rw [this,one_mul] at up
+      omega
+    exact dvd_pow_self m hk
+  have pos : 0 < q := pow_pos (by omega : 0 < m) _
+  let j := u/q+1
+  have hu : u < q*j ∧ q*j ≤ u+q := by
+    unfold j
+    rw [Nat.mul_add,Nat.mul_one]
+    have := Nat.mod_add_div u q
+    have := Nat.mod_lt u pos
+    omega
+  have uj : j ≤ C*m*m+1 := by
+    apply Nat.le_of_mul_le_mul_left _ pos
+    have aux := Nat.mul_le_mul_left (C*m) (show r ≤ q*m by omega)
+    rw [e] at small
+    nlinarith only [hu.2,aux,small]
+  have dw : m ∣ q*j := dk.trans (dvd_mul_right ..)
+  have mem := fill (q*j) hu.1 (by change q*j < u+r; omega) (by rwa [Nat.gcd_eq_right dw])
+  obtain ⟨p,hp,d,large⟩ := hB _ _ mem (by omega)
+  rcases hp.dvd_mul.mp d with dq|dj
+  · have := Nat.le_of_dvd (by omega : 0 < m) (hp.dvd_of_dvd_pow dq)
+    omega
+  have := Nat.le_of_dvd (Nat.succ_pos (u/q)) dj
+  omega
+
+#print axioms deep_valleys
 
 theorem dichotomy : Recur ∨ ∀ L : ℕ, ∃ b n : ℕ, L < b ∧
     ∀ i : ℕ, i < L → b+i ∈ terms n := by
