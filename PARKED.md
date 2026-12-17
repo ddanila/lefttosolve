@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 385398.** [Path collision](problems/mo-385398/README.md) proves divisibility by n+1 term by term in even dimension. Reopen with a nonvanishing test for the quotient or a different modulus.
+
 - **MO 490792.** [Finite sieve obstruction](problems/mo-490792/README.md) verified in Lean for both residues modulo 42. Reopen with a factorization outside perfect powers or a prime witness.
 
 - **A261176.** [Exact single-square search](problems/a261176/README.md) rules out any permutation of one 4×4 square on each archived layout of orders 7–23. Reopen with a nonlocal improvement or a global lower bound.

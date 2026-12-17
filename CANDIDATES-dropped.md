@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [MO 515132](https://mathoverflow.net/questions/515132) | Desk note 891775 reports no further solutions through radius 100 million. The R1 cutoff still requires excluding a residual of one and detecting late prime factors beyond the cutoff for unbounded axis sums. |
 | [A086554](https://oeis.org/A086554) | Dickson’s conjecture predicts the greedy chain never stops. Every reachable set contains 1 and has product plus one prime (omit 1 at the last step, or use 2 at the seed). The remaining tests for a new k are simultaneous primality of 1 + k times each product omitting one old element. The slopes are positive and distinct. For each prime p, taking k = 0 mod p avoids all divisibility obstructions, so Dickson predicts arbitrarily large candidates. This is conditional only. |
 | [MO 255524](https://mathoverflow.net/questions/255524) | Computed divisor sums of n! − 1 with SymPy for 2 ≤ n ≤ 40. Only n = 2 and 5 give squares, both excluded. At n = 1 Lean gives zero, and m must be positive. Resume with a larger explicit witness and a factorization certificate. |
 | [MO 516909](https://mathoverflow.net/questions/516909) | The two base-three Wieferich primes named in the statement fail the cube test. Modular exponentiation gives residues 485 for 11 and 717092505034537041 for 1006003. A witness requires another such prime. |
