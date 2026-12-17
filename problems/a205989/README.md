@@ -588,3 +588,33 @@ power-of-seven estimate.
   There is no uniform bound on n.
 
 The separate prime-gap obligation R1.H2.R1.H1 is also open.
+
+## Restricting higher powers below twice the block count
+
+Here is a non-effective consequence of the short-cover criterion, separate
+from the Lean checks. Fix B ≥ 2. Only finitely many lengths can admit a
+covering k = q^a below 2N with q prime, a ≥ 3 and some divisor b of a
+in [2,B]. This includes **all even exponents at least four** at once.
+
+Fix b and write n = bm+r, 0 ≤ r < b. Set T = 10^m, x = q^(a/b)
+and α = (2·10^r)^(1/b). This is an algebraic irrational because the
+valuations r+1 and r at 2 and 5 cannot both be divisible by b. By
+the spacing condition,
+
+    0 < (αT)^b − x^b < q = x^(b/a).
+
+Factor the difference of powers and bound the other factor below by
+(αT)^(b−1). Since x < αT and a ≥ 3,
+
+    0 < α − x/T < α^(1−b+b/a) T^(−b+b/a) ≤ T^(−4/3).
+
+The fraction is reduced since q is coprime to 10. Its denominator
+has only primes 2 and 5. [Ridout's theorem](https://mathworld.wolfram.com/RidoutsTheorem.html)
+with ε = 1/3 therefore leaves only finitely many such fractions for
+each b,r. A reduced denominator determines m. There are finitely many
+pairs b,r, proving the claim.
+
+This gives no computable cutoff at 100. For squares the exponent in
+the estimate is only one. Higher powers with least exponent factor
+tending to infinity, denominators at least 2N and the prime-gap
+obligation also remain outside the argument.

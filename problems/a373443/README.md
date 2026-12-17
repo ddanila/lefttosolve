@@ -269,7 +269,7 @@ Take the binary root x below 8v. If H(x) < n, the practical base 8v works. Other
 * If D ≡ 4v² modulo 5, shifts 1 through 7 cover every possibility.
 * If D ≡ v² modulo 5, a surviving exception has 6v < x < 8v, 4x ≡ v+1 modulo 5, and H(x) ≡ n modulo 40v. At shift three, n−H(x−3v) = 5vq with 11v < q ≤ 16v. If q were composite, each of two nontrivial factors would be at most 8v. Multiplying 5v by them successively would give a practical number. Thus q must be prime.
 
-The other residual has n modulo 5 in {2,3,4}. The reduction was checked with the exact pending [parent PR #295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). Filing requires the parent to land.
+The other residual has n modulo 5 in {2,3,4}. The reduction was checked with the exact merged [parent PR #295462](https://github.com/lefttosolve2/open-math-agents/pull/295462). The remaining four residues modulo 7 still need a proof.
 
 ### Prime quotient closed locally
 
@@ -395,4 +395,43 @@ The [single-file reduction](../../reductions/oeis-a373443.R1.H2.R1.H1.R1.H2.R1.l
 * H1 has 8n+1 = p²r with p not dividing r. For each squarefree r it suffices to consider r/16 < p² < 2^80 r³.
 * H2 has 8n+1 = p³s with p·s squarefree. Here s < 16p follows from the original large-square condition. The quartic estimate gives no further restriction in this case.
 
-Neither child is solved. Upstream lint and the stock checker accepted the reduction with parent blob `0913343075` staged. Filing awaits [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462).
+Neither child is solved. Upstream lint and the stock checker accepted the reduction with parent blob `0913343075` staged. Parent [#295462](https://github.com/lefttosolve2/open-math-agents/pull/295462) merged. Both children still need a uniform construction.
+
+## Why the current lifts leave infinitely many inputs
+
+This is a paper argument about the filters. It makes no claim that any
+of the inputs belong to S. In particular, it supplies no counterexample
+to the conjecture.
+
+Let y tend to infinity through powers of two. Choose a prime q congruent
+to 1 modulo 8 and a quadratic nonresidue modulo every odd prime up to y.
+Use the Chinese remainder theorem with one nonzero nonsquare at each
+odd prime and take the least prime in that class. Then q > y and
+log q = O(y). Indeed the product of primes in (t, 2t] divides the central
+binomial coefficient, which is at most 4^t. Summing over dyadic intervals
+bounds the log of the modulus by O(y). Now apply the polynomial bound
+in [Matomäki, Merikoski and Teräväinen](https://arxiv.org/abs/2401.17570)
+for the least prime in a reduced residue class.
+
+Write D = 8n+1. Three choices pass the arithmetic filters for large y.
+
+* D = q is squarefree. No fixed finite list of odd primes can ensure a
+  root of D modulo one of them. In particular the tests modulo 9, 5 and
+  7 leave this n in the outstanding squarefree branch.
+* D = p²q with q < p < 2q prime by Bertrand's postulate gives the exact
+  square case with r = q. Both r < 16p² and p² < 2^80 r³ hold.
+* D = q³ gives the exact cube case with p = q and s = 1.
+
+In both repeated-prime cases D is a nonsquare modulo 3 and hence modulo
+9. The cofactor after removing p² is q. For every decomposition
+q = 8d + u² we have 0 < d ≤ q/8. No odd prime up to y divides d,
+since that would make q a square modulo that prime. If k counts the
+distinct odd prime divisors of d, then k ≤ log q / log y. Hence
+
+    σ(d)/d ≤ 2 (1 + 1/(y−1))^k ≤ 2 exp(k/(y−1)) = 2 + o(1).
+
+Consequently σ(d)+1 < q ≤ p for all sufficiently large y, uniformly
+in u. Even dropping the congruence on u and the practicality requirement
+on d cannot rescue this multiplier test. A proof for these families must
+allow a different representation, for example one whose practical
+summand is not divisible by p².

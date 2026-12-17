@@ -427,3 +427,37 @@ Run `scripts/capped.sh python3 problems/mo-315770/cyclotomic.py` for
 the coefficient and small-exponent checks. The new estimate still
 leaves the range $q\le p<q^{3e/5}$ for e ≥ 24. For e from 5 through
 23 the earlier Lean bound continues to apply.
+
+## Five primes with only the largest repeated
+
+For distinct primes p₁ < p₂ < p₃ < p₄ < p and any a ≥ 1, the shifted
+divisor sum of p₁p₂p₃p₄pᵃ is nonintegral. This includes all squarefree
+products of exactly five primes. This is an exact Python verification,
+separate from the Lean proof for four primes.
+
+For a prefix product m let S be its shifted sum and let
+R = σ(m)/m = ∑_{d|m} 1/d. If h primes remain and the next prime is
+at least t, the increase is positive and strictly less than
+
+    R ((t/(t−1))^h − 1).
+
+Replace each added term by its unshifted reciprocal and extend all h
+geometric series to infinity. Thus a bound at most ⌊S⌋+1−S ends the
+search for this prefix. This cutoff exists even when S is integral.
+
+At the last prime, the first added layer alone exceeds R/(p+1) since
+m > 1 and pd+1 ≤ (p+1)d, strictly for d > 1. The entire increase is
+less than R/(p−1). For integer target z this forces
+
+    p−1 < R/(z−S) < p+1.
+
+Only the floor and its successor need testing. As p > p₄, it suffices
+to try ⌊S⌋ < z ≤ S+R/p₄. Add layers in order. After layer a the
+remaining increase is strictly less than R/(pᵃ(p−1)), so either a
+strict overshoot or an upper endpoint at most z excludes the whole tail.
+
+Run `scripts/capped.sh python3 problems/mo-315770/last_power.py`.
+The run reached 184 prefix cutoffs and tested 702 candidate pairs in
+1,054 layers. No pair needed a third layer. The script raises an error
+on equality or an unresolved tail. The argument does not handle repeated
+smaller primes in general or arbitrarily many distinct primes.

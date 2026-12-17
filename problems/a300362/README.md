@@ -63,9 +63,10 @@ Then (u,v) = (−2C−4S,4C−2S) works for either sign of S. The radius
 The congruences ensure integrality, w is even, and S ≠ 0 separates the
 two x values.
 
-The stock checker accepted both staged files. Once R1 lands, recheck and
-file the finite proof and follow-up reduction. The rotation proof depends
-on that second reduction. Its remaining hypothesis still requires the
+The stock checker accepted both staged files. R1 and the follow-up
+reduction [#295198](https://github.com/lefttosolve2/open-math-agents/pull/295198)
+merged. A competing [PR #307630](https://github.com/lefttosolve2/open-math-agents/pull/307630)
+covers the rotation proof. The remaining hypothesis still requires the
 squarefree cases and fifteen prime-square families, with only primes
 congruent to 3 modulo 4 at base 7.
 
@@ -264,3 +265,50 @@ Lean 4.33.1 checked the prime example and both theorems against
 reduction blob 8423e5aacf with automatic implicit arguments disabled.
 The axiom reports for `pair` and `escape` list only `propext`,
 `Classical.choice` and `Quot.sound`.
+
+## Infinitely many squarefree indices in both reflected families
+
+The following sieve argument extends the two Lean constructions on
+paper. Each family supplies at least a constant times √X distinct
+squarefree indices up to X, for all sufficiently large X.
+
+* In Reflection take h = 1 and t = 2j. The index is 5(1+180j²).
+  It suffices to sieve F(j) = 1+180j² since it is 1 modulo 5.
+* In Shifted take s = 1 and k = t−1. The index is
+  F(t) = 1218t²−4t+5. Restrict t to 4 modulo 5, so F(t) is 2 modulo 5.
+  Also require t to be zero modulo each prime other than 5 dividing
+  2·1218·24344. The discriminant is −24344. These congruences define a
+  progression by CRT. On it F is a unit at every excluded prime.
+
+For the first polynomial, primes dividing twice the leading coefficient
+or the discriminant are 2, 3 and 5, all excluded automatically. For the
+second, substitute the progression and use its positive integer
+parameter j. In either case all other primes p are at least 7. There
+are at most two roots modulo p, both simple if present. Each lifts
+uniquely modulo p² by expanding F(j+hp) modulo p².
+
+Among the first Y parameters the total number lost to prime squares is
+at most
+
+    2Y ∑_{m≥7} 1/m² + 2π(CY) ≤ Y/3 + o(Y).
+
+Here C is fixed since F is quadratic. For the error term, primes in
+(t,2t] divide the central binomial coefficient collectively, so their
+logs sum to at most t log 4. Summing dyadically gives O(Y) for the sum
+of logs up to CY. Primes above √Y each contribute at least (log Y)/2,
+and at most √Y primes lie below that cutoff. This proves the claimed
+error estimate. Both index sequences are strictly increasing, giving
+the asserted bound on distinct values.
+
+**A gap that survives both constructions.** Every prime congruent to
+1 modulo 17 escapes both. The first form is divisible by 5. For the
+second, writing Q for the binary form in s,k gives
+
+    4·1219 Q = (2·1219s + 2432k)² + 24344k².
+
+Modulo 17 the right side is a square, while 4·1219 is a nonsquare.
+There are infinitely many such primes. Given any finite list, take M
+divisible by 17 and every listed prime. Any prime divisor of
+1+M+⋯+M^16 is new, differs from 17 and gives M order 17, since
+M congruent to 1 would give sum 17 modulo that prime. Thus squarefree
+H2 still requires another construction.
