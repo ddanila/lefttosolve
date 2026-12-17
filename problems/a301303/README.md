@@ -11,3 +11,22 @@ The [finite proof](../../proofs/oeis-a301303.R1.H1.lean) certifies counts of one
 ## Remaining inputs
 
 Multiplication of all coordinates by d³ multiplies the input by d⁶ and replaces m by d²m. This injection preserves distinctness. A least unlisted input with fewer than two representations must therefore be indivisible by four, and removing any nontrivial sixth power must leave one of 1, 2, 3, 7, 115, 151, 219, 267, 1151 or 1367. Proving two representations throughout this remaining set is open.
+
+## Split primes
+
+[Rotate.lean](Rotate.lean) proves that a(p⁶n) ≥ 2 whenever p is prime,
+p ≡ 1 mod 4 and n has a tuple with w > 0. This covers all nine listed
+bases other than 1. Write p = u² + v² and take A = |u² − v²|, B = 2uv.
+Both are positive, have opposite parity and satisfy A² + B² = p².
+The two candidates Az + Bw and Bz + Aw exceed pz. They cannot both equal
+pw, since equality between them forces z = w. Choose one different from
+pw and pair it with the absolute value of the complementary coordinate.
+Sorting and multiplying by p² gives the required norm and differs from
+ordinary cubic scaling even after sorting.
+
+Checked with Lean using the staged R1 module (Git blob
+`aa9709a7f2420b496d9ffceafa83639ebbbe1a70`). The theorem
+`A301303.seeds` uses only propext, Classical.choice and Quot.sound.
+The tuple for 1 has z = w = 0, so a different first pair is needed
+there. This argument also leaves primes congruent to 3 modulo 4 and
+the sixth-power-free case open.

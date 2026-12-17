@@ -1,5 +1,7 @@
 ## Parked
 
+- **A301303 R1.H2.** [Split primes](problems/a301303/README.md#split-primes) cover nine bases in Lean. Seed 1, inert primes and sixth-power-free inputs remain open.
+
 - **A259916.** [Dual test](problems/a259916/README.md) rules out sparse changes to real characters. Reopen with control of nonpretentious correlations at shifted primes or a construction outside coprime squarefree multipliers.
 
 - **MO 385398.** [Path collision](problems/mo-385398/README.md) proves divisibility by n+1 term by term in even dimension. Reopen with a nonvanishing test for the quotient or a different modulus.
