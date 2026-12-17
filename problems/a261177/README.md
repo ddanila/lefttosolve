@@ -294,5 +294,23 @@ against a shared budget.
 survives this sum test, including after replacing a prefix by a cheaper
 one. It assumes each chosen row either costs at least the fallback or
 has an indexed representative of equal or lower cost on the same seats.
-The bitmap implementation and coverage of the actual component tables
-remain to be certified.
+
+### Byte lookup for compatible costs
+
+[Bitmap.lean](Bitmap.lean) verifies the byte lookup used by
+`compatible_cost`. Combining occupied seats by bitwise OR combines
+their conflict masks by OR. The theorem `extend_table` justifies
+doubling each table by adding one seat at a time. The theorem
+`lookup_eq` proves that looking up successive bytes recovers exactly
+the blocked rows, provided the bytes cover every occupied bit.
+
+When prices are sorted and no price exceeds the fallback, the first
+unblocked row gives the same cost as the recursive minimum.
+`bitmap_survives` applies this result to the budget test. Two kernel
+examples exercise a cross-byte conflict and an exhausted table.
+Compile Compatible.lean as module Compatible before checking Bitmap.lean.
+
+These proofs describe the algorithm in Lean. They still require the
+actual component tables to cover all feasible choices, sorted prices
+and a valid fallback. The earlier joins and those input obligations
+remain open for the full upper bound.
