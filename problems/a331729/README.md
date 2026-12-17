@@ -46,3 +46,35 @@ under scripts/capped.sh.
 | proofs/oeis-a331729.R1.H1.lean | 5743c69be8 | OMAStatements.A331729Base |
 
 A single isolated failure is still possible under these bounds.
+
+## Transferring a gap to earlier terms
+
+Write t < s < h < q < r for five consecutive Ulam numbers and suppose
+r ≥ 2h. Set d = q−h. With h at index k+3 for k ≥ 4, the Lean theorem
+`transferred` gives
+
+    max(h−s, s−t) ≤ d < t−(h−s).
+
+Both s−d and t−d are terms. There is no term strictly between s−d and
+h−d. In particular, a failure after h is impossible if the gap h−s
+strictly exceeds all previous gaps. The earlier gap starting at s−d
+would have to be at least as large and must end by s.
+
+To see this, any term x in the stated open interval would make q+x
+strictly between h+s and 2h. It has no competing pair since h+s is
+the largest sum before inserting q. The same argument at x = s gives
+q+s ≥ 2h. If q ≥ s+t, the earlier rebound lemma gives r ≤ q+3
+since adding q ≥ s+t and q+s ≥ 2h gives 2d ≥ t ≥ 5. But q ≤ h+t and h−t ≥ 5 then give
+r < 2h. Thus q < s+t, proving the upper bound. The upstream
+`obstruction` lemma now supplies s−d and t−d, and s−d ≤ t gives
+the remaining lower bound.
+
+For k ≥ 12, `jump` strengthens the lower bound to d ≥ 5. Otherwise
+d, s−t and 2d are all terms, since 1, 2, 3, 4, 6 and 8 are terms.
+The representations of s by d+(s−d) and (s−t)+t force d = s−t.
+But then 2d+(t−d) is another representation of s. Here t ≥ 13
+ensures the smaller summands really are smaller.
+
+Lean 4.33.1 checked both results with only propext, Classical.choice
+and Quot.sound. The restrictions still permit an isolated failure
+with a large jump and an earlier gap of comparable size.

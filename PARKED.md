@@ -131,7 +131,7 @@
 
 - **A095259.** [Adjacent divisors](problems/a095259/README.md) shows that a missing value forces at least logarithmic relative growth on exceptional steps. The first 20,000 terms have 1,614 such pairs. Resume with a bound on growth from the small cofactors surviving the three residue tests.
 
-- **A331729.** [Spacing theorems](problems/a331729/README.md) force a short gap after any failure and prove three Ulam numbers in (m,3m). Resume with an argument excluding a single isolated failure in (m,2m).
+- **A331729.** [Gap transfer](problems/a331729/README.md#transferring-a-gap-to-earlier-terms) requires an earlier gap at least as large and a jump of at least five for late failures. Resume with a way to iterate the transfer or exclude large jumps.
 
 - **MO 151173.** [Lean obstruction and exhaustive prefix searches](problems/mo-151173/README.md). The R1 witness has drift 16 at degree 107. Changing only entries above degree 70 still fails. A signing must escape the mixed-radix geometric family in its first row by degree 44. [Arbitrary signed blocks](problems/mo-151173/README.md#arbitrary-signed-blocks) of widths 2–21 fail by degree 43. Resume with a first row breaking all those patterns or a bound for unrestricted rows.
 

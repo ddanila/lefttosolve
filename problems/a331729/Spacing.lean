@@ -269,6 +269,100 @@ theorem three_in_interval (m : ℕ) (hm : 3 ≤ m) :
   omega
 
 #print axioms isolated
+/-- A failure transfers the entire gap below h to an earlier location.
+The two earlier gaps also bound the increment q-h from below. -/
+theorem transferred {k h s t q : ℕ} {l : List ℕ} (hk : 4 ≤ k)
+    (hl : terms (k+1) = h::s::t::l) (hq : q = next (terms (k+1)))
+    (bad : 2*h ≤ next (q :: terms (k+1))) :
+    let d := q-h
+    max (h-s) (s-t) ≤ d ∧ d + (h-s) < t ∧
+    s-d ∈ terms (k+1) ∧ t-d ∈ terms (k+1) ∧
+    ∀ x ∈ terms (k+1), s-d < x → h-d ≤ x := by
+  have ord := descending_terms (k+1)
+  rw [hl] at ord
+  have hs := List.rel_of_pairwise_cons ord List.mem_cons_self
+  have st := List.rel_of_pairwise_cons (List.pairwise_cons.mp ord).2 List.mem_cons_self
+  have qt : ∀ v ∈ terms (k+1), v < q := fun _ hv => hq ▸ below_next _ hv
+  have hlt := qt h (by simp [hl])
+  have tail := (List.cons.inj hl).2
+  change terms k = s::t::l at tail
+  have len := terms_length k
+  rw [tail] at len
+  simp at len
+  have ht := u_ge (k+1) (by omega)
+  rw [(u_head k s t l tail (by omega)).2] at ht
+  have wide := wide_top hk hl
+  have top : q ≤ h+t := by
+    rw [hq,hl]
+    exact Nat.sInf_le (OMA.R_oeis_a331729_R1_H2_R1.third_sum h s t l ord (by omega))
+  have skip (x : ℕ) (hx : x ∈ terms (k+1)) (pos : 0 < x)
+      (lo : h+s < q+x) : 2*h ≤ q+x := by
+    by_contra! hsmall
+    obtain ⟨a,ha,b,hb,ab,e⟩ := forced_pair _ qt hx pos hsmall bad
+    rw [hl] at ha hb
+    rcases top_three ord a ha with u|u|u <;>
+      rcases top_three ord b hb with v|v|v <;> omega
+  have lower := skip s (by simp [hl]) (by omega) (by omega)
+  have upper : q < s+t := by
+    by_contra! high
+    have := rebound (by omega : 4 ≤ k+1) hl hq high (by omega)
+    omega
+  have obs := OMA.R_oeis_a331729_R1_H2_R1.obstruction h s t l ord (by omega) q
+    (by rwa [← hl]) (by rwa [← hl])
+  rw [← hl] at obs
+  have a : s-(q-h) ∈ terms (k+1) := by
+    rw [show s-(q-h) = h+s-q by omega]
+    exact obs.1
+  have b : t-(q-h) ∈ terms (k+1) := by
+    rw [show t-(q-h) = h+t-q by omega]
+    exact (obs.2.resolve_left (by omega)).2
+  have c := a
+  rw [hl] at c
+  have bound : s-(q-h) ≤ t := by
+    rcases top_three ord _ c with u|u|u <;> omega
+  dsimp only
+  refine ⟨by omega,by omega,a,b,?_⟩
+  intro x hx gt
+  have := skip x hx (by omega) (by omega)
+  omega
+
+#print axioms transferred
+
+/-- For sufficiently late failures the jump to q must exceed four. -/
+theorem jump {k h s t q : ℕ} {l : List ℕ} (hk : 12 ≤ k)
+    (hl : terms (k+1) = h::s::t::l) (hq : q = next (terms (k+1)))
+    (bad : 2*h ≤ next (q :: terms (k+1))) : h+4 < q := by
+  by_contra! small
+  have ord := descending_terms (k+1)
+  rw [hl] at ord
+  have st := List.rel_of_pairwise_cons (List.pairwise_cons.mp ord).2 List.mem_cons_self
+  have tail := (List.cons.inj hl).2
+  change terms k = s::t::l at tail
+  have len := terms_length k
+  rw [tail] at len
+  simp at len
+  have ht := u_ge (k+1) (by omega)
+  rw [(u_head k s t l tail (by omega)).2] at ht
+  have hlt : h < q := by rw [hq]; exact below_next _ (by simp [hl])
+  obtain ⟨le,_,a,b,_⟩ := transferred (by omega : 4 ≤ k) hl hq bad
+  have low (i : ℕ) (lo : 0 < i) (hi : i ≤ 4) : i ∈ terms (k+1) := by
+    apply small_mem (by omega)
+    simp
+    omega
+  have sm : s ∈ terms (k+1) := by simp [hl]
+  have tm : t ∈ terms (k+1) := by simp [hl]
+  have dm := low (q-h) (by omega) (by omega)
+  have eq := unique_old _ s (q-h) _ (s-t) _ sm dm a (low _ (by omega) (by omega)) tm
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have twice : 2*(q-h) ∈ terms (k+1) := by
+    apply small_mem (by omega)
+    simp
+    omega
+  have := unique_old _ s (q-h) _ (2*(q-h)) _ sm dm a twice b
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  omega
+
+#print axioms jump
 #print axioms three_steps
 #print axioms windows
 #print axioms three_in_interval
