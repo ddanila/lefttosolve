@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A270072](https://oeis.org/A270072) | [Product tree search](problems/a270072/README.md) verified new prime divisors through generation 4095. No general bound on the part supported on earlier primes. |
 | [A113010 R1.H1](https://lefttosolve.com/p/OeisA113010.conjecture.R1.H1) | [Exact power search](problems/a113010/README.md) found no witness through 100,000 digits. A longer finite exclusion alone cannot prove existence. |
 | [MO 481127](https://mathoverflow.net/questions/481127) | Matched 2x⁵ + 3y⁵ against a table of 5z⁵ for all nonzero coordinates of absolute value ≤ 500. Only ±(1,1,1) were primitive. No effective bound or descent for larger triples. |
 | [A349246](https://oeis.org/A349246) | Shifting the bitset of t(t+1) by every admissible w⁸ + x⁴ + 2y⁴ + 4z⁴ covers 0 through 100000. No argument forcing a pronic remainder at arbitrary size. |
