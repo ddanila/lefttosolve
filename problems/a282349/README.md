@@ -84,3 +84,48 @@ sum gives the claimed estimate.
 The obstacle is a pointwise guarantee. Even one n avoiding every S_p
 in its block can satisfy this estimate. A shifted pair could cover such
 an n, but we still need the two-square condition above.
+
+## Half-integer centers
+
+[Half.inc](Half.inc) proves that seven terms suffice whenever
+
+    2n = 2O(t) + a(a² + 5 + 8j),    a odd,    8j + 3 ≤ a²
+
+for natural a, t and j. Legendre gives three squares summing to
+8j + 3. Their roots are odd since the only possible square residues
+modulo eight are 0, 1 and 4. Each absolute root x is at most a, so
+the indices (a+x)/2 and (a−x)/2 are natural numbers. The pair satisfies
+
+    6(O((a+x)/2) + O((a−x)/2)) = a(a² + 2 + 3x²).
+
+Add the three pairs and O(t). For n = 2815 take a = 15, t = 10 and
+j = 7. The roots 7, 3 and 1 give indices 11, 4, 9, 6, 8, 7 and 10.
+Lean also verifies that **2815 is outside the earlier H1 family**.
+In that test the old center must be below 9 and the seventh index below
+17 by the cubic formula, leaving a bounded check.
+
+Run `problems/a282349/check-half.sh` from the repository root with
+Lean 4.33.1 and Mathlib on LEAN_PATH. The optional argument is the
+upstream statement file. The script reuses the credited three-square
+proof from H1. Both axiom reports contain only propext, Classical.choice
+and Quot.sound.
+
+## Independent pair sums
+
+[dyadic.cpp](dyadic.cpp) tests n from 2001 through 20,000,000.
+It groups six indices into three pairs and leaves the seventh free.
+The first experiment permits each pair's index sum to be zero or a
+power of two, independently. It misses 457 numbers from 2815 through
+19764290. Adding the half-integer family above leaves 91 gaps.
+
+A separate extension of the first experiment allows one pair's index
+sum to be three times a power of two. This leaves **zero gaps** in the
+tested interval, without using the half-integer theorem. Every pair
+is enumerated up to interchange, with both indices bounded by the
+largest t with O(t) at most the test limit. This finite check gives
+no proof of coverage at unbounded scales.
+
+```sh
+g++ -std=c++17 -O3 problems/a282349/dyadic.cpp -o .oma/a282349-dyadic
+scripts/capped.sh .oma/a282349-dyadic
+```
