@@ -1,5 +1,7 @@
 ## Parked
 
+- **MO 490792.** [Finite sieve obstruction](problems/mo-490792/README.md) verified in Lean for both residues modulo 42. Reopen with a factorization outside perfect powers or a prime witness.
+
 - **A261176.** [Exact single-square search](problems/a261176/README.md) rules out any permutation of one 4×4 square on each archived layout of orders 7–23. Reopen with a nonlocal improvement or a global lower bound.
 
 - **A373444 R1.H2.R1.H2.** [Explicit obstruction](problems/a373444/README.md) to a multiplier proof using only 2 and 5 with exponent of 5 at least 25. Reopen with additional factors or a covering argument that can use smaller powers.
