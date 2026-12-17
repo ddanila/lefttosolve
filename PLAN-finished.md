@@ -1,5 +1,12 @@
 # Finished
 
+## A269363 R2.H1.R1.H1 covered on December 17
+
+@dzako’s [#294161](https://github.com/lefttosolve2/open-math-agents/pull/294161)
+merged at 03:07 UTC. Verified the [upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/6af0be2dcf357a0ab09e81bfeb2f3063fa3841aa/proofs/oeis-a269363.R2.H1.R1.H1.lean)
+at blob `1986a7d40c`. Our [common-neighbor proof](problems/a269363/README.md)
+was held behind the earlier filing. The H2 descent remains conditional.
+
 ## MO 270661 R3.H1 and MO 87240 R2.H1 covered on December 17
 
 @longvvy’s [#294013](https://github.com/lefttosolve2/open-math-agents/pull/294013)

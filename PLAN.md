@@ -10,6 +10,8 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
+[MO 199797 R1.H1.R1.H3](https://github.com/lefttosolve2/open-math-agents/pull/305043) has [receipt #103191](https://lefttosolve.com/r/103191). The finite-alphabet composition proof passed the official checker. Monitor CI and merge. The sampling and rounding steps remain separate.
+
 [Erdős 402, equality variant](https://github.com/lefttosolve2/open-math-agents/pull/305021) has [receipt #103189](https://lefttosolve.com/r/103189). The short-interval step for 2k ≤ Y < 4k passed the official checker. This checkout monitors CI and merge. The longer intervals remain open.
 
 Use the [filing workflow](RUNBOOK.md#filings) to update the inventory. Keep pending writes with one owner. Reconcile a timed-out write before attempting another.
@@ -83,8 +85,6 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 
-[A269363](problems/a269363/README.md) has a checked common-neighbor proof. Parent #280906 merged. Hold the checked work while rival filings are pending. The H2 descent is conditional.
-
 [A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. Hold checked H1 while either [#296146](https://github.com/lefttosolve2/open-math-agents/pull/296146) or [#296147](https://github.com/lefttosolve2/open-math-agents/pull/296147) is active. H2 remains open.
 
 [A373623](problems/a373623/README.md) [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged. H1 passed the official checker again. Hold behind @William7743’s pending H1 receipt #98410. H2 asks for arbitrarily large successful powers.
@@ -102,7 +102,7 @@ For one active proof use `**Problem — remaining obligation.** Timer: proofs/ta
 - Offline action: Rank local upstream statements and cached single-leaf routes. Verify competition online before proceeding.
 - Offline inputs: `scripts/pipeline.py`, `filings.json`, `CANDIDATES.md`, `../open-math-agents/.git/HEAD`
 - Offline tools: `git`, `python3`
-- Offline command: `python3 scripts/pipeline.py --window --offset 3280 --limit 40`
+- Offline command: `python3 scripts/pipeline.py --window --offset 3320 --limit 40`
 
 ## Finished
 

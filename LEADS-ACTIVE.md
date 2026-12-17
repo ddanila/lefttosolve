@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **MO 111422 R2.H1.** Dec 17 at 03:11 UTC. [#305018](https://github.com/lefttosolve2/open-math-agents/pull/305018/files) covers the order obstruction.
+- **MO 134257 R2.H1.** Dec 17 at 03:11 UTC. [#305025](https://github.com/lefttosolve2/open-math-agents/pull/305025/files) covers the prime 13 case.
+- **MO 85863 R3.H1.** Dec 17 at 03:11 UTC. [#305019](https://github.com/lefttosolve2/open-math-agents/pull/305019/files) contains the small cases.
+- **MO 105966 R1.H1.** Dec 17 at 03:11 UTC. [#305027](https://github.com/lefttosolve2/open-math-agents/pull/305027/files) contains the rational series case.
 - **MO 162476, MO 330509, MO 410220, MO 76682 and A340797.** Dec 17 at 02:45 UTC. Confirmed exact root proofs in [#284710](https://github.com/lefttosolve2/open-math-agents/pull/284710/files), [#290142](https://github.com/lefttosolve2/open-math-agents/pull/290142/files), [#279366](https://github.com/lefttosolve2/open-math-agents/pull/279366/files), [#260921](https://github.com/lefttosolve2/open-math-agents/pull/260921/files) and [#291576](https://github.com/lefttosolve2/open-math-agents/pull/291576/files), respectively.
 - **A358692 R1.H3.R1.H1.** Dec 17 at 02:47 UTC. [#194458](https://github.com/lefttosolve2/open-math-agents/pull/194458/files) contains the row 97 certificate.
 - **MO roots, Dec 17 at 02:41 UTC.** Confirmed exact proof files in open PRs for [472150](https://github.com/lefttosolve2/open-math-agents/pull/291668), [352095](https://github.com/lefttosolve2/open-math-agents/pull/283976), [217567](https://github.com/lefttosolve2/open-math-agents/pull/284950), [255022](https://github.com/lefttosolve2/open-math-agents/pull/285157), [120545](https://github.com/lefttosolve2/open-math-agents/pull/284281), [232949](https://github.com/lefttosolve2/open-math-agents/pull/292323) and [512896](https://github.com/lefttosolve2/open-math-agents/pull/302252).
