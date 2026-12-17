@@ -2511,5 +2511,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/mo-178693.R1.H1.lean)",
     "prerequisite": "reductions/mo-178693.R1.lean"
+  },
+  "proofs/oeis-a266951.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Official checker and lint accepted 9999 packed witnesses in 93.40 seconds at 9c680e62e0 against parent b16f24a836. No pending proof or receipt. This checkout owns filing. Verified live receipt #103318. Dec 17 05:23 UTC. Verified #305706 open from ddanila at 85475589a9 to upstream main with only the checked blob e02033af3d. Next check via GitHub.",
+    "head": "`e02033af3d95f4caa608c4c858c458a8ef6a70c2` (checked Git blob)",
+    "label": "[oeis-a266951.R1.H1](proofs/oeis-a266951.R1.H1.lean)",
+    "receipt": 103318,
+    "pr": 305706,
+    "refreshes": 0,
+    "next_utc": "2026-12-17 05:38",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a266951.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a266951.R1.lean"
   }
 }
