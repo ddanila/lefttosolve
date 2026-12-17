@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A324296 R2.H2, A238194 R1.H2 and A250204 R1.H2.R1.H2.** Dec 17 at 00:17 UTC. Open PRs [#215527](https://github.com/lefttosolve2/open-math-agents/pull/215527/files), [#248460](https://github.com/lefttosolve2/open-math-agents/pull/248460/files) and [#290038](https://github.com/lefttosolve2/open-math-agents/pull/290038/files) respectively propose R1 reductions of these leaves. Check the resulting children after merge.
+
 - **MO 175738, 130105 and 43774.** Dec 17 at 00:15 UTC. Open PRs [#284740](https://github.com/lefttosolve2/open-math-agents/pull/284740/files), [#284388](https://github.com/lefttosolve2/open-math-agents/pull/284388/files) and [#285611](https://github.com/lefttosolve2/open-math-agents/pull/285611/files) each contain the corresponding root proof.
 
 - **MO 349494, 361701, 368634 and 379064.** Dec 17 at 00:16 UTC. The four incoming statements at `bb653b5768` have pending root receipts [#97316](https://lefttosolve.com/r/97316), [#97232](https://lefttosolve.com/r/97232), [#57821](https://lefttosolve.com/r/57821) and [#57440](https://lefttosolve.com/r/57440), respectively.
