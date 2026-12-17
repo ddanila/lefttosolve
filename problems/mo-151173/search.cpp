@@ -12,6 +12,7 @@ using namespace std;
 constexpr int H = 128, N = 9;
 using Row = array<int,H+1>;
 Row signAt[N+1], partial[N+1], offsetAt[N+1], witness[N+1];
+int width;
 int block[N+1], best, initial, fixedThrough;
 // PartitionNine.seed106 in upstream mo-151173.R1, Git blob 9000c33770.
 // The masks start at j=1. Substitute -x to normalize the linear sign.
@@ -46,6 +47,12 @@ void choose(int d, int k, int sum) {
     }
     if (d%k) return choose(d,k+1,sum);
     int j = d/k;
+    // A freely signed copy of the initial block. The sign of each
+    // block is its leading entry because the constant term is +1.
+    if (k == 1 && width && j >= width && j%width) {
+        signAt[k][j] = signAt[k][j%width] * signAt[k][j-j%width];
+        return choose(d,k+1,sum+signAt[k][j]);
+    }
     int previous = block[k];
     // Up to j-1 the signs agree with the first block of length L,
     // repeated with multiplier signAt[L]. A change is possible only
@@ -85,6 +92,13 @@ int main(int argc, char **argv) {
         signAt[k][0] = block[k] = 1;
     }
     for (int i = 1; i < argc; ++i) {
+        if (string(argv[i]) == "--width") {
+            assert(argc == 3 && i == 1);
+            width = atoi(argv[++i]);
+            assert(2 <= width && width <= H);
+            fill_n(unrestricted+1,N,true);
+            continue;
+        }
         if (string(argv[i]) == "--seed") {
             assert(i+1 < argc);
             fixedThrough = atoi(argv[++i]);

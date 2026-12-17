@@ -93,3 +93,42 @@ scripts/capped.sh bash -ec '
 All finite searches leave unrestricted first rows beyond these families
 open. A route to the root still needs arbitrarily long flat prefixes
 or an obstruction applying to every signing.
+
+## Arbitrary signed blocks
+
+For **each width b from 2 through 21**, the largest attainable flat
+degree is 42 under the restriction
+
+    ε(1, qb+r) = ε(1, qb) ε(1, r)    for q ≥ 0 and 0 ≤ r < b.
+
+Both the initial block and the sequence of block signs are arbitrary.
+Rows 2 through 9 are unrestricted. This includes periodic and
+antiperiodic first rows of these widths, as well as many aperiodic
+ones. Substitution of −x preserves the restriction because the two
+indices on the right add to the index on the left. Thus normalizing
+the linear sign still loses no solutions.
+
+The computation fixes a sign only at noninitial positions of later
+blocks, where both entries on the right are already chosen. Across
+the 20 separate runs the search visited 890,014,273 flat prefixes,
+counting overlaps between widths. Each printed witness was rechecked
+by direct convolution. Independent reverse-order convolution gave the
+same prefix counts for widths 7 and 11 (2,521,998 and 2,277,004),
+with 28,058 and 4,621 survivors at degree 42 and none at 43.
+
+This is a finite computational exclusion. It gives no obstruction to
+arbitrary eventual periodicity. A flat product must break the displayed
+identity by index 43 for **every** tested width.
+
+```sh
+scripts/capped.sh bash -ec '
+  dir=problems/mo-151173
+  tmp=$(mktemp -d)
+  g++ -std=c++17 -O3 -Wall "$dir/search.cpp" -o "$tmp/search"
+  for b in {2..21}; do "$tmp/search" --width "$b"; done
+  for b in 7 11; do
+    g++ -std=c++17 -O3 -Wall -DWIDTH="$b" "$dir/crosscheck.cpp" -o "$tmp/check"
+    "$tmp/check"
+  done
+'
+```

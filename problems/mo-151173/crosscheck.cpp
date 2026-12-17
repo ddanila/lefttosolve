@@ -9,7 +9,10 @@
 using namespace std;
 
 // Compile with -DPREFIX to allow every sign after the initial run.
-#ifdef PREFIX
+#ifdef WIDTH
+constexpr int D = 43;
+static_assert(WIDTH >= 2);
+#elif defined(PREFIX)
 constexpr int D = 52;
 #else
 constexpr int D = 44;
@@ -70,7 +73,12 @@ void visit(int d, int v) {
     for (int k = 1; k <= 9; ++k)
         if (d%k == 0) factors[size++] = k;
     for (int mask = 0; mask < (1<<size); ++mask) {
-#ifdef PREFIX
+#ifdef WIDTH
+        int sign = (mask & 1) ? -1 : 1;
+        bool next = d != 1 || sign == 1;
+        if (d >= WIDTH && d % WIDTH != 0)
+            next = sign == row[1][d % WIDTH] * row[1][d - d % WIDTH];
+#elif defined(PREFIX)
         int next = d > 27 || !(mask&1);
 #else
         int next = trie[v].child[mask&1];
@@ -83,7 +91,7 @@ void visit(int d, int v) {
 }
 
 int main() {
-#ifndef PREFIX
+#if !defined(PREFIX) && !defined(WIDTH)
     generate(1,0);
 #endif
     visit(1,0);
