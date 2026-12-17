@@ -325,3 +325,15 @@ a table with spare capacity. Compile Bitmap.lean as module Bitmap first.
 The remaining upper bound needs a proof that the board enumeration
 and earlier joins supply rows for every feasible board, followed by
 verification of the concrete search.
+
+[Prune.lean](Prune.lean) connects this test to the joins. After pruning,
+a table need only cover states that can still fit one compatible choice
+from each remaining group within budget. The theorem `step_sound`
+moves one group into the join. Any completion after that join was
+also affordable before it, since the newly charged penalty is
+nonnegative and clearing settled fields preserves the seat bits.
+The checked join and price filter therefore preserve this weaker
+coverage invariant. Compile Join.lean and Prefix.lean as modules first.
+
+This handles the price filter alone. The separate required-seat test
+in strict mode still needs justification or must be omitted in replay.
