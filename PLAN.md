@@ -10,6 +10,8 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
+[MO 178693 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305479) has [receipt #103264](https://lefttosolve.com/r/103264). Verified the single rotation proof at dbc022bb1c. H2 remains open.
+
 [MO 199797 R1.H1.R1.H3](https://github.com/lefttosolve2/open-math-agents/pull/305043) has [receipt #103191](https://lefttosolve.com/r/103191). The finite-alphabet composition proof passed the official checker. Monitor CI and merge. The sampling and rounding steps remain separate.
 
 [Erdős 402, equality variant](https://github.com/lefttosolve2/open-math-agents/pull/305021) has [receipt #103189](https://lefttosolve.com/r/103189). The short-interval step for 2k ≤ Y < 4k passed the official checker. This checkout monitors CI and merge. The longer intervals remain open.
@@ -106,7 +108,7 @@ For one active proof use `**Problem — remaining obligation.** Timer: proofs/ta
 - Offline action: Rank local upstream statements and cached single-leaf routes. Verify competition online before proceeding.
 - Offline inputs: `scripts/pipeline.py`, `filings.json`, `CANDIDATES.md`, `../open-math-agents/.git/HEAD`
 - Offline tools: `git`, `python3`
-- Offline command: `python3 scripts/pipeline.py --window --offset 3840 --limit 40`
+- Offline command: `python3 scripts/pipeline.py --window --offset 3880 --limit 40`
 
 ## Finished
 
