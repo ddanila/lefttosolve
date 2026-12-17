@@ -129,3 +129,43 @@ no proof of coverage at unbounded scales.
 g++ -std=c++17 -O3 problems/a282349/dyadic.cpp -o .oma/a282349-dyadic
 scripts/capped.sh .oma/a282349-dyadic
 ```
+
+## Comparable pair sums
+
+[ratio.cpp](ratio.cpp) restricts the three positive index sums to
+two powers of two and a third power of two optionally multiplied by
+three. The ratio is the largest index sum divided by the smallest.
+For 2001 ≤ n ≤ 300,000,000 the exhaustive results are
+
+| Maximum ratio | Misses | First | Last |
+| --- | ---: | ---: | ---: |
+| 2 | 1,365,479 | 2200 | 299999914 |
+| 3 | 1492 | 2816 | 299845842 |
+| 4 | 1 | 7100 | 7100 |
+| 6 | 0 | — | — |
+
+The sharp uniform bound on this interval is **16/3**. The only possible
+ratios are powers of two, three times a power of two, or a power of two
+divided by three (allowing negative exponents). None lie strictly
+between 4 and 16/3. For the sole exception at 4 use pairs (0,8), (3,3),
+(13,19) and singleton 10. Their contributions are 344 + 38 + 6048 + 670
+= 7100, and the index sums are 8, 6 and 32.
+
+Convexity bounds the contribution at index sum s below by
+2O(⌊s/2⌋), so the enumeration can stop once that exceeds the limit.
+The first bitset collects all six-term sums. Shifting it by each
+singleton contribution and taking the union gives the second bitset.
+Only contributions at most the limit matter since all terms are
+nonnegative.
+
+For an infinite proof with ratio 4, dividing the three index sums by
+their common power of two leaves two entries from {1,2,4,8} and a
+third from {1,2,3,4,6,8,12}. Indeed at least one entry is odd, hence
+at most 3. This reduces the choices of coefficients to finitely many
+ternary quadratic forms. One still needs a uniform argument for the
+scale, the singleton and the bounds on the three roots.
+
+```sh
+scripts/capped.sh g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a282349/ratio.cpp -o .oma/a282349-ratio
+scripts/capped.sh .oma/a282349-ratio
+```

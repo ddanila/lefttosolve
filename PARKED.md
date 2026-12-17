@@ -76,7 +76,7 @@
 
 - **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
 
-- **A282349.** [Half-integer centers](problems/a282349/README.md#half-integer-centers) cover a family outside the earlier test, including 2815. Independent dyadic pair sums with one optional tripled pair cover 2001 through 20 million computationally. Reopen with an argument controlling the three displacements uniformly.
+- **A282349.** [Comparable pair sums](problems/a282349/README.md#comparable-pair-sums) with ratio at most 4 miss only 7100 from 2001 through 300 million. Reopen with a uniform bounded representation argument for the finite list of normalized ternary forms.
 - **MO 461569 positive odd branch.** [Quadratic reciprocity](problems/mo-461569/README.md#one-more-bit-from-quadratic-reciprocity) gives 6 ≤ v₂(b−m) ≤ m−4. Lean excludes m = 15, 17, 19 for all b and verifies m ≥ 21, b ≥ 3223 and x > 10^1611. Reopen with a lifting argument for unbounded powers of two or an independent upper bound on b.
 
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
