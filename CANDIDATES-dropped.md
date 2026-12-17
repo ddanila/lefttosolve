@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A271865](problems/a271865/README.md) | Lean bounds missing labels through N by √N + 2√(⌊√N⌋+2) + 9. Individual omissions can persist under this bound. A proof needs to rule out an infinite chain of surviving ranks. |
 | [A327701](problems/a327701/README.md) | Direct replay verified all 80816 remaining bases through 100000. Large prime gaps alone cannot force an escape. The residue schedule remains open. |
 | [A267488](problems/a267488/README.md) | A smaller base requires p < 3^φ(d) for its order d modulo p. Enumerated lifted roots for primes through 2000 and exponents 4–100. The order and prime remain unbounded. |
 | [A236673](problems/a236673/README.md) | Checked through exponent 1000000. Counting suffixes gives density one, but arbitrarily large powers miss 2 at both ends for any fixed width. H2 requires every exponent above 10000. |
