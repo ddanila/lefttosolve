@@ -76,3 +76,35 @@ scripts/capped.sh python3 problems/a337497/check.py < "$work/records.txt"
 
 This finite computation is separate from Lean. A uniform estimate on
 higher positions is still needed for the unbounded conjecture.
+
+## Uniform count for high positions
+
+[High.lean](High.lean) counts bases b ≥ B ≥ 2 for which the expansion
+of k has a digit b−1 in any position j ≥ J, starting at position zero
+for units. The bound in `high_count` is
+
+    max(0, 1 + ⌊log_B k⌋ − J) (1 + ⌊k / B^(J+1)⌋).
+
+Lean uses the base-B logarithm rounded down, with value
+zero at k = 0. For a qualifying base, choose a qualifying j and put
+t = 1 + ⌊k / b^(j+1)⌋. The digit condition implies
+
+    k < t b^(j+1) ≤ k + b^j.
+
+For fixed j and t there is at most one base. Indeed, if c > b, then
+t c^(j+1) ≥ t b^(j+1) + c^j > k + c^j. Counting pairs (j,t) proves
+the bound without needing a distribution assumption on digits.
+
+For any J take B to be the least integer ≥ 2 with k < B^(J+2).
+Then `two_positions` bounds the count by 2B since k / B^(J+1) < B.
+The smaller bases add at most B−2. Thus fewer than 3B bases in total
+qualify at or above J. For example, taking B = ⌊n/6⌋ ≥ 2 and any J
+with k < B^(J+2) likewise bounds that contribution by less than n/2.
+At the large-count cutoff of H1, a counterexample therefore needs
+more than n/2 − n^0.995 bases with a maximal digit strictly between
+the units and position J. Bounding those intermediate positions
+remains open.
+
+Both theorems check with Lean 4.33.1 and only propext, Classical.choice
+and Quot.sound. With Mathlib on LEAN_PATH run
+`scripts/capped.sh lean -j2 -DautoImplicit=false problems/a337497/High.lean`.
