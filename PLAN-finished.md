@@ -1,5 +1,15 @@
 # Finished
 
+## MO 270661 R3.H1 and MO 87240 R2.H1 covered on December 17
+
+@longvvy’s [#294013](https://github.com/lefttosolve2/open-math-agents/pull/294013)
+and [#294068](https://github.com/lefttosolve2/open-math-agents/pull/294068)
+merged at 02:52 UTC. Verified both on main at `9c588a0cd9` with different
+proof blobs from ours. No new credit. Our [Pell construction](problems/mo-270661/README.md)
+leaves arbitrarily late unit gaps between triple starts open. The
+[prime product problem](problems/mo-87240/README.md) still requires a
+common-slope case of Dickson’s conjecture.
+
 ## A280074 R2.H2 covered on December 16
 
 [Miaozhh233’s #292907](https://github.com/lefttosolve2/open-math-agents/pull/292907) merged at 11:35 UTC as `05e7e33a91`. [Main](https://github.com/lefttosolve2/open-math-agents/blob/1e78b6584d35cafae84cf2bc28057b1f5258bc79/proofs/oeis-a280074.R2.H2.lean) contains blob `1ba0111b41f3`. Our [local proof](proofs/oeis-a280074.R2.H2.lean) has blob `2455f42f9418` and no filing. Exclude this leaf from our count.

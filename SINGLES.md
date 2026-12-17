@@ -188,3 +188,4 @@ Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #2
 - `reductions/oeis-a208059.R1.lean` #303468, 2026-12-16 18:31 UTC, receipt 102049
 - `reductions/oeis-a337497.R1.lean` #303494, 2026-12-16 18:38 UTC, receipt 102060
 - `reductions/oeis-a261177.R1.H1.R1.H3.R1.lean` #303578, 2026-12-16 19:12 UTC, receipt 102095
+- `proofs/Erdos402.erdos_402.variants.equality.R1.H2.R1.H3.R2.H1.R1.H2.lean` #305021, 2026-12-17 03:06 UTC, receipt 103189

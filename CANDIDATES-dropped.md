@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [MO 299705](https://mathoverflow.net/questions/299705) | No finite prime cover can settle even one of the four remaining even residues modulo 8. Choose a positive m in that residue divisible by all odd primes in the cover by CRT. Then f(m) is 1 modulo each of them and odd. Include 3, 5, 7, 11, 13 and 17 to escape the merged congruence exclusions as well. |
 | [Erdős 891, case k = 2, R1.H2.R1](problems/erdos891/README.md#why-a-fixed-list-of-witness-primes-cannot-suffice) | Both children admit arbitrarily large inputs requiring two distinct witness primes outside any fixed finite list. A residue table plus one varying prime cannot suffice. |
 | [MO 366052](https://mathoverflow.net/questions/366052) | R2.H1 forces 11. Its numerator factor is 1 modulo 11, so some other active p must supply 11. Then either p ≡ −1 modulo 11 and 11 divides 2a+1, or −p has order 5 modulo 11 and 5 divides 2a+1. Neither restriction bounds the number of active primes in R1. |
 | [A270072](https://oeis.org/A270072) | [Product tree search](problems/a270072/README.md) verified new prime divisors through generation 4095. No general bound on the part supported on earlier primes. |
