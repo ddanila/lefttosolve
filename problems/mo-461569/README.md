@@ -54,6 +54,8 @@ The [two-and-three argument](TwoThree.md) now has a [Lean reduction](../../reduc
 
 ### One and four
 
+**MO 461569** · The one-and-four decimal exclusion for the negative root modulo 50. [Proof](../../proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) filed with [receipt #103835](https://lefttosolve.com/r/103835) and [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473) after [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged.
+
 The [Lean proof of H1](../../proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) treats x² = 10^A + 4·10^B + 4 with x = 50k−2. A periodic residue test forces A even and, if B is odd, A ≡ 2B modulo 8. The sign of x matters because the positive family x = 10^m+2 survives the test.
 
 If the larger exponent is even, write its term as L² with L equal to 10^m or 2·10^m. Let n be the smaller exponent. Comparing with (L+1)² gives n ≥ m. The factor x−2 is prime to 5, so 5^n divides x+2. Thus x+2−L is a positive multiple of 5^m. The upper bound on x from the two powers of ten makes this gap too small.

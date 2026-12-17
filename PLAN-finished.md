@@ -1,5 +1,11 @@
 # Finished
 
+## MO 315770 and MO 461569 reductions merged on December 17
+
+MO 315770 [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged at 16:13 UTC with [receipt #98451](https://lefttosolve.com/r/98451). The [reduction](reductions/mo-315770.R1.H2.R3.H2.R1.lean) matches upstream blob `cb4d7bae2fdd27aec5cf1ba29b2d0db47c03552e` at cedd0ffd1c39. The H1 proof is tracked separately in [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472).
+
+MO 461569 [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged at 15:44 UTC with [receipt #98373](https://lefttosolve.com/r/98373). The [reduction](reductions/mo-461569.R1.H3.R1.H2.R1.lean) matches upstream blob `8ec249179d3660f892068b05a81faa6ea939399c` at cedd0ffd1c39. The H1 proof is tracked separately in [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473).
+
 ## A269363 R2.H1.R1.H1 covered on December 17
 
 @dzako’s [#294161](https://github.com/lefttosolve2/open-math-agents/pull/294161)

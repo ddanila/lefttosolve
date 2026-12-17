@@ -149,7 +149,7 @@ H2 still needs a failed deletion for some such factorization when
 there are at least four distinct primes. The stock checker accepted
 both files against the staged parent in
 [PR #284592](https://github.com/lefttosolve2/open-math-agents/pull/284592).
-That parent merged. The reduction is in [PR #296285](https://github.com/lefttosolve2/open-math-agents/pull/296285). File H1 after it lands.
+That parent merged. The three-prime reduction also merged.
 
 ## Four distinct primes
 
@@ -236,8 +236,9 @@ declares `OMA.solution`. The official checker accepted the 507,517-byte file
 in 719 seconds against the staged reduction. Both generator modes reproduced
 the checked files byte for byte.
 
-Once [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285)
-lands, recheck and file the three-prime proof and the reduction below.
+**MO 315770** · Three distinct prime factors with arbitrary positive exponents. [Proof](../../proofs/mo-315770.R1.H2.R3.H2.R1.H1.lean) filed with [receipt #103834](https://lefttosolve.com/r/103834) and [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472) after [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged.
+
+The reduction below still needs review.
 The four-prime proof depends on that reduction landing.
 
 ### A necessary condition for larger supports
