@@ -1,5 +1,7 @@
 ## Parked
 
+- **A394514 R1.H2.** [Intervals](problems/a394514/README.md) proves a recurring prime or arbitrarily long consecutive blocks. Resume with a way to force a specified missing value in both cases.
+
 - **Three consecutive integral Fibonacci means.** [Prime-power transfer](problems/fibonacci-means/README.md) restricts the first odd index. Reopen with a construction or an argument covering squarefree indices as well.
 
 - **MSE 3336724.** [Vieta descent](problems/mse-3336724/README.md) classifies factorizations with a proper factor greater than one congruent to one modulo k. No passing case through 10¹⁸ in this family. Reopen with a construction outside the family or a global order argument.
