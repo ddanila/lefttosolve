@@ -4,7 +4,7 @@ import Mathlib
 # A quadratic exponent gap for the positive branch of MO 461569
 
 The statement in the first child of #296082 allows any odd m ≥ 3 and b > 2m.
-We prove b ≥ 6m² and m ≥ 7. The remaining large exponents are open.
+We prove b ≥ 6m², b ≥ 3223 and m ≥ 21. The remaining large exponents are open.
 
 DigitLift proves the bound for a root of t(t+1) = u + 10^b/4 divisible by 10.
 DecimalGap uses the order of ten modulo primes to select that root.
@@ -369,9 +369,62 @@ private theorem allOrder {y k : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^(2^k
 private theorem all16 {y : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^8+1) : d%16=1 :=
   allOrder (k:=3) hy d hd
 
-private theorem phase {s w m b : ℕ} (hb : m < b) (hw : 2 ∣ w)
+/-- Euler's criterion keeps the next bit of the divisor, including for
+composite divisors, by multiplicativity of the Jacobi symbol. -/
+private theorem signedOrder {y k : ℕ} (hy : 2 ∣ y) (d : ℕ) (hd : d ∣ y^(2^k)+1) :
+    ∃ a : ℕ, d = 1 + 2^(k+1)*a ∧ jacobiSym y d = (-1:ℤ)^a := by
+  induction d using Nat.recOnMul with
+  | zero => simp at hd
+  | one => exact ⟨0, by simp⟩
+  | prime p hp =>
+    have : Fact p.Prime := ⟨hp⟩
+    obtain ⟨a,ha⟩ := (Nat.modEq_iff_dvd' hp.one_lt.le).mp (primeOrder hp hy hd).symm
+    rw [pow_succ'] at ha
+    have pe : p = 1 + 2 * 2^k * a := by rw [← ha]; have := hp.one_lt; omega
+    have po : p ≠ 2 := by rw [mul_assoc] at pe; omega
+    refine ⟨a, by rw [pow_succ']; exact pe, ?_⟩
+    have ht : (y : ZMod p)^(2^k) = -1 := by
+      apply eq_neg_of_add_eq_zero_left
+      simpa using (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    have hn : (y : ZMod p) ≠ 0 := by
+      intro h
+      rw [h, zero_pow (by positivity : 2^k ≠ 0)] at ht
+      simp at ht
+    have hn' : ((y:ℤ) : ZMod p) ≠ 0 := by simpa
+    have eq := legendreSym.eq_pow p (y:ℤ)
+    rw [show p/2 = 2^k*a by rw [mul_assoc] at pe; omega, Int.cast_natCast, pow_mul, ht] at eq
+    rw [← jacobiSym.legendreSym.to_jacobiSym]
+    have ne : (-1:ZMod p) ≠ 1 := by
+      intro he
+      have hh : ((2:ℕ) : ZMod p) = 0 := by
+        rw [show (2:ℕ) = 1+1 by decide,Nat.cast_add,Nat.cast_one,← he]
+        exact (congrArg (fun z : ZMod p => z + -1) he).trans (add_neg_cancel _)
+      exact po ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp
+        ((ZMod.natCast_eq_zero_iff _ _).mp hh))
+    have hh := legendreSym.sq_one p hn'
+    have hh' : ((-1:ℤ)^a)^2 = 1 := by rw [←pow_mul,mul_comm,pow_mul]; simp
+    have eq2 : (legendreSym p (y:ℤ) : ZMod p) = (((-1:ℤ)^a : ℤ) : ZMod p) := by simpa using eq
+    rcases sq_eq_one_iff.mp hh with h|h <;> rcases sq_eq_one_iff.mp hh' with h'|h' <;>
+      simp_all only [Int.cast_one, Int.cast_neg, Ne.symm ne]
+  | mul u v hu hv =>
+    have nz := Nat.pos_of_dvd_of_pos hd (by positivity)
+    obtain ⟨a,ha,sa⟩ := hu ((dvd_mul_right u v).trans hd)
+    obtain ⟨b,hb,sb⟩ := hv ((dvd_mul_left v u).trans hd)
+    refine ⟨a+b+2^(k+1)*a*b, by rw [ha,hb]; ring, ?_⟩
+    rw [jacobiSym.mul_right' _ (by aesop) (by aesop), sa, sb, pow_add, pow_add,
+      pow_succ', mul_assoc, mul_assoc, pow_mul, pow_mul, pow_mul, neg_one_sq, one_pow, one_pow, one_pow, mul_one]
+
+private theorem tenSymbol {s : ℕ} (h8 : s%8=1) (h5 : s%5=1) : jacobiSym 10 s = 1 := by
+  have odd : s%2=1 := by omega
+  rw [← jacobiSym.even_odd (by decide : (10:ℤ)%2=0) odd, if_neg (by omega)]
+  change jacobiSym ((5:ℕ):ℤ) s = 1
+  rw [← jacobiSym.quadratic_reciprocity_if (by decide : 5%2=1) odd, if_neg (by omega)]
+  rw [jacobiSym.mod_left, ← Int.natCast_mod, h5]
+  simp
+
+private theorem phase {s w m b : ℕ} (hm : 7 ≤ m) (hb : m < b) (hw : 2 ∣ w)
     (prod : s*w = 2^(m-2)*(10^(b-m)+1))
-    (lin : 5^m*w+1 = s + 2*(2^(m-2)*5^m)) : ¬2^(m-2) ∣ b-m := by
+    (lin : 5^m*w+1 = s + 2*(2^(m-2)*5^m)) : ¬2^(m-3) ∣ b-m := by
   rintro ⟨i,hi⟩
   have iy : 2 ∣ 10^i := dvd_pow (by decide) (by intro h; rw [h,mul_zero] at hi; omega)
   rw [hi,mul_comm _ i,pow_mul] at prod
@@ -381,7 +434,23 @@ private theorem phase {s w m b : ℕ} (hb : m < b) (hw : 2 ∣ w)
   have cop : Nat.Coprime s (2^(m-2)) :=
     ((by decide : Nat.Prime 2).coprime_iff_not_dvd.mpr (by omega : ¬2 ∣ s)).symm.pow_right _
   have sd := cop.dvd_of_dvd_mul_left (prod ▸ dvd_mul_right s w)
-  have ss := allOrder (k:=m-2) iy s sd
+  have s8 : s%8=1 := by
+    have d := allOrder (k:=m-3) iy s sd
+    exact d.of_dvd (show 8 ∣ 2^(m-3+1) from pow_dvd_pow 2 (by omega : 3 ≤ m-3+1))
+  have s5 : s%5=1 := by
+    have div : 5 ∣ 5^m := dvd_pow_self _ (by omega)
+    have a := dvd_mul_of_dvd_left div w
+    have c := dvd_mul_of_dvd_right (dvd_mul_of_dvd_right div (2^(m-2))) 2
+    omega
+  obtain ⟨a,ha,sa⟩ := signedOrder (k:=m-3) iy s sd
+  rw [Nat.cast_pow, Nat.cast_ofNat, jacobiSym.pow_left, tenSymbol s8 s5, one_pow] at sa
+  obtain ⟨t,ht⟩ := (neg_one_pow_eq_one_iff_even (by decide : (-1:ℤ) ≠ 1)).mp sa.symm
+  have ss : s ≡ 1 [MOD 2^(m-2+1)] := by
+    rw [ha, ht, show m-3+1=m-2 by omega]
+    symm
+    apply (Nat.modEq_iff_dvd' (Nat.le_add_right _ _)).mpr
+    rw [Nat.add_sub_cancel_left, pow_succ]
+    exact ⟨t, by ring⟩
   have linmod : 5^m*w+1 ≡ 1 [MOD 2^(m-2+1)] := by
     rw [lin]
     have zero : 2*(2^(m-2)*5^m) ≡ 0 [MOD 2^(m-2+1)] :=
@@ -393,7 +462,7 @@ private theorem phase {s w m b : ℕ} (hb : m < b) (hw : 2 ∣ w)
   have dv := dvd_mul_of_dvd_right wd s
   rw [prod,pow_succ] at dv
   have := Nat.dvd_of_mul_dvd_mul_left (show 0 < (2:ℕ)^(m-2) by positivity) dv
-  have := dvd_pow iy (show 2^(m-2) ≠ 0 by positivity)
+  have := dvd_pow iy (show 2^(m-3) ≠ 0 by positivity)
   omega
 
 private theorem split16 {y n s w : ℕ} (hy : 2 ∣ y) (e : s*w = 2^n*(y^8+1))
@@ -444,7 +513,7 @@ private theorem parity {y m z w : ℕ} (hy : 2 ∣ y) (hm : 3 ≤ m) (ho : m%2=1
 theorem cutoffPhase {x m b : ℕ} (hx : 375501 < x)
     (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
     (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
-    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b ∧ ¬2^(m-2) ∣ b-m := by
+    7 ≤ m ∧ 8 ∣ b-m ∧ m*2*(3*m) ≤ b ∧ ¬2^(m-3) ∣ b-m := by
   have hd8 : 8 ∣ b-m := by
     have := (residue e).2 (by omega)
     omega
@@ -511,7 +580,7 @@ theorem cutoffPhase {x m b : ℕ} (hx : 375501 < x)
   have hxt : x = 2+40*t := by omega
   obtain ⟨u,hu⟩ := dvd_trans (by decide : 16 ∣ (10:ℕ)^4)
     (pow_dvd_pow 10 (show 4 ≤ m*2 by omega))
-  have ph := phase (s:=s) (show m < b by omega) hw2
+  have ph := phase (s:=s) hm7 (show m < b by omega) hw2
     (by rw [hj,mul_comm 8,pow_mul]; exact prod) (by nlinarith only [hs',hw',ht])
   refine ⟨hm7,⟨j,hj⟩,?_,ph⟩
   apply DigitLift.growth (u:=u) (t:=10*(t:ℤ)) hm5 (by exact_mod_cast hu.symm)
@@ -790,31 +859,175 @@ theorem phase64 {x m b : ℕ} (e : x^2 = 10^(m*2)+4*10^b+4)
 
 #print axioms phase64
 
-/-- The uniform sieve starts the lift. Two more bits for m = 15
-raise the global lower bound on b. -/
+/- Each lift contradicts the improved upper bound at m = 15, 17 and 19. -/
+set_option maxHeartbeats 600000 in
+private theorem lift15 {x b : ℕ} (e : x^2 = 10^30+4*10^b+4)
+    (h64 : b%64 = 15) : b%4096 = 15 := by
+  have h128 : b%128 = 15 := by
+    by_contra bad
+    exact liftBit e [257, 15361] 256 79 128 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 15 := by
+    by_contra bad
+    exact liftBit e [37, 10753, 39937] 3072 143 256 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 15 := by
+    by_contra bad
+    exact liftBit e [37, 1514497, 18433] 6144 271 512 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h1024 : b%1024 = 15 := by
+    by_contra bad
+    exact liftBit e [37, 18433, 61441] 6144 527 1024 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h2048 : b%2048 = 15 := by
+    by_contra bad
+    exact liftBit e [1249, 648961, 319489] 53248 1039 2048 26
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h4096 : b%4096 = 15 := by
+    by_contra bad
+    exact liftBit e [29, 114689, 3612673] 57344 2063 4096 14
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h4096
+
+set_option maxHeartbeats 600000 in
+private theorem lift17 {x b : ℕ} (e : x^2 = 10^34+4*10^b+4)
+    (h64 : b%64 = 17) : b%16384 = 17 := by
+  have h128 : b%128 = 17 := by
+    by_contra bad
+    exact liftBit e [15361] 256 81 128 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 17 := by
+    by_contra bad
+    exact liftBit e [239, 10753, 32257] 3584 145 256 14
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 17 := by
+    by_contra bad
+    exact liftBit e [39937, 64513] 3072 273 512 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h1024 : b%1024 = 17 := by
+    by_contra bad
+    exact liftBit e [239, 29, 9189377] 14336 529 1024 14
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h2048 : b%2048 = 17 := by
+    by_contra bad
+    exact liftBit e [239, 29, 281, 86017, 78876673] 86016 1041 2048 42
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h4096 : b%4096 = 17 := by
+    by_contra bad
+    exact liftBit e [40961, 163841, 1146881] 81920 2065 4096 20
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h8192 : b%8192 = 17 := by
+    by_contra bad
+    exact liftBit e [271, 40961, 1146881] 81920 4113 8192 10
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h16384 : b%16384 = 17 := by
+    by_contra bad
+    exact liftBit e [37, 5767169, 21626881] 196608 8209 16384 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h16384
+
+set_option maxHeartbeats 600000 in
+private theorem lift19 {x b : ℕ} (e : x^2 = 10^38+4*10^b+4)
+    (h64 : b%64 = 19) : b%65536 = 19 := by
+  have h128 : b%128 = 19 := by
+    by_contra bad
+    exact liftBit e [15361, 10753] 512 83 128 4
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 19 := by
+    by_contra bad
+    exact liftBit e [10753] 512 147 256 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 19 := by
+    by_contra bad
+    exact liftBit e [37, 97, 64513, 1514497] 3072 275 512 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h1024 : b%1024 = 19 := by
+    by_contra bad
+    exact liftBit e [37, 97, 18433] 6144 531 1024 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h2048 : b%2048 = 19 := by
+    by_contra bad
+    exact liftBit e [1249, 319489, 75612161] 106496 1043 2048 52
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h4096 : b%4096 = 19 := by
+    by_contra bad
+    exact liftBit e [29, 32257, 114689] 57344 2067 4096 14
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h8192 : b%8192 = 19 := by
+    by_contra bad
+    exact liftBit e [1130497] 49152 4115 8192 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h16384 : b%16384 = 19 := by
+    by_contra bad
+    exact liftBit e [65537, 5767169, 1179649] 196608 8211 16384 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h32768 : b%32768 = 19 := by
+    by_contra bad
+    exact liftBit e [37, 97, 21626881] 196608 16403 32768 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h65536 : b%65536 = 19 := by
+    by_contra bad
+    exact liftBit e [8257537] 131072 32787 65536 2
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h65536
+
+set_option maxHeartbeats 600000 in
+private theorem lift21 {x b : ℕ} (e : x^2 = 10^42+4*10^b+4)
+    (h64 : b%64 = 21) : b%2048 = 21 := by
+  have h128 : b%128 = 21 := by
+    by_contra bad
+    exact liftBit e [37, 434689] 768 85 128 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h256 : b%256 = 21 := by
+    by_contra bad
+    exact liftBit e [37, 39937, 64513, 1514497] 3072 149 256 12
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h512 : b%512 = 21 := by
+    by_contra bad
+    exact liftBit e [39937, 1514497] 3072 277 512 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h1024 : b%1024 = 21 := by
+    by_contra bad
+    exact liftBit e [37, 18433] 6144 533 1024 6
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  have h2048 : b%2048 = 21 := by
+    by_contra bad
+    exact liftBit e [859, 1249, 319489] 53248 1045 2048 26
+      (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+  exact h2048
+
 theorem combined {x m b : ℕ} (hx : 375501 < x)
     (hm : 3 ≤ m) (ho : m%2=1) (hb : m*2 < b) (hd : 4 ∣ b-m)
     (h5 : 5^(m*2) ∣ x-2) (e : x^2 = 10^(m*2)+4*10^b+4) :
-    64 ∣ b-m ∧ 1551 ≤ b ∧ 10^775 < x := by
+    21 ≤ m ∧ 64 ∣ b-m ∧ 3223 ≤ b ∧ 10^1611 < x := by
   have hm15 := (stronger hx hm ho hb hd h5 e).1
   have h64 := phase64 e ho (by omega) (by omega)
-  have hg := (lower_bound hx hm ho hb hd h5 e).1
-  have bound : 1551 ≤ b := by
-    by_cases h : m = 15
+  obtain ⟨_,_,hg,ph⟩ := cutoffPhase hx hm ho hb hd h5 e
+  have hm21 : 21 ≤ m := by
+    by_contra! h
+    rcases (by omega : m=15 ∨ m=17 ∨ m=19) with rfl|rfl|rfl
+    · have := lift15 e (by omega)
+      norm_num at ph
+      omega
+    · have := lift17 e (by omega)
+      norm_num at ph
+      omega
+    · have := lift19 e (by omega)
+      norm_num at ph
+      omega
+  have bound : 3223 ≤ b := by
+    by_cases h : m=21
     · subst m
-      have h128 : b%128 = 15 := by
-        by_contra bad
-        exact liftBit e [257,15361] 256 79 128 2
-          (by decide +kernel) (by decide +kernel) (by omega) (by omega)
-      have h256 : b%256 = 15 := by
-        by_contra bad
-        exact liftBit e [13,39937,10753] 3072 143 256 12
-          (by decide +kernel) (by decide +kernel) (by omega) (by omega)
+      have := lift21 e (by omega)
       norm_num at hg
       omega
-    · have := Nat.pow_le_pow_left (show 17 ≤ m by omega) 2
-      nlinarith
-  refine ⟨h64,bound,comparePower (b:=b) (by omega) ?_⟩
+    by_cases h23 : m=23
+    · subst m
+      norm_num at hg
+      omega
+    have := Nat.pow_le_pow_left (show 25 ≤ m by omega) 2
+    nlinarith
+  refine ⟨hm21,h64,bound,comparePower (b:=b) (by omega) ?_⟩
   rw [e]
   linarith only [Nat.zero_le (10^(m*2)), Nat.zero_le (10^b)]
 

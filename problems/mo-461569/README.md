@@ -160,5 +160,34 @@ symbol rules them out. The final list is empty in each case.
 For m = 15 two additional lifts give $b≡15$ modulo 256.
 The first such b above the quadratic cutoff 1350 is 1551.
 For odd m above 15 the quadratic cutoff alone is at least 1734.
-Thus `combined` gives **b ≥ 1551 and x > 10^775** on the positive
-odd branch. The unresolved range has $6≤v_2(b-m)≤m-3$.
+This gave the earlier bounds **b ≥ 1551 and x > 10^775** on the positive
+odd branch.
+
+### One more bit from quadratic reciprocity
+
+In [OddGap.lean](OddGap.lean), the strengthened `cutoffPhase` proves
+$2^{m-3} \nmid b-m$ for every solution of the positive odd branch.
+Write $k=m-3$ and suppose instead that $b-m=2^k i$. Set $y=10^i$.
+The odd factor $z$ above divides $y^{2^k}+1$.
+
+Every prime divisor $p$ of this last number has the form
+$p=1+2^{k+1}a$. Euler's criterion gives $(y/p)=(-1)^a$.
+The same sign rule holds for every divisor, with the Jacobi symbol
+in place of the Legendre symbol. Indeed, the coefficient of $2^{k+1}$
+in a product of two such numbers is $a+b+2^{k+1}ab$, of parity $a+b$.
+The lemma `signedOrder` proves this by multiplicative induction.
+
+Now $z$ is 1 modulo 8 by the order bound and 1 modulo 5 by the linear
+relation between $z$ and $w$. Thus $(10/z)=1$ by quadratic reciprocity,
+so $(y/z)=1$. The sign rule gives $z≡1$ modulo $2^{m-1}$.
+The same linear relation forces $2^{m-1}$ to divide $w$, contradicting
+the exact valuation of $zw$.
+
+Starting from $64∣b-m$, the kernel checks successive modular tests for
+$m=15,17,19$ up to moduli 4096, 16384 and 65536 respectively.
+Each would force $2^{m-3}∣b-m$, so all three are impossible for every b.
+At $m=21$ the tests give $b≡21$ modulo 2048. Together with $b≥6m²$
+this requires $b≥4117$. At $m=23$ the first candidate above the quadratic
+bound in the required class modulo 64 is 3223. Larger odd m give at least
+3750 directly. Thus `combined` requires **m ≥ 21, b ≥ 3223 and x > 10¹⁶¹¹**.
+The open range is $6≤v_2(b-m)≤m-4$.

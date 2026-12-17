@@ -76,7 +76,7 @@
 
 - **A080070.** [Orbit criterion](problems/a080070/README.md) rules out separation by a fixed finite summary respecting the turn. Reopen with a way to exclude first return at n+2 for n ≥ 5.
 
-- **MO 461569 positive odd branch.** [Uniform lifts](problems/mo-461569/README.md#uniform-lifts-for-odd-exponents) give 6 ≤ v₂(b−m) ≤ m−3 for all remaining m. Lean verifies m ≥ 15, b ≥ 1551 and x > 10^775. Reopen with a lifting argument for unbounded powers of two or an independent upper bound on b.
+- **MO 461569 positive odd branch.** [Quadratic reciprocity](problems/mo-461569/README.md#one-more-bit-from-quadratic-reciprocity) gives 6 ≤ v₂(b−m) ≤ m−4. Lean excludes m = 15, 17, 19 for all b and verifies m ≥ 21, b ≥ 3223 and x > 10^1611. Reopen with a lifting argument for unbounded powers of two or an independent upper bound on b.
 
 - **A085450 R1.H2.** [Prime-factor obstruction](problems/a085450/README.md) excludes every finite cover by fixed witnesses. Reopen with a construction of unbounded witnesses that also works for factorial exponents.
 
