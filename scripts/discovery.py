@@ -109,7 +109,8 @@ def sources(tree, paths, cache, live, *, revision=None):
 def pending(paths, directory, now):
     """Positive evidence blocks work. A stale or incomplete query cannot clear a path."""
     retry = directory / 'pending-retry'
-    if site_submit.read_cooldown(retry, now):
+    if until := site_submit.read_cooldown(retry, now):
+        print('Pending PR lookup deferred until', until)
         return None
     headers = {}
     try:
@@ -120,14 +121,18 @@ def pending(paths, directory, now):
                                       '--data-urlencode', 'view=earliest', '--data-urlencode', 'by=ddanila',
                                       '--data-urlencode', 'paths=' + ','.join(paths), timeout=14)
             headers = site_submit.response_headers(header)
+            # Ignore interim responses and never log cookies or the response body.
+            codes = re.findall(r'^HTTP/\S+ (\d{3})\b', header.read_text(errors='replace'), re.M) if header.exists() else []
         if headers.get('retry-after') or headers.get('x-ratelimit-remaining') == '0':
             site_submit.write_cooldown(retry, 300, headers.get('retry-after', ''), headers.get('x-ratelimit-reset', ''))
         if result.returncode:
-            raise ValueError('pending PR service unavailable')
+            status = f'HTTP {codes[-1]}, ' if codes else ''
+            raise ValueError(f'pending PR service unavailable ({status}curl exit {result.returncode})')
         data = json.loads(result.stdout)
-        age = now - dt.datetime.fromisoformat(data['asOf'])
+        snapshot = dt.datetime.fromisoformat(data['asOf'])
+        age = now - snapshot
         if not -120 <= age.total_seconds() <= 1800:
-            raise ValueError('stale PR feed')
+            raise ValueError(f'stale PR feed (as of {snapshot.isoformat()}, age {age.total_seconds():.0f}s)')
         items = data['earliest']
         if not isinstance(items, dict) or any(
                 p not in paths or not isinstance(row, dict) or type(row.get('pr')) is not int
@@ -135,8 +140,8 @@ def pending(paths, directory, now):
             raise ValueError('invalid pending PR record')
         return {p: items[p]['pr'] if p in items else None for p in paths}
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-        print('Pending PR lookup incomplete:', exc)
         site_submit.write_cooldown(retry, 120, headers.get('retry-after', ''), headers.get('x-ratelimit-reset', ''))
+        print('Pending PR lookup incomplete:', exc, headers, 'retry after', site_submit.read_cooldown(retry, now))
         return None
 
 
