@@ -644,6 +644,30 @@ def filing_reviews(records, tree):
                    'verify bytes, checker and competition before filing')
 
 
+def statement_only_prs(prs):
+    """Identify exact single-statement diffs mislabelled as proofs by the site feed."""
+    numbers = sorted({n for n in prs.values() if type(n) is int and n > 0})
+    if not numbers:
+        return set()
+    fields = ''.join(
+        f'p{n}:pullRequest(number:{n}){{number state baseRefName changedFiles '
+        'files(first:1){totalCount nodes{path}}}' for n in numbers)
+    query = '{repository(owner:"lefttosolve2",name:"open-math-agents"){' + fields + '}}'
+    result = on_main.gh_json('graphql', fields=('-f', 'query=' + query),
+                             timeout=5, label='ENCLOSING')
+    try:
+        if not result or result.get('errors'):
+            return set()
+        rows = result['data']['repository']
+        return {path for path, number in prs.items() if number and
+                rows.get(f'p{number}') == {
+                    'number': number, 'state': 'OPEN', 'baseRefName': 'main', 'changedFiles': 1,
+                    'files': {'totalCount': 1, 'nodes': [
+                        {'path': path.replace('proofs/', 'statements/', 1)}]}}}
+    except (AttributeError, KeyError, TypeError):
+        return set()
+
+
 def review_enclosing_prs(tracked, tree):
     """Report leads for manual review separately from exact receipt observations."""
     descendants = {}
@@ -658,8 +682,11 @@ def review_enclosing_prs(tracked, tree):
         if prs is None:
             print('Enclosing PR check incomplete. Recheck before filing.')
             break
+        statements = statement_only_prs(prs)
         for parent, number in prs.items():
-            if number:
+            if parent in statements:
+                print(f'Statement-only PR #{number} reported for {parent}. Recheck proof paths before filing.')
+            elif number:
                 print(f'REVIEW enclosing PR #{number} on {parent} affects', *descendants[parent])
 
 

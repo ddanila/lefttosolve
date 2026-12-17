@@ -1,5 +1,6 @@
 # Leads with active work by others
 
+- **MO 130537, MO 153634, MO 229414 and MO 157366 R1.H1.** Dec 17 at 04:32 UTC on d2d4e71376. Root receipts #58251 by @pankajarm and #103260 by @eltociear cover the first two. Verified the other two proof files in [#305413](https://github.com/lefttosolve2/open-math-agents/pull/305413) and [#305419](https://github.com/lefttosolve2/open-math-agents/pull/305419).
 - **MSE 1463216.** Dec 17 at 04:24 UTC. Pending root receipt #84214 by @xor2k at main 9a2f273a60.
 - **MO 154661 R1.H1 and Erdős 567 part ii R1.H2.R4.H1.** Dec 17 at 03:39 UTC. Verified exact proof files in [#305185](https://github.com/lefttosolve2/open-math-agents/pull/305185/files) and [#305176](https://github.com/lefttosolve2/open-math-agents/pull/305176/files). The zeta reduction already includes the lemma left_half_plane_simple.
 - **MO 141131 R1.H1.** Dec 17 at 03:40 UTC. One other active desk worker on the finite-orbit case.

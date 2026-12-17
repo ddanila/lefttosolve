@@ -584,11 +584,34 @@ class Scan(unittest.TestCase):
         child = 'proofs/mo-101.R1.H1.lean'
         landed = 'proofs/mo-101.R1.H2.lean'
         tracked = [reduction, child, landed, 'proofs/mo-102.R1.H1.lean']
-        with patch.object(pipeline.discovery, 'pending', return_value={TARGET: 123}) as pending, \
+        with patch.object(pipeline.on_main, 'gh_json', return_value=None), \
+                patch.object(pipeline.discovery, 'pending', return_value={TARGET: 123}) as pending, \
                 patch('builtins.print') as report:
             pipeline.review_enclosing_prs(tracked, {landed, 'proofs/mo-102.lean'})
         self.assertEqual(pending.call_args.args[0], [TARGET])
         report.assert_called_once_with(f'REVIEW enclosing PR #123 on {TARGET} affects', reduction, child)
+
+    def test_enclosing_feed_confuses_statement_with_proof(self):
+        row = {'number': 123, 'state': 'OPEN', 'baseRefName': 'main', 'changedFiles': 1,
+               'files': {'totalCount': 1, 'nodes': [{'path': 'statements/mo-101.lean'}]}}
+        response = {'data': {'repository': {'p123': row}}}
+        with (patch.object(pipeline.discovery, 'pending', return_value={TARGET: 123}),
+              patch.object(pipeline.on_main, 'gh_json', return_value=response),
+              patch('builtins.print') as report):
+            pipeline.review_enclosing_prs(['proofs/mo-101.R1.H1.lean'], {})
+            self.assertIn('Statement-only PR #123', report.call_args.args[0])
+            for change in ({'changedFiles': 2}, {'state': 'CLOSED'}, {'baseRefName': 'other'},
+                           {'files': {'totalCount': 1, 'nodes': [{'path': TARGET}]}}):
+                response['data']['repository']['p123'] = {**row, **change}
+                self.assertEqual(pipeline.statement_only_prs({TARGET: 123}), set())
+            response['data']['repository']['p123'] = row
+            response['errors'] = [{'message': 'incomplete'}]
+            self.assertEqual(pipeline.statement_only_prs({TARGET: 123}), set())
+
+    def test_empty_enclosing_feed_skips_github(self):
+        with patch.object(pipeline.on_main, 'gh_json') as github:
+            self.assertEqual(pipeline.statement_only_prs({TARGET: None}), set())
+            github.assert_not_called()
 
     def test_fixed_windows_keep_positions_when_holds_expire(self):
         paths = [f'proofs/mo-{i}.lean' for i in range(100, 105)]
