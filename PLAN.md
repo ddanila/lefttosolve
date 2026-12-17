@@ -10,9 +10,9 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
-**MO 461569** · The one-and-four decimal exclusion for the negative root modulo 50. [Proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) filed with [receipt #103835](https://lefttosolve.com/r/103835) and [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473) after [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged.
+**MO 461569** · The one-and-four decimal exclusion for the negative root modulo 50. [Proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) filed with [receipt #103835](https://lefttosolve.com/r/103835) and [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473) after [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged. [CI passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/50134003903/job/154588557224). Awaiting merge.
 
-**MO 315770** · Three distinct prime factors with arbitrary positive exponents. [Proof](proofs/mo-315770.R1.H2.R3.H2.R1.H1.lean) filed with [receipt #103834](https://lefttosolve.com/r/103834) and [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472) after [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged.
+**MO 315770** · Three distinct prime factors with arbitrary positive exponents. [Proof](proofs/mo-315770.R1.H2.R3.H2.R1.H1.lean) filed with [receipt #103834](https://lefttosolve.com/r/103834) and [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472) after [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged. [CI passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/50134368101/job/154589830074). Awaiting merge.
 
 [A266951 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305706) has [receipt #103318](https://lefttosolve.com/r/103318). The checker accepted [packed witnesses](problems/a266951/README.md) for 2 through 10,000. No CI result as of Dec 17 at 05:27 UTC. H2 above 10,000 remains open.
 
