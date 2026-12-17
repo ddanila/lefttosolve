@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A273294 R1.H4.** Dec 17 at 01:08 UTC. [PR #304256](https://github.com/lefttosolve2/open-math-agents/pull/304256/files) and [receipt #103046](https://lefttosolve.com/r/103046) propose lowering the finite cutoff to 13,559,520,286. The proposed H2 still requires a norm-35 transfer without the restriction modulo 3.
+- **A346211 R1.H2.** Dec 17 at 01:08 UTC. [Batch #227929](https://github.com/lefttosolve2/open-math-agents/pull/227929/files) splits the Kempner tail according to whether the common value has two or more than two distinct prime factors. Both branches remain unbounded.
 - **MO 303516.** Dec 17 at 01:02 UTC. [Open batch #273799](https://github.com/lefttosolve2/open-math-agents/pull/273799/files) includes R2, its H1 and H2 proofs, and both proofs under H3.R1. It also contains work on both R1 branches.
 - **MO 362193 and MO 446144.** Dec 17 at 01:00 UTC. [Open PR #286070](https://github.com/lefttosolve2/open-math-agents/pull/286070/files) and [open PR #246483](https://github.com/lefttosolve2/open-math-agents/pull/246483/files) contain the respective root proofs. The first pending receipts are #41398 by @xor2k and #22067 by @zhibuzhibu.
 - **MSE 3206134.** Dec 17 at 00:37 UTC. [Open batch #285845](https://github.com/lefttosolve2/open-math-agents/pull/285845/files) contains R4 and proofs of H1 through H3. Its H4 still requires a digit mismatch for every admissible progression, with no fixed length bound.
