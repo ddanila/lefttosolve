@@ -190,3 +190,77 @@ For large $m$ these rows lie beyond the initial row. The column bound
 $2r$ at row $r$ lets us take $k=m+C$ for a fixed $C$, contradicting
 the displayed estimate for large $m$. The argument does not imply
 that a surviving trajectory must have such an automaton.
+
+## No automatic turn word in any integer base
+
+Suppose an infinite surviving trajectory has column x(r) at row r.
+Write T(r) for its turn decision. No finite automaton reading the
+digits of r from most to least significant in **any** integer base
+b ≥ 2 can output T(r), even if we only ask for agreement on a tail.
+
+[Scaling.lean](Scaling.lean) checks the two algebraic steps below.
+The assembly with automata and the growth estimates is a paper proof.
+Unlike the separated-block argument this works for odd bases too.
+
+### Nested copies
+
+After reading 1 and then a sequence of zeros, the automaton must
+return to some state after h more zeros, for some h > 0. Say that
+state is reached after s zeros. Set A = b^s, B = b^h and r_t = A B^t.
+For 0 ≤ i < B^t, the digits of r_t+i are 1 followed by s zeros and
+the ht-digit expansion of i padded on the left with zeros. At the
+next scale the additional h zeros leave the state unchanged.
+Consequently all the blocks starting at r_t of length B^t are
+prefixes of a single infinite word U, once r_t is in the tail.
+
+### Exact scaling
+
+Compare the three blocks starting at r_t, r_(t+1) and r_(t+2) over
+their common length L = B^t. Denote the columns at offset i by x_i,
+y_i and z_i. The quantity
+
+    z_i − y_i − B(y_i − x_i)
+
+doubles on a straight step and multiplies by −2 on a turn. In the
+latter case the affine terms cancel because the row differences have
+ratio B. At offset L all three columns are between zero and
+M = 2(r_(t+2)+L), so the absolute defect is at most (B+1)M.
+For all sufficiently large t this is less than 2^L since M is a
+constant times L. Integrality forces the initial defect to vanish
+(`scaling`).
+
+Fix such a starting scale t₀. Write D = r_(t₀+1) − r_t₀ and
+w(0) = x(r_(t₀+1)) − x(r_t₀). Define w(i+1) to be 2w(i) on a
+straight step of U and 4D−2w(i) on a turn. For t = t₀+j we have
+
+    x(r_(t+1)+i) − x(r_t+i) = B^j w(i)    for 0 ≤ i ≤ B^t.
+
+At i = 0 this follows by iterating the vanishing defect. For other
+offsets subtract the column recurrences using the common decisions.
+For fixed i, summing over consecutive scales shows that
+x(r_t+i) − r_t w(i)/D is constant for all sufficiently large t.
+Dividing by r_t and using 0 < x(r_t+i) < 2(r_t+i) yields
+0 ≤ w(i) ≤ 2D for every i.
+
+### Contradiction
+
+The Lean theorem `slope_period` proves that U is eventually periodic.
+If w hits zero it stays there, forcing straight steps. Otherwise it
+cannot hit 2D, since the next value would be zero or out of bounds.
+Each current value then determines the turn uniquely, and the finite
+set of possible values forces a repetition.
+
+Let a and p be the start and period of that tail of U. This gives
+B^t−a consecutive transitions of period p starting at r_t+a in the
+original trajectory for all sufficiently large t. Take k linear in t
+with 2^k > 2(r_t+B^t). The checked `short_blocks` bound requires
+
+    B^t − a < 2p + ⌊p/2⌋ + 2k + 6,
+
+which fails for large t. This excludes automatic turn words. The
+remaining problem is to rule out trajectories with nonautomatic turns.
+
+With Mathlib on LEAN_PATH, run
+`scripts/capped.sh lean -j2 -DautoImplicit=false problems/a356376/Scaling.lean`.
+Lean 4.33.1 reports only propext, Classical.choice and Quot.sound for
+both lemmas.
