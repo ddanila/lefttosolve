@@ -1,5 +1,8 @@
 # Leads with active work by others
 
+- **MO 161095 R3.H1 and MO 141953 R2.H1.** Dec 17 at 03:30 UTC. Verified the exact files in [#305100](https://github.com/lefttosolve2/open-math-agents/pull/305100/files) and [#305098](https://github.com/lefttosolve2/open-math-agents/pull/305098/files) despite empty site queues.
+- **MO 93179 R1.H1.** Dec 17 at 03:31 UTC. One other active desk worker. The older PR #174171 concerns only the statement.
+- **New MO roots at 10dc708fb4.** Dec 17 at 03:32 UTC. Pending receipts for 154934 (#63853), 200527 (#55872), 204165 (#98431), 210703 (#103197), 211034 (#103209), 225740 (#98423) and 272476 (#103206).
 - **MO 111422 R2.H1.** Dec 17 at 03:11 UTC. [#305018](https://github.com/lefttosolve2/open-math-agents/pull/305018/files) covers the order obstruction.
 - **MO 134257 R2.H1.** Dec 17 at 03:11 UTC. [#305025](https://github.com/lefttosolve2/open-math-agents/pull/305025/files) covers the prime 13 case.
 - **MO 85863 R3.H1.** Dec 17 at 03:11 UTC. [#305019](https://github.com/lefttosolve2/open-math-agents/pull/305019/files) contains the small cases.
