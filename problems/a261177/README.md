@@ -412,6 +412,23 @@ at least one each. Theorem `relaxed_score` keeps any chosen subset of
 divisor charges exact and uses this parity bound for the rest. Include
 deferred charges in the exact subset when replaying the strict search.
 
-The next accounting step is to partition the weighted cells and exact
-charges among the actual component trees, deferred penalties and free
-labels. The concrete mask certificates also remain to be checked.
+### Concrete component schedules
+
+[Forest.lean](Forest.lean) imports Radial.lean. Run
+`python3 problems/a261177/forest.py` to regenerate the two data
+definitions from the Board trees and the root and finish orders in
+seats.py. Each block lists its labels, local charges and deferred
+charges settled at that step.
+
+The kernel checks `seven_valid` and `eight_valid` verify permutations
+of all labels and all active divisors, counting divisor one separately.
+Every local charge has all its multiples inside its block. Each
+deferred charge is settled at the first step containing all its
+multiples in the accumulated prefix.
+
+Given the priced radial contribution of each label, `forest_score`
+rewrites four times the upstream value as the block subtotals plus
+free contributions, minus the divisor-one charge, plus total rent.
+The partition check does not verify how each block produces its
+mask table. The internal tree calculations and concrete joins still
+need certificates.
