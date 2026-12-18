@@ -51,8 +51,12 @@ against the staged parent. The reduction passed again on main
 `651fb9fb88` after the parent merged. [Receipt #97933](https://lefttosolve.com/api/submissions/0dda72948017b99e063605a9)
 matches the checked file. [PR #295326](https://github.com/lefttosolve2/open-math-agents/pull/295326)
 passed [upstream CI](https://github.com/lefttosolve2/open-math-agents/actions/runs/49386763061).
-After that reduction merges, check the exact H1 path for competition
-and rerun the checker against the landed definitions. The new H2 asks for uniform
+The reduction merged on December 17 at 12:58 UTC. Main `6fe3f990541c`
+contains the checked parent `4fa967da6d6e`. The official checker accepted
+the H1 bounds again in 17.10 seconds against those definitions.
+[Receipt #106355](https://lefttosolve.com/r/106355) matches proof blob
+`801efe909145`. [PR #312805](https://github.com/lefttosolve2/open-math-agents/pull/312805)
+adds only that proof. The new H2 asks for uniform
 exclusion over all x using bounded exponent lists and the explicit
 integer root. The upper bound on the number of candidates for each x
 is independent of the numerical search through 100000.

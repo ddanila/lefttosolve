@@ -1,5 +1,14 @@
 # Finished
 
+## MO 262802 finite test merged December 17
+
+[PR #295326](https://github.com/lefttosolve2/open-math-agents/pull/295326)
+merged at 12:58:44 UTC with [receipt #97933](https://lefttosolve.com/r/97933).
+Verified reduction blob `4fa967da6d6e` on main `6fe3f990541c`.
+The sibling R2.H3.R1.H1 was covered by @vavo in
+[#295322](https://github.com/lefttosolve2/open-math-agents/pull/295322)
+at the same time. Verified blob `fc7778965cc2` and retired our unfiled copy.
+
 ## Four reductions merged on December 17
 
 Verified the checked blobs on upstream main `73105980d9`.
