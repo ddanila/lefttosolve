@@ -18,13 +18,13 @@ private lemma ratio (b : ℕ → ℕ) (T : ℕ → ℝ)
   simp only [Pi.div_apply, Function.comp_apply, pow_succ (2 : ℕ) i, pow_mul, Nat.cast_pow]
   field_simp
 
-theorem withLast (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
+theorem nearLast (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
     (lim : Tendsto (fun n => A n / b n) atTop (𝓝 1))
     (rat : ¬ Irrational (∑' n, (1:ℝ) / b n)) :
     ∃ (q : ℕ) (U : ℕ → ℕ), 0 < q ∧ Tendsto U atTop atTop ∧
       Tendsto (fun i => (U i:ℝ)-q*W b i) atTop (𝓝 0) ∧
       (∀ i, (U i:ℝ) = (q:ℝ)*lcmB b i*(∑' k : ℕ, (1:ℝ)/b (i+k))) ∧
-      ∀ B : ℕ, (∀ N : ℕ, ∃ i ≥ N, U i + B < U (i+1) ∧ (∀ j > i, U i < U j)) ∧
+      ∀ B : ℕ, (∃ C : ℕ, ∀ᶠ N in atTop, ∃ i ≥ N, U i ≤ U N+C ∧ U i+B < U (i+1) ∧ ∀ j > i, U i < U j) ∧
         ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
         min Y (peak U n) ≤ peak U a + P+B + P * score U B Y a n) ∧
         ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
@@ -116,7 +116,7 @@ theorem withLast (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
     exact_mod_cast (show (C:ℝ) ≤ b i by linarith [(div_lt_iff₀ (pb i)).mp l])
   have chain (i j : ℕ) (ij : i ≤ j) : P i ∣ P j :=
     Finset.lcm_dvd fun x hx => pd x j ((Finset.mem_range.mp hx).trans_le ij)
-  refine ⟨r.den,U,hq,escape,?_,?_,Records263.withLast P U b chain
+  refine ⟨r.den,U,hq,escape,?_,?_,Records263.nearLast P U b chain
     (fun i => pd i _ (by omega)) pp large escape rise⟩
   · let Q (n : ℕ) := r.den * ∏ j ∈ Finset.range n, b j
     have qp (i : ℕ) : 0 < (Q i:ℝ) := by
@@ -142,6 +142,23 @@ theorem withLast (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
     unfold D P T
     rw [Nat.cast_mul]
 
+theorem withLast (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
+    (lim : Tendsto (fun n => A n / b n) atTop (𝓝 1))
+    (rat : ¬ Irrational (∑' n, (1:ℝ) / b n)) :
+    ∃ (q : ℕ) (U : ℕ → ℕ), 0 < q ∧ Tendsto U atTop atTop ∧
+      Tendsto (fun i => (U i:ℝ)-q*W b i) atTop (𝓝 0) ∧
+      (∀ i, (U i:ℝ) = (q:ℝ)*lcmB b i*(∑' k : ℕ, (1:ℝ)/b (i+k))) ∧
+      ∀ B : ℕ, (∀ N : ℕ, ∃ i ≥ N, U i + B < U (i+1) ∧ (∀ j > i, U i < U j)) ∧
+        ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
+        min Y (peak U n) ≤ peak U a + P+B + P * score U B Y a n) ∧
+        ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
+        P * score (fun i => U (max a i)) B (U n) a n := by
+  obtain ⟨q,U,p,e,z,f,h⟩ := nearLast b hb lim rat
+  refine ⟨q,U,p,e,z,f,fun B => ⟨fun n => ?_,(h B).2⟩⟩
+  obtain ⟨_,near⟩ := (h B).1
+  obtain ⟨a,ha,i,hi,_,jump,last⟩ := ((eventually_ge_atTop n).and near).exists
+  exact ⟨i,ha.trans hi,jump,last⟩
+
 theorem necessary (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
     (lim : Tendsto (fun n => A n / b n) atTop (𝓝 1))
     (rat : ¬ Irrational (∑' n, (1:ℝ) / b n)) :
@@ -155,6 +172,7 @@ theorem necessary (b : ℕ → ℕ) (hb : ∀ i, 0 < b i)
   obtain ⟨q,U,p,e,z,f,h⟩ := withLast b hb lim rat
   exact ⟨q,U,p,e,z,f,fun B => (h B).2⟩
 
+#print axioms nearLast
 #print axioms withLast
 #print axioms necessary
 end RecordSeries263

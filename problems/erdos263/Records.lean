@@ -88,13 +88,13 @@ theorem progression (L U b : ℕ → ℕ) (m B : ℕ) (A : Finset ℕ)
   have := Nat.le_of_dvd (show 0 < U (i+1)-U i by omega) (Nat.dvd_sub y x)
   omega
 
-theorem withLast (L U b : ℕ → ℕ)
+theorem nearLast (L U b : ℕ → ℕ)
     (chain : ∀ i j, i ≤ j → L i ∣ L j)
     (inc : ∀ i, b i ∣ L (i+1)) (pos : ∀ i, 0 < L i)
     (large : Tendsto b atTop atTop) (grow : Tendsto U atTop atTop)
     (rise : ∀ᶠ i in atTop, U i < U (i+1) →
       (L i).Coprime (b i) ∧ ∀ d, d ∣ L i → d ∣ U i → d ∣ U (i+1)) (B : ℕ) :
-    (∀ N : ℕ, ∃ i ≥ N, U i + B < U (i+1) ∧ (∀ j > i, U i < U j)) ∧
+    (∃ C : ℕ, ∀ᶠ N in atTop, ∃ i ≥ N, U i ≤ U N+C ∧ U i+B < U (i+1) ∧ ∀ j > i, U i < U j) ∧
     ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
       min Y (peak U n) ≤ peak U a + P + B + P * score U B Y a n) ∧
       ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
@@ -133,12 +133,19 @@ theorem withLast (L U b : ℕ → ℕ)
   have p := (hN m hm).2.trans_le l
   have past := fun i hi => (early i hi).trans (Nat.lt_succ_self m)
   constructor
-  · intro n
-    obtain ⟨r,block⟩ := TailScale.run L b B chain inc (m+1) A past ok
-    let a := max n (m+1)
-    let t := r + L (m+1)*U a
-    have eq : t ≡ r [MOD L (m+1)] := by simp [Nat.ModEq,t]
-    have ta : U a ≤ t := (Nat.le_mul_of_pos_left _ (pos (m+1))).trans (Nat.le_add_left _ _)
+  · obtain ⟨r,block⟩ := TailScale.run L b B chain inc (m+1) A past ok
+    let P := L (m+1)
+    have pp : 0 < P := pos _
+    refine ⟨P+B,?_⟩
+    filter_upwards [eventually_ge_atTop (m+1)] with a ha
+    let t := U a + ((r + P - U a % P) % P)
+    have ta : U a ≤ t := Nat.le_add_right _ _
+    have top : t ≤ U a + P := Nat.add_le_add_left (Nat.mod_lt _ pp).le _
+    have eq : t ≡ r [MOD P] := by
+      have x : U a ≡ U a % P [MOD P] := by simp [Nat.ModEq]
+      have y := x.add (show (r + P - U a % P) % P ≡ r + P - U a % P [MOD P] by simp [Nat.ModEq])
+      rw [Nat.add_sub_of_le (by have := Nat.mod_lt (U a) pp; omega)] at y
+      exact y.trans (by simp [Nat.ModEq])
     have ex : ∃ k, ∀ j ≥ k, t+B < U j := eventually_atTop.1
       (grow.eventually (eventually_gt_atTop (t+B)))
     classical
@@ -149,8 +156,8 @@ theorem withLast (L U b : ℕ → ℕ)
     obtain ⟨i,lo,up⟩ := fail
     have ie : i < Nat.find ex := lt_of_not_ge fun ge => (start i ge).not_ge up
     have pastI (j : ℕ) (ji : i < j) : t+B < U j := start j (by omega)
-    have im : m < i := by unfold a at z; omega
-    refine ⟨i,by unfold a at z; omega,?_,fun j ji => up.trans_lt (pastI j ji)⟩
+    have im : m < i := by omega
+    refine ⟨i,by omega,by omega,?_,fun j ji => up.trans_lt (pastI j ji)⟩
     have hi := pastI (i+1) (by omega)
     by_cases small : U i < t
     · omega
@@ -180,6 +187,22 @@ theorem withLast (L U b : ℕ → ℕ)
   rw [min_eq_left vv,peakA a le_rfl] at z
   exact z
 
+theorem withLast (L U b : ℕ → ℕ)
+    (chain : ∀ i j, i ≤ j → L i ∣ L j)
+    (inc : ∀ i, b i ∣ L (i+1)) (pos : ∀ i, 0 < L i)
+    (large : Tendsto b atTop atTop) (grow : Tendsto U atTop atTop)
+    (rise : ∀ᶠ i in atTop, U i < U (i+1) →
+      (L i).Coprime (b i) ∧ ∀ d, d ∣ L i → d ∣ U i → d ∣ U (i+1)) (B : ℕ) :
+    (∀ N : ℕ, ∃ i ≥ N, U i + B < U (i+1) ∧ (∀ j > i, U i < U j)) ∧
+    ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
+      min Y (peak U n) ≤ peak U a + P + B + P * score U B Y a n) ∧
+      ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
+        P * score (fun i => U (max a i)) B (U n) a n := by
+  obtain ⟨⟨_,near⟩,other⟩ := nearLast L U b chain inc pos large grow rise B
+  refine ⟨fun n => ?_,other⟩
+  obtain ⟨a,ha,i,hi,_,jump,last⟩ := ((eventually_ge_atTop n).and near).exists
+  exact ⟨i,ha.trans hi,jump,last⟩
+
 theorem density (L U b : ℕ → ℕ)
     (chain : ∀ i j, i ≤ j → L i ∣ L j)
     (inc : ∀ i, b i ∣ L (i+1)) (pos : ∀ i, 0 < L i)
@@ -192,6 +215,7 @@ theorem density (L U b : ℕ → ℕ)
         P * score (fun i => U (max a i)) B (U n) a n := by
   exact (withLast L U b chain inc pos large grow rise B).2
 
+#print axioms nearLast
 #print axioms withLast
 #print axioms localBound
 #print axioms progression

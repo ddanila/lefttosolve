@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Large last exits and growth intervals](Mass.md) gives an input-only
+irrationality criterion allowing occasional unbounded jumps. It also
+accounts for the gaps between growth intervals, proves a signed dyadic
+congruence, and extends the three-unit prime separation test to all
+large primes appearing anywhere in the input prefix.
+
 [Fixed rational tails and short CRT blocks](Fixed.md) proves that a
 rational counterexample requires infinitely many upward jumps of at
 least three in its reduced numerator. Under an eventual three-unit cap,
