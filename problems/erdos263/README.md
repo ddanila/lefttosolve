@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Modular windows and local record gains](Routes.md) combines the
+dyadic expansion bound with a reduced product modulus and gives a
+record criterion for arbitrary late intervals. Earlier primes also
+restrict later jumps. Long finite examples explain why the full
+prefix constraint remains essential.
+
 [The deterministic triple test](Global.md) proves in Lean that the sum
 is rational exactly when every sufficiently late triple passes a finite
 integer test. Each pair allows at most one continuation. The same note

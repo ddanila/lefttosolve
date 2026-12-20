@@ -10,11 +10,12 @@ def step(u, v, b):
     return raw // g, b*v // g, g
 
 
-def block(start, length, u, d):
+def block(start, length, u, d, multiple=1):
     """Least positive grid point whose terminal normalized value is >= 1."""
     assert 0 < 4*d <= u and gcd(u, d) == 1 and length > 0
     a = 1 << (1 << start)
-    grid = prod(u+j*d for j in range(length+1))
+    assert multiple > 0 and d % multiple == 0
+    grid = multiple*prod(u+j*d for j in range(length+1))
     assert a*d >= 4*(u+length*d) and 4**length*grid <= d*a
 
     def reaches(k):

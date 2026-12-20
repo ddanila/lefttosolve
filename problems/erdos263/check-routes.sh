@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Run from the prepared Formal Conjectures project described in README.md.
+set -euo pipefail
+src=$(cd "$(dirname "$0")" && pwd)
+bash "$src/check-global.sh"
+cache="$PWD/.lake/build/erdos263-local"
+mkdir -p "$cache"
+project_path=$(lake env printenv LEAN_PATH)
+lean_bin=$(lake env which lean)
+export LEAN_PATH="$cache:$project_path"
+for name in Expansion Modulus Frontier Scale Records RecordSeries LocalGain Memory; do
+  "$lean_bin" -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -R "$src" \
+      -o "$cache/$name.olean" "$src/$name.lean" 2>&1 | tee "$cache/$name.log"
+  if grep 'depends on axioms:' "$cache/$name.log" | grep -Ev '\[propext, (Classical.choice, )?Quot.sound\]$'; then
+    exit 1
+  fi
+done
+for item in Expansion:4 Modulus:4 Frontier:2 Scale:1 Records:3 RecordSeries:1 LocalGain:3 Memory:3; do
+  log="$cache/${item%:*}.log"
+  test "$(grep -c 'depends on axioms:' "$log")" -eq "${item#*:}"
+done
+for item in Expansion:uniqueStart Modulus:uniqueClass Frontier:exclusion Records:density \
+    RecordSeries:necessary LocalGain:irrational Memory:irrational; do
+  name=${item%:*}
+  grep -Fxq "'${name}263.${item#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$cache/$name.log"
+done
