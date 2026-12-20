@@ -9,6 +9,13 @@ remains open in this work.
 
 ## Unrestricted research
 
+[The deterministic triple test](Global.md) proves in Lean that the sum
+is rational exactly when every sufficiently late triple passes a finite
+integer test. Each pair allows at most one continuation. The same note
+gives sparse irrationality criteria, cumulative cancellation bounds
+and a quantitative escape result for outward runs. Ruling out an
+infinite passing trajectory at the required scale remains open.
+
 [Integer approximations to the tails](Orbit.md) gives a Lean-checked
 equivalence between rationality and an eventual residue bound for a
 single fixed multiplier. It also proves irrationality in Lean for every
