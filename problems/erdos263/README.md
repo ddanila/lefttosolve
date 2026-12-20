@@ -251,3 +251,94 @@ This does not contradict log Xₙ = o(n). Even Xₙ = (n+1)² satisfies
 that growth estimate and the scale jump requirement, without being
 asserted to satisfy the arithmetic recurrence. A contradiction needs
 additional information about that recurrence.
+
+## A one-sided bound on the denominators
+
+Assume as throughout that $b_n/a_n\to1$. If **eventually**
+$b_n/a_n\le 1+1/n$, the sum is irrational. No rate of convergence
+from below is required. The upper bound permits the ratio product
+to grow linearly.
+
+Suppose the sum is rational with denominator $q$. In this section use
+the full product instead of the LCM. Set
+
+    Dₙ = q ∏ᵢ<ₙ bᵢ,    Yₙ = Dₙ/aₙ,    Xₙ = Dₙ Tₙ,    Rₙ = aₙ Tₙ → 1.
+
+The positive integers Xₙ satisfy Xₙ₊₁ = bₙ Xₙ − Dₙ. Eventually
+Xₙ₊₁ ≠ Xₙ, since equality gives Tₙ = 1/(bₙ−1), whereas the reduced
+numerators tend to infinity as proved above.
+
+Since Yₙ₊₁/Yₙ = bₙ/aₙ, the sequence Yₙ/n is eventually nonincreasing
+with limit C ≥ 0. Write Zₙ = Yₙ − nC. Eventually Zₙ ≥ 0 and
+
+    ΔZₙ = Zₙ₊₁ − Zₙ ≤ Yₙ/n − C → 0.
+
+Only the upper bound tends to zero here. The exact identity
+
+    Xₙ + Rₙ ΔYₙ = Yₙ + Yₙ bₙ Tₙ₊₁
+
+follows from Rₙ Yₙ₊₁ = Yₙ bₙ Tₙ. The last term on the right is
+O(n/aₙ) since Yₙ = O(n). As Rₙ → 1, eventually
+
+    |Xₙ − (Zₙ + nC − C)| ≤ 2 |ΔZₙ| + 1/100.
+
+Choose a prime p > C+1 dividing some bᵢ. Such primes exist by the
+density argument above giving infinitely many pairwise coprime
+denominators greater than one. For n > i, p divides Dₙ, so divisibility
+of Xₙ by p persists to Xₙ₊₁.
+
+For any fixed length L there are arbitrarily late blocks of L changes
+with |ΔZₙ| ≤ 1/100 throughout. Otherwise, once every increase is at
+most 1/(200L), each disjoint block loses at least 1/200 in total,
+contradicting nonnegativity. Take L = p+1. The approximation on this
+block places each of the first p integer differences ΔXₙ within
+7/100 of C. They must all equal the same integer d, with 0 < d < p
+by eventual movement and the choice of p. Among the first p terms of
+the progression one is divisible by p, but the next is not. This
+contradicts persistence.
+
+[Drift.lean](Drift.lean) contains a draft of the block lemma and the contradiction
+from the displayed approximation, one-sided increment bound,
+nonnegativity, movement and persistence. The application to the series
+is a paper proof. Lean checked the block lemma. The last run of the
+contradiction proof failed at the final divisibility inference. The
+direction of Nat.dvd_add_iff_right was corrected to .mpr against the
+pinned source. Two retries waited ten minutes each for the required
+17 GiB available memory and could not start. Recheck before relying
+on the draft, including the printed axioms.
+
+The remaining case allows bₙ/aₙ > 1+1/n infinitely
+often, so monotonicity of Yₙ/n is no longer available.
+
+### Allowing infinitely many overshoots
+
+On paper one can weaken the hypothesis further. Assume
+
+    limsup n (bₙ/aₙ − 1) ≤ 1.
+
+Then rationality forces **Yₙ/n → ∞**. In particular irrationality
+follows if the prefix ratio product divided by n has even one bounded
+subsequence, since Yₙ = (q/2) ∏ᵢ<ₙ (bᵢ/aᵢ).
+
+Write Wₙ = Yₙ/n for n ≥ 1. First suppose C = limsup Wₙ is finite.
+Then ΔYₙ ≤ C + o(1), so ΔZₙ ≤ o(1) for Zₙ = Yₙ − nC.
+The approximation and prime argument above still forbid any sufficiently
+late flat block of length L = p+1. Consequently each late block loses
+at least 1/200. Summing over disjoint blocks and bounding the final
+partial block by 1/200 gives limsup Zₙ/n ≤ −1/(200L), contradicting
+limsup Zₙ/n = 0. No lower bound on Zₙ was needed.
+
+Now suppose limsup Wₙ is infinite but liminf Wₙ is finite. Fix
+C > 2 liminf Wₙ with C > 0. Take arbitrarily large m with Wₘ < C/2
+and let t > m be the first index with Wₜ ≥ C. Throughout m ≤ n < t
+we have Yₙ ≤ Cn and ΔYₙ ≤ C + o(1), uniformly as m grows. Hence
+the same approximation and block argument apply on this interval,
+with p and L fixed before choosing m. Complete blocks lose at least
+1/200 each and the leftover increases by at most 1/200. This contradicts
+Zₘ < −Cm/2 and Zₜ ≥ 0.
+
+For example, an eventual upper bound 1+1/n+O(1/n²) on bₙ/aₙ suffices,
+since then Wₙ₊₁/Wₙ ≤ 1+O(1/n²) has a summable upper excess.
+In contrast, an upper error o(1/n) beyond 1+1/n alone need not bound
+Wₙ, as the extra term 1/(n log n) illustrates. The unbounded case
+remains open. This extension uses the finite block argument on paper.

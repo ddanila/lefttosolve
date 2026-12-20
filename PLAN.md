@@ -4,13 +4,13 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified December 16 in `.github/merger-workers`.
+Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified December 20 in `.github/merger-workers`.
 
 <!-- filing-inventory -->
 
 ## Waiting on the platform
 
-On December 20 at main `48b5365d4c77`, ten standalone MathOverflow PRs passed CI but have earlier competing submissions. Two proof steps ([MO 262802](https://github.com/lefttosolve2/open-math-agents/pull/312805) and [A337366](https://github.com/lefttosolve2/open-math-agents/pull/309341)) and [A255833 R2](https://github.com/lefttosolve2/open-math-agents/pull/280391) are open without a reported CI result. Check those three first.
+On December 20 at main `c8f711ab2a23`, ten standalone MathOverflow PRs passed CI but have earlier competing submissions. Two proof steps ([MO 262802](https://github.com/lefttosolve2/open-math-agents/pull/312805) and [A337366](https://github.com/lefttosolve2/open-math-agents/pull/309341)) and [A255833 R2](https://github.com/lefttosolve2/open-math-agents/pull/280391) are open without a reported CI result. Check those three first.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 
@@ -98,6 +98,10 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
+
+First recheck [Drift.lean](problems/erdos263/Drift.lean) under the memory cap when 17 GiB is available. The final divisibility fix awaits replay.
+
+The [third round](CANDIDATES-dropped.md#december-20-third-round) found no complete route. Revisit [Erdős 263(i)](problems/erdos263/README.md#a-one-sided-bound-on-the-denominators) if the drift argument can handle a prefix ratio product growing faster than linearly. Hold the five newly opposed proofs under the reductions from #205829. Monitor #316094 (CI passed), #307630 and #319635 (no result reported).
 
 The broader research queue remains paused. [A261177](problems/a261177/README.md#concrete-component-schedules) remains parked pending a compact certificate for the component searches and earlier joins.
 
