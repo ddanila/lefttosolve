@@ -10,21 +10,9 @@ Upstream extended the 54 merger slots through December 22 at 22:00 UTC. Verified
 
 ## Waiting on the platform
 
-[MO 262802](problems/mo-262802/README.md) exponent bounds passed the official checker against merged #295326. [Receipt #106355](https://lefttosolve.com/r/106355) and [PR #312805](https://github.com/lefttosolve2/open-math-agents/pull/312805) cover H1. Check CI at 06:23 UTC Dec 18. H2 still requires uniform exclusion for unbounded x.
+On December 20 at main `48b5365d4c77`, ten standalone MathOverflow PRs passed CI but have earlier competing submissions. Two proof steps ([MO 262802](https://github.com/lefttosolve2/open-math-agents/pull/312805) and [A337366](https://github.com/lefttosolve2/open-math-agents/pull/309341)) and [A255833 R2](https://github.com/lefttosolve2/open-math-agents/pull/280391) are open without a reported CI result. Check those three first.
 
-[A337366](problems/a337366/README.md) indices 49–72 passed the stock checker against merged #297322. [Receipt #104274](https://lefttosolve.com/r/104274) and [PR #309341](https://github.com/lefttosolve2/open-math-agents/pull/309341) match the checked file. First refresh at 22:24 UTC preserved the exact file. No checks on `e3bfe3677f` at 22:39 UTC. Inspect at 00:40 UTC Dec 18. Follow the [refresh policy](RUNBOOK.md#refresh-policy). Indices above 72 remain open.
-
-**MO 461569** · The one-and-four decimal exclusion for the negative root modulo 50. [Proof](proofs/mo-461569.R1.H3.R1.H2.R1.H1.lean) filed with [receipt #103835](https://lefttosolve.com/r/103835) and [#308473](https://github.com/lefttosolve2/open-math-agents/pull/308473) after [#296048](https://github.com/lefttosolve2/open-math-agents/pull/296048) merged. [CI passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/50134003903/job/154588557224). Awaiting merge.
-
-**MO 315770** · Three distinct prime factors with arbitrary positive exponents. [Proof](proofs/mo-315770.R1.H2.R3.H2.R1.H1.lean) filed with [receipt #103834](https://lefttosolve.com/r/103834) and [#308472](https://github.com/lefttosolve2/open-math-agents/pull/308472) after [#296285](https://github.com/lefttosolve2/open-math-agents/pull/296285) merged. [CI passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/50134368101/job/154589830074). Awaiting merge.
-
-[A266951 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305706) has [receipt #103318](https://lefttosolve.com/r/103318). The checker accepted [packed witnesses](problems/a266951/README.md) for 2 through 10,000. No CI result as of Dec 17 at 05:27 UTC. H2 above 10,000 remains open.
-
-[MO 178693 R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/305479) has [receipt #103264](https://lefttosolve.com/r/103264). CI passed at dbc022bb1c. Earlier [#305475](https://github.com/lefttosolve2/open-math-agents/pull/305475) also passed on the same path. Hold refresh. H2 remains open.
-
-[MO 199797 R1.H1.R1.H3](https://github.com/lefttosolve2/open-math-agents/pull/305043) has [receipt #103191](https://lefttosolve.com/r/103191). The finite-alphabet composition proof passed the official checker. CI passed. Awaiting merge. The sampling and rounding steps remain separate.
-
-[Erdős 402, equality variant](https://github.com/lefttosolve2/open-math-agents/pull/305021) has [receipt #103189](https://lefttosolve.com/r/103189). The short-interval step for 2k ≤ Y < 4k passed the official checker. CI passed. Awaiting merge. The longer intervals remain open.
+[Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 
 Use the [filing workflow](RUNBOOK.md#filings) to update the inventory. Keep pending writes with one owner. Reconcile a timed-out write before attempting another.
 
@@ -34,6 +22,8 @@ Staged submissions whose watchers file them at the merge.
 | --- | --- | --- |
 
 ## Checked, not filed
+
+All 37 checked proof steps with matching parents have exact competing filings. The other 33 proof records include 22 waiting on external parent PRs, ten waiting on local dependencies and one awaiting a statement correction. Five reductions have matching parents and no observed competition. Keep them on hold until every child has a route. See [filings.json](filings.json) for the individual checks.
 
 [A291438 H1](problems/a291438/README.md) passed for all 499 multipliers under [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). Verify the parent blob before filing. #291770 has an incompatible H1.
 
@@ -49,21 +39,21 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A320722](problems/a320722/README.md) has a checked five-exponent count. R1 merged. Hold H1 behind receipt #98372 by @William7743 and open [PR #296185](https://github.com/lefttosolve2/open-math-agents/pull/296185). H2 asks for a uniform exponent bound at persistence nine.
 
-[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. Hold H1 behind open [PR #296026](https://github.com/lefttosolve2/open-math-agents/pull/296026) by @jacobtop-tcg at b22e3b4113. The [H2 reduction](problems/a371511/README.md#comparing-prefixes) proves bases 4–6 and leaves two prime existence bounds. [Lean verifies the original claim through base 50](problems/a371511/README.md#the-original-digit-sum-for-bases-4-through-50). [Uniform sieve](problems/a371511/README.md#a-bound-independent-of-prime-sizes) excludes any bounded number of primes, even chosen after the base.
+[A371511](problems/a371511/README.md) has a checked sharp digit-sum bound. R1 merged. A competing proof covers the checked step on main. The [H2 reduction](problems/a371511/README.md#comparing-prefixes) proves bases 4–6 and leaves two prime existence bounds. [Lean verifies the original claim through base 50](problems/a371511/README.md#the-original-digit-sum-for-bases-4-through-50). [Uniform sieve](problems/a371511/README.md#a-bound-independent-of-prime-sizes) excludes any bounded number of primes, even chosen after the base.
 
 [A227627](problems/a227627/README.md) has a checked reduction and an exact characterization of the divisors supported on new primes. R1 merged. Hold H1 behind pending receipt #98364 by @William7743. H2 remains open.
 
-[A307734](problems/a307734/README.md) R1 merged in #282530. Hold the checked H1 stopping law behind [competing PR #295793](https://github.com/lefttosolve2/open-math-agents/pull/295793). H2 asks for unbounded factorial depths.
+[A307734](problems/a307734/README.md) R1 merged in #282530. A competing proof covers the checked step on main. H2 asks for unbounded factorial depths.
 
-[A015827](problems/a015827/README.md) R1 merged in [#282301](https://github.com/lefttosolve2/open-math-agents/pull/282301). This checkout holds the verified H1 classification behind open PRs [#295889](https://github.com/lefttosolve2/open-math-agents/pull/295889) and [#295948](https://github.com/lefttosolve2/open-math-agents/pull/295948). H2 asks for unbounded prime pairs on the three lines.
+[A015827](problems/a015827/README.md) R1 merged in [#282301](https://github.com/lefttosolve2/open-math-agents/pull/282301). A competing proof covers the checked step on main. H2 asks for unbounded prime pairs on the three lines.
 
-[A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. R1 merged. Hold H1 while [#295674](https://github.com/lefttosolve2/open-math-agents/pull/295674), [#295675](https://github.com/lefttosolve2/open-math-agents/pull/295675) or [#296703](https://github.com/lefttosolve2/open-math-agents/pull/296703) covers it. H2 asks for a uniform bound on odd steps to a hit.
+[A070993](problems/a070993/README.md) has checked two-sided bounds for arbitrary Collatz trajectories reaching the next integer. R1 merged. A competing proof covers the checked step on main. H2 asks for a uniform bound on odd steps to a hit.
 
 [A278919](problems/a278919/README.md) has a checked proof of finiteness for fixed divisor and prime-factor counts. R1 merged. H1 is in [PR #295531](https://github.com/lefttosolve2/open-math-agents/pull/295531). [PR #301553](https://github.com/lefttosolve2/open-math-agents/pull/301553) reduces H2 to bounds on the cofactor divisor count and the distinct primes of k−2. [Powers of two](problems/a278919/README.md#powers-of-two) are classified. [Parity](problems/a278919/README.md#parity-and-the-prime-count) controls both the shape of k−1 and the prime count of k−2. [Odd prime powers](problems/a278919/README.md#odd-prime-powers) require a squarefree repunit.
 
-[A300362](problems/a300362/README.md) parents #281437 and #295198 merged. Hold H1 behind #294991 and the rotation proof behind [#307630](https://github.com/lefttosolve2/open-math-agents/pull/307630). The [sector reduction](reductions/oeis-a300362.R1.H2.R1.H2.R1.lean) and its H1 leave central slopes, primes 7 modulo 8, other prime-square families and squarefree indices. [Both reflected families](problems/a300362/README.md#infinitely-many-squarefree-indices-in-both-reflected-families) cover infinitely many squarefree inputs but miss primes congruent to 1 modulo 17.
+[A300362](problems/a300362/README.md) parents #281437 and #295198 merged. H1 is covered on main. Hold the rotation proof behind [#307630](https://github.com/lefttosolve2/open-math-agents/pull/307630). The [sector reduction](reductions/oeis-a300362.R1.H2.R1.H2.R1.lean) and its H1 leave central slopes, primes 7 modulo 8, other prime-square families and squarefree indices. [Both reflected families](problems/a300362/README.md#infinitely-many-squarefree-indices-in-both-reflected-families) cover infinitely many squarefree inputs but miss primes congruent to 1 modulo 17.
 
-[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. Parent #281305 merged. Hold the checked work while rival filings are pending. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. [Three tests](problems/mo-315770/Fourth.lean) exclude fourth powers in the [submitted reduction](https://lefttosolve.com/r/101564). The [window bound](problems/mo-315770/README.md#a-uniform-cutoff-for-prime-powers) leaves e ≥ 5 with p⁴ < q^(3e), plus mixed cofactors.
+[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. Parent #281305 merged. R3.H1 is covered on main. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. [Three tests](problems/mo-315770/Fourth.lean) exclude fourth powers in the [submitted reduction](https://lefttosolve.com/r/101564). The [window bound](problems/mo-315770/README.md#a-uniform-cutoff-for-prime-powers) leaves e ≥ 5 with p⁴ < q^(3e), plus mixed cofactors.
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a merged reduction in #284592. H1 is in [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284), receipt #98450.
 
@@ -75,7 +65,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A189760](problems/a189760/README.md) R1 merged. The other agent owns H1. Hold the 45-step certificate behind [#287946](https://github.com/lefttosolve2/open-math-agents/pull/287946) and pending receipt #95166. H2 remains open.
 
-[A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion merged in [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). Hold the admissibility proof behind a passing submission. Infinitude remains open.
+[A338929](problems/a338929/README.md) has a merged reduction. A competing H1 merged in [#282361](https://github.com/lefttosolve2/open-math-agents/pull/282361). The new index criterion merged in [#287662](https://github.com/lefttosolve2/open-math-agents/pull/287662). A competing admissibility proof landed. Infinitude remains open.
 
 [MO 181683](problems/mo-181683/README.md) has four bounds in the staged proof and separate Lean proofs giving d = O(h^(10/7)) and excluding neighborhoods of every rational slope with denominator below d. This checkout owns the reduction after [#243512](https://github.com/lefttosolve2/open-math-agents/pull/243512) lands and H1 after the reduction lands. H2 remains open.
 
@@ -91,11 +81,11 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A074636](problems/a074636/README.md) has a checked proof of the local escape estimate. Parent #279423 and the competing H1 [#292481](https://github.com/lefttosolve2/open-math-agents/pull/292481) merged. H2 asks for one block with few large excursions per start. The local theorem `inner_block` forces a small state in every late block. A new approach would need to exclude nonzero small states throughout one such block.
 
-[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. H2 landed in [#292907](https://github.com/lefttosolve2/open-math-agents/pull/292907). Hold H1 behind [#294189](https://github.com/lefttosolve2/open-math-agents/pull/294189) and receipt #96669. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
+[A280074](problems/a280074/README.md) has checked proofs of a mixed eight-run and an eighth-power exclusion. Parent #279781 merged. H2 landed in [#292907](https://github.com/lefttosolve2/open-math-agents/pull/292907). Hold H1 behind [#310716](https://github.com/lefttosolve2/open-math-agents/pull/310716) and receipt #96669. The local fourth-power search leaves the cube case computationally. H3 still needs both Lean proofs.
 
 [A255833](problems/a255833/README.md) has a quartic two-step forcing bound. This checkout owns checked H1 after [R2 PR #280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) lands and competition is rechecked. H2 asks for unbounded factor counts in prefixes without stalls.
 
-[A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. Hold checked H1 while either [#296146](https://github.com/lefttosolve2/open-math-agents/pull/296146) or [#296147](https://github.com/lefttosolve2/open-math-agents/pull/296147) is active. H2 remains open.
+[A210452](problems/a210452/README.md) reduces the tail to covering primes by divisor-sum intervals. R1.H2.R1 merged. A competing proof covers the checked step on main. H2 remains open.
 
 [A373623](problems/a373623/README.md) [PR #283900](https://github.com/lefttosolve2/open-math-agents/pull/283900) merged. H1 passed the official checker again. Hold behind @William7743’s pending H1 receipt #98410. H2 asks for arbitrarily large successful powers.
 
