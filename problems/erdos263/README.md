@@ -7,6 +7,16 @@ criterion on paper with a [Lean proof of the finite step](TwoLines.lean).
 Both retain the original limit assumption. The unrestricted problem
 remains open in this work.
 
+## Unrestricted research
+
+[Reduced tails and the cost of crossing a block](Reduced.md) gives
+Lean-checked necessary conditions under the original assumptions.
+A rational sum forces infinitely many upward jumps of at least two
+in its reduced tail numerators. Larger jumps compete with prime losses
+whose squares divide the cancellation factors. The note also gives a
+sharp restriction on distinct cancellation-free predecessors and a
+finite construction explaining why local consistency is insufficient.
+
 ## Prefix LCMs
 
 The [merged R4 reduction](https://github.com/lefttosolve2/open-math-agents/pull/227775)
