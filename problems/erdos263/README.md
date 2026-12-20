@@ -9,10 +9,16 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Forced input congruences](Mergers.md) formalizes the prime-power
+merger theorem and the three-unit implication. [Short sequences of
+rises](Words.md) gives a separate computer-assisted argument for
+constant runs under caps up to 2600, with a large-jump alternative
+when no cap is assumed.
+
 [Prime losses and long runs of threes](Repayment.md) bounds total
 upward movement without a jump cap. Under a three-unit cap, Lean
-forces two consecutive rises of three at prescribed multiples.
-A separate paper argument extends this to arbitrary finite lengths.
+forces arbitrary finite runs of clean rises of three with a
+prescribed starting congruence.
 
 [Large last exits and growth intervals](Mass.md) gives an input-only
 irrationality criterion allowing occasional unbounded jumps. It also

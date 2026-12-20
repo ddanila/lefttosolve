@@ -2,6 +2,7 @@
 import unittest
 from mergers import primes, protected, suffix
 from runs import predecessors
+from test_reduced import block, step
 
 
 class MergerTests(unittest.TestCase):
@@ -28,6 +29,22 @@ class MergerTests(unittest.TestCase):
         self.assertFalse(protected(31, 9))
         self.assertEqual(suffix(31), 11)
         self.assertEqual(suffix(19), 18)
+
+    def test_aligned_windows(self):
+        # Deliberately change the seed with the power. The local identities
+        # and a dyadic window can all hold simultaneously.
+        for d in range(1, 8):
+            for exponent in (2, 3, 4):
+                modulus = 31**exponent
+                u = modulus-5*d
+                rows = list(block(8, 6, u, d))
+                self.assertEqual(rows[5][0], modulus)
+                for i, (x, v, b, A) in enumerate(rows):
+                    self.assertEqual(step(x, v, b), (x+d, v*b, 1))
+                    if 1 <= i < 5:
+                        self.assertEqual(b % modulus, 1)
+                        self.assertEqual((v+d) % modulus, 0)
+                    self.assertLess(8*abs(b-A), A)
 
     def test_power_lift(self):
         # If z vanishes modulo p, z' vanishes modulo p^a precisely when z does.

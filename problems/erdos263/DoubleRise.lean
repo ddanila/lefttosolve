@@ -42,14 +42,15 @@ theorem matchRise (i : ℕ) (g0 : g i = 1) (g1 : g (i+1) = 1)
   · rw [hk, show (2*k+1)^2 = 4*(k^2+k)+1 by ring] at d
     omega
 
-theorem forced (hb : ∀ i, 0 < b i) (large : ∀ᶠ i in atTop, 1 < b i)
+theorem protectedRun (hb : ∀ i, 0 < b i) (large : ∀ᶠ i in atTop, 1 < b i)
     (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3)
     {p a : ℕ} (hp : 1 < p) (pn : Nat.Coprime 3 p) (dp : 4 ∣ p) (da : 4 ∣ a)
     (N : ℕ) : ∃ i ≥ N, p ∣ u (i+1)+a ∧ u (i+1) = u i+3 ∧ u (i+2) = u (i+1)+3 ∧
-      g i = 1 ∧ g (i+1) = 1 := by
+      g i = 1 ∧ g (i+1) = 1 ∧ ∃ n ≥ i+2, u (i+1)+3*p < u n ∧
+        ∀ j, i < j → j ≤ n → u (i+1) ≤ u j := by
   obtain ⟨C,hC⟩ := eventually_atTop.1 (cap.and
     (h.limit.eventually (gt_mem_nhds (show (1:ℝ) < 2 by norm_num))))
-  obtain ⟨m,⟨test,card⟩,big⟩ := ((Turnover263.wall h hb cap |>.and
+  obtain ⟨m,⟨test,card⟩,big⟩ := ((Turnover263.highWall h hb cap |>.and
     (Support263.active h hb large 3)).and (eventually_ge_atTop (4*(N+C+p+4)))).exists
   have ex : ∃ q ∈ (v m).primeFactors, m ≤ 2*q := by
     by_contra! no
@@ -93,8 +94,18 @@ theorem forced (hb : ∀ i, 0 < b i) (large : ∀ᶠ i in atTop, 1 < b i)
   have out : u (i+2) = u (i+1)+3 := by have c : u (i+2) ≤ u (i+1)+3 := (hC (i+1) (by omega)).1; omega
   have g0 := clean h i (hC i (by omega)).2 (by omega)
   have g1 := clean h (i+1) (hC (i+1) (by omega)).2 (show u (i+1) < u (i+2) by omega)
-  exact ⟨i,by omega,by rwa [hit],matchRise h i g0 g1 four (by omega) step out,out,g0,g1⟩
+  exact ⟨i,by omega,by rwa [hit],matchRise h i g0 g1 four (by omega) step out,out,g0,g1,
+    n,jn,by omega,fun j ij hj => by have := (after j ij hj).1; omega⟩
 
+theorem forced (hb : ∀ i, 0 < b i) (large : ∀ᶠ i in atTop, 1 < b i)
+    (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3)
+    {p a : ℕ} (hp : 1 < p) (pn : Nat.Coprime 3 p) (dp : 4 ∣ p) (da : 4 ∣ a)
+    (N : ℕ) : ∃ i ≥ N, p ∣ u (i+1)+a ∧ u (i+1) = u i+3 ∧ u (i+2) = u (i+1)+3 ∧
+      g i = 1 ∧ g (i+1) = 1 := by
+  obtain ⟨i,hi,div,left,right,x,y,_⟩ := protectedRun h hb large cap hp pn dp da N
+  exact ⟨i,hi,div,left,right,x,y⟩
+
+#print axioms protectedRun
 #print axioms clean
 #print axioms matchRise
 #print axioms forced

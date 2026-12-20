@@ -7,18 +7,18 @@ open Filter Topology Finset Budget263 Joint263
 variable {b u v g U : ℕ → ℕ} (h : Orbit b u v g U)
 include h
 
-theorem wall (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) :
+theorem highWall (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) :
     ∀ᶠ m in atTop, ∀ p q a : ℕ, 1 < p → q.Prime → Nat.Coprime 3 p → q ≠ 3 → p < q →
       m ≤ q^2 → q ∣ v m →
-      ∃ t n, m ≤ n ∧ u m ≤ t ∧ t < u m + 3*p*q ∧ t+1 < u n ∧
+      ∃ t n, m ≤ n ∧ u m ≤ t ∧ t < u m + 3*p*q ∧ t+1+3*p < u n ∧
         3 ∣ t ∧ p ∣ t+1+a ∧ q ∣ t+2 ∧ ∀ l ∈ Icc m n, q ∣ v l := by
   obtain ⟨N,hN⟩ := eventually_atTop.1 (cap.and
     ((h.limit.eventually (gt_mem_nhds (show (1:ℝ) < 2 by norm_num))).and
-      (h.escape.eventually (eventually_ge_atTop 16))))
+      (h.escape.eventually (eventually_ge_atTop 24))))
   filter_upwards [eventually_ge_atTop N, (Crowding263.linear h cap).1] with m hm bound
   intro p q a hp hq pn qn lt size qd
   classical
-  let S := u m + 3*p*q + 1
+  let S := u m + 3*p*q + 1 + 3*p
   have reached : ∃ n, m ≤ n ∧ S ≤ u n := by
     obtain ⟨n,hn⟩ := eventually_atTop.1 (h.escape.eventually (eventually_ge_atTop S))
     exact ⟨max m n,le_max_left _ _,hn _ (le_max_right _ _)⟩
@@ -34,7 +34,7 @@ theorem wall (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) 
       rw [h.ru]
       exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hN l (by omega)).2.1.le (by positivity))
         (mul_lt_mul_of_pos_left (by exact_mod_cast pre l ml (li.trans_le hi)) (by norm_num))
-    have z : q^2*16 < 2*S :=
+    have z : q^2*24 < 2*S :=
       lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_dvd (h.move l).1 e) (hN (l+1) (by omega)).2.2)
         (by exact_mod_cast a)
     unfold S at z
@@ -70,11 +70,21 @@ theorem wall (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) 
     exact Nat.modEq_zero_iff_dvd.mp (eq.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl _)))
   have ts : t < u m + 3*p*q := Nat.add_lt_add_left
     (by simpa [prod_range_succ,f] using small) _
-  have un : t+1 < u (Nat.find reached) := lt_of_lt_of_le (by unfold S; omega) gain
+  have un : t+1+3*p < u (Nat.find reached) := lt_of_lt_of_le (by unfold S; omega) gain
   exact ⟨t, Nat.find reached, mn, Nat.le_add_right _ _,ts,un,
     by simpa [f,shift] using div 0 (by decide),
     by rw [add_assoc]; exact div 1 (by decide),div 2 (by decide),
     fun l hl => keep l (mem_Icc.mp hl).1 (mem_Icc.mp hl).2⟩
+
+theorem wall (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) :
+    ∀ᶠ m in atTop, ∀ p q a : ℕ, 1 < p → q.Prime → Nat.Coprime 3 p → q ≠ 3 → p < q →
+      m ≤ q^2 → q ∣ v m →
+      ∃ t n, m ≤ n ∧ u m ≤ t ∧ t < u m + 3*p*q ∧ t+1 < u n ∧
+        3 ∣ t ∧ p ∣ t+1+a ∧ q ∣ t+2 ∧ ∀ l ∈ Icc m n, q ∣ v l := by
+  filter_upwards [highWall h hb cap] with m test
+  intro p q a hp hq pn qn lt size qd
+  obtain ⟨t,n,mn,mt,ts,un,rest⟩ := test p q a hp hq pn qn lt size qd
+  exact ⟨t,n,mn,mt,ts,by omega,rest⟩
 
 theorem ordered (hb : ∀ i, 0 < b i) (cap : ∀ᶠ i in atTop, u (i+1) ≤ u i+3) :
     ∀ᶠ m in atTop, ∀ p q a : ℕ, 1 < p → q.Prime → Nat.Coprime 3 p → q ≠ 3 → p < q →
@@ -131,6 +141,7 @@ theorem recurrent (hb : ∀ i, 0 < b i) (large : ∀ᶠ i in atTop, 1 < b i)
     (by omega) (by omega) (by nlinarith) (Nat.dvd_of_mem_primeFactors hq)
   exact ⟨j,by omega,d⟩
 
+#print axioms highWall
 #print axioms wall
 #print axioms ordered
 #print axioms recurrent

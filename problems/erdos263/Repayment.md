@@ -12,8 +12,9 @@ $$
 A clean step here means $g_i=1$. The unrestricted problem and even
 the case $u_{i+1}\le u_i+3$ eventually remain open. The latter case
 now requires arbitrarily long runs of clean rises of exactly three.
-Lean checks the first two rises. The arbitrary-length extension below
-is a mathematical argument with finite computational checks.
+[Merger263.runs](Merger.lean) checks arbitrary finite lengths.
+The elementary construction below and the finite prime-19
+calculation are separate from that Lean proof.
 
 ## Paying for many prime losses
 
@@ -138,7 +139,18 @@ The [Lean cubic theorem](https://github.com/wcook04/plectis-erdos/blob/main/lean
 requires a precise asymptotic expansion. We use only the local
 square relation on consecutive clean steps.
 
-## Arbitrarily long runs on paper
+## Arbitrarily long runs
+
+The Lean proof uses [Nonresidue263.patternFrom](Nonresidue.lean),
+which picks fresh primes instead of composite moduli at each step.
+[Turnover263.highWall](Turnover.lean) increases the target height
+to $u_m+3Pq+1+3P$ and uses an eventual lower bound of 24 instead of
+16 to protect the prime. [DoubleRise263.protectedRun](DoubleRise.lean)
+keeps the lower barrier and the final height in the conclusion.
+This gives enough space for induction when $P>L+1$, without a
+separate congruence on the initial height $u_m$.
+
+### Alternative elementary construction
 
 Fix $L\ge1$. We will force $L$ outgoing clean rises from $x$, in
 addition to the incoming rise. The aim is to prescribe $x$ so that

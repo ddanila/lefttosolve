@@ -1,10 +1,28 @@
 # Erdős 263(i) — forced congruences before a multiple
 
-This is a paper argument and a reproducible finite calculation. Neither
-has been formalized in Lean. The local argument assumes only a stretch
-of clean rises of three. The application to arbitrarily long stretches
-uses the [three-unit cap argument](Repayment.md#arbitrarily-long-runs-on-paper).
-The unrestricted conjecture remains open.
+[Merger.lean](Merger.lean) proves the local prime-power theorem
+for any constant positive rise coprime to the selected primes.
+It combines the [prime selection](Nonresidue.lean) and
+[arbitrary-length runs](Repayment.md#arbitrarily-long-runs) to give
+the corresponding necessary condition under an eventual three-unit
+cap. The finite census and [larger caps](Words.md) are separate
+computational work. The unrestricted conjecture remains open.
+
+## Lean statements and alignment
+
+- `Merger263.supply` provides arbitrarily large good primes for
+  each length. `suffix` proves the backward implication and `joint`
+  combines finite families.
+- `runs` forces arbitrarily late clean runs, with $M\mid u_s+r$
+  for any prescribed $M>0$ coprime to 3 and $r$ with $4\mid M,r$.
+- `aligned` puts $Q=(\prod_{p\in S}p)^a$ directly at the required
+  endpoint. Choose $M=4Q$, $r=0$ modulo 4 and $r=3(L+1)$ modulo
+  $Q$. Then $j=s+L+1$ works. This uses $L+2$ steps, independent
+  of $Q$. The auxiliary CRT modulus and the start can still grow.
+- `necessary` starts with positive inputs, the original dyadic limit
+  and a rational sum. It extracts one reduced orbit. Under the
+  three-unit cap, for every $L,N$ there is a good prime $p>N$ that
+  works for every positive exponent at arbitrarily late positions.
 
 ## A sufficient condition for any prescribed length
 
@@ -91,7 +109,7 @@ at $h>0$ proves optimality within this finite model.
 | 103 | 90 |
 | 941 | 809 |
 
-Among all 1,227 primes from 5 through 10,000, only 19 forced every
+Among all 9,590 primes from 5 through 100,000, only 19 forced every
 nonzero phase. Every prime tested forced at least one final step.
 Neither observation is asserted beyond the search. The lift above
 applies to the forced suffix up to length $p-2$ even if the simple
@@ -123,6 +141,46 @@ known here. The [Bell–Ghioca–Tucker orbit theorem](https://arxiv.org/abs/140
 concerns visits of a single rational self-map orbit to a fixed
 subvariety. A changing reduction factor and a modular target prevent
 a direct application to the full sequence.
+
+## Limits of backward propagation
+
+For $G_j=\prod_{i<j}g_i$ and $B_j=\prod_{i<j} b_i$, the exact
+identity $G_j v_j=B_j v_0$ transports an aligned residue
+$v_j\equiv-d\pmod Q$ to $B_j v_0\equiv-dG_j\pmod Q$.
+One must retain $G_j$. When a prime in $Q$ occurs on both sides,
+cancelling it reduces the precision. Even when $G_j$ is a unit the
+prefix product varies with $j$. This fails to pin a fixed initial
+denominator independently of the intervening inputs. The prime-loss
+bound in [Repayment.lean](Repayment.lean) controls required time
+from below, with no matching upper bound.
+
+The grid controls in [test_mergers.py](test_mergers.py) realize 21
+six-step dyadic windows for $1\le d\le7$ and moduli $31^2,31^3,31^4$.
+They use different rational seeds. All pass the clean equations
+and the congruence on the four inputs before the aligned endpoint.
+This rules out a contradiction from these finite conditions alone.
+
+## Replay
+
+The compiled search agrees with Python at every prime through 10,000.
+Of the 9,590 primes tested, 9,490 force at least 100 final steps.
+The longest suffix has length 97,638 at 99,719. These are counts of
+forced steps in the finite model, not observed runs of an infinite orbit.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra mergers.cpp -o /tmp/mergers263
+/tmp/mergers263 > /tmp/mergers263.txt
+python3 - <<'PYTHON'
+from mergers import primes, suffix
+data = dict(tuple(map(int, row.split())) for row in open('/tmp/mergers263.txt'))
+assert list(data) == primes(100000)
+assert all(data[p] == suffix(p) for p in primes(10000))
+assert min(data.values()) == 1
+assert [p for p, t in data.items() if t == p-1] == [19]
+assert max(data.items(), key=lambda pair: pair[1]) == (99719, 97638)
+assert sum(t >= 100 for t in data.values()) == 9490
+PYTHON
+```
 
 From this directory run `python3 mergers.py` and
 `python3 -m unittest test_mergers`. The latter compares the forward
