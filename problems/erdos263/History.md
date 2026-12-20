@@ -165,7 +165,7 @@ can always be prepended.
 ## Replay
 
 Follow [Routes.md](Routes.md#replay) for the capped Lean run and SMT
-checks. The updated checker covers 87 axiom reports. In this directory
+checks. This round used 87 axiom reports. See [the extended replay](Quantitative.md#replay) for the current totals. In this directory
 run the following for 38 tests and the search tables.
 
 ```sh

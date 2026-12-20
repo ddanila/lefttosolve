@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Quantitative cancellation and first growth](Quantitative.md) proves that
+the reduced numerator must grow by more than 25% before either loss
+can occur at a sufficiently late product minimum. Bounded upward jumps
+would force the ratio of LCM-scaled to reduced observations to diverge
+along these minima.
+
 [Backward histories, signed jumps and cancellation](History.md) proves
 that arbitrarily long intervals must pass all three tests together.
 The finite construction there explains why even histories reaching
