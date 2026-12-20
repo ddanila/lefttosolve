@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Prime losses and long runs of threes](Repayment.md) bounds total
+upward movement without a jump cap. Under a three-unit cap, Lean
+forces two consecutive rises of three at prescribed multiples.
+A separate paper argument extends this to arbitrary finite lengths.
+
 [Large last exits and growth intervals](Mass.md) gives an input-only
 irrationality criterion allowing occasional unbounded jumps. It also
 accounts for the gaps between growth intervals, proves a signed dyadic

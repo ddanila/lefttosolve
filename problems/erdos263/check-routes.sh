@@ -8,14 +8,14 @@ mkdir -p "$cache"
 project_path=$(lake env printenv LEAN_PATH)
 lean_bin=$(lake env which lean)
 export LEAN_PATH="$cache:$project_path"
-for name in Expansion Modulus Frontier Scale Records RecordSeries LocalGain Memory History Jump Density Budget Joint BarriersJoint Seed Longer FirstGain Adaptive Finance Overshoot LastExit Recovery NearDouble Weighted Displacement Persistence Collapse Support Spacing OddCrossing ShortBlock Dyadic ExitMass Crowding Residues Levels Turnover; do
+for name in Expansion Modulus Frontier Scale Records RecordSeries LocalGain Memory History Jump Density Budget Joint BarriersJoint Seed Longer FirstGain Adaptive Finance Overshoot LastExit Recovery NearDouble Weighted Displacement Persistence Collapse Support Spacing OddCrossing ShortBlock Dyadic ExitMass Crowding Residues Levels Turnover Repayment Moving DoubleRise; do
   "$lean_bin" -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -R "$src" \
       -o "$cache/$name.olean" "$src/$name.lean" 2>&1 | tee "$cache/$name.log"
   if grep 'depends on axioms:' "$cache/$name.log" | grep -Ev '\[propext, (Classical.choice, )?Quot.sound\]$'; then
     exit 1
   fi
 done
-for item in Expansion:4 Modulus:4 Frontier:2 Scale:1 Records:5 RecordSeries:3 LocalGain:3 Memory:3 History:4 Jump:5 Density:7 Budget:8 Joint:3 BarriersJoint:6 Seed:4 Longer:2 FirstGain:4 Adaptive:5 Finance:6 Overshoot:3 LastExit:3 Recovery:2 NearDouble:2 Weighted:2 Displacement:3 Persistence:4 Collapse:4 Support:3 Spacing:2 OddCrossing:3 ShortBlock:9 Dyadic:4 ExitMass:5 Crowding:3 Residues:2 Levels:4 Turnover:2; do
+for item in Expansion:4 Modulus:4 Frontier:2 Scale:1 Records:5 RecordSeries:3 LocalGain:3 Memory:3 History:4 Jump:5 Density:7 Budget:8 Joint:3 BarriersJoint:6 Seed:4 Longer:2 FirstGain:4 Adaptive:5 Finance:6 Overshoot:3 LastExit:3 Recovery:2 NearDouble:2 Weighted:2 Displacement:3 Persistence:4 Collapse:4 Support:3 Spacing:2 OddCrossing:3 ShortBlock:9 Dyadic:4 ExitMass:5 Crowding:3 Residues:2 Levels:4 Turnover:3 Repayment:6 Moving:2 DoubleRise:3; do
   log="$cache/${item%:*}.log"
   test "$(grep -Ec 'depends on axioms:|does not depend on any axioms' "$log")" -eq "${item#*:}"
 done
@@ -26,7 +26,7 @@ for item in Expansion:uniqueStart Modulus:uniqueClass Frontier:exclusion Records
     Weighted:bound Displacement:lattice Persistence:price Collapse:diverge Support:active \
     Spacing:deadline OddCrossing:frequent ShortBlock:deadline ShortBlock:three \
     RecordSeries:nearLast ShortBlock:guardedDeadline Dyadic:transport ExitMass:account ExitMass:dyadic Crowding:separated \
-    Residues:shorten Residues:obstruction Levels:blocks Turnover:ordered Turnover:recurrent; do
+    Residues:shorten Residues:obstruction Levels:blocks Turnover:wall Turnover:ordered Turnover:recurrent Repayment:cube Repayment:variation Repayment:elapsed Repayment:clear Moving:crossing Moving:frequent DoubleRise:forced; do
   name=${item%:*}
   grep -Fxq "'${name}263.${item#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$cache/$name.log"
 done
