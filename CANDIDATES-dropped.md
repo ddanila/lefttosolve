@@ -1192,3 +1192,33 @@ with no new lead through all six screens.
 The separate scan of 1,764 open MathOverflow roots found 425 with
 pending competition, including MO 261948 (#247850), 194961 (#157479),
 250671 (#149506) and 369735 (#173133). Recheck before revisiting.
+
+## December 20, fourth round
+
+At main `0fac0a8f1e80` the live search for unreduced existential
+roots without an explicit universal quantifier checked older PRs for
+30 leads. Twelve passed preliminary checks and 18 remained unknown.
+No lead cleared all six screens.
+
+| Problem | Obstacle |
+| --- | --- |
+| [MO 317327](https://mathoverflow.net/q/317327), [MO 252570](https://mathoverflow.net/q/252570) | Need nonvanishing group homology or a differential polynomial identity for the series of cubes. No witness or reduction to a finite check. |
+| [MO 397303](https://mathoverflow.net/q/397303), [MO 217638](https://mathoverflow.net/q/217638) | Need a real subring of intermediate Hausdorff dimension without assuming CH, or a field separating two conditions on all homogeneous forms. |
+| [MO 477961](https://mathoverflow.net/q/477961), [MO 181158](https://mathoverflow.net/q/181158), [MO 307496](https://mathoverflow.net/q/307496) | Contractible nonhomeomorphic regions, an exact minimum dimension for ambient equivalence, or distinct limit cycles with a prescribed algebraic map require substantial geometric arguments. |
+| [MO 510733](https://mathoverflow.net/q/510733) | TREE(2) is excluded and there is no tractable prime certificate for a larger TREE value. |
+| [MO 427568](https://mathoverflow.net/q/427568), [MO 359491](https://mathoverflow.net/q/359491), [MO 450397](https://mathoverflow.net/q/450397) | Checking the proposed group would still require global geometric, amenability or unramified realization arguments. |
+| [MO 391112](https://mathoverflow.net/q/391112), [MO 510034](https://mathoverflow.net/q/510034) | No certified Banach space witness. The second lead, with unknown competition, needs infinitely many squarefree sums for fixed smoothness and length. |
+
+At main `2c7cb281cfdf`, a second search returned 30 closure paths
+containing numerical cutoffs. The older PR search completed for 29.
+23 paths passed preliminary filters and seven remained unknown.
+Most cutoffs were conclusions still needing proof for unbounded inputs.
+The nine exact and enclosing paths for the three leads below and Erdős
+263(i) R4.H1.R1.H2 had no pending matches in the separate feed and
+receipt check. This does not establish full clearance.
+
+| Problem | Obstacle |
+| --- | --- |
+| [A376118 R3.H2](problems/a376118/README.md) | The previous scan covered 5,034,515 patterns. The missing upper bound still needs a compact kernel certificate. |
+| [A245621 R1.H2](https://oeis.org/A245621) | The reduction cites a paper proof. The remaining Lean goal must bound every solution of the cubic collision equation by 10^26. |
+| [A398140 R1.H2](https://oeis.org/A398140) | The split at 200 leaves every larger product of four consecutive integers to exclude. No uniform bound on the largest prime factor in the prime-complete case. |

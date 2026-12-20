@@ -99,9 +99,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-First recheck [Drift.lean](problems/erdos263/Drift.lean) under the memory cap when 17 GiB is available. The final divisibility fix awaits replay.
-
-The [third round](CANDIDATES-dropped.md#december-20-third-round) found no complete route. Revisit [Erdős 263(i)](problems/erdos263/README.md#a-one-sided-bound-on-the-denominators) if the drift argument can handle a prefix ratio product growing faster than linearly. Hold the five newly opposed proofs under the reductions from #205829. Monitor #316094 (CI passed), #307630 and #319635 (no result reported).
+The [fourth round](CANDIDATES-dropped.md#december-20-fourth-round) found no complete route. [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) reached the logarithmic endpoint on paper. The 60-minute research box ended early after identifying the obstacle for growing interval lengths. Hold the five newly opposed proofs under the reductions from #205829. At main `381de5ad19ce`, the five trees showed no new files. Monitor #316094 (CI passed), #307630 and #319635 (no result reported).
 
 The broader research queue remains paused. [A261177](problems/a261177/README.md#concrete-component-schedules) remains parked pending a compact certificate for the component searches and earlier joins.
 

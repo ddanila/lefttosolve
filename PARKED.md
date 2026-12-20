@@ -4,7 +4,7 @@
 
 | Problem | Latest result, December 20 | What would reopen the proof |
 | --- | --- | --- |
-| [Erdős 263(i)](problems/erdos263/README.md#a-one-sided-bound-on-the-denominators) | The discrete drift argument gives irrationality on paper for an eventual ratio ≤ 1+1/n. | The paper extension allows infinitely many overshoots. Control superlinear prefix products or larger upward deviations. |
+| [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) | A CRT argument proves irrationality on paper up to an eventual ratio of 1+1/n+1/(n log n). Lean verifies the abstract endpoint theorem and Z3 checks the local inequalities. | Control the modulus and stabilization time when the forbidden intervals must grow. |
 | [MO 315770](problems/mo-315770/README.md#extending-the-test-to-powers-of-small-primes) | The Lean prime-power test removes another 4040 inputs through one million. | Control smooth inputs uniformly when no shift has a sufficiently large prime power. |
 | [A373443](problems/a373443/README.md#explicit-cutoffs-with-mixed-odd-factors) | Lean certificates for unit squares modulo 11 and 143 give explicit cutoffs independent of the square factor. | Cover nonsplit discriminants and the finite ranges below the cutoffs. |
 | [A300362](problems/a300362/README.md#million-index-check-and-a-polynomial-obstruction) | No further misses through one million. The paper obstruction excludes linear roots in a positive definite rational parametrization with at least three variables. | Prove uniform existence with other choices of roots and handle the small cases. |

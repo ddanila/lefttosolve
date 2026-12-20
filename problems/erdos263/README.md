@@ -297,18 +297,11 @@ by eventual movement and the choice of p. Among the first p terms of
 the progression one is divisible by p, but the next is not. This
 contradicts persistence.
 
-[Drift.lean](Drift.lean) contains a draft of the block lemma and the contradiction
+[Drift.lean](Drift.lean) proves the block lemma and the contradiction
 from the displayed approximation, one-sided increment bound,
-nonnegativity, movement and persistence. The application to the series
-is a paper proof. Lean checked the block lemma. The last run of the
-contradiction proof failed at the final divisibility inference. The
-direction of Nat.dvd_add_iff_right was corrected to .mpr against the
-pinned source. Two retries waited ten minutes each for the required
-17 GiB available memory and could not start. Recheck before relying
-on the draft, including the printed axioms.
-
-The remaining case allows bₙ/aₙ > 1+1/n infinitely
-often, so monotonicity of Yₙ/n is no longer available.
+nonnegativity, movement and persistence. The corrected divisibility
+step passed local Lean replay on December 20 with only the standard
+axioms. The application to the series is a paper proof.
 
 ### Allowing infinitely many overshoots
 
@@ -340,5 +333,162 @@ Zₘ < −Cm/2 and Zₜ ≥ 0.
 For example, an eventual upper bound 1+1/n+O(1/n²) on bₙ/aₙ suffices,
 since then Wₙ₊₁/Wₙ ≤ 1+O(1/n²) has a summable upper excess.
 In contrast, an upper error o(1/n) beyond 1+1/n alone need not bound
-Wₙ, as the extra term 1/(n log n) illustrates. The unbounded case
-remains open. This extension uses the finite block argument on paper.
+Wₙ, as the extra term 1/(n log n) illustrates. The next section handles this example using a different argument.
+
+## The logarithmic endpoint
+
+**Theorem (paper proof).** Suppose $b_n$ are positive integers,
+$a_n=2^{2^n}$ and $b_n/a_n\to1$. If eventually
+
+$$
+\frac{b_n}{a_n}\le 1+\frac1n+\frac1{n\log n},
+$$
+
+then $\sum_n 1/b_n$ is irrational. Here log is natural. This includes
+every fixed coefficient $0<c<1$ in place of 1 in the last term.
+There is no lower rate assumption. The proof uses the fixed base 2
+in the earlier argument that $L_n/a_n\to\infty$ under rationality.
+[Koizumi's almost-everywhere result](https://arxiv.org/abs/2504.05933)
+does not by itself single out this base. No priority claim is intended.
+
+### A necessary condition for rationality
+
+Assume a rational sum with denominator q. As in the one-sided argument
+use the **full** product, with n starting at 1 for the ratios below.
+
+    Dₙ = q ∏_{i<n} bᵢ,   Xₙ = Dₙ Tₙ,   Yₙ = Dₙ/aₙ,   Wₙ = Yₙ/n.
+
+We show that ΔYₙ − Wₙ must be unbounded above. Equivalently, writing
+Pₙ = ∏_{i<n} (bᵢ/aᵢ), rationality requires
+
+    limsup Pₙ (bₙ/aₙ − 1 − 1/n) = +∞,
+
+because Yₙ = qPₙ/2. Suppose instead ΔYₙ ≤ Wₙ + K eventually with
+K ≥ 0. Then Wₙ₊₁ − Wₙ ≤ K/(n+1), hence Wₙ = O(log n).
+Also Yₙ → ∞ since Dₙ ≥ qLₙ. The following identity is exact.
+
+    Xₙ = Yₙ²/Yₙ₊₁ + Dₙ Tₙ₊₁ = 2Yₙ − Yₙ₊₁ + Rₙ,
+    Rₙ = (ΔYₙ)²/Yₙ₊₁ + Dₙ Tₙ₊₁ ≥ 0.
+
+Indeed Dₙ/bₙ = Yₙ²/Yₙ₊₁, and Dₙ Tₙ₊₁ = O(n log n / aₙ) → 0.
+We need Rₙ small only at specific upward crossings, since an arbitrary
+downward change need not have small squared error.
+
+### Periodic intervals avoiding all sufficiently late X
+
+For any positive integer length l there exist integers M > 0, r ≥ 0
+and N such that for every n ≥ N and every t ≥ 0 with t ≡ r mod M,
+
+    Xₙ ∉ {t, t+1, …, t+l−1}.
+
+Indeed infinitely many distinct primes appear among the bᵢ by the
+density argument above. Choose l of them, pᵢ for 0 ≤ i < l. Once
+pᵢ divides Dₙ, the recurrence Xₙ₊₁ = bₙ Xₙ − Dₙ preserves divisibility
+of Xₙ by pᵢ. Thus for each selected prime either every sufficiently
+late Xₙ is divisible by it or no sufficiently late Xₙ is. In the first
+case take sᵢ = 1 and in the second take sᵢ = 0. By CRT choose r with
+r+i ≡ sᵢ mod pᵢ and M the product of the primes. Taking a common
+threshold for this finite list gives the assertion. This argument
+requires no bound on when the divisibility decisions stabilize.
+
+### Crossing a line
+
+If W is bounded above, choose an integer B > 0 bounding ΔY from above
+eventually. Apply the interval result with l = 2B+2. Take arbitrarily
+large A ≡ r+2B mod M and C = 0. Since Y tends to infinity, it crosses
+the constant A from below at arbitrarily late indices n, in the sense
+
+    Yₙ < nC + A,     Yₙ₊₁ ≥ (n+1)C + A.
+
+If W is unbounded, take instead an integer B ≥ K+1 and apply the
+interval result with the same length formula. Fix A = r+2B and take
+arbitrarily large positive multiples C of M. There is a first crossing
+of each line after index 1 since W is unbounded. The crossing indices
+tend to infinity since every fixed finite prefix is eventually below
+the lines. There ΔYₙ ≤ Wₙ + K < C + A/n + K ≤ C+B for large n.
+
+In both cases C < ΔYₙ ≤ C+B. For C = 0 the error Rₙ tends to zero
+at these crossings since Yₙ₊₁ → ∞. In the other case C ≤ Wₙ₊₁
+is O(log n) and Yₙ₊₁ ≥ (n+1)C, so again Rₙ → 0. In particular
+0 ≤ Rₙ ≤ 1 eventually. Put t = (n−1)C + A − 2B. This is nonnegative
+and congruent to r modulo M. Now
+
+    t + 2B + C − B ≤ Yₙ < t + 2B + C,
+    Xₙ = Yₙ − ΔYₙ + Rₙ ∈ [t, t + 2B + 1].
+
+The lower bound for Yₙ follows by subtracting C+B from the crossing
+height. This contradicts the forbidden interval and proves the
+necessary condition.
+
+### Applying the condition
+
+The assumed upper bound on bₙ/aₙ gives, for n ≥ 2 sufficiently late,
+
+    Wₙ₊₁ ≤ Wₙ (1 + 1/((n+1) log n)).
+
+Since log(n+1) − log n ≥ 1/(n+1), Wₙ/log n is eventually nonincreasing.
+Thus ΔYₙ − Wₙ ≤ Wₙ/log n is bounded above, a contradiction.
+The bound permits Pₙ of order n log n, for instance by rounding
+aₙ(1+1/n+1/(n log n)) down to integers. The rounding errors have
+summable relative size, and the logarithm of the product differs from
+log n + log log n by O(1).
+
+For coefficients c > 1 this proof only gives Wₙ = O((log n)^c)
+and an upper excess O((log n)^(c−1)). The interval length would now
+need to grow. The CRT step supplies neither a uniform modulus nor a
+uniform stabilization time for growing lengths. The unrestricted
+problem remains open in this work.
+
+### Two-step check for smaller excess
+
+For an independent check when W is unbounded and ΔYₙ − Wₙ ≤ o(1),
+take first crossings of C = k+3/5 with zero intercept. At the two
+indices before the first crossing write u,v,w for three consecutive
+values of Yⱼ − jC. Then u,v < 0 ≤ w, v−u and w−v are at most e
+for any fixed small positive e sufficiently late. Both changes of Y
+are C+O(e), and the corresponding errors R₀,R₁ tend to zero since
+C = O(log n) and both denominators are at least nC−e. Thus
+
+    X₁ − X₀ = C + 3v − w − 2u + R₁ − R₀,
+    −3e ≤ 3v − w − 2u ≤ 2e.
+
+For 3e+R₀ < 3/5 and 2e+R₁ < 2/5 the integer difference lies
+strictly between k and k+1. The fraction 3/5 balances the two
+bounds, allowing e up to (but excluding) 1/5 as errors vanish.
+The periodic interval proof above handles arbitrary bounded excess.
+
+### What Lean checks
+
+[Crossing.lean](Crossing.lean) proves the error identity, the two-step
+obstruction and the CRT construction. The combined theorem
+`TailCrossing.bounded` first traps Y below a line of positive slope
+divisible by M. This gives a constant upper bound on the increments,
+so the same argument with a new modulus and zero slope bounds Y.
+`TailCrossing.endpoint` derives the requisite increment bound directly
+from the logarithmic rate. Both conclude that Y is eventually bounded.
+
+The two other hypotheses have the following paper justifications.
+
+* For any M > 0 choose a prime in the prefix coprime to M. The
+  persistence argument gives a residue eventually avoided by X.
+* The observation estimate holds on **all** sufficiently late rising
+  steps. Indeed there Yₙ₊₁ ≥ Yₙ > 0, so
+  (ΔYₙ)²/Yₙ₊₁ ≤ 2Wₙ/n + 2K²/Yₙ → 0. Together with the tail estimate
+  this gives 0 ≤ Rₙ ≤ 1.
+
+Constructing the sequences from a rational sum and establishing these
+hypotheses and Yₙ → ∞ are outside this Lean file. The endpoint result
+is conditional on them. Neither this criterion nor the earlier drift
+lemma closes the unrestricted upstream statement.
+
+Local Lean 4.33.1 replay used one thread with `autoImplicit` and
+`relaxedAutoImplicit` disabled. All seven printed declarations in
+Crossing and the main theorem in Drift use only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+An independent [SMT check](crossing.smt2) uses exact real and integer
+arithmetic. Run `z3 crossing.smt2`. The three negated local claims
+return `unsat` and the equality control returns `sat`. These checks
+cover the error identity after clearing its denominator, the single
+crossing inequality and the fractional slope obstruction. They do
+not establish the infinite sequence or CRT arguments.
