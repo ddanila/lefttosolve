@@ -63,6 +63,17 @@ class WordTests(unittest.TestCase):
                     self.assertTrue(validate(word, p))
         self.assertFalse(witnesses_failure((1, 4, 9), 5))
 
+    def test_local_roots_without_rational_ancestor(self):
+        word = (16384,)*3+(1089,)
+        for z in range(-4, 5):  # degree eight, hence nine evaluations suffice
+            x = 1 + Fraction(z, 4)
+            for k in (3, 2, 1):
+                x = x*(k-1-x)/k
+            product = ((z-3)**2+17)*((z+3)**2+17)*(z*z+50)*(z*z-34)
+            self.assertEqual(-4608**2*(x+Fraction(1089, 16384)), product)
+        self.assertIsNone(witness(word))
+        self.assertTrue(validate((16384,)+word, 73))
+
     def test_constant_survives(self):
         for n in range(2, 8):
             self.assertIsNone(witness((1,)*n))

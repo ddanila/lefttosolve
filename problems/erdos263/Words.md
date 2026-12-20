@@ -1,7 +1,10 @@
 # Erdős 263(i) — forcing runs by excluding short sequences of rises
 
 **Status.** This is a mathematical argument with a finite computation.
-The larger-cap extension has not been checked in Lean. The local
+[Corridor.lean](Corridor.lean) proves the arbitrary-cap square-class step.
+[WordTest.lean](WordTest.lean) verifies the local test and its use given
+arbitrarily large witnesses. The full search and the Chebotarev argument
+are outside Lean. The local
 merger theorem it uses, the existence of suitable primes, and the
 separate three-unit argument are [formalized](Merger.lean).
 The unrestricted conjecture remains open. No priority claim is made.
@@ -12,7 +15,7 @@ numerators are coprime. A clean step has $g_i=1$.
 
 ## Result and quantifiers
 
-Fix integers $1\le J\le2600$ and $R\ge1$. There are constants
+Fix integers $1\le J\le40400$ and $R\ge1$. There are constants
 $C=C(J,R)$ and $N$ (the latter may depend on the orbit) such that
 every interval $[m,n]$ with
 
@@ -25,7 +28,7 @@ contains $R$ consecutive clean rises of one constant size
 $d\in[1,J]$. The size need not be the same on different intervals.
 There is no bound here on the time needed to gain $C$ in height.
 
-For every fixed $J$, including $J>2600$, the same argument before
+For every fixed $J$, including $J>40400$, the same argument before
 the finite computation forces arbitrarily many consecutive clean
 positive rises in a single square class. The finite computation
 upgrades a common square class to equality for the stated range.
@@ -97,7 +100,7 @@ class. Outside the finite set where distinct roots coalesce or
 coefficients fail to reduce with full degree, the polynomial still
 has no root in the prime field at those primes.
 
-The search also conservatively rejects witnesses with a new critical
+The original Python search also conservatively rejects witnesses with a new critical
 collision. At each quadratic it compares the forward image of the
 critical point $-t/2$ with the final target, modulo the prime and
 over the rationals. A collision already present over the rationals
@@ -106,20 +109,28 @@ and the unit conditions at the witness prime.
 
 ## The finite computation
 
-Since $d_i=f a_i^2$ and $51^2=2601$, it suffices to search the
-alphabet $1^2,\ldots,50^2$. Start with all 2,500 pairs. Append
+Since $d_i=f a_i^2$ and $201^2=40401$, it suffices to search the
+alphabet $1^2,\ldots,200^2$. Start with all 40,000 pairs. Append
 each possible step to every surviving prefix. Always keep an
 unchanged last step. For a change, try each suffix of length at
 least three, removing the word if any suffix has a witness among
 the primes from 5 through 500. Failure to find a witness only
 retains a candidate.
 
-| Length | Retained | Rejected at this stage | Retained ending in a change |
-|---|---:|---:|---:|
-| 3 | 3,309 | 121,691 | 809 |
-| 4 | 3,387 | 162,063 | 78 |
-| 5 | 3,392 | 165,958 | 5 |
-| 6 | 3,392 | 166,208 | 0 |
+| Alphabet size | Length | Retained | Rejected at this stage | Retained ending in a change | Largest prime used |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 3 | 3,309 | 121,691 | 809 | 199 |
+| 50 | 4 | 3,387 | 162,063 | 78 | 311 |
+| 50 | 5 | 3,392 | 165,958 | 5 | 293 |
+| 50 | 6 | 3,392 | 166,208 | 0 | 179 |
+| 100 | 3 | 12,592 | 987,408 | 2,592 | 241 |
+| 100 | 4 | 12,806 | 1,246,394 | 214 | 431 |
+| 100 | 5 | 12,821 | 1,267,779 | 15 | 293 |
+| 100 | 6 | 12,821 | 1,269,279 | 0 | 197 |
+| 200 | 3 | 47,818 | 7,952,182 | 7,818 | 281 |
+| 200 | 4 | 48,364 | 9,515,236 | 546 | 467 |
+| 200 | 5 | 48,407 | 9,624,393 | 43 | 457 |
+| 200 | 6 | 48,407 | 9,632,993 | 0 | 227 |
 
 For each excluded suffix used in the search and each offset $h$
 in the controlled interval, assign a fresh rootless prime greater
@@ -131,7 +142,7 @@ constant run. The crossing itself may serve as the first rise,
 since only the heights immediately before the last rise of each
 tested suffix need prescribed congruences.
 
-[The search](words.py) constructs preimages by square roots.
+[The original search up to size 50](words.py) constructs preimages by square roots.
 [The cross-check](test_words.py) rebuilds the surviving prefixes
 and verifies 107,014 distinct normalized witnesses by propagating
 all initial residues forward. Run both from this directory.
@@ -140,6 +151,31 @@ all initial residues forward. Run both from this directory.
 python3 words.py
 python3 test_words.py
 ```
+
+[WordScan.cpp](WordScan.cpp) checks every rejection again by forward
+evaluation over the entire prime field. It uses the unit and rootlessness
+conditions above. The search enumerates the extensions of all surviving
+prefixes, so an excluded shorter prefix need never be extended. The
+reported counts include repeated normalized suffixes. The small run
+emits the length, zero-based suffix start, prime and full word on stderr.
+[An independent test](test_wordscan.py) reconstructs that tree, divides
+each suffix by its gcd and checks every certificate.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -O3 WordScan.cpp -o /tmp/wordscan
+for size in 50 100 200; do /tmp/wordscan "$size" 500 || exit 1; done
+python3 -m unittest test_wordscan
+```
+
+The formal checker takes a prefix list and a final rise. For example
+`check 7 [1,1] 4` excludes $(1,1,4)$ at an endpoint divisible by 7,
+including scalings by any factor prime to 7. A vanishing denominator
+always makes the checker decline that certificate. The supply theorem
+uses a separate hypothesis of arbitrarily large successful primes.
+The finite computations alone establish no such hypothesis in Lean.
+
+See [integer ancestors](Ancestors.md) for a possible way to remove the
+finite alphabet cutoff and the precise missing implication.
 
 ## From local gain to a global alternative
 
