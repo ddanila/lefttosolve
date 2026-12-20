@@ -4,7 +4,7 @@ import Mathlib
 namespace TailScale
 open Filter
 
-private theorem run (L b : ℕ → ℕ) (K : ℕ)
+theorem run (L b : ℕ → ℕ) (K : ℕ)
     (chain : ∀ i j, i ≤ j → L i ∣ L j)
     (inc : ∀ i, b i ∣ L (i+1))
     (m : ℕ) (A : Finset ℕ) (early : ∀ i ∈ A, i < m)

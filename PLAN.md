@@ -23,11 +23,13 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-All 37 checked proof steps with matching parents have exact competing filings. The other 33 proof records include 22 waiting on external parent PRs, ten waiting on local dependencies and one awaiting a statement correction. Five reductions have matching parents and no observed competition. Keep them on hold until every child has a route. See [filings.json](filings.json) for the individual checks.
+All 42 checked proof steps with matching parents have exact competing filings. The other 28 proof records include 17 waiting on external parent PRs, ten waiting on local dependencies and one awaiting a statement correction. Five reductions have matching parents and no observed competition. Keep them on hold until every child has a route. See [filings.json](filings.json) for the individual checks.
 
 The [December 20 review](PARKED.md#december-20-closure-review) rechecked 16 files with the stock checker against main `fc04347e45de` and staged dependencies. All passed. Each tree still has an unbounded case. Keep all five on hold. The second round verified new Lean results for all five. Prioritize [A300362](problems/a300362/README.md#two-independently-varying-roots) if a uniform representation argument becomes available.
 
-At main `77c01a622997`, none of the five trees had changed since `3d663341dc55`. The 39 tracked paths and ancestors showed the same three competing files. Erdős parent #302649 merged and rival H1 [#316094](https://github.com/lefttosolve2/open-math-agents/pull/316094) has successful checks. #307630 and #319635 remain open without a reported result. The latest 40 open PRs showed no additional matches. Wiki frontier coverage was partial. Recheck claims and exact files before any filing. The three outstanding CI checks above still have no reported result. Keep the existing 06:35 UTC queue review.
+[Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) now has a Lean proof of the logarithmic criterion. [Growing intervals](problems/erdos263/Growing.md) extends it on paper. Reopen for a smaller modulus or a new estimate on the integer tails. The unrestricted H2 has no complete route. The previous [discovery round](CANDIDATES-dropped.md#december-20-fourth-round) produced no qualifying candidate.
+
+At main `b5f8cf38873c` the five watched trees showed no file changes. Hold the five opposed proofs under #205829. Rival #316094 passed CI. Rivals #307630 and #319635 and our #312805, #309341 and #280391 still have no reported result. The exact and enclosing H2 feed and receipt checks found no pending match.
 
 [A291438 H1](problems/a291438/README.md) passed for all 499 multipliers under [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). Verify the parent blob before filing. #291770 has an incompatible H1.
 
@@ -98,8 +100,6 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
-
-The [fourth round](CANDIDATES-dropped.md#december-20-fourth-round) found no complete route. [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) reached the logarithmic endpoint on paper. The 60-minute research box ended early after identifying the obstacle for growing interval lengths. Hold the five newly opposed proofs under the reductions from #205829. At main `381de5ad19ce`, the five trees showed no new files. Monitor #316094 (CI passed), #307630 and #319635 (no result reported).
 
 The broader research queue remains paused. [A261177](problems/a261177/README.md#concrete-component-schedules) remains parked pending a compact certificate for the component searches and earlier joins.
 

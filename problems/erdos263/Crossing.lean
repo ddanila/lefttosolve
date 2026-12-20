@@ -218,16 +218,11 @@ private theorem logStep (x : ℝ) (hx : 0 < x) :
   have t := (le_div_iff₀ hp).mp (show Real.log x - Real.log (x+1) + 1 ≤ x/(x+1) by linarith)
   linarith
 
-/-- The coefficient-one logarithmic endpoint, conditional on the
-arithmetic and observation hypotheses supplied by the series. -/
-theorem endpoint (X : ℕ → ℕ) (Y : ℕ → ℝ) (N : ℕ) (hn : 2 ≤ N)
-    (fresh : ∀ M : ℕ, 0 < M → ∃ d a N : ℕ, 0 < d ∧ M.Coprime d ∧
-      ∀ n ≥ N, ¬ (X n ≡ a [MOD d]))
+/-- The upper rate gives at most n log n growth. -/
+theorem logBound (Y : ℕ → ℝ) (N : ℕ) (hn : 2 ≤ N)
     (rate : ∀ n ≥ N, Y (n+1) ≤ Y n *
-      (1 + 1/(n:ℝ) + 1/((n:ℝ)*Real.log n)))
-    (obs : ∀ n ≥ N, Y n < Y (n+1) →
-      ∃ R : ℝ, 0 ≤ R ∧ R ≤ 1 ∧ (X n : ℝ) = 2*Y n - Y (n+1) + R) :
-    ∃ U J : ℕ, ∀ n ≥ J, Y n < U := by
+      (1 + 1/(n:ℝ) + 1/((n:ℝ)*Real.log n))) :
+    ∃ K : ℕ, ∀ n ≥ N, Y n ≤ K * ((n:ℝ)*Real.log n) := by
   have pos (i : ℕ) (hi : N ≤ i) : 0 < (i:ℝ) ∧ 0 < Real.log i := by
     have h : (1:ℝ) < i := by exact_mod_cast (show 1 < i by omega)
     exact ⟨by linarith,Real.log_pos h⟩
@@ -244,6 +239,22 @@ theorem endpoint (X : ℕ → ℕ) (Y : ℕ → ℝ) (N : ℕ) (hn : 2 ≤ N)
       calc
         _ = (K:ℝ)*(((i:ℝ)+1)*Real.log i + 1) := by field_simp
         _ ≤ _ := mul_le_mul_of_nonneg_left (logStep _ p) (by positivity)
+  exact ⟨K,bound⟩
+
+/-- The coefficient-one logarithmic endpoint, conditional on the
+arithmetic and observation hypotheses supplied by the series. -/
+theorem endpoint (X : ℕ → ℕ) (Y : ℕ → ℝ) (N : ℕ) (hn : 2 ≤ N)
+    (fresh : ∀ M : ℕ, 0 < M → ∃ d a N : ℕ, 0 < d ∧ M.Coprime d ∧
+      ∀ n ≥ N, ¬ (X n ≡ a [MOD d]))
+    (rate : ∀ n ≥ N, Y (n+1) ≤ Y n *
+      (1 + 1/(n:ℝ) + 1/((n:ℝ)*Real.log n)))
+    (obs : ∀ n ≥ N, Y n < Y (n+1) →
+      ∃ R : ℝ, 0 ≤ R ∧ R ≤ 1 ∧ (X n : ℝ) = 2*Y n - Y (n+1) + R) :
+    ∃ U J : ℕ, ∀ n ≥ J, Y n < U := by
+  have pos (i : ℕ) (hi : N ≤ i) : 0 < (i:ℝ) ∧ 0 < Real.log i := by
+    have h : (1:ℝ) < i := by exact_mod_cast (show 1 < i by omega)
+    exact ⟨by linarith,Real.log_pos h⟩
+  obtain ⟨K,bound⟩ := logBound Y N hn rate
   apply bounded X Y K N fresh _ obs
   intro i hi
   obtain ⟨p,q⟩ := pos i hi

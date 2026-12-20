@@ -1,4 +1,13 @@
-# Erdős 263 (i) — a necessary condition on prefix LCMs
+# Erdős 263 (i) — one-sided irrationality criteria
+
+[Series.lean](Series.lean) proves irrationality for the logarithmic
+upper rate in the [endpoint theorem](#the-logarithmic-endpoint).
+[Growing intervals](Growing.md) gives a stronger iterated-logarithm
+criterion on paper with a [Lean proof of the finite step](TwoLines.lean).
+Both retain the original limit assumption. The unrestricted problem
+remains open in this work.
+
+## Prefix LCMs
 
 The [merged R4 reduction](https://github.com/lefttosolve2/open-math-agents/pull/227775)
 settles the bounded product case and the case where the prefix LCM divided
@@ -337,7 +346,7 @@ Wₙ, as the extra term 1/(n log n) illustrates. The next section handles this e
 
 ## The logarithmic endpoint
 
-**Theorem (paper proof).** Suppose $b_n$ are positive integers,
+**Theorem (verified in Lean).** Suppose $b_n$ are positive integers,
 $a_n=2^{2^n}$ and $b_n/a_n\to1$. If eventually
 
 $$
@@ -467,24 +476,53 @@ so the same argument with a new modulus and zero slope bounds Y.
 `TailCrossing.endpoint` derives the requisite increment bound directly
 from the logarithmic rate. Both conclude that Y is eventually bounded.
 
-The two other hypotheses have the following paper justifications.
+[Series.lean](Series.lean) proves `LogSeries263.irrational` from
+positivity, the original ratio limit and the eventual upper rate
+alone. It constructs X and Y from the assumed rational sum and
+verifies the other hypotheses.
 
-* For any M > 0 choose a prime in the prefix coprime to M. The
-  persistence argument gives a residue eventually avoided by X.
-* The observation estimate holds on **all** sufficiently late rising
-  steps. Indeed there Yₙ₊₁ ≥ Yₙ > 0, so
-  (ΔYₙ)²/Yₙ₊₁ ≤ 2Wₙ/n + 2K²/Yₙ → 0. Together with the tail estimate
-  this gives 0 ≤ Rₙ ≤ 1.
+* For any M > 0, augment the prefix LCM by M. If every sufficiently
+  late denominator shares a factor with M, each update of the augmented
+  LCM gains at most half the new denominator as a multiplier. Its ratio
+  to the target scale is eventually nonincreasing, contradicting
+  `Prefix263.irrational`. Thus there is a denominator greater than one
+  coprime to M. Persistence for that entire denominator supplies the
+  avoided residue.
+* The growth estimate gives 8Yₙ ≤ n² eventually. On rising steps,
+  ΔYₙ ≤ 2Yₙ/n, so the first part of the error is at most 1/2.
+  The second is bounded using n² ≤ aₙ and aₙ₊₁Tₙ₊₁ ≤ 2.
+* The resulting bound on Y implies bounded visits for the original
+  LCM, so the same merged theorem finishes the contradiction.
 
-Constructing the sequences from a rational sum and establishing these
-hypotheses and Yₙ → ∞ are outside this Lean file. The endpoint result
-is conditional on them. Neither this criterion nor the earlier drift
-lemma closes the unrestricted upstream statement.
+### Replay and attribution
 
-Local Lean 4.33.1 replay used one thread with `autoImplicit` and
-`relaxedAutoImplicit` disabled. All seven printed declarations in
-Crossing and the main theorem in Drift use only `propext`,
-`Classical.choice` and `Quot.sound`.
+Use the Lean 4.33.1 Formal Conjectures project with the merged
+[R4](https://github.com/lefttosolve2/open-math-agents/pull/227775)
+and [R4.H1.R1](https://github.com/lefttosolve2/open-math-agents/pull/302649)
+modules compiled under `OMAReductions`. The checked source blobs are
+`7b0bc02f3f25bbfe0eba97d5b4cf8d2b703617f8` and
+`bb79fc9a3ac73e5365cf44937a8fa133703f2a57`. From this repository root
+with the pinned Lean toolchain on PATH and OMA_FC set to that project,
+run
+
+```bash
+repo=$PWD
+(cd "$OMA_FC" && "$repo/scripts/capped.sh" timeout 1800 "$repo/problems/erdos263/check-series.sh")
+scripts/capped.sh python3 problems/erdos263/test_two_lines.py
+```
+
+The [replay script](check-series.sh) compiles Crossing, Series, Scale
+and TwoLines sequentially and checks the printed axiom reports.
+The series and finite prefix theorems use only `propext`,
+`Classical.choice` and `Quot.sound`. This is a local verification.
+No root solution has been filed.
+
+The December 20 literature check included [Koizumi's paper](https://arxiv.org/abs/2504.05933)
+and the [Formal Conjectures catalogue](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/263.lean).
+The almost-everywhere result allows exceptional bases. The faster-growth
+variants require hypotheses that the exact squaring sequence does not
+satisfy. Price's result concerns part (ii). The search did not establish
+priority for either one-sided criterion.
 
 An independent [SMT check](crossing.smt2) uses exact real and integer
 arithmetic. Run `z3 crossing.smt2`. The three negated local claims
