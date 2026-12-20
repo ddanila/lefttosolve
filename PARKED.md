@@ -2,13 +2,13 @@
 
 ### December 20 closure review
 
-| Problem | What would reopen the proof |
-| --- | --- |
-| [MO 315770](problems/mo-315770/README.md#a-large-prime-in-the-last-denominator) | Control smooth n+1 and the cancellation n+1 = X(2X−1) without restricting the number of primes. |
-| [A300362](problems/a300362/README.md#a-second-reflection-and-a-limitation-of-binary-forms) | A construction varying with the squarefree index. Any fixed finite list of positive definite binary forms misses infinitely many. |
-| [A373443](problems/a373443/README.md#starting-the-search-near-a-square) | Cover the remaining squarefree residues and handle p²r and p³s without a small auxiliary prime. |
-| [A205989](problems/a205989/README.md#eliminating-four-distinct-primes-from-the-least-cover) | Bound the first candidate prime and exclude smaller covers with at most three distinct prime factors for lengths above 100. |
-| [Erdős 263(i)](problems/erdos263/README.md#arbitrarily-large-positive-jumps) | Rule out unbounded positive jumps of the normalized integral tails. |
+| Problem | Second round, December 20 | What would reopen the proof |
+| --- | --- | --- |
+| [Erdős 263(i)](problems/erdos263/README.md#quantitative-jumps-at-every-scale) | Lean verifies the finite crossing argument. On paper it forces jumps of at least log-log size along a subsequence. | Use the exact recurrence to restrict jumps. Subexponential growth alone permits them. |
+| [MO 315770](problems/mo-315770/README.md#simultaneous-tests-at-proper-divisors) | The obstruction now applies to every factorization n = mc. The scan removes 157 of 164 exceptional inputs through one million. | A uniform argument when all large divisors pass their smoothness or cancellation tests. |
+| [A373443](problems/a373443/README.md#explicit-cutoffs-with-mixed-odd-factors) | Lean certificates for unit squares modulo 11 and 143 give explicit cutoffs independent of the square factor. | Cover nonsplit discriminants and the finite ranges below the cutoffs. |
+| [A300362](problems/a300362/README.md#two-independently-varying-roots) | A new Lean criterion has independently varying roots. The stricter numerical test misses no index above 13789 through 100000 outside multiples of four. | Prove existence in the restricted sum of two squares problem and handle the remaining small cases. |
+| [A205989](problems/a205989/README.md#a-restriction-on-three-distinct-primes) | The second largest factor bound of 610000 for three-prime least covers is on paper. Lean proves the necessary candidate interval in every intervening decade. | Control the remaining small factors with unbounded exponents and the candidate gaps beyond length 100. |
 
 ### Other parked proofs
 

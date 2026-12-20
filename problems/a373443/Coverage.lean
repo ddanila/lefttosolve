@@ -712,6 +712,136 @@ theorem finite_bounded (R : ℕ) :
   rintro n ⟨hn,p,r,hr,hle,e⟩
   exact Set.mem_biUnion hle ⟨hn,hr,p,e⟩
 
+/-! Explicit bounds from mixed odd moduli. A list covers one complete
+binary scale. Each row gives the exponents of 2, q and r, with a
+further mandatory factor q supplying divisor sum capacity. -/
+private def size (q r : ℕ) (u : ℕ × ℕ × ℕ) :=
+  2^u.1 * ((q^u.2.1*r^u.2.2)*q)
+
+private lemma extendPractical {d r : ℕ} (hd : IsPractical d) (hr : 0 < r)
+    (bound : r ≤ d) (j : ℕ) : IsPractical (d*r^j) := by
+  induction j with
+  | zero => simpa
+  | succ j ih =>
+    rw [pow_succ,← mul_assoc]
+    have h : d*r^j ≤ ∑ i ∈ (d*r^j).divisors, i :=
+      Finset.single_le_sum (f := id) (by simp) (Nat.mem_divisors_self _ ih.1.ne')
+    apply pracMul ih hr
+    have := Nat.mul_le_mul_left d (Nat.one_le_pow j r hr)
+    omega
+
+private theorem grid {q r n t : ℕ} (hq : 1 < q) (hr : 0 < r)
+    (odd : Nat.Coprime 2 (q*r)) (ht : t.Coprime (q*r))
+    (he : 8*n+1 ≡ t^2 [MOD q*r]) (big : (q*r)^2 ≤ n)
+    (row : ℕ → ℕ × ℕ × ℕ) (count : ℕ)
+    (start : 0 < size q r (row 0))
+    (finish : size q r (row count) = 2*size q r (row 0))
+    (steps : ∀ i : Fin count, q < 2^(row i.val).1 ∧ r ≤ 2^(row i.val).1 ∧
+       2*q*(size q r (row (i.val+1)))^2 ≤ (2*q+1)*(size q r (row i.val))^2)
+    (large : 2*(size q r (row 0))^2 ≤ n) : n ∉ S := by
+  let L := 2*(size q r (row 0))^2
+  have lp : 0 < L := by unfold L; positivity
+  let a := Nat.log 4 (n/L)
+  have low : 4^a*L ≤ n := (Nat.le_div_iff_mul_le lp).mp (Nat.pow_log_le_self _ (by
+    have := (Nat.le_div_iff_mul_le lp).mpr (show 1*L ≤ n by simpa [L])
+    omega))
+  have high : n < 4^(a+1)*L :=
+    (Nat.div_lt_iff_lt_mul lp).mp (Nat.lt_pow_succ_log_self (by decide : 1 < 4) _)
+  let D (i : ℕ) := 2^a*size q r (row i)
+  have id4 : (4:ℕ)^a = (2^a)^2 := by rw [← pow_mul,mul_comm,pow_mul]; rfl
+  unfold L at low high
+  rw [pow_succ,id4] at high
+  rw [id4] at low
+  have ends : n < 2*(D count)^2 := by unfold D; rw [finish]; nlinarith only [high]
+  have cross : ∀ i ≤ count, n < 2*(D i)^2 →
+      ∃ j < count, 2*(D j)^2 ≤ n ∧ n < 2*(D (j+1))^2 := by
+    intro i
+    induction i with
+    | zero => unfold D; intro _ h; nlinarith only [h,low]
+    | succ i ih =>
+      intro hi h
+      by_cases c : n < 2*(D i)^2
+      · exact ih (by omega) c
+      · exact ⟨i,hi,le_of_not_gt c,h⟩
+  obtain ⟨i,hi,l,u⟩ := cross count le_rfl ends
+  obtain ⟨qsmall,rsmall,step⟩ := steps ⟨i,hi⟩
+  have up : q*n ≤ (2*q+1)*(D i)^2 := by
+    change 2*q*(size q r (row (i+1)))^2 ≤ (2*q+1)*(size q r (row i))^2 at step
+    unfold D at *
+    nlinarith only [Nat.mul_le_mul_left q u.le,Nat.mul_le_mul_left ((2^a)^2) step]
+  let x := a+(row i).1
+  let y := (row i).2.1
+  let z := (row i).2.2
+  have exp : 2^(row i).1 ≤ 2^x := Nat.pow_le_pow_right (by decide) (by unfold x; omega)
+  have qx := lt_of_lt_of_le qsmall exp
+  have rx := le_trans rsmall exp
+  have eq : D i = 2^x*((q^y*r^z)*q) := by unfold D size x y z; rw [pow_add]; ring
+  rw [eq] at up l
+  have hqr : 1 < q*r := by nlinarith
+  have hmod : 0 < q*r := by omega
+  have bd : (t%(q*r))^2 ≤ 8*n+1 := by
+    have := Nat.pow_le_pow_left (Nat.mod_lt t hmod).le 2
+    omega
+  obtain ⟨w,hw⟩ := (Nat.modEq_iff_dvd' bd).mp (((Nat.mod_modEq t (q*r)).pow 2).trans he.symm)
+  have er : 8*n+1 = (t%(q*r))^2 + (q*r)*w := by omega
+  have unit : Nat.Coprime (t%(q*r)) (q*r) := by
+    unfold Nat.Coprime
+    rw [← Nat.gcd_rec,Nat.gcd_comm]
+    exact ht
+  obtain ⟨k,hk⟩ := root (n := n) hqr odd unit er (p := 1) (by simp) (y+z)
+  have div : q^y*r^z*q ∣ (q*r)^(y+z+1) := by
+    rw [show q^y*r^z*q = q^(y+1)*r^z by rw [pow_succ]; ring,mul_pow]
+    exact Nat.mul_dvd_mul (pow_dvd_pow _ (by omega)) (pow_dvd_pow _ (by omega))
+  have co := (odd.pow_right (y+z+1)).of_dvd_right div
+  have prac : IsPractical (2^x*((q^y*r^z)*q)) := by
+    rw [show 2^x*((q^y*r^z)*q) = 2^x*q^(y+1)*r^z by rw [pow_succ]; ring]
+    have first := extendPractical (twoPrac x) (by omega : 0 < q) qx.le (y+1)
+    apply extendPractical first (by omega)
+    have := Nat.mul_le_mul_left (2^x) (Nat.one_le_pow (y+1) q (by omega))
+    omega
+  exact coverBase hq co (by positivity) qx prac (by nlinarith only [Nat.mul_le_mul_left q l])
+    up ⟨k,hk.of_dvd div⟩
+
+private def grid143Rows : List (ℕ × ℕ × ℕ) := [
+  (48,0,0), (30,2,3), (12,4,6), (15,1,8), (34,3,1), (37,0,3),
+  (19,2,6), (17,9,0), (41,1,1), (23,3,4), (26,0,6), (8,2,9),
+  (27,4,2), (30,1,4), (12,3,7), (15,0,9), (34,2,2), (16,4,5),
+  (19,1,7), (38,3,0), (41,0,2), (23,2,5), (5,4,8), (8,1,10),
+  (27,3,3), (30,0,5), (12,2,8), (31,4,1), (34,1,3), (16,3,6),
+  (19,0,8), (38,2,1), (20,4,4), (23,1,6), (5,3,9), (8,0,11),
+  (27,2,4), (9,4,7), (12,1,9), (31,3,2), (34,0,4), (16,2,7),
+  (35,4,0), (38,1,2), (20,3,5), (23,0,7), (5,2,10), (24,4,3),
+  (27,1,5), (9,3,8), (49,0,0)]
+
+theorem grid143 {n t : ℕ} (ht : t.Coprime 143)
+    (he : 8*n+1 ≡ t^2 [MOD 143]) (large : 2*(2^48*11)^2 ≤ n) : n ∉ S := by
+  apply grid (q := 11) (r := 13) (by decide) (by decide) (by decide) ht he
+    (le_trans (by decide +kernel) large)
+    (fun i => grid143Rows[i]?.getD (0,0,0)) 50
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact large
+
+#print axioms grid143
+
+private def grid11Rows : List (ℕ × ℕ × ℕ) := [
+  (129,0,0), (46,24,0), (91,11,0), (8,35,0), (53,22,0), (98,9,0),
+  (15,33,0), (60,20,0), (105,7,0), (22,31,0), (67,18,0), (112,5,0),
+  (29,29,0), (74,16,0), (119,3,0), (36,27,0), (81,14,0), (126,1,0),
+  (43,25,0), (88,12,0), (5,36,0), (50,23,0), (95,10,0), (12,34,0),
+  (57,21,0), (102,8,0), (19,32,0), (64,19,0), (109,6,0), (26,30,0),
+  (71,17,0), (116,4,0), (33,28,0), (78,15,0), (123,2,0), (40,26,0),
+  (85,13,0), (130,0,0)]
+
+theorem grid11 {n t : ℕ} (ht : t.Coprime 11)
+    (he : 8*n+1 ≡ t^2 [MOD 11]) (large : 2*(2^129*11)^2 ≤ n) : n ∉ S := by
+  apply grid (q := 11) (r := 1) (by decide) (by decide) (by decide) ht he
+    (le_trans (by decide +kernel) large)
+    (fun i => grid11Rows[i]?.getD (0,0,0)) 37
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact large
+
+#print axioms grid11
+
 #print axioms polynomial
 #print axioms near_square
 #print axioms cube

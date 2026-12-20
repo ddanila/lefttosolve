@@ -497,3 +497,32 @@ factorization still need a separate argument.
 Run `scripts/capped.sh python3 problems/mo-315770/large_prime.py` to
 compare direct cancellation with the factorization through n = 10⁶.
 The two tests agreed on 1,038,607 pairs (n,q), including 236 cancellations.
+
+## Simultaneous tests at proper divisors
+
+The theorem `divisor_obstruction` in [LargePrime.lean](LargePrime.lean)
+now applies to **every** factorization n = mc. For an odd prime q
+dividing m+1 with c < q and 3cn < q³, integrality forces
+
+    m+1 = X(2X−1),  q ∣ X.
+
+Indeed for d ≠ m with q dividing d+1, the complement is c modulo q
+and differs from c. Write d+1 = kq, n/d = lq+c, m+1 = tq.
+Then tc+l = k(lq+c), with 2kc < q and 2l < q by the size bound.
+Thus kc−l is determined modulo q and hence exactly. Increasing k
+would increase l as well, impossible at fixed n. This gives uniqueness.
+Clearing all other denominators forces q to divide t+k, giving
+l = 2kc. In particular d divides m itself, and the same cancellation
+pair is forced inside m.
+
+Run `scripts/capped.sh python3 problems/mo-315770/divisor_scan.py`.
+For 1 ≤ n ≤ 10⁶ the c = 1 test at the largest prime of n+1 rules
+out 927893 inputs. The proper-divisor tests remove another 48851 of
+71943 smooth inputs and 157 of 164 exceptional inputs. Of the seven
+exceptional survivors, six are semiprimes. The other is 5564 = 4·13·107.
+Its shifted sum exceeds one since the terms from 1,2,4 alone
+sum to 31/30. It is bounded above by the full reciprocal divisor sum
+(1+1/2+1/4)(1+1/13)(1+1/107) < 2.
+The six semiprimes have both primes at least 73 and their sums are
+less than one. This handles that finite exceptional sample only.
+The simultaneous tests still leave 23092 smooth inputs in this range.

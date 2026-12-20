@@ -458,3 +458,31 @@ dominate the largest M, which explains the fourth power of the
 new bound on M. The old uniform estimate remains available when
 no suitably small auxiliary prime is known. Neither argument
 covers the entire squarefree branch.
+
+## Explicit cutoffs with mixed odd factors
+
+[Coverage.lean](Coverage.lean) now gives two explicit bounds for any n,
+including squarefree discriminants. A unit square means a square of
+a residue coprime to the modulus.
+
+| Condition on 8n+1 | Sufficient n for a representation | Theorem |
+| --- | --- | --- |
+| Unit square modulo 11 | n ≥ 2(11·2¹²⁹)² | `grid11` |
+| Unit square modulo 143 | n ≥ 2(11·2⁴⁸)² | `grid143` |
+
+For each row (a,b,c) in the Lean lists take D = 2ᵃ·11ᵇ⁺¹·rᶜ
+with r = 1 or 13. A root modulo 11r lifts by the earlier norm
+argument to a root modulo (11r)^(b+c+1), hence modulo the odd part
+of D. Since 2ᵃ exceeds 11 and is at least r, multiplying successively
+by 11 and r preserves practicality. The existing capacity bound gives
+coverage on 2D² ≤ n ≤ 23D²/11. Lean checks the overlaps and the exact
+doubling from the first to last D. The 37 and 50 transitions respectively
+repeat after multiplying every D by any common power of two.
+
+To reproduce the lists, start at a = 129 or 48. Enumerate 11ᵇrᶜ
+up to 2^(a−4) (use c = 0 for r = 1), multiplying each by a power
+of two to normalize into [2ᵃ,2ᵃ⁺¹). Include the right endpoint and
+repeatedly take the furthest reachable row under 22D'² ≤ 23D².
+The choice of row depends on n. No list using only fixed primes
+handles discriminants that are nonsquares at every prime on the list.
+The finite ranges below these cutoffs have not been exhausted.

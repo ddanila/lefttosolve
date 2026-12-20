@@ -651,7 +651,9 @@ q is coprime to ten. Write H for the powers of 10 modulo q. The
 positive blocks require at least N−1 elements in H (in the even case
 the remainders after the initial one are twice the elements of 5H).
 Thus φ(q)/q ≥ 10(N−1)/(11N). In particular all prime divisors of q
-are at least 13, and at most one is below 23, since even
+are at least 13. A factor 11 would leave another prime ≤ q/11 < N,
+putting the product strictly below the lower bound. At most one
+prime is below 23, since even
 (16/17)(18/19) < 10(N−1)/(11N).
 
 We construct a run of L consecutive residues missing the required
@@ -689,3 +691,51 @@ because 2W < L. This positive block is missing, a contradiction.
 It follows that the least cover has at most **three** distinct prime
 factors. The argument does not bound the first candidate prime or
 eliminate the remaining smaller covers.
+
+## A restriction on three distinct primes
+
+Here is a paper consequence of the 8.8N bound. If a least cover for
+n > 100 has three distinct prime factors, **its second largest prime
+is at most 610000**. In fact, any prime above this bound must be the
+only odd prime factor at which 10 is a nonsquare.
+
+The earlier decimal split gives k = q or 2q, with q coprime to ten.
+Again take (L,c) = (18,1) or (9,5). In the even case the first
+remainder contributes only block zero and the later remainders
+are twice elements of 5H. Suppose P > 610000 divides q, with
+10 square at P or nonsquare at some other prime dividing q.
+
+Choose a first prime other than P where 10 is a nonsquare if
+possible, otherwise any other prime dividing q. Make the middle
+offset zero there. This fixes the parity of the exponent at each
+surviving position whenever any character depends on parity.
+For k even at most eight positions remain. For k odd the third
+prime reduces at most 17 survivors to at most eight by averaging
+as above. Thus at P there are s ≤ 8 positions i with prescribed
+nonzero signs εᵢ. Write χ for its quadratic character.
+
+Sum ∏ᵢ(1−εᵢχ(t+i)) over t modulo P. For each nonempty subset of
+size j, the polynomial in its character sum has j distinct linear
+factors since P > L. By the [multiplicative Weil bound, Theorem 5](https://page.mi.fu-berlin.de/szabo/PDF/SubgraphsPNG.pdf#page=35)
+its absolute sum is at most (j−1)√P. The full sum is therefore at least
+
+    P − √P ∑_{j=1}^8 binom(8,j)(j−1) = P − 769√P > 18·256.
+
+Each term is between zero and 256, so choose a positive term avoiding
+all L residues −i, 0 ≤ i < L. CRT gives a run missing the coset and
+avoiding wraparound. Since 2q/N < L, the positive block argument above
+contradicts coverage. Only a sole nonsquare prime can escape this
+argument, so two primes above the bound are impossible. Exponents are
+unrestricted and a single large prime remains possible.
+
+## Why the prime gap still matters
+
+[MixedCover.lean](MixedCover.lean) proves `necessary` and `decades`
+directly from the outstanding R1.H2 statement. A single candidate
+at or above 10ᵐ forces **distinct** candidates in [10ⁿ,8.8·10ⁿ)
+for every 101 ≤ n ≤ m if R1.H2 holds. This uses the short-cover
+criterion and the constructed denominator, without assuming infinitely
+many candidates. Thus a proof by denominator structure alone would
+still imply a prime distribution theorem. A missing interval and a
+single later candidate would refute R1.H2. The implication gives no
+uniform proof that the intervals contain candidates.

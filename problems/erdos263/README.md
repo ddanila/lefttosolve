@@ -216,3 +216,38 @@ The main term is the displayed quantity times q aₙ/bₙ → q.
 This rules out an eventual upper bound even when the absolute
 deviation stays away from zero. The open case still allows
 unbounded positive jumps.
+
+## Quantitative jumps at every scale
+
+[Scale.lean](Scale.lean) proves a finite version of the crossing argument.
+Suppose there are more than K indices i < m with bᵢ > K and
+gcd(Lᵢ,bᵢ) = 1. For **every** integer S ≥ max(Lₘ,Xₘ), the recurrence
+and limits above (once m is sufficiently late) force some n ≥ m with
+
+    S/2 < Xₙ < 2S + K,      Xₙ₊₁ − Xₙ > K.
+
+Indeed the prefix gives a CRT run starting at t in [S,S+Lₘ).
+Consider the first exit above t+K. A jump of size at most K must
+start inside the run, where its size is divisible by a divisor larger
+than K. The exit starts above S/2 since Xₙ₊₁ < 2Xₙ. The Lean theorem
+takes divergence, slow growth and preservation on upward steps as
+hypotheses, all justified in the preceding sections.
+
+Here is the asymptotic consequence on paper. Put
+m = ⌊log₂ log₂ S⌋ − 1. Then aₘ ≤ √S. The log loss identity above gives
+Lₘ ≤ aₘ exp(o(m)) and Xₘ = (q+o(1))Lₘ/aₘ, both below S.
+Only o(m) indices below m have gᵢ > 1, and only O(log log m) have
+bᵢ ≤ m by their double exponential growth. Take K one less than the
+number of indices left, so K = (1−o(1))m. This gives
+
+    limsup (Xₙ₊₁ − Xₙ) / log₂ log₂ Xₙ ≥ 1.
+
+In particular for Dₙ = Lₙ(bₙ²−bₙ₊₁)/(aₙbₙ₊₁), the signed identity
+in the preceding section implies limsup Dₙ / log₂ log₂(Lₙ/aₙ) ≥ 1/q.
+A little-o upper bound now suffices for irrationality even if Dₙ
+is unbounded. The denominator of this ratio tends to infinity.
+
+This does not contradict log Xₙ = o(n). Even Xₙ = (n+1)² satisfies
+that growth estimate and the scale jump requirement, without being
+asserted to satisfy the arithmetic recurrence. A contradiction needs
+additional information about that recurrence.

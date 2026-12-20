@@ -355,3 +355,32 @@ squarefree and missed by the entire list. Take the primes arbitrarily
 large to avoid the finite exceptions. Even allowing arbitrary square
 multipliers does not fix this obstruction. A uniform approach needs
 varying forms or a different construction.
+
+## Two independently varying roots
+
+[Residual.lean](Residual.lean) gives a sufficient criterion that avoids
+a fixed finite list of binary forms. Choose h,k with 5 ∤ h and 5 ∣ k.
+Write A = h², B = 3k². Require
+
+    5n² = A² + B² + 4R,    16R ≤ min(A²,B²),
+    R = u² + v²,    u,v > 0.
+
+Then a(n) > 1. Modulo 5 one of u,v is zero and the other is ±A.
+Swap the coordinates if necessary so v is the multiple of 5.
+Choose the sign of U = ±2u to make A+2U divisible by 5. Either
+sign of V = ±2v gives a tuple
+
+    (A+2U, 2A−U, B+2V, 2B−V) / 5.
+
+The size bound ensures nonnegativity. The last coordinate is even,
+the norm identity is exact, and changing the sign of V changes z.
+
+Run `CAP_GB=1 scripts/capped.sh python3 problems/a300362/residual.py`.
+The scan uses the sum of two squares theorem and discards square R
+to guarantee both coordinates are positive. Of 75000 positive n ≤ 100000
+with 4 ∤ n, 73369 pass this stricter test. The last miss is 13789.
+This is computational evidence for the criterion, separate from the
+Lean implication. A miss does not establish a failure of multiplicity.
+The open step is uniform existence of the two roots and a suitable R.
+The [two squares and three biquadrates result](https://www.math.purdue.edu/~twooley/publ/wp2sq3biq.pdf)
+has an extra fourth power and does not provide this restricted representation.

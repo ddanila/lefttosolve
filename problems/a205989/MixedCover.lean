@@ -1,3 +1,4 @@
+import OMAReductions.R_oeis_a205989_R1
 import Mathlib
 
 /-! Uniform decimal coverage by products of powers of seven and twenty-three.
@@ -177,4 +178,46 @@ theorem bound (N : ℕ) (big : 10^101 ≤ N) :
   exact ⟨_,by positivity,short,covers (by omega) wide⟩
 
 #print axioms bound
+
+open OMA.S_oeis_a205989 OMA.R_oeis_a205989_R1
+
+/-- At each long length either no candidate exists anywhere above the
+threshold, or the least one must already occur in the bounded interval. -/
+theorem necessary (h : H2) {n : ℕ} (hn : 101 ≤ n) (available : (Cands n).Nonempty) :
+    ∃ p, IsLeast (Cands n) p ∧ 5*p < 44*10^n := by
+  classical
+  have witness : ∃ p, p ∈ Cands n := available
+  let p := Nat.find witness
+  have least : IsLeast (Cands n) p :=
+    ⟨Nat.find_spec witness,fun _ hj => Nat.find_min' witness hj⟩
+  obtain ⟨k,pos,short,cover⟩ := bound (10^n) (Nat.pow_le_pow_right (by decide) hn)
+  have pk : p ≤ k := by
+    by_cases small : 2*k < 3*10^n
+    · exact least.2 (candidate_of_small (by omega) pos small cover)
+    · exact le_of_not_gt fun lt => h n p (by omega) least k (by omega) lt cover
+  exact ⟨p,least,by omega⟩
+
+/-- One high candidate forces distinct earlier candidates in each
+intervening decade, with no global assumption about Artin primes. -/
+theorem decades (h : H2) (m : ℕ) (available : (Cands m).Nonempty) :
+    ∃ f : ℕ → ℕ, (∀ n, 101 ≤ n → n ≤ m →
+      f n ∈ Cands n ∧ 5*f n < 44*10^n) ∧ StrictMonoOn f (Set.Icc 101 m) := by
+  classical
+  have ex (n : ℕ) : ∃ p : ℕ, 101 ≤ n → n ≤ m → p ∈ Cands n ∧ 5*p < 44*10^n := by
+    by_cases range : 101 ≤ n ∧ n ≤ m
+    · obtain ⟨j,hj,hsize,horder⟩ := available
+      have cand : j ∈ Cands n := ⟨hj,(Nat.pow_le_pow_right (by decide) range.2).trans hsize,horder⟩
+      obtain ⟨p,hp,short⟩ := necessary h range.1 ⟨j,cand⟩
+      exact ⟨p,fun _ _ => ⟨hp.1,short⟩⟩
+    · exact ⟨0,fun a b => False.elim (range ⟨a,b⟩)⟩
+  choose f hf using ex
+  refine ⟨f,hf,?_⟩
+  intro i hi j hj lt
+  have low := (hf j hj.1 hj.2).1.2.1
+  have high := (hf i hi.1 hi.2).2
+  have step := Nat.pow_le_pow_right (by decide : 0 < 10) (show i+1 ≤ j from lt)
+  rw [pow_succ] at step
+  omega
+
+#print axioms decades
 end MixedCover
