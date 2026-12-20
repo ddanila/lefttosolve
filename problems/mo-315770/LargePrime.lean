@@ -6,11 +6,11 @@ The clearing argument uses clear_one from the upstream R3 reduction. -/
 namespace ShiftedLargePrime
 open OMA.R_mo_315770_R3
 
-private lemma parameters {n m c d q t : ℕ} (big : 3*c*n < q^3) (hq : 3 ≤ q)
+private lemma parameters {n m c d q t p : ℕ} (big : 3*c*n < p*q^2) (hq : 3 ≤ q)
     (hc : 0 < c) (small : c < q) (nm : n = m*c)
     (ht : m+1 = q*t) (hd : d ∈ n.divisors.erase m) (h : q ∣ d+1) :
     ∃ k l : ℕ, d+1 = q*k ∧ n = d*(q*l+c) ∧ t*c+l = k*(q*l+c) ∧
-      0 < k ∧ 2*(k*c) < q ∧ 0 < l ∧ 2*l < q := by
+      0 < k ∧ 2*(k*c) < p ∧ 0 < l ∧ 2*l < p := by
   obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hd
   obtain ⟨e,he⟩ := Nat.dvd_of_mem_divisors mem
   have total : n+c = q*(t*c) := by rw [← mul_assoc,← ht,add_mul,one_mul,nm]
@@ -46,20 +46,47 @@ private lemma parameters {n m c d q t : ℕ} (big : 3*c*n < q^3) (hq : 3 ≤ q)
       congrArg (fun x => x*c) he]
   · by_contra! hle
     have ql : q*l ≤ e := by omega
-    have bn : 3*n < q^3 := by nlinarith [Nat.mul_le_mul_right n hc]
+    have bn : 3*n < p*q^2 := by nlinarith [Nat.mul_le_mul_right n hc]
     nlinarith only [bn,he,Nat.mul_le_mul_right (q^2) hle,
       Nat.mul_le_mul_right (q*l) dl,Nat.mul_le_mul_left d ql]
 
-private lemma clear_pair {n m d q t k : ℕ} (hm : m ∈ n.divisors) (hq : q.Prime)
+-- Prime-power extraction as in our R3.H1 proof.
+private lemma pow_lcm {q : ℕ} (hq : q.Prime) (a x y : ℕ) :
+    q^a ∣ Nat.lcm x y ↔ q^a ∣ x ∨ q^a ∣ y := by
+  by_cases hx : x = 0
+  · simp [hx]
+  by_cases hy : y = 0
+  · simp [hy]
+  rw [hq.pow_dvd_iff_le_factorization (Nat.lcm_ne_zero hx hy), Nat.factorization_lcm hx hy,
+    Finsupp.sup_apply, le_sup_iff, hq.pow_dvd_iff_le_factorization hx,
+    hq.pow_dvd_iff_le_factorization hy]
+
+private lemma extract {p q a : ℕ} (hp : p.Prime) (power : q = p^a) (odd : 3 ≤ q)
+    (S : Finset ℕ) (div : q ∣ S.lcm (fun i => i+1)) : ∃ i ∈ S, q ∣ i+1 := by
+  subst q
+  induction S using Finset.induction_on with
+  | empty =>
+    rw [Finset.lcm_empty] at div
+    have := Nat.le_of_dvd (by decide : 0 < 1) div
+    omega
+  | @insert x S hx ih =>
+    rw [Finset.lcm_insert] at div
+    rcases (pow_lcm hp a _ _).mp div with h|h
+    · exact ⟨x,Finset.mem_insert_self _ _,h⟩
+    obtain ⟨i,hi,hd⟩ := ih h
+    exact ⟨i,Finset.mem_insert_of_mem hi,hd⟩
+
+private lemma clear_pair {n m d q t k p a : ℕ} (hm : m ∈ n.divisors)
+    (hp : p.Prime) (power : q = p^a) (odd : 3 ≤ q)
     (ht : m+1 = q*t) (hk : d+1 = q*k) (hd : d ∈ n.divisors.erase m)
     (unique : ∀ i ∈ n.divisors.erase m, q ∣ i+1 → i = d)
     (z : ℤ) (hz : ∑ i ∈ n.divisors, (1 : ℚ) / ((i : ℚ)+1) = z) :
-    q ∣ t+k := by
+    p ∣ t+k := by
   let S := (n.divisors.erase m).erase d
-  let B := ∏ i ∈ S, (i+1)
+  let B := S.lcm (fun i => i+1)
   have cop : ¬ q ∣ B := by
     intro h
-    obtain ⟨i,hi,div⟩ := (hq.prime.dvd_finsetProd_iff (fun i : ℕ => i+1)).mp h
+    obtain ⟨i,hi,div⟩ := extract hp power odd S h
     obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hi
     exact ne (unique i mem div)
   let A := ∑ i ∈ S, B/(i+1)
@@ -67,7 +94,7 @@ private lemma clear_pair {n m d q t k : ℕ} (hm : m ∈ n.divisors) (hq : q.Pri
     unfold A
     rw [Finset.mul_sum,Nat.cast_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have div : i+1 ∣ B := Finset.dvd_prod_of_mem (fun j => j+1) hi
+    have div : i+1 ∣ B := Finset.dvd_lcm (f := fun j => j+1) hi
     rw [Nat.cast_div div (by positivity)]
     push_cast
     ring
@@ -78,7 +105,7 @@ private lemma clear_pair {n m d q t k : ℕ} (hm : m ∈ n.divisors) (hq : q.Pri
     ring
   have tp : 0 < t := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at ht
   have kp : 0 < k := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hk
-  have qp := hq.pos
+  have qp : 0 < q := by omega
   have e : (((t+k)*B : ℕ) : ℚ) = (q:ℚ) * ((t:ℚ)*k*(z*B-A)) := by
     rw [show (m:ℚ)+1 = q*(t:ℚ) by exact_mod_cast ht,
         show (d:ℚ)+1 = q*(k:ℚ) by exact_mod_cast hk] at h
@@ -88,20 +115,30 @@ private lemma clear_pair {n m d q t k : ℕ} (hm : m ∈ n.divisors) (hq : q.Pri
     ring
   have div : q ∣ (t+k)*B := Int.natCast_dvd_natCast.mp
     ⟨(t:ℤ)*k*(z*B-A),by exact_mod_cast e⟩
-  exact (hq.dvd_mul.mp div).resolve_right cop
+  by_contra bad
+  have co : q.Coprime (t+k) := by
+    rw [power]
+    exact (hp.coprime_iff_not_dvd.mpr bad).pow_left _
+  exact cop (co.dvd_of_dvd_mul_left div)
 
-/-- Test any divisor m of n, even if n+1 has no large prime divisor. -/
-theorem divisor_obstruction {n m c q : ℕ} (hn : 0 < n) (nm : n = m*c)
-    (hq : q.Prime) (odd : 3 ≤ q) (small : c < q)
-    (div : q ∣ m+1) (big : 3*c*n < q^3)
+/-- Clearing by the lcm retains one digit of cancellation even for a
+composite prime power. The size test uses its underlying prime p. -/
+theorem power_obstruction {n m c q p a : ℕ} (hn : 0 < n) (nm : n = m*c)
+    (hp : p.Prime) (power : q = p^a) (odd : 3 ≤ q) (small : c < q)
+    (div : q ∣ m+1) (big : 3*c*n < p*q^2)
     (z : ℤ) (hz : ∑ i ∈ n.divisors, (1 : ℚ) / ((i : ℚ)+1) = z) :
     ∃ X : ℕ, q ∣ X ∧ m+1 + X = 2*X^2 := by
+  have dp : p ∣ q := by
+    rw [power]
+    exact dvd_pow_self p (by intro h; simp [h] at power; omega)
+  have pq := Nat.le_of_dvd (show 0 < q by omega) dp
+  have qp : 0 < q := by omega
   have hc : 0 < c := Nat.pos_of_ne_zero (by intro h; simp [h] at nm; omega)
   have hm := Nat.mem_divisors.mpr (show m ∣ n ∧ n ≠ 0 from ⟨⟨c,nm⟩,hn.ne'⟩)
-  let B := ∏ i ∈ n.divisors.erase m, (i+1)
+  let B := (n.divisors.erase m).lcm (fun i => i+1)
   have divides : m+1 ∣ B := clear_one n m B hm
-    (fun i hi => Finset.dvd_prod_of_mem (fun j => j+1) hi) z hz
-  obtain ⟨d,hd,dq⟩ := (hq.prime.dvd_finsetProd_iff (fun i : ℕ => i+1)).mp (div.trans divides)
+    (fun i hi => Finset.dvd_lcm (f := fun j => j+1) hi) z hz
+  obtain ⟨d,hd,dq⟩ := extract hp power odd _ (div.trans divides)
   obtain ⟨t,ht⟩ := div
   obtain ⟨k,l,hk,hl,eq,kp,kb,lp,lb⟩ := parameters big odd hc small nm ht hd dq
   have unique : ∀ i ∈ n.divisors.erase m, q ∣ i+1 → i = d := by
@@ -116,21 +153,21 @@ theorem divisor_obstruction {n m c q : ℕ} (hn : 0 < n) (nm : n = m*c)
       rw [add_right_comm (t*c) l b] at h
       exact (h.trans (mod2.add_right l)).eq_of_lt_of_lt (by omega) (by omega)
     rcases lt_trichotomy a k with less|equal|greater
-    · have h1 : i < d := by have := Nat.mul_lt_mul_of_pos_left less hq.pos; omega
+    · have h1 : i < d := by have := Nat.mul_lt_mul_of_pos_left less qp; omega
       have cmp := Nat.mul_lt_mul_of_pos_right less hc
       have h2 := Nat.mul_le_mul_left q (show b ≤ l by omega)
       exact False.elim ((show i*(q*b+c) < d*(q*l+c) by gcongr; omega).ne (hb.symm.trans hl))
     · rw [equal] at ha; omega
-    · have h1 : d < i := by have := Nat.mul_lt_mul_of_pos_left greater hq.pos; omega
+    · have h1 : d < i := by have := Nat.mul_lt_mul_of_pos_left greater qp; omega
       have cmp := Nat.mul_lt_mul_of_pos_right greater hc
       have h2 := Nat.mul_le_mul_left q (show l ≤ b by omega)
       exact False.elim ((show d*(q*l+c) < i*(q*b+c) by gcongr; omega).ne (hl.symm.trans hb))
-  have cancel := clear_pair hm hq ht hk hd unique z hz
-  have ml : l ≡ 2*(k*c) [MOD q] := by
+  have cancel := clear_pair hm hp power odd ht hk hd unique z hz
+  have ml : l ≡ 2*(k*c) [MOD p] := by
     have md := ((Nat.modEq_zero_iff_dvd.mpr cancel).mul_right c).add_right l
     rw [add_mul,add_right_comm (t*c) (k*c) l,eq,zero_mul,zero_add] at md
-    have reduced : k*(q*l+c) ≡ k*c [MOD q] := by
-      simpa using ((Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right q l)).add_right c).mul_left k
+    have reduced : k*(q*l+c) ≡ k*c [MOD p] := by
+      simpa using ((Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left dp l)).add_right c).mul_left k
     rw [two_mul]
     exact md.symm.trans (reduced.add_right (k*c))
   have twice := ml.eq_of_lt_of_lt (by omega) kb
@@ -138,6 +175,17 @@ theorem divisor_obstruction {n m c q : ℕ} (hn : 0 < n) (nm : n = m*c)
   rw [twice] at eq
   apply Nat.eq_of_mul_eq_mul_right hc
   nlinarith only [congrArg (fun r : ℕ => r*c) ht,congrArg (fun r : ℕ => q*r) eq]
+
+/-- Test any divisor m of n, even if n+1 has no large prime divisor. -/
+theorem divisor_obstruction {n m c q : ℕ} (hn : 0 < n) (nm : n = m*c)
+    (hq : q.Prime) (odd : 3 ≤ q) (small : c < q)
+    (div : q ∣ m+1) (big : 3*c*n < q^3)
+    (z : ℤ) (hz : ∑ i ∈ n.divisors, (1 : ℚ) / ((i : ℚ)+1) = z) :
+    ∃ X : ℕ, q ∣ X ∧ m+1 + X = 2*X^2 := by
+  exact power_obstruction hn nm hq (by rw [pow_one] : q = q^1) odd small div
+    (by nlinarith only [big]) z hz
+
+#print axioms power_obstruction
 
 theorem obstruction {n q : ℕ} (hn : 0 < n) (hq : q.Prime) (odd : 3 ≤ q)
     (div : q ∣ n+1) (big : 3*(n+1) < q^3)

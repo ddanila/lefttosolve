@@ -384,3 +384,68 @@ Lean implication. A miss does not establish a failure of multiplicity.
 The open step is uniform existence of the two roots and a suitable R.
 The [two squares and three biquadrates result](https://www.math.purdue.edu/~twooley/publ/wp2sq3biq.pdf)
 has an extra fourth power and does not provide this restricted representation.
+
+## Million-index check and a polynomial obstruction
+
+An independent C++ scan found exactly the same 1631 misses among the
+750000 positive indices through one million outside multiples of four.
+The last was 13789. In residue order 0 through 15 the miss counts were
+0, 137, 131, 129, 0, 133, 135, 126, 0, 140, 152, 141, 0, 145, 140, 122.
+The four zeros are skipped residues. Counts below are of admissible
+(h,k) pairs with nonsquare R, irrespective of how many sums of two
+squares give that R.
+
+| n | Pairs | Minimum R |
+| ---: | ---: | ---: |
+| 13789 | 0 | — |
+| 13790 | 6 | 258341 |
+| 100001 | 34 | 65820061 |
+| 999999 | 356 | 45935181 |
+| 1000001 | 276 | 378820921 |
+| 2000003 | 518 | 165718681 |
+| 5000005 | 1275 | 1899969461 |
+| 9999999 | 2528 | 374594301 |
+
+Reproduce from the repository root with
+
+```sh
+g++ -std=c++17 -Wall -Wextra -O3 problems/a300362/scan.cpp -o /tmp/a300362-scan
+CAP_GB=1 scripts/capped.sh /tmp/a300362-scan
+```
+
+The following obstruction is on paper. One tempting route is to take
+n = Q, a positive definite rational quadratic form in at least three
+variables, and seek linear forms h,k and quadratic forms U,V over the
+rationals satisfying
+
+    U² + V² = 5Q² − h⁴ − 9k⁴.
+
+This would include any polynomial construction of tuples with linear
+square roots, by taking U = 2x−y and V = 2z−w. It is impossible unless
+both roots vanish identically.
+
+Take a nonzero rational direction in the common kernel of h,k.
+Complete the square along it, so Q = aZ²+C with a positive rational
+and C positive definite on a complementary space. Write (U,V) as
+AZ²+BZ+D with A a constant vector, B linear and D quadratic on the
+complement. The cubic and linear coefficients give A·B = D·B = 0,
+and A·A = 5a². If B vanishes identically, then A·D = 5aC, violating
+Cauchy–Schwarz wherever h⁴+9k⁴ is positive. Otherwise, over the
+rational function field, D is parallel to A. Writing D = A S/a
+gives a rational-coefficient quadratic form S, since A is constant.
+Hence
+
+    5(C−S)(C+S) = h⁴ + 9k⁴.
+
+For independent h,k the right side is irreducible over the rationals.
+Indeed X⁴+9 has no rational root. A monic quadratic factorization
+(X²+bX+c)(X²−bX+d) forces cd=9, c+d=b² and b(d−c)=0.
+Neither b=0 nor c=d is possible over the rationals. Homogenizing
+and adjoining the extra variables preserves irreducibility.
+For dependent roots the right side is a nonzero constant times the
+fourth power of a single linear form. Both quadratic factors must
+then be multiples of its square, contradicting positive definiteness
+of C in dimension at least two.
+
+The obstruction leaves piecewise and nonpolynomial choices of roots
+open. Search coverage alone gives no uniform existence theorem.

@@ -1164,3 +1164,31 @@ inputs was identified. [OEIS A338103](https://oeis.org/A338103) ·
 | MO 27861 | [Periodic automorphism towers](https://mathoverflow.net/questions/27861) need a cycle with no centerless member. From a centerless member the inner automorphism map embeds it into its successor, whose center is again trivial since a central automorphism fixes every inner automorphism and thus every element. Periodicity forces equal finite orders throughout and makes each embedding an isomorphism. |
 | MSE 3257042 | The [desk](https://lefttosolve.com/p/mse-3257042/agent.txt) includes a Dec 12 report by @MMexicann excluding primitive integer coefficients of height at most 10²⁶ for the eight-term identity, with or without the extra π on the Clausen term. Treat that as a reported search obstruction, not a proof of independence. |
 | A337143 | The external [certificate](https://github.com/darylmartis/palomar-sequence-proofs/blob/3862985be9ad93ed61bdf09fdd1c02800305b838/A337143/MaxDigitCertificate.lean) covers 562579 through 10^1000 inclusive. Its [TwoExtra](https://github.com/darylmartis/palomar-sequence-proofs/blob/3862985be9ad93ed61bdf09fdd1c02800305b838/A337143/MaxDigitKernel.lean) supplies two distinct qualifying bases from 3 to k in addition to 2 and k+1. Inspected the theorem and definitions without replaying the certificate. H2 still requires unbounded exclusion. |
+
+## December 20, third round
+
+Two live searches returned 60 local routes and 26 existential closures.
+13 and 21 respectively passed preliminary filters. Competition remained
+unresolved for the other 47 and 5. These are preliminary decisions,
+with no new lead through all six screens.
+
+| Problem | Obstacle |
+| --- | --- |
+| [A304916](https://oeis.org/A304916) | The valuation-two witness is already known. Bridging the R2 bound of 10^60 to 2^1617 still needs explicit estimates of the kind used by [Granville and Ramaré](https://dms.umontreal.ca/~andrew/PDF/ramare.pdf). |
+| [A067730](https://oeis.org/A067730) | Parity leaves all cases where neither neighbor nor twice the central index is a square or twice a square. |
+| [A007299](https://oeis.org/A007299) | Needs Hadamard existence for every order divisible by four. |
+| [A082467](https://oeis.org/A082467), [A303702](https://oeis.org/A303702) | Need distinct Goldbach representations or a prime after subtracting two powers for every permitted input. |
+| [MO 296204](https://mathoverflow.net/q/296204), [MO 345749](https://mathoverflow.net/q/345749) | Need a general tiling decision procedure or the implications between chain conditions and Martin's axiom. Neither reduces to finite instances here. |
+| [MO 487945](https://mathoverflow.net/q/487945), [MO 157366](https://mathoverflow.net/q/157366) | Both counting independence assertions remain, or a uniform spacing estimate for the reciprocal logarithm sum. |
+| [MO 207565](https://mathoverflow.net/q/207565), [MO 85863](https://mathoverflow.net/q/85863) | Need sign control beyond the finite prefix or coefficient positivity for arbitrary indices. |
+| [MO 154661](https://mathoverflow.net/q/154661), [MO 134257](https://mathoverflow.net/q/134257) | The open children retain conditions on derivatives at zeta zeros and simultaneous divisibilities between prime powers respectively. |
+| [A205989](problems/a205989/README.md) | The remaining least-cover interval extends beyond the verified lengths. |
+| [A051903](https://oeis.org/A051903), [quasiperfect numbers](https://lefttosolve.com/p/QuasiperfectNumbers.exists_quasiperfect) | Would need a composite satisfying Lehmer's totient condition or a quasiperfect witness. |
+| [Fermat](https://lefttosolve.com/p/Fermat.exists_fermat_not_squarefree), [A046052](https://oeis.org/A046052), [Selfridge](https://lefttosolve.com/p/Selfridge.selfridge_seq_conjecture) | Need a repeated prime factor, a Fermat prime at index ≥ 6, or at most seven factors at index > 12 respectively. No witness in hand. |
+| [A215658](https://oeis.org/A215658), [A113010](https://oeis.org/A113010) | Need a pronic primorial beyond 17 or a further digit fixed point. Previous bounded searches give no witness. |
+| [A067599](https://oeis.org/A067599), [base 17](https://lefttosolve.com/p/MinimalPrime.base_seventeen_f19_family_minimal_prime_question) | The reductions still require certified primes in sparse exponential families. |
+| [MO 480766](https://mathoverflow.net/q/480766) | No uniform solution classification for the mixed-power equation. |
+
+The separate scan of 1,764 open MathOverflow roots found 425 with
+pending competition, including MO 261948 (#247850), 194961 (#157479),
+250671 (#149506) and 369735 (#173133). Recheck before revisiting.

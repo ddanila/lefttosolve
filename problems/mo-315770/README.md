@@ -526,3 +526,24 @@ sum to 31/30. It is bounded above by the full reciprocal divisor sum
 The six semiprimes have both primes at least 73 and their sums are
 less than one. This handles that finite exceptional sample only.
 The simultaneous tests still leave 23092 smooth inputs in this range.
+
+## Extending the test to powers of small primes
+
+[LargePrime.lean](LargePrime.lean) now proves `power_obstruction`.
+Let Q = pᵃ ≥ 3 with p prime, allowing p = 2. If n = mc, c < Q,
+Q divides m+1 and 3cn < pQ², then integrality forces
+
+    m+1 = X(2X−1),    Q ∣ X.
+
+Repeat the preceding argument with Q replacing q. The stronger size
+condition gives 2kc < p and 2l < p, so uniqueness still holds modulo Q.
+Use the **lcm** B of the other denominators in the two-term clearing
+identity. Since none is divisible by Q, neither is B. Thus Q dividing
+B(t+k) forces p to divide t+k. Just this one digit of cancellation
+gives l ≡ 2kc modulo p, hence equality by the bounds.
+
+The extended [scan](divisor_scan.py) removes 4039 more smooth inputs
+and 5564, leaving 19053 smooth and six exceptional inputs through
+one million. The six are the semiprimes above. Smoothness here still
+refers to the initial largest-prime test at m = n. The new test
+does not exclude all such cases.
