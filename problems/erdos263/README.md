@@ -9,6 +9,13 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Fixed rational tails and short CRT blocks](Fixed.md) proves that a
+rational counterexample requires infinitely many upward jumps of at
+least three in its reduced numerator. Under an eventual three-unit cap,
+the active prime factors other than three must have increasingly large
+ratios at future minima. The note includes an exact centered-orbit
+census through denominator 100,000 and explains its scope.
+
 [Near-doubling and last exits](Growth.md) proves that the reduced
 numerator grows by any fixed factor below two before either cancellation
 at sufficiently late future minima of the LCM-scaled tail. It also
