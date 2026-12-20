@@ -1,0 +1,40 @@
+; Real arithmetic controls for the normalized centered map and scale test.
+; Expected unsat, unsat, unsat, unsat, sat.
+(set-logic QF_NRA)
+(declare-const r Real)
+(declare-const x Real)
+(declare-const y Real)
+(declare-const a Real)
+(assert (> x 0))
+(assert (>= a 4))
+(assert (and (>= r (/ 1 2)) (<= r (/ 3 2))))
+; y = x^2/r + x/a for x equal to the inverse tail divided by a.
+(assert (= (* y a r) (+ (* a x x) (* r x))))
+(push)
+(assert (and (>= x (/ 3 2)) (< y (/ 3 2))))
+(check-sat)
+(pop)
+(push)
+(assert (and (<= x (/ 1 4)) (> y (/ 1 4))))
+(check-sat)
+(pop)
+; The next denominator ratios give the relative second difference.
+(declare-const p Real)
+(declare-const q Real)
+(push)
+(assert (not (= (+ (- (* p q) (* 2 p)) 1)
+                (+ (* p (- q p)) (* (- p 1) (- p 1))))))
+(check-sat)
+(pop)
+; A decrement in the signed forcing must raise the next log deviation
+; when the current displacement is nonnegative.
+(push)
+(assert (and (>= p 0) (< q 0) (<= (- (* 2 p) q) p)))
+(check-sat)
+(pop)
+; Control below the required threshold on a.
+(reset)
+(set-logic QF_NRA)
+(declare-const x Real)
+(assert (and (= x (/ 1 4)) (> (+ (* 2 x x) x) (/ 1 4))))
+(check-sat)

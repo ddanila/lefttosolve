@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Integer approximations to the tails](Orbit.md) gives a Lean-checked
+equivalence between rationality and an eventual residue bound for a
+single fixed multiplier. It also proves irrationality in Lean for every
+positive integer $k$ when $b_n/a_n=1+k/n+o(n^{-k-1})$. The unrestricted
+case still requires ruling out the residue bound for rougher inputs.
+
 [Reduced tails and the cost of crossing a block](Reduced.md) gives
 Lean-checked necessary conditions under the original assumptions.
 A rational sum forces infinitely many upward jumps of at least two
