@@ -265,7 +265,8 @@ z3 global.smt2
 z3 routes.smt2
 ```
 
-The local Lean replay covers the 50 previous reports, the existing
+The updated replay also checks the 16 reports in [History.md](History.md).
+The original replay covers the 50 previous reports, the existing
 scale theorem and 20 new axiom reports. The four Python suites have
 30 tests. Each SMT file returns four unsatisfiable queries and a
 satisfiable control. These checks cover research modules and finite

@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Backward histories, signed jumps and cancellation](History.md) proves
+that arbitrarily long intervals must pass all three tests together.
+The finite construction there explains why even histories reaching
+index zero can pass when the initial rational is allowed to change.
+
 [Modular windows and local record gains](Routes.md) combines the
 dyadic expansion bound with a reduced product modulus and gives a
 record criterion for arbitrary late intervals. Earlier primes also
