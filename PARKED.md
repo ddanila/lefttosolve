@@ -1,5 +1,17 @@
 ## Parked
 
+### December 20 closure review
+
+| Problem | What would reopen the proof |
+| --- | --- |
+| [MO 315770](problems/mo-315770/README.md#a-large-prime-in-the-last-denominator) | Control smooth n+1 and the cancellation n+1 = X(2X−1) without restricting the number of primes. |
+| [A300362](problems/a300362/README.md#a-second-reflection-and-a-limitation-of-binary-forms) | A construction varying with the squarefree index. Any fixed finite list of positive definite binary forms misses infinitely many. |
+| [A373443](problems/a373443/README.md#starting-the-search-near-a-square) | Cover the remaining squarefree residues and handle p²r and p³s without a small auxiliary prime. |
+| [A205989](problems/a205989/README.md#eliminating-four-distinct-primes-from-the-least-cover) | Bound the first candidate prime and exclude smaller covers with at most three distinct prime factors for lengths above 100. |
+| [Erdős 263(i)](problems/erdos263/README.md#arbitrarily-large-positive-jumps) | Rule out unbounded positive jumps of the normalized integral tails. |
+
+### Other parked proofs
+
 - **Erdos891.erdos_891.variants.case_k_2 R1.H2.R1.H1.** [Composite exponents](problems/erdos891/README.md#boundary-cases-with-composite-exponents) settled in Lean. Need an argument for both prime exponent families.
 
 - **A301303 R1.H2.** [Split primes](problems/a301303/README.md#split-primes) cover nine bases in Lean. Seed 1, inert primes and sixth-power-free inputs remain open.

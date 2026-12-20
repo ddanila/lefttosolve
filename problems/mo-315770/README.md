@@ -461,3 +461,39 @@ The run reached 184 prefix cutoffs and tested 702 candidate pairs in
 1,054 layers. No pair needed a third layer. The script raises an error
 on equality or an unresolved tail. The argument does not handle repeated
 smaller primes in general or arbitrarily many distinct primes.
+
+## A large prime in the last denominator
+
+[LargePrime.lean](LargePrime.lean) proves the following obstruction.
+Suppose the shifted divisor sum is integral and an odd prime q divides
+n+1 with 3(n+1) < q³. Then for a positive multiple X of q,
+
+    n+1 = X(2X−1),    n = (X−1)(2X+1).
+
+Indeed, a proper divisor d with q dividing d+1 has the form kq−1.
+Its complement is 1 modulo q and exceeds one, so write it as lq+1.
+Both k and l are positive and strictly below q/2. For l use
+n ≥ (q−1)lq ≥ 2lq²/3. For k use n ≥ (kq−1)(q+1)
+and kq−1 ≥ 2kq/3. Thus
+
+    t = (n+1)/q = klq + k − l
+
+determines k−l uniquely modulo q in (−q/2,q/2), and then determines
+kl. Hence there is at most one such proper divisor. There must be one,
+since a unique denominator divisible by q prevents integrality after
+clearing denominators. The same argument excludes q dividing t since
+q does not divide k. Clearing the other denominators now gives
+q dividing t+k, hence q dividing 2k−l. The bounds force l=2k.
+Taking X=kq gives the asserted factorization.
+
+Conversely, those two terms sum to 2/(2X−1), so the exceptional case
+really does cancel at q. For each prime q ≥ 7, X=q gives an example
+of this local cancellation. Also at most one such large prime can
+divide n+1 under integrality, since X is uniquely determined and the
+product of two such primes would exceed X. The obstruction works with
+arbitrary exponents and support size. Smooth n+1 and the exceptional
+factorization still need a separate argument.
+
+Run `scripts/capped.sh python3 problems/mo-315770/large_prime.py` to
+compare direct cancellation with the factorization through n = 10⁶.
+The two tests agreed on 1,038,607 pairs (n,q), including 236 cancellations.

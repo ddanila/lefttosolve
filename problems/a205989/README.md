@@ -618,3 +618,74 @@ This gives no computable cutoff at 100. For squares the exponent in
 the estimate is only one. Higher powers with least exponent factor
 tending to infinity, denominators at least 2N and the prime-gap
 obligation also remain outside the argument.
+
+## Mixed powers lower the universal cover bound to 8.8N
+
+For n > 100, some denominator below 44N/5 covers all blocks,
+independently of any hypothesis on primes with primitive root 10.
+[MixedCover.lean](MixedCover.lean) proves this directly for N ≥ 10¹⁰¹.
+Run `scripts/capped.sh python3 problems/a205989/mixed_cover.py` for the two exact finite
+checks. For shorter lengths the existing Lean certificates suffice.
+
+Put K = 7ᵃ23ᵇ with a,b positive. The orbit of 10 modulo 161 has
+length 66 and maximum cyclic gap 8. Neither prime square divides
+10⁶⁶−1. By lifting the exponent, the least positive j with
+K dividing 10^(66j)−1 is 7^(a−1)23^(b−1). Thus the orbit modulo K
+has exactly as many elements as the full inverse image of the orbit
+modulo 161. Equality follows by containment, so the gap stays 8.
+If K > 8N every interval [iK/N,(i+1)K/N) contains an orbit point.
+
+Normalize 23ᵇ for 1 ≤ b ≤ 50 into [1,7) by division by powers of
+seven. The consecutive ratios, including the wrap to seven times
+the smallest value, are all below 11/10. The next member of the
+periodically scaled list strictly above 8N therefore lies below
+44N/5. Its exponent of seven is positive since 7·23⁵⁰ < 8N.
+
+## Eliminating four distinct primes from the least cover
+
+The following argument is on paper. Use the existing support theorem
+above for a least cover k at n > 100. If k has four distinct prime
+factors, either k = q is odd with four primes and index eight, or
+k = 2q with q odd with three primes and index four. In either case
+q is coprime to ten. Write H for the powers of 10 modulo q. The
+positive blocks require at least N−1 elements in H (in the even case
+the remainders after the initial one are twice the elements of 5H).
+Thus φ(q)/q ≥ 10(N−1)/(11N). In particular all prime divisors of q
+are at least 13, and at most one is below 23, since even
+(16/17)(18/19) < 10(N−1)/(11N).
+
+We construct a run of L consecutive residues missing the required
+coset cH, with (L,c) = (18,1) or (9,5), respectively. Choose one
+prime divisor at which 10 is a nonsquare if possible, otherwise any
+one. Reserve another prime P ≥ 23 for last. Choose the starting
+residue t at the first prime so that the middle position t+⌊L/2⌋
+is zero. Every surviving position now has at most one possible
+parity of the exponent in c·10^j, or both parities give identical
+quadratic characters at every prime.
+
+At each intermediate prime choose t independently. Each surviving
+position matches the required nonzero quadratic character for strictly
+less than half of all choices. Thus some choice reduces 17 positions
+to at most 8 and then at most 3, or 8 directly to at most 3 in the
+even case. The Chinese remainder theorem combines all choices.
+
+For the last prime, let i run over the remaining positions and let
+εᵢ be their required signs. Sum ∏ᵢ(1−εᵢχ(t+i)) over t modulo P,
+where χ is the quadratic character, including χ(0)=0. A positive
+product eliminates every remaining position. The linear sums vanish,
+each pair sum is −1 (substitute the ratio of the two linear factors),
+and the three-factor sum has absolute value at most 2√P by
+[Hasse's bound](https://math.mit.edu/classes/18.783/2019/LectureNotes8.pdf)
+on the elliptic curve with these three distinct roots. The sum is
+at least P−3−2√P > 8. Each term is at most 8, giving at least two
+choices. Avoid t ≡ −⌊L/2⌋ modulo P.
+
+Take the representative in [0,q). The run cannot contain 0 modulo q,
+since the only possible position for it at the first prime is the
+middle one, which was excluded at P. Thus t > 0 and t+L ≤ q.
+With W = q/N, the interval for block ⌈t/W⌉ lies in [t,t+L)
+because 2W < L. This positive block is missing, a contradiction.
+
+It follows that the least cover has at most **three** distinct prime
+factors. The argument does not bound the first candidate prime or
+eliminate the remaining smaller covers.

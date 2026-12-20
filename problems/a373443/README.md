@@ -435,3 +435,26 @@ in u. Even dropping the congruence on u and the practicality requirement
 on d cannot rescue this multiplier test. A proof for these families must
 allow a different representation, for example one whose practical
 summand is not divisible by p².
+
+## Starting the search near a square
+
+Suppose 8n+1 = p²r with r odd. Given an odd prime q ≤ √r
+such that r is a square modulo q (zero allowed), the sufficient bound
+in [Coverage.lean](Coverage.lean) becomes
+
+    n ≥ 2^67 q⁴ r².
+
+In particular, for a cube 8n+1 = p³, any such q with p > 2^70 q⁴
+suffices. This uses p only to transfer the square root from r to 8n+1.
+The practical modulus need not contain p².
+
+Start at T = ⌊√r⌋ div 2 + 1 + 32q and end at T+64q+3.
+The modulus factor M(i) = 4i²−r now stays below 2^16 q⌊√r⌋.
+In this window 2i ≥ ⌊√r⌋+1+60q, so M(i) ≥ 120qi.
+This absorbs the increment M(i+3)−M(i) ≤ 25i in the overlap
+inequality, even after skipping two indices to ensure coprimality.
+The search still more than doubles M(T+2). The binary scale must
+dominate the largest M, which explains the fourth power of the
+new bound on M. The old uniform estimate remains available when
+no suitably small auxiliary prime is known. Neither argument
+covers the entire squarefree branch.

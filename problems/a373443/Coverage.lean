@@ -482,27 +482,21 @@ private lemma avoid {r t q : ℕ} (hq : q.Prime) (hne : q ≠ 2) (ht : r ≤ 4*t
 
 /-- Even after skipping two indices to ensure coprimality, the next
 coverage interval begins before the preceding interval ends. -/
-private lemma gap {r t q : ℕ} (ht : 192*r.sqrt ≤ t) (hq : q ≤ 6*r.sqrt)
-    (hr : 5 < r) : 2*q*(M r (t+3))^2 ≤ (2*q+1)*(M r t)^2 := by
-  have hs : 2 ≤ r.sqrt := Nat.le_sqrt.mpr (by omega)
-  have he : r ≤ t^2 := by
-    have h : r.sqrt+1 ≤ t := by omega
-    exact (Nat.lt_succ_sqrt' r).le.trans (Nat.pow_le_pow_left h 2)
-  have x : 3*t^2 ≤ M r t := by unfold M; omega
+private lemma gap {r t q : ℕ} (ht : r.sqrt+1+60*q ≤ 2*t) (hq : 2 ≤ q) :
+    2*q*(M r (t+3))^2 ≤ (2*q+1)*(M r t)^2 := by
+  have he := Nat.lt_succ_sqrt' r
+  have x : 120*q*t ≤ M r t := by
+    have hh := Nat.mul_le_mul_right (2*t) ht
+    have hr := Nat.mul_le_mul_left (r.sqrt+1) (show r.sqrt+1 ≤ 2*t by omega)
+    unfold M
+    apply Nat.le_sub_of_add_le
+    nlinarith only [he,hh,hr]
   have y : M r (t+3) ≤ M r t + 25*t := by
     unfold M
     rw [show 4*(t+3)^2 = 4*t^2 + 24*t + 36 by ring]
     omega
-  have h1 : 9*q*(25*t) ≤ 2*M r t := by
-    have h : 32*q ≤ t := by omega
-    have hh : 16*r ≤ t^2 := by
-      have h' : 4*r.sqrt.succ ≤ t := by omega
-      nlinarith [Nat.pow_le_pow_left h' 2,Nat.lt_succ_sqrt' r]
-    unfold M
-    nlinarith [Nat.sub_add_cancel (by omega : r ≤ 4*t^2)]
-  have h2 : 4*(25*t) ≤ M r t := by
-    have : 100 ≤ t := by omega
-    nlinarith
+  have h1 : 9*q*(25*t) ≤ 2*M r t := by nlinarith [Nat.zero_le (q*t)]
+  have h2 : 4*(25*t) ≤ M r t := by nlinarith [Nat.mul_le_mul_right t hq]
   have h3 : 2*q*(25*t) * (2*M r t + 25*t) ≤ (M r t)^2 := by
     nlinarith only [Nat.mul_le_mul_right (2*M r t + 25*t) h1,
       Nat.mul_le_mul_left (M r t) h2]
@@ -512,15 +506,15 @@ private lemma monoM (r : ℕ) {x y : ℕ} (h : x ≤ y) : M r x ≤ M r y := by
   unfold M; gcongr
 
 /-- Bracket n before choosing which of t, t+1 and t+2 to use. -/
-private lemma locate {r c n : ℕ} (k : ℕ)
-    (lo : 2*(c*M r (192*r.sqrt+2))^2 ≤ n)
-    (hi : n < 2*(c*M r (192*r.sqrt+k+3))^2) :
-    ∃ t, 192*r.sqrt ≤ t ∧ t ≤ 192*r.sqrt+k ∧
+private lemma locate {r c n T : ℕ} (k : ℕ)
+    (lo : 2*(c*M r (T+2))^2 ≤ n)
+    (hi : n < 2*(c*M r (T+k+3))^2) :
+    ∃ t, T ≤ t ∧ t ≤ T+k ∧
       2*(c*M r (t+2))^2 ≤ n ∧ n < 2*(c*M r (t+3))^2 := by
   induction k with
   | zero => exact ⟨_,le_rfl,le_rfl,lo,hi⟩
   | succ k ih =>
-    by_cases h : n < 2*(c*M r (192*r.sqrt+k+3))^2
+    by_cases h : n < 2*(c*M r (T+k+3))^2
     · obtain ⟨t,a,b,l,u⟩ := ih h
       exact ⟨t,a,by omega,l,u⟩
     exact ⟨_,by omega,le_rfl,le_of_not_gt h,hi⟩
@@ -556,6 +550,63 @@ private lemma use_moduli {n p r q s i a : ℕ} (e : 8*n+1 = p^2*r) (hq : q.Prime
     simp [Nat.ModEq]
   · nlinarith only [Nat.mul_le_mul_left q l]
 
+private lemma cover_window {n p r q s T K B : ℕ} (ho : Odd r)
+    (e : 8*n+1 = p^2*r) (hq : q.Prime) (hne : q ≠ 2) (hs : (2*s)^2 ≡ r [MOD q])
+    (start : r.sqrt+1+60*q ≤ 2*T) (hq2 : q^2 < B)
+    (bd : ∀ i ≤ T+K+3, M r i ≤ B)
+    (hu : 2*M r (T+2) ≤ M r (T+K+3))
+    (large : 8*(B*M r (T+2))^2 ≤ n) : n ∉ S := by
+  let D := M r (T+2)
+  let L := 2*(q*D)^2
+  have tr : r < 4*T^2 := by
+    nlinarith only [Nat.lt_succ_sqrt' r,
+      Nat.pow_le_pow_left (show r.sqrt+1 ≤ 2*T by omega) 2]
+  have d0 : 0 < D := by
+    unfold D M
+    have := Nat.pow_le_pow_left (show T ≤ T+2 by omega) 2
+    omega
+  have hqp := hq.pos
+  have hl : 0 < L := by unfold L; positivity
+  change 8*(B*D)^2 ≤ n at large
+  have hL : L ≤ n := by
+    have hqB : q ≤ B := by nlinarith
+    unfold L
+    exact le_trans (by gcongr; decide : 2*(q*D)^2 ≤ 8*(B*D)^2) large
+  let a := Nat.log 4 (n/L)
+  have hexp : 4^a ≤ n/L := Nat.pow_log_le_self _ (by
+    have := (Nat.le_div_iff_mul_le hl).mpr (show 1*L ≤ n by simpa); omega)
+  have low := (Nat.le_div_iff_mul_le hl).mp hexp
+  have high := (Nat.div_lt_iff_lt_mul hl).mp (Nat.lt_pow_succ_log_self (by decide : 1 < 4) (n/L))
+  change n < 4^(a+1)*L at high
+  have id4 : (4:ℕ)^a = (2^a)^2 := by rw [← pow_mul,mul_comm,pow_mul]; rfl
+  rw [pow_succ 4,id4] at high
+  rw [id4] at low
+  unfold L at high low
+  have ha : B ≤ 2^a*q := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_right D h.le
+    have he := Nat.pow_le_pow_left hh 2
+    nlinarith only [high,large,he]
+  have hsmall : q < 2^a := Nat.lt_of_mul_lt_mul_right (by
+    rw [← pow_two]; exact hq2.trans_le ha)
+  have l : 2*(2^a*q*D)^2 ≤ n := by nlinarith only [low]
+  have u : n < 2*(2^a*q*M r (T+K+3))^2 := by
+    nlinarith only [high,Nat.pow_le_pow_left (Nat.mul_le_mul_left (2^a*q) hu) 2]
+  obtain ⟨t,ht,ht',lo,hi⟩ := locate (T := T) K l u
+  change T ≤ t at ht
+  change t ≤ T+K at ht'
+  have htr := tr.trans_le (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_left ht 2))
+  obtain ⟨i,hi1,hi2,hc⟩ := avoid hq hne (show r ≤ 4*t^2 by omega)
+  have hr' : r < 4*i^2 := by have := Nat.pow_le_pow_left hi1 2; omega
+  apply use_moduli e hq hne ho hs hc hr' hsmall ((bd i (by omega)).trans ha)
+  · apply le_trans _ lo
+    have := monoM r hi2
+    gcongr
+  · have step := gap (show r.sqrt+1+60*q ≤ 2*t by omega) hq.two_le
+    apply le_trans _ (Nat.mul_le_mul_left (2*q+1)
+      (Nat.pow_le_pow_left (Nat.mul_le_mul_left (2^a*q) (monoM r hi1)) 2))
+    nlinarith only [Nat.mul_le_mul_left q hi.le, Nat.mul_le_mul_left ((2^a*q)^2) step]
+
 /-- The multiplier need not be prime and may share factors with r. -/
 theorem polynomial {n p r : ℕ} (hr : 5 < r) (ho : Odd r)
     (e : 8*n+1 = p^2*r) (large : 2^77*r^4 ≤ n) : n ∉ S := by
@@ -564,7 +615,6 @@ theorem polynomial {n p r : ℕ} (hr : 5 < r) (ho : Odd r)
   have hs2 : 2 ≤ r.sqrt := Nat.le_sqrt.mpr (by omega)
   let T := 192*r.sqrt
   let D := M r (T+2)
-  let L := 2*(q*D)^2
   have tr : r < T^2 := (Nat.lt_succ_sqrt' r).trans_le
     (Nat.pow_le_pow_left (by unfold T; omega) 2)
   have bd (i : ℕ) (h : i ≤ T+96*r.sqrt+3) : M r i ≤ 2^19*r := by
@@ -577,61 +627,66 @@ theorem polynomial {n p r : ℕ} (hr : 5 < r) (ho : Odd r)
     have hi : T+2 ≤ 193*r.sqrt := by unfold T; omega
     unfold D M
     nlinarith [Nat.pow_le_pow_left hi 2,Nat.sqrt_le r,Nat.sub_le (4*(T+2)^2) r]
-  have d0 : 0 < D := by
-    unfold D M
-    have := Nat.pow_le_pow_left (show T ≤ T+2 by omega) 2
-    omega
-  have hl : 0 < L := by unfold L; positivity
   have hq2 : q^2 < 2^19*r := by nlinarith [Nat.pow_le_pow_left hb 2,Nat.sqrt_le r]
-  have hL : L ≤ n := by
-    apply le_trans _ large
-    unfold L
-    rw [mul_pow]
-    calc
-      _ ≤ 2*((2^19*r)*(2^18*r)^2) := by gcongr
-      _ ≤ _ := by
-        have hrr := Nat.pow_le_pow_right (by omega : 0 < r) (by decide : 3 ≤ 4)
-        nlinarith only [hrr,Nat.zero_le (r^4)]
-  let a := Nat.log 4 (n/L)
-  have hexp : 4^a ≤ n/L := Nat.pow_log_le_self _ (by
-    have := (Nat.le_div_iff_mul_le hl).mpr (show 1*L ≤ n by simpa); omega)
-  have low := (Nat.le_div_iff_mul_le hl).mp hexp
-  have high := (Nat.div_lt_iff_lt_mul hl).mp (Nat.lt_pow_succ_log_self (by decide : 1 < 4) (n/L))
-  change n < 4^(a+1)*L at high
-  have id4 : (4:ℕ)^a = (2^a)^2 := by rw [← pow_mul,mul_comm,pow_mul]; rfl
-  rw [pow_succ 4,id4] at high
-  rw [id4] at low
-  unfold L at high low
-  have ha : 2^19*r ≤ 2^a*q := by
-    by_contra! h
-    have hh := Nat.mul_le_mul h.le bdD
-    have he := Nat.pow_le_pow_left hh 2
-    nlinarith only [high,large,he]
-  have hsmall : q < 2^a := Nat.lt_of_mul_lt_mul_right (by
-    rw [← pow_two]; exact hq2.trans_le ha)
-  have l : 2*(2^a*q*D)^2 ≤ n := by nlinarith only [low]
   have hu : 2*D ≤ M r (T+96*r.sqrt+3) := by
     unfold D M T
     unfold T at tr
     have h1 : r ≤ 4*(192*r.sqrt+2)^2 := by nlinarith [Nat.zero_le r.sqrt]
     have h2 : r ≤ 4*(192*r.sqrt+96*r.sqrt+3)^2 := by nlinarith [Nat.zero_le r.sqrt]
     nlinarith [Nat.sub_add_cancel h1,Nat.sub_add_cancel h2,Nat.zero_le r.sqrt]
-  have u : n < 2*(2^a*q*M r (T+96*r.sqrt+3))^2 := by
-    nlinarith only [high,Nat.pow_le_pow_left (Nat.mul_le_mul_left (2^a*q) hu) 2]
-  obtain ⟨t,ht,ht',lo,hi⟩ := locate (96*r.sqrt) l u
-  change T ≤ t at ht
-  change t ≤ T+96*r.sqrt at ht'
-  have htr := tr.trans_le (Nat.pow_le_pow_left ht 2)
-  obtain ⟨i,hi1,hi2,hc⟩ := avoid hq hne (show r ≤ 4*t^2 by omega)
-  have hr' : r < 4*i^2 := by have := Nat.pow_le_pow_left hi1 2; omega
-  apply use_moduli e hq hne ho hs hc hr' hsmall ((bd i (by omega)).trans ha)
-  · apply le_trans _ lo
-    have := monoM r hi2
-    gcongr
-  · have step := gap ht hb hr
-    apply le_trans _ (Nat.mul_le_mul_left (2*q+1)
-      (Nat.pow_le_pow_left (Nat.mul_le_mul_left (2^a*q) (monoM r hi1)) 2))
-    nlinarith only [Nat.mul_le_mul_left q hi.le, Nat.mul_le_mul_left ((2^a*q)^2) step]
+  apply cover_window (T := T) (K := 96*r.sqrt) ho e hq hne hs (by unfold T; omega) hq2 bd hu
+  exact le_trans (by gcongr : 8*(2^19*r*D)^2 ≤ 8*(2^19*r*(2^18*r))^2)
+    (by rw [show 8*(2^19*r*(2^18*r))^2 = 2^77*r^4 by ring]; exact large)
+
+/-- Start the modulus search just above √r/2. For a small auxiliary prime
+this replaces the fourth power of the cofactor by a quadratic bound. -/
+theorem near_square {n p r q s : ℕ} (ho : Odd r) (e : 8*n+1 = p^2*r)
+    (hq : q.Prime) (hne : q ≠ 2) (hs : (2*s)^2 ≡ r [MOD q])
+    (small : q ≤ r.sqrt) (large : 2^67*q^4*r^2 ≤ n) : n ∉ S := by
+  let T := r.sqrt/2 + 1 + 32*q
+  let B := 2^16*q*r.sqrt
+  have qp := hq.two_le
+  have start : r.sqrt+1+60*q ≤ 2*T := by unfold T; omega
+  have hq2 : q^2 < B := by
+    unfold B
+    nlinarith [Nat.mul_le_mul_left q small]
+  have bd (i : ℕ) (hi : i ≤ T+64*q+3) : M r i ≤ B := by
+    have bound : 2*i ≤ r.sqrt + 196*q := by unfold T at hi; omega
+    have sq := Nat.pow_le_pow_left bound 2
+    unfold M B
+    apply Nat.sub_le_iff_le_add.mpr
+    nlinarith only [sq,Nat.sqrt_le r,Nat.mul_le_mul_left q small,Nat.zero_le (q*r.sqrt)]
+  have hu : 2*M r (T+2) ≤ M r (T+64*q+3) := by
+    have h : r.sqrt+1 ≤ 2*(T+2) := by omega
+    have h1 : r ≤ 4*(T+2)^2 := by nlinarith [Nat.pow_le_pow_left h 2,Nat.lt_succ_sqrt' r]
+    have h2 : r ≤ 4*(T+64*q+3)^2 := by apply h1.trans; gcongr <;> omega
+    have ht : 2*(T+2) ≤ r.sqrt+128*q+2 := by unfold T; omega
+    unfold M
+    nlinarith only [Nat.sub_add_cancel h1,Nat.sub_add_cancel h2,
+      Nat.pow_le_pow_left ht 2,Nat.sqrt_le r,
+      Nat.mul_le_mul_right (128*q+2) h, Nat.zero_le q,Nat.zero_le (q^2)]
+  apply cover_window (T := T) (K := 64*q) ho e hq hne hs start hq2 bd hu
+  calc
+    _ ≤ 8*(B*B)^2 := by have := bd (T+2) (by omega); gcongr
+    _ = 2^67*q^4*(r.sqrt^2)^2 := by unfold B; ring
+    _ ≤ _ := le_trans (by gcongr; simpa [pow_two] using Nat.sqrt_le r) large
+
+/-- The earlier quartic cofactor threshold never applies to cubes. -/
+theorem cube {n p q s : ℕ} (e : 8*n+1 = p^3)
+    (hq : q.Prime) (hne : q ≠ 2) (hs : (2*s)^2 ≡ p [MOD q])
+    (large : 2^70*q^4 < p) : n ∉ S := by
+  have ho : Odd p := by
+    have h : Odd (p^3) := by rw [← e]; exact ⟨4*n,by omega⟩
+    exact (Nat.odd_pow_iff (by decide : 3 ≠ 0)).mp h
+  have small : q ≤ p.sqrt := Nat.le_sqrt.mpr (by
+    have h := Nat.pow_le_pow_right hq.pos (by decide : 2 ≤ 4)
+    rw [← pow_two]
+    omega)
+  apply near_square (p := p) ho (by rw [e,pow_succ]) hq hne hs small
+  have hp : 0 < p := by omega
+  have h := Nat.mul_lt_mul_of_pos_right large (by positivity : 0 < p^2)
+  rw [show p*p^2 = p^3 by ring,← e,show 2^70*q^4*p^2 = 8*(2^67*q^4*p^2) by ring] at h
+  omega
 
 /-- The threshold is independent of the multiplier p, which need not be prime. -/
 theorem eventual (r : ℕ) (hr : 5 < r) (ho : Odd r) :
@@ -657,4 +712,7 @@ theorem finite_bounded (R : ℕ) :
   rintro n ⟨hn,p,r,hr,hle,e⟩
   exact Set.mem_biUnion hle ⟨hn,hr,p,e⟩
 
+#print axioms polynomial
+#print axioms near_square
+#print axioms cube
 end A373443Coverage

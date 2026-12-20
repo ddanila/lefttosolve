@@ -312,3 +312,46 @@ divisible by 17 and every listed prime. Any prime divisor of
 1+M+⋯+M^16 is new, differs from 17 and gives M order 17, since
 M congruent to 1 would give sum 17 modulo that prime. Thus squarefree
 H2 still requires another construction.
+
+## A second reflection and a limitation of binary forms
+
+[SecondReflection.lean](SecondReflection.lean) gives two distinct tuples at
+
+    n = 1353s² + 2710sk + 1362k²,    s ≥ 0, k > 0.
+
+In the shifted construction take t = s+k, H = −2s−7k, D = 54t,
+replace 634 by 769 and 3170 by 3845, and negate both U and V.
+Now 4·54²·769 = 36⁴ + 9·30⁴. The roots are 36t and 30t.
+The two z values differ by 264s² + 448sk + 192k².
+
+For s = 25+170j and k = 1 the index is
+
+    F(j) = 39101700j² + 11961200j + 914737.
+
+It is 2 modulo 5 and 1 modulo 17, so both previous families miss it.
+The first value 914737 is prime. Infinitely many of these indices are
+squarefree. Here is a separate counting argument. The discriminant is
+−4·6761·170², with 6761 prime. The primes 2, 5 and 17 never divide F.
+A square of 6761 cannot divide F by completing the square and using the
+exact valuation of the discriminant. Every other prime has at most two
+roots modulo its square, since each root modulo the prime is simple
+(including the linear case). For 0 ≤ j < Y the total excluded is at most
+
+    2Y ∑_{m≥3} 1/m² + 2π(CY) ≤ 8Y/9 + o(Y)
+
+for an absolute C, by the integral test and the prime counting estimate
+above. The argument for squarefreeness is separate from the Lean identities.
+
+**Why adding finitely many more binary forms cannot finish H2.**
+For any finite list of positive definite integral binary quadratic forms,
+choose a distinct odd prime for each form at which its discriminant is
+a nonsquare and its leading coefficient is a unit. Such primes exist by
+quadratic reciprocity and Dirichlet's theorem (use primes congruent to
+−1 modulo eight times the product of the absolute discriminants and
+leading coefficients). At its chosen prime each form can vanish only
+when both arguments vanish, so every represented multiple of the prime
+is divisible by its square. The product of the chosen primes is therefore
+squarefree and missed by the entire list. Take the primes arbitrarily
+large to avoid the finite exceptions. Even allowing arbitrary square
+multipliers does not fix this obstruction. A uniform approach needs
+varying forms or a different construction.
