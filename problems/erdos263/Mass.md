@@ -200,6 +200,44 @@ including those far from minima. To eliminate this branch it suffices
 to force such comparable pairs infinitely often on a putative orbit.
 A count of the primes alone leaves room for widely separated sizes.
 
+### Forced residue classes and simultaneous prime loss
+
+[Turnover263.ordered](Turnover.lean) changes the role of one interior
+level. Assume the three-unit cap. For every sufficiently late $m$ take
+a prime $q\ne3$ dividing $v_m$ with $m\le q^2$. Choose **any** integer
+$1<P<q$ coprime to 3 and any residue $r$ modulo $P$. There is a
+$j\ge m$ with $u_j\equiv r\pmod P$ and $q\mid v_i$ throughout
+$[m,j]$. Every earlier height in this interval is below $S=u_m+3Pq$.
+
+Indeed, up to and including the first time $u$ reaches or exceeds $S$,
+losing $q$ at step $i$ would give
+$$
+14q^2\le g_i u_{i+1}<2S\le 8m+6Pq\le14q^2.
+$$
+Here $u_{i+1}\ge14$ eventually by escape. Choose $u_m\le t<S$ by CRT
+so that $3\mid t$, $t+1\equiv r\pmod P$ and $q\mid t+2$. At the
+first crossing above $t$, landing on $t+2$ contradicts reduction.
+Landing on $t+3$ requires a jump from $t$, violating adjacent
+coprimality. Thus the crossing lands on $t+1$.
+
+[Turnover263.recurrent](Turnover.lean) uses active support to find
+$q\ge m/2$ at arbitrarily late starts. Hence every residue modulo every
+fixed $P>1$ coprime to 3 recurs infinitely often. Lean writes the
+residue as $-a$ modulo $P$. Taking $r=0$ and $P$ the product of any
+finite set of primes other than 3 clears them **simultaneously** from
+$v_j$. In particular, given an earlier denominator, some arbitrarily
+late denominators share only a possible power of 3 with it.
+
+This suggests combining the crossing with [Cook's repair bound](https://github.com/wcook04/plectis-erdos/blob/main/lean/ErdosProblems/Erdos243/RepairEntropy.lean).
+For example, fix $m$ and take $P$ squarefree dividing both $v_m$
+and the prefix LCM, with $3\nmid P$. At a later visit to zero modulo
+$P$, [Persistence263.price](Persistence.lean) with $k=1$ gives
+$P^3\mid\prod_{i=m}^{j-1}g_i f_i$ by coprimality. The crossing bounds
+the height before the visit when a suitable $q>P$ is present at $m$.
+It supplies no upper bound on the elapsed time $j-m$, so the orbit
+might still have time to pay this cost. The three-unit cap itself
+does not follow from the unrestricted hypothesis.
+
 ### More than one endpoint congruence
 
 [ShortBlock263.guardedDeadline](ShortBlock.lean) allows a residue class
@@ -242,7 +280,7 @@ is made. The remaining task is to exploit the fixed rational orbit
 to control either the large last exits or the intervening growth.
 
 From this directory use the [prepared Lean environment](README.md#replay-and-attribution).
-The full route chain checks 187 reports. The Python suites contain
+The full route chain checks 189 reports. The Python suites contain
 73 tests. Each SMT file gives four contradictions and a satisfiable control.
 
 ```sh
