@@ -263,3 +263,6 @@ uniform bound. We make no priority claim.
 
 Use the [replay commands](Mass.md#exact-controls-related-work-and-replay)
 and run `python3 runs.py` for the modulus sizes and prime search.
+
+[Forced congruences before a multiple](Mergers.md) extends the prime-19
+calculation to partial cycles, arbitrary lengths and prime powers.
