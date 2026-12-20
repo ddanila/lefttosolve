@@ -20,14 +20,15 @@ theorem scale {m n : ℕ} (mn : m ≤ n)
       ⟨(mem_Ico.mp hi).1,by have := (mem_Ico.mp hi).2; omega⟩)),prod_Ico_succ_top le]
     ring
 
-theorem first {m : ℕ} (low : Low (height u U) m)
-    (cap : ∀ j ≥ m, rate b j ≤ 11/10) :
-    ∃ n > m, 5*u m < 4*u n ∧ 8*u n ≤ 11*u m ∧
+theorem crossing {m : ℕ} (low : Low (height u U) m)
+    {t R : ℝ} (one : 1 < t) (rp : 1 ≤ R) (small : (t*R)^2 < 2)
+    (cap : ∀ j ≥ m, rate b j ≤ R) :
+    ∃ n > m, t*u m < (u n:ℝ) ∧ (u n:ℝ) ≤ t*R*u m ∧
       (∀ j ∈ Ico m n, g j = 1 ∧ shared b j = 1) ∧
       ∀ j ∈ Icc m n, U j*u m = U m*u j := by
   classical
   let G (j : ℕ) := ∏ i ∈ Ico m j, rate b i
-  have reached : ∃ n, m ≤ n ∧ 5/4 < G n := by
+  have reached : ∃ n, m ≤ n ∧ t < G n := by
     obtain ⟨n,hn⟩ := eventually_atTop.1
       (h.escape.eventually (eventually_ge_atTop (2*height u U m+1)))
     let z := max n m
@@ -42,26 +43,27 @@ theorem first {m : ℕ} (low : Low (height u U) m)
       rw [← step]
       exact le_mul_of_one_le_left (by positivity) costOne
     have gt : 2*(height u U m:ℝ) < height u U z := by exact_mod_cast big
-    have t : 2 < G z ^ 2 := lt_of_mul_lt_mul_right (gt.trans_le ge) (by positivity)
+    have large : 2 < G z ^ 2 := lt_of_mul_lt_mul_right (gt.trans_le ge) (by positivity)
     have gp : 0 < G z := prod_pos fun i _ => h.flow.rp i
+    have boundT : t ≤ t*R := le_mul_of_one_le_right (by linarith) rp
     exact ⟨z,mz,by nlinarith⟩
   let n := Nat.find reached
-  have reach : m ≤ n ∧ 5/4 < G n := Nat.find_spec reached
+  have reach : m ≤ n ∧ t < G n := Nat.find_spec reached
   have mn : m < n := by
     have : G m = 1 := by simp [G]
     exact lt_of_le_of_ne reach.1 (fun e => by rw [e] at this; linarith [reach.2])
-  have upper : G n ≤ 11/8 := by
+  have upper : G n ≤ t*R := by
     have ne : n-1+1 = n := by omega
-    have prev : G (n-1) ≤ 5/4 := le_of_not_gt fun t =>
+    have prev : G (n-1) ≤ t := le_of_not_gt fun t =>
       Nat.find_min reached (show n-1 < n by omega) ⟨by omega,t⟩
     have eq : G n = G (n-1)*rate b (n-1) := by
       unfold G
       rw [← prod_Ico_succ_top (show m ≤ n-1 by omega),ne]
     rw [eq]
-    exact (mul_le_mul prev (cap _ (by omega)) (h.flow.rp _).le (by norm_num)).trans (by norm_num)
+    exact mul_le_mul prev (cap _ (by omega)) (h.flow.rp _).le (by linarith)
   have gp : 0 < G n := prod_pos fun i _ => h.flow.rp i
   have one : (∏ i ∈ Ico m n, cost g b i) = 1 := by
-    have lim : G n^2 < 2 := by nlinarith
+    have lim : G n^2 < 2 := (pow_le_pow_left₀ gp.le upper 2).trans_lt small
     have t : (∏ i ∈ Ico m n, cost g b i) < 2 := by
       exact_mod_cast (bound h.flow low mn.le).trans_lt lim
     have := prod_pos (s := Ico m n) (fun i _ => h.flow.cp i)
@@ -78,8 +80,8 @@ theorem first {m : ℕ} (low : Low (height u U) m)
   have up : (0:ℝ) < u m := by
     exact_mod_cast Nat.pos_of_mul_pos_right (show 0 < u m*U m from h.flow.hp m)
   refine ⟨n,mn,?_,?_,free,?_⟩
-  · exact_mod_cast (show 5*(u m:ℝ) < 4*u n by nlinarith [reach.2])
-  · exact_mod_cast (show 8*(u n:ℝ) ≤ 11*u m by nlinarith)
+  · rw [x]; exact mul_lt_mul_of_pos_right reach.2 up
+  · rw [x]; exact mul_le_mul_of_nonneg_right upper up.le
   intro j hj
   obtain ⟨mj,jn⟩ := mem_Icc.mp hj
   clear hj
@@ -102,6 +104,18 @@ theorem first {m : ℕ} (low : Low (height u U) m)
     rw [z,r]
     linear_combination rate b j*s
 
+theorem first {m : ℕ} (low : Low (height u U) m)
+    (cap : ∀ j ≥ m, rate b j ≤ 11/10) :
+    ∃ n > m, 5*u m < 4*u n ∧ 8*u n ≤ 11*u m ∧
+      (∀ j ∈ Ico m n, g j = 1 ∧ shared b j = 1) ∧
+      ∀ j ∈ Icc m n, U j*u m = U m*u j := by
+  obtain ⟨n,mn,l,r,f,s⟩ := crossing h low (t := 5/4) (R := 11/10)
+    (by norm_num) (by norm_num) (by norm_num) cap
+  refine ⟨n,mn,?_,?_,f,s⟩
+  · exact_mod_cast (show 5*(u m:ℝ) < 4*u n by linarith)
+  · exact_mod_cast (show 8*(u n:ℝ) ≤ 11*u m by linarith)
+
+#print axioms crossing
 #print axioms scale
 #print axioms first
 end FirstGain263

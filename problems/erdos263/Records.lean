@@ -88,12 +88,13 @@ theorem progression (L U b : ℕ → ℕ) (m B : ℕ) (A : Finset ℕ)
   have := Nat.le_of_dvd (show 0 < U (i+1)-U i by omega) (Nat.dvd_sub y x)
   omega
 
-theorem density (L U b : ℕ → ℕ)
+theorem withLast (L U b : ℕ → ℕ)
     (chain : ∀ i j, i ≤ j → L i ∣ L j)
     (inc : ∀ i, b i ∣ L (i+1)) (pos : ∀ i, 0 < L i)
     (large : Tendsto b atTop atTop) (grow : Tendsto U atTop atTop)
     (rise : ∀ᶠ i in atTop, U i < U (i+1) →
       (L i).Coprime (b i) ∧ ∀ d, d ∣ L i → d ∣ U i → d ∣ U (i+1)) (B : ℕ) :
+    (∀ N : ℕ, ∃ i ≥ N, U i + B < U (i+1) ∧ (∀ j > i, U i < U j)) ∧
     ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
       min Y (peak U n) ≤ peak U a + P + B + P * score U B Y a n) ∧
       ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
@@ -131,6 +132,34 @@ theorem density (L U b : ℕ → ℕ)
   have l := Nat.le_of_dvd (pos _) (inc m)
   have p := (hN m hm).2.trans_le l
   have past := fun i hi => (early i hi).trans (Nat.lt_succ_self m)
+  constructor
+  · intro n
+    obtain ⟨r,block⟩ := TailScale.run L b B chain inc (m+1) A past ok
+    let a := max n (m+1)
+    let t := r + L (m+1)*U a
+    have eq : t ≡ r [MOD L (m+1)] := by simp [Nat.ModEq,t]
+    have ta : U a ≤ t := (Nat.le_mul_of_pos_left _ (pos (m+1))).trans (Nat.le_add_left _ _)
+    have ex : ∃ k, ∀ j ≥ k, t+B < U j := eventually_atTop.1
+      (grow.eventually (eventually_gt_atTop (t+B)))
+    classical
+    have start := Nat.find_spec ex
+    have z : a < Nat.find ex := lt_of_not_ge fun ge => (start a ge).not_ge (by omega)
+    have fail := Nat.find_min ex (show Nat.find ex - 1 < Nat.find ex by omega)
+    push Not at fail
+    obtain ⟨i,lo,up⟩ := fail
+    have ie : i < Nat.find ex := lt_of_not_ge fun ge => (start i ge).not_ge up
+    have pastI (j : ℕ) (ji : i < j) : t+B < U j := start j (by omega)
+    have im : m < i := by unfold a at z; omega
+    refine ⟨i,by unfold a at z; omega,?_,fun j ji => up.trans_lt (pastI j ji)⟩
+    have hi := pastI (i+1) (by omega)
+    by_cases small : U i < t
+    · omega
+    obtain ⟨d,big,v,x⟩ := block t eq (U i-t) (by omega)
+    rw [Nat.add_sub_of_le (by omega : t ≤ U i)] at x
+    have y := ((hN i (by omega)).1 (show U i < U (i+1) by omega)).2 d
+      (v.trans (chain (m+1) i im)) x
+    have := Nat.le_of_dvd (show 0 < U (i+1)-U i by omega) (Nat.dvd_sub y x)
+    omega
   refine ⟨m+1,L (m+1),p,progression L U b _ B A chain inc p past ok h
     (fun i hi e => ((hN i (by omega)).1 e).2),?_⟩
   intro a ha n hn
@@ -151,6 +180,19 @@ theorem density (L U b : ℕ → ℕ)
   rw [min_eq_left vv,peakA a le_rfl] at z
   exact z
 
+theorem density (L U b : ℕ → ℕ)
+    (chain : ∀ i j, i ≤ j → L i ∣ L j)
+    (inc : ∀ i, b i ∣ L (i+1)) (pos : ∀ i, 0 < L i)
+    (large : Tendsto b atTop atTop) (grow : Tendsto U atTop atTop)
+    (rise : ∀ᶠ i in atTop, U i < U (i+1) →
+      (L i).Coprime (b i) ∧ ∀ d, d ∣ L i → d ∣ U i → d ∣ U (i+1)) (B : ℕ) :
+    ∃ m P, B < P ∧ (∀ a ≥ m, ∀ n ≥ a, ∀ Y,
+      min Y (peak U n) ≤ peak U a + P + B + P * score U B Y a n) ∧
+      ∀ a ≥ m, ∀ n ≥ a, U n ≤ U a + P+B +
+        P * score (fun i => U (max a i)) B (U n) a n := by
+  exact (withLast L U b chain inc pos large grow rise B).2
+
+#print axioms withLast
 #print axioms localBound
 #print axioms progression
 #print axioms density

@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Near-doubling and last exits](Growth.md) proves that the reduced
+numerator grows by any fixed factor below two before either cancellation
+at sufficiently late future minima of the LCM-scaled tail. It also
+gives an irrationality criterion using only the inputs at strict
+future minima of the prefix LCM divided by the current input.
+
 [Quantitative cancellation and first growth](Quantitative.md) proves that
 the reduced numerator must grow by more than 25% before either loss
 can occur at a sufficiently late product minimum. Bounded upward jumps
