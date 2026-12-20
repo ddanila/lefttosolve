@@ -1,0 +1,16 @@
+{
+  "title": "A one-sided logarithmic criterion for the irrationality of doubly exponential reciprocal sums",
+  "authors": "Danila Sukharev",
+  "abstract": "Let $a_n=2^{2^n}$ and let the positive integers $b_n$ satisfy $b_n/a_n\\to1$. We prove that $\\sum_n1/b_n$ is irrational if eventually $b_n/a_n\\le 1+1/n+1/(n\\log n)$. The hypothesis permits the product of the ratios to grow on the order of $n\\log n$ and imposes no rate of convergence from below. Assuming rationality, we use divisibility of integer multiples of the tails to prevent a scaled prefix product from crossing certain lines. The theorem is formalized in Lean. A second argument with two parallel lines yields an iterated-logarithm extension on paper.",
+  "primary_category": "math.NT",
+  "categories": [],
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/ddanila/lefttosolve",
+  "ai_contribution": "ai-authored",
+  "ai_models": "OpenAI GPT-6 (Codex, manuscript preparation and verification)",
+  "process_summary": "Danila Sukharev directed the project. Codex prepared the note from the existing formal development and paper argument, constructed the comparison example and replayed the local Lean modules.",
+  "prompts_harness": "Codex used repository sources, literature searches, Lean 4, Python, Z3 and Tectonic. See process.md for scope and provenance.",
+  "verification_notes": "Lean 4.33.1 verified Theorem 1 and the finite two-line argument with standard axioms. The example, asymptotic parameter selection and iterated-logarithm extension are paper arguments.",
+  "negative_results": "The available interval width does not establish a correction c/(n log n log log n) or remove the upper rate. The unrestricted problem is outside the result.",
+  "comments": "9 pages, 1 figure, 1 table. Special case of Erdős 263(i)."
+}

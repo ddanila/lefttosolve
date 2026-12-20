@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=27mm,headheight=14pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{18344C}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{9C4824}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={A one-sided logarithmic criterion for the irrationality of doubly exponential reciprocal sums},
+pdfauthor={Danila Sukharev},pdfsubject={Number theory, Erdős problem 263(i)}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}D. Sukharev}
+\fancyhead[R]{\small\sffamily\color{ink}A one-sided logarithmic criterion}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\dd}{\Delta}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\repo}{https://github.com/ddanila/lefttosolve}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{teal} NUMBER THEORY \hfill 20 DECEMBER 2026}
+\par\smallskip\hrule\bigskip
+{\noindent\LARGE\bfseries\color{ink}A one-sided logarithmic criterion for the\\[3pt]
+irrationality of doubly exponential\\[3pt] reciprocal sums\par}
+\bigskip
+\noindent{\large Danila Sukharev}\hfill{\small\sffamily AI-authored research note}
+\bigskip
+\begin{abstract}
+Let $a_n=2^{2^n}$ and let the positive integers $b_n$ satisfy $b_n/a_n\to1$.
+We prove that $\sum_n1/b_n$ is irrational if eventually
+$b_n/a_n\le 1+1/n+1/(n\log n)$. The hypothesis permits the product of
+the ratios to grow on the order of $n\log n$ and imposes no rate of
+convergence from below. Assuming rationality, we use divisibility of
+integer multiples of the tails to prevent a scaled prefix product
+from crossing certain lines. The theorem is formalized in Lean.
+A second argument with two parallel lines yields an iterated-logarithm
+extension on paper.
+\end{abstract}
+\section{The question at exact squaring}
+An irrationality sequence in the sense relevant here forces an irrational
+reciprocal sum for every asymptotically equivalent sequence of positive
+integers. Erd\H{o}s problem 263(i) asks whether $2^{2^n}$ has this property
+\cite{EG,FC}. The equality $a_{n+1}=a_n^2$ is the boundary case.
+Kova\v{c} and Tao \cite{KT} treat the obstruction when $a_{n+1}/a_n^2\to0$.
+Koizumi \cite[Theorem 2]{K} obtains the property for
+$\lfloor\alpha^{2^n}\rfloor$ outside a countable exceptional set of bases.
+That conclusion alone does not decide the individual base $2$.
+
+\begin{theorem}\label{main}
+Let $a_n=2^{2^n}$ for $n\ge0$. Suppose $b_n$ are positive integers,
+$b_n/a_n\to1$, and for all sufficiently large $n$,
+\begin{equation}\label{rate}
+ \frac{b_n}{a_n}\le 1+\frac1n+\frac1{n\log n}.
+\end{equation}
+Then $\sum_{n\ge0}1/b_n$ is irrational.
+\end{theorem}
+All logarithms are natural. No monotonicity of $b_n$ is assumed.
+The upper bound is additional to the limit in the original problem.
+The proof occupies Sections 2--5. Section 6 constructs a family
+separating the result from earlier sufficient tests. Sections 7--8
+give the extension and its limits.
+\newpage
+\section{An integer tail cannot stay small}
+Throughout the proof suppose, to the contrary, that the sum is $p/q$,
+where $q$ is a positive integer. Write
+\[
+ T_n=\sum_{i\ge n}\frac1{b_i},\qquad L_n=\lcm_{i<n}b_i,\qquad L_0=1.
+\]
+We have $a_nT_n\to1$. Indeed the first summand gives $a_n/b_n\to1$,
+and for large $n$ the remaining terms, after scaling, sum to at most
+$2a_n\sum_{j\ge2}a_n^{-j}=2/(a_n-1)$. This also proves convergence.
+Using $a_{n+1}=a_n^2$ gives
+\begin{equation}\label{ratio}
+ \rho_n=\frac{b_nT_{n+1}}{T_n}
+       =\frac{b_n}{a_n}\,\frac{a_{n+1}T_{n+1}}{a_nT_n}\longrightarrow1.
+\end{equation}
+The integer-tail method goes back to Erd\H{o}s and Straus \cite{ES}.
+We give the bounded-subsequence argument from the formal reduction
+\cite{Prefix}, including the rigidity step needed for the base $2$.
+
+\begin{lemma}\label{visits}
+Under rationality, $L_n/a_n\to\infty$.
+\end{lemma}
+\begin{proof}
+Subtracting the first $n$ terms from $p/q$ shows that $qL_nT_n$ is
+a positive integer. If $L_n/a_n$ has a bounded subsequence, these
+integers are at most some fixed $K$ along that subsequence. Choose
+one such $n$ so late that $|\rho_j-1|<1/K$ for every $j\ge n$.
+
+Freeze the LCM at this index. For $j\ge n$ put
+$F_j=qL_n\prod_{n\le i<j}b_i$ and $Z_j=F_jT_j$. Then
+\[
+ Z_{j+1}=b_jZ_j-F_j=\rho_j Z_j .
+\]
+The first equality propagates integrality. The second gives
+$|Z_{j+1}-Z_j|<1$ whenever $Z_j\le K$. Thus $Z_j=Z_n$ for all
+$j\ge n$. It follows that $F_j=(b_j-1)Z_n$, whence
+\begin{equation}\label{syl}
+ b_{j+1}=b_j^2-b_j+1.
+\end{equation}
+Take $j$ so large that $b_i>1$ for every $i\ge j$. If $b_j\le a_j$,
+then $b_{j+1}<a_{j+1}$ and $b_{i+1}/a_{i+1}<(b_i/a_i)^2$ keeps the
+ratios bounded away from one. Otherwise integrality gives
+$b_j-1\ge a_j$. Now $b_{j+1}-1=b_j(b_j-1)>a_{j+1}$ and subsequent
+ratios $(b_i-1)/a_i$ grow at least by squaring. Both cases contradict
+$b_i/a_i\to1$.
+\end{proof}
+
+\heading{A supply of coprime factors.}
+For each integer $M>0$ some $b_i>1$ is coprime to $M$. Otherwise,
+for all large $i$, the augmented LCM $F_i=\lcm(M,L_i)$ satisfies
+$F_{i+1}\le F_i b_i/2$. Then $F_{i+1}/a_{i+1}\le F_i/a_i$
+eventually, since $b_i/a_i\to1$. This contradicts Lemma~\ref{visits}.
+Iterating with $M$ the product of earlier choices gives arbitrarily
+many pairwise coprime denominators.
+
+\newpage
+\section{The observed integer and the growth bound}
+Return to the full product, this time from index zero. Put
+\[
+ D_n=q\prod_{i<n} b_i,\qquad X_n=D_nT_n,\qquad
+ Y_n=\frac{D_n}{a_n},\qquad W_n=\frac{Y_n}{n}\quad(n\ge1).
+\]
+Only $W_n$ requires $n\ge1$. Each $X_n$ is a positive integer, and
+$Y_n\to\infty$ by Lemma~\ref{visits}. Write $\dd Y_n=Y_{n+1}-Y_n$.
+The recurrences are
+\begin{equation}\label{recs}
+ X_{n+1}+D_n=b_nX_n,\qquad Y_{n+1}=Y_n\,b_n/a_n .
+\end{equation}
+In particular, once $d$ divides both $X_n$ and $D_n$, it divides
+both at every later index. This persistence will constrain the
+possible values of $X_n$.
+
+\begin{lemma}\label{observed}
+There is a nonnegative error $R_n$ such that
+\begin{equation}\label{linear}
+ X_n=Y_n-\dd Y_n+R_n,\qquad
+ R_n=\frac{(\dd Y_n)^2}{Y_{n+1}}+D_nT_{n+1}.
+\end{equation}
+Under \eqref{rate}, there is a constant $K>0$ such that eventually
+\begin{equation}\label{bounds}
+ W_n\le K\log n,\qquad \dd Y_n\le W_n+K .
+\end{equation}
+Moreover, $R_n\to0$ along indices with $\dd Y_n>0$.
+\end{lemma}
+\begin{proof}
+We have $D_n/b_n=Y_n^2/Y_{n+1}$ by \eqref{recs}. Use
+$y^2/v=2y-v+(v-y)^2/v$ in the first term of $D_nT_n$ to obtain
+\eqref{linear}. For the growth bound, \eqref{rate} implies
+\[
+ W_{n+1}\le W_n\left(1+\frac1{(n+1)\log n}\right).
+\]
+Since $\log(n+1)-\log n\ge1/(n+1)$, the sequence $W_n/\log n$
+is eventually nonincreasing. Also $\dd Y_n\le W_n+W_n/\log n$,
+giving \eqref{bounds} with the same $K$.
+
+On rising steps, $0<\dd Y_n\le2Y_n/n$ eventually. Thus
+\[
+ 0\le \frac{(\dd Y_n)^2}{Y_{n+1}}\le\frac{4Y_n}{n^2}
+       =O\left(\frac{\log n}{n}\right).
+\]
+For the other term, $a_{n+1}T_{n+1}\to1$ gives
+$D_nT_{n+1}=O(Y_n/a_n)=o(1)$.
+\end{proof}
+
+\heading{Why only rising steps?}
+The hypothesis places no comparable bound on a downward jump.
+A crossing from below a line of nonnegative slope necessarily has
+$\dd Y_n>0$. This is the only time the upper estimate on $R_n$
+will be needed.
+\newpage
+\section{How a crossing forces an integer into a short interval}
+We separate the arithmetic and geometric parts of the argument.
+Both use only fixed finite intervals at this point.
+
+\begin{lemma}\label{avoid}
+For each positive integer $h$ there are integers $M>0$, $0\le r<M$
+and $J$ such that, for every $n\ge J$ and every integer $t\equiv r
+\pmod M$, we have $X_n\notin[t,t+h-1]$.
+\end{lemma}
+\begin{proof}
+Choose $h$ pairwise coprime denominators $d_0,\ldots,d_{h-1}>1$
+by Section 2. Once $d_i$ divides $D_n$, divisibility of $X_n$ by
+$d_i$ can change only from false to true, by \eqref{recs}.
+Thus $X_n$ eventually avoids one residue $s_i$ modulo $d_i$.
+Take $s_i=1$ if divisibility eventually holds and $s_i=0$ otherwise.
+The Chinese remainder theorem gives $r+i\equiv s_i\pmod{d_i}$
+for all $i$, with $M=\prod_i d_i$. Take $J$ beyond all the finitely
+many thresholds.
+\end{proof}
+
+\begin{lemma}\label{step}
+Let $B,C,A$ be nonnegative integers. Suppose at some $n\ge1$ that
+\[
+ Y_n<nC+A+2B,\qquad Y_{n+1}\ge(n+1)C+A+2B,
+\]
+with $\dd Y_n\le C+B$ and $R_n\le1$. Then
+\begin{equation}\label{hit}
+ t\le X_n\le t+2B+1,\qquad t=(n-1)C+A.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $z=nC+A+2B-Y_n$ and $u=\dd Y_n-C$. The crossing conditions
+imply $0<z\le u\le B$. By \eqref{linear},
+$X_n=t+2B-z-u+R_n$, which gives \eqref{hit}.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[gray!45,dashed] (1,0) -- (1,2.95) (5,0) -- (5,2.95);
+\draw[ink,thick] (.35,1.10) -- (5.65,2.16);
+\draw[teal,very thick] (1,.32) -- (5,2.72);
+\fill[teal] (1,.32) circle(2pt) node[left] {$Y_n$};
+\fill[teal] (5,2.72) circle(2pt) node[right] {$Y_{n+1}$};
+\draw[<->,rust] (1.24,.47) -- (1.24,1.26) node[midway,right] {$z$};
+\node[below] at (1,0) {$n$};\node[below] at (5,0) {$n+1$};
+\node[ink,above,rotate=11.3] at (2.65,1.56) {slope $C$};
+\draw[->,thick,gray] (6.6,1.5) -- (7.55,1.5);
+\draw[gray] (8,1.5) -- (13.7,1.5);
+\draw[rust,very thick] (8.5,1.5) -- (13.2,1.5);
+\foreach \x in {8.5,9.44,10.38,11.32,12.26,13.2} \fill[rust] (\x,1.5) circle(2.2pt);
+\node[below] at (8.5,1.36) {$t$};\node[below] at (13.2,1.36) {$t+5$};
+\node[above,ink] at (10.85,1.8) {interval containing $X_n$};
+\end{tikzpicture}
+
+\parbox{0.95\linewidth}{\small\textbf{Figure 1.} A crossing with $B=2$
+places the integer in a block of six consecutive integers. The right
+panel shows the enclosing block, without asserting that every point
+is attainable.}
+\end{center}
+If $M\mid C$ and $A\equiv r\pmod M$, the entire block lies in the
+forbidden class of intervals from Lemma~\ref{avoid} for $h=2B+2$.
+
+\newpage
+\section{Proof of Theorem~\ref{main}}
+The interval length in Lemma~\ref{step} depends on the excess of the
+increment over the slope. It does not depend on the slope itself.
+This permits us to choose the modulus first and the slope afterwards.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take $K$ from \eqref{bounds} and an integer $B\ge K+1$. Apply
+Lemma~\ref{avoid} to $h=2B+2$ and obtain $M,r,J$. Set $A=r$.
+Choose $N\ge J$ large enough that for all $n\ge N$,
+\begin{equation}\label{floor}
+ \frac{A+2B}{n}\le1,\qquad
+ \dd Y_n\le W_n+K,\qquad
+ \dd Y_n>0\ \Longrightarrow\ R_n\le1.
+\end{equation}
+Now choose an integer multiple $C>0$ of $M$ so large that $Y_N<NC$.
+
+\heading{First bound.}
+We claim $Y_n<nC+A+2B$ for every $n\ge N$. If there is a first
+crossing from $n$ to $n+1$, then just before it
+\[
+ W_n<C+\frac{A+2B}{n}\le C+1,\qquad
+ \dd Y_n<C+1+K\le C+B .
+\]
+The crossing is a rising step, so the error bound in \eqref{floor}
+applies. By Lemma~\ref{step}, $X_n$ lies in a block of length
+$2B+2$ starting at $(n-1)C+r\equiv r\pmod M$.
+Lemma~\ref{avoid} rules this out. This proves the claim and, in
+particular, $\dd Y_n\le C+B$ on the whole tail.
+
+\heading{Second bound.}
+Put $B'=C+B$. Apply Lemma~\ref{avoid} again, this time with length
+$2B'+2$, to obtain $M',r',J'$. Put $N'=\max(N,J')$. Choose a
+nonnegative integer $A'\equiv r'\pmod{M'}$ sufficiently large that
+$Y_{N'}<A'+2B'$. Use the horizontal line of height $A'+2B'$.
+A crossing would give a rising step with increment at most $B'$.
+Lemma~\ref{step} with slope zero places $X_n$ in
+$[A',A'+2B'+1]$, again impossible.
+
+Consequently $Y_n$ stays bounded, contradicting
+$Y_n\ge qL_n/a_n\to\infty$ from Lemma~\ref{visits}.
+\end{proof}
+
+\heading{A useful consequence.}
+The same proof excludes any eventual upper bound on
+$E_n=\dd Y_n-W_n$ under rationality, even without \eqref{rate}.
+Indeed $E_n\le K$ gives $W_{n+1}-W_n\le K/(n+1)$, hence
+$W_n=O(\log n)$. On rising steps,
+\[
+ \frac{(\dd Y_n)^2}{Y_{n+1}}
+ \le \frac{2Y_n}{n^2}+\frac{2K^2}{Y_n}=o(1)
+\]
+for $K\ge0$. This recovers every estimate used in \eqref{floor}.
+\newpage
+\section{An example at the upper bound}
+We now drop the assumption of rationality. The distinction between
+a product and an LCM can be substantial. To test the criterion against
+both quantities at once, we construct pairwise coprime denominators.
+
+\begin{proposition}
+There are pairwise coprime $b_n$ satisfying Theorem~\ref{main} such that
+for some $\kappa>0$,
+\[
+ \frac{L_n}{a_n}\sim\kappa n\log n,\qquad
+ \frac{L_n}{b_n}\left(\frac{b_n^2}{b_{n+1}}-1\right)
+ \sim\kappa\log n.
+\]
+\end{proposition}
+\begin{proof}
+Set $b_0=b_1=1$. For $n\ge2$ write
+$P_n=\prod_{i<n}b_i$ and $u_n=1+1/n+1/(n\log n)$.
+Take the least integer coprime to $P_n$ in
+\[
+ \big(a_n(u_n-n^{-3}),\, a_nu_n\big].
+\]
+If there is none, set $b_n=1$. We show this exception occurs only
+finitely often. Since $\prod_{i<n}a_i=a_n/2$ and $u_n<3$,
+$P_n\le 3^n a_n$. If $r$ is the number of distinct primes dividing
+$P_n$, then $(r+1)!\le P_n$, so $r=o(\log a_n)$ by Stirling's formula.
+Inclusion-exclusion counts the eligible integers with error at most
+$2^r$, since counting multiples of each squarefree divisor costs at
+most one in the rounding. With $H=a_n/n^3$ the count is at least
+\[
+ H\prod_{p\mid P_n,\ p\ {\rm prime}}(1-1/p)-2^r
+ \ \ge\ H2^{-r}-2^r>0
+\]
+eventually, as $\log H\sim\log a_n$.
+
+Thus $v_n=b_n/a_n=u_n+O(n^{-3})$ eventually and $v_n\le u_n$.
+Summing $\log v_i=1/i+1/(i\log i)+O(i^{-2})$ from a fixed late
+index gives $\log(P_n/a_n)=\log n+\log\log n+\log\kappa+o(1)$.
+Indeed each decreasing summand differs from its integral over
+$[i,i+1]$ by at most its successive difference, a summable error.
+Finally $L_n=P_n$ and $b_n^2/b_{n+1}=v_n^2/v_{n+1}=1+(1+o(1))/n$.
+\end{proof}
+
+\heading{Comparison.}
+The normalized LCM is unbounded and the weighted difference tends to
+positive infinity, outside the corresponding hypotheses of
+Erd\H{o}s and Straus \cite[Theorems 1 and 3]{ES}.
+In Koizumi's notation the opposite signed product expression
+$(P_n/b_n)(1-b_n^2/b_{n+1})$ tends to negative infinity.
+Also $b_n^2-b_{n+1}\sim b_n^2/n>b_n-1$ eventually.
+Thus neither alternative of \cite[Corollary 4]{K} applies.
+Deleting a finite prefix to ensure strict increase only rescales
+the products by a fixed factor. This comparison concerns these
+specific tests.
+
+\newpage
+\section{A growing interval}
+Return to the rationality assumption and $b_n/a_n\to1$, without
+\eqref{rate}. A fixed block in Lemma~\ref{avoid} has an unknown
+starting time $J$. We now need a block whose length grows with the
+slope. We replace the wait for stabilization by a single change of
+intercept. Write $f(w)=\log\log(e^e+w)$ for $w\ge0$.
+
+\begin{theorem}\label{necessary}
+If the sum is rational then, with $E_n=\dd Y_n-W_n$,
+\[
+ \limsup_{n\to\infty}\frac{E_n}{f(W_n)}\ge\frac1{2\log 2}.
+\]
+\end{theorem}
+\begin{proof}
+Otherwise $E_n\le\eta f(W_n)$ eventually for some
+$0<\eta<1/(2\log 2)$. Section 5 shows that $E_n$ is unbounded
+above, so $W_n$ must be unbounded as well.
+
+\heading{Error control.}
+Since $W_{n+1}-W_n=E_n/(n+1)$ and $f(w)=O(\sqrt{1+w})$,
+dividing by $\sqrt{1+W_{n+1}}+\sqrt{1+W_n}$ bounds every positive
+increment of $\sqrt{1+W_n}$ by $O(1/n)$. Thus $W_n=O(\log^2 n)$.
+On rising steps
+\[
+ \frac{(\dd Y_n)^2}{Y_{n+1}}
+ \le\frac{2Y_n}{n^2}+\frac{2\eta^2 f(W_n)^2}{Y_n}=o(1),
+\]
+since $Y_n\to\infty$ and $W_n/Y_n=1/n$.
+Again $D_nT_{n+1}=O(Y_n/a_n)$, so $R_n\le1$ eventually on these steps.
+
+\heading{How many divisors are available?}
+Put $g_i=\gcd(L_i,b_i)$. The LCM recurrence gives
+\[
+ L_m\prod_{i<m}g_i=\prod_{i<m}b_i=(a_m/2)\exp(o(m)),
+\]
+using $\log(b_i/a_i)\to0$. Lemma~\ref{visits} gives $L_m\ge a_m$
+eventually, so only $o(m)$ of the $g_i$ exceed one.
+Choose $\eta\log2<\beta<1/2$ and for a large integer $m$ put
+\[
+ B=\lfloor\beta m\rfloor,\quad h=2B+2,\quad M=L_m,\quad
+ S=a_m^2,\quad N=S^2,\quad C=SM .
+\]
+Only $O(\log\log m)$ indices have $b_i\le h$ by double exponential
+growth. We can therefore choose $h$ indices $i<m$ with $g_i=1$ and
+$b_i>h$. The chosen denominators $d_0,\ldots,d_{h-1}$ are pairwise
+coprime divisors of $M$.
+
+\heading{Uniform step bound.}
+We have $M\le S$ for large $m$, hence $S\le C\le S^2$ and
+$W_N=O(\log^2 S)<C$. At every $n\ge N$ with
+$Y_n<nC+M+1+2B$, we have $W_n<C+1$ and
+\[
+ E_n\le\eta f(S^2+1)=\eta m\log 2+O(1)<B-1
+\]
+because $\log S=2^{m+1}\log 2$. Thus $\dd Y_n\le C+B$
+everywhere below this line, however late a crossing might occur.
+
+\newpage
+\heading{Changing the intercept.}
+Choose $0\le r<M$ by the Chinese remainder theorem with
+$d_i\mid r+i$ for $0\le i<h$. This is possible since the product
+of the $d_i$ divides $M$. Consider the two lines $nC+A+2B$
+with $A=r$ and $A=M+1$. We start below both at $N$.
+By Lemma~\ref{step}, any crossing of either line requires
+\[
+ X_n\in I_n(A)=\{(n-1)C+A+i:0\le i<h\}.
+\]
+In the absence of a hit on $I_n(r)$ we stay below the lower line.
+Otherwise take the first index $n\ge N$ with $X_n\in I_n(r)$.
+At $n$ we are still below the lower line, since an earlier crossing
+would require an earlier hit. Some $d_i$ divides $X_n$ as $M\mid C$.
+Since $d_i\mid D_j$ for $j\ge n$, it divides every $X_j$ for $j\ge n$
+by \eqref{recs}.
+
+Switch to the higher line at $n$ itself. Every element of $I_j(M+1)$
+has residue among $1,\ldots,h$ modulo this same $d_i>h$. This excludes
+a crossing even on the switching step. In either case
+$W_j<C+(M+1+2B)/j$ for all $j\ge N$, contradicting unboundedness.
+\end{proof}
+
+\section{An iterated-logarithm extension}
+Write $\ell_1(n)=\log n$ and $\ell_{j+1}(n)=\log\ell_j(n)$ for large $n$.
+\begin{corollary}
+For positive integers $b_n$ with $b_n/a_n\to1$, the sum is irrational
+if for some $0<c<1$ and all sufficiently large $n$,
+\[
+ \frac{b_n}{a_n}\le1+\frac1n+\frac1{n\ell_1(n)}
+ +\frac{c}{n\ell_1(n)\ell_2(n)\ell_3(n)} .
+\]
+\end{corollary}
+\begin{proof}
+Suppose the sum is rational. Suppressing arguments $n$, we have
+\[
+ W_{n+1}\le W_n\left(1+\frac1{(n+1)\ell_1}
+ +\frac{c}{(n+1)\ell_1\ell_2\ell_3}\right).
+\]
+Taking logarithms, using $\log(1+x)\le x$ and comparing the decreasing
+terms with integrals of $\ell_2'$ and $c\ell_4'$ gives
+$W_n=O(\ell_1\ell_3^c)$. Also $E_n\le2W_n/\ell_1$ eventually.
+If $W_n\ge\sqrt{\ell_1}$ then $f(W_n)\ge\ell_3-\log2$, so
+$E_n/f(W_n)\le O(\ell_3^{c-1})$. Otherwise the quotient is at most
+$2/\sqrt{\ell_1}$ since $f\ge1$. Both bounds tend to zero, contradicting
+Theorem~\ref{necessary}.
+\end{proof}
+
+\heading{Limit of the argument.}
+Replacing the last term by $c/(n\ell_1\ell_2)$ gives only
+$E_n\le O(\ell_2^c)$ by this method. The available interval width
+is of order $\log\log C$. The argument leaves that larger correction
+and the unrestricted question unresolved.
+\newpage
+\section{Formal verification and attribution}
+\heading{Scope.}
+The accompanying Lean 4 sources prove Theorem~\ref{main}.
+The formal statement uses $a_n/b_n\to1$, equivalent by continuity
+of inversion at one. It retains the one-sided inequality \eqref{rate}.
+All indices start at zero and the rate is required only eventually.
+The proof of the series statement includes the passage from a rational
+sum to the integer observations. This passage matters because the
+abstract crossing argument takes integrality as a hypothesis.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Mathematical role\\
+\midrule
+\texttt{Prefix263.irrational} & Bounded LCM subsequence, Section 2\\
+\texttt{TailCrossing.endpoint} & Abstract obstruction, Sections 3--5\\
+\texttt{LogSeries263.irrational} & Theorem~\ref{main} for the reciprocal series\\
+\texttt{TailCrossing.prefixBound} & Finite two-line argument, Section 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The construction in Section 6, the asymptotic parameter selection in
+Section 7 and the deduction in Section 8 are paper proofs. In particular
+the finite two-line result assumes the necessary estimates. The
+\href{\repo/tree/cbdf1abe7a4f8535910e9d103897cf3ba7fa2e63/problems/erdos263}
+{proof sources} and accompanying verification record identify the
+dependencies and replay procedure.
+
+\heading{Acknowledgments.}
+The formal development builds on the Open Math Agents reductions
+\cite{Prefix}, including the earlier tail estimates credited there to
+the R2 and R3 teams. The question follows the Formal Conjectures
+formulation \cite{FC}. Danila Sukharev directed the project.
+OpenAI Codex prepared this AI-authored manuscript and checked the
+accompanying formal results. The comparisons in Section 6 make no
+claim of priority over all other irrationality criteria.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{EG} P. Erd\H{o}s and R. L. Graham,
+\emph{Old and New Problems and Results in Combinatorial Number Theory},
+L'Enseignement Math\'ematique, Geneva, 1980, p.~63.
+\bibitem{ES} P. Erd\H{o}s and E. G. Straus,
+\href{https://renyi.hu/~p_erdos/1964-19.pdf}{On the irrationality of certain Ahmes series},
+\emph{J. Indian Math. Soc. (N.S.)} \textbf{27} (1963), 129--133.
+\bibitem{KT} V. Kova\v{c} and T. Tao,
+\href{https://arxiv.org/abs/2406.17593}{On several irrationality problems for Ahmes series},
+\emph{Acta Math. Hungar.} \textbf{175} (2025), 572--608.
+\bibitem{K} J. Koizumi,
+\href{https://math.colgate.edu/~integers/aa28/aa28.pdf}{Irrationality of the reciprocal sum of doubly exponential sequences},
+\emph{Integers} \textbf{26} (2026), A28. Numbering follows the journal version.
+\bibitem{FC} Google DeepMind, Formal Conjectures,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/263.lean}
+{Erd\H{o}s problem 263, part (i)}, Lean source.
+\bibitem{Prefix} Open Math Agents contributors, Erd\H{o}s 263(i),
+\href{https://github.com/lefttosolve2/open-math-agents/pull/227775}{reduction R4}
+and \href{https://github.com/lefttosolve2/open-math-agents/pull/302649}{reduction R4.H1.R1},
+Lean sources and proof discussions.
+\end{thebibliography}
+\endgroup
+\end{document}

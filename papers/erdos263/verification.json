@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-20",
+  "revision": "cbdf1abe7a4f8535910e9d103897cf3ba7fa2e63",
+  "lean": "leanprover/lean4:v4.33.1",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "open_math_agents": "22d42ebb822925c9ef8c497a51e1e96b7b510b6e",
+  "precompiled_dependencies": {
+    "OMAReductions/R_Erdos263_erdos_263_parts_i_R4.lean": {
+      "source": "reductions/Erdos263.erdos_263.parts.i.R4.lean",
+      "git_blob": "7b0bc02f3f25bbfe0eba97d5b4cf8d2b703617f8"
+    },
+    "OMAReductions/R_Erdos263_erdos_263_parts_i_R4_H1_R1.lean": {
+      "source": "reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.lean",
+      "git_blob": "bb79fc9a3ac73e5365cf44937a8fa133703f2a57"
+    }
+  },
+  "sha256": {
+    "Crossing.lean": "88d3ac8d7162c1c9a5e097699dd9351fbff49bf183334c9311bfda05214d6eb8",
+    "Series.lean": "7f704e94430adf5e61ab76629e162d540969d4e4e4a2b2df7fb2c09898281da9",
+    "Scale.lean": "5c980cc1a17a22e6e48c86112b651be281154c7ee8b230a28af023cbf7f9e3fe",
+    "TwoLines.lean": "54028772243de3610ce625296804d603f327bb54acaa13f00e0726cbd928a427",
+    "check-series.sh": "b38145164fabe146854d813a035ee9e4b3ad30c273031d149c9e9095a04e9fd7",
+    "test_two_lines.py": "57e588b3c76df323a91ebee5dcb85cc4165ec5552d58736c9a872a0434eb2722",
+    "crossing.smt2": "f8898a9508dee719031bfaf691126a2877eb5a0ed6453c9f3fecff130852eace"
+  },
+  "command": "bash check-series.sh (from the prepared Formal Conjectures project, using the absolute script path)",
+  "exit_code": 0,
+  "axiom_reports": [
+    "'TailCrossing.expandError' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.excludeCrossing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.forbidden' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.noStep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LogSeries263.irrational' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailScale.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TailCrossing.prefixBound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "auxiliary_checks": {
+    "test_two_lines.py": "3 passed",
+    "crossing.smt2": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat"
+    ]
+  },
+  "paper_only": [
+    "Section 6",
+    "Analytic estimates and parameter choice in Section 7",
+    "Section 8"
+  ]
+}
