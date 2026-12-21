@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Aggregate losses](Aggregate.md) bounds the common denominator factor
+through exponentially long windows, gives input-only irrationality
+tests for near multiples and positive Sylvester gaps, and proves
+simultaneous persistence of many primes under the three-unit cap.
+
 [Prime loss and the signed Sylvester gap](Loss.md) gives a peak bound
 uniform in moving primes and exponents, a finite cost alternative, and
 a superexponential lower bound on survival under the three-unit cap.
