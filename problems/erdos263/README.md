@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Consecutive input constraints](Rigidity.md) gives a polynomial
+congruence criterion for irrationality, including the dyadic squaring
+case, and reconstructs input windows from their residues under explicit
+size and recurrence conditions.
+
 [Aggregate losses](Aggregate.md) bounds the common denominator factor
 through exponentially long windows, gives input-only irrationality
 tests for near multiples and positive Sylvester gaps, and proves
