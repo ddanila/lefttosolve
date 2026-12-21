@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Reduced partial sums and the denominator test](Normalization.md) gives
+an exact integer criterion for rationality, a centered gcd obstruction
+and a limit on the sieve using future numerator primes.
+
 [Partial numerators and denominator reconstruction](Lifts.md) makes
 prime returns detectable from the inputs, proves a sparse-return
 criterion and identifies a two-step obstruction modulo three.
