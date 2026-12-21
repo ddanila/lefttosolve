@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Three routes to the unrestricted case](Decisive.md) covers a counterexample
+to forcing polynomial congruences from the limit, compatibility of overlapping
+windows, and an equivalent finite counting problem.
+
 [Consecutive input constraints](Rigidity.md) gives a polynomial
 congruence criterion for irrationality, including the dyadic squaring
 case, and reconstructs input windows from their residues under explicit
