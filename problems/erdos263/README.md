@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Permanent gains and prime reuse](Retained.md) proves input-only
+irrationality criteria, accounts for disjoint crossings, and checks
+the full start-5 census through extinction at depth 17.
+
 [Geometric means and integer recovery](Radical.md) derives two exact
 rounding identities. A Lean proof bounds how early the geometric filter
 can reject a seed.
