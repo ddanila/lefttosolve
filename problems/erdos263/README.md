@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Geometric means and integer recovery](Radical.md) derives two exact
+rounding identities. A Lean proof bounds how early the geometric filter
+can reject a seed.
+
 [Three routes to the unrestricted case](Decisive.md) covers a counterexample
 to forcing polynomial congruences from the limit, compatibility of overlapping
 windows, and an equivalent finite counting problem.

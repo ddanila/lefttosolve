@@ -20,7 +20,7 @@ def pullback(word, lower):
     return lower
 
 
-def count(n, depth, d=None, delay=0):
+def count(n, depth, d=None, delay=0, *, observe=None):
     if n < 3 or depth < 0 or delay < 0 or (d is not None and d < 0):
         raise ValueError('require n >= 3 and nonnegative depth, d and delay')
     counts = [0]*(depth+1)
@@ -34,6 +34,8 @@ def count(n, depth, d=None, delay=0):
         k = len(word)-2
         length = (last-first)//step+1
         counts[k] += weight*length
+        if observe is not None:
+            observe(word, first, last, step, weight)
         if k == depth:
             return
         x, y = word[-2:]
