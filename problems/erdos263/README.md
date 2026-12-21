@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Prime re-entry and excursion costs](Frequency.md) proves an input-only
+irrationality criterion from the growth of future minima. Bounded
+permanent gains force sublinear minima and quadratic cumulative
+upward movement on each sufficiently late doubling interval.
+
 [Permanent gains and prime reuse](Retained.md) proves input-only
 irrationality criteria, accounts for disjoint crossings, and checks
 the full start-5 census through extinction at depth 17.
