@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Prime loss and the signed Sylvester gap](Loss.md) gives a peak bound
+uniform in moving primes and exponents, a finite cost alternative, and
+a superexponential lower bound on survival under the three-unit cap.
+It also compares the two centered branches with Erdős 243.
+
 [Cycles of overlapping rises](Cycles.md) proves the constant-run
 implication through cap 624 in Lean and through cap 1,002,000 by
 a separate finite calculation. The arithmetic transition and
