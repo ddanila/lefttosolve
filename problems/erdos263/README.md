@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Partial numerators and denominator reconstruction](Lifts.md) makes
+prime returns detectable from the inputs, proves a sparse-return
+criterion and identifies a two-step obstruction modulo three.
+
 [Prime re-entry and excursion costs](Frequency.md) proves an input-only
 irrationality criterion from the growth of future minima. Bounded
 permanent gains force sublinear minima and quadratic cumulative
