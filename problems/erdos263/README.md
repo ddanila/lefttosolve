@@ -9,18 +9,18 @@ remains open in this work.
 
 ## Unrestricted research
 
-[Forced input congruences](Mergers.md) formalizes the prime-power
-merger theorem and the three-unit implication. [Short sequences of
-rises](Words.md) gives a separate computer-assisted argument for
-constant runs under caps up to 251,000, with a large-jump alternative
-when no cap is assumed. [Corridor.lean](Corridor.lean) proves the
-square-class conclusion for every fixed cap. [Integer ancestors](Ancestors.md)
-gives an all-cap rigidity result for the backward equations and describes
-the gap between modular and integral solutions. [Overlapping tests](Overlap.md)
-formalizes a reduction to infinite sequences, a fourfold-drop exclusion
-and the unrestricted large-jump alternative. Through cap 15 the
-constant-run implication and the resulting two-way alternative are
-fully formalized in Lean.
+[Cycles of overlapping rises](Cycles.md) proves the constant-run
+implication through cap 624 in Lean and through cap 1,002,000 by
+a separate finite calculation. The arithmetic transition and
+sum-of-two-squares obstructions hold at every scale. For summable
+relative jumps above a fixed cap through 624, Lean forces prescribed
+[merger blocks](Mergers.md) in every sufficiently late interval
+with more than 20 percent net growth. The elapsed-time lower bound
+for prime losses under summable relative jumps works for every fixed cap.
+
+Earlier steps include the [square-class corridor](Corridor.lean),
+[integer ancestors](Ancestors.md), [overlapping tests](Overlap.md)
+and [seven-rise computation](Words.md).
 
 [Prime losses and long runs of threes](Repayment.md) bounds total
 upward movement without a jump cap. Under a three-unit cap, Lean

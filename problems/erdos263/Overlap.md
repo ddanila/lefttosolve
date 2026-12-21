@@ -1,6 +1,7 @@
 # Erdős 263(i) — overlapping windows and the all-cap question
 
-The [finite calculation](Words.md) reaches $J=251000$. The arguments
+The [seven-rise calculation](Words.md) reaches $J=251000$. The subsequent
+[cycle argument](Cycles.md) extends the computational bound to $J=1002000$. The arguments
 below isolate what an obstruction at larger caps would have to do.
 They do not settle the unrestricted problem.
 
@@ -145,8 +146,8 @@ $J$ vary with the index would require new uniform estimates.
 
 ## Related work checked on 21 December 2026
 
-[The upstream bounded-visits branch](https://github.com/lefttosolve2/open-math-agents/pull/325362)
-concerns another reduction. The [dyadic floor result](https://itsdavis.com/solved-conjectures/results/erdos-263-dyadic/formalization/)
+The [merged bounded-visits proof](https://github.com/lefttosolve2/open-math-agents/pull/316094)
+applies a lemma already present in the reduction file. The [dyadic floor result](https://itsdavis.com/solved-conjectures/results/erdos-263-dyadic/formalization/)
 fixes the input perturbation to a particular family.
 [Cook's work on problem 243](https://github.com/wcook04/plectis-erdos/blob/main/paper/243/erdos-243-reciprocal-tail-rigidity.tex)
 is relevant to the quadratic transition. I found no argument in these
