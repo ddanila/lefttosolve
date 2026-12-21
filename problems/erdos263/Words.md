@@ -15,7 +15,7 @@ numerators are coprime. A clean step has $g_i=1$.
 
 ## Result and quantifiers
 
-Fix integers $1\le J\le40400$ and $R\ge1$. There are constants
+Fix integers $1\le J\le251000$ and $R\ge1$. There are constants
 $C=C(J,R)$ and $N$ (the latter may depend on the orbit) such that
 every interval $[m,n]$ with
 
@@ -28,7 +28,7 @@ contains $R$ consecutive clean rises of one constant size
 $d\in[1,J]$. The size need not be the same on different intervals.
 There is no bound here on the time needed to gain $C$ in height.
 
-For every fixed $J$, including $J>40400$, the same argument before
+For every fixed $J$, including $J>251000$, the same argument before
 the finite computation forces arbitrarily many consecutive clean
 positive rises in a single square class. The finite computation
 upgrades a common square class to equality for the stated range.
@@ -109,8 +109,8 @@ and the unit conditions at the witness prime.
 
 ## The finite computation
 
-Since $d_i=f a_i^2$ and $201^2=40401$, it suffices to search the
-alphabet $1^2,\ldots,200^2$. Start with all 40,000 pairs. Append
+Since $d_i=f a_i^2$ and $501^2=251001$, it suffices to search the
+alphabet $1^2,\ldots,500^2$. Start with all 250,000 pairs. Append
 each possible step to every surviving prefix. Always keep an
 unchanged last step. For a change, try each suffix of length at
 least three, removing the word if any suffix has a witness among
@@ -131,11 +131,31 @@ retains a candidate.
 | 200 | 4 | 48,364 | 9,515,236 | 546 | 467 |
 | 200 | 5 | 48,407 | 9,624,393 | 43 | 457 |
 | 200 | 6 | 48,407 | 9,632,993 | 0 | 227 |
+| 250 | 3 | 73,516 | 15,551,484 | 11,016 | 313 |
+| 250 | 4 | 74,242 | 18,304,758 | 726 | 491 |
+| 250 | 5 | 74,300 | 18,486,200 | 58 | 467 |
+| 250 | 6 | 74,301 | 18,500,699 | 1 | 307 |
+| 250 | 7 | 74,301 | 18,500,949 | 0 | 239 |
+| 300 | 3 | 104,719 | 26,895,281 | 14,719 | 313 |
+| 300 | 4 | 105,664 | 31,310,036 | 945 | 491 |
+| 300 | 5 | 105,744 | 31,593,456 | 80 | 467 |
+| 300 | 6 | 105,745 | 31,617,455 | 1 | 379 |
+| 300 | 7 | 105,745 | 31,617,755 | 0 | 239 |
+| 400 | 3 | 182,990 | 63,817,010 | 22,990 | 313 |
+| 400 | 4 | 184,389 | 73,011,611 | 1,399 | 499 |
+| 400 | 5 | 184,506 | 73,571,094 | 117 | 479 |
+| 400 | 6 | 184,507 | 73,617,893 | 1 | 487 |
+| 400 | 7 | 184,507 | 73,618,293 | 0 | 311 |
+| 500 | 3 | 282,226 | 124,717,774 | 32,226 | 379 |
+| 500 | 4 | 284,064 | 140,828,936 | 1,838 | 499 |
+| 500 | 5 | 284,219 | 141,747,781 | 155 | 479 |
+| 500 | 6 | 284,221 | 141,825,279 | 2 | 487 |
+| 500 | 7 | 284,221 | 141,826,279 | 0 | 311 |
 
 For each excluded suffix used in the search and each offset $h$
 in the controlled interval, assign a fresh rootless prime greater
 than $J$ and require $T+h=0$ modulo that prime. These are additional
-congruences in the same CRT as above. Every actual six-rise window
+congruences in the same CRT as above. Every actual seven-rise window
 whose intermediate heights stay inside the interval therefore
 ends with two equal rises. Sliding the window gives the required
 constant run. The crossing itself may serve as the first rise,
@@ -156,14 +176,17 @@ python3 test_words.py
 evaluation over the entire prime field. It uses the unit and rootlessness
 conditions above. The search enumerates the extensions of all surviving
 prefixes, so an excluded shorter prefix need never be extended. The
-reported counts include repeated normalized suffixes. The small run
+reported counts include repeated normalized suffixes. For sizes above 10, stderr records the surviving words ending in a change. The small run
 emits the length, zero-based suffix start, prime and full word on stderr.
 [An independent test](test_wordscan.py) reconstructs that tree, divides
 each suffix by its gcd and checks every certificate.
 
 ```sh
 g++ -std=c++17 -Wall -Wextra -O3 WordScan.cpp -o /tmp/wordscan
-for size in 50 100 200; do /tmp/wordscan "$size" 500 || exit 1; done
+for size in 50 100 200 250 300 400 500; do
+  /tmp/wordscan "$size" 500 2>"/tmp/live-$size" || exit 1
+done
+python3 overlap.py </tmp/live-500
 python3 -m unittest test_wordscan
 ```
 
@@ -174,8 +197,8 @@ always makes the checker decline that certificate. The supply theorem
 uses a separate hypothesis of arbitrarily large successful primes.
 The finite computations alone establish no such hypothesis in Lean.
 
-See [integer ancestors](Ancestors.md) for a possible way to remove the
-finite alphabet cutoff and the precise missing implication.
+[Overlapping tests](Overlap.md) gives the Lean compactness argument,
+the surviving exceptional words and the remaining all-cap question.
 
 ## From local gain to a global alternative
 

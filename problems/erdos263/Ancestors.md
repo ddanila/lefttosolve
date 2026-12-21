@@ -1,7 +1,7 @@
 # A rigidity theorem for integer ancestors and a modular obstruction
 
 [The finite search](Words.md) forces constant rises for caps through
-40,400. Here is a reduction for removing the cutoff. The missing step
+251,000. Here is a reduction for removing the cutoff. The missing step
 concerns infinite sequences whose finite prefixes all pass modular tests.
 Even a successful reduction would still leave the unrestricted problem
 of handling large jumps or repeated congruence blocks.
@@ -67,11 +67,11 @@ $$
  =((z-3)^2+17)((z+3)^2+17)(z^2+50)(z^2-34)=0.
 $$
 
-Lean verifies the [factorization and modular root](Ancestors.lean). There is no
-rational root. Yet for every prime $p>3$ at least one of $-17,-50,34$
+Lean verifies the [factorization and modular root](Ancestors.lean). There is [no rational root](Reflection.lean). Yet for every prime $p>3$ at least one of $-17,-50,34$
 is a square modulo $p$. Their product is $170^2$, so either one
 vanishes or the three quadratic characters multiply to 1. Thus the
 word admits a path at every prime where the denominators are units.
 Prepending another 16384 gives a rootless test at 73, independently
-[checked by forward enumeration](test_words.py). This example explains
+[checked by forward enumeration](test_words.py) and by the Lean kernel
+in [Reflection263.extended](Reflection.lean). This example explains
 why the infinite-branch condition matters.

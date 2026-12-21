@@ -12,11 +12,15 @@ remains open in this work.
 [Forced input congruences](Mergers.md) formalizes the prime-power
 merger theorem and the three-unit implication. [Short sequences of
 rises](Words.md) gives a separate computer-assisted argument for
-constant runs under caps up to 40,400, with a large-jump alternative
+constant runs under caps up to 251,000, with a large-jump alternative
 when no cap is assumed. [Corridor.lean](Corridor.lean) proves the
 square-class conclusion for every fixed cap. [Integer ancestors](Ancestors.md)
 gives an all-cap rigidity result for the backward equations and describes
-the gap between modular and integral solutions.
+the gap between modular and integral solutions. [Overlapping tests](Overlap.md)
+formalizes a reduction to infinite sequences, a fourfold-drop exclusion
+and the unrestricted large-jump alternative. Through cap 15 the
+constant-run implication and the resulting two-way alternative are
+fully formalized in Lean.
 
 [Prime losses and long runs of threes](Repayment.md) bounds total
 upward movement without a jump cap. Under a three-unit cap, Lean

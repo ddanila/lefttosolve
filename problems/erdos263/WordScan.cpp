@@ -57,7 +57,7 @@ struct Field {
 int main(int argc,char** argv){
     int size=argc>1?std::stoi(argv[1]):100;
     int limit=argc>2?std::stoi(argv[2]):500;
-    if(size<2||size>200||limit<5||limit>5000) return 2;
+    if(size<2||size>500||limit<5||limit>5000) return 2;
     std::vector<Field> fields;
     for(int p=5;p<=limit;p+=2){
         int i=3;
@@ -90,6 +90,9 @@ int main(int argc,char** argv){
                 }
             }
             if(!reject) {
+                if(size>10 && w[n-2]!=e*e) {
+                    for(int i=0;i<n;i++) std::cerr<<w[i]<<(i+1==n?"\n":" ");
+                }
                 if(w[n-2]!=e*e) changes++;
                 kept.push_back(w);
             }
