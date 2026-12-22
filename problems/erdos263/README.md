@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Prime persistence](HistoryRuns.md) bounds the length of late increasing
+runs for every fixed jump bound. It also measures how much denominator
+loss or excess jump size can permit larger gains.
+
 [Signed reconstruction](GapDecode.md) recovers the reduced tail and
 next carry from two inputs, checks the link on three inputs and bounds
 the gcd of the squared input and the Sylvester gap.
