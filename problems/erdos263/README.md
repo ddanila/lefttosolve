@@ -9,12 +9,18 @@ remains open in this work.
 
 ## Unrestricted research
 
-[A finite prime cover](QuadraticCover.md) excludes quadratic heights
-with power-of-two leading coefficient on paper, using 48 checked cases.
+[Determinant costs](EventCosts.md) give an input-only irrationality
+test on five decoded heights. Lean proves a quantitative restriction
+even for irregular paths. A construction shows why a fixed cancellation
+charge per nonzero determinant fails on finite windows.
+
+[Finite prime covers](QuadraticCover.md) now exclude quadratic heights
+in Lean for leading coefficients supported on 2 and any one of 3, 5 or 7.
+The tests also work on twice the decoded height.
 
 [Hankel determinants](Singleton.md) must be nonzero infinitely often on
 every convergent surviving seed. This yields an equivalent finite target
-and a classification of long blocks of zeros on paper.
+and a Lean classification of long blocks of zeros.
 
 [Modular cancellation costs](ModularCost.md) recover the next cancellation
 from two steps without observing the denominators. They give a uniform

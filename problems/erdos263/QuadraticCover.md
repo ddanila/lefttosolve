@@ -1,6 +1,7 @@
 # A finite prime cover for quadratic heights
 
-**Paper result with an executable finite check, 22 December 2026.**
+**Lean result, 22 December 2026.** [DyadicCover](DyadicCover.lean) verifies
+the original bound using [all 48 cases](CoverWord.lean).
 Suppose positive integer heights $Y_i$ satisfy the exact seed equation
 
 $$b_i^2Y_i+Y_{i+2}=(b_i+b_{i+1})Y_{i+1}.$$
@@ -66,6 +67,54 @@ In the other case the bound $p+2$ can depend on the coefficients.
 The argument also works for any $A$ coprime to all five test primes
 when $-E/A^2$ reduces to the same signed power of two at all five.
 
+## Extending the cover to a second prime
+
+[SmoothBlock](SmoothBlock.lean) proves finite exclusion when
+$A=2^a q^b$ for $q$ equal to 3, 5 or 7 and arbitrary nonnegative
+exponents. [SmoothTrajectory](SmoothTrajectory.lean) applies this
+directly to **twice** the reduced numerator recovered from the inputs.
+This includes integer-valued profiles with half-integer leading coefficient.
+For an escaping exact trajectory with ratio approaching one and eventually
+nonzero adjacent minors, infinitely many second differences of the covered
+form force infinitely many changes in the three by three determinant.
+This uses [the constant determinant theorem](EventCosts.md).
+No uniform length bound across all coefficients is claimed.
+
+If any prime outside $\{2,q\}$ divides $E$, the adjacent zeros argument
+above works with that prime. Otherwise $-E$ is a signed product
+$\pm 2^n q^m$. At primes where both bases have period dividing 30,240
+the coefficient $-E/A^2$ equals $\pm 2^i q^j$ with
+$i=n+30238a$ and $j=m+30238b$. The checker treats both signs.
+The required word is now $4x^2-1+\left(\pm2^i q^j\right)$.
+
+The [search](smooth_cover.py) tries odd primes up to 1,000 and histories
+up to depth 12. Each refinement lifts surviving exponent pairs to the
+next modulus and tests primes whose two periods divide that modulus.
+The counts include the sign.
+
+| Exponent modulus | $q=3$ | $q=5$ | $q=7$ |
+|---:|---:|---:|---:|
+| 24 | 252 | 168 | 264 |
+| 120 | 230 | 140 | 422 |
+| 720 | 92 | 172 | 296 |
+| 5,040 | 2 | 8 | 20 |
+| 10,080 | 2 | 2 | 8 |
+| 30,240 | 0 | 0 | 0 |
+
+The [generator](make_cover.py) emits [35 masks](CoverData.lean)
+covering 660 distinct prime and coefficient pairs, and the
+[successive lists](CoverStages.lean). Run it in this directory under
+the repository cap to reproduce both files. A bit at $c$ marks a
+rejected coefficient. The matching 14-bit field stores the starting
+residue in its low 10 bits and the depth in the remaining four.
+[CoverEval](CoverEval.lean) tests all 125,112 starting residues across
+the selected pairs using a projective recurrence. With $z=u/v$ it
+updates $(u,v)$ to $(u(u+a_{i+1}v),a_i v^2)$. The polynomial invariant
+$u=zv$ also holds when a divisor vanishes. [CoverLift](CoverLift.lean)
+checks the exponent partition. The kernel checks the packed data and
+the empty final lists using ordinary reduction. Python is outside the
+trusted proof.
+
 ## Search context and open step
 
 The [upstream bounded-visits proof](https://github.com/lefttosolve2/open-math-agents/pull/316094)
@@ -76,10 +125,8 @@ The [rapid-series theorem](https://arxiv.org/abs/2601.21442) uses a
 growth threshold for products of consecutive denominators. Our series
 has single denominators at a fixed finite normalized base.
 
-The useful feature of this calculation is that a large coefficient
-family collapses to a small list of words. A next test is to allow
-a fixed odd prime in the leading coefficient. Primes dividing that
-coefficient cannot be used in the shift above. Even exclusion of every
-quadratic would leave general trajectories open. The
-[determinant theorem](Singleton.md) gives no reason for a long exact
-quadratic block to occur.
+All three two-prime searches closed before a number-field obstruction
+was needed. For general $A$, primes dividing $A$ cannot be used in the
+shift. A fixed finite list of test primes can all divide $A$. Extending
+the cover uniformly would require a source of further primes or a
+different argument at those divisors. The unrestricted problem remains open.

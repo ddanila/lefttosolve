@@ -72,7 +72,11 @@ One direction follows by forgetting the terminal condition in the
 path passes the precision test after some delay and supplies arbitrarily
 late nonzero endpoints. No bound on their spacing follows.
 
-## Finite blocks of zeros (paper proof)
+## Finite blocks of zeros
+
+[FlatBlock](FlatBlock.lean) now proves a stronger result on exact
+seed windows. The following paper proof also covers abstract integer
+blocks with the extra endpoint bounds.
 
 Consider a positive integer block $Y_0,\ldots,Y_{L+3}$ with $L\ge1$,
 unequal neighbors, and successive ratios in $[7/8,9/8]$. Suppose
