@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Modular cancellation costs](ModularCost.md) recover the next cancellation
+from two steps without observing the denominators. They give a uniform
+window bound and an input residue sieve. A construction shows why every
+fixed modulus can miss a failure of the integer recurrence.
+
 Our [work on skipped intervals and modular paths](SkipWindows.md) bounds the cost of
 overlapping failures for arbitrary jumps and excludes all eventually monic quadratic
 height profiles with integer coefficients.
