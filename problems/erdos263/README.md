@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Hankel determinants](Singleton.md) must be nonzero infinitely often on
+every convergent surviving seed. This yields an equivalent finite target
+and a classification of long blocks of zeros on paper.
+
 [Modular cancellation costs](ModularCost.md) recover the next cancellation
 from two steps without observing the denominators. They give a uniform
 window bound and an input residue sieve. A construction shows why every

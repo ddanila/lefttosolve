@@ -283,18 +283,19 @@ is made. The remaining task is to exploit the fixed rational orbit
 to control either the large last exits or the intervening growth.
 
 From this directory use the [prepared Lean environment](README.md#replay-and-attribution).
-The full route chain checks 580 reports. The Python suites contain
-203 tests. The ten SMT files give 39 contradictions and ten satisfiable controls.
+The full route chain checks 597 reports. The Python suites contain
+207 tests. The ten SMT files give 39 contradictions and ten satisfiable controls.
 
 ```sh
 src=$PWD
 (cd "$OMA_FC" && "$src/../../scripts/capped.sh" timeout 1800 bash "$src/check-routes.sh")
-python3 -m unittest test_reduced test_orbit test_global test_routes test_history test_quantitative test_growth test_fixed test_dyadic test_repayment test_mergers test_words test_wordscan test_overlap test_cycles test_primecollapse test_aggregate test_traces test_decisive test_radical test_retained test_frequency test_lifts test_normal test_error_pair test_gap_decode test_prime_history test_skip_cost test_modular_cost
+python3 -m unittest test_reduced test_orbit test_global test_routes test_history test_quantitative test_growth test_fixed test_dyadic test_repayment test_mergers test_words test_wordscan test_overlap test_cycles test_primecollapse test_aggregate test_traces test_decisive test_radical test_retained test_frequency test_lifts test_normal test_error_pair test_gap_decode test_prime_history test_skip_cost test_modular_cost test_singleton
 python3 error_pair.py
 python3 gap_decode.py
 python3 prime_history.py
 python3 skip_cost.py
 python3 modular_cost.py
+python3 singleton.py
 python3 dyadic.py
 for file in reduced crossing orbit global routes budget growth fixed dyadic repayment; do z3 "$file.smt2"; done
 ```
