@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[A genus-two reduction](GenusTwo.md) gives a paper finiteness argument
+for normalized discriminants of arbitrary quadratic tails. The bounded
+search leaves the complete rational-point computation open.
+
 [Determinant costs](EventCosts.md) give an input-only irrationality
 test on five decoded heights. Lean proves a quantitative restriction
 even for irregular paths. A construction shows why a fixed cancellation
