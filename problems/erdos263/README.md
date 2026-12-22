@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+Our [work on skipped intervals and modular paths](SkipWindows.md) bounds the cost of
+overlapping failures for arbitrary jumps and excludes all eventually monic quadratic
+height profiles with integer coefficients.
+
 [Prime persistence](HistoryRuns.md) bounds the length of late increasing
 runs for every fixed jump bound. It also measures how much denominator
 loss or excess jump size can permit larger gains.

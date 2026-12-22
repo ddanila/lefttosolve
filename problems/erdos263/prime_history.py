@@ -125,7 +125,7 @@ def audit(inputs, states):
     return stats
 
 
-def replay(limit=256):
+def replay(limit=256, *, inspect=audit):
     totals = Counter()
 
     def observe(states, steps, q, start, v, alternative, offset):
@@ -145,7 +145,7 @@ def replay(limit=256):
         if not alternative:
             assert rows[0].v == q
             assert [(s.u, s.v) for s in rows[:-1]] == [r[2:] for r in states]
-        stats = audit(inputs, rows)
+        stats = inspect(inputs, rows)
         for key, value in stats.items():
             totals[('alt_' if alternative else '')+key] += value
 

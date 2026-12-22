@@ -60,13 +60,20 @@ theorem locate {b : ℕ → ℕ} {N D B m K : ℕ} (ok : band b N)
 
 def excess (u : ℕ → ℕ) (m n K : ℕ) := ∑ j ∈ Ico m n, (u (j+1) - (u j+K))
 
-/-- The CRT barrier repeats every product of the selected primes.
-Shift it forward one period per excess unit. -/
-theorem barrier {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p : ℕ → ℕ)
+/-- The least number of whole periods covering the excess of each jump. -/
+def skips (u : ℕ → ℕ) (m n K R : ℕ) :=
+  ∑ j ∈ Ico m n, (u (j+1) - (u j+K)) ⌈/⌉ R
+
+theorem skips_le {u : ℕ → ℕ} {m n K R : ℕ} (rp : 0 < R) :
+    skips u m n K R ≤ excess u m n K :=
+  sum_le_sum fun _ _ => (ceilDiv_le_iff_le_mul rp).mpr (Nat.le_mul_of_pos_left _ rp)
+
+/-- Shift the CRT barrier by just enough full periods at each step. -/
+theorem tight {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p : ℕ → ℕ)
     (cop : ∀ i, (u i).Coprime (v i))
     (data : ∀ i < K, (p i).Prime ∧ p i ∣ common v m n)
     (sep : ∀ i < K, ∀ j < K, i ≠ j → p i ≠ p j)
-    : u n < u m + (∏ i ∈ range K, p i)*(1+excess u m n K) := by
+    : u n < u m + (∏ i ∈ range K, p i)*(1+skips u m n K (∏ i ∈ range K, p i)) := by
   let a := fun i => p i - (u m+i) % p i
   have nz : ∀ i ∈ range K, p i ≠ 0 := fun i hi => (data i (mem_range.mp hi)).1.ne_zero
   have cp : Set.Pairwise (↑(range K) : Set ℕ) (fun i j => (p i).Coprime (p j)) := by
@@ -78,7 +85,7 @@ theorem barrier {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p
   have top : t < u m + ∏ i ∈ range K, p i :=
     Nat.add_lt_add_left (Nat.chineseRemainderOfFinset_lt_prod a p nz cp) _
   let P := ∏ i ∈ range K, p i
-  let T (j : ℕ) := t + P*excess u m j K
+  let T (j : ℕ) := t + P*skips u m j K P
   have pp : 0 < P := prod_pos fun i hi => (data _ (mem_range.mp hi)).1.pos
   have avoid (j : ℕ) (mj : m ≤ j) (jn : j ≤ n) (i : ℕ) (hi : i < K) : u j ≠ T j+i := by
     have z := (show u m+i ≡ (u m+i)%p i [MOD p i] by simp [Nat.ModEq]).add
@@ -87,7 +94,7 @@ theorem barrier {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p
     rw [Nat.add_sub_of_le (Nat.mod_lt _ (data i hi).1.pos).le] at z
     intro eq
     have d : p i ∣ u j := by
-      rw [eq,show T j+i = (u m+i+r.val) + P*excess u m j K by unfold T t; omega]
+      rw [eq,show T j+i = (u m+i+r.val) + P*skips u m j K P by unfold T t; omega]
       apply dvd_add _ (dvd_mul_of_dvd_left (show p i ∣ P from dvd_prod_of_mem p (mem_range.mpr hi)) _)
       exact Nat.modEq_zero_iff_dvd.mp (z.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl _)))
     have e := Nat.dvd_gcd d ((data i hi).2.trans (commonDvd mj jn))
@@ -101,16 +108,26 @@ theorem barrier {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p
       omega
     | succ j hj ih =>
       have prev := ih (by omega)
-      have update : T (j+1) = T j + P*(u (j+1)-(u j+K)) := by
-        unfold T excess
+      have update : T (j+1) = T j + P*((u (j+1)-(u j+K)) ⌈/⌉ P) := by
+        unfold T skips
         rw [sum_Ico_succ_top hj,mul_add,← add_assoc]
-      have step := Nat.le_mul_of_pos_left (u (j+1)-(u j+K)) pp
+      have step : u (j+1)-(u j+K) ≤ P*((u (j+1)-(u j+K)) ⌈/⌉ P) :=
+        (ceilDiv_le_iff_le_mul pp).mp le_rfl
       by_contra! no
       exact avoid (j+1) (by omega) jn (u (j+1)-T (j+1)) (by omega) (by omega)
   apply (trapped n mn le_rfl).trans_le
   unfold T
   rw [mul_add,mul_one,← add_assoc]
   exact Nat.add_le_add_right top.le _
+
+theorem barrier {u v : ℕ → ℕ} {m n K : ℕ} (mn : m ≤ n) (kp : 0 < K) (p : ℕ → ℕ)
+    (cop : ∀ i, (u i).Coprime (v i))
+    (data : ∀ i < K, (p i).Prime ∧ p i ∣ common v m n)
+    (sep : ∀ i < K, ∀ j < K, i ≠ j → p i ≠ p j)
+    : u n < u m + (∏ i ∈ range K, p i)*(1+excess u m n K) := by
+  have pp : 0 < ∏ i ∈ range K, p i := prod_pos fun i hi => (data _ (mem_range.mp hi)).1.pos
+  exact (tight mn kp p cop data sep).trans_le
+    (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.add_le_add_left (skips_le pp) _)) _)
 
 variable {b u v g U : ℕ → ℕ} (h : Orbit b u v g U)
 include h
