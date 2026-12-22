@@ -173,7 +173,8 @@ def audit(a, q, n, depth, observe=None):
     return stats
 
 
-def census(limit=256, observe=None):
+def census(limit=256, observe=None, *, indexed=False):
+    """Replay each reduced seed. Indexed observers also receive its initial offset."""
     totals = Counter()
     for q in range(1, limit+1):
         for a in range(1, q+1):
@@ -181,7 +182,8 @@ def census(limit=256, observe=None):
                 for n in range(5):
                     depth = replay(a, q, n)[1][0]
                     if depth:
-                        totals.update(audit(a, q, n, depth, observe))
+                        observer = (lambda *args, n=n: observe(*args, n)) if indexed and observe else observe
+                        totals.update(audit(a, q, n, depth, observer))
     return totals
 
 

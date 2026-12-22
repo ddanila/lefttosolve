@@ -9,6 +9,28 @@ from normal import small_passes, trap
 from test_reduced import block
 
 
+def periodic_rows(word):
+    """Actual prefix and two consecutive inputs for each signed-error control."""
+    P, D, b = 0, 1, 5
+    for i in range(10):
+        j = i % len(word)
+        x, y = word[j], word[(j+1) % len(word)]
+        base = 1+x*y*(1-pow(b, -1, D))
+        A = 1 << (1 << (i+1))
+        target = A*(i+2)//(i+1)
+        c = target+(base-target) % D
+        shifts = {sum((word*3)[j+1:j+1+h]) for h in range(len(word))}
+        for _ in range(1000):
+            if (gcd(c, 6) == gcd(c-1, b) == 1
+                    and all(gcd(y+s*(c-1), b) == 1 for s in shifts)):
+                break
+            c += D
+        else:
+            raise AssertionError('no admissible lift in the control range')
+        yield P, D, b, c, x, y
+        P, D, b = b*P+D, b*D, c
+
+
 class ErrorPairTests(unittest.TestCase):
     def test_shortest(self):
         for d in range(1, 13):
@@ -100,23 +122,8 @@ class ErrorPairTests(unittest.TestCase):
         # Actual prefixes from 0/1. Neither periodic chain can be the
         # errors of a rational total, although every late edge fits.
         for word in [(1, -1), (1, 1, -1, -1)]:
-            P, D, b = 0, 1, 5
             edges = []
-            for i in range(10):
-                j = i % len(word)
-                x, y = word[j], word[(j+1) % len(word)]
-                base = 1+x*y*(1-pow(b, -1, D))
-                A = 1 << (1 << (i+1))
-                target = A*(i+2)//(i+1)
-                c = target+(base-target) % D
-                shifts = {sum((word*3)[j+1:j+1+h]) for h in range(len(word))}
-                for _ in range(1000):
-                    if (gcd(c, 6) == gcd(c-1, b) == 1
-                            and all(gcd(y+s*(c-1), b) == 1 for s in shifts)):
-                        break
-                    c += D
-                else:
-                    self.fail('no admissible lift in the control range')
+            for i, (P, D, b, c, x, y) in enumerate(periodic_rows(word)):
                 self.assertEqual(gcd(c*(c-1), D*b), 1)
                 self.assertEqual(gcd(P, D), 1)
                 if i >= 2:
@@ -125,7 +132,6 @@ class ErrorPairTests(unittest.TestCase):
                     self.assertEqual((abs(r), k, r*y), (1, 1, s*x))
                     self.assertIn((c-1) % D, allowed(D, b, 1))
                     edges.append(result)
-                P, D, b = b*P+D, b*D, c
             multipliers = chain(edges)
             self.assertTrue(multipliers)
             errors = [t*e[0][0] for t, e in zip(multipliers, edges)]

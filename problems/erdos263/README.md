@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Signed reconstruction](GapDecode.md) recovers the reduced tail and
+next carry from two inputs, checks the link on three inputs and bounds
+the gcd of the squared input and the Sylvester gap.
+
 [Consecutive errors](ErrorPair.md) restricts each next input to a
 vanishing proportion of residue classes. Recurrent partial sums of a
 compatible signed error sequence prove irrationality even when every
