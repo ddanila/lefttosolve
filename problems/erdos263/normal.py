@@ -103,7 +103,7 @@ def sieve(path, primes=PRIMES):
     return result
 
 
-def audit(a, q, n, depth):
+def audit(a, q, n, depth, observe=None):
     """Treat the fixed rational seed a/q as the total of this restarted window."""
     if min(a, q, depth) <= 0 or gcd(a, q) != 1 or n < 0:
         raise ValueError('positive reduced seed, nonnegative offset and positive depth required')
@@ -161,6 +161,9 @@ def audit(a, q, n, depth):
         full = [y for y in exact if exact_path(y, steps[i:], bounds[i:]+[None])]
         compatible = [y for y in full if (q*P+(q*D//y)*u) % D == 0]
         assert v in compatible
+        if observe is not None:
+            for y in compatible:
+                observe(states, steps, q, i, y, y != v)
         for label, survivors in [('choices', choices), ('reduced', reduced), ('real', real),
                                  ('local', local), ('joint', joint), ('exact', exact),
                                  ('full', full), ('compatible', compatible)]:
@@ -170,7 +173,7 @@ def audit(a, q, n, depth):
     return stats
 
 
-def census(limit=256):
+def census(limit=256, observe=None):
     totals = Counter()
     for q in range(1, limit+1):
         for a in range(1, q+1):
@@ -178,7 +181,7 @@ def census(limit=256):
                 for n in range(5):
                     depth = replay(a, q, n)[1][0]
                     if depth:
-                        totals.update(audit(a, q, n, depth))
+                        totals.update(audit(a, q, n, depth, observe))
     return totals
 
 

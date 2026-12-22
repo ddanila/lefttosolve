@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Consecutive errors](ErrorPair.md) restricts each next input to a
+vanishing proportion of residue classes. Recurrent partial sums of a
+compatible signed error sequence prove irrationality even when every
+local test passes.
+
 [Reduced partial sums and the denominator test](Normalization.md) gives
 an exact integer criterion for rationality, a centered gcd obstruction
 and a limit on the sieve using future numerator primes.
