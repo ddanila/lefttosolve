@@ -9,6 +9,9 @@ remains open in this work.
 
 ## Unrestricted research
 
+[A finite prime cover](QuadraticCover.md) excludes quadratic heights
+with power-of-two leading coefficient on paper, using 48 checked cases.
+
 [Hankel determinants](Singleton.md) must be nonzero infinitely often on
 every convergent surviving seed. This yields an equivalent finite target
 and a classification of long blocks of zeros on paper.

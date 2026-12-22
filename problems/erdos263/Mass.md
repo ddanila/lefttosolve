@@ -296,6 +296,7 @@ python3 prime_history.py
 python3 skip_cost.py
 python3 modular_cost.py
 python3 singleton.py
+python3 quadratic_cover.py
 python3 dyadic.py
 for file in reduced crossing orbit global routes budget growth fixed dyadic repayment; do z3 "$file.smt2"; done
 ```
