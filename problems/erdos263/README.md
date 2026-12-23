@@ -9,9 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
-[A genus-two reduction](GenusTwo.md) gives a paper finiteness argument
-for normalized discriminants of arbitrary quadratic tails. The bounded
-search leaves the complete rational-point computation open.
+[The genus-two reduction](GenusTwo.md) and a [computer-assisted
+paper argument](QuotientProof.md) exclude eventual quadratic scaled
+heights subject to review. This would force infinitely many determinant
+changes. Lean checks the algebra, local words and conditional implication.
+The global sieve and height argument remain outside Lean.
 
 [Determinant costs](EventCosts.md) give an input-only irrationality
 test on five decoded heights. Lean proves a quantitative restriction

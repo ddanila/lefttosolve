@@ -98,6 +98,12 @@ also applies to any convergent surviving seed by eventual proportionality
 to the scaled orbit for the growth and ratio conditions, followed by
 the seed's own integer recurrence for the cover.
 
+The [quotient argument](QuotientProof.md), subject to independent review,
+excludes every positive curvature on a scaled rational orbit. Thus the
+determinant must change infinitely often. [The Lean implication](GenusReduction.lean)
+takes exclusion of quadratic tails as a hypothesis. This still leaves
+the spacing and cost of changes open.
+
 ## Why a fixed local charge fails (paper construction)
 
 Consider any fixed number $k\ge3$ of edges, requiring $k+2$ heights.

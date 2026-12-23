@@ -5,7 +5,8 @@ with eventually quadratic scaled heights can have only finitely many
 normalized discriminants, independently of the prime support of the
 leading coefficient. This argument does not give the complete list.
 The [bounded check](genus_two.py) below eliminates all candidates it finds.
-Neither part is formalized in Lean.
+See [the follow-up](QuotientProof.md) for the unbounded sieve and
+which parts are now formalized in Lean.
 
 ## From the orbit to two squares
 
@@ -120,12 +121,9 @@ and a fixed root would reduce into the prime field. Chebotarev
 therefore supplies infinitely many degree-one witnesses away from
 any finite set of bad primes, as in the [earlier word argument](Words.md).
 
-## What would close this branch
+## Follow-up
 
-Determine the rational points on the two curves, or sieve their images
-against further modular words. Compute both elliptic quotient ranks
-before choosing an algorithm. [Bianchi and Padurariu](https://arxiv.org/abs/2212.11635)
-treat bielliptic genus-two curves of Jacobian rank two. Applicability
-to these particular curves remains unchecked. If no further candidates
-survive, the [constant determinant theorem](EventCosts.md) would force
-infinitely many determinant changes. Irregular trajectories would remain.
+[The quotient argument](QuotientProof.md) uses the backward words
+before quadratic Chabauty. It only needs to isolate admissible points
+near four reference points. The rank calculations and height comparison
+are recorded there for review.
