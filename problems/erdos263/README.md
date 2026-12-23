@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[The new paper proof](EventPower.md) proposes that the
+three-by-three determinants must be unbounded, with a quantitative
+lower bound along a subsequence. It relies on the quadratic-tail
+exclusion below. Under that explicit hypothesis Lean proves a
+determinant above the square-root threshold or a large jump infinitely often.
+
 [The genus-two reduction](GenusTwo.md) and a [computer-assisted
 paper argument](QuotientProof.md) exclude eventual quadratic scaled
 heights subject to review. This would force infinitely many determinant

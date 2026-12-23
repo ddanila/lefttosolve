@@ -104,6 +104,10 @@ determinant must change infinitely often. [The Lean implication](GenusReduction.
 takes exclusion of quadratic tails as a hypothesis. This still leaves
 the spacing and cost of changes open.
 
+[The follow-up](EventPower.md) treats alternating determinants and
+small minors and gives a stronger growth conclusion under the same
+quadratic-tail hypothesis. The finite controls below remain relevant.
+
 ## Why a fixed local charge fails (paper construction)
 
 Consider any fixed number $k\ge3$ of edges, requiring $k+2$ heights.
