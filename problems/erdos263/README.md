@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Interleaved quadratics and cancellation](Interleave.md) gives the
+exact cost of the spacing-12 test and a shorter seven-height test.
+Two finite sieves exclude a bounded coefficient family. A clean
+64-step example and a construction for every fixed length show why
+clusters of failures alone cannot force a positive cancellation cost.
+
 [The fixed denominator test](OriginContrast.md) detects departures
 from a recurrence with spacing 12 across an exponential horizon.
 The paper argument places a large determinant within logarithmic
