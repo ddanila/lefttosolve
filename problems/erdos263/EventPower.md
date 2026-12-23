@@ -245,3 +245,29 @@ large determinants force encounters with its prime support. Only
 after such encounters are certified can the [overlap bound](SkipWindows.md)
 accumulate losses. The limsup above supplies no count of such encounters
 and gives no bound on gaps between large determinants.
+
+## Independent checks and local consequence
+
+For a separate leading-coefficient computation, the determinant of
+the falling factorial matrix $((d)_{r+s})_{0\le r,s\le2}$ factors
+into the row factors $1,d,d(d-1)$ times the Vandermonde determinant
+on $d,d-1,d-2$. The latter is $-2$. For the next coefficient,
+translate the input so that its second coefficient vanishes. For
+the leading monomial alone, replacing $t$ by $-4-t$ reverses both
+matrix axes and multiplies the determinant by $(-1)^{3d}$. Hence
+the shift is 2. Every term using an input monomial of degree at most
+$d-2$ loses at least two degrees after the row and column differences.
+Translating back therefore gives the shift $\tau+2$ used above.
+[The new tests](test_cross.py) check the leading computation by direct
+binomial summation through degree 40, in addition to the earlier
+strided checks.
+
+The important uniformity check is that only the interval of radius
+$12R+10$ is needed around each failure. The $2^{L+2}$ factor in
+propagation costs $\log(2)/100$ in the exponent, leaving room below
+$0.72$. The error amplification in order $m$ costs only
+$\log(2)/1000$. Lower polynomial coefficients may grow with the
+window, but the two top differences annihilate all degrees below
+$N-1$. No uniform bound on those lower coefficients is required.
+The [interval argument](OriginContrast.md) applies this local result
+to bound the distance from a failed residue test to a large determinant.

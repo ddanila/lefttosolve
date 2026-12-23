@@ -9,6 +9,13 @@ remains open in this work.
 
 ## Unrestricted research
 
+[The fixed denominator test](OriginContrast.md) detects departures
+from a recurrence with spacing 12 across an exponential horizon.
+The paper argument places a large determinant within logarithmic
+distance of each failure. Lean checks the residue equivalence and
+the endpoint cancellation charge. The frequency of paid windows
+remains open.
+
 [The new paper proof](EventPower.md) proposes that the
 three-by-three determinants must be unbounded, with a quantitative
 lower bound along a subsequence. It relies on the quadratic-tail

@@ -224,3 +224,52 @@ Combined with [EventLimit](EventCosts.md), this forces infinitely many
 changes of the three-by-three determinant on any rational counterexample.
 There is no frequency bound or accumulated loss estimate here. The
 unrestricted irrationality question remains open.
+
+## Arithmetic audit, 23 December
+
+A [second implementation](quotient_audit.py) uses standard Python
+integer and rational arithmetic. It takes the Lean masks as data.
+It enumerates the images from $r$ in each finite field, multiplies
+$G$ by binary doubling and strikes classes from a vector of length
+18,018,000. The projected classes and all six and nine unprojected
+survivors agree with the first implementation. Both implementations
+retain singular projections, poles and zero discriminant residues.
+The degree-one step needs a nonzero square at the witness prime.
+The Frobenius lift in [the reduction](GenusTwo.md) only uses the fact
+that a fixed integral root reduces to a fixed residue. It does not
+require distinct reduced roots. One then applies Chebotarev away
+from the finitely many exceptional primes.
+
+There is a shorter saturation check conditional on rank one and trivial
+torsion on $E$. Each row below has $q\mid N=\#E(\mathbb F_p)$ and
+$[N/q]G\ne O$ over that field. If $G=qP$ in $E(\mathbb Q)$ this
+would contradict $[N]P=O$ after good reduction.
+
+| Index prime $q$ | 2 | 3 | 5 | 7 | 11 | 13 | 29 | 31 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Witness $p$ | 11 | 17 | 17 | 5 | 43 | 31 | 61 | 83 |
+
+These cover the factors of the sieve modulus and all the reduction
+orders used by the sieve. At 2 the minimal good reduction group has
+order 5. At 3 and 7 the nonsingular groups have orders 3 and either
+6 or 8, respectively. At 31 the good group has order 26. The listed
+component numbers, working primes and deeper formal quotients add no
+other factors. This proves exactly the index exclusions used above.
+[The GP script](quotient_heights.gp) repeats the rank computation on
+the minimal models with supplied points of infinite order, and checks
+the changes of coordinates. Both rank calculations use PARI.
+
+For the height table the second implementation uses $5N$ in place
+of $N$ and the division polynomial recurrence in place of ellxn.
+It lifts $x$ to $x+p$ modulo $p^2$, correcting $y$ by the tangent
+slope, to evaluate $A_m'$ by a first difference. All seven rows and
+three slopes agree. In reviewing the local comparison, the exceptional
+places to keep are the nonminimal scaling at 2 in both charts, the
+unit $63/r^2$ at 3 near $r=3$, and the extension at plus infinity.
+The common change of scale cancels in the finite difference of local
+heights. At infinity it contributes the separate constant shown above.
+The torsion centre uses the logarithm bound from another point on $C$.
+The calculations check the arithmetic used with
+[Bianchi and Padurariu, Theorem 2.3](https://arxiv.org/pdf/2212.11635)
+and [Bianchi, Propositions 2.2 and 2.4](https://arxiv.org/pdf/1904.04622).
+They do not certify those applications in Lean or replace external review.

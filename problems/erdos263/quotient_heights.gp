@@ -10,6 +10,11 @@ for(i=1,3,
   D=[E,B,C][i];
   R=ellrank(D);
   T=elltors(D);
+  Dmin=ellminimalmodel(D,&iso);
+  check(iso==[2,[0,-15,15][i],0,4],"minimal change");
+  known=ellchangepoint([G,[-31,124],[-9,36]][i],iso);
+  Rmin=ellrank(Dmin,1,[known]);
+  check(Rmin[1]==1 && Rmin[2]==1 && ellorder(Dmin,known)==0,"minimal rank");
   print([ellglobalred(D)[1],R,T,ellsaturation(D,R[4],1200)]);
   check(R[1]==1 && R[2]==1 && T[1]==[1,1,3][i],"rank or torsion");
   for(j=1,4, q=[2,3,7,31][j]; print([i,q,elllocalred(D,q)]);
