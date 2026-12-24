@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Nonmonic cubics](Nonmonic.md) reduces every fixed leading coefficient
+and nonzero resultant to a finite trace test. This excludes all squarefree
+leading coefficients through 100 and every prime through 500, with no
+bound on the remaining coefficients. Repeated primes have additional
+coverage under explicit hypotheses. The general case remains open.
+
 [General cubic obstructions](CubicObstruction.md) gives a computer-assisted
 paper proof excluding monic cubic tails after adjacent gcd normalization.
 Lean checks the finite resultant obstruction and backward identities.

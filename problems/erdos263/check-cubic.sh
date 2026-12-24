@@ -15,8 +15,9 @@ gp_check cubic_monic.gp > "$tmp/curves"
 cat "$tmp/curves"
 test "$(wc -l < "$tmp/curves")" -eq 6
 "${CXX:-g++}" -std=c++17 -Wall -Wextra -O2 cubic_box.cpp -o "$tmp/box"
-for n in 20 50; do
+for n in 20 50 ${CUBIC_EXTRA_BOUND:-}; do
   "$tmp/box" "$n" > "$tmp/rows"
   BOX="$tmp/rows" gp_check cubic_field.gp > "$tmp/fields"
   python3 cubic_sieve.py "$tmp/fields" "$tmp/witness" "$n"
+  if [[ $n == 100 ]]; then GP="${GP:-gp}" python3 nonmonic.py --crosscheck "$tmp/fields"; fi
 done

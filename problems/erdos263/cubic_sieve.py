@@ -79,7 +79,7 @@ def certificate(row, ps, depth=6):
     return None
 
 
-def audit(path, bound=41, output=None):
+def audit(path, bound=251, output=None):
     counts, shapes, failures = Counter(), set(), []
     ps = primes(bound)
     with open(path) as f:
@@ -111,7 +111,7 @@ if __name__ == '__main__':
         counts, shapes, failures = audit(sys.argv[1], output=out)
     print(sum(counts.values()), counts, shapes, len(failures), failures[:5])
     if len(sys.argv) > 3:
-        expected = {20: (2540, 532, 2), 50: (13998, 2238, 4)}[int(sys.argv[3])]
+        expected = {20: (2540, 532, 2), 50: (13998, 2238, 4), 100: (40584, 6342, 4)}[int(sys.argv[3])]
         assert tuple(sum(v for (k, _), v in counts.items() if k == i)
                      for i in range(3)) == expected
         assert shapes == {(Fraction(-19, 16), Fraction(1, 32))}

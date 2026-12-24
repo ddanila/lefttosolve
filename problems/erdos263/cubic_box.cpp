@@ -19,7 +19,7 @@ bool first(I a, I b, I c, I d, I n) {
 
 int main(int argc, char **argv) {
     I n = argc==2 ? std::atoi(argv[1]) : 0;
-    if (n<1 || n>50) return 2;
+    if (n<1 || n>100) return 2;
     I primitive=0, supported=0, reps=0;
     for (I a=1; a<=n; ++a) for (I b=-n; b<=n; ++b) {
         I ab=std::gcd(a,b);
