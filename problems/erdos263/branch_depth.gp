@@ -1,0 +1,32 @@
+\\ Read first-square survivors as integer coefficient vectors.
+rootsin(f,h)=if(!issquare(norm(h)),[],nfroots(f,x^2-h))
+walk(f,a,j,z,L)={
+  my(b=subst(f,y,y-j*a)%f,c=subst(f,y,y-(j-1)*a)%f);
+  my(h=Mod(c^2+4*b*z,f),W=rootsin(f,h));
+  if(!#W,listput(L,h);return(0));
+  if(j==4,return(#W));
+  my(total=0);
+  for(i=1,#W,
+    my(t=(W[i]-c)/2);
+    if(t*(t+c)!=b*z,error("edge"));
+    total+=walk(f,a,j+1,t,L));
+  return(total);
+}
+blocked(f,L)={
+  for(mask=1,2^#L-1,
+    if(hammingweight(mask)%2 && #rootsin(f,prod(i=1,#L,if(bittest(mask,i-1),L[i],1))),
+      return(0)));
+  return(1);
+}
+audit(V)={
+  my(a=V[1],f=y^3+V[2]*y^2+a*V[3]*y+a^2*V[4]);
+  my(L=List(),z=-Mod(subst(f,y,y+a),f),n=walk(f,a,1,z,L));
+  if(n,return(2));
+  if(blocked(f,L),return(0),return(1));
+}
+{
+rows=readvec(getenv("BRANCHES"));
+counts=[0,0,0];
+for(i=1,#rows,counts[1+audit(rows[i])]++);
+print(counts);
+}

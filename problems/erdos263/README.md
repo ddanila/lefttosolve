@@ -9,6 +9,10 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Fixed lags and one global norm sign](OriginScale.md) proves a Lean
+criterion allowing oscillations and gives a computer-assisted exclusion
+of $I=27·2^k$ for $A=4$, $k≡150$ modulo 180.
+
 [Repeated prime factors](RepeatedPrime.md) removes the resultant
 valuation cutoff for 13 more leading coefficients, using a local
 fourth-power condition and finite exponent covers. The general

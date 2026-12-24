@@ -9,7 +9,7 @@ gp_check() {
     { cat "$tmp/errors" >&2; return 1; }
   if test -s "$tmp/errors"; then cat "$tmp/errors" >&2; return 1; fi
 }
-python3 -m unittest test_cubic_prime test_cubic_sieve
+python3 -m unittest test_cubic_prime test_cubic_sieve test_origin_scale
 python3 cubic_monic.py
 gp_check cubic_monic.gp > "$tmp/curves"
 cat "$tmp/curves"
@@ -21,3 +21,15 @@ for n in 20 50 ${CUBIC_EXTRA_BOUND:-}; do
   python3 cubic_sieve.py "$tmp/fields" "$tmp/witness" "$n"
   if [[ $n == 100 ]]; then GP="${GP:-gp}" python3 nonmonic.py --crosscheck "$tmp/fields"; fi
 done
+python3 branch_sieve.py "$tmp/fields"
+python3 - "$tmp/fields" > "$tmp/branches" <<'PY'
+import json
+import sys
+with open(sys.argv[1]) as rows:
+    for line in rows:
+        if line.startswith('[['):
+            row, level = json.loads(line)
+            if level:
+                print(row)
+PY
+BRANCHES="$tmp/branches" gp_check branch_depth.gp
