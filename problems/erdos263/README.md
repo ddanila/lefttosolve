@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Cubic tails and retained primes](CubicTail.md) proves a quadratic,
+exact cubic or supercubic classification under normalized slowdown.
+Lean excludes rational roots of a cubic tail and forces its third
+difference to be divisible by six. A finite modular search also tests
+backward constraints and changes of polynomial.
+
 [Fixed-origin third differences](OriginSignal.md) gives an exact floor
 test using four inputs and the preceding product. Lean proves a common
 rational grid for the repetition-adjusted signal, a cumulative cost on
