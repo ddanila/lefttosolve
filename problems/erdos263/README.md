@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[General cubic obstructions](CubicObstruction.md) gives a computer-assisted
+paper proof excluding monic cubic tails after adjacent gcd normalization.
+Lean checks the finite resultant obstruction and backward identities.
+Two independent tests eliminate the remaining irreducible representatives
+in a coefficient box through 50. Nonmonic cubics remain open in general.
+
 [Cubic tails and retained primes](CubicTail.md) proves a quadratic,
 exact cubic or supercubic classification under normalized slowdown.
 Lean excludes rational roots of a cubic tail and forces its third
