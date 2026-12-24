@@ -158,25 +158,22 @@ def alternating(length, bits):
     x, y = a*a+1, (a+2)**2+1
     assert gcd(x, y) == 1
     word = ([x, y]*(length+2))[:length+2]
-    s, m = 0, 1
-    for j in range(length):
-        v = word[j+1]
-        # At stage j the legal progression has stride m. Evaluate two
-        # representatives, discarding one denominator factor on each edge.
-        def endpoint(b):
-            mod = m*v
-            for i in range(j):
-                u, t = word[i:i+2]
-                z, r = divmod(u*(b*b+1), t)
-                assert r == 0
-                mod //= t
-                b = (z-b) % mod
-            return b % v
-        base = endpoint(s)
-        step = (endpoint(s+m)-base) % v
-        target = a if v == x else a+2
-        s += m*((target-base)*pow(step, -1, v) % v)
-        m *= v
+    # The two-edge map fixes b modulo successively lower powers of xy.
+    # Lift the cleared fixed-point equation once, retaining the same
+    # square-root orientations as the edge-by-edge construction.
+    base = x*y
+    s = -a+x*((2*a+2)*pow(x,-1,y) % y)
+    m = base
+    target = base**(length//2)*y**(length%2)
+    while m < target:
+        z = x*(s*s+1)-s*y
+        f = z*z+y*y-x*z-base*s
+        df = (2*z-x)*(2*x*s-y)-base
+        assert f % m == 0
+        m *= m
+        s = (s-f*pow(df,-1,m)) % m
+    s %= target
+    m = target
 
     scale = 1 << (3*length+bits+32)
     center = scale
