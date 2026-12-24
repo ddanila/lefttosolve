@@ -9,6 +9,13 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Signed curvature](Curvature.md) proves in Lean that a hypothetical
+rational sum forces either both defect signs infinitely often or an
+eventually positive defect with quadratic lower growth of the heights
+and strictly decreasing normalized inputs above one. The note derives
+a further rigidity result for small jumps and relates oscillation costs
+to the original inputs.
+
 [Iterated squaring defects](DefectTower.md) proves in Lean that the
 defect ratio tends to four and every iterated defect has a nonzero
 residue after normalization. A checked separation inequality rules
