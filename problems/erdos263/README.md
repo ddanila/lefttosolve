@@ -9,6 +9,14 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Critical orders and overlapping windows](Critical.md) proves a
+signed irrationality criterion for mixed differences and a half-step
+correction at their remainder sign change. A one-sided bound on
+overlapping windows of increasing order forces a fixed polynomial
+tail under rationality. This gives irrationality when prime factors
+repeat infinitely often under that bound. The unrestricted case of
+large excursions of both signs remains open.
+
 [Five approaches](FiveRoutes.md) gives a Lean irrationality criterion
 for differences of varying order and lags, a joint collision bound,
 and a restriction on when primes can disappear. The new
