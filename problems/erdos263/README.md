@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Moving quadratic intervals](Plateau.md) gives a Lean test for the
+defect sign from four inputs, a mod-three obstruction across three
+intervals, and quadratic rigidity under growth and sign hypotheses.
+The paper extension gives a one-sided input criterion and constructs
+arbitrarily long finite runs of reversals without determinant or gcd gains.
+
 [Signed curvature](Curvature.md) proves in Lean that a hypothetical
 rational sum forces either both defect signs infinitely often or an
 eventually positive defect with quadratic lower growth of the heights
