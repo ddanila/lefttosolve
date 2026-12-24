@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Fixed-origin third differences](OriginSignal.md) gives an exact floor
+test using four inputs and the preceding product. Lean proves a common
+rational grid for the repetition-adjusted signal, a cumulative cost on
+the regular branch, and quadratic or cubic growth alternatives under
+one-sided input hypotheses. The unrestricted case remains open.
+
 [Moving quadratic intervals](Plateau.md) gives a Lean test for the
 defect sign from four inputs, a mod-three obstruction across three
 intervals, and quadratic rigidity under growth and sign hypotheses.
