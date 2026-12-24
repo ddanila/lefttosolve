@@ -9,6 +9,14 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Switching strides and simultaneous oscillations](Strides.md)
+proves that a rational example must have a polynomial tail on each
+residue class modulo 2 or modulo 3, or exhibit large excursions of both
+signs for **both** strides throughout arbitrarily long intervals of
+scales. The new input tests use repeated prime factors, periods of
+denominators and products modulo retained primes. None of the three
+possibilities has been eliminated in general.
+
 [Critical orders and overlapping windows](Critical.md) proves a
 signed irrationality criterion for mixed differences and a half-step
 correction at their remainder sign change. A one-sided bound on
