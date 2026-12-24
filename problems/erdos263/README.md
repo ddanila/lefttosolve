@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Moving algebraic phases](MovingPhase.md) gives a uniform paper bound
+for varying periodic words of bounded phase degree and a broader
+argument using the quantitative Subspace Theorem. Lean proves the
+finite approximation, strict separation and integral exclusion.
+
 [Half-index histories](HalfHistory.md) gives an equivalent Lean target
 at a strict future minimum. A modular construction passes its fixed
 precision test for very long finite intervals even with a change of
