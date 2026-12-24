@@ -9,16 +9,24 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Five approaches](FiveRoutes.md) gives a Lean irrationality criterion
+for differences of varying order and lags, a joint collision bound,
+and a restriction on when primes can disappear. The new
+[residue-field path test](Paths.md) leaves two unbounded families at
+leading coefficient 72 in the 187-coefficient cubic campaign. Run
+`./check-fields.sh` for the computer-assisted part. The number field
+argument remains on paper.
+
 [Forced cancellations and adaptive weights](Cancellation.md) proves
 dense equal-size subset collisions under hypothetical rationality,
 a switching-weight criterion and a polynomial-tail test at every fixed
 difference order. The deeper cubic audit finds persistent local
-patterns in all 208 remaining families.
+patterns in all 208 families surviving that earlier test.
 
 [Contracting filters and the third backward obstruction](WeightedBranches.md)
 gives a Lean criterion covering some supercubic oscillations, and a
 modulo-13 obstruction removing two unbounded families at leading
-coefficient 100. There are 208 unresolved exponent families in the campaign.
+coefficient 100. This left 208 families before the residue-field test.
 
 [Fixed lags and one global norm sign](OriginScale.md) proves a Lean
 criterion allowing oscillations and gives a computer-assisted exclusion

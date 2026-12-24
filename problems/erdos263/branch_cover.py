@@ -20,10 +20,10 @@ def load(path):
     return result
 
 
-def refine(a,base,free,periods,rows,d,tables):
+def refine(a,base,free,periods,rows,d,tables,places=None):
     # Enumerate a common small period first. Above it lift lazily
     # until one simultaneous witness is found or the tree is exhausted.
-    ps = [p for p in primes(97)[1:] if a*base % p]
+    ps = [p for p in (primes(97)[1:] if places is None else places) if a*base % p]
     core = [p for p in ps if p <= 19 or p == 31]
     steps = tuple(lcm(m,*(order(b,p) for p in core)) for m,b in zip(periods,free))
     def allowed(p,js):
