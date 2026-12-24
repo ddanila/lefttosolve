@@ -9,6 +9,13 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Fixed powers and primitive centers](FixedPower.md) turns an infinite
+path into one-sided integer approximations to powers of one real
+number. Lean verifies the error, sign and cancellation budget. A paper
+argument using Corvaja–Zannier would force that number to be transcendental.
+The note also audits the moving-target constants and treats approximate
+phases from varying fields.
+
 [Moving algebraic phases](MovingPhase.md) gives a uniform paper bound
 for varying periodic words of bounded phase degree and a broader
 argument using the quantitative Subspace Theorem. Lean proves the
