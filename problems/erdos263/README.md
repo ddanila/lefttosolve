@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Half-index histories](HalfHistory.md) gives an equivalent Lean target
+at a strict future minimum. A modular construction passes its fixed
+precision test for very long finite intervals even with a change of
+square class at every step. A separate paper argument bounds survival
+for a fixed periodic word using Ridout's theorem.
+
 [Shared drops](SharedDrop.md) exhibits 22 simultaneous deadlines with a
 single descending edge and gives a paper argument for arbitrary finite
 multiplicity. Lean bounds total input deficits by downward variation
