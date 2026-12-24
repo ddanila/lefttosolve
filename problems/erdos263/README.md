@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Shared drops](SharedDrop.md) exhibits 22 simultaneous deadlines with a
+single descending edge and gives a paper argument for arbitrary finite
+multiplicity. Lean bounds total input deficits by downward variation
+with an endpoint term.
+
 [Fixed numerical lifts](Locked.md) tests the 64-edge construction without
 reselecting its initial input. Lean proves an endpoint exclusion, a
 square-class obstruction to predecessors and a deadline for a drop
