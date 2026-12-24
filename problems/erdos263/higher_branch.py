@@ -26,7 +26,7 @@ def patterns(depth):
                         ((a+b).count('*') > 1 or (a+b).count('(') == depth-2)))
 
 
-def local(u, f, p, depth):
+def local(u, f, p, depth, pack=None):
     def shift(j):
         a,b,c = 3*j, 3*j*j, j**3+u*j
         if len(f) == 1:
@@ -66,6 +66,9 @@ def local(u, f, p, depth):
     left,right = [descend(2,tuple(i*k % p for i in t)) for k in (1,-1)]
     rows = []
     for sign, a,b in [(1,left,right),(-1,right,left)]:
+        if pack is not None:
+            rows.append((n*sign**len(f) % p, pack(a,b)))
+            continue
         mask = 0
         for bit,(i,j) in enumerate(patterns(depth)):
             if i in a and j in b and any(x*y >= 0 for x in a[i] for y in b[j]):

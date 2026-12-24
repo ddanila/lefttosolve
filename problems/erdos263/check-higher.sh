@@ -9,3 +9,6 @@ python3 scale_replay.py
 python3 higher_branch.py > "$tmp/tables"
 python3 branch_audit.py "$tmp/tables"
 python3 branch_cover.py "$tmp/tables"
+python3 -m unittest test_cancellation
+python3 deep_branch.py "$tmp/tables"
+python3 deep_audit.py

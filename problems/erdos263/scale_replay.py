@@ -23,7 +23,7 @@ def multi(word, i, lag):
 def long_origin(length=2048, bits=6):
     n, seed, word = alternating(length, bits)
     rows = []
-    for m in (256, 512, 1024, 2048):
+    for m in (256, 512, 1024, 2048, 4096, 8192):
         if m > length:
             continue
         w = word[:m+2]

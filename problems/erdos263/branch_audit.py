@@ -51,7 +51,7 @@ def roots(p,u,v,t):
             for a,b in product(range(p),repeat=2)}
 
 
-def field(u,v,p,degree,t):
+def field(u,v,p,degree,t,*,raw=False):
     sq = roots(p,u,v,'linear' if degree == 1 else t)
     def reduce(a,b,c):
         if degree == 1:
@@ -81,10 +81,10 @@ def field(u,v,p,degree,t):
         j = -len(path)-1
         b,c = shift(j),shift(j+1)
         h = tuple((x+4*y)%p for x,y in zip(times(c,c),times(b,z)))
-        for depth in (3,4):
+        for depth in choices:
             if -j <= depth:
                 choices[depth][path] = 0 if not any(h) else 1 if h in sq else -1
-        if h in sq and j > -4:
+        if h in sq and j > -max(choices):
             for index,sign in enumerate((1,-1)):
                 w = tuple((sign*x-y)*((p+1)//2)%p for x,y in zip(sq[h],c))
                 visit(path+str(index),w)
@@ -95,9 +95,12 @@ def field(u,v,p,degree,t):
     ans = []
     for sign in (-1,1):
         z = tuple(sign*x % p for x in sq[s])
-        choices = {3:{},4:{}}
+        choices = {6:{}} if raw else {3:{},4:{}}
         visit('0',z)
         visit('1',tuple(-x % p for x in z))
+        if raw:
+            ans.append((norm(z),choices[6]))
+            continue
         bits = []
         for d in (3,4):
             symbols = choices[d]

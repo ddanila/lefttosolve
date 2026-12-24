@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Forced cancellations and adaptive weights](Cancellation.md) proves
+dense equal-size subset collisions under hypothetical rationality,
+a switching-weight criterion and a polynomial-tail test at every fixed
+difference order. The deeper cubic audit finds persistent local
+patterns in all 208 remaining families.
+
 [Contracting filters and the third backward obstruction](WeightedBranches.md)
 gives a Lean criterion covering some supercubic oscillations, and a
 modulo-13 obstruction removing two unbounded families at leading
