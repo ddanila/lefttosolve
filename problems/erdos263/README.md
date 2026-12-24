@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Repeated prime factors](RepeatedPrime.md) removes the resultant
+valuation cutoff for 13 more leading coefficients, using a local
+fourth-power condition and finite exponent covers. The general
+repeated-prime case remains open.
+
 [Nonmonic cubics](Nonmonic.md) reduces every fixed leading coefficient
 and nonzero resultant to a finite trace test. This excludes all squarefree
 leading coefficients through 100 and every prime through 500, with no
