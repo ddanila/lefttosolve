@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Iterated squaring defects](DefectTower.md) proves in Lean that the
+defect ratio tends to four and every iterated defect has a nonzero
+residue after normalization. A checked separation inequality rules
+out bounded absolute error for the second sequence. Two exact controls
+isolate the role of the prescribed base and denominator integrality.
+
 [Fixed powers and primitive centers](FixedPower.md) turns an infinite
 path into one-sided integer approximations to powers of one real
 number. Lean verifies the error, sign and cancellation budget. A paper
