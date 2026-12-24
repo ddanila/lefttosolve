@@ -10,7 +10,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
-On December 20 at main `c8f711ab2a23`, ten standalone MathOverflow PRs passed CI but have earlier competing submissions. Two proof steps ([MO 262802](https://github.com/lefttosolve2/open-math-agents/pull/312805) and [A337366](https://github.com/lefttosolve2/open-math-agents/pull/309341)) and [A255833 R2](https://github.com/lefttosolve2/open-math-agents/pull/280391) are open without a reported CI result. Check those three first.
+On December 20 at main `c8f711ab2a23`, ten standalone MathOverflow PRs passed CI but have earlier competing submissions. [A337366](https://github.com/lefttosolve2/open-math-agents/pull/309341) and [A255833 R2](https://github.com/lefttosolve2/open-math-agents/pull/280391) were open at that check. The MO 262802 proof step is now [on upstream main](PLAN-finished.md#december-24-reconciliation).
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 

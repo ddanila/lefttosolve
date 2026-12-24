@@ -1,5 +1,9 @@
 # Finished
 
+## December 24 reconciliation
+
+The [MO 262802 R2.H3.R1.H2.R1.H1 proof](https://github.com/lefttosolve2/open-math-agents/blob/87cfa43a8f461e689606716836face6cad88d122/proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) is on upstream main. Its Git blob matches the checked local file, `801efe90914524c6198bf9096ee0d1996ad6a5cf`. The filing used [receipt #106355](https://lefttosolve.com/r/106355). GitHub reports that [PR #312805](https://github.com/lefttosolve2/open-math-agents/pull/312805) has never merged.
+
 ## December 20 reconciliation
 
 Checked [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/48b5365d4c77403276aceba7271eed4d2f8c7109) and GitHub PR states. Counts refer to files.
