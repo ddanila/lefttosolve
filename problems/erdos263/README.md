@@ -9,6 +9,12 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Fixed numerical lifts](Locked.md) tests the 64-edge construction without
+reselecting its initial input. Lean proves an endpoint exclusion, a
+square-class obstruction to predecessors and a deadline for a drop
+determined by the starting triple. The fixture forces a drop by offset
+166 for a family of near-dyadic starts.
+
 [Interleaved quadratics and cancellation](Interleave.md) gives the
 exact cost of the spacing-12 test and a shorter seven-height test.
 Two finite sieves exclude a bounded coefficient family. A clean
