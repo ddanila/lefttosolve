@@ -100,8 +100,9 @@ def crt(word):
     return s
 
 
-def check(word, s, n=12):
+def check(word, s, n=12, *, precision=8):
     """Exact CRT replay followed by normalized input enclosures."""
+    assert precision >= 8
     m = prod(word[1:-1])
     assert 0 <= s < m and 0 < min(word) and max(word) <= 1 << n
     scale = 1 << (3*len(word)+32)
@@ -111,8 +112,8 @@ def check(word, s, n=12):
         target = isqrt(target*scale*v//x)
     lo, hi = target, target+1
     for i, (x, v) in enumerate(zip(word, word[1:])):
-        assert 7*x <= 8*v <= 9*x and x != v
-        assert 7*scale <= 8*lo <= 8*hi <= 9*scale
+        assert (precision-1)*x <= precision*v <= (precision+1)*x and x != v
+        assert (precision-1)*scale <= precision*lo <= precision*hi <= (precision+1)*scale
         if i+2 < len(word):
             c, rem = divmod(s*s*x+word[i+2], v)
             assert rem == 0

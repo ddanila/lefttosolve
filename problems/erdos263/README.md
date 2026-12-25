@@ -9,6 +9,11 @@ remains open in this work.
 
 ## Unrestricted research
 
+[Finite strides and sign changes](Finite.md) extends switching to any
+fixed finite family. Unless some stride gives a polynomial tail on
+residue classes, every stride needs more than $m/32$ sign changes on
+a progression at every scale $m$ in arbitrarily long common runs.
+
 [Switching strides and simultaneous oscillations](Strides.md)
 proves that a rational example must have a polynomial tail on each
 residue class modulo 2 or modulo 3, or exhibit large excursions of both
