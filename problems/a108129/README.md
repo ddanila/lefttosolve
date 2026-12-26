@@ -1,0 +1,51 @@
+# A108129 and the Riesel problem
+
+[OEIS A108129](https://oeis.org/A108129) asks for the first exponent
+$m \ge 1$ making $(2n-1)2^m-1$ prime, or $-1$ if there is none.
+To rule out a multiplier $k=2n-1$ as a Riesel number, any one such
+exponent suffices. The exponents in these certificates need not be
+minimal.
+
+## How to read the certificates
+
+Each `shard LL a c 0x…` contains $c$ consecutive entries starting at
+index $a$, low word first. The word at index $a+i$ is the integer
+shifted right by $16i$ bits and reduced modulo $2^{16}$. Zero requires
+a membership proof in the parent reduction's exception list. Otherwise
+the quotient by 16 gives $m$ and the remainder plus 3 gives $P$.
+
+For $m \ge 2$, put $N=k2^m-1$. Start the Lucas sequence with
+$V_0=2$, $V_1=P$ and $V_{r+2}=P V_{r+1}-V_r$. Starting at
+$V_k \bmod N$, iterate $x\mapsto x^2-2\pmod N$ exactly $m-2$
+times. If this gives zero, every prime divisor $q$ of $N$ satisfies
+$q\equiv\pm1\pmod{2^m}$. The checker rules out these possible
+divisors up to a verified square-root bound. For $m=1$ it uses trial
+division directly.
+
+The search first sieved candidate exponents by small primes. It
+favored exponents with $2^m>k$ to shorten trial division, then tested
+Lucas parameters from 3 through 18. Lean checks the supplied traces and
+divisibility conditions independently of the search. Each kernel
+decision covers at most 200 indices, with 16 decisions per theorem
+except at the end of a range.
+
+The verifier adapts [@bigdegenenergy's third interval](https://github.com/lefttosolve2/open-math-agents/pull/312132/files)
+and [@chenran818's trace proof](https://github.com/lefttosolve2/open-math-agents/blob/ef1d15ca92132f65a7caada23311e71ae78545d9/reductions/wp-is-509-203-the-lowest-riesel-number.R1.H2.R1.lean).
+The interval split and exception lists are due to @adammcarter.
+
+## Indices 64 through 63,698
+
+The [first certificate](../../proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean)
+covers 63,443 multipliers. There are 187 direct trial divisions and
+63,256 Lucas certificates. The largest exponent is 2,989 at
+$n=30,574$, with $k=61,147$ and $P=3$.
+
+The [parent](https://github.com/lefttosolve2/open-math-agents/blob/ef1d15ca92132f65a7caada23311e71ae78545d9/reductions/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean)
+excludes 192 multipliers. Twelve already appear on earlier exception
+lists. The other 180 belong to its separate large-exponent hypothesis.
+
+On December 26 the official lint and checker accepted this file in
+215.80 seconds with one Lean thread and a 1.9 GiB peak. The inputs
+matched [main at 4a4556d44406](https://github.com/lefttosolve2/open-math-agents/tree/4a4556d444065f132040e26264c12754e65110b1).
+[Receipt #149422](https://lefttosolve.com/r/149422) was queued with
+the same path, Git blob and SHA-256.

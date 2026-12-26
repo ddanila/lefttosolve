@@ -675,5 +675,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a343087.R1.H2.R1.H1.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a343087.R1.H2.R1.H1.R1.lean"
+  },
+  "proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted 63,443 prime witnesses and 192 exception checks in 215.80 s at 1.9 GiB. Main 4a4556d44406 matched all inputs, including parent b05b19ec750f and FC 9097e2f90e66. Adapts the third interval proof by @bigdegenenergy and @chenran818. No competing proof, PR, receipt or desk teammate at 15:22 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149422 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`431415c4f319aca6ae18efeee102e7996fbf2fb2` (checked Git blob)",
+    "label": "[OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1](proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean)",
+    "receipt": 149422,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 17:22",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean"
   }
 }

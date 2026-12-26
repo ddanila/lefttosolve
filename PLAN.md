@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A108129](problems/a108129/README.md) has [receipt #149422](https://lefttosolve.com/r/149422) for 63,443 prime witnesses at indices 64 through 63,698. The next interval runs through 127,332. The large-exponent cases remain open.
+
 [A343087](problems/a343087/README.md) has verified prime witnesses for 22 through 256 ([#149199](https://lefttosolve.com/r/149199)) and 257 through 512 ([#149388](https://lefttosolve.com/r/149388)). Both receipts are queued. Together with the parent they cover the factorial bound from 4 through 512. The comparison above 512 remains open.
 
 [A213653](problems/a213653/README.md) has two queued proofs for exponents 29 through 300. They cover one position ([#149123](https://lefttosolve.com/r/149123)) and two positions ([#149114](https://lefttosolve.com/r/149114)). The unbounded cases and the remaining decimal deficits are open.
