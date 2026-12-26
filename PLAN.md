@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A038098](problems/a038098/README.md) has [receipt #150506](https://lefttosolve.com/r/150506) for the upper estimate on 1,000 prime counts between squares. The unbounded density conjecture remains open.
+
 [A238568](problems/a238568/README.md) has [receipt #150496](https://lefttosolve.com/r/150496) for all 1,000 prime reverse indices from 5,001 to 6,000. Larger n remain open.
 
 [A215926](problems/a215926/README.md) has [receipt #150489](https://lefttosolve.com/r/150489) for the three-prime case through a = 10. The argument allows arbitrary positive exponents on the odd primes. The larger cases remain open.

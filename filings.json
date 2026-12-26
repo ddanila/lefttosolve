@@ -690,5 +690,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA238568.conjecture_4.R2.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA238568.conjecture_4.R2.H2.R1.lean"
+  },
+  "proofs/OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the consecutive-square upper estimate on 15,647 through 16,646 in 139.25 seconds at a 2.0 GiB peak. Main 99102eb8de01 matched all inputs, including parent 7397aebba893. No competing proof, PR, receipt or desk teammate at 19:01 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150506 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`9701d16c293e2e01a8cd540d6d2d41869b57c693` (checked Git blob)",
+    "label": "[OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1](proofs/OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": 150506,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 21:01",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA38098.conjecture2.R1.H2.R1.H2.R1.lean"
   }
 }
