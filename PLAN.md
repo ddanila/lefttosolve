@@ -24,23 +24,9 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [A245211](problems/a245211/README.md) has [receipt #150772](https://lefttosolve.com/r/150772) for the direct proof of the branch with 65 through 98 factors in the lifted squarefree number. The larger-count branch remains open.
 
-[A038098](problems/a038098/README.md) has [receipt #150506](https://lefttosolve.com/r/150506) for the upper estimate on 1,000 prime counts between squares. The unbounded density conjecture remains open.
-
-[A238568](problems/a238568/README.md) has [receipt #150496](https://lefttosolve.com/r/150496) for all 1,000 prime reverse indices from 5,001 to 6,000. Larger n remain open.
-
-[A215926](problems/a215926/README.md) has [receipt #150489](https://lefttosolve.com/r/150489) for the three-prime case through a = 10. The argument allows arbitrary positive exponents on the odd primes. The larger cases remain open.
-
-[A053001](problems/a053001/README.md) has [receipt #150255](https://lefttosolve.com/r/150255) for the Möbius cofactor estimate on 512 through 812. The estimate for larger n remains open.
-
 [A258024](problems/a258024/README.md) has [receipt #149823](https://lefttosolve.com/r/149823) for stabilization of all 301 starts through 300 within eight steps. Larger starts remain open.
 
-[MO 450427](problems/mo-450427/README.md) has [receipt #149700](https://lefttosolve.com/r/149700) for 1,136,261 endpoint pairs at even orders 8 through 300 and [receipt #149790](https://lefttosolve.com/r/149790) for 562,440 pairs at odd orders 13 through 299. The unbounded question remains open.
-
-[A397150](problems/a397150/README.md) has [receipt #149554](https://lefttosolve.com/r/149554) for the mean Euclidean length through every row. The decimal approximation question remains open.
-
-[A108129](problems/a108129/README.md) has [#149422](https://lefttosolve.com/r/149422) queued for indices 64 through 63,698. [#149428](https://lefttosolve.com/r/149428) landed for 63,699 through 127,332. The two intervals exclude 398 multipliers. The large-exponent cases remain open.
-
-[Both A318988 proofs landed](PLAN-finished.md#december-26-a318988-classifications) by 20:05 UTC. [Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. [A054978](PLAN-finished.md#december-26-lucky-number-proof) also landed. Ten of the 21 new receipts had landed by 20:05 UTC, with eleven queued. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
+[Eight more proofs landed](PLAN-finished.md#december-26-eight-more-landings) by 21:28 UTC. [Both A318988 proofs landed](PLAN-finished.md#december-26-a318988-classifications) by 20:05 UTC. [Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. [A054978](PLAN-finished.md#december-26-lucky-number-proof) also landed. Ten of the 21 new receipts had landed by 20:05 UTC, with eleven queued. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 

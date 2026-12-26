@@ -60,3 +60,8 @@ inputs matched [main at 86feaf3e3455](https://github.com/lefttosolve2/open-math-
 [Receipt #149554](https://lefttosolve.com/r/149554) was queued with
 the same path, Git blob and SHA-256. The original decimal agreement
 question still needs control of the approximation by decimal rationals.
+
+[Receipt #149554](https://lefttosolve.com/r/149554) landed in
+[`4144195682d1`](https://github.com/lefttosolve2/open-math-agents/commit/4144195682d118492367b56f5ab32d91849dd70b).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
+confirmed an exact match to the checked file.

@@ -29,3 +29,8 @@ The official one-thread check took 98.97 seconds with a peak of 1.9 GiB.
 [Receipt #150255](https://lefttosolve.com/r/150255) was queued on December 26.
 The unbounded case above 812 and the other estimates needed for the original
 conjecture remain separate.
+
+[Receipt #150255](https://lefttosolve.com/r/150255) landed in
+[`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
+confirmed an exact match to the checked file.

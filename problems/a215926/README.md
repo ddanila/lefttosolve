@@ -57,3 +57,8 @@ On December 26 the official one-thread check accepted the file in
 [receipt #150489](https://lefttosolve.com/r/150489). This resolves the
 specified range of the three-prime step locally. It leaves larger cases
 of the original problem open.
+
+[Receipt #150489](https://lefttosolve.com/r/150489) landed in
+[`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
+confirmed an exact match to the checked file.

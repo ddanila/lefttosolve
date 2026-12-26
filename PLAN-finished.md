@@ -1,5 +1,23 @@
 # Finished
 
+## December 26 eight more landings
+
+The [21:28 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba) confirmed eight
+more exact proofs, including both parity branches through order 300
+for MO 450427 and the first A108129 interval. The corresponding infinite
+problems remain open.
+
+| Proof at landing | Receipt | Landing commit | Blob |
+| --- | --- | --- | --- |
+| [OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/06a11303569e1e1240d734bd0ab048cb7e5056af/proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean) | [#149422](https://lefttosolve.com/r/149422) | [`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af) | `431415c4f319` |
+| [oeis-a397150.R1.H3.R1.H3](https://github.com/lefttosolve2/open-math-agents/blob/4144195682d118492367b56f5ab32d91849dd70b/proofs/oeis-a397150.R1.H3.R1.H3.lean) | [#149554](https://lefttosolve.com/r/149554) | [`4144195682d1`](https://github.com/lefttosolve2/open-math-agents/commit/4144195682d118492367b56f5ab32d91849dd70b) | `1c0ddf294e49` |
+| [mo-450427.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/06a11303569e1e1240d734bd0ab048cb7e5056af/proofs/mo-450427.R1.H2.R1.H1.lean) | [#149700](https://lefttosolve.com/r/149700) | [`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af) | `6d47fa792dfe` |
+| [mo-450427.R2.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/906ff043536056d33b25f7fd8655750595ba6ec5/proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean) | [#149790](https://lefttosolve.com/r/149790) | [`906ff0435360`](https://github.com/lefttosolve2/open-math-agents/commit/906ff043536056d33b25f7fd8655750595ba6ec5) | `d8f8d052bc3d` |
+| [oeis-a053001.R1.H3.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/06a11303569e1e1240d734bd0ab048cb7e5056af/proofs/oeis-a053001.R1.H3.R1.H1.lean) | [#150255](https://lefttosolve.com/r/150255) | [`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af) | `34d04e11ec04` |
+| [OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/78371635d4137a9a92e89afa9fea2de012bbd51b/proofs/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1.lean) | [#150489](https://lefttosolve.com/r/150489) | [`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b) | `d4898d40a700` |
+| [OeisA238568.conjecture_4.R2.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/78371635d4137a9a92e89afa9fea2de012bbd51b/proofs/OeisA238568.conjecture_4.R2.H2.R1.H1.lean) | [#150496](https://lefttosolve.com/r/150496) | [`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b) | `12efc63eee65` |
+| [OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/78371635d4137a9a92e89afa9fea2de012bbd51b/proofs/OeisA38098.conjecture2.R1.H2.R1.H2.R1.H1.lean) | [#150506](https://lefttosolve.com/r/150506) | [`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b) | `9701d16c293e` |
+
 ## December 26 A318988 classifications
 
 The [20:05 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/d4d72260b917098d0e812ca4d8a59c98c5503dc7) confirmed

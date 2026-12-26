@@ -45,3 +45,12 @@ December 26 the official checker accepted them in 107.62 seconds with
 a 3 GiB peak. [Receipt #149790](https://lefttosolve.com/r/149790) was
 queued. The method relies on a search for suitable cuts and gives no
 uniform guarantee above 300.
+
+## December 26 landings
+
+[Receipt #149700](https://lefttosolve.com/r/149700) landed in
+[`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af).
+[Receipt #149790](https://lefttosolve.com/r/149790) landed in
+[`906ff0435360`](https://github.com/lefttosolve2/open-math-agents/commit/906ff043536056d33b25f7fd8655750595ba6ec5).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
+confirmed both proofs matched the checked files byte for byte.

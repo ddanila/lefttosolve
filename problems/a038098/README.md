@@ -43,3 +43,8 @@ decreasing in L, which gives the result.
 On December 26 the official one-thread check accepted the proof in
 139.25 seconds with a 2.0 GiB peak. Left to Solve queued
 [receipt #150506](https://lefttosolve.com/r/150506).
+
+[Receipt #150506](https://lefttosolve.com/r/150506) landed in
+[`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
+confirmed an exact match to the checked file.
