@@ -585,5 +585,20 @@
     "platform": "deferred",
     "proof": "[Checked file](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mse-1402023.R1.H1.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a365339.R2.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread tools/check.sh accepted in 113.14 s with a 3.7 GiB peak. Inputs match main 37121b073d6b and parent 1c9f10f9d6d5. Credits @GusEllerm (#359513) for the witnesses. Repacked in blocks with a new bitwise coverage proof. Enclosing and exact paths, PRs, board, active agents and receipts clear. User authorized signed site intake on December 26. Check the receipt for merge or competition. Receipt 148757 queued, handle, path, Git blob and SHA-256 verified. Next check via site receipts.",
+    "head": "`24934e6d5472e4f41d6adec359117c1b1052867f` (checked Git blob)",
+    "label": "[oeis-a365339.R2.H1.R1.H1](proofs/oeis-a365339.R2.H1.R1.H1.lean)",
+    "receipt": 148757,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 15:41",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a365339.R2.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a365339.R2.H1.R1.lean"
   }
 }

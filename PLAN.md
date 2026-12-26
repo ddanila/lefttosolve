@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A365339](problems/a365339/README.md) is verified for both parities on 31,957 through 32,957. The even step has [receipt #148757](https://lefttosolve.com/r/148757). The unbounded tail remains open.
+
 [A318988](problems/a318988/README.md) has two queued classifications. Three distinct prime factors on the right give two possible pairs ([receipt #148515](https://lefttosolve.com/r/148515)). Three on the left give one ([receipt #148560](https://lefttosolve.com/r/148560)). Larger supports remain open.
 
 At 12:30 UTC on December 26 the ten standalone MathOverflow PRs were still open with earlier rivals. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
