@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[MO 450427](problems/mo-450427/README.md) has [receipt #149700](https://lefttosolve.com/r/149700) for 1,136,261 endpoint pairs at even orders 8 through 300. The unbounded question remains open.
+
 [A397150](problems/a397150/README.md) has [receipt #149554](https://lefttosolve.com/r/149554) for the mean Euclidean length through every row. The decimal approximation question remains open.
 
 [A108129](problems/a108129/README.md) has receipts [#149422](https://lefttosolve.com/r/149422) and [#149428](https://lefttosolve.com/r/149428) for 126,871 prime witnesses at indices 64 through 127,332. The two intervals exclude 398 multipliers. The large-exponent cases remain open.

@@ -720,5 +720,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a397150.R1.H3.R1.H3.lean)",
     "prerequisite": "reductions/oeis-a397150.R1.H3.R1.lean"
+  },
+  "proofs/mo-450427.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the even prime-sum path proof for 1,136,261 endpoint pairs in 98.70 seconds at a 3 GiB peak. Main e22bcff97043 matched all inputs, including parent 250dc35632b7. No competing proof, PR, receipt or desk teammate at 16:12 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149700 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`6d47fa792dfea3489ba939857f2a5740a85f7457` (checked Git blob)",
+    "label": "[mo-450427.R1.H2.R1.H1](proofs/mo-450427.R1.H2.R1.H1.lean)",
+    "receipt": 149700,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 18:12",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/mo-450427.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/mo-450427.R1.H2.R1.lean"
   }
 }
