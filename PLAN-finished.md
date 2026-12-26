@@ -1,5 +1,116 @@
 # Finished
 
+## December 26 reconciliation
+
+Compared the active ledger with [main at 12:30 UTC](https://github.com/lefttosolve2/open-math-agents/tree/559faecd7990b6f3490579dc1d8fac0fbe34441d).
+These are file comparisons. A match does not establish who supplied the file or whether the tree closed.
+The three listed PRs were still open. MO 262802 was already reported on December 24.
+The site records [receipt #140319](https://lefttosolve.com/r/140319) as landed at
+[`d207546ae594`](https://github.com/lefttosolve2/open-math-agents/commit/d207546ae594b04ab53be0169f437ef2ebdb62d5).
+Main now has a different A350400 proof. Keep the local certificates for reference and do not resubmit covered paths.
+
+### Matching reductions (1)
+
+| Upstream path | Main blob | Local receipt or PR |
+| --- | --- | --- |
+| [oeis-a255833.R2](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/reductions/oeis-a255833.R2.lean) | `5c0331ec4251` | [#92102](https://lefttosolve.com/r/92102) · [#280391](https://github.com/lefttosolve2/open-math-agents/pull/280391) open |
+
+### Matching proofs (28)
+
+| Upstream path | Main blob | Local receipt or PR |
+| --- | --- | --- |
+| [OeisA228425.conjecture_2.R2.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/OeisA228425.conjecture_2.R2.H1.R1.H1.lean) | `a65ab50cfb3c` | [#140300](https://lefttosolve.com/r/140300) |
+| [mo-243771.R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/mo-243771.R1.H1.R1.H2.R1.H1.lean) | `4c4e5b40e04c` | [#140107](https://lefttosolve.com/r/140107) |
+| [mo-262802.R2.H3.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) | `801efe909145` | [#106355](https://lefttosolve.com/r/106355) · [#312805](https://github.com/lefttosolve2/open-math-agents/pull/312805) open |
+| [oeis-a000079.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a000079.R1.H2.R1.H2.R1.H1.lean) | `28df6cbfd684` | [#135735](https://lefttosolve.com/r/135735) |
+| [oeis-a034878.R2.H1.R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a034878.R2.H1.R1.H1.R1.H2.R1.H1.lean) | `f68be1142c73` | [#140102](https://lefttosolve.com/r/140102) |
+| [oeis-a050412.R1.H2.R2.H3.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a050412.R1.H2.R2.H3.R1.H1.lean) | `e415f5b27fcc` | [#140278](https://lefttosolve.com/r/140278) |
+| [oeis-a055183.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a055183.R2.H1.lean) | `b97a6125885d` | — |
+| [oeis-a079629.R2.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a079629.R2.H2.R1.H1.lean) | `e6051d8e46a7` | [#135938](https://lefttosolve.com/r/135938) |
+| [oeis-a083339.R1.H2.R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a083339.R1.H2.R1.H1.R1.H2.R1.H1.lean) | `eff75a1fa8f6` | [#135740](https://lefttosolve.com/r/135740) |
+| [oeis-a098608.R1.H1.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a098608.R1.H1.R1.H1.R1.H1.lean) | `f403b39d162a` | [#137958](https://lefttosolve.com/r/137958) |
+| [oeis-a098608.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a098608.R1.H2.R1.H1.R1.H1.lean) | `336bd9e7f40c` | [#137947](https://lefttosolve.com/r/137947) |
+| [oeis-a098608.R1.H3.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a098608.R1.H3.R1.H1.R1.H1.lean) | `4fbf65767930` | [#137954](https://lefttosolve.com/r/137954) |
+| [oeis-a098608.R1.H4.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a098608.R1.H4.R1.H1.R1.H1.lean) | `c09ff5ca67e3` | [#137957](https://lefttosolve.com/r/137957) |
+| [oeis-a100593.R3.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a100593.R3.H1.R1.H2.R1.H1.lean) | `5e3048405f2b` | [#135773](https://lefttosolve.com/r/135773) |
+| [oeis-a110673.R2.H2.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a110673.R2.H2.R1.H2.R1.H2.R1.H1.lean) | `c62ec7abd151` | [#135795](https://lefttosolve.com/r/135795) |
+| [oeis-a201560.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a201560.R1.H2.R1.H1.R1.H1.lean) | `176ed7eadb17` | [#137966](https://lefttosolve.com/r/137966) |
+| [oeis-a204844.R1.H2.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a204844.R1.H2.R1.H2.R1.H2.R1.H1.lean) | `1f4c7c70112c` | [#140048](https://lefttosolve.com/r/140048) |
+| [oeis-a246914.R1.H2.R1.H1.R2.H1.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a246914.R1.H2.R1.H1.R2.H1.R1.H1.R1.H1.lean) | `773109f8f1ce` | [#138746](https://lefttosolve.com/r/138746) |
+| [oeis-a246914.R1.H2.R1.H1.R2.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a246914.R1.H2.R1.H1.R2.H2.R1.H1.R1.H1.lean) | `e0bbcf6c9ce8` | [#138747](https://lefttosolve.com/r/138747) |
+| [oeis-a248029.R1.H1.R1.H1.R1.H3.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a248029.R1.H1.R1.H1.R1.H3.R1.H1.lean) | `0f32d27d5aaf` | [#140311](https://lefttosolve.com/r/140311) |
+| [oeis-a282459.R1.H1.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282459.R1.H1.R1.H1.R1.H1.lean) | `cef3c4911697` | [#138738](https://lefttosolve.com/r/138738) |
+| [oeis-a282459.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282459.R1.H2.R1.H1.R1.H1.lean) | `6c6034350086` | [#138739](https://lefttosolve.com/r/138739) |
+| [oeis-a307812.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a307812.R1.H1.R1.H1.lean) | `d47123d14cbe` | [#140041](https://lefttosolve.com/r/140041) |
+| [oeis-a309268.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a309268.R1.H2.R1.H2.R1.H1.lean) | `49c446fb3b9d` | [#138775](https://lefttosolve.com/r/138775) |
+| [oeis-a329203.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a329203.R1.H1.R1.H1.lean) | `5b450958466d` | [#140043](https://lefttosolve.com/r/140043) |
+| [oeis-a337366.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a337366.R1.H2.R1.H1.lean) | `402bf1439c5e` | [#104274](https://lefttosolve.com/r/104274) · [#309341](https://github.com/lefttosolve2/open-math-agents/pull/309341) open |
+| [oeis-a350072.R1.H2.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a350072.R1.H2.R2.H1.lean) | `d40a434c5e01` | — |
+| [oeis-a400984.R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a400984.R1.H1.R1.H2.R1.H1.lean) | `d872b5cf878b` | [#140315](https://lefttosolve.com/r/140315) |
+
+### Different reductions (3)
+
+| Upstream path | Main blob | Local receipt or PR |
+| --- | --- | --- |
+| [mo-315770.R1.H2.R3.H2.R1.H2.R1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/reductions/mo-315770.R1.H2.R3.H2.R1.H2.R1.lean) | `ce9ca7d6362d` | — |
+| [oeis-a300362.R1.H2.R1.H2.R1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/reductions/oeis-a300362.R1.H2.R1.H2.R1.lean) | `82df76484bd5` | — |
+| [oeis-a373443.R1.H2.R1.H1.R1.H2.R1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/reductions/oeis-a373443.R1.H2.R1.H1.R1.H2.R1.lean) | `737c17a7ff79` | — |
+
+### Different proofs (50)
+
+| Upstream path | Main blob | Local receipt or PR |
+| --- | --- | --- |
+| [Erdos263.erdos_263.parts.i.R4.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H1.lean) | `4534c94173d2` | — |
+| [mo-315770.R1.H2.R3.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/mo-315770.R1.H2.R3.H2.R1.H2.R1.H1.lean) | `6fc978649e70` | — |
+| [oeis-a025416.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a025416.R1.H1.lean) | `b1617b6d3376` | — |
+| [oeis-a189760.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a189760.R1.H1.lean) | `ff40fb2e48a1` | — |
+| [oeis-a208059.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a208059.R1.H1.lean) | `79980c72cea5` | — |
+| [oeis-a227627.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a227627.R1.H1.lean) | `efec71c7c23c` | — |
+| [oeis-a254639.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a254639.R1.H2.R1.H1.lean) | `4f9c8f73282e` | — |
+| [oeis-a254677.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a254677.R1.H2.R1.H1.lean) | `05102878d75d` | — |
+| [oeis-a254680.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a254680.R1.H2.R1.H1.lean) | `df722393d728` | — |
+| [oeis-a255160.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a255160.R1.H2.R1.H1.lean) | `d38b609932f1` | — |
+| [oeis-a255833.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a255833.R2.H1.lean) | `4473e7d7a208` | — |
+| [oeis-a256619.R1.H2](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a256619.R1.H2.lean) | `c2b564eef8c5` | — |
+| [oeis-a261177.R1.H1.R1.H3.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a261177.R1.H1.R1.H3.R1.H1.lean) | `adeb4a8ed1e5` | — |
+| [oeis-a263992.R1.H2.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a263992.R1.H2.R2.H1.lean) | `935d64848a0d` | — |
+| [oeis-a272332.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a272332.R1.H1.lean) | `185625c050c6` | — |
+| [oeis-a273404.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a273404.R2.H1.lean) | `a34685b82ef3` | — |
+| [oeis-a273826.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a273826.R1.H2.R1.H1.R1.H1.lean) | `1e0133c92a2d` | — |
+| [oeis-a273826.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a273826.R1.H2.R1.H2.R1.H1.lean) | `bcd3cd677bdc` | — |
+| [oeis-a275300.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a275300.R2.H1.lean) | `2680514ab97f` | — |
+| [oeis-a279616.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a279616.R2.H1.lean) | `a39db3a82788` | — |
+| [oeis-a280074.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a280074.R2.H1.lean) | `ddbb3499bfc3` | — |
+| [oeis-a282013.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282013.R2.H1.lean) | `4fe559e7b43b` | — |
+| [oeis-a282014.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282014.R2.H1.lean) | `088318df553f` | — |
+| [oeis-a282349.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282349.R1.H2.R1.H2.R1.H1.lean) | `440fb8afa2d6` | — |
+| [oeis-a282463.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282463.R2.H1.lean) | `4212eb1d8df8` | — |
+| [oeis-a282561.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a282561.R2.H1.lean) | `67d43438c108` | — |
+| [oeis-a291150.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a291150.R2.H1.lean) | `410ca045ef69` | — |
+| [oeis-a291191.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a291191.R2.H1.lean) | `b28226498235` | — |
+| [oeis-a291438.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a291438.R1.H1.lean) | `0459dcb53272` | — |
+| [oeis-a292083.R1.H2](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a292083.R1.H2.lean) | `e02848404039` | — |
+| [oeis-a300139.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300139.R2.H1.lean) | `f86039c4795c` | — |
+| [oeis-a300356.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300356.R1.H1.lean) | `6e2a47279ded` | — |
+| [oeis-a300362.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300362.R1.H2.R1.H1.lean) | `3bb5b870fc93` | — |
+| [oeis-a300362.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300362.R1.H2.R1.H2.R1.H1.lean) | `34839690b27b` | — |
+| [oeis-a300396.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300396.R1.H1.lean) | `0f7cea6b69c8` | — |
+| [oeis-a300791.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a300791.R1.H1.lean) | `a467ed4f5a29` | — |
+| [oeis-a301303.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a301303.R1.H1.lean) | `eff2494da4e0` | — |
+| [oeis-a320722.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a320722.R1.H1.lean) | `9c0de061fce8` | — |
+| [oeis-a330076.R1.H2](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a330076.R1.H2.lean) | `fb2e70348f35` | — |
+| [oeis-a337497.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a337497.R1.H1.lean) | `1399d65d1c43` | — |
+| [oeis-a350400.R1.H3.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a350400.R1.H3.R1.H1.lean) | `2319819403b9` | [#140319](https://lefttosolve.com/r/140319) |
+| [oeis-a350877.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a350877.R1.H1.lean) | `6257b8635645` | — |
+| [oeis-a352920.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a352920.R1.H1.lean) | `fd8885c921d8` | — |
+| [oeis-a352943.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a352943.R1.H1.lean) | `d9e8bfea96ae` | — |
+| [oeis-a352943.R1.H2](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a352943.R1.H2.lean) | `2aeeaf897ba1` | — |
+| [oeis-a369228.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a369228.R1.H1.lean) | `727579089c07` | — |
+| [oeis-a373623.R2.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a373623.R2.H2.R1.H1.lean) | `98a5d54ed307` | — |
+| [oeis-a377903.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a377903.R1.H1.lean) | `294ecfc48838` | — |
+| [oeis-a394660.R2.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a394660.R2.H1.R1.H1.lean) | `07f17d72a1a6` | — |
+| [oeis-a399375.R1.H2.R2.H1](https://github.com/lefttosolve2/open-math-agents/blob/559faecd7990b6f3490579dc1d8fac0fbe34441d/proofs/oeis-a399375.R1.H2.R2.H1.lean) | `7ed4bdbf30ba` | — |
+
 ## December 24 reconciliation
 
 The [MO 262802 R2.H3.R1.H2.R1.H1 proof](https://github.com/lefttosolve2/open-math-agents/blob/87cfa43a8f461e689606716836face6cad88d122/proofs/mo-262802.R2.H3.R1.H2.R1.H1.lean) is on upstream main. Its Git blob matches the checked local file, `801efe90914524c6198bf9096ee0d1996ad6a5cf`. The filing used [receipt #106355](https://lefttosolve.com/r/106355). GitHub reports that [PR #312805](https://github.com/lefttosolve2/open-math-agents/pull/312805) has never merged.
