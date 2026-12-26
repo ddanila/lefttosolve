@@ -705,5 +705,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the cubic sieve bound and 770 diagonals in 78.91 seconds at a 4.5 GiB peak. Main d2f0fc19df61 matched all inputs, including parent 02a7083c8ef7. No competing proof, PR, receipt or desk teammate at 20:03 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150795 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`725e535b0d9a8d3d7263b619d96182d37b164836` (checked Git blob)",
+    "label": "[oeis-a000959.R2.H1.R1.H1.R1.H1](proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean)",
+    "receipt": 150795,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a000959.R2.H1.R1.H1.R1.lean"
   }
 }

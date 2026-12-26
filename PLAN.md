@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A000959](problems/a000959/README.md) has [receipt #150795](https://lefttosolve.com/r/150795) for the narrow region through row 300 of the modified lucky-number triangle. Later rows remain open.
+
 [A245211](problems/a245211/README.md) has [receipt #150772](https://lefttosolve.com/r/150772) for the direct proof of the branch with 65 through 98 factors in the lifted squarefree number. The larger-count branch remains open.
 
 [A038098](problems/a038098/README.md) has [receipt #150506](https://lefttosolve.com/r/150506) for the upper estimate on 1,000 prime counts between squares. The unbounded density conjecture remains open.
