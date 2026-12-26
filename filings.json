@@ -570,5 +570,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.lean"
+  },
+  "proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Official checker and lint accepted in 12.43 s. Main 4c7d81abb72b matched all inputs and parent 6e26700de9b3. Hold after @remuonageru started work on this exact path during the check (desk note 3186667 and one live agent). No receipt at 13:23 UTC. Recheck desk, PRs and signed site eligibility. Next check via site receipts.",
+    "head": "`263690bd2b9d4069ccfd756a18c619776352fdeb` (checked Git blob)",
+    "label": "[mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 15:24",
+    "competition": "rival",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/mse-1402023.R1.H1.R1.H1.R1.H2.R1.lean"
   }
 }
