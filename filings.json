@@ -765,5 +765,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the negative Jacobi sum for all twelve moduli 13 mod 24 in 21.15 seconds at a 1.2 GiB peak with cached ancestors. Main 539e27ca8f59 matched all inputs, including parent a75abb9b0106. No competing proof, PR, receipt or desk teammate at 20:43 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150989 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`8082b05ac4659d7fd9d372645355d0bece66c3fd` (checked Git blob)",
+    "label": "[oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1](proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean)",
+    "receipt": 150989,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.lean"
   }
 }

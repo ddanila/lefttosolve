@@ -20,3 +20,24 @@ The argument uses neither squarefreeness nor the remaining sign
 hypotheses. The official checker accepted on December 26 in 312.41
 seconds at a 3.8 GiB peak, including 305.21 seconds building the
 dependencies. The site issued [receipt #150977](https://lefttosolve.com/r/150977).
+
+## Moduli coprime to five
+
+[The neighboring step](https://lefttosolve.com/p/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1)
+selects k = 1000213. Its symbols at 11 and 17 both equal 1, so it
+cannot satisfy the additional bound on their sum. The target conclusion
+can be verified directly with u = 55.
+
+[The verified proof](../../proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean)
+covers all twelve k ≡ 13 (mod 24) in the interval, without the
+squarefreeness or symbol conditions. It uses the zero sum at ⌊k/6⌋
+from [quarter_localization](https://github.com/lefttosolve2/open-math-agents/blob/0240310ee77621660ed40d15554208130113d60c/reductions/oeis-a166051.R2.H2.R1.H1.R1.lean)
+by @MBimrose, building on @vavo's folding identity. For seven moduli
+it suffices to add one to three terms after that zero. The other
+five cases use at most eighteen terms from the start. In particular
+the verified witness at 1000213 is ⌊1000213/6⌋ + 3.
+
+With the common ancestors already built, the official checker accepted
+the second file in 21.15 seconds at a 1.2 GiB peak on December 26.
+The site issued [receipt #150989](https://lefttosolve.com/r/150989).
+The infinite tails remain open.
