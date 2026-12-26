@@ -1,0 +1,31 @@
+# A053001
+
+[OEIS A053001](https://oeis.org/A053001) asks whether every pair of consecutive
+squares above zero has a prime strictly between them. The
+[finite step](https://lefttosolve.com/p/oeis-a053001.R1.H3.R1.H1)
+from @walterreade concerns just the terms with x^10 > n^11 and y² > n in the
+Möbius convolution over (n−1)² < xy < n², for 512 ≤ n ≤ 812.
+
+Regroup by y and take differences of a certified Mertens table. Use rational
+enclosures for log y, choosing the endpoint according to the sign of the
+difference. The numerical screen puts the smallest margin at n = 697.
+
+## Checked calculation
+
+The [Lean proof](../../proofs/oeis-a053001.R1.H3.R1.H1.lean) checks an unsigned
+byte table for the Mertens function shifted by 64 up to 23,500. With p the
+least prime divisor of x and d = x/p, the first difference must be zero if
+p divides d. Otherwise it must be the negative of the first difference at d.
+This tests the table by induction, including the first difference at 1.
+
+For each y, let k satisfy 2^k ≤ y^64 < 2^(k+1). The corresponding coefficient
+is a difference of two table entries. Multiply by k for a nonnegative difference
+and k+1 for a negative one. If the total S satisfies 7S + 320n ≥ 0, the
+true sum is at least S log(2)/64 ≥ −n/2 using 0 < log(2) < 7/10.
+The kernel checks the binary exponents, the cutoff in x, and every row.
+Reusing the checked exponents reduced a ten-row trial from 5.4 to 1 GiB.
+
+The official one-thread check took 98.97 seconds with a peak of 1.9 GiB.
+[Receipt #150255](https://lefttosolve.com/r/150255) was queued on December 26.
+The unbounded case above 812 and the other estimates needed for the original
+conjecture remain separate.

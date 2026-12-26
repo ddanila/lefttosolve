@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A053001](problems/a053001/README.md) has [receipt #150255](https://lefttosolve.com/r/150255) for the Möbius cofactor estimate on 512 through 812. The estimate for larger n remains open.
+
 [A054978](problems/a054978/README.md) has [receipt #150084](https://lefttosolve.com/r/150084) for the fifteen lucky-number shifts from 2^6 to 2^20. The unbounded tail and the iterated difference bound remain open.
 
 [A258024](problems/a258024/README.md) has [receipt #149823](https://lefttosolve.com/r/149823) for stabilization of all 301 starts through 300 within eight steps. Larger starts remain open.
