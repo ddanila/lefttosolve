@@ -68,3 +68,6 @@ The statement, reductions and checker matched
 [main at 3fda80e1dced](https://github.com/lefttosolve2/open-math-agents/tree/3fda80e1dced7482c8e6c617b9b254d07e09a761).
 [Receipt #148982](https://lefttosolve.com/r/148982) was queued with
 the same path, Git blob and SHA-256.
+
+Receipt #148982 landed in [`1187612559b8`](https://github.com/lefttosolve2/open-math-agents/commit/1187612559b8bcc10004b6dd93feae2925abca2b).
+The December 26 main audit confirmed the exact checked bytes.

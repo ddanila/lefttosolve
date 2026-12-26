@@ -1,5 +1,31 @@
 # Finished
 
+## December 26 proof landings
+
+The site marked five of our receipts as landed. The [16:20 UTC main
+audit](https://github.com/lefttosolve2/open-math-agents/tree/1187612559b8bcc10004b6dd93feae2925abca2b) confirmed
+all five files by Git blob. They complete the bounded branch
+`oeis-a343087.R1.H2.R1.H1` through 512. The larger cases and all
+three root problems remain open.
+
+| Proof at landing | Receipt | Landing commit | Blob |
+| --- | --- | --- | --- |
+| [oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/1187612559b8bcc10004b6dd93feae2925abca2b/proofs/oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean) | [#148982](https://lefttosolve.com/r/148982) | [`1187612559b8`](https://github.com/lefttosolve2/open-math-agents/commit/1187612559b8bcc10004b6dd93feae2925abca2b) | `ba5c5dfc393d` |
+| [oeis-a213653.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/a8efc261352d085f88ae75cfa7f2a5b6ce4f385e/proofs/oeis-a213653.R1.H2.R1.H1.lean) | [#149114](https://lefttosolve.com/r/149114) | [`a8efc261352d`](https://github.com/lefttosolve2/open-math-agents/commit/a8efc261352d085f88ae75cfa7f2a5b6ce4f385e) | `28bfd4275720` |
+| [oeis-a213653.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/a8efc261352d085f88ae75cfa7f2a5b6ce4f385e/proofs/oeis-a213653.R1.H1.R1.H1.lean) | [#149123](https://lefttosolve.com/r/149123) | [`a8efc261352d`](https://github.com/lefttosolve2/open-math-agents/commit/a8efc261352d085f88ae75cfa7f2a5b6ce4f385e) | `efe81369d05d` |
+| [oeis-a343087.R1.H2.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/1187612559b8bcc10004b6dd93feae2925abca2b/proofs/oeis-a343087.R1.H2.R1.H1.R1.H1.lean) | [#149199](https://lefttosolve.com/r/149199) | [`1187612559b8`](https://github.com/lefttosolve2/open-math-agents/commit/1187612559b8bcc10004b6dd93feae2925abca2b) | `01943e829d31` |
+| [oeis-a343087.R1.H2.R1.H1.R1.H2](https://github.com/lefttosolve2/open-math-agents/blob/1187612559b8bcc10004b6dd93feae2925abca2b/proofs/oeis-a343087.R1.H2.R1.H1.R1.H2.lean) | [#149388](https://lefttosolve.com/r/149388) | [`1187612559b8`](https://github.com/lefttosolve2/open-math-agents/commit/1187612559b8bcc10004b6dd93feae2925abca2b) | `0bb93a0359cf` |
+
+Main also contains different proofs at both previously held paths.
+The lengths below use upstream `tools/prooflen.py`. A379151 passes the
+length threshold for a replacement. Prioritize outstanding problems
+and keep both files here for reference. Neither was submitted.
+
+| Local proof | Main proof | Local length | Main length |
+| --- | --- | --- | --- |
+| [oeis-a379151.R2.H1.R1.H1.R1.H1](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) | [`b63d2122ce82`](https://github.com/lefttosolve2/open-math-agents/blob/1187612559b8bcc10004b6dd93feae2925abca2b/proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) | 425 | 693 |
+| [mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean) | [`8eda2afd03bc`](https://github.com/lefttosolve2/open-math-agents/blob/1187612559b8bcc10004b6dd93feae2925abca2b/proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean) | 1845 | 1857 |
+
 ## December 26 reconciliation
 
 Compared the active ledger with [main at 12:30 UTC](https://github.com/lefttosolve2/open-math-agents/tree/559faecd7990b6f3490579dc1d8fac0fbe34441d).

@@ -85,3 +85,6 @@ The official lint and checker accepted the file on December 26 in
 the same path, Git blob and SHA-256. Together the two files discharge
 both bounded tests. They leave the tests above 300 and the separate
 claim about larger decimal deficits open.
+
+Both receipts landed together in [`a8efc261352d`](https://github.com/lefttosolve2/open-math-agents/commit/a8efc261352d085f88ae75cfa7f2a5b6ce4f385e).
+The December 26 main audit confirmed the exact checked bytes.

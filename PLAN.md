@@ -16,17 +16,11 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [A108129](problems/a108129/README.md) has receipts [#149422](https://lefttosolve.com/r/149422) and [#149428](https://lefttosolve.com/r/149428) for 126,871 prime witnesses at indices 64 through 127,332. The two intervals exclude 398 multipliers. The large-exponent cases remain open.
 
-[A343087](problems/a343087/README.md) has verified prime witnesses for 22 through 256 ([#149199](https://lefttosolve.com/r/149199)) and 257 through 512 ([#149388](https://lefttosolve.com/r/149388)). Both receipts are queued. Together with the parent they cover the factorial bound from 4 through 512. The comparison above 512 remains open.
-
-[A213653](problems/a213653/README.md) has two queued proofs for exponents 29 through 300. They cover one position ([#149123](https://lefttosolve.com/r/149123)) and two positions ([#149114](https://lefttosolve.com/r/149114)). The unbounded cases and the remaining decimal deficits are open.
-
-[A241100](problems/a241100/README.md) has [receipt #148982](https://lefttosolve.com/r/148982) for 900 digit patterns at lengths 342 through 641. The unbounded case remains open.
-
 [A365339](problems/a365339/README.md) is verified for both parities on 31,957 through 32,957. The even step has [receipt #148757](https://lefttosolve.com/r/148757). The unbounded tail remains open.
 
 [A318988](problems/a318988/README.md) has two queued classifications. Three distinct prime factors on the right give two possible pairs ([receipt #148515](https://lefttosolve.com/r/148515)). Three on the left give one ([receipt #148560](https://lefttosolve.com/r/148560)). Larger supports remain open.
 
-At 14:26 UTC on December 26 all ten standalone MathOverflow PRs had passing checks and earlier rivals. [Upstream main](https://github.com/lefttosolve2/open-math-agents/tree/683905627ff32a4f321f8da24f5436168c4c0f36) still lacked all 42 active paths. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
+[Five leaves landed and two other paths are covered](PLAN-finished.md#december-26-proof-landings) as of 16:20 UTC on December 26. The five leaves include both children of the A343087 factorial bound through 512. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 
@@ -39,17 +33,13 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[The even-square case up to 300](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean) of [MSE 1402023](https://math.stackexchange.com/questions/1402023) passed the kernel. A second agent began the same step during verification. Hold behind [#376581](https://github.com/lefttosolve2/open-math-agents/pull/376581). The parity argument applies to every positive square.
-
-The [A379151 cosine bound](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) passed the official checker. Hold behind [#376212](https://github.com/lefttosolve2/open-math-agents/pull/376212) and [#376311](https://github.com/lefttosolve2/open-math-agents/pull/376311). The paired cosine limit and the other analytic estimates remain open.
-
-The other 26 checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
+The 26 checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
 
 The [December 20 review](PARKED.md#december-20-closure-review) rechecked 16 files with the stock checker against main `fc04347e45de` and staged dependencies. All passed. Each tree still has an unbounded case. Keep all five on hold. The second round verified new Lean results for all five. Prioritize [A300362](problems/a300362/README.md#two-independently-varying-roots) if a uniform representation argument becomes available.
 
 [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) now has a Lean proof of the logarithmic criterion. [Growing intervals](problems/erdos263/Growing.md) extends it on paper. [Near-doubling](problems/erdos263/Growth.md) gives a new Lean criterion at strict future minima. [Fixed rational tails](problems/erdos263/Fixed.md) excludes eventual upward jumps bounded by two. [Large last exits](problems/erdos263/Mass.md) gives a summability criterion without a jump cap. Target sublogarithmic growth of the selected relative jumps on a fixed rational orbit, or force comparable prefix primes above the square-root cutoff under a three-unit cap. The unrestricted H2 has no complete route. The previous [discovery round](CANDIDATES-dropped.md#december-20-fourth-round) produced no qualifying candidate.
 
-The December 26 14:31 UTC [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,392 distinct open, unsolved problems across all sources. The list added 13 and removed 34 since 12:30 UTC. Recheck individual paths and competition before proving.
+The December 26 16:20 UTC [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,291 distinct open, unsolved problems across all sources. The list added 6 and removed 107 since 14:31 UTC. Recheck individual paths and competition before proving.
 
 [A291438 H1](problems/a291438/README.md) is covered on main under the expected parent from [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). The remaining minimality range starts at 1,000.
 
