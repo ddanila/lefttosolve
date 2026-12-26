@@ -1,15 +1,22 @@
-"""Read the witnesses from the Lean file. Primality is checked by Lean."""
+"""Read witnesses from the A231577 interval proofs. Lean checks primality."""
 
 from pathlib import Path
 import re
 import sys
 
 
-PROOF = (Path(__file__).resolve().parents[2] / "proofs" /
-         "OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean")
+DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
+BASE = "OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1."
+INTERVALS = (
+    ("H1.R1.H1", 60001, 68500),
+    ("H1.R1.H2", 68501, 74847),
+    ("H1.R1.H3", 74848, 75000),
+    ("H1.R1.H4", 75001, 80000),
+    ("H2", 80001, 100000),
+)
 BLOCK = re.compile(
-    r"private def w(\d+) : PLift \(Valid 80001 (\d+)\) := "
-    r"extend (init|w\d+) (\d+)\s+(0x[0-9a-f]+)"
+    r"private def w(\d+) : PLift \(Valid (\d+) (\d+)\) := "
+    r"extend (init\d*|w\d+) (\d+)\s+(0x[0-9a-f]+)"
 )
 
 
@@ -37,12 +44,17 @@ class Reader:
             self.skip_prime()
 
 
-def witnesses():
-    n = 80001
-    previous = "init"
-    for index, stop, parent, length, word in BLOCK.findall(PROOF.read_text()):
-        if parent != previous or int(stop) != n + int(length):
+def interval(path, first, last):
+    n = start = first
+    previous = "init" if first == 80001 else f"init{first}"
+    for index, lo, stop, parent, length, word in BLOCK.findall(path.read_text()):
+        if n == 61943:
+            n = start = 61944
+            previous = "init61944"
+        if parent != previous or int(lo) != start or int(stop) != n + int(length):
             raise ValueError(f"Broken block before {n}")
+        if n <= 61943 < int(stop) or int(stop) > last + 1:
+            raise ValueError(f"Block outside the assigned range at {n}")
         previous = "w" + index
         reader = Reader(int(word, 16))
         while n < int(stop):
@@ -59,14 +71,19 @@ def witnesses():
             n += 1
         if reader.word:
             raise ValueError(f"Unused bits in {previous}")
-    if n != 100001:
+    if n != last + 1:
         raise ValueError(f"Block list stopped at {n - 1}")
+
+
+def witnesses():
+    for suffix, first, last in INTERVALS:
+        yield from interval(DIRECTORY / f"{BASE}{suffix}.lean", first, last)
 
 
 if __name__ == "__main__":
     requested = set(map(int, sys.argv[1:]))
-    if any(n < 80001 or n > 100000 for n in requested):
-        raise SystemExit("Arguments must be integers from 80001 through 100000.")
+    if any(n < 60001 or n > 100000 or n == 61943 for n in requested):
+        raise SystemExit("Use 60001 through 100000, excluding 61943.")
     print("n", "x", "y", "prime", sep="\t")
     for row in witnesses():
         if not requested or row[0] in requested:

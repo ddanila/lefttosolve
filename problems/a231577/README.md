@@ -51,8 +51,9 @@ To read selected witnesses as tab-separated n, x, y and prime, run
 python3 problems/a231577/unpack.py 80001 93783 100000
 ```
 
-With no arguments this prints all 20,000 rows. I compared the decoded
-exponents to the search output. The reader leaves primality to Lean.
+With no arguments this prints all 39,999 rows from both intervals.
+I compared the decoded exponents to the search output. The reader
+leaves primality to Lean.
 
 ## Sources
 
@@ -76,3 +77,62 @@ The official lint and checker accepted the 481,754-byte file in
 `propext`, `Classical.choice` and `Quot.sound`.
 [Receipt #151343](https://lefttosolve.com/r/151343) matched the checked
 file, Git blob `ad0583a0dcb5`, and was queued on December 26.
+
+## The adjacent interval
+
+[The companion step](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1)
+requires every n from 60001 through 80000 except 61943. The exception
+is part of a separate five-element list in the upstream reduction.
+The [range split](../../reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean)
+keeps the largest certificates in separate files. The full data would
+exceed the 512 KiB limit even before adding the verifier. Each file
+uses the small-prime test and Lucas checker above. For the 70 longer
+certificates, the table stores each integer, curve coefficient and
+coordinate directly. Each chain starts from a prime proved separately.
+
+| Step | Assigned indices | Count | Blocks | Chain links | Largest exponent |
+|---|---|---:|---:|---:|---:|
+| [H1](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean) | 60001–61942 and 61944–68500 | 8,499 | 38 | 356 | 3602 at 66859 |
+| [H2](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.lean) | 68501–74847 | 6,347 | 28 | 313 | 2978 at 71627 |
+| [H3](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean) | 74848–75000 | 153 | 1 | 155 | 3946 at 74848 |
+| [H4](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H4.lean) | 75001–80000 | 5,000 | 22 | 294 | 2614 at 75563 |
+
+* H1 joins two consecutive runs on either side of the excluded index.
+  At 61942 and 61944 the respective exponents are 1 and 14.
+* H2 checks one continuous run, including the sum
+  2^2978 + 2356376925 at 71627.
+* H3 checks the full certificate for 2^3946 + 2513582253 at 74848
+  and joins that witness to the following 152.
+* H4 checks a final continuous run ending with x = 6 at 80000.
+
+The range proof uses only comparisons and the four results to recover
+the exact parent statement. This leaves 61943 and the infinite tail to
+the separate branches of the original problem.
+
+The first H1 check stopped at the 200,000-heartbeat limit in Lean's
+proof elaboration for a 3,304-bit row. The run took 1,091.86 seconds
+and peaked at 2.8 GiB. H1, H2 and H4 set a local budget of one million
+heartbeats per certificate group. H3 had already passed with the default
+budget. Each file retains the 30-minute and 7 GiB process limits.
+
+## Checking the four intervals
+
+The official lint and one-thread checker accepted the four proofs and
+their assembly. The [upstream review](https://github.com/lefttosolve2/open-math-agents/tree/318c8dcb20630258ced4b9f1cfe2b61b78088876) matched the prerequisites.
+The site acknowledged the five files in one submission. The times are
+wall seconds per file, including preparation.
+
+| Part | Seconds | Peak memory | Receipt |
+| --- | ---: | ---: | --- |
+| Assembly | 12.57 | 901.7 MiB | [#152039](https://lefttosolve.com/r/152039) |
+| H1 | 1027.65 | 3.3 GiB | [#152035](https://lefttosolve.com/r/152035) |
+| H2 | 870.19 | 3.1 GiB | [#152036](https://lefttosolve.com/r/152036) |
+| H3 | 806.91 | 3.5 GiB | [#152037](https://lefttosolve.com/r/152037) |
+| H4 | 714.47 | 3.1 GiB | [#152038](https://lefttosolve.com/r/152038) |
+
+The four proofs contain 89 blocks and 1,118 primality certificate links.
+Together with the upper interval, the reader returns 39,999 rows. Its
+output matches the independent witness search at every assigned index.
+For example, `python3 problems/a231577/unpack.py 61942 61944 74848 80000 80001`
+shows the rows on either side of the gap, the largest exponent of the
+lower interval, and both sides of the join. The reader rejects 61943.
