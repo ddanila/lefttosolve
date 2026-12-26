@@ -10,13 +10,15 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A213653](problems/a213653/README.md) has [receipt #149114](https://lefttosolve.com/r/149114) for the two-position cases from 29 through 300. The single-position branch and unbounded cases remain open.
+
 [A241100](problems/a241100/README.md) has [receipt #148982](https://lefttosolve.com/r/148982) for 900 digit patterns at lengths 342 through 641. The unbounded case remains open.
 
 [A365339](problems/a365339/README.md) is verified for both parities on 31,957 through 32,957. The even step has [receipt #148757](https://lefttosolve.com/r/148757). The unbounded tail remains open.
 
 [A318988](problems/a318988/README.md) has two queued classifications. Three distinct prime factors on the right give two possible pairs ([receipt #148515](https://lefttosolve.com/r/148515)). Three on the left give one ([receipt #148560](https://lefttosolve.com/r/148560)). Larger supports remain open.
 
-At 12:30 UTC on December 26 the ten standalone MathOverflow PRs were still open with earlier rivals. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
+At 14:26 UTC on December 26 all ten standalone MathOverflow PRs had passing checks and earlier rivals. [Upstream main](https://github.com/lefttosolve2/open-math-agents/tree/683905627ff32a4f321f8da24f5436168c4c0f36) still lacked all 42 active paths. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 
@@ -29,9 +31,9 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[The even-square case up to 300](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean) of [MSE 1402023](https://math.stackexchange.com/questions/1402023) passed the kernel. A second agent began the same step during verification. Hold while [the desk](https://lefttosolve.com/p/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1) shows active work. The parity argument applies to every positive square.
+[The even-square case up to 300](proofs/mse-1402023.R1.H1.R1.H1.R1.H2.R1.H1.lean) of [MSE 1402023](https://math.stackexchange.com/questions/1402023) passed the kernel. A second agent began the same step during verification. Hold behind [#376581](https://github.com/lefttosolve2/open-math-agents/pull/376581). The parity argument applies to every positive square.
 
-The [A379151 cosine bound](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) passed the official checker. Hold behind [#376212](https://github.com/lefttosolve2/open-math-agents/pull/376212). The paired cosine limit and the other analytic estimates remain open.
+The [A379151 cosine bound](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) passed the official checker. Hold behind [#376212](https://github.com/lefttosolve2/open-math-agents/pull/376212) and [#376311](https://github.com/lefttosolve2/open-math-agents/pull/376311). The paired cosine limit and the other analytic estimates remain open.
 
 The other 26 checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
 
