@@ -660,5 +660,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a053001.R1.H3.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a053001.R1.H3.R1.lean"
+  },
+  "proofs/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the three-prime case for 1 ≤ a ≤ 10 in 1038.16 seconds at a 3.2 GiB peak. Main cc19a23d0d0c matched all inputs, including parent 630fc00b9651. No competing proof, PR, receipt or desk teammate at 18:46 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150489 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`d4898d40a70072c9d7638562be7de16d294db823` (checked Git blob)",
+    "label": "[OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1](proofs/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1.lean)",
+    "receipt": 150489,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 20:47",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.lean"
   }
 }
