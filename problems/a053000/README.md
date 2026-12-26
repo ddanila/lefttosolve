@@ -18,3 +18,15 @@ balanced product of 1 through 131072 therefore rules out all composite
 witnesses. The kernel checks the gcd as well as the decoding argument.
 The December 26 official check took 42.33 seconds at a 1.9 GiB peak.
 The site issued [receipt #150920](https://lefttosolve.com/r/150920).
+
+## Prior verification of the Legendre interval
+
+[The other finite step](https://lefttosolve.com/p/OeisA53000.conjecture.R1.H2.R2.H3.R1.H1)
+requires a prime strictly between n² and (n+1)² for every integer from
+11,489,125,293 through 11,489,125,593, inclusive.
+[Sorenson and Webster, ANTS XVI, page 1](https://antsmath.org/ANTSXVI/papers/SorensonWebster.pdf)
+report a computation verifying Legendre and the stronger Oppermann
+assertion through n = 70,500,000,000,000. Both endpoints and all
+intervening integers lie within their verified range. The heuristic
+assumptions discussed in the paper concern the running time. This
+covers the finite statement, leaving the infinite tail open.
