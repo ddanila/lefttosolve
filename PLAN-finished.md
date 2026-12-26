@@ -1,5 +1,14 @@
 # Finished
 
+## December 26 lucky-number proof
+
+[Receipt #150084](https://lefttosolve.com/r/150084) landed in
+[`c578c6645fdc`](https://github.com/lefttosolve2/open-math-agents/commit/c578c6645fdc8dc185b607370344e78aa9421956). The
+[upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/c578c6645fdc8dc185b607370344e78aa9421956/proofs/oeis-a054978.R1.H1.R1.H2.R1.H1.lean) and [main](https://github.com/lefttosolve2/open-math-agents/tree/1fda747d39831611e3fbb0497086f3cde310b85b)
+both match the checked Git blob `6a1df2ed2227c11222ec9f9008051481350946c6`.
+This covers shifts 2^6 to 2^20. The unbounded tail and the iterated
+difference bound remain open.
+
 ## December 26 evening landings
 
 The [18:04 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/4861f46b0503e1bbcce2f5d8967ca522538b4666) confirmed

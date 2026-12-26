@@ -62,3 +62,6 @@ calculation supplies no assumptions. The argument leaves shifts beyond
 On December 26 the official checker accepted the file in 220.99 seconds
 with a 6.6 GiB peak using one Lean thread. Left to Solve queued
 [receipt #150084](https://lefttosolve.com/r/150084).
+
+Receipt #150084 landed in [`c578c6645fdc`](https://github.com/lefttosolve2/open-math-agents/commit/c578c6645fdc8dc185b607370344e78aa9421956).
+The checked bytes matched that commit and main on December 26.

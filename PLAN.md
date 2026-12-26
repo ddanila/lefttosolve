@@ -18,8 +18,6 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [A053001](problems/a053001/README.md) has [receipt #150255](https://lefttosolve.com/r/150255) for the Möbius cofactor estimate on 512 through 812. The estimate for larger n remains open.
 
-[A054978](problems/a054978/README.md) has [receipt #150084](https://lefttosolve.com/r/150084) for the fifteen lucky-number shifts from 2^6 to 2^20. The unbounded tail and the iterated difference bound remain open.
-
 [A258024](problems/a258024/README.md) has [receipt #149823](https://lefttosolve.com/r/149823) for stabilization of all 301 starts through 300 within eight steps. Larger starts remain open.
 
 [MO 450427](problems/mo-450427/README.md) has [receipt #149700](https://lefttosolve.com/r/149700) for 1,136,261 endpoint pairs at even orders 8 through 300 and [receipt #149790](https://lefttosolve.com/r/149790) for 562,440 pairs at odd orders 13 through 299. The unbounded question remains open.
@@ -30,7 +28,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [A318988](problems/a318988/README.md) has two queued classifications. Three distinct prime factors on the right give two possible pairs ([receipt #148515](https://lefttosolve.com/r/148515)). Three on the left give one ([receipt #148560](https://lefttosolve.com/r/148560)). Larger supports remain open.
 
-[Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. Nine receipts are queued. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
+[Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. [A054978](PLAN-finished.md#december-26-lucky-number-proof) also landed. Eleven receipts were queued at 19:06 UTC. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 

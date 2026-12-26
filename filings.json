@@ -631,21 +631,6 @@
     "proof": "[Checked file](proofs/oeis-a258024.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a258024.R1.H2.R1.lean"
   },
-  "proofs/oeis-a054978.R1.H1.R1.H2.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 15 lucky sieve shifts in 220.99 seconds at a 6.6 GiB peak. Main b46d41bf0444 matched all inputs, including parent 3709599ca825. No competing proof, PR, receipt or desk teammate at 17:20 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150084 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`6a1df2ed2227c11222ec9f9008051481350946c6` (checked Git blob)",
-    "label": "[oeis-a054978.R1.H1.R1.H2.R1.H1](proofs/oeis-a054978.R1.H1.R1.H2.R1.H1.lean)",
-    "receipt": 150084,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-26 20:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/oeis-a054978.R1.H1.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a054978.R1.H1.R1.H2.R1.lean"
-  },
   "proofs/oeis-a053001.R1.H3.R1.H1.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the Möbius cofactor estimate for 512 through 812 in 98.97 seconds at a 1.9 GiB peak. Main c75568eb3294 matched all inputs, including parent ab6066ae6ee1. No competing proof, PR, receipt or desk teammate at 18:02 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150255 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
