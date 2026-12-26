@@ -1,5 +1,22 @@
 # Finished
 
+## December 26 seven more landings
+
+The [22:37 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c) confirmed the exact checked files
+for both A166051 branches, the A211200 proof for prime powers with base
+through 300, and four other steps. All seven receipts show the same
+Git blobs as the local proofs. The general conjectures remain open.
+
+| Proof at landing | Receipt | Landing commit | Blob |
+| --- | --- | --- | --- |
+| [oeis-a258024.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab/proofs/oeis-a258024.R1.H2.R1.H1.lean) | [#149823](https://lefttosolve.com/r/149823) | [`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab) | `cb2d57c60822` |
+| [oeis-a211200.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/0d1b835ab4a346191ada785bf5170249caa2829c/proofs/oeis-a211200.R1.H1.R1.H1.lean) | [#150813](https://lefttosolve.com/r/150813) | [`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c) | `9f43355e983c` |
+| [OeisA53000.conjecture.R1.H2.R2.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/0d1b835ab4a346191ada785bf5170249caa2829c/proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean) | [#150920](https://lefttosolve.com/r/150920) | [`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c) | `0adf0d07287f` |
+| [oeis-a006881.R2.H3.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/0d1b835ab4a346191ada785bf5170249caa2829c/proofs/oeis-a006881.R2.H3.R1.H2.R1.H1.lean) | [#150931](https://lefttosolve.com/r/150931) | [`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c) | `1bd190a8e438` |
+| [oeis-a090680.R2.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab/proofs/oeis-a090680.R2.H1.R1.H1.lean) | [#150939](https://lefttosolve.com/r/150939) | [`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab) | `16302260530a` |
+| [oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab/proofs/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1.lean) | [#150977](https://lefttosolve.com/r/150977) | [`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab) | `aa6d50346bd8` |
+| [oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/57e32cc00b5964875c9c061c045ffabd0d44dba8/proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean) | [#150989](https://lefttosolve.com/r/150989) | [`57e32cc00b59`](https://github.com/lefttosolve2/open-math-agents/commit/57e32cc00b5964875c9c061c045ffabd0d44dba8) | `8082b05ac465` |
+
 ## December 26 eight more landings
 
 The [21:28 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba) confirmed eight

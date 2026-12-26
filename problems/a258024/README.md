@@ -25,3 +25,8 @@ after stabilization, so it too must be fixed.
 On December 26 the official checker accepted this file in 46.27
 seconds with a 3.2 GiB peak. [Receipt #149823](https://lefttosolve.com/r/149823)
 was queued. The argument does not bound trajectories starting above 300.
+
+[Receipt #149823](https://lefttosolve.com/r/149823) landed in
+[`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.

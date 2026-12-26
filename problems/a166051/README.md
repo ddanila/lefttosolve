@@ -41,3 +41,10 @@ With the common ancestors already built, the official checker accepted
 the second file in 21.15 seconds at a 1.2 GiB peak on December 26.
 The site issued [receipt #150989](https://lefttosolve.com/r/150989).
 The infinite tails remain open.
+
+[Receipt #150977](https://lefttosolve.com/r/150977) landed in
+[`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab).
+[Receipt #150989](https://lefttosolve.com/r/150989) landed in
+[`57e32cc00b59`](https://github.com/lefttosolve2/open-math-agents/commit/57e32cc00b5964875c9c061c045ffabd0d44dba8).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to both checked files.

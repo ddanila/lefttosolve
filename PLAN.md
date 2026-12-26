@@ -12,23 +12,11 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for all 20,000 inputs from 80001 through 100000. The lower intervals and the unbounded tail are separate steps.
 
-[A166051](problems/a166051/README.md) has [#150977](https://lefttosolve.com/r/150977) and [#150989](https://lefttosolve.com/r/150989) for both branches through 1000300. The second proof covers all twelve moduli congruent to 13 modulo 24 in that interval. Larger moduli remain open.
-
-[A090680](problems/a090680/README.md) has [receipt #150939](https://lefttosolve.com/r/150939) for the next-prime bound through n = 100003090 for both parities. The infinite tail remains open.
-
-[A006881](problems/a006881/README.md) has [receipt #150931](https://lefttosolve.com/r/150931) for unconditional sums of two squarefree semiprimes on 100000001 through 100000300. The general representation conjecture remains open.
-
-[A053000](problems/a053000/README.md) has [receipt #150920](https://lefttosolve.com/r/150920) for primes within 137 after the squares for 100001 ≤ n ≤ 100300. The larger ranges remain open.
-
-[A211200](problems/a211200/README.md#prime-powers-with-base-through-300) has [receipt #150813](https://lefttosolve.com/r/150813) for all prime powers with base through 300 and exponent at least two above index 54. Larger bases remain open.
-
 [A000959](problems/a000959/README.md) has [receipt #150795](https://lefttosolve.com/r/150795) for the narrow region through row 300 of the modified lucky-number triangle. Later rows remain open.
 
 [A245211](problems/a245211/README.md) has [receipt #150772](https://lefttosolve.com/r/150772) for the direct proof of the branch with 65 through 98 factors in the lifted squarefree number. The larger-count branch remains open.
 
-[A258024](problems/a258024/README.md) has [receipt #149823](https://lefttosolve.com/r/149823) for stabilization of all 301 starts through 300 within eight steps. Larger starts remain open.
-
-[Eight more proofs landed](PLAN-finished.md#december-26-eight-more-landings) by 21:28 UTC. [Both A318988 proofs landed](PLAN-finished.md#december-26-a318988-classifications) by 20:05 UTC. [Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. [A054978](PLAN-finished.md#december-26-lucky-number-proof) also landed. The [22:00 UTC check](https://github.com/lefttosolve2/open-math-agents/tree/2e005b9c7f407461df7fe8fd6defb5fe6a866a3d) confirmed that 18 of 27 December 26 receipts had landed and nine remained queued. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
+[Eight more proofs landed](PLAN-finished.md#december-26-eight-more-landings) by 21:28 UTC. [Both A318988 proofs landed](PLAN-finished.md#december-26-a318988-classifications) by 20:05 UTC. [Two more leaves landed](PLAN-finished.md#december-26-evening-landings) by 18:04 UTC on December 26. The [first five](PLAN-finished.md#december-26-proof-landings) include both children of the A343087 factorial bound through 512. [A054978](PLAN-finished.md#december-26-lucky-number-proof) also landed. The [22:37 UTC check](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c) confirmed that [seven more proofs landed](PLAN-finished.md#december-26-seven-more-landings), bringing the December 26 count to 25 landed steps and three queued. All ten standalone MathOverflow PRs remain open with passing checks. Their old receipts were rejected, nine for earlier PRs and one after a timeout. Do not resubmit. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
 

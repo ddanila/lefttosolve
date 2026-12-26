@@ -30,3 +30,8 @@ assertion through n = 70,500,000,000,000. Both endpoints and all
 intervening integers lie within their verified range. The heuristic
 assumptions discussed in the paper concern the running time. This
 covers the finite statement, leaving the infinite tail open.
+
+[Receipt #150920](https://lefttosolve.com/r/150920) landed in
+[`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.

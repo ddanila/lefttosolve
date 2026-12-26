@@ -79,3 +79,8 @@ Now b = 114 and j = 4 work uniformly. The official checker accepted the
 complete file in 44.73 seconds at a 1.6 GiB peak on December 26.
 The site issued [receipt #150813](https://lefttosolve.com/r/150813).
 This leaves the question for larger bases open.
+
+[Receipt #150813](https://lefttosolve.com/r/150813) landed in
+[`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.

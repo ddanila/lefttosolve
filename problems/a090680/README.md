@@ -31,3 +31,8 @@ method of checking multiple primes by one gcd.
 The official checker accepted the file on December 26 in 38.79 seconds
 at a 1.9 GiB peak. The site issued [receipt #150939](https://lefttosolve.com/r/150939).
 The argument does not bound the remaining infinite tail.
+
+[Receipt #150939](https://lefttosolve.com/r/150939) landed in
+[`651fa9fd1876`](https://github.com/lefttosolve2/open-math-agents/commit/651fa9fd1876d85cb32c7cdc5eaa5da6730757ab).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.

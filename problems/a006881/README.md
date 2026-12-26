@@ -22,3 +22,8 @@ the three smaller factors, distinctness in each pair and every sum.
 The official checker accepted in 48.81 seconds at a 3.6 GiB peak
 on December 26. The site issued [receipt #150931](https://lefttosolve.com/r/150931).
 The general conjecture remains open.
+
+[Receipt #150931](https://lefttosolve.com/r/150931) landed in
+[`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.
