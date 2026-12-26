@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A245211](problems/a245211/README.md) has [receipt #150772](https://lefttosolve.com/r/150772) for the direct proof of the branch with 65 through 98 factors in the lifted squarefree number. The larger-count branch remains open.
+
 [A038098](problems/a038098/README.md) has [receipt #150506](https://lefttosolve.com/r/150506) for the upper estimate on 1,000 prime counts between squares. The unbounded density conjecture remains open.
 
 [A238568](problems/a238568/README.md) has [receipt #150496](https://lefttosolve.com/r/150496) for all 1,000 prime reverse indices from 5,001 to 6,000. Larger n remain open.
