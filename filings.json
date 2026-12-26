@@ -750,5 +750,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a090680.R2.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a090680.R2.H1.R1.lean"
+  },
+  "proofs/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the eighteen-term identity and negative Jacobi sum in 312.41 seconds at a 3.8 GiB peak, including all ancestors. Main b883b14e1b67 matched all inputs, including parent 7342987b90b3. No competing proof, PR, receipt or desk teammate at 20:40 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150977 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`aa6d50346bd815261ad1cd6c59aa3135d3e8e1bb` (checked Git blob)",
+    "label": "[oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1](proofs/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
+    "receipt": 150977,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a166051.R2.H2.R1.H1.R1.H1.R1.lean"
   }
 }

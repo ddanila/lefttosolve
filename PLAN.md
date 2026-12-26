@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A166051](problems/a166051/README.md) has [receipt #150977](https://lefttosolve.com/r/150977) for the branch divisible by five through 1000300. The infinite tail remains open.
+
 [A090680](problems/a090680/README.md) has [receipt #150939](https://lefttosolve.com/r/150939) for the next-prime bound through n = 100003090 for both parities. The infinite tail remains open.
 
 [A006881](problems/a006881/README.md) has [receipt #150931](https://lefttosolve.com/r/150931) for unconditional sums of two squarefree semiprimes on 100000001 through 100000300. The general representation conjecture remains open.
