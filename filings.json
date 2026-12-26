@@ -555,5 +555,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and kernel accepted the three-prime left support classification in 31.57 s. Main 1ad7bc0484ed matched checker inputs and reduction 903b0cd9242d. PR #376306 is for the sibling H2. Verified desk, competition and user authorization for signed site publication. Live receipt #148560 queued with matching handle, path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`1380366fc861ab9257a22aa4d83440de1f50780f` (checked Git blob)",
+    "label": "[oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1](proofs/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1.lean)",
+    "receipt": 148560,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 15:06",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.lean"
   }
 }
