@@ -14,3 +14,11 @@ At earlier stages, z − 1 divides Tu and every prime divisor of u divides B. Th
 ## Checker budget
 
 On December 26 the exploratory command `bash .oma/d26/lean .oma/d26/left/bench.lean` reached the 7 GiB limit and was killed. It tested primality throughout the divisor list. Using residue tests and sharing four fixed list sizes across prefixes brought the standalone Lean check of all cases down to 21 seconds and 1.2 GiB. All cases use kernel reduction.
+
+## Landing
+
+The right branch received [#148515](https://lefttosolve.com/r/148515)
+and the left branch received [#148560](https://lefttosolve.com/r/148560).
+Both landed in [`ef0a2560df4d`](https://github.com/lefttosolve2/open-math-agents/commit/ef0a2560df4d5e0450817fd2eaf18da30ab5733a). The December 26
+main audit confirmed both files match the checked proofs byte for byte.
+Larger supports remain open.

@@ -1,5 +1,17 @@
 # Finished
 
+## December 26 A318988 classifications
+
+The [20:05 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/d4d72260b917098d0e812ca4d8a59c98c5503dc7) confirmed
+both A318988 classifications. Three distinct prime factors on the right
+allow two pairs and three on the left allow one. The cases with larger
+supports are still open.
+
+| Proof at landing | Receipt | Landing commit | Blob |
+| --- | --- | --- | --- |
+| [oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/ef0a2560df4d5e0450817fd2eaf18da30ab5733a/proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean) | [#148515](https://lefttosolve.com/r/148515) | [`ef0a2560df4d`](https://github.com/lefttosolve2/open-math-agents/commit/ef0a2560df4d5e0450817fd2eaf18da30ab5733a) | `cfc76e7f43fa` |
+| [oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/ef0a2560df4d5e0450817fd2eaf18da30ab5733a/proofs/oeis-a318988.R2.H3.R1.H3.R1.H2.R1.H1.lean) | [#148560](https://lefttosolve.com/r/148560) | [`ef0a2560df4d`](https://github.com/lefttosolve2/open-math-agents/commit/ef0a2560df4d5e0450817fd2eaf18da30ab5733a) | `1380366fc861` |
+
 ## December 26 lucky-number proof
 
 [Receipt #150084](https://lefttosolve.com/r/150084) landed in
