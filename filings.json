@@ -735,5 +735,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/mo-450427.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mo-450427.R1.H2.R1.lean"
+  },
+  "proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted every distinct odd endpoint pair for all 144 odd orders from 13 to 299 in 107.62 seconds with a 3 GiB peak. Main 1187612559b8 matched all inputs, including parent 3c5d466f4123. No competing proof, PR, receipt or desk teammate at 16:19 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149790 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`d8f8d052bc3d38a039f89cbd936c5f656a9180c5` (checked Git blob)",
+    "label": "[mo-450427.R2.H2.R1.H2.R1.H1](proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean)",
+    "receipt": 149790,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 18:19",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/mo-450427.R2.H2.R1.H2.R1.lean"
   }
 }

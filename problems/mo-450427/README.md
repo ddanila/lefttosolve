@@ -23,3 +23,25 @@ on @vavo's root desk note #2615866. @jagraj28 formalized the question.
 On December 26 the official checker accepted the file in 98.70 seconds
 with a 3 GiB peak. [Receipt #149700](https://lefttosolve.com/r/149700)
 was queued. The question for arbitrarily large orders remains open.
+
+## Odd orders
+
+The [odd interval](https://lefttosolve.com/p/mo-450427.R2.H2.R1.H2.R1.H1)
+requires the larger endpoint below n, with an induction hypothesis.
+The [odd proof](../../proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean) covers
+all 562,440 unordered pairs of distinct odd endpoints directly, including
+11,160 pairs with n itself. Lean checks paths in both directions.
+
+Build each interval from a three-vertex path. When attaching an edge
+or a square, require strictly more than the rounded-up half of the old
+vertices to have neighbors in the new piece. Also find distinct old odd
+vertices adjacent to the two even attachment points, which coincide
+when adding a single edge. For endpoints in the new square, pass through
+the old part between those two distinct neighbors. For one endpoint in
+each part, one of the two neighbors always differs from the old endpoint.
+
+An independent check confirmed 144 certificates with 5,714 pieces. On
+December 26 the official checker accepted them in 107.62 seconds with
+a 3 GiB peak. [Receipt #149790](https://lefttosolve.com/r/149790) was
+queued. The method relies on a search for suitable cuts and gives no
+uniform guarantee above 300.
