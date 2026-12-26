@@ -690,5 +690,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a000959.R2.H1.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a211200.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the uniform small divisor bound with 320 certified prime intervals and Bertrand above 2^115 in 44.73 seconds at 1.6 GiB peak. Main 2c47f2a43943 matched the inputs including parent 6f812f36d59b. No competing proof, PR, receipt or desk teammate at 20:13 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150813 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`9f43355e983cbab4d0f7510d82862ea6c558dd50` (checked Git blob)",
+    "label": "[oeis-a211200.R1.H1.R1.H1](proofs/oeis-a211200.R1.H1.R1.H1.lean)",
+    "receipt": 150813,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a211200.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a211200.R1.H1.R1.lean"
   }
 }

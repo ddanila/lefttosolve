@@ -41,3 +41,41 @@ requires all larger m. The window contains roughly $m\log(x)$
 candidates up to constant factors on this grid, with no guarantee
 that any of them is prime. [PR #300544](https://github.com/lefttosolve2/open-math-agents/pull/300544)
 also proposes a reduction of the same step.
+
+## Prime powers with base through 300
+
+[This step](https://lefttosolve.com/p/oeis-a211200.R1.H1.R1.H1)
+concerns the record indices of [A207709](https://oeis.org/A207709).
+The claim is about all exponents of primes from 5 through 300 provided
+the resulting power is at least 55. The infinite family of intervals
+above belongs to a different branch.
+
+The [parent](https://github.com/lefttosolve2/open-math-agents/blob/d4d72260b917098d0e812ca4d8a59c98c5503dc7/reductions/oeis-a211200.R1.lean)
+by @tarnhold compares records to earlier prime indices. For k with a
+proper divisor p, the proof uses a prime q < k and the sufficient inequality
+p(k − q) ≤ (q − p) H(q) log H(q). This works uniformly over an interval
+of k. Numerical checks at 121, 125, 289, 343 and 841 pass with the
+preceding primes.
+
+The [verified proof](../../proofs/oeis-a211200.R1.H1.R1.H1.lean) works
+whenever k ≥ 55, p divides k, 2 ≤ p ≤ 300 and p² ≤ k. The divisors k
+and k/p give p σ(k) ≥ (p + 1) k. The prime q has σ(q) = q + 1.
+In the parent comparison, choose the multiplier
+C = 1 + (q − p)/(p(q + 1)). The inequality above then suffices for
+f(k) ≤ f(q), so k cannot be a strict record.
+
+For 2^b ≤ q and 3·11^j ≤ 2b·4^j we use
+H(q) ≥ log q ≥ 2b/3 and log H(q) ≥ j. The certificate gives
+320 consecutive intervals covering 55 through 2^115. Each interval
+uses one prime below the interval and checks the comparison at its
+right endpoint with the largest allowed p. The kernel checks 84 primes
+by trial division. For 236 larger primes an explicit order modulo every
+prime divisor exceeds the square root of the candidate. The powering
+and small-prime routines come from the earlier
+[A343087 proof](../../proofs/oeis-a343087.R1.H2.R1.H1.R1.H1.lean).
+
+Above 2^115, Bertrand's postulate supplies a prime q with k/2 ≤ q < k.
+Now b = 114 and j = 4 work uniformly. The official checker accepted the
+complete file in 44.73 seconds at a 1.6 GiB peak on December 26.
+The site issued [receipt #150813](https://lefttosolve.com/r/150813).
+This leaves the question for larger bases open.
