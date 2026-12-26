@@ -720,5 +720,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA53000.conjecture.R1.H2.R2.H2.R1.lean"
+  },
+  "proofs/oeis-a006881.R2.H3.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted unconditional sums for 300 consecutive integers in 48.81 seconds at a 3.6 GiB peak. Main f361eab481f2 matched the inputs including parent f3036fd6ebb9. No competing proof, PR, receipt or desk teammate at 20:26 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150931 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`1bd190a8e438ff69373e78611e8f190d699ac5fc` (checked Git blob)",
+    "label": "[oeis-a006881.R2.H3.R1.H2.R1.H1](proofs/oeis-a006881.R2.H3.R1.H2.R1.H1.lean)",
+    "receipt": 150931,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a006881.R2.H3.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a006881.R2.H3.R1.H2.R1.lean"
   }
 }
