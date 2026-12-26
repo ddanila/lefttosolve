@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A054978](problems/a054978/README.md) has [receipt #150084](https://lefttosolve.com/r/150084) for the fifteen lucky-number shifts from 2^6 to 2^20. The unbounded tail and the iterated difference bound remain open.
+
 [A258024](problems/a258024/README.md) has [receipt #149823](https://lefttosolve.com/r/149823) for stabilization of all 301 starts through 300 within eight steps. Larger starts remain open.
 
 [MO 450427](problems/mo-450427/README.md) has [receipt #149700](https://lefttosolve.com/r/149700) for 1,136,261 endpoint pairs at even orders 8 through 300 and [receipt #149790](https://lefttosolve.com/r/149790) for 562,440 pairs at odd orders 13 through 299. The unbounded question remains open.
