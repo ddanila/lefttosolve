@@ -49,3 +49,21 @@ On December 26 the official lint and checker accepted this file in
 matched [main at 4a4556d44406](https://github.com/lefttosolve2/open-math-agents/tree/4a4556d444065f132040e26264c12754e65110b1).
 [Receipt #149422](https://lefttosolve.com/r/149422) was queued with
 the same path, Git blob and SHA-256.
+
+## Indices 63,699 through 127,332
+
+The [second certificate](../../proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)
+covers 63,428 multipliers with 190 direct trial divisions and 63,238 Lucas
+certificates. The largest exponent is 2,936 at $n=109,395$, with
+$k=218,789$ and $P=3$.
+
+The [parent](https://github.com/lefttosolve2/open-math-agents/blob/8ad93e29e66537994d1f9975ded15e1802e7fa0a/reductions/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean)
+excludes 206 multipliers. Twelve appear on earlier exception lists and 194
+belong to its large-exponent hypothesis. Together the first two certificates
+cover 126,871 multipliers and leave 398 out of scope.
+
+On December 26 the official lint and checker accepted the second file in
+216.71 seconds with one Lean thread and a 1.5 GiB peak. The inputs
+matched [main at 8ad93e29e665](https://github.com/lefttosolve2/open-math-agents/tree/8ad93e29e66537994d1f9975ded15e1802e7fa0a).
+[Receipt #149428](https://lefttosolve.com/r/149428) was queued with
+the same path, Git blob and SHA-256.
