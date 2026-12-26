@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [14 × 14 grid](problems/a227133/README.md) | Two independent square-free 112-sets are isolated through eight insertions. The 113-point search stopped one square short. A global bound needs a way to control distant sets. |
 | [A151750](problems/a151750/README.md) | Lean replay excludes new simultaneous digit survivors below 10^12000. An infinite exclusion is still needed. |
 | [MO 379789 R1.H1.R1.H1](https://lefttosolve.com/p/mo-379789.R1.H1.R1.H1) | Prior desk work reports a Lean lower bound of one billion on the maximum exponent at length 15. Small exponent search cannot supply the witnesses. |
 | [A231119](https://oeis.org/A231119) | Desk suspended the problem as settled elsewhere. OEIS reports a(5) = 102414 (Phillip Poplin, May 2025), contradicting the zero conjecture. |
