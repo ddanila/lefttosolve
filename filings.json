@@ -600,5 +600,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a365339.R2.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a365339.R2.H1.R1.lean"
+  },
+  "proofs/oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and kernel accepted all 900 cases in 671.68 seconds at a 6.8 GiB peak. Main 3fda80e1dced matched all inputs including parent 9c3149b34505. The site, desk, pending receipts, upstream proofs, PRs and batch paths were clear at 14:16 UTC on Dec 26. The user authorized signed site intake on Dec 26. Live receipt #148982 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`ba5c5dfc393d78ce88f0a22b4600533359693264` (checked Git blob)",
+    "label": "[oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1](proofs/oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": 148982,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 16:16",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }
