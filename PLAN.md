@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for all 20,000 inputs from 80001 through 100000. The lower intervals and the unbounded tail are separate steps.
+
 [A166051](problems/a166051/README.md) has [#150977](https://lefttosolve.com/r/150977) and [#150989](https://lefttosolve.com/r/150989) for both branches through 1000300. The second proof covers all twelve moduli congruent to 13 modulo 24 in that interval. Larger moduli remain open.
 
 [A090680](problems/a090680/README.md) has [receipt #150939](https://lefttosolve.com/r/150939) for the next-prime bound through n = 100003090 for both parities. The infinite tail remains open.

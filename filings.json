@@ -660,5 +660,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a166051.R2.H2.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 20000 triangular-prime witnesses in 1398.57 seconds at an approximately 4 GiB peak. Main 651fa9fd1876 matched all inputs, including reduction 0e2af680801e. No competing proof, PR, receipt or desk teammate at 22:09 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #151343 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`ad0583a0dcb5dfc3523d4ec4098d6f1b2e0d65d1` (checked Git blob)",
+    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
+    "receipt": 151343,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 00:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
+    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }
