@@ -33,3 +33,5 @@ On December 26 the official single-thread checker accepted the
 [proof](../../proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean) in 78.91 seconds
 at a 4.5 GiB peak. The site issued [receipt #150795](https://lefttosolve.com/r/150795).
 The claim for later rows is still open.
+
+[The checked file landed](https://github.com/lefttosolve2/open-math-agents/blob/3eff81b9ed964fe750ad4471d9c2c2d9422899f7/proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean). The 23:20 UTC check on December 26 confirmed its exact contents on upstream main.

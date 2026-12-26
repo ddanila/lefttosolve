@@ -1,5 +1,12 @@
 # Finished
 
+## December 26 A000959
+
+The [23:20 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/fccb46839dffc242a68404340d1159db1fdd1f80) confirmed the [cubic sieve bound and proof](https://github.com/lefttosolve2/open-math-agents/blob/3eff81b9ed964fe750ad4471d9c2c2d9422899f7/proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean) of the modified lucky-number triangle estimate through row 300 on main.
+The [landed receipt #150795](https://lefttosolve.com/r/150795) and the
+checked local file both have Git blob `725e535b0d9a8d3d7263b619d96182d37b164836`.
+The [proof notes](problems/a000959/README.md) specify the columns covered.
+
 ## December 26 A245211
 
 The [23:00 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/de491ca23edb586ced3332ebce27fd53101e7a72) confirmed the [direct proof](https://github.com/lefttosolve2/open-math-agents/blob/6a5fc2d6e8ffcb41ec6cf67c9e51d015c289f17e/proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean) of the 65 to 98 factor branch on main.
