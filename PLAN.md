@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A318988](proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean) with exactly three primes on the right has two possible pairs. [Receipt #148515](https://lefttosolve.com/r/148515) is queued.
+
 At 12:30 UTC on December 26 the ten standalone MathOverflow PRs were still open with earlier rivals. [Main at 559faecd7990](PLAN-finished.md#december-26-reconciliation) contains 29 matching and 53 different files from the ledger. This includes the files for #309341, #280391 and #312805 even though all three PRs remain open.
 
 [Archived paths](PLAN-finished.md#december-20-reconciliation) include two open PRs with different proofs already on main, #187303 and #305479. Review for replacement eligibility separately.
@@ -23,7 +25,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-The [A379151 cosine bound](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) passed the official checker. The paired cosine limit and the other analytic estimates remain open.
+The [A379151 cosine bound](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean) passed the official checker. Hold behind [#376212](https://github.com/lefttosolve2/open-math-agents/pull/376212). The paired cosine limit and the other analytic estimates remain open.
 
 The other 26 checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
 

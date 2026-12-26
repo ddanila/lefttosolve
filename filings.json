@@ -528,17 +528,32 @@
   },
   "proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean": {
     "stage": "checked",
-    "evidence": "Owner @ddanila. Official lint and kernel accepted the Cauchy–Schwarz bound against main f319bf0986e5, parent a1776143568f. No live agent, receipt or open PR observed. Await site publication authorization and recheck competition.",
+    "evidence": "Owner @ddanila. Official lint and kernel accepted the Cauchy–Schwarz bound against main f319bf0986e5, parent a1776143568f. Main e7e856321166 has unchanged inputs and no enclosing proof. Open batch #376212 by @benfavre added this exact path after verification. Hold behind that PR. Next check via GitHub.",
     "head": "`83a1f9ef1c3f40820b74eb8bee47c259dfa36629` (checked Git blob)",
     "label": "[oeis-a379151.R2.H1.R1.H1.R1.H1](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean)",
     "receipt": null,
     "pr": null,
     "refreshes": 0,
     "next_utc": "2026-12-26 14:31",
-    "competition": "clear",
+    "competition": "rival",
     "authorization": "unconfirmed",
     "platform": "deferred",
     "proof": "[Checked file](proofs/oeis-a379151.R2.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a379151.R2.H1.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and kernel accepted the three-prime right support classification in 34.74 s. Main 314fc637b84a matched checker inputs and reduction cdec57b288dc. Verified competition, desk and user authorization for signed site publication. Live receipt #148515 queued with matching handle, path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`cfc76e7f43fa986e6ec9bb777386cb623c929b1e` (checked Git blob)",
+    "label": "[oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1](proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean)",
+    "receipt": 148515,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 14:53",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a318988.R2.H3.R1.H3.R1.H1.R1.lean"
   }
 }
