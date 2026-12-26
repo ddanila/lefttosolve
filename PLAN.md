@@ -10,7 +10,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
-[A213653](problems/a213653/README.md) has [receipt #149114](https://lefttosolve.com/r/149114) for the two-position cases from 29 through 300. The single-position branch and unbounded cases remain open.
+[A213653](problems/a213653/README.md) has two queued proofs for exponents 29 through 300. They cover one position ([#149123](https://lefttosolve.com/r/149123)) and two positions ([#149114](https://lefttosolve.com/r/149114)). The unbounded cases and the remaining decimal deficits are open.
 
 [A241100](problems/a241100/README.md) has [receipt #148982](https://lefttosolve.com/r/148982) for 900 digit patterns at lengths 342 through 641. The unbounded case remains open.
 
