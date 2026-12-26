@@ -705,5 +705,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a397150.R1.H3.R1.H3.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and three-thread checker accepted the average Euclidean cost formula in 22.02 s, with the three permitted axioms. Main 86feaf3e3455 matched all inputs, including parent e5894c2ba28d. No competing proof, PR, receipt or desk teammate at 15:40 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149554 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`1c0ddf294e49128a4e2724a1ebabead1f4fb19f9` (checked Git blob)",
+    "label": "[oeis-a397150.R1.H3.R1.H3](proofs/oeis-a397150.R1.H3.R1.H3.lean)",
+    "receipt": 149554,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 17:40",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a397150.R1.H3.R1.H3.lean)",
+    "prerequisite": "reductions/oeis-a397150.R1.H3.R1.lean"
   }
 }
