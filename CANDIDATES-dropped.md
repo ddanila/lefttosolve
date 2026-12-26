@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [A342070 R2.H1](problems/a342070/README.md) | Schoenfeld (1976), Theorem 7*, proves the required estimate with a smaller constant and the same cutoff. Together with the merged H2 this proves 1323 is the last reversal. H1 remains unformalized. |
 | [14 × 14 grid](problems/a227133/README.md) | Two independent square-free 112-sets are isolated through eight insertions. The 113-point search stopped one square short. A global bound needs a way to control distant sets. |
 | [A151750](problems/a151750/README.md) | Lean replay excludes new simultaneous digit survivors below 10^12000. An infinite exclusion is still needed. |
 | [MO 379789 R1.H1.R1.H1](https://lefttosolve.com/p/mo-379789.R1.H1.R1.H1) | Prior desk work reports a Lean lower bound of one billion on the maximum exponent at length 15. Small exponent search cannot supply the witnesses. |
