@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A238568](problems/a238568/README.md) has [receipt #150496](https://lefttosolve.com/r/150496) for all 1,000 prime reverse indices from 5,001 to 6,000. Larger n remain open.
+
 [A215926](problems/a215926/README.md) has [receipt #150489](https://lefttosolve.com/r/150489) for the three-prime case through a = 10. The argument allows arbitrary positive exponents on the odd primes. The larger cases remain open.
 
 [A053001](problems/a053001/README.md) has [receipt #150255](https://lefttosolve.com/r/150255) for the Möbius cofactor estimate on 512 through 812. The estimate for larger n remains open.

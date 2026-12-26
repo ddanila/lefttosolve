@@ -675,5 +675,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.H1.lean)",
     "prerequisite": "reductions/OeisA215926.conjecture_1.R1.H2.R1.H2.R2.H1.R1.lean"
+  },
+  "proofs/OeisA238568.conjecture_4.R2.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 1,000 reverse-index witnesses in 61.21 seconds at a 1.9 GiB peak. Main 10c2fdb5c9a1 matched all inputs, including parent 41513bfb0ba1. No competing proof, PR, receipt or desk teammate at 18:54 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150496 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`12efc63eee65df6f3dfb6a3d5ed3dab5951d3f07` (checked Git blob)",
+    "label": "[OeisA238568.conjecture_4.R2.H2.R1.H1](proofs/OeisA238568.conjecture_4.R2.H2.R1.H1.lean)",
+    "receipt": 150496,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 20:55",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA238568.conjecture_4.R2.H2.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA238568.conjecture_4.R2.H2.R1.lean"
   }
 }
