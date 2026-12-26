@@ -46,5 +46,7 @@ LEAN_NUM_THREADS=1 MIMALLOC_PURGE_DELAY=0 OMA_LINT_MERGED=1 \
 ```
 
 [Receipt 148757](https://lefttosolve.com/r/148757) matched the submitted
-Git blob and SHA-256 at intake. See [filings.json](../../filings.json) for
-the filing record.
+Git blob and SHA-256 at intake.
+
+Receipt #148757 landed in [`906386364f23`](https://github.com/lefttosolve2/open-math-agents/commit/906386364f23d861fd8f8c45a28e5be68275bdee).
+The December 26 main audit confirmed the exact checked bytes.

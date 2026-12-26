@@ -1,5 +1,17 @@
 # Finished
 
+## December 26 evening landings
+
+The [18:04 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/4861f46b0503e1bbcce2f5d8967ca522538b4666) confirmed
+two more receipt matches by Git blob. The A365339 proof covers even inputs
+in 31,957 through 32,957. The A108129 proof covers indices 63,699 through
+127,332 outside its stated exclusions. Neither settles the unbounded question.
+
+| Proof at landing | Receipt | Landing commit | Blob |
+| --- | --- | --- | --- |
+| [oeis-a365339.R2.H1.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/906386364f23d861fd8f8c45a28e5be68275bdee/proofs/oeis-a365339.R2.H1.R1.H1.lean) | [#148757](https://lefttosolve.com/r/148757) | [`906386364f23`](https://github.com/lefttosolve2/open-math-agents/commit/906386364f23d861fd8f8c45a28e5be68275bdee) | `24934e6d5472` |
+| [OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/180cb807a7470eaedfaa47451931a53ae8a70908/proofs/OeisA108129.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean) | [#149428](https://lefttosolve.com/r/149428) | [`180cb807a747`](https://github.com/lefttosolve2/open-math-agents/commit/180cb807a7470eaedfaa47451931a53ae8a70908) | `a3da6f15dc79` |
+
 ## December 26 proof landings
 
 The site marked five of our receipts as landed. The [16:20 UTC main
