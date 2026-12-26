@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A343087](problems/a343087/README.md) has [receipt #149199](https://lefttosolve.com/r/149199) for 235 primes satisfying the factorial bound at indices 22 through 256. The next interval runs through 512.
+
 [A213653](problems/a213653/README.md) has two queued proofs for exponents 29 through 300. They cover one position ([#149123](https://lefttosolve.com/r/149123)) and two positions ([#149114](https://lefttosolve.com/r/149114)). The unbounded cases and the remaining decimal deficits are open.
 
 [A241100](problems/a241100/README.md) has [receipt #148982](https://lefttosolve.com/r/148982) for 900 digit patterns at lengths 342 through 641. The unbounded case remains open.
@@ -41,7 +43,7 @@ The [December 20 review](PARKED.md#december-20-closure-review) rechecked 16 file
 
 [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) now has a Lean proof of the logarithmic criterion. [Growing intervals](problems/erdos263/Growing.md) extends it on paper. [Near-doubling](problems/erdos263/Growth.md) gives a new Lean criterion at strict future minima. [Fixed rational tails](problems/erdos263/Fixed.md) excludes eventual upward jumps bounded by two. [Large last exits](problems/erdos263/Mass.md) gives a summability criterion without a jump cap. Target sublogarithmic growth of the selected relative jumps on a fixed rational orbit, or force comparable prefix primes above the square-root cutoff under a three-unit cap. The unrestricted H2 has no complete route. The previous [discovery round](CANDIDATES-dropped.md#december-20-fourth-round) produced no qualifying candidate.
 
-The December 26 [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,413 distinct open, unsolved problems across all sources. Recheck individual paths and competition before proving.
+The December 26 14:31 UTC [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,392 distinct open, unsolved problems across all sources. The list added 13 and removed 34 since 12:30 UTC. Recheck individual paths and competition before proving.
 
 [A291438 H1](problems/a291438/README.md) is covered on main under the expected parent from [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). The remaining minimality range starts at 1,000.
 

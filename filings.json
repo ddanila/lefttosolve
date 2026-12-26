@@ -645,5 +645,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a213653.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a213653.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a343087.R1.H2.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and checker accepted 235 prime witnesses and 14144 order checks in 185.95 seconds at a 2.9 GiB peak. Main 5e806eb8e165 matched all inputs, including parent 6d388e9e2f17. No competing proof, PR, receipt or desk teammate at 14:43 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149199 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`01943e829d31e0a876960bf0969b3e2280af4276` (checked Git blob)",
+    "label": "[oeis-a343087.R1.H2.R1.H1.R1.H1](proofs/oeis-a343087.R1.H2.R1.H1.R1.H1.lean)",
+    "receipt": 149199,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 16:44",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a343087.R1.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a343087.R1.H2.R1.H1.R1.lean"
   }
 }
