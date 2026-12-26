@@ -44,3 +44,26 @@ On December 26 the official lint and checker accepted the file in
 [main at 5e806eb8e165](https://github.com/lefttosolve2/open-math-agents/tree/5e806eb8e1651813f9aadc5812b15db937e2984b).
 [Receipt #149199](https://lefttosolve.com/r/149199) was queued with
 the same path, Git blob and SHA-256.
+
+## Indices 257 through 512
+
+The [second proof](../../proofs/oeis-a343087.R1.H2.R1.H1.R1.H2.lean)
+covers 256 indices and 43,610 leaf tests. At $n=512$ the first
+511 primes end at 3,659. Appending 4,889 and using $j=284$ and
+$a=2$ gives a 1,563-digit prime.
+
+Running `scripts/capped.sh timeout 1800 tools/check.sh` on this file
+with 128 independent pairs of indices hit the 7 GiB limit after
+668 seconds. The final version checks each index separately in the
+kernel and groups sixteen results per theorem. This limits the
+number of concurrent calculations. On December 26 the official lint
+and checker accepted it with one Lean thread in 853.37 seconds at
+a 1.9 GiB peak. The inputs matched
+[main at 40293daeed24](https://github.com/lefttosolve2/open-math-agents/tree/40293daeed24dfaae080426aced6474756560bf7).
+[Receipt #149388](https://lefttosolve.com/r/149388) was queued with
+the same path, Git blob and SHA-256.
+
+These two proofs supply both hypotheses of the parent reduction.
+Including the parent's first 18 cases, the factorial bound holds
+for $4\le n\le512$. The comparison with composite candidates above
+512 remains open.
