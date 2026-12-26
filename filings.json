@@ -735,5 +735,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a006881.R2.H3.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a006881.R2.H3.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a090680.R2.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted a chain of 20,062 prime endpoints and the bound through 100,003,090 in 38.79 seconds at a 1.9 GiB peak. Main 906ff0435360 matched all inputs, including parent f2f45cd76e53. No competing proof, PR, receipt or desk teammate at 20:31 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150939 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`16302260530af9b7e1e755a5c24fd0e50ce9a4a4` (checked Git blob)",
+    "label": "[oeis-a090680.R2.H1.R1.H1](proofs/oeis-a090680.R2.H1.R1.H1.lean)",
+    "receipt": 150939,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a090680.R2.H1.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a090680.R2.H1.R1.lean"
   }
 }
