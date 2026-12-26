@@ -705,5 +705,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a211200.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a211200.R1.H1.R1.lean"
+  },
+  "proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted 300 offsets through 137 in 42.33 seconds at a 1.9 GiB peak. Main fbba1de179fc matched all inputs, including parent 78b372c2d002. No competing proof, PR, receipt or desk teammate at 20:18 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150920 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`0adf0d07287f71c5964e1c40a657dcb6424f031e` (checked Git blob)",
+    "label": "[OeisA53000.conjecture.R1.H2.R2.H2.R1.H1](proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean)",
+    "receipt": 150920,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 22:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA53000.conjecture.R1.H2.R2.H2.R1.lean"
   }
 }

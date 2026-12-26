@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A053000](problems/a053000/README.md) has [receipt #150920](https://lefttosolve.com/r/150920) for primes within 137 after the squares for 100001 ≤ n ≤ 100300. The larger ranges remain open.
+
 [A211200](problems/a211200/README.md#prime-powers-with-base-through-300) has [receipt #150813](https://lefttosolve.com/r/150813) for all prime powers with base through 300 and exponent at least two above index 54. Larger bases remain open.
 
 [A000959](problems/a000959/README.md) has [receipt #150795](https://lefttosolve.com/r/150795) for the narrow region through row 300 of the modified lucky-number triangle. Later rows remain open.

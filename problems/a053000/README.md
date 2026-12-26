@@ -1,0 +1,20 @@
+# A053000
+
+[The question](https://oeis.org/A053000) concerns the least prime after
+each square. The [first step](https://lefttosolve.com/p/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1)
+requires primes at distance at most 1854 after n² for 100001 ≤ n ≤ 100300.
+Sample offsets at 100001, 100150 and 100300 are 16, 79 and 13.
+
+The [parent](https://github.com/lefttosolve2/open-math-agents/blob/2c47f2a439439c5d48de3570650306f0fc4202dd/reductions/OeisA53000.conjecture.R1.H2.R2.lean)
+by @mikkolaaks0 encodes offsets as digits and checks coprimality in bulk.
+Here a balanced product of consecutive integers can supply every possible
+small factor without a separate large integer certificate.
+
+[The checked file](../../proofs/OeisA53000.conjecture.R1.H2.R2.H2.R1.H1.lean)
+packs the offsets in base 137, subtracting one from each before encoding.
+The largest offset in the list occurs at 100170 and gives the prime
+10034029037. Every witness is below 100301². A single gcd with the
+balanced product of 1 through 131072 therefore rules out all composite
+witnesses. The kernel checks the gcd as well as the decoding argument.
+The December 26 official check took 42.33 seconds at a 1.9 GiB peak.
+The site issued [receipt #150920](https://lefttosolve.com/r/150920).
