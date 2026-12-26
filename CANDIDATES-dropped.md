@@ -1222,3 +1222,4 @@ receipt check. This does not establish full clearance.
 | [A376118 R3.H2](problems/a376118/README.md) | The previous scan covered 5,034,515 patterns. The missing upper bound still needs a compact kernel certificate. |
 | [A245621 R1.H2](https://oeis.org/A245621) | The reduction cites a paper proof. The remaining Lean goal must bound every solution of the cubic collision equation by 10^26. |
 | [A398140 R1.H2](https://oeis.org/A398140) | The split at 200 leaves every larger product of four consecutive integers to exclude. No uniform bound on the largest prime factor in the prime-complete case. |
+| [Snake and the Hunter](problems/snake-hunter/README.md) | The ring pairing can terminate in 3n−1 edges on any even board of side at least four. A diagonal sweep finishes a large triangle, but no way to force its initial position against play at either end. |
