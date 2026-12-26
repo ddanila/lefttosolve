@@ -645,5 +645,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/mo-450427.R2.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/mo-450427.R2.H2.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a258024.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted exact tangent intervals and stabilization of all 301 orbits within eight iterations in 46.27 seconds at a 3.2 GiB peak. Main a92b022f94da matched the inputs and parent 3faa3c6c8fc1. No competing proof, PR, receipt or desk teammate at 16:39 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #149823 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`cb2d57c60822bbaadf988706f7629eae716ce449` (checked Git blob)",
+    "label": "[oeis-a258024.R1.H2.R1.H1](proofs/oeis-a258024.R1.H2.R1.H1.lean)",
+    "receipt": 149823,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-26 18:39",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/oeis-a258024.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a258024.R1.H2.R1.lean"
   }
 }
