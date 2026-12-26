@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [Hexagonal identifying codes](https://lefttosolve.com/p/hexagonal-identifying-code-density) | The [Lean target](https://github.com/lefttosolve2/open-math-agents/blob/2e005b9c7f407461df7fe8fd6defb5fe6a866a3d/statements/hexagonal-identifying-code-density.lean) asks for the two bounds in [Bakhodirkhodzhaev, Theorem 4](https://github.com/TimurAutomation/identifying-codes-archimedean). For every code and center, limsup ≥ liminf ≥ 1385170529343169/3304113120000000. A periodic example gives the upper bound 53/126. The released Lean development concerns a different grid. The original question asks for the exact minimum, which the interval leaves open. |
 | [A342070 R2.H1](problems/a342070/README.md) | Schoenfeld (1976), Theorem 7*, proves the required estimate with a smaller constant and the same cutoff. Together with the merged H2 this proves 1323 is the last reversal. H1 remains unformalized. |
 | [14 × 14 grid](problems/a227133/README.md) | Two independent square-free 112-sets are isolated through eight insertions. The 113-point search stopped one square short. A global bound needs a way to control distant sets. |
 | [A151750](problems/a151750/README.md) | Lean replay excludes new simultaneous digit survivors below 10^12000. An infinite exclusion is still needed. |

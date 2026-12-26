@@ -526,21 +526,6 @@
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
   },
-  "proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the direct nine-count proof in 435.63 s with a 3.1 GiB peak. Main 5b8b5b8217dc matched all inputs, parent c41f7c3e9342. All 117 matching PRs accounted for, including full path lists for all 28 open PRs at 19:47 UTC Dec 26. No exact or enclosing proof. A redundant additional search was rate-limited. Desk lead alone since 19:10, @huurou subsequently working on separate children. No competing parent or child receipt or pending filing at 19:50 UTC. Signed intake authorized Dec 26. Live receipt #150772 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`ddacd3b4e8b7eaaf8032f648178e0b748bf4aa5a` (checked Git blob)",
-    "label": "[OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1](proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
-    "receipt": 150772,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 00:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean"
-  },
   "proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the cubic sieve bound and 770 diagonals in 78.91 seconds at a 4.5 GiB peak. Main d2f0fc19df61 matched all inputs, including parent 02a7083c8ef7. No competing proof, PR, receipt or desk teammate at 20:03 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #150795 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",

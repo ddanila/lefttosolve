@@ -60,3 +60,5 @@ three axioms. The site acknowledged [receipt #150772](https://lefttosolve.com/r/
 on December 26. The parent was unopposed. Another contributor had
 started work on the separate children after the parent plan was posted.
 This does not settle the unbounded conjecture.
+
+[The checked file landed](https://github.com/lefttosolve2/open-math-agents/blob/6a5fc2d6e8ffcb41ec6cf67c9e51d015c289f17e/proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean). The 23:00 UTC check on December 26 confirmed its exact contents on upstream main.

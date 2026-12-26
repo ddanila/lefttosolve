@@ -1,5 +1,12 @@
 # Finished
 
+## December 26 A245211
+
+The [23:00 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/de491ca23edb586ced3332ebce27fd53101e7a72) confirmed the [direct proof](https://github.com/lefttosolve2/open-math-agents/blob/6a5fc2d6e8ffcb41ec6cf67c9e51d015c289f17e/proofs/OeisA245211.conjecture.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean) of the 65 to 98 factor branch on main.
+The [landed receipt #150772](https://lefttosolve.com/r/150772) and the
+checked local file both have Git blob `ddacd3b4e8b7eaaf8032f648178e0b748bf4aa5a`.
+The [proof notes](problems/a245211/README.md) describe the nine cases.
+
 ## December 26 seven more landings
 
 The [22:37 UTC main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c) confirmed the exact checked files
