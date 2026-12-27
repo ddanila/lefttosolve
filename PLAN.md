@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[The ternary digit proof](problems/arxiv-2107.12475/README.md) covers 153,055,008 exponents in sixteen classes up to 2·3¹⁹ and has [receipt #153984](https://lefttosolve.com/r/153984).
+
 [The symmetric sign matrix proof](problems/arxiv-2307.09736/README.md) has [receipt #153902](https://lefttosolve.com/r/153902) for 23 remaining orders congruent to 3 mod 4 through 300. All absolute off-diagonal row products equal 1.
 
 [A366021](problems/a366021/README.md) has [receipt #153757](https://lefttosolve.com/r/153757) for all 59 primes in 11 through 310. The checked prefix of 143,393 terms contains every positive integer through 310.

@@ -630,5 +630,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/arxiv-2307.09736.R1.H1.R1.H2.R1.lean"
+  },
+  "proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 16 classes for 774840978 < n ≤ 2324522934 in 209.44 seconds at 1.6 GiB peak. Independent modular powers matched all 183 exceptions among 153055008 exponents. Main 870b3f498736 matched all seven reductions and checker inputs, FC pin 9097e2f90e66. All 123 PRs screened, 11 open PR file sets inspected, no competing proof, PR, receipt or desk teammate at 05:13 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153984 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`1c04e9ca8bc12680ae12311e9f27a8855b4a77a5` (checked Git blob)",
+    "label": "[Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean)",
+    "receipt": 153984,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 06:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean)",
+    "prerequisite": "reductions/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.lean"
   }
 }
