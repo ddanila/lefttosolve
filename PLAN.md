@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[MO 491563](problems/mo-491563/README.md) has [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
+
 [A294249](problems/a294249/README.md) has seven receipts. [#152716](https://lefttosolve.com/r/152716) covers the nine-round cutoff, and [the four disjoint ranges](problems/a294249/README.md#official-checks-for-the-four-disjoint-ranges) cover all 70 starts. [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) covers the parent of [#152275](https://lefttosolve.com/r/152275) and [#152420](https://lefttosolve.com/r/152420). Recheck them together.
 
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction for 60001 through 80000](PLAN-finished.md#december-27-a231577-reduction) landed. The [four interval proofs](problems/a231577/README.md#checking-the-four-intervals) have receipts #152035–152038. The excluded case 61943 and the infinite tail are separate obligations.
