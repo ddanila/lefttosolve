@@ -10,7 +10,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. The ten PRs have passing checks. Refiling cannot fix the statement mismatch.
+[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
 
 [A218656](problems/a218656/README.md#all-inputs-from-102000-through-129999) covers all 28,000 cases from 102000 through 129999. The site [queued three reductions and eight proofs](https://lefttosolve.com/api/submissions/cdccc1f3092a1ed5f3d9e4a9) under receipts #157869–157879. The neighboring ranges start at 130000 and 160000.
 
