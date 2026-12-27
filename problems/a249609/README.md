@@ -98,3 +98,11 @@ matched its receipt and both hashes. Their proof covers the same 24
 representatives as our independent file. The upstream proof length tool
 counts 129,460 characters for theirs and 110,498 for ours, a difference
 of 18,962 characters (14.65%). This branch is solved by their file.
+
+At 16:31 UTC on December 27 the [merged file](https://github.com/lefttosolve2/open-math-agents/blob/d1d9ebdc88171c479195115052817c51c0eac193/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)
+still matched #154313. The official length comparison returned
+`shorter 110498 129460`. The checked bytes and all eight dependencies
+were unchanged. With no competing entry pending, the owner authorized
+the replacement. The site queued [receipt #158912](https://lefttosolve.com/r/158912)
+for our independent proof. Its path, Git blob and SHA-256 matched.
+Replacing the file would leave the number of solved cases unchanged.

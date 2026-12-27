@@ -482,17 +482,17 @@
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
   },
   "proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean": {
-    "stage": "checked",
-    "evidence": "Owner @ddanila. Official checker and lint accepted in 837.60 s at a 3 GiB peak. All eight dependencies matched main 5d65bfe8e55c and parent 101d4aa5af9f. Hold while @mjkang-estrella has live receipt #154313 for this exact path, submitted at 06:08:39 UTC during the prerequisite build. Desk result 3226443 records all 2856 verified windows. No submission of our copy. Recheck exact path, desk and PRs. Next check via site receipts. Update at 14:49 UTC on December 27. Receipt #154313 landed for @mjkang-estrella at 9f783f7ca064. Pinned main 8f7a98f567b5 matches their blob, the checker and all eight dependencies. Our proof is 110498 vs 129460 counted characters. A replacement awaits a separate decision.",
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official checker and lint accepted in 837.60 s at a 3 GiB peak. Desk result 3226443 records all 2856 verified windows. Held behind receipt #154313 by @mjkang-estrella until it landed at 9f783f7ca064. At 16:31 UTC on December 27 pinned main d1d9ebdc8817 matched their proof, the checker, all eight dependencies and parent 101d4aa5af9f. Our independent proof has 110498 vs 129460 counted characters. Current lint passed, no pending proof, competing PR or solver. Owner explicitly authorized this shorter replacement via the site on December 27. Live receipt #158912 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
     "head": "`be4b96242ff22892a889bb0bf2253a65c0a3361b` (checked Git blob)",
     "label": "[OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
-    "receipt": null,
+    "receipt": 158912,
     "pr": null,
     "refreshes": 0,
-    "next_utc": "2026-12-27 16:47",
-    "competition": "covered",
+    "next_utc": "2026-12-27 18:31",
+    "competition": "clear",
     "authorization": "unconfirmed",
-    "platform": "review",
+    "platform": "ready",
     "proof": "[Checked file](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean"
   },
