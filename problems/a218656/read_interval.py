@@ -1,5 +1,6 @@
-"""Verify the A218656 witnesses for 102000 ≤ n < 130000 with Python integers."""
+"""Check the A218656 interval proofs and print selected witnesses, using Python integers."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 from math import gcd, isqrt, prod
 from pathlib import Path
@@ -8,10 +9,7 @@ import sys
 
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
-PREFIX = "OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1"
-START = 102000
-WIDTH = 3500
-STOP = 130000
+PREFIX = "OeisA218656.conjecture_4.R1.H1.R1.H4.R1"
 BLOCK = re.compile(
     r"^private theorem b(\d+) : Cov (\d+) (\d+) := done' "
     r"\[((?:0x[0-9a-f]+,)*0x[0-9a-f]+)\] \(by rfl\) \(by decide \+kernel\)$",
@@ -22,6 +20,34 @@ BLOCK = re.compile(
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+@dataclass(frozen=True)
+class Interval:
+    """Four proof files per split. Each width counts witnesses per file."""
+
+    branch: int
+    step: int
+    start: int
+    widths: tuple[int, ...]
+
+    @property
+    def stop(self):
+        return self.start + 4 * sum(self.widths)
+
+    def spans(self):
+        offset = self.start
+        for group, width in enumerate(self.widths, 1):
+            for part in range(1, 5):
+                stem = f"{PREFIX}.H{self.branch}.R1.H{self.step}.R1.H{group}.R1.H{part}"
+                yield offset, offset + width, stem + ".lean"
+                offset += width
+
+
+RANGES = (
+    Interval(1, 2, 102000, (3500, 3500)),
+    Interval(1, 3, 130000, (3750, 3750)),
+)
 
 
 def small_primes():
@@ -103,12 +129,11 @@ class Certificate:
         return x
 
 
-def section(j, directory=DIRECTORY):
-    require(0 <= j < 8, "Interval out of range")
-    suffix = f".H{j // 4 + 1}.R1.H{j % 4 + 1}"
-    path = directory / f"{PREFIX}{suffix}.lean"
-    source = path.read_text()
-    start = n = START + j * WIDTH
+def section(interval, j, directory=DIRECTORY):
+    require(0 <= j < 4 * len(interval.widths), "Interval out of range")
+    start, stop, filename = tuple(interval.spans())[j]
+    source = (directory / filename).read_text()
+    n = start
     entries = {}
     for match in BLOCK.finditer(source):
         label, offset, length = map(int, match.groups()[:3])
@@ -122,26 +147,33 @@ def section(j, directory=DIRECTORY):
                 raise ValueError(f"Bad certificate for n = {n}. {exc}") from exc
             entries[n] = (x, certificate.nodes)
             n += 1
-    require(n == start + WIDTH, f"Incomplete coverage of interval {j + 1}")
+    require(n == stop, f"Incomplete coverage of interval {j + 1}")
     return entries
 
 
 def main(args):
     targets = [int(arg) for arg in args]
-    if any(n < START or n >= STOP for n in targets):
-        raise SystemExit("Choose n from 102000 through 129999.")
-    indices = sorted({(n - START) // WIDTH for n in targets}) if targets else range(8)
     entries = {}
-    for j in indices:
-        entries.update(section(j))
+    previous = 0
+    for interval in RANGES:
+        require(interval.start >= previous, "Overlapping intervals")
+        previous = interval.stop
+        for j, (lo, hi, _) in enumerate(interval.spans()):
+            if not targets or any(lo <= n < hi for n in targets):
+                entries.update(section(interval, j))
     if targets:
+        for n in targets:
+            if n not in entries:
+                raise SystemExit(f"No interval certificate for n = {n}.")
         for n in targets:
             x, count = entries[n]
             y = 2 * n + 1 - x
             print(f"n = {n}, x = {x}, y = {y}, p = {x**16 + y**16}, nodes = {count}")
     else:
+        for interval in RANGES:
+            print(f"Verified {interval.stop - interval.start} sums "
+                  f"from {interval.start} through {interval.stop - 1}.")
         n = max(entries, key=lambda i: entries[i][0])
-        print(f"Verified {len(entries)} sums from {min(entries)} through {max(entries)}.")
         print(f"Largest x = {entries[n][0]} at n = {n}.")
         print(f"Checked {sum(c for _, c in entries.values())} Pocklington nodes.")
 
