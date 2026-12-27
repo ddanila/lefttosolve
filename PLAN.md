@@ -12,7 +12,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 
-[A294249](problems/a294249/README.md) has [one landed receipt](PLAN-finished.md#december-27-a294249-starts-2-through-16). The other six are queued. Recheck both enclosing proofs, [#381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) for the inward cases and [#381447](https://github.com/lefttosolve2/open-math-agents/pull/381447) for the disjoint cases and cutoff.
+[A294249](problems/a294249/README.md) has [six landed proofs](PLAN-finished.md#december-27-a294249-five-more-proofs), including [starts 2 through 16](PLAN-finished.md#december-27-a294249-starts-2-through-16). Only [#152716](https://lefttosolve.com/r/152716) for the nine-round bound remains queued. Check enclosing [PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447), which had failing checks at 02:53 UTC.
 
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) for 74848 through 75000 passed the local checker with a scoped heartbeat limit and has [receipt #152972](https://lefttosolve.com/r/152972). The excluded case 61943 and the infinite tail remain separate.
 

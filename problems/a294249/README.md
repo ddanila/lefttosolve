@@ -236,3 +236,10 @@ other six receipts were still queued. Two later submissions by
 passed CI for the two inward cases. [PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447)
 failed CI for the parent of the remaining disjoint cases and the
 length cutoff. Both PRs were open.
+
+At 02:53 UTC, [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/dcc3fbedb5218eacd461ed0120e96fab25dcf50a)
+contained both checked inward proofs and all four disjoint cases for
+lengths 46 and 47. See [the five new receipt and file matches](../../PLAN-finished.md#december-27-a294249-five-more-proofs).
+[PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) also landed the enclosing inward result.
+The nine-round bound still has a queued receipt, with
+[PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447) open and failing checks.

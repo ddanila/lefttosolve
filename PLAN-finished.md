@@ -1,5 +1,19 @@
 # Finished
 
+## December 27 A294249 five more proofs
+
+The [upstream check](https://github.com/lefttosolve2/open-math-agents/tree/dcc3fbedb5218eacd461ed0120e96fab25dcf50a) at 02:53 UTC found all five exact files.
+The site marked each receipt landed. [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) also merged a proof of
+the enclosing inward cases. The two leaves below each count once.
+
+| Case | Receipt | Landing commit | Checked file on main |
+| --- | --- | --- | --- |
+| Inward, disjoint | [#152275](https://lefttosolve.com/r/152275) | [1754c18909a0](https://github.com/lefttosolve2/open-math-agents/commit/1754c18909a09b22d7f1e5ea6935c3369721e1bd) | [`c5c6bc1d1458`](https://github.com/lefttosolve2/open-math-agents/blob/dcc3fbedb5218eacd461ed0120e96fab25dcf50a/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H2.lean) |
+| Inward, shared | [#152420](https://lefttosolve.com/r/152420) | [016dc9f9e01a](https://github.com/lefttosolve2/open-math-agents/commit/016dc9f9e01ad64a003ce6bf5e9e15d2cd2a1b36) | [`847d48ee49fc`](https://github.com/lefttosolve2/open-math-agents/blob/dcc3fbedb5218eacd461ed0120e96fab25dcf50a/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1.lean) |
+| Starts 17–38 | [#152521](https://lefttosolve.com/r/152521) | [ea07d4af2a86](https://github.com/lefttosolve2/open-math-agents/commit/ea07d4af2a86603429855ea02bf9d147ca785c09) | [`af369a0090d8`](https://github.com/lefttosolve2/open-math-agents/blob/dcc3fbedb5218eacd461ed0120e96fab25dcf50a/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H2.lean) |
+| Starts 39–45 | [#152534](https://lefttosolve.com/r/152534) | [ea07d4af2a86](https://github.com/lefttosolve2/open-math-agents/commit/ea07d4af2a86603429855ea02bf9d147ca785c09) | [`0aaa80803cd9`](https://github.com/lefttosolve2/open-math-agents/blob/dcc3fbedb5218eacd461ed0120e96fab25dcf50a/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H3.lean) |
+| Starts 46–72 except 47 | [#152538](https://lefttosolve.com/r/152538) | [ea07d4af2a86](https://github.com/lefttosolve2/open-math-agents/commit/ea07d4af2a86603429855ea02bf9d147ca785c09) | [`1aacc0554253`](https://github.com/lefttosolve2/open-math-agents/blob/dcc3fbedb5218eacd461ed0120e96fab25dcf50a/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H4.lean) |
+
 ## December 27 A294249 starts 2 through 16
 
 [Receipt #152514](https://lefttosolve.com/r/152514)
