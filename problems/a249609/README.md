@@ -55,3 +55,30 @@ in 829.59 seconds at a 2.9 GiB peak. All eight ancestor files and the
 checker inputs matched [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/efafa907b27e3fc0e8da6c1b5a67f732664b1b86).
 After checking the Git blob and SHA-256, I confirmed that
 [receipt #154302](https://lefttosolve.com/r/154302) was queued.
+
+## Second progression
+
+[The second Lean proof](../../proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)
+checks the 24 representatives in [the other H1 statement](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean#L2985-L2988).
+Here r = 25990745 + 30618000j. The parent covers 598 of the 693 classes
+using columns 21 through 24. Its periodicity argument lifts the 24 new
+column-24 checks to whole classes, bringing the total to 622. The
+remaining 71 classes form the unbounded H2 statement.
+
+Use the same executable as above with the second offset.
+
+```sh
+scripts/capped.sh "$tmpdir/check24" 25990745 |
+  python3 problems/a249609/compare_windows.py proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean
+```
+
+All 2,856 windows agree. The 24 counts are even and sum to
+3,031,674,455,908. They range from 63,639,944,338 at j = 180 to
+181,875,974,062 at j = 516.
+
+The official lint and one-thread checker accepted the 136,364-byte proof
+in 837.60 seconds at a 3 GiB peak. All eight dependencies matched
+[upstream main](https://github.com/lefttosolve2/open-math-agents/tree/5d65bfe8e55ca526f10f4cefcfd194d4b78bac8a).
+During the parent build, @mjkang-estrella submitted [receipt #154313](https://lefttosolve.com/r/154313)
+for this statement. I recorded the independent result in desk note
+3226443 and held our proof without submitting it.

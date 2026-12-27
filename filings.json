@@ -570,5 +570,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.lean"
+  },
+  "proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "checked",
+    "evidence": "Owner @ddanila. Official checker and lint accepted in 837.60 s at a 3 GiB peak. All eight dependencies matched main 5d65bfe8e55c and parent 101d4aa5af9f. Hold while @mjkang-estrella has live receipt #154313 for this exact path, submitted at 06:08:39 UTC during the prerequisite build. Desk result 3226443 records all 2856 verified windows. No submission of our copy. Recheck exact path, desk and PRs. Next check via site receipts.",
+    "head": "`be4b96242ff22892a889bb0bf2253a65c0a3361b` (checked Git blob)",
+    "label": "[OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": null,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 08:04",
+    "competition": "rival",
+    "authorization": "unconfirmed",
+    "platform": "deferred",
+    "proof": "[Checked file](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean"
   }
 }

@@ -1,4 +1,4 @@
-// Check column 24 of Pascal rows 2^(135545+30618000*j).
+// Check column 24 of Pascal rows 2^(offset+30618000*j).
 // Compile with g++ -O3 -std=c++17 -fopenmp check24.cpp -lgmpxx -lgmp.
 #include <algorithm>
 #include <array>
@@ -14,8 +14,10 @@ constexpr U divisor = 147926426347074375UL;
 constexpr U period = 10609137000UL;
 constexpr U window = 1UL << 26;
 constexpr U chunk = 1UL << 18;
-constexpr U sample[] = {200,206,243,271,272,290,305,323,331,332,340,
-                        355,357,364,389,419,431,437,457,482,503,511};
+constexpr U first[] = {200,206,243,271,272,290,305,323,331,332,340,
+                       355,357,364,389,419,431,437,457,482,503,511};
+constexpr U second[] = {180,186,208,211,262,271,274,285,341,349,352,355,
+                        356,369,376,401,411,442,472,480,492,501,505,516};
 
 // Coefficients in ascending order, before borrowing in radix 2^r.
 std::array<mpz_class,25> falling() {
@@ -77,8 +79,8 @@ struct Division {
     }
 };
 
-std::string check(U j, const std::array<Digit,25> &a) {
-    U exponent = 135545 + 30618000*j;
+std::string check(U offset, U j, const std::array<Digit,25> &a) {
+    U exponent = offset + 30618000*j;
     U width = exponent - 90;
     assert(width < 2*period);
     U shorter = std::min(width, 2*period-width);
@@ -114,15 +116,26 @@ std::string check(U j, const std::array<Digit,25> &a) {
            std::to_string(exact.ones) + " " + parities;
 }
 
-int main() {
+template<size_t n>
+void verify(U offset, const U (&sample)[n]) {
     auto a = digits();
-    constexpr int n = sizeof(sample)/sizeof(*sample);
     std::array<std::string,n> proof;
     #pragma omp parallel for num_threads(4) schedule(dynamic)
-    for (int j = 0; j < n; ++j) {
-        proof[j] = check(sample[j], a);
+    for (size_t j = 0; j < n; ++j) {
+        proof[j] = check(offset, sample[j], a);
         #pragma omp critical
         std::cerr << "Checked " << sample[j] << '\n';
     }
     for (auto &row : proof) std::cout << row << '\n';
+}
+
+int main(int argc, char **argv) {
+    if (argc == 1 || (argc == 2 && std::string(argv[1]) == "135545")) {
+        verify(135545, first);
+    } else if (argc == 2 && std::string(argv[1]) == "25990745") {
+        verify(25990745, second);
+    } else {
+        std::cerr << "Usage: check24 [135545|25990745]\n";
+        return 2;
+    }
 }
