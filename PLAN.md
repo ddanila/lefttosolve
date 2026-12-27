@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) cover every remaining hypothesis on their respective routes. The [uniform abc bound](problems/abc-uniform/README.md) has [receipt #160964](https://lefttosolve.com/r/160964) for the final 36-point step. Check all 23 files on main before counting five completed trees.
+
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [five queued receipts](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) covering the last step. Verify the parent tree on main before counting the result.
 
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [seven queued receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) for the final hypothesis and all its inputs. Check the enclosing tree on main before counting the result.
