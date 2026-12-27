@@ -123,3 +123,11 @@ All nine merged reductions and the checker inputs matched
 [main at 75dd8957d612](https://github.com/lefttosolve2/open-math-agents/tree/75dd8957d6128085fe0cd6eab26f716ebdbb4ad9).
 [Receipt #154729](https://lefttosolve.com/r/154729) entered the queue at
 07:04 UTC and matched the checked file's Git blob and SHA-256.
+
+The [H1 proof](../../proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean) uses the smaller tree for the first interval.
+The one-thread checker accepted it in 35.01 seconds with a 1.0 GiB peak.
+The same dependencies matched [main at 1ecdf53e4de4](https://github.com/lefttosolve2/open-math-agents/tree/1ecdf53e4de4f4da157e5fb4c5c41329b0f2b4ab).
+[Receipt #154734](https://lefttosolve.com/r/154734) entered the queue at
+07:05 UTC and matched the checked file's Git blob and SHA-256.
+The two receipts cover all 112 classes across the combined interval.
+The unrestricted ternary digit question remains open.

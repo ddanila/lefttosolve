@@ -585,5 +585,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H2.lean)",
     "prerequisite": "reductions/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.lean"
+  },
+  "proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted H1 in 35.01 seconds at a 1.0 GiB peak. Only previously merged dependencies were prebuilt at 16 GiB with approval. Independent modular powers verified all 1102304 exponents. Main 1ecdf53e4de4 matched all inputs, including reduction 61cb66af2569. No competing proof, PR, receipt or desk teammate at 07:05 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #154734 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`38d0e449ca1895c53afc113b23208293bb2d5087` (checked Git blob)",
+    "label": "[Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean)",
+    "receipt": 154734,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 08:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean)",
+    "prerequisite": "reductions/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.lean"
   }
 }
