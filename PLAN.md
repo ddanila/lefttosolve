@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[The A182510 transfer](problems/a182510/README.md) fixes the first seed for all k ≥ 16 and has [receipt #154044](https://lefttosolve.com/r/154044). The remaining separation condition is open.
+
 [The ternary digit proof](problems/arxiv-2107.12475/README.md) covers 153,055,008 exponents in sixteen classes up to 2·3¹⁹ and has [receipt #153984](https://lefttosolve.com/r/153984).
 
 [The symmetric sign matrix proof](problems/arxiv-2307.09736/README.md) has [receipt #153902](https://lefttosolve.com/r/153902) for 23 remaining orders congruent to 3 mod 4 through 300. All absolute off-diagonal row products equal 1.

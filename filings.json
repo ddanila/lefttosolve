@@ -645,5 +645,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean)",
     "prerequisite": "reductions/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.lean"
+  },
+  "proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the fixed-seed transfer for every k ≥ 16 in 58.64 seconds at a 1.7 GiB peak. The independent Python recurrence, weighted sums and row calculations agree at 16, 17 and 18. Main 65017f41e403 matched all inputs including the R2 parent, FC 9097e2f90e66. PR 356625 targets an alternate reduction, 382469 is for sibling H2. No competing proof, PR, receipt or desk teammate at 05:22 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #154044 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`451f7e8d22e82a5446517d3420f55c252ab163ab` (checked Git blob)",
+    "label": "[OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1](proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean)",
+    "receipt": 154044,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 06:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean)",
+    "prerequisite": "reductions/OeisA182510.conjecture1.R2.H1.R1.H1.R2.lean"
   }
 }
