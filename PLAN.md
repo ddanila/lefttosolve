@@ -39,7 +39,7 @@ Staged submissions whose watchers file them at the merge.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 
-Four desk reports give published proofs of steps in [A238568](problems/a238568/README.md#prime-interval-for-conjecture-3), [A053001](problems/a053001/README.md#finite-legendre-range) and [Erdős 402](problems/erdos402/README.md). These are separate from the Lean submission counts.
+Five desk reports give published proofs of steps in [A238568](problems/a238568/README.md#prime-interval-for-conjecture-3), [A053001](problems/a053001/README.md#finite-legendre-range), [Erdős 402](problems/erdos402/README.md) and [A373443](problems/a373443/README.md#the-ordinary-prime-sum-in-r3). These are separate from the Lean submission counts.
 
 [A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing. [Desk note 3227637](problems/a342070/README.md#december-27-report) reports the published estimate for A342070 R2.H1. A separate [lower bound fails at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound) in A342071 R1 and A342839 R1.
 

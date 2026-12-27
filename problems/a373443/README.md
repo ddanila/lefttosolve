@@ -551,3 +551,16 @@ audit of `OMA.disproof` and `BoundedDiscriminant.counterexample` showed
 only `propext`, `Classical.choice` and `Quot.sound`. On December 27 the
 [upstream linter](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/tools/lint.py#L1152-L1158)
 directed step disproofs to the false-step review process.
+
+## The ordinary prime sum in R3
+
+[The first hypothesis](https://github.com/lefttosolve2/open-math-agents/blob/0f28df635a945bb89d916750bae7304b8d36b928/reductions/oeis-a373443.R3.H1.R1.lean#L32-L34)
+asks for an error of at most $t/500$ in Chebyshev’s theta function
+when $t ≥ 2^{30}$. The first table in
+[Dusart, Theorem 5.2, p. 4](https://arxiv.org/pdf/1002.0442#page=4)
+gives an error below $0.001 t / \log t$ for every real $t ≥ 908994923$.
+Since $2^{30}=1073741824$ and $\log t > 1$ on this range, the error is
+below $t/1000$. This proves H1 and leaves the character sum in H2 open.
+
+The desk recorded the source in [note 3237527](https://lefttosolve.com/p/oeis-a373443.R3.H1.R1.H1)
+on December 27. The separate counterexamples to the bounded grid concern R2.
