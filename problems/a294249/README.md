@@ -175,3 +175,4 @@ audit. The links track site intake separately from upstream merges.
 | starts 2–16 | 373 | 209.21 | 2.4 | [#152514](https://lefttosolve.com/r/152514) |
 | starts 17–38 | 428 | 207.42 | 2.3 | [#152521](https://lefttosolve.com/r/152521) |
 | starts 39–45 | 578 | 287.33 | 2.6 | [#152534](https://lefttosolve.com/r/152534) |
+| starts 46–72 except 47 | 378 | 198.04 | 2.2 | [#152538](https://lefttosolve.com/r/152538) |
