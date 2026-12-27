@@ -82,9 +82,51 @@ struct Test {
     }
 };
 
+static std::vector<Test> prime_tests() {
+    std::vector<Test> tests;
+    for (unsigned p = 5; p <= 251; ++p) {
+        bool prime = true;
+        for (unsigned d = 2; d * d <= p; ++d)
+            if (p % d == 0) prime = false;
+        if (prime) tests.emplace_back(p, 0);
+    }
+    return tests;
+}
+
+// Enumerate ternary words in binary order, bypassing packed windows.
+static int check_ternary() {
+    constexpr Word lo = (1u << 25) + (1u << 23) + (1u << 21);
+    constexpr Word hi = 1u << 26;
+    const auto tests = prime_tests();
+    Word count = 0, missing = 0, hardest = 0;
+    unsigned largest = 0;
+    for (Word m = lo; m < hi; ++m) {
+        Word n = 0;
+        for (int j = 25; j >= 0; --j)
+            n = 3 * n + ((m >> j) & 1);
+        assert(n >= 847288609443 && n < 2541865828329);
+        auto it = std::find_if(tests.begin(), tests.end(),
+                               [n](const Test &t){return t.character(n) < 0;});
+        if (it == tests.end()) {
+            if (missing++ < 10) std::cerr << "unresolved " << n << '\n';
+        } else {
+            if (it->p > largest) {
+                largest = it->p;
+                hardest = n;
+            }
+            ++count;
+        }
+    }
+    std::cout << "binary codes [" << lo << ", " << hi << "), " << count
+              << " witnesses, " << missing << " unresolved\n"
+              << "largest first witness " << largest << " at n = " << hardest << '\n';
+    return missing != 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc == 2 && std::string(argv[1]) == "ternary") return check_ternary();
     if (argc != 2 || (std::string(argv[1]) != "1" && std::string(argv[1]) != "early")) {
-        std::cerr << "usage: check 1|early\n";
+        std::cerr << "usage: check 1|early|ternary\n";
         return 2;
     }
     const Word length = 13947137604;
@@ -92,18 +134,13 @@ int main(int argc, char **argv) {
     const Word hi = lo + length;
     constexpr unsigned width = 1062882;
     const Word first = lo / width, stop = (hi + width - 1) / width;
-    std::vector<Test> tests, extra;
+    std::vector<Test> tests;
     for (auto [p, k] : std::vector<std::pair<unsigned, unsigned>>{
         {31,4}, {97,3}, {101,3}, {103,3}, {29,4}, {89,3}, {11,6}, {107,3},
         {37,4}, {109,3}, {5,9}, {113,3}, {127,3}, {83,3}, {137,3}, {139,3},
         {131,3}, {149,3}, {151,3}, {79,3}})
         tests.emplace_back(p, k);
-    for (unsigned p = 5; p <= 251; ++p) {
-        bool prime = true;
-        for (unsigned d = 2; d * d <= p; ++d)
-            if (p % d == 0) prime = false;
-        if (prime) extra.emplace_back(p, 0);
-    }
+    const auto extra = prime_tests();
 
     Bits a((width + 63) / 64 + 1);
     Word individuals = 0, missing = 0, worst = 0;

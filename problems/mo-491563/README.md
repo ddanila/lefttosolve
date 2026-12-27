@@ -10,7 +10,7 @@ These checks adapt [@bigdegenenergy's checked sieve](https://github.com/lefttoso
 The product splits at a power of p. A table for the low digits and a
 sign test for the high digits eliminate many consecutive n at once.
 
-## What is checked
+## Contiguous intervals
 
 For `n = q p^k + r` with `0 ≤ r < p^k`, let `L(n)` be the product of
 the central trinomial coefficients at the base-p digits. Leading zeros
@@ -30,8 +30,32 @@ After the twenty lookups, recursively split the remaining mask in
 halves. Skip empty halves. For each surviving bit, test the actual
 index at primes from 5 through 251. Each Lean batch certifies at most
 81 consecutive windows. Joining adjacent batches gives complete
-coverage, including the two partial windows at the ends. For all
+coverage, including the two partial windows at the ends. For both
 these intervals, `n + 1 < 5^17`, so seventeen digits always suffice.
+
+## The last slice of the 26-digit band
+
+The [ternary proof](../../proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean)
+handles n with 3²⁵ ≤ n < 3²⁶ and no digit 2 in base 3. Reading the
+digits as binary gives an integer m. This slice has 44,040,192 ≤ m <
+67,108,864, giving 23,068,672 distinct n. The digit conversion adapts
+[@bigdegenenergy's adjacent proof](https://github.com/lefttosolve2/open-math-agents/blob/bb4066f1e69fdefb19bed5e02359e4cb51e0c88d/proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H2.lean).
+
+Write m = 4096t + r with 0 ≤ r < 4096. Replacing binary place values
+by powers of 3 splits n into a multiple of 3¹² determined by t and a
+suffix determined by r. Starting at M₀ = 1, form each new mask by
+adding a copy shifted by 3ᵏ bits to Mₖ. The copies are disjoint because
+every k-digit suffix is smaller than 3ᵏ. Thus M₁₂ contains the same
+4,096 suffixes for each of the 5,632 values of t. Its highest set
+bit is (3¹² − 1)/2 = 265,720.
+
+The proof checks 64 batches of 88 masks. It uses 18 primes for
+packed tests and searches the remaining bits individually. Eighteen
+base-p digits suffice since p ≥ 5 and 3²⁶ + 1 < 5¹⁸. The other three
+slices of the same split are on main under [#382088](https://github.com/lefttosolve2/open-math-agents/pull/382088),
+[#382089](https://github.com/lefttosolve2/open-math-agents/pull/382089)
+and [#382092](https://github.com/lefttosolve2/open-math-agents/pull/382092).
+The unbounded case above the band remains open.
 
 ## Independent check
 
@@ -48,6 +72,7 @@ out=$(mktemp -d)
 g++ -std=c++20 -O3 -Wall -Wextra -pedantic problems/mo-491563/check.cpp -o "$out/check"
 scripts/capped.sh "$out/check" early
 scripts/capped.sh "$out/check" 1
+scripts/capped.sh "$out/check" ternary
 ```
 
 | Part | Target indices, inclusive | Windows | Individual checks | Maximum per window | Unresolved |
@@ -59,6 +84,11 @@ Counts of individual checks include padding at the ends. The full
 windows cover [31,380,528,168, 45,328,728,654) and
 [59,274,803,376, 73,223,003,862). The two proofs address disjoint
 intervals. They leave the intervening range to a separate step.
+
+For the ternary slice, the independent program reads each of the
+23,068,672 binary strings directly and tests primes in ascending order
+without using masks. All passed. The largest first witness was 131,
+first reached at n = 1,134,775,896,195.
 
 ## Lean verification
 
@@ -82,6 +112,12 @@ The other three subintervals of this split have separate submissions
 [#381446](https://github.com/lefttosolve2/open-math-agents/pull/381446) and
 [#381457](https://github.com/lefttosolve2/open-math-agents/pull/381457)
 by @mattdorman. The full perfect-power question remains open.
+
+The [last ternary slice](#the-last-slice-of-the-26-digit-band) passed
+lint and the one-thread official checker on December 27 in 178.43
+seconds at a 1.9 GiB peak. All inputs matched [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/89ae91606a5e4136cb9e02d40a5dc6e494371d01).
+[Receipt #153782](https://lefttosolve.com/r/153782) entered the queue
+and the desk recorded result 3222394.
 
 ## Resource tests
 
