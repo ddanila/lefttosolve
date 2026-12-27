@@ -369,3 +369,30 @@ from the pinned 4.33.1 checkout. The platform linter currently permits
 only Mathlib imports after the target import and caps this problem's
 proof file at 512 KiB. Direct import and unchanged bundling therefore
 cannot supply the remaining proof under the current checker rules.
+
+## The base-four criterion
+
+[The split at 300](https://github.com/lefttosolve2/open-math-agents/blob/a0b37b270eb5c8d723373b93d4eb7873d2d40a55/reductions/oeis-a272615.R1.H2.R1.H1.R1.lean#L11-L17)
+retains the diagonal error pointed out by @Stewasev in
+[desk note 2806754](https://lefttosolve.com/p/oeis-a272615.R1.H2.R1.H1).
+Take $a=b=301$ in H2 or $a=b=1$ in H1. The difference is zero, whose
+empty digit list passes the ordering test. Both right sides fail.
+
+[BaseFour.lean](BaseFour.lean) proves the corrected equivalence for all
+$b\le a$. The base-four digits of $2^a-2^b$ are descending exactly when
+$a$ is even, $b=a-1$, or $b=a$. Remove a factor $4^{\lfloor b/2\rfloor}$
+to leave the smaller exponent at zero or one. If the remaining larger
+exponent is at least two, the low digit is 3 or 2. Each further pair
+of one bits gives a 3. A leading 1 breaks the order.
+
+The original exclusion requires the difference to be at least 241,
+so the diagonal cannot occur there. `BaseFour.salvage` proves that the
+remaining ternary hypothesis alone is equivalent to that exclusion.
+The ternary problem remains open in this Lean development.
+
+Lean 4.33.1 checked the two disproofs, the corrected rule and the
+equivalence against the imported steps on
+[upstream main](https://github.com/lefttosolve2/open-math-agents/tree/233a117bf06b35e355af4fdd89f2ebdc4d9a5b9d).
+The unchanged dependencies peaked at 1.3 GiB. The proof took 4.55 seconds
+at a reported 805.1 MiB peak under the 7 GiB cap. All four theorems use
+only `propext`, `Classical.choice` and `Quot.sound`.
