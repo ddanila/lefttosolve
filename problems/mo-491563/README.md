@@ -90,3 +90,8 @@ scratch benchmark of three 81-window batches using 531441-bit
 windows, a shortened lookup when a second block was unnecessary,
 and an initial prime ordering. The capped process was killed at
 7 GiB after 13.2 seconds. It produced no certificate.
+
+At 04:00 UTC the site marked [#152937](https://lefttosolve.com/r/152937)
+landed. The [upstream file](https://github.com/lefttosolve2/open-math-agents/blob/289593182e125d077061690e3b46898b7f0154d3/proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean) matched
+the checked Git blob `3c65f4fef0829aa6f473137f6bb5a2493f641cbc`. The later interval
+still had a queued receipt.

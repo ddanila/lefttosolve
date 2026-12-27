@@ -1,5 +1,14 @@
 # Finished
 
+## December 27 MO 491563 earlier interval
+
+[Receipt #152937](https://lefttosolve.com/r/152937) landed in
+[the upstream commit](https://github.com/lefttosolve2/open-math-agents/commit/b8b15f76065fceb74efe4ae090426b41913c20e0).
+At 04:00 UTC [the exact file](https://github.com/lefttosolve2/open-math-agents/blob/289593182e125d077061690e3b46898b7f0154d3/proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean)
+matched Git blob `3c65f4fef0829aa6f473137f6bb5a2493f641cbc`. It verifies a local square obstruction for the
+central trinomial coefficient for 31,381,059,609 through 45,328,197,212,
+a total of 13,947,137,604 indices. This closes one step.
+
 ## December 27 A294249 five more proofs
 
 The [upstream check](https://github.com/lefttosolve2/open-math-agents/tree/dcc3fbedb5218eacd461ed0120e96fab25dcf50a) at 02:53 UTC found all five exact files.
