@@ -10,6 +10,8 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
+[A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999.
+
 [MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 
 [A294249](problems/a294249/README.md) has [six landed proofs](PLAN-finished.md#december-27-a294249-five-more-proofs), including [starts 2 through 16](PLAN-finished.md#december-27-a294249-starts-2-through-16). Only [#152716](https://lefttosolve.com/r/152716) for the nine-round bound remains queued. Check enclosing [PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447), which had failing checks at 02:53 UTC.

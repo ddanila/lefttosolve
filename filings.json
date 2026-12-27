@@ -585,5 +585,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean"
+  },
+  "proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted 152 prime sums and 848 proper-divisor exclusions in 792.19 seconds at a 3.6 GiB peak. Independent reader matched all 152 selected witnesses. Main 304114f4392a matched all inputs, including reduction 613271d4fd62. No competing proof, PR, receipt or desk teammate at 03:18 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153345 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`31d0436581c52d19e0cf4c7a1f700785e64376f7` (checked Git blob)",
+    "label": "[OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1](proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean)",
+    "receipt": 153345,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.lean"
   }
 }

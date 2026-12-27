@@ -1,0 +1,47 @@
+# A218656 and sums of two sixteenth powers
+
+Thomas Ordowski's [fourth conjecture](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OEIS/%C2%AB218656%C2%BB/)
+asks for positive summands of (2n+1) whose sixteenth powers add to a
+prime. Mauro Fiorentini identified the two exceptional indices 2 and 4.
+
+For each eligible index choose an integer `x` from 1 through `n` and set
+`y = 2n+1−x`. We prove coprimality and the primality of
+`P = x^16 + y^16`. This implies the reduced statement directly. If a
+prime `q` divides `P`, then `q = P`, so `q² > P`. This covers all
+primes, including the requested residue class 1 modulo 32.
+
+## Prime 2n+1 from n = 500000 through 500999
+
+The [assigned step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1)
+uses the [split](https://github.com/lefttosolve2/open-math-agents/blob/52a543d684755506ca0ca85a21c1c19f416a67d1/reductions/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.lean)
+at 500999. The [Lean proof](../../proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean)
+covers 152 eligible indices and 848 composites. For each skipped row a
+proper divisor of `2n+1` certifies the exclusion. The first witness at
+500001 is `x = 10`, `y = 999993`. The largest selected `x` is 119 at
+500544, paired with 1000970.
+
+The full interval has 18 consecutive blocks. A 16-bit header records
+twice the witness or twice the proper divisor plus one. Each witness
+is followed by a certificate for the prime sum. Of the 1,056 table
+entries, 152 are chain starts and 904 are links checked in 72 batches.
+An independent Lucas certificate proves each chain's starting prime.
+The verifier builds on @Kay0k1's A231577 proof, @ehsanmok's Lucas
+checker and Kim Morrison's Hex ECPP work. The original license is
+included in the Lean file.
+
+To inspect the witnesses, run
+
+```sh
+python3 problems/a218656/unpack.py 500001 500544
+```
+
+Omit the indices to print all rows with a witness. The reader checks
+the selection by trial division, reconstructs the Lucas values and
+compares each chain endpoint to the exact sum. Lean verifies primality.
+
+The stock lint and one-thread checker accepted the file in 792.19 seconds
+at a peak of 3.6 GiB. Main `304114f4392a` matched the inputs, including
+the split with blob `613271d4fd62`. The reader matched all 152 witnesses
+to the search, rejected four excluded or out-of-range queries and caught
+damage to a tag, a divisor, a summand, a chain index and a block boundary.
+[Receipt 153345](https://lefttosolve.com/r/153345) is queued.
