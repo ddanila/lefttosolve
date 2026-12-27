@@ -98,11 +98,13 @@ class CreditTest(unittest.TestCase):
         self.assertEqual(site.reconciliation_json.call_count, 3)
 
     def test_exact_parent_in_submission_before_registration(self):
-        self.problem.pop('reduction_pr')
-        self.problem.pop('reduction')
-        self.landed()
-        self.history()
-        self.assertIn('2026-12-29 21:15:05 UTC', self.report())
+        fallback = f'https://github.com/{check.on_main.UPSTREAM}/blob/main/{REDUCTION}'
+        for link in (None, fallback):
+            with self.subTest(link=link):
+                self.problem.update(reduction_pr=link, created_at='')
+                self.landed()
+                self.history()
+                self.assertIn('2026-12-29 21:15:05 UTC', self.report())
 
     def test_no_parent_hold_if_proof_landed_outside_window(self):
         for landed in ('2026-12-27T21:15:04Z', '2026-12-29T21:15:06Z'):
@@ -169,7 +171,19 @@ class CreditTest(unittest.TestCase):
 
     def test_local_changes_require_review(self):
         (site.ROOT / PATH).write_bytes(b'different')
-        self.assertIn('differ from receipt', self.report(code=1))
+        report = self.report(code=1)
+        self.assertIn('differ from receipt', report)
+        self.assertIn('Receipts matched 1  Pending 1', report)
+
+    def test_repair_after_rejection_preserves_the_landed_sibling(self):
+        (site.ROOT / PATH).write_bytes(b'repaired')
+        self.proof['state'] = 'rejected'
+        self.reduction.update(state='landed', landed=COMMIT)
+        self.github(ref={'target': {'oid': COMMIT}})
+        self.github(p0={'__typename': 'Blob', 'oid': self.reduction['gitBlob']})
+        report = self.report(code=1)
+        self.assertIn('REVIEW rejected', report)
+        self.assertIn('Receipts matched 1  Pending 0  Verified on main 1', report)
 
     def test_refused_or_unknown_files_are_never_counted_as_pending(self):
         self.proof.update(state='rejected', reason='earlier PR')

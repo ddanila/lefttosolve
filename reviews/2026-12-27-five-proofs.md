@@ -20,6 +20,29 @@ bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
 
+## What the proof files could earn
+
+The [ledger calculation](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/lib/ledgercore.ts#L208-L252)
+uses a registered step's own price. For an eligible new split it divides
+the target price by the number of children, rounds down and assigns at
+least one point to each child. Applying that rule to the submitted files
+gives the following estimates if every proof is first and eligible and
+the site releases all five trees.
+
+| Target | Calculation for our proof files | Proof points | Separate closure points |
+| --- | --- | ---: | ---: |
+| Erdős 5 | Four proofs at 2 each | 8 | 1 |
+| 748 states | Four proofs at 1 each | 4 | 1 |
+| 432 states | One proof at 4 and four at 1 | 8 | 2 |
+| 229 states | Four proofs at 5 each | 20 | 2 |
+| Uniform abc | Ten successive two-way splits below the registered 36-point step | 1 | 0 |
+| **Conditional total** | **18 proofs** | **41** | **6** |
+
+The last column counts only our five new reductions. The [closing rule](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/lib/ledgercore.ts#L257-L296)
+credits the reduction's author if that route closes its target first.
+The [site's actual registrations](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/app/api/verdict/route.ts#L189-L214)
+take precedence. These estimates do not count as earned points.
+
 ## Coverage check
 
 Starting at each root, follow the selected reduction through every

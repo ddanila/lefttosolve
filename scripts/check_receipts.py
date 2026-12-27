@@ -19,6 +19,7 @@ import on_main
 import site_submit as site
 
 OID = re.compile(r'[0-9a-f]{40}')
+SHA256 = re.compile(r'[0-9a-f]{64}')
 BATCH = re.compile(r'[0-9a-f]{24}')
 NUMBER = re.compile(r'[1-9][0-9]{0,15}')
 
@@ -59,12 +60,11 @@ def read_batch(batch, handle):
         path = row['path']
         seen.add(row['seq'])
         paths.add(path)
-        content = (site.ROOT / path).read_bytes()
-        blob = site.blob_sha(content)
-        digest = hashlib.sha256(content).hexdigest()
-        if (row.get('gitBlob') != blob or row.get('sha256') != digest
+        blob, digest = row.get('gitBlob'), row.get('sha256')
+        if (not isinstance(blob, str) or not OID.fullmatch(blob)
+                or not isinstance(digest, str) or not SHA256.fullmatch(digest)
                 or f'file {path} {blob} {digest}' not in files):
-            raise ValueError(f'checked-out bytes differ from receipt or manifest for {path}')
+            raise ValueError(f'receipt does not match submission manifest for {path}')
     return rows
 
 
@@ -138,7 +138,9 @@ def parent_window(row, data, parents):
     link = str(data.get('reduction_pr') or '').split('#')[0]
     source = re.fullmatch(re.escape(site.SITE) + r'/r/([1-9][0-9]*)', link)
     pr = re.fullmatch(f'https://github.com/{on_main.UPSTREAM}/pull/([1-9][0-9]*)', link)
-    if path in parents and (not link or source and str(parents[path]['seq']) == source[1]):
+    # For steps awaiting registration, the site supplies a file link in place of a receipt.
+    fallback = f'https://github.com/{on_main.UPSTREAM}/blob/main/{path}'
+    if path in parents and (link in ('', fallback) or source and str(parents[path]['seq']) == source[1]):
         sha = parents[path]['landed']
     elif source:
         parent = receipt(source[1])
@@ -194,7 +196,21 @@ def check(refs, handle):
         except (OSError, ValueError) as error:
             print(f'REVIEW {ref}  {error}')
             review = True
-    landed = [r for r in rows.values() if r.get('state') == 'landed']
+    # A rejected file can be replaced locally without changing its accepted siblings.
+    matched = {}
+    for n, row in rows.items():
+        path = row['path']
+        try:
+            content = (site.ROOT / path).read_bytes()
+            if site.blob_sha(content) != row['gitBlob'] or hashlib.sha256(content).hexdigest() != row['sha256']:
+                raise ValueError('checked-out bytes differ from receipt')
+        except (OSError, ValueError) as error:
+            state = site.clean(str(row.get('state')), 30)
+            print(f'#{n} {path}  REVIEW {state}  {error}')
+            review = True
+        else:
+            matched[n] = row
+    landed = [r for r in matched.values() if r.get('state') == 'landed']
     blobs = {}
     if landed:
         try:
@@ -206,7 +222,7 @@ def check(refs, handle):
     parents = {row['path']: row for row in landed if row['path'].startswith('reductions/')
                and blobs.get(row['path']) == row['gitBlob'] and OID.fullmatch(str(row.get('landed')))}
     totals = Counter()
-    for n, row in sorted(rows.items()):
+    for n, row in sorted(matched.items()):
         state, path = row.get('state'), row['path']
         prefix = f'#{n} {path}'
         if state in ('queued', 'claimed') and not row.get('landed'):
@@ -223,24 +239,24 @@ def check(refs, handle):
             review = True
         else:
             totals['main'] += 1
-            print(f'{prefix}  on main', end='')
+            status = f'{prefix}  on main'
             if not path.startswith('proofs/'):
-                print('  (supporting file)')
+                print(f'{status}  (supporting file)')
                 continue
             try:
                 points, data = solution(row)
                 if points is not None:
                     totals['records'] += 1
                     totals['points'] += points
-                    print(f'  {points} point' + ('' if points == 1 else 's'))
+                    print(f'{status}  {points} point' + ('' if points == 1 else 's'))
                 else:
-                    print('  no solution record yet', end='')
+                    status += '  no solution record yet'
                     due = parent_window(row, data, parents)
-                    print(f'  (parent + 48 h ends {due:%Y-%m-%d %H:%M:%S} UTC)' if due else '')
+                    print(status + (f'  (parent + 48 h ends {due:%Y-%m-%d %H:%M:%S} UTC)' if due else ''))
             except (OSError, ValueError, KeyError, TypeError) as error:
-                print(f'  REVIEW {error}')
+                print(f'{status}  REVIEW {error}')
                 review = True
-    print(f"Receipts matched {len(rows)}  Pending {totals['pending']}  Verified on main {totals['main']}  "
+    print(f"Receipts matched {len(matched)}  Pending {totals['pending']}  Verified on main {totals['main']}  "
           f"Exact proof records {totals['records']}  Recorded proof points {totals['points']}")
     return int(review)
 
