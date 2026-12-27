@@ -396,3 +396,9 @@ equivalence against the imported steps on
 The unchanged dependencies peaked at 1.3 GiB. The proof took 4.55 seconds
 at a reported 805.1 MiB peak under the 7 GiB cap. All four theorems use
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+[Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994)
+covers both cases in the December 26 split. The desk recorded the result
+as [note 3237463](https://lefttosolve.com/p/oeis-a272615.R1.H2.R1.H1.R1.H2)
+and the failure log returned key `b764436fcb9018bc4cd81cca`. The checker
+does not currently accept direct step disproofs.
