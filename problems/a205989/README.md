@@ -566,6 +566,12 @@ length 100. The general submission still needs that case.
 
 ## Staged reduction to finite residue tests
 
+On December 27 the [merged split by length](https://github.com/lefttosolve2/open-math-agents/blob/4ba9a57b416f8578c87f9cd941e2fcd6855090c2/reductions/oeis-a205989.R1.H2.R1.lean)
+took the path of our second reduction. The local candidate-bound route
+and the two finite tests below refer to the earlier hypotheses. See
+[the archive](../../PLAN-finished.md#december-27-a205989-prerequisite-change)
+before adapting any of these proofs.
+
 The [finite search reduction](../../reductions/oeis-a205989.R1.H2.R1.H2.R1.lean)
 depends on the [second reduction](../../reductions/oeis-a205989.R1.H2.R1.lean).
 If any positive denominator below the first candidate covers all blocks,

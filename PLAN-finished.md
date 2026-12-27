@@ -1,5 +1,22 @@
 # Finished
 
+## December 27 A205989 prerequisite change
+
+At [00:01 UTC](https://github.com/lefttosolve2/open-math-agents/tree/4ba9a57b416f8578c87f9cd941e2fcd6855090c2), the [merged reduction](https://github.com/lefttosolve2/open-math-agents/blob/4ba9a57b416f8578c87f9cd941e2fcd6855090c2/reductions/oeis-a205989.R1.H2.R1.lean)
+had Git blob `eb9122406957b64b6bc08243a947981617ae9219`. It splits lengths
+1–4 from lengths at least 5. The local reduction used a bound on the
+first candidate prime. Its H2 has different hypotheses, so its follow-up
+reduction and two proofs cannot be filed at their original paths.
+All four local files were checked. None had a receipt or a pull request.
+The [research notes](problems/a205989/README.md) remain available.
+
+| Retired file | Checked blob |
+| --- | --- |
+| [reductions/oeis-a205989.R1.H2.R1.lean](reductions/oeis-a205989.R1.H2.R1.lean) | `eaa8c7b6f8d5` |
+| [reductions/oeis-a205989.R1.H2.R1.H2.R1.lean](reductions/oeis-a205989.R1.H2.R1.H2.R1.lean) | `6ebd9aba5d01` |
+| [proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean](proofs/oeis-a205989.R1.H2.R1.H2.R1.H1.lean) | `25e8fa3fe216` |
+| [proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean](proofs/oeis-a205989.R1.H2.R1.H2.R1.H2.lean) | `cf8d29575782` |
+
 ## December 26 A000959
 
 The [23:20 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/fccb46839dffc242a68404340d1159db1fdd1f80) confirmed the [cubic sieve bound and proof](https://github.com/lefttosolve2/open-math-agents/blob/3eff81b9ed964fe750ad4471d9c2c2d9422899f7/proofs/oeis-a000959.R2.H1.R1.H1.R1.H1.lean) of the modified lucky-number triangle estimate through row 300 on main.
