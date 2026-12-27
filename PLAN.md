@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Erdős 5](problems/erdos5/README.md#the-one-eighth-measure-bound) has a [complete submission](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) for the eight-point final step of the Banks–Freiberg–Maynard measure bound. The four proofs and reduction are receipts #159421–159425. Check all five and the resulting closure before counting points.
+
 [A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) covers every input from 130000 through 159999. The site [queued all 11 files](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) as #159399–159409. Across both batches the independent reader verified 58,000 witnesses and 402,533 recursive certificate steps. The full conjecture remains open.
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
