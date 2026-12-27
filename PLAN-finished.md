@@ -1,5 +1,24 @@
 # Finished
 
+## December 27, six more proofs
+
+The [10:46 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/787a61cc524e6714023d95383d05c17d558f7c81)
+confirmed both halves of the [A231577 split](problems/a231577/README.md)
+for 39,992 eligible inputs, all three [ternary digit proofs](problems/arxiv-2107.12475/README.md)
+and the [A182510 transfer](problems/a182510/README.md).
+The 56-file group now has 52 landed proofs, two landed reductions and two
+queued proofs, [#151343](https://lefttosolve.com/r/151343) and
+[#154302](https://lefttosolve.com/r/154302).
+
+| Step | Receipt | Merge | Checked file on main |
+| --- | --- | --- | --- |
+| A231577 from 20005 to 40012 | [#153273](https://lefttosolve.com/r/153273) | [36b928f30b66](https://github.com/lefttosolve2/open-math-agents/commit/36b928f30b6603ff143dedbd349cfe89c6ec0bb5) | [`99c9c332837e732713c5bddb4b408a341c0ee009`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean) |
+| A231577 from 40013 to 60000 | [#153274](https://lefttosolve.com/r/153274) | [1bbd971a8835](https://github.com/lefttosolve2/open-math-agents/commit/1bbd971a8835c04e1fb34aace23411f94f5f70c0) | [`cd0e1422b366984766ea61af7c853a680bc233d9`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean) |
+| Powers of two in 16 classes | [#153984](https://lefttosolve.com/r/153984) | [2c6581913e0a](https://github.com/lefttosolve2/open-math-agents/commit/2c6581913e0af0fd921e69a0267c3173ef176d9d) | [`1c04e9ca8bc12680ae12311e9f27a8855b4a77a5`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean) |
+| A182510 transfer, k ≥ 16 | [#154044](https://lefttosolve.com/r/154044) | [8dabeb701b0b](https://github.com/lefttosolve2/open-math-agents/commit/8dabeb701b0b8f2d3b5b837613d157c04ea52306) | [`451f7e8d22e82a5446517d3420f55c252ab163ab`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean) |
+| 112 classes, second interval | [#154729](https://lefttosolve.com/r/154729) | [3934c99ed01f](https://github.com/lefttosolve2/open-math-agents/commit/3934c99ed01fa488654b9ecc34407dcd64320801) | [`1b130032d59553e23721624ea23bda2969abd392`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H2.lean) |
+| 112 classes, first interval | [#154734](https://lefttosolve.com/r/154734) | [3934c99ed01f](https://github.com/lefttosolve2/open-math-agents/commit/3934c99ed01fa488654b9ecc34407dcd64320801) | [`38d0e449ca1895c53afc113b23208293bb2d5087`](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean) |
+
 ## December 27 filing summary
 
 We submitted 56 files across 30 problems on December 26–27. By 07:08 UTC,

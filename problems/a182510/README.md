@@ -44,3 +44,9 @@ in 58.64 seconds at a peak of 1.7 GiB. [Receipt #154044](https://lefttosolve.com
 was queued at 05:22 UTC. Its Git blob and SHA-256 matched the checked file.
 [PR #382469](https://github.com/lefttosolve2/open-math-agents/pull/382469)
 covers the sibling H2. The separation condition H3 remains open.
+
+## December 27 follow-up at 10:46 UTC
+
+[Receipt #154044](https://lefttosolve.com/r/154044) landed in
+[8dabeb701b0b](https://github.com/lefttosolve2/open-math-agents/commit/8dabeb701b0b8f2d3b5b837613d157c04ea52306). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean)
+matched the checked Git blob `451f7e8d22e82a5446517d3420f55c252ab163ab`.

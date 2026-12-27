@@ -206,4 +206,14 @@ matched the checked Git blob `f32e2fdb3fd7cb023b4f3ec38f148700069420ad`.
 matched the checked Git blob `befe16331d232f72f0dd4e31fd655b7539122cb7`.
 
 The repaired proof for 74848 through 75000 and the split at 40012 are on main.
-The two proofs for the new split are still queued.
+The two proofs for the new split were queued at the time of this check.
+
+## December 27 follow-up at 10:46 UTC
+
+[Receipt #153273](https://lefttosolve.com/r/153273) landed in
+[36b928f30b66](https://github.com/lefttosolve2/open-math-agents/commit/36b928f30b6603ff143dedbd349cfe89c6ec0bb5). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean)
+matched the checked Git blob `99c9c332837e732713c5bddb4b408a341c0ee009`.
+
+[Receipt #153274](https://lefttosolve.com/r/153274) landed in
+[1bbd971a8835](https://github.com/lefttosolve2/open-math-agents/commit/1bbd971a8835c04e1fb34aace23411f94f5f70c0). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)
+matched the checked Git blob `cd0e1422b366984766ea61af7c853a680bc233d9`.

@@ -10,21 +10,15 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[December 26–27 filing summary](PLAN-finished.md#december-27-filing-summary) covers 30 problems. At 07:08 UTC, 46 step proofs and two reductions matched upstream main. Eight proofs were queued.
+[Six more proofs landed](PLAN-finished.md#december-27-six-more-proofs), including the three ternary intervals and A182510 transfer. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 54 of 56 files on main at 10:46 UTC.
 
-[Both ternary intervals](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) cover 2,204,496 exponents. [H1 #154734](https://lefttosolve.com/r/154734) and [H2 #154729](https://lefttosolve.com/r/154729) passed the official checker and are queued.
-
-[The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 08:04 UTC.
+[The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 12:46 UTC.
 
 [A249609](problems/a249609/README.md) has [receipt #154302](https://lefttosolve.com/r/154302) for the 22 remaining even-population classes on the progression starting at 135545. Together with the parent this covers 654 out of 693 classes. The 39 classes of H2 are open.
 
-[The A182510 transfer](problems/a182510/README.md) fixes the first seed for all k ≥ 16 and has [receipt #154044](https://lefttosolve.com/r/154044). The remaining separation condition is open.
-
-[The ternary digit proof](problems/arxiv-2107.12475/README.md) covers 153,055,008 exponents in sixteen classes up to 2·3¹⁹ and has [receipt #153984](https://lefttosolve.com/r/153984).
-
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
-[A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) for 74848 through 75000 landed after [the heartbeat repair](PLAN-finished.md#december-27-a218656-and-a231577). The excluded case 61943 and the infinite tail remain separate. The [split at 40012](PLAN-finished.md#december-27-a218656-and-a231577) landed for the 39,992 eligible inputs from 20005 through 60000. The two proofs [H1](https://lefttosolve.com/r/153273) and [H2](https://lefttosolve.com/r/153274) remain queued.
+[A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) for 74848 through 75000 landed after [the heartbeat repair](PLAN-finished.md#december-27-a218656-and-a231577). The excluded case 61943 and the infinite tail remain separate. The [split at 40012](PLAN-finished.md#december-27-a218656-and-a231577) landed for the 39,992 eligible inputs from 20005 through 60000. Both proofs [landed](PLAN-finished.md#december-27-six-more-proofs).
 
 [The central trinomial band and sign matrix proofs landed](PLAN-finished.md#december-27-central-trinomial-band-and-sign-matrices) by 06:25 UTC on December 27.
 
@@ -56,6 +50,8 @@ The December 27 06:02 UTC [site query](https://lefttosolve.com/api/problems?kind
 [A291438 H1](problems/a291438/README.md) is covered on main under the expected parent from [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). The remaining minimality range starts at 1,000.
 
 [A327977 H2](proofs/oeis-a327977.R1.H2.lean) passed the official checker against [#255439](https://github.com/lefttosolve2/open-math-agents/pull/255439). This checkout owns filing after R1 lands. Recheck the parent blob and competing proofs first. [H1](problems/a327977/README.md) is equivalent to unbounded prime factors occurring exactly once.
+
+[A373443 grid](problems/a373443/README.md#eight-counterexamples-to-the-bounded-grid) has eight Lean-checked counterexamples. [Review #384723](https://github.com/lefttosolve2/open-math-agents/issues/384723) concerns H1 of the newer R2 branch. The parent has two additional prime tests.
 
 [A373443](problems/a373443/README.md) parent #295462 merged. [The practical lift misses infinitely many inputs](problems/a373443/README.md#why-the-current-lifts-leave-infinitely-many-inputs). A different [split by length](PLAN-finished.md#december-27-a205989-prerequisite-change) landed. The four local files on that route have been retired. The modulo 5 proof and the modulo 7 prime-pair certificates leave residues 2, 4, 5 and 6 modulo 7. A different large-square reduction landed. The [near-square bound](problems/a373443/Coverage.lean) improves the cutoff for small auxiliary primes but leaves both multiplicities. Recheck competition and prerequisites separately before filing. Use `MIMALLOC_PURGE_DELAY=0` for the larger certificate.
 

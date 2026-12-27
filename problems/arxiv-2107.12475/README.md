@@ -131,3 +131,17 @@ The same dependencies matched [main at 1ecdf53e4de4](https://github.com/lefttoso
 07:05 UTC and matched the checked file's Git blob and SHA-256.
 The two receipts cover all 112 classes across the combined interval.
 The unrestricted ternary digit question remains open.
+
+## December 27 follow-up at 10:46 UTC
+
+[Receipt #153984](https://lefttosolve.com/r/153984) landed in
+[2c6581913e0a](https://github.com/lefttosolve2/open-math-agents/commit/2c6581913e0af0fd921e69a0267c3173ef176d9d). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean)
+matched the checked Git blob `1c04e9ca8bc12680ae12311e9f27a8855b4a77a5`.
+
+[Receipt #154729](https://lefttosolve.com/r/154729) landed in
+[3934c99ed01f](https://github.com/lefttosolve2/open-math-agents/commit/3934c99ed01fa488654b9ecc34407dcd64320801). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H2.lean)
+matched the checked Git blob `1b130032d59553e23721624ea23bda2969abd392`.
+
+[Receipt #154734](https://lefttosolve.com/r/154734) landed in
+[3934c99ed01f](https://github.com/lefttosolve2/open-math-agents/commit/3934c99ed01fa488654b9ecc34407dcd64320801). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.lean)
+matched the checked Git blob `38d0e449ca1895c53afc113b23208293bb2d5087`.
