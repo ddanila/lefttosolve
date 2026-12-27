@@ -141,3 +141,12 @@ The assembly [landed](https://github.com/lefttosolve2/open-math-agents/commit/d2
 with the checked Git blob `54808d77166e9adaff3daa851f0c52e04a017e4e`. At 01:13 UTC
 on December 27, the site still listed all four interval proofs as
 queued. The assembly only proves that their conclusions suffice.
+
+## December 27 receipt review
+
+[The upstream commit](https://github.com/lefttosolve2/open-math-agents/commit/00fe0df50663a03c29c797425789b8f30d19c718) contains H1, H2 and H4 with
+the exact checked file hashes. These parts cover 19,846 inputs.
+[Receipt #152037](https://lefttosolve.com/r/152037) for H3 was rejected.
+At line 1273 the site hit 200,000 heartbeats while abstracting nested
+proofs for link e44. The [original file](https://github.com/ddanila/lefttosolve/blob/8b75de2d/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)
+had passed locally. The remaining 153 inputs run from 74,848 through 75,000.

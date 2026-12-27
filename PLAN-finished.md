@@ -1,5 +1,18 @@
 # Finished
 
+## December 27 A231577 interval proofs
+
+[Three proofs landed together](https://github.com/lefttosolve2/open-math-agents/commit/00fe0df50663a03c29c797425789b8f30d19c718).
+At 02:03 UTC the [main branch](https://github.com/lefttosolve2/open-math-agents/tree/84201532e1dc40a33317488392ae06c26ecf3e7a) matched all three local files.
+They cover 19,846 inputs. The assembly had already landed. The site
+rejected H3 at the default heartbeat limit on one certificate link.
+
+| Part | Receipt | File on main | Git blob |
+|---|---|---|---|
+| H1 | [#152035](https://lefttosolve.com/r/152035) | [Lean file](https://github.com/lefttosolve2/open-math-agents/blob/84201532e1dc40a33317488392ae06c26ecf3e7a/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean) | `dd74e32c6ce9e3a66fd494c455120c8a2f743ef8` |
+| H2 | [#152036](https://lefttosolve.com/r/152036) | [Lean file](https://github.com/lefttosolve2/open-math-agents/blob/84201532e1dc40a33317488392ae06c26ecf3e7a/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.lean) | `aff92ae7e5d87ccb743c3734189d99c2c38ef0a9` |
+| H4 | [#152038](https://lefttosolve.com/r/152038) | [Lean file](https://github.com/lefttosolve2/open-math-agents/blob/84201532e1dc40a33317488392ae06c26ecf3e7a/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H4.lean) | `fe9b09f9f68f2e1a389a343a7a150a8c6a55bf2c` |
+
 ## December 27 A231577 reduction
 
 [Receipt #152039](https://lefttosolve.com/r/152039) landed in
