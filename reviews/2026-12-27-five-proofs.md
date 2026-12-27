@@ -33,6 +33,10 @@ hypothesis is covered if the submissions land.
 The [separate single-file A308247 proof](../problems/a308247/README.md#filing)
 is excluded. A competing split appeared while the proof was being checked.
 
+To check all 23 receipts and their public proof credits again, run
+`python3 scripts/check_receipts.py 159421 159522 159670 159770 160964`.
+Each receipt selects its whole submission.
+
 ## When credit can appear
 
 At 21:13 UTC none of the five roots appeared in either statement review

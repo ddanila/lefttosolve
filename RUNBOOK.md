@@ -82,6 +82,12 @@ For reductions inspect the checker JSON's `hypotheses` array before filing. Upst
 5. If the current platform accepts a follow-up PR and the user authorized upstream, prefer a single checked file. Preview with `python3 scripts/send_singles.py PATH`. Named paths check the live upstream ref and reuse its exact tree when available locally. The sender also reuses the lint checkout at that same commit if tools, data and content are clean and tracked statements and reductions match. It still runs lint on each submission. Pass `--git-repo .oma/upstream-lint` to reuse the lint checkout. A missing commit triggers a shallow fetch. Add `--git-head` to stop if Git fails during a REST outage. Recheck competition immediately before `python3 scripts/send_singles.py --send PATH`. Use a batch only when current platform instructions require it or batches are being served within hours and that route is authorized. Keep at most one batch open. Never send both routes for the same path. A skipped file needs an explicit disposition. If the account-wide PR list fails for a single named ddanila filing, the sender checks the exact path and enclosing proofs in the pending feed and checks open rejections separately. An incomplete read or any matching PR stops that fallback. Recheck competition before sending as usual.
 6. Verify head, diff, PR state and CI. Run `python3 scripts/inventory.py sync` to persist matching SINGLES.md links, then commit both records. For an existing PR, update the matching entry directly. On verified merge move the record to PLAN-finished.md. An enclosing solution or a rival merge requires review of any obsolete filings. A shorter replacement must save at least 5% and 20 counted characters, comply with current rules and use an authorized PR.
 
+To follow accepted site submissions, run `python3 scripts/check_receipts.py 153984 154302`.
+Give one receipt number or submission ID per batch. The read-only check compares the
+local files with the manifest, verifies landed files at one upstream revision and
+counts only public proof records that name the same receipt and author. A parent
+date estimates the default credit hold. Exit 1 calls for review, never a resend.
+
 ## Refresh policy
 
 Use `python3 scripts/status.py --todo` for PR details and `--frontier-only` for merger progress. Inspect at 15 minutes. A check on the current head prevents a refresh, except a confirmed startup failure with zero jobs. Only the owning machine may run `python3 scripts/refresh_stuck.py NUMBER` on the verified fork branch. This command can push.

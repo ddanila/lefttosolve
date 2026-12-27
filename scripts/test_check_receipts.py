@@ -1,0 +1,179 @@
+"""Offline tests for the read-only receipt and proof credit check."""
+import hashlib
+import io
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+import check_receipts as check
+import site_submit as site
+
+ID = 'a' * 24
+COMMIT = 'b' * 40
+PARENT = 'c' * 40
+PATH = 'proofs/x.R1.H2.lean'
+REDUCTION = 'reductions/x.R1.lean'
+CONTENT = b'-- fixture\n'
+
+
+class CreditTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        files = {PATH: CONTENT, REDUCTION: b'-- parent\n'}
+        records = []
+        for n, (path, body) in enumerate(files.items(), 1):
+            (root / path).parent.mkdir()
+            (root / path).write_bytes(body)
+            records.append({'path': path, 'gitBlob': site.blob_sha(body), 'sha256': hashlib.sha256(body).hexdigest(),
+                            'seq': n, 'handle': 'owner', 'submission': ID, 'state': 'queued'})
+        self.proof, self.reduction = records
+        self.submission = {'id': ID, 'state': 'live', 'handle': 'owner', 'receipts': records, 'accepted': 2,
+                           'files': 2, 'rejected': [], 'manifest': site.build(files, 'owner', 'a', 'm')[0]}
+        self.problem = {'id': 'x.R1.H2', 'solution': None, 'solved': False, 'reduction': 'x.R1',
+                        'reduction_pr': site.SITE + '/r/2#' + REDUCTION}
+        self.lookup = {'seq': 1, 'handle': 'owner', 'path': PATH, 'submission': '/api/submissions/' + ID}
+        self.reads = {site.SITE + '/r/1': self.lookup, site.SITE + '/r/2': self.reduction,
+                      site.SITE + '/api/submissions/' + ID: self.submission,
+                      site.SITE + '/api/problems/x.R1.H2': self.problem}
+        self.gh = []
+        for mock in (patch.object(site, 'ROOT', root),
+                     patch.object(site, 'reconciliation_json', side_effect=lambda url, *args: self.reads[url]),
+                     patch.object(check.on_main, 'gh_json', side_effect=lambda *a, **kw: self.gh.pop(0))):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def report(self, *refs, code=0):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = check.check(refs or ['1'], 'owner')
+        self.assertEqual(result, code, output.getvalue())
+        return output.getvalue()
+
+    def github(self, **fields):
+        self.gh.append({'data': {'repository': fields}})
+
+    def landed(self, blob=None):
+        self.proof.update(state='landed', landed=COMMIT)
+        self.reduction.update(state='landed', landed=PARENT)
+        self.github(ref={'target': {'oid': COMMIT}})
+        self.github(p0={'__typename': 'Blob', 'oid': blob or self.proof['gitBlob']},
+                    p1={'__typename': 'Blob', 'oid': self.reduction['gitBlob']})
+
+    def history(self, prior=None, landed='2026-12-27T22:43:16Z'):
+        self.github(proof={'committedDate': landed},
+                    commit={'committedDate': '2026-12-27T23:15:05+02:00', 'parents': {'totalCount': 1}},
+                    added={'__typename': 'Blob'}, prior=prior)
+
+    def solved(self, points=7):
+        self.problem['solution'] = {'handle': 'owner', 'problem_id': 'x.R1.H2', 'points': points,
+                                    'pr_url': site.SITE + '/r/1#' + PATH}
+
+    def test_receipt_selects_whole_batch_once_without_github_for_queued_files(self):
+        self.reduction['state'] = 'claimed'
+        output = self.report('1', '2', '1', ID)
+        self.assertIn('Receipts matched 2  Pending 2  Verified on main 0', output)
+        self.assertEqual(site.reconciliation_json.call_count, 2)
+
+    def test_credited_even_if_step_flag_is_stale(self):
+        self.landed()
+        self.solved()
+        report = self.report(ID)
+        self.assertIn('Verified on main 2  Exact proof records 1  Recorded proof points 7', report)
+
+    def test_zero_is_a_record(self):
+        self.landed()
+        self.solved(0)
+        self.assertIn('on main  0 points', self.report())
+
+    def test_default_hold_from_receipt_converts_to_utc(self):
+        self.landed()
+        self.history()
+        output = self.report()
+        self.assertIn('no solution record yet', output)
+        self.assertIn('2026-12-29 21:15:05 UTC', output)
+        self.assertEqual(site.reconciliation_json.call_count, 3)
+
+    def test_exact_parent_in_submission_before_registration(self):
+        self.problem.pop('reduction_pr')
+        self.problem.pop('reduction')
+        self.landed()
+        self.history()
+        self.assertIn('2026-12-29 21:15:05 UTC', self.report())
+
+    def test_no_parent_hold_if_proof_landed_outside_window(self):
+        for landed in ('2026-12-27T21:15:04Z', '2026-12-29T21:15:06Z'):
+            with self.subTest(landed=landed):
+                self.landed()
+                self.history(landed=landed)
+                self.assertNotIn('parent + 48 h', self.report())
+
+    def test_external_parent_receipt_must_match_path(self):
+        self.problem['reduction_pr'] = site.SITE + '/r/8'
+        self.reads[site.SITE + '/r/8'] = {'seq': 8, 'path': 'reductions/other.lean', 'state': 'landed', 'landed': PARENT}
+        self.landed()
+        self.assertNotIn('parent + 48 h', self.report())
+
+    def test_pull_request_parent_must_be_an_addition(self):
+        self.problem['reduction_pr'] = f'https://github.com/{check.on_main.UPSTREAM}/pull/3'
+        for prior in (None, {'oid': COMMIT}):
+            with self.subTest(prior=prior):
+                self.landed()
+                self.github(pr={'merged': True, 'mergeCommit': {'oid': PARENT}})
+                self.history(prior)
+                self.assertEqual('parent + 48 h' in self.report(), prior is None)
+
+    def test_unregistered_parent_has_no_predicted_date(self):
+        self.landed()
+        self.problem['reduction_pr'] = 'https://example.org/pull/42'
+        self.assertNotIn('parent + 48 h', self.report())
+
+    def test_no_credit_for_different_record(self):
+        for update in ({'handle': 'other'}, {'problem_id': 'other'}, {'points': True},
+                       {'pr_url': site.SITE + '/r/1#proofs/y.lean'}, {'pr_url': site.SITE + '/r/123'}):
+            with self.subTest(update=update):
+                self.landed()
+                self.solved()
+                self.problem['solution'].update(update)
+                self.assertIn('Recorded proof points 0', self.report(code=1))
+
+    def test_incomplete_or_different_main_is_not_a_confirmed_landing(self):
+        self.landed(blob='f' * 40)
+        self.solved()
+        report = self.report(code=1)
+        self.assertIn('identical file on main unconfirmed', report)
+        self.assertIn('Recorded proof points 0', report)
+        self.landed()
+        self.gh[-1]['errors'] = [{'message': 'partial result'}]
+        self.assertIn('Verified on main 0', self.report(code=1))
+
+    def test_no_false_negative_for_an_unread_solution_list(self):
+        self.landed()
+        self.problem['unread'] = 'accepted proofs'
+        self.assertIn('solution records unavailable', self.report(code=1))
+
+    def test_bad_receipt_or_unverified_data_do_not_pass(self):
+        for row, update in ((self.lookup, {'seq': 3}), (self.lookup, {'submission': 'wrong'}),
+                            (self.lookup, {'handle': 'other'}), (self.lookup, {'path': 'proofs/other.lean'}),
+                            (self.submission, {'state': 'dry'}), (self.submission, {'handle': 'other'}),
+                            (self.submission, {'files': 3}), (self.submission, {'manifest': 'bad'}),
+                            (self.proof, {'handle': 'other'}), (self.proof, {'submission': 'b' * 24}),
+                            (self.proof, {'seq': 2}), (self.proof, {'seq': True}), (self.proof, {'seq': 3}),
+                            (self.proof, {'path': '../other'}), (self.proof, {'gitBlob': COMMIT}),
+                            (self.proof, {'sha256': 'x' * 64})):
+            with self.subTest(update=update), patch.dict(row, update):
+                self.assertIn('Receipts matched 0', self.report(code=1))
+
+    def test_local_changes_require_review(self):
+        (site.ROOT / PATH).write_bytes(b'different')
+        self.assertIn('differ from receipt', self.report(code=1))
+
+    def test_refused_or_unknown_files_are_never_counted_as_pending(self):
+        self.proof.update(state='rejected', reason='earlier PR')
+        self.reduction.update(state='new state')
+        report = self.report(code=1)
+        self.assertIn('REJECTED  earlier PR', report)
+        self.assertIn('Pending 0', report)
