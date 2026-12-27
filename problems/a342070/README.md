@@ -51,3 +51,7 @@ with Git blobs `c8cb9340c1ee` and `3bc3b3d964e5`. H1 still needs a
 Lean proof for the site to close this route formally. The argument
 above uses Schoenfeld's published result. No proof submission or
 external report was made for this step.
+
+[The three-interval comparison](../a342071/README.md) gives another
+proof using Dusart's estimate, with an independent count of all 32
+reversals for A342070.
