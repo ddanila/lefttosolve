@@ -115,3 +115,61 @@ matched the inputs. [Receipt #152420](https://lefttosolve.com/r/152420)
 matched the exact Git blob and SHA-256 on December 27 at 00:40 UTC.
 Both inward checks now have receipts. The disjoint length-46 case
 and the rest of the two-axis argument are separate.
+
+## Disjoint starts for lengths 46 and 47
+
+[The reduction by @S-Cassini-5895](https://github.com/lefttosolve2/open-math-agents/pull/380048)
+uses the same weights. The initial sites are 0, 47, x and x+46.
+Reflection replaces x by 1−x. The smaller representative has value
+at most 72. After removing overlaps there are 70 starts, with 15,
+22, 7 and 26 in the four hypotheses. The fee is 263 in every case.
+
+The first check covers x from 2 through 16. The proofs count
+fresh endpoints using the two occupancy masks, prove the count agrees
+with the cardinality of the set difference and apply the charge
+with its new truncation at 12.
+
+A development check of the subdivision lemmas using
+`scripts/capped.sh timeout 1800 taskset --cpu-list 0-3 lean -o Part.olean Part.lean`
+reached 7 GiB after 31.60 seconds.
+Replacing the broad simplification in the branching lemma with an
+explicit split on occupancy made those lemmas compile.
+
+If both endpoints were old, the current gap would already occur.
+The proof of `freshCost` thus gives exactly one new site when an
+endpoint is old and exactly two otherwise. Write k for the gap, h
+for the new gap, r for the number of new sites, and L(r) for the
+charge at the current set. The search stops on either of the bounds
+
+* b ≤ L(r)
+* b + k ≤ L(r + 1) + h
+
+The second bound reserves one more site up to height h. The verifier
+uses the lemma `prepaid_ok` to apply this test after insertion.
+
+| Starts | Count | Recursive calls | Calls saved by the second bound |
+|---|---:|---:|---:|
+| 2–16 | 15 | 62,732 | 231,117 |
+| 17–38 | 22 | 68,996 | 251,404 |
+| 39–45 | 7 | 110,637 | 334,164 |
+| 46–72 except 47 | 26 | 61,732 | 236,724 |
+| Total | 70 | 304,097 | 1,053,409 |
+
+[The independent traversal](check_search.py) uses ordinary integer
+sums and square roots. In the inward case it tests the two neighbors
+directly at every possible center. To reproduce the counts for both
+tables, run
+
+```sh
+scripts/capped.sh python3 problems/a294249/check_search.py
+```
+
+### Official checks for the four disjoint ranges
+
+The original upstream checker runs on each entire proof file with
+one Lean thread. Every row passed lint, the kernel and the axiom
+audit. The links track site intake separately from upstream merges.
+
+| Range | Kernel batches | Seconds | Peak GiB | Receipt |
+|---|---:|---:|---:|---|
+| starts 2–16 | 373 | 209.21 | 2.4 | [#152514](https://lefttosolve.com/r/152514) |
