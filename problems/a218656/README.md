@@ -89,3 +89,20 @@ The stock lint and one-thread checker accepted the even case in
 1211.93 seconds at a 3.7 GiB peak. Main `f6a373af4387` matched all
 inputs, including the split with blob `2a5fdac3f7c6`. The site queued
 [receipt #153626](https://lefttosolve.com/r/153626).
+
+## December 27 merge check
+
+[Receipt #153345](https://lefttosolve.com/r/153345) landed in
+[efafa907b27e](https://github.com/lefttosolve2/open-math-agents/commit/efafa907b27e3fc0e8da6c1b5a67f732664b1b86). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean)
+matched the checked Git blob `31d0436581c52d19e0cf4c7a1f700785e64376f7`.
+
+[Receipt #153479](https://lefttosolve.com/r/153479) landed in
+[cce7d4ac7aa5](https://github.com/lefttosolve2/open-math-agents/commit/cce7d4ac7aa5e9d98d57249d58aa5c0399fd03b0). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean)
+matched the checked Git blob `3869030b65089d73bb2851eff587a1de217ce813`.
+
+[Receipt #153626](https://lefttosolve.com/r/153626) landed in
+[af46154b60b3](https://github.com/lefttosolve2/open-math-agents/commit/af46154b60b39b338e53ab22b55053f68db5c20a). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean)
+matched the checked Git blob `08600039848b97929ee5b900aabe440ee9d22313`.
+
+All three submitted proofs have landed. They cover 706 distinct indices,
+including all 301 from 500000 through 500300.

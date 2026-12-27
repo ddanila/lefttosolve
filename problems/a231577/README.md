@@ -194,3 +194,16 @@ infinite tail are separate obligations.
 | R2 | 11.98 | 872.6 MiB | [153275](https://lefttosolve.com/r/153275) |
 | H1 | 840.59 | 3.1 GiB | [153273](https://lefttosolve.com/r/153273) |
 | H2 | 958.14 | 3.0 GiB | [153274](https://lefttosolve.com/r/153274) |
+
+## December 27 merge check
+
+[Receipt #152972](https://lefttosolve.com/r/152972) landed in
+[efafa907b27e](https://github.com/lefttosolve2/open-math-agents/commit/efafa907b27e3fc0e8da6c1b5a67f732664b1b86). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)
+matched the checked Git blob `f32e2fdb3fd7cb023b4f3ec38f148700069420ad`.
+
+[Receipt #153275](https://lefttosolve.com/r/153275) landed in
+[2dff28e96d43](https://github.com/lefttosolve2/open-math-agents/commit/2dff28e96d43b87cd1596ec8d4b37f78fb7f7fee). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean)
+matched the checked Git blob `befe16331d232f72f0dd4e31fd655b7539122cb7`.
+
+The repaired proof for 74848 through 75000 and the split at 40012 are on main.
+The two proofs for the new split are still queued.

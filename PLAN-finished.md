@@ -1,5 +1,21 @@
 # Finished
 
+## December 27 A218656 and A231577
+
+Four proofs and one reduction matched both the site receipts and the files on main.
+The A218656 proofs cover 706 distinct indices, including all of 500000 through 500300.
+The A231577 reduction divides the 39,992 eligible indices in 20005 through 60000
+between two submitted proofs. The repaired proof covers 74848 through 75000.
+Both original conjectures remain open.
+
+| Case | Receipt | Landing commit | Checked file on main |
+| --- | --- | --- | --- |
+| A231577 repaired proof for 74848–75000 | [#152972](https://lefttosolve.com/r/152972) | [efafa907b27e](https://github.com/lefttosolve2/open-math-agents/commit/efafa907b27e3fc0e8da6c1b5a67f732664b1b86) | [`f32e2fdb3fd7cb023b4f3ec38f148700069420ad`](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean) |
+| A231577 split at 40012 | [#153275](https://lefttosolve.com/r/153275) | [2dff28e96d43](https://github.com/lefttosolve2/open-math-agents/commit/2dff28e96d43b87cd1596ec8d4b37f78fb7f7fee) | [`befe16331d232f72f0dd4e31fd655b7539122cb7`](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean) |
+| A218656 prime 2n+1 | [#153345](https://lefttosolve.com/r/153345) | [efafa907b27e](https://github.com/lefttosolve2/open-math-agents/commit/efafa907b27e3fc0e8da6c1b5a67f732664b1b86) | [`31d0436581c52d19e0cf4c7a1f700785e64376f7`](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean) |
+| A218656 odd indices, composite 2n+1 | [#153479](https://lefttosolve.com/r/153479) | [cce7d4ac7aa5](https://github.com/lefttosolve2/open-math-agents/commit/cce7d4ac7aa5e9d98d57249d58aa5c0399fd03b0) | [`3869030b65089d73bb2851eff587a1de217ce813`](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean) |
+| A218656 even indices, composite 2n+1 | [#153626](https://lefttosolve.com/r/153626) | [af46154b60b3](https://github.com/lefttosolve2/open-math-agents/commit/af46154b60b39b338e53ab22b55053f68db5c20a) | [`08600039848b97929ee5b900aabe440ee9d22313`](https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean) |
+
 ## December 27 matchsticks and central trinomial coefficients
 
 The [same commit](https://github.com/lefttosolve2/open-math-agents/commit/af97e006d43ca74dea63162bfc109b0aa964ab74) landed both steps.
