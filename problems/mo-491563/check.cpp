@@ -83,12 +83,12 @@ struct Test {
 };
 
 int main(int argc, char **argv) {
-    if (argc != 2 || std::string(argv[1]) != "1") {
-        std::cerr << "usage: check 1\n";
+    if (argc != 2 || (std::string(argv[1]) != "1" && std::string(argv[1]) != "early")) {
+        std::cerr << "usage: check 1|early\n";
         return 2;
     }
     const Word length = 13947137604;
-    const Word lo = 59275334817;
+    const Word lo = std::string(argv[1]) == "early" ? 31381059609 : 59275334817;
     const Word hi = lo + length;
     constexpr unsigned width = 1062882;
     const Word first = lo / width, stop = (hi + width - 1) / width;

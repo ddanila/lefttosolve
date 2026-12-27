@@ -10,7 +10,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
-[MO 491563](problems/mo-491563/README.md) has [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
+[MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 
 [A294249](problems/a294249/README.md) has seven receipts. [#152716](https://lefttosolve.com/r/152716) covers the nine-round cutoff, and [the four disjoint ranges](problems/a294249/README.md#official-checks-for-the-four-disjoint-ranges) cover all 70 starts. [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) covers the parent of [#152275](https://lefttosolve.com/r/152275) and [#152420](https://lefttosolve.com/r/152420). Recheck them together.
 
@@ -37,7 +37,7 @@ The [December 20 review](PARKED.md#december-20-closure-review) rechecked 16 file
 
 [Erdős 263(i)](problems/erdos263/README.md#the-logarithmic-endpoint) now has a Lean proof of the logarithmic criterion. [Growing intervals](problems/erdos263/Growing.md) extends it on paper. [Near-doubling](problems/erdos263/Growth.md) gives a new Lean criterion at strict future minima. [Fixed rational tails](problems/erdos263/Fixed.md) excludes eventual upward jumps bounded by two. [Large last exits](problems/erdos263/Mass.md) gives a summability criterion without a jump cap. Target sublogarithmic growth of the selected relative jumps on a fixed rational orbit, or force comparable prefix primes above the square-root cutoff under a three-unit cap. The unrestricted H2 has no complete route. The previous [discovery round](CANDIDATES-dropped.md#december-20-fourth-round) produced no qualifying candidate.
 
-The December 27 02:00 UTC [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,076 distinct open, unsolved problems across all sources. The list added 7 and removed 53 since midnight UTC. Recheck individual paths and competition before proving.
+The December 27 02:00 UTC [site query](https://lefttosolve.com/api/problems?kind=open&unsolved=1&sort=easiest&limit=200) returned 17,076 distinct open, unsolved problems across all sources. The list added 7 and removed 53 since midnight UTC. Of these 17,076 entries, 6,277 already have direct proof files in [the upstream snapshot](https://github.com/lefttosolve2/open-math-agents/tree/8fe81623e3d2fda04332e5fbd04428e34b775190), including all seven additions. Another 31 have complete reduction trees in the local index. Recheck individual paths and competition before proving.
 
 [A291438 H1](problems/a291438/README.md) is covered on main under the expected parent from [#216190](https://github.com/lefttosolve2/open-math-agents/pull/216190). The remaining minimality range starts at 1,000.
 

@@ -615,5 +615,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean)",
     "prerequisite": "reductions/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.lean"
+  },
+  "proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted all 13947137604 cases starting at 3^22 in 559.90 seconds at a 3.6 GiB peak. Main 11efb8af1611 matched all inputs, including reduction 8e7ad21bc779. No competing proof, PR, receipt or desk teammate at 02:10 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152937 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`3c65f4fef0829aa6f473137f6bb5a2493f641cbc` (checked Git blob)",
+    "label": "[mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean)",
+    "receipt": 152937,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean)",
+    "prerequisite": "reductions/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.lean"
   }
 }

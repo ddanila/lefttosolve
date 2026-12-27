@@ -2,7 +2,7 @@
 
 [Zhi-Wei Sun's first question](https://mathoverflow.net/questions/491563/on-central-trinomial-coefficents)
 asks about perfect powers among central trinomial coefficients. This
-branch treats a finite interval in the square case. It asks for a
+branch treats finite intervals in the square case. It asks for a
 prime p ≤ n at which the product of the coefficients indexed by the
 base-p digits of n has no square root modulo p.
 
@@ -46,17 +46,28 @@ From the repository root, build and run with a C++20 compiler.
 ```sh
 out=$(mktemp -d)
 g++ -std=c++20 -O3 -Wall -Wextra -pedantic problems/mo-491563/check.cpp -o "$out/check"
+scripts/capped.sh "$out/check" early
 scripts/capped.sh "$out/check" 1
 ```
 
 | Part | Target indices, inclusive | Windows | Individual checks | Maximum per window | Unresolved |
 |---|---|---:|---:|---:|---:|
+| early | 31,381,059,609–45,328,197,212 | 13,123 | 46,480 | 28 | 0 |
 | 1 | 59,275,334,817–73,222,472,420 | 13,123 | 44,165 | 26 | 0 |
 
-Counts of individual checks include padding at the ends. For part 1
-the full windows cover [59,274,803,376, 73,223,003,862).
+Counts of individual checks include padding at the ends. The full
+windows cover [31,380,528,168, 45,328,728,654) and
+[59,274,803,376, 73,223,003,862). The two proofs address disjoint
+intervals. They leave the intervening range to a separate step.
 
 ## Lean verification
+
+The [earlier interval proof](../../proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean)
+checks 163 batches starting at window 29,524. On December 27 the
+one-thread official local checker accepted it in 559.90 seconds at a
+3.6 GiB peak. The inputs matched [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/11efb8af161181a56097f6ffc4cf6b1f7a0f33d0).
+The site issued [receipt #152937](https://lefttosolve.com/r/152937)
+and the desk recorded result 3216760.
 
 The [part 1 proof](../../proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean)
 uses 163 kernel batches. At 01:59 UTC on December 27 the official
