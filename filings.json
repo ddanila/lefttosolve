@@ -570,5 +570,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H2.lean)",
     "prerequisite": "reductions/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.lean"
+  },
+  "proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and checker with LEAN_NUM_THREADS=1 accepted all six shared starts in 1039.17 seconds at a 6.4 GiB peak. Main 1f7396065144 matched the inputs, including reduction d7bf745faca2 and proposal 1560e6f89a6c. No competing proof, PR, receipt or desk teammate at 00:40 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152420 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`847d48ee49fcb6f91c732828cbbe57d9c60bba2c` (checked Git blob)",
+    "label": "[minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1.lean)",
+    "receipt": 152420,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 02:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.lean"
   }
 }

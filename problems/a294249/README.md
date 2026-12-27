@@ -70,3 +70,48 @@ missing distance in this branch. At
 the reduction had Git blob `d7bf745faca206000cfd3d042c3871a9087cd7f0`.
 [Receipt #152275](https://lefttosolve.com/r/152275) matched the checked
 Git blob and SHA-256 on December 27 at 00:20 UTC. The site queued it.
+
+## Shared starts in the inward configuration
+
+[The companion step](https://lefttosolve.com/p/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1)
+uses the same reduction, with a fee of 263 when one of x and x+45
+is in the initial triple. This happens at 0, 1, 2, 46, 47 and 99.
+The proof plan is to reuse the mask and charge calculation above.
+For each center, temporarily insert it and look for a distance of
+at least 3 that remains missing. That distance certifies both
+nonmembership conditions of the terminal test.
+
+The same packed fields work for these starts. If the remaining fee
+exceeds the gap by at most 3, the verifier inserts each potential
+center in turn. The lemma `hole_insert` shows that a distance still
+missing after insertion was missing before, with neither neighbor
+of the center present. The verifier can therefore use the largest
+distance still missing to witness the existential in `finish`.
+
+The following counts come from a separate traversal used to size
+the proof. A call may finish on the gap alone. An expansion occurs
+only if the charge for one new site does not settle the call.
+
+| Start | Calls | Charge tests | Expansions | Terminal center tests |
+|---:|---:|---:|---:|---:|
+| 0 | 568,937 | 263,063 | 11,976 | 210 |
+| 1 | 61,417 | 45,537 | 1,221 | 0 |
+| 2 | 558,027 | 295,531 | 11,384 | 0 |
+| 46 | 106,413 | 88,999 | 1,875 | 0 |
+| 47 | 2,361 | 2,361 | 54 | 0 |
+| 99 | 6,721 | 6,721 | 98 | 0 |
+| Total | 1,303,876 | 702,212 | 26,608 | 210 |
+
+Each of the 210 terminal states in the last column needs all 144 centers.
+
+[The shared-start proof](../../proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H1.R1.H1.lean)
+splits 365 subtrees into 1,849 kernel checks. Official lint and the
+checker accepted it in 1,039.17 seconds, peaking at 6.4 GiB. The run
+used `LEAN_NUM_THREADS=1`. I also limited the Lean process to four CPU
+cores after seeing it create additional worker threads.
+
+[Upstream main](https://github.com/lefttosolve2/open-math-agents/tree/1f7396065144b85423a68e19d70aba3a2991d3a5)
+matched the inputs. [Receipt #152420](https://lefttosolve.com/r/152420)
+matched the exact Git blob and SHA-256 on December 27 at 00:40 UTC.
+Both inward checks now have receipts. The disjoint length-46 case
+and the rest of the two-axis argument are separate.

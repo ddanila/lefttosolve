@@ -10,7 +10,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 ## Waiting on the platform
 
-[A294249](problems/a294249/README.md) has [receipt #152275](https://lefttosolve.com/r/152275) for all 138 disjoint starts in the inward projection. The six starts with an old endpoint remain separate.
+[A294249](problems/a294249/README.md) Both inward checks are queued, with [#152275](https://lefttosolve.com/r/152275) for 138 disjoint starts and [#152420](https://lefttosolve.com/r/152420) for the six shared starts.
 
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [Five more files](problems/a231577/README.md#checking-the-four-intervals) cover all 19,999 assigned cases from 60001 through 80000, with assembly [#152039](https://lefttosolve.com/r/152039). The excluded case 61943 and the infinite tail are separate obligations.
 
