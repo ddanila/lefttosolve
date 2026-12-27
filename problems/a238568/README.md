@@ -56,3 +56,13 @@ with a 1.9 GiB peak. Left to Solve queued
 [`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b).
 The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
 confirmed an exact match to the checked file.
+
+## Prime interval for conjecture 3
+
+[Step R1.H2.R1.H1.R1.H2](https://lefttosolve.com/p/OeisA238568.conjecture_3.R1.H2.R1.H1.R1.H2)
+in conjecture 3 has a [different target](https://github.com/lefttosolve2/open-math-agents/blob/f6c5d19f904f41323e1db1604affad1c8cb85a4e/reductions/OeisA238568.conjecture_3.R1.H2.R1.H1.R1.lean#L15-L17).
+It asks for a prime $x < p \le x(1+1/(2\log^2 x))$ for each natural $x > 4275$.
+The first display on [page 12 of Axler's *New Bounds for the Prime Counting Function*](https://math.colgate.edu/~integers/q22/q22.pdf#page=12)
+cites Dusart's result for every real $x \ge 3275$. Both endpoint inequalities
+agree with the step. The desk recorded this source in note 3236855 on
+December 27. It says nothing about the prime count required in conjecture 4.

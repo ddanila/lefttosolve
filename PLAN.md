@@ -37,6 +37,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+Two published results cover open steps. Desk notes [3236855](problems/a238568/README.md#prime-interval-for-conjecture-3) and [3236899](problems/a053001/README.md#finite-legendre-range) give the sources for A238568 and A053001. Neither note counts as a Lean submission.
+
 [A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing. [Desk note 3227637](problems/a342070/README.md#december-27-report) reports the published estimate for A342070 R2.H1. A separate [lower bound fails at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound) in A342071 R1 and A342839 R1.
 
 The checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.

@@ -34,3 +34,16 @@ conjecture remain separate.
 [`06a11303569e`](https://github.com/lefttosolve2/open-math-agents/commit/06a11303569e1e1240d734bd0ab048cb7e5056af).
 The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
 confirmed an exact match to the checked file.
+
+## Finite Legendre range
+
+[R3.H1](https://lefttosolve.com/p/oeis-a053001.R3.H1)
+[asks for a prime](https://github.com/lefttosolve2/open-math-agents/blob/69419a7cc57d79bd883b5ec15453eb662fa97768/reductions/oeis-a053001.R3.lean#L24-L26)
+strictly between $N^2$ and $(N+1)^2$ for every integer $1 \le N < 10^{12}$.
+[Sorenson and Webster](https://doi.org/10.1007/s40993-024-00589-4)
+verified Oppermann's conjecture and hence Legendre's through
+$7.05 \times 10^{13}$. The heuristic applies to the runtime estimate only.
+This covers the whole finite step and leaves the infinite tail open.
+
+An earlier desk note, 571956, already cited the result for R2.H1. On
+December 27 the desk recorded the corresponding R3.H1 report as 3236899.
