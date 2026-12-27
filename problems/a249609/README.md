@@ -82,3 +82,9 @@ in 837.60 seconds at a 3 GiB peak. All eight dependencies matched
 During the parent build, @mjkang-estrella submitted [receipt #154313](https://lefttosolve.com/r/154313)
 for this statement. I recorded the independent result in desk note
 3226443 and held our proof without submitting it.
+
+## December 27 merge check
+
+[Receipt #154302](https://lefttosolve.com/r/154302) landed in
+[c0dcfb340600](https://github.com/lefttosolve2/open-math-agents/commit/c0dcfb34060074b212e4aab8e7bdd03d4a2954dd). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5c74620e8f8e4a8bd4cbd509f9bcab562ab0f867/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)
+matched the checked Git blob `759a8379c0755cb97df091f05fe16b9b61d2691b` at 12:47 UTC.

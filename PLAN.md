@@ -10,11 +10,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[Six more proofs landed](PLAN-finished.md#december-27-six-more-proofs), including the three ternary intervals and A182510 transfer. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 54 of 56 files on main at 10:46 UTC.
+[A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
-[The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 12:46 UTC.
-
-[A249609](problems/a249609/README.md) has [receipt #154302](https://lefttosolve.com/r/154302) for the 22 remaining even-population classes on the progression starting at 135545. Together with the parent this covers 654 out of 693 classes. The 39 classes of H2 are open.
+[The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 14:47 UTC.
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 

@@ -1,5 +1,19 @@
 # Finished
 
+## December 27, A249609
+
+[Receipt #154302](https://lefttosolve.com/r/154302) landed in
+[c0dcfb340600](https://github.com/lefttosolve2/open-math-agents/commit/c0dcfb34060074b212e4aab8e7bdd03d4a2954dd). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5c74620e8f8e4a8bd4cbd509f9bcab562ab0f867/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)
+matched the checked Git blob `759a8379c0755cb97df091f05fe16b9b61d2691b` at 12:47 UTC.
+This proves the [22 cases](problems/a249609/README.md) on the progression
+starting at 135545. The split now accounts for 654 of the 693 classes.
+The other 39 classes still require a proof.
+
+The December 26–27 group has 53 landed proofs and two landed reductions.
+[A231577 #151343](https://lefttosolve.com/r/151343) is the last queued proof
+from that group. [A249609 #154313](https://lefttosolve.com/r/154313) for
+the second progression is still pending for @mjkang-estrella.
+
 ## December 27, six more proofs
 
 The [10:46 UTC audit](https://github.com/lefttosolve2/open-math-agents/tree/787a61cc524e6714023d95383d05c17d558f7c81)
