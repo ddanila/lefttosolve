@@ -51,9 +51,10 @@ To read selected witnesses as tab-separated n, x, y and prime, run
 python3 problems/a231577/unpack.py 80001 93783 100000
 ```
 
-With no arguments this prints all 39,999 rows from both intervals.
-I compared the decoded exponents to the search output. The reader
-leaves primality to Lean.
+With no arguments this prints the 79,991 rows from 20005 through
+100000, omitting 25291, 28348, 38891, 48568 and 61943. I compared
+the decoded exponents to the search output. The reader leaves
+primality to Lean.
 
 ## Sources
 
@@ -131,8 +132,8 @@ wall seconds per file, including preparation.
 | H4 | 714.47 | 3.1 GiB | [#152038](https://lefttosolve.com/r/152038) |
 
 The four proofs contain 89 blocks and 1,118 primality certificate links.
-Together with the upper interval, the reader returns 39,999 rows. Its
-output matches the independent witness search at every assigned index.
+Together with the upper interval, these files cover 39,999 inputs.
+Their data match the independent witness search at every assigned index.
 For example, `python3 problems/a231577/unpack.py 61942 61944 74848 80000 80001`
 shows the rows on either side of the gap, the largest exponent of the
 lower interval, and both sides of the join. The reader rejects 61943.
@@ -159,3 +160,37 @@ accepted the revision in 800.46 seconds with a peak of 3.4 GiB.
 [Receipt #152972](https://lefttosolve.com/r/152972) matched the revised
 Git blob `f32e2fdb3fd7`. The 19,999-input interval still needs the site
 to accept and merge this last proof.
+
+## Inputs from 20005 through 60000
+
+[The upstream step](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1)
+excludes 25291, 28348, 38891 and 48568. The witness bits and chain tables
+alone would exceed 512 KiB in one file. [R2](../../reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean)
+splits the interval immediately after 40012, the input with the largest
+exponent here. The proof uses each branch once and checks that every
+excluded input comes from the parent's list.
+
+| Step | Assigned range before exclusions | Count | Blocks | Chain links | Largest exponent |
+|---|---|---:|---:|---:|---:|
+| [H1](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean) | 20005–40012 | 20,005 | 90 | 509 | 1922 at 40012 |
+| [H2](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean) | 40013–60000 | 19,987 | 89 | 619 | 1479 at 57108 |
+
+Each run between exclusions has an independent start. At the split the
+last H1 row has x = 1922, y = 38090 and prime sum 2^1922 + 725443095.
+The first H2 row has x = 3, y = 40010 and prime sum 800420063.
+The check uses the small-prime test for 36,059 inputs and the two
+certificate formats for the remaining 3,933.
+
+The stock lint and one-thread checker accepted all three files. Main
+`52a543d68475` matched all seven inputs. The independent reader
+`python3 problems/a231577/unpack.py` decoded all 79,991 witnesses from
+20005 through 100000 outside the five exclusions. A separate comparison
+matched each exponent to the search output and rejected all five excluded
+indices and both out-of-range neighbors. The five exceptions and the
+infinite tail are separate obligations.
+
+| Step | Seconds | Peak memory | Queued in [one batch](https://lefttosolve.com/api/submissions/8e5e286b3e32185532bb436a) |
+|---|---:|---:|---|
+| R2 | 11.98 | 872.6 MiB | [153275](https://lefttosolve.com/r/153275) |
+| H1 | 840.59 | 3.1 GiB | [153273](https://lefttosolve.com/r/153273) |
+| H2 | 958.14 | 3.0 GiB | [153274](https://lefttosolve.com/r/153274) |

@@ -6,13 +6,16 @@ import sys
 
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
-BASE = "OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1."
+BASE = "OeisA231577.conjecture.R1.H2.R1.H2.R1."
+EXCLUDED = {25291, 28348, 38891, 48568, 61943}
 INTERVALS = (
-    ("H1.R1.H1", 60001, 68500),
-    ("H1.R1.H2", 68501, 74847),
-    ("H1.R1.H3", 74848, 75000),
-    ("H1.R1.H4", 75001, 80000),
-    ("H2", 80001, 100000),
+    ("H1.R2.H1", 20005, 40012),
+    ("H1.R2.H2", 40013, 60000),
+    ("H2.R1.H1.R1.H1", 60001, 68500),
+    ("H2.R1.H1.R1.H2", 68501, 74847),
+    ("H2.R1.H1.R1.H3", 74848, 75000),
+    ("H2.R1.H1.R1.H4", 75001, 80000),
+    ("H2.R1.H2", 80001, 100000),
 )
 BLOCK = re.compile(
     r"private def w(\d+) : PLift \(Valid (\d+) (\d+)\) := "
@@ -48,12 +51,12 @@ def interval(path, first, last):
     n = start = first
     previous = "init" if first == 80001 else f"init{first}"
     for index, lo, stop, parent, length, word in BLOCK.findall(path.read_text()):
-        if n == 61943:
-            n = start = 61944
-            previous = "init61944"
+        if n in EXCLUDED:
+            n = start = n + 1
+            previous = f"init{n}"
         if parent != previous or int(lo) != start or int(stop) != n + int(length):
             raise ValueError(f"Broken block before {n}")
-        if n <= 61943 < int(stop) or int(stop) > last + 1:
+        if any(n <= gap < int(stop) for gap in EXCLUDED) or int(stop) > last + 1:
             raise ValueError(f"Block outside the assigned range at {n}")
         previous = "w" + index
         reader = Reader(int(word, 16))
@@ -82,8 +85,8 @@ def witnesses():
 
 if __name__ == "__main__":
     requested = set(map(int, sys.argv[1:]))
-    if any(n < 60001 or n > 100000 or n == 61943 for n in requested):
-        raise SystemExit("Use 60001 through 100000, excluding 61943.")
+    if any(n < 20005 or n > 100000 or n in EXCLUDED for n in requested):
+        raise SystemExit("Use 20005 through 100000, excluding 25291, 28348, 38891, 48568 and 61943.")
     print("n", "x", "y", "prime", sep="\t")
     for row in witnesses():
         if not requested or row[0] in requested:

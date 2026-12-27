@@ -540,5 +540,50 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H1.lean)",
     "prerequisite": "reductions/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.lean"
+  },
+  "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official lint and one-thread checker accepted R2 in 11.98 seconds at an 873 MiB peak. H1 covers 20005..40012 outside three exclusions with 90 witness blocks. H2 covers 40013..60000 except 48568 with 89 blocks. Both complete proofs passed their own checks in the same submission. Main 52a543d68475 matched all inputs including 2c68aab0d080. One complete three-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H1, including both branches. PR #296350 offers a separate R1, with no proof. No competing proof, R2 PR, receipt or desk teammate at 03:00 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153275 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`befe16331d232f72f0dd4e31fd655b7539122cb7` (checked Git blob)",
+    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2](reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean)",
+    "receipt": 153275,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean)",
+    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official lint and one-thread checker accepted 20005 inputs in 840.59 seconds at a 3.1 GiB peak. Four runs cover 20005..40012 except 25291, 28348 and 38891 using 509 certificate links. The independent reader matched every witness. Main 52a543d68475 matched all inputs including 2c68aab0d080. One complete three-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H1, including both branches. PR #296350 offers a separate R1, with no proof. No competing proof, R2 PR, receipt or desk teammate at 03:00 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153273 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`99c9c332837e732713c5bddb4b408a341c0ee009` (checked Git blob)",
+    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean)",
+    "receipt": 153273,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H1.lean)",
+    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean"
+  },
+  "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official lint and one-thread checker accepted 19987 inputs in 958.14 seconds at a 3.0 GiB peak. Two runs cover 40013..60000 except 48568 using 619 certificate links. The independent reader matched every witness. Main 52a543d68475 matched all inputs including 2c68aab0d080. One complete three-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H1, including both branches. PR #296350 offers a separate R1, with no proof. No competing proof, R2 PR, receipt or desk teammate at 03:00 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153274 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`cd0e1422b366984766ea61af7c853a680bc233d9` (checked Git blob)",
+    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)",
+    "receipt": 153274,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)",
+    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean"
   }
 }
