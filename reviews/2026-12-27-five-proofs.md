@@ -32,3 +32,29 @@ hypothesis is covered if the submissions land.
 
 The [separate single-file A308247 proof](../problems/a308247/README.md#filing)
 is excluded. A competing split appeared while the proof was being checked.
+
+## When credit can appear
+
+At 21:13 UTC none of the five roots appeared in either statement review
+list. The first four submissions include new reductions, so the resulting
+proofs can land before credit appears. The [48-hour rule](2026-12-27-sent.md#why-a-merged-proof-can-be-absent-from-the-profile)
+starts at the addition of the new prerequisite. Step points also depend
+on closure of the complete tree. [Issue #244083](https://github.com/lefttosolve2/open-math-agents/issues/244083#issuecomment-7866506715)
+documents a separate risk when some files in a complete tree have yet
+to reach the credit ledger.
+
+The [Erdős 5 sibling](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H2)
+has a recorded solution from [PR #4324](https://github.com/lefttosolve2/open-math-agents/pull/4324) even though
+its step flag says `solved: false`. Check the solution record as well
+as that flag.
+
+For abc, the [first H1](https://lefttosolve.com/r/149173) landed at 19:51 UTC on
+December 26. The [parent reduction](https://github.com/lefttosolve2/open-math-agents/commit/99102eb8de01c04709013fe3ad023344d5aaae98)
+landed at 18:59 UTC that day. Its standard hold runs until December 28
+at 18:59 UTC. The final H2 had no registration date when we submitted.
+The [site's fallback](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/lib/stepinfo.ts#L110-L134)
+shows the [nearest recorded ancestor's price](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/lib/stepinfo.ts#L56-L64)
+in this case. The 36 points shown in its brief are provisional. The site
+uses the [registered step value](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/app/api/verdict/route.ts#L189-L214)
+when assigning credit. Subdividing a task also changes what individual
+proofs can earn. The total above describes the briefs at selection time.
