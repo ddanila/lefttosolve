@@ -485,9 +485,14 @@ irrationality when the normalized prefix LCM tends to infinity.
 The [finite square deviation reduction](../../reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean)
 and its [small-error proof](../../proofs/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.H1.lean) passed the official checker
 with staged dependencies. The reduction uses the integer gap from #302649.
-The parent is on main. Hold both files until H2 has a route. The remaining H2 asks for
+The parent is on main. Our H2 asks for
 irrationality with divergent normalized LCM and a uniform positive lower
 bound on the weighted square deviation.
+
+On December 27 a [different reduction](https://github.com/lefttosolve2/open-math-agents/blob/60827da645a0380da27e450c0a47f2d399e44c6a/reductions/Erdos263.erdos_263.parts.i.R4.H1.R1.H2.R1.lean)
+landed at the same path. Its H1 assumes `b 0 ≤ 300`, whereas our
+H1 assumes arbitrarily small weighted errors. The local reduction and
+proof remain here for reuse. Neither can be filed at its original path.
 
 ## Arbitrarily large positive jumps
 

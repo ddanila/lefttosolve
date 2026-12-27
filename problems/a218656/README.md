@@ -158,6 +158,14 @@ matched the path, Git blob and SHA-256.
 
 The interval ends at 129999. The unbounded conjecture remains open.
 
+### Merge check for 102000 through 129999
+
+At 18:46 UTC on December 27, [main](https://github.com/lefttosolve2/open-math-agents/tree/60827da645a0380da27e450c0a47f2d399e44c6a) matched all 11 checked files in
+[receipts #157869–157879](https://lefttosolve.com/api/submissions/cdccc1f3092a1ed5f3d9e4a9).
+The [interval split](https://github.com/lefttosolve2/open-math-agents/commit/0f397f654f68e84f4e6f6ea1a623cb7a48c8cdad), [two subdivisions](https://github.com/lefttosolve2/open-math-agents/commit/912d25dd887c422cdb2f2e4ca492dbcf1d9201cc) and
+[eight proofs](https://github.com/lefttosolve2/open-math-agents/commit/9f5823f3584f2716081f25f9c0a5a8f94c61f1e7) cover 102000 through 129999 inclusive.
+This closes the 28,000 cases in that interval. The full conjecture remains open.
+
 ## All inputs from 130000 through 159999
 
 The [assigned step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H3)
