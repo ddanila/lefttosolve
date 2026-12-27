@@ -615,5 +615,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted all 424 eligible cases in 1211.93 seconds at a 3.7 GiB peak. The independent reader matched each chosen witness. Lean checked 1233 links. Main f6a373af4387 matched all inputs, including reduction 2a5fdac3f7c6. No competing proof, PR, receipt or desk teammate at 03:55 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153626 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`08600039848b97929ee5b900aabe440ee9d22313` (checked Git blob)",
+    "label": "[OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1](proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean)",
+    "receipt": 153626,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.lean"
   }
 }

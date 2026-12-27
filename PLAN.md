@@ -10,7 +10,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999. [Receipt #153479](https://lefttosolve.com/r/153479) covers 130 odd indices with composite 2n+1 through 500300.
+[A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999. [Receipt #153479](https://lefttosolve.com/r/153479) covers 130 odd indices with composite 2n+1 through 500300. [Receipt #153626](https://lefttosolve.com/r/153626) covers 424 even indices with composite 2n+1 through 500999. These files cover 706 distinct indices, including every n from 500000 through 500300.
 
 [MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 

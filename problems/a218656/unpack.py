@@ -11,6 +11,7 @@ BASE = "OeisA218656.conjecture_4.R1.H2.R1."
 INTERVALS = (
     ("H1.R1.H1", 500000, 500999, "prime"),
     ("H2.R1.H2.R1.H1", 500000, 500300, "odd"),
+    ("H2.R1.H1.R1.H1", 500000, 500999, "even"),
 )
 BLOCK = re.compile(
     r"private def w(\d+) : PLift \(Valid (\d+) (\d+)\) := "
@@ -80,6 +81,8 @@ def interval(path, first, last, kind):
                 wanted = prime
             elif kind == "odd":
                 wanted = not prime and n % 2 == 1
+            elif kind == "even":
+                wanted = not prime and n % 2 == 0
             else:
                 raise ValueError(f"Unknown branch {kind}")
             if bool(skip) == wanted:
@@ -111,7 +114,11 @@ def witnesses():
 
 if __name__ == "__main__":
     requested = set(map(int, sys.argv[1:]))
-    rows = {row[0]: row for row in witnesses()}
+    rows = {}
+    for row in witnesses():
+        if row[0] in rows:
+            raise ValueError(f"Repeated witness for {row[0]}")
+        rows[row[0]] = row
     if not requested.issubset(rows):
         raise SystemExit("Outside the checked cases: " +
                          ", ".join(map(str, sorted(requested - rows.keys()))))

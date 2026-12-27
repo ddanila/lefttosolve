@@ -67,3 +67,25 @@ at a peak of 3.0 GiB. Main `a1aaf3c81beb` matched all inputs, including
 the split with blob `f849e13943d5`. The reader matched the 282 distinct
 selected pairs across the first two files and verified the exclusions.
 [Receipt 153479](https://lefttosolve.com/r/153479) is queued.
+
+## Even n with composite 2n+1 through 500999
+
+The [even step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1)
+requires 424 witnesses among 1,000 rows. The [Lean proof](../../proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H1.R1.H1.lean)
+uses the same offset format as the odd branch, with a different parity
+test. Comparing 16 candidates for each input improved the estimated
+certificate size in 398 cases. At the left endpoint 500000 the pair
+is 499368 and 500633. The largest selected offset is 1436 at 500230.
+The file uses 44 consecutive blocks and 1,233 large links in 97 batches.
+At 435,236 bytes it fits the 512 KiB limit.
+
+The reader matched all 706 distinct witnesses across these three files.
+The union contains **every n from 500000 through 500300**. Among the
+remaining rows through 500999 the 294 uncovered cases are exactly
+the odd indices with composite `2n+1`. The unbounded branches remain
+separate.
+
+The stock lint and one-thread checker accepted the even case in
+1211.93 seconds at a 3.7 GiB peak. Main `f6a373af4387` matched all
+inputs, including the split with blob `2a5fdac3f7c6`. The site queued
+[receipt #153626](https://lefttosolve.com/r/153626).
