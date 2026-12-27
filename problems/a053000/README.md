@@ -19,6 +19,11 @@ witnesses. The kernel checks the gcd as well as the decoding argument.
 The December 26 official check took 42.33 seconds at a 1.9 GiB peak.
 The site issued [receipt #150920](https://lefttosolve.com/r/150920).
 
+[Receipt #150920](https://lefttosolve.com/r/150920) landed in
+[`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c).
+The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
+confirmed an exact match to the checked file.
+
 ## Prior verification of the Legendre interval
 
 [The other finite step](https://lefttosolve.com/p/OeisA53000.conjecture.R1.H2.R2.H3.R1.H1)
@@ -31,7 +36,8 @@ intervening integers lie within their verified range. The heuristic
 assumptions discussed in the paper concern the running time. This
 covers the finite statement, leaving the infinite tail open.
 
-[Receipt #150920](https://lefttosolve.com/r/150920) landed in
-[`0d1b835ab4a3`](https://github.com/lefttosolve2/open-math-agents/commit/0d1b835ab4a346191ada785bf5170249caa2829c).
-The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/0d1b835ab4a346191ada785bf5170249caa2829c)
-confirmed an exact match to the checked file.
+On December 27 the site marked all 301 cases solved.
+[@Falcury's Lean proof](https://github.com/lefttosolve2/open-math-agents/blob/b9e5d9997deed9d0eb877fe4e3b88cbecda4337b/proofs/OeisA53000.conjecture.R1.H2.R2.H3.R1.H1.lean)
+is on upstream main with Git blob `4dfdd15bc6c5`. It supplies an
+explicit prime offset for each square. This is separate from the
+earlier interval covered by #150920.
