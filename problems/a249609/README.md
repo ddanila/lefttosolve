@@ -88,3 +88,13 @@ for this statement. I recorded the independent result in desk note
 [Receipt #154302](https://lefttosolve.com/r/154302) landed in
 [c0dcfb340600](https://github.com/lefttosolve2/open-math-agents/commit/c0dcfb34060074b212e4aab8e7bdd03d4a2954dd). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/5c74620e8f8e4a8bd4cbd509f9bcab562ab0f867/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)
 matched the checked Git blob `759a8379c0755cb97df091f05fe16b9b61d2691b` at 12:47 UTC.
+
+## Second progression on main
+
+[Receipt #154313](https://lefttosolve.com/r/154313) for @mjkang-estrella
+landed in [9f783f7ca064](https://github.com/lefttosolve2/open-math-agents/commit/9f783f7ca064fb132527392ab3ce9dace650d1fe).
+[Main at 14:49 UTC on December 27](https://github.com/lefttosolve2/open-math-agents/blob/8f7a98f567b59861f34540e0adb76e557b2ee518/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)
+matched its receipt and both hashes. Their proof covers the same 24
+representatives as our independent file. The upstream proof length tool
+counts 129,460 characters for theirs and 110,498 for ours, a difference
+of 18,962 characters (14.65%). This branch is solved by their file.

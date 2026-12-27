@@ -14,7 +14,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
-[The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 14:47 UTC.
+[The second A249609 progression](problems/a249609/README.md#second-progression) was proved by @mjkang-estrella. Their [receipt #154313](https://lefttosolve.com/r/154313) landed. Our independently checked proof is 14.65% shorter. Hold any replacement pending the owner’s decision.
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
