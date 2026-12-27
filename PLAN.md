@@ -10,7 +10,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[The 112 ternary classes](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) have an isolated Lean proof for 1,102,304 exponents and a separate modular check. The official build stopped at 7 GiB before reaching our proof. The merged ancestor alone used 9.3 GiB. Owner @ddanila. Recheck the availability of the compiled dependency at 2026-12-27 08:04 UTC.
+[The second ternary interval](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) covers 1,102,192 exponents and has [receipt #154729](https://lefttosolve.com/r/154729).
+
+[The first ternary interval](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) has a standalone proof and an independent modular check for 1,102,304 exponents. The authorized dependency build succeeded. Run its official check at 7 GiB. Owner @ddanila.
 
 [The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 08:04 UTC.
 

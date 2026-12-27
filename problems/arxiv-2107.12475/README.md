@@ -54,9 +54,9 @@ and SHA-256.
 
 ## 112 classes modulo 1062882
 
-[The first half](FirstBand.lean)
+[The combined Lean proof](TernaryBand.lean)
 checks the 112 residue classes given in the [parent reduction](https://github.com/lefttosolve2/open-math-agents/blob/b77b2c2dfe15c1698a590fefc585bd21bdbbda01/reductions/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.lean#L20-L44).
-In the interval 83,954,923,415 < n ≤ 94,415,276,618, each qualifying n
+In the interval 83,954,923,415 < n ≤ 104,875,629,821, each qualifying n
 has some i < 64 for which ⌊2ⁿ / 3ⁱ⌋ is 2 modulo 3.
 
 The proof adapts [@bigdegenenergy’s preceding interval](https://github.com/lefttosolve2/open-math-agents/blob/b77b2c2dfe15c1698a590fefc585bd21bdbbda01/proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H1.lean).
@@ -68,8 +68,14 @@ contains at most one exponent. Lean checks the higher digits on those
 leaves using the residue of the power modulo 3⁶⁴.
 
 [The independent scan](scan64.py) computes every modular power separately.
-It checks all 1,102,304 qualifying exponents. The latest first occurrence
-of 2 is at position 46 for n = 87,228,680,552, with positions starting at zero.
+The two halves contain 112·3⁹ = 2,204,496 qualifying exponents in total.
+Each row gives the last position at which the first 2 appears, counting
+positions from zero.
+
+| Step | Inclusive range | Exponents checked | Latest position | Witness n |
+| --- | --- | ---: | ---: | ---: |
+| H1 | 83,954,923,416–94,415,276,618 | 1,102,304 | 46 | 87,228,680,552 |
+| H2 | 94,415,276,619–104,875,629,821 | 1,102,192 | 55 | 99,348,724,356 |
 
 ```sh
 scripts/capped.sh python3 problems/arxiv-2107.12475/scan64.py
@@ -89,20 +95,31 @@ To measure the cost of the dependency alone, I ran
 without writing any compiled files. The unchanged dependency took 58.24
 seconds and peaked at 9.3 GiB. This exploratory run did not check the new proof.
 
-The [standalone proof](FirstBand.lean) copies the exact class list and H1
-from the parent and imports Mathlib. Lean accepted the isolated theorem in 24.38 seconds
-with a 926.1 MiB peak. A second check of the committed file took 24.46 seconds
-and reported only `propext`, `Classical.choice` and `Quot.sound`. Desk result
-3226730 records the calculation. The
-full site check is still required. No receipt was requested.
+The [original isolated proof of H1](https://github.com/ddanila/lefttosolve/blob/925b55c35c5070bfbc9c773c8b6910012211815c/problems/arxiv-2107.12475/FirstBand.lean)
+passed a second check in 24.46 seconds. Desk result 3226730 records
+that test. The combined standalone proof copies both targets and the
+class list from the parent. Lean checked it in 30.90 seconds at a peak
+of 938.3 MiB. Both theorems use only `propext`, `Classical.choice` and
+`Quot.sound`.
 
-The site version replaces the declarations before the credit line with
-the following two imports and one blank line. The proof body is identical.
+On December 27 the user authorized a 16 GiB cap specifically for
+prebuilding unchanged, already merged dependencies. After staging
+and linting the merged reductions, I ran the equivalent of
 
-```lean
-import OMAReductions.R_Arxiv_2107_12475_CollatzLike_R1_H2_R1_H1_R1_H1_R2_H1_R1_H3_R1_H2_R1_H4_R1_H3_R1
-import Mathlib
+```sh
+CAP_GB=16 scripts/capped.sh timeout 1750 lake build OMAReductions.R_Arxiv_2107_12475_CollatzLike_R1_H2_R1_H1_R1_H1_R2_H1_R1_H3_R1_H2_R1_H4_R1_H3_R1
 ```
 
-The SHA-256 of that linted file is
-`2253de8762fddf4775231903895f7a52077cd3a6fd84384b832932d660cddcf5`.
+Staging, lint and compilation took 115.27 seconds at a peak of 9.7 GiB.
+The parent matched Git blob `61cb66af25696691a745fcf7a09924bf865b4492`.
+The larger build included no new proof. The final site checks use the
+unmodified checker and the ordinary 7 GiB cap.
+
+### Official checks
+
+The [H2 proof](../../proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H2.lean) applies the combined calculation to the second interval.
+The one-thread checker accepted it in 42.98 seconds at a 1.1 GiB peak.
+All nine merged reductions and the checker inputs matched
+[main at 75dd8957d612](https://github.com/lefttosolve2/open-math-agents/tree/75dd8957d6128085fe0cd6eab26f716ebdbb4ad9).
+[Receipt #154729](https://lefttosolve.com/r/154729) entered the queue at
+07:04 UTC and matched the checked file's Git blob and SHA-256.

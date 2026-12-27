@@ -49,4 +49,7 @@ def scan(lo, hi):
 
 
 if __name__ == "__main__":
-    scan(83_954_923_415, 94_415_276_618)
+    first, _ = scan(83_954_923_415, 94_415_276_618)
+    second, _ = scan(94_415_276_618, 104_875_629_821)
+    assert first + second == len(CLASSES) * 3**9
+    print(f"Both halves cover {first + second:,} exponents")
