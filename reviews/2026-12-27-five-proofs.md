@@ -6,7 +6,7 @@ until its entire tree closes. The values below come from the five
 step briefs at the time of selection. The site determines actual credit
 after acceptance.
 
-| Final step | Listed points | Files on main | Proofs sent | Reductions sent | Live submission |
+| Final step | Listed points | On main before filing | Proofs sent | Reductions sent | Live submission |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Erdős 5, one-eighth measure](../problems/erdos5/README.md#the-one-eighth-measure-bound) | 8 | 2 | 4 | 1 | [#159421–159425](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) |
 | [Constant 14, 748 states](../problems/constant14/README.md#upper-bound-748) | 5 | 4 | 4 | 1 | [#159522–159526](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) |
@@ -19,6 +19,15 @@ Each row counts one distinct original problem. The three Constant 14
 bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
+
+## Merge status at 22:32 UTC on December 27
+
+The [432-state padding reduction](https://github.com/lefttosolve2/open-math-agents/blob/3da3a6d4c124073ab033967d4c32d1841f022868/reductions/Constant14.c14_le_432.R1.H3.R2.lean)
+landed on December 27 at 21:24:46 UTC. [Receipt #159676](https://lefttosolve.com/r/159676),
+the checked local file and [main](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b) all matched
+Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
+The five routes now have 42 of 64 files on main. The 22 remaining
+files are queued. No route has landed in full yet.
 
 ## What the proof files could earn
 

@@ -144,4 +144,9 @@ running, @yxchen-leo opened [PR #388313](https://github.com/lefttosolve2/open-ma
 with a split and reported four independently checked proofs ready
 for its children. The 20:14 UTC review of [main](https://github.com/lefttosolve2/open-math-agents/tree/c77b983e975b2ffe9b86a2d6109c51b5fe3a2afc)
 confirmed all supporting files and no enclosing or direct proof.
-The filing is on hold for the competing route.
+
+The [competing split](https://github.com/lefttosolve2/open-math-agents/commit/02d14c848067fed46ca189d68bbe08c73b44bcb9)
+merged at 21:47:39 UTC. The author filed [H1 in #389033](https://github.com/lefttosolve2/open-math-agents/pull/389033)
+at 22:02:30 UTC. As of the [22:32 UTC check](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b),
+the split was on main and the child proof was pending. The direct proof
+remains on hold.

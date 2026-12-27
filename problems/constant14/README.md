@@ -49,6 +49,11 @@ Main at `739c9daca3d8c01ee32ce0ee5b5e9425ef87510e` matched the checked parent, i
 | [Independence](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H3.lean) | 399,924 | 40.45 | 1.9GiB | [#159672](https://lefttosolve.com/r/159672) |
 | [Set-theoretic laws](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H4.lean) | 523,141 | 37.35 | 2.2GiB | [#159673](https://lefttosolve.com/r/159673) |
 
+The [432-state padding reduction](https://github.com/lefttosolve2/open-math-agents/blob/3da3a6d4c124073ab033967d4c32d1841f022868/reductions/Constant14.c14_le_432.R1.H3.R2.lean)
+landed on December 27 at 21:24:46 UTC. [Receipt #159676](https://lefttosolve.com/r/159676),
+the checked local file and [main](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b) all matched
+Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
+
 ## Upper bound 229
 
 The [last open hypothesis](https://lefttosolve.com/p/Constant14.c14_upper_bound_improved.R1.H2) needs at most 229 work states, nonhalting on the blank tape, and no ZF proof of nonhalting. [Glazer’s K215](https://github.com/elliotglazer/k215-pa) already gives a stronger numerical bound in a different formalization. Here the starting point is the [merged K230 argument](https://lefttosolve.com/r/157508) by @kent234535 and @oneski for [Glazer’s original machine](https://github.com/elliotglazer/k230-rocq).

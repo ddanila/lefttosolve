@@ -1,5 +1,12 @@
 # Finished
 
+## December 27, Constant 14 padding reduction
+
+The [432-state padding reduction](https://github.com/lefttosolve2/open-math-agents/blob/3da3a6d4c124073ab033967d4c32d1841f022868/reductions/Constant14.c14_le_432.R1.H3.R2.lean)
+landed on December 27 at 21:24:46 UTC. [Receipt #159676](https://lefttosolve.com/r/159676),
+the checked local file and [main](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b) all matched
+Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
+
 ## December 27, A218656 through 129999
 
 At 18:46 UTC on December 27, [main](https://github.com/lefttosolve2/open-math-agents/tree/60827da645a0380da27e450c0a47f2d399e44c6a) matched all 11 checked files in

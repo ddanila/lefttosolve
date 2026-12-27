@@ -10,11 +10,11 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) cover every remaining hypothesis on their respective routes. The [uniform abc bound](problems/abc-uniform/README.md) has [receipt #160964](https://lefttosolve.com/r/160964) for the final 36-point step. Check all 23 files on main before counting five completed trees.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) cover every remaining hypothesis on their respective routes. The [uniform abc bound](problems/abc-uniform/README.md) has [receipt #160964](https://lefttosolve.com/r/160964) for the last step. Its displayed value of 36 is provisional. Check all 23 files on main before counting five completed trees.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [five queued receipts](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) covering the last step. Verify the parent tree on main before counting the result.
 
-[Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [seven queued receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) for the final hypothesis and all its inputs. Check the enclosing tree on main before counting the result.
+[Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has the [padding reduction on main](PLAN-finished.md#december-27-constant-14-padding-reduction). The [other six receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) are queued. Check the enclosing tree on main before counting the result.
 
 [Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [five queued receipts](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for the final hypothesis and all of its inputs. Check the enclosing tree on main before counting the result.
 
@@ -49,7 +49,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A308247](problems/a308247/README.md#filing) passed the official check as one file for the last seven-point step. [PR #388313](https://github.com/lefttosolve2/open-math-agents/pull/388313) proposed a split while our check was running. Hold the direct proof pending approval and fresh eligibility checks.
+[A308247](problems/a308247/README.md#filing) passed the official check as one file for the last seven-point step. [PR #388313](https://github.com/lefttosolve2/open-math-agents/pull/388313) merged at 21:47 UTC. [Child H1](https://github.com/lefttosolve2/open-math-agents/pull/389033) is pending. Hold the direct proof while this route is active.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 
