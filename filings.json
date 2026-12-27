@@ -660,5 +660,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA182510.conjecture1.R2.H1.R1.H1.R2.H1.lean)",
     "prerequisite": "reductions/OeisA182510.conjecture1.R2.H1.R1.H1.R2.lean"
+  },
+  "proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted in 829.59 s at a 2.9 GiB memory peak. GMP long division matched all 2765 parity windows for 22 column-24 representatives, totaling 2,751,111,925,402 ones. Main efafa907b27e matched all 8 merged inputs, including reduction c2fdb6fad38c. No competing proof, PR, receipt or desk teammate at 05:59 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #154302 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`759a8379c0755cb97df091f05fe16b9b61d2691b` (checked Git blob)",
+    "label": "[OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)",
+    "receipt": 154302,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 08:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H1.R1.H1.R1.lean"
   }
 }

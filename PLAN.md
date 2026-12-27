@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A249609](problems/a249609/README.md) has [receipt #154302](https://lefttosolve.com/r/154302) for the 22 remaining even-population classes on the progression starting at 135545. Together with the parent this covers 654 out of 693 classes. The 39 classes of H2 are open.
+
 [The A182510 transfer](problems/a182510/README.md) fixes the first seed for all k ≥ 16 and has [receipt #154044](https://lefttosolve.com/r/154044). The remaining separation condition is open.
 
 [The ternary digit proof](problems/arxiv-2107.12475/README.md) covers 153,055,008 exponents in sixteen classes up to 2·3¹⁹ and has [receipt #153984](https://lefttosolve.com/r/153984).
