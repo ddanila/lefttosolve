@@ -600,5 +600,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H1.lean)",
     "prerequisite": "reductions/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.lean"
+  },
+  "proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and checker with LEAN_NUM_THREADS=1 accepted all 22 disjoint starts for 17–38 in 207.42 seconds at a 2.3 GiB peak. Main 357f4b0f5e5a241d860f2631c8e4475dd2b395a0 matched all inputs, including reduction 680b845e73d5 and proposal 1560e6f89a6c. No competing proof, PR, receipt or desk teammate at 00:58 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152521 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`af369a0090d8fc029a8dd52a551d396afd232627` (checked Git blob)",
+    "label": "[minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H2](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H2.lean)",
+    "receipt": 152521,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 02:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H2.lean)",
+    "prerequisite": "reductions/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.lean"
   }
 }

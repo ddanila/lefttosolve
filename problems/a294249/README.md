@@ -173,3 +173,4 @@ audit. The links track site intake separately from upstream merges.
 | Range | Kernel batches | Seconds | Peak GiB | Receipt |
 |---|---:|---:|---:|---|
 | starts 2–16 | 373 | 209.21 | 2.4 | [#152514](https://lefttosolve.com/r/152514) |
+| starts 17–38 | 428 | 207.42 | 2.3 | [#152521](https://lefttosolve.com/r/152521) |
