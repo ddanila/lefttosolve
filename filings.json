@@ -482,17 +482,17 @@
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
   },
   "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean": {
-    "stage": "checked",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted 153 inputs with a 3947-bit prime (155 links) in 806.91 seconds at 3.5 GiB peak. Main 318c8dcb2063 matched all inputs including 0e2af680801e. One complete five-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1, including all four branches. No competing proof, PR, receipt or desk teammate at 23:37 UTC Dec 26. Signed site intake authorized Dec 26. [Receipt #152037](https://lefttosolve.com/r/152037) rejected at line 1273, exceeding 200000 heartbeats during elaboration of e44. Main 84201532e1dc still lacks the file. Revise the certificate limit, recheck and screen for competition before filing a new version.",
-    "head": "`3fdcec3c59df0356457f8f2b34f2e941b9e39fdf` (checked Git blob)",
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Receipt #152037 rejected at the default heartbeat limit (e44). New checked version sets a local budget per certificate batch. Stock lint and one-thread checker accepted all 153 at 800.46 seconds and 3.4 GiB peak. Main 1754c18909a0 matched all inputs including 54808d77166e. No live proof PR, receipt or desk rival at 02:25 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152972 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`f32e2fdb3fd7cb023b4f3ec38f148700069420ad` (checked Git blob)",
     "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)",
-    "receipt": null,
+    "receipt": 152972,
     "pr": null,
     "refreshes": 0,
     "next_utc": "2026-12-27 04:04",
-    "competition": "unknown",
+    "competition": "clear",
     "authorization": "unconfirmed",
-    "platform": "review",
+    "platform": "ready",
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean"
   },

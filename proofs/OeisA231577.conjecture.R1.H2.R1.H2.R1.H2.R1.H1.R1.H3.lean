@@ -1181,210 +1181,315 @@ private lemma chain_sound (checked : validTo table.size) {j k : Nat}
     simp only [certAt, hne, ↓reduceIte] at step
     exact calculated_sound (ih (by omega)) step
 
+-- Link batches can exceed Lean's default elaboration budget while
+-- abstracting nested proofs. Keep the larger limit local to the batches.
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e0 : PLift (validTo 13) := more beginTable 13 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e1 : PLift (validTo 19) := more e0 6 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e2 : PLift (validTo 24) := more e1 5 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e3 : PLift (validTo 29) := more e2 5 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e4 : PLift (validTo 33) := more e3 4 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e5 : PLift (validTo 37) := more e4 4 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e6 : PLift (validTo 40) := more e5 3 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e7 : PLift (validTo 43) := more e6 3 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e8 : PLift (validTo 46) := more e7 3 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e9 : PLift (validTo 49) := more e8 3 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e10 : PLift (validTo 51) := more e9 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e11 : PLift (validTo 53) := more e10 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e12 : PLift (validTo 55) := more e11 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e13 : PLift (validTo 57) := more e12 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e14 : PLift (validTo 59) := more e13 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e15 : PLift (validTo 61) := more e14 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e16 : PLift (validTo 63) := more e15 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e17 : PLift (validTo 65) := more e16 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e18 : PLift (validTo 67) := more e17 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e19 : PLift (validTo 69) := more e18 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e20 : PLift (validTo 71) := more e19 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e21 : PLift (validTo 73) := more e20 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e22 : PLift (validTo 75) := more e21 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e23 : PLift (validTo 77) := more e22 2 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e24 : PLift (validTo 78) := more e23 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e25 : PLift (validTo 79) := more e24 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e26 : PLift (validTo 80) := more e25 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e27 : PLift (validTo 81) := more e26 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e28 : PLift (validTo 82) := more e27 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e29 : PLift (validTo 83) := more e28 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e30 : PLift (validTo 84) := more e29 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e31 : PLift (validTo 85) := more e30 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e32 : PLift (validTo 86) := more e31 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e33 : PLift (validTo 87) := more e32 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e34 : PLift (validTo 88) := more e33 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e35 : PLift (validTo 89) := more e34 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e36 : PLift (validTo 90) := more e35 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e37 : PLift (validTo 91) := more e36 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e38 : PLift (validTo 92) := more e37 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e39 : PLift (validTo 93) := more e38 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e40 : PLift (validTo 94) := more e39 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e41 : PLift (validTo 95) := more e40 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e42 : PLift (validTo 96) := more e41 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e43 : PLift (validTo 97) := more e42 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e44 : PLift (validTo 98) := more e43 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e45 : PLift (validTo 99) := more e44 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e46 : PLift (validTo 100) := more e45 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e47 : PLift (validTo 101) := more e46 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e48 : PLift (validTo 102) := more e47 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e49 : PLift (validTo 103) := more e48 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e50 : PLift (validTo 104) := more e49 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e51 : PLift (validTo 105) := more e50 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e52 : PLift (validTo 106) := more e51 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e53 : PLift (validTo 107) := more e52 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e54 : PLift (validTo 108) := more e53 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e55 : PLift (validTo 109) := more e54 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e56 : PLift (validTo 110) := more e55 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e57 : PLift (validTo 111) := more e56 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e58 : PLift (validTo 112) := more e57 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e59 : PLift (validTo 113) := more e58 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e60 : PLift (validTo 114) := more e59 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e61 : PLift (validTo 115) := more e60 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e62 : PLift (validTo 116) := more e61 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e63 : PLift (validTo 117) := more e62 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e64 : PLift (validTo 118) := more e63 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e65 : PLift (validTo 119) := more e64 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e66 : PLift (validTo 120) := more e65 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e67 : PLift (validTo 121) := more e66 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e68 : PLift (validTo 122) := more e67 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e69 : PLift (validTo 123) := more e68 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e70 : PLift (validTo 124) := more e69 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e71 : PLift (validTo 125) := more e70 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e72 : PLift (validTo 126) := more e71 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e73 : PLift (validTo 127) := more e72 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e74 : PLift (validTo 128) := more e73 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e75 : PLift (validTo 129) := more e74 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e76 : PLift (validTo 130) := more e75 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e77 : PLift (validTo 131) := more e76 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e78 : PLift (validTo 132) := more e77 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e79 : PLift (validTo 133) := more e78 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e80 : PLift (validTo 134) := more e79 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e81 : PLift (validTo 135) := more e80 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e82 : PLift (validTo 136) := more e81 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e83 : PLift (validTo 137) := more e82 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e84 : PLift (validTo 138) := more e83 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e85 : PLift (validTo 139) := more e84 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e86 : PLift (validTo 140) := more e85 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e87 : PLift (validTo 141) := more e86 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e88 : PLift (validTo 142) := more e87 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e89 : PLift (validTo 143) := more e88 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e90 : PLift (validTo 144) := more e89 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e91 : PLift (validTo 145) := more e90 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e92 : PLift (validTo 146) := more e91 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e93 : PLift (validTo 147) := more e92 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e94 : PLift (validTo 148) := more e93 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e95 : PLift (validTo 149) := more e94 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e96 : PLift (validTo 150) := more e95 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e97 : PLift (validTo 151) := more e96 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e98 : PLift (validTo 152) := more e97 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e99 : PLift (validTo 153) := more e98 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e100 : PLift (validTo 154) := more e99 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e101 : PLift (validTo 155) := more e100 1 ⟨by decide +kernel⟩
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 46000 in
 private def e102 : PLift (validTo 156) := more e101 1 ⟨by decide +kernel⟩
 private def result (p r : Nat) (b : Bool) : Option (Nat × Nat) :=

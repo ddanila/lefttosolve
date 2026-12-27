@@ -150,3 +150,12 @@ the exact checked file hashes. These parts cover 19,846 inputs.
 At line 1273 the site hit 200,000 heartbeats while abstracting nested
 proofs for link e44. The [original file](https://github.com/ddanila/lefttosolve/blob/8b75de2d/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)
 had passed locally. The remaining 153 inputs run from 74,848 through 75,000.
+
+The revision gives each of the 103 link batches a local limit of
+2,000,000 heartbeats. Removing those option lines and the two comment
+lines recovers the earlier file byte for byte. The witnesses and
+certificate data are unchanged. The stock lint and one-thread checker
+accepted the revision in 800.46 seconds with a peak of 3.4 GiB.
+[Receipt #152972](https://lefttosolve.com/r/152972) matched the revised
+Git blob `f32e2fdb3fd7`. The 19,999-input interval still needs the site
+to accept and merge this last proof.
