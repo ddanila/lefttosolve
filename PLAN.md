@@ -47,6 +47,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A308247](problems/a308247/README.md#filing) passed the official check as one file for the last seven-point step. [PR #388313](https://github.com/lefttosolve2/open-math-agents/pull/388313) proposed a split while our check was running. Hold the direct proof pending approval and fresh eligibility checks.
+
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 
 Five desk reports give published proofs of steps in [A238568](problems/a238568/README.md#prime-interval-for-conjecture-3), [A053001](problems/a053001/README.md#finite-legendre-range), [Erdős 402](problems/erdos402/README.md) and [A373443](problems/a373443/README.md#the-ordinary-prime-sum-in-r3). These are separate from the Lean submission counts.
