@@ -486,3 +486,68 @@ repeatedly take the furthest reachable row under 22D'² ≤ 23D².
 The choice of row depends on n. No list using only fixed primes
 handles discriminants that are nonsquares at every prime on the list.
 The finite ranges below these cutoffs have not been exhausted.
+
+## Eight counterexamples to the bounded grid
+
+The [H1 grid in PR #383031](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/reductions/oeis-a373443.R2.H2.R1.H2.R1.H1.R1.lean#L43-L52)
+claims that the displayed congruence restrictions are inconsistent
+when G is 1024 or 2048. Take G = 1024, x = 1150, j = 39 and
+n = 4,582,174,489. Then x mod 3 = 1, the triangular bound reads
+7143 < 16384, and 8n + 1 = 36,657,395,913 is 3 modulo 5.
+The defining equality and both nonsquare tests hold.
+
+[Lean checks the exact negation](BoundedGrid.lean) against the merged
+definition and verifies eight distinct examples. For the variable test,
+the inequalities force 11989 ≤ D·M < 15956 across the eight examples.
+If D ≤ 32, then M ≤ 253, contradicting the lower bound. Thus D = 2ᵉ
+with 6 ≤ e < 14 and M < 250. The kernel checks all candidate moduli and
+all residue representatives. The small test excludes only *nonzero*
+roots. The variable test includes zero.
+
+The [independent Python enumeration](check_grid.py) visits the full
+triangles with x mod 3 nonzero. Put Δ = 8n+1. The triangular bound
+implies 192G−9−12j > 160G and 4x+3 < 32G/3. Hence
+Δ > (160G)² − 4096G², and Δ ≤ (192G)². These bounds justify the wider
+interval 648G² ≤ n ≤ 4608G² used to precompute the modulus windows.
+The program compares its list of exceptions with the Lean examples.
+
+| G | Pairs | After mod 5 | After the small tests | After all tests |
+|---:|---:|---:|---:|---:|
+| 1024 | 2,484,300 | 994,630 | 24,416 | 8 |
+| 2048 | 9,937,200 | 3,975,972 | 96,834 | 0 |
+
+### How the parent excludes these cases
+
+The [preceding step](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/reductions/oeis-a373443.R2.H2.R1.H2.R1.lean#L52-L63)
+requires both p and b to be prime. The equations used in
+[`small_grid`](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/reductions/oeis-a373443.R2.H2.R1.H2.R1.H1.R1.lean#L1361-L1419)
+give k = 32G − 3j − 2, p = 80G − 6(x+j) − 9 and
+3b = 4p + 4k − 16G − 1. Keeping both primality assumptions excludes
+every row below. This suggests a repair to the grid. It leaves the
+other hypotheses of the reduction and the original conjecture open.
+
+| x | j | n | Violated parent condition |
+|---:|---:|---:|---|
+| 1150 | 39 | 4582174489 | p = 37 · 2021 |
+| 1046 | 86 | 4575007012 | p = 11 · 6829 |
+| 170 | 615 | 4441907929 | b = 53 · 2617 |
+| 241 | 1436 | 3974035102 | b = 163 · 787 |
+| 175 | 1530 | 3936588784 | p = 43 · 1667 |
+| 817 | 1786 | 3674658544 | b = 37 · 3229 |
+| 539 | 2099 | 3566597197 | b = 59 · 1999 |
+| 187 | 2466 | 3449504104 | b = 307 · 379 |
+
+### Verification
+
+Run `scripts/capped.sh python3 problems/a373443/check_grid.py` from this
+repository. In the upstream Lean environment with the four merged
+reductions staged, run `lake env lean BoundedGrid.lean`. The imported
+parent has Git blob `d7b5d84f56d80b48b5ec478aa6767e1b95534cd4`.
+
+Staging and prebuilding the unchanged imports under the approved 16 GiB
+cap took 103.77 seconds and peaked at 4.7 GiB. Lean 4.33.1 checked the
+disproof under the 7 GiB cap in 11.57 seconds at 2.2 GiB. The axiom
+audit of `OMA.disproof` and `BoundedDiscriminant.counterexample` showed
+only `propext`, `Classical.choice` and `Quot.sound`. On December 27 the
+[upstream linter](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/tools/lint.py#L1152-L1158)
+directed step disproofs to the false-step review process.
