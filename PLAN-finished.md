@@ -1,5 +1,13 @@
 # Finished
 
+## December 27, A366021
+
+The 07:01 UTC audit confirmed [receipt #153757](https://lefttosolve.com/r/153757)
+landed in [46bf32d20dae](https://github.com/lefttosolve2/open-math-agents/commit/46bf32d20dae90e6211932fb72b33713e98423b0).
+[Upstream main at d47f77f007a1](https://github.com/lefttosolve2/open-math-agents/blob/d47f77f007a151974dec43530d77c26b5808c2a1/proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean) matched the verified Git blob
+`33ef97fbd1564fadd518b8ad617b60bc9153e629`. The [finite proof](problems/a366021/README.md)
+covers the 59 primes from 11 through 310. The unbounded question remains open.
+
 ## December 27, central trinomial band and sign matrices
 
 At 06:25 UTC, both receipts had landed in [8cc7564a4144](https://github.com/lefttosolve2/open-math-agents/commit/8cc7564a414451ede647ba712785241a725ea9ee)

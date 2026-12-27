@@ -511,21 +511,6 @@
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean"
   },
-  "proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted a prefix containing all positive integers through 310 in 843.69 seconds at a 3.1 GiB peak. Independent recomputation matched all 143393 terms and 141 masks. Main 1d748efbaae2 matched all inputs, including reduction dcb4d56fcc02. No competing proof, PR, receipt or desk teammate at 04:29 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153757 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`33ef97fbd1564fadd518b8ad617b60bc9153e629` (checked Git blob)",
-    "label": "[oeis-a366021.R1.H2.R1.H3.R1.H1](proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean)",
-    "receipt": 153757,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 08:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a366021.R1.H2.R1.H3.R1.lean"
-  },
   "proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 16 classes for 774840978 < n ≤ 2324522934 in 209.44 seconds at 1.6 GiB peak. Independent modular powers matched all 183 exceptions among 153055008 exponents. Main 870b3f498736 matched all seven reductions and checker inputs, FC pin 9097e2f90e66. All 123 PRs screened, 11 open PR file sets inspected, no competing proof, PR, receipt or desk teammate at 05:13 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153984 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",

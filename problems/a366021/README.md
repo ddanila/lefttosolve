@@ -71,3 +71,7 @@ checker in 843.69 seconds with peak memory of 3.1 GiB. Main at
 matched the statement and all three parent reductions, including
 `dcb4d56fcc02`. [Receipt #153757](https://lefttosolve.com/r/153757)
 entered the site queue on December 27.
+
+The December 27 check at 07:01 UTC confirmed that the receipt landed
+in [46bf32d20dae](https://github.com/lefttosolve2/open-math-agents/commit/46bf32d20dae90e6211932fb72b33713e98423b0). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/d47f77f007a151974dec43530d77c26b5808c2a1/proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean)
+matched the checked Git blob `33ef97fbd1564fadd518b8ad617b60bc9153e629`.
