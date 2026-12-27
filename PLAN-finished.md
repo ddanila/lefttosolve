@@ -1,5 +1,12 @@
 # Finished
 
+## December 27 A294249 starts 2 through 16
+
+[Receipt #152514](https://lefttosolve.com/r/152514)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/0a49343fc04afadab06556fc902553ac8627bd8b). At 02:17 UTC upstream main had the exact
+[disjoint proof for starts 2–16](https://github.com/lefttosolve2/open-math-agents/blob/0a49343fc04afadab06556fc902553ac8627bd8b/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H1.lean)
+with Git blob `02bb5dd2b47f21f4562d40b16c55d7090c8ad551`. The other six receipts remain separate.
+
 ## December 27 A231577 interval proofs
 
 [Three proofs landed together](https://github.com/lefttosolve2/open-math-agents/commit/00fe0df50663a03c29c797425789b8f30d19c718).

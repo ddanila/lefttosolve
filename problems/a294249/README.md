@@ -226,3 +226,13 @@ The independent traversal made 367,686 calls, expanded 35,549 states
 and used the second bound to avoid 1,355,683 calls. It also checked
 the earlier six searches again using the weights from all seven files.
 The full problem still requires the separate two-axis bound.
+
+## December 27 receipt review
+
+The proof for [starts 2–16](https://github.com/lefttosolve2/open-math-agents/blob/0a49343fc04afadab06556fc902553ac8627bd8b/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H3.R1.H1.lean)
+landed with the checked Git blob `02bb5dd2b47f21f4562d40b16c55d7090c8ad551`. At 02:16 UTC the
+other six receipts were still queued. Two later submissions by
+@yi908478-oss cover enclosing claims. [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378)
+passed CI for the two inward cases. [PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447)
+failed CI for the parent of the remaining disjoint cases and the
+length cutoff. Both PRs were open.

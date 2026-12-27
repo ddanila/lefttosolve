@@ -12,7 +12,7 @@ Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified D
 
 [MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 
-[A294249](problems/a294249/README.md) has seven receipts. [#152716](https://lefttosolve.com/r/152716) covers the nine-round cutoff, and [the four disjoint ranges](problems/a294249/README.md#official-checks-for-the-four-disjoint-ranges) cover all 70 starts. [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) covers the parent of [#152275](https://lefttosolve.com/r/152275) and [#152420](https://lefttosolve.com/r/152420). Recheck them together.
+[A294249](problems/a294249/README.md) has [one landed receipt](PLAN-finished.md#december-27-a294249-starts-2-through-16). The other six are queued. Recheck both enclosing proofs, [#381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) for the inward cases and [#381447](https://github.com/lefttosolve2/open-math-agents/pull/381447) for the disjoint cases and cutoff.
 
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) needs a corrected certificate for 74848 through 75000 after a heartbeat timeout. The excluded case 61943 and the infinite tail remain separate.
 
@@ -31,7 +31,7 @@ Staged submissions whose watchers file them at the merge.
 
 [A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing.
 
-The 26 checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
+The checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
 
 The [December 20 review](PARKED.md#december-20-closure-review) rechecked 16 files with the stock checker against main `fc04347e45de` and staged dependencies. All passed. Each tree still has an unbounded case. Keep all five on hold. The second round verified new Lean results for all five. Prioritize [A300362](problems/a300362/README.md#two-independently-varying-roots) if a uniform representation argument becomes available.
 
