@@ -243,3 +243,8 @@ lengths 46 and 47. See [the five new receipt and file matches](../../PLAN-finish
 [PR #381378](https://github.com/lefttosolve2/open-math-agents/pull/381378) also landed the enclosing inward result.
 The nine-round bound still has a queued receipt, with
 [PR #381447](https://github.com/lefttosolve2/open-math-agents/pull/381447) open and failing checks.
+
+The site marked [#152716](https://lefttosolve.com/r/152716) landed in
+[af97e006d43c](https://github.com/lefttosolve2/open-math-agents/commit/af97e006d43ca74dea63162bfc109b0aa964ab74).
+The 04:55 UTC check matched [the file on main](https://github.com/lefttosolve2/open-math-agents/blob/7eb4893882bdaaa7af8bf7849306b0a390d8af5e/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1.lean)
+to the verified Git blob `5d1dac417ddfa39373bb34a485033d40ba4d9394`. All seven submitted bounds have now landed.

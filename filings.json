@@ -496,36 +496,6 @@
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H3.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean"
   },
-  "proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and checker with LEAN_NUM_THREADS=1 accepted the full nine-round bound of 308 from the inward triple in 1061.05 seconds at a 4.1 GiB peak. Main d2cfccad71898a3d54f0ed854e7b3f4a3b4bb3b0 matched all inputs, including reduction a347160e3f10 and proposal 1560e6f89a6c. No competing proof, PR, receipt or desk teammate at 01:27 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152716 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts. Later PR #381447 opened at 01:34 UTC Dec 27 for the enclosing R2.H1.R1.H3. CI failed and the receipt remained queued at 02:16 UTC. Recheck both together. At 02:53 UTC Dec 27 receipt #152716 was still queued and main dcc3fbedb521 had no direct or enclosing proof. Enclosing PR #381447 remained open with failing checks.",
-    "head": "`5d1dac417ddfa39373bb34a485033d40ba4d9394` (checked Git blob)",
-    "label": "[minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1.lean)",
-    "receipt": 152716,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 06:04",
-    "competition": "rival",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1.lean)",
-    "prerequisite": "reductions/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.lean"
-  },
-  "proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and checker with LEAN_NUM_THREADS=1 accepted all 13947137604 cases in 623.48 seconds at a 3.3 GiB peak. Main 8fe81623e3d2 matched all inputs, including reduction 8c0ce3a41d83. No competing proof, PR, receipt or desk teammate at 01:59 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #152910 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`761614b17456df76c636d2bab18117ad1aaf6cc4` (checked Git blob)",
-    "label": "[mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean)",
-    "receipt": 152910,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 06:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean)",
-    "prerequisite": "reductions/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.lean"
-  },
   "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. The official lint and one-thread checker accepted R2 in 11.98 seconds at an 873 MiB peak. H1 covers 20005..40012 outside three exclusions with 90 witness blocks. H2 covers 40013..60000 except 48568 with 89 blocks. Both complete proofs passed their own checks in the same submission. Main 52a543d68475 matched all inputs including 2c68aab0d080. One complete three-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H1, including both branches. PR #296350 offers a separate R1, with no proof. No competing proof, R2 PR, receipt or desk teammate at 03:00 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153275 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",

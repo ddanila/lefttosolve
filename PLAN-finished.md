@@ -1,5 +1,17 @@
 # Finished
 
+## December 27 matchsticks and central trinomial coefficients
+
+The [same commit](https://github.com/lefttosolve2/open-math-agents/commit/af97e006d43ca74dea63162bfc109b0aa964ab74) landed both steps.
+The 04:55 UTC review confirmed each site status and verified two exact files on main.
+These complete the seven matchstick submissions and the two disjoint intervals
+in the central trinomial work. Both original questions remain open.
+
+| Case | Receipt | Checked file on main |
+| --- | --- | --- |
+| A294249 nine-round bound | [#152716](https://lefttosolve.com/r/152716) | [`5d1dac417ddfa39373bb34a485033d40ba4d9394`](https://github.com/lefttosolve2/open-math-agents/blob/7eb4893882bdaaa7af8bf7849306b0a390d8af5e/proofs/minimum-matchsticks-for-consecutive-squares.R2.H1.R1.H3.R1.H1.lean) |
+| MO 491563 later interval | [#152910](https://lefttosolve.com/r/152910) | [`761614b17456df76c636d2bab18117ad1aaf6cc4`](https://github.com/lefttosolve2/open-math-agents/blob/7eb4893882bdaaa7af8bf7849306b0a390d8af5e/proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean) |
+
 ## December 27 MO 491563 earlier interval
 
 [Receipt #152937](https://lefttosolve.com/r/152937) landed in
