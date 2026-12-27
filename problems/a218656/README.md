@@ -106,3 +106,54 @@ matched the checked Git blob `08600039848b97929ee5b900aabe440ee9d22313`.
 
 All three submitted proofs have landed. They cover 706 distinct indices,
 including all 301 from 500000 through 500300.
+
+## All inputs from 102000 through 129999
+
+The [assigned step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2)
+in the [merged split](https://github.com/lefttosolve2/open-math-agents/blob/54b1cb7fbeb5f6c202db5044e3f2b3fe48ef49d3/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.lean)
+asks for one `1 ≤ x ≤ n` making `x^16 + (2n+1−x)^16` prime for each
+of these 28,000 inputs. No condition on the primality of `2n+1` is needed.
+[Mauro Fiorentini’s 2023 note](https://oeis.org/A218656) records the
+computational observation. The files below contain independent witnesses
+and primality certificates for this interval.
+
+Each proof adapts [@survexman’s verifier](https://github.com/lefttosolve2/open-math-agents/blob/a77c4a451568e093621223d5ac8c4ec616babc37/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean)
+from the adjacent interval, including the Pocklington argument credited
+there to @pankajarm. PARI/GP supplied candidates. Lean checks the bounds,
+computes both powers and checks the certificates recursively. Each step
+above the trial division cutoff proves enough prime divisors of `p−1`,
+including multiplicities, to obtain a divisor `F` with `F² > p`. A base
+passes the Fermat test and the coprimality test for each distinct prime
+in `F`. Pocklington’s theorem then proves `p` prime.
+
+[The independent Python reader](read_interval.py) extracts the hexadecimal
+records directly from the Lean proofs. It checks consecutive indices,
+decodes the summands and verifies the arithmetic with integer powers and
+gcd. Run `scripts/capped.sh python3 problems/a218656/read_interval.py`
+from the repository root, optionally with one or more indices as arguments.
+
+The reader verified all 28,000 witnesses and 192,884 recursive Pocklington
+steps. The largest chosen `x` was 88132 at `n = 102967`, paired with 117803.
+Malformed records, altered bounds and missing blocks were rejected.
+
+Official lint and the checker accepted the 11 files below, totaling
+3,357,466 bytes. The local limits were 7 GiB and 30 minutes per file.
+At 2026-12-27 14:21 UTC, main `54b1cb7fbeb5` matched the checked
+prerequisites. The site acknowledged one signed batch. Each receipt
+matched the path, Git blob and SHA-256.
+
+| File | Inclusive range | Bytes | Check time (s) | Peak | Receipt |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Split 1](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.lean) | 102000–129999 | 938 | 13.97 | 874.4MiB | [#157879](https://lefttosolve.com/r/157879) |
+| [Split 2](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H1.R1.lean) | 102000–115999 | 1,408 | 17.38 | 1GiB | [#157877](https://lefttosolve.com/r/157877) |
+| [Split 3](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H2.R1.lean) | 116000–129999 | 1,408 | 14.12 | 875.4MiB | [#157878](https://lefttosolve.com/r/157878) |
+| [Proof 1](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H1.R1.H1.lean) | 102000–105499 | 416,111 | 392.98 | 1.9GiB | [#157869](https://lefttosolve.com/r/157869) |
+| [Proof 2](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H1.R1.H2.lean) | 105500–108999 | 416,685 | 424.94 | 2.2GiB | [#157870](https://lefttosolve.com/r/157870) |
+| [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H1.R1.H3.lean) | 109000–112499 | 418,547 | 339.60 | 2.2GiB | [#157871](https://lefttosolve.com/r/157871) |
+| [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H1.R1.H4.lean) | 112500–115999 | 421,701 | 344.19 | 2.2GiB | [#157872](https://lefttosolve.com/r/157872) |
+| [Proof 5](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.lean) | 116000–119499 | 418,579 | 348.91 | 2GiB | [#157873](https://lefttosolve.com/r/157873) |
+| [Proof 6](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H2.R1.H2.lean) | 119500–122999 | 419,761 | 388.70 | 1.9GiB | [#157874](https://lefttosolve.com/r/157874) |
+| [Proof 7](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H2.R1.H3.lean) | 123000–126499 | 421,415 | 342.39 | 2GiB | [#157875](https://lefttosolve.com/r/157875) |
+| [Proof 8](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H2.R1.H2.R1.H4.lean) | 126500–129999 | 420,913 | 384.07 | 2GiB | [#157876](https://lefttosolve.com/r/157876) |
+
+The interval ends at 129999. The unbounded conjecture remains open.

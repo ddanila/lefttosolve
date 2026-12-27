@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A218656](problems/a218656/README.md#all-inputs-from-102000-through-129999) covers all 28,000 cases from 102000 through 129999. The site [queued three reductions and eight proofs](https://lefttosolve.com/api/submissions/cdccc1f3092a1ed5f3d9e4a9) under receipts #157869–157879. The neighboring ranges start at 130000 and 160000.
+
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
 [The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 14:47 UTC.
