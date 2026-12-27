@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [five queued receipts](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for the final hypothesis and all of its inputs. Check the enclosing tree on main before counting the result.
+
 [Erdős 5](problems/erdos5/README.md#the-one-eighth-measure-bound) has a [complete submission](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) for the eight-point final step of the Banks–Freiberg–Maynard measure bound. The four proofs and reduction are receipts #159421–159425. Check all five and the resulting closure before counting points.
 
 [A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) covers every input from 130000 through 159999. The site [queued all 11 files](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) as #159399–159409. Across both batches the independent reader verified 58,000 witnesses and 402,533 recursive certificate steps. The full conjecture remains open.
