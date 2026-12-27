@@ -48,3 +48,23 @@ Main at `739c9daca3d8c01ee32ce0ee5b5e9425ef87510e` matched the checked parent, i
 | [Halting without a K calculus](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean) | 474,249 | 127.39 | 4.4GiB | [#159671](https://lefttosolve.com/r/159671) |
 | [Independence](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H3.lean) | 399,924 | 40.45 | 1.9GiB | [#159672](https://lefttosolve.com/r/159672) |
 | [Set-theoretic laws](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H4.lean) | 523,141 | 37.35 | 2.2GiB | [#159673](https://lefttosolve.com/r/159673) |
+
+## Upper bound 229
+
+The [last open hypothesis](https://lefttosolve.com/p/Constant14.c14_upper_bound_improved.R1.H2) needs at most 229 work states, nonhalting on the blank tape, and no ZF proof of nonhalting. [Glazer’s K215](https://github.com/elliotglazer/k215-pa) already gives a stronger numerical bound in a different formalization. Here the starting point is the [merged K230 argument](https://lefttosolve.com/r/157508) by @kent234535 and @oneski for [Glazer’s original machine](https://github.com/elliotglazer/k230-rocq).
+
+The change saves a state in the instruction decoder. Reparenthesize the pairs at nodes 104–105, 113–114, 119–120, 142–143 and 165. The order of the register operations stays the same. Node 141 now follows a zero and node 101 follows a one. Both can use state 118 because their zero transitions agree. For input one the machine keeps that bit and moves left to state 148. The previous bit selects 136 or 154, each of which restores the head position and then takes the required one transition.
+
+Move the old state 229 into the free slot 152 and use 229 as the new halt code. The only halt instruction remains the one at state 68 reading one. The [finite check](check_compression.py) compares the instruction order and all 458 transition rows with the construction above. All 408,419 startup transitions agree on the blank tape. Run it from the repository root with `scripts/capped.sh timeout 1800 python3 problems/constant14/check_compression.py`.
+
+Lean checks the local tape windows, the startup trace and the entire simulation for both the external machine and the model argument. The resulting independence over ZFC implies the ZF claim by inclusion. All five files passed upstream lint and the official checker under 7 GiB. The unchanged parent prebuild used the approved 16 GiB limit and peaked at 1.6 GiB.
+
+Main at `6cc57baec63c4b7e949a611bcccfc052b6dc76d5` matched all source files, the parent and the completed conservativity branch. The [signed submission](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) matched all five checked files.
+
+| File | Bytes | Check time (s) | Peak memory | Receipt |
+| --- | ---: | ---: | ---: | --- |
+| [Independence and the 229-state bound](../../reductions/Constant14.c14_upper_bound_improved.R1.H2.R1.lean) | 274,637 | 29.87 | 1.6GiB | [#159774](https://lefttosolve.com/r/159774) |
+| [Nonhalting and soundness](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H1.lean) | 316,147 | 72.52 | 1.8GiB | [#159770](https://lefttosolve.com/r/159770) |
+| [Internal simulation](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H2.lean) | 474,682 | 119.06 | 4.3GiB | [#159771](https://lefttosolve.com/r/159771) |
+| [Independence](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H3.lean) | 400,010 | 43.25 | 2GiB | [#159772](https://lefttosolve.com/r/159772) |
+| [Set-theoretic laws](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H4.lean) | 523,171 | 36.40 | 2.2GiB | [#159773](https://lefttosolve.com/r/159773) |

@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [five queued receipts](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) covering the last step. Verify the parent tree on main before counting the result.
+
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [seven queued receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) for the final hypothesis and all its inputs. Check the enclosing tree on main before counting the result.
 
 [Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [five queued receipts](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for the final hypothesis and all of its inputs. Check the enclosing tree on main before counting the result.
