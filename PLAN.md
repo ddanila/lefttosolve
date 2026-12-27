@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[The 112 ternary classes](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) have an isolated Lean proof for 1,102,304 exponents and a separate modular check. The official build stopped at 7 GiB before reaching our proof. The merged ancestor alone used 9.3 GiB. Owner @ddanila. Recheck the availability of the compiled dependency at 2026-12-27 08:04 UTC.
+
 [The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 08:04 UTC.
 
 [A249609](problems/a249609/README.md) has [receipt #154302](https://lefttosolve.com/r/154302) for the 22 remaining even-population classes on the progression starting at 135545. Together with the parent this covers 654 out of 693 classes. The 39 classes of H2 are open.
