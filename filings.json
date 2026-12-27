@@ -481,21 +481,6 @@
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
   },
-  "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the four-interval assembly in 12.57 seconds at 901.7 MiB peak. Main 318c8dcb2063 matched all inputs including 0e2af680801e. One complete five-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1, including all four branches. No competing proof, PR, receipt or desk teammate at 23:37 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #152039 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`54808d77166e9adaff3daa851f0c52e04a017e4e` (checked Git blob)",
-    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1](reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean)",
-    "receipt": 152039,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 02:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean)",
-    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
-  },
   "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Official lint and one-thread checker accepted all 8499 inputs and 356 certificate links in 1027.65 seconds at 3.3 GiB peak. Main 318c8dcb2063 matched all inputs including 0e2af680801e. One complete five-file proof of OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1, including all four branches. No competing proof, PR, receipt or desk teammate at 23:37 UTC Dec 26. Signed site intake authorized Dec 26. Live receipt #152035 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",

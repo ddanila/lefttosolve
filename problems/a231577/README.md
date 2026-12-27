@@ -136,3 +136,8 @@ output matches the independent witness search at every assigned index.
 For example, `python3 problems/a231577/unpack.py 61942 61944 74848 80000 80001`
 shows the rows on either side of the gap, the largest exponent of the
 lower interval, and both sides of the join. The reader rejects 61943.
+
+The assembly [landed](https://github.com/lefttosolve2/open-math-agents/commit/d2478b89d640e09c388a0608ac31e0998dc6f2c9)
+with the checked Git blob `54808d77166e9adaff3daa851f0c52e04a017e4e`. At 01:13 UTC
+on December 27, the site still listed all four interval proofs as
+queued. The assembly only proves that their conclusions suffice.

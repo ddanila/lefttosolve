@@ -1,5 +1,15 @@
 # Finished
 
+## December 27 A231577 reduction
+
+[Receipt #152039](https://lefttosolve.com/r/152039) landed in
+[`d2478b89d640`](https://github.com/lefttosolve2/open-math-agents/commit/d2478b89d640e09c388a0608ac31e0998dc6f2c9).
+At 01:13 UTC, [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/69b911942804bf26dd8606ba2c6bda24f8b55258) had the same
+[reduction](https://github.com/lefttosolve2/open-math-agents/blob/69b911942804bf26dd8606ba2c6bda24f8b55258/reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean) as the official check,
+with Git blob `54808d77166e9adaff3daa851f0c52e04a017e4e`. It joins
+[four intervals](problems/a231577/README.md#checking-the-four-intervals)
+covering 60,001 through 80,000 except 61,943. Each interval has its own receipt.
+
 ## December 27 A205989 prerequisite change
 
 At [00:01 UTC](https://github.com/lefttosolve2/open-math-agents/tree/4ba9a57b416f8578c87f9cd941e2fcd6855090c2), the [merged reduction](https://github.com/lefttosolve2/open-math-agents/blob/4ba9a57b416f8578c87f9cd941e2fcd6855090c2/reductions/oeis-a205989.R1.H2.R1.lean)
