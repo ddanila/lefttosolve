@@ -1,8 +1,9 @@
 """Count strict reversals in adjacent intervals below the analytic cutoff."""
 
 from array import array
+from fractions import Fraction
 from itertools import accumulate
-from math import isqrt
+from math import factorial, isqrt
 
 
 def prime_counts(limit):
@@ -20,9 +21,25 @@ def intervals(pi, d, k):
     return pi[middle] - pi[left], pi[middle + k] - pi[middle]
 
 
+def check_lower_bound_counterexample(pi):
+    """Test the separate R1 premise at its first permitted input, using rationals."""
+    n = 88_784
+    q = Fraction(5697, 500)
+    # The positive Taylor series gives exp(q) > partial_sum > n.
+    partial_sum = sum(q**i / factorial(i) for i in range(30))
+    if not (pi[n] == 8596 and partial_sum > 88_787 > n):
+        raise ValueError("Check the prime count and the upper bound on log(88784)")
+    # Substituting q for log(n) strictly decreases the proposed lower bound.
+    excess = n * (1 / q + 1 / q**2 + 2 / q**3) - pi[n]
+    if excess != Fraction(18_090_795_692, 184_900_743_873):
+        raise ValueError("Unexpected rational difference at 88784")
+    print(f"At n = {n}, the proposed lower bound exceeds pi(n) by more than {excess}")
+
+
 def main():
     stop = 4_000_000
     pi = prime_counts(5 * stop)
+    check_lower_bound_counterexample(pi)
     results = [
         ("A342070", (32, 1323, 166, 167)),
         ("A342071", (194, 3977, 424, 425)),

@@ -1,5 +1,57 @@
 # Finished
 
+## December 27 filing summary
+
+We submitted 56 files across 30 problems on December 26–27. By 07:08 UTC,
+**46 step proofs and two reductions had landed**. The other eight proofs
+remained queued at 07:10 UTC. No submission directly proved a root question.
+The table counts only the current version of each file.
+
+Every receipt matched the account, path, Git blob and SHA-256 of the checked file.
+All 48 landed files matched [upstream main at 93953e950f0a](https://github.com/lefttosolve2/open-math-agents/tree/93953e950f0abf98eac22f9646ada58d8db51c5e).
+The [local changes](https://github.com/ddanila/lefttosolve/compare/3d6cd3d2237f84c0e4340475701730bc781d6ea7...8baed69684f38ca6e4dbde63c95da174fd5fdc6a)
+include three other verified step proofs. Other contributors landed
+A379151 and MSE 1402023. [The second A249609 progression](problems/a249609/README.md#second-progression)
+has [competing receipt #154313](https://lefttosolve.com/r/154313).
+None of these three was submitted here.
+
+[The A342070 report](problems/a342070/README.md#december-27-report)
+records a published result separately. The [counterexample at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound)
+rules out a different lower bound used in two other reductions.
+
+| Problem | Landed | Queued |
+| --- | --- | --- |
+| [A000959](https://lefttosolve.com/p/oeis-a000959) | [#150795](https://lefttosolve.com/r/150795) | — |
+| [A006881](https://lefttosolve.com/p/oeis-a006881) | [#150931](https://lefttosolve.com/r/150931) | — |
+| [A038098](https://lefttosolve.com/p/OeisA38098.conjecture2) | [#150506](https://lefttosolve.com/r/150506) | — |
+| [A053000](https://lefttosolve.com/p/OeisA53000.conjecture) | [#150920](https://lefttosolve.com/r/150920) | — |
+| [A053001](https://lefttosolve.com/p/oeis-a053001) | [#150255](https://lefttosolve.com/r/150255) | — |
+| [A054978](https://lefttosolve.com/p/oeis-a054978) | [#150084](https://lefttosolve.com/r/150084) | — |
+| [A090680](https://lefttosolve.com/p/oeis-a090680) | [#150939](https://lefttosolve.com/r/150939) | — |
+| [A108129](https://lefttosolve.com/p/OeisA108129.conjecture) | [#149422](https://lefttosolve.com/r/149422), [#149428](https://lefttosolve.com/r/149428) | — |
+| [A166051](https://lefttosolve.com/p/oeis-a166051) | [#150977](https://lefttosolve.com/r/150977), [#150989](https://lefttosolve.com/r/150989) | — |
+| [A182510](https://lefttosolve.com/p/OeisA182510.conjecture1) | — | [#154044](https://lefttosolve.com/r/154044) |
+| [A211200](https://lefttosolve.com/p/oeis-a211200) | [#150813](https://lefttosolve.com/r/150813) | — |
+| [A213653](https://lefttosolve.com/p/oeis-a213653) | [#149114](https://lefttosolve.com/r/149114), [#149123](https://lefttosolve.com/r/149123) | — |
+| [A215926](https://lefttosolve.com/p/OeisA215926.conjecture_1) | [#150489](https://lefttosolve.com/r/150489) | — |
+| [A218656](https://lefttosolve.com/p/OeisA218656.conjecture_4) | [#153345](https://lefttosolve.com/r/153345), [#153479](https://lefttosolve.com/r/153479), [#153626](https://lefttosolve.com/r/153626) | — |
+| [A231577](https://lefttosolve.com/p/OeisA231577.conjecture) | [#152035](https://lefttosolve.com/r/152035), [#152036](https://lefttosolve.com/r/152036), [#152038](https://lefttosolve.com/r/152038), [#152039](https://lefttosolve.com/r/152039) (reduction), [#152972](https://lefttosolve.com/r/152972), [#153275](https://lefttosolve.com/r/153275) (reduction) | [#151343](https://lefttosolve.com/r/151343), [#153273](https://lefttosolve.com/r/153273), [#153274](https://lefttosolve.com/r/153274) |
+| [A238568](https://lefttosolve.com/p/OeisA238568.conjecture_4) | [#150496](https://lefttosolve.com/r/150496) | — |
+| [A241100](https://lefttosolve.com/p/oeis-a241100) | [#148982](https://lefttosolve.com/r/148982) | — |
+| [A245211](https://lefttosolve.com/p/OeisA245211.conjecture) | [#150772](https://lefttosolve.com/r/150772) | — |
+| [A249609](https://lefttosolve.com/p/OeisA249609.conjecture) | — | [#154302](https://lefttosolve.com/r/154302) |
+| [A258024](https://lefttosolve.com/p/oeis-a258024) | [#149823](https://lefttosolve.com/r/149823) | — |
+| [A294249, matchsticks](https://lefttosolve.com/p/minimum-matchsticks-for-consecutive-squares) | [#152275](https://lefttosolve.com/r/152275), [#152420](https://lefttosolve.com/r/152420), [#152514](https://lefttosolve.com/r/152514), [#152521](https://lefttosolve.com/r/152521), [#152534](https://lefttosolve.com/r/152534), [#152538](https://lefttosolve.com/r/152538), [#152716](https://lefttosolve.com/r/152716) | — |
+| [A318988](https://lefttosolve.com/p/oeis-a318988) | [#148515](https://lefttosolve.com/r/148515), [#148560](https://lefttosolve.com/r/148560) | — |
+| [A343087](https://lefttosolve.com/p/oeis-a343087) | [#149199](https://lefttosolve.com/r/149199), [#149388](https://lefttosolve.com/r/149388) | — |
+| [A365339](https://lefttosolve.com/p/oeis-a365339) | [#148757](https://lefttosolve.com/r/148757) | — |
+| [A366021](https://lefttosolve.com/p/oeis-a366021) | [#153757](https://lefttosolve.com/r/153757) | — |
+| [A397150](https://lefttosolve.com/p/oeis-a397150) | [#149554](https://lefttosolve.com/r/149554) | — |
+| [MO 450427](https://lefttosolve.com/p/mo-450427) | [#149700](https://lefttosolve.com/r/149700), [#149790](https://lefttosolve.com/r/149790) | — |
+| [MO 491563](https://lefttosolve.com/p/mo-491563) | [#152910](https://lefttosolve.com/r/152910), [#152937](https://lefttosolve.com/r/152937), [#153782](https://lefttosolve.com/r/153782) | — |
+| [arXiv 2107.12475, ternary digits](https://lefttosolve.com/p/Arxiv.2107.12475.CollatzLike) | — | [#153984](https://lefttosolve.com/r/153984), [#154729](https://lefttosolve.com/r/154729), [#154734](https://lefttosolve.com/r/154734) |
+| [arXiv 2307.09736, sign matrices](https://lefttosolve.com/p/arxiv-2307.09736) | [#153902](https://lefttosolve.com/r/153902) | — |
+
 ## December 27, A366021
 
 The 07:01 UTC audit confirmed [receipt #153757](https://lefttosolve.com/r/153757)

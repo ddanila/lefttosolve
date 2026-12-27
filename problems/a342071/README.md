@@ -88,6 +88,26 @@ for [A342070 through 758710](https://github.com/lefttosolve2/open-math-agents/bl
 and [A342839 through 3999999](https://github.com/lefttosolve2/open-math-agents/blob/b9e5d9997deed9d0eb877fe4e3b88cbecda4337b/proofs/oeis-a342839.R2.H2.lean).
 The last includes the exact count of 876.
 
+## A counterexample to a different lower bound
+
+The [first premise of A342071 R1](https://github.com/lefttosolve2/open-math-agents/blob/93953e950f0abf98eac22f9646ada58d8db51c5e/reductions/oeis-a342071.R1.lean#L15-L19)
+asks for a lower bound on π(n) for every n > 88783. As @7fff-zip
+observed in [desk note 820906](https://lefttosolve.com/p/oeis-a342071.R1.H1),
+it already fails at n = 88784. The [finite check](count.py) verifies this
+using integer counts and rational arithmetic.
+
+Take q = 5697/500. The sum of qⁱ/i! from i = 0 through 29 exceeds 88787.
+The remaining terms are positive, so exp(q) > 88784 and 0 < log(88784) < q.
+The sieve gives π(88784) = 8596. Substituting q for the logarithm
+decreases the proposed lower bound, yet even then
+
+    88784 · (1/q + 1/q² + 2/q³) − 8596 = 18090795692/184900743873 > 0.
+
+The [finite version of this bound in A342839](https://lefttosolve.com/p/oeis-a342839.R1.H1.R1.H1)
+also includes 88784 and has the same issue after division by log³(n).
+The three-interval argument above uses Dusart's Theorem 5.2 on θ
+starting at four million. It never uses this lower bound on π.
+
 ## Formal verification and credit
 
 [AdjacentPrimeCounts.lean](AdjacentPrimeCounts.lean) imports Mathlib

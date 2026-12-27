@@ -46,11 +46,19 @@ denominator are at most log(3k) ≤ 1.2 L. The resulting lower bound
 
 ## Formal status
 
-On December 26 the main branch contained both the reduction and H2,
-with Git blobs `c8cb9340c1ee` and `3bc3b3d964e5`. H1 still needs a
-Lean proof for the site to close this route formally. The argument
-above uses Schoenfeld's published result. No proof submission or
-external report was made for this step.
+## December 27 report
+
+[Panaitopol's equation (5), page 1](https://matwbn.icm.edu.pl/ksiazki/aa/aa94/aa9444.pdf#page=1)
+also gives the same strict bound and inclusive cutoff. Mathlib uses the
+same convention for θ, including the prime at the upper endpoint.
+At 07:07 UTC the desk recorded the published estimate as
+[note 3227637 on R2.H1](https://lefttosolve.com/p/oeis-a342070.R2.H1).
+The report concerns only the stated estimate. The site still showed
+the step as open after recording the note.
+
+[Upstream main](https://github.com/lefttosolve2/open-math-agents/tree/93953e950f0abf98eac22f9646ada58d8db51c5e)
+contained both the reduction and H2, with Git blobs `c8cb9340c1ee` and
+`3bc3b3d964e5`. A Lean proof of H1 is still missing.
 
 [The three-interval comparison](../a342071/README.md) gives another
 proof using Dusart's estimate, with an independent count of all 32

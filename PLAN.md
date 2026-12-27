@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[December 26–27 filing summary](PLAN-finished.md#december-27-filing-summary) covers 30 problems. At 07:08 UTC, 46 step proofs and two reductions matched upstream main. Eight proofs were queued.
+
 [Both ternary intervals](problems/arxiv-2107.12475/README.md#112-classes-modulo-1062882) cover 2,204,496 exponents. [H1 #154734](https://lefttosolve.com/r/154734) and [H2 #154729](https://lefttosolve.com/r/154729) passed the official checker and are queued.
 
 [The second A249609 progression](problems/a249609/README.md#second-progression) passed all checks for 24 representatives. Our proof is on hold behind [competing receipt #154313](https://lefttosolve.com/r/154313). Next check at 2026-12-27 08:04 UTC.
@@ -41,7 +43,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing.
+[A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing. [Desk note 3227637](problems/a342070/README.md#december-27-report) reports the published estimate for A342070 R2.H1. A separate [lower bound fails at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound) in A342071 R1 and A342839 R1.
 
 The checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
 
