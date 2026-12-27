@@ -28,3 +28,23 @@ The five files adapt [the merged K230 proof](https://lefttosolve.com/r/157508) b
 | [Halting without a K calculus](../../proofs/Constant14.c14_le_748.R3.H3.R2.H2.lean) | 474,189 | 126.63 | 3.8GiB | [#159523](https://lefttosolve.com/r/159523) |
 | [Independence](../../proofs/Constant14.c14_le_748.R3.H3.R2.H3.lean) | 399,864 | 71.72 | 1.8GiB | [#159524](https://lefttosolve.com/r/159524) |
 | [Set-theoretic laws](../../proofs/Constant14.c14_le_748.R3.H3.R2.H4.lean) | 523,123 | 55.74 | 2.2GiB | [#159525](https://lefttosolve.com/r/159525) |
+
+## Upper bound 432
+
+This [last step](https://lefttosolve.com/p/Constant14.c14_le_432.R1.H3) asks for exactly 432 work states and a single diagonal over ZF. A ZF proof is also a ZFC proof, so the two independence statements for K230 descend to ZF. The same two-valued operator as in the 748-state proof works with ZF provability. Its propositional laws follow from raw completeness. We use only the diagonal at ¬H, avoiding the stronger fixed-point schema in the earlier reduction.
+
+Retain the first 230 work states and add 202 unreachable ones. The initial configuration embeds, a step on any embedded configuration agrees with the original machine, and the halting state remains separate. Inside ZF the halting implication for padding composes with B(⊥) → H. Contraposition gives exactly the implication required of the padded machine.
+
+In addition to the K230 sources above, the machine embedding and sequent rules come from [@AmitPinchasi](https://github.com/lefttosolve2/open-math-agents/pull/147543). The [internalized padding proof](https://lefttosolve.com/r/18987) comes from @illya-naumov. The files retain the underlying source links and credits. The unchanged parent prebuild used the approved 16 GiB limit and peaked at 1.3 GiB. Every new file passed upstream lint and the official checker under the 7 GiB limit.
+
+Main at `739c9daca3d8c01ee32ce0ee5b5e9425ef87510e` matched the checked parent, its other completed hypotheses and the cited proof sources. The [signed submission](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) matched all seven checked files.
+
+| File | Bytes | Check time (s) | Peak memory | Receipt |
+| --- | ---: | ---: | ---: | --- |
+| [Padding reduction](../../reductions/Constant14.c14_le_432.R1.H3.R2.lean) | 25,044 | 15.68 | 952.3MiB | [#159676](https://lefttosolve.com/r/159676) |
+| [Internalized padding](../../proofs/Constant14.c14_le_432.R1.H3.R2.H2.lean) | 237,872 | 28.40 | 1.3GiB | [#159674](https://lefttosolve.com/r/159674) |
+| [Independence and the operator](../../reductions/Constant14.c14_le_432.R1.H3.R2.H1.R1.lean) | 278,364 | 30.20 | 1.7GiB | [#159675](https://lefttosolve.com/r/159675) |
+| [Nonhalting and soundness](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H1.lean) | 315,794 | 73.69 | 1.8GiB | [#159670](https://lefttosolve.com/r/159670) |
+| [Halting without a K calculus](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean) | 474,249 | 127.39 | 4.4GiB | [#159671](https://lefttosolve.com/r/159671) |
+| [Independence](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H3.lean) | 399,924 | 40.45 | 1.9GiB | [#159672](https://lefttosolve.com/r/159672) |
+| [Set-theoretic laws](../../proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H4.lean) | 523,141 | 37.35 | 2.2GiB | [#159673](https://lefttosolve.com/r/159673) |
