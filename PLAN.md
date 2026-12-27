@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[The symmetric sign matrix proof](problems/arxiv-2307.09736/README.md) has [receipt #153902](https://lefttosolve.com/r/153902) for 23 remaining orders congruent to 3 mod 4 through 300. All absolute off-diagonal row products equal 1.
+
 [A366021](problems/a366021/README.md) has [receipt #153757](https://lefttosolve.com/r/153757) for all 59 primes in 11 through 310. The checked prefix of 143,393 terms contains every positive integer through 310.
 
 [A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999. [Receipt #153479](https://lefttosolve.com/r/153479) covers 130 odd indices with composite 2n+1 through 500300. [Receipt #153626](https://lefttosolve.com/r/153626) covers 424 even indices with composite 2n+1 through 500999. These files cover 706 distinct indices, including every n from 500000 through 500300.
