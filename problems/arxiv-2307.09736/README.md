@@ -68,3 +68,8 @@ December 27 in 77.20 seconds with a 3.6 GiB peak. All inputs matched
 [main at ef3662f25528](https://github.com/lefttosolve2/open-math-agents/tree/ef3662f25528956cb762144a8d78b8528c3c695f).
 The site queued [receipt #153902](https://lefttosolve.com/r/153902)
 and recorded desk result 3222563.
+
+The site marked [#153902](https://lefttosolve.com/r/153902) landed in
+[8cc7564a4144](https://github.com/lefttosolve2/open-math-agents/commit/8cc7564a414451ede647ba712785241a725ea9ee).
+The December 27 check at 06:25 UTC matched [the file on main](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean)
+to the verified Git blob `b8a2c40a008bd8674fca713bd8a101afbbbca6de`.

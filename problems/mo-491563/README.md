@@ -137,3 +137,18 @@ The site marked [#152910](https://lefttosolve.com/r/152910) landed in
 The 04:55 UTC check matched [the file on main](https://github.com/lefttosolve2/open-math-agents/blob/7eb4893882bdaaa7af8bf7849306b0a390d8af5e/proofs/mo-491563.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H4.R1.H3.R1.H1.lean)
 to the verified Git blob `761614b17456df76c636d2bab18117ad1aaf6cc4`. The two disjoint intervals
 now on main cover 27,894,275,208 indices.
+
+The site marked [#153782](https://lefttosolve.com/r/153782) landed in
+[8cc7564a4144](https://github.com/lefttosolve2/open-math-agents/commit/8cc7564a414451ede647ba712785241a725ea9ee).
+The December 27 check at 06:25 UTC matched [the file on main](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean)
+to the verified Git blob `fdac0d237069f1714021213d86818d42606aad96`.
+
+### The complete 26-digit band
+
+The [split into three finite parts and a tail](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/reductions/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.lean#L33-L66)
+and [subdivision of the third part](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/reductions/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.lean#L24-L54)
+now have all six finite proofs on main. These cover every n in
+3²⁵ ≤ n < 3²⁶ with no 2 in base three. There are exactly 2²⁵ = 33,554,432
+such indices, since the leading digit is 1 and every lower digit is 0 or 1.
+The local square obstruction holds throughout this band. The unbounded
+tail starting at 3²⁶ remains open.

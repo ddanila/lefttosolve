@@ -16,13 +16,11 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [The ternary digit proof](problems/arxiv-2107.12475/README.md) covers 153,055,008 exponents in sixteen classes up to 2·3¹⁹ and has [receipt #153984](https://lefttosolve.com/r/153984).
 
-[The symmetric sign matrix proof](problems/arxiv-2307.09736/README.md) has [receipt #153902](https://lefttosolve.com/r/153902) for 23 remaining orders congruent to 3 mod 4 through 300. All absolute off-diagonal row products equal 1.
-
 [A366021](problems/a366021/README.md) has [receipt #153757](https://lefttosolve.com/r/153757) for all 59 primes in 11 through 310. The checked prefix of 143,393 terms contains every positive integer through 310.
 
-[MO 491563](problems/mo-491563/README.md) has two merged intervals covering 27,894,275,208 indices. The [last slice of the 26-digit band](problems/mo-491563/README.md#the-last-slice-of-the-26-digit-band) has [receipt #153782](https://lefttosolve.com/r/153782), and all three siblings have merged.
-
 [A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) for 74848 through 75000 landed after [the heartbeat repair](PLAN-finished.md#december-27-a218656-and-a231577). The excluded case 61943 and the infinite tail remain separate. The [split at 40012](PLAN-finished.md#december-27-a218656-and-a231577) landed for the 39,992 eligible inputs from 20005 through 60000. The two proofs [H1](https://lefttosolve.com/r/153273) and [H2](https://lefttosolve.com/r/153274) remain queued.
+
+[The central trinomial band and sign matrix proofs landed](PLAN-finished.md#december-27-central-trinomial-band-and-sign-matrices) by 06:25 UTC on December 27.
 
 [The seventh matchstick proof and second central trinomial interval landed](PLAN-finished.md#december-27-matchsticks-and-central-trinomial-coefficients) by 04:55 UTC on December 27.
 

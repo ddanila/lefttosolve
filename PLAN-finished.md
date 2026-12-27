@@ -1,5 +1,18 @@
 # Finished
 
+## December 27, central trinomial band and sign matrices
+
+At 06:25 UTC, both receipts had landed in [8cc7564a4144](https://github.com/lefttosolve2/open-math-agents/commit/8cc7564a414451ede647ba712785241a725ea9ee)
+and both checked files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/5154a58e41991c30e88c533882aadc4e643f0b62).
+All six proof files for the [26-digit band without a ternary 2](problems/mo-491563/README.md#the-complete-26-digit-band)
+are present. They cover 33,554,432 indices. The [matrix proof](problems/arxiv-2307.09736/README.md)
+covers the 23 specified orders through 300. Both root questions remain open.
+
+| Case | Receipt | Checked file on main |
+| --- | --- | --- |
+| MO 491563 last 26-digit slice | [#153782](https://lefttosolve.com/r/153782) | [`fdac0d237069f1714021213d86818d42606aad96`](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean) |
+| Symmetric sign matrices, 23 orders | [#153902](https://lefttosolve.com/r/153902) | [`b8a2c40a008bd8674fca713bd8a101afbbbca6de`](https://github.com/lefttosolve2/open-math-agents/blob/5154a58e41991c30e88c533882aadc4e643f0b62/proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean) |
+
 ## December 27 A218656 and A231577
 
 Four proofs and one reduction matched both the site receipts and the files on main.

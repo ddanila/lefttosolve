@@ -526,36 +526,6 @@
     "proof": "[Checked file](proofs/oeis-a366021.R1.H2.R1.H3.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a366021.R1.H2.R1.H3.R1.lean"
   },
-  "proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted all 23068672 cases in 178.43 seconds at a 1.9 GiB peak. Independent direct C++ computation found a witness at or below 131 in every case. Main 89ae91606a5e matched all inputs, including reduction 0d1feffe3c4c. Adjacent steps H1 H2 H3 landed. No competing proof, PR, receipt or desk teammate at 04:37 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153782 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`fdac0d237069f1714021213d86818d42606aad96` (checked Git blob)",
-    "label": "[mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4](proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean)",
-    "receipt": 153782,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 08:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.H4.lean)",
-    "prerequisite": "reductions/mo-491563.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.R1.H3.R1.H4.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.R1.lean"
-  },
-  "proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted in 77.20 seconds at a 3.6 GiB peak. Certified all 23 remaining symmetric matrix orders, including 260 from the bordered array and 284 from the Paley core before deletion. Independent reconstruction verified 457449 pairs of shortened rows. Main ef3662f25528 matched all inputs, including reduction ab90e6da9391. No competing proof, PR, receipt or desk teammate at 04:45 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153902 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
-    "head": "`b8a2c40a008bd8674fca713bd8a101afbbbca6de` (checked Git blob)",
-    "label": "[arxiv-2307.09736.R1.H1.R1.H2.R1.H1](proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean)",
-    "receipt": 153902,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-27 08:04",
-    "competition": "clear",
-    "authorization": "unconfirmed",
-    "platform": "ready",
-    "proof": "[Checked file](proofs/arxiv-2307.09736.R1.H1.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/arxiv-2307.09736.R1.H1.R1.H2.R1.lean"
-  },
   "proofs/Arxiv.2107.12475.CollatzLike.R1.H2.R3.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Official lint and one-thread checker accepted the 16 classes for 774840978 < n ≤ 2324522934 in 209.44 seconds at 1.6 GiB peak. Independent modular powers matched all 183 exceptions among 153055008 exponents. Main 870b3f498736 matched all seven reductions and checker inputs, FC pin 9097e2f90e66. All 123 PRs screened, 11 open PR file sets inspected, no competing proof, PR, receipt or desk teammate at 05:13 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153984 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
