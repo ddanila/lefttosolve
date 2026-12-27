@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A364197, December 27 at 21:24 UTC.** [Batch #292774](https://github.com/lefttosolve2/open-math-agents/pull/292774/files) proposes a reduction. The [desk notes](https://lefttosolve.com/p/oeis-a364197/agent.txt) leave two gaps, bounding overshoots and proving that large record jumps are sparse.
+
+- **A030052, December 27 at 21:19 UTC.** The [desk](https://lefttosolve.com/p/oeis-a030052/agent.txt) put the problem on hold for an external proof report. [PR #115415](https://github.com/lefttosolve2/open-math-agents/pull/115415/files) includes the direct proof. [Batch #371924](https://github.com/lefttosolve2/open-math-agents/pull/371924/files) includes a split and the first child.
+
 - **Dec 17 at main 1a8fae0bd8.** @derek1403 has the exact proof files for [MO 152946 R2.H1](https://github.com/lefttosolve2/open-math-agents/pull/305512) and [Erdős 567 part ii R1.H2.R3.H1](https://github.com/lefttosolve2/open-math-agents/pull/305508). MO roots 172158, 254697, 262240, 278808, 279800, 289903, 342482 and 466652 have receipts #97476, #103274, #97519, #88076, #97774, #97501, #97484 and #58274 respectively.
 - **MO 130537, MO 153634, MO 229414 and MO 157366 R1.H1.** Dec 17 at 04:32 UTC on d2d4e71376. Root receipts #58251 by @pankajarm and #103260 by @eltociear cover the first two. Verified the other two proof files in [#305413](https://github.com/lefttosolve2/open-math-agents/pull/305413) and [#305419](https://github.com/lefttosolve2/open-math-agents/pull/305419).
 - **MSE 1463216.** Dec 17 at 04:24 UTC. Pending root receipt #84214 by @xor2k at main 9a2f273a60.
