@@ -8,7 +8,10 @@ import sys
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
 BASE = "OeisA218656.conjecture_4.R1.H2.R1."
-INTERVALS = (("H1.R1.H1", 500000, 500999, "prime"),)
+INTERVALS = (
+    ("H1.R1.H1", 500000, 500999, "prime"),
+    ("H2.R1.H2.R1.H1", 500000, 500300, "odd"),
+)
 BLOCK = re.compile(
     r"private def w(\d+) : PLift \(Valid (\d+) (\d+)\) := "
     r"extend (init\d+|w\d+) (\d+)\s+(0x[0-9a-f]+)"
@@ -72,13 +75,21 @@ def interval(path, first, last, kind):
         while n < stop:
             s = 2 * n + 1
             x, skip = divmod(reader.take(16), 2)
-            wanted = is_prime(s)
+            prime = is_prime(s)
+            if kind == "prime":
+                wanted = prime
+            elif kind == "odd":
+                wanted = not prime and n % 2 == 1
+            else:
+                raise ValueError(f"Unknown branch {kind}")
             if bool(skip) == wanted:
                 raise ValueError(f"Incorrect selection at {n}")
             if skip:
-                if not 1 < x < s or s % x:
+                if kind == "prime" and (not 1 < x < s or s % x):
                     raise ValueError(f"Bad divisor at {n}")
             else:
+                if kind != "prime":
+                    x = n - x
                 y = s - x
                 if not 1 <= x <= n or gcd(x, y) != 1:
                     raise ValueError(f"Bad summands at {n}")

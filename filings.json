@@ -600,5 +600,20 @@
     "platform": "ready",
     "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.H1.lean)",
     "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H2.R1.H1.R1.lean"
+  },
+  "proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official lint and one-thread checker accepted all 130 eligible odd n with composite 2n+1 in 352.56 seconds at a 3.0 GiB peak. The independent reader matched every chosen witness and all 402 links were checked in Lean. Main a1aaf3c81beb matched all inputs, including reduction f849e13943d5. No competing proof, PR, receipt or desk teammate at 03:28 UTC Dec 27. Signed site intake authorized Dec 26. Live receipt #153479 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`3869030b65089d73bb2851eff587a1de217ce813` (checked Git blob)",
+    "label": "[OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1](proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": 153479,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-27 04:04",
+    "competition": "clear",
+    "authorization": "unconfirmed",
+    "platform": "ready",
+    "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }

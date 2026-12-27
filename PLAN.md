@@ -4,13 +4,13 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-Upstream configured 20 merger slots through December 22 at 22:00 UTC. Verified December 20 in `.github/merger-workers`.
+[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/40bae17a2ff52463fbc54d6f4ac531f6e0b8a477/.github/merger-workers) requests 44 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 27.
 
 <!-- filing-inventory -->
 
 ## Waiting on the platform
 
-[A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999.
+[A218656](problems/a218656/README.md) has [receipt #153345](https://lefttosolve.com/r/153345) for all 152 cases with prime 2n+1 from 500000 through 500999. [Receipt #153479](https://lefttosolve.com/r/153479) covers 130 odd indices with composite 2n+1 through 500300.
 
 [MO 491563](problems/mo-491563/README.md) has [receipt #152937](https://lefttosolve.com/r/152937) for 31,381,059,609 through 45,328,197,212 and [receipt #152910](https://lefttosolve.com/r/152910) for the local square obstruction from 59,275,334,817 through 73,222,472,420.
 

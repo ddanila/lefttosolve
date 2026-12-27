@@ -1,7 +1,7 @@
 # A218656 and sums of two sixteenth powers
 
 Thomas Ordowski's [fourth conjecture](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OEIS/%C2%AB218656%C2%BB/)
-asks for positive summands of (2n+1) whose sixteenth powers add to a
+asks for positive summands of `2n+1` whose sixteenth powers add to a
 prime. Mauro Fiorentini identified the two exceptional indices 2 and 4.
 
 For each eligible index choose an integer `x` from 1 through `n` and set
@@ -45,3 +45,25 @@ the split with blob `613271d4fd62`. The reader matched all 152 witnesses
 to the search, rejected four excluded or out-of-range queries and caught
 damage to a tag, a divisor, a summand, a chain index and a block boundary.
 [Receipt 153345](https://lefttosolve.com/r/153345) is queued.
+
+## Odd n with composite 2n+1 through 500300
+
+The [next step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1)
+requires odd indices in the 301 rows from 500000 through 500300. It
+also excludes prime totals, already covered above. Its [proof](../../proofs/OeisA218656.conjecture_4.R1.H2.R1.H2.R1.H2.R1.H1.lean)
+covers 130 cases. The other rows have even index or a prime total. The
+verifier checks parity and the small-prime test for these exclusions.
+
+For each eligible index I searched downward from `x = n`. Among ten
+candidates I selected a short certificate using the sizes of the large
+links. This changed 120 of the 130 choices from the first candidate.
+The header now stores twice the offset `n−x` for a witness and an odd
+tag for a skip. The largest selected offset is 800 at 500293. The
+first pair, at 500003, is 499925 and 500082. The 14 blocks use 402
+links in 32 batches.
+
+The stock lint and one-thread checker accepted the file in 352.56 seconds
+at a peak of 3.0 GiB. Main `a1aaf3c81beb` matched all inputs, including
+the split with blob `f849e13943d5`. The reader matched the 282 distinct
+selected pairs across the first two files and verified the exclusions.
+[Receipt 153479](https://lefttosolve.com/r/153479) is queued.
