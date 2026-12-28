@@ -1053,6 +1053,7 @@ def shortlist(groups, statements, tree, args, previous, observed, closing=None, 
             if len(targets) == 30:
                 break
         found, complete = discovery.search_files(targets)
+        found, complete = discovery.check_batch_map(targets, found, complete, CACHE.parent / 'batch-map')
         pending = pending_routes(tree, ROOT / '.oma/upstream-lint', targets, found)
         print(f'Older PR search: {len(complete)}/{len(targets)} complete. Unchecked leads are UNKNOWN.')
         for rows in candidates:
@@ -1097,7 +1098,7 @@ def main():
     parser.add_argument('--unreduced', action='store_true',
                         help='only screen statement roots without a merged reduction, optionally with --root-pattern')
     parser.add_argument('--search-prs', action='store_true',
-                        help='also check older GitHub PRs mentioning up to 30 top live leads')
+                        help="also check GitHub's search index and the merger's batch file map for up to 30 live leads")
     parser.add_argument('--all', action='store_true', help='include unchanged pending states')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--pages', type=int, default=3, help='maximum candidate pages per live scan')

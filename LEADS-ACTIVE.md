@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 248003 and Greenstein, December 28 at 22:04 UTC.** I verified the direct proof in [#263750](https://github.com/lefttosolve2/open-math-agents/pull/263750/files) using the merger’s map and GitHub. [#373354](https://github.com/lefttosolve2/open-math-agents/pull/373354/files) contains the direct permanent-spectrum proof while a split on main still has a missing child.
+
 - **MO 168099, December 28 at 21:45 UTC.** I verified the direct proof in [#268794](https://github.com/lefttosolve2/open-math-agents/pull/268794/files) and the split and H1 proof in [#260662](https://github.com/lefttosolve2/open-math-agents/pull/260662/files). The site queue alone missed these files.
 
 - **MO 17313, December 28 at 21:44 UTC.** [#250264](https://github.com/lefttosolve2/open-math-agents/pull/250264/files) contains the compactness reduction `adf3fd880cfd`. The [question](https://mathoverflow.net/questions/17313) allows arbitrary sets. Ruling out two congruent pieces still leaves the finite consistency conditions for larger partitions.

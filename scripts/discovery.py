@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
+import batch_map
 import on_main
 import site_submit
 
@@ -154,11 +155,12 @@ def _recent_page(size, cursor=None, *, timeout=15):
     return on_main.gh_json('graphql', timeout=timeout, fields=('-f', 'query=' + query), label='DISCOVERY')
 
 
-def _batch_paths(row, deadline):
+def _batch_paths(row, deadline, *, check_changes=False):
     """Read the remaining files only while the same open PR and diff are visible."""
     files = row['files']
     total = files['totalCount']
     paths = set()
+    deleted = set()
     cursors = set()
     while True:
         nodes = files['nodes']
@@ -169,22 +171,30 @@ def _batch_paths(row, deadline):
             if not isinstance(path, str) or not path or path in paths:
                 return None
             paths.add(path)
+            if check_changes:
+                if item['changeType'] == 'DELETED':
+                    deleted.add(path)
+                elif item['changeType'] not in ('ADDED', 'MODIFIED', 'RENAMED', 'COPIED', 'CHANGED'):
+                    return None
         info = files['pageInfo']
         if info['hasNextPage'] is False:
-            return paths if len(paths) == total else None
+            return paths - deleted if len(paths) == total else None
         cursor = info['endCursor']
         if (info['hasNextPage'] is not True or not cursor or cursor in cursors or
                 len(paths) >= total or time.monotonic() >= deadline):
             return None
         cursors.add(cursor)
         query = """{repository(owner:"lefttosolve2",name:"open-math-agents"){
-            pullRequest(number:%d){state headRefOid baseRefOid files(first:100,after:%s){
-              totalCount pageInfo{hasNextPage endCursor} nodes{path}}}}}""" % (
-                  row['number'], json.dumps(cursor))
+            pullRequest(number:%d){state headRefOid baseRefOid %s files(first:100,after:%s){
+              totalCount pageInfo{hasNextPage endCursor} nodes{path %s}}}}}""" % (
+                  row['number'], 'number baseRefName changedFiles' if check_changes else '',
+                  json.dumps(cursor), 'changeType' if check_changes else '')
         result = on_main.gh_json('graphql', fields=('-f', 'query=' + query), label='DISCOVERY')
         if not result or result.get('errors'):
             return None
         current = result['data']['repository']['pullRequest']
+        if check_changes and any(current[k] != row[k] for k in ('number', 'baseRefName', 'changedFiles')):
+            return None
         if current['state'] != 'OPEN' or any(
                 not row[key] or current[key] != row[key] for key in ('headRefOid', 'baseRefOid')):
             return None
@@ -361,19 +371,84 @@ def _rest_search_files(root, deadline, found):
         return False
 
 
+def _by_root(targets):
+    groups = {}
+    for path in targets:
+        stem = Path(path).stem
+        if Path(path).parent.name == 'reductions':
+            stem = re.sub(r'\.R[0-9]+$', '', stem)
+        root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+$', '', stem)
+        groups.setdefault(root, set()).add(path)
+    return groups
+
+
+def check_batch_map(targets, found, complete, cache):
+    """Recheck the files of related batch PRs whose titles can miss the entire root.
+
+    The merger's map is a hint. It never establishes coverage or clears an
+    incomplete search. Keep verified files even if a different check fails.
+    """
+    if not targets:
+        return found, complete
+    listing = batch_map.load(cache, int(time.time()))
+    if listing is None:
+        print('Shared batch map unavailable. Check batch PRs manually.')
+        return found, set()
+    groups = _by_root(targets)
+    hits = {}
+    for number, paths in listing.items():
+        related = groups.keys() & _by_root(p for p in paths if p.partition('/')[0] in on_main.EXACT_FOLDERS
+                                           and p.endswith('.lean'))
+        if related:
+            hits[number] = set().union(*(groups[r] for r in related))
+    confirmed = set()
+    numbers = sorted(hits)
+    deadline = time.monotonic() + 30
+    for i in range(0, len(numbers), 6):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        group = numbers[i:i+6]
+        fields = ' '.join(
+            'p%d:pullRequest(number:%d){number state baseRefName headRefOid baseRefOid changedFiles '
+            'files(first:100){totalCount pageInfo{hasNextPage endCursor} nodes{path changeType}}}'
+            % (n, n) for n in group)
+        query = '{repository(owner:"lefttosolve2",name:"open-math-agents"){' + fields + '}}'
+        response = on_main.gh_json('graphql', fields=('-f', 'query=' + query),
+                                   timeout=min(remaining, 8), label='BATCH MAP')
+        for n in group:
+            try:
+                if not response or response.get('errors'):
+                    break
+                pr = response['data']['repository'][f'p{n}']
+                if (pr['number'] != n or pr['state'] not in ('OPEN', 'CLOSED', 'MERGED')
+                        or not pr['baseRefName']):
+                    continue
+                if pr['state'] == 'OPEN' and pr['baseRefName'] == 'main':
+                    if (not pr['headRefOid'] or not pr['baseRefOid']
+                            or pr['changedFiles'] != pr['files']['totalCount']):
+                        continue
+                    paths = _batch_paths(pr, deadline, check_changes=True)
+                    if paths is None:
+                        continue
+                    for path in paths:
+                        found.setdefault(path, n)
+                confirmed.add(n)
+            except (KeyError, TypeError, AttributeError):
+                continue
+    for n in hits.keys() - confirmed:
+        complete.difference_update(hits[n])
+    print(f'Batch map: checked {len(confirmed)}/{len(hits)} matching PRs against GitHub.')
+    return found, complete
+
+
 def search_files(targets):
     """Supplement the recent sample with older PRs mentioning each root.
 
     Return verified filenames and targets with a complete search response.
     Search is indexed, so even complete responses are only preliminary.
     """
-    groups = {}
-    for target in targets:
-        stem = Path(target).stem
-        if Path(target).parent.name == 'reductions':
-            stem = re.sub(r'\.R[0-9]+$', '', stem)
-        root = re.sub(r'(?:\.R[0-9]+\.H[0-9]+)+$', '', stem)
-        groups.setdefault(root, set()).add(target)
+    groups = _by_root(targets)
     found, complete = {}, set()
     deadline = time.monotonic() + 45
     roots = list(groups)

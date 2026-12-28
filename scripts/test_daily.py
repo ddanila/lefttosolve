@@ -227,6 +227,7 @@ class Leads(unittest.TestCase):
         args = Namespace(live=True, pages=1, offset=0, limit=3, search_prs=True)
         statements = dict.fromkeys(paths, '∃ n : ℕ, n < 8')
         with (TemporaryDirectory() as tmp, patch.object(pipeline, 'CACHE', Path(tmp) / 'cache'),
+              patch.object(discovery.batch_map, 'load', return_value={}),
               patch.object(discovery, 'recent_files', return_value={}),
               patch.object(discovery, 'proof_index', return_value={}),
               patch.object(discovery, 'sources', return_value=statements),

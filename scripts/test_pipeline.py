@@ -808,6 +808,7 @@ class Scan(unittest.TestCase):
         args = SimpleNamespace(live=True, pages=1, limit=2, offset=0, search_prs=True)
         with (TemporaryDirectory() as tmp,
               patch.object(pipeline, 'CACHE', Path(tmp) / 'pipeline.json'),
+              patch.object(pipeline.discovery.batch_map, 'load', return_value={}),
               patch.object(pipeline.discovery, 'recent_files', return_value={}),
               patch.object(pipeline.discovery, 'proof_index', return_value={}),
               patch.object(pipeline.discovery, 'pending', return_value=None),
