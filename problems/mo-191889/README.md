@@ -23,7 +23,7 @@ scripts/capped.sh /tmp/lts-mo-191889-gaussian --lower 1000000000
 
 Lean 4.33.1 with the repository's Mathlib cache checked the standalone theorem in 35 seconds through `scripts/capped.sh`. Its axiom audit reported `propext`, `Classical.choice` and `Quot.sound`. This is a checked component of H2. The platform checker still needs a complete proof that covers the other cofactors.
 
-## Existing upstream work
+## Upstream work on December 7, 2026
 
 The live wiki frontier still identified H2 as the remaining leaf. The exact R5 reduction from open [#222355](https://github.com/lefttosolve2/open-math-agents/pull/222355), blob `cf6192e332a3` at head `68f905a09a9f`, requires a Gaussian representation whose coordinates are quadratic residues at every prime divisor of \(b\). It also supplies 370 excluded semiprimes. Its H1 still covers the remaining census with these extra hypotheses. The sibling R3 reduction in open [#220152](https://github.com/lefttosolve2/open-math-agents/pull/220152), blob `7f990f5d8c9e`, files the case \(337\le k<697\) as H1 and also includes an H1 proof file. That range covers the locally verified fixed cofactor. The R4 reduction in open [#220749](https://github.com/lefttosolve2/open-math-agents/pull/220749), blob `a9c9b8b4e4ef`, excludes divisibility by certain large products of three admissible primes. The R5 coordinate test targets a separate necessary condition.
 
@@ -140,3 +140,31 @@ and the finite exclusion output also remain outside the Lean proof.
 g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/mo-191889/check_tunnell.cpp -o /tmp/lts-mo-191889-tunnell
 scripts/capped.sh /tmp/lts-mo-191889-tunnell 100000000
 ```
+
+## Published minimum and its consequences for H2
+
+[Elkies’s original question](https://mathoverflow.net/questions/191889) asks for the least powerful integer that is a sum of two coprime fourth powers. The [published result](https://link.springer.com/article/10.1007/s40993-022-00415-9) specifies $N>1$, excluding the degenerate pair $(0,1)$. For coprime integers this is equivalent to taking positive bases up to signs, since a zero base forces the other to be a unit. The Lean root explicitly takes positive bases. [Elkies and Goel, pp. 1 and 3](https://people.maths.bris.ac.uk/~jb12407/ANTS-XV/papers/ANTS-XV_elkies-goel.pdf#page=3) give the minimum and the extent of the completed computation. Sections 2–4 explain their candidate list and search.
+
+Write $N_1=3088257489493360278725196965477359217$. I checked the boundary by integer arithmetic. The pair $(427511122,1322049209)$ is coprime, and its sum of fourth powers equals $17^3(73993169\cdot338837713)^2=N_1$. Thus one needs the strict inequality in the exclusion. For an example of a shared prime, $b=k=17$ gives exponent five. The proof below does not require $b$ and $k$ to be coprime.
+
+The [original H2](https://lefttosolve.com/p/mo-191889.R1.H3.R1.H2) uses $10000<b\le30071232849$ and $k\ge337$. The additional bound when $b>29155558369$ is $k=337$. I checked the upper endpoint directly. At $k=337$ the inequality $b^3k^2<N_1$ alone permits $b\le30071232873$. Of the 24 integers after the stated upper endpoint, only $30071232865$ is 1 modulo 16. It is divisible by 5, contradicting the norm filter modulo 5. The [filtered cap](https://github.com/lefttosolve2/open-math-agents/blob/8e31cd0ce4e883cc6538d4acb10e8fa28475f1cc/reductions/mo-191889.R1.H3.R1.lean#L1971-L1974) therefore differs from the raw cube root.
+
+The following hypotheses of @bigdegenenergy’s reductions have different cutoffs.
+
+- [H2 of the four-prime case](https://lefttosolve.com/p/mo-191889.R1.H3.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2) assumes $208296992\le b\le6682471684$, four distinct prime factors with each $p\le4395$ and $b/p\ge1520416$, and $3217\le k\le584564$.
+- [H4 of its parent split](https://lefttosolve.com/p/mo-191889.R1.H3.R1.H2.R1.H4.R1.H4.R1.H4) assumes $10000<b\le6682471684$, at most three prime factors or some prime divisor $p$ with $b/p<1520416$, and $k\ge3217$.
+
+Both exclude $0<x<y\le1325648472$ coprime with $x^4+y^4=b^3k^2<N_1$, subject to additional squarefreeness, prime, residue and triangle restrictions. This is a more restricted question than the published one. Every prime dividing $b^3k^2$ occurs to exponent $3v_p(b)+2v_p(k)\ge2$. Both ranges force $b,k>0$ and $b^3k^2>1$. Thus any counterexample in either range would contradict the published minimum. The extra filters are immaterial to this implication. These are literature checks, separate from the partial Lean and Gaussian calculations above.
+
+[R4.H1](https://lefttosolve.com/p/mo-191889.R1.H3.R1.H2.R4.H1) keeps the full $k\ge337$ assumptions and adds an exclusion on products of three distinct primes dividing $b$. It is covered by the same lower bound without using that exclusion. By December 28, [#220749](https://github.com/lefttosolve2/open-math-agents/pull/220749) had merged with this reduction and R4.H2, leaving H1 open. The root and two other nodes already had reports and were left alone.
+
+### Review record on December 28
+
+For each target the comparison used the exact declaration, live brief and matching step data. I checked the 172 changed files in all 51 matching PRs, all ten current settled files, enclosing proof paths, site receipts and the desk before requesting each assignment. No pending proof matched. Each report was stored on the desk under the authorized account, and the [public register](https://lefttosolve.com/api/solved-elsewhere) confirmed all four source URLs. The timestamps below are UTC. They record publication for review and carry no Lean proof credit.
+
+| Step | Pinned declaration | Desk note | Listed |
+| --- | --- | ---: | --- |
+| Four-prime H2 | [R1.H3.R1.H2.R1.H4.R1.H4.R1.H1.R1](https://github.com/lefttosolve2/open-math-agents/blob/d55406a94363a74a2c5d21a41fd2925f7405db4d/reductions/mo-191889.R1.H3.R1.H2.R1.H4.R1.H4.R1.H1.R1.lean#L37) | 3300071 | 17:33:43 |
+| H4 | [R1.H3.R1.H2.R1.H4.R1.H4.R1](https://github.com/lefttosolve2/open-math-agents/blob/8e31cd0ce4e883cc6538d4acb10e8fa28475f1cc/reductions/mo-191889.R1.H3.R1.H2.R1.H4.R1.H4.R1.lean) | 3300202 | 17:34:51 |
+| Full cofactor H2 | [R1.H3.R1](https://github.com/lefttosolve2/open-math-agents/blob/8e31cd0ce4e883cc6538d4acb10e8fa28475f1cc/reductions/mo-191889.R1.H3.R1.lean#L47) | 3300286 | 17:37:24 |
+| Triple-product exclusion H1 | [R1.H3.R1.H2.R4](https://github.com/lefttosolve2/open-math-agents/blob/f9d90bb679b88e8755e8a156695a098bfc3948f3/reductions/mo-191889.R1.H3.R1.H2.R4.lean#L5) | 3300432 | 17:40:41 |
