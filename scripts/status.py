@@ -356,10 +356,16 @@ PLAN = ROOT/'PLAN.md'
 STAMP = r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2})'
 
 
-def section(text, title):
-    """The body of one '## title' section of PLAN.md, up to the next heading of any level."""
-    match = re.search(rf'^## {re.escape(title)}\n(.*?)(?=^#{{2,3}} |\Z)', text, re.S | re.M)
+def section(text, title, *, include_subsections=False):
+    """Read an H2 body. By default an H3 starts a separate list."""
+    end = r'^#{1,2} ' if include_subsections else r'^#{1,3} '
+    match = re.search(rf'^## {re.escape(title)}\n(.*?)(?={end}|\Z)', text, re.S | re.M)
     return match.group(1) if match else ''
+
+
+def parked_section(text):
+    """PARKED.md groups the problems under multiple H3 headings."""
+    return section(text, 'Parked', include_subsections=True)
 
 
 AUDIT_PARAGRAPH = re.compile(r'^(?:At|The|By) \d\d:\d\d UTC|^Inventory audit at|^\*\*\d\d:\d\d UTC', re.M)
@@ -503,7 +509,7 @@ def box_actions(text, at):
 
 def parked_actions(text, hours=3):
     """Parked means stopped: flag proof work committed to a problem while PLAN.md listed it as parked."""
-    parked = set(re.findall(r'\]\(problems/([^/)]+)/', section(text, 'Parked')))
+    parked = set(re.findall(r'\]\(problems/([^/)]+)/', parked_section(text)))
     if not parked:
         return []
     try:
@@ -529,7 +535,7 @@ def parked_actions(text, hours=3):
         if '<!-- filing-inventory -->' in then:
             then = subprocess.run(['git', 'show', f'{commit}^:PARKED.md'],
                                   capture_output=True, text=True, cwd=ROOT).stdout
-        if f'](problems/{name}/' in section(then, 'Parked'):
+        if f'](problems/{name}/' in parked_section(then):
             actions.append(f'STOP work on {name}: PARKED.md lists it as parked and it got {counts[name]} commits in the '
                            f'last {hours} hours. Parked means stopped; resuming needs a new idea written in PLAN.md and a '
                            'new time box (GOAL.md)')
@@ -714,7 +720,7 @@ def unboxed_actions(text, work, hours=3, handed_limit=120):
     boxed = '\n'.join(entry for entry in time_box_entries(text)
                       if 'Timer: ' in entry or (stamp('Started', entry) and stamp('Box ends', entry)))
     waiting = section(text, 'Waiting on the platform')
-    handed = waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
+    handed = waiting + parked_section(text) + section(text, 'Checked, not filed')
     filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
                            waiting, re.M))
     actions = []

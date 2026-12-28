@@ -149,6 +149,26 @@ class CandidateFileTests(unittest.TestCase):
 
 
 class ParkedWorkTests(unittest.TestCase):
+    GROUPS = ('### Earlier review\n\n| [A4](problems/a4/README.md) | x | y |\n\n'
+              '### Other parked proofs\n\n- [A5](problems/a5/README.md) remains open.\n')
+
+    def test_parked_groups_include_all_subheadings_but_exclude_skipped(self):
+        work = {name: (3, True, 63) for name in ('a4', 'a5', 'a7')}
+        [untracked] = status.unboxed_actions(plan(parked=self.GROUPS), work)
+        self.assertIn('NO TIME BOX on a7', untracked)
+
+    def test_prior_parked_file_uses_the_same_subheadings(self):
+        parked = '## Parked\n\n' + self.GROUPS
+        recent = '#proof-commit\nproblems/a5/Proof.lean\nproblems/a7/Proof.lean\n'
+        with patch.object(status.subprocess, 'run', side_effect=[
+                CompletedProcess([], 0, stdout=recent),
+                CompletedProcess([], 0, stdout='<!-- filing-inventory -->'),
+                CompletedProcess([], 0, stdout=parked),
+        ]) as run:
+            [action] = status.parked_actions(plan(parked=self.GROUPS))
+            self.assertIn('STOP work on a5', action)
+            self.assertEqual(run.call_args.args[0], ['git', 'show', 'proof-commit^:PARKED.md'])
+
     def test_final_proof_commit_can_park_the_problem(self):
         parked = '## Parked\n\n| [Test](problems/test/README.md) | Done for now |'
         recent = '#proof-commit\nproblems/test/Proof.lean\n'
