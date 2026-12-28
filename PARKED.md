@@ -137,7 +137,7 @@
 
 - **A361133.** [Lean proves arbitrarily late epochs contain q through Kq](problems/a361133/README.md) for every fixed K, even with growing partners. Control early interruptions when the compared terms share the latest trigger. Powers of two still need an argument if partner 2 stops appearing.
 
-- **A259783 R1.H2.** [Cyclic transfer](problems/a259783/README.md) matches 50 published residues in Lean. The current kernel calculation grows by about 68 MiB per step. Resume with compact boundary checks for 185,780 moments or a different minimality argument.
+- **A259783 R1.H2.** [Replayed minho1511’s certificate](problems/a259783/README.md#replaying-the-published-certificate) for all 185,900 residues and verified both polynomial identities outside Lean. The parent is already reported. The desk declined the step on December 28. Resume if the desk reopens it and a kernel check fits the limits. The existing Lean transfer matches 50 residues modulo five and grows by about 68 MiB per step.
 
 - **A219960.** [Quadratic recurrences](problems/a219960/README.md) force periodic roots and bounded orbits for any common norm −1 phase recurrence. No seed through ten million passed the two-block search for either sign through period 16. Revisit with a way to control arbitrary orbits or a new escape construction outside this family.
 

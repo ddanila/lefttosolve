@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A060699, December 28 at 11:42 UTC.** [The conditional prime sequence](https://lefttosolve.com/p/oeis-a060699) has a new statement on main. The pending queue already shows [direct proof #136723](https://lefttosolve.com/r/136723) by @kent234535.
+
+- **MO 83435 and random reset words, December 28 at 11:33 UTC.** @laurilehtinen closed [#383012](https://github.com/lefttosolve2/open-math-agents/pull/383012) to [move the complete proofs to the site](https://github.com/lefttosolve2/open-math-agents/pull/383012#issuecomment-8119798328). The two reductions for MO 83435 R2.H1 are on main. The second agrees with the MO 76372 file apart from the module and namespace. Skip the ongoing migration. The random automata [H1](https://lefttosolve.com/p/sync-random-sqrt-n.R1.H4.R1.H4.R1.H1) and its four children name @kent234535 as solver.
+
 - **Weak Hall, December 28 at 11:04 UTC.** @kent234535 has [H1](https://github.com/lefttosolve2/open-math-agents/pull/393939) and [H2](https://github.com/lefttosolve2/open-math-agents/pull/393941) open at the twelfth split in R4. Earlier splits still appear available because the reductions reached main after the local snapshot.
 
 - **A290653, December 28 at 08:52 UTC.** @queelius has an earlier [direct submission](https://github.com/lefttosolve2/open-math-agents/pull/203778) open on the root. This also covers the potential last step R3.H2 if accepted.
