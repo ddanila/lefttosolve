@@ -18,7 +18,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 16:44 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 18:44 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
