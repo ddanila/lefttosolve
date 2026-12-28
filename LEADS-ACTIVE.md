@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A290653, December 28 at 08:52 UTC.** @queelius has an earlier [direct submission](https://github.com/lefttosolve2/open-math-agents/pull/203778) open on the root. This also covers the potential last step R3.H2 if accepted.
+
+- **A327035, MSE 3626640 and nine-symbol superpermutations, December 28 at 08:46 UTC.** Earlier root submissions are already in the ledger for [A327035](https://lefttosolve.com/r/39774), [MSE 3626640](https://lefttosolve.com/r/48736) and [the nine-symbol bounds](https://lefttosolve.com/r/147082).
+
 - **Five corrected MathOverflow statements, December 28 at 08:37 UTC.** @yhay81 filed the corrected statements for MO 144367, 185349, 201935, 361395 and 469818 with their proofs in [one batch](https://lefttosolve.com/api/submissions/4605c9bb6767355b7ac7514b). All five statements landed. Proofs [#165316](https://lefttosolve.com/r/165316) through [#165320](https://lefttosolve.com/r/165320) are queued.
 
 - **MO 409550, December 28 at 08:37 UTC.** The second split landed. @laurilehtinen has [R2.H2](https://lefttosolve.com/r/159768), the [split of R2.H1](https://lefttosolve.com/r/163195) and its [first child](https://lefttosolve.com/r/163194) queued.
