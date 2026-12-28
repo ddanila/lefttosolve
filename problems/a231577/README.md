@@ -318,8 +318,10 @@ matched the author, path, SHA-256 and Git blob
 and #3288867. The [step](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2)
 listed one point. Credit depends on site review and settlement.
 
-By 14:45 UTC on December 28, [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/f49c630b726c28712325a2074dc4dd878934b787)
-matched all six reductions and nine of the ten proofs. Only the three
-exceptions in [#166954](https://lefttosolve.com/r/166954) remained queued.
+The [final three witnesses](https://github.com/lefttosolve2/open-math-agents/blob/f2e4da5006cc5395715f8540d638e1606b423c2e/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean) landed at [15:46:23 UTC](https://github.com/lefttosolve2/open-math-agents/commit/f2e4da5006cc5395715f8540d638e1606b423c2e).
+At 16:44 UTC on December 28, [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/857c63a3dcf447ac774603f16c71031c005ca3f4)
+matched all six reductions and all ten proofs for 20005 through 100000.
+This accounts for 79,996 inputs. The [site record](https://lefttosolve.com/api/problems/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2)
+still had no solution entry for the last three witnesses.
 The [tail above 100000](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H3)
 remains a separate open problem.

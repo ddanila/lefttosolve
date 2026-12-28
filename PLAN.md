@@ -18,7 +18,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 14:45 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 16:44 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
@@ -38,7 +38,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
-[A231577](problems/a231577/README.md#checking-coverage-and-delivery) has 15 of 16 files for 20005 through 100000 on main. [#151343](https://lefttosolve.com/r/151343) earned one point. The final three exceptions in [#166954](https://lefttosolve.com/r/166954) are queued. The tail above 100000 remains open.
+[A231577](problems/a231577/README.md#checking-coverage-and-delivery) has all 16 files for 20005 through 100000 on main. [#151343](https://lefttosolve.com/r/151343) earned one point. The final three exceptions in [#166954](https://lefttosolve.com/r/166954) landed at 15:46 UTC. Their credit is pending. The tail above 100000 remains open.
 
 [The central trinomial band and sign matrix proofs landed](PLAN-finished.md#december-27-central-trinomial-band-and-sign-matrices) by 06:25 UTC on December 27.
 

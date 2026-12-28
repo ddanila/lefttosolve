@@ -5,9 +5,12 @@
 [#151343](https://lefttosolve.com/r/151343) [landed](https://github.com/lefttosolve2/open-math-agents/commit/53148a05331e9eaa29dadf0c63b5919035ad7648) at 13:28:46 UTC.
 The [20,000 witnesses](https://github.com/lefttosolve2/open-math-agents/blob/53148a05331e9eaa29dadf0c63b5919035ad7648/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)
 for 80001 through 100000 earned one point. This completes the December
-26–27 group of 54 proof files and two reductions. [Fifteen of sixteen
-files](problems/a231577/README.md#checking-coverage-and-delivery) in
-the finite branch match [main](https://github.com/lefttosolve2/open-math-agents/tree/f49c630b726c28712325a2074dc4dd878934b787).
+26–27 group of 54 proof files and two reductions.
+
+The final three witnesses in [#166954](https://lefttosolve.com/r/166954) [landed at 15:46:23 UTC](https://github.com/lefttosolve2/open-math-agents/commit/f2e4da5006cc5395715f8540d638e1606b423c2e).
+[All sixteen files](problems/a231577/README.md#checking-coverage-and-delivery)
+in the finite branch matched [main](https://github.com/lefttosolve2/open-math-agents/tree/857c63a3dcf447ac774603f16c71031c005ca3f4) at 16:44 UTC.
+The site had no solution record yet for the last file.
 The unbounded tail is open.
 
 ## December 28, A048820 false step
