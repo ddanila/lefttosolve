@@ -86,7 +86,10 @@ def render(path, item):
         if n := item.get('pr'):
             links.append(f'[#{n}]({UPSTREAM}{n})')
         rivals = item['competition']
-        if not item.get('pr') and rivals == 'clear':
+        if not item.get('pr') and item.get('platform') == 'site':
+            # A confirmed live submission is already with the merger.
+            rivals = 'site'
+        elif not item.get('pr') and rivals == 'clear':
             if item.get('authorization') != 'granted':
                 rivals = 'authorization'
             elif item.get('platform') != 'ready':
@@ -124,6 +127,8 @@ def track(data, args):
     old = data.get(path, {})
     if old.get('pr') or (old.get('receipt') and old['receipt'] != args.receipt):
         raise ValueError('reconcile the existing filing before changing its identity')
+    if args.platform == 'site' and not args.receipt:
+        raise ValueError('site delivery needs a verified live receipt')
     if args.receipt:
         recorded = (ROOT / '.oma/site-receipts.tsv').read_text().splitlines()
         if not any(line.endswith(f'\t{path}\ttaken\treceipt {args.receipt}') for line in recorded):
@@ -155,7 +160,8 @@ def main():
     parser.add_argument('--receipt', type=int)
     parser.add_argument('--competition', choices=['clear', 'unknown', 'rival', 'covered'], default='unknown')
     parser.add_argument('--authorization', choices=['unconfirmed', 'granted'], default='unconfirmed')
-    parser.add_argument('--platform', choices=['ready', 'review', 'uncertain', 'deferred'], default='review')
+    parser.add_argument('--platform', choices=['ready', 'review', 'uncertain', 'deferred', 'site'], default='review',
+                        help='use site after verifying live delivery of this exact file and receipt')
     parser.add_argument('--next-utc')
     parser.add_argument('--parent-pr', type=int, help='external upstream PR containing the prerequisite')
     parser.add_argument('--prerequisite', default='See evidence')

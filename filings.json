@@ -447,7 +447,7 @@
     "next_utc": "2026-12-28 08:32",
     "competition": "clear",
     "authorization": "unconfirmed",
-    "platform": "ready",
+    "platform": "site",
     "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
     "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.lean"
   },
@@ -462,7 +462,7 @@
     "next_utc": "2026-12-28 08:32",
     "competition": "clear",
     "authorization": "unconfirmed",
-    "platform": "ready",
+    "platform": "site",
     "proof": "[Checked file](proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean"
   },
@@ -477,7 +477,7 @@
     "next_utc": "2026-12-28 08:32",
     "competition": "clear",
     "authorization": "unconfirmed",
-    "platform": "ready",
+    "platform": "site",
     "proof": "[Checked file](proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean)",
     "prerequisite": "reductions/Constant14.c14_le_432.R1.H3.R2.H1.R1.lean"
   },
@@ -492,7 +492,7 @@
     "next_utc": "2026-12-28 08:32",
     "competition": "rival",
     "authorization": "granted",
-    "platform": "ready",
+    "platform": "site",
     "proof": "[Checked file](proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)",
     "prerequisite": "reductions/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.lean"
   },
@@ -507,7 +507,7 @@
     "next_utc": "2026-12-28 08:32",
     "competition": "clear",
     "authorization": "granted",
-    "platform": "deferred",
+    "platform": "site",
     "proof": "[Checked file](proofs/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1.lean)",
     "prerequisite": "reductions/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.lean"
   }

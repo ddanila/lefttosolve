@@ -23,6 +23,28 @@ def plan(cell):
 
 
 class Filing(unittest.TestCase):
+    def test_confirmed_site_delivery_still_gets_receipt_checks(self):
+        text = plan('site').replace('UTC. |', 'UTC. Next check via site receipts. |')
+        self.assertEqual(status.receipt_actions(text, set(), NOW), [])
+        due = NOW + dt.timedelta(hours=2)
+        check, = status.waiting_checks(text, due)
+        self.assertEqual(check['services'], ['site_receipts'])
+        self.assertTrue(check['due'])
+        self.assertIn('CHECK FILING', status.waiting_actions(text, due)[0])
+        self.assertEqual(on_main.waiting_paths('\n' + text), {PATH: 'receipt 84604'})
+        text = text.replace('Next check at 2026-12-12 06:58 UTC.', '')
+        action, = status.receipt_actions(text, set(), NOW)
+        self.assertIn('receipt #84604', action)
+        self.assertNotIn('PR', action)
+
+    def test_site_delivery_blocks_both_pr_senders(self):
+        rows = filing.rows(plan('site'))
+        single, single_held = send_singles.choose(rows, {PARENT}, set(), set(), lambda _: DATA)
+        batch, batch_held = send_batch.screen_local(rows, set(), lambda _: DATA)
+        self.assertFalse(single or batch)
+        for held in (single_held, batch_held):
+            self.assertIn((PATH, filing.blocker('site')), held)
+
     def test_receipt_poll_cannot_hide_missing_pr(self):
         for cell, label in [('Exact PR and receipt searches clear, desk showed zero other agents', 'REVIEW RIVALS'),
                             ('clear', 'CHECK PR'), ('None recorded', 'CHECK PR')]:

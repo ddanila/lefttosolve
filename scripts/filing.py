@@ -26,7 +26,7 @@ def competition(cell):
     value = cell.strip().casefold()
     if value in {'clear', 'none', 'none recorded'}:
         return 'clear'
-    if value in {'rival', 'covered', 'unknown', 'authorization', 'platform'}:
+    if value in {'rival', 'covered', 'unknown', 'authorization', 'platform', 'site'}:
         return value
     return 'review'
 
@@ -35,6 +35,8 @@ def blocker(cell):
     state = competition(cell)
     if state == 'clear':
         return None
+    if state == 'site':
+        return 'the site already has the file for delivery'
     if state in ('authorization', 'platform'):
         return f'{state} is unresolved in filings.json'
     if state == 'rival':

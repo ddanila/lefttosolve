@@ -406,6 +406,30 @@ class Leads(unittest.TestCase):
 
 
 class Ledger(unittest.TestCase):
+    def test_site_delivery_requires_a_matching_local_receipt(self):
+        with TemporaryDirectory() as tmp, patch.object(inventory, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            (root / 'proofs').mkdir()
+            (root / TARGET).write_bytes(b'checked')
+            (root / '.oma').mkdir()
+            records = root / '.oma/site-receipts.tsv'
+            args = Namespace(path=TARGET, blob=on_main.blob_id(b'checked'), evidence='Verified live.',
+                             receipt=None, competition='clear', authorization='granted',
+                             platform='site', next_utc='2026-12-28 08:32', prerequisite='main')
+            rows = {}
+            with self.assertRaisesRegex(ValueError, 'verified live receipt'):
+                inventory.track(rows, args)
+            args.receipt = 88
+            records.write_text(f'123\tabc\t{TARGET}\tby pull request\treceipt 88 in shadow mode\n')
+            with self.assertRaisesRegex(ValueError, 'absent from local taken ledger'):
+                inventory.track(rows, args)
+            records.write_text(f'123\tabc\t{TARGET}\ttaken\treceipt 88\n')
+            inventory.track(rows, args)
+            row = rows[TARGET]
+            self.assertEqual(row['competition'], 'clear')
+            self.assertEqual(row['authorization'], 'granted')
+            self.assertIn('| site |', inventory.render(TARGET, row))
+
     def test_readers_and_separate_blockers(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

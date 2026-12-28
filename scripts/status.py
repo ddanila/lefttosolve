@@ -918,6 +918,10 @@ def receipt_actions(text, singles, at, *, github_retry=None, receipt_retry=None)
         state = filing.competition(cell)
         if path in singles or state in {'rival', 'covered'}:
             continue
+        if state == 'site':
+            if path not in scheduled:
+                actions.append(f'CHECK FILING {path} (receipt #{receipt}) on the site and schedule the next check')
+            continue
         if state == 'unknown' and path in scheduled:
             continue  # waiting_actions owns this retry
         if state in ('authorization', 'platform'):
