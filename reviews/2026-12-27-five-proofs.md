@@ -20,9 +20,9 @@ bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
 
-## Merge status at 04:32 UTC on December 28
+## Merge status at 06:32 UTC on December 28
 
-At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c), 22 of the 23 submitted
+At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/f89c900a2c821b6bbcdff335ec215fa56560b732), 22 of the 23 submitted
 files matched their checked Git blobs. Including the 41 earlier files,
 63 of 64 files are on main. We verified **4 of 5 complete proof trees**.
 The [credit rules](#when-credit-can-appear) apply separately.
@@ -35,7 +35,7 @@ The [credit rules](#when-credit-can-appear) apply separately.
 | 229 states | 5/5 | 11/11 | None |
 | Uniform abc | 1/1 | 23/23 | None |
 
-### Public credit at 04:54 UTC on December 28
+### Public credit at 06:41 UTC on December 28
 
 The [public solutions list](https://lefttosolve.com/api/solved) contained
 no new proof or closure record for our 23 receipts. It covered all eleven
