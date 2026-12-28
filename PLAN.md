@@ -57,7 +57,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 21 publication reports](reviews/2026-12-28-reports.md) at 19:56 UTC on December 28, including both [semiperimeter problems](problems/a385812/README.md#december-26-publication) from [#377108](https://github.com/lefttosolve2/open-math-agents/issues/377108). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 22 publication reports](reviews/2026-12-28-reports.md) at 20:15 UTC on December 28, including [A397903](problems/a397903/README.md) from [#385669](https://github.com/lefttosolve2/open-math-agents/issues/385669). Count these separately from Lean submissions.
 
 [A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing. [Desk note 3227637](problems/a342070/README.md#december-27-report) reports the published estimate for A342070 R2.H1. A separate [lower bound fails at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound) in A342071 R1 and A342839 R1.
 
