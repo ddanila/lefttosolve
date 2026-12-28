@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 136061, December 28 at 15:49 UTC.** @Midvoy’s [batch #386160](https://github.com/lefttosolve2/open-math-agents/pull/386160/files) contains all three remaining proof files for degrees 5–56 on R1. The pending and receipt lookups missed the batch. Verified all 237 changed files in 14 PRs before taking the step.
+
 - **A128280, December 28 at 15:16 UTC.** @jimmytsang-dev’s [batch #386658](https://github.com/lefttosolve2/open-math-agents/pull/386658/files) contains H1, H2 and H3 of the [maximum displacement reduction](https://lefttosolve.com/p/how-fast-does-the-deviation-a-n-n-grow-for-the-prime-sum-per-p-0129). Checked all 91 files across four PR search results. The pending feed listed none of the three proofs, while the site queue also had [#160646](https://lefttosolve.com/r/160646) for H1.
 
 - **Wang’s sign matrices, December 28 at 14:14 UTC.** The [nine-point last step](https://lefttosolve.com/p/minc-wang-nonsingular-sign-matrices-per-eq-det.R1.H3.R2.H2) has one live solver in both the brief and API. @flash631 posted note 3294005 at 14:12. The even orders, orders congruent to 1 modulo 4 and orders of the form 8b+11 are covered on [main](https://github.com/lefttosolve2/open-math-agents/tree/3ef9fbc366d1ff5464a378f091fc0001838085dd).
