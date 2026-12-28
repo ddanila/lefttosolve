@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **Kneser–Poulsen, December 28 at 23:40 UTC.** @kent234535 has a [direct proof PR](https://github.com/lefttosolve2/open-math-agents/pull/399126). Confirmed that it adds the exact root path. Leave this route to its author.
+
 - **MO 248003 and Greenstein, December 28 at 22:04 UTC.** I verified the direct proof in [#263750](https://github.com/lefttosolve2/open-math-agents/pull/263750/files) using the merger’s map and GitHub. [#373354](https://github.com/lefttosolve2/open-math-agents/pull/373354/files) contains the direct permanent-spectrum proof while a split on main still has a missing child.
 
 - **MO 168099, December 28 at 21:45 UTC.** I verified the direct proof in [#268794](https://github.com/lefttosolve2/open-math-agents/pull/268794/files) and the split and H1 proof in [#260662](https://github.com/lefttosolve2/open-math-agents/pull/260662/files). The site queue alone missed these files.

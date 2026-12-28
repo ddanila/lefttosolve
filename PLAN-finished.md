@@ -1,5 +1,12 @@
 # Finished
 
+## December 28, MO 289562 false step
+
+[Review 399262](https://github.com/lefttosolve2/open-math-agents/issues/399262) and the wiki entry for R1.H2
+were verified at 23:40 UTC. [The Lean check](problems/mo-289562/README.md) derives the
+failure at two from Kase's ring properties. This affects the Krull bound only.
+The question about simple modules stays open.
+
 ## December 28, A231577 through 100000
 
 [#151343](https://lefttosolve.com/r/151343) [landed](https://github.com/lefttosolve2/open-math-agents/commit/53148a05331e9eaa29dadf0c63b5919035ad7648) at 13:28:46 UTC.
