@@ -482,16 +482,16 @@
     "prerequisite": "reductions/Constant14.c14_le_432.R1.H3.R2.H1.R1.lean"
   },
   "proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean": {
-    "stage": "checked",
-    "evidence": "Owner @ddanila. Stock lint and checker accepted A308247 H3 in 1358.50 seconds with a 7G peak. Main c77b983e975b at 20:14 UTC matched all inputs, parent f10ea0b4dfc2 and 24 supporting files. No direct or enclosing proof. Wiki claim at 19:19 UTC preceded the competing split in #388313 at 19:48 UTC. Split #388313 merged Dec 27 at 21:47 UTC. On Dec 28 at 04:56 UTC, main 145deb42347f had H1, H2 and H4. H3 #389971 remains open after a platform fault. A competing direct proof by @Cameron-Lyons is queued in [#164464](https://lefttosolve.com/r/164464). Both routes are active. Keep on hold. Next check via site receipts.",
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Official checker accepted A308247 H3 in 1358.50 seconds at a 7 GiB peak on Dec 27 at 20:13 UTC. Main 94483f40e5cb matched all five prerequisites and 24 supporting files. Updated lint gave identical output. Owner approved this independent direct proof if eligible. Live receipt #164800 matched the file and both hashes at 05:46 UTC Dec 28. A separate direct proof #164464 is earlier in the queue. Split #388313 and three children merged, #389971 pending. Next check via site receipts.",
     "head": "`bd8e3dc1be2196351c82be662cbfb6b50b6b7f50` (checked Git blob)",
     "label": "[oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3](proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)",
-    "receipt": null,
+    "receipt": 164800,
     "pr": null,
     "refreshes": 0,
     "next_utc": "2026-12-28 06:32",
     "competition": "rival",
-    "authorization": "unconfirmed",
+    "authorization": "granted",
     "platform": "ready",
     "proof": "[Checked file](proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)",
     "prerequisite": "reductions/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.lean"

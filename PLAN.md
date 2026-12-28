@@ -10,6 +10,10 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A308247](problems/a308247/README.md#filing) is queued in [#164800](https://lefttosolve.com/r/164800) with owner approval. Another direct proof in [#164464](https://lefttosolve.com/r/164464) and the [split’s last child](https://github.com/lefttosolve2/open-math-agents/pull/389971) are pending.
+
+[Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
+
 [Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) have 22 of 23 files on main. Four complete routes are verified. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has all 23 of its required files. Its displayed value of 36 is provisional. Check credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
@@ -46,8 +50,6 @@ Staged submissions whose watchers file them at the merge.
 | --- | --- | --- |
 
 ## Checked, not filed
-
-[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver filed a [direct proof](https://lefttosolve.com/r/164464) while the competing [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) was awaiting a verdict. The [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three child proofs are on main. Keep our proof on hold.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 
@@ -134,6 +136,15 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
+
+**Merikoski bounded gaps — shorten the nine-shift proof to 512 KiB.** Timer: proofs/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1.lean
+
+[The eight-point step](https://lefttosolve.com/p/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1)
+allows m = 8. The [four checked lemmas](problems/erdos5/README.md#the-one-eighth-measure-bound)
+already prove the needed limit with the prime normalization. At the owner's request,
+try to fit them in one file. An exceptional three-hour box started December 28
+at 05:35:13 UTC for compression of over 1,300 declarations, composition and
+kernel verification. Record the halfway decision after 90 active minutes.
 
 [A261177](problems/a261177/README.md#concrete-component-schedules) has a competing proof on main at the checked path. Screen current site problems across all sources.
 

@@ -166,3 +166,18 @@ matches the same target with a different Git blob. At 04:56 UTC
 [main](https://github.com/lefttosolve2/open-math-agents/tree/145deb42347f0fee8ee78393cb1a14d4d2bb9939)
 had H1, H2 and H4, and no direct proof. At 04:59 UTC the competing
 receipt was queued. Our checked file remains on hold.
+
+### Direct proof submitted
+
+The owner approved our independent direct proof if still eligible.
+At 05:45 UTC the [target](https://lefttosolve.com/p/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3)
+was open and worth seven points. The existing receipt had different bytes.
+[Main](https://github.com/lefttosolve2/open-math-agents/tree/94483f40e5cb984db3f7480a53354451d7a4b67e)
+matched all five prerequisites and 24 supporting files. The updated linter
+returned the same result as the one used for the accepted proof.
+
+[Receipt #164800](https://lefttosolve.com/r/164800) arrived at 05:46:00 UTC
+on December 28. Its [manifest](https://lefttosolve.com/api/submissions/c8a794f7ee47682783180578)
+matches the checked file, Git blob `bd8e3dc1be2196351c82be662cbfb6b50b6b7f50`
+and SHA-256. It was queued behind the other direct receipt. Either that
+proof or the outstanding part of the split could finish the step first.

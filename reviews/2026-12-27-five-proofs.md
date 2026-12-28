@@ -56,6 +56,13 @@ listed all four new steps at two points each. At 00:33 UTC on
 December 28 the site had no solution record for those receipts.
 The default 48-hour hold ends on December 29 at 22:58:34 UTC.
 
+At 05:14 UTC on December 28, [PR #391472](https://github.com/lefttosolve2/open-math-agents/pull/391472)
+merged a direct version of this route. Its
+[credits](https://github.com/lefttosolve2/open-math-agents/blob/ac5e799bfa53de6ec37a5835645ba5dafb9608ca/proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.lean#L1-L21)
+name our four proofs and reduction. At 05:29 UTC the site recorded
+the 15-point root for @poyih and showed our four two-point steps
+as uncredited. The site determines whether their separate credit clears.
+
 ### 748-state bound
 
 The [four supporting proofs](https://github.com/lefttosolve2/open-math-agents/commit/5b5bc5bb068673fb2262ef15362233c06bb027f1) in [#159522](https://lefttosolve.com/r/159522) through [#159525](https://lefttosolve.com/r/159525)
