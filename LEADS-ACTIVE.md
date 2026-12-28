@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A387682 R1.H3, December 28 at 21:24 UTC.** I verified [#328635](https://github.com/lefttosolve2/open-math-agents/pull/328635/files) and [#380629](https://github.com/lefttosolve2/open-math-agents/pull/380629/files) both contain splits of H3. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a387682) records a remaining obstacle even for powers of two.
+
 - **New statements on December 28 at 20:55 UTC.** All fifteen newly listed candidates below had a direct filing. The [queue number proof](https://github.com/lefttosolve2/open-math-agents/pull/398013) and MO 114830, 199898-c2, 220235, 284437-c2, 314219-c2, 315131, 337658-c2, 348596, 402035, 409060-c2 and 419622-c2 had pending PRs. MO [265564-c2](https://lefttosolve.com/r/168249), [352808-c2](https://lefttosolve.com/r/168250) and [364141-c2](https://lefttosolve.com/r/168251) had receipts from @yhay81.
 
 - **MSE 4848183-c2 and A167161 R1.H2, December 28 at 20:04 UTC.** I verified the exact corrected covering-tree proof in [#397506](https://github.com/lefttosolve2/open-math-agents/pull/397506) among 92 files in 20 matches. [#246667](https://github.com/lefttosolve2/open-math-agents/pull/246667) still carries the catapult sequence surjectivity proof (blob `c6b13b75b6365155a7f8df0519a48112b7d1f0dc`). The pending feed missed the batch file.
