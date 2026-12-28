@@ -1,0 +1,157 @@
+import Mathlib
+/-!
+# MathOverflow 289562: Global dimension of Noetherian rings
+
+Source: https://mathoverflow.net/questions/289562
+Credit: @scipher888
+
+Open problems from Goodearl and Warfield (2004), An Introduction to Noncommutative
+Noetherian Rings:
+1. Is the (Gabriel-Rentschler) Krull dimension less than or equal to the global dimension
+   of every (left and right) Noetherian ring `R`?
+2. Is the left global dimension of every (left and right) Noetherian ring `R` equal to
+   the supremum of the projective dimensions of the simple left `R`-modules?
+-/
+
+namespace OMA.S_mo_289562
+
+open CategoryTheory CategoryTheory.Abelian
+
+/-- The projective dimension of a left `R`-module `M` in `ℕ∞`. -/
+noncomputable def projDim (R : Type) [Ring R] (M : ModuleCat.{0} R) : ℕ∞ :=
+  letI : HasExt.{0} (ModuleCat.{0} R) := hasExt_of_enoughProjectives.{0} (ModuleCat.{0} R)
+  ⨆ (N : ModuleCat.{0} R) (k : ℕ) (_ : Nontrivial (Ext.{0} M N k)), (k : ℕ∞)
+
+/-- The left global dimension of a ring `R` in `ℕ∞`. -/
+noncomputable def leftGlobalDim (R : Type) [Ring R] : ℕ∞ :=
+  ⨆ (M : ModuleCat.{0} R), projDim R M
+
+/-- `HasKrullDevLe n S` holds when the subset `S` of a poset `L` has Gabriel-Rentschler
+Krull deviation at most `n : ℕ`. -/
+def HasKrullDevLe {L : Type} [PartialOrder L] : ℕ → Set L → Prop
+  | 0, S =>
+      ∀ a : ℕ → L, (∀ i, a i ∈ S) → (∀ i, a (i + 1) ≤ a i) →
+        ∃ N, ∀ i, N ≤ i → a (i + 1) = a i
+  | n + 1, S =>
+      ∀ a : ℕ → L, (∀ i, a i ∈ S) → (∀ i, a (i + 1) ≤ a i) →
+        ∃ N, ∀ i, N ≤ i → HasKrullDevLe n {x ∈ S | a (i + 1) ≤ x ∧ x ≤ a i}
+
+end OMA.S_mo_289562
+
+-- Credit: @bigdegenenergy
+namespace OMA.R_mo_289562_R1
+open OMA.S_mo_289562
+
+def H2 : Prop :=
+  ∀ (R : Type) [Ring R] [IsNoetherianRing R] [IsNoetherianRing Rᵐᵒᵖ] (n : ℕ),
+    2 ≤ n → leftGlobalDim R ≤ (n : ℕ∞) →
+    HasKrullDevLe n (Set.univ : Set (Submodule R R))
+
+end OMA.R_mo_289562_R1
+
+-- Kase, Hexagon 2612.04428v1, §§3 and 6.
+-- The two ring-theoretic inputs to this check are explicit hypotheses.
+namespace KaseCheck
+open CategoryTheory CategoryTheory.Abelian OMA.S_mo_289562
+
+abbrev Grid := {x : ℕ × ℕ // x.1 ≤ x.2}
+abbrev Cuts := {s : Set Grid // IsUpperSet s}
+
+def tail (j : ℕ) : Cuts :=
+  ⟨{x | j ≤ x.val.1}, fun _ _ hxy hx => le_trans hx hxy.1⟩
+
+def cut (j k : ℕ) : Cuts :=
+  ⟨{x | j < x.val.1 ∨ (j ≤ x.val.1 ∧ j + k ≤ x.val.2)}, by
+    intro x y hxy hx
+    rcases hx with a | ⟨a,b⟩
+    · exact Or.inl (lt_of_lt_of_le a hxy.1)
+    · exact Or.inr ⟨le_trans a hxy.1, le_trans b hxy.2⟩⟩
+
+lemma cut_interval (j k : ℕ) : tail (j+1) ≤ cut j k ∧ cut j k ≤ tail j := by
+  constructor
+  · intro x hx
+    exact Or.inl hx
+  · intro x hx
+    rcases hx with a | ⟨a,_⟩
+    · exact le_of_lt a
+    · exact a
+
+lemma decreasing (j k : ℕ) : cut j (k+1) < cut j k := by
+  constructor
+  · intro x hx
+    rcases hx with a | ⟨a,b⟩
+    · exact Or.inl a
+    · exact Or.inr ⟨a, le_trans (Nat.add_le_add_left (Nat.le_succ k) j) b⟩
+  · intro h
+    let x : Grid := ⟨(j,j+k), Nat.le_add_right _ _⟩
+    have := @h x (Or.inr ⟨le_rfl, le_rfl⟩)
+    change (j < j ∨ (j ≤ j ∧ j + (k+1) ≤ j+k)) at this
+    omega
+
+/-- The submodule intervals arising from consecutive powers of c₀
+contain all upper sets of the triangular grid, ordered by inclusion. -/
+def Intervals {L : Type} [PartialOrder L] (a : ℕ → L) : Prop :=
+  ∀ i, ∃ f : Cuts ↪o L, ∀ U, a (i + 1) ≤ f U ∧ f U ≤ a i
+
+theorem deviation {L : Type} [PartialOrder L] (a : ℕ → L) (h : Intervals a) :
+    ¬ HasKrullDevLe 2 (Set.univ : Set L) := by
+  intro b
+  have ha (i : ℕ) : a (i+1) ≤ a i := by
+    obtain ⟨f,hf⟩ := h i
+    exact (hf (tail 0)).1.trans (hf (tail 0)).2
+  obtain ⟨i,hi⟩ := b a (fun _ => Set.mem_univ _) ha
+  obtain ⟨f,hf⟩ := h i
+  have tj (j : ℕ) : f (tail (j+1)) ≤ f (tail j) :=
+    f.monotone (fun _ hx => (Nat.le_succ j).trans hx)
+  obtain ⟨j,hj⟩ := hi i le_rfl (fun j => f (tail j))
+    (fun j => ⟨Set.mem_univ _, hf _⟩) tj
+  obtain ⟨k,hk⟩ := hj j le_rfl (fun k => f (cut j k))
+    (fun k => ⟨⟨Set.mem_univ _, hf _⟩, f.monotone (cut_interval j k).1,
+      f.monotone (cut_interval j k).2⟩) (fun k => f.monotone (decreasing j k).le)
+  exact (f.strictMono (decreasing j k)).ne (hk k le_rfl)
+
+/-- Compare the site's definition with the Mathlib bound used for the right modules. -/
+theorem globalBound (R : Type) [Ring R]
+    (hd : ∀ M : ModuleCat.{0} R, projectiveDimension M ≤ (2 : ℕ)) :
+    leftGlobalDim R ≤ (2 : ℕ∞) := by
+  let : HasExt.{0} (ModuleCat.{0} R) := hasExt_of_enoughProjectives.{0} _
+  refine iSup_le fun M => ?_
+  have hM : HasProjectiveDimensionLT M 3 := (projectiveDimension_le_iff M 2).mp (hd M)
+  unfold projDim
+  refine iSup_le fun N => iSup_le fun k => iSup_le fun ht => ?_
+  have : k ≤ 2 := by
+    by_contra! h
+    have hs : Subsingleton (Ext.{0} M N k) :=
+      HasProjectiveDimensionLT.subsingleton M 3 k h N
+    exact (not_nontrivial_iff_subsingleton.mpr hs) ht
+  exact_mod_cast this
+
+/-- Proposition 3.3 only needs to supply an embedding above the principal
+left ideal generated by c. Cancellation transports it to every interval. -/
+theorem powerIntervals {R : Type} [Ring R] [IsDomain R] {c : R} (hc : c ≠ 0)
+    (f : Cuts ↪o Submodule R R) (hf : ∀ U, c ∈ f U) :
+    Intervals (fun i => LinearMap.range (LinearMap.mulRight R (c ^ i))) := by
+  intro i
+  let L : R →ₗ[R] R := LinearMap.mulRight R (c ^ i)
+  have hi : Function.Injective L := fun _ _ he => mul_right_cancel₀ (pow_ne_zero i hc) he
+  let e : Submodule R R ↪o Submodule R R :=
+    { toFun := Submodule.map L
+      inj' := Submodule.map_injective_of_injective hi
+      map_rel_iff' := Submodule.map_le_map_iff_of_injective hi _ _ }
+  refine ⟨f.trans e, fun U => ⟨?_, ?_⟩⟩
+  · rintro _ ⟨y, rfl⟩
+    refine ⟨y * c, (f U).smul_mem y (hf U), ?_⟩
+    change y * c * c ^ i = y * c ^ (i+1)
+    rw [pow_succ', mul_assoc]
+  · rintro _ ⟨y, _, rfl⟩
+    exact ⟨y,rfl⟩
+
+/-- Apply the paper to R = Aᵐᵒᵖ. Left modules over this R are right A-modules. -/
+theorem refute (R : Type) [Ring R] [IsDomain R] [IsNoetherianRing R] [IsNoetherianRing Rᵐᵒᵖ]
+    (hd : ∀ M : ModuleCat.{0} R, projectiveDimension M ≤ (2 : ℕ))
+    (c : R) (hc : c ≠ 0) (f : Cuts ↪o Submodule R R) (hf : ∀ U, c ∈ f U) :
+    ¬ OMA.R_mo_289562_R1.H2 :=
+  fun claimed => deviation _ (powerIntervals hc f hf) (claimed R 2 le_rfl (globalBound R hd))
+
+end KaseCheck
+#print axioms KaseCheck.refute
