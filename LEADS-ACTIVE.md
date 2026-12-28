@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **Marshall Hall R2.H1.R1.H1, December 28 at 19:09 UTC.** @laurilehtinen opened [H1](https://github.com/lefttosolve2/open-math-agents/pull/397766), [H2](https://github.com/lefttosolve2/open-math-agents/pull/397774) and [H3](https://github.com/lefttosolve2/open-math-agents/pull/397779). The three PRs contain the exact proof files below R1. The pending site query had missed all three. [Erdős 935 #163201](https://lefttosolve.com/r/163201) and [R(3,8) #155480](https://lefttosolve.com/r/155480) also have pending splits.
+
+- **MO 203962 R2.H2, December 28 at 19:07 UTC.** @para1lel has an [open split and H1 proof](https://github.com/lefttosolve2/open-math-agents/pull/194175/files) for the final rank. The site’s pending lookup missed both files. The [half-bounded theorem](https://hexagonmath.org/pdf/2612.01620v1#page=1) gives a bounded coloring on one side, which [this step](https://lefttosolve.com/p/mo-203962.R2.H2) expressly excludes. It does not supply the missing intermediate ranks.
+
 - **A282349.R1.H2.R1.H2.R2, December 28 at 18:57 UTC.** @yxchen-leo has open PRs for [H1](https://github.com/lefttosolve2/open-math-agents/pull/334337), [H2](https://github.com/lefttosolve2/open-math-agents/pull/334339) and [a split of H3](https://github.com/lefttosolve2/open-math-agents/pull/334381). The exact paths at their pull heads contained 25,254, 217,416 and 7,342 bytes respectively. The pending proof query missed the split. Leave the branch to its author.
 
 - **A241100.R1.H1.R1.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1, December 28 at 18:02 UTC.** @Pampasgras’s [PR #397289](https://github.com/lefttosolve2/open-math-agents/pull/397289) covers the 102 lengths from 1224 to 1325 in the first-digit branch. It continues the same branch as [our earlier interval](problems/a241100/README.md).
