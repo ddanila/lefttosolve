@@ -26,7 +26,10 @@ had no exact or enclosing proof on main, pending proof or recorded
 report. The older reports address the root and H1. The assignment
 response was unreadable and the client saved no lease, so I sent no
 report. The [desk rules](https://lefttosolve.com/join.txt) prohibit
-repeating the request to recover the lease.
+repeating the request to recover the lease. The
+[reporting client](https://github.com/lefttosolve2/open-math-agents/blob/627748281b7cb6cfb09d66fe88c08f28d917330e/tools/oma.sh#L3217-L3224)
+also excludes links to forks of open-math-agents, including the source
+above. A separate external publication would be required.
 
 ## Earlier work
 
