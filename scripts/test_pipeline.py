@@ -96,6 +96,88 @@ class ChangedInputs(unittest.TestCase):
                          ['INPUT ' + p for p in changes])
 
 
+class StatementCorrections(unittest.TestCase):
+    def test_confirmed_editions_replace_only_old_leads_and_their_steps(self):
+        tree = {'statements/mo-101.lean': 'parent', 'reductions/mo-101.R1.lean': 'old',
+                'reductions/mo-101-c3.R1.lean': 'latest'}
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp) / 'statements'
+            cache.mkdir()
+            for name, first in [('mo-101-c2', '-- corrects: mo-101\r\n'),
+                                ('mo-101-c3', '-- corrects: mo-101-c2\n')]:
+                data = first.encode() + b'import Mathlib\n'
+                sha = pipeline.on_main.blob_id(data)
+                tree[f'statements/{name}.lean'] = sha
+                (cache / sha).write_bytes(data)
+            links = pipeline.statement_corrections(tree, cache)
+        new = 'proofs/mo-101-c3.lean'
+        self.assertEqual(links, {TARGET: new, 'proofs/mo-101-c2.lean': new})
+        leaves = [(f'proofs/{n}.R1.H1.lean', f'reductions/{n}.R1.lean', True, 30)
+                  for n in ('mo-101', 'mo-101-c3')]
+        self.assertEqual(pipeline.rank(tree, {}, leaves, set(), links.keys()),
+                         [[new], ['proofs/mo-101-c3.R1.H1.lean']])
+        tree[new] = 'landed'
+        self.assertEqual(pipeline.rank(tree, {}, leaves, set(), links.keys()), [[], []])
+        records = {TARGET: {'stage': 'waiting', 'competition': 'rival', 'pr': 37},
+                   'reductions/mo-101.R1.H1.R2.lean': {'stage': 'checked'}}
+        reviews = list(pipeline.filing_reviews(records, tree, links))
+        self.assertEqual(len(reviews), 2)
+        for line, path in zip(reviews, records, strict=True):
+            self.assertIn(path, line)
+            self.assertIn(new, line)
+        self.assertIn('#37', reviews[0])
+        self.assertNotIn(TARGET, tree)
+
+    def test_suffix_alone_cannot_supersede_a_problem(self):
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp) / 'statements'
+            cache.mkdir()
+            tree = {'statements/mo-101.lean': 'parent'}
+            for key, header in [('mo-101-c2', 'import Mathlib\n-- corrects: mo-101\n'),
+                                ('mo-101-c3', '-- corrects: mo-101\n'),
+                                ('other-c2', '-- corrects: other\n'),
+                                ('mo-101-c1', '-- corrects: mo-101\n'),
+                                ('mo-101-c02', '-- corrects: mo-101\n'),
+                                ('mo-101-c100', '-- corrects: mo-101-c99\n')]:
+                raw = header.encode()
+                sha = pipeline.on_main.blob_id(raw)
+                (cache / sha).write_bytes(raw)
+                tree[f'statements/{key}.lean'] = sha
+            self.assertEqual(pipeline.statement_corrections(tree, cache), {})
+
+    def test_stale_statement_does_not_hide_parent_and_live_fetch_is_pinned(self):
+        raw = b"-- corrects: base-c2\nimport Mathlib\n"
+        sha = pipeline.on_main.blob_id(raw)
+        tree = {'statements/base-c2.lean': 'base', 'statements/base-c2-c2.lean': sha}
+        with TemporaryDirectory() as tmp, patch('builtins.print') as warn, \
+                patch.object(pipeline.on_main, 'bounded_read', return_value=None), \
+                patch.object(pipeline.on_main, 'pinned_raw_blobs', return_value={sha: raw}) as fetch:
+            cache = Path(tmp) / 'statements'
+            cache.mkdir()
+            (cache / sha).write_bytes(raw + b' ')
+            self.assertEqual(pipeline.statement_corrections(tree, cache), {})
+            fetch.assert_not_called()
+            self.assertIn('base-c2-c2', str(warn.call_args))
+            self.assertEqual(pipeline.statement_corrections(tree, cache, revision='a' * 40),
+                             {'proofs/base-c2.lean': 'proofs/base-c2-c2.lean'})
+            fetch.assert_called_once_with('a' * 40, {'statements/base-c2-c2.lean': sha}, partial=True)
+            self.assertEqual((cache / sha).read_bytes(), raw)
+
+    def test_archive_edition_and_leaf_do_not_exclude_parent(self):
+        text = ('| [MO 101-c2](url) | reason |\n'
+                '| [arxiv-2401.23456-c13.R1.H3](url) | reason |\n'
+                '| [oeis-a000001-c2.R1.H1](url) | reason |\n'
+                '| [MSE 456-C2](url) | reason |\n')
+        self.assertEqual(pipeline.excluded(text), {
+            'proofs/mo-101-c2.lean', 'proofs/arxiv-2401.23456-c13.R1.H3.lean',
+            'proofs/oeis-a000001-c2.R1.H1.lean', 'proofs/mse-456-c2.lean'})
+
+    def test_ordinary_numbered_suffix_is_part_of_the_archived_id(self):
+        names = ('mo-123-c1', 'mo-123-c02', 'mo-123-c100', 'mo-123-c2-c2')
+        text = ''.join(f'| [{name}](url) | reason |\n' for name in names)
+        self.assertEqual(pipeline.excluded(text), {f'proofs/{name}.lean' for name in names})
+
+
 class OfflineSnapshot(unittest.TestCase):
     url = 'https://github.com/lefttosolve2/open-math-agents.git'
 

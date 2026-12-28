@@ -544,6 +544,40 @@ def local_routes(tree, directory, statements, skip, completed, closing=None):
             yield from visit(node)
 
 
+def statement_corrections(tree, cache, *, revision=None):
+    """Map old proof roots to their newest confirmed edition in this snapshot."""
+    # Mirror lib/corrections.ts and scripts/build_statements.mjs. A normal
+    # problem may itself end in -c2, so the first line is essential.
+    candidates = {}
+    for path in tree:
+        if not path.startswith('statements/') or not PATH.fullmatch(path):
+            continue
+        match = re.fullmatch(r'statements/(.+)-c([2-9]|[1-9][0-9])\.lean', path)
+        if not match:
+            continue
+        base, number = match[1], int(match[2])
+        parent = base if number == 2 else f'{base}-c{number - 1}'
+        if f'statements/{parent}.lean' in tree:
+            candidates[path.replace('statements/', 'proofs/')] = parent
+    if not candidates:
+        return {}
+    sources = discovery.sources(tree, candidates, cache, revision is not None, revision=revision)
+    if missing := candidates.keys() - sources.keys():
+        print('Unverified statement editions. Check before picking either version:', *sorted(missing))
+    children = {}
+    for path, source in sources.items():
+        parent = candidates[path]
+        if source.partition('\n')[0].removesuffix('\r') == f'-- corrects: {parent}':
+            children[f'proofs/{parent}.lean'] = path
+    # An edition may itself have a correction. Only follow verified links.
+    newest = {}
+    for parent, path in children.items():
+        while path in children:
+            path = children[path]
+        newest[parent] = path
+    return newest
+
+
 def excluded(text):
     """Recognize common first-column IDs, without matching incidental references in notes."""
     paths = set()
@@ -564,7 +598,8 @@ def excluded(text):
                 paths.add(path)
                 continue
         while match := re.match(
-                r'^[`*\[]*(M(?:O|SE)[ -]?\d+|(?:oeis-)?A\d+|arxiv[ -]\d{4}\.\d{4,5})\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
+                r'^[`*\[]*((?:M(?:O|SE)[ -]?\d+|(?:oeis-)?A\d+|arxiv[ -]\d{4}\.\d{4,5})'
+                r'(?:-c[0-9]+)*)\b(?:[ .]+(R\d+(?:\.H\d+\.R\d+)*\.H\d+))?',
                 rest, re.IGNORECASE):
             if match[1].lower().startswith(('mse', 'arxiv')) and re.match(r'[ .]+R\d+\b', rest[match.end():], re.I):
                 break
@@ -704,13 +739,20 @@ def archive_reviews(root, tracked, tree):
             yield f'{label} {path} (parent {parent} {tree[parent]})'
 
 
-def filing_reviews(records, tree):
+def filing_reviews(records, tree, corrections=None):
     """Keep actionable landings visible until reconciled, even on unchanged scans."""
     for path, row in records.items():
         if path in tree:
             if state(path, tree, {}).startswith('same bytes on main '):
                 yield f'REVIEW matching file on main {path} {tree[path]} — verify merge and archive'
             continue
+        if corrections:
+            root = next((p for p in (path, *on_main.proof_ancestors(path)) if p in corrections), None)
+            if root:
+                pr = f" PR #{row['pr']}" if row.get('pr') else ''
+                yield (f'REVIEW{pr} {path} keeps its original target. '
+                       f'Check the corrected statement separately for {corrections[root]}')
+                continue
         if row.get('stage') != 'checked' or row.get('competition') in ('rival', 'covered'):
             continue
         if any(ancestor in tree for ancestor in on_main.proof_ancestors(path)):
@@ -821,8 +863,10 @@ def scan(args):
         for row in rows:
             print(row)
         return
+    corrections = statement_corrections(tree, CACHE.parent / 'statements',
+                                        revision=commit if args.live else None)
     if args.live:
-        for review in filing_reviews(records, tree):
+        for review in filing_reviews(records, tree, corrections):
             print(review, flush=True)
     paths = {p: sha for p, sha in tree.items() if p.startswith(('statements/', 'reductions/'))}
     baseline = previous.get('inputs')
@@ -858,8 +902,10 @@ def scan(args):
                           if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
     settled = settled_roots(tree, ROOT / '.oma/upstream-lint', revision=commit if args.live else None)
     print('Known or settled IDs in pinned local records:', len(settled))
+    if corrections:
+        print('Superseded statements excluded from new leads:', len(corrections))
     groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves,
-                  skip, settled, unreduced=args.unreduced)
+                  skip, settled | corrections.keys(), unreduced=args.unreduced)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.
     old, new = [], []
     recent_set = set(priority)
