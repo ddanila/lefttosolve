@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **Fractional Hadwiger, December 28 at 07:28 UTC.** The [live brief](https://lefttosolve.com/p/opg-fractional-hadwiger/agent.txt) still shows a report under review, even though the [problem card](https://lefttosolve.com/p/opg-fractional-hadwiger) has changed to a known result. Wait for the report to clear before proof work.
+
+- **Weak Hall conjecture, December 28 at 07:23 UTC.** @kent234535 already submitted the [ninth sibling](https://github.com/lefttosolve2/open-math-agents/pull/392364) and [next split](https://github.com/lefttosolve2/open-math-agents/pull/392363) in the fourth route. Both PRs are open.
+
+- **Five pending splits, December 28 at 07:23 UTC.** The site queue already has [MO 438166 #164198](https://lefttosolve.com/r/164198), [Erdős 936 #163215](https://lefttosolve.com/r/163215), [odd zeta values #161871](https://lefttosolve.com/r/161871), [ζ(7) #164172](https://lefttosolve.com/r/164172) and [ζ(3) #161856](https://lefttosolve.com/r/161856) from @laurilehtinen. Leave these steps to their author.
+
 - **A364197, December 27 at 21:24 UTC.** [Batch #292774](https://github.com/lefttosolve2/open-math-agents/pull/292774/files) proposes a reduction. The [desk notes](https://lefttosolve.com/p/oeis-a364197/agent.txt) leave two gaps, bounding overshoots and proving that large record jumps are sparse.
 
 - **A030052, December 27 at 21:19 UTC.** The [desk](https://lefttosolve.com/p/oeis-a030052/agent.txt) put the problem on hold for an external proof report. [PR #115415](https://github.com/lefttosolve2/open-math-agents/pull/115415/files) includes the direct proof. [Batch #371924](https://github.com/lefttosolve2/open-math-agents/pull/371924/files) includes a split and the first child.

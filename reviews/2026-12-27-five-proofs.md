@@ -1,5 +1,11 @@
 # Five submissions with positive point values
 
+**All five routes are complete.** The last [halting proof](https://lefttosolve.com/r/159671)
+landed at 07:04:53 UTC on December 28. All 23 submitted files and
+41 supporting files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
+The [public credit check](#public-credit-at-0731-utc-on-december-28)
+found no points yet for these submissions.
+
 On December 27 at 21:02 UTC, all 23 receipts were queued. The
 [scoring rules](https://lefttosolve.com/join.txt) hold a step's points
 until its entire tree closes. The values below come from the five
@@ -20,22 +26,22 @@ bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
 
-## Merge status at 06:32 UTC on December 28
+## Merge status at 07:30 UTC on December 28
 
-At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/f89c900a2c821b6bbcdff335ec215fa56560b732), 22 of the 23 submitted
+At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae), 23 of the 23 submitted
 files matched their checked Git blobs. Including the 41 earlier files,
-63 of 64 files are on main. We verified **4 of 5 complete proof trees**.
+64 of 64 files are on main. We verified **5 of 5 complete proof trees**.
 The [credit rules](#when-credit-can-appear) apply separately.
 
 | Target | Our files on main | All required files on main | Outstanding receipts |
 | --- | ---: | ---: | --- |
 | Erdős 5 | 5/5 | 7/7 | None |
 | 748 states | 5/5 | 9/9 | None |
-| 432 states | 6/7 | 13/14 | [#159671](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) |
+| 432 states | 7/7 | 14/14 | None |
 | 229 states | 5/5 | 11/11 | None |
 | Uniform abc | 1/1 | 23/23 | None |
 
-### Public credit at 06:41 UTC on December 28
+### Public credit at 07:31 UTC on December 28
 
 The [public solutions list](https://lefttosolve.com/api/solved) contained
 no new proof or closure record for our 23 receipts. It covered all eleven
@@ -96,10 +102,12 @@ on December 30 at 03:13:11 UTC.
 The [padding proof and nested reduction](https://github.com/lefttosolve2/open-math-agents/commit/81bc3a42feb4f4bdd43296e740116ed3bf19bb98) in [#159674](https://lefttosolve.com/r/159674) and [#159675](https://lefttosolve.com/r/159675)
 landed on December 28 at 02:49:46 UTC. The [next three proofs](https://github.com/lefttosolve2/open-math-agents/commit/0f3bc6b5f426fe3bd7541b54af1953e2e2a857ca) in [#159670](https://lefttosolve.com/r/159670),
 [#159672](https://lefttosolve.com/r/159672) and [#159673](https://lefttosolve.com/r/159673) landed on December 28 at 04:19:03 UTC.
-At 04:32 UTC thirteen of the fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
-Only the halting proof in [#159671](https://lefttosolve.com/r/159671) was still queued. The default
-credit hold for the two outer steps ends on December 29 at 21:24:46 UTC.
-For the four nested steps it ends on December 30 at 02:49:46 UTC.
+The [halting proof](https://github.com/lefttosolve2/open-math-agents/blob/c02b57fdda8b0a3fddb116396cd96dfec7c222a1/proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean) in [#159671](https://lefttosolve.com/r/159671) landed on December 28 at 07:04:53 UTC.
+All fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
+The [step list](https://lefttosolve.com/api/problems/Constant14.c14_le_432) showed two outer steps at four points each.
+At 07:31 UTC the four steps under the inner reduction had yet to appear.
+Their default credit hold ends on December 30 at 02:49:46 UTC. The outer
+hold ends on December 29 at 21:24:46 UTC.
 
 ## What the proof files could earn
 
@@ -126,24 +134,36 @@ take precedence. These estimates do not count as earned points.
 
 ## Coverage check
 
-Starting at each root, follow the selected reduction through every
-hypothesis until reaching a proof. The five routes need 64 files in
-total. We matched 41 Git blobs on [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/48072e553d46a91cebef283ffc7fa016d617164c).
-The remaining 23 files passed the official checker at their intended
-paths. Each receipt matched the account, path, Git blob and SHA-256.
-None of those 23 paths was yet on that commit. Every required
-hypothesis is covered if the submissions land.
+Starting at each root, we followed the selected reduction through
+every hypothesis to its proof. The [manifest](2026-12-27-five-proofs.tsv)
+records the Git blob and path of each of the 40 proofs and 24 reductions.
+We matched all 64 at [07:30 UTC](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae) and independently
+checked them with Git at [an earlier revision](https://github.com/lefttosolve2/open-math-agents/tree/9c25ab67410327219021602339776e81bc91c4f7).
+The 23 new files passed the official checker at their intended paths.
+Each signed receipt matched the account, path, Git blob and SHA-256.
 
-The [separate single-file A308247 proof](../problems/a308247/README.md#filing)
-is excluded. A competing split appeared while the proof was being checked.
+To reproduce the file comparison from this repository, set `upstream`
+to a local clone of `lefttosolve2/open-math-agents` containing the
+specified commit. An empty diff means every blob matches.
 
-To check all 23 receipts and their public proof credits again, run
-`python3 scripts/check_receipts.py 159421 159522 159670 159770 160964`.
-Each receipt selects its whole submission.
+```sh
+manifest=reviews/2026-12-27-five-proofs.tsv
+pin=29ba012653490190ea8b0500689ea2e86c7cc4ae
+git -C "$upstream" ls-tree -r --format='%(objectname)%x09%(path)' "$pin" -- $(cut -f2 "$manifest") | diff -u "$manifest" -
+```
+
+To recheck all 23 receipts and their public proof credits, run
+`python3 scripts/check_receipts.py --bulk 159421 159522 159670 159770 160964`.
+Each number selects its whole submission.
+
+The later proofs of [A308247](../problems/a308247/README.md#filing),
+[Merikoski bounded gaps](../problems/erdos5/README.md#merikoski-bounded-gaps)
+and [MO 222130](../problems/abc-uniform/README.md#smooth-summands)
+are separate from these five.
 
 ## When credit can appear
 
-At 21:13 UTC none of the five roots appeared in either statement review
+On December 27 at 21:13 UTC none of the five roots appeared in either statement review
 list. The first four submissions include new reductions, so the resulting
 proofs can land before credit appears. The [48-hour rule](2026-12-27-sent.md#why-a-merged-proof-can-be-absent-from-the-profile)
 starts at the addition of the new prerequisite. Step points also depend

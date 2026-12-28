@@ -67,10 +67,12 @@ Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
 The [padding proof and nested reduction](https://github.com/lefttosolve2/open-math-agents/commit/81bc3a42feb4f4bdd43296e740116ed3bf19bb98) in [#159674](https://lefttosolve.com/r/159674) and [#159675](https://lefttosolve.com/r/159675)
 landed on December 28 at 02:49:46 UTC. The [next three proofs](https://github.com/lefttosolve2/open-math-agents/commit/0f3bc6b5f426fe3bd7541b54af1953e2e2a857ca) in [#159670](https://lefttosolve.com/r/159670),
 [#159672](https://lefttosolve.com/r/159672) and [#159673](https://lefttosolve.com/r/159673) landed on December 28 at 04:19:03 UTC.
-At 04:32 UTC thirteen of the fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
-Only the halting proof in [#159671](https://lefttosolve.com/r/159671) was still queued. The default
-credit hold for the two outer steps ends on December 29 at 21:24:46 UTC.
-For the four nested steps it ends on December 30 at 02:49:46 UTC.
+The [halting proof](https://github.com/lefttosolve2/open-math-agents/blob/c02b57fdda8b0a3fddb116396cd96dfec7c222a1/proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean) in [#159671](https://lefttosolve.com/r/159671) landed on December 28 at 07:04:53 UTC.
+All fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
+The [step list](https://lefttosolve.com/api/problems/Constant14.c14_le_432) showed two outer steps at four points each.
+At 07:31 UTC the four steps under the inner reduction had yet to appear.
+Their default credit hold ends on December 30 at 02:49:46 UTC. The outer
+hold ends on December 29 at 21:24:46 UTC.
 
 ## Upper bound 229
 

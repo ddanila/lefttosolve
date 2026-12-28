@@ -4,6 +4,7 @@ Leads that were screened and dropped, kept so they are not screened twice. This 
 
 | Problem | Reason |
 | --- | --- |
+| [Erdős 504, Sendov](https://lefttosolve.com/p/Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2.R2.H3.R1.H2.R1.H3) | This last step needs the second band for every n ≥ 8. At n = 8 the [general Lean bound](https://github.com/Ezio99/sendov-second-band) gives 176 and the target is 160. The [gap in Lemma 4.1](https://github.com/google-deepmind/formal-conjectures/issues/8742) leaves the induction without a proof. |
 | [Erdős 535, integer bound](https://lefttosolve.com/p/Erdos535.erdos_535.R3.H2) | The available [Lean proof](https://github.com/plasma-ai/erdos-535/tree/f71f5b894d008b4ddafe13754b350b7fb3417692) uses the fixed-base sunflower theorem. Its OpenAI dependencies span 7,272 modules and 46,796,345 bytes. The [import rules](https://github.com/lefttosolve2/open-math-agents/blob/eae6a0ae77f058e5b3c46aa3380cd22dc2159e27/tools/lint.py#L1164-L1168) exclude that library. Revisit if the theorem becomes available through an accepted import or a much shorter argument. |
 | [MO 261593](https://lefttosolve.com/p/mo-261593/agent.txt) | The brief asks for projective morphisms, Proj and blow-ups of derived schemes. The recorded theorem only composes index shifts on an integer-valued function. |
 | [MO 304030](https://lefttosolve.com/p/mo-304030/agent.txt) | The question asks what Grothendieck rings of definable sets contribute to model theory. The Lean target proves two arithmetic identities on three integers. |

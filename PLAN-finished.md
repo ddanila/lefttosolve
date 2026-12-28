@@ -1,5 +1,23 @@
 # Finished
 
+## December 28, five complete proof routes
+
+### Constant 14 upper bound 432 completed
+
+The [halting proof](https://github.com/lefttosolve2/open-math-agents/blob/c02b57fdda8b0a3fddb116396cd96dfec7c222a1/proofs/Constant14.c14_le_432.R1.H3.R2.H1.R1.H2.lean) in [#159671](https://lefttosolve.com/r/159671) landed on December 28 at 07:04:53 UTC.
+All fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
+The [step list](https://lefttosolve.com/api/problems/Constant14.c14_le_432) showed two outer steps at four points each.
+At 07:31 UTC the four steps under the inner reduction had yet to appear.
+Their default credit hold ends on December 30 at 02:49:46 UTC. The outer
+hold ends on December 29 at 21:24:46 UTC.
+
+The [five targeted submissions](reviews/2026-12-27-five-proofs.md) now
+have all 18 proofs and five reductions on main. The last of the 23 files
+matches Git blob `df60dc7fbcd6ea5c441a5e6080f3e41bba81b8d0`. The [manifest](reviews/2026-12-27-five-proofs.tsv)
+also includes the 41 earlier files needed to close the five trees.
+The [public list](https://lefttosolve.com/api/solved) had no credit record for these 23
+receipts at 07:31 UTC.
+
 ## December 28, twenty more landings
 
 ### Constant 14 upper bound 229 completed
