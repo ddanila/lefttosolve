@@ -1,0 +1,56 @@
+-- Author of the OEIS formalization: @rpabani
+-- Source of Erdos556.Statement: @vinnor, proof-ledger at 76eb2acc6d9888f388fe8d6e65523c21ba123f00
+-- This bridge proves a conditional implication, with no imported proof of the bound.
+open SimpleGraph SimpleGraph.Walk
+namespace A389335
+
+theorem cycleFromVertices {n m : ℕ} (hn : 4 ≤ n) (c : Sym2 (Fin m) → Fin 3)
+    (f : Fin n → Fin m) (k : Fin 3)
+    (hf : ∀ i j, f i = f j → i = j)
+    (hc : ∀ i, c s(f i, f (Erdos556.next i)) = k) :
+    ∃ (v : Fin m) (w : (⊤ : SimpleGraph (Fin m)).Walk v v),
+      w.IsCycle ∧ w.length = n ∧ ∀ e ∈ w.edges, c e = k := by
+  obtain ⟨t, rfl⟩ : ∃ t, n = t + 3 := ⟨n - 3, by omega⟩
+  let g : cycleGraph (t+3) →g (⊤ : SimpleGraph (Fin m)) :=
+    ⟨f, fun {a b} h => (top_adj _ _).mpr (fun e => h.ne (hf a b e))⟩
+  have inj : Function.Injective g := fun {i j} h => hf i j h
+  have shift (i : Fin (t+3)) : Erdos556.next i = i + 1 := by
+    apply Fin.ext
+    rw [Fin.val_add]
+    rfl
+  refine ⟨_, (cycleGraph.cycle t).map g, ?_, ?_, ?_⟩
+  · exact (isCycle_map_iff_of_injective inj).mpr cycleGraph.isCycle_cycle
+  · rw [length_map, cycleGraph.length_cycle]
+  · intro e he
+    rw [edges_map, List.mem_map] at he
+    obtain ⟨p,hp,rfl⟩ := he
+    induction p using Sym2.inductionOn with
+    | _ i j =>
+      have adj := (cycleGraph.cycle t).adj_of_mem_edges hp
+      change c s(f i, f j) = k
+      rcases cycleGraph_adj.mp adj with eq | eq
+      · have hij : i = Erdos556.next j := by
+          rw [shift]
+          exact (sub_eq_iff_eq_add.mp eq).trans (add_comm _ _)
+        rw [hij, Sym2.eq_swap]
+        exact hc j
+      · have hji : j = Erdos556.next i := by
+          rw [shift]
+          exact (sub_eq_iff_eq_add.mp eq).trans (add_comm _ _)
+        rw [hji]
+        exact hc i
+
+open OMA.S_oeis_a389335
+
+theorem fromStatement (h : Erdos556.Statement) : -- TARGET
+  intro n hn
+  apply Nat.sInf_le
+  change ForcesMonoCycle n (4 * n - 3)
+  intro c
+  let C : Erdos556.Coloring (4 * n - 3) :=
+    ⟨fun i j => c s(i,j), fun i j => congrArg c (Sym2.eq_swap ..)⟩
+  obtain ⟨f,k,hf,hc⟩ := h n hn C
+  exact ⟨k, cycleFromVertices hn c f k hf hc⟩
+
+end A389335
+#print axioms A389335.fromStatement
