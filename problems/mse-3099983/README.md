@@ -189,3 +189,75 @@ scripts/capped.sh g++ -std=c++20 -O3 -Wall -Wextra -Werror problems/mse-3099983/
 scripts/capped.sh .oma/gaps > .oma/gaps.txt
 scripts/capped.sh python3 problems/mse-3099983/rectangles.py < .oma/gaps.txt
 ```
+
+## Two reciprocal pairs and a common center
+
+The [question](https://math.stackexchange.com/questions/3099983/5-times-5-square-additive-set)
+requires two increasing lists of five nonnegative integers. Sorting each
+five-element natural number set in the
+[Lean statement](https://github.com/lefttosolve2/open-math-agents/blob/8d39d9aa56bcc82bba2d7ea36693b95812e45e92/statements/mse-3099983.lean)
+recovers exactly those lists. The sides can share entries, even zero.
+For square tests the sign of a root is immaterial.
+
+This search uses a positive center shared by the two lists. On either
+side take 2 and two pairs $2r,2/r$ for distinct rational $r>1$.
+The common sum is $2+2=4$. A solution in this family gives an integer
+grid by multiplying both sides by the square of a common denominator.
+More generally, any shared positive center $c$ with $2c$ square can
+be normalized to 2 by scaling by the rational square $4/(2c)$.
+
+Put $t=(r-1)/(r+1)$, so $0<t<1$. Replacing $r$ by $1/r$ negates $t$.
+For $x(t)=2(1+t)/(1-t)$,
+
+$$x(t)+x(s)=\frac{4(1-ts)}{(1-t)(1-s)}.$$
+
+Taking $s=0$ shows that both $1+t$ and $1-t$ must be rational squares.
+For two such parameters, the four cross sums are squares precisely when
+**both** $1+ts$ and $1-ts$ are squares. Thus we need two distinct
+parameters on each side, with all four pairs passing the product test.
+For example $t=24/25$ gives $r=49$ and the two labels $98,2/49$.
+Their sums with 2 are $10^2$ and $(10/7)^2$.
+
+### Covering the parameters
+
+Given $u^2=1+t$ and $v^2=1-t$ with $u>v>0$, set
+$a=(u+v)/2$ and $b=(u-v)/2$. Then $a^2+b^2=1$ and $2ab=t$.
+Conversely $1\pm 2ab=(a\pm b)^2$. So all parameters arise from
+primitive right triangles with hypotenuse $h$,
+
+$$t=\frac{4mn(m^2-n^2)}{h^2},\qquad h=m^2+n^2,$$
+
+with $m>n>0$ coprime of opposite parity. The legs are coprime to
+the odd hypotenuse, so the displayed denominator is already reduced.
+The positive square roots $u,v$ determine the unordered legs uniquely.
+
+[The search](reciprocal.cpp) uses one bit per possible partner and
+intersects the masks for small odd primes. A square test modulo a prime
+is skipped whenever either denominator vanishes modulo that prime.
+Every surviving pair is checked over the integers using both signs.
+The two denominators multiply to a square, so checking the integer
+numerators suffices. For $h\le 30{,}000{,}000$ the larger numerator
+is below $2h_{\max}^4<2^{101}$. The 128-bit comparisons correct the
+initial floating-point square root estimate in both directions.
+
+The program compares the sieve with a direct test through $h=5000$.
+Three extra inputs exercise positive cases, including
+$(24/25)(125/169)=120/169$. These controls are excluded from the search.
+For the same range the generated list must also equal an independent
+enumeration of reduced fractions with $1-t=v^2/h^2$ and $2h^2-v^2$
+a square. The optimized and undefined-behavior sanitizer builds agreed
+through $h=100{,}000$.
+
+### Result
+
+For $h\le 20{,}000{,}000$ there were 3,183,100 terms and
+5,066,064,396,550 unordered pairs, including equal pairs. The modular
+tests left 13,495 pairs. None passed the two integer tests.
+Consequently even one reciprocal pair on each side with the common
+center is impossible within these bounds. This is a finite computation.
+Neither larger parameters nor general grids are excluded.
+
+```sh
+scripts/capped.sh timeout 1800 g++ -std=c++20 -O3 -march=native -Wall -Wextra -Werror problems/mse-3099983/reciprocal.cpp -o .oma/reciprocal
+scripts/capped.sh timeout 1800 .oma/reciprocal 20000000
+```

@@ -12,6 +12,8 @@
 
 ### Other parked proofs
 
+- **MSE 3099983 root.** [The reciprocal construction](problems/mse-3099983/README.md#two-reciprocal-pairs-and-a-common-center) has no compatible pair through primitive hypotenuse 20,000,000. Reopen with a construction outside that symmetry or an explicit rational pair passing all six square tests.
+
 - **Erdos891.erdos_891.variants.case_k_2 R1.H2.R1.H1.** [Composite exponents](problems/erdos891/README.md#boundary-cases-with-composite-exponents) settled in Lean. Need an argument for both prime exponent families.
 
 - **A301303 R1.H2.** [Split primes](problems/a301303/README.md#split-primes) cover nine bases in Lean. Seed 1, inert primes and sixth-power-free inputs remain open.
