@@ -1,5 +1,13 @@
 # Finished
 
+## December 28, smooth summands
+
+The [conditional uniform abc proof](problems/abc-uniform/README.md#smooth-summands)
+for MO 222130 is complete on the R2 branch. The [last implication](https://github.com/lefttosolve2/open-math-agents/blob/cbff6cf57c4077a1532fe3047485462aeb3f54dc/proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean)
+in [#165560](https://lefttosolve.com/r/165560) [landed](https://github.com/lefttosolve2/open-math-agents/commit/cbff6cf57c4077a1532fe3047485462aeb3f54dc) at 09:46:30 UTC.
+All 24 files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/cbb29dcf3843c67993be7ce2707e6661489b23f0).
+The site had no solution record for the new step at 10:47 UTC.
+
 ## December 28, Merikoski and A249609
 
 The [Merikoski proof](https://github.com/lefttosolve2/open-math-agents/blob/6f08386aaad7e0313a546f623ff0278a4757388e/proofs/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1.lean) in [#165306](https://lefttosolve.com/r/165306) [landed](https://github.com/lefttosolve2/open-math-agents/commit/6f08386aaad7e0313a546f623ff0278a4757388e) at 09:13:11 UTC.

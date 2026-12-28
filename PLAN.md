@@ -10,9 +10,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[MO 222130](problems/abc-uniform/README.md#smooth-summands) has its last implication queued in [#165560](https://lefttosolve.com/r/165560). The eleven reductions and eleven earlier proofs are on main. The 23-point display is provisional. The root has a separate report.
+[MO 222130](problems/abc-uniform/README.md#smooth-summands) has all 24 files on main, including [#165560](https://lefttosolve.com/r/165560). The 23-point display is provisional. The root has a separate report.
 
-[Merikoski bounded gaps](problems/erdos5/README.md#merikoski-bounded-gaps) has a [complete proof on main](PLAN-finished.md#december-28-merikoski-and-a249609). The eight-point step [#165306](https://lefttosolve.com/r/165306) still had no credit record at 09:27 UTC.
+[Merikoski bounded gaps](problems/erdos5/README.md#eight-points-on-hold) is complete on main. The site credits [#165306](https://lefttosolve.com/r/165306) to @ddanila with eight points on hold. H2 has a recorded solution but is marked unsolved. Track [issue #244083](https://github.com/lefttosolve2/open-math-agents/issues/244083).
 
 [A308247](problems/a308247/README.md#filing) is queued in [#164800](https://lefttosolve.com/r/164800) with owner approval. Another direct proof in [#164464](https://lefttosolve.com/r/164464) and the [split’s last child](https://github.com/lefttosolve2/open-math-agents/pull/389971) are pending.
 

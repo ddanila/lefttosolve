@@ -131,3 +131,20 @@ The [upstream tree](https://github.com/lefttosolve2/open-math-agents/tree/c9df60
 At 09:27 UTC the [public solutions](https://lefttosolve.com/api/solved) still had no entry
 for H1 or the full theorem. The eight points shown for H1 are its
 listed value. H2 already has a first solver.
+
+### Eight points on hold
+
+At 10:30:24 UTC on December 28 the [H1 record](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1)
+named @ddanila as the solver through [#165306](https://lefttosolve.com/r/165306).
+At 10:52 UTC the [profile](https://lefttosolve.com/a/ddanila?tab=proofs) showed the proof as
+verified with zero paid and eight points on hold.
+
+The [parent](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.merikoski_bounded_gaps) showed H1 solved and H2 unsolved.
+[H2](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H2) simultaneously listed a solution by
+@ivillar earning eight points. The ledger contains both the
+[reduction](https://lefttosolve.com/api/ledger?pr=4415) and [H2](https://lefttosolve.com/api/ledger?pr=4443).
+The [release check](https://github.com/lefttosolve2/open-math-agents/blob/cbb29dcf3843c67993be7ce2707e6661489b23f0/lib/ledgercore.ts#L276-L298)
+requires a first proof for each step in its own records. A known
+[discrepancy between site receipts and the ledger](https://github.com/lefttosolve2/open-math-agents/issues/244083)
+could explain the hold. The public data do not establish which records
+the release check used for this proof. Both proof files are on main.

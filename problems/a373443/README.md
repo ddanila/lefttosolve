@@ -516,6 +516,11 @@ The program compares its list of exceptions with the Lean examples.
 | 1024 | 2,484,300 | 994,630 | 24,416 | 8 |
 | 2048 | 9,937,200 | 3,975,972 | 96,834 | 0 |
 
+On December 28 @mradon1337 [independently confirmed the first example](https://github.com/lefttosolve2/open-math-agents/issues/384723#issuecomment-8146533596)
+with G = 1024, x = 1150, j = 39 and n = 4,582,174,489. Direct enumeration
+gave 22 admissible pairs for the second test and no matching square.
+The report remains open for review.
+
 ### How the parent excludes these cases
 
 The [preceding step](https://github.com/lefttosolve2/open-math-agents/blob/29900b642614ea9b857c18e054e6af8eae946431/reductions/oeis-a373443.R2.H2.R1.H2.R1.lean#L52-L63)

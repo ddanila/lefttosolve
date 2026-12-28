@@ -110,3 +110,10 @@ recorded the following digests.
 | --- | --- |
 | Git blob | `f6497bec322eff5045d8f7bbbe2995d7340389be` |
 | SHA-256 | `fd11c21da5f64e4eab635db7bd1f9682ef4fb6d069cee009efe27547d9df4e50` |
+
+The [checked H2](https://github.com/lefttosolve2/open-math-agents/blob/cbff6cf57c4077a1532fe3047485462aeb3f54dc/proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean) [landed](https://github.com/lefttosolve2/open-math-agents/commit/cbff6cf57c4077a1532fe3047485462aeb3f54dc) at 09:46:30 UTC on December 28.
+[Main](https://github.com/lefttosolve2/open-math-agents/tree/cbb29dcf3843c67993be7ce2707e6661489b23f0) matched all 24 files in this route,
+including the statement, eleven reductions and twelve proofs.
+This completes the formal implication under the uniform abc hypothesis.
+The [step record](https://lefttosolve.com/api/problems/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2)
+still showed no solution at 10:47 UTC.

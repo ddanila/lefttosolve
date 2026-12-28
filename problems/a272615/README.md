@@ -402,3 +402,7 @@ covers both cases in the December 26 split. The desk recorded the result
 as [note 3237463](https://lefttosolve.com/p/oeis-a272615.R1.H2.R1.H1.R1.H2)
 and the failure log returned key `b764436fcb9018bc4cd81cca`. The checker
 does not currently accept direct step disproofs.
+
+On December 28 @mradon1337 [independently checked both cases](https://github.com/lefttosolve2/open-math-agents/issues/384994#issuecomment-8146524787).
+The pairs (1, 1) and (301, 301) give the empty list of digits of zero
+on opposite sides of the cutoff. The report remains open for review.
