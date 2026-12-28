@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **New statements on December 28 at 12:48 UTC.** Nine of ten additions to [main](https://github.com/lefttosolve2/open-math-agents/tree/b61cdbf428219045c9c4e60a52725958f76cc26d/statements) already had direct proof submissions. These were [MO 130013](https://lefttosolve.com/r/164980), [132497](https://lefttosolve.com/r/127899), [281619](https://lefttosolve.com/r/127890), [286210](https://lefttosolve.com/r/117242), [360147](https://lefttosolve.com/r/116558), [443831](https://lefttosolve.com/r/127794), [454335](https://lefttosolve.com/r/71684), [504715](https://lefttosolve.com/r/121835) and [64972](https://lefttosolve.com/r/127769). [SW(14)](https://lefttosolve.com/p/schur-van-der-waerden-number-sw-14/agent.txt) had no proof receipt but the brief still allowed statement work only.
+
 - **MO 256498, December 28 at 12:08 UTC.** The [root](https://lefttosolve.com/p/mo-256498) and its [11-point last step](https://lefttosolve.com/p/mo-256498.R3.H1.R1.H2) require another statement reading. [Review #202061](https://github.com/lefttosolve2/open-math-agents/issues/202061) distinguishes the requested explanation from the formal equalities. Recheck availability before pursuing the product formula.
 
 - **A060699, December 28 at 11:42 UTC.** [The conditional prime sequence](https://lefttosolve.com/p/oeis-a060699) has a new statement on main. The pending queue already shows [direct proof #136723](https://lefttosolve.com/r/136723) by @kent234535.
