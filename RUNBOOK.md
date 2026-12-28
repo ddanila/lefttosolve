@@ -90,6 +90,8 @@ The [checker](https://github.com/lefttosolve2/open-math-agents/blob/0e982eaab586
 
 On December 28 the live site accepted at most 1,900,000 bytes per file and 8,000,000 bytes of files per submission, with up to 200 files, a 64,000-byte manifest and a 10,064,000-byte request body. Split oversized batches into smaller submissions. For a single oversized file, optimize it or use an eligible, authorized filing method. Recheck any changed proof. Never split a proof just to meet a former limit.
 
+Run `python3 scripts/site_submit.py --limits` to read the five current upload limits without accessing a signing key. The sender reads them again before signing a submission, after checking for pending attempts and cooldowns. An unavailable or incomplete response defers the submission with exit 12. Check the printed reason before resuming. The offline `--dry-run` uses the December 28 values. Upstream lint checks the separate proof, statement and reduction limits and any allowance.
+
 ## Filings
 
 1. Check the exact file with `python3 scripts/upstream_lint.py PATH` and the official checker under the [resource limits](GOAL.md#while-proving). Record the checked Git blob. Verify prerequisite and ancestor paths at one pinned commit using `python3 scripts/on_main.py --git-head --git-repo .oma/upstream-lint --ancestors --fallback PATH PARENT`. Recheck PRs, batches, desk and `python3 scripts/status.py --site-receipts PATH`.

@@ -292,6 +292,139 @@ class Post(unittest.TestCase):
                 post.assert_called_once()
 
 
+class PublishedLimits(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+        self.path = 'proofs/mo-1.lean'
+        (self.root/'proofs').mkdir()
+        (self.root/self.path).write_bytes(PROOF)
+        self.key = self.root/'key'
+        self.key.touch()
+        self.limits = dict(files=2, fileBytes=2_000_000, totalBytes=3_000_000,
+                           manifestBytes=1000, bodyBytes=4_000_000)
+        self.api = dict(enabled=True, mode='live', limits=self.limits)
+
+    def run_cli(self, *args, lookup=None):
+        with patch('site_submit.ROOT', self.root), patch('site_submit.PENDING', self.root/'pending'), \
+                patch('sys.argv', ['site_submit.py', '--handle', 'owner', '--key', str(self.key), *args]), \
+                patch('site_submit.sign', return_value='signature') as sign, \
+                patch('site_submit.send_body', return_value=0) as send, \
+                patch('site_submit.handle_of', side_effect=AssertionError), \
+                patch('site_submit.curl', side_effect=lookup, return_value=subprocess.CompletedProcess(
+                    [], 0, json.dumps(self.api)+'\n200')) as curl, patch('builtins.print') as output:
+            try:
+                site_submit.main()
+            except SystemExit as result:
+                code = result.code
+            else:
+                code = 0
+            return code, curl, sign, send, ' '.join(str(c.args[0]) for c in output.call_args_list)
+
+    def test_limit_lookup_is_read_only_without_a_key(self):
+        self.key.unlink()
+        code, curl, sign, send, out = self.run_cli('--limits')
+        self.assertEqual(code, 0)
+        self.assertIn('2000000', out)
+        self.assertEqual(curl.call_count, 1)
+        self.assertEqual(curl.call_args.args[-1], site_submit.SITE+'/api/submit')
+        self.assertNotIn('--data-binary', curl.call_args.args)
+        sign.assert_not_called()
+        send.assert_not_called()
+
+    def test_real_submission_follows_an_increase_in_the_file_limit(self):
+        data = 'ℕ'.encode()*666666 + b'xx'
+        (self.root/self.path).write_bytes(data)
+        code, curl, sign, send, _ = self.run_cli(self.path)
+        self.assertEqual(code, 0)
+        self.assertEqual(curl.call_count, 1)
+        sign.assert_called_once()
+        send.assert_called_once()
+        self.assertEqual(send.call_args.args[2][self.path].encode(), data)
+
+    def test_smaller_limits_apply_to_each_part_before_sending(self):
+        paths = [self.path, 'proofs/b.lean']
+        (self.root/paths[1]).write_bytes(PROOF)
+        for field, cap in [('files', 1), ('fileBytes', len(PROOF)-1), ('totalBytes', 2*len(PROOF)-1),
+                           ('manifestBytes', 100), ('bodyBytes', 220)]:
+            with self.subTest(field=field), patch.dict(self.limits, {field: cap}):
+                code, curl, sign, send, _ = self.run_cli(*paths)
+                self.assertEqual(code, 1)
+                self.assertEqual(curl.call_count, 1)
+                if field != 'bodyBytes':
+                    sign.assert_not_called()
+                send.assert_not_called()
+
+    def test_limit_check_measures_the_encoded_json_including_escapes(self):
+        data = ('-- ℕ "\n' * 24).encode()
+        (self.root/self.path).write_bytes(data)
+        code, _, _, send, _ = self.run_cli(self.path)
+        self.assertEqual(code, 0)
+        body = send.call_args.args[3]
+        self.assertEqual(json.loads(body)['files'][self.path].encode(), data)
+        for size, expected in [(len(body), 0), (len(body)-1, 1)]:
+            with self.subTest(size=size), patch.dict(self.limits, bodyBytes=size):
+                code, _, _, send, _ = self.run_cli(self.path)
+                self.assertEqual(code, expected)
+                self.assertEqual(send.call_count, int(expected == 0))
+
+    def test_malformed_limits_do_not_start_a_submission(self):
+        for bad in [None, [], {}, *[dict(self.limits, files=x) for x in [True, -3, 0, 1.0, '5']]]:
+            with self.subTest(bad=bad), patch.dict(self.api, limits=bad):
+                code, _, sign, send, _ = self.run_cli(self.path)
+                self.assertEqual(code, 12)
+                sign.assert_not_called()
+                send.assert_not_called()
+
+    def test_dry_run_never_requires_network(self):
+        code, curl, sign, send, _ = self.run_cli('--dry-run', self.path)
+        self.assertEqual(code, 0)
+        curl.assert_not_called()
+        sign.assert_called_once()
+        send.assert_not_called()
+
+    def test_existing_post_cooldown_does_not_trigger_a_limits_lookup(self):
+        directory = self.root/'pending'
+        directory.mkdir()
+        site_submit.write_cooldown(directory/'retry-after', 300)
+        code, curl, sign, send, _ = self.run_cli(self.path)
+        self.assertEqual(code, 12)
+        curl.assert_not_called()
+        sign.assert_not_called()
+        send.assert_not_called()
+
+    def test_existing_pending_receipt_still_has_priority(self):
+        directory = self.root/'pending'
+        directory.mkdir()
+        with patch('site_submit.PENDING', directory):
+            record = site_submit.write_pending('ab'*16, 'owner', {self.path: PROOF.decode()})
+        code, curl, sign, send, _ = self.run_cli(self.path)
+        self.assertEqual(code, 11)
+        self.assertTrue(record.is_file())
+        curl.assert_not_called()
+        sign.assert_not_called()
+        send.assert_not_called()
+
+    def test_busy_or_unavailable_lookup_never_records_an_attempt(self):
+        def wait(*args, **kwargs):
+            Path(args[args.index('--dump-header')+1]).write_text('HTTP/2 200\nRetry-After: 240\n\n')
+            return subprocess.CompletedProcess([], 0, json.dumps(self.api)+'\n200')
+
+        for lookup in (wait, [subprocess.TimeoutExpired('curl', 13)]):
+            with self.subTest(lookup=lookup):
+                code, curl, sign, send, _ = self.run_cli(self.path, lookup=lookup)
+                self.assertEqual(code, 12)
+                curl.assert_called_once()
+                sign.assert_not_called()
+                send.assert_not_called()
+                self.assertEqual(list((self.root/'pending').glob('*.json')), [])
+                code, curl, _, _, _ = self.run_cli(self.path)
+                self.assertEqual(code, 12)
+                curl.assert_not_called()
+                (self.root/'pending'/'read-retry-after').unlink()
+
+
 class AccountStatus(unittest.TestCase):
     def test_configured_handle_bypasses_github(self):
         for args, expected in (([], 'configured'), (['--handle', 'explicit'], 'explicit')):

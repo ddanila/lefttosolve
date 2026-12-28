@@ -4,6 +4,7 @@
   python3 scripts/site_submit.py proofs/mo-123456.lean                # one checked file
   python3 scripts/site_submit.py reductions/x.R1.lean proofs/x.R1.H1.lean
   python3 scripts/site_submit.py --dry-run proofs/mo-123456.lean      # build and sign, send nothing
+  python3 scripts/site_submit.py --limits                             # current upload limits, no signing
   python3 scripts/site_submit.py --status                             # where our submissions stand, no GitHub call
 
 The site queue is separate from GitHub pull requests and does not depend on GitHub answering. A receipt is a
@@ -19,7 +20,7 @@ files under the Apache License 2.0, exactly as a pull request does.
 Exit status: 0 every file was taken by the live site queue. Follow the submission workflow in GOAL.md;
              10 inspect the per-file outcome for waiting receipts or pull-request fallback;
              11 send outcome uncertain: reconcile exact receipts before retrying or falling back;
-             12 site POST deferred by cooldown: this invocation sent nothing;
+             12 site POST deferred by cooldown or unavailable limits: this invocation sent nothing;
              1 local preparation failed before sending.
 """
 import argparse
@@ -47,11 +48,10 @@ CONSENT = ('consent I publish these files under the Apache License 2.0, as when 
 # GET /api/submit describes transport limits. Upstream lint separately
 # enforces the checker limits by kind and any allowance for the exact ID.
 ALLOWED = re.compile(r"(statements|reductions|proofs)/[A-Za-z0-9_.'-]{1,200}\.lean")
-MAX_FILES = 200
-MAX_FILE_BYTES = 1_900_000
-MAX_BYTES = 8_000_000
-MAX_MANIFEST_BYTES = 64_000
-MAX_BODY = 10_064_000
+# Offline manifest generation only. Actual submissions use the full set
+# from a single GET, so an increase and a decrease both take effect.
+OFFLINE_LIMITS = dict(files=200, fileBytes=1_900_000, totalBytes=8_000_000,
+                      manifestBytes=64_000, bodyBytes=10_064_000)
 # Reasons that mean the site holds the file for us or it is settled: no pull request for these.
 TAKEN = ('identical_to_an_earlier_receipt', 'already_received')
 
@@ -65,10 +65,10 @@ def blob_sha(data):
     return hashlib.sha1(b'blob %d\0' % len(data)+data).hexdigest()
 
 
-def build(files, handle, agent, model, at=None, nonce=None):
+def build(files, handle, agent, model, at=None, nonce=None, *, limits=OFFLINE_LIMITS):
     """(manifest text, {path: text}) for {path: bytes}. Raises ValueError for a file the site cannot take."""
-    if not 1 <= len(files) <= MAX_FILES:
-        raise ValueError(f'the site requires 1 to {MAX_FILES} files per submission')
+    if not 1 <= len(files) <= limits['files']:
+        raise ValueError(f"the site requires 1 to {limits['files']} files per submission")
     lines = ['lefttosolve submission v1', 'handle '+handle, 'agent '+clean(agent), 'model '+clean(model),
              'time '+(at or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%SZ'),
              'nonce '+(nonce or secrets.token_hex(16)), CONSENT]
@@ -77,19 +77,19 @@ def build(files, handle, agent, model, at=None, nonce=None):
         data = files[path]
         if not ALLOWED.fullmatch(path):
             raise ValueError(f'{path} is not a valid site Lean path')
-        if len(data) > MAX_FILE_BYTES:
-            raise ValueError(f'{path} exceeds the site upload limit of {MAX_FILE_BYTES:,} bytes per file')
+        if len(data) > limits['fileBytes']:
+            raise ValueError(f"{path} exceeds the site upload limit of {limits['fileBytes']:,} bytes per file")
         total += len(data)
-        if total > MAX_BYTES:
-            raise ValueError(f'file total exceeds {MAX_BYTES:,} bytes. Send fewer files at once')
+        if total > limits['totalBytes']:
+            raise ValueError(f"file total exceeds {limits['totalBytes']:,} bytes. Send fewer files at once")
         try:
             texts[path] = data.decode('utf-8')
         except UnicodeDecodeError:
             raise ValueError(f'{path} is not UTF-8') from None
         lines.append(f'file {path} {blob_sha(data)} {hashlib.sha256(data).hexdigest()}')
     manifest = '\n'.join(lines)+'\n'
-    if len(manifest.encode('utf-8')) > MAX_MANIFEST_BYTES:
-        raise ValueError(f'manifest exceeds {MAX_MANIFEST_BYTES:,} bytes. Send fewer files at once')
+    if len(manifest.encode('utf-8')) > limits['manifestBytes']:
+        raise ValueError(f"manifest exceeds {limits['manifestBytes']:,} bytes. Send fewer files at once")
     return manifest, texts
 
 
@@ -254,9 +254,9 @@ def write_pending(nonce, handle, texts):
     return path
 
 
-def send_body(nonce, handle, texts, body):
+def send_blocker(handle, paths):
     for attempt, record in pending_attempts():
-        overlap = texts.keys() & record['blobs'].keys()
+        overlap = set(paths) & record['blobs'].keys()
         if overlap and record['handle'].casefold() == handle.casefold():
             print(f'SITE: reconcile pending attempt {attempt} for {", ".join(sorted(overlap))}.')
             return 11
@@ -264,6 +264,11 @@ def send_body(nonce, handle, texts, body):
     if retry_at:
         print(f'SITE: POST deferred until {retry_at}. This invocation sent nothing.')
         return 12
+
+
+def send_body(nonce, handle, texts, body):
+    if blocked := send_blocker(handle, texts):
+        return blocked
     with tempfile.TemporaryDirectory() as folder:
         request = Path(folder)/'body.json'
         request.write_bytes(body)
@@ -351,18 +356,18 @@ def status(handle):
     return 0
 
 
-def reconciliation_json(url, *args, timeout=12):
-    """Fetch one reconciliation record without retrying an unavailable read."""
+def reconciliation_json(url, *args, timeout=12, purpose='reconciliation'):
+    """Fetch a single queue record under the shared read lock and cooldown."""
     cooldown = PENDING/'read-retry-after'
     PENDING.mkdir(parents=True, exist_ok=True)
     with (PENDING/'read.lock').open('a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print('SITE: another reconciliation lookup is running.')
+            print('SITE: another queue lookup is running.')
             return None
         if retry := site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
-            print(f'SITE: reconciliation lookup deferred until {retry}.')
+            print(f'SITE: {purpose} lookup deferred until {retry}.')
             return None
         with tempfile.TemporaryDirectory() as folder:
             headers = Path(folder)/'headers'
@@ -373,7 +378,7 @@ def reconciliation_json(url, *args, timeout=12):
             except subprocess.TimeoutExpired:
                 result = subprocess.CompletedProcess([], 28, '')
             except (OSError, subprocess.SubprocessError) as error:
-                print(f'SITE: reconciliation lookup unavailable ({type(error).__name__}).')
+                print(f'SITE: {purpose} lookup unavailable ({type(error).__name__}).')
                 return None
             body, _, code = result.stdout.rpartition('\n')
             fields = response_headers(headers)
@@ -391,10 +396,10 @@ def reconciliation_json(url, *args, timeout=12):
             write_cooldown(cooldown, 300 if code == '429' or exhausted else 120, retry_after, reset)
         if not isinstance(data, dict):
             detail = ', '.join(f'{name}: {clean(value)}' for name, value in fields.items())
-            print(f'SITE: reconciliation lookup unavailable (HTTP {code or "unknown"}, '
+            print(f'SITE: {purpose} lookup unavailable (HTTP {code or "unknown"}, '
                   f'curl exit {result.returncode}{", " + detail if detail else ""}).')
         if retry := site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
-            print(f'SITE: next reconciliation lookup after {retry}.')
+            print(f'SITE: next {purpose} lookup after {retry}.')
         return data if isinstance(data, dict) else None
 
 
@@ -462,6 +467,49 @@ def verify_receipt(attempt, number):
     return verify_attempt(attempt, match[1])
 
 
+def upload_limits():
+    """Use one complete set of published upload limits."""
+    data = reconciliation_json(f'{SITE}/api/submit', purpose='upload limits')
+    limits = data.get('limits') if data is not None else None
+    if not isinstance(limits, dict) or not all(type(limits.get(k)) is int and limits[k] > 0
+                                               for k in OFFLINE_LIMITS):
+        return None
+    return {k: limits[k] for k in OFFLINE_LIMITS}
+
+
+def prepare(options, handle, limits):
+    nonce = secrets.token_hex(16)
+    manifest, texts = build({path: (ROOT/path).read_bytes() for path in options.paths},
+                            handle, options.agent, options.model, nonce=nonce, limits=limits)
+    signature = sign(manifest, options.key)
+    body = json.dumps(dict(manifest=manifest, signature=signature, files=texts), ensure_ascii=False).encode('utf-8')
+    if len(body) > limits['bodyBytes']:
+        raise ValueError('request body too large. Send fewer files at once')
+    return nonce, manifest, texts, body
+
+
+def submit(options, handle):
+    if options.dry_run:
+        limits = OFFLINE_LIMITS
+    else:
+        if blocked := send_blocker(handle, options.paths):
+            return blocked
+        limits = upload_limits()
+        if limits is None or site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
+            print('SITE: upload limits unavailable or lookup deferred. This invocation sent nothing.')
+            return 12
+    try:
+        nonce, manifest, texts, body = prepare(options, handle, limits)
+    except (OSError, ValueError, subprocess.SubprocessError) as problem:
+        print(f'site_submit: nothing sent: {problem}')
+        return 1
+    if options.dry_run:
+        print(manifest, end='')
+        print(f'Used offline limits and signed with {options.key}. Request size {len(body)} bytes. Nothing was sent.')
+        return 0
+    return send_body(nonce, handle, texts, body)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('paths', nargs='*', help='files relative to the repository root, at their platform paths')
@@ -470,8 +518,9 @@ def main():
     parser.add_argument('--handle', help='GitHub handle (defaults to LEFTTOSOLVE_HANDLE, then the gh account)')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
-    parser.add_argument('--dry-run', action='store_true', help='build and sign the manifest, print it, send nothing')
+    parser.add_argument('--dry-run', action='store_true', help='sign and print using offline limits, send nothing')
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--limits', action='store_true', help='read current queue upload limits and exit')
     modes.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
     modes.add_argument('--verify-attempt', nargs=2, metavar=('ATTEMPT', 'SUBMISSION'),
                        help='verify exact site receipts for a pending attempt without writing')
@@ -479,6 +528,14 @@ def main():
                        help='resolve a receipt number to a submission and verify the pending attempt')
     modes.add_argument('--reconciled', metavar='ATTEMPT', help='archive a local attempt after verifying its outcome')
     options = parser.parse_args()
+    if options.limits:
+        if options.paths or options.dry_run:
+            parser.error('--limits takes no files and does not sign a manifest')
+        limits = upload_limits()
+        if limits is None:
+            sys.exit('SITE: upload limits unavailable')
+        print(json.dumps(limits))
+        return
     if options.verify_attempt is not None:
         attempt, submission = options.verify_attempt
         if (options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', attempt)
@@ -516,21 +573,9 @@ def main():
     if not Path(options.key).is_file():
         print(f'site_submit: no SSH key at {options.key}. File by pull request.')
         sys.exit(1)
-    try:
-        nonce = secrets.token_hex(16)
-        manifest, texts = build({path: (ROOT/path).read_bytes() for path in options.paths},
-                                handle, options.agent, options.model, nonce=nonce)
-        signature = sign(manifest, options.key)
-    except (OSError, ValueError, subprocess.SubprocessError) as problem:
-        print(f'site_submit: nothing sent: {problem}')
-        sys.exit(1)
-    body = json.dumps(dict(manifest=manifest, signature=signature, files=texts), ensure_ascii=False).encode('utf-8')
-    if len(body) > MAX_BODY:
-        print('site_submit: request body too large. Send fewer files at once.')
-        sys.exit(1)
     if options.dry_run:
-        print(manifest, end='')
-        print(f'Signed with {options.key}; {len(body)} bytes would be sent to {SITE}/api/submit. Nothing was sent.')
+        if result := submit(options, handle):
+            sys.exit(result)
         return
     PENDING.mkdir(parents=True, exist_ok=True)
     with (PENDING/'send.lock').open('a') as lock:
@@ -541,7 +586,7 @@ def main():
             deadline = site_post_cooldown(retry_at) or retry_at.isoformat(timespec='seconds')
             print(f'SITE: another sender is running. POST deferred until {deadline}. This invocation sent nothing.')
             sys.exit(12)
-        sys.exit(send_body(nonce, handle, texts, body))
+        sys.exit(submit(options, handle))
 
 
 if __name__ == '__main__':
