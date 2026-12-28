@@ -1,0 +1,10 @@
+--- a/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean
++++ b/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean
+@@ -3,2 +3,7 @@
+ -- Credit: @ddanila
++-- Headers from @Cameron-Lyons's merged direct proof, preserved verbatim.
++-- Source: https://lefttosolve.com/r/164464
++-- Credit: @Cameron-Lyons
++-- Source: my earlier proof of the 29-smooth case, https://lefttosolve.com/r/147824
++-- Source: my reduction of these cases, https://lefttosolve.com/r/147831
+ -- Adapted from @Cameron-Lyons's H4, including the kernel sieve and masks.

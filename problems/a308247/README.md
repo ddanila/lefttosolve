@@ -181,3 +181,68 @@ on December 28. Its [manifest](https://lefttosolve.com/api/submissions/c8a794f7e
 matches the checked file, Git blob `bd8e3dc1be2196351c82be662cbfb6b50b6b7f50`
 and SHA-256. It was queued behind the other direct receipt. Either that
 proof or the outstanding part of the split could finish the step first.
+
+### Earlier direct proof on main
+
+On December 28 [@Cameron-Lyons's #164464](https://lefttosolve.com/r/164464)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/a2ffa8a780323d6a9e5227e6e122f9eb1ca3c5ef).
+The receipt, landing and [main](https://github.com/lefttosolve2/open-math-agents/tree/a553f9f613ba3d68768ebbc3952d9319bade5f2c)
+matched Git blob `0e37a82843a9660c9084f83056940039d6558d4a` (445,837 bytes).
+Our #164800 was still queued at 20:43 UTC. The existing proof finishes
+H3 even if [the last part of the split](https://github.com/lefttosolve2/open-math-agents/pull/389971)
+never lands.
+
+The [replacement rule](https://github.com/lefttosolve2/open-math-agents/blob/a553f9f613ba3d68768ebbc3952d9319bade5f2c/tools/site_batch.sh#L3400-L3401)
+requires the original headers verbatim. Our queued file already credited
+@Cameron-Lyons for H1 and H4 and linked both earlier receipts. It had
+changed two first-person references to name the author. The comparison
+also required the exact credit line. Adding those three lines with an
+introduction and a link to #164464 leaves the official count at 210,573
+versus 313,751, a reduction of 32.89%. Only the comments change.
+
+To reproduce the second version, supply the merged H3 alongside the H1
+and H4 inputs above. The script validates all three inputs by SHA-256.
+The original two-argument command still reproduces #164800. A changed
+author line in the merged file fails before any output is written.
+
+```sh
+id=oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1
+python3 problems/a308247/reflect.py "/path/to/$id.H4.lean" /tmp/credited.lean --merged "/path/to/$id.H3.lean"
+python3 tools/prooflen.py --check-headers "/path/to/$id.H3.lean" /tmp/credited.lean
+python3 tools/prooflen.py "/path/to/$id.H3.lean" /tmp/credited.lean
+```
+
+### Rejection and local recheck
+
+At 21:09 UTC the [receipt](https://lefttosolve.com/r/164800) and
+[submission](https://lefttosolve.com/api/submissions/c8a794f7ee47682783180578)
+both showed rejection for missing credit and source lines. The verdict
+concerns the change of headers required once the other proof landed.
+
+[The patch](headers.patch) restores every line. To reconstruct the
+checked copy from the original file in this checkout, run
+
+```sh
+f=proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean
+patch "$f" -o /tmp/credited.lean < problems/a308247/headers.patch
+sha256sum /tmp/credited.lean
+```
+
+The patch output matched the independently regenerated file byte for
+byte. The table audit verified 89,113 entries in 91 rules and the
+independent search found no survivors among the 1,237 inputs at period
+48. On December 28 at 21:14:47 UTC the [official checker](https://github.com/lefttosolve2/open-math-agents/blob/a553f9f613ba3d68768ebbc3952d9319bade5f2c/tools/check.sh)
+accepted the patched bytes at the original destination path in an
+isolated checkout. I used the command above with one Lean thread and
+the 7 GiB limit. Total time was 1,398.40 seconds and peak memory was
+7 GiB. Header comparison, lint, kernel check and axiom audit passed.
+
+| Corrected copy | Verified value |
+| --- | --- |
+| File size | 282,640 bytes |
+| Git blob | `0871fec33c7ed5121c52fc3bd26fcb10e531c1d2` |
+| SHA-256 | `6de17f5b2443e835aba54ec39e4d52fd899e6194630bcc6c14662a5b92be2c39` |
+
+The file under `proofs/` still matches #164800. Its direct submission
+approval did not cover a second submission as a shorter proof.
+First-solve credit stays with the original solver.

@@ -8,6 +8,7 @@ from pathlib import Path
 PIN = "24aa44e0fa384af9f5fb6f19f4bdb4fcb434fd1f"
 SHA256 = "94c5de6422954587d791e864cd76290665a39b61b35ee70efd725bc894b03737"
 FAST_SHA256 = "6c25f7aaf395276ba50017e9854bd0d9511ba8613c14ecf23f6dc18dde7e26a6"
+MERGED_SHA256 = "fc08e094efaa44c373a0887a26505f2cd905bd3699bbb9262cdf3ddf86690551"
 STEM = "oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1"
 D = 186_323_681
 RULE = re.compile(r"^(def t(\d+)_(\d+) : Rule := ⟨)(.*)⟩$", re.MULTILINE)
@@ -246,11 +247,37 @@ distributes all 177147 supports over 579 kernel decisions.
     return "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
 
 
+def carry_credits(proof, merged):
+    """Keep the original wording of every credit and source from receipt 164464."""
+    data = merged.read_bytes()
+    if hashlib.sha256(data).hexdigest() != MERGED_SHA256:
+        raise ValueError("Expected the merged H3 from receipt 164464")
+    current = set(proof.splitlines())
+    missing = [
+        line for line in data.decode().splitlines()
+        if line.startswith(("-- Credit:", "-- Source:")) and line not in current
+    ]
+    assert len(missing) == 3
+    label = "-- Credit: @ddanila\n"
+    assert proof.count(label) == 1
+    context = (
+        "-- Headers from @Cameron-Lyons's merged direct proof, preserved verbatim.\n"
+        "-- Source: https://lefttosolve.com/r/164464\n"
+    )
+    return proof.replace(label, label + context + "\n".join(missing) + "\n")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run Python without -O so assertions are enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--merged", type=Path, help="preserve the headers of the merged H3 from #164464"
+    )
     args = parser.parse_args()
-    args.output.write_text(generate(args.source))
+    result = generate(args.source)
+    if args.merged is not None:
+        result = carry_credits(result, args.merged)
+    args.output.write_text(result)
