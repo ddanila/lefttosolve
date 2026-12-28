@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A241100, December 28 at 18:02 UTC.** @Pampasgras’s [PR #397289](https://github.com/lefttosolve2/open-math-agents/pull/397289) covers the 102 lengths from 1224 to 1325 in the first-digit branch. It continues the same branch as [our earlier interval](problems/a241100/README.md).
+
 - **MO 136061, December 28 at 15:49 UTC.** @Midvoy’s [batch #386160](https://github.com/lefttosolve2/open-math-agents/pull/386160/files) contains all three remaining proof files for degrees 5–56 on R1. The pending and receipt lookups missed the batch. Verified all 237 changed files in 14 PRs before taking the step.
 
 - **A128280, December 28 at 15:16 UTC.** @jimmytsang-dev’s [batch #386658](https://github.com/lefttosolve2/open-math-agents/pull/386658/files) contains H1, H2 and H3 of the [maximum displacement reduction](https://lefttosolve.com/p/how-fast-does-the-deviation-a-n-n-grow-for-the-prime-sum-per-p-0129). Checked all 91 files across four PR search results. The pending feed listed none of the three proofs, while the site queue also had [#160646](https://lefttosolve.com/r/160646) for H1.

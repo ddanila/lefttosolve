@@ -30,7 +30,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A218656](problems/a218656/README.md#all-eight-proofs-on-main) has [all 58,000 inputs from 102000 through 159999 on main](PLAN-finished.md#a218656-through-159999). The unbounded question remains open.
 
-[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
+[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. [Three corrected statements](reviews/2026-12-27-sent.md#three-corrected-targets-on-december-28) now have separate IDs. The original PRs keep their existing targets.
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has all 56 files on main.
 
