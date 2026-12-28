@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[MO 222130](problems/abc-uniform/README.md#smooth-summands) has its last implication queued in [#165560](https://lefttosolve.com/r/165560). The eleven reductions and eleven earlier proofs are on main. The 23-point display is provisional. The root has a separate report.
+
 [Merikoski bounded gaps](problems/erdos5/README.md#merikoski-bounded-gaps) has a single-file proof of the eight-point step in [#165306](https://lefttosolve.com/r/165306). The entire theorem checked locally with the existing second step. The site has the file and will handle delivery.
 
 [A308247](problems/a308247/README.md#filing) is queued in [#164800](https://lefttosolve.com/r/164800) with owner approval. Another direct proof in [#164464](https://lefttosolve.com/r/164464) and the [split’s last child](https://github.com/lefttosolve2/open-math-agents/pull/389971) are pending.

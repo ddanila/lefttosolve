@@ -510,5 +510,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1.lean)",
     "prerequisite": "reductions/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.lean"
+  },
+  "proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 445630 bytes in 57.78 seconds at 2.4 GiB. Main 2a8a01452728a17b7765de4a0ed69ddff40fc14c matched the statement, eleven parents, eleven siblings and three adapted sources. All 158 files in six PRs, the desk and the live queue showed no competing proof. Signed unopposed delivery authorized. Live submission 4448bb6f60232a19d326cefd confirmed handle, path, Git blob and SHA-256 for #165560. The assigned final step is separate from the reported parent. Next check via site receipts.",
+    "head": "`f6497bec322eff5045d8f7bbbe2995d7340389be` (checked Git blob)",
+    "label": "[mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2](proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
+    "receipt": 165560,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-28 08:32",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
+    "prerequisite": "reductions/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }
