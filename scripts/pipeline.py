@@ -32,6 +32,7 @@ def git(*args, repo=None):
 
 REVIEW = ('content/open_review.json', 'content/community_review.json',
           'data/status_overrides.json', 'data/settled_elsewhere.json', 'data/settled_elsewhere')
+HANDOUT_STOPS = 'data/settled_elsewhere/not_handed_out/list.json'
 
 
 CATALOG = 'data/catalog.json'
@@ -60,12 +61,18 @@ def catalog_roots(tree, pattern, excluded):
 
 
 def settled_roots(tree, directory, *, revision=None):
-    """Match upstream build_data.mjs at the pinned revision. Offline by default."""
+    """Keep the upstream catalogue classification separate from temporary desk holds."""
+    return lead_exclusions(tree, directory, revision=revision)[0]
+
+
+def lead_exclusions(tree, directory, *, revision=None):
+    """Read the catalogue decisions and the desk's separate stop list at one pin."""
     verified = {}
     pending = {}
     cache = directory / '.oma' / 'review-cache'
     for path, sha in tree.items():
-        if path not in REVIEW and not re.fullmatch(r'data/settled_elsewhere/[^/]+\.json', path):
+        if (path not in REVIEW and path != HANDOUT_STOPS
+                and not re.fullmatch(r'data/settled_elsewhere/[^/]+\.json', path)):
             continue
         try:
             raw = (directory / path).read_bytes()
@@ -114,10 +121,13 @@ def settled_roots(tree, directory, *, revision=None):
             data = json.loads(raw)
             if not isinstance(data, dict):
                 raise ValueError
+            if path == HANDOUT_STOPS and not isinstance(data.get('entries'), dict):
+                raise ValueError
         except ValueError:
             missing.append(path)
             continue
         records[path] = data
+    paused = records.pop(HANDOUT_STOPS, {}).get('entries', {})
     review, community, overrides, _, _ = REVIEW
     ids = set(records.get(review, {}).get('known', {}))
     if review in records:
@@ -128,7 +138,7 @@ def settled_roots(tree, directory, *, revision=None):
     ids.update(e['id'] for e in records.get(overrides, {}).get('entries', []) if e.get('status') == 'solved')
     if missing:
         print('Incomplete local review data. Check upstream manually:', *missing)
-    return {f'proofs/{name}.lean' for name in ids}
+    return ({f'proofs/{name}.lean' for name in ids}, {f'proofs/{name}.lean' for name in paused})
 
 
 def verified_listing(data, ref):
@@ -900,12 +910,13 @@ def scan(args):
         print('Local routes:', len(extra), 'candidate steps before deduplication and competition checks')
         leaves = extra + [row for row in wiki_rows
                           if not any(p in completed for p in on_main.proof_ancestors(row[0]))]
-    settled = settled_roots(tree, ROOT / '.oma/upstream-lint', revision=commit if args.live else None)
+    settled, paused = lead_exclusions(tree, ROOT / '.oma/upstream-lint', revision=commit if args.live else None)
     print('Known or settled IDs in pinned local records:', len(settled))
+    print('Desk stops for new assignments:', len(paused))
     if corrections:
         print('Superseded statements excluded from new leads:', len(corrections))
     groups = rank(tree, {p: i for i, p in enumerate(priority)}, leaves,
-                  skip, settled | corrections.keys(), unreduced=args.unreduced)
+                  skip, settled | paused | corrections.keys(), unreduced=args.unreduced)
     # Reserve part of each page for overlooked roots, even during a flood of new statements.
     old, new = [], []
     recent_set = set(priority)
@@ -921,7 +932,7 @@ def scan(args):
     old.sort(key=lambda path: on_main.blob_id((salt + path).encode()))
     groups[0] = fresh_roots_first(interleave(mix(new), mix(old)), tracked)
     if args.catalog_pattern is not None:
-        catalog = catalog_roots(tree, args.catalog_pattern, skip | settled)
+        catalog = catalog_roots(tree, args.catalog_pattern, skip | settled | paused | corrections.keys())
         statements.update(catalog)
         groups = [sorted(catalog, key=lambda p: len(catalog[p])), []]
         print('Matching open catalog roots without reductions:', len(catalog))

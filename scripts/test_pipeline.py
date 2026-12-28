@@ -854,6 +854,47 @@ class Scan(unittest.TestCase):
         self.assertEqual(pipeline.rank(paths, {}, leaves, set(), settled),
                          [['proofs/b.lean', 'proofs/f.lean'], []])
 
+    def test_desk_stops_affect_new_leads_only_on_their_own_branch(self):
+        stops = 'data/settled_elsewhere/not_handed_out/list.json'
+        raw = json.dumps({'entries': {'mo-123': {'kind': 'doubt'},
+                                      'mo-222.R1.H1': {'kind': 'announced'}}}).encode()
+        tree = {stops: pipeline.on_main.blob_id(raw)}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / stops
+            path.parent.mkdir(parents=True)
+            path.write_bytes(raw)
+            settled, paused = pipeline.lead_exclusions(tree, Path(tmp))
+            self.assertEqual(settled, set())
+            self.assertEqual(paused, {'proofs/mo-123.lean', 'proofs/mo-222.R1.H1.lean'})
+        paths = {f'statements/{i}.lean' for i in ('mo-123', 'mo-123-c2', 'mo-222')}
+        leaves = []
+        for node in ('mo-123.R1.H2', 'mo-222.R1.H1.R2.H1', 'mo-222.R1.H2'):
+            parent = 'reductions/' + node.rsplit('.', 1)[0] + '.lean'
+            paths.add(parent)
+            leaves.append((f'proofs/{node}.lean', parent, True, 10))
+        roots, steps = pipeline.rank(paths, {}, leaves, set(), settled | paused)
+        self.assertCountEqual(roots, ['proofs/mo-123-c2.lean', 'proofs/mo-222.lean'])
+        self.assertEqual(steps, ['proofs/mo-222.R1.H2.lean'])
+
+    def test_only_exact_verified_desk_list_can_pause_handouts(self):
+        stops = 'data/settled_elsewhere/not_handed_out/list.json'
+        raw = b'{"entries":{"mo-123":{"kind":"doubt"}}}'
+        with (TemporaryDirectory() as tmp, patch.object(pipeline.on_main, 'fetch_blob', return_value=None),
+              patch('builtins.print') as report):
+            root = Path(tmp)
+            path = root / stops
+            path.parent.mkdir(parents=True)
+            path.write_bytes(raw)
+            path.with_name('notes.json').write_bytes(raw)
+            extra = {stops.replace('list', 'notes'): pipeline.on_main.blob_id(raw)}
+            self.assertEqual(pipeline.lead_exclusions({**extra, stops: 'f' * 40}, root), (set(), set()))
+            report.assert_called_once_with('Incomplete local review data. Check upstream manually:', stops)
+            invalid = b'{"entries":["mo-123"]}'
+            path.write_bytes(invalid)
+            self.assertEqual(pipeline.lead_exclusions({stops: pipeline.on_main.blob_id(invalid)}, root),
+                             (set(), set()))
+            self.assertEqual(report.call_count, 2)
+
     def test_stale_review_recovered_only_live_from_pinned_blobs(self):
         path = 'content/open_review.json'
         raw = b'{"known":{"landed":{}}}'
