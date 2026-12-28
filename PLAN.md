@@ -10,21 +10,21 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) cover every remaining hypothesis on their respective routes. The [uniform abc bound](problems/abc-uniform/README.md) has [receipt #160964](https://lefttosolve.com/r/160964) for the last step. Its displayed value of 36 is provisional. Check all 23 files on main before counting five completed trees.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) have 12 of 23 files on main. Three complete routes are verified. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has all 23 of its required files. Its displayed value of 36 is provisional. Check credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [five queued receipts](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) covering the last step. Verify the parent tree on main before counting the result.
 
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has the [padding reduction on main](PLAN-finished.md#december-27-constant-14-padding-reduction). The [other six receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) are queued. Check the enclosing tree on main before counting the result.
 
-[Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has the [reduction on main](PLAN-finished.md#december-28-constant-14-upper-bound-748). Check [the four proofs](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for receipts #159522–159525.
+[Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [all nine required files on main](PLAN-finished.md#constant-14-upper-bound-748-completed). Recheck credit after December 30 at 00:04:44 UTC.
 
 [Erdős 5](PLAN-finished.md#december-28-erdős-5-measure-bound) has all seven route files on main. The four proofs for the one-eighth measure bound each have a registered price of two points. Recheck their public solution records after December 29 at 22:58:34 UTC.
 
-[A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) covers every input from 130000 through 159999. The site [queued all 11 files](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) as #159399–159409. Across both batches the independent reader verified 58,000 witnesses and 402,533 recursive certificate steps. The full conjecture remains open.
+[A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) has its [interval split on main](PLAN-finished.md#a218656-split-from-130000-through-159999). The [remaining ten receipts](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) are queued. The unbounded question remains open.
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
 
-[A218656 landed](PLAN-finished.md#december-27-a218656-through-129999) for all 28,000 inputs from 102000 through 129999. The next 30,000 cases are queued separately.
+[A218656 landed](PLAN-finished.md#december-27-a218656-through-129999) for all 28,000 inputs from 102000 through 129999. The next 30,000 cases have a separate batch.
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
@@ -49,7 +49,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver’s [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three of its four child proofs are on main. [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971) is pending. Keep the direct proof on hold.
+[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver’s [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three child proofs are on main. [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) is still open after a platform fault. Keep the direct proof on hold.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 

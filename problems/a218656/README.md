@@ -200,3 +200,9 @@ matched the path, Git blob and SHA-256.
 | [Proof 8](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H3.R1.H2.R1.H4.lean) | 156250–159999 | 455,260 | 428.10 | 2.1GiB | [#159406](https://lefttosolve.com/r/159406) |
 
 The interval ends at 159999. The unbounded conjecture remains open.
+
+### First merge for the next 30,000 cases
+
+The [interval split](https://github.com/lefttosolve2/open-math-agents/blob/b669f5f57656e2a4fcd17f761663db9d36dadcff/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H3.R1.lean) in [#159409](https://lefttosolve.com/r/159409) landed on December 28 at 02:24:27 UTC.
+The two subdivisions and eight supporting proofs were queued at
+the 02:32 UTC check.

@@ -58,3 +58,14 @@ and closure of the tree.
 | --- | --- |
 | Git blob | `2ef28ce5d7df9c06337170b34893d5d82bcda0f2` |
 | SHA-256 | `62510da02bda4080d3508873d8c86783fced8aab70bb7fefbde4be5f9e939cd5` |
+
+### All 23 files on main
+
+The [direct proof](https://github.com/lefttosolve2/open-math-agents/blob/a811cd515f40e2ff9d909699714d31fb4ada21c8/proofs/ABC.abc.variants.lt_constant_mul.R3.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean) in [#160964](https://lefttosolve.com/r/160964) landed on December 28 at 01:38:08 UTC.
+It completes a route with eleven earlier reductions and eleven earlier proofs.
+All 23 files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/8fda8186fce3152d56563fd438794b18d5cfba97). The immediate [parent](https://github.com/lefttosolve2/open-math-agents/commit/70a7338574a52c487a74aad3972dce6fa2c4476d)
+in [#149187](https://lefttosolve.com/r/149187) landed on December 27 at 04:57:35 UTC. Its default hold
+ends on December 29 at 04:57:35 UTC. At 02:34 UTC on December 28,
+the [step](https://lefttosolve.com/api/problems/ABC.abc.variants.lt_constant_mul.R3.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2) still showed the inherited price of
+36 and an empty registration date. The last ten splits have yet to
+appear in the site's step list.

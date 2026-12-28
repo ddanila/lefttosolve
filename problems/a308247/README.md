@@ -154,3 +154,7 @@ remains on hold.
 On December 28 at 00:32 UTC, [main](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649) had all three of
 [H1](https://github.com/lefttosolve2/open-math-agents/pull/389033), [H2](https://github.com/lefttosolve2/open-math-agents/pull/389522) and [H4](https://github.com/lefttosolve2/open-math-agents/pull/389365).
 The solver also filed [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971), which was pending.
+
+The [merger reported a platform fault](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) on the H3 head
+`fc8dfa02d024604bfcc108d37e898d0127268ce2`. This was a check without
+a verdict. The PR remained open at 02:32 UTC.
