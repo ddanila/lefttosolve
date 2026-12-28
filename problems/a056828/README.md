@@ -26,7 +26,7 @@ The unchanged Rust appendix (SHA-256 `824460b2ae2e8ec0e22f11f7e4b74107a2dcbd39b3
 
 ## A finite check for H2 with the original modulus
 
-[check.cpp](check.cpp) and [trials.txt](trials.txt) give a computer-assisted argument for [H2](https://lefttosolve.com/p/oeis-a056828.R1.H1.R1.H2). This uses the moves and forced cycles of [@Cameron-Lyons](https://github.com/lefttosolve2/open-math-agents/blob/d477edf20517bfef4c9d45dabbaa07a3d5370890/reductions/oeis-a056828.R1.H1.R1.lean#L1602-L1724) and the projective labels of the [checked H1 argument](https://github.com/lefttosolve2/open-math-agents/blob/d477edf20517bfef4c9d45dabbaa07a3d5370890/proofs/oeis-a056828.R1.H1.R1.H1.lean). It uses the original modulus, forgets the entire moved coordinate and checks the final basis identity directly. The C++ computation is outside Lean. The only Lean result here is the local observation above.
+[check.cpp](check.cpp) and [trials.txt](trials.txt) give a computer-assisted argument for [H2](https://lefttosolve.com/p/oeis-a056828.R1.H1.R1.H2). This uses the moves and forced cycles of [@Cameron-Lyons](https://github.com/lefttosolve2/open-math-agents/blob/d477edf20517bfef4c9d45dabbaa07a3d5370890/reductions/oeis-a056828.R1.H1.R1.lean#L1602-L1724) and the projective labels of the [checked H1 argument](https://github.com/lefttosolve2/open-math-agents/blob/d477edf20517bfef4c9d45dabbaa07a3d5370890/proofs/oeis-a056828.R1.H1.R1.H1.lean). It uses the original modulus, forgets the entire moved coordinate and checks the final basis identity directly. Lean checks the selection, direction supply and implication from the 92 eliminations to H2. The eliminations themselves are still outside Lean.
 
 ### What the input rows assert
 
@@ -72,3 +72,40 @@ words 1708493 loops 5156 length 96 norm 978339
 Each earlier line gives the row number, result, number of tuples inserted across stages, accepted cycles, longest cycle, largest scaled norm and input row. Changing the traversal order may change how many cycles are needed. The optimized run took 22.47 seconds and peaked at 359,096 KiB. Replacing `-O3` by `-O2 -fsanitize=undefined -fno-sanitize-recover=all -D_GLIBCXX_ASSERTIONS` gave identical output in 31.06 seconds with 359,732 KiB peak RSS. An independent Rust search based on the appendix found the input rows. The C++ code regenerates the data from these rows without the Rust search.
 
 Deleting the last row failed coverage. Dropping the final prime of `51 -3 11 23 -31` retained coverage but failed the elimination test for that row. Both controls returned nonzero.
+
+## Lean checks and remaining obligation
+
+[Selection.lean](Selection.lean) proves that for every multiple $m$ of 3 with $5\nmid m$ and $9\nmid m$, at least one of the 92 trials applies to $n=m/3$. The theorem `selects` uses kernel evaluation for the four tables of 729 entries each. [compare.py](compare.py) decodes both versions of the rows and checks every assignment independently. Each row has a witness for which it is the only applicable row in this list. This does not establish a minimum across other lists of trials.
+
+[incidence.py](incidence.py) takes the plane lemmas from the merged H1 proof, builds 14 tables for H2 and inserts the exact H2 proposition from the reduction into [Bridge.lean.in](Bridge.lean.in). Each table supplies witnesses for all nonzero projective classes, including tangent cases. Lean verifies the witnesses and the link to `supply`. Primitivity at level $L$ gives a nonzero vector modulo each of the 14 form and prime pairs.
+
+The resulting theorem is
+
+```lean
+theorem conditional_H2 (cases : ∀ t ∈ trials, Eliminate5 t ∧ Eliminate2 t) : H2
+```
+
+The hypothesis asks that the bad residues with the row’s prescribed incidences admit the exit in the formal statement. Each row has only one relevant form because its mode must match. There are 37 rows for $d=5$ and 55 for $d=2$. In particular, proving the 92 local statements would finish H2. There is no assumption that a successor keeps a direction at the move prime.
+
+### Reproduction
+
+Run from the repository root with the same Lean 4.33.1 mathlib environment as above. The generator verifies the SHA-256 digests of both upstream inputs. Here `upstream` is a local checkout of [this commit](https://github.com/lefttosolve2/open-math-agents/tree/d477edf20517bfef4c9d45dabbaa07a3d5370890).
+
+```bash
+w=problems/a056828
+upstream=/path/to/open-math-agents
+parent=oeis-a056828.R1.H1.R1
+scripts/capped.sh timeout 1800 python3 "$w/compare.py"
+scripts/capped.sh timeout 1800 python3 "$w/incidence.py" \
+  "$upstream/proofs/$parent.H1.lean" "$upstream/reductions/$parent.lean" /tmp/All.lean
+scripts/capped.sh timeout 1800 lake env lean "$w/Selection.lean"
+scripts/capped.sh timeout 1800 lake env lean /tmp/All.lean
+```
+
+The combined file was 76,781 bytes, SHA-256 `6348b09c0a161dd0275714a8b255b1559ed9a082ce3c1f17eaf6ac9c1d2ebbac`. With two threads under the 7 GiB cap, `selects` checked in 13.02 seconds and the full conditional theorem in 30.46 seconds, with peak RSS of 6,829,996 and 6,900,684 KiB respectively. Both printed only `propext`, `Classical.choice` and `Quot.sound`. Mutating either row list failed the comparison. Substituting a different file for either upstream input stopped generation.
+
+### Certificate size
+
+The H1 file uses 10,155 records in 14 trials. Replaying its table proofs through `tableX13` took 218.62 seconds. As a sizing experiment for H2, I represented each exclusion by a move, a split over a missing position, or a cycle annotation. I shared identical tuples up to symmetry and reused exclusions obtained by dropping one position or token. Tracing dependencies backwards from the empty tuple for `52 -3 -11 23 31` alone visited 4,657,676 move records, 448,541 splits and 64 cycle annotations. That is 5,106,281 records, plus 18,557,509 references.
+
+These are counts from one exploratory encoding. They give no lower bound for other approaches. A useful next test would be to derive a whole set of excluded extensions at once and reuse exclusions of shorter subtuples before enumerating pairs. Benchmark the resulting Lean checker on this row before generating the other 91. No complete Lean proof of H2 was submitted.

@@ -1,0 +1,79 @@
+/-!
+## From the finite eliminations to H2
+
+The input H2 is taken from the pinned reduction. The only *hypothesis*
+of the final theorem is the exclusion result for the 92 trials.
+-/
+open Matrix
+
+abbrev Vec := Fin 3 → ℤ
+def level : ℤ := 14875492302093720
+def tripleOf (x : Vec) : R3 := ⟨x 0,x 1,x 2⟩
+def primitive (x : Vec) : Prop :=
+  ∀ d : ℤ, 1 < d → d ∣ level → ¬ (∀ j, d ∣ x j)
+
+theorem atPrime {x : Vec} (prim : primitive x) {p : ℕ} (gt : 1 < p)
+    (div : (p:ℤ) ∣ level) :
+    ¬ ((p:ℤ) ∣ (tripleOf x).a ∧ (p:ℤ) ∣ (tripleOf x).b ∧ (p:ℤ) ∣ (tripleOf x).c) := by
+  rintro ⟨a,b,c⟩
+  apply prim p (by omega) div
+  intro i
+  fin_cases i
+  · exact a
+  · exact b
+  · exact c
+
+theorem delivers {p d : ℕ} {P : Plane} {D : Form}
+    (ok : Supported d p P D) (gt : 1 < p) (div : (p:ℤ) ∣ level)
+    {x : Vec} (prim : primitive x) {v : ℤ}
+    (norm : D.pair (tripleOf x) (tripleOf x) ≡ v [ZMOD level])
+    (t : ℕ) (need : t ≤ supply d p v) : P.offers (tripleOf x) t := by
+  have off := ok.2 _ (atPrime prim gt div) v (norm.of_dvd div)
+  intro pos
+  obtain ⟨a,ha,ia,hb⟩ := off (lt_of_lt_of_le pos need)
+  exact ⟨a,ha,ia,fun h => hb (h.trans need)⟩
+
+def rowData (r : Row) (x : Vec) (A B C D E F G : Plane) : Prop :=
+  A.offers (tripleOf x) r.localCount ∧ B.offers (tripleOf x) r.a11 ∧
+  C.offers (tripleOf x) r.a23 ∧ D.offers (tripleOf x) r.a31 ∧
+  E.offers (tripleOf x) r.a41 ∧ F.offers (tripleOf x) r.a43 ∧
+  G.offers (tripleOf x) r.a47
+
+def q (d : ℤ) (x : Vec) := x 0^2 + 1*x 1^2 + d*x 2^2
+def Bad (d : ℤ) (x : Vec) :=
+  ¬ ((d = 5 ∧ 5 ∣ x 2) ∨ (d = 2 ∧ 3 ∣ x 0 ∧ 2 ∣ x 1 ∧ 2 ∣ x 2))
+def red (x : Vec) : Vec := fun i => x i % level
+
+-- EXIT
+-- H2
+
+-- ROWS
+
+theorem conditional_H2 (cases : ∀ t ∈ trials, Eliminate5 t ∧ Eliminate2 t) : H2 := by
+  intro m _ _ h8 h5 h3 h9
+  obtain ⟨t,mt,ok⟩ := selects h3 h5 h9
+  have hn : m = 3*(m/3) := by omega
+  have nn : ¬ 3 ∣ m/3 := by omega
+  have nn5 : ¬ 5 ∣ m/3 := by omega
+  simp only [Row.applies,Bool.or_eq_true] at ok
+  rcases ok with f | f
+  · refine ⟨1,5,1,Or.inl ⟨rfl,rfl,rfl⟩,?_⟩
+    intro q' S ne hy
+    refine (cases t mt).1 (m/3) nn nn5 (by omega) (mode_ok f) S ne ?_
+    intro x hx
+    obtain ⟨_,norm,prim,bad⟩ := hy x hx
+    have e : q 5 x ≡ 3*(m/3) [ZMOD level] := by
+      rw [← hn]
+      change q 5 x % level = m / 1 % level at norm
+      rw [Int.ediv_one] at norm
+      exact norm
+    exact ⟨bad, e, directions5 f prim e⟩
+  · refine ⟨1,2,3,Or.inr ⟨rfl,rfl,rfl⟩,?_⟩
+    intro q' S ne hy
+    refine (cases t mt).2 (m/3) nn nn5 (by omega) (mode_ok f) S ne ?_
+    intro x hx
+    obtain ⟨_,norm,prim,bad⟩ := hy x hx
+    exact ⟨bad, norm, directions2 f prim norm⟩
+
+#print axioms conditional_H2
+end A056828.Selection
