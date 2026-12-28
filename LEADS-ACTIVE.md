@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 423686 and MO 497537-c2, December 28 at 19:38 UTC.** @kent234535’s [#398131](https://github.com/lefttosolve2/open-math-agents/pull/398131) has the direct Hodge number proof (one changed file, proof blob `2044f46f7ac8e6c2461650be4c42b7b46b595f7b`). @pankajarm’s [#398054](https://github.com/lefttosolve2/open-math-agents/pull/398054) has the corrected multiplicity proof. Both are open. Check their outcomes before revisiting either target.
+
 - **Marshall Hall R2.H1.R1.H1, December 28 at 19:09 UTC.** @laurilehtinen opened [H1](https://github.com/lefttosolve2/open-math-agents/pull/397766), [H2](https://github.com/lefttosolve2/open-math-agents/pull/397774) and [H3](https://github.com/lefttosolve2/open-math-agents/pull/397779). The three PRs contain the exact proof files below R1. The pending site query had missed all three. [Erdős 935 #163201](https://lefttosolve.com/r/163201) and [R(3,8) #155480](https://lefttosolve.com/r/155480) also have pending splits.
 
 - **MO 203962 R2.H2, December 28 at 19:07 UTC.** @para1lel has an [open split and H1 proof](https://github.com/lefttosolve2/open-math-agents/pull/194175/files) for the final rank. The site’s pending lookup missed both files. The [half-bounded theorem](https://hexagonmath.org/pdf/2612.01620v1#page=1) gives a bounded coloring on one side, which [this step](https://lefttosolve.com/p/mo-203962.R2.H2) expressly excludes. It does not supply the missing intermediate ranks.
