@@ -29,6 +29,10 @@ The five files adapt [the merged K230 proof](https://lefttosolve.com/r/157508) b
 | [Independence](../../proofs/Constant14.c14_le_748.R3.H3.R2.H3.lean) | 399,864 | 71.72 | 1.8GiB | [#159524](https://lefttosolve.com/r/159524) |
 | [Set-theoretic laws](../../proofs/Constant14.c14_le_748.R3.H3.R2.H4.lean) | 523,123 | 55.74 | 2.2GiB | [#159525](https://lefttosolve.com/r/159525) |
 
+The [diagonal reduction](https://github.com/lefttosolve2/open-math-agents/blob/82a7dd65c4ce056531a916d29aba25e0116575c2/reductions/Constant14.c14_le_748.R3.H3.R2.lean) in [#159526](https://lefttosolve.com/r/159526)
+landed on December 28 at 00:04:44 UTC. The four supporting proofs
+[remained queued](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) at the 00:32 UTC check.
+
 ## Upper bound 432
 
 This [last step](https://lefttosolve.com/p/Constant14.c14_le_432.R1.H3) asks for exactly 432 work states and a single diagonal over ZF. A ZF proof is also a ZFC proof, so the two independence statements for K230 descend to ZF. The same two-valued operator as in the 748-state proof works with ZF provability. Its propositional laws follow from raw completeness. We use only the diagonal at ¬H, avoiding the stronger fixed-point schema in the earlier reduction.

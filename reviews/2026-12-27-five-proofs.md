@@ -20,14 +20,31 @@ bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
 
-## Merge status at 22:32 UTC on December 27
+## Merge status at 00:32 UTC on December 28
 
-The [432-state padding reduction](https://github.com/lefttosolve2/open-math-agents/blob/3da3a6d4c124073ab033967d4c32d1841f022868/reductions/Constant14.c14_le_432.R1.H3.R2.lean)
-landed on December 27 at 21:24:46 UTC. [Receipt #159676](https://lefttosolve.com/r/159676),
-the checked local file and [main](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b) all matched
-Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
-The five routes now have 42 of 64 files on main. The 22 remaining
-files are queued. No route has landed in full yet.
+At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649), 7 of the 23 submitted
+files matched their checked Git blobs. Including the 41 earlier files,
+48 of 64 files are on main. We verified **1 of 5 complete proof trees**.
+The [credit rules](#when-credit-can-appear) apply separately.
+
+| Target | Our files on main | All required files on main | Outstanding receipts |
+| --- | ---: | ---: | --- |
+| Erdős 5 | 5/5 | 7/7 | None |
+| 748 states | 1/5 | 5/9 | [#159522–159525](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) |
+| 432 states | 1/7 | 8/14 | [#159670–159675](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) |
+| 229 states | 0/5 | 6/11 | [#159770–159774](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) |
+| Uniform abc | 0/1 | 22/23 | [#160964](https://lefttosolve.com/api/submissions/92f76a422eabe6a796573fc0) |
+
+### First complete route
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/cf037e5d61fa1ad946fc98f40a1bee190bb253f6/reductions/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.lean) landed on December 27 at 22:58:34 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/82a7dd65c4ce056531a916d29aba25e0116575c2) landed on December 28 at 00:04:44 UTC.
+The [full batch](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) and two earlier
+files now give a complete route to the one-eighth measure bound on
+[main](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649). The [step list](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure)
+listed all four new steps at two points each. At 00:33 UTC on
+December 28 the site had no solution record for those receipts.
+The default 48-hour hold ends on December 29 at 22:58:34 UTC.
 
 ## What the proof files could earn
 

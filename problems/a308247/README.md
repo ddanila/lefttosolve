@@ -150,3 +150,7 @@ merged at 21:47:39 UTC. The author filed [H1 in #389033](https://github.com/left
 at 22:02:30 UTC. As of the [22:32 UTC check](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b),
 the split was on main and the child proof was pending. The direct proof
 remains on hold.
+
+On December 28 at 00:32 UTC, [main](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649) had all three of
+[H1](https://github.com/lefttosolve2/open-math-agents/pull/389033), [H2](https://github.com/lefttosolve2/open-math-agents/pull/389522) and [H4](https://github.com/lefttosolve2/open-math-agents/pull/389365).
+The solver also filed [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971), which was pending.

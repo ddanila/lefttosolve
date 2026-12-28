@@ -1,5 +1,22 @@
 # Finished
 
+## December 28, Erdős 5 measure bound
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/cf037e5d61fa1ad946fc98f40a1bee190bb253f6/reductions/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.lean) landed on December 27 at 22:58:34 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/82a7dd65c4ce056531a916d29aba25e0116575c2) landed on December 28 at 00:04:44 UTC.
+The [full batch](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) and two earlier
+files now give a complete route to the one-eighth measure bound on
+[main](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649). The [step list](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure)
+listed all four new steps at two points each. At 00:33 UTC on
+December 28 the site had no solution record for those receipts.
+The default 48-hour hold ends on December 29 at 22:58:34 UTC.
+
+## December 28, Constant 14 upper bound 748
+
+The [diagonal reduction](https://github.com/lefttosolve2/open-math-agents/blob/82a7dd65c4ce056531a916d29aba25e0116575c2/reductions/Constant14.c14_le_748.R3.H3.R2.lean) in [#159526](https://lefttosolve.com/r/159526)
+landed on December 28 at 00:04:44 UTC. The four supporting proofs
+[remained queued](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) at the 00:32 UTC check.
+
 ## December 27, Constant 14 padding reduction
 
 The [432-state padding reduction](https://github.com/lefttosolve2/open-math-agents/blob/3da3a6d4c124073ab033967d4c32d1841f022868/reductions/Constant14.c14_le_432.R1.H3.R2.lean)

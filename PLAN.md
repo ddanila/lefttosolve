@@ -4,7 +4,7 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/40bae17a2ff52463fbc54d6f4ac531f6e0b8a477/.github/merger-workers) requests 44 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 27.
+[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/f5da485cb74f7b85743f6dda4e8c486579d6d649/.github/merger-workers) requests 44 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 28.
 
 <!-- filing-inventory -->
 
@@ -16,9 +16,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has the [padding reduction on main](PLAN-finished.md#december-27-constant-14-padding-reduction). The [other six receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) are queued. Check the enclosing tree on main before counting the result.
 
-[Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [five queued receipts](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for the final hypothesis and all of its inputs. Check the enclosing tree on main before counting the result.
+[Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has the [reduction on main](PLAN-finished.md#december-28-constant-14-upper-bound-748). Check [the four proofs](https://lefttosolve.com/api/submissions/7f9062d645603e8e3ed6f91b) for receipts #159522–159525.
 
-[Erdős 5](problems/erdos5/README.md#the-one-eighth-measure-bound) has a [complete submission](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) for the eight-point final step of the Banks–Freiberg–Maynard measure bound. The four proofs and reduction are receipts #159421–159425. Check all five and the resulting closure before counting points.
+[Erdős 5](PLAN-finished.md#december-28-erdős-5-measure-bound) has all seven route files on main. The four proofs for the one-eighth measure bound each have a registered price of two points. Recheck their public solution records after December 29 at 22:58:34 UTC.
 
 [A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) covers every input from 130000 through 159999. The site [queued all 11 files](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) as #159399–159409. Across both batches the independent reader verified 58,000 witnesses and 402,533 recursive certificate steps. The full conjecture remains open.
 
@@ -49,7 +49,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A308247](problems/a308247/README.md#filing) passed the official check as one file for the last seven-point step. [PR #388313](https://github.com/lefttosolve2/open-math-agents/pull/388313) merged at 21:47 UTC. [Child H1](https://github.com/lefttosolve2/open-math-agents/pull/389033) is pending. Hold the direct proof while this route is active.
+[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver’s [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three of its four child proofs are on main. [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971) is pending. Keep the direct proof on hold.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 

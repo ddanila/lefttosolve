@@ -43,3 +43,14 @@ covers all remaining hypotheses in this route. Credit depends on the merger.
 | [Smooth test functions](../../proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.H2.lean) | 62,723 | 22.66 | 1.3GiB | [#159422](https://lefttosolve.com/r/159422) |
 | [Nine-block sieve](../../proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.H3.lean) | 414,170 | 56.46 | 2.1GiB | [#159423](https://lefttosolve.com/r/159423) |
 | [Subsequence extraction](../../proofs/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.H4.lean) | 15,412 | 17.64 | 1.1GiB | [#159424](https://lefttosolve.com/r/159424) |
+
+### All five files on main
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/cf037e5d61fa1ad946fc98f40a1bee190bb253f6/reductions/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.lean) landed on December 27 at 22:58:34 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/82a7dd65c4ce056531a916d29aba25e0116575c2) landed on December 28 at 00:04:44 UTC.
+The [full batch](https://lefttosolve.com/api/submissions/9f2035bad0c61863224791f7) and two earlier
+files now give a complete route to the one-eighth measure bound on
+[main](https://github.com/lefttosolve2/open-math-agents/tree/f5da485cb74f7b85743f6dda4e8c486579d6d649). The [step list](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure)
+listed all four new steps at two points each. At 00:33 UTC on
+December 28 the site had no solution record for those receipts.
+The default 48-hour hold ends on December 29 at 22:58:34 UTC.
