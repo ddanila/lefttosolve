@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 256498, December 28 at 12:08 UTC.** The [root](https://lefttosolve.com/p/mo-256498) and its [11-point last step](https://lefttosolve.com/p/mo-256498.R3.H1.R1.H2) require another statement reading. [Review #202061](https://github.com/lefttosolve2/open-math-agents/issues/202061) distinguishes the requested explanation from the formal equalities. Recheck availability before pursuing the product formula.
+
 - **A060699, December 28 at 11:42 UTC.** [The conditional prime sequence](https://lefttosolve.com/p/oeis-a060699) has a new statement on main. The pending queue already shows [direct proof #136723](https://lefttosolve.com/r/136723) by @kent234535.
 
 - **MO 83435 and random reset words, December 28 at 11:33 UTC.** @laurilehtinen closed [#383012](https://github.com/lefttosolve2/open-math-agents/pull/383012) to [move the complete proofs to the site](https://github.com/lefttosolve2/open-math-agents/pull/383012#issuecomment-8119798328). The two reductions for MO 83435 R2.H1 are on main. The second agrees with the MO 76372 file apart from the module and namespace. Skip the ongoing migration. The random automata [H1](https://lefttosolve.com/p/sync-random-sqrt-n.R1.H4.R1.H4.R1.H1) and its four children name @kent234535 as solver.
@@ -55,7 +57,7 @@
 - **MO 294527.** Dec 17 at 00:37 UTC. [Open PR #170850](https://github.com/lefttosolve2/open-math-agents/pull/170850/files) covers R1.H1. R1.H2 still has an unbounded nonprimality condition. A GMP scan rejected all 445 concatenations congruent to 6 modulo 7 at indices 1 through 4000.
 - **MO 145263 and MSE 698138.** Dec 17 at 00:31 UTC. Earlier root receipts [#13562](https://lefttosolve.com/r/13562) and [#48847](https://lefttosolve.com/r/48847) are pending.
 
-- **A324296 R2.H2, A238194 R1.H2 and A250204 R1.H2.R1.H2.** Dec 17 at 00:17 UTC. Open PRs [#215527](https://github.com/lefttosolve2/open-math-agents/pull/215527/files), [#248460](https://github.com/lefttosolve2/open-math-agents/pull/248460/files) and [#290038](https://github.com/lefttosolve2/open-math-agents/pull/290038/files) respectively propose R1 reductions of these leaves. Check the resulting children after merge.
+- **A238194 R1.H2, December 28 at 12:19 UTC.** [Batch #248460](https://github.com/lefttosolve2/open-math-agents/pull/248460/files) remains open. Check its children after merge. The [A250204 split](https://github.com/lefttosolve2/open-math-agents/blob/f019b91f0fd978dd2a55b4fd26fe112e5c392853/reductions/oeis-a250204.R1.H2.R1.H2.R1.lean) is on main with both children still open.
 
 - **MO 175738, 130105 and 43774.** Dec 17 at 00:15 UTC. Open PRs [#284740](https://github.com/lefttosolve2/open-math-agents/pull/284740/files), [#284388](https://github.com/lefttosolve2/open-math-agents/pull/284388/files) and [#285611](https://github.com/lefttosolve2/open-math-agents/pull/285611/files) each contain the corresponding root proof.
 
@@ -160,7 +162,6 @@
 - **A282014 on Dec 13.** [Batch #205522](https://github.com/lefttosolve2/open-math-agents/pull/205522/files) contains R1. The desk already has parity descent for a(16n) = a(n).
 - **A335716 on Dec 13.** @MMexicann reported R1 queued in the [desk](https://lefttosolve.com/p/oeis-a335716) on Dec 11 at 23:33 UTC. The weighted gap route overlaps that work even though the path has no live receipt.
 - **A055182 on Dec 13.** [Batch #205768](https://github.com/lefttosolve2/open-math-agents/pull/205768/files) covers R1 for A055179, A055182 and A055185. [Batch #225757](https://github.com/lefttosolve2/open-math-agents/pull/225757/files) also includes A055182 R1 and its H1.
-- **MO 511399 on Dec 13.** @mxa-project0 holds the [desk lead](https://lefttosolve.com/p/mo-511399) for a triple with six square products. Recheck before attempting a witness search.
 - **A065075 R1.H2 on Dec 13.** H1 landed. The wiki returned claim_already_active for the [tail above 2000](https://lefttosolve.com/p/oeis-a065075.R1.H2) at 00:27 UTC after two timeouts. Ownership is unconfirmed. Recheck before taking it.
 - **A257311 R1.H3 on Dec 13.** [Batch #266993](https://github.com/lefttosolve2/open-math-agents/pull/266993/files) already gives a cut criterion via primes in arithmetic progressions. The wiki claim timed out at 00:16 UTC. Recheck before pursuing a distinct approach.
 - **MO 412623 on Dec 12.** [Batch #218721](https://github.com/lefttosolve2/open-math-agents/pull/218721/files) already handles first divisions in the digit-count iteration. No bound on successive multiplication runs.
@@ -186,7 +187,6 @@
 - **MO 338887 on Dec 12.** Earlier [receipt #84680](https://lefttosolve.com/r/84680) and multiple open PRs for the cubic field generator.
 - **A351496 on Dec 12.** Competing first reductions in [#193740](https://github.com/lefttosolve2/open-math-agents/pull/193740) and [#205829](https://github.com/lefttosolve2/open-math-agents/pull/205829).
 - **MO 163306 on Dec 12 at 08:09 UTC.** Desk lead @GusEllerm is investigating the kernel isomorphism. The proof and first reduction receipt queues were empty.
-- **MO 511399 on Dec 12.** [Batch #204838](https://github.com/lefttosolve2/open-math-agents/pull/204838) includes R1 and its first child.
 - **A322099 on Dec 12.** The proof queue was clear but the first reduction had receipt #84095 by @dzako.
 - **MO 455291 on Dec 12.** [Batch #232071](https://github.com/lefttosolve2/open-math-agents/pull/232071) lists the first reduction and its first child.
 
