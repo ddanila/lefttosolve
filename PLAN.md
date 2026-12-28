@@ -12,7 +12,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [MO 222130](problems/abc-uniform/README.md#smooth-summands) has its last implication queued in [#165560](https://lefttosolve.com/r/165560). The eleven reductions and eleven earlier proofs are on main. The 23-point display is provisional. The root has a separate report.
 
-[Merikoski bounded gaps](problems/erdos5/README.md#merikoski-bounded-gaps) has a single-file proof of the eight-point step in [#165306](https://lefttosolve.com/r/165306). The entire theorem checked locally with the existing second step. The site has the file and will handle delivery.
+[Merikoski bounded gaps](problems/erdos5/README.md#merikoski-bounded-gaps) has a [complete proof on main](PLAN-finished.md#december-28-merikoski-and-a249609). The eight-point step [#165306](https://lefttosolve.com/r/165306) still had no credit record at 09:27 UTC.
 
 [A308247](problems/a308247/README.md#filing) is queued in [#164800](https://lefttosolve.com/r/164800) with owner approval. Another direct proof in [#164464](https://lefttosolve.com/r/164464) and the [split’s last child](https://github.com/lefttosolve2/open-math-agents/pull/389971) are pending.
 
@@ -34,7 +34,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
-[The second A249609 progression](problems/a249609/README.md#attribution-repair) was solved by @mjkang-estrella in [#154313](https://lefttosolve.com/r/154313). The site rejected [#158912](https://lefttosolve.com/r/158912) for missing source headers. After the repair it queued the 14.65% shorter proof in [#164500](https://lefttosolve.com/r/164500). Check that receipt only.
+[The shorter A249609 proof](problems/a249609/README.md#attribution-repair) [#164500](https://lefttosolve.com/r/164500) landed at 08:10 UTC. [The original proof](https://lefttosolve.com/r/154313) keeps the first-solve point.
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
@@ -141,7 +141,9 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-[A261177](problems/a261177/README.md#concrete-component-schedules) has a competing proof on main at the checked path. Screen current site problems across all sources.
+**A231577 — verify the last three exceptional cases at 38891, 48568 and 61943.** Timer: proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean
+
+[The earlier finite checks](problems/a231577/README.md#the-adjacent-interval) leave three large prime witnesses on this branch. Allow 180 active minutes for generating the certificates and checking the Lean proofs sequentially. Start with the 7150-bit prime candidate at exponent 7149 and measure the cost of the longest links before choosing where to split.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

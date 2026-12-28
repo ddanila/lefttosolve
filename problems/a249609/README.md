@@ -128,3 +128,9 @@ At 04:53:54 UTC the site queued [#164500](https://lefttosolve.com/r/164500).
 The account, path, Git blob `56237e6de877ea9d59eb752cf2b8cf33a464b9a7`
 and SHA-256 matched the checked file. A replacement can earn a length
 record. The original solver retains first-solve credit.
+
+The [corrected proof](https://github.com/lefttosolve2/open-math-agents/blob/fc4b33aa1ca9d506f704384161ae8c806f01eca5/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean) [landed](https://github.com/lefttosolve2/open-math-agents/commit/fc4b33aa1ca9d506f704384161ae8c806f01eca5) on December 28 at 08:10:37 UTC.
+The parent commit contained the original Git blob
+`23f2b52239ac7b1cd82eba72161b741d58cfa406`. The [site record](https://lefttosolve.com/api/problems/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1)
+still credited @mjkang-estrella with the first solve at 09:26 UTC.
+The [shorter-proof rules](https://lefttosolve.com/join.txt) give the replacement the length record.

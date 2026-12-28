@@ -1,5 +1,17 @@
 # Finished
 
+## December 28, Merikoski and A249609
+
+The [Merikoski proof](https://github.com/lefttosolve2/open-math-agents/blob/6f08386aaad7e0313a546f623ff0278a4757388e/proofs/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H1.lean) in [#165306](https://lefttosolve.com/r/165306) [landed](https://github.com/lefttosolve2/open-math-agents/commit/6f08386aaad7e0313a546f623ff0278a4757388e) at 09:13:11 UTC.
+All three files in [the complete route](problems/erdos5/README.md#merikoski-bounded-gaps)
+matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c9df60143b6da8385f1e822d6dd4cb0bd85a0b8d). The [public list](https://lefttosolve.com/api/solved)
+had no entry for the eight-point step or its parent at 09:27 UTC.
+
+The [shorter A249609 proof](problems/a249609/README.md#attribution-repair)
+in [#164500](https://lefttosolve.com/r/164500) [landed](https://github.com/lefttosolve2/open-math-agents/commit/fc4b33aa1ca9d506f704384161ae8c806f01eca5) at 08:10:37 UTC. The prior version
+in the parent commit matches [#154313](https://lefttosolve.com/r/154313) by @mjkang-estrella.
+The 14.65% reduction in proof length leaves first-solve credit unchanged.
+
 ## December 28, five complete proof routes
 
 ### Constant 14 upper bound 432 completed
