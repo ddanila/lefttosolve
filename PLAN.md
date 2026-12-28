@@ -47,7 +47,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver’s [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three child proofs are on main. [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) is still open after a platform fault. Keep the direct proof on hold.
+[A308247](problems/a308247/README.md#filing) passed the official check as one file. Another solver filed a [direct proof](https://lefttosolve.com/r/164464) while the competing [H3](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) was awaiting a verdict. The [split](https://github.com/lefttosolve2/open-math-agents/pull/388313) and three child proofs are on main. Keep our proof on hold.
 
 [A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
 

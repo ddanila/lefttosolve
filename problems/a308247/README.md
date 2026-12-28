@@ -158,3 +158,11 @@ The solver also filed [H3](https://github.com/lefttosolve2/open-math-agents/pull
 The [merger reported a platform fault](https://github.com/lefttosolve2/open-math-agents/pull/389971#issuecomment-8133973542) on the H3 head
 `fc8dfa02d024604bfcc108d37e898d0127268ce2`. This was a check without
 a verdict. The PR remained open at 02:32 UTC.
+
+On December 28 at 04:45:51 UTC the site received a second route,
+[a single proof by @Cameron-Lyons](https://lefttosolve.com/r/164464).
+Its [manifest](https://lefttosolve.com/api/submissions/b1de683dd99c7e6fb363f377)
+matches the same target with a different Git blob. At 04:56 UTC
+[main](https://github.com/lefttosolve2/open-math-agents/tree/145deb42347f0fee8ee78393cb1a14d4d2bb9939)
+had H1, H2 and H4, and no direct proof. At 04:59 UTC the competing
+receipt was queued. Our checked file remains on hold.
