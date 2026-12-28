@@ -55,7 +55,7 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
-[A272615](problems/a272615/README.md#the-base-four-criterion) fails on the odd diagonal in both split ranges. [Review 384994](https://github.com/lefttosolve2/open-math-agents/issues/384994) includes the checked correction. Only the ternary exclusion remains for this branch.
+[Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
 The [review register](https://lefttosolve.com/api/solved-elsewhere) listed all eight literature reports on December 28 at 12:47 UTC. They cover [A238568](problems/a238568/README.md#prime-interval-for-conjecture-3), [A053001](problems/a053001/README.md#finite-legendre-range), [Erdős 402](problems/erdos402/README.md), [A373443](problems/a373443/README.md#the-ordinary-prime-sum-in-r3), [A370047](problems/a370047/README.md) and [Flint Hills R1.H2](problems/arxiv-2208.13356/README.md). Count these separately from submitted Lean proofs.
 

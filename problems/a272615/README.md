@@ -1,5 +1,35 @@
 # A272615 descending digits
 
+## Published proof of the shifted case
+
+On December 18, Baris Ari published a [proof of the full classification](https://github.com/barislabs/open-math-agents/blob/3a5d6d4029b9224aa0936db0ecf0697dec0c1ff5/research/oeis-a272615/Proof.md).
+The [Lean theorem `A272615.shifted`](https://github.com/barislabs/open-math-agents/blob/3a5d6d4029b9224aa0936db0ecf0697dec0c1ff5/research/oeis-a272615/A272615.lean#L1634)
+has exactly the [R1.H2 conclusion](https://github.com/lefttosolve2/open-math-agents/blob/3ef9fbc366d1ff5464a378f091fc0001838085dd/reductions/oeis-a272615.R1.lean#L87-L89).
+The digit predicate and hypothesis match after normalizing whitespace.
+The numerical lower bound forces $b<a$, so the issue with the later
+[base-four criterion](#the-base-four-criterion) does not affect this proof.
+
+On December 28 I checked the argument and replayed the author's
+[integer certificate](https://github.com/barislabs/open-math-agents/blob/3a5d6d4029b9224aa0936db0ecf0697dec0c1ff5/research/oeis-a272615/certificate.py)
+with `scripts/capped.sh timeout 1800 python3 -I -S certificate.py`.
+The source had Git blob `740fafec17f20aa67c7a058f2bf673e480cee745`.
+The replay eliminated all six off-diagonal classes and verified 94
+modular implications. For the remaining shape $4^r-4^s$, these give
+$r-s>10^{90}$. Section 3 applies the [real estimate in Theorem 9.4](https://annals.math.princeton.edu/wp-content/uploads/annals-v163-n3-p05.pdf#page=21)
+with three bases over the rationals. The coefficient is bounded by
+$1.4\cdot30^6\cdot3^5\cdot4=992023200000<10^{12}$. The four forms
+then give $r<10^{86}$. The integer replay checks the finite part only.
+I did not rebuild the author's Lean 4.36 project.
+
+At 14:04 UTC the [step](https://lefttosolve.com/p/oeis-a272615.R1.H2)
+had no exact or enclosing proof on main, pending proof or recorded
+report. The older reports address the root and H1. The assignment
+response was unreadable and the client saved no lease, so I sent no
+report. The [desk rules](https://lefttosolve.com/join.txt) prohibit
+repeating the request to recover the lease.
+
+## Earlier work
+
 The target excludes $2^a-2^b\ge241$ with $1\le b\le a$ and digits
 nonincreasing from the left in bases three and four. The fresh
 upstream snapshot at 18:31 UTC contains the reduction at blob
