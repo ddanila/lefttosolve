@@ -1,13 +1,17 @@
-"""Read witnesses from the A231577 interval proofs. Lean checks primality."""
+"""Read A231577 witnesses. Lean checks primality. The exponents need not be minimal."""
 
+import argparse
+from heapq import merge
 from pathlib import Path
 import re
-import sys
 
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
 BASE = "OeisA231577.conjecture.R1.H2.R1.H2.R1."
 EXCLUDED = {25291, 28348, 38891, 48568, 61943}
+# @ErwinTxp's two certificates, upstream PRs 389634 and 389688.
+FIRST_PAIR = {25291: 5106, 28348: 4874}
+POS_OF = re.compile(r"OMA\.R_OeisA231577_conjecture_R1\.pos_of (\d+) (\d+) ")
 INTERVALS = (
     ("H1.R2.H1", 20005, 40012),
     ("H1.R2.H2", 40013, 60000),
@@ -83,11 +87,41 @@ def witnesses():
         yield from interval(DIRECTORY / f"{BASE}{suffix}.lean", first, last)
 
 
+def exceptions():
+    proof = DIRECTORY / f"{BASE}H3.R1.H2.lean"
+    values = [(int(n), int(x)) for n, x in POS_OF.findall(proof.read_text())]
+    if [n for n, x in values] != sorted(EXCLUDED - FIRST_PAIR.keys()):
+        raise ValueError(f"Unexpected exceptional indices in {proof}")
+    for n, x in (*FIRST_PAIR.items(), *values):
+        if not 0 < x < n:
+            raise ValueError(f"Invalid exponent at {n}")
+        y = n - x
+        yield n, x, y, 2 ** x + y * (y + 1) // 2
+
+
+def all_witnesses():
+    expected = 20005
+    for row in merge(witnesses(), exceptions()):
+        if row[0] != expected:
+            raise ValueError(f"Expected {expected}, found {row[0]}")
+        yield row
+        expected += 1
+    if expected != 100001:
+        raise ValueError(f"Coverage stopped at {expected - 1}")
+
+
 if __name__ == "__main__":
-    requested = set(map(int, sys.argv[1:]))
-    if any(n < 20005 or n > 100000 or n in EXCLUDED for n in requested):
-        raise SystemExit("Use 20005 through 100000, excluding 25291, 28348, 38891, 48568 and 61943.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-exceptions", action="store_true",
+                        help="also read the five large witnesses from the separate branch")
+    parser.add_argument("indices", type=int, nargs="*")
+    args = parser.parse_args()
+    requested = set(args.indices)
+    if any(n < 20005 or n > 100000 for n in requested):
+        parser.error("Use indices from 20005 through 100000.")
+    if not args.include_exceptions and requested & EXCLUDED:
+        parser.error("Use --include-exceptions for 25291, 28348, 38891, 48568 and 61943.")
     print("n", "x", "y", "prime", sep="\t")
-    for row in witnesses():
+    for row in all_witnesses() if args.include_exceptions else witnesses():
         if not requested or row[0] in requested:
             print(*row, sep="\t")

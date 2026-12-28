@@ -38,7 +38,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
-[A231577](problems/a231577/README.md) has [receipt #151343](https://lefttosolve.com/r/151343) for 80001 through 100000. [The reduction](PLAN-finished.md#december-27-a231577-reduction) and [three interval proofs](PLAN-finished.md#december-27-a231577-interval-proofs) landed. [H3](problems/a231577/README.md#december-27-receipt-review) for 74848 through 75000 landed after [the heartbeat repair](PLAN-finished.md#december-27-a218656-and-a231577). The excluded case 61943 and the infinite tail remain separate. The [split at 40012](PLAN-finished.md#december-27-a218656-and-a231577) landed for the 39,992 eligible inputs from 20005 through 60000. Both proofs [landed](PLAN-finished.md#december-27-six-more-proofs).
+[A231577](problems/a231577/README.md#checking-coverage-and-delivery) has 14 of 16 files for 20005 through 100000 on main. The last three exceptions are queued in [#166954](https://lefttosolve.com/r/166954), and 80001 through 100000 in [#151343](https://lefttosolve.com/r/151343). The tail above 100000 is open.
 
 [The central trinomial band and sign matrix proofs landed](PLAN-finished.md#december-27-central-trinomial-band-and-sign-matrices) by 06:25 UTC on December 27.
 
@@ -141,9 +141,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-**A231577 — verify the last three exceptional cases at 38891, 48568 and 61943.** Timer: proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean
-
-[The earlier finite checks](problems/a231577/README.md#the-adjacent-interval) leave three large prime witnesses on this branch. Allow 180 active minutes for generating the certificates and checking the Lean proofs sequentially. Start with the 7150-bit prime candidate at exponent 7149 and measure the cost of the longest links before choosing where to split.
+The [exceptional witnesses](problems/a231577/README.md#the-five-exceptional-inputs) are submitted. Check recent root problems across all sources for a direct proof.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

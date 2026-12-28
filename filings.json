@@ -480,5 +480,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean)",
     "prerequisite": "reductions/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted all three remaining exceptions in one file at 10:40:33 UTC, 519.15 seconds and 3.4 GiB. Main 816defae960dd002874824dd3fc10e8659e1ea54 matched all four parents, both earlier certificates, their assembly and the checker. All 554 links match the original data. No conflict in 37 PRs, 201 files, eight queued paths or the desk. Live receipt #166954 matched all 515358 bytes. Next check via site receipts.",
+    "head": "`f4baf1811fc647cfdafeeb4789be5d27ed085422` (checked Git blob)",
+    "label": "[OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean)",
+    "receipt": 166954,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-28 11:30",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean)",
+    "prerequisite": "reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.lean"
   }
 }

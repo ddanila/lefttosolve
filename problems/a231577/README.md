@@ -54,7 +54,8 @@ python3 problems/a231577/unpack.py 80001 93783 100000
 With no arguments this prints the 79,991 rows from 20005 through
 100000, omitting 25291, 28348, 38891, 48568 and 61943. I compared
 the decoded exponents to the search output. The reader leaves
-primality to Lean.
+primality to Lean. Use [the complete reader](#checking-coverage-and-delivery)
+to include the other five rows.
 
 ## Sources
 
@@ -139,7 +140,8 @@ Together with the upper interval, these files cover 39,999 inputs.
 Their data match the independent witness search at every assigned index.
 For example, `python3 problems/a231577/unpack.py 61942 61944 74848 80000 80001`
 shows the rows on either side of the gap, the largest exponent of the
-lower interval, and both sides of the join. The reader rejects 61943.
+lower interval, and both sides of the join. The [separate witnesses](#the-five-exceptional-inputs)
+require the flag `--include-exceptions`.
 
 The assembly [landed](https://github.com/lefttosolve2/open-math-agents/commit/d2478b89d640e09c388a0608ac31e0998dc6f2c9)
 with the checked Git blob `54808d77166e9adaff3daa851f0c52e04a017e4e`. At 01:13 UTC
@@ -220,3 +222,102 @@ matched the checked Git blob `99c9c332837e732713c5bddb4b408a341c0ee009`.
 [Receipt #153274](https://lefttosolve.com/r/153274) landed in
 [1bbd971a8835](https://github.com/lefttosolve2/open-math-agents/commit/1bbd971a8835c04e1fb34aace23411f94f5f70c0). The [file on main](https://github.com/lefttosolve2/open-math-agents/blob/787a61cc524e6714023d95383d05c17d558f7c81/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H1.R2.H2.lean)
 matched the checked Git blob `cd0e1422b366984766ea61af7c853a680bc233d9`.
+
+## The five exceptional inputs
+
+The [finite statement](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2)
+covers 79,996 integers from 20005 through 100000. The seven interval
+proofs cover 79,991. [The split at 28348](https://lefttosolve.com/r/155601)
+divides the other five into two groups. Each row gives positive x and y
+with x + y = n. The Lean proofs check that 2^x + y(y+1)/2 is prime.
+
+| n | x | y | Bits in the prime | Certificate |
+| ---: | ---: | ---: | ---: | --- |
+| 25291 | 5106 | 20185 | 5107 | [@ErwinTxp](https://github.com/lefttosolve2/open-math-agents/pull/389634) |
+| 28348 | 4874 | 23474 | 4875 | [@ErwinTxp](https://github.com/lefttosolve2/open-math-agents/pull/389688) |
+| 38891 | 4786 | 34105 | 4787 | 170 links in 23 blocks |
+| 48568 | 4631 | 43937 | 4632 | 156 links in 22 blocks |
+| 61943 | 7149 | 54794 | 7150 | 228 links in 46 blocks |
+
+The last three witnesses come from @irreg via @Falcury’s note #3219243
+on [the desk](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3).
+The [single file](../../proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2.lean)
+uses the merged [projective verifier](https://github.com/lefttosolve2/open-math-agents/blob/80d2d490513fe05478977bd1396b486e3cbefbf2/proofs/mse-4756846.R1.H2.R1.H2.R1.H2.R1.H3.R1.H2.R1.H1.lean)
+from @mjkang-estrella and its terminal Lucas checker.
+
+### Reproducing the numerical checks
+
+[PARI/GP 2.17](https://pari.math.u-bordeaux.fr/pub/pari/manuals/2.17.1/users.pdf#page=217)
+generated the certificate for 61943 in four stages. The input to each
+stage is the preceding certificate. Save the intermediate result on
+disk between runs and set `default(nbthreads,1)` for generation.
+
+```gp
+p = 2^7149 + 54794*54795/2
+c1 = primecert(p,0,6550)
+c2 = primecert(c1,0,5450)
+c3 = primecert(c2,0,4200)
+c4 = primecert(c3)
+primecertisvalid(c4)
+```
+
+The four stages took about 644, 569, 423 and 172 seconds. A single
+`scripts/capped.sh timeout 1800 gp -q -f prime.gp` run on this input
+had timed out after 30 minutes at a 636.6 MiB scope peak. The smaller
+inputs each used a single call to `primecert`. All three certificates
+passed `primecertisvalid`.
+
+Each elliptic-curve link reduces primality of a number p to primality
+of a smaller q. The verifier checks 4p < (q − 1)² and verifies that the
+point has order q modulo every prime divisor of p. If p were composite,
+some prime divisor would be at most √p, and the curve over that field
+would have at most 2√p + 1 points. That contradicts the order of the
+point. For 61943 the last PARI link fails the stricter numerical bound,
+so the Lucas checker starts one link earlier and proves the 75-bit
+terminal prime directly.
+
+The file stores a seed and one coefficient per link. The verifier
+reconstructs the point by twisting the curve and multiplying by the
+cofactor. A short Cornacchia hint supplies the absolute trace for 503
+links. The other 51 store the trace magnitude directly. The resulting
+trace is only a way to compute a candidate q. Lean checks the point
+and the numerical bounds again, so correctness does not depend on
+trusting PARI or the compression.
+
+The initial 504,828-byte proof used separate theorems. Its official
+check under `scripts/capped.sh timeout 1800 tools/check.sh "$file" verdict.json`
+reached 7 GiB after 105 seconds and stopped. The new blocks use
+`PLift` definitions to keep evaluation sequential. The same limits
+apply to the whole file.
+
+Lint and the stock Lean 4.33.1 checker accepted all 515,358 bytes in
+519.15 seconds at a 3.4 GiB peak. Only `propext`, `Classical.choice`
+and `Quot.sound` were allowed. A second reader decoded all 554 hints
+from the Lean file and verified the trace, cofactor and successive
+prime candidates against the PARI data.
+
+### Checking coverage and delivery
+
+```bash
+python3 problems/a231577/unpack.py --include-exceptions 25291 28348 38891 48568 61943
+```
+
+With the same flag and no indices the reader checks that every integer
+in the finite branch appears exactly once. It reproduces the first pair
+from the two linked upstream proofs and extracts the last three exponents
+from the applications of `pos_of`. All 79,991 interval rows are unchanged.
+The exponents only need to witness existence.
+
+At 10:41:46 UTC on December 28, [#166954](https://lefttosolve.com/r/166954)
+entered the queue. Its [live receipt](https://lefttosolve.com/api/submissions/1480c83268b4b9d0869d28ec)
+matched the author, path, SHA-256 and Git blob
+`f4baf1811fc647cfdafeeb4789be5d27ed085422`. The desk notes are #3285782
+and #3288867. The [step](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2)
+listed one point. Credit depends on site review and settlement.
+
+We matched all six reductions and eight of the ten proofs against
+[upstream main](https://github.com/lefttosolve2/open-math-agents/tree/816defae960dd002874824dd3fc10e8659e1ea54).
+The two outstanding files are the three exceptions and
+[80001 through 100000](https://lefttosolve.com/r/151343).
+The [tail above 100000](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H3)
+remains a separate open problem.
