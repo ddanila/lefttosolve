@@ -41,7 +41,7 @@ The [credit rules](#when-credit-can-appear) apply separately.
 | 229 states | 5/5 | 11/11 | None |
 | Uniform abc | 1/1 | 23/23 | None |
 
-### Public credit at 07:31 UTC on December 28
+### Public credit at 14:45 UTC on December 28
 
 The [public solutions list](https://lefttosolve.com/api/solved) contained
 no new proof or closure record for our 23 receipts. It covered all eleven

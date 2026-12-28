@@ -18,7 +18,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The site showed no credit yet at 07:31 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 14:45 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
@@ -32,13 +32,13 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
 
-[A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
+[A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has all 56 files on main.
 
 [The shorter A249609 proof](problems/a249609/README.md#attribution-repair) [#164500](https://lefttosolve.com/r/164500) landed at 08:10 UTC. [The original proof](https://lefttosolve.com/r/154313) keeps the first-solve point.
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
-[A231577](problems/a231577/README.md#checking-coverage-and-delivery) has 14 of 16 files for 20005 through 100000 on main. The last three exceptions are queued in [#166954](https://lefttosolve.com/r/166954), and 80001 through 100000 in [#151343](https://lefttosolve.com/r/151343). The tail above 100000 is open.
+[A231577](problems/a231577/README.md#checking-coverage-and-delivery) has 15 of 16 files for 20005 through 100000 on main. [#151343](https://lefttosolve.com/r/151343) earned one point. The final three exceptions in [#166954](https://lefttosolve.com/r/166954) are queued. The tail above 100000 remains open.
 
 [The central trinomial band and sign matrix proofs landed](PLAN-finished.md#december-27-central-trinomial-band-and-sign-matrices) by 06:25 UTC on December 27.
 
@@ -141,7 +141,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-The [exceptional witnesses](problems/a231577/README.md#the-five-exceptional-inputs) are submitted. Check recent root problems across all sources for a direct proof.
+[A048820](problems/a048820/README.md) is in false-step review. Screen newly available roots and complete routes with one proof left.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 

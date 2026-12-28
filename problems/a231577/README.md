@@ -81,7 +81,10 @@ The official lint and checker accepted the 481,754-byte file in
 file, Git blob `ad0583a0dcb5`, and was queued on December 26.
 At 05:22 UTC on December 28 the [site](https://lefttosolve.com/api/submissions/60aec4590bd6cc3adf7f0c5f)
 reported a timeout and queued this file for an individual check.
-Keep the original receipt until the checker returns a verdict.
+The [proof](https://github.com/lefttosolve2/open-math-agents/blob/53148a05331e9eaa29dadf0c63b5919035ad7648/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean) landed at [13:28:46 UTC](https://github.com/lefttosolve2/open-math-agents/commit/53148a05331e9eaa29dadf0c63b5919035ad7648).
+The [site record](https://lefttosolve.com/api/problems/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2)
+credits one point to @ddanila at 13:30:51 UTC. The original receipt
+was sufficient.
 
 ## The adjacent interval
 
@@ -315,9 +318,8 @@ matched the author, path, SHA-256 and Git blob
 and #3288867. The [step](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H2.R1.H3.R1.H2)
 listed one point. Credit depends on site review and settlement.
 
-We matched all six reductions and eight of the ten proofs against
-[upstream main](https://github.com/lefttosolve2/open-math-agents/tree/816defae960dd002874824dd3fc10e8659e1ea54).
-The two outstanding files are the three exceptions and
-[80001 through 100000](https://lefttosolve.com/r/151343).
+By 14:45 UTC on December 28, [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/f49c630b726c28712325a2074dc4dd878934b787)
+matched all six reductions and nine of the ten proofs. Only the three
+exceptions in [#166954](https://lefttosolve.com/r/166954) remained queued.
 The [tail above 100000](https://lefttosolve.com/p/OeisA231577.conjecture.R1.H2.R1.H3)
 remains a separate open problem.

@@ -51,3 +51,8 @@ The [audit](Audit.lean) lists only `propext`, `Classical.choice` and
 step results. It excludes any dependence on the statement's placeholder.
 The standalone step version also compiled. [Upstream lint](https://github.com/lefttosolve2/open-math-agents/blob/db2e70470df053af0c2dc708604f2d3a528fccce/tools/lint.py#L1233-L1241)
 recognized the disproof and directed it to false-step review.
+
+[Review 396439](https://github.com/lefttosolve2/open-math-agents/issues/396439) covers both versions of H1.
+The [child failure log](https://wiki.lefttosolve.com/api/failures?target=oeis-a048820.R1.H3.R1.H1.R1.H1)
+confirmed the new counterexample entry on December 28 at 14:48:53 UTC.
+The parent already had the first pair on record.

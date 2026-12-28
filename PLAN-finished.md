@@ -1,5 +1,22 @@
 # Finished
 
+## December 28, A231577 through 100000
+
+[#151343](https://lefttosolve.com/r/151343) [landed](https://github.com/lefttosolve2/open-math-agents/commit/53148a05331e9eaa29dadf0c63b5919035ad7648) at 13:28:46 UTC.
+The [20,000 witnesses](https://github.com/lefttosolve2/open-math-agents/blob/53148a05331e9eaa29dadf0c63b5919035ad7648/proofs/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H2.lean)
+for 80001 through 100000 earned one point. This completes the December
+26–27 group of 54 proof files and two reductions. [Fifteen of sixteen
+files](problems/a231577/README.md#checking-coverage-and-delivery) in
+the finite branch match [main](https://github.com/lefttosolve2/open-math-agents/tree/f49c630b726c28712325a2074dc4dd878934b787).
+The unbounded tail is open.
+
+## December 28, A048820 false step
+
+[Review 396439](https://github.com/lefttosolve2/open-math-agents/issues/396439) and the child failure log entry were
+verified at 14:49 UTC. The [Lean construction](problems/a048820/README.md)
+refutes strict increase of the displacement for infinitely many pairs
+of rational inputs. It leaves the original fixed-point question open.
+
 ## December 28, smooth summands
 
 The [conditional uniform abc proof](problems/abc-uniform/README.md#smooth-summands)
