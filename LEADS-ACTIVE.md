@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **MO 168099, December 28 at 21:45 UTC.** I verified the direct proof in [#268794](https://github.com/lefttosolve2/open-math-agents/pull/268794/files) and the split and H1 proof in [#260662](https://github.com/lefttosolve2/open-math-agents/pull/260662/files). The site queue alone missed these files.
+
+- **MO 17313, December 28 at 21:44 UTC.** [#250264](https://github.com/lefttosolve2/open-math-agents/pull/250264/files) contains the compactness reduction `adf3fd880cfd`. The [question](https://mathoverflow.net/questions/17313) allows arbitrary sets. Ruling out two congruent pieces still leaves the finite consistency conditions for larger partitions.
+
+- **MO 235062, December 28 at 21:43 UTC.** I verified the compactness reduction `87a4bfad76ca` in [#249550](https://github.com/lefttosolve2/open-math-agents/pull/249550/files). The [example in the source](https://mathoverflow.net/questions/235062) is for semigroups. For groups, transporting the middle term around a cycle in a direct product may require infinitely many lifts. See [note 3146821](https://lefttosolve.com/api/desk/board?problem=mo-235062).
+
 - **A387682 R1.H3, December 28 at 21:24 UTC.** I verified [#328635](https://github.com/lefttosolve2/open-math-agents/pull/328635/files) and [#380629](https://github.com/lefttosolve2/open-math-agents/pull/380629/files) both contain splits of H3. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a387682) records a remaining obstacle even for powers of two.
 
 - **New statements on December 28 at 20:55 UTC.** All fifteen newly listed candidates below had a direct filing. The [queue number proof](https://github.com/lefttosolve2/open-math-agents/pull/398013) and MO 114830, 199898-c2, 220235, 284437-c2, 314219-c2, 315131, 337658-c2, 348596, 402035, 409060-c2 and 419622-c2 had pending PRs. MO [265564-c2](https://lefttosolve.com/r/168249), [352808-c2](https://lefttosolve.com/r/168250) and [364141-c2](https://lefttosolve.com/r/168251) had receipts from @yhay81.
