@@ -1,0 +1,15 @@
+{
+  "ABC.Certificate": "926c08303a4c4542cb2dce73f92a1458a22b859f",
+  "ABC.FiniteObstruction": "3a70238a5d8ed8ee447a1e39cbd4477ff030d2c3",
+  "ABC.Obstruction": "f366bb8f2a86a68b859afb7d4e2d6e182eb6c514",
+  "ABC.Probes": "89843a819950ce9fa648680fc29635882307af83",
+  "ABC.Scale": "aa2f4f8eac4b61e92f601b8ff2233eadd52e93a1",
+  "ABC.Seed": "3400bd2cf6ad3273e445aeb68180fc1517df1812",
+  "ABC.Witt.Defs": "73a2206af9a10a906337af14173678976b88e35c",
+  "ABC.Witt.Vec": "895e88c7da1e00c5aec620d512edd0af078d2c09",
+  "ABC.Witt.Weight": "2c75b7610b546f64c7f46b80be025f631d6f0bff",
+  "Transcendence.Arith.Gauge.Defs": "d01f59f63607b96f43f5a0cf77d58a81078c5540",
+  "Transcendence.Arith.Gauge.NF": "dd769b618cc0991fd8e981ed25f0a980e02ad576",
+  "Transcendence.Arith.Geometry.Minima": "e14c2b78b4045d8b72cc9aeb2f28f0c919ccbd3c",
+  "Transcendence.Arith.Place.Defs": "13b300a8dac697f6e44cae0fdbbcff8b9df3fd42"
+}

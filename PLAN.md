@@ -59,6 +59,8 @@ Staged submissions whose watchers file them at the merge.
 
 The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 23 publication reports](reviews/2026-12-28-reports.md) at 20:23 UTC on December 28, including [A397903](problems/a397903/README.md) from [#385669](https://github.com/lefttosolve2/open-math-agents/issues/385669). Count these separately from Lean submissions.
 
+[A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
+
 [A342070, A342071 and A342839](problems/a342071/README.md) have a common mathematical proof. Lean verifies the comparison for all k ≥ 4000000 assuming Dusart's theta estimate. A Python sieve verifies the finite prefixes. The missing formal estimate blocks a site filing. [Desk note 3227637](problems/a342070/README.md#december-27-report) reports the published estimate for A342070 R2.H1. A separate [lower bound fails at 88784](problems/a342071/README.md#a-counterexample-to-a-different-lower-bound) in A342071 R1 and A342839 R1.
 
 The checked files include an incompatible A219960 parent. The landed H1 asks for a uniform bound on an ascending range, so the orbit of 101 cannot be submitted there. MO 370559 still needs the statement correction. Keep reductions on hold until every child has a route. See [filings.json](filings.json) for each dependency.
