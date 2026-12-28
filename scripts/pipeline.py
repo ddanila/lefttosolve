@@ -168,7 +168,7 @@ def save_listing(saved, data):
         print(f'Discovery cache write skipped: {exc}')
 
 
-def cache_native_listings(cache, tree):
+def cache_native_listings(cache, tree, revision=None):
     """Seed the API fallback. Only flat regular-file directories can match."""
     for folder in on_main.EXACT_FOLDERS:
         prefix = folder + '/'
@@ -179,7 +179,8 @@ def cache_native_listings(cache, tree):
         body = b''.join(b'100644 ' + name.encode() + b'\0' + bytes.fromhex(sha)
                         for name, sha in entries)
         items = [dict(path=name, mode='100644', type='blob', sha=sha) for name, sha in entries]
-        save_listing(cache / (folder + '.json.gz'), dict(tree=items, sha=tree_digest(body), truncated=False))
+        save_listing(cache / (folder + '.json.gz'),
+                     dict(tree=items, sha=tree_digest(body), truncated=False, revision=revision))
 
 
 def local_listing(ref):
@@ -208,13 +209,88 @@ def local_listing(ref):
     return None
 
 
-def api_listing(base, ref, saved):
+def comparison_batches(start, end, depth=0):
+    """Split capped comparisons. A final directory hash must still verify every replay."""
+    url = f'repos/{on_main.UPSTREAM}/compare/{start}...{end}?per_page=1'
+    data = on_main.gh_json(url, timeout=45)
+    if not isinstance(data, dict) or data.get('status') != 'ahead':
+        return None
+    base, files = data.get('merge_base_commit'), data.get('files')
+    if not isinstance(base, dict) or base.get('sha') != start or not isinstance(files, list):
+        return None
+    count = data.get('ahead_by')
+    if len(files) < 300 or not isinstance(count, int) or count <= 1 or depth >= 3:
+        return [files]
+    # Comparison pages mix side branches into the date order. Walk the
+    # first parent of main instead. Two commits per merge is an estimate
+    # for balancing the halves, never evidence that a diff is complete.
+    owner, name = on_main.UPSTREAM.split('/')
+    offset = max(1, count // 4)
+    query = ('query { repository(owner: "%s", name: "%s") { object(expression: "%s~%d") { oid } } }'
+             % (owner, name, end, offset))
+    data = on_main.gh_json('graphql', fields=('-f', 'query=' + query))
+    mid = data
+    for field in ('data', 'repository', 'object', 'oid'):
+        mid = mid.get(field) if isinstance(mid, dict) else None
+    if not isinstance(mid, str) or not re.fullmatch('[0-9a-f]{40}', mid) or mid in (start, end):
+        return None
+    left = comparison_batches(start, mid, depth + 1)
+    right = left and comparison_batches(mid, end, depth + 1)
+    return left + right if left and right else None
+
+
+def replay_listing(prior, folder, ref, revision, comparisons):
+    """Rebuild a flat folder from a verified older listing and pinned compare results."""
+    if not isinstance(prior, dict) or folder not in on_main.EXACT_FOLDERS:
+        return None
+    start = prior.get('revision')
+    if 'revision' not in prior:  # Older folder caches used the pipeline's last full scan.
+        try:
+            previous = json.loads(CACHE.read_text())
+            start = previous.get('commit') if isinstance(previous, dict) else None
+        except (OSError, ValueError):
+            return None
+    if (start == revision or not all(isinstance(s, str) and re.fullmatch('[0-9a-f]{40}', s)
+                                    for s in (start, revision))
+            or verified_listing(prior, prior.get('sha')) is None
+            or any(row['mode'] != '100644' for row in prior['tree'])):
+        return None
+    key = start, revision
+    if key not in comparisons:
+        comparisons[key] = comparison_batches(*key)
+    if not comparisons[key]:
+        return None
+    prefix = folder + '/'
+    rows = {item['path']: item for item in prior['tree']}
+    for batch in comparisons[key]:
+        # A rename may free a path that another change fills in this same diff.
+        writes = {}
+        for item in batch:
+            if not isinstance(item, dict):
+                return None
+            path, kind = item.get('filename'), item.get('status')
+            old = item.get('previous_filename') if kind == 'renamed' else path
+            if (not isinstance(path, str) or not isinstance(old, str)
+                    or kind not in ('added', 'modified', 'removed', 'renamed', 'copied')):
+                return None
+            if kind in ('removed', 'renamed') and old.startswith(prefix):
+                rows.pop(old[len(prefix):], None)
+            if kind != 'removed' and path.startswith(prefix):
+                name = path[len(prefix):]
+                writes[name] = dict(path=name, mode='100644', type='blob', sha=item.get('sha'))
+        rows.update(writes)
+    return dict(tree=[rows[k] for k in sorted(rows)], sha=ref, truncated=False, revision=revision)
+
+
+def api_listing(base, ref, saved, revision=None, comparisons=None):
     # Keep one listing per large folder so a failure in a later folder
     # doesn't force another full download on the next scan.
+    prior = None
     if saved:
         try:
             with gzip.open(saved, 'rt') as f:
-                listing = verified_listing(json.load(f), ref)
+                prior = json.load(f)
+                listing = verified_listing(prior, ref)
             if listing is not None:
                 return listing
         except (OSError, EOFError, ValueError, zlib.error):
@@ -222,10 +298,17 @@ def api_listing(base, ref, saved):
     listing = local_listing(ref)
     if listing is not None:
         return listing
+    if prior and revision:
+        data = replay_listing(prior, saved.name.removesuffix('.json.gz'), ref, revision,
+                              comparisons if comparisons is not None else {})
+        listing = verified_listing(data, ref)
+        if listing is not None:
+            save_listing(saved, data)
+            return listing
     data = on_main.gh_json(f'{base}/trees/{ref}', timeout=45)
     listing = verified_listing(data, ref)
     if saved and listing is not None:
-        save_listing(saved, data)
+        save_listing(saved, dict(data, revision=revision))
     return listing
 
 
@@ -254,12 +337,13 @@ def api_snapshot(cache=None):
     if not isinstance(root_sha, str) or not re.fullmatch('[0-9a-f]{40}', root_sha):
         return None
     result = {}
+    comparisons = {}
 
     def visit(ref, prefix, wanted):
         saved = None
         if cache is not None and prefix.rstrip('/') in on_main.EXACT_FOLDERS:
             saved = cache / (prefix.rstrip('/') + '.json.gz')
-        listing = api_listing(base, ref, saved)
+        listing = api_listing(base, ref, saved, revision, comparisons)
         if listing is None:
             return False
         children = {}
@@ -291,7 +375,7 @@ def snapshot(live):
             if recovered is not None:
                 return recovered
             raise SystemExit('Live tree unavailable. Run without --live to screen offline.')
-        cache_native_listings(CACHE.parent / 'discovery-trees', pinned[2])
+        cache_native_listings(CACHE.parent / 'discovery-trees', pinned[2], pinned[0])
         return pinned[0], pinned[2]
     # Shallow clones can have unrelated histories. Rank the advertised
     # tracking refs by commit time for screening only, never for filing.

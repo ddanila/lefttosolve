@@ -263,6 +263,99 @@ class LiveSnapshot(unittest.TestCase):
                                  {'a.lean': ('blob', self.blob)})
                 api.assert_called_once()
 
+    def test_replay_cache_handles_cross_folder_moves_and_preserves_a_reused_name(self):
+        cache = pipeline.CACHE.parent
+        start = '2' * 40
+        gone, moved = 'b' * 40, 'c' * 40
+        pipeline.cache_native_listings(cache, {
+            'proofs/from.lean': self.blob, 'proofs/old.lean': gone,
+            'proofs/replaced.lean': gone, 'proofs/out.lean': moved,
+        }, start)
+        saved = cache / 'proofs.json.gz'
+        changes = [
+            dict(status='added', filename='proofs/from.lean', sha=moved),
+            dict(status='renamed', filename='proofs/arrived.lean', sha=self.blob,
+                 previous_filename='proofs/from.lean'),
+            dict(status='removed', filename='proofs/old.lean'),
+            dict(status='modified', filename='proofs/replaced.lean', sha=self.blob),
+            dict(status='renamed', filename='other/out.lean', sha=moved,
+                 previous_filename='proofs/out.lean'),
+            dict(status='renamed', filename='proofs/in.lean', sha=moved,
+                 previous_filename='external/in.lean'),
+            dict(status='copied', filename='proofs/copy.lean', sha=moved,
+                 previous_filename='proofs/in.lean'),
+        ]
+        files = {'from.lean': moved, 'arrived.lean': self.blob, 'replaced.lean': self.blob,
+                 'in.lean': moved, 'copy.lean': moved}
+        ref = self.tree(files)
+        result = dict(status='ahead', merge_base_commit={'sha': start}, files=changes)
+        with patch.object(pipeline.on_main, 'gh_json', return_value=result) as api:
+            self.assertEqual(pipeline.api_listing('git', ref, saved, self.commit),
+                             {k: ('blob', v) for k, v in files.items()})
+            api.assert_called_once()
+            self.assertIn(f'/compare/{start}...{self.commit}?', api.call_args.args[0])
+        with pipeline.gzip.open(saved, 'rt') as f:
+            self.assertEqual(json.load(f)['revision'], self.commit)
+
+    def test_replay_splits_a_capped_comparison_and_shares_across_directories(self):
+        start, mid = '2' * 40, '3' * 40
+        cache = pipeline.CACHE.parent
+        folders = pipeline.on_main.EXACT_FOLDERS
+        pipeline.cache_native_listings(cache, {f'{d}/a.lean': 'd' * 40 for d in folders}, start)
+        def diff(base, changes):
+            return dict(status='ahead', merge_base_commit={'sha': base}, ahead_by=600, files=changes)
+        partial = [dict(filename=f'else/{i}', status='added', sha=self.blob) for i in range(300)]
+        responses = [
+            diff(start, partial), {'data': {'repository': {'object': {'oid': mid}}}},
+            diff(start, [dict(filename=f'{d}/a.lean', status='removed') for d in folders]),
+            diff(mid, [dict(filename=f'{d}/a.lean', status='added', sha=self.blob) for d in folders]),
+        ]
+        def read(path, **kwargs):
+            return responses.pop(0) if '/compare/' in path or path == 'graphql' else self.read(path)
+        with patch.object(pipeline.on_main, 'gh_json', side_effect=read) as api:
+            revision, tree = pipeline.api_snapshot(cache)
+        self.assertEqual(revision, self.commit)
+        self.assertEqual([tree[f'{d}/a.lean'] for d in folders], [self.blob] * len(folders))
+        self.assertFalse(any(c.args[0].endswith('/' + self.leaf) for c in api.call_args_list))
+        fields = next(c.kwargs['fields'] for c in api.call_args_list if c.args[0] == 'graphql')
+        self.assertIn(self.commit + '~150', fields[1])
+        self.assertEqual(responses, [])
+
+    def test_incomplete_replay_and_truncated_api_leave_previous_cache_intact(self):
+        cache = pipeline.CACHE.parent
+        start = '2' * 40
+        saved = cache / 'proofs.json.gz'
+        pipeline.save_listing(saved, self.api[self.leaf])
+        pipeline.CACHE.write_text(json.dumps({'commit': start}))
+        original = saved.read_bytes()
+        ref = self.tree({'a.lean': 'b' * 40, 'b.lean': self.blob})
+        incomplete = dict(status='ahead', merge_base_commit={'sha': start},
+                          files=[dict(status='modified', filename='proofs/a.lean', sha='b' * 40)])
+        for bad in (None, incomplete, dict(incomplete, status='diverged'),
+                    dict(incomplete, files=[None]), dict(incomplete, files=[dict(status='renamed')]),
+                    dict(incomplete, merge_base_commit={'sha': self.commit})):
+            replies = [bad, dict(self.api[ref], truncated=True)]
+            with self.subTest(data=bad), patch.object(pipeline.on_main, 'gh_json', side_effect=replies):
+                self.assertIsNone(pipeline.api_listing('git', ref, saved, self.commit))
+                self.assertEqual(saved.read_bytes(), original)
+        with patch.object(pipeline.on_main, 'gh_json', side_effect=[incomplete, self.api[ref]]):
+            self.assertEqual(pipeline.api_listing('git', ref, saved, self.commit)['a.lean'],
+                             ('blob', 'b' * 40))
+
+    def test_bad_cache_or_revision_does_not_trigger_a_comparison(self):
+        saved = pipeline.CACHE.parent / 'proofs.json.gz'
+        ref = self.tree({'b.lean': self.blob})
+        for overrides in (dict(sha='2' * 40), dict(revision=self.commit),
+                          dict(revision='main'), dict(tree=[None])):
+            data = dict(self.api[self.leaf], revision='2' * 40)
+            data.update(overrides)
+            pipeline.save_listing(saved, data)
+            with self.subTest(data=data), patch.object(
+                    pipeline.on_main, 'gh_json', side_effect=self.read) as api:
+                self.assertEqual(pipeline.api_listing('git', ref, saved, self.commit),
+                                 {'b.lean': ('blob', self.blob)})
+                api.assert_called_once_with('git/trees/' + ref, timeout=45)
+
     def test_native_cache_revalidated_against_current_subtree(self):
         cache = pipeline.CACHE.parent / 'discovery-trees'
         tree = {f'{d}/a.lean': self.blob for d in pipeline.on_main.EXACT_FOLDERS}
