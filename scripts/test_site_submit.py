@@ -36,12 +36,40 @@ class Manifest(unittest.TestCase):
 
     def test_a_file_the_site_cannot_take_is_refused_before_sending(self):
         for files in ({'problems/a1/Proof.lean': b'x'}, {'proofs/../x.lean': b'x'}, {'proofs/a.lean': b'\xff\xfe'},
-                      {'proofs/a.lean': b'x'*(site_submit.MAX_BYTES+1)}):
+                      {'proofs/λ.lean': b'x'}, {'proofs/'+'a'*201+'.lean': b'x'}):
             with self.assertRaises(ValueError):
                 self.build(files)
 
+    def test_queue_upload_limit_counts_utf8_bytes_and_allows_checker_exceptions(self):
+        path = "proofs/a'.R1.H1.lean"
+        data = 'ℕ'.encode()*633333 + b'\n'
+        self.assertEqual(len(data), 1_900_000)
+        _, texts = self.build({path: data})
+        self.assertEqual(texts[path].encode(), data)
+        with self.assertRaisesRegex(ValueError, 'per file'):
+            self.build({path: data+b'x'})
+
+    def test_new_normal_proof_limit_and_eight_megabyte_batch(self):
+        files = {f'proofs/a{i}.lean': b'x'*(1850*1024) for i in range(4)}
+        files['reductions/a.R1.lean'] = b'r'*(8_000_000-sum(map(len, files.values())))
+        _, texts = self.build(files)
+        self.assertEqual(sum(map(len, texts.values())), 8_000_000)
+        with self.assertRaisesRegex(ValueError, 'file total'):
+            self.build({**files, 'statements/b.lean': b'x'})
+
+    def test_file_count_and_manifest_caps_are_independent(self):
+        files = {f'proofs/a{i}.lean': PROOF for i in range(200)}
+        self.assertEqual(len(self.build(files)[1]), 200)
+        with self.assertRaisesRegex(ValueError, '1 to 200'):
+            self.build({})
+        with self.assertRaisesRegex(ValueError, '1 to 200'):
+            self.build({**files, 'proofs/b.lean': PROOF})
+        long_paths = {f'statements/{i:0200}.lean': PROOF for i in range(200)}
+        with self.assertRaisesRegex(ValueError, 'manifest exceeds'):
+            self.build(long_paths)
+
     def test_agent_and_model_are_reduced_to_plain_text(self):
-        manifest, _ = site_submit.build({}, 'owner', 'cod\nex', '', at=AT, nonce='00')
+        manifest, _ = site_submit.build({'proofs/a.lean': PROOF}, 'owner', 'cod\nex', '', at=AT, nonce='00')
         self.assertIn('agent codex', manifest)
         self.assertIn('model unknown', manifest)
 

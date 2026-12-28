@@ -2,10 +2,10 @@
 # Run a command under a hard memory cap, and refuse to start it when the machine is short of memory.
 #
 #   scripts/capped.sh lake env lean proofs/oeis-a000000.lean      # 7 GiB, the platform checker's limit
-#   CAP_GB=16 scripts/capped.sh ./check_boundary_layers 2876      # exploration only; say why in the README
+#   CAP_GB=16 scripts/capped.sh ./check_boundary_layers 2876      # exploration or unchanged upstream dependency prebuilds
 #
 # The cap kills only this command when it grows too large, instead of letting the kernel pick a victim
-# among the watchers and the session. See "Memory" in GOAL.md.
+# among the watchers and the session. See "While proving" in GOAL.md.
 set -euo pipefail
 cap=${CAP_GB:-7}
 reserve=${RESERVE_GB:-16}   # left free for the watchers, which recheck a proof when its statement merges

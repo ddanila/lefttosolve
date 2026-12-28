@@ -25,5 +25,8 @@ Each packed row holds 64 choices of 18 bits, two for the base and
 The 118,412 jumps cover the intervals starting at 2 and 3161.
 The generated replay took 29.94 seconds and peaked at 7,066,276 KiB RSS.
 The axiom audit reported only the three standard axioms. The generated
-file is 550,699 bytes, above the single-file submission limit. It is
-a local finite verification only.
+file is 550,699 bytes. This exceeded the earlier 512 KiB proof limit
+but fits the [current limit](../../RUNBOOK.md#submission-limits).
+The [two open steps](https://github.com/lefttosolve2/open-math-agents/blob/0e982eaab5865f837317831b294eba471fab6e7d/reductions/oeis-a151750.R1.H2.R1.lean)
+cover all adjacent pairs and all isolated survivors respectively.
+The finite verification proves neither universal claim.

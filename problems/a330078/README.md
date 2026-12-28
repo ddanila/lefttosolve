@@ -23,8 +23,9 @@ disabled. All three axiom reports contain only propext, Classical.choice
 and Quot.sound. The two catalog implications are conditional. The external
 proof was inspected at source level, not rebuilt. It uses Lean 4.35.0.
 Its [Data directory](https://github.com/the-omega-institute/trureturing/tree/d89d310fc52b31f6be3359832a1ecf46c7c14159/D5/S3/Arith/Divisors/ErdosNicolas/Data)
-alone has 91 entries totaling 2,593,420 bytes, above the ordinary 512 KiB
-single-file limit. This measures the published representation only. The
+alone has 91 entries totaling 2,593,420 bytes, above the
+[1,850 KiB proof limit](../../RUNBOOK.md#submission-limits).
+This measures the published representation only. The
 external modules are unavailable in the submission environment. Revisit
 if upstream accepts the library or a compact independent certificate emerges.
 

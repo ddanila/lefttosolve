@@ -365,10 +365,12 @@ The multiplicative lower bound is an explicit hypothesis of this check.
 The published revision targets Lean and Mathlib 4.36.0. Its rational
 consequence transitively imports 163 project modules totaling 1,896,221
 source bytes, and the dependency tree uses Mathlib import paths missing
-from the pinned 4.33.1 checkout. The platform linter currently permits
-only Mathlib imports after the target import and caps this problem's
-proof file at 512 KiB. Direct import and unchanged bundling therefore
-cannot supply the remaining proof under the current checker rules.
+from the pinned 4.33.1 checkout. The platform linter permits only
+Mathlib imports after the target import. The December 28
+[proof limit](../../RUNBOOK.md#submission-limits) is 1,894,400 bytes.
+The raw module total exceeds it by 1,821 bytes before removing imports.
+Even if a bundle fits, the Mathlib port, the final application and the
+resource check remain necessary.
 
 ## The base-four criterion
 

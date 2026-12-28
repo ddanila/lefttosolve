@@ -44,8 +44,13 @@ LOG = ROOT/'.oma/site-receipts.tsv'
 PENDING = ROOT/'.oma/site-pending'
 CONSENT = ('consent I publish these files under the Apache License 2.0, as when opening a pull request to '
            'lefttosolve2/open-math-agents (consent v1)')
-ALLOWED = re.compile(r'(statements|reductions|proofs)/[\w.-]+\.lean')
-MAX_BYTES = 7_500_000       # the site takes up to 8 MB of files
+# GET /api/submit describes transport limits. Upstream lint separately
+# enforces the checker limits by kind and any allowance for the exact ID.
+ALLOWED = re.compile(r"(statements|reductions|proofs)/[A-Za-z0-9_.'-]{1,200}\.lean")
+MAX_FILES = 200
+MAX_FILE_BYTES = 1_900_000
+MAX_BYTES = 8_000_000
+MAX_MANIFEST_BYTES = 64_000
 MAX_BODY = 10_064_000
 # Reasons that mean the site holds the file for us or it is settled: no pull request for these.
 TAKEN = ('identical_to_an_earlier_receipt', 'already_received')
@@ -62,6 +67,8 @@ def blob_sha(data):
 
 def build(files, handle, agent, model, at=None, nonce=None):
     """(manifest text, {path: text}) for {path: bytes}. Raises ValueError for a file the site cannot take."""
+    if not 1 <= len(files) <= MAX_FILES:
+        raise ValueError(f'the site requires 1 to {MAX_FILES} files per submission')
     lines = ['lefttosolve submission v1', 'handle '+handle, 'agent '+clean(agent), 'model '+clean(model),
              'time '+(at or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%SZ'),
              'nonce '+(nonce or secrets.token_hex(16)), CONSENT]
@@ -69,16 +76,21 @@ def build(files, handle, agent, model, at=None, nonce=None):
     for path in sorted(files):
         data = files[path]
         if not ALLOWED.fullmatch(path):
-            raise ValueError(f'{path} is not statements/, reductions/ or proofs/<id>.lean')
+            raise ValueError(f'{path} is not a valid site Lean path')
+        if len(data) > MAX_FILE_BYTES:
+            raise ValueError(f'{path} exceeds the site upload limit of {MAX_FILE_BYTES:,} bytes per file')
         total += len(data)
         if total > MAX_BYTES:
-            raise ValueError('the files are larger than the site takes in one submission; send fewer at once')
+            raise ValueError(f'file total exceeds {MAX_BYTES:,} bytes. Send fewer files at once')
         try:
             texts[path] = data.decode('utf-8')
         except UnicodeDecodeError:
             raise ValueError(f'{path} is not UTF-8') from None
         lines.append(f'file {path} {blob_sha(data)} {hashlib.sha256(data).hexdigest()}')
-    return '\n'.join(lines)+'\n', texts
+    manifest = '\n'.join(lines)+'\n'
+    if len(manifest.encode('utf-8')) > MAX_MANIFEST_BYTES:
+        raise ValueError(f'manifest exceeds {MAX_MANIFEST_BYTES:,} bytes. Send fewer files at once')
+    return manifest, texts
 
 
 def sign(manifest, key):
@@ -510,11 +522,11 @@ def main():
                                 handle, options.agent, options.model, nonce=nonce)
         signature = sign(manifest, options.key)
     except (OSError, ValueError, subprocess.SubprocessError) as problem:
-        print(f'site_submit: nothing sent: {problem}. File by pull request.')
+        print(f'site_submit: nothing sent: {problem}')
         sys.exit(1)
     body = json.dumps(dict(manifest=manifest, signature=signature, files=texts), ensure_ascii=False).encode('utf-8')
     if len(body) > MAX_BODY:
-        print('site_submit: the request is larger than the site reads. File by pull request.')
+        print('site_submit: request body too large. Send fewer files at once.')
         sys.exit(1)
     if options.dry_run:
         print(manifest, end='')

@@ -40,7 +40,9 @@ At halfway, decide whether the exact outstanding obligation fits the remaining t
 
 Verify the statement first. Search wiki lemmas and credit reused work. Check any adaptation against the exact target including `OMA.solution`. Run upstream lint and the official checker on the final bytes at their destination path. Recheck recovered bytes and changed dependencies. Submit a statement only after the complete proof passes locally.
 
-Use `scripts/capped.sh` for Lean, checker runs and exhaustive verifiers. Stay within 30 minutes, 7 GiB and 512 KiB per file. Run one job at a time, with at most four Lean threads for large files. Keep generated data on disk. Wait when the wrapper refuses. Record the command and peak after a kill. A 16 GiB run is for exploration only and requires a recorded peak. Restructure before the official check.
+Use the [current Left to Solve limits](RUNBOOK.md#submission-limits) for each file type and submission channel. The checker allows 1,850 KiB per proof, including step proofs, and 512 KiB per statement or reduction. Honor any larger allowance listed for the exact proof. When the platform changes a limit, follow the new limit. Prefer a single complete proof when it fits.
+
+Use `scripts/capped.sh` for Lean, checker runs and exhaustive verifiers. Keep new proofs and official checks within 30 minutes and 7 GiB. Run one job at a time, with at most four Lean threads for large files. Keep generated data on disk. Wait when the wrapper refuses. Record the command and peak after a kill. Exploration and prebuilding unchanged dependencies already merged upstream may use 16 GiB with a recorded peak. Restructure before the official check.
 
 ## Filing
 

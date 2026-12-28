@@ -7,6 +7,10 @@ with distinct parts, and r counts partitions with a repeated part. The
 full assertion is recorded in [OEIS A236442](https://oeis.org/A236442)
 and [Sun's conjecture collection](https://arxiv.org/abs/1402.6641).
 
+The [smaller certificate](../../proofs/oeis-a236442.R1.H1.lean) merged in
+[PR #187511](https://github.com/lefttosolve2/open-math-agents/pull/187511).
+It covers the finite step through 1,000.
+
 The 3 December GitHub PR search across all states returned the statement
 and reduction only. The upstream tree had no H1 proof or matching
 settled-elsewhere entry. The [H1 page](https://lefttosolve.com/p/oeis-a236442.R1.H1)
@@ -77,7 +81,8 @@ factors in Lean. The modular exponentiation uses repeated squaring
 and has a proof of agreement with modular powering. The first
 [full generator](generate.py) produced a 1,046,023-byte file with
 3,240 distinct prime lemmas, including recursive factors. This
-exceeds the 512 KiB submission limit. A shared table of prime
+exceeded the old 512 KiB proof limit and fits the
+[current limit](../../RUNBOOK.md#submission-limits). A shared table of prime
 values and factor indices would let one verified batch replace
 many individual declarations.
 
