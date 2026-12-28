@@ -93,7 +93,7 @@ requires every n from 60001 through 80000 except 61943. The exception
 is part of a separate five-element list in the upstream reduction.
 The [range split](../../reductions/OeisA231577.conjecture.R1.H2.R1.H2.R1.H2.R1.H1.R1.lean)
 keeps the largest certificates in separate files. The full data would
-exceed the 512 KiB limit even before adding the verifier. Each file
+exceed the former 512 KiB proof limit even before adding the verifier. Each file
 uses the small-prime test and Lucas checker above. For the 70 longer
 certificates, the table stores each integer, curve coefficient and
 coordinate directly. Each chain starts from a prime proved separately.

@@ -77,7 +77,7 @@ test. Comparing 16 candidates for each input improved the estimated
 certificate size in 398 cases. At the left endpoint 500000 the pair
 is 499368 and 500633. The largest selected offset is 1436 at 500230.
 The file uses 44 consecutive blocks and 1,233 large links in 97 batches.
-At 435,236 bytes it fits the 512 KiB limit.
+At 435,236 bytes it fit the former 512 KiB proof limit.
 
 The reader matched all 706 distinct witnesses across these three files.
 The union contains **every n from 500000 through 500300**. Among the

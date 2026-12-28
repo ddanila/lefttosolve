@@ -106,7 +106,7 @@ unchanged tail of each history. The 10-checkpoint trial dropped from
 225,348 to 126,293 source bytes. Lean checked it in 20.16 seconds
 at 7,013,804 KiB peak RSS. The full generation reached term 12,110
 after 1,696 checkpoints, but its source was about 26.6 MB, over
-50 times the 512 KiB submission limit. That generated source was
+13 times the [1,850 KiB proof limit](../../RUNBOOK.md#submission-limits). That generated source was
 measured only. The next certificate design needs to avoid emitting
 Lean declarations for each changed subtree.
 

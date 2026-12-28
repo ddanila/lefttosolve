@@ -6,6 +6,13 @@ with legal concatenated digits, that contains every intrinsically possible
 term. The [OEIS entry](https://oeis.org/A284516/internal) gives examples of
 locally consistent choices that prevent any continuation.
 
+## Size review on December 28
+
+The statement PR was still open. The measurements below used a
+512 KiB limit. Under the [current checker limit](../../RUNBOOK.md#submission-limits)
+a proof can use 1,894,400 bytes. The kernel still needs to verify
+the concrete reset certificate.
+
 ## A legal infinite sequence exists
 
 Repeat the digit block `1213200300` from the start. In each block the two
@@ -1047,11 +1054,11 @@ at 881,232 KiB RSS.
 
 The merged diagram alone needs 1,328,807 bytes with a varint mask and
 digit per row followed by varint child references. A scratch export
-compressed to 947,828 bytes with gzip and 737,796 with xz. Both exceed
-the 512 KiB submission limit before encoding as Lean source or adding the
-domain and transition checks. This rules out carrying that explicit rank
-table in the tested format. The existing reachable-set certificate
-continued to pass the compiled symbolic reset check.
+compressed to 947,828 bytes with gzip and 737,796 with xz. Both exceeded
+the former 512 KiB proof limit. As base64 they require 1,263,772 and
+983,728 bytes respectively. Both payloads alone now fit. A proof still
+needs a verified decoder, domain checks and transition checks.
+The existing reachable-set certificate continued to pass the compiled symbolic reset check.
 
 The compiled symbolic replay now restricts each single-digit preimage
 during traversal, reusing a memo table indexed by source and target
@@ -1216,7 +1223,7 @@ its child-bound and reset-membership proofs can now be assembled in
 one file with `python3 problems/a284516/assemble_restricted.py CERTIFICATE`.
 The assembly excludes the older checker and independent experiments.
 On the existing certificate it generated 508,935 bytes, leaving
-15,353 bytes under the 512 KiB limit. Lean checked the combined file,
+15,353 bytes under the former 512 KiB limit. Lean checked the combined file,
 and the conditional coverage theorem still uses only the standard
 axioms. The concrete replay acceptance theorem is still missing.
 
@@ -1687,7 +1694,7 @@ varint-encoding the input deltas produced 15,137,460 bytes.
 The intermediate rows took another 54,211,858 varint bytes.
 Even using XZ and base64 as a size probe, the pair and row
 streams were 11,304,216 and 21,047,656 bytes respectively,
-over 61 times the 512 KiB limit combined. This rules out
+over 17 times the 1,850 KiB limit combined. This rules out
 ordinary compression of this explicit trace. A viable route
 must derive most of the data inside the checker or avoid
 the intermediate union rows altogether.
@@ -1888,8 +1895,8 @@ when decoding it in Lean. The default exporter reproduced its
 original output byte for byte. The smaller export takes
 242,336 bytes as raw base64, or 217,980 bytes using the existing
 Lean LZ encoding. Together with the packed domain, the LZ
-version leaves 142,520 bytes for checkers and proofs under the
-512 KiB limit.
+version leaves 1,512,632 bytes for checkers and proofs under the
+1,850 KiB limit.
 
 `python3 export_reset_policy.py FILE` renders the ascending
 export as a 218,266-byte Lean module using the existing
@@ -2218,9 +2225,8 @@ Removing the recurrence and coverage arguments from the numeric
 policy assembly gave a 454,594-byte reset-only file. Lean compiled
 its conditional reset theorem in 19.85 seconds. Sharing the
 116,237-byte domain in a direct join of these two assemblies
-would still leave about 725 KB before further pruning. The
-separate source sizes therefore leave a combined proof over
-512 KiB, even before supplying the concrete policy check.
+would still leave about 725 KB before further pruning. This estimate
+fits the new proof limit before supplying the concrete policy check.
 
 The capped single-file digit-nine check (`lean -o
 A284516ClosureStandalone.olean A284516ClosureStandalone.lean`
@@ -2808,7 +2814,7 @@ produced a 20,980,052-byte pair stream. With
 and the stream including output references was 13,440,936
 bytes. Keeping only nonempty results yielded 11,838,964
 compressed triple bytes. The explicit layer trace exceeds
-the 512 KiB submission limit before including any Lean code.
+the 1,850 KiB proof limit before including any Lean code.
 
 A second row reader uses fixed-width fields packed into
 natural-number literals. Lean verifies that the reader

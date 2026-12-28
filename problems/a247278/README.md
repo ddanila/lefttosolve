@@ -24,7 +24,7 @@ prime to identify its index. Check each square identity on numerals after
 passing the rank equality to a shared lemma. Including every requested prime
 as an endpoint and adding boundaries at multiples of 2,000 yields 1,826
 counting blocks. Benchmark that block size and keep the generated declarations
-compact enough for the platform's 512 KiB limit. The unrestricted H2 has no
+within the former 512 KiB proof limit. The unrestricted H2 has no
 known cutoff.
 
 The generated proof uses `1160!` for the gcd test above 1160 and certifies

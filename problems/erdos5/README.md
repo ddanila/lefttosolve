@@ -88,7 +88,7 @@ The four files by @ddanila used 851,834 bytes. Their reduction added
 4,703 bytes. Combining the proofs directly, sharing local names, using
 Lean's namespace renaming and shortening repeated helper names brought
 the file down to **523,942 bytes**, a 38.83% saving on 856,537 bytes.
-The margin under 512 KiB is 346 bytes. The file retains the source and
+The margin under the former 512 KiB limit was 346 bytes. The [1,850 KiB proof limit](../../RUNBOOK.md#submission-limits) leaves 1,370,458 bytes. The file retains the source and
 credit lines, including @kent234535’s proof links, the sampling work of
 @bigdegenenergy and @strantalis, and the OpenAI attribution.
 See [LICENSE](LICENSE) and [NOTICE](NOTICE).

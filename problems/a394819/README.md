@@ -1801,7 +1801,7 @@ standard axioms. A width-seven nine-block sample of 480
 duplicate checks passed in 35.89 s under the 6 GiB scope.
 
 A generated standalone draft weighs 521,710 bytes, below the
-512 KiB limit. It passes the platform lint script with a local
+former 512 KiB proof limit. It passes the platform lint script with a local
 catalogue entry for the exact pending statement. The statement
 is still pending, so that catalogue entry is for testing only.
 The first full compilation under a 6 GiB cap is running.
@@ -2162,7 +2162,7 @@ four ranges of 14,305 ordinals. The proof follows from
 `List.countP_append` and checks each range using a shifted,
 truncated bitmap. The four counts are 14,305, 10,111, 7,742,
 and 9,272. The 524,282-byte standalone trial uses the direct
-source and target checks to stay within the 512 KiB source
+source and target checks to stay within the former 512 KiB source
 limit. Its SHA-256 is
 `43a7ed658c41f8473fe87a4ce4e28fcf7990858ecda1fd4c57b520addc4c4c32`.
 
@@ -2182,5 +2182,4 @@ are within `propext`, `Classical.choice`, and `Quot.sound`.
 After statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615)
 merged, the watcher rechecked `proofs/oeis-a394819.lean`.
 Disproof PR [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922)
-is open at the empty rescan commit `c91302b633`, with the same proof
-bytes as verified commit `4dff187221`.
+[merged on December 4](https://github.com/lefttosolve2/open-math-agents/commit/8edde28a3882a80e4e65edb408b33b496715a011) at 23:15:29 UTC. The [account review](../../PLAN-finished.md) confirmed credit for the strict-growth disproof. The separate saturation assertion remains open.

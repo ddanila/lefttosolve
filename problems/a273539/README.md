@@ -73,7 +73,7 @@ After replacing broad Mathlib imports with the specific modules used, isolated
 proof compilation on this macOS arm64 host took **31.20 seconds**, peaking at
 **3.82 GB RSS**. The same measurement for A273385 was **6.60 GB RSS**. The earlier
 A273539 run with broad imports was about 7.68 GB. The final proof is about
-239 KiB, below the platform's 512 KiB limit. See [recorded measurements](reviews/resources.json).
+239 KiB, below the 512 KiB limit in use for that check. See [recorded measurements](reviews/resources.json).
 
 Reproduce the direct comparison with `python3 problems/a273539/benchmark.py`.
 These are host measurements, not a memory-capped Linux runner test. Import

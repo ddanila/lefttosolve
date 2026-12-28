@@ -38,7 +38,7 @@ Each step proves a return after three steps and a one-step inequality:
 
 All five files pass the platform lint and checker locally, using only `propext`,
 `Classical.choice` and `Quot.sound`. Measurements are macOS results, not CI timings.
-The largest file is below 512 KiB; each check is well below 30 minutes.
+The largest file is below 512 KiB. Each check took under 30 minutes.
 See [resource records](reviews/resources.json) and `reviews/official-*.json`.
 
 Each step gives an explicit Boolean cell model, proves its seed and recurrence

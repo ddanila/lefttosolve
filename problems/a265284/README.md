@@ -38,10 +38,10 @@ Only `propext`, `Classical.choice`, and `Quot.sound` occur in the proof's axiom
 report. No `sorry`, `native_decide`, or added axiom occurs in the proof.
 Reports normalize temporary paths so repeated checking does not dirty the tree.
 
-The current unmodified official checker also accepts the proof (including its
-root-namespace target guard). The complete check took 4.51 seconds and peaked at
-1,498,726,400 bytes RSS on macOS; this is not a capped Linux-runner measurement.
-The proof is 7,406 bytes, far below the 512 KiB limit. See
+The unmodified official checker accepted the proof with its
+root-namespace target guard. The complete check took 4.51 seconds and peaked at
+1,498,726,400 bytes RSS on macOS.
+The proof is 7,406 bytes, far below the 512 KiB limit at the time. See
 [official verdict](reviews/official-proof.json) and [pinned context](reviews/official-context.json).
 
 ## Existing submissions
