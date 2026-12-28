@@ -78,6 +78,9 @@ The official lint and checker accepted the 481,754-byte file in
 `propext`, `Classical.choice` and `Quot.sound`.
 [Receipt #151343](https://lefttosolve.com/r/151343) matched the checked
 file, Git blob `ad0583a0dcb5`, and was queued on December 26.
+At 05:22 UTC on December 28 the [site](https://lefttosolve.com/api/submissions/60aec4590bd6cc3adf7f0c5f)
+reported a timeout and queued this file for an individual check.
+Keep the original receipt until the checker returns a verdict.
 
 ## The adjacent interval
 

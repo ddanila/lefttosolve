@@ -1,7 +1,7 @@
 """Compare signed submissions with local files, upstream main and public proof credit.
 
 Give one receipt number or submission ID per batch. A number selects its whole batch.
-For example, python3 scripts/check_receipts.py 159421 159522 159670 159770 160964
+For example, python3 scripts/check_receipts.py --bulk 159421 159522 159670 159770 160964
 
 This only reads remote records. It never submits, signs, changes the inventory or
 requests a credit replay. Exit 1 indicates an unavailable read or an item to review.
@@ -104,20 +104,47 @@ def main_blobs(rows):
     return rev, blobs
 
 
-def solution(row):
+def public_solutions():
+    """Fetch one complete snapshot. The site supplies asOf when its copy is delayed."""
+    data = site.reconciliation_json(f'{site.SITE}/api/solved', '--compressed', timeout=60)
+    rows = obj(data).get('solved')
+    if (not isinstance(rows, list) or not rows or type(data.get('count')) is not int
+            or len(rows) != data['count']):
+        raise ValueError('incomplete public solutions list')
+    index = {}
+    for row in rows:
+        key = obj(row).get('problem_id')
+        if not isinstance(key, str) or not key or key in index:
+            raise ValueError('invalid or duplicate public solution identity')
+        index[key] = row
+    if data.get('asOf'):
+        print(f"Public solutions as of {site.clean(str(data['asOf']))}")
+    return index
+
+
+def solution(row, index=None):
     """Only credit the exact receipt. A different first solver can own the same path."""
     problem = Path(row['path']).stem
-    data = site.reconciliation_json(f'{site.SITE}/api/problems/{problem}')
-    if not isinstance(data, dict) or data.get('id') != problem or 'solution' not in data:
-        raise ValueError('solution lookup unavailable')
-    found = data['solution']
-    if found is None:
-        if data.get('unread'):
+    closure = row['path'].startswith('reductions/')
+    if index is None:
+        data = site.reconciliation_json(f'{site.SITE}/api/problems/{problem}')
+        if not isinstance(data, dict) or data.get('id') != problem or 'solution' not in data:
+            raise ValueError('solution lookup unavailable')
+        found = data['solution']
+        if found is None and data.get('unread'):
             raise ValueError('solution records unavailable')
+    else:
+        # A reduction's closure record names its target, not its own R-number.
+        if closure:
+            problem = problem.rsplit('.R', 1)[0]
+        data = {}
+        found = index.get(problem)
+    if found is None:
         return None, data
     url = f"{site.SITE}/r/{row['seq']}"
     if (not isinstance(found, dict) or found.get('problem_id') != problem or found.get('handle') != row['handle']
-            or found.get('pr_url') not in (url, url + '#' + row['path'])):
+            or found.get('pr_url') not in (url, url + '#' + row['path'])
+            or closure and (found.get('agent') != 'reduction' or found.get('polarity') != 'proof')):
         raise ValueError('the public solution does not identify this receipt')
     pts = found.get('points')
     if type(pts) is not int or pts < 0:
@@ -169,7 +196,7 @@ def parent_window(row, data, parents):
     return when.astimezone(dt.timezone.utc) + dt.timedelta(hours=48)
 
 
-def check(refs, handle):
+def check(refs, handle, *, bulk=False):
     batches, rows = set(), {}
     review = False
     for ref in dict.fromkeys(refs):
@@ -222,12 +249,20 @@ def check(refs, handle):
     parents = {row['path']: row for row in landed if row['path'].startswith('reductions/')
                and blobs.get(row['path']) == row['gitBlob'] and OID.fullmatch(str(row.get('landed')))}
     totals = Counter()
+    index = None
+    if bulk and blobs:
+        try:
+            index = public_solutions()
+        except (OSError, ValueError) as error:
+            print(f'REVIEW {error}')
+            review = True
     for n, row in sorted(matched.items()):
         state, path = row.get('state'), row['path']
         prefix = f'#{n} {path}'
         if state in ('queued', 'claimed') and not row.get('landed'):
             totals['pending'] += 1
-            print(f'{prefix}  {state}')
+            reason = site.clean(str(row['reason']), 240) if row.get('reason') else ''
+            print(f'{prefix}  {state}' + (f'  {reason}' if reason else ''))
         elif state == 'rejected':
             print(f"{prefix}  REJECTED  {site.clean(str(row.get('reason') or 'see receipt'), 200)}")
             review = True
@@ -240,15 +275,23 @@ def check(refs, handle):
         else:
             totals['main'] += 1
             status = f'{prefix}  on main'
-            if not path.startswith('proofs/'):
+            closure = bulk and path.startswith('reductions/')
+            if not closure and not path.startswith('proofs/'):
                 print(f'{status}  (supporting file)')
                 continue
+            if bulk and index is None:
+                print(f'{status}  credit unavailable')
+                continue
             try:
-                points, data = solution(row)
+                points, data = solution(row, index)
+                if closure:
+                    status += '  (closure)'
                 if points is not None:
-                    totals['records'] += 1
-                    totals['points'] += points
+                    totals['closures' if closure else 'records'] += 1
+                    totals['bonus' if closure else 'points'] += points
                     print(f'{status}  {points} point' + ('' if points == 1 else 's'))
+                elif bulk:
+                    print(f'{status}  no entry in public list')
                 else:
                     status += '  no solution record yet'
                     due = parent_window(row, data, parents)
@@ -256,8 +299,13 @@ def check(refs, handle):
             except (OSError, ValueError, KeyError, TypeError) as error:
                 print(f'{status}  REVIEW {error}')
                 review = True
-    print(f"Receipts matched {len(matched)}  Pending {totals['pending']}  Verified on main {totals['main']}  "
-          f"Exact proof records {totals['records']}  Recorded proof points {totals['points']}")
+    summary = f"Receipts matched {len(matched)}  Pending {totals['pending']}  Verified on main {totals['main']}"
+    if bulk and index is None:
+        print(summary)
+        return int(review)
+    print(f"{summary}  Exact proof records {totals['records']}  Recorded proof points {totals['points']}")
+    if bulk:
+        print(f"Exact closure records {totals['closures']}  Recorded closure points {totals['bonus']}")
     return int(review)
 
 
@@ -265,8 +313,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('references', nargs='+', metavar='RECEIPT_OR_BATCH')
     parser.add_argument('--handle', default='ddanila')
+    parser.add_argument('--bulk', action='store_true',
+                        help='use one public solutions list, including closures, and skip parent date lookups')
     args = parser.parse_args()
-    return check(args.references, args.handle)
+    return check(args.references, args.handle, bulk=args.bulk)
 
 
 if __name__ == '__main__':

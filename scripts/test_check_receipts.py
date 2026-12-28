@@ -41,15 +41,15 @@ class CreditTest(unittest.TestCase):
                       site.SITE + '/api/problems/x.R1.H2': self.problem}
         self.gh = []
         for mock in (patch.object(site, 'ROOT', root),
-                     patch.object(site, 'reconciliation_json', side_effect=lambda url, *args: self.reads[url]),
+                     patch.object(site, 'reconciliation_json', side_effect=lambda url, *a, **kw: self.reads[url]),
                      patch.object(check.on_main, 'gh_json', side_effect=lambda *a, **kw: self.gh.pop(0))):
             mock.start()
             self.addCleanup(mock.stop)
 
-    def report(self, *refs, code=0):
+    def report(self, *refs, code=0, bulk=False):
         output = io.StringIO()
         with redirect_stdout(output):
-            result = check.check(refs or ['1'], 'owner')
+            result = check.check(refs or ['1'], 'owner', bulk=bulk)
         self.assertEqual(result, code, output.getvalue())
         return output.getvalue()
 
@@ -88,6 +88,60 @@ class CreditTest(unittest.TestCase):
         self.landed()
         self.solved(0)
         self.assertIn('on main  0 points', self.report())
+
+    def bulk_rows(self):
+        self.landed()
+        self.solved(3)
+        closure = dict(self.problem['solution'], problem_id='x', agent='reduction', polarity='proof',
+                       pr_url=site.SITE + '/r/2#' + REDUCTION, points=1)
+        rows = [self.problem['solution'], closure]
+        self.reads[site.SITE + '/api/solved'] = {'count': 2, 'solved': rows}
+        return rows
+
+    def test_bulk_matches_credits_separately_and_skips_problem_lookups(self):
+        self.bulk_rows()
+        report = self.report(ID, bulk=True)
+        self.assertIn('Exact proof records 1  Recorded proof points 3', report)
+        self.assertIn('Exact closure records 1  Recorded closure points 1', report)
+        self.assertEqual(site.reconciliation_json.call_count, 2)
+
+    def test_bulk_never_counts_a_different_winner_or_wrong_path(self):
+        proof, closure = self.bulk_rows()
+        proof['pr_url'] = site.SITE + '/r/1#' + REDUCTION
+        closure['handle'] = 'another'
+        report = self.report(ID, code=1, bulk=True)
+        self.assertEqual(report.count('REVIEW'), 2)
+        self.assertIn('Exact proof records 0', report)
+        self.assertIn('Exact closure records 0', report)
+
+    def test_bulk_closure_needs_the_target_and_a_reduction_proof(self):
+        for field, value in [('agent', 'test'), ('polarity', 'disproof')]:
+            with self.subTest(field=field):
+                self.bulk_rows()[1][field] = value
+                self.assertIn('Exact closure records 0', self.report(ID, code=1, bulk=True))
+        self.bulk_rows()[1]['problem_id'] = 'x.R1'
+        self.reads[site.SITE + '/api/solved']['asOf'] = '2026-12-28T04:02:00Z'
+        report = self.report(ID, bulk=True)
+        self.assertIn('as of 2026-12-28T04:02:00Z', report)
+        self.assertIn('(closure)  no entry in public list', report)
+
+    def test_bulk_unavailable_partial_or_ambiguous_snapshot_is_not_a_negative(self):
+        for rows in (None, {}, {'count': 2, 'solved': [{'problem_id': 'a'}]},
+                     {'count': 2, 'solved': [{'problem_id': 'a'}] * 2}, {'count': 1, 'solved': [None]}):
+            with self.subTest(rows=rows):
+                self.landed()
+                self.reads[site.SITE + '/api/solved'] = rows
+                report = self.report(ID, code=1, bulk=True)
+                self.assertEqual(report.count('credit unavailable'), 2)
+                self.assertNotIn('no entry', report)
+                self.assertNotIn('Recorded proof points', report)
+
+    def test_queued_reason_needs_no_solutions_list(self):
+        self.proof['reason'] = 'second try'
+        report = self.report(ID, bulk=True)
+        self.assertIn('queued  second try', report)
+        self.assertNotIn('unknown', report)
+        self.assertEqual(site.reconciliation_json.call_count, 1)
 
     def test_default_hold_from_receipt_converts_to_utc(self):
         self.landed()

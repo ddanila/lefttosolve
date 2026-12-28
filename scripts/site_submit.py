@@ -339,7 +339,7 @@ def status(handle):
     return 0
 
 
-def reconciliation_json(url, *args):
+def reconciliation_json(url, *args, timeout=12):
     """Fetch one reconciliation record without retrying an unavailable read."""
     cooldown = PENDING/'read-retry-after'
     PENDING.mkdir(parents=True, exist_ok=True)
@@ -355,9 +355,9 @@ def reconciliation_json(url, *args):
         with tempfile.TemporaryDirectory() as folder:
             headers = Path(folder)/'headers'
             try:
-                result = curl('--connect-timeout', '5', '--max-time', '12',
+                result = curl('--connect-timeout', '5', '--max-time', str(timeout),
                               '--dump-header', str(headers), '--write-out', '\n%{http_code}',
-                              *args, url, timeout=13)
+                              *args, url, timeout=timeout + 1)
             except subprocess.TimeoutExpired:
                 result = subprocess.CompletedProcess([], 28, '')
             except (OSError, subprocess.SubprocessError) as error:

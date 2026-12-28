@@ -90,6 +90,13 @@ local files with the manifest, verifies landed files at one upstream revision an
 counts only public proof records that name the same receipt and author. A parent
 date estimates the default credit hold. Exit 1 calls for review, never a resend.
 
+For several batches use `python3 scripts/check_receipts.py --bulk 159421 159522 159670 159770 160964`.
+This reads the full [public list](https://lefttosolve.com/api/solved) once instead
+of querying each proof. It skips parent dates and counts closure points separately,
+only when the target's record names the exact reduction receipt. Pass submission
+IDs to save the number lookup too. The list may lag. A missing entry and a recorded
+zero mean different things. Use the ordinary mode for hold dates.
+
 ## Refresh policy
 
 Use `python3 scripts/status.py --todo` for PR details and `--frontier-only` for merger progress. Inspect at 15 minutes. A check on the current head prevents a refresh, except a confirmed startup failure with zero jobs. Only the owning machine may run `python3 scripts/refresh_stuck.py NUMBER` on the verified fork branch. This command can push.
