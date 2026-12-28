@@ -148,3 +148,5 @@ requires a first proof for each step in its own records. A known
 [discrepancy between site receipts and the ledger](https://github.com/lefttosolve2/open-math-agents/issues/244083)
 could explain the hold. The public data do not establish which records
 the release check used for this proof. Both proof files are on main.
+The [offline comparison](../../reviews/2026-12-27-credits.md#merikoski-h1-has-a-solution-record-and-eight-points-on-hold)
+reproduces the eight-point hold when the ledger sees only the earlier proof.
