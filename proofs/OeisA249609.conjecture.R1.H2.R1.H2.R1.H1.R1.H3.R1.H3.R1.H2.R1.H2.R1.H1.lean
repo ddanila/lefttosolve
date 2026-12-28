@@ -3,6 +3,11 @@ import OMAReductions.R_OeisA249609_conjecture_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1_H
 -- Credit: @Cameron-Lyons for the parent window verifier and column-24 template.
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/5efa4e1d792138e18bda8ee0614559fd4e23ad45/reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean#L2358-L2920
 -- Thanks to @PanPapag and @thehalvo for the periodicity and division methods.
+-- Credit: @mjkang-estrella for the earlier proof in receipt #154313.
+-- The following three sources are retained from that proof.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.lean (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H1.R1.lean (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H1.R1.H4.lean (via LTS Wiki)
 
 /-!
 Each triple gives an exponent, a remaining width and the parity of the

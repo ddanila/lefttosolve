@@ -206,3 +206,12 @@ The interval ends at 159999. The unbounded conjecture remains open.
 The [interval split](https://github.com/lefttosolve2/open-math-agents/blob/b669f5f57656e2a4fcd17f761663db9d36dadcff/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H3.R1.lean) in [#159409](https://lefttosolve.com/r/159409) landed on December 28 at 02:24:27 UTC.
 The two subdivisions and eight supporting proofs were queued at
 the 02:32 UTC check.
+
+### All eight proofs on main
+
+After the initial split in [#159409](https://lefttosolve.com/r/159409), the [two subdivisions](https://github.com/lefttosolve2/open-math-agents/commit/44888846c218ad9420b946342e9fcb3e7499cd5e) in [#159407](https://lefttosolve.com/r/159407)
+and [#159408](https://lefttosolve.com/r/159408) landed on December 28 at 02:54:53 UTC. The [eight proofs](https://github.com/lefttosolve2/open-math-agents/commit/5bc172cc50e1582f0027e9c57b21e8052b8f3892) in
+[#159399](https://lefttosolve.com/r/159399) through [#159406](https://lefttosolve.com/r/159406) landed on December 28 at 04:23:00 UTC.
+This covers 30,000 inputs from 130000 through 159999. Together with the
+[earlier batch](https://lefttosolve.com/r/157879) the two intervals cover 58,000 consecutive
+inputs from 102000 through 159999. The unbounded question remains open.

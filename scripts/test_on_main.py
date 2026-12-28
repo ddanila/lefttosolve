@@ -457,6 +457,21 @@ class Judging(unittest.TestCase):
         line = self.judge('proofs/a.lean', {'proofs/a.lean': 'other'}, self.LONG, where='receipt 9')
         self.assertTrue(line.startswith('SHORTER, RECEIPT QUEUED proofs/a.lean (receipt 9)'), line)
 
+    def test_missing_attribution_blocks_a_shorter_recommendation(self):
+        for where in ('#7', 'receipt 9'):
+            for item in (b'-- Source: original', b'--credit: @author'):
+                with self.subTest(where=where, item=item):
+                    old = b'/-!\n  ' + item + b'\n-/\n' + self.LONG
+                    line = self.judge('proofs/a.lean', {'proofs/a.lean': 'other'}, old, where)
+                    self.assertTrue(line.startswith('CHECK proofs/a.lean'), line)
+                    self.assertIn('--check-headers OLD NEW', line)
+
+    def test_header_comparison_normalizes_whitespace_but_preserves_case(self):
+        old = '  -- Credit:   @A\n-- Source: https://example.org/A\n'
+        new = '-- Source:\thttps://example.org/a\n-- Credit: @A\n-- note\n'
+        self.assertEqual(on_main.attribution_headers(old) - on_main.attribution_headers(new),
+                         {'-- Source: https://example.org/A'})
+
     def test_a_rival_of_similar_length_means_close(self):
         line = self.judge('proofs/a.lean', {'proofs/a.lean': 'other'}, OURS+b'-- theirs\n')
         self.assertTrue(line.startswith('CLOSE proofs/a.lean (#7)'), line)

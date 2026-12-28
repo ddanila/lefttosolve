@@ -20,20 +20,30 @@ bounds have separate statements and share the same machine construction.
 The 229-state proof also compresses the decoder. The abc proof formalizes
 the final implication of a known result.
 
-## Merge status at 02:32 UTC on December 28
+## Merge status at 04:32 UTC on December 28
 
-At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/8fda8186fce3152d56563fd438794b18d5cfba97), 12 of the 23 submitted
+At [this upstream revision](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c), 22 of the 23 submitted
 files matched their checked Git blobs. Including the 41 earlier files,
-53 of 64 files are on main. We verified **3 of 5 complete proof trees**.
+63 of 64 files are on main. We verified **4 of 5 complete proof trees**.
 The [credit rules](#when-credit-can-appear) apply separately.
 
 | Target | Our files on main | All required files on main | Outstanding receipts |
 | --- | ---: | ---: | --- |
 | Erdős 5 | 5/5 | 7/7 | None |
 | 748 states | 5/5 | 9/9 | None |
-| 432 states | 1/7 | 8/14 | [#159670–159675](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) |
-| 229 states | 0/5 | 6/11 | [#159770–159774](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) |
+| 432 states | 6/7 | 13/14 | [#159671](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) |
+| 229 states | 5/5 | 11/11 | None |
 | Uniform abc | 1/1 | 23/23 | None |
+
+### Public credit at 04:54 UTC on December 28
+
+The [public solutions list](https://lefttosolve.com/api/solved) contained
+no new proof or closure record for our 23 receipts. It covered all eleven
+earlier proof files needed by Erdős 5 and the three Constant 14 trees.
+It listed none of the eleven earlier proof files needed by the abc route.
+We checked the proof paths and the target of each reduction separately.
+A [reported issue with held points](https://github.com/lefttosolve2/open-math-agents/issues/244083#issuecomment-8134737372)
+can also delay credit after all steps are on main.
 
 ### First complete route
 
@@ -64,6 +74,25 @@ ends on December 29 at 04:57:35 UTC. At 02:34 UTC on December 28,
 the [step](https://lefttosolve.com/api/problems/ABC.abc.variants.lt_constant_mul.R3.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2) still showed the inherited price of
 36 and an empty registration date. The last ten splits have yet to
 appear in the site's step list.
+
+### 229-state bound
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/13cb53ac6166ad9ea949e45cd9330859d65b42b0/reductions/Constant14.c14_upper_bound_improved.R1.H2.R1.lean) in [#159774](https://lefttosolve.com/r/159774) landed on December 28 at 03:13:11 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/dc998baca0140e07212e5d8870eeec57b6ef00c8) in [#159770](https://lefttosolve.com/r/159770) through [#159773](https://lefttosolve.com/r/159773) landed on December 28 at 03:24:30 UTC.
+All eleven files in this route matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+The [site](https://lefttosolve.com/api/problems/Constant14.c14_upper_bound_improved) lists
+all four new steps at five points each. The default credit hold ends
+on December 30 at 03:13:11 UTC.
+
+### 432-state bound
+
+The [padding proof and nested reduction](https://github.com/lefttosolve2/open-math-agents/commit/81bc3a42feb4f4bdd43296e740116ed3bf19bb98) in [#159674](https://lefttosolve.com/r/159674) and [#159675](https://lefttosolve.com/r/159675)
+landed on December 28 at 02:49:46 UTC. The [next three proofs](https://github.com/lefttosolve2/open-math-agents/commit/0f3bc6b5f426fe3bd7541b54af1953e2e2a857ca) in [#159670](https://lefttosolve.com/r/159670),
+[#159672](https://lefttosolve.com/r/159672) and [#159673](https://lefttosolve.com/r/159673) landed on December 28 at 04:19:03 UTC.
+At 04:32 UTC thirteen of the fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+Only the halting proof in [#159671](https://lefttosolve.com/r/159671) was still queued. The default
+credit hold for the two outer steps ends on December 29 at 21:24:46 UTC.
+For the four nested steps it ends on December 30 at 02:49:46 UTC.
 
 ## What the proof files could earn
 

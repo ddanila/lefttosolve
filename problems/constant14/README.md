@@ -64,6 +64,14 @@ landed on December 27 at 21:24:46 UTC. [Receipt #159676](https://lefttosolve.com
 the checked local file and [main](https://github.com/lefttosolve2/open-math-agents/tree/1cafba40154088cad4fbfa5c0f6d4a8e1fc2312b) all matched
 Git blob `8cb0332a3f9663eae7d42860624cb4431b9f2cd1`.
 
+The [padding proof and nested reduction](https://github.com/lefttosolve2/open-math-agents/commit/81bc3a42feb4f4bdd43296e740116ed3bf19bb98) in [#159674](https://lefttosolve.com/r/159674) and [#159675](https://lefttosolve.com/r/159675)
+landed on December 28 at 02:49:46 UTC. The [next three proofs](https://github.com/lefttosolve2/open-math-agents/commit/0f3bc6b5f426fe3bd7541b54af1953e2e2a857ca) in [#159670](https://lefttosolve.com/r/159670),
+[#159672](https://lefttosolve.com/r/159672) and [#159673](https://lefttosolve.com/r/159673) landed on December 28 at 04:19:03 UTC.
+At 04:32 UTC thirteen of the fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+Only the halting proof in [#159671](https://lefttosolve.com/r/159671) was still queued. The default
+credit hold for the two outer steps ends on December 29 at 21:24:46 UTC.
+For the four nested steps it ends on December 30 at 02:49:46 UTC.
+
 ## Upper bound 229
 
 The [last open hypothesis](https://lefttosolve.com/p/Constant14.c14_upper_bound_improved.R1.H2) needs at most 229 work states, nonhalting on the blank tape, and no ZF proof of nonhalting. [Glazer’s K215](https://github.com/elliotglazer/k215-pa) already gives a stronger numerical bound in a different formalization. Here the starting point is the [merged K230 argument](https://lefttosolve.com/r/157508) by @kent234535 and @oneski for [Glazer’s original machine](https://github.com/elliotglazer/k230-rocq).
@@ -83,3 +91,10 @@ Main at `6cc57baec63c4b7e949a611bcccfc052b6dc76d5` matched all source files, the
 | [Internal simulation](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H2.lean) | 474,682 | 119.06 | 4.3GiB | [#159771](https://lefttosolve.com/r/159771) |
 | [Independence](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H3.lean) | 400,010 | 43.25 | 2GiB | [#159772](https://lefttosolve.com/r/159772) |
 | [Set-theoretic laws](../../proofs/Constant14.c14_upper_bound_improved.R1.H2.R1.H4.lean) | 523,171 | 36.40 | 2.2GiB | [#159773](https://lefttosolve.com/r/159773) |
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/13cb53ac6166ad9ea949e45cd9330859d65b42b0/reductions/Constant14.c14_upper_bound_improved.R1.H2.R1.lean) in [#159774](https://lefttosolve.com/r/159774) landed on December 28 at 03:13:11 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/dc998baca0140e07212e5d8870eeec57b6ef00c8) in [#159770](https://lefttosolve.com/r/159770) through [#159773](https://lefttosolve.com/r/159773) landed on December 28 at 03:24:30 UTC.
+All eleven files in this route matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+The [site](https://lefttosolve.com/api/problems/Constant14.c14_upper_bound_improved) lists
+all four new steps at five points each. The default credit hold ends
+on December 30 at 03:13:11 UTC.

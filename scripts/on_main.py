@@ -10,11 +10,10 @@
   python3 scripts/on_main.py --git-head --save-blobs DIR --checker-files PATH ...
   python3 scripts/on_main.py --snapshot FULL_COMMIT [PATH ...]  # offline screening from the adjacent clone
 
-Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
-can never merge. The merger asks for such pull requests to be closed at once; each open one slows every merge.
-The one way left is the shortest-proof rule: a proof at least 5% and 20 counted characters shorter than the one on
-main replaces it when it is filed as a change to that file on a branch based on upstream main. That earns the
-shortest-proof record only. The solve stays with whoever merged first.
+Once a proof is on main, a replacement must preserve its credit and source lines and save
+at least 5% and 20 counted characters. This script estimates length. Check both length and
+headers with the pinned tools/prooflen.py before filing an authorized replacement. It can
+earn the shortest-proof record. The original solver keeps first-solve credit.
 
 The full status scan asks GitHub about each pull request and often times out under load. This reads the relevant paths or directory
 listings at the same commit. Use a recorded commit with --snapshot during an outage.
@@ -310,6 +309,12 @@ def shorter(ours, theirs):
     return theirs-ours >= 20 and ours <= theirs*0.95
 
 
+def attribution_headers(source):
+    """Mirror tools/prooflen.py --check-headers, including lines inside block comments."""
+    header = re.compile(r'^\s*--\s*(?:Credit|Source):', re.IGNORECASE)
+    return {' '.join(line.split()) for line in source.splitlines() if header.match(line)}
+
+
 def our_pull_requests(waiting_numbers=(), *, handle=None, rejections_only=False):
     """Return open PR paths and accepted PR paths still listed as waiting."""
     if handle is None:
@@ -384,14 +389,20 @@ def judge(path, ours, tree, where, fetch):
     if theirs is None:
         return (f'CHECK {path}{label}: someone else\'s proof is on main and it could not be read. Keep the '
                 'comparison pending until both files can be measured with tools/prooflen.py')
-    a, b = counted(ours.decode('utf-8', 'replace')), counted(theirs.decode('utf-8', 'replace'))
+    new, old = ours.decode('utf-8', 'replace'), theirs.decode('utf-8', 'replace')
+    a, b = counted(new), counted(old)
+    if shorter(a, b) and attribution_headers(old) - attribution_headers(new):
+        return (f'CHECK {path}{label}: shorter candidate missing -- Credit: or -- Source: lines from main. '
+                'Check any outstanding verdict first. Run tools/prooflen.py --check-headers OLD NEW '
+                'and recheck the corrected file before filing an authorized replacement')
     if shorter(a, b) and '#' not in where and 'receipt' in where:
         return (f'SHORTER, RECEIPT QUEUED {path}{label}: someone else\'s proof is on main; ours counts about {a} '
-                f'against {b}. Read the receipt\'s verdict. If the site rejects it as already on main, file ours as a '
-                'change to the file on a branch based on upstream main. This earns the record, not the solve')
+                f'against {b}. Read the receipt\'s verdict before taking further action. '
+                'Verify length and run tools/prooflen.py --check-headers OLD NEW before any authorized retry')
     if shorter(a, b):
         return (f'REFILE AS SHORTER {path}{label}: someone else\'s proof is on main; ours counts about {a} against '
-                f'{b}. Confirm with tools/prooflen.py, then rebase the same pull request branch onto upstream main so that '
+                f'{b}. Confirm with tools/prooflen.py OLD NEW and tools/prooflen.py --check-headers OLD NEW. '
+                'If authorized, rebase the same pull request branch onto upstream main so that '
                 'it changes that file (open a new one only if we have none). Keep it open while its check waits. '
                 'This earns the record, not the solve')
     return (f'CLOSE {path}{label}: someone else\'s proof is on main and ours is not 5% and 20 characters shorter '

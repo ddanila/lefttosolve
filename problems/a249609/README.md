@@ -106,3 +106,25 @@ were unchanged. With no competing entry pending, the owner authorized
 the replacement. The site queued [receipt #158912](https://lefttosolve.com/r/158912)
 for our independent proof. Its path, Git blob and SHA-256 matched.
 Replacing the file would leave the number of solved cases unchanged.
+
+### Attribution repair
+
+The site rejected [#158912](https://lefttosolve.com/r/158912) because
+the file lacked three source lines from the existing proof. The
+[shorter-proof rules](https://lefttosolve.com/join.txt) require their
+preservation. We restored all three, credited @mjkang-estrella for the
+earlier proof and left the Lean argument unchanged.
+
+On December 28 the 136,977-byte file passed both comparisons against
+[the existing proof](https://github.com/lefttosolve2/open-math-agents/blob/acac935214c28021723bd362ff76b7835d0fcf13/proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean).
+The upstream command `python3 tools/prooflen.py --check-headers OLD NEW`
+reported no missing lines, and the difference remained 18,962 counted
+characters. Lint and the official checker passed in 862.97 seconds with
+a 3 GiB peak. All 2,856 windows still matched the independent computation.
+
+We rechecked the eight dependencies, current checker, desk, live receipts
+and 169 matching PRs including batches. No other replacement was pending.
+At 04:53:54 UTC the site queued [#164500](https://lefttosolve.com/r/164500).
+The account, path, Git blob `56237e6de877ea9d59eb752cf2b8cf33a464b9a7`
+and SHA-256 matched the checked file. A replacement can earn a length
+record. The original solver retains first-solve credit.

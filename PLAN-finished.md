@@ -1,5 +1,35 @@
 # Finished
 
+## December 28, twenty more landings
+
+### Constant 14 upper bound 229 completed
+
+The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/13cb53ac6166ad9ea949e45cd9330859d65b42b0/reductions/Constant14.c14_upper_bound_improved.R1.H2.R1.lean) in [#159774](https://lefttosolve.com/r/159774) landed on December 28 at 03:13:11 UTC.
+The [four proofs](https://github.com/lefttosolve2/open-math-agents/commit/dc998baca0140e07212e5d8870eeec57b6ef00c8) in [#159770](https://lefttosolve.com/r/159770) through [#159773](https://lefttosolve.com/r/159773) landed on December 28 at 03:24:30 UTC.
+All eleven files in this route matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+The [site](https://lefttosolve.com/api/problems/Constant14.c14_upper_bound_improved) lists
+all four new steps at five points each. The default credit hold ends
+on December 30 at 03:13:11 UTC.
+
+### Constant 14 upper bound 432 progress
+
+The [padding proof and nested reduction](https://github.com/lefttosolve2/open-math-agents/commit/81bc3a42feb4f4bdd43296e740116ed3bf19bb98) in [#159674](https://lefttosolve.com/r/159674) and [#159675](https://lefttosolve.com/r/159675)
+landed on December 28 at 02:49:46 UTC. The [next three proofs](https://github.com/lefttosolve2/open-math-agents/commit/0f3bc6b5f426fe3bd7541b54af1953e2e2a857ca) in [#159670](https://lefttosolve.com/r/159670),
+[#159672](https://lefttosolve.com/r/159672) and [#159673](https://lefttosolve.com/r/159673) landed on December 28 at 04:19:03 UTC.
+At 04:32 UTC thirteen of the fourteen required files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/c88784b167b57a9162c5b34780922ee3c161a45c).
+Only the halting proof in [#159671](https://lefttosolve.com/r/159671) was still queued. The default
+credit hold for the two outer steps ends on December 29 at 21:24:46 UTC.
+For the four nested steps it ends on December 30 at 02:49:46 UTC.
+
+### A218656 through 159999
+
+After the initial split in [#159409](https://lefttosolve.com/r/159409), the [two subdivisions](https://github.com/lefttosolve2/open-math-agents/commit/44888846c218ad9420b946342e9fcb3e7499cd5e) in [#159407](https://lefttosolve.com/r/159407)
+and [#159408](https://lefttosolve.com/r/159408) landed on December 28 at 02:54:53 UTC. The [eight proofs](https://github.com/lefttosolve2/open-math-agents/commit/5bc172cc50e1582f0027e9c57b21e8052b8f3892) in
+[#159399](https://lefttosolve.com/r/159399) through [#159406](https://lefttosolve.com/r/159406) landed on December 28 at 04:23:00 UTC.
+This covers 30,000 inputs from 130000 through 159999. Together with the
+[earlier batch](https://lefttosolve.com/r/157879) the two intervals cover 58,000 consecutive
+inputs from 102000 through 159999. The unbounded question remains open.
+
 ## December 28, two completed routes and an interval split
 
 ### Constant 14 upper bound 748 completed

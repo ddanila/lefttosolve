@@ -10,25 +10,23 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) have 12 of 23 files on main. Three complete routes are verified. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has all 23 of its required files. Its displayed value of 36 is provisional. Check credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) have 22 of 23 files on main. Four complete routes are verified. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has all 23 of its required files. Its displayed value of 36 is provisional. Check credit after December 29 at 04:57:35 UTC.
 
-[Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [five queued receipts](https://lefttosolve.com/api/submissions/b76d7c87c4d503db30ac504d) covering the last step. Verify the parent tree on main before counting the result.
+[Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
-[Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has the [padding reduction on main](PLAN-finished.md#december-27-constant-14-padding-reduction). The [other six receipts](https://lefttosolve.com/api/submissions/a655f898f4b3a586cf819cab) are queued. Check the enclosing tree on main before counting the result.
+[Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [thirteen required files on main](PLAN-finished.md#constant-14-upper-bound-432-progress). Recheck the halting proof in [#159671](https://lefttosolve.com/r/159671) and the complete route.
 
 [Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [all nine required files on main](PLAN-finished.md#constant-14-upper-bound-748-completed). Recheck credit after December 30 at 00:04:44 UTC.
 
 [Erdős 5](PLAN-finished.md#december-28-erdős-5-measure-bound) has all seven route files on main. The four proofs for the one-eighth measure bound each have a registered price of two points. Recheck their public solution records after December 29 at 22:58:34 UTC.
 
-[A218656](problems/a218656/README.md#all-inputs-from-130000-through-159999) has its [interval split on main](PLAN-finished.md#a218656-split-from-130000-through-159999). The [remaining ten receipts](https://lefttosolve.com/api/submissions/0cab40cca7e68aaea0aeb402) are queued. The unbounded question remains open.
+[A218656](problems/a218656/README.md#all-eight-proofs-on-main) has [all 58,000 inputs from 102000 through 159999 on main](PLAN-finished.md#a218656-through-159999). The unbounded question remains open.
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. Refiling cannot fix the statement mismatch.
 
-[A218656 landed](PLAN-finished.md#december-27-a218656-through-129999) for all 28,000 inputs from 102000 through 129999. The next 30,000 cases have a separate batch.
-
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has 55 of 56 files on main at 12:47 UTC.
 
-[The second A249609 progression](problems/a249609/README.md#second-progression-on-main) was proved by @mjkang-estrella in [#154313](https://lefttosolve.com/r/154313). The site queued our independent proof as a 14.65% shorter replacement in [#158912](https://lefttosolve.com/r/158912).
+[The second A249609 progression](problems/a249609/README.md#attribution-repair) was solved by @mjkang-estrella in [#154313](https://lefttosolve.com/r/154313). The site rejected [#158912](https://lefttosolve.com/r/158912) for missing source headers. After the repair it queued the 14.65% shorter proof in [#164500](https://lefttosolve.com/r/164500). Check that receipt only.
 
 [A366021](PLAN-finished.md#december-27-a366021) landed by 07:01 UTC. The checked prefix of 143,393 terms contains every positive integer through 310.
 
