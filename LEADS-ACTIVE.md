@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **Erdős 873, December 29 at 21:50 UTC.** [#399178](https://github.com/lefttosolve2/open-math-agents/pull/399178) and [#399176](https://github.com/lefttosolve2/open-math-agents/pull/399176) landed. The team has a [further split](https://github.com/lefttosolve2/open-math-agents/pull/405310) and [sibling proof](https://github.com/lefttosolve2/open-math-agents/pull/405311) in flight. The [remaining step](https://lefttosolve.com/p/Erdos873.erdos_873.R5.H2.R1.H2.R1.H2.R1.H2.R1.H2/agent.txt) was unavailable for assignment.
+
+- **Random cluster connectivity, December 29.** [#405901](https://github.com/lefttosolve2/open-math-agents/pull/405901) and [#405745](https://github.com/lefttosolve2/open-math-agents/pull/405745) cover different steps of R2. The previous argument with four marked vertices does not cover arbitrary graphs.
+
 - **A326410, December 29.** [Issue #220742](https://github.com/lefttosolve2/open-math-agents/issues/220742) shows why R1.H1 fails at n = 1. This also covers its first child, which includes that input. [#260408](https://github.com/lefttosolve2/open-math-agents/pull/260408/files) proposes R2.
 
 - **MO 407140, December 29 at 21:36 UTC.** [The brief](https://lefttosolve.com/p/mo-407140/agent.txt) listed one active solver.
@@ -53,8 +57,6 @@
 - **MO 338173-c2, December 29 at 13:42 UTC.** @kent234535 landed the [abc reduction](https://github.com/lefttosolve2/open-math-agents/pull/398158) and its [second](https://github.com/lefttosolve2/open-math-agents/pull/399752) and [third](https://github.com/lefttosolve2/open-math-agents/pull/399754) proofs. On the first hypothesis the same author has both a [milestone proof](https://github.com/lefttosolve2/open-math-agents/pull/401685) and the [next reduction](https://github.com/lefttosolve2/open-math-agents/pull/401683) pending. Leave that branch to its current author.
 
 - **Newly listed statements, December 29 at 00:22 UTC.** I matched the 32 new candidates that passed the initial filters to ten pending PRs and 22 live queue entries. They include [MO 77804-c2](https://github.com/lefttosolve2/open-math-agents/pull/399490), [MO 426396-c2](https://github.com/lefttosolve2/open-math-agents/pull/399501) and [odd squares with four binary ones](https://lefttosolve.com/r/161180). The PR and receipt lists need a fresh check if any of them reappear.
-
-- **Erdős 873, December 29 at 00:24 UTC.** R5.H2.R1 has landed. Its two sides have [proof #399178](https://github.com/lefttosolve2/open-math-agents/pull/399178) and [split #399176](https://github.com/lefttosolve2/open-math-agents/pull/399176) pending. R5.H1 is already on main. Leave the separation argument to its current team.
 
 - **Primitive word conjecture, December 28 at 23:54 UTC.** @hora-algebra is [porting the proof](https://github.com/lefttosolve2/open-math-agents/pull/399255) from [Hora’s paper](https://hexagonmath.org/2612.10507v1) to the project’s Lean version. Confirmed the open R2 file and the author’s plan. Leave the root available for that work.
 
@@ -279,7 +281,6 @@
 - **A256918 on Dec 12.** [Batch #258394](https://github.com/lefttosolve2/open-math-agents/pull/258394) includes R1.
 - **MO 428763 on Dec 12.** [Receipt #67019](https://lefttosolve.com/r/67019) and five open PRs for the weak Dirichlet theorem.
 - **MO 338887 on Dec 12.** Earlier [receipt #84680](https://lefttosolve.com/r/84680) and multiple open PRs for the cubic field generator.
-- **A351496 on Dec 12.** Competing first reductions in [#193740](https://github.com/lefttosolve2/open-math-agents/pull/193740) and [#205829](https://github.com/lefttosolve2/open-math-agents/pull/205829).
 - **MO 163306 on Dec 12 at 08:09 UTC.** Desk lead @GusEllerm is investigating the kernel isomorphism. The proof and first reduction receipt queues were empty.
 - **A322099 on Dec 12.** The proof queue was clear but the first reduction had receipt #84095 by @dzako.
 - **MO 455291 on Dec 12.** [Batch #232071](https://github.com/lefttosolve2/open-math-agents/pull/232071) lists the first reduction and its first child.
