@@ -51,6 +51,12 @@ We checked the proof paths and the target of each reduction separately.
 A [reported issue with held points](https://github.com/lefttosolve2/open-math-agents/issues/244083#issuecomment-8134737372)
 can also delay credit after all steps are on main.
 
+At 14:40 UTC on December 29 the public list contained 106,171 distinct
+IDs. There were still no entries for the 23 receipts. I rechecked the
+receipt digests and verified those files on [main at 14:51](https://github.com/lefttosolve2/open-math-agents/tree/5974bd7c2c7c69f43c7e4da470f44b390d326e10).
+The [account audit](2026-12-29-account.md#credit-processing-in-the-github-logs)
+shows how the site processes delayed credits.
+
 ### First complete route
 
 The [reduction](https://github.com/lefttosolve2/open-math-agents/blob/cf037e5d61fa1ad946fc98f40a1bee190bb253f6/reductions/Erdos5.erdos_5.variants.banks_freiberg_maynard_measure.R1.H1.R3.lean) landed on December 27 at 22:58:34 UTC.

@@ -150,6 +150,60 @@ def compare(prs, receipts):
     print(f'{len(points)} public solution records with {sum(points.values()):,} awarded points')
 
 
+def check_profile(profile, prs, receipts, holds):
+    """Distinguish credit dates from PR opening dates and check both against the file tables."""
+    merged = {'pull/' + r['pr']: r for r in prs if r['state'] == 'MERGED'}
+    landed = {'r/' + r['receipt']: r for r in receipts if r['state'] == 'landed'}
+    sources = merged | landed
+    public = {source: row for source, row in sources.items() if row['record'] == 'exact'}
+    held = {r['step_id']: r for r in holds}
+    require(len(held) == len(holds) == 66 and len(public) == 157, 'credit table coverage')
+    extra = {'r/69516': ('pull/232184', 5, 0), 'pull/225481': ('pull/85893', 0, 3)}
+    entries = {row['entry'] for row in profile}
+    require(len(profile) == len(entries) == 159 and entries == public.keys() | extra.keys(),
+            'profile sources')
+    previous, seen = {}, Counter()
+    for row in profile:
+        entry, target, view = row['entry'], row['target'], row['view']
+        file = sources[entry]
+        paid, owed = int(row['awarded']), int(row['held'])
+        require(paid >= 0 and owed >= 0 and (paid > 0) != (owed > 0), entry)
+        require(view == ('held' if owed else 'awarded'), entry)
+        require(int(row['page']) == 1 + seen[view] // 8, entry)
+        seen[view] += 1
+        stamp = dt.datetime.fromisoformat(row['profile_utc'])
+        require(stamp.utcoffset() == dt.timedelta(0) and previous.get(view, stamp) >= stamp, entry)
+        previous[view] = stamp
+        require((file['target'], file['source']) == (target, row['public_source']), entry)
+        if entry in extra:
+            require((file['source'], paid, owed) == extra[entry], entry)
+        else:
+            require(file['source'] == entry and int(file['points']) == paid, entry)
+        if owed:
+            h = held.pop(target)
+            url = ('https://github.com/lefttosolve2/open-math-agents/' if entry in merged
+                   else 'https://lefttosolve.com/') + entry
+            require((h['profile_utc'], h['held_page'], h['entry_url'], h['held_points']) ==
+                    (row['profile_utc'], row['page'], url, row['held']), entry)
+    require(not held, 'unmatched holds')
+
+    def totals(rows):
+        return (sum(r['view'] == 'awarded' for r in rows), sum(int(r['awarded']) for r in rows),
+                sum(r['view'] == 'held' for r in rows), sum(int(r['held']) for r in rows))
+
+    opened = {key for key, r in merged.items() if r['created_at'].startswith('2026-12-09T')}
+    dated = [r for r in profile if r['profile_utc'].startswith('2026-12-09T')]
+    require(totals(profile) == (93, 2009, 66, 401), 'account points')
+    require(totals(dated) == (16, 174, 25, 64), 'December 9 credits')
+    require(all(r['entry'] in merged for r in dated) and
+            sum(r['entry'] in opened for r in dated) == 22, 'December 9 overlap')
+    require(len(opened) == 26 and opened - entries == {'pull/231894'} and
+            totals([r for r in profile if r['entry'] in opened]) == (15, 173, 10, 38),
+            'December 9 PRs')
+    print('159 verified credits, 2,009 points awarded and 401 held')
+    print('41 dated December 9, 174 points awarded and 64 held')
+
+
 def check_steps(steps, receipts):
     cutoff = dt.datetime.fromisoformat('2026-12-29T06:42:43Z')
     gaps = {r['receipt']: r for r in receipts
@@ -189,7 +243,7 @@ def check_sweeps(passes, report):
         counts = [int(x) for x in values.split('|')]
         require(len(counts) == 6 and (run, job) not in jobs, job)
         jobs[run, job] = counts
-    require(len(jobs) == 13 and len(passes) == 33, 'workflow counts')
+    require(len(jobs) == 14 and len(passes) == 35, 'workflow counts')
     actual = {key: Counter() for key in jobs}
     fields = ('ok', 'held', 'owed', 'refused', 'withheld')
     previous = dt.datetime.fromisoformat('2026-12-27T03:00:00+00:00')
@@ -197,7 +251,7 @@ def check_sweeps(passes, report):
         key = row['run'], row['job']
         require(key in actual and set(row) == {'run', 'job', 'completed', *fields}, key)
         t = dt.datetime.fromisoformat(row['completed'])
-        require(previous < t <= dt.datetime.fromisoformat('2026-12-29T09:10:00+00:00'), t)
+        require(previous < t <= dt.datetime.fromisoformat('2026-12-29T14:33:00+00:00'), t)
         previous = t
         counts = {field: int(row[field]) for field in fields}
         require(min(counts.values()) >= 0 and sum(counts.values()) == 200, row)
@@ -207,7 +261,7 @@ def check_sweeps(passes, report):
     for key, counts in actual.items():
         require([counts[f] for f in ('passes', *fields)] == jobs[key], key)
         total.update(counts)
-    require(total == dict(passes=33, ok=2755, held=1101, owed=2640, refused=93, withheld=11),
+    require(total == dict(passes=35, ok=2976, held=1206, owed=2714, refused=93, withheld=11),
             'sweep totals')
     print(f'{len(jobs)} credit jobs, {len(passes)} full passes, {200 * len(passes)} attempts')
 
@@ -217,7 +271,9 @@ if __name__ == '__main__':
     parser.add_argument('--receipts', type=Path, help='directory of log0, log1000, ... from /api/receipts')
     args = parser.parse_args()
     saved = table('receipts')
-    compare(table('prs'), saved)
+    prs = table('prs')
+    compare(prs, saved)
+    check_profile(table('profile'), prs, saved, table('holds'))
     check_steps(table('steps'), saved)
     check_sweeps(table('sweeps'), (HERE / '2026-12-29-account.md').read_text(encoding='utf-8'))
     verify_files(saved)

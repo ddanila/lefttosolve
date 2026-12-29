@@ -259,6 +259,17 @@ on December 29 at 08:26:06 UTC. Its exact bytes also matched
 [main at 08:39 UTC](https://github.com/lefttosolve2/open-math-agents/tree/6a947136081d4d0b1a2d8f34f0ce9d0c1e57af5e).
 The four proof files and the next five-file batch were still queued.
 
+The [first two proof files](https://github.com/lefttosolve2/open-math-agents/commit/f6dd925d16d1a7d6e39d0c0ba2eb6a6df733616f)
+landed on December 29 at 12:49:49 UTC. [#172367](https://lefttosolve.com/r/172367)
+covers 160000–169999 and [#172368](https://lefttosolve.com/r/172368)
+covers 170000–179999. The parent split had already landed. Both proofs
+were new at this commit and matched the checked files on
+[main](https://github.com/lefttosolve2/open-math-agents/tree/3c59aa04040503a31d533c182b4d2c142236cd55).
+This extends the consecutive interval starting at 100000 through
+179999. I checked all 560,861 Pocklington steps across those 80,000
+inputs again, including 70,666 in the first new file and 76,477 in
+the second. The other two proofs in this batch were still queued.
+
 ### Replaying the full interval
 
 The reader checked 714,866 Pocklington steps for all 100,000 indices

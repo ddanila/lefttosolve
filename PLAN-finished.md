@@ -1,5 +1,35 @@
 # Finished
 
+## December 29, A308247 replacement and A218656 through 179999
+
+[Shorter A308247 proof](problems/a308247/README.md#replacement-on-main)
+
+The [replacement](https://github.com/lefttosolve2/open-math-agents/blob/8fde1152c34bc262cdd227f4f00f91877e766f13/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)
+landed on December 29 at 13:41:00 UTC. Its first parent contained
+the exact bytes submitted by @Cameron-Lyons in [#164464](https://lefttosolve.com/r/164464).
+I verified both files at their landing commits. Our 282,640 bytes
+also matched [main](https://github.com/lefttosolve2/open-math-agents/tree/3c59aa04040503a31d533c182b4d2c142236cd55).
+All 15 checked inputs still matched at landing. The original headers
+passed the upstream comparison and the
+[official length test](https://github.com/lefttosolve2/open-math-agents/blob/8fde1152c34bc262cdd227f4f00f91877e766f13/tools/prooflen.py)
+confirmed a 32.89% saving. Both local replays again eliminated all
+1,237 inputs at period 48. The [site](https://lefttosolve.com/api/problems/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3)
+reported that credit was being recorded. This replacement does
+not earn a new first solve.
+
+[A218656 interval proof](problems/a218656/README.md#all-inputs-from-160000-through-199999)
+
+The [first two proof files](https://github.com/lefttosolve2/open-math-agents/commit/f6dd925d16d1a7d6e39d0c0ba2eb6a6df733616f)
+landed on December 29 at 12:49:49 UTC. [#172367](https://lefttosolve.com/r/172367)
+covers 160000–169999 and [#172368](https://lefttosolve.com/r/172368)
+covers 170000–179999. The parent split had already landed. Both proofs
+were new at this commit and matched the checked files on
+[main](https://github.com/lefttosolve2/open-math-agents/tree/3c59aa04040503a31d533c182b4d2c142236cd55).
+This extends the consecutive interval starting at 100000 through
+179999. I checked all 560,861 Pocklington steps across those 80,000
+inputs again, including 70,666 in the first new file and 76,477 in
+the second. The other two proofs in this batch were still queued.
+
 ## December 29, A218656 split for 160000 through 199999
 
 [Receipt #172371](https://lefttosolve.com/r/172371) for the split
