@@ -53,3 +53,46 @@ The TeX file's SHA-256 was
 and the [public review register](https://lefttosolve.com/api/solved-elsewhere)
 matched at 00:00:24 UTC on December 29. The lease was released. The 90 points
 were the displayed problem price. This publication report earns no proof points.
+
+## Erdős 628
+
+[The related question](https://www.erdosproblems.com/628) asks whether every
+k-chromatic graph without a k-clique admits a partition whose pieces have
+chromatic numbers at least a and b whenever a, b ≥ 2 and a + b = k + 1.
+For the [precise Lean statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/628.lean#L46-L52),
+choose a = 2 and b = k − 1. The source discusses this case on
+[page 2](https://hexagonmath.org/pdf/2612.10134v1#page=2).
+
+[Tihany.lean](Tihany.lean) checks two implications for every such graph.
+
+* If the graph contained a k-clique, some vertex outside it would have a
+  neighbor by connectedness. Deleting that vertex and the neighbor leaves at
+  least k − 1 vertices of the clique. The remaining graph only has k − 2
+  colors, a contradiction.
+* Every part requiring two colors contains an edge. Its complement is an
+  induced subgraph of the graph left after deleting the two endpoints, so
+  requires at most k − 2 colors.
+
+The last theorem specializes these facts to the threshold graph. As above,
+the graph's existence is an input from the paper. To repeat the check with
+the pinned Lean and Mathlib, use the repository root as the starting directory.
+
+```sh
+out=$(mktemp -d)
+export LEAN_PATH="$out:$(lake env printenv LEAN_PATH)"
+cd problems/opg-double-critical-graph-conjecture
+../../scripts/capped.sh timeout 1800 lean -o "$out/Implication.olean" Implication.lean
+../../scripts/capped.sh timeout 1800 lean Tihany.lean
+```
+
+With Lean 4.33.1, the first module took 4.37 seconds and the second took
+4.12 seconds, peaking at 6,192,860 and 6,171,976 KiB respectively. The
+axiom check on `TihanyCheck.fromStatement` reported only the three standard
+axioms listed above. The statement matched the site brief and the pinned
+source after turning theorem parameters into universal quantifiers and
+prefixing five unused hypothesis names with underscores.
+
+On December 29 at 00:05:25 UTC the [Erdős 628 desk](https://lefttosolve.com/api/desk/board?problem=Erdos628.erdos_628)
+returned HTTP 503 with worker error 1102 on assignment. The next read showed
+an empty team and no registration. I did not repeat the request. The earlier
+report applies to the double-critical question only.
