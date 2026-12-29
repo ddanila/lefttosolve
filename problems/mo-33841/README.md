@@ -79,3 +79,12 @@ The [audit](Audit.lean) checks nine declarations. Each depends only on
 identified the exact step and `OMA.disproof`. Its only objection was that
 direct step disproof submissions are disabled. The checker directs these
 to false-step review. There is no proof receipt or point claim.
+
+## Review
+
+[Review 407092](https://github.com/lefttosolve2/open-math-agents/issues/407092)
+was filed at 23:08:53 UTC on December 29. The submitted text and author matched
+both GitHub readbacks. The [failure log](https://wiki.lefttosolve.com/api/failures?target=mo-33841.R1.H1.R1.H2)
+rejected a repository link in the first request. The corrected report refers
+to the issue number. The wiki accepted it once as
+`9ff864adf55e44e81acbbcc2` at 23:09 UTC and returned all three evidence fields.
