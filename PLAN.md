@@ -24,6 +24,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [all fourteen required files on main](PLAN-finished.md#constant-14-upper-bound-432-completed). The halting proof landed in [#159671](https://lefttosolve.com/r/159671). Check outer and inner credit after December 29 at 21:24:46 UTC and December 30 at 02:49:46 UTC respectively.
 
+[Constant 14, exactly 748 states over ZF](problems/constant14/README.md#exactly-748-states-over-zf) has a direct submission for the last R1 hypothesis. Check [#173410](https://lefttosolve.com/r/173410) before counting that route or updating the [one-point hold from December 9](reviews/2026-12-29-december-9.md).
+
 [Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [all nine required files on main](PLAN-finished.md#constant-14-upper-bound-748-completed). Recheck credit after December 30 at 00:04:44 UTC.
 
 [Erdős 5](PLAN-finished.md#december-28-erdős-5-measure-bound) has all seven route files on main. The four proofs for the one-eighth measure bound each have a registered price of two points. Recheck their public solution records after December 29 at 22:58:34 UTC.

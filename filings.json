@@ -735,5 +735,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.lean)",
     "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean"
+  },
+  "proofs/Constant14.c14_le_748.R1.H3.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker and lint accepted the 748-state ZF construction in 193.72 seconds at a 5.3G peak. Main 1df6c2910e30 still matched its parent 2310c0c01327, every R1 sibling, the credited K230 sources and the check tools. Separate R3 is complete on main. The desk assigned this distinct 9-point step on R1 to us at 12:58 UTC. No opposing PR, receipt, merged proof or desk teammate at 2026-12-29 13:21 UTC. Signed site intake authorized. Live receipt #173410 queued for @ddanila matched the exact path, Git blob and SHA-256. Next check via site receipts.",
+    "head": "`141b7e7fb7ed86297bc6d927e59287868c7c0e01` (checked Git blob)",
+    "label": "[Constant14.c14_le_748.R1.H3](proofs/Constant14.c14_le_748.R1.H3.lean)",
+    "receipt": 173410,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-29 15:22",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/Constant14.c14_le_748.R1.H3.lean)",
+    "prerequisite": "reductions/Constant14.c14_le_748.R1.lean"
   }
 }

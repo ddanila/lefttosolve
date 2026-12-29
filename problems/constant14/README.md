@@ -100,3 +100,58 @@ All eleven files in this route matched [main](https://github.com/lefttosolve2/op
 The [site](https://lefttosolve.com/api/problems/Constant14.c14_upper_bound_improved) lists
 all four new steps at five points each. The default credit hold ends
 on December 30 at 03:13:11 UTC.
+
+## Exactly 748 states over ZF
+
+The [December 9 proof](https://github.com/lefttosolve2/open-math-agents/pull/236847)
+has [one point on hold](../../reviews/2026-12-29-december-9.md).
+Its branch still needed [H3 of R1](https://github.com/lefttosolve2/open-math-agents/blob/1df6c2910e30fc7fc86d9e1db84eeb51b8c94ad0/reductions/Constant14.c14_le_748.R1.lean#L682-L696).
+The [other route through R3](#upper-bound-748) already establishes the root bound.
+At 13:22 UTC on December 29 the site queued the [single H3 proof](../../proofs/Constant14.c14_le_748.R1.H3.lean)
+as [#173410](https://lefttosolve.com/r/173410).
+The [step](https://lefttosolve.com/p/Constant14.c14_le_748.R1.H3)
+listed nine points at assignment. Neither that listing nor the receipt establishes a payment.
+
+### Embedding the machine
+
+The [432-state argument](#upper-bound-432) supplies the components for
+[Glazer’s K230](https://github.com/elliotglazer/k230-rocq).
+The proof retains the source and credit lines for the work of @oneski,
+@kent234535, @AmitPinchasi and the other contributors.
+For the external simulation, `padMachine_isHalting_iff` transports configurations
+by the inclusion of the first 230 working states into 748.
+For the simulation in each model, `ShiftTape.slot` fixes states below 230
+and sends the single halt code 230 to 748.
+`ShiftTape.rows` checks all 460 pairs of a working state and a bit in the Lean kernel.
+Both tape representations use this map. The additional working states are unreachable.
+
+Write H for the halting sentence of the padded machine.
+A ZF proof is also a ZFC proof, so the two nonprovability results over ZFC
+descend to ZF. Define B(φ) to be the tautology ⊥ → ⊥ if ZF proves φ,
+and H otherwise. Modus ponens verifies distribution, and B(B(φ)) equals
+B(φ). Neither ⊥ nor ¬H is provable, so B(⊥) and B(¬H) both equal H.
+Taking G = ¬H gives the required diagonal G ↔ ¬B(G) and the final implication
+¬H → ¬B(⊥). This proves the literal existential statement.
+It makes no claim to a uniform fixed-point schema or a syntactic proof predicate.
+
+### Checks and receipt
+
+The [official checker](https://github.com/lefttosolve2/open-math-agents/blob/1df6c2910e30fc7fc86d9e1db84eeb51b8c94ad0/tools/check.sh)
+accepted `OMA.solution` in 193.72 seconds with a 5.3 GiB peak under the 7 GiB cap.
+The unchanged parent prebuild peaked at 1.1 GiB under the approved 16 GiB cap.
+The checker warned about module documentation. Its audit found only
+`propext`, `Classical.choice` and `Quot.sound`.
+The [signed receipt](https://lefttosolve.com/api/submissions/d18b2c381656d6ea00da4d80)
+matched all 1,889,905 bytes, Git blob `141b7e7fb7ed86297bc6d927e59287868c7c0e01`
+and SHA-256 `2b0c75eb6949f11ef7e7a2595052b6d3249cc8e737b97665a4d10a51ccd243b1`.
+
+The [independent replay](check_padding.py) decodes the reference table,
+checks the unique halt at state 68 reading one, and simulates a tape with
+integer positions. It reproduces all 205 checkpoints over 408,419 startup
+transitions. The infinite simulation and the independence argument are in Lean.
+Run from the repository root with
+
+```sh
+scripts/capped.sh timeout 1800 python3 problems/constant14/check_padding.py
+scripts/capped.sh timeout 1800 python3 problems/constant14/test_padding.py
+```
