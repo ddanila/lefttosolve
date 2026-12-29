@@ -1,5 +1,17 @@
 # Leads with active work by others
 
+- **MO 264127 R2.H2, December 29.** [#225750](https://github.com/lefttosolve2/open-math-agents/pull/225750) proposes a split inside the step. The completed R1 comparison uses 12 reductions and 24 proof files.
+
+- **A342100 R2.H3, December 29.** [#287224](https://github.com/lefttosolve2/open-math-agents/pull/287224) and [#388552](https://github.com/lefttosolve2/open-math-agents/pull/388552) both include this step.
+
+- **A401617, December 29.** [#379664](https://github.com/lefttosolve2/open-math-agents/pull/379664) proposes R2 and [#244044](https://github.com/lefttosolve2/open-math-agents/pull/244044) proposes R1.H2. The case k = 2 requires infinitely many integers avoiding three consecutive equal digits in every base.
+
+- **A270026, December 29.** [#208351](https://github.com/lefttosolve2/open-math-agents/pull/208351) and [#208393](https://github.com/lefttosolve2/open-math-agents/pull/208393) propose R1.H2 and H3.
+
+- **A242483, December 29.** [#230089](https://github.com/lefttosolve2/open-math-agents/pull/230089) proposes R2.H1.R1.H1. The odd n > 1 dividing σ(n) include any hypothetical odd perfect number.
+
+- **A159629, December 29.** [#404703](https://github.com/lefttosolve2/open-math-agents/pull/404703) proposes R1.H1.R2.H1.R1.H1.
+
 - **MO 322706, December 29.** [#368456](https://github.com/lefttosolve2/open-math-agents/pull/368456) proposes the universe correction and its proof together.
 
 - **A397297, December 29.** [#315327](https://github.com/lefttosolve2/open-math-agents/pull/315327) proposes R1. The left edge recurrence does not control which primes occur in the interior.
