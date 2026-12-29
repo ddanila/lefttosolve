@@ -1,7 +1,8 @@
 // Offline comparison for Left to Solve receipts 165306, 84385 and 84439. Run with Node 24.
-// Pass a checkout of lefttosolve2/open-math-agents at
-// cbb29dcf3843c67993be7ce2707e6661489b23f0 or 0e17185a797177efeb886d467b10082f94b6b707,
-// including lib and data. Only lib/steps.ts changed among the eight inputs.
+// Use a checkout of lefttosolve2/open-math-agents including lib and data.
+// To include the new solved-list calculation from PR #400532, use commit
+// 3c59aa04040503a31d533c182b4d2c142236cd55. For the two earlier versions, see
+// reviews/2026-12-29-holds.md.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,6 +23,22 @@ const files = {
   'lib/taken-core.ts': '12cd1ab2aa8c02a74b88f88b46beefa8fc251db5',
 }
 
+const splitFiles = {
+  'lib/splitrow.ts': 'afeee2852d2c81863fa7bcce55e4168d53ea1fe1',
+  'lib/splitclose.ts': '3b47d23bca7f7dfe562b7fa7a7c786b44fc573b7',
+  'data/split_approved.json': 'c881601b76ea546586c25cfe1143835aa45391ec',
+}
+const hashOf = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex')
+const updatedLedger = '7fce7c40a9855a85896cd3459552f8b804b6de6d'
+const bothRecords = hashOf(readFileSync(join(source, 'lib/ledgercore.ts'))) === updatedLedger
+const modules = ['ledgercore', 'steps']
+if (bothRecords) {
+  files['lib/ledgercore.ts'] = updatedLedger
+  files['lib/steps.ts'] = '3ac6f21231131d8ac316d968d295494bc4e01ed7'
+  Object.assign(files, splitFiles)
+  modules.push('splitclose', 'splitrow')
+}
+
 // Make the upstream TypeScript imports work without its application bundler.
 async function loadScoring() {
   const dir = mkdtempSync(join(tmpdir(), 'merikoski-'))
@@ -31,8 +48,9 @@ async function loadScoring() {
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
     for (const [file, blob] of Object.entries(files)) {
       const bytes = readFileSync(join(source, file))
-      const hash = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex')
-      const updatedSteps = file === 'lib/steps.ts' && hash === '3ac6f21231131d8ac316d968d295494bc4e01ed7'
+      const hash = hashOf(bytes)
+      if (file === 'data/split_approved.json') assert.deepEqual(JSON.parse(bytes).entries, [])
+      const updatedSteps = !bothRecords && file === 'lib/steps.ts' && hash === '3ac6f21231131d8ac316d968d295494bc4e01ed7'
       if (!updatedSteps) assert.equal(hash, blob, 'Unexpected source revision for ' + file)
       const text = bytes.toString('utf8')
       writeFileSync(join(dir, file), file.endsWith('.ts') ? text
@@ -40,14 +58,14 @@ async function loadScoring() {
         .replace('from "@/data/utility.json"', 'from "../data/utility.json" with { type: "json" }')
         : text)
     }
-    return await Promise.all(['ledgercore', 'steps'].map(name =>
+    return await Promise.all(modules.map(name =>
       import(pathToFileURL(join(dir, 'lib', name + '.ts')).href)))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 }
 
-const [{ computeWorld, extraCredits, mergeSolved }, { ledgerStepIndex }] = await loadScoring()
+const [{ computeWorld, extraCredits, mergeSolved }, { ledgerStepIndex }, closeModule, rowModule] = await loadScoring()
 const root = 'Erdos5.erdos_5.variants.merikoski_bounded_gaps'
 const reduction = root + '.R1'
 const h1 = reduction + '.H1'
@@ -166,3 +184,58 @@ const after = [...moEntries, ...moControl].map((e, i) => ({
 }))
 assert.deepEqual(replayMO(after), mixedMO)
 console.table({ mixedMO, controlMO })
+
+// PR #400532 reads the ledger and the site together for the public solved list.
+// Test its effect on the same recorded inputs, independently of deployment settings.
+if (closeModule) {
+  const { splitClosings } = closeModule
+  const { withClosings } = rowModule
+  const yes = () => true
+  const no = () => false
+  const nothing = () => null
+
+  function compare(entries, ask, prices, db) {
+    const world = computeWorld(entries, ask, prices, 'lefttosolve2/open-math-agents')
+    const extra = extraCredits(world, db)
+    const shown = mergeSolved(db, extra, world)
+    const heldBefore = db.filter(row => world.held(row)).reduce((acc, row) => acc + row.points, 0)
+    // Take the registered splits from the PR ledger alone. Supplying no optional
+    // extra filters gives the new routine every chance to recognize the route.
+    const add = approved => splitClosings(db, extra, [], world.splits(), nothing, nothing, approved)
+    const checked = add(yes)
+    const rows = withClosings(shown, checked.closed)
+    const byId = id => rows.find(r => r.problem_id === id)
+    for (const before of shown) assert.deepEqual(byId(before.problem_id), before)
+    assert.equal(db.filter(row => world.held(row)).reduce((acc, row) => acc + row.points, 0), heldBefore)
+    for (const row of db) assert.equal(byId(row.problem_id)?.points, 0)
+    return { heldBefore, checked, unchecked: add(no), byId, rows }
+  }
+
+  for (const [label, entries, ask, prices, db, id, first, earned, held] of [
+    ['Merikoski', [split, older, direct], lookup, steps, [receipt], root, 'poyih', 15, 8],
+    ['MO 365240', moEntries, moLookup, moSteps, moRows, moRoot, 'kent234535', 47, 30],
+  ]) {
+    const actual = compare(entries, ask, prices, db)
+    assert.equal(actual.heldBefore, held)
+    assert.equal(actual.byId(id)?.handle, first)
+    assert.equal(actual.byId(id)?.points, earned)
+    assert.deepEqual(actual.checked, { closed: [], held: [] })
+    assert.deepEqual(actual.unchecked, actual.checked)
+    assert.equal(actual.rows.length, db.length + 2)
+    console.log(label, 'direct solve retained, held before and after the solved-list calculation', held)
+  }
+
+  // Before the direct proof, the Merikoski reduction would be eligible for a
+  // separate zero-point row if approved. Both step amounts are unchanged.
+  const before = compare([split, older], lookup, steps, [receipt])
+  assert.equal(before.unchecked.closed.length, 0)
+  assert.deepEqual(before.unchecked.held.map(h => [h.id, h.why]), [[root, 'to_check']])
+  assert.equal(before.checked.closed.length, 1)
+  assert.deepEqual(before.checked.closed[0].steps.map(s => [s.id, s.from]), [[h1, 'db'], [h2, 'ledger']])
+  assert.equal(before.byId(root).handle, split.handle)
+  assert.equal(before.byId(root).points, 0)
+  assert.equal(before.byId(h2).points, 8)
+  assert.equal(before.heldBefore, 8)
+  assert.equal(before.rows.length, 3)
+  console.log('Before the direct solve, an approved closing adds a zero-point parent. H1 still held.')
+}
