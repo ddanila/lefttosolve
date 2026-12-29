@@ -1,6 +1,6 @@
 # Finished
 
-## December 29, A218656 split for 202000 through 229999
+## December 29, A218656 complete from 202000 through 229999
 
 [A218656 interval proof](problems/a218656/README.md#all-inputs-from-202000-through-229999)
 
@@ -8,8 +8,14 @@ The [split](https://github.com/lefttosolve2/open-math-agents/commit/3b17727b1353
 landed on December 29 at 16:30:40 UTC. [Receipt #172574](https://lefttosolve.com/r/172574)
 matches the checked file on [main](https://github.com/lefttosolve2/open-math-agents/tree/2c44e6c99af6f5209fb66b5b4cc00bcaa2884304)
 and its landing commit. The path was absent in the first parent.
-The four [proofs](https://lefttosolve.com/api/submissions/3788595437402116ee0526fc)
-were still queued at 16:36 UTC. The split alone certifies no new input.
+All four [proofs](https://lefttosolve.com/api/submissions/3788595437402116ee0526fc)
+[landed together](https://github.com/lefttosolve2/open-math-agents/commit/d2b74877b70139864c2123b58ce7d919eaa55670)
+at 17:20:14 UTC on December 29. The four paths were absent in the first
+parent. For each file, the signed receipt, local proof, landing commit
+and [main](https://github.com/lefttosolve2/open-math-agents/tree/7979ed5b9cd6d45b20070cea117a7493775e18dc)
+agreed. This covers all 28,000 inputs from 202000 through 229999.
+The [public solution list](https://lefttosolve.com/api/solved) at 18:36
+UTC had no entries yet for those four targets.
 
 ## December 29, A308247 replacement and A218656 through 179999
 
