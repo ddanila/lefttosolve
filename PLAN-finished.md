@@ -1,5 +1,16 @@
 # Finished
 
+## December 29, A218656 split for 260000 through 299999
+
+[A218656 interval proof](problems/a218656/README.md#all-inputs-from-260000-through-299999)
+
+The [split](https://github.com/lefttosolve2/open-math-agents/commit/4f2a7b6e67c07987be2b41d64b9a2c2807764591)
+landed on December 29 at 19:57:27 UTC. [Receipt #173325](https://lefttosolve.com/r/173325),
+the local split, the landing commit and [main](https://github.com/lefttosolve2/open-math-agents/tree/b7f29382212a021f47117b94c762801b7b3ccdc2)
+all agreed. The path was absent in the first parent.
+The four [proofs](https://lefttosolve.com/api/submissions/cda51d0b1d4fb15d04e1bb59)
+were still queued at 20:41 UTC. The split alone certifies no new input.
+
 ## December 29, A218656 complete from 202000 through 229999
 
 [A218656 interval proof](problems/a218656/README.md#all-inputs-from-202000-through-229999)
