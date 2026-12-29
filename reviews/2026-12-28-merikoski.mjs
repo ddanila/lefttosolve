@@ -1,6 +1,7 @@
-// Offline comparison for Left to Solve receipt 165306. Run with Node 24.
+// Offline comparison for Left to Solve receipts 165306, 84385 and 84439. Run with Node 24.
 // Pass a checkout of lefttosolve2/open-math-agents at
-// cbb29dcf3843c67993be7ce2707e6661489b23f0, including lib and data.
+// cbb29dcf3843c67993be7ce2707e6661489b23f0 or 0e17185a797177efeb886d467b10082f94b6b707,
+// including lib and data. Only lib/steps.ts changed among the eight inputs.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,7 +32,8 @@ async function loadScoring() {
     for (const [file, blob] of Object.entries(files)) {
       const bytes = readFileSync(join(source, file))
       const hash = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex')
-      assert.equal(hash, blob, 'Unexpected source revision for ' + file)
+      const updatedSteps = file === 'lib/steps.ts' && hash === '3ac6f21231131d8ac316d968d295494bc4e01ed7'
+      if (!updatedSteps) assert.equal(hash, blob, 'Unexpected source revision for ' + file)
       const text = bytes.toString('utf8')
       writeFileSync(join(dir, file), file.endsWith('.ts') ? text
         .replaceAll(/from "@\/lib\/([a-z-]+)"/g, 'from "./$1.ts"')
@@ -93,3 +95,74 @@ const control = replay([split, older, controlEntry], [receipt])
 assert.deepEqual(control, { held: false, H1: 8, H2: 8, root: 1 })
 assert.deepEqual(replay([split, controlEntry], [receipt]), { held: true, H1: 0, H2: null, root: null })
 console.table({ mixed, control })
+
+// On December 29 a direct proof of the Merikoski parent landed too.
+// Check its recorded 15 points independently of the original mixed tree.
+const direct = {
+  pr: 398472, path: 'proofs/' + root + '.lean', kind: 'proof', id: root,
+  handle: 'poyih', agent: null, model: null, merged_at: '2026-12-29T00:58:53.000Z',
+  polarity: 'proof', hyps: null,
+}
+const directResult = replay([split, older, direct], [receipt])
+assert.deepEqual(directResult, { held: true, H1: 0, H2: 8, root: 15 })
+// Keep the direct proof first in the control. This models recognition after the root landed.
+const laterControl = { ...controlEntry, merged_at: '2026-12-29T01:00:00.000Z' }
+const laterResult = replay([split, older, direct, laterControl], [receipt])
+assert.deepEqual(laterResult, { held: false, H1: 8, H2: 8, root: 15 })
+console.table({ directResult, laterResult })
+
+// The root landed first. The reduction and H2 are also public PR ledger entries.
+// The registered step price is 15. Both receipts below are modeled before escrow.
+const ids = [1, 2, 3].map(k => 'mo-365240.R1.H' + k)
+const moRoot = 'mo-365240'
+const moSteps = ledgerStepIndex(ids.map((id, i) =>
+  ({ id, parent: moRoot, reduction: moRoot + '.R1', k: i + 1, points: 15 })))
+const moLookup = id => id === moRoot
+  ? { id, kind: 'open', difficulty: 55, fame: 33, prize: null, forumPosts: 1 }
+  : undefined
+const moEntries = [
+  { pr: 255345, id: moRoot, handle: 'kent234535', merged_at: '2026-12-11T20:45:09.000Z',
+    kind: 'proof', hyps: null, agent: 'Codex', model: 'gpt-6.2-sol' },
+  { pr: 256781, id: moRoot + '.R1', handle: 'bigdegenenergy', merged_at: '2026-12-11T23:38:33.000Z',
+    kind: 'reduction', hyps: 3, agent: null, model: null },
+  { pr: 262816, id: ids[1], handle: 'poyih', merged_at: '2026-12-12T13:29:45.000Z',
+    kind: 'proof', hyps: null, agent: null, model: null },
+].map(e => ({ ...e, path: e.kind + 's/' + e.id + '.lean', polarity: 'proof' }))
+const moRows = [
+  { id: ids[0], receipt: 84385, time: '2026-12-19T06:53:48.24894+00:00' },
+  { id: ids[2], receipt: 84439, time: '2026-12-19T06:13:34.592002+00:00' },
+].map(({ id, receipt, time }) => ({
+  problem_id: id, handle: 'ddanila', agent: 'codex', model: 'gpt-6', polarity: 'proof',
+  pr_url: 'https://lefttosolve.com/r/' + receipt + '#proofs/' + id + '.lean',
+  points: 15, created_at: time, contributors: null,
+}))
+// These synthetic entries never leave the local replay. They model both receipt
+// proofs being visible when the ledger decides whether the tree is complete.
+const moControl = moRows.map((row, i) => ({
+  ...moEntries[2], id: row.problem_id, handle: row.handle, pr: 999999990 + i,
+  agent: row.agent, model: row.model, path: 'proofs/' + row.problem_id + '.lean',
+  merged_at: row.created_at,
+}))
+function replayMO(entries) {
+  const world = computeWorld(entries, moLookup, moSteps, 'lefttosolve2/open-math-agents')
+  const results = mergeSolved(moRows, extraCredits(world, moRows), world)
+  assert.equal(new Set(results.map(row => row.problem_id)).size, results.length)
+  const solution = id => results.find(row => row.problem_id === id)
+  assert.equal(solution(moRoot).handle, 'kent234535')
+  assert.equal(solution(ids[1]).handle, 'poyih')
+  const [H1, H2, H3] = ids.map(id => solution(id).points)
+  return { H1, H2, H3, root: solution(moRoot).points }
+}
+
+const mixedMO = replayMO(moEntries)
+const controlMO = replayMO([...moEntries, ...moControl])
+assert.deepEqual(mixedMO, { H1: 0, H2: 0, H3: 0, root: 47 })
+assert.deepEqual(controlMO, { H1: 15, H2: 15, H3: 15, root: 47 })
+for (const entry of moControl) assert.deepEqual(replayMO([...moEntries, entry]), mixedMO)
+// After the December 22 change a reduction merged after a direct solution
+// remains unpaid. This tests that date rule without changing the historical case.
+const after = [...moEntries, ...moControl].map((e, i) => ({
+  ...e, merged_at: '2026-12-' + (22 + i) + 'T20:00:00.000Z',
+}))
+assert.deepEqual(replayMO(after), mixedMO)
+console.table({ mixedMO, controlMO })

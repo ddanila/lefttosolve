@@ -967,6 +967,11 @@ At 01:42 UTC on 2026-12-12, upstream `c222c2e605` contained the enclosing proof 
 
 ## MO 365240 resolved upstream
 
+Rechecked December 29. All three of our proofs landed on December 19
+and still matched main. H1 and H3 each show 15 points held. H2 keeps
+@poyih as first solver. The [account-wide comparison](reviews/2026-12-29-holds.md#mo-365240)
+traces the receipts and reproduces the two holds.
+
 On 2026-12-12 at 00:13 UTC, upstream `f706ebba74` and the live problem brief confirmed that @kent234535’s [complete proof](https://github.com/lefttosolve2/open-math-agents/pull/255345) already resolved MO 365240. The root proof blob `201744b46e` was also present at the pinned revision used for our leaf work. Our three leaf proofs passed the local checker and received [#84385](https://lefttosolve.com/r/84385), [#84438](https://lefttosolve.com/r/84438) and [#84439](https://lefttosolve.com/r/84439). Those receipts were still pending at the last exact check. The root proof supersedes the three filings.
 
 ## Exact-path inventory audit, 2026-12-10 17:02 UTC

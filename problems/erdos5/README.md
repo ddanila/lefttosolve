@@ -150,3 +150,9 @@ could explain the hold. The public data do not establish which records
 the release check used for this proof. Both proof files are on main.
 The [offline comparison](../../reviews/2026-12-27-credits.md#merikoski-h1-has-a-solution-record-and-eight-points-on-hold)
 reproduces the eight-point hold when the ledger sees only the earlier proof.
+
+On December 29 [a direct proof](https://lefttosolve.com/api/ledger?pr=398472)
+landed. The site awarded @poyih 15 points and kept the eight H1 points
+on hold. The [updated replay](../../reviews/2026-12-29-holds.md#merikoski-bounded-gaps)
+includes that direct proof and tests whether the release calculation
+can see H1.
