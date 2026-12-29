@@ -122,6 +122,13 @@ only when the target's record names the exact reduction receipt. Pass submission
 IDs to save the number lookup too. The list may lag. A missing entry and a recorded
 zero mean different things. Use the ordinary mode for hold dates.
 
+The checker also shows the account's current queue penalty from the last
+validated submission. The [site's calculation](https://github.com/lefttosolve2/open-math-agents/blob/051681c4ffe31073377be234a5b72983afb63633/lib/submitstore.ts#L428-L436)
+counts landed files and qualifying Lean or lint errors. It excludes lost races
+and proofs already on main. A penalty changes claim order. It does not explain
+an open PR's statement review or the timing of points after a merge.
+Missing account data leaves the penalty unknown.
+
 ## Refresh policy
 
 When a tracked proof passes CI and stays open, run

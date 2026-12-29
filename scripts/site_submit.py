@@ -308,8 +308,8 @@ def send_body(nonce, handle, texts, body):
               'hour; it is ours if theirs is rejected')
     for path, detail in rest.items():
         print(f'  PULL REQUEST {path}: {detail}. File it by pull request as usual')
-    # Since 7 December the site says when a receipted file cannot land (already on main, not shorter). A receipt
-    # that is later rejected counts against our handle for 72 hours and slows our other receipts.
+    # A queue receipt can still lose to a proof on main. Those rejections do not count as Lean or lint errors
+    # in the site's queue priority calculation. See the submission's current "waste" field.
     hints = answer.get('mainHints')
     for hint in hints if isinstance(hints, list) else []:
         if isinstance(hint, dict) and hint.get('path'):

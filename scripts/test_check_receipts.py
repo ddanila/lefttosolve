@@ -78,6 +78,37 @@ class CreditTest(unittest.TestCase):
         self.assertIn('Receipts matched 2  Pending 2  Verified on main 0', output)
         self.assertEqual(site.reconciliation_json.call_count, 2)
 
+    def test_account_priority_uses_the_sites_counted_decisions_once(self):
+        self.submission['waste'] = dict(windowDays=7, decided=130, wasted=0, deprioritized=False)
+        self.proof.update(state='rejected', reason='already on main')
+        output = self.report('1', '2', ID, code=1)
+        self.assertIn('Account queue penalty none  7-day window  0 Lean or lint errors in 130 counted decisions', output)
+        self.assertEqual(output.count('Account queue penalty'), 1)
+        self.assertIn('REJECTED  already on main', output)
+        self.assertEqual(site.reconciliation_json.call_count, 2)
+
+    def test_active_penalty_can_have_zero_decisions_in_the_new_window(self):
+        self.submission['waste'] = dict(windowDays=7, decided=0, wasted=0, deprioritized=True,
+                                        until='2026-12-29T04:00:00+02:00')
+        output = self.report(ID, bulk=True)
+        self.assertIn('Account queue penalty active until 2026-12-29 02:00:00 UTC', output)
+        self.assertIn('Receipts matched 2  Pending 2', output)
+        self.submission['waste']['until'] = 'bad timestamp'
+        self.assertIn('penalty active  7-day window', self.report(ID))
+
+    def test_unavailable_priority_does_not_change_receipt_results(self):
+        valid = dict(windowDays=7, decided=2, wasted=1, deprioritized=False)
+        for info in (None, 'bad', {}, dict(valid, windowDays=0), dict(valid, decided=True),
+                     dict(valid, wasted=-1), dict(valid, wasted=3), dict(valid, deprioritized=0)):
+            with self.subTest(info=info), patch.dict(self.submission, waste=info):
+                output = self.report(ID)
+                self.assertIn('Account queue penalty data unavailable', output)
+                self.assertIn('Receipts matched 2  Pending 2', output)
+
+    def test_wrong_account_does_not_supply_priority(self):
+        self.submission.update(handle='other', waste=dict(windowDays=7, decided=99, wasted=0, deprioritized=False))
+        self.assertNotIn('Account queue penalty', self.report(ID, code=1))
+
     def test_credited_even_if_step_flag_is_stale(self):
         self.landed()
         self.solved()

@@ -36,7 +36,17 @@ def receipt(seq):
 
 
 def read_batch(batch, handle):
+    return read_submission(batch, handle)['receipts']
+
+
+def read_submission(batch, handle):
     data = site.reconciliation_json(f'{site.SITE}/api/submissions/{batch}')
+    batch_rows(data, batch, handle)
+    return data
+
+
+def batch_rows(data, batch, handle):
+    """Validate a submission before using its receipts or account metadata."""
     if (not isinstance(data, dict) or data.get('id') != batch or data.get('state') != 'live'
             or data.get('handle') != handle or not isinstance(data.get('manifest'), str)
             or not isinstance(data.get('receipts'), list) or not data['receipts']):
@@ -66,6 +76,26 @@ def read_batch(batch, handle):
                 or f'file {path} {blob} {digest}' not in files):
             raise ValueError(f'receipt does not match submission manifest for {path}')
     return rows
+
+
+def queue_priority(data):
+    """The site reports the handle's current queue penalty even on old receipts."""
+    info = obj(data.get('waste'))
+    days, total, errors = (info.get(k) for k in ('windowDays', 'decided', 'wasted'))
+    active = info.get('deprioritized')
+    if (type(active) is not bool or any(type(n) is not int for n in (days, total, errors))
+            or days <= 0 or not 0 <= errors <= total):
+        return 'Account queue penalty data unavailable'
+    state = 'active' if active else 'none'
+    if active and isinstance(info.get('until'), str):
+        try:
+            end = dt.datetime.fromisoformat(info['until'].replace('Z', '+00:00'))
+            if end.tzinfo is not None:
+                state += f' until {end.astimezone(dt.timezone.utc):%Y-%m-%d %H:%M:%S} UTC'
+        except ValueError:
+            pass
+    return (f'Account queue penalty {state}  {days}-day window  '
+            f'{errors} Lean or lint errors in {total} counted decisions')
 
 
 def graphql(fields):
@@ -199,6 +229,7 @@ def parent_window(row, data, parents):
 def check(refs, handle, *, bulk=False):
     batches, rows = set(), {}
     review = False
+    priority = None
     for ref in dict.fromkeys(refs):
         try:
             seq = int(ref) if NUMBER.fullmatch(ref) else None
@@ -212,17 +243,20 @@ def check(refs, handle, *, bulk=False):
                 if not seq:
                     continue
                 raise ValueError('number missing from its submission')
-            items = read_batch(batch, handle)
-            incoming = {r['seq']: r for r in items}
+            data = read_submission(batch, handle)
+            incoming = {r['seq']: r for r in data['receipts']}
             if (seq and seq not in incoming) or rows.keys() & incoming.keys():
                 raise ValueError('receipt number mismatch')
             if locator and any(locator.get(k) != incoming[seq][k] for k in ('path', 'handle')):
                 raise ValueError('receipt and batch refer to different files or authors')
             batches.add(batch)
             rows.update(incoming)
+            priority = queue_priority(data)
         except (OSError, ValueError) as error:
             print(f'REVIEW {ref}  {error}')
             review = True
+    if priority:
+        print(priority)
     # A rejected file can be replaced locally without changing its accepted siblings.
     matched = {}
     for n, row in rows.items():
