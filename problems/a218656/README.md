@@ -215,3 +215,59 @@ and [#159408](https://lefttosolve.com/r/159408) landed on December 28 at 02:54:5
 This covers 30,000 inputs from 130000 through 159999. Together with the
 [earlier batch](https://lefttosolve.com/r/157879) the two intervals cover 58,000 consecutive
 inputs from 102000 through 159999. The unbounded question remains open.
+
+## All inputs from 160000 through 199999
+
+The [last step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4)
+of [@survexman’s split](https://github.com/lefttosolve2/open-math-agents/blob/d86f59107803e37fd8d957c08a8d37e7ea4b3dbb/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.lean)
+covers all 40,000 indices in this interval. For each one we give a
+positive integer `x ≤ n` and prove `x^16 + (2n+1−x)^16` prime. The
+[OEIS entry](https://oeis.org/A218656) records Mauro Fiorentini’s
+numerical observation. The Lean verifier builds on
+[@survexman’s first interval](https://github.com/lefttosolve2/open-math-agents/blob/d86f59107803e37fd8d957c08a8d37e7ea4b3dbb/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean)
+and the Pocklington proof credited there to @pankajarm.
+
+We searched downwards from `x = n` after testing both directions.
+For most of the later inputs we first tried prime candidates `p` for
+which removing small factors of `p−1` left a probable prime. This helps
+find short certificates. Every selected pair has a recursive certificate
+checked in Lean. The [independent reader](read_interval.py) also
+recomputed each sum, checked 301,148 Pocklington steps and rejected
+altered witnesses, missing blocks and incorrect bounds. The largest
+selected `x` was 199792 at `n = 199931`, paired with 200071.
+
+The [site’s current size limit](../../RUNBOOK.md#submission-limits)
+allowed a single four-way split. Official lint and the Lean checker
+accepted all five files, totaling 4,789,105 bytes within 7 GiB and
+30 minutes per file. At 2026-12-29 03:34 UTC, main `d86f59107803`
+matched the four prerequisite reductions and 23 supporting files.
+The [signed batch](https://lefttosolve.com/api/submissions/9be77b8143eef1c09a044f8b)
+returned five live receipts for @ddanila. Each matched the checked
+path, Git blob and SHA-256.
+
+| File | Inclusive range | Bytes | Check time (s) | Peak | Receipt |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Split](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.lean) | 160000–199999 | 1,426 | 11.45 | 1.1GiB | [#172371](https://lefttosolve.com/r/172371) |
+| [Proof 1](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H1.lean) | 160000–169999 | 1,176,265 | 1188.53 | 1.9GiB | [#172367](https://lefttosolve.com/r/172367) |
+| [Proof 2](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H2.lean) | 170000–179999 | 1,199,394 | 1290.72 | 2GiB | [#172368](https://lefttosolve.com/r/172368) |
+| [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean) | 180000–189999 | 1,204,434 | 1320.91 | 2.2GiB | [#172369](https://lefttosolve.com/r/172369) |
+| [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) | 190000–199999 | 1,207,586 | 1387.01 | 2GiB | [#172370](https://lefttosolve.com/r/172370) |
+
+### Replaying the full interval
+
+The reader checked 714,866 Pocklington steps for all 100,000 indices
+from 100000 through 199999, including the 2,000 upstream witnesses and
+our [earlier 58,000](#all-inputs-from-102000-through-129999).
+To repeat this check from the repository root, supply the pinned proof
+of the first 2,000 inputs. The reader verifies its SHA-256 before use.
+
+```sh
+first=$(mktemp)
+curl -fsS 'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/d86f59107803e37fd8d957c08a8d37e7ea4b3dbb/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean' -o "$first"
+scripts/capped.sh timeout 1800 python3 problems/a218656/read_interval.py --first-proof "$first"
+rm -- "$first"
+```
+
+With no arguments the reader checks the 98,000 local witnesses. Append
+individual indices to show their pairs and prime sums. This finite
+verification leaves the unbounded conjecture open.

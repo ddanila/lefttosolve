@@ -28,7 +28,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Erdős 5](PLAN-finished.md#december-28-erdős-5-measure-bound) has all seven route files on main. The four proofs for the one-eighth measure bound each have a registered price of two points. Recheck their public solution records after December 29 at 22:58:34 UTC.
 
-[A218656](problems/a218656/README.md#all-eight-proofs-on-main) has [all 58,000 inputs from 102000 through 159999 on main](PLAN-finished.md#a218656-through-159999). The unbounded question remains open.
+[A218656](problems/a218656/README.md#all-inputs-from-160000-through-199999) has four proofs and a split [queued together](https://lefttosolve.com/api/submissions/9be77b8143eef1c09a044f8b) in #172367 through #172371. The [previous 58,000 witnesses](PLAN-finished.md#a218656-through-159999) and 2,000 earlier upstream witnesses are on main. The reader verified all 100,000 inputs from 100000 through 199999. The unbounded question remains open.
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. [Three corrected statements](reviews/2026-12-27-sent.md#three-corrected-targets-on-december-28) now have separate IDs. The original PRs keep their existing targets.
 
@@ -142,8 +142,6 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
-
-**A218656 — verify all 40,000 sixteenth-power prime sums from 160000 through 199999.** Timer: proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.lean [Adjacent interval](problems/a218656/README.md#all-inputs-from-130000-through-159999). Plan for four proofs of 10,000 rows and one split. The desk assigned H4 on December 29 at 00:36 UTC. The official checker accepted the split and the 1,176,265-byte proof for 160000–169999 in 11.45 and 1,188.53 seconds. The independent reader verified 70,666 recursive certificates. At 02:06 UTC the independent reader had verified all 20,000 rows through 179999 and the second Lean check was running. The last 8,750 rows took 942 seconds to generate. Continue with 180000–199999 in two blocks of 10,000, check each and submit all five files together. By 02:50 UTC the checker had accepted the second and third proofs in 1,290.72 and 1,320.91 seconds. Find the final 10,000 witnesses and check the fourth file. The initial budget ends at 03:36 UTC.
 
 [A048820](problems/a048820/README.md) is in false-step review. Screen newly available roots and complete routes with one proof left.
 
