@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **MO 322706, December 29.** [#368456](https://github.com/lefttosolve2/open-math-agents/pull/368456) proposes the universe correction and its proof together.
+
+- **A397297, December 29.** [#315327](https://github.com/lefttosolve2/open-math-agents/pull/315327) proposes R1. The left edge recurrence does not control which primes occur in the interior.
+
+- **A381464 corrected, December 29.** [#405379](https://github.com/lefttosolve2/open-math-agents/pull/405379) proposes R1 for the corrected statement.
+
 - **A394750, December 29.** @vincentkoc has proofs for the full R2 route pending in [#270527](https://github.com/lefttosolve2/open-math-agents/pull/270527) and [#274103](https://github.com/lefttosolve2/open-math-agents/pull/274103).
 
 - **A279487, December 29.** [#148184](https://github.com/lefttosolve2/open-math-agents/pull/148184) covers the endpoint zero. [Two exact residue searches](https://lefttosolve.com/api/desk/board?problem=oeis-a279487) agree on nonvanishing up through a billion after that index. Later coefficients remain uncontrolled.
