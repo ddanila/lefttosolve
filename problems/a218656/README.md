@@ -276,7 +276,7 @@ rm -- "$first"
 
 The [original reader](https://github.com/ddanila/lefttosolve/blob/edd67425/problems/a218656/read_interval.py)
 checked 98,000 local witnesses with no arguments. The reader now also
-checks later intervals. See [the extended replay](#replay-through-229999)
+checks later intervals. See [the extended replay](#replay-through-259999)
 for both upstream inputs. Append individual indices to show their pairs
 and prime sums.
 
@@ -313,14 +313,66 @@ A receipt alone does not establish a merge or credit.
 In total the reader checked 942,878 primality steps over all
 130,000 indices from 100000 through 229999, including the upstream
 proofs for [100000–101999](https://github.com/lefttosolve2/open-math-agents/blob/217133904452867712d92dec2367934b451f3db4/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean) and [200000–201999](https://github.com/lefttosolve2/open-math-agents/blob/217133904452867712d92dec2367934b451f3db4/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H1.lean).
-Without either optional file, the local data cover 126,000 inputs in
-two ranges. The reader verifies both upstream hashes before using them.
+At this stage, without either optional file, the local data covered
+126,000 inputs in two ranges. The [extended reader](#replay-through-259999)
+checks the additional interval below, with the same two optional inputs.
 
 ```sh
 first=$(mktemp)
 second=$(mktemp)
 curl -fsS 'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/217133904452867712d92dec2367934b451f3db4/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean' -o "$first"
 curl -fsS 'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/217133904452867712d92dec2367934b451f3db4/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H1.lean' -o "$second"
+scripts/capped.sh timeout 1800 python3 problems/a218656/read_interval.py --first-proof "$first" --second-proof "$second"
+rm -- "$first" "$second"
+```
+
+Append specific indices to inspect the witnesses. The conjecture for
+arbitrarily large inputs remains open.
+
+## All inputs from 230000 through 259999
+
+The [one-point step](https://lefttosolve.com/p/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3)
+in [@survexman’s reduction](https://github.com/lefttosolve2/open-math-agents/blob/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.lean) asks for a positive
+`x ≤ n` satisfying the same primality test for every index here.
+The four proofs cover consecutive blocks of 7,500 each. A new search
+generated all 30,000 pairs. Each carries a recursive Pocklington
+certificate checked by Lean. The independent [reader](read_interval.py)
+verified 232,542 primality steps and rejected damaged or missing data.
+Eight searches needed a retry, including one after a PARI/GP process
+reported a memory error at 230892. The reader and Lean checked all
+30,000 saved witnesses, including those eight.
+The largest selected `x` was 259982 at `n = 259995`, paired with 260009.
+
+Official lint and the Lean checker accepted the four proofs and split
+under the [site limits](../../RUNBOOK.md#submission-limits).
+Together the files occupy 3,705,169 bytes. The [upstream check](https://github.com/lefttosolve2/open-math-agents/blob/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.lean)
+at 2026-12-29 09:02 UTC matched the four prerequisite reductions,
+the two upstream proofs and the tools used for verification.
+The [signed batch](https://lefttosolve.com/api/submissions/120680bd786ab6cf410bdbf9)
+returned five receipts matching the author, path, Git blob and SHA-256.
+A receipt alone does not establish a merge or credit.
+
+| File | Inclusive range | Bytes | Check time (s) | Peak | Receipt |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Split](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3.R1.lean) | 230000–259999 | 1,446 | 10.85 | 1GiB | [#172852](https://lefttosolve.com/r/172852) |
+| [Proof 1](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.lean) | 230000–237499 | 924,381 | 952.37 | 2.7GiB | [#172848](https://lefttosolve.com/r/172848) |
+| [Proof 2](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3.R1.H2.lean) | 237500–244999 | 924,943 | 936.07 | 3.1GiB | [#172849](https://lefttosolve.com/r/172849) |
+| [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3.R1.H3.lean) | 245000–252499 | 926,414 | 922.34 | 3GiB | [#172850](https://lefttosolve.com/r/172850) |
+| [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H3.R1.H4.lean) | 252500–259999 | 927,985 | 960.44 | 2.8GiB | [#172851](https://lefttosolve.com/r/172851) |
+
+### Replay through 259999
+
+In total the reader checked 1,175,420 primality steps over all
+160,000 indices from 100000 through 259999, including the upstream
+proofs for [100000–101999](https://github.com/lefttosolve2/open-math-agents/blob/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean) and [200000–201999](https://github.com/lefttosolve2/open-math-agents/blob/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H1.lean).
+Without either optional file, the local data cover 156,000 inputs in
+two ranges. The reader verifies both upstream hashes before using them.
+
+```sh
+first=$(mktemp)
+second=$(mktemp)
+curl -fsS 'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H1.lean' -o "$first"
+curl -fsS 'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/7b63e9f67bddbb9fe1a6d84b3b779caa48dc7bd2/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H1.lean' -o "$second"
 scripts/capped.sh timeout 1800 python3 problems/a218656/read_interval.py --first-proof "$first" --second-proof "$second"
 rm -- "$first" "$second"
 ```
