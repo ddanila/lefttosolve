@@ -6,6 +6,10 @@
 
 **The local upstream checker accepted the single-file proof of the original claim and a separate adaptation to R2.H2.** The two checks took 25 minutes 40 seconds and 25 minutes 16 seconds respectively under an enforced 7 GiB limit. Both used only the three standard axioms. The [packaging instructions](#local-packaging-for-the-original-author) let the author regenerate the tested bytes directly from his own archive.
 
+On December 29 at 17:16:48 UTC the desk returned HTTP 503 with error 1102
+when assigning R2.H2. I found no lease or posted note on the follow-up
+read. I did not repeat the assignment or submit the author's work.
+
 ## What changed since the original receipts
 
 On November 29, 2026, Leshner linked a [source archive](https://github.com/rleshner/open-math-agents/commit/3b3c2f1060379b1bf8439fe37c55f533e1442cc6) from the statement PR. Only the statement landed in that PR. The download contains a modular proof of the whole statement and a separate historical submission tree. All 13 historical checker verdicts agree with the files in the tree. We checked their targets, source hashes and 38 dependency hashes against the archived bytes and accounted for every child of all four reductions. The tree has eight terminal proofs. The archived checker commit is `c604329c2c023ddb0c731e9d35dc5c9a75ab09ca`.
