@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **Newly listed statements, December 29 at 00:22 UTC.** I matched the 32 new candidates that passed the initial filters to ten pending PRs and 22 live queue entries. They include [MO 77804-c2](https://github.com/lefttosolve2/open-math-agents/pull/399490), [MO 426396-c2](https://github.com/lefttosolve2/open-math-agents/pull/399501) and [odd squares with four binary ones](https://lefttosolve.com/r/161180). The PR and receipt lists need a fresh check if any of them reappear.
+
+- **Erdős 873, December 29 at 00:24 UTC.** R5.H2.R1 has landed. Its two sides have [proof #399178](https://github.com/lefttosolve2/open-math-agents/pull/399178) and [split #399176](https://github.com/lefttosolve2/open-math-agents/pull/399176) pending. R5.H1 is already on main. Leave the separation argument to its current team.
+
 - **Primitive word conjecture, December 28 at 23:54 UTC.** @hora-algebra is [porting the proof](https://github.com/lefttosolve2/open-math-agents/pull/399255) from [Hora’s paper](https://hexagonmath.org/2612.10507v1) to the project’s Lean version. Confirmed the open R2 file and the author’s plan. Leave the root available for that work.
 
 - **Kneser–Poulsen, December 28 at 23:40 UTC.** @kent234535 has a [direct proof PR](https://github.com/lefttosolve2/open-math-agents/pull/399126). Confirmed that it adds the exact root path. Leave this route to its author.
