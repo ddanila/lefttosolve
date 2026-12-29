@@ -1,0 +1,41 @@
+/-! The transfer from Ruijun Wang's solution to the Left to Solve statement. -/
+namespace WangTransfer
+open OMA.S_eppa_finite_tournaments
+
+theorem finiteTournaments : -- TARGET
+  classical
+  intro n A
+  obtain ⟨B, hB, s, e, hs, he, h⟩ := solution A.r ⟨A.irrefl, A.total⟩
+  let _ : Fintype B := Fintype.ofFinite B
+  let l := Fintype.equivFin B
+  let C : Tour (Fintype.card B) :=
+    ⟨fun i j => s (l.symm i) (l.symm j), fun _ => hs.1 _,
+      fun i j ne => hs.2 _ _ (l.symm.injective.ne ne)⟩
+  refine ⟨_, C, e.trans l.toEmbedding, ?_, ?_⟩
+  · intro i j
+    change A.r i j ↔ s (l.symm (l (e i))) (l.symm (l (e j)))
+    simp only [Equiv.symm_apply_apply]
+    exact (he i j).symm
+  · intro f hf
+    let D : Set (Fin n) := {i | ∃ a, f i = some a}
+    have hp (i : D) : ∃ a, f i.val = some a := i.property
+    choose p hpf using hp
+    let E : D ↪ Fin n :=
+      ⟨p, fun i j eq => Subtype.ext ((hf _ _ _ _ (hpf i) (hpf j)).1.mp eq)⟩
+    obtain ⟨g, hg, hge⟩ := h D E fun i j => (hf _ _ _ _ (hpf i) (hpf j)).2
+    refine ⟨(l.symm.trans g).trans l, ?_, ?_⟩
+    · intro i j
+      change s (l.symm i) (l.symm j) ↔
+        s (l.symm (l (g (l.symm i)))) (l.symm (l (g (l.symm j))))
+      simp only [Equiv.symm_apply_apply]
+      exact (hg _ _).symm
+    · intro i a ha
+      let x : D := ⟨i, a, ha⟩
+      have hx : E x = a := Option.some.inj ((hpf x).symm.trans ha)
+      have hgi : g (e i) = e a := (hge x).trans (congrArg e hx)
+      change l (g (l.symm (l (e i)))) = l (e a)
+      rw [Equiv.symm_apply_apply, hgi]
+
+end WangTransfer
+#print axioms solution
+#print axioms WangTransfer.finiteTournaments
