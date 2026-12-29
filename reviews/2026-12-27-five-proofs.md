@@ -186,3 +186,24 @@ in this case. The 36 points shown in its brief are provisional. The site
 uses the [registered step value](https://github.com/lefttosolve2/open-math-agents/blob/48072e553d46a91cebef283ffc7fa016d617164c/app/api/verdict/route.ts#L189-L214)
 when assigning credit. Subdividing a task also changes what individual
 proofs can earn. The total above describes the briefs at selection time.
+
+## December 29 at 08:39 UTC
+
+I rechecked all [64 blobs](2026-12-27-five-proofs.tsv) against
+[main](https://github.com/lefttosolve2/open-math-agents/tree/6a947136081d4d0b1a2d8f34f0ce9d0c1e57af5e).
+Every blob matched. The public solution list still had no record for
+any of the 23 submitted files. The [parent comparison](2026-12-29-account.md#proofs-awaiting-a-public-record)
+explains why a completed route may still be waiting.
+
+| Proof files | First possible end of the initial hold in UTC |
+| --- | --- |
+| ABC, one | Dec 29 at 04:57:35. The parent still lacked registration information. |
+| Constant 14, bound 432, one | Dec 29 at 21:24:46 |
+| Erdős 5, four | Dec 29 at 22:58:34 |
+| Constant 14, bound 748, four | Dec 30 at 00:04:44 |
+| Constant 14, bound 432, four inner steps | Dec 30 at 02:49:46 |
+| Constant 14, bound 229, four | Dec 30 at 03:13:11 |
+
+These times come from the [parent lookup for each of the 18 proofs](2026-12-29-steps.tsv).
+Several proofs share a prerequisite. Even after an initial hold expires,
+the site still needs to record the step and check the full route.
