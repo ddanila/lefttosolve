@@ -253,6 +253,12 @@ path, Git blob and SHA-256.
 | [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean) | 180000–189999 | 1,204,434 | 1320.91 | 2.2GiB | [#172369](https://lefttosolve.com/r/172369) |
 | [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) | 190000–199999 | 1,207,586 | 1387.01 | 2GiB | [#172370](https://lefttosolve.com/r/172370) |
 
+[Receipt #172371](https://lefttosolve.com/r/172371) for the split
+[landed](https://github.com/lefttosolve2/open-math-agents/blob/3e9b87162f9c4be7a4dc177abd55973660dde100/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.lean)
+on December 29 at 08:26:06 UTC. Its exact bytes also matched
+[main at 08:39 UTC](https://github.com/lefttosolve2/open-math-agents/tree/6a947136081d4d0b1a2d8f34f0ce9d0c1e57af5e).
+The four proof files and the next five-file batch were still queued.
+
 ### Replaying the full interval
 
 The reader checked 714,866 Pocklington steps for all 100,000 indices
