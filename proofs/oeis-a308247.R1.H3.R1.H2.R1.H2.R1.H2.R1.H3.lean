@@ -1,6 +1,11 @@
 import OMAReductions.R_oeis_a308247_R1_H3_R1_H2_R1_H2_R1_H2_R1
 
 -- Credit: @ddanila
+-- Headers from @Cameron-Lyons's merged direct proof, preserved verbatim.
+-- Source: https://lefttosolve.com/r/164464
+-- Credit: @Cameron-Lyons
+-- Source: my earlier proof of the 29-smooth case, https://lefttosolve.com/r/147824
+-- Source: my reduction of these cases, https://lefttosolve.com/r/147831
 -- Adapted from @Cameron-Lyons's H4, including the kernel sieve and masks.
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/24aa44e0fa384af9f5fb6f19f4bdb4fcb434fd1f/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H4.lean (via LTS Wiki)
 -- The ternary lift and the test for the exponent of 2 use @Cameron-Lyons's H1.

@@ -510,5 +510,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean)",
     "prerequisite": "reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.lean"
+  },
+  "proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila explicitly authorized the replacement if #164800 was rejected and there was no pending entry. Both conditions confirmed at 05:57 UTC, December 29. Main 70cc1bd825d2 matches #164464 and all 15 checker inputs. Restored required headers. Proof length 210573 vs 313751. Official checker accepted in 1398.40 s under the 7 GiB limit. First solve stays with @Cameron-Lyons. Live receipt #172554 for this replacement matches the SHA-256, Git blob, author and path. Next check via site receipts.",
+    "head": "`0871fec33c7ed5121c52fc3bd26fcb10e531c1d2` (checked Git blob)",
+    "label": "[oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3](proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)",
+    "receipt": 172554,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-29 06:43",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)",
+    "prerequisite": "reductions/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }

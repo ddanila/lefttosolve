@@ -58,9 +58,10 @@ above it, this explains why just this one step can complete the tree.
 
 ## Reproduction
 
-Run from the root of this repository with the linked H1 and H4 sources
-side by side under the original filenames. The generator verifies
-both SHA-256 digests. The independent audit
+Run from the root of this repository. Put the linked H1 and H4 sources
+and [@Cameron-Lyons’s original H3](https://github.com/lefttosolve2/open-math-agents/blob/a2ffa8a780323d6a9e5227e6e122f9eb1ca3c5ef/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)
+side by side under their original filenames in a separate directory.
+The generator verifies all three SHA-256 digests. The independent audit
 reconstructs the square classes and tests 89,113 required table entries
 across 91 rules. The Python replay uses the checked tables, recomputes
 the initial masks from squares modulo each prime, and groups lifts
@@ -69,7 +70,7 @@ and its implication for every smooth pair.
 
 ```sh
 id=oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1
-python3 problems/a308247/reflect.py "/path/to/$id.H4.lean" /tmp/A308247.lean
+python3 problems/a308247/reflect.py "/path/to/$id.H4.lean" /tmp/A308247.lean --merged "/path/to/$id.H3.lean"
 cmp /tmp/A308247.lean "proofs/$id.H3.lean"
 scripts/capped.sh timeout 1800 python3 problems/a308247/audit.py "proofs/$id.H3.lean"
 scripts/capped.sh timeout 1800 python3 problems/a308247/replay.py "proofs/$id.H3.lean"
@@ -126,7 +127,7 @@ allows submission without a desk lease in this situation. The site
 lists seven points for the step. Actual credit depends on acceptance
 and closure of the tree.
 
-The [single-file proof](../../proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H3.lean)
+The [single-file proof](https://github.com/ddanila/lefttosolve/blob/d6c0484541aca747949955f58a4f490a7574e132/proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean)
 passed official lint and the stock checker at 20:13 UTC on December 27.
 The check took 1,358.50 seconds and reached the 7 GiB cap. The verdict
 accepted only the usual axioms `propext`, `Classical.choice` and
@@ -220,11 +221,13 @@ both showed rejection for missing credit and source lines. The verdict
 concerns the change of headers required once the other proof landed.
 
 [The patch](headers.patch) restores every line. To reconstruct the
-checked copy from the original file in this checkout, run
+checked copy from the original commit, run
 
 ```sh
 f=proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean
-patch "$f" -o /tmp/credited.lean < problems/a308247/headers.patch
+git show "d6c04845:$f" > /tmp/164800.lean
+patch /tmp/164800.lean -o /tmp/credited.lean < problems/a308247/headers.patch
+cmp "$f" /tmp/credited.lean
 sha256sum /tmp/credited.lean
 ```
 
@@ -243,6 +246,15 @@ the 7 GiB limit. Total time was 1,398.40 seconds and peak memory was
 | Git blob | `0871fec33c7ed5121c52fc3bd26fcb10e531c1d2` |
 | SHA-256 | `6de17f5b2443e835aba54ec39e4d52fd899e6194630bcc6c14662a5b92be2c39` |
 
-The file under `proofs/` still matches #164800. Its direct submission
-approval did not cover a second submission as a shorter proof.
-First-solve credit stays with the original solver.
+### Replacement submitted on December 29
+
+After owner approval I rechecked the rejection of #164800 and the
+absence of a competing replacement. [Main at submission](https://github.com/lefttosolve2/open-math-agents/tree/70cc1bd825d293015e3338c140ee0e1efde3467d)
+still contained #164464. All 15 inputs to the December 28 check were
+unchanged. The final header check and proof length comparison passed.
+
+At 05:57:13 UTC the site queued [#172554](https://lefttosolve.com/r/172554).
+The [signed submission](https://lefttosolve.com/api/submissions/7ba1f18df2500923b0fd4585)
+and receipt match the [checked file](../../proofs/oeis-a308247.R1.H3.R1.H2.R1.H2.R1.H2.R1.H3.lean) by path, author, Git blob
+and SHA-256. The official count fell from 313,751 to 210,573. This is
+a bid for the shortest proof. First-solve credit stays with @Cameron-Lyons.

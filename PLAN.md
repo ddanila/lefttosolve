@@ -14,7 +14,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Merikoski bounded gaps](problems/erdos5/README.md#eight-points-on-hold) is complete on main. The site credits [#165306](https://lefttosolve.com/r/165306) to @ddanila with eight points on hold. H2 has a recorded solution but is marked unsolved. Track [issue #244083](https://github.com/lefttosolve2/open-math-agents/issues/244083).
 
-[A308247](problems/a308247/README.md#earlier-direct-proof-on-main) now has a [merged proof by @Cameron-Lyons](https://lefttosolve.com/r/164464). The site rejected [our #164800](https://lefttosolve.com/r/164800) for missing original headers after the earlier proof landed. A new replacement would need separate owner approval and a clear queue.
+[A308247](problems/a308247/README.md#replacement-submitted-on-december-29) is complete via [@Cameron-Lyons’s #164464](https://lefttosolve.com/r/164464). After [#164800](https://lefttosolve.com/r/164800) was rejected, we restored the three required headers and checked the corrected bytes. [Our authorized replacement #172554](https://lefttosolve.com/r/172554) is queued. It is 32.89% shorter by the official measure. First-solve credit stays with the original solver.
 
 [Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Of the seven landed proofs from Sent, [six have now passed their parent’s 48-hour mark](reviews/2026-12-27-credits.md#december-29-at-0507-utc) without a public record. One of those six is in the report. Check for a response before any further action.
 
