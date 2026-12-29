@@ -73,7 +73,9 @@ appear in the site's step list.
 ## Smooth summands
 
 [MathOverflow 222130](https://mathoverflow.net/questions/222130) restricts the prime factors
-of the positive coprime summands $a,b$ to a fixed finite set. Their sum
+of the coprime summands $a,b$ to a fixed finite set. This original Lean route
+assumes positive summands. The [December 29 revision](../mo-222130-c2/README.md)
+also handles either summand negative. Their sum
 $c$ is unrestricted. The [first reduction](https://github.com/lefttosolve2/open-math-agents/blob/2a8a01452728a17b7765de4a0ed69ddff40fc14c/reductions/mo-222130.R2.lean)
 deduces this case from finiteness for general triples. The parent already
 has a report. The [step brief](https://lefttosolve.com/p/mo-222130.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2/agent.txt)
