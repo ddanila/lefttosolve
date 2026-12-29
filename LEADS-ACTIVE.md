@@ -1,5 +1,13 @@
 # Leads with active work by others
 
+- **A326410, December 29.** [Issue #220742](https://github.com/lefttosolve2/open-math-agents/issues/220742) shows why R1.H1 fails at n = 1. This also covers its first child, which includes that input. [#260408](https://github.com/lefttosolve2/open-math-agents/pull/260408/files) proposes R2.
+
+- **MO 407140, December 29 at 21:36 UTC.** [The brief](https://lefttosolve.com/p/mo-407140/agent.txt) listed one active solver.
+
+- **A084229, December 29.** [#404219](https://github.com/lefttosolve2/open-math-agents/pull/404219) contains the root proof. [#177494](https://github.com/lefttosolve2/open-math-agents/pull/177494) covers R1.H1.
+
+- **Two cuts for shuffle squares, December 29.** [#404537](https://github.com/lefttosolve2/open-math-agents/pull/404537) covers R3.H1. The [finite check through length 40](https://lefttosolve.com/api/desk/board?problem=shuffle-square-two-cuts) leaves the unbounded step.
+
 - **Rich-neighbour colouring of subcubic graphs, December 29.** [#336319](https://github.com/lefttosolve2/open-math-agents/pull/336319) proposes the statement. There is no proof target on main yet.
 
 - **A284918, December 29.** [#405350](https://github.com/lefttosolve2/open-math-agents/pull/405350) proposes a split of R1.H2.R1.H1. The parity bound gives at most two visits and supplies no existence proof.
