@@ -438,6 +438,47 @@ class Leads(unittest.TestCase):
 
 
 class Ledger(unittest.TestCase):
+    def test_confirmed_site_delivery_stops_filing_alert_at_the_actual_receipt_time(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'proofs').mkdir()
+            (root / TARGET).write_bytes(b'checked')
+            (root / 'filings.json').write_text('{}')
+            (root / 'SINGLES.md').write_text('')
+            (root / '.oma').mkdir()
+            journal = root / '.oma/pace.jsonl'
+            journal.write_text(json.dumps({'op': 'result', 'kind': 'eligible', 'at': 90,
+                                           'target': TARGET}) + '\n')
+            (root / '.oma/site-receipts.tsv').write_text(
+                f'99\tabc\t{TARGET}\ttaken\treceipt 77\n'
+                f'123\tdef\t{TARGET}\ttaken\treceipt 88\n')
+            cmd = ['inventory.py', 'track', TARGET, '--blob', on_main.blob_id(b'checked'),
+                   '--evidence', 'Matched the live batch and hashes.', '--receipt', '88', '--platform']
+            with (patch.object(inventory, 'ROOT', root), patch.object(status, 'ROOT', root),
+                  patch.object(pace, 'JOURNAL', journal), patch('sys.stdout'),
+                  patch.object(pace.time, 'time', return_value=2000)):
+                with patch('sys.argv', cmd + ['uncertain']):
+                    inventory.main()
+                self.assertTrue(any('OVERDUE' in s for s in status.box_actions('', NOW)))
+                with patch('sys.argv', cmd + ['site']):
+                    inventory.main()
+                    inventory.main()
+                self.assertFalse(any('OVERDUE' in s for s in status.box_actions('', NOW)))
+            events = pace.read(journal)
+            filed, = [e for e in events if e.get('kind') == 'filed']
+            self.assertIn('#88', filed['note'])
+            self.assertEqual(filed['at'], 2000)
+            self.assertEqual(pace.totals(events, 0, 3000)[3], {TARGET: 123})
+            self.assertFalse(pace.totals(events, 124, 3000)[1]['filed'])
+
+    def test_late_verification_preserves_active_time_and_earliest_filing(self):
+        events = [BEGIN, {'op': 'result', 'kind': 'filed', 'at': 230, 'target': TARGET},
+                  {'op': 'result', 'kind': 'filed', 'at': 300, 'filed_at': 50, 'target': TARGET},
+                  {'op': 'stop', 'at': 500}]
+        seconds, _, _, filed = pace.totals(events, 0, 1000)
+        self.assertEqual(seconds['root'], 400)
+        self.assertEqual(filed[TARGET], 50)
+
     def test_site_delivery_requires_a_matching_local_receipt(self):
         with TemporaryDirectory() as tmp, patch.object(inventory, 'ROOT', Path(tmp)):
             root = Path(tmp)
@@ -455,6 +496,10 @@ class Ledger(unittest.TestCase):
             records.write_text(f'123\tabc\t{TARGET}\tby pull request\treceipt 88 in shadow mode\n')
             with self.assertRaisesRegex(ValueError, 'absent from local taken ledger'):
                 inventory.track(rows, args)
+            records.write_text(f'9999999999\tabc\t{TARGET}\ttaken\treceipt 88\n')
+            with self.assertRaisesRegex(ValueError, 'invalid time'):
+                inventory.track(rows, args)
+            self.assertEqual(rows, {})
             records.write_text(f'123\tabc\t{TARGET}\ttaken\treceipt 88\n')
             inventory.track(rows, args)
             row = rows[TARGET]

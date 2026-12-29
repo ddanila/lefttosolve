@@ -160,12 +160,14 @@ def totals(events, start, now):
             running = None
         elif e['op'] == 'result':
             key = e['target']
-            if at >= start:
+            # A site filing may be confirmed later. Keep the clock on journal time.
+            occurred = e.get('filed_at', at) if e['kind'] == 'filed' else at
+            if occurred >= start:
                 outcomes[e['kind']].add(key)
             if e['kind'] == 'eligible':
                 eligible.setdefault(key, at)
             elif e['kind'] == 'filed':
-                filed.setdefault(key, at)
+                filed[key] = min(occurred, filed.get(key, occurred))
     return seconds, outcomes, eligible, filed
 
 
@@ -287,15 +289,21 @@ def record(args, events, now):
     return [event]
 
 
-def record_result(kind, target, note):
+def record_result(kind, target, note, *, filed_at=None):
     with JOURNAL.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         events = read(JOURNAL)
         if any(e.get('kind') == kind and e.get('target') == target for e in events):
             return
         args = argparse.Namespace(op='result', kind=kind, target=target, note=note)
+        now = int(time.time())
+        records = record(args, events, now)
+        if filed_at is not None:
+            if kind != 'filed' or type(filed_at) is not int or not 0 < filed_at <= now:
+                raise ValueError('invalid filing time')
+            records[0]['filed_at'] = filed_at
         with JOURNAL.open('a') as stream:
-            for event in record(args, events, int(time.time())):
+            for event in records:
                 print(json.dumps(event), file=stream)
 
 

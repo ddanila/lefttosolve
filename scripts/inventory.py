@@ -129,10 +129,18 @@ def track(data, args):
         raise ValueError('reconcile the existing filing before changing its identity')
     if args.platform == 'site' and not args.receipt:
         raise ValueError('site delivery needs a verified live receipt')
+    taken_at = None
     if args.receipt:
         recorded = (ROOT / '.oma/site-receipts.tsv').read_text().splitlines()
-        if not any(line.endswith(f'\t{path}\ttaken\treceipt {args.receipt}') for line in recorded):
+        for line in recorded:
+            fields = line.split('\t', 4)
+            if fields[2:] == [path, 'taken', f'receipt {args.receipt}']:
+                taken_at = int(fields[0])
+                break
+        if taken_at is None:
             raise ValueError('receipt and path absent from local taken ledger')
+        if not 0 < taken_at <= int(dt.datetime.now(dt.timezone.utc).timestamp()):
+            raise ValueError('invalid time in local taken ledger')
     if args.next_utc:
         dt.datetime.strptime(args.next_utc, '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc)
     row = {'stage': 'waiting' if args.receipt else 'checked', 'evidence': args.evidence,
@@ -149,6 +157,7 @@ def track(data, args):
         row['parent_pr'] = parent_pr
         validate_parent(path, row)
     data[path] = row
+    return taken_at
 
 
 def main():
@@ -175,7 +184,7 @@ def main():
         reconcile(data, (ROOT / 'SINGLES.md').read_text())
         if args.action == 'track':
             try:
-                track(data, args)
+                taken_at = track(data, args)
             except (OSError, ValueError) as error:
                 parser.error(str(error))
         if args.action != 'list':
@@ -188,6 +197,10 @@ def main():
             pace.record_result('checked', args.path, args.evidence)
             if args.competition == 'clear' and args.platform == 'ready' and args.authorization == 'granted':
                 pace.record_result('eligible', args.path, args.evidence)
+            if args.platform == 'site':
+                # The operator confirmed this specific live receipt. A local log alone is insufficient.
+                pace.record_result('filed', args.path, f'Site receipt #{args.receipt}. {args.evidence}',
+                                   filed_at=taken_at)
         for path, entry in data.items():
             if args.path and path != args.path:
                 continue
