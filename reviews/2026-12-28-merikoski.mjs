@@ -65,7 +65,8 @@ async function loadScoring() {
   }
 }
 
-const [{ computeWorld, extraCredits, mergeSolved }, { ledgerStepIndex }, closeModule, rowModule] = await loadScoring()
+const [core, { ledgerStepIndex }, closeModule, rowModule] = await loadScoring()
+const { computeWorld, extraCredits, mergeSolved } = core
 const root = 'Erdos5.erdos_5.variants.merikoski_bounded_gaps'
 const reduction = root + '.R1'
 const h1 = reduction + '.H1'
@@ -239,3 +240,7 @@ if (closeModule) {
   assert.equal(before.rows.length, 3)
   console.log('Before the direct solve, an approved closing adds a zero-point parent. H1 still held.')
 }
+
+// Reuse the pinned scorer and original public examples in the offline eligibility tests.
+export { core, ledgerStepIndex, root, reduction, h1, h2, lookup, steps, split, older, receipt,
+  direct, ids, moRoot, moSteps, moLookup, moEntries, moRows }
