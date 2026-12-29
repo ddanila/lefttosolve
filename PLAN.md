@@ -59,7 +59,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 33 publication reports](reviews/2026-12-28-reports.md) at 13:37 UTC on December 29, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 34 publication reports](reviews/2026-12-28-reports.md) at 13:46 UTC on December 29, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
 
 [A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
 

@@ -37,16 +37,40 @@ def replay(author, statement):
     return ("\n\n".join(pieces) + "\n").encode("utf8")
 
 
+def specialize(data, parent):
+    text = checked(parent, "791bff5a21a6914ac243eb8868658879d82acec2ebec9f25d27427005864a795")
+    h2 = text[text.index("def H2 : Prop :="):].split("\n\n")[0]
+    suffix = f"""
+namespace WangTransfer
+open OMA.S_eppa_finite_tournaments
+
+{h2}
+
+theorem fromFour : H2 := fun n _ => finiteTournaments n
+
+end WangTransfer
+#print axioms WangTransfer.fromFour
+"""
+    result = data + suffix.encode("utf8")
+    if sha256(result).hexdigest() != "0ffb5282ac7f21b70b4fca8d68894806846b0b2f354cbf362829966a2e2f7d85":
+        raise ValueError("the H2 result differs from the checked replay")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("author", type=Path, help="directory containing Wang's sources")
     parser.add_argument("statement", type=Path, help="Left to Solve tournament statement")
     parser.add_argument("output", type=Path, help="fresh .lean file")
+    parser.add_argument("--parent", type=Path, help="also check H2 in this R1 reduction")
     args = parser.parse_args()
     data = replay(args.author, args.statement)
     digest = sha256(data).hexdigest()
     if digest != "ab2ce2d25d590a8dfe4a5ffc4303b2bbd35588f94ec10d29e6bfbe6ffb0040cd":
         raise ValueError("assembled file differs from the checked replay")
+    if args.parent is not None:
+        data = specialize(data, args.parent)
+        digest = sha256(data).hexdigest()
     with args.output.open("xb") as out:
         out.write(data)
     print(digest, args.output)
