@@ -143,7 +143,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-**A218656 — verify all 40,000 sixteenth-power prime sums from 160000 through 199999.** Timer: proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.lean. [Adjacent interval](problems/a218656/README.md#all-inputs-from-130000-through-159999). Plan for four proofs of 10,000 rows and one split. The desk assigned H4 on December 29 at 00:36 UTC. Check progress at 02:06 UTC, with an initial end at 03:36 UTC.
+**A218656 — verify all 40,000 sixteenth-power prime sums from 160000 through 199999.** Timer: proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.lean [Adjacent interval](problems/a218656/README.md#all-inputs-from-130000-through-159999). Plan for four proofs of 10,000 rows and one split. The desk assigned H4 on December 29 at 00:36 UTC. The official checker accepted the split and the 1,176,265-byte proof for 160000–169999 in 11.45 and 1,188.53 seconds. The independent reader verified 70,666 recursive certificates. Generate and check the remaining three intervals before submitting the five files together. Check progress at 02:06 UTC, with an initial end at 03:36 UTC.
 
 [A048820](problems/a048820/README.md) is in false-step review. Screen newly available roots and complete routes with one proof left.
 

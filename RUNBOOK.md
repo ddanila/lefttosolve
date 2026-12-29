@@ -17,6 +17,8 @@ python3 scripts/pace.py half yes "witness equality remains" "norm_num on the exp
 
 Choose the stage and lane in [GOAL](GOAL.md#time-boxes). Supply a reason after the path for `exceptional`. Use `start maintenance maintenance queue` for grouped maintenance. Use `pause` and `resume` around breaks. Time runs until explicitly paused or stopped. On transfer to another machine give the next owner the remaining budget and journal history.
 
+When a finite remaining obligation meets the [extension criteria](GOAL.md#time-boxes), write it and the new end time in PLAN.md. Before the current budget expires, record the extra active minutes with `python3 scripts/pace.py extend 10 "two intervals" "each earlier interval took four minutes"`. The original halfway check, elapsed time and per-file checker limits stay in force.
+
 `half no "obstacle"` stops the timer and parks the target. For other exits use `stop "reason" --state interrupted`, `parked`, `dropped`, `completed` or `deferred --minutes 120`. Record obstacles in PARKED.md. Only a parked target with a documented breakthrough can use `start ... --new-idea "reason"`. Complete the filing record when the checker succeeds.
 
 ## Discovery

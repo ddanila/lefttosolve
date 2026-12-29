@@ -46,6 +46,7 @@ def exclusions(events, now):
 
 def current(events, now):
     spent, answers, budgets = {}, {}, {}
+    extensions = collections.Counter()
     job = None
     for event in events:
         op = event['op']
@@ -56,9 +57,10 @@ def current(events, now):
                 spent.pop(key, None)
                 answers.pop(key, None)
                 budgets.pop(key, None)
+                extensions.pop(key, None)
             original = budgets.setdefault(key, stage)
             job = dict(event, stage=original, elapsed=spent.get(key, 0), running=event['at'],
-                       answer=answers.get(key, ''))
+                       answer=answers.get(key, ''), extra=extensions[key])
         elif op in ('stop', 'pause'):
             if job['running'] is not None:
                 job['elapsed'] += event['at'] - job['running']
@@ -70,6 +72,9 @@ def current(events, now):
             job['running'] = event['at']
         elif op == 'half':
             answers[key] = job['answer'] = event['note']
+        elif op == 'extend':
+            extensions[key] += event['minutes']
+            job['extra'] = extensions[key]
     if job and job['running'] is not None:
         job['elapsed'] += now - job['running']
     return job
@@ -79,8 +84,9 @@ def warning(job):
     limit = LIMITS.get(job['stage'])
     if not limit:
         return ''
-    if job['elapsed'] >= limit * 60:
-        return f"TIME BOX OVER for {job['target']} ({limit} active minutes). Stop and record the obstacle or result."
+    total = limit + job.get('extra', 0)
+    if job['elapsed'] >= total * 60:
+        return f"TIME BOX OVER for {job['target']} ({total} active minutes). Stop and record the obstacle or result."
     if job['stage'] in ('fast', 'ordinary', 'exceptional') and job['elapsed'] >= limit * 30 and not job['answer']:
         return f"HALF-TIME ANSWER due for {job['target']}. Record the exact obligation and route or stop."
     return ''
@@ -105,6 +111,11 @@ def validate(event, job):
         return
     if not job:
         raise ValueError('no active job')
+    if op == 'extend':
+        if job['stage'] not in PROOF_STAGES or warning(job).startswith('TIME BOX OVER'):
+            raise ValueError('extend only an unexpired proof budget')
+        if event['minutes'] <= 0 or not event['note'].strip() or not event['evidence'].strip():
+            raise ValueError('give positive minutes, the finite obligation and evidence that it fits')
     if op == 'resume' and job['running'] is not None:
         raise ValueError('already running')
     if op == 'pause' and job['running'] is None:
@@ -226,6 +237,8 @@ def report(events, now, hours, active_day=False):
             print('Root pace meets the initial floor. Review losses and avoidable rejections before tuning.')
     job = current(events, now)
     if job:
+        if job['extra']:
+            print('Extended proof budget:', LIMITS[job['stage']] + job['extra'], 'active minutes')
         print(job['target'], job['stage'], 'paused' if job['running'] is None else 'running',
               f"{job['elapsed']/60:.1f} min", warning(job))
 
@@ -259,6 +272,8 @@ def record(args, events, now):
             return [{'at': now, 'op': 'stop', 'state': 'parked', 'note': args.note, 'target': job['target']}]
         if not args.route or not args.route.strip():
             raise ValueError('yes requires both the remaining obligation and a concrete route')
+    if args.op == 'extend':
+        event['target'] = job['target']
     if args.op == 'stop':
         if not args.note.strip():
             raise ValueError('record an obstacle or result')
@@ -314,6 +329,10 @@ def main():
     half.add_argument('decision', choices=['yes', 'no'])
     half.add_argument('note', help='remaining obligation')
     half.add_argument('route', nargs='?')
+    extend = cmds.add_parser('extend', help='record a bounded extension for a proof nearing completion')
+    extend.add_argument('minutes', type=int, help='additional active minutes')
+    extend.add_argument('note', help='finite remaining obligation')
+    extend.add_argument('evidence', help='why the remaining work fits')
     stop = cmds.add_parser('stop')
     stop.add_argument('note')
     stop.add_argument('--state', choices=['interrupted', 'parked', 'dropped', 'completed', 'deferred'],

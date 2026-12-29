@@ -21,6 +21,37 @@ NOW = dt.datetime.fromtimestamp(10000, dt.timezone.utc)
 
 
 class Timer(unittest.TestCase):
+    def test_extension_preserves_halfway_and_elapsed_through_interruption(self):
+        args = Namespace(op='extend', minutes=10, note='two intervals', evidence='four minutes each')
+        events = [BEGIN, *pace.record(args, [BEGIN], 900)]
+        self.assertEqual(events[-1]['target'], TARGET)
+        self.assertIn('HALF-TIME', pace.warning(pace.current(events, 1000)))
+        events += [{'op': 'half', 'note': 'two intervals', 'at': 1000},
+                   {'op': 'stop', 'target': TARGET, 'state': 'interrupted', 'at': 1200},
+                   {**BEGIN, 'stage': 'ordinary', 'at': 1500}]
+        job = pace.current(events, 2799)
+        self.assertEqual((job['elapsed'], job['stage'], job['extra']), (2399, 'fast', 10))
+        self.assertEqual(pace.warning(job), '')
+        self.assertIn('40 active minutes', pace.warning(pace.current(events, 2800)))
+        self.assertEqual(pace.totals(events, 0, 2800)[0]['root'], 2400)
+
+    def test_extension_requires_an_unexpired_proof_and_evidence(self):
+        args = Namespace(op='extend', minutes=10, note='two intervals', evidence='four minutes each')
+        for events, now in [([], 100), ([{**BEGIN, 'stage': 'screen'}], 101), ([BEGIN], 1900)]:
+            with self.assertRaises(ValueError):
+                pace.record(args, events, now)
+        for change in [{'minutes': 0}, {'minutes': -1}, {'evidence': ' '}, {'note': ''}]:
+            with self.assertRaises(ValueError):
+                pace.record(Namespace(**{**vars(args), **change}), [BEGIN], 200)
+
+    def test_extension_belongs_only_to_the_original_proof(self):
+        args = Namespace(op='extend', minutes=10, note='two intervals', evidence='four minutes each')
+        events = [BEGIN, *pace.record(args, [BEGIN], 120),
+                  {'op': 'stop', 'target': TARGET, 'state': 'parked', 'at': 130}]
+        for other in [{'target': 'proofs/mo-102.lean'}, {'new_idea': 'explicit witness'}]:
+            job = pace.current([*events, {**BEGIN, **other, 'at': 200}], 210)
+            self.assertEqual((job['extra'], job['elapsed']), (0, 10))
+
     def test_interrupted_job_preserves_budget_and_stage(self):
         events = [BEGIN, {'op': 'stop', 'target': TARGET, 'at': 1700, 'state': 'interrupted'}]
         self.assertNotIn(TARGET, pace.exclusions(events, 2200))
