@@ -57,6 +57,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A077510](problems/a077510/README.md) follows from the published prime-gap bound. The root was already under review. The separate step assignment returned HTTP 503 on December 29 at 15:00 UTC, with no lease. No step report was sent.
+
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
 The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 36 publication reports](reviews/2026-12-28-reports.md) at 14:23 UTC on December 29, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
