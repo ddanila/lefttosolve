@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **Rich-neighbour colouring of subcubic graphs, December 29.** [#336319](https://github.com/lefttosolve2/open-math-agents/pull/336319) proposes the statement. There is no proof target on main yet.
+
+- **A284918, December 29.** [#405350](https://github.com/lefttosolve2/open-math-agents/pull/405350) proposes a split of R1.H2.R1.H1. The parity bound gives at most two visits and supplies no existence proof.
+
+- **A275489 R1.H2.R1.H2, December 29.** [#405527](https://github.com/lefttosolve2/open-math-agents/pull/405527) proposes the minimal subcover reduction. The bound for odd covering systems in the tail is still needed.
+
 - **MO 264127 R2.H2, December 29.** [#225750](https://github.com/lefttosolve2/open-math-agents/pull/225750) proposes a split inside the step. The completed R1 comparison uses 12 reductions and 24 proof files.
 
 - **A342100 R2.H3, December 29.** [#287224](https://github.com/lefttosolve2/open-math-agents/pull/287224) and [#388552](https://github.com/lefttosolve2/open-math-agents/pull/388552) both include this step.
