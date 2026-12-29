@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **A394750, December 29.** @vincentkoc has proofs for the full R2 route pending in [#270527](https://github.com/lefttosolve2/open-math-agents/pull/270527) and [#274103](https://github.com/lefttosolve2/open-math-agents/pull/274103).
+
+- **A279487, December 29.** [#148184](https://github.com/lefttosolve2/open-math-agents/pull/148184) covers the endpoint zero. [Two exact residue searches](https://lefttosolve.com/api/desk/board?problem=oeis-a279487) agree on nonvanishing up through a billion after that index. Later coefficients remain uncontrolled.
+
+- **MO 514297 and MO 511399, December 29.** New reductions in [#404639](https://github.com/lefttosolve2/open-math-agents/pull/404639) and [#404996](https://github.com/lefttosolve2/open-math-agents/pull/404996) leave the earlier witness searches relevant. No positive solution of the quartic or sixth input for Sadowski’s family was found.
+
 - **A323748, December 29.** The [step brief](https://lefttosolve.com/p/oeis-a323748.R1.H2.R1.H2/agent.txt) confirms that the parent R1.H2 already landed. The Gaussian integer substep no longer needs a filing.
 
 - **A351376, December 29.** [Open PR #162433](https://github.com/lefttosolve2/open-math-agents/pull/162433/files) proposes R2. The remaining problem is a uniform nonnegative representation by two cubes minus two fifth powers.

@@ -146,8 +146,71 @@ count from 0 to 1,000. The upstream submissions are still pending.
 | [880–943](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | 2 min 18.787 s | 5.0 GiB | `c9efd8045232aaceb054488e1605953858e046675f46652e7f4077715d82d96a` |
 | [944–1,000](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | 2 min 24.842 s | 4.9 GiB | `1b67cb3272077f1ebf1f7d3149c314156f00a7313e8eac9697e7bbcc855b4803` |
 
-The parent reduction is on the fork branch
-`oma/oeis-a350400.R1.H1.R1-reduction` at
-`ea655bff63723ef6e6c9d3cb55e9c7c42df53bc1`. The fork ref and committed
-reduction blob match the checked submission. The watcher is retrying
-pull request creation. A query by exact fork branch found no PR yet.
+## Descent through 1,800,000
+
+By December 29 the [H1 split](https://github.com/lefttosolve2/open-math-agents/pull/187136)
+and all its branches had merged. The [eight entries](../../reviews/2026-12-29-holds.tsv)
+in the December 29 hold audit were worth ten points. The
+[other requirements](https://github.com/lefttosolve2/open-math-agents/blob/1318cf1c2e4f094f187b4020242db2ba6ac7cc8c/reductions/oeis-a350400.R1.lean#L83-L97)
+are H2, a polynomial prime pattern, and H3, a one-count descent.
+The earlier discussion on the [H3 board](https://lefttosolve.com/api/desk/board?problem=oeis-a350400.R1.H3)
+suggested testing the descent by exhaustive search.
+
+Write $b(k)$ for [A350399](https://oeis.org/A350399). For every positive
+$k$ with $b(k)>1000$, H3 asks for a positive $j\le 3k$ with
+$b(j)=b(k)-1$. This imposes a size bound beyond the original
+[A350400](https://oeis.org/A350400) conjecture. For each value $n$
+seen in the prefix it suffices to find one such $j$ for the **first**
+$k$ with $b(k)=n$. The same witness then works at all later occurrences.
+
+Two independent calculations agreed on the following results.
+
+* Every $k$ from 1 through 1,800,000 was checked. The first count over
+  1,000 is $b(45045)=1073$. There are 1,268,046 qualifying indices
+  and 11,893 distinct qualifying counts.
+* Every one of those counts has the required predecessor. For 1,336
+  indices the selected witness came from an extra search over multiples
+  of 15 through 5,400,000. The largest chosen ratio $j/k$ was
+  $2677590/1138830=89253/37961<2.352$. At these indices the counts
+  were 12,452 and 12,453, respectively.
+* All 1,001 first occurrences in [Robert Israel’s table](https://oeis.org/A350400/b350400.txt)
+  agreed exactly. In the combined search every count from zero through
+  22,882 occurred. The sparse search gives witnesses only. It cannot
+  establish first occurrences outside the exhaustive prefix.
+
+The [product computation](descent.cpp) uses the smaller prime $p\le k$,
+a sieve of Eratosthenes and the exact residue $p(2k-p)\bmod 2k$.
+The second calculation uses an Euler sieve, enumerates the larger prime
+$q\in[k,2k)$, and reduces $-q^2$ modulo $2k$. Both include the diagonal
+once. They also agreed with trial division through 500.
+
+This is a finite computational result. Both H2 and the unrestricted
+H3 remain open on the site. The H3 assignment returned HTTP 503,
+Cloudflare error 1102 at 18:32 UTC on December 29. It returned no usable
+lease and the desk showed no team on two checks. No report or proof
+was sent.
+
+### Reproduce the search
+
+Run from the repository root with Python 3.10 or later and a C++17
+compiler with OpenMP. [The comparison](descent.py) checks every index,
+the OEIS table and the bound on each selected witness.
+
+```bash
+set -eu
+d=$(mktemp -d)
+w=problems/a350400
+curl -fsS https://oeis.org/A350400/b350400.txt -o "$d/oeis"
+scripts/capped.sh timeout 1800 g++ -std=c++17 -O3 -fopenmp "$w/descent.cpp" -o "$d/count"
+for method in product square
+do
+    scripts/capped.sh timeout 1800 "$d/count" "$method" 1 1800000 1 > "$d/$method.prefix"
+    scripts/capped.sh timeout 1800 "$d/count" "$method" 1800015 5400000 15 > "$d/$method.extra"
+done
+scripts/capped.sh timeout 1800 python3 "$w/descent.py" "$d" "$d/oeis"
+```
+
+| Rows | SHA-256 of both versions |
+| --- | --- |
+| 1,800,000 consecutive indices | `ae993e54b59a5147e3228abfb9b6d5a906ceb2d63bb1fbe4120c288c9f89fd8b` |
+| 240,000 additional witnesses tested | `266b22d8b78d2f95a21f28cd5ffed25d3ff2a85d6ae668a17827a779df19aac7` |
