@@ -4,7 +4,7 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/f5da485cb74f7b85743f6dda4e8c486579d6d649/.github/merger-workers) requests 44 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 28.
+[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/830ad1cf0ca5d92d1377fc37ce8ec626bfef80c0/.github/merger-workers) requests 27 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 29.
 
 <!-- filing-inventory -->
 
@@ -16,9 +16,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A308247](problems/a308247/README.md#earlier-direct-proof-on-main) now has a [merged proof by @Cameron-Lyons](https://lefttosolve.com/r/164464). The site rejected [our #164800](https://lefttosolve.com/r/164800) for missing original headers after the earlier proof landed. A new replacement would need separate owner approval and a clear queue.
 
-[Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
+[Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Of the seven landed proofs from Sent, [six have now passed their parent’s 48-hour mark](reviews/2026-12-27-credits.md#december-29-at-0507-utc) without a public record. One of those six is in the report. Check for a response before any further action.
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 02:50 UTC on December 29. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 05:07 UTC on December 29. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Its parent reached 48 hours at 04:57:35 UTC on December 29. Watch for step registration and credit.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
