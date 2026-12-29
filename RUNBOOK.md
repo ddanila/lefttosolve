@@ -124,6 +124,23 @@ zero mean different things. Use the ordinary mode for hold dates.
 
 ## Refresh policy
 
+When a tracked proof passes CI and stays open, run
+`python3 scripts/check_pr_heads.py --audit --holds NUMBER ...` for up to ten
+PRs. The read-only audit checks the [merger's statement review rule](https://github.com/lefttosolve2/open-math-agents/blob/3161c4a4634d31306d69487497ffa0860f082bdc/tools/flagged_hold.sh#L30-L56)
+for a single new proof against the exact revision in that row's `main`
+field. It verifies both review files by Git blob ID.
+
+| `flag_hold` | Action |
+| --- | --- |
+| `held` | Read `flag_source`, `flag_date` and `flag_reason` when available. Leave the PR open for review. A new commit cannot lift this hold. |
+| `no_flag` | Neither list flags the exact proof ID. Check earlier filings and other merger conditions. |
+| `not_applicable` | The PR has closed, adds a reduction or has a proof already on main. Check the actual merge or replacement status. |
+| `unknown` | Evidence is incomplete. Check the affected row before taking action. The audit exits with code 2. |
+
+This check concerns PRs. The [December 9 audit](reviews/2026-12-29-december-9.md)
+also explains how to distinguish a signed receipt decision from points held
+for an incomplete chain.
+
 Use `python3 scripts/status.py --todo` for PR details and `--frontier-only` for merger progress. Inspect at 15 minutes. A check on the current head prevents a refresh, except a confirmed startup failure with zero jobs. Only the owning machine may run `python3 scripts/refresh_stuck.py NUMBER` on the verified fork branch. This command can push.
 
 Allow the first empty commit after one hour without a check. Allow a second after six hours without a check only within a day of the observed frontier. Refresh the frontier first. Stop after two and report the blocker. Never automatically refile, close or reopen to force a check.

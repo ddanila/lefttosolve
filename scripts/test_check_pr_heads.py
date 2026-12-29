@@ -1,6 +1,8 @@
+import json
 import unittest
 from unittest.mock import patch
 
+import check_pr_heads as heads
 from check_pr_heads import compare_fork, observations, query_for
 
 
@@ -192,6 +194,106 @@ class PRHeadTests(unittest.TestCase):
             row, = heads.observe_until_change([9], None, 50)
             self.assertEqual(row['head'], 'c' * 40)
             self.assertEqual(sleep.call_args_list, [call(40), call(8)])
+
+
+class FlagAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(path='proofs/mo-42.lean', state='OPEN', head_file='match',
+                        main_file='absent', main='1'*40)
+        self.pull = dict(baseRefName='main', changedFiles=1, files=dict(
+            totalCount=1, nodes=[dict(path=self.row['path'], changeType='ADDED')]))
+        self.main = dict(oid=self.row['main'], review0=dict(oid='2'*40), review1=dict(oid='3'*40))
+        self.cache = {}
+
+    def read(self, **changes):
+        return heads.statement_hold({**self.row, **changes}, self.pull, self.main, self.cache)
+
+    def test_flag_at_exact_revision_and_reuse_only_identical_review_blobs(self):
+        entry = dict(date='2026-11-30', reason='Review\nthis statement')
+        first, second = heads.REVIEW_PATHS
+        data = {first: {'flagged': {}}, second: {'flagged': {'mo-42': entry}}}
+        with patch.object(heads.pipeline, 'review_records', return_value=(data, [])) as load:
+            self.assertEqual(self.read(), dict(flag_hold='held', flag_date=entry['date'],
+                             flag_reason='Review this statement', flag_source=second, flag_blob='3'*40))
+            self.assertEqual(self.read(main='7'*40)['flag_hold'], 'held')
+            load.assert_called_once_with({first: '2'*40, second: '3'*40},
+                                         heads.inventory.ROOT, revision='1'*40)
+            self.main['review1']['oid'] = '8'*40
+            load.return_value = ({first: {'flagged': {}}, second: {'flagged': {}}}, [])
+            self.assertEqual(self.read(main='4'*40), {'flag_hold': 'no_flag'})
+            self.assertEqual(load.call_count, 2)
+
+    def test_flag_is_an_exact_key_not_a_root_prefix_or_a_truth_test(self):
+        first, second = heads.REVIEW_PATHS
+        data = {first: {'flagged': {'mo-42': None}}, second: {'flagged': {'mo-42': {}}}}
+        with patch.object(heads.pipeline, 'review_records', return_value=(data, [])):
+            self.assertEqual(self.read()['flag_source'], first)
+            for name in ('mo-42-c2', 'mo-42.R1.H1'):
+                path = f'proofs/{name}.lean'
+                self.pull['files']['nodes'][0]['path'] = path
+                self.assertEqual(self.read(path=path), {'flag_hold': 'no_flag'})
+
+    def test_does_not_apply_to_replacements_reductions_or_closed_prs(self):
+        with patch.object(heads.pipeline, 'review_records') as load:
+            for changes in (dict(main_file='match'), dict(main_file='different'),
+                            dict(path='reductions/mo-42.R1.lean'), dict(state='CLOSED'), dict(state='MERGED')):
+                self.assertEqual(self.read(**changes), {'flag_hold': 'not_applicable'})
+            self.assertEqual(self.read(main_file='unknown'), {'flag_hold': 'unknown'})
+            self.assertEqual(self.read(head_file='absent'), {'flag_hold': 'unknown'})
+            self.pull['files']['nodes'][0]['changeType'] = 'MODIFIED'
+            self.assertEqual(self.read(), {'flag_hold': 'unknown'})
+            load.assert_not_called()
+
+    def test_missing_corrupt_or_unexpected_blob_cannot_clear_a_flag(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        first, second = heads.REVIEW_PATHS
+        empty = b'{"flagged":{}}'
+        with (TemporaryDirectory() as tmp, patch.object(heads.inventory, 'ROOT', Path(tmp)),
+              patch.object(heads.pipeline.on_main, 'fetch_blob', return_value=None),
+              patch.object(heads.pipeline.on_main, 'native_blobs', return_value=None),
+              patch.object(heads.pipeline.on_main, 'pinned_raw_blobs', return_value={})):
+            (Path(tmp) / first).parent.mkdir()
+            (Path(tmp) / first).write_bytes(empty)
+            self.main['review0']['oid'] = heads.blob_id(empty)
+            for value in (None, b'not JSON', b'{"flagged":[]}', b'{}', empty):
+                self.cache.clear()
+                if value is not None:
+                    (Path(tmp) / second).write_bytes(value)
+                # The last case has valid JSON under the wrong blob ID.
+                self.main['review1']['oid'] = '3'*40 if value in (None, empty) else heads.blob_id(value)
+                with self.subTest(value=value):
+                    self.assertEqual(self.read(), {'flag_hold': 'unknown'})
+        del self.main['review1']
+        self.assertEqual(self.read(), {'flag_hold': 'unknown'})
+
+    def test_audit_uses_main_and_head_from_one_response(self):
+        head = dict(oid='4'*40, file=dict(oid=heads.blob_id(b'proof')), statusCheckRollup=dict(state='SUCCESS'))
+        pr = dict(self.pull, number=9, headRefOid=head['oid'], state='OPEN',
+                  commits=dict(nodes=[dict(commit=head)]))
+        response = dict(data=dict(repository=dict(pr9=pr, ref=dict(target=dict(self.main, f9=None)))),
+                        errors=[dict(type='NOT_FOUND', path=['repository', 'ref', 'target', 'f9'])])
+        first, second = heads.REVIEW_PATHS
+        flags = {first: {'flagged': {'mo-42': {}}}, second: {'flagged': {}}}
+        with (patch.object(heads, 'gh_json', return_value=response) as get,
+              patch('pathlib.Path.read_bytes', return_value=b'proof'),
+              patch.object(heads.pipeline, 'review_records', return_value=(flags, []))):
+            row, = heads.audit_heads([9], {9: self.row['path']}, holds=True)
+            self.assertEqual((row['ci'], row['flag_hold']), ('SUCCESS', 'held'))
+            query = get.call_args.kwargs['fields'][1]
+            self.assertIn('changeType', query)
+            self.assertIn('review0:file', query.split('refs/heads/main')[1])
+            self.assertNotIn(first, query.split('refs/heads/main')[0])
+
+    def test_cli_fails_incomplete_review_without_losing_file_results(self):
+        from io import StringIO
+        row = dict(self.row, available=True, ci='SUCCESS', number=9, flag_hold='unknown')
+        with (patch('sys.argv', ['check_pr_heads.py', '--audit', '--holds', '9']),
+              patch.object(heads.inventory, 'read', return_value={row['path']: dict(pr=9)}),
+              patch.object(heads, 'audit_heads', return_value=[row]),
+              patch('sys.stdout', new_callable=StringIO) as out):
+            self.assertEqual(heads.main(), 2)
+            self.assertEqual(json.loads(out.getvalue()), [row])
 
 
 class AuditTests(unittest.TestCase):

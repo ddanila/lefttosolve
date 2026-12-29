@@ -7,6 +7,7 @@ import sys
 import time
 
 import inventory
+import pipeline
 from on_main import UPSTREAM, blob_id, bounded_read, counted, gh_json
 
 
@@ -120,16 +121,66 @@ def compare_fork(owner, numbers, records):
                    fork_head=tip, comparison=comparison)
 
 
-def audit_heads(numbers, paths):
+REVIEW_PATHS = pipeline.REVIEW[:2]
+
+
+def statement_hold(row, pull, main, cache):
+    """Apply the merger's flagged_hold test to a single new proof, never to its PR's review files."""
+    skip = {'flag_hold': 'not_applicable'}
+    unknown = {'flag_hold': 'unknown'}
+    path = row['path']
+    if not path.startswith('proofs/') or row.get('state') in ('MERGED', 'CLOSED'):
+        return skip
+    if row.get('state') != 'OPEN' or row['main_file'] not in ('match', 'different', 'absent'):
+        return unknown
+    if row['main_file'] != 'absent':
+        return skip  # the flag cannot block a replacement
+    files = pull.get('files') or {}
+    if (row['head_file'] not in ('match', 'different') or pull.get('baseRefName') != 'main'
+            or pull.get('changedFiles') != 1 or files.get('totalCount') != 1
+            or files.get('nodes') != [{'path': path, 'changeType': 'ADDED'}]):
+        return unknown
+    reviews = [main.get(f'review{i}') for i in range(len(REVIEW_PATHS))]
+    if not all(isinstance(item, dict) for item in reviews):
+        return unknown
+    pair = tuple(item.get('oid') for item in reviews)
+    if not all(isinstance(oid, str) and re.fullmatch('[0-9a-f]{40}', oid) for oid in pair):
+        return unknown
+    if pair not in cache:
+        tree = dict(zip(REVIEW_PATHS, pair))
+        records, missing = pipeline.review_records(tree, inventory.ROOT, revision=row['main'])
+        flags = [records.get(name, {}).get('flagged') for name in REVIEW_PATHS]
+        cache[pair] = flags if not missing and all(isinstance(f, dict) for f in flags) else None
+    if cache[pair] is None:
+        return unknown
+    problem = path.removeprefix('proofs/').removesuffix('.lean')
+    for source, oid, flags in zip(REVIEW_PATHS, pair, cache[pair]):
+        if problem in flags:  # the upstream check tests key presence, even for an empty value
+            entry = flags[problem]
+            result = dict(flag_hold='held', flag_source=source, flag_blob=oid)
+            if isinstance(entry, dict):
+                for field in ('date', 'reason'):
+                    if isinstance(entry.get(field), str):
+                        result['flag_' + field] = ' '.join(entry[field].split())[:600]
+            return result
+    return {'flag_hold': 'no_flag'}
+
+
+def audit_heads(numbers, paths, *, holds=False):
     """Check up to three files per request. Never infer absence from an API error."""
     owner, repo = UPSTREAM.split('/')
+    cache = {}
+    changes = '''baseRefName changedFiles
+              files(first:1) { totalCount nodes { path changeType } }''' if holds else ''
     for start in range(0, len(numbers), 3):
         group = numbers[start:start+3]
         pulls, files = [], []
+        if holds:
+            files.extend(f'review{i}:file(path:{json.dumps(p)}) {{ oid }}' for i, p in enumerate(REVIEW_PATHS))
         for n in group:
             path = json.dumps(paths[n])
             pulls.append(f'''pr{n}:pullRequest(number:{n}) {{
-              number state mergedAt headRefOid mergeCommit {{ oid }}
+              number state mergedAt headRefOid mergeCommit {{ oid }} {changes}
               commits(last:1) {{ nodes {{ commit {{ oid
                 file(path:{path}) {{ oid }}
                 statusCheckRollup {{ state }}
@@ -149,6 +200,8 @@ def audit_heads(numbers, paths):
             n = row['number']
             path = paths[n]
             row.update(path=path, head_file='unknown', main_file='unknown', ci='unknown')
+            if holds:
+                row['flag_hold'] = 'unknown'
             errors = response.get('errors') or []
             # Commit.file reports a missing path as a field-level NOT_FOUND.
             missing = {f'f{i}' for i in group if f'f{i}' in main and main[f'f{i}'] is None}
@@ -172,6 +225,8 @@ def audit_heads(numbers, paths):
             if re.fullmatch('[0-9a-f]{40}', main.get('oid') or ''):
                 row['main'] = main['oid']
                 row['main_file'] = file_status(main, f'f{n}', local)
+            if holds:
+                row.update(statement_hold(row, repo_data[f'pr{n}'], main, cache))
             yield row
 
 
@@ -199,7 +254,11 @@ def main():
                         help='compare Git refs only, without checking PR state or CI')
     parser.add_argument('--audit', action='store_true',
                         help='compare tracked files and CI in groups of three, excluding external parents')
+    parser.add_argument('--holds', action='store_true',
+                        help='with --audit, check the two statement flag lists on the same main revision')
     args = parser.parse_args()
+    if args.holds and not args.audit:
+        parser.error('--holds requires --audit')
     if args.audit and (args.proof or args.compare_fork or args.watch_seconds):
         parser.error('--audit cannot be combined with --proof, --compare-fork or --watch-seconds')
     if args.compare_fork is not None:
@@ -241,7 +300,7 @@ def main():
             if len(matches) != 1 or not re.fullmatch(r"(?:proofs|reductions)/[A-Za-z0-9_.'-]+[.]lean", matches[0]):
                 parser.error(f'expected one tracked Lean file for #{n}')
             paths[n] = matches[0]
-        results = list(audit_heads(numbers, paths))
+        results = list(audit_heads(numbers, paths, holds=args.holds))
     else:
         results = observe_until_change(numbers, args.proof, args.watch_seconds or 0)
     if args.parents:
@@ -251,7 +310,8 @@ def main():
                 print(f"REVIEW {row['state'].lower()} parent #{row['number']}: verify main, checker and competition for "
                       + ', '.join(row['checked_children']), file=sys.stderr)
     print(json.dumps(results, indent=2))
-    if args.audit and any('unknown' in (r['head_file'], r['main_file'], r['ci']) for r in results):
+    if args.audit and any('unknown' in (r['head_file'], r['main_file'], r['ci'], r.get('flag_hold'))
+                          for r in results):
         return 2
     return 0 if all(row['available'] and row.get('proof_status') != 'unavailable'
                     for row in results) else 2

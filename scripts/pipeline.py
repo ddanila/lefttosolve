@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import time
 import zlib
 from urllib.parse import quote
@@ -65,8 +66,8 @@ def settled_roots(tree, directory, *, revision=None):
     return lead_exclusions(tree, directory, revision=revision)[0]
 
 
-def lead_exclusions(tree, directory, *, revision=None):
-    """Read the catalogue decisions and the desk's separate stop list at one pin."""
+def review_records(tree, directory, *, revision=None):
+    """Return parsed upstream review files with verified blob IDs and unreadable paths."""
     verified = {}
     pending = {}
     cache = directory / '.oma' / 'review-cache'
@@ -113,7 +114,7 @@ def lead_exclusions(tree, directory, *, revision=None):
                 cache.mkdir(parents=True, exist_ok=True)
                 (cache / sha).write_bytes(raw)
             except OSError as exc:
-                print(f'Review cache write skipped: {exc}')
+                print(f'Review cache write skipped: {exc}', file=sys.stderr)
     missing = sorted(pending.keys() - verified.keys())
     records = {}
     for path, raw in verified.items():
@@ -127,6 +128,12 @@ def lead_exclusions(tree, directory, *, revision=None):
             missing.append(path)
             continue
         records[path] = data
+    return records, missing
+
+
+def lead_exclusions(tree, directory, *, revision=None):
+    """Read the catalogue decisions and the desk's separate stop list at one pin."""
+    records, missing = review_records(tree, directory, revision=revision)
     paused = records.pop(HANDOUT_STOPS, {}).get('entries', {})
     review, community, overrides, _, _ = REVIEW
     ids = set(records.get(review, {}).get('known', {}))
