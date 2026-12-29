@@ -1,5 +1,15 @@
 # Leads with active work by others
 
+- **A229607, December 29.** [#403361](https://github.com/lefttosolve2/open-math-agents/pull/403361) proposes a direct proof. Its scope includes the 14-point prime iteration step in R2.
+
+- **A271665 correction 2, December 29.** [#406216](https://github.com/lefttosolve2/open-math-agents/pull/406216) proposes a split. The corrected target also asks for a restriction on all inputs with just one representation.
+
+- **A324965, December 29.** [#406239](https://github.com/lefttosolve2/open-math-agents/pull/406239) covers the interval from 333 through 664. A uniform lower bound for odd counts of three-stack-sortable permutations is still needed for the tail.
+
+- **MSE 4157573 correction 2, December 29.** [#406408](https://github.com/lefttosolve2/open-math-agents/pull/406408) and [#406410](https://github.com/lefttosolve2/open-math-agents/pull/406410) cover the first two steps of [R1](https://github.com/lefttosolve2/open-math-agents/pull/404067). For an odd Mersenne prime exponent q at least 5, the even perfect number is 1 modulo 9. This permits 3 dividing m and pᵏ congruent to 8, leaving H3 open.
+
+- **MO 251558, December 29.** [#406918](https://github.com/lefttosolve2/open-math-agents/pull/406918) and [#374432](https://github.com/lefttosolve2/open-math-agents/pull/374432) cover steps of R1 and R2. The [desk](https://lefttosolve.com/api/desk/board?problem=mo-251558) records the obstruction to reconnecting paths with a fixed number of changes.
+
 - **Erdős 873, December 29 at 21:50 UTC.** [#399178](https://github.com/lefttosolve2/open-math-agents/pull/399178) and [#399176](https://github.com/lefttosolve2/open-math-agents/pull/399176) landed. The team has a [further split](https://github.com/lefttosolve2/open-math-agents/pull/405310) and [sibling proof](https://github.com/lefttosolve2/open-math-agents/pull/405311) in flight. The [remaining step](https://lefttosolve.com/p/Erdos873.erdos_873.R5.H2.R1.H2.R1.H2.R1.H2.R1.H2/agent.txt) was unavailable for assignment.
 
 - **Random cluster connectivity, December 29.** [#405901](https://github.com/lefttosolve2/open-math-agents/pull/405901) and [#405745](https://github.com/lefttosolve2/open-math-agents/pull/405745) cover different steps of R2. The previous argument with four marked vertices does not cover arbitrary graphs.
