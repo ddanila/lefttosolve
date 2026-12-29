@@ -12,8 +12,11 @@ import sys
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "proofs"
 PREFIX = "OeisA218656.conjecture_4.R1.H1.R1.H4.R1"
-# @survexman's first 2,000 inputs at the upstream revision cited in README.md.
-FIRST_SHA = "e7b1acd4b171331669563b8309bb4f310ad7f2a8cfe5762d5304f0d7aa5e0427"
+# @survexman's first proof at each of the two branches. The cited revision is in README.md.
+UPSTREAM = {
+    100000: "e7b1acd4b171331669563b8309bb4f310ad7f2a8cfe5762d5304f0d7aa5e0427",
+    200000: "cd7b3e222c12c2cdf0302b70627447f7fda38f850e65141964d68ee0e6697484",
+}
 BLOCK = re.compile(
     r"^private theorem b(\d+) : Cov (\d+) (\d+) := done' "
     r"\[((?:0x[0-9a-f]+,)*0x[0-9a-f]+)\] \(by rfl\) \(by decide \+kernel\)$",
@@ -53,6 +56,7 @@ RANGES = (
     Interval(1, 2, 102000, (3500, 3500)),
     Interval(1, 3, 130000, (3750, 3750)),
     Interval(1, 4, 160000, (10000,)),
+    Interval(2, 2, 202000, (7000,)),
 )
 
 
@@ -165,19 +169,28 @@ def decode_blocks(source, start, stop):
 def main(args):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--first-proof", type=Path, help="also check the upstream proof for 100000–101999")
+    parser.add_argument("--second-proof", type=Path, help="also check the upstream proof for 200000–201999")
     parser.add_argument("indices", nargs="*", type=int, help="print witnesses at these indices")
     opts = parser.parse_args(args)
     targets = opts.indices
     entries = {}
-    previous = RANGES[0].start
-    if opts.first_proof is not None:
-        data = opts.first_proof.read_bytes()
-        require(sha256(data).hexdigest() == FIRST_SHA, "Unexpected upstream proof")
-        entries = decode_blocks(data.decode(), 100000, previous)
-        if not targets:
-            print(f"Verified {len(entries)} upstream sums from 100000 through {previous - 1}.")
+    paths = {100000: opts.first_proof, 200000: opts.second_proof}
+    previous = 100000
+    spans = []
     for interval in RANGES:
+        if previous in UPSTREAM:
+            proof = paths[previous]
+            start = previous
+            previous += 2000
+            if proof is not None:
+                data = proof.read_bytes()
+                require(sha256(data).hexdigest() == UPSTREAM[start], "Unexpected upstream proof")
+                entries.update(decode_blocks(data.decode(), start, previous))
+                spans.append((start, previous))
+                if not targets:
+                    print(f"Verified 2000 upstream sums from {start} through {previous - 1}.")
         require(interval.start == previous, "Gap or overlap between intervals")
+        spans.append((interval.start, interval.stop))
         previous = interval.stop
         for j, (lo, hi, _) in enumerate(interval.spans()):
             if not targets or any(lo <= n < hi for n in targets):
@@ -194,7 +207,11 @@ def main(args):
         for interval in RANGES:
             print(f"Verified {interval.stop - interval.start} sums "
                   f"from {interval.start} through {interval.stop - 1}.")
-        print(f"Verified {len(entries)} consecutive sums from {min(entries)} through {max(entries)}.")
+        require(len(entries) == sum(hi - lo for lo, hi in spans), "Incorrect witness count")
+        if len(entries) == max(entries) - min(entries) + 1:
+            print(f"Verified {len(entries)} consecutive sums from {min(entries)} through {max(entries)}.")
+        else:
+            print(f"Verified {len(entries)} sums across the intervals listed above.")
         n = max(entries, key=lambda i: entries[i][0])
         print(f"Largest x = {entries[n][0]} at n = {n}.")
         print(f"Checked {sum(c for _, c in entries.values())} Pocklington nodes.")
