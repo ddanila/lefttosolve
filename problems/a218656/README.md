@@ -319,6 +319,13 @@ A receipt alone does not establish a merge or credit.
 | [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H2.R1.H3.lean) | 216000–222999 | 861,496 | 889.83 | 2GiB | [#172572](https://lefttosolve.com/r/172572) |
 | [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H2.R1.H2.R1.H4.lean) | 223000–229999 | 862,715 | 879.94 | 2.9GiB | [#172573](https://lefttosolve.com/r/172573) |
 
+The [split](https://github.com/lefttosolve2/open-math-agents/commit/3b17727b13530d38e0b04e80774afdd99c7f0362)
+landed on December 29 at 16:30:40 UTC. [Receipt #172574](https://lefttosolve.com/r/172574)
+matches the checked file on [main](https://github.com/lefttosolve2/open-math-agents/tree/2c44e6c99af6f5209fb66b5b4cc00bcaa2884304)
+and its landing commit. The path was absent in the first parent.
+The four [proofs](https://lefttosolve.com/api/submissions/3788595437402116ee0526fc)
+were still queued at 16:36 UTC. The split alone certifies no new input.
+
 ### Replay through 229999
 
 In total the reader checked 942,878 primality steps over all
