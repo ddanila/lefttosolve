@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A323748, December 29.** The [step brief](https://lefttosolve.com/p/oeis-a323748.R1.H2.R1.H2/agent.txt) confirms that the parent R1.H2 already landed. The Gaussian integer substep no longer needs a filing.
+
+- **A351376, December 29.** [Open PR #162433](https://github.com/lefttosolve2/open-math-agents/pull/162433/files) proposes R2. The remaining problem is a uniform nonnegative representation by two cubes minus two fifth powers.
+
 - **A273568 R1.H2.R1.H2, December 29.** The root has a published-proof report and [open batch #219426](https://github.com/lefttosolve2/open-math-agents/pull/219426) proposes a split of this exact step with a bounded first child. Leave both alone.
 
 - **A328078, December 29 at 14:14 UTC.** [The brief](https://lefttosolve.com/p/oeis-a328078.R1.H2/agent.txt) marks the generating-function step settled by the [direct proof](https://github.com/lefttosolve2/open-math-agents/pull/263887). Both [#230880](https://github.com/lefttosolve2/open-math-agents/pull/230880/files) and [#277613](https://github.com/lefttosolve2/open-math-agents/pull/277613/files) also contain H2. The [six points held on December 9](reviews/2026-12-29-december-9.md) belong to the separate R1 route.

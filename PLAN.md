@@ -59,6 +59,8 @@ Staged submissions whose watchers file them at the merge.
 
 ## Checked, not filed
 
+[A382261 R1.H2](problems/a382261/README.md#published-proof-of-the-band-step) follows from Matomäki’s Lemma 10 in Ashtekar and Kapre’s Lean proof. The December 29 assignment returned HTTP 503 at 18:12 UTC. No H2 report was sent. Do not retry the assignment.
+
 [A344728](problems/a344728/README.md) passed the official checker locally in two independent single-file runs, one for the root and one for R2.H2. The original proof is Robert Leshner's. His project fork is ineligible as an external publication. Leave submission to the author.
 
 [A077510](problems/a077510/README.md) follows from the published prime-gap bound. The root was already under review. The separate step assignment returned HTTP 503 on December 29 at 15:00 UTC, with no lease. No step report was sent.
