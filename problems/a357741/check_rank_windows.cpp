@@ -6,6 +6,10 @@
 #include <string_view>
 #include <vector>
 
+#ifdef NDEBUG
+#error "Rank verification requires assertions"
+#endif
+
 using Integer = std::int64_t;
 
 Integer semiprime_count(Integer limit) {
@@ -169,10 +173,82 @@ void verify_lower_bound() {
               << " intervals, minimum slack " << minimum_slack << '\n';
 }
 
+// Brown's published list in OEIS A357741 through the catalogue step's cutoff.
+// Pure integer checks. The floating-point square root in semiprime_count is
+// used solely as an initial guess and then corrected by integer division.
+void verify_prefix() {
+    constexpr int limit = 10000000;
+    std::vector<unsigned char> omega(limit + 1);
+    for (int p = 2; p <= limit; ++p) {
+        if (omega[p]) continue;
+        for (Integer power = p; power <= limit; power *= p) {
+            for (Integer x = power; x <= limit; x += power) ++omega[x];
+        }
+    }
+    const std::vector<Integer> expected{4, 6, 9, 21, 33, 129, 159, 3066835, 3067195,
+                                        3067255, 3067615, 3067745, 3068045};
+    std::vector<Integer> matches;
+    Integer rank = 0;
+    for (int x = 1; x <= limit; ++x) {
+        if (omega[x] == 2) {
+            ++rank;
+            if (x % rank == 0) {
+                matches.push_back(x);
+                std::cout << x << " has rank " << rank << '\n';
+            }
+        }
+        if (x <= 5000 || x % 10000 == 0 || (omega[x] == 2 && x % rank == 0))
+            assert(semiprime_count(x) == rank);
+    }
+    assert(matches == expected);
+    std::cout << "Prefix rank at " << limit << ": " << rank << std::endl;
+}
+
+void verify_side(bool left, bool verbose) {
+    constexpr Integer cutoff = 1000000000000;
+    const Integer end = left ? 44666835097 : 44714948774;
+    const Integer low = left ? 5 : 7, high = left ? 7 : 11;
+    Integer x = left ? 10000000 : cutoff;
+    Integer r = semiprime_count(x);
+    Integer slack1 = cutoff, slack2 = cutoff;
+    int cells = 0;
+    while (x != end) {
+        // On the left run forward using the lower endpoint's rank.
+        // On the right run backward using the upper endpoint's rank.
+        Integer y = left ? std::min({end, 7*r - 1, x + x/32})
+                         : std::max({end, 7*r + 1, x - x/16});
+        assert(left ? x < y : x > y);
+        Integer s = semiprime_count(y);
+        const Integer a = left ? x : y, b = left ? y : x;
+        const Integer ra = left ? r : s, rb = left ? s : r;
+        assert(1 < ra && ra <= rb && low * rb < a && b < high * ra);
+        if (verbose)
+            std::cout << "cell " << low << ' ' << high << ' ' << a << ' ' << b
+                      << ' ' << ra << ' ' << rb << '\n';
+        slack1 = std::min(slack1, a - low * rb);
+        slack2 = std::min(slack2, high * ra - b);
+        ++cells;
+        x = y;
+        r = s;
+    }
+    std::cout << "Between " << low << " and " << high << ": " << cells
+              << " intervals, minimum slacks " << slack1 << ", " << slack2
+              << ", final endpoint " << x << " rank " << r << std::endl;
+}
+
+
 int main(int argc, char** argv) {
+    if ((argc == 2 || (argc == 3 && std::string_view(argv[2]) == "--cells")) &&
+        std::string_view(argv[1]) == "--through-trillion") {
+        verify_prefix();
+        verify_side(true, argc == 3);
+        verify_seven_window(false);
+        verify_side(false, argc == 3);
+        return 0;
+    }
     const bool recount = argc == 2 && std::string_view(argv[1]) == "--recount-checkpoints";
     if (argc != 1 && !recount) {
-        std::cerr << "Usage: check-rank-windows [--recount-checkpoints]\n";
+        std::cerr << "Usage: check-rank-windows [--recount-checkpoints | --through-trillion [--cells]]\n";
         return 2;
     }
     verify_seven_window(recount);
