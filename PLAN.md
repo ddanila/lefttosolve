@@ -18,7 +18,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Credit report #392078](https://github.com/lefttosolve2/open-math-agents/issues/392078) requests reconciliation of ten landed proofs with no public credit record. Check for a response before any further action.
 
-[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 22:44 UTC on December 28. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
+[Five submissions for positive-point steps](reviews/2026-12-27-five-proofs.md) are complete. [All 64 files](reviews/2026-12-27-five-proofs.tsv) matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae). The public list had no entry for our 23 receipts at 02:50 UTC on December 29. The [uniform abc bound](problems/abc-uniform/README.md#all-23-files-on-main) has a provisional price. Check its credit after December 29 at 04:57:35 UTC.
 
 [Constant 14, upper bound 229](problems/constant14/README.md#upper-bound-229) has [all eleven required files on main](PLAN-finished.md#constant-14-upper-bound-229-completed). The site lists four new steps at five points each. Check credit after December 30 at 03:13:11 UTC.
 
@@ -143,7 +143,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-**A218656 — verify all 40,000 sixteenth-power prime sums from 160000 through 199999.** Timer: proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.lean [Adjacent interval](problems/a218656/README.md#all-inputs-from-130000-through-159999). Plan for four proofs of 10,000 rows and one split. The desk assigned H4 on December 29 at 00:36 UTC. The official checker accepted the split and the 1,176,265-byte proof for 160000–169999 in 11.45 and 1,188.53 seconds. The independent reader verified 70,666 recursive certificates. Generate and check the remaining three intervals before submitting the five files together. Check progress at 02:06 UTC, with an initial end at 03:36 UTC.
+**A218656 — verify all 40,000 sixteenth-power prime sums from 160000 through 199999.** Timer: proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.lean [Adjacent interval](problems/a218656/README.md#all-inputs-from-130000-through-159999). Plan for four proofs of 10,000 rows and one split. The desk assigned H4 on December 29 at 00:36 UTC. The official checker accepted the split and the 1,176,265-byte proof for 160000–169999 in 11.45 and 1,188.53 seconds. The independent reader verified 70,666 recursive certificates. At 02:06 UTC the independent reader had verified all 20,000 rows through 179999 and the second Lean check was running. The last 8,750 rows took 942 seconds to generate. Continue with 180000–199999 in two blocks of 10,000, check each and submit all five files together. By 02:50 UTC the checker had accepted the second and third proofs in 1,290.72 and 1,320.91 seconds. Find the final 10,000 witnesses and check the fourth file. The initial budget ends at 03:36 UTC.
 
 [A048820](problems/a048820/README.md) is in false-step review. Screen newly available roots and complete routes with one proof left.
 
