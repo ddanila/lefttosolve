@@ -121,6 +121,20 @@ theorem fromStatement (h : DoubleCritical.MainCounterexampleClaim) : ¬ Claim :=
   obtain ⟨n,G,hg,ne,_⟩ := h.1 DoubleCritical.kStar le_rfl
   exact ne (complete (Fin n) G ((same G).mp hg))
 
+-- R2, H2 of the site reduction by @bigdegenenergy.
+def FourOrMore : Prop :=
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
+    IsDoubleCritical G → 4 ≤ G.chromaticNumber → G = ⊤
+
+theorem refutesFourOrMore (h : DoubleCritical.MainCounterexampleClaim) : ¬ FourOrMore := by
+  intro complete
+  obtain ⟨n, G, hg, ne, hk⟩ := h.1 DoubleCritical.kStar le_rfl
+  apply ne
+  apply complete (Fin n) G ((same G).mp hg)
+  rw [← DoubleCritical.natCast_chi G, hk]
+  norm_cast
+
 end OkechukwuCheck
 #print axioms OkechukwuCheck.same
 #print axioms OkechukwuCheck.fromStatement
+#print axioms OkechukwuCheck.refutesFourOrMore
