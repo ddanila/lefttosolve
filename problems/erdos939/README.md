@@ -61,3 +61,27 @@ At 22:11:47 UTC on December 29 the exact [R2.H1](https://lefttosolve.com/p/Erdos
 assignment returned HTTP 503 with Cloudflare error 1102. The board showed
 no teammates and the response gave no usable lease. No report or proof
 was sent on that step. Do not retry the assignment to recover a lease.
+
+## The separate quotient condition
+
+[@TheBeems’s normalized quotient](https://github.com/lefttosolve2/open-math-agents/blob/21baeff6e380b01579745805fc9ae86c65637501/reductions/Erdos939.erdos_939.R1.H1.R1.H2.R1.lean#L269-L278)
+requires positive $a,b,c,u,v$ with $\gcd(a,b)=1$, $u\mid a^3$,
+$v\mid b^3$ and $c^4\mid a^4u+b^4v\mid c^7$, among other restrictions.
+
+Put $A=a^4u$ and $B=b^4v$. Whenever $d^4\mid X\mid d^7$, every prime
+of $X$ divides $d$, so its fourth power divides $X$. Apply this to
+$(A,a)$, $(B,b)$ and $(A+B,c)$. Also $A$ and $B$ are coprime because
+they divide the seventh powers of coprime bases. This gives the excluded
+primitive sum without using the additional parity restrictions.
+
+[Quotient.lean](Quotient.lean) checks that implication using the same
+external exclusion. Its definitions of `FourthPower`, `normalizedQuotient`
+and `H2` match the pinned reduction byte for byte. Lean 4.33.1 took 4.21
+seconds with peak RSS 6,554,148 KiB. Both axiom checks returned only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+The distinct [R1.H1.R1.H2.R1.H2](https://lefttosolve.com/p/Erdos939.erdos_939.R1.H1.R1.H2.R1.H2)
+assignment succeeded. [Note 3360649](https://lefttosolve.com/api/desk/board?problem=Erdos939.erdos_939.R1.H1.R1.H2.R1.H2)
+matched the source and time in the [public register](https://lefttosolve.com/api/solved-elsewhere)
+on December 29 at 22:14:27 UTC. This is a report for review. It grants no
+proof credit.
