@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 334461, December 29.** [#296752](https://github.com/lefttosolve2/open-math-agents/pull/296752) proposes R1. The [desk](https://lefttosolve.com/api/desk/board?problem=mo-334461) outlines a central function argument conditional on the Schreier conjecture and facts about M11.
+
 - **A229607, December 29.** [#403361](https://github.com/lefttosolve2/open-math-agents/pull/403361) proposes a direct proof. Its scope includes the 14-point prime iteration step in R2.
 
 - **A271665 correction 2, December 29.** [#406216](https://github.com/lefttosolve2/open-math-agents/pull/406216) proposes a split. The corrected target also asks for a restriction on all inputs with just one representation.
