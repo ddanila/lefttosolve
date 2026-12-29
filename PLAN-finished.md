@@ -1,5 +1,32 @@
 # Finished
 
+## December 29, A218656 split for 230000 through 259999
+
+[A218656 interval proof](problems/a218656/README.md#all-inputs-from-230000-through-259999)
+
+The [split](https://github.com/lefttosolve2/open-math-agents/commit/20bd01449264141bf1d7849b56fabd4ce148444f)
+landed on December 29 at 22:37:53 UTC. [Receipt #172852](https://lefttosolve.com/r/172852),
+the local split, the landing commit and [main](https://github.com/lefttosolve2/open-math-agents/tree/04d951223bb1e472b502afb2eac436492e5e9659)
+all agreed. The path was absent in the first parent.
+The four [proofs](https://lefttosolve.com/api/submissions/120680bd786ab6cf410bdbf9)
+were still queued at 22:40 UTC. The split alone certifies no new input.
+
+## December 29, Constant 14 exact 748 states over ZF
+
+[Construction and replay](problems/constant14/README.md#exactly-748-states-over-zf)
+
+[Receipt #173410](https://lefttosolve.com/r/173410)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/e2463dc2f02f4d559ec544215d57a6246d7fa82e)
+on December 29 at 22:29:47 UTC. The path was absent from the first parent.
+The submitted file and all 17 supporting files matched
+[main](https://github.com/lefttosolve2/open-math-agents/tree/04d951223bb1e472b502afb2eac436492e5e9659).
+This completes R1, including the route through
+[the December 9 proof](https://github.com/lefttosolve2/open-math-agents/pull/236847).
+All seven proofs and four reductions are present. The separate root proof remains in place.
+At 22:42 UTC the [site](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3)
+recognized H3 on main and said credit was being recorded. It still showed no solution entry.
+Neither the nine listed points nor release of the older one-point hold is confirmed.
+
 ## December 29, A218656 split for 260000 through 299999
 
 [A218656 interval proof](problems/a218656/README.md#all-inputs-from-260000-through-299999)

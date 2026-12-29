@@ -112,6 +112,18 @@ as [#173410](https://lefttosolve.com/r/173410).
 The [step](https://lefttosolve.com/p/Constant14.c14_le_748.R1.H3)
 listed nine points at assignment. Neither that listing nor the receipt establishes a payment.
 
+[Receipt #173410](https://lefttosolve.com/r/173410)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/e2463dc2f02f4d559ec544215d57a6246d7fa82e)
+on December 29 at 22:29:47 UTC. The path was absent from the first parent.
+The submitted file and all 17 supporting files matched
+[main](https://github.com/lefttosolve2/open-math-agents/tree/04d951223bb1e472b502afb2eac436492e5e9659).
+This completes R1, including the route through
+[the December 9 proof](https://github.com/lefttosolve2/open-math-agents/pull/236847).
+All seven proofs and four reductions are present. The separate root proof remains in place.
+At 22:42 UTC the [site](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3)
+recognized H3 on main and said credit was being recorded. It still showed no solution entry.
+Neither the nine listed points nor release of the older one-point hold is confirmed.
+
 ### Embedding the machine
 
 The [432-state argument](#upper-bound-432) supplies the components for
