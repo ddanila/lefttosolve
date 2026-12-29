@@ -30,7 +30,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [A218656](problems/a218656/README.md#all-inputs-from-160000-through-199999) has four proofs and a split [queued together](https://lefttosolve.com/api/submissions/9be77b8143eef1c09a044f8b) in #172367 through #172371. The [previous 58,000 witnesses](PLAN-finished.md#a218656-through-159999) and 2,000 earlier upstream witnesses are on main. The reader verified all 100,000 inputs from 100000 through 199999. The unbounded question remains open.
 
-[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. [Three corrected statements](reviews/2026-12-27-sent.md#three-corrected-targets-on-december-28) now have separate IDs. The original PRs keep their existing targets.
+[Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 at 16:43 UTC after owner approval. The ten held PRs have passing checks. [Four corrected statements](reviews/2026-12-27-sent.md#four-corrected-targets-on-december-29) have separate IDs. Two already have proofs on main and MO 4672 has an earlier receipt. The original PRs keep their existing targets.
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has all 56 files on main.
 
