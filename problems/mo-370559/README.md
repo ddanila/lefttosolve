@@ -1,6 +1,6 @@
 # MO 370559
 
-The conjecture asks whether derived equivalence to a finite-dimensional hereditary algebra is independent of the field for a quiver presentation with coefficients in `{±1}`. Use one vertex with two loops `a` and `b`, and the two relations `a-b` and `a+b`. Over `𝔽₃` both loops vanish, so the algebra is the field. Over `𝔽₂` the loops coincide. The surviving loop is central and maps to the indeterminate in `𝔽₂(t)`. [MathOverflow question](https://mathoverflow.net/questions/370559/algebras-derived-equivalent-to-a-hereditary-algebra)
+The local variant asks whether derived equivalence to a finite-dimensional hereditary algebra is independent of the field for a quiver presentation with coefficients in `{±1}`. Use one vertex with two loops `a` and `b`, and the two relations `a-b` and `a+b`. Over `𝔽₃` both loops vanish, so the algebra is the field. Over `𝔽₂` the loops coincide. The surviving loop is central and maps to the indeterminate in `𝔽₂(t)`. [MathOverflow question](https://mathoverflow.net/questions/370559/algebras-derived-equivalent-to-a-hereditary-algebra)
 
 ## Screening evidence
 
@@ -25,9 +25,13 @@ On the characteristic-two side, use the fraction-field module as a stalk. Multip
 
 The proof artifact starts with `import OMAStatements.S_mo_370559` and a blank line. Append both Lean files in the order above, dropping their imports and changing the five-level specialization of `main` in `Presentation.lean` to `main.{u}`. Finish with a blank line and `theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_370559.main) := MO370559.registered_disproof`.
 
-The latest main check reached commit `f6cf29a10cce9dc7c0bd891bb0970a185d913c3c` and confirmed the checker tree. The exact statement and proof path reads returned 429 or 502. The all-state PR search still showed only the original statement, and the site reported no pending proof receipt. Retry the exact-path check before filing the correction, and wait for the corrected statement to land before filing the disproof.
+## Statement review on December 29
 
-The live tools tree still matches the checked version. The batch queue rejects modifications under `statements/` and rejects a statement path already on `main`. Route the checked correction through maintainers before filing the disproof. [Upstream batch checker](https://github.com/lefttosolve2/open-math-agents/blob/4edb82ec75e3d637469ca64c429a4b270689dce3/tools/batch_check.sh)
+[Review #352500](https://github.com/lefttosolve2/open-math-agents/issues/352500) and an [independent confirmation](https://github.com/lefttosolve2/open-math-agents/issues/352500#issuecomment-8127016960) concern the [same statement on main](https://github.com/lefttosolve2/open-math-agents/blob/7979ed5b9cd6d45b20070cea117a7493775e18dc/statements/mo-370559.lean#L89-L114). The original blob `2b71df56b70618abea6f8326727b4de5c344d824` was still present and the corresponding proof absent at 18:35 UTC.
+
+The [question paragraph on MathOverflow](https://mathoverflow.net/questions/370559/algebras-derived-equivalent-to-a-hereditary-algebra) compares the property over two fields and names the hereditary path algebras over those fields. The Lean declaration `OMA.S_mo_370559.main` instead asks on each side for some finite-dimensional hereditary algebra and an equivalence of categories. It imposes no compatibility with the triangulated structure. Its coefficient test [allows paths of length zero or one](https://github.com/lefttosolve2/open-math-agents/blob/7979ed5b9cd6d45b20070cea117a7493775e18dc/statements/mo-370559.lean#L58-L79). The source does not spell out an admissibility condition. The reviewers flag that omission as material.
+
+Our two relations have length one. In characteristic two the quotient retains a polynomial variable, so it is infinite-dimensional. Requiring an admissible ideal would exclude that example. The local [universe correction](StatementCorrection.lean) fixes only the four localization levels. Maintainers need to specify the intended presentations, target algebras and notion of equivalence along with compatible universes. Keep the file on hold and compare any revised statement with the source before reusing this example.
 
 ## Why the localization universe matters
 
