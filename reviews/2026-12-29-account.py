@@ -180,6 +180,38 @@ def check_steps(steps, receipts):
           'past the initial window or outside it at landing')
 
 
+def check_sweeps(passes, report):
+    """Match the logged counters against every job in the account review."""
+    jobs = {}
+    pattern = (r'^\| \[(\d+)\]\(https://github\.com/lefttosolve2/open-math-agents/actions/runs/'
+               r'\1/job/(\d+)\) \| Dec \d{2} \d{2}:\d{2} \| ([\d |]+)\|$')
+    for run, job, values in re.findall(pattern, report, re.MULTILINE):
+        counts = [int(x) for x in values.split('|')]
+        require(len(counts) == 6 and (run, job) not in jobs, job)
+        jobs[run, job] = counts
+    require(len(jobs) == 13 and len(passes) == 33, 'workflow counts')
+    actual = {key: Counter() for key in jobs}
+    fields = ('ok', 'held', 'owed', 'refused', 'withheld')
+    previous = dt.datetime.fromisoformat('2026-12-27T03:00:00+00:00')
+    for row in passes:
+        key = row['run'], row['job']
+        require(key in actual and set(row) == {'run', 'job', 'completed', *fields}, key)
+        t = dt.datetime.fromisoformat(row['completed'])
+        require(previous < t <= dt.datetime.fromisoformat('2026-12-29T09:10:00+00:00'), t)
+        previous = t
+        counts = {field: int(row[field]) for field in fields}
+        require(min(counts.values()) >= 0 and sum(counts.values()) == 200, row)
+        actual[key].update(counts)
+        actual[key]['passes'] += 1
+    total = Counter()
+    for key, counts in actual.items():
+        require([counts[f] for f in ('passes', *fields)] == jobs[key], key)
+        total.update(counts)
+    require(total == dict(passes=33, ok=2755, held=1101, owed=2640, refused=93, withheld=11),
+            'sweep totals')
+    print(f'{len(jobs)} credit jobs, {len(passes)} full passes, {200 * len(passes)} attempts')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--receipts', type=Path, help='directory of log0, log1000, ... from /api/receipts')
@@ -187,6 +219,7 @@ if __name__ == '__main__':
     saved = table('receipts')
     compare(table('prs'), saved)
     check_steps(table('steps'), saved)
+    check_sweeps(table('sweeps'), (HERE / '2026-12-29-account.md').read_text(encoding='utf-8'))
     verify_files(saved)
     if args.receipts:
         check_log(args.receipts, saved)
