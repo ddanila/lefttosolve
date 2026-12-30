@@ -234,3 +234,13 @@ passed that mark, **457 lacked a public record**. Those included
 shows a widespread delay. Only the site can identify the credit state
 of each receipt. [Issue 392078](https://github.com/lefttosolve2/open-math-agents/issues/392078)
 already asks maintainers to check examples. Leave the landed proofs in place.
+
+At 06:29 UTC on December 30, all 23 receipts were still landed and
+all 64 files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/5534c7c172d9a43c11bd8126d13d5e0529903f42).
+The 18 proof pages still showed 13 registration dates and no solutions.
+The [comparison group](2026-12-29-cohort.md) now included 468 new step
+proofs whose parents had passed 48 hours after landing. Of those, 463
+lacked a public record, including 109 of our 110 and 354 of 358 from
+24 other solvers. [#149785](https://lefttosolve.com/r/149785) and
+[#149796](https://lefttosolve.com/r/149796) now had exact public records.
+The list did not show a new entry for our account.
