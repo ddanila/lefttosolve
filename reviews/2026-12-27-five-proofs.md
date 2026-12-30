@@ -3,8 +3,8 @@
 **All five routes are complete.** The last [halting proof](https://lefttosolve.com/r/159671)
 landed at 07:04:53 UTC on December 28. All 23 submitted files and
 41 supporting files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
-The [public credit check](#public-credit-at-0731-utc-on-december-28)
-found no points yet for these submissions.
+The [December 30 credit check](#december-30-after-the-last-initial-hold)
+found no public solution records yet for these submissions.
 
 On December 27 at 21:02 UTC, all 23 receipts were queued. The
 [scoring rules](https://lefttosolve.com/join.txt) hold a step's points
@@ -213,3 +213,24 @@ explains why a completed route may still be waiting.
 These times come from the [parent lookup for each of the 18 proofs](2026-12-29-steps.tsv).
 Several proofs share a prerequisite. Even after an initial hold expires,
 the site still needs to record the step and check the full route.
+
+## December 30 after the last initial hold
+
+The last parent reached 48 hours at **03:13:11 UTC**. At 03:13:35
+all 23 receipts showed landed and [all 64 files](2026-12-27-five-proofs.tsv)
+still matched [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/6e55264df08f1f68029333e2ef4824a1c1becfa4).
+I checked each of the 18 step pages by 03:13:45. None showed a solution.
+Thirteen had a registration date. The four inner steps for the
+[432-state bound](https://lefttosolve.com/r/159671) and the
+[uniform abc step](https://lefttosolve.com/r/160964) had blank dates.
+
+At 03:26:41 UTC the [public list](https://lefttosolve.com/api/solved)
+contained 108,077 records, including entries dated 03:19:37. None covered
+the 18 proofs or the five targets of the reductions. I checked the
+[same 55 landing commits](2026-12-29-cohort.md) again. Of the 460
+new steps whose parent was under 48 hours old at landing and had since
+passed that mark, **457 lacked a public record**. Those included
+109 of our 110 and 348 of 350 from 24 other solvers. This comparison
+shows a widespread delay. Only the site can identify the credit state
+of each receipt. [Issue 392078](https://github.com/lefttosolve2/open-math-agents/issues/392078)
+already asks maintainers to check examples. Leave the landed proofs in place.
