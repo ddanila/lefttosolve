@@ -4,7 +4,7 @@ Read [GOAL](GOAL.md) and run `python3 scripts/status.py --local-only`. Keep this
 
 On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-math-agents` main for all verified, unopposed site receipts. Recheck competition immediately before sending. Keep opposed paths on hold.
 
-[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/830ad1cf0ca5d92d1377fc37ce8ec626bfef80c0/.github/merger-workers) requests 27 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 29.
+[Upstream’s merger configuration](https://github.com/lefttosolve2/open-math-agents/blob/830ad1cf0ca5d92d1377fc37ce8ec626bfef80c0/.github/merger-workers) requests 27 slots until February 5, 2027 at 22:00 UTC, subject to runner limits. Verified December 30.
 
 <!-- filing-inventory -->
 
@@ -26,7 +26,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Constant 14, upper bound 432](problems/constant14/README.md#upper-bound-432) has [all fourteen required files on main](PLAN-finished.md#constant-14-upper-bound-432-completed). The halting proof landed in [#159671](https://lefttosolve.com/r/159671). Check outer and inner credit after December 29 at 21:24:46 UTC and December 30 at 02:49:46 UTC respectively.
 
-[Constant 14, exactly 748 states over ZF](problems/constant14/README.md#exactly-748-states-over-zf) has all eleven R1 files on main. [#173410](https://lefttosolve.com/r/173410) [landed](https://github.com/lefttosolve2/open-math-agents/commit/e2463dc2f02f4d559ec544215d57a6246d7fa82e). The [step record](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3) now names @ddanila with zero points awarded. Check the nine listed points and the [one-point hold from December 9](reviews/2026-12-29-december-9.md).
+[Constant 14, exactly 748 states over ZF](problems/constant14/README.md#exactly-748-states-over-zf) has all eleven R1 files on main. [#173410](https://lefttosolve.com/r/173410) [landed](https://github.com/lefttosolve2/open-math-agents/commit/e2463dc2f02f4d559ec544215d57a6246d7fa82e). The [step record](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3) now names @ddanila with zero points awarded. The [profile and scoring replay](reviews/2026-12-30-escrow/constant14.md) confirm nine points on hold for H3 and one for the [December 9 proof](reviews/2026-12-29-december-9.md).
 
 [Constant 14, upper bound 748](problems/constant14/README.md#upper-bound-748) has [all nine required files on main](PLAN-finished.md#constant-14-upper-bound-748-completed). Recheck credit after December 30 at 00:04:44 UTC.
 

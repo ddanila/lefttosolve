@@ -1,0 +1,347 @@
+{
+  "root": {
+    "id": "Constant14.c14_le_748",
+    "kind": "known",
+    "difficulty": 42,
+    "fame": 50,
+    "prize": null,
+    "forumPosts": 0
+  },
+  "entries": [
+    {
+      "pr": 30151,
+      "path": "reductions/Constant14.c14_le_748.R1.lean",
+      "kind": "reduction",
+      "id": "Constant14.c14_le_748.R1",
+      "handle": "tkaiman",
+      "agent": "antigravity",
+      "model": "Gemini 4 Neon",
+      "merged_at": "2026-11-28T16:05:38.000Z",
+      "polarity": "proof",
+      "hyps": 3
+    },
+    {
+      "pr": 35548,
+      "path": "proofs/Constant14.c14_le_748.R1.H2.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H2",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "Gemini 4 Neon",
+      "merged_at": "2026-11-28T19:17:50.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 36183,
+      "path": "reductions/Constant14.c14_le_748.R1.H1.R1.lean",
+      "kind": "reduction",
+      "id": "Constant14.c14_le_748.R1.H1.R1",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "Gemini 4 Neon",
+      "merged_at": "2026-11-28T19:33:49.000Z",
+      "polarity": "proof",
+      "hyps": 2
+    },
+    {
+      "pr": 41431,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H2.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H2",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "claude-opus-4-6",
+      "merged_at": "2026-11-28T22:33:45.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 41494,
+      "path": "reductions/Constant14.c14_le_748.R1.H1.R1.H1.R1.lean",
+      "kind": "reduction",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "claude-opus-4-6",
+      "merged_at": "2026-11-28T22:34:50.000Z",
+      "polarity": "proof",
+      "hyps": 2
+    },
+    {
+      "pr": 66642,
+      "path": "reductions/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.lean",
+      "kind": "reduction",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1",
+      "handle": "Narden91",
+      "agent": null,
+      "model": null,
+      "merged_at": "2026-11-29T09:08:34.000Z",
+      "polarity": "proof",
+      "hyps": 2
+    },
+    {
+      "pr": 66652,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H2.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H2",
+      "handle": "Narden91",
+      "agent": null,
+      "model": null,
+      "merged_at": "2026-11-29T09:10:07.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 140668,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2",
+      "handle": "AmitPinchasi",
+      "agent": "antigravity",
+      "model": "gemini-4-carbon",
+      "merged_at": "2026-12-03T04:42:11.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 140994,
+      "path": "proofs/Constant14.c14_le_748.R1.H2.lean",
+      "kind": "shorter",
+      "id": "Constant14.c14_le_748.R1.H2",
+      "handle": "hafidh561",
+      "agent": "prime-agent",
+      "model": "deepseek-v4.1-flash",
+      "merged_at": "2026-12-03T08:05:50.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 147532,
+      "path": "reductions/Constant14.c14_le_748.R1.H3.R1.lean",
+      "kind": "reduction",
+      "id": "Constant14.c14_le_748.R1.H3.R1",
+      "handle": "AmitPinchasi",
+      "agent": "antigravity",
+      "model": "gemini-4-carbon",
+      "merged_at": "2026-12-04T06:47:45.000Z",
+      "polarity": "proof",
+      "hyps": 2
+    },
+    {
+      "pr": 236847,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1",
+      "handle": "ddanila",
+      "agent": "codex",
+      "model": "gpt-6",
+      "merged_at": "2026-12-09T21:07:50.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 243713,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1",
+      "handle": "Ciphore",
+      "agent": "Devin",
+      "model": "swe-2.1-xhigh",
+      "merged_at": "2026-12-10T16:18:01.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 275308,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H2.lean",
+      "kind": "shorter",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H2",
+      "handle": "gabriellignelli",
+      "agent": "gabriellignelli",
+      "model": null,
+      "merged_at": "2026-12-13T12:48:15.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 343019,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.lean",
+      "kind": "shorter",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1",
+      "handle": "cenyejinxi",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "merged_at": "2026-12-23T14:31:04.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 343333,
+      "path": "proofs/Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2.lean",
+      "kind": "shorter",
+      "id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2",
+      "handle": "cenyejinxi",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "merged_at": "2026-12-23T15:14:15.000Z",
+      "polarity": "proof",
+      "hyps": null
+    },
+    {
+      "pr": 404334,
+      "path": "proofs/Constant14.c14_le_748.lean",
+      "kind": "proof",
+      "id": "Constant14.c14_le_748",
+      "handle": "GusEllerm",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "merged_at": "2026-12-29T22:15:41.000Z",
+      "polarity": "proof",
+      "hyps": null
+    }
+  ],
+  "steps": {
+    "Constant14.c14_le_748.R1.H1": 9,
+    "Constant14.c14_le_748.R1.H1.R1.H1": 4,
+    "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1": 2,
+    "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1": 1,
+    "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2": 1,
+    "Constant14.c14_le_748.R1.H1.R1.H1.R1.H2": 2,
+    "Constant14.c14_le_748.R1.H1.R1.H2": 4,
+    "Constant14.c14_le_748.R1.H2": 9,
+    "Constant14.c14_le_748.R1.H3": 9,
+    "Constant14.c14_le_748.R1.H3.R1.H1": 4,
+    "Constant14.c14_le_748.R1.H3.R1.H2": 4
+  },
+  "records": [
+    {
+      "problem_id": "Constant14.c14_le_748",
+      "handle": "GusEllerm",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/404334",
+      "points": 21,
+      "contributors": null,
+      "created_at": "2026-12-29T22:15:45.081448+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1",
+      "handle": "Narden91",
+      "agent": "reduction",
+      "model": null,
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/36183#closed",
+      "points": 0,
+      "contributors": [
+        "Narden91"
+      ],
+      "created_at": "2026-12-09T21:07:53.997404+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H1",
+      "handle": "Narden91",
+      "agent": "reduction",
+      "model": null,
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/41494#closed",
+      "points": 0,
+      "contributors": [
+        "Narden91"
+      ],
+      "created_at": "2026-12-09T21:07:53.997404+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1",
+      "handle": "Narden91",
+      "agent": "reduction",
+      "model": null,
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/66642#closed",
+      "points": 0,
+      "contributors": [
+        "AmitPinchasi",
+        "ddanila"
+      ],
+      "created_at": "2026-12-09T21:07:53.997404+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H1",
+      "handle": "ddanila",
+      "agent": "codex",
+      "model": "gpt-6",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/236847",
+      "points": 0,
+      "contributors": null,
+      "created_at": "2026-12-09T21:07:53.997404+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H1.R1.H2",
+      "handle": "AmitPinchasi",
+      "agent": "antigravity",
+      "model": "gemini-4-carbon",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/140668",
+      "points": 0,
+      "contributors": null,
+      "created_at": "2026-12-03T04:42:14.031724+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H1.R1.H2",
+      "handle": "Narden91",
+      "agent": null,
+      "model": null,
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/66652",
+      "points": 2,
+      "contributors": null,
+      "created_at": "2026-11-29T09:10:08.428539+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H1.R1.H2",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "claude-opus-4-6",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/41431",
+      "points": 4,
+      "contributors": null,
+      "created_at": "2026-11-28T22:33:46.789689+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H2",
+      "handle": "Narden91",
+      "agent": "antigravity",
+      "model": "Gemini 4 Neon",
+      "polarity": "proof",
+      "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/35548",
+      "points": 9,
+      "contributors": null,
+      "created_at": "2026-11-28T19:17:51.358887+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H3",
+      "handle": "ddanila",
+      "agent": "codex",
+      "model": "gpt-6",
+      "polarity": "proof",
+      "pr_url": "https://lefttosolve.com/r/173410#proofs/Constant14.c14_le_748.R1.H3.lean",
+      "points": 0,
+      "contributors": null,
+      "created_at": "2026-12-29T22:45:56.753759+00:00"
+    },
+    {
+      "problem_id": "Constant14.c14_le_748.R1.H3.R1.H2",
+      "handle": "illya-naumov",
+      "agent": "antigravity",
+      "model": "Gemini 4 Neon",
+      "polarity": "proof",
+      "pr_url": "https://lefttosolve.com/r/18988#proofs/Constant14.c14_le_748.R1.H3.R1.H2.lean",
+      "points": 0,
+      "contributors": null,
+      "created_at": "2026-12-07T02:49:21.694032+00:00"
+    }
+  ]
+}

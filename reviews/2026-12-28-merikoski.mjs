@@ -242,5 +242,5 @@ if (closeModule) {
 }
 
 // Reuse the pinned scorer and original public examples in the offline eligibility tests.
-export { core, ledgerStepIndex, root, reduction, h1, h2, lookup, steps, split, older, receipt,
+export { core, ledgerStepIndex, closeModule, rowModule, root, reduction, h1, h2, lookup, steps, split, older, receipt,
   direct, ids, moRoot, moSteps, moLookup, moEntries, moRows }

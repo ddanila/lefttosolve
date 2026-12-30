@@ -51,7 +51,9 @@ the adapter requires a top-level registered reduction, an existing direct
 PR winner and exact agreement on the reduction author, step order, prices,
 proof sources and solvers. It leaves out reductions covered by the
 [settled rule](https://github.com/lefttosolve2/open-math-agents/blob/74359b43ce4a0ae41e17a590635d906afa3ff9bd/lib/settled.ts),
-steps with compensation, conflicting first solves and nested reductions.
+steps with compensation and conflicting first solves. A nested closure
+requires an explicit entry within the top-level decision, with all child
+proofs, matching contributors and an existing closure in the ledger.
 Missing proof records and duplicate decisions leave the branch unchanged.
 
 The adapter operates only on the amount held for each approved branch.
@@ -62,6 +64,10 @@ subsets of the three receipts and all 16 combinations of the four PR proof
 records also appearing in the database. They also check different solver
 names, malformed decisions, a late reduction, refutations and unrelated
 nested steps.
+
+The [Constant 14 replay](constant14.md) tests a third hypothetical review.
+It covers ten more points including one from December 9. It also checks
+what happens when one split depends on three earlier closures.
 
 ## Reproduce
 

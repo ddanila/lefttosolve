@@ -124,9 +124,11 @@ At 22:42 UTC the [site](https://lefttosolve.com/api/problems/Constant14.c14_le_7
 recognized H3 on main and said credit was being recorded. It still showed no solution entry.
 The [step record](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3)
 now names @ddanila and receipt #173410, dated December 29 at 22:45:56 UTC.
-The solution shows zero awarded points. Nine is the listed value of H3.
-At 00:44 UTC on December 30 the [profile](https://lefttosolve.com/a/ddanila?proofs=3&credit=held&tab=proofs)
-still showed one point on hold for [#236847](https://github.com/lefttosolve2/open-math-agents/pull/236847).
+At 01:19 UTC on December 30 the profile showed [nine points on hold for H3](https://lefttosolve.com/a/ddanila?tab=proofs&credit=held#proofs)
+and [one point on hold for the December 9 proof](https://lefttosolve.com/a/ddanila?proofs=3&credit=held&tab=proofs#proofs).
+The [scoring replay](../../reviews/2026-12-30-escrow/constant14.md)
+reproduces both holds even though all required steps have public solutions.
+The direct root proof by @GusEllerm retains its 21 points.
 
 ### Embedding the machine
 
