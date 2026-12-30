@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A267588 correction 2, December 30.** The direct proof file appears in [#408308](https://github.com/lefttosolve2/open-math-agents/pull/408308), [#408309](https://github.com/lefttosolve2/open-math-agents/pull/408309) and [#408352](https://github.com/lefttosolve2/open-math-agents/pull/408352).
+
 - **A108069, December 30.** [Direct PR #407908](https://github.com/lefttosolve2/open-math-agents/pull/407908) proposes the parent of R1.H2. Leave it to review.
 
 - **MO 446574, December 30.** [Split #301242](https://github.com/lefttosolve2/open-math-agents/pull/301242) is open. The moment and divisibility conditions leave the uniform cyclic bound unresolved.
