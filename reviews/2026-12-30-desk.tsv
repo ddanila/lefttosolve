@@ -76,3 +76,4 @@ utc	target	kind	http	result	cf_ray
 2026-12-30T05:51:32Z	mo-222646.R1.H2	step	503	1102	a71ec5df3a50543c-TLL
 2026-12-30T06:42:28Z	oeis-a381616.R1.H2.R1.H2.R1.H1	step	503	1102	a71f107bbb73abed-TLL
 2026-12-30T07:25:43Z	Green41.green_41.variants.polynomial_bound.R2.H2	step	503	1102	a71f4fca8d213469-TLL
+2026-12-30T07:33:24Z	arxiv-2308.16794.R1.H2	step	503	1102	a71f5b0a2ec05428-TLL
