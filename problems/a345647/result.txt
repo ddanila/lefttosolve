@@ -1,0 +1,3 @@
+penultimate 19236701629 last_prime 19236701651 prime_count 850000001 nonempty_gaps 849999999 composites 18386701649
+max_gap 382 after 10726904659 smooth_composites 218435421 max_in_gap 36
+multiple 31520960 reassignments 20751202
