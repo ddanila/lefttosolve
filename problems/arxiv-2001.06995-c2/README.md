@@ -22,6 +22,27 @@ The differences exhaust the nonzero residues, so even these two copies
 cannot be made disjoint. A single order leaves the asymptotic question
 open. The construction below works for unbounded orders.
 
+## Relation to earlier results
+
+The obstruction in the underlying Steiner system is classical. Alexander
+Rosa's [notes, page 25](https://kam.mff.cuni.cz/conferences/ATCAGC_2014/materialy/Combinatorial_Designs_Notes.pdf#page=25)
+credit R. Wilson with the observation that the binary projective triple
+systems of even projective dimension have no almost parallel class.
+That means no disjoint triples cover all but one point.
+[Bryant and Horsley](https://doi.org/10.1016/j.jcta.2013.07.002) also
+identify this family among the previously known examples.
+
+The step needed here is to realize the system cyclically, check that
+every orbit has full length and **double** the orbit representatives.
+That makes the number of triples required by the question exactly the
+size of an almost parallel class. The Lean file proves the obstruction
+and this application directly.
+
+[Ming, Feng and Zhang, Theorem 1.7](https://arxiv.org/pdf/2405.13328#page=4)
+give the positive asymptotic result for $k\ge\lambda+2$. The example
+here lies at $k=\lambda+1$. It refutes the universal assertion at that
+boundary without deciding every pair of parameters on it.
+
 ## Proof
 
 Take an odd integer $m\ge 3$ and let $v=2^m-1$. Order the nonzero elements
