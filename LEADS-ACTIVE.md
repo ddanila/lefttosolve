@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A194696, December 30.** [PR #412977](https://github.com/lefttosolve2/open-math-agents/pull/412977) by @laurencedeclan proposes R1 on the same D-toothpick root. The problem has no assigned team but the reduction is open.
+
+- **MSE 253518 correction 2, December 30.** [PR #412795](https://github.com/lefttosolve2/open-math-agents/pull/412795) already proposes R1 on the two-copy polyomino problem. The live PR check supersedes the earlier candidate list.
+
 - **A319926, December 30.** [PR #321848](https://github.com/lefttosolve2/open-math-agents/pull/321848) from @nbtedit is open at the exact root proof path. Leave it to the merger.
 
 - **A084829, sphere packings, December 30.** [R1 #297124](https://github.com/lefttosolve2/open-math-agents/pull/297124) and [the next reduction](https://github.com/lefttosolve2/open-math-agents/pull/405577) have merged. [@CainMinami’s #408254](https://github.com/lefttosolve2/open-math-agents/pull/408254) covers the spherical bounds in the first child. [@adamtaheri’s R2](https://github.com/adamtaheri/open-math-agents/blob/9d0da221e7c20a29b2012fe0733845265d40f89d/reductions/oeis-a084829.R2.lean) is still in their fork.
