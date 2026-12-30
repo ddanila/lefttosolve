@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 154939, correction 2, December 30.** The [corrected count](https://lefttosolve.com/p/mo-154939-c2) already has [@pankajarm’s proof #182842](https://lefttosolve.com/r/182842), queued at 08:24 UTC. Its statement itself cites Stanley’s [Theorem 3.1](https://math.mit.edu/~rstan/pubs/pubfiles/47.pdf#page=3). Leave the active filing for review.
+
 - **Erdős 409 σ, doubled squares 451–600, December 30.** [PR #409269](https://github.com/lefttosolve2/open-math-agents/pull/409269) merged the 451–600 proof after the catalog snapshot. [PR #409524](https://github.com/lefttosolve2/open-math-agents/pull/409524) covers the next band.
 
 - **Partial 2-trees, correction 2, December 30.** The [R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/409295) and [R1.H2](https://github.com/lefttosolve2/open-math-agents/pull/409328) splits are open. The [desk](https://lefttosolve.com/api/desk/board?problem=mse-23945-c2) says the author has checked proofs ready for the children. R1.H3 and R1.H4 have landed.
