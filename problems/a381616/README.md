@@ -770,3 +770,15 @@ matches Git blob `3ac620587fb0f32e769e3d318ace49ca48a6d9ff` and SHA-256
 `85225b21d78204c0edb49718662a87108de69c5dffadc9487506ce2c5af362f5`.
 The site listed three points. This finite step does not release the
 [eleven earlier holds dated December 9](../../reviews/2026-12-30-holds.md).
+
+### Landing on December 30
+
+[Receipt #181536](https://lefttosolve.com/r/181536) [landed at 09:09:49 UTC on December 30](https://github.com/lefttosolve2/open-math-agents/commit/89b124248168592c2f29a83c2a632f314b9b8670).
+The path was absent from [the first parent](https://github.com/lefttosolve2/open-math-agents/tree/2963213eab27ece713d6a201e61f0deb21fb908e).
+The 1,538,373 bytes checked locally match the signed receipt, the
+landing commit and [main](https://github.com/lefttosolve2/open-math-agents/blob/dd40981d8f2cc688a0ec625ddb5a987e704c00f3/proofs/oeis-a381616.R1.H2.R1.H2.R1.H1.lean).
+At 09:41 UTC the [site](https://lefttosolve.com/api/problems/oeis-a381616.R1.H2.R1.H2.R1.H1) marked the
+step settled on main, with credit still being recorded. It listed
+three points and no solution record yet. The [other step](https://lefttosolve.com/p/oeis-a381616.R1.H2.R1.H2.R1.H2)
+still asks for every length above 686. The extra 66 lengths verified
+here reach 752.

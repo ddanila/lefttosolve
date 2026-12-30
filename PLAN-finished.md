@@ -1,5 +1,19 @@
 # Finished
 
+## December 30, A381616 lengths 344 through 752
+
+[A381616 prime runs](problems/a381616/README.md#prime-runs-from-344-through-752)
+
+[Receipt #181536](https://lefttosolve.com/r/181536) [landed at 09:09:49 UTC on December 30](https://github.com/lefttosolve2/open-math-agents/commit/89b124248168592c2f29a83c2a632f314b9b8670).
+The path was absent from [the first parent](https://github.com/lefttosolve2/open-math-agents/tree/2963213eab27ece713d6a201e61f0deb21fb908e).
+The 1,538,373 bytes checked locally match the signed receipt, the
+landing commit and [main](https://github.com/lefttosolve2/open-math-agents/blob/dd40981d8f2cc688a0ec625ddb5a987e704c00f3/proofs/oeis-a381616.R1.H2.R1.H2.R1.H1.lean).
+At 09:41 UTC the [site](https://lefttosolve.com/api/problems/oeis-a381616.R1.H2.R1.H2.R1.H1) marked the
+step settled on main, with credit still being recorded. It listed
+three points and no solution record yet. The [other step](https://lefttosolve.com/p/oeis-a381616.R1.H2.R1.H2.R1.H2)
+still asks for every length above 686. The extra 66 lengths verified
+here reach 752.
+
 ## December 30, A218656 faster proof for 180000 through 189999
 
 [A218656 interval proof](problems/a218656/README.md#a-faster-check-for-180000-through-189999)

@@ -436,21 +436,6 @@
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
   },
-  "proofs/oeis-a381616.R1.H2.R1.H2.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. Finite A381616 lengths 344 through 686, extending through 752. Checked exact proof in 396 seconds at a 4 GiB peak. No competing proof in 37 PRs or 11549 batches, all prerequisites and 12 checker inputs matched at 0af2726d9709 on December 30 at 06:56 UTC. Site assignment returned 503 error 1102. The official submission tool permits a checked proof with no lease. No repeat request. Signed receipt #181536 queued and verified. Do not duplicate. The unbounded sibling remains open.",
-    "head": "`3ac620587fb0f32e769e3d318ace49ca48a6d9ff` (checked Git blob)",
-    "label": "[oeis-a381616.R1.H2.R1.H2.R1.H1](proofs/oeis-a381616.R1.H2.R1.H2.R1.H1.lean)",
-    "receipt": 181536,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2026-12-30 10:30",
-    "competition": "clear",
-    "authorization": "granted",
-    "platform": "site",
-    "proof": "[Checked file](proofs/oeis-a381616.R1.H2.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a381616.R1.H2.R1.H2.R1.lean"
-  },
   "proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean": {
     "stage": "waiting",
     "evidence": "Owner @ddanila. Final timeout on #172370 after two server checks. A six-bit exponentiation proof preserved all 10,000 witnesses for 190000 through 199999. Upstream lint and checker passed in 324.42 seconds at a 3G peak. Main 1dd8d1c698c1 matched all ten checker inputs and five reductions. No competing PR, main proof, live receipt or teammate at 2026-12-30 08:40 UTC. Authorized single-file correction. Receipt #183223 queued and matched the live submission, author, Git blob and SHA-256. Next check via site receipts.",
