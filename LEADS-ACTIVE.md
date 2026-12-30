@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A284670 R1.H2.R2.H1, December 30.** [PR #409133](https://github.com/lefttosolve2/open-math-agents/pull/409133) has the exact proof for exponents 10001 through 1000000. Leave it to the current author.
+
 - **A249241 R1.H1.R1.H1, December 30.** [PR #378827](https://github.com/lefttosolve2/open-math-agents/pull/378827) already supplies the exact offset proof for 7 ≤ n ≤ 53.
 
 - **A193555, December 30.** [PR 408237](https://github.com/lefttosolve2/open-math-agents/pull/408237) proposes R2. Matching the two known radii by specific configurations would prove only the upper bounds.
