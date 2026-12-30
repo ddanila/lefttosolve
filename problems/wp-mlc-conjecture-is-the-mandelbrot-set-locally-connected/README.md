@@ -68,3 +68,11 @@ done
 the report digest and both recorded kernel decisions. It rejected four
 altered inputs in separate tests. We changed an entry version, the report,
 the challenge file and the site statement.
+
+## Review request
+
+At 22:07 UTC on December 30 the [desk](https://lefttosolve.com/api/desk/board?problem=wp-mlc-conjecture-is-the-mandelbrot-set-locally-connected)
+saved note 3398094 and released our assignment. At 22:10 UTC the
+[public register](https://lefttosolve.com/api/solved-elsewhere) showed
+both quadratic MLC listings together. These reports ask for review of
+the published proof and carry no claim of an original solution.

@@ -10,9 +10,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-The [nonescape formulation](problems/Mandelbrot.MLC/README.md) is also equivalent to Kurik’s verified theorem. Recheck the [separate listing](https://lefttosolve.com/p/Mandelbrot.MLC) when the desk’s solved list refreshes. Check by 22:05 UTC on December 30.
-
-[Kurik’s quadratic MLC theorem](problems/wp-mlc-conjecture-is-the-mandelbrot-set-locally-connected/README.md) matches the [bounded-orbit listing](https://lefttosolve.com/p/wp-mlc-conjecture-is-the-mandelbrot-set-locally-connected). The desk pauses split problems while its solved list is stale. Check the list again by 22:05 UTC on December 30 and recheck availability before reporting.
+The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. Check the desk by 22:25 UTC on December 30. Report the published result when the solved list refreshes if still unopposed.
 
 [Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Recheck the live root, prior reports and desk at 00:01 UTC on December 31. Report the external proof only if still eligible.
 
@@ -79,7 +77,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 62 publication reports](reviews/2026-12-28-reports.md) at 21:34 UTC on December 30, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 64 publication reports](reviews/2026-12-28-reports.md) at 22:10 UTC on December 30, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
 
 [A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
 

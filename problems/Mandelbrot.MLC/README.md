@@ -67,3 +67,11 @@ CAP_GB=7 "$top/scripts/capped.sh" timeout 1800 lean "$work/Implication.lean"
 It rejected a changed entry version, report, challenge and target file in
 separate tests. The upstream module includes the open statements as
 placeholders. No placeholder enters the three local proofs.
+
+## Review request
+
+At 22:08 UTC on December 30 the [desk](https://lefttosolve.com/api/desk/board?problem=Mandelbrot.MLC)
+saved note 3398117 and released our assignment. At 22:10 UTC the
+[public register](https://lefttosolve.com/api/solved-elsewhere) showed
+both quadratic MLC listings together. These reports ask for review of
+the published proof and carry no claim of an original solution.
