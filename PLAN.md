@@ -10,7 +10,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. Check the desk by 22:25 UTC on December 30. Report the published result when the solved list refreshes if still unopposed.
+The [Mandelbrot boundary comparison](problems/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero/README.md) checks the area argument from the two dynamical inputs in Jaswal v3 with the audit corrections. Check the desk by 22:50 UTC on December 30. Report the published result after the solved list refreshes if still unopposed.
+
+The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. Check the desk by 22:50 UTC on December 30. Report the published result when the solved list refreshes if still unopposed.
 
 [Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Recheck the live root, prior reports and desk at 00:01 UTC on December 31. Report the external proof only if still eligible.
 
