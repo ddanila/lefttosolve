@@ -10,7 +10,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[22 distinct assignments](reviews/2026-12-30-desk.md) failed with Cloudflare error 1102. The latest failures cover [Erdős 789 R2.H2](problems/erdos789/README.md), [Sun’s corrected LCM question and R1.H1](problems/mo-507228-c2/README.md) and [Erdős 373, R2.H2](problems/erdos373/README.md). Keep the verified comparisons for these and [A145606](problems/a145606-c2/README.md) and [A181471](problems/a181471-c2/README.md). No desk reports were sent for the affected IDs. Do not repeat the assignment requests.
+[23 distinct assignments](reviews/2026-12-30-desk.md) failed with Cloudflare error 1102. The latest failures cover [MO 337031 R1.H2](problems/mo-337031-c2/README.md), [Erdős 789 R2.H2](problems/erdos789/README.md), [Sun’s corrected LCM question and R1.H1](problems/mo-507228-c2/README.md) and [Erdős 373, R2.H2](problems/erdos373/README.md). Keep the verified comparisons for these and [A145606](problems/a145606-c2/README.md) and [A181471](problems/a181471-c2/README.md). No desk reports were sent for the affected IDs. Do not repeat the assignment requests.
 
 [MO 222130](problems/abc-uniform/README.md#smooth-summands) has all 24 files on main, including [#165560](https://lefttosolve.com/r/165560). The 23-point display is provisional. The root has a separate report.
 
