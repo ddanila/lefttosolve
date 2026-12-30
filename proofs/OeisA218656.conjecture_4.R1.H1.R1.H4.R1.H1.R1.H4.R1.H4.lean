@@ -191,98 +191,44 @@ private lemma basePrime_sound {p : ℕ} (h : basePrime p = true) : p.Prime := by
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     exact primeByGcd (bound:=10000) (by omega) (by omega)
       (fun q hp hq => allD q (Nat.zero_le _) (by omega) hp.ne_zero) h.2
-private def powModGo (m : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, _, _, acc => acc
-  | fuel + 1, b, e, acc =>
+
+/- Compute a modular power a block of 6 bits at a time. Using the fixed base
+for each low block lets the kernel evaluate bounded natural powers directly.
+No intermediate result from a larger block needs to be carried unreduced. -/
+private def powFast (m b : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | fuel + 1, e =>
     match Nat.beq e 0 with
-    | true => acc
-    | false =>
-      let b2 := (b * b) % m
-      let acc' :=
-        match e % 4 with
-        | 0 => acc
-        | 1 => (acc * b) % m
-        | 2 => (acc * b2) % m
-        | _ => (acc * ((b2 * b) % m)) % m
-      powModGo m fuel ((b2 * b2) % m) (e / 4) acc'
+    | true => 1
+    | false => Nat.mod (Nat.mul (Nat.pow (powFast m b fuel (Nat.div e 64)) 64)
+        (Nat.pow b (Nat.mod e 64))) m
 
 private def powMod (b e m : ℕ) : ℕ :=
-  powModGo m 152 (b % m) e (1 % m)
+  powFast m (b % m) 51 e % m
 
-private lemma powModGo_eq (m : ℕ) : ∀ fuel b e acc : ℕ,
-    e < 4 ^ fuel → powModGo m fuel b e acc % m = (acc * b ^ e) % m
-  | 0, b, e, acc, he => by
-    have h0 : e = 0 := by omega
-    subst h0; simp [powModGo]
-  | fuel + 1, b, e, acc, he => by
-    unfold powModGo
-    cases h0 : Nat.beq e 0
-    · dsimp only
-      have he4 : e / 4 < 4 ^ fuel := by
-        have : 4 ^ (fuel + 1) = 4 ^ fuel * 4 := pow_succ 4 fuel
-        omega
-      rw [powModGo_eq m fuel _ (e / 4) _ he4]
-      have hdiv : e = 4 * (e / 4) + e % 4 := (Nat.div_add_mod e 4).symm
-      have hr : e % 4 < 4 := Nat.mod_lt e (by decide)
-      have hb4_base : ((b * b % m) * (b * b % m) % m) % m = (b ^ 4) % m := by
-        rw [Nat.mod_mod, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
-        ring_nf
-      have hb4 : ((b * b % m) * (b * b % m) % m) ^ (e / 4) % m = (b ^ (4 * (e / 4))) % m := by
-        rw [Nat.pow_mod, hb4_base, ← Nat.pow_mod, ← pow_mul]
-      have hstep : ∀ c : ℕ, ((acc * c % m) * (((b * b % m) * (b * b % m)) % m) ^ (e / 4)) % m =
-          (acc * c * b ^ (4 * (e / 4))) % m := by
-        intro c
-        rw [Nat.mul_mod, Nat.mod_mod, hb4, ← Nat.mul_mod, Nat.mul_assoc]
-      rcases (by omega : e % 4 = 0 ∨ e % 4 = 1 ∨ e % 4 = 2 ∨ e % 4 = 3) with h | h | h | h
-      · simp only [h]
-        rw [Nat.mul_mod, hb4, ← Nat.mul_mod]
-        conv_rhs => rw [hdiv, h, add_zero]
-      · simp only [h]
-        rw [hstep b]
-        conv_rhs => rw [hdiv, h, pow_add, pow_one]
-        ring_nf
-      · simp only [h]
-        rw [hstep (b * b % m)]
-        rw [Nat.mul_mod (acc * (b * b % m)), Nat.mul_mod acc, Nat.mod_mod, ← Nat.mul_mod acc, ← Nat.mul_mod]
-        conv_rhs => rw [hdiv, h, pow_add]
-        ring_nf
-      · simp only [h]
-        rw [hstep ((b * b % m) * b % m)]
-        have h3 : ((b * b % m) * b % m) % m = (b ^ 3) % m := by
-          rw [Nat.mod_mod, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]; ring_nf
-        rw [Nat.mul_mod (acc * _), Nat.mul_mod acc, h3, ← Nat.mul_mod acc, ← Nat.mul_mod]
-        conv_rhs => rw [hdiv, h, pow_add]
-        ring_nf
-    · have he0 : e = 0 := Nat.beq_eq.mp h0
-      subst he0; simp
+private lemma powFast_eq (m b : ℕ) : ∀ fuel e : ℕ,
+    e < 64 ^ fuel → powFast m b fuel e % m = (b ^ e) % m
+  | 0, e, he => by
+    have hz : e = 0 := by simpa using he
+    simp [hz, powFast]
+  | fuel + 1, e, he => by
+    by_cases hz : e = 0
+    · simp [hz, powFast]
+    have hn : Nat.beq e 0 = false := by
+      exact Bool.eq_false_iff.mpr (fun h => hz (Nat.eq_of_beq_eq_true h))
+    have he' : e / 64 < 64 ^ fuel := by
+      rw [pow_succ] at he
+      exact (Nat.div_lt_iff_lt_mul (by decide : 0 < 64)).mpr he
+    simp only [powFast, hn]
+    change ((powFast m b fuel (e / 64)) ^ 64 * b ^ (e % 64)) % m % m = _
+    rw [Nat.mod_mod, Nat.mul_mod, Nat.pow_mod, powFast_eq m b fuel _ he',
+        ← Nat.pow_mod, ← Nat.mul_mod, ← pow_mul, ← pow_add,
+        Nat.mul_comm (e / 64), Nat.div_add_mod]
 
 private lemma powMod_eq (b e m : ℕ) (he : e < 4 ^ 152) :
     powMod b e m = (b ^ e) % m := by
-  have hlt : powMod b e m < m ∨ m = 0 := by
-    by_cases hm : m = 0
-    · exact Or.inr hm
-    · left
-      unfold powMod
-      have hgo : ∀ fuel b e acc, acc < m → powModGo m fuel b e acc < m := by
-        intro fuel
-        induction fuel with
-        | zero => intro _ _ _ hacc; exact hacc
-        | succ fuel ih =>
-          intro b e acc hacc
-          unfold powModGo
-          cases Nat.beq e 0
-          · dsimp only
-            apply ih
-            split <;> first | exact hacc | exact Nat.mod_lt _ (Nat.pos_of_ne_zero hm)
-          · exact hacc
-      exact hgo 152 _ _ _ (Nat.mod_lt _ (Nat.pos_of_ne_zero hm))
-  have hmod : powMod b e m % m = (b ^ e) % m := by
-    unfold powMod
-    rw [powModGo_eq m 152 (b % m) e (1 % m) he]
-    rw [Nat.mul_mod, Nat.mod_mod, Nat.pow_mod, Nat.mod_mod, ← Nat.pow_mod, ← Nat.mul_mod, one_mul]
-  rcases hlt with h | rfl
-  · rwa [Nat.mod_eq_of_lt h] at hmod
-  · simpa using hmod
+  exact (powFast_eq m (b % m) 51 e
+    (he.trans_le (by decide : (4 : ℕ)^152 ≤ 64^51))).trans (Nat.pow_mod b e m).symm
 
 private lemma pocklington_prime (P F a : ℕ) (hP2 : 2 ≤ P) (hF1 : 1 ≤ F)
     (hFsq : P < F * F) (hFdvd : F ∣ P - 1)

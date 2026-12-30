@@ -251,7 +251,7 @@ path, Git blob and SHA-256.
 | [Proof 1](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H1.lean) | 160000–169999 | 1,176,265 | 1188.53 | 1.9GiB | [#172367](https://lefttosolve.com/r/172367) |
 | [Proof 2](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H2.lean) | 170000–179999 | 1,199,394 | 1290.72 | 2GiB | [#172368](https://lefttosolve.com/r/172368) |
 | [Original proof 3](https://github.com/ddanila/lefttosolve/blob/ca54640c715c81a6681749dc9ea2ebbb21ed0453/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean) | 180000–189999 | 1,204,434 | 1320.91 | 2.2GiB | [#172369](https://lefttosolve.com/r/172369) |
-| [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) | 190000–199999 | 1,207,586 | 1387.01 | 2GiB | [#172370](https://lefttosolve.com/r/172370) |
+| [Original proof 4](https://github.com/ddanila/lefttosolve/blob/7ca6be6e8313a2365f2c4bcfbd5af6696fe2b7e5/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) | 190000–199999 | 1,207,586 | 1387.01 | 2GiB | [#172370](https://lefttosolve.com/r/172370) |
 
 [Receipt #172371](https://lefttosolve.com/r/172371) for the split
 [landed](https://github.com/lefttosolve2/open-math-agents/blob/3e9b87162f9c4be7a4dc177abd55973660dde100/reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.lean)
@@ -310,7 +310,38 @@ all match Git blob `e70e720b660811b401907a0b8302ea4d0cc45c5f`.
 At 06:27 UTC, 48 of the 49 files matched main, covering 100000–189999
 and 200000–299999. The sole remaining proof,
 [#172370](https://lefttosolve.com/r/172370) for 190000–199999,
-was still waiting for an isolated check. Keep its original filing active.
+was still waiting for an isolated check.
+
+### A faster check for 190000 through 199999
+
+At 08:28 UTC on December 30 the [original batch](https://lefttosolve.com/api/submissions/9be77b8143eef1c09a044f8b)
+showed a final rejection for [#172370](https://lefttosolve.com/r/172370).
+The site exceeded 30 minutes on two runs of the last file, including
+an isolated run. The same file passed locally in 1,387.01 seconds.
+
+The [revised proof](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) uses the six-bit modular power calculation
+from [#178143](https://lefttosolve.com/r/178143). The statement, primality
+argument and all 625 blocks of 16 witnesses are byte-identical to the
+[original proof](https://github.com/ddanila/lefttosolve/blob/7ca6be6e8313a2365f2c4bcfbd5af6696fe2b7e5/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean).
+The independent [reader](read_interval.py) recovered the same 10,000
+witnesses and 77,005 Pocklington checks from both files. The full replay
+with the two upstream proofs verified 200,000 consecutive sums and
+1,489,387 primality checks.
+
+The new 1,205,492-byte file passed `tools/check.sh` in 324.42 seconds
+with a 3 GiB peak. All ten checker inputs and five reductions matched
+[upstream at filing](https://github.com/lefttosolve2/open-math-agents/tree/1dd8d1c698c17baf6bb896eb37f79fbfe802f8a8).
+The assignment request returned [Cloudflare error 1102](../../reviews/2026-12-30-desk.md).
+The desk showed an empty team twice, and the [submission rules](https://github.com/lefttosolve2/open-math-agents/blob/1dd8d1c698c17baf6bb896eb37f79fbfe802f8a8/tools/oma.sh#L2871-L2875)
+allow filing a checked proof without a lease. Neither GitHub nor the
+site showed a competing proof.
+
+The [single-file submission](https://lefttosolve.com/api/submissions/d83348d5c39656db409bf112)
+entered the queue at 08:40:50 UTC. [Receipt #183223](https://lefttosolve.com/r/183223)
+matches Git blob `6057cd372c5fe626d192b9e6055e8e25df143fc8` and SHA-256
+`32104c94e449ebd51f6aef16ae48f8f469cc8d1db65fe33df02796c6adf0209e`.
+The other 48 files were already on [main](https://github.com/lefttosolve2/open-math-agents/tree/f00f11dead5ec30a38dc16cd8cb2d818981251d2).
+This check concerns only the finite interval.
 
 ### Replaying the full interval
 
