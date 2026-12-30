@@ -10,9 +10,11 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-The [Mandelbrot boundary comparison](problems/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero/README.md) checks the area argument from the two dynamical inputs in Jaswal v3 with the audit corrections. Check the desk by 22:50 UTC on December 30. Report the published result after the solved list refreshes if still unopposed.
+[Zubkov’s proof of A273003](problems/a273003/README.md) was published [December 30](https://doi.org/10.5281/zenodo.25798733). After the date changes, recheck the full statement, queue and solved list at 00:04 UTC on December 31. Report the external proof only if still eligible.
 
-The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. Check the desk by 22:50 UTC on December 30. Report the published result when the solved list refreshes if still unopposed.
+The [Mandelbrot boundary comparison](problems/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero/README.md) checks the area argument from the two dynamical inputs in Jaswal v3 with the audit corrections. The list was still at 22:05 UTC on December 30 when checked at 23:35. Check again by 23:50 UTC. Report the published result after the solved list refreshes if still unopposed.
+
+The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. The list was still at 22:05 UTC on December 30 when checked at 23:35. Check again by 23:50 UTC. Report the published result when the solved list refreshes if still unopposed.
 
 [Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Recheck the live root, prior reports and desk at 00:01 UTC on December 31. Report the external proof only if still eligible.
 
