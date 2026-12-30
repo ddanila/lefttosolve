@@ -47,10 +47,10 @@ class CreditTest(unittest.TestCase):
             mock.start()
             self.addCleanup(mock.stop)
 
-    def report(self, *refs, code=0, bulk=False):
+    def report(self, *refs, code=0, bulk=False, **options):
         output = io.StringIO()
         with redirect_stdout(output):
-            result = check.check(refs or ['1'], 'owner', bulk=bulk)
+            result = check.check(refs or ['1'], 'owner', bulk=bulk, **options)
         self.assertEqual(result, code, output.getvalue())
         return output.getvalue()
 
@@ -237,6 +237,50 @@ class CreditTest(unittest.TestCase):
         self.landed()
         self.gh[-1]['errors'] = [{'message': 'partial result'}]
         self.assertIn('Verified on main 0', self.report(code=1))
+
+    def test_native_git_uses_one_live_tree_for_all_landed_receipts(self):
+        self.bulk_rows()
+        hashes = {PATH: self.proof['gitBlob'], REDUCTION: self.reduction['gitBlob']}
+        repo = Path('partial-clone')
+        with patch.object(check.on_main, 'native_main_tree',
+                          return_value=(COMMIT, PARENT, hashes)) as native:
+            output = self.report(ID, bulk=True, git_head=True, git_repo=repo)
+        native.assert_called_once_with(sorted(hashes), git_repo=repo)
+        check.on_main.gh_json.assert_not_called()
+        self.assertIn('Upstream main ' + COMMIT, output)
+        self.assertIn('Verified on main 2  Exact proof records 1  Recorded proof points 3', output)
+        self.assertIn('Exact closure records 1  Recorded closure points 1', output)
+
+    def test_native_tree_missing_or_different_proof_cannot_earn_credit(self):
+        self.bulk_rows()
+        for proof in (None, 'f' * 40):
+            hashes = {REDUCTION: self.reduction['gitBlob']}
+            if proof:
+                hashes[PATH] = proof
+            with self.subTest(proof=proof), patch.object(
+                    check.on_main, 'native_main_tree', return_value=(COMMIT, PARENT, hashes)):
+                output = self.report(ID, code=1, bulk=True, git_head=True)
+                self.assertIn('identical file on main unconfirmed', output)
+                self.assertIn('Verified on main 1  Exact proof records 0', output)
+                self.assertIn('Exact closure records 1', output)
+        check.on_main.gh_json.assert_not_called()
+
+    def test_native_git_unknown_or_malformed_tree_does_not_confirm_a_landing(self):
+        self.bulk_rows()
+        for tree in (None, ('bad', PARENT, {}), (COMMIT, PARENT, {PATH: 'bad'}),
+                     (COMMIT, PARENT, {'unrequested': COMMIT}), (COMMIT, PARENT, [])):
+            with self.subTest(tree=tree), patch.object(
+                    check.on_main, 'native_main_tree', return_value=tree):
+                output = self.report(ID, code=1, bulk=True, git_head=True)
+                self.assertIn('Verified on main 0', output)
+                self.assertNotIn('Recorded proof points', output)
+        check.on_main.gh_json.assert_not_called()
+
+    def test_native_git_skips_remote_for_pending_receipts(self):
+        with patch.object(check.on_main, 'native_main_tree') as native:
+            output = self.report(ID, bulk=True, git_head=True)
+        native.assert_not_called()
+        self.assertIn('Pending 2  Verified on main 0', output)
 
     def test_no_false_negative_for_an_unread_solution_list(self):
         self.landed()

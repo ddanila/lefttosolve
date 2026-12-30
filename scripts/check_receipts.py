@@ -111,13 +111,23 @@ def graphql(fields):
     return repo
 
 
-def main_blobs(rows):
+def main_blobs(rows, *, git_head=False, git_repo=None):
     """Use one revision for every path even if main advances during the check."""
+    paths = sorted({row['path'] for row in rows})
+    if git_head:
+        snapshot = on_main.native_main_tree(paths, git_repo=git_repo)
+        if snapshot is None:
+            raise ValueError('live upstream Git tree unavailable')
+        rev, _, tree = snapshot
+        if (not isinstance(rev, str) or not OID.fullmatch(rev) or not isinstance(tree, dict)
+                or not tree.keys() <= set(paths)
+                or any(not isinstance(oid, str) or not OID.fullmatch(oid) for oid in tree.values())):
+            raise ValueError('invalid upstream Git tree')
+        return rev, {path: tree.get(path) for path in paths}
     ref = graphql('ref(qualifiedName:"refs/heads/main"){target{oid}}')
     rev = obj(obj(ref.get('ref')).get('target')).get('oid')
     if not isinstance(rev, str) or not OID.fullmatch(rev):
         raise ValueError('cannot pin main')
-    paths = sorted({row['path'] for row in rows})
     blobs = {}
     for start in range(0, len(paths), 20):
         group = paths[start:start + 20]
@@ -262,7 +272,7 @@ def superseded_by(row, rows, content):
     return None
 
 
-def check(refs, handle, *, bulk=False):
+def check(refs, handle, *, bulk=False, git_head=False, git_repo=None):
     batches, rows = set(), {}
     review = False
     priority = None
@@ -319,7 +329,7 @@ def check(refs, handle, *, bulk=False):
     blobs = {}
     if landed:
         try:
-            rev, blobs = main_blobs(landed)
+            rev, blobs = main_blobs(landed, git_head=git_head, git_repo=git_repo)
             print(f'Upstream main {rev}')
         except (OSError, ValueError) as error:
             print(f'REVIEW {error}')
@@ -395,8 +405,15 @@ def main():
     parser.add_argument('--handle', default='ddanila')
     parser.add_argument('--bulk', action='store_true',
                         help='use one public solutions list, including closures, and skip parent date lookups')
+    parser.add_argument('--git-head', action='store_true',
+                        help='compare landed files to one live upstream main tree using native Git')
+    parser.add_argument('--git-repo', type=Path,
+                        help='reuse objects from this checkout when it contains the live upstream head')
     args = parser.parse_args()
-    return check(args.references, args.handle, bulk=args.bulk)
+    if args.git_repo and not args.git_head:
+        parser.error('--git-repo requires --git-head')
+    return check(args.references, args.handle, bulk=args.bulk, git_head=args.git_head,
+                 git_repo=args.git_repo)
 
 
 if __name__ == '__main__':

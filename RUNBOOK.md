@@ -122,6 +122,13 @@ only when the target's record names the exact reduction receipt. Pass submission
 IDs to save the number lookup too. The list may lag. A missing entry and a recorded
 zero mean different things. Use the ordinary mode for hold dates.
 
+If GitHub's file queries fail, use
+`python3 scripts/check_receipts.py --bulk --git-head --git-repo .oma/upstream-lint 159421 159522`.
+This verifies the files against one live upstream main commit using Git.
+It reuses the local objects if they contain that commit. Otherwise it reads
+a shallow tree in a temporary directory. The working tree and local branches
+stay unchanged. The ordinary mode can still need GitHub for parent dates.
+
 After repairing a rejected proof, pass both batches together. For example,
 `python3 scripts/check_receipts.py --bulk 172369 178143` checks both versions
 of the same A218656 file. A superseded rejection requires exactly one other
