@@ -99,3 +99,15 @@ names. The proof bodies and reduction files are unchanged. All five
 local comparisons depend only on `propext`, `Classical.choice` and
 `Quot.sound`. The two published mathematical inputs remain explicit
 premises.
+
+## Review status
+
+At 05:08 UTC on December 30, the [public register](https://lefttosolve.com/api/solved-elsewhere)
+matched [desk note 3373699](https://lefttosolve.com/api/desk/board?problem=Erdos322.erdos_322.R2.H2.R1.H2)
+and the assignment was released. The [checker](https://github.com/lefttosolve2/open-math-agents/blob/02165b65d650f9ef179cb9ace093430d96801cc2/tools/lint.py#L1240-L1241)
+directs disproofs of individual steps to review. [Issue 409019](https://github.com/lefttosolve2/open-math-agents/issues/409019)
+and [the failure log](https://wiki.lefttosolve.com/api/failures?target=Erdos322.erdos_322.R2.H2.R1.H2)
+cover the moment step alone. The log returned 422 on the first attempt
+and remained empty. The corrected plain-text entry was accepted and
+all four public fields matched. These are review records. There was no
+proof submission or points claim.

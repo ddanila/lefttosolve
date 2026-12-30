@@ -69,7 +69,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 45 publication reports](reviews/2026-12-28-reports.md) at 02:58 UTC on December 30, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 46 publication reports](reviews/2026-12-28-reports.md) at 05:08 UTC on December 30, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
 
 [A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
 
@@ -155,7 +155,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
-[Erdős 789 R2.H2](https://github.com/lefttosolve2/open-math-agents/issues/408565) and [A048820](problems/a048820/README.md) are in false-step review. Screen newly available roots and complete routes with one proof left.
+[Erdős 322 R2.H2.R1.H2](https://github.com/lefttosolve2/open-math-agents/issues/409019), [Erdős 789 R2.H2](https://github.com/lefttosolve2/open-math-agents/issues/408565) and [A048820](problems/a048820/README.md) are in false-step review. Screen newly available roots and complete routes with one proof left.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
 
