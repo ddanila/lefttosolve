@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[18 exact assignment requests](reviews/2026-12-30-desk.md) failed with Cloudflare error 1102. These include the [five A145606 maxima](problems/a145606-c2/README.md) and [ten A181471 counts](problems/a181471-c2/README.md). Neither report was sent. Keep the results and do not repeat the assignment requests.
+
 [MO 222130](problems/abc-uniform/README.md#smooth-summands) has all 24 files on main, including [#165560](https://lefttosolve.com/r/165560). The 23-point display is provisional. The root has a separate report.
 
 [Merikoski bounded gaps](problems/erdos5/README.md#eight-points-on-hold) is complete on main. The site credits [#165306](https://lefttosolve.com/r/165306) to @ddanila with eight points on hold. [H2](https://lefttosolve.com/api/problems/Erdos5.erdos_5.variants.merikoski_bounded_gaps.R1.H2) now shows solved. Track the [evidence on #244083](https://github.com/lefttosolve2/open-math-agents/issues/244083#issuecomment-8177783459).

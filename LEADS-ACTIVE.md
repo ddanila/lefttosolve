@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A354971, December 30.** [Batch #381704](https://github.com/lefttosolve2/open-math-agents/pull/381704) includes R2 and its frequency bound. The [remaining condition](https://lefttosolve.com/api/desk/board?problem=oeis-a354971) tests arbitrarily large occurrence ranks.
+
 - **MO 334461, December 29.** [#296752](https://github.com/lefttosolve2/open-math-agents/pull/296752) proposes R1. The [desk](https://lefttosolve.com/api/desk/board?problem=mo-334461) outlines a central function argument conditional on the Schreier conjecture and facts about M11.
 
 - **A229607, December 29.** [#403361](https://github.com/lefttosolve2/open-math-agents/pull/403361) proposes a direct proof. Its scope includes the 14-point prime iteration step in R2.
