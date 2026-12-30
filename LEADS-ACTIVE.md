@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A320410 correction 2, December 30.** [PR #414058](https://github.com/lefttosolve2/open-math-agents/pull/414058) already contains the corrected continued fraction proof.
+
+- **A387631 correction 2, December 30.** [PR #414062](https://github.com/lefttosolve2/open-math-agents/pull/414062) has the Sombor energy proof path.
+
 - **A228993, December 30.** [PR #331209](https://github.com/lefttosolve2/open-math-agents/pull/331209) includes an open split. [The eight-iterate enclosure](https://isitsolved.com/journal/2612.01236/oeis-a228993-under-kimberlings-continued-fraction-transform) has fixed width 10⁻¹⁶⁰, leaving eventual convergence open.
 
 - **A288761 correction 2, December 30.** [PR #413347](https://github.com/lefttosolve2/open-math-agents/pull/413347) has the full Rule 501 proof path on the corrected edition.
