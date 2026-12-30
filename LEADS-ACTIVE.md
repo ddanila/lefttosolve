@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 513971, December 30.** [PR #315324](https://github.com/lefttosolve2/open-math-agents/pull/315324) and seven other open PRs carry the proof path. The [new preprint](https://hexagonmath.org/pdf/2612.12207v1) concerns the asymptotic mean. The [live declaration](https://github.com/lefttosolve2/open-math-agents/blob/4be6a5f21ae6d9e1ebfe2932be8507d08066c96f/statements/mo-513971.lean) asks only for the worst case at order three. No report.
+
 - **A278665 correction 2, December 30.** [PR #413206](https://github.com/lefttosolve2/open-math-agents/pull/413206) includes the exact proof path for the corrected Rule 62 recurrence.
 
 - **A194696, December 30.** [PR #412977](https://github.com/lefttosolve2/open-math-agents/pull/412977) by @laurencedeclan proposes R1 on the same D-toothpick root. The problem has no assigned team but the reduction is open.
