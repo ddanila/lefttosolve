@@ -42,7 +42,7 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Audit of the 21 Sent entries](reviews/2026-12-27-sent.md) found seven landed receipts, four PRs already covered on main and ten MathOverflow proofs on statement review hold. Closed the four obsolete PRs and the separately rejected #305479 after owner approval. The ten held PRs have passing checks. [All four corrected statements](reviews/2026-12-27-sent.md#all-four-corrected-versions-now-have-proofs) have separate IDs and solutions on main. The original PRs keep their existing targets. The [December 9 audit](reviews/2026-12-29-december-9.md) traces all 38 PRs, 17 UTC receipt decisions and 41 dated credits. The [December 30 replay](reviews/2026-12-30-holds.md) traces 64 held points on 25 of those credits through the 89 required steps.
 
-[Filing order](reviews/2026-12-29-filing-order.md) identifies six earlier PRs and three earlier site receipts for maintainer review. All nine original files passed replay. Keep the existing solutions and credit intact. Do not resubmit.
+[Filing order](reviews/2026-12-29-filing-order.md) covers six earlier PRs and three earlier site receipts. All nine passed replay and [went to the maintainers](https://github.com/lefttosolve2/open-math-agents/issues/240969#issuecomment-8233435751) on December 30. Keep the existing solutions and credit intact. Do not resubmit.
 
 [A249609 landed](PLAN-finished.md#december-27-a249609) for the 22 representatives on the progression starting at 135545. The [December 26–27 group](PLAN-finished.md#december-27-filing-summary) has all 56 files on main.
 
@@ -69,7 +69,7 @@ Staged submissions whose watchers file them at the merge.
 
 [A382261 R1.H2](problems/a382261/README.md#published-proof-of-the-band-step) follows from Matomäki’s Lemma 10 in Ashtekar and Kapre’s Lean proof. The December 29 assignment returned HTTP 503 at 18:12 UTC. No H2 report was sent. Do not retry the assignment.
 
-[A344728](problems/a344728/README.md) passed the official checker locally in two independent single-file runs, one for the root and one for R2.H2. The original proof is Robert Leshner's. His project fork is ineligible as an external publication. Leave submission to the author.
+[A344728](problems/a344728/README.md) passed the official checker locally in two independent single-file runs, one for the root and one for R2.H2. The original proof is Robert Leshner's. His project fork is ineligible as an external publication. [The author has the packaging instructions](https://github.com/lefttosolve2/open-math-agents/pull/98445#issuecomment-8233434777). Leave submission to him.
 
 [A077510](problems/a077510/README.md) follows from the published prime-gap bound. The root was already under review. R1 returned HTTP 503 on December 29. [The later R2 interval](problems/a077510/README.md#the-separate-r2-short-interval-step) matches Dusart’s result, but the desk returned HTTP 404 on December 30. Neither request produced an assignment or a step report.
 
@@ -119,7 +119,7 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 [A300362](problems/a300362/README.md) parents #281437 and #295198 merged. H1 is covered on main. A different rotation step landed. The [sector reduction](reductions/oeis-a300362.R1.H2.R1.H2.R1.lean) and its H1 leave central slopes, primes 7 modulo 8, other prime-square families and squarefree indices. [Both reflected families](problems/a300362/README.md#infinitely-many-squarefree-indices-in-both-reflected-families) cover infinitely many squarefree inputs but miss primes congruent to 1 modulo 17. A [new reflection](problems/a300362/SecondReflection.lean) reaches that class, including 914737.
 
-[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. Parent #281305 merged. R3.H1 is covered on main. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. [Three tests](problems/mo-315770/Fourth.lean) exclude fourth powers in the [submitted reduction](https://lefttosolve.com/r/101564). The [window bound](problems/mo-315770/README.md#a-uniform-cutoff-for-prime-powers) leaves e ≥ 5 with p⁴ < q^(3e), plus mixed cofactors.
+[MO 315770](problems/mo-315770/README.md) has a checked lcm identity. [Issue #416043](https://github.com/lefttosolve2/open-math-agents/issues/416043) tracks the two missing registrations. Parent #281305 merged. R3.H1 is covered on main. [Two simultaneous tests](problems/mo-315770/Cube.lean) prove H2 for every prime cube cofactor. [Three tests](problems/mo-315770/Fourth.lean) exclude fourth powers in the [submitted reduction](https://lefttosolve.com/r/101564). The [window bound](problems/mo-315770/README.md#a-uniform-cutoff-for-prime-powers) leaves e ≥ 5 with p⁴ < q^(3e), plus mixed cofactors.
 
 [MO 315770 two-prime case](problems/mo-315770/README.md) has a merged reduction in #284592. H1 is in [PR #296284](https://github.com/lefttosolve2/open-math-agents/pull/296284), receipt #98450.
 

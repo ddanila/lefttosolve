@@ -6,6 +6,12 @@ Their prerequisites had already merged. For each file the credited solver opened
 a different proof PR later. I found no earlier proof path in the eligible GitHub
 window or earlier live receipt in the public log.
 
+On December 30 at 20:17 UTC I [submitted the nine cases for review](https://github.com/lefttosolve2/open-math-agents/issues/240969#issuecomment-8233435751)
+in the existing issue. I rechecked the nine public solver records and
+the six GitHub compensation lookups first. The solver records were
+unchanged and the six lookups returned 404. The request asks maintainers
+to preserve every existing solver's credit.
+
 Only maintainers can rule on eligibility. No points are counted here. The
 [ten open December 9 PRs](2026-12-29-december-9.md#why-the-ten-prs-stay-open)
 are on a different hold and do not appear in the nine. Nothing needs to be

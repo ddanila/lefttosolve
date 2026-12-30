@@ -84,6 +84,8 @@ unset LEAN_PATH
 
 ## Local packaging for the original author
 
+On December 30 at 20:17 UTC I [invited Robert Leshner to submit his proof](https://github.com/lefttosolve2/open-math-agents/pull/98445#issuecomment-8233434777) on his original PR. I checked that both targets were still open before sharing these instructions. He retains the choice of whether to submit either version.
+
 [bundle.py](bundle.py) groups the modules into Lean sections in dependency order. It drops imports supplied by the top of the file, scopes the large recursion and heartbeat settings to the theorems that need them and renames four private lemmas in `MomentAlgebra` to avoid collisions. It does not submit anything.
 
 ```bash
