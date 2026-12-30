@@ -11,6 +11,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -226,6 +227,41 @@ def parent_window(row, data, parents):
     return when.astimezone(dt.timezone.utc) + dt.timedelta(hours=48)
 
 
+def matches(row, content):
+    return (site.blob_sha(content) == row['gitBlob']
+            and hashlib.sha256(content).hexdigest() == row['sha256'])
+
+
+def superseded_by(row, rows, content):
+    """Require both validated manifests, the new checkout and the original local Git blob."""
+    if row.get('state') != 'rejected' or row.get('landed') or not row['path'].startswith('proofs/'):
+        return None
+    others = [r for r in rows.values() if r['path'] == row['path'] and r['seq'] != row['seq']]
+    if len(others) != 1:
+        return None
+    new = others[0]
+    if (new['seq'] <= row['seq'] or new['submission'] == row['submission'] or new['handle'] != row['handle']
+            or new['gitBlob'] == row['gitBlob'] or new['sha256'] == row['sha256'] or not matches(new, content)):
+        return None
+    pending = new.get('state') in ('queued', 'claimed') and not new.get('landed')
+    landed = new.get('state') == 'landed' and OID.fullmatch(str(new.get('landed')))
+    if not (pending or landed):
+        return None
+
+    def cat(mode):
+        return subprocess.check_output(
+            ['git', '--no-lazy-fetch', '--no-replace-objects', 'cat-file', mode, row['gitBlob']],
+            cwd=site.ROOT, stderr=subprocess.DEVNULL, timeout=5)
+
+    try:
+        if (0 < int(cat('-s')) <= 4 * 1024 * 1024 and cat('-t').strip() == b'blob'
+                and matches(row, cat('blob'))):
+            return new['seq']
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def check(refs, handle, *, bulk=False):
     batches, rows = set(), {}
     review = False
@@ -259,11 +295,18 @@ def check(refs, handle, *, bulk=False):
         print(priority)
     # A rejected file can be replaced locally without changing its accepted siblings.
     matched = {}
+    superseded = 0
     for n, row in rows.items():
         path = row['path']
         try:
             content = (site.ROOT / path).read_bytes()
-            if site.blob_sha(content) != row['gitBlob'] or hashlib.sha256(content).hexdigest() != row['sha256']:
+            if not matches(row, content):
+                later = superseded_by(row, rows, content)
+                if later:
+                    reason = site.clean(str(row.get('reason') or 'see receipt'), 200)
+                    print(f'#{n} {path}  REJECTED  {reason}  superseded by #{later} (old bytes verified in Git)')
+                    superseded += 1
+                    continue
                 raise ValueError('checked-out bytes differ from receipt')
         except (OSError, ValueError) as error:
             state = site.clean(str(row.get('state')), 30)
@@ -271,7 +314,8 @@ def check(refs, handle, *, bulk=False):
             review = True
         else:
             matched[n] = row
-    landed = [r for r in matched.values() if r.get('state') == 'landed']
+    landed = [r for r in matched.values() if r.get('state') == 'landed'
+              and OID.fullmatch(str(r.get('landed')))]
     blobs = {}
     if landed:
         try:
@@ -334,6 +378,8 @@ def check(refs, handle, *, bulk=False):
                 print(f'{status}  REVIEW {error}')
                 review = True
     summary = f"Receipts matched {len(matched)}  Pending {totals['pending']}  Verified on main {totals['main']}"
+    if superseded:
+        print(f'Superseded rejections {superseded}')
     if bulk and index is None:
         print(summary)
         return int(review)

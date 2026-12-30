@@ -1,6 +1,7 @@
 """Offline tests for the read-only receipt and proof credit check."""
 import hashlib
 import io
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -276,3 +277,79 @@ class CreditTest(unittest.TestCase):
         report = self.report(code=1)
         self.assertIn('REJECTED  earlier PR', report)
         self.assertIn('Pending 0', report)
+
+    def replacement(self, *, archive=True, seq=3, path=PATH):
+        body = b'-- repaired\n'
+        if archive:
+            subprocess.run(['git', 'init', '-q', '--object-format=sha1'], cwd=site.ROOT, check=True)
+            oid = subprocess.check_output(['git', 'hash-object', '-w', '--stdin'], cwd=site.ROOT, input=CONTENT)
+            self.assertEqual(oid.decode().strip(), self.proof['gitBlob'])
+        self.proof.update(state='rejected', reason='timeout')
+        (site.ROOT / PATH).write_bytes(body)
+        (site.ROOT / path).write_bytes(body)
+        batch = 'd' * 24
+        row = dict(self.proof, state='queued', seq=seq, path=path, submission=batch, reason=None,
+                   gitBlob=site.blob_sha(body), sha256=hashlib.sha256(body).hexdigest())
+        self.reads[site.SITE + '/api/submissions/' + batch] = dict(
+            self.submission, id=batch, accepted=1, files=1, receipts=[row],
+            manifest=site.build({path: body}, 'owner', 'a', 'm')[0])
+        return row
+
+    def test_only_a_verified_repair_supersedes_a_rejection(self):
+        row = self.replacement()
+        batch = row['submission']
+        for refs in ((ID, batch), (batch, ID), (batch, '1', batch)):
+            report = self.report(*refs, bulk=True)
+            self.assertIn('REJECTED  timeout  superseded by #3 (old bytes verified in Git)', report)
+            self.assertIn('Superseded rejections 1', report)
+            self.assertIn('Receipts matched 2  Pending 2  Verified on main 0', report)
+        self.assertIn('REVIEW rejected', self.report(code=1))
+        row.update(state='claimed')
+        self.assertIn('superseded by #3', self.report(ID, batch))
+        row.update(state='landed', landed=COMMIT)
+        self.github(ref={'target': {'oid': COMMIT}})
+        self.github(p0={'__typename': 'Blob', 'oid': row['gitBlob']})
+        report = self.report(ID, batch)
+        self.assertIn('Receipts matched 2  Pending 1  Verified on main 1', report)
+        self.assertIn('Exact proof records 0', report)
+        self.github(ref={'target': {'oid': COMMIT}})
+        self.github(p0=None)
+        self.assertIn('REVIEW site reports landed', self.report(ID, batch, code=1))
+
+    def test_missing_original_or_changed_checkout_needs_review(self):
+        row = self.replacement(archive=False)
+        self.assertIn('REVIEW rejected', self.report(ID, row['submission'], code=1))
+        row = self.replacement()
+        (site.ROOT / PATH).write_bytes(b'changed')
+        self.assertIn('REVIEW rejected', self.report(ID, row['submission'], code=1))
+
+    def test_unrelated_or_ambiguous_proofs_are_not_repairs(self):
+        row = self.replacement(path='proofs/another.lean')
+        self.assertIn('REVIEW rejected', self.report(ID, row['submission'], code=1))
+        row = self.replacement(archive=False)
+        batch = row['submission']
+        self.proof.update(seq=5)
+        self.assertIn('REVIEW rejected', self.report(ID, batch, code=1))
+        self.proof.update(seq=1)
+        other = 'e' * 24
+        self.reads[site.SITE + '/api/submissions/' + other] = dict(
+            self.reads[site.SITE + '/api/submissions/' + batch], id=other,
+            receipts=[dict(row, submission=other, seq=4)])
+        self.assertIn('REVIEW rejected', self.report(ID, batch, other, code=1))
+
+    def test_invalid_transitions_and_unverified_bytes_are_never_excused(self):
+        row = self.replacement()
+        for item, change in ((self.proof, {'state': 'queued'}), (self.proof, {'landed': COMMIT}),
+                             (row, {'state': 'rejected'}), (row, {'state': 'landed', 'landed': 'bad'}),
+                             (row, {'landed': COMMIT}), (row, {'handle': 'other'})):
+            with self.subTest(change=change), patch.dict(item, change):
+                self.assertNotIn('superseded by', self.report(ID, row['submission'], code=1))
+        for item, batch in ((self.proof, self.submission),
+                            (row, self.reads[site.SITE + '/api/submissions/' + row['submission']])):
+            digest = item['sha256']
+            with patch.dict(item, sha256='0' * 64), patch.dict(
+                    batch, manifest=batch['manifest'].replace(digest, '0' * 64)):
+                self.assertIn('REVIEW rejected', self.report(ID, row['submission'], code=1))
+        with patch.object(subprocess, 'check_output', return_value=b'5000000') as cat:
+            self.assertIn('REVIEW rejected', self.report(ID, row['submission'], code=1))
+            cat.assert_called_once()

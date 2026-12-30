@@ -122,6 +122,15 @@ only when the target's record names the exact reduction receipt. Pass submission
 IDs to save the number lookup too. The list may lag. A missing entry and a recorded
 zero mean different things. Use the ordinary mode for hold dates.
 
+After repairing a rejected proof, pass both batches together. For example,
+`python3 scripts/check_receipts.py --bulk 172369 178143` checks both versions
+of the same A218656 file. A superseded rejection requires exactly one other
+receipt for that path, a later queued, claimed or landed proof by the same
+account. Both hashes must match the original blob in local Git and both new
+hashes must match the changed checkout. The old rejection stays visible and
+counts separately. A missing original blob, an ambiguous pair or the old
+batch alone still requires review. The later receipt gets all the usual checks.
+
 The checker also shows the account's current queue penalty from the last
 validated submission. The [site's calculation](https://github.com/lefttosolve2/open-math-agents/blob/051681c4ffe31073377be234a5b72983afb63633/lib/submitstore.ts#L428-L436)
 counts landed files and qualifying Lean or lint errors. It excludes lost races
