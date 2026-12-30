@@ -519,7 +519,11 @@ The program compares its list of exceptions with the Lean examples.
 On December 28 @mradon1337 [independently confirmed the first example](https://github.com/lefttosolve2/open-math-agents/issues/384723#issuecomment-8146533596)
 with G = 1024, x = 1150, j = 39 and n = 4,582,174,489. Direct enumeration
 gave 22 admissible pairs for the second test and no matching square.
-The report remains open for review.
+
+On December 30 @doncan-orozco [verified every hypothesis for this tuple](https://github.com/lefttosolve2/open-math-agents/issues/384723#issuecomment-8204634311)
+with a separate program. This second check covered the first tuple only.
+It did not test the other seven or run the Lean proof. The issue remains
+open and concerns the bounded step.
 
 ### How the parent excludes these cases
 

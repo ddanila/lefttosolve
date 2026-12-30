@@ -440,4 +440,9 @@ does not currently accept direct step disproofs.
 
 On December 28 @mradon1337 [independently checked both cases](https://github.com/lefttosolve2/open-math-agents/issues/384994#issuecomment-8146524787).
 The pairs (1, 1) and (301, 301) give the empty list of digits of zero
-on opposite sides of the cutoff. The report remains open for review.
+on opposite sides of the cutoff.
+
+On December 30 @doncan-orozco [confirmed the failure at (301, 301)](https://github.com/lefttosolve2/open-math-agents/issues/384994#issuecomment-8204647553)
+and the analogous error at (1, 1). The independent check concerns the
+digit condition. It did not run the Lean proof. The issue remains open.
+The original lower bound of 241 excludes zero.
