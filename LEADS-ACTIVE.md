@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A108069, December 30.** [Direct PR #407908](https://github.com/lefttosolve2/open-math-agents/pull/407908) proposes the parent of R1.H2. Leave it to review.
+
 - **MO 446574, December 30.** [Split #301242](https://github.com/lefttosolve2/open-math-agents/pull/301242) is open. The moment and divisibility conditions leave the uniform cyclic bound unresolved.
 
 - **A276830 and A247278, December 30.** [#300636](https://github.com/lefttosolve2/open-math-agents/pull/300636/files) and [#286536](https://github.com/lefttosolve2/open-math-agents/pull/286536/files) propose splits for the unbounded cases in R1.H2. Both [December 9 proofs](reviews/2026-12-29-december-9.md#credits-dated-december-9) still show 14 points on hold each.
