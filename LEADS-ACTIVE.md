@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A249241 R1.H1.R1.H1, December 30.** [PR #378827](https://github.com/lefttosolve2/open-math-agents/pull/378827) already supplies the exact offset proof for 7 ≤ n ≤ 53.
+
 - **A193555, December 30.** [PR 408237](https://github.com/lefttosolve2/open-math-agents/pull/408237) proposes R2. Matching the two known radii by specific configurations would prove only the upper bounds.
 
 - **EFX with Pareto optimality for three types, December 30.** [PR 407577](https://github.com/lefttosolve2/open-math-agents/pull/407577) and [PR 407952](https://github.com/lefttosolve2/open-math-agents/pull/407952) cover R1.H3.R1.H2.R1.H1 and [PR 407888](https://github.com/lefttosolve2/open-math-agents/pull/407888) covers H2. The [December 27 proof, page 35](https://arxiv.org/pdf/2612.43424#page=35), explicitly leaves Pareto optimality unresolved. H3 still requires all surpluses.
