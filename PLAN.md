@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+The [nonescape formulation](problems/Mandelbrot.MLC/README.md) is also equivalent to Kurik’s verified theorem. Recheck the [separate listing](https://lefttosolve.com/p/Mandelbrot.MLC) when the desk’s solved list refreshes. Check by 22:05 UTC on December 30.
+
 [Kurik’s quadratic MLC theorem](problems/wp-mlc-conjecture-is-the-mandelbrot-set-locally-connected/README.md) matches the [bounded-orbit listing](https://lefttosolve.com/p/wp-mlc-conjecture-is-the-mandelbrot-set-locally-connected). The desk pauses split problems while its solved list is stale. Check the list again by 22:05 UTC on December 30 and recheck availability before reporting.
 
 [Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Recheck the live root, prior reports and desk at 00:01 UTC on December 31. Report the external proof only if still eligible.
