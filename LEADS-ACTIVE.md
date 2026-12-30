@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A322467, December 30.** [PR #413559](https://github.com/lefttosolve2/open-math-agents/pull/413559) adds a bound of N(6d+4) digits to the R2.H1 approach. [Earlier work](https://lefttosolve.com/api/desk/board?problem=oeis-a322467) seeks a long enough unforced interval for each missing value. The size estimate alone does not give the interval.
+
+- **A338041 correction 2, December 30.** The [corrected geometry statement](https://lefttosolve.com/p/oeis-a338041-c2) awaits review. The live queue records [#185122](https://lefttosolve.com/r/185122) by @pankajarm on the proof path.
+
 - **MO 513971, December 30.** [PR #315324](https://github.com/lefttosolve2/open-math-agents/pull/315324) and seven other open PRs carry the proof path. The [new preprint](https://hexagonmath.org/pdf/2612.12207v1) concerns the asymptotic mean. The [live declaration](https://github.com/lefttosolve2/open-math-agents/blob/4be6a5f21ae6d9e1ebfe2932be8507d08066c96f/statements/mo-513971.lean) asks only for the worst case at order three. No report.
 
 - **A278665 correction 2, December 30.** [PR #413206](https://github.com/lefttosolve2/open-math-agents/pull/413206) includes the exact proof path for the corrected Rule 62 recurrence.
