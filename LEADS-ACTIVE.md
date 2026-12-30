@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **MO 446574, December 30.** [Split #301242](https://github.com/lefttosolve2/open-math-agents/pull/301242) is open. The moment and divisibility conditions leave the uniform cyclic bound unresolved.
+
+- **A276830 and A247278, December 30.** [#300636](https://github.com/lefttosolve2/open-math-agents/pull/300636/files) and [#286536](https://github.com/lefttosolve2/open-math-agents/pull/286536/files) propose splits for the unbounded cases in R1.H2. Both [December 9 proofs](reviews/2026-12-29-december-9.md#credits-dated-december-9) still show 14 points on hold each.
+
+- **A350400 R1.H2, December 30.** [Desk report 1079031](https://lefttosolve.com/api/desk/board?problem=oeis-a350400.R1.H2) cites the [Tao–Ziegler theorem](https://arxiv.org/abs/math/0610050) for this polynomial pattern. The separate [descent for H3](problems/a350400/README.md) remains open.
+
 - **A300752, December 30.** [#407052](https://github.com/lefttosolve2/open-math-agents/pull/407052) covers part of the tree. The [1-3-5 theorem](https://arxiv.org/pdf/2005.13526#page=2) leaves an extra square condition on 3x, y or z. The paper checks the stronger claim through 105103560126.
 
 - **A396603, December 30.** [#346331](https://github.com/lefttosolve2/open-math-agents/pull/346331) concerns the greedy sequence. The [board](https://lefttosolve.com/api/desk/board?problem=oeis-a396603) leaves the occurrence of arbitrarily long all-ones words unresolved.
