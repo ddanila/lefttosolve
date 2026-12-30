@@ -93,3 +93,10 @@ checks both Hexagon hashes, and tests 4,320 instances of the simplified
 support inequalities at different scales plus both orientation controls.
 The instances check arithmetic only. All seven Lean axiom reports showed
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Desk status
+
+At 05:51:32 UTC the assignment request failed with HTTP 503 and
+Cloudflare error 1102. [The request log](../../reviews/2026-12-30-desk.tsv)
+identifies the response. Both team checks were empty. No note, report
+or proof was sent and the assignment request was not repeated.
