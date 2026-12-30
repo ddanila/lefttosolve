@@ -1,0 +1,13 @@
+pr	author	head	opened_utc	worker	lower_readable	files	absent	ordinary_check	check_link	ready_test	earlier_tree_batches	earliest	small_batch_pick
+243512	The-Little-Bee	e48f4aa8dd3358ccf9948a3b663fe9a0e45b7b2c	2026-12-10T02:57:32Z	3	237	4	4	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/48502292586/job/148999309334	True	0		False
+248455	scsa007316	91dcb65d8fc764a52ae55b6b10fda10585a29683	2026-12-10T16:48:12Z	1	564	24	0	startup_failure	https://github.com/lefttosolve2/open-math-agents/actions/runs/48597703064	False	36	178116	False
+255439	para1lel	0e1b671db4a877c8b263d34b26f9bc16f6977b99	2026-12-11T10:13:03Z	5	446	5	5	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/48763019364/job/149907529407	True	0		False
+284904	thread3d	c7b35b164044ed0ff4c2db0d8670026985436de6	2026-12-13T11:56:55Z	5	916	4	3	no check		True	0		False
+286536	thread3d	f5144c454a244b4711be4c7b3e305d316ba6ca9b	2026-12-13T16:05:29Z	2	1058	5	5	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/49132005034/job/151137035285	True	1	225750	False
+290792	thread3d	2ed3d81c8046a7e71c91cf7bb3df383ad41f4497	2026-12-14T02:38:50Z	3	984	7	7	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/49200319095/job/151356134273	True	0		False
+293292	thread3d	c20e99e798642831017e610e9c932c58c09ac709	2026-12-14T10:25:00Z	3	1046	5	5	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/49265005060/job/151568346525	True	1	276641	False
+295372	thread3d	2efd6656be917d6f2f5ff5abe5beb3693503fe9b	2026-12-14T21:09:50Z	3	1083	5	4	no check		True	0		False
+300636	thread3d	7f7eb83875ccc1184f451d0592d15869b43deee1	2026-12-16T01:50:34Z	2	1339	3	3	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/49696503952/job/153082977384	True	1	270593	False
+304511	rmanola	9323689abf1b6c84f729ebc7a9da1002d3f4c275	2026-12-17T00:30:38Z	2	1424	2	2	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/49943353259/job/153936767415	True	8	226147	False
+336783	rohankannan	afbc54953e1c6c2c99778005b7582187a1e8f85c	2026-12-22T21:42:28Z	4	1614	2	1	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/51177675225/job/158063667099	True	12	226147	False
+352150	para1lel	ce9fdc811b0d73b84a6b2daecc1c48624ca7ab45	2026-12-24T12:39:42Z	1	1970	5	1	skipped	https://github.com/lefttosolve2/open-math-agents/actions/runs/51587097202/job/159443102367	True	264	221086	False
