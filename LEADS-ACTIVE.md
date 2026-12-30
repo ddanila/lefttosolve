@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A300752, December 30.** [#407052](https://github.com/lefttosolve2/open-math-agents/pull/407052) covers part of the tree. The [1-3-5 theorem](https://arxiv.org/pdf/2005.13526#page=2) leaves an extra square condition on 3x, y or z. The paper checks the stronger claim through 105103560126.
+
 - **A396603, December 30.** [#346331](https://github.com/lefttosolve2/open-math-agents/pull/346331) concerns the greedy sequence. The [board](https://lefttosolve.com/api/desk/board?problem=oeis-a396603) leaves the occurrence of arbitrarily long all-ones words unresolved.
 
 - **Erdős 11 finite bound 2 R3.H2, December 30.** @sashaMSU has [#405143](https://github.com/lefttosolve2/open-math-agents/pull/405143) open below this step. [Hercher](https://arxiv.org/abs/2411.01964) already appears in the parent review.
