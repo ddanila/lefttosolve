@@ -122,7 +122,11 @@ This completes R1, including the route through
 All seven proofs and four reductions are present. The separate root proof remains in place.
 At 22:42 UTC the [site](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3)
 recognized H3 on main and said credit was being recorded. It still showed no solution entry.
-Neither the nine listed points nor release of the older one-point hold is confirmed.
+The [step record](https://lefttosolve.com/api/problems/Constant14.c14_le_748.R1.H3)
+now names @ddanila and receipt #173410, dated December 29 at 22:45:56 UTC.
+The solution shows zero awarded points. Nine is the listed value of H3.
+At 00:44 UTC on December 30 the [profile](https://lefttosolve.com/a/ddanila?proofs=3&credit=held&tab=proofs)
+still showed one point on hold for [#236847](https://github.com/lefttosolve2/open-math-agents/pull/236847).
 
 ### Embedding the machine
 

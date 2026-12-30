@@ -270,6 +270,13 @@ This extends the consecutive interval starting at 100000 through
 inputs again, including 70,666 in the first new file and 76,477 in
 the second. The other two proofs in this batch were still queued.
 
+[Receipt #172369](https://lefttosolve.com/r/172369)
+for 180000–189999 received a final timeout verdict. The site reports two
+checks over 30 minutes, the second run in isolation. The same bytes passed
+locally in 1,320.91 seconds. At 00:40 UTC on December 30 the first two
+files and the split were on main. The last file was still queued and
+the third was absent from main. Keep the original witnesses for replay.
+
 ### Replaying the full interval
 
 The reader checked 714,866 Pocklington steps for all 100,000 indices
@@ -390,6 +397,16 @@ the local split, the landing commit and [main](https://github.com/lefttosolve2/o
 all agreed. The path was absent in the first parent.
 The four [proofs](https://lefttosolve.com/api/submissions/120680bd786ab6cf410bdbf9)
 were still queued at 22:40 UTC. The split alone certifies no new input.
+
+[All four proofs](https://github.com/lefttosolve2/open-math-agents/commit/3b39efaa5e976cdd74cf9634ac97c4a4b02f8603)
+landed together on December 29 at 23:05:49 UTC.
+[Receipts #172848–#172851](https://lefttosolve.com/api/submissions/120680bd786ab6cf410bdbf9)
+match the four local files, the landing commit and
+[main](https://github.com/lefttosolve2/open-math-agents/tree/e4b71be7f8e77fd926587f6e308ced975c5ab87a).
+All four paths were absent in the first parent. Together with the preceding proofs
+this covers 200000–259999. Including 100000–179999, the two ranges on main
+now cover 140,000 inputs. The six remaining proofs cover 180000–199999
+and 260000–299999. The unbounded question remains open.
 
 ### Replay through 259999
 

@@ -1,5 +1,19 @@
 # Finished
 
+## December 29, A218656 proofs for 230000 through 259999
+
+[A218656 interval proof](problems/a218656/README.md#all-inputs-from-230000-through-259999)
+
+[All four proofs](https://github.com/lefttosolve2/open-math-agents/commit/3b39efaa5e976cdd74cf9634ac97c4a4b02f8603)
+landed together on December 29 at 23:05:49 UTC.
+[Receipts #172848–#172851](https://lefttosolve.com/api/submissions/120680bd786ab6cf410bdbf9)
+match the four local files, the landing commit and
+[main](https://github.com/lefttosolve2/open-math-agents/tree/e4b71be7f8e77fd926587f6e308ced975c5ab87a).
+All four paths were absent in the first parent. Together with the preceding proofs
+this covers 200000–259999. Including 100000–179999, the two ranges on main
+now cover 140,000 inputs. The six remaining proofs cover 180000–199999
+and 260000–299999. The unbounded question remains open.
+
 ## December 29, A218656 split for 230000 through 259999
 
 [A218656 interval proof](problems/a218656/README.md#all-inputs-from-230000-through-259999)
