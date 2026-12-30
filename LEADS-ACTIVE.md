@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A319926, December 30.** [PR #321848](https://github.com/lefttosolve2/open-math-agents/pull/321848) from @nbtedit is open at the exact root proof path. Leave it to the merger.
+
 - **A084829, sphere packings, December 30.** [R1 #297124](https://github.com/lefttosolve2/open-math-agents/pull/297124) and [the next reduction](https://github.com/lefttosolve2/open-math-agents/pull/405577) have merged. [@CainMinami’s #408254](https://github.com/lefttosolve2/open-math-agents/pull/408254) covers the spherical bounds in the first child. [@adamtaheri’s R2](https://github.com/adamtaheri/open-math-agents/blob/9d0da221e7c20a29b2012fe0733845265d40f89d/reductions/oeis-a084829.R2.lean) is still in their fork.
 
 - **MO 154939, correction 2, December 30.** The [corrected count](https://lefttosolve.com/p/mo-154939-c2) already has [@pankajarm’s proof #182842](https://lefttosolve.com/r/182842), queued at 08:24 UTC. Its statement itself cites Stanley’s [Theorem 3.1](https://math.mit.edu/~rstan/pubs/pubfiles/47.pdf#page=3). Leave the active filing for review.
