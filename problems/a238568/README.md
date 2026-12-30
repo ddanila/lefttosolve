@@ -55,7 +55,9 @@ with a 1.9 GiB peak. Left to Solve queued
 [Receipt #150496](https://lefttosolve.com/r/150496) landed in
 [`78371635d413`](https://github.com/lefttosolve2/open-math-agents/commit/78371635d4137a9a92e89afa9fea2de012bbd51b).
 The [December 26 main audit](https://github.com/lefttosolve2/open-math-agents/tree/c68976c257496fcef861c68cbc47f512433208ba)
-confirmed an exact match to the checked file.
+confirmed an exact match to the checked file. On December 30 at
+20:11:23 UTC the [site](https://lefttosolve.com/api/problems/OeisA238568.conjecture_4.R2.H2.R1.H1)
+awarded nine points for this receipt.
 
 ## Prime interval for conjecture 3
 

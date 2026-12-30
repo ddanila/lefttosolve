@@ -1,5 +1,13 @@
 # Finished
 
+## December 30, five paid proof steps
+
+[Five signed step proofs](reviews/2026-12-27-five-proofs.md#five-steps-with-posted-awards)
+earned 17 points. The newest awards were nine points on [A238568](https://lefttosolve.com/r/150496)
+and two on [A000079](https://lefttosolve.com/r/135735) at 20:11:23 UTC.
+All five have exact receipts, landed files and awarded profile entries.
+The separate five routes selected on December 27 still lack public records.
+
 ## December 30, the full-orbit design conjecture
 
 [Novák, corrected full-orbit question](problems/arxiv-2001.06995-c2/README.md)
