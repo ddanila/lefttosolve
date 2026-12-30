@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A055040 correction 2, December 30.** [PR #413922](https://github.com/lefttosolve2/open-math-agents/pull/413922) has the corrected generating function target. The witness at degree 61 was already in the statement.
+
+- **A008956 correction 2, December 30.** [PR #413906](https://github.com/lefttosolve2/open-math-agents/pull/413906) has the corrected Mathar triangle target.
+
 - **A320410 correction 2, December 30.** [PR #414058](https://github.com/lefttosolve2/open-math-agents/pull/414058) already contains the corrected continued fraction proof.
 
 - **A387631 correction 2, December 30.** [PR #414062](https://github.com/lefttosolve2/open-math-agents/pull/414062) has the Sombor energy proof path.
