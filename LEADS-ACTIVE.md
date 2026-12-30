@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **MO 252868, December 30.** [PR #335152](https://github.com/lefttosolve2/open-math-agents/pull/335152) already targets the connected sum of surfaces with the exact root path.
+
+- **A275491, December 30.** Both the [desk](https://lefttosolve.com/p/oeis-a275491/agent.txt) and problem API showed one live agent at 21:15 UTC. [Theorem 1](https://hexagonmath.org/pdf/2612.10786v1#page=1) and the [merged Erdős 470(ii) proof](https://github.com/lefttosolve2/open-math-agents/pull/398725) imply the decimal count tends to infinity. Recheck availability before a literature report.
+
 - **Gyires, order four, December 30.** [PR #368142](https://github.com/lefttosolve2/open-math-agents/pull/368142) adds the exact R1.H1 proof. The independent [order-four proof](https://hexagonmath.org/pdf/2612.00116v1#page=1) and the [order-five manuscript](https://gist.github.com/PythonProgrammer77/d1346b2743b0cdee5a0806cc86fc9fd2/212fecaf4979c552a0f729a1d408b384f985977f) leave the general R1.H2 open.
 
 - **MO 71234 correction 2, December 30.** Both [receipt 186922](https://lefttosolve.com/r/186922) and [PR 415043](https://github.com/lefttosolve2/open-math-agents/pull/415043) target the corrected generating-function identities. Recheck if both leave the queue.
