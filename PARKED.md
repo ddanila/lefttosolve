@@ -12,6 +12,8 @@
 
 ### Other parked proofs
 
+- **A341119, December 30.** [The counting lemmas and two verifiers](problems/a341119/README.md) cover all 10,001 proposed counts numerically. Even after sharing divisors this uses 657,866 positive primality tests. Every divisor of a proposed entry passes the minimum comparison. Reopen with a method for certifying the primality tests and the pruning of all other integers in Lean.
+
 - **A056828 R1.H1.R1.H2.** [Lean proves trial selection, incidence supply and the implication to H2](problems/a056828/README.md#lean-checks-and-remaining-obligation). The C++ replay eliminates all 92 trials. Reopen with a Lean rule that excludes entire sets of extensions at once and demonstrate a compact replay of `52 -3 -11 23 31`. The first encoding for this row alone reached 5,106,281 records.
 
 - **MSE 3099983 root.** [The reciprocal construction](problems/mse-3099983/README.md#two-reciprocal-pairs-and-a-common-center) has no compatible pair through primitive hypotenuse 20,000,000. Reopen with a construction outside that symmetry or an explicit rational pair passing all six square tests.
