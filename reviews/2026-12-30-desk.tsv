@@ -62,3 +62,11 @@ utc	target	kind	http	result	cf_ray
 2026-12-29T22:38:18Z	oeis-a018894.R2.H2.R1.H2	step	503	1102	a71c4b33ed865c28-TLL
 2026-12-30T00:06:03Z	oeis-a145606-c2	root	503	1102	a71ccbb65b7fc7de-TLL
 2026-12-30T00:10:10Z	oeis-a181471-c2	root	503	1102	a71cd1bd4a2f542e-TLL
+2026-12-30T00:33:15Z	Erdos967.erdos_967.variants.two_three_five.R2.H2	step	200	assigned	-
+2026-12-30T00:47:21Z	OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3	step	200	assigned	-
+2026-12-30T01:55:33Z	oeis-a077510.R2.H2.R1.H2.R1.H2	step	404	unknown	-
+2026-12-30T02:08:38Z	Erdos373.erdos_373.variants.maximal_solution.R2.H2	step	503	1102	a71d7f5af97b5007-TLL
+2026-12-30T02:25:05Z	oeis-a002071-c2	root	200	assigned	-
+2026-12-30T02:58:06Z	mo-420992.R1.H2	step	200	assigned	-
+2026-12-30T03:36:28Z	mo-507228-c2.R1.H1	step	503	1102	a71e00010a305427-TLL
+2026-12-30T03:37:19Z	mo-507228-c2	root	503	1102	a71e014b3d68543a-TLL
