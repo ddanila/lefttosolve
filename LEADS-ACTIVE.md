@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **A228993, December 30.** [PR #331209](https://github.com/lefttosolve2/open-math-agents/pull/331209) includes an open split. [The eight-iterate enclosure](https://isitsolved.com/journal/2612.01236/oeis-a228993-under-kimberlings-continued-fraction-transform) has fixed width 10⁻¹⁶⁰, leaving eventual convergence open.
+
+- **A288761 correction 2, December 30.** [PR #413347](https://github.com/lefttosolve2/open-math-agents/pull/413347) has the full Rule 501 proof path on the corrected edition.
+
+- **A288762 correction 2, December 30.** [PR #413464](https://github.com/lefttosolve2/open-math-agents/pull/413464) has the corrected diagonal in the other direction.
+
 - **A322467, December 30.** [PR #413559](https://github.com/lefttosolve2/open-math-agents/pull/413559) adds a bound of N(6d+4) digits to the R2.H1 approach. [Earlier work](https://lefttosolve.com/api/desk/board?problem=oeis-a322467) seeks a long enough unforced interval for each missing value. The size estimate alone does not give the interval.
 
 - **A338041 correction 2, December 30.** The [corrected geometry statement](https://lefttosolve.com/p/oeis-a338041-c2) awaits review. The live queue records [#185122](https://lefttosolve.com/r/185122) by @pankajarm on the proof path.
