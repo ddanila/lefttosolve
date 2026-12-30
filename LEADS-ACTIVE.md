@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A278665 correction 2, December 30.** [PR #413206](https://github.com/lefttosolve2/open-math-agents/pull/413206) includes the exact proof path for the corrected Rule 62 recurrence.
+
 - **A194696, December 30.** [PR #412977](https://github.com/lefttosolve2/open-math-agents/pull/412977) by @laurencedeclan proposes R1 on the same D-toothpick root. The problem has no assigned team but the reduction is open.
 
 - **MSE 253518 correction 2, December 30.** [PR #412795](https://github.com/lefttosolve2/open-math-agents/pull/412795) already proposes R1 on the two-copy polyomino problem. The live PR check supersedes the earlier candidate list.
