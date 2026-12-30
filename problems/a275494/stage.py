@@ -12,6 +12,7 @@ PROOF_BLOB = "a1a0ae5cc2112c4ba3c6094a10d250376a2dd71b"
 CATALOG = "FormalConjectures/ErdosProblems/470.lean"
 CATALOG_BLOB = "e6e17a2a031ec804a1107a024e1fc3eac9a75130"
 STATEMENTS = {
+    "a275491": "b095232fffbe4e6fc217ae568be8d7f8d4693d54",
     "a275492": "69ceb9f6fd1451f9e395b06564be08e371dbcf60",
     "a275493": "d963ccb7f15a403117e31820dcfdbb44e59436ee",
     "a275494": "5c0a780295032bff3ae63da86f47294a8ad31204",

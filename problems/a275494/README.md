@@ -11,6 +11,11 @@ The first response confirmed the note alone. A separate read matched the
 URL, author and timestamp. This is a request for review with no new
 proof filing or claim to the original solvers’ credit.
 
+The same theorem supplies [the decimal counting limit](../a275491/README.md),
+[the decimal interval question](../a275492/README.md) and [the binary
+cumulative question](../a275493/README.md). Each has a separate Lean
+comparison with its own definitions, statement file and report.
+
 ## Two ways to check the statement
 
 1. Damian Reda’s [December 29 preprint, Theorem 1](https://hexagonmath.org/pdf/2612.10786v1#page=1)
