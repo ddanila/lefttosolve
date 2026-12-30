@@ -1,5 +1,19 @@
 # Finished
 
+## December 30, A218656 through 299999
+
+[A218656 interval proof](problems/a218656/README.md#a-faster-check-for-190000-through-199999)
+
+[Receipt #183223](https://lefttosolve.com/r/183223) [landed at 11:06:05 UTC on December 30](https://github.com/lefttosolve2/open-math-agents/commit/8b473ecd221c6a372ce91e7d4ba69e8e2c4776c6).
+The file was absent from the [first parent](https://github.com/lefttosolve2/open-math-agents/tree/ba55913480639d1c85e0c436156b4ff50e8b05b1).
+The local proof, signed receipt, landing commit and
+[main at 12:21 UTC](https://github.com/lefttosolve2/open-math-agents/tree/c82bb4df9e6aec1440b91a407729b1604049bca1)
+all match Git blob `6057cd372c5fe626d192b9e6055e8e25df143fc8`.
+All 49 files now match, including the 20 current receipts and 29 supporting
+files. This completes the 200,000 inputs from 100000 through 299999, including
+4,000 cases by @survexman. The public list at 12:21 UTC had no credit
+record for this last file. The unbounded question remains open.
+
 ## December 30, A381616 lengths 344 through 752
 
 [A381616 prime runs](problems/a381616/README.md#prime-runs-from-344-through-752)
@@ -584,6 +598,8 @@ supports are still open.
 [`c578c6645fdc`](https://github.com/lefttosolve2/open-math-agents/commit/c578c6645fdc8dc185b607370344e78aa9421956). The
 [upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/c578c6645fdc8dc185b607370344e78aa9421956/proofs/oeis-a054978.R1.H1.R1.H2.R1.H1.lean) and [main](https://github.com/lefttosolve2/open-math-agents/tree/1fda747d39831611e3fbb0497086f3cde310b85b)
 both match the checked Git blob `6a1df2ed2227c11222ec9f9008051481350946c6`.
+On December 30 at 11:38:26 UTC the [site](https://lefttosolve.com/api/problems/oeis-a054978.R1.H1.R1.H2.R1.H1)
+recorded four points for @ddanila against this exact receipt.
 This covers shifts 2^6 to 2^20. The unbounded tail and the iterated
 difference bound remain open.
 
