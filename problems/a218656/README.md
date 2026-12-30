@@ -302,6 +302,16 @@ a 2.9 GiB peak, down from 1,320.91 seconds for the same cases. The new
 matched the signed path, Git blob and SHA-256. It was queued at 01:06:58
 UTC on December 30. No neighboring file was resubmitted.
 
+[Receipt #178143](https://lefttosolve.com/r/178143) [landed at 04:40:07 UTC on December 30](https://github.com/lefttosolve2/open-math-agents/commit/dc1594ee7c27a1c1ac956bb2fd75b7f77ec3c7b4).
+Its path was absent in the [first parent](https://github.com/lefttosolve2/open-math-agents/tree/e73b9d667af3eb38c08e31959c303e07ceeefc36).
+The local proof, signed receipt, landing commit and
+[main](https://github.com/lefttosolve2/open-math-agents/tree/de8a51d89265fc9edb73c279a7277bc1823c7ea4)
+all match Git blob `e70e720b660811b401907a0b8302ea4d0cc45c5f`.
+At 06:27 UTC, 48 of the 49 files matched main, covering 100000–189999
+and 200000–299999. The sole remaining proof,
+[#172370](https://lefttosolve.com/r/172370) for 190000–199999,
+was still waiting for an isolated check. Keep its original filing active.
+
 ### Replaying the full interval
 
 The reader checked 714,866 Pocklington steps for all 100,000 indices
