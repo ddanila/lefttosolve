@@ -65,7 +65,7 @@ Staged submissions whose watchers file them at the merge.
 
 [A344728](problems/a344728/README.md) passed the official checker locally in two independent single-file runs, one for the root and one for R2.H2. The original proof is Robert Leshner's. His project fork is ineligible as an external publication. Leave submission to the author.
 
-[A077510](problems/a077510/README.md) follows from the published prime-gap bound. The root was already under review. The separate step assignment returned HTTP 503 on December 29 at 15:00 UTC, with no lease. No step report was sent.
+[A077510](problems/a077510/README.md) follows from the published prime-gap bound. The root was already under review. R1 returned HTTP 503 on December 29. [The later R2 interval](problems/a077510/README.md#the-separate-r2-short-interval-step) matches Dusart’s result, but the desk returned HTTP 404 on December 30. Neither request produced an assignment or a step report.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 

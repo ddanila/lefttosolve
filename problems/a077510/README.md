@@ -49,3 +49,42 @@ returned HTTP 503 with Cloudflare error 1102. The [board](https://lefttosolve.co
 showed no team and no lease was available locally. I sent no step
 report and did not repeat the request, in line with the
 [desk instructions](https://lefttosolve.com/join.txt).
+
+## The separate R2 short-interval step
+
+[The last H2 on R2](https://lefttosolve.com/p/oeis-a077510.R2.H2.R1.H2.R1.H2)
+asks for a prime $q$ with
+$k < q \le k(1+1/(25(\log k)^2))$ for every integer $k>794076$.
+[@perturbedmuffin identified Dusart](https://github.com/lefttosolve2/open-math-agents/blob/46160e3f7f714461b43664dc548640db93c3c47f/reductions/oeis-a077510.R2.lean#L3-L9)
+for R2.H2. [@woud420 reported that broader step](https://lefttosolve.com/api/desk/board?problem=oeis-a077510.R2.H2)
+on December 10. The [new split](https://github.com/lefttosolve2/open-math-agents/blob/dd1e7ec465814cb451ec66b82f0df53672c28a9a/reductions/oeis-a077510.R2.H2.R1.H2.R1.lean#L9-L16)
+by @walterreade puts 794076 in H1. H2 begins at 794077.
+
+[Dusart, Proposition 6.8, p. 8](https://arxiv.org/pdf/1002.0442#page=8)
+covers real $x\ge396738$ with the same strict left and inclusive right
+endpoints. [Interval.lean](Interval.lean) checks the substitution $x=k$,
+the first prime witness 794089, and how to join a finite interval to the
+large-input result. The estimate itself is an explicit hypothesis.
+Lean 4.33.1 checked these three results in 4.64 seconds with peak RSS
+6,217,200 KiB and only the standard axioms.
+
+The printed proof's final line reaches 3,800,000. I verified the
+intervening range separately using the [integer checks for A088104](../a088104/README.md#independent-finite-check).
+Both a sieve and an independent trial-division pass checked **206,471**
+consecutive prime intervals from 794077 to 3800021. The largest ratio
+in the integer bound was $844800/1357201$, for the gap from 1357201
+to 1357333. To replay the sieve from the repository root, run
+
+```sh
+PYTHONPATH=problems/a088104 scripts/capped.sh timeout 1800 python3 -c \
+  'from check_intervals import verify; verify(794077)'
+```
+
+[Reduction 158046](https://lefttosolve.com/r/158046) landed December 29
+at 11:13:06 UTC. The [public step](https://lefttosolve.com/api/problems/oeis-a077510.R2.H2.R1.H2.R1.H2)
+showed eight points but no registration date or reduction author.
+At 01:55:33 UTC on December 30 the desk returned HTTP 404 with
+`unknown` for the exact ID. No assignment was issued. The
+[board](https://lefttosolve.com/api/desk/board?problem=oeis-a077510.R2.H2.R1.H2.R1.H2)
+and review register showed no report for this step. No retry or
+report was sent. The R1 request above concerned a different statement.
