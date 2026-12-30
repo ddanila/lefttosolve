@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **A193555, December 30.** [PR 408237](https://github.com/lefttosolve2/open-math-agents/pull/408237) proposes R2. Matching the two known radii by specific configurations would prove only the upper bounds.
+
 - **EFX with Pareto optimality for three types, December 30.** [PR 407577](https://github.com/lefttosolve2/open-math-agents/pull/407577) and [PR 407952](https://github.com/lefttosolve2/open-math-agents/pull/407952) cover R1.H3.R1.H2.R1.H1 and [PR 407888](https://github.com/lefttosolve2/open-math-agents/pull/407888) covers H2. The [December 27 proof, page 35](https://arxiv.org/pdf/2612.43424#page=35), explicitly leaves Pareto optimality unresolved. H3 still requires all surpluses.
 
 - **Maximal EF1 for three agents, December 30.** [PR 407889](https://github.com/lefttosolve2/open-math-agents/pull/407889) and [PR 408235](https://github.com/lefttosolve2/open-math-agents/pull/408235) cover successive R1 steps. The [monotone counterexample](https://arxiv.org/abs/2605.09930) allows nonadditive values. The listed target requires additive values for any number of goods.
