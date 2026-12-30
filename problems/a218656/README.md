@@ -250,7 +250,7 @@ path, Git blob and SHA-256.
 | [Split](../../reductions/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.lean) | 160000–199999 | 1,426 | 11.45 | 1.1GiB | [#172371](https://lefttosolve.com/r/172371) |
 | [Proof 1](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H1.lean) | 160000–169999 | 1,176,265 | 1188.53 | 1.9GiB | [#172367](https://lefttosolve.com/r/172367) |
 | [Proof 2](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H2.lean) | 170000–179999 | 1,199,394 | 1290.72 | 2GiB | [#172368](https://lefttosolve.com/r/172368) |
-| [Proof 3](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean) | 180000–189999 | 1,204,434 | 1320.91 | 2.2GiB | [#172369](https://lefttosolve.com/r/172369) |
+| [Original proof 3](https://github.com/ddanila/lefttosolve/blob/ca54640c715c81a6681749dc9ea2ebbb21ed0453/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean) | 180000–189999 | 1,204,434 | 1320.91 | 2.2GiB | [#172369](https://lefttosolve.com/r/172369) |
 | [Proof 4](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H4.lean) | 190000–199999 | 1,207,586 | 1387.01 | 2GiB | [#172370](https://lefttosolve.com/r/172370) |
 
 [Receipt #172371](https://lefttosolve.com/r/172371) for the split
@@ -276,6 +276,31 @@ checks over 30 minutes, the second run in isolation. The same bytes passed
 locally in 1,320.91 seconds. At 00:40 UTC on December 30 the first two
 files and the split were on main. The last file was still queued and
 the third was absent from main. Keep the original witnesses for replay.
+
+### A faster check for 180000 through 189999
+
+The [revised proof](../../proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean)
+keeps the same 625 blocks of 16 witnesses. The theorem, the Pocklington
+argument and all certificate data match the [first filing](https://github.com/ddanila/lefttosolve/blob/ca54640c715c81a6681749dc9ea2ebbb21ed0453/proofs/OeisA218656.conjecture_4.R1.H1.R1.H4.R1.H1.R1.H4.R1.H3.lean).
+Only the modular power computation and its correctness proof changed.
+
+Write the exponent as `64q + r` with `0 ≤ r < 64`. A recursive call
+returns the residue for `q`. Raise that residue to 64, multiply it by
+the base raised to `r` and take one remainder. Lean proves the identity
+by induction on the number of blocks. The verifier allows exponents
+below `4^152`, so 51 blocks suffice since `64^51 = 2^306`. The kernel
+checks every block with `decide +kernel`. An independent replay of the
+old and new files recovered identical witnesses and counts, covering
+10,000 sums and 77,000 Pocklington checks.
+
+At [upstream revision 0df3116b49f2](https://github.com/lefttosolve2/open-math-agents/tree/0df3116b49f21a82d3c6fcce1b9788663abe5086)
+the checker inputs and all five reductions matched the local run.
+The 1,202,340-byte file passed `tools/check.sh` in 318.31 seconds at
+a 2.9 GiB peak, down from 1,320.91 seconds for the same cases. The new
+[receipt #178143](https://lefttosolve.com/r/178143) in a
+[one-file submission](https://lefttosolve.com/api/submissions/4807ee6760066272e93a731a)
+matched the signed path, Git blob and SHA-256. It was queued at 01:06:58
+UTC on December 30. No neighboring file was resubmitted.
 
 ### Replaying the full interval
 
