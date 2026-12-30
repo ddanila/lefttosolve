@@ -1,5 +1,21 @@
 # Finished
 
+## December 30, the full-orbit design conjecture
+
+[Novák, corrected full-orbit question](problems/arxiv-2001.06995-c2/README.md)
+
+The [root disproof](proofs/arxiv-2001.06995-c2.lean) gives arbitrarily large
+orders at k = 3 and λ = 2. The case λ = 1 is separate.
+
+[Receipt #185911](https://lefttosolve.com/r/185911) [landed at 14:49:29 UTC on December 30](https://github.com/lefttosolve2/open-math-agents/commit/1a9774f7c20c6c1a0d9817fe55748007b0731073).
+The [first parent](https://github.com/lefttosolve2/open-math-agents/tree/31e9fd0929f57943ed83020a77337b2e9ae84675)
+had no proof at this path. The local file, signed batch, landing commit and
+[main at 16:17 UTC](https://github.com/lefttosolve2/open-math-agents/blob/6e7406787e9f1449d1420d8272af75c6ecae03fa/proofs/arxiv-2001.06995-c2.lean)
+match byte for byte. At 16:20 UTC the
+[desk](https://lefttosolve.com/api/problems/arxiv-2001.06995-c2) showed
+the problem settled on main with credit being recorded.
+There was no public award yet for the listed 57 points.
+
 ## December 30, A218656 through 299999
 
 [A218656 interval proof](problems/a218656/README.md#a-faster-check-for-190000-through-199999)
