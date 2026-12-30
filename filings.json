@@ -435,5 +435,20 @@
     "proof": "[Checked file](proofs/oeis-a327977.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
+  },
+  "proofs/arxiv-2001.06995-c2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. Verified full disproof of the corrected cyclic design conjecture. Binary triples in two indexed copies for every sufficiently large odd exponent have full orbits and cannot cover all but one point. Checker accepted the exact 13328 bytes in 11.68 seconds at a 939.5 MiB peak. All 12 inputs matched 84b6b03e9345. No rival in 8 PRs, 11515 batches, desk or live queue at 13:13 UTC on December 30. Next check via site receipts. Signed receipt #185911 verified in the live queue at 13:13 UTC. Do not duplicate.",
+    "head": "`8fb19d117aab9cbf4d425d8239832d7469c49e31` (checked Git blob)",
+    "label": "[arxiv-2001.06995-c2](proofs/arxiv-2001.06995-c2.lean)",
+    "receipt": 185911,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2026-12-30 14:30",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/arxiv-2001.06995-c2.lean)",
+    "prerequisite": "statements/arxiv-2001.06995-c2.lean"
   }
 }
