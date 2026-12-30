@@ -12,6 +12,7 @@ PROOF_BLOB = "a1a0ae5cc2112c4ba3c6094a10d250376a2dd71b"
 CATALOG = "FormalConjectures/ErdosProblems/470.lean"
 CATALOG_BLOB = "e6e17a2a031ec804a1107a024e1fc3eac9a75130"
 STATEMENTS = {
+    "a275493": "d963ccb7f15a403117e31820dcfdbb44e59436ee",
     "a275494": "5c0a780295032bff3ae63da86f47294a8ad31204",
 }
 
@@ -24,15 +25,15 @@ def pinned(path: Path, blob: str) -> bytes:
     return data
 
 
-def stage(upstream: Path, catalog: Path, dest: Path) -> None:
-    problem = Path(__file__).resolve().parent
+def stage(upstream: Path, catalog: Path, dest: Path, target: str = "a275494") -> None:
+    blob = STATEMENTS[target]
+    problem = Path(__file__).resolve().parent.parent / target
     inputs = {
         CATALOG: pinned(catalog / CATALOG, CATALOG_BLOB),
         "Assembled.lean": pinned(upstream / PROOF, PROOF_BLOB),
     }
-    for target, blob in STATEMENTS.items():
-        name = f"OMAStatements/S_oeis_{target}.lean"
-        inputs[name] = pinned(upstream / f"statements/oeis-{target}.lean", blob)
+    name = f"OMAStatements/S_oeis_{target}.lean"
+    inputs[name] = pinned(upstream / f"statements/oeis-{target}.lean", blob)
     for name in ("Implication.lean", "Compose.lean"):
         inputs[name] = (problem / name).read_bytes()
     dest.mkdir(parents=True, exist_ok=False)
@@ -48,5 +49,6 @@ if __name__ == "__main__":
     parser.add_argument("upstream", type=Path, help=f"open-math-agents at {UPSTREAM}")
     parser.add_argument("catalog", type=Path, help=f"formal-conjectures at {FORMAL_CONJECTURES}")
     parser.add_argument("dest", type=Path, help="new directory for the Lean modules")
+    parser.add_argument("--target", choices=sorted(STATEMENTS), default="a275494")
     args = parser.parse_args()
-    stage(args.upstream, args.catalog, args.dest)
+    stage(args.upstream, args.catalog, args.dest, args.target)
