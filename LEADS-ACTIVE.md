@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **MO 71234 correction 2, December 30.** Both [receipt 186922](https://lefttosolve.com/r/186922) and [PR 415043](https://github.com/lefttosolve2/open-math-agents/pull/415043) target the corrected generating-function identities. Recheck if both leave the queue.
+
+- **Rules 213 and 758 corrections, December 30.** @Masquer has queued proofs for [A279877](https://lefttosolve.com/r/185259), [A283712](https://lefttosolve.com/r/185776), [A283713](https://lefttosolve.com/r/185779) and [A283752](https://lefttosolve.com/r/185788). @Interne52105110 also has signed receipts [186862](https://lefttosolve.com/r/186862), [186848](https://lefttosolve.com/r/186848) and [186849](https://lefttosolve.com/r/186849) for the three Rule 758 paths. Check the corrected IDs before reopening.
+
 - **A055040 correction 2, December 30.** [PR #413922](https://github.com/lefttosolve2/open-math-agents/pull/413922) has the corrected generating function target. The witness at degree 61 was already in the statement.
 
 - **A008956 correction 2, December 30.** [PR #413906](https://github.com/lefttosolve2/open-math-agents/pull/413906) has the corrected Mathar triangle target.
