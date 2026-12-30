@@ -66,3 +66,19 @@ contains a descendant. On December 30 at 04:06:44 UTC the step assignment
 returned HTTP 503 with Cloudflare error 1102. The board showed no team
 and the register showed no step entry on both subsequent reads.
 No desk report was sent and the assignment request was never repeated.
+
+## Independent review of the step
+
+The checker still disables direct disproofs of reduction hypotheses.
+[Review 408565](https://github.com/lefttosolve2/open-math-agents/issues/408565)
+went to GitHub at 04:17:40 UTC. Two readbacks confirmed its author and
+full text. The [failure log](https://wiki.lefttosolve.com/api/failures?target=Erdos789.erdos_789.variants.sq.R2.H2)
+returned `25794a4302fcfe1f3261366a` and the three public fields matched.
+These records are separate from the failed desk assignment.
+
+The construction in the indexed source also isolates the lower inequality
+without passing to a limit. For arbitrarily large $s$ it gives a positive
+$t$ and $n=s^{19}t^2$ with $h(n) \le 2s^9t$. Choose $s>4C^2$ larger
+than the proposed cutoff. Then $n$ exceeds the cutoff and
+$C^2h(n)^2 \le 4C^2s^{18}t^2 < s^{19}t^2=n$. The upper inequality
+alone survives this objection.
