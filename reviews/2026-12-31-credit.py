@@ -39,7 +39,7 @@ def sweeps():
         else:
             require(row['conclusion'] == 'success', job)
             start, end = stamp(row['started']), stamp(row['finished'])
-            require(previous < start < end <= stamp('2026-12-31T05:51:50Z'), key)
+            require(previous < start < end <= stamp('2026-12-31T10:07:00Z'), key)
             previous = end
             seen[job] += 1
         counts = [row[k] for k in STATES]
@@ -51,10 +51,10 @@ def sweeps():
         total.update({k: int(row[k]) for k in STATES})
         passes[job] += 1
         good.append((start, end))
-    require(len(jobs) == len(set(jobs.values())) == 9 and len(rows) == 41, jobs)
-    require(sum(seen.values()) == 40 and len(good) == 38, passes)
-    require(seen - passes == {'162859519879': 1, '163274704908': 1}, seen)
-    require([total[k] for k in STATES] == [4897, 1483, 1114, 106, 0], total)
+    require(len(jobs) == len(set(jobs.values())) == 10 and len(rows) == 46, jobs)
+    require(sum(seen.values()) == 45 and len(good) == 42, passes)
+    require(seen - passes == {'162859519879': 1, '163274704908': 1, '163807383574': 1}, seen)
+    require([total[k] for k in STATES] == [5229, 1879, 1184, 108, 0], total)
     require(max(end - start for start, end in good) == timedelta(seconds=7113), good)
     print(f'{len(jobs)} jobs, {len(good)} passes, {sum(total.values())} attempts', dict(total))
     return good
@@ -62,13 +62,13 @@ def sweeps():
 
 def queue():
     rows = read('31-queue')
-    require(len(rows) == 20, len(rows))
+    require(len(rows) == 23, len(rows))
     dates = [stamp(r['observed']) for r in rows]
     require(dates == sorted(set(dates)), dates)
     for r in rows:
         require(sum(int(r['credit_' + k]) for k in STATES) == int(r['landed']), r)
-    for k, expected in [('landed', 8537), ('credit_ok', 7717), ('credit_owed', 701),
-                        ('credit_held', -87), ('credit_refused', 206), ('credit_withheld', 0)]:
+    for k, expected in [('landed', 11169), ('credit_ok', 8575), ('credit_owed', 1322),
+                        ('credit_held', 985), ('credit_refused', 287), ('credit_withheld', 0)]:
         require(int(rows[-1][k]) - int(rows[0][k]) == expected, k)
     print('Queue snapshots', dates[0], dates[-1])
 
@@ -85,6 +85,7 @@ def awards(good):
         t = stamp(p['profile_utc'])
         if p['view'] != 'awarded' or not stamp('2026-12-30T00:00:00Z') <= t < stamp('2026-12-31T05:24:32Z'):
             continue
+        require(p['public_source'] == p['entry'], n)
         r = receipts[n]
         c = cohort[n]
         require(r['state'] == 'landed' and r['path'] == f"proofs/{p['target']}.lean", n)
@@ -111,6 +112,7 @@ def awards(good):
     for n, seconds in [('151343', 125), ('154302', 59)]:
         p = by_id[n]
         c = cohort[n]
+        require(p['public_source'] == p['entry'], n)
         landed = stamp(c['landed_at'])
         require(stamp(c['reduction_added']) + timedelta(hours=48) < landed, n)
         require(p['view'] == 'awarded' and int(p['awarded']) == 1, n)

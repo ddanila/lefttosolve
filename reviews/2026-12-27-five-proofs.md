@@ -258,17 +258,18 @@ The list did not show a new entry for our account.
 
 ## Ten steps with posted awards
 
-At 06:33 UTC on December 31, **ten proof steps on ten problems had
+At 10:37 UTC on December 31, **ten proof steps on ten problems had
 earned 38 points**. I matched each [profile entry](2026-12-31-profile.tsv)
-to a signed receipt and its [file on main](https://github.com/lefttosolve2/open-math-agents/tree/022e01724d29be2b3bb88dfabe6bbba932684f7d).
+to a signed receipt and its [file on main](https://github.com/lefttosolve2/open-math-agents/tree/e245c906a751cb53557a8ff70eb973fcd118879c).
 The total excludes reductions, replacements and holds.
 
 The [latest award](https://lefttosolve.com/r/150255) is for a
 [301-interval bound](../proofs/oeis-a053001.R1.H3.R1.H1.lean) on a
 weighted Möbius sum in A053001. The [profile](https://lefttosolve.com/a/ddanila?credit=awarded&tab=proofs)
 credited five points at 05:03 UTC. The [public solution list](https://lefttosolve.com/api/solved)
-still showed the 04:05 UTC snapshot, with nine of these awards worth
-33 points. See the [time comparison](2026-12-31-credit.md).
+showed nine of these awards worth 33 points at the 06:30 check. The
+10:09 UTC update added A053001. All ten receipts now have exact
+records. See the [time comparison](2026-12-31-credit.md).
 
 Two awards appeared at 03:09 UTC. [A083339](../proofs/oeis-a083339.R1.H2.R1.H1.R1.H2.R1.H1.lean)
 needs only six possible first primes for the fifty cases.
@@ -300,18 +301,18 @@ before the public list caught up. Both now agree.
 
 ### Status of the five December 27 routes
 
-These five are separate from the ten paid proofs. At 06:33 UTC on
+These five are separate from the ten paid proofs. At 10:37 UTC on
 December 31 all 23 receipts for those routes had landed, and all
 [64 files](2026-12-27-five-proofs.tsv) matched
-[main at 4ec10fff](https://github.com/lefttosolve2/open-math-agents/tree/4ec10fff79120b9f65fcc462b7819b64772f6547).
+[main at ab83d76e](https://github.com/lefttosolve2/open-math-agents/tree/ab83d76eb044369f3c0b856c100988f463b96011).
 I checked each of the 18 steps on its own page. None showed a solution.
 Thirteen had registration dates. The four inner 432-state steps and the
 uniform abc step still had blank dates.
 
 The [comparison of the same 55 landing commits](2026-12-29-cohort.md)
 includes 484 new steps whose parent was less than 48 hours old at
-landing but had passed that age by the check. **460 still lacked a
-public record**, including 102 of our 110 and 358 of 374 by 26 other
-solvers. Twenty-two had exact records and two listed a different source.
-At 00:34 UTC, 473 lacked a record. Three of
-the thirteen new records name our account.
+landing but had passed that age by the check. **454 still lacked a
+public record**, including 101 of our 110 and 353 of 374 by 26 other
+solvers. Twenty-eight had exact records and two listed a different
+source. At 00:34 UTC, 473 lacked a record. Of the 19 additional
+records, four name our account.
