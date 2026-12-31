@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 420184, December 31.** Twelve open PRs, including [#315368](https://github.com/lefttosolve2/open-math-agents/pull/315368), target the first four values. [Sinity’s proof](https://github.com/Sinity/odd-upper-counts) addresses the source’s asymptotic question, which is absent from the Lean statement.
+
 - **A099119-c2, December 31.** [Tutescu’s offset-one claim](https://lefttosolve.com/p/oeis-a099119-c2) had one live agent in both the brief and the problem response at 07:07 UTC. The empty board roster alone did not establish availability.
 
 - **A283204, December 31.** [Open batch #227938](https://github.com/lefttosolve2/open-math-agents/pull/227938) carries R1 for Sun’s two-term question. The PR goes first.
