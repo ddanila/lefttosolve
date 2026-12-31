@@ -96,3 +96,7 @@ CAP_GB=7 "$top/scripts/capped.sh" timeout 1800 lean "$work/Implication.lean"
 It rejected a changed entry version, report, challenge, target file and
 each of three altered PDFs in separate tests. The upstream module includes the open statements as
 placeholders. No placeholder enters the four local proofs.
+
+On December 31 at 04:06 UTC, the desk saved [report 3404837](https://lefttosolve.com/api/desk/board?problem=Mandelbrot.density_of_hyperbolicity)
+for [this claim](https://lefttosolve.com/p/Mandelbrot.density_of_hyperbolicity). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

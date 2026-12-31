@@ -88,3 +88,7 @@ CAP_GB=7 "$top/scripts/capped.sh" timeout 1800 lean "$work/Implication.lean"
 the manuscript to the audit’s SHA-256, and checks six audit files and
 the Formal Conjectures module. It rejected each of nine altered inputs
 in separate tests.
+
+On December 31 at 04:06 UTC, the desk saved [report 3404852](https://lefttosolve.com/api/desk/board?problem=Mandelbrot.volume_frontier_mandelbrotSet_eq_zero)
+for [this claim](https://lefttosolve.com/p/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

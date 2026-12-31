@@ -123,3 +123,7 @@ To rebuild, extract the checked source ZIP and follow the author’s
 Then run `lake env lean /absolute/path/to/Implication.lean` inside that
 project. The comparison requires the archive’s Lean version and package
 manifest. It is separate from the platform’s Lean 4.33.1 checker.
+
+On December 31 at 04:07 UTC, the desk saved [report 3404866](https://lefttosolve.com/api/desk/board?problem=oeis-a273003)
+for [this claim](https://lefttosolve.com/p/oeis-a273003). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

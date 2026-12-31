@@ -82,3 +82,7 @@ lean -j1 /tmp/A088060Replay.lean
 
 The generated replay includes the author’s proof and stays local.
 This is a review of a published result. No proof file is submitted in our name.
+
+On December 31 at 04:07 UTC, the desk saved [report 3404884](https://lefttosolve.com/api/desk/board?problem=oeis-a088060)
+for [this claim](https://lefttosolve.com/p/oeis-a088060). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).
