@@ -1,5 +1,6 @@
 """Rank proof leads and compare the filing queue with one upstream tree. Read-only remotely."""
 import argparse
+import csv
 import datetime as dt
 import fcntl
 import gzip
@@ -595,6 +596,23 @@ def statement_corrections(tree, cache, *, revision=None):
     return newest
 
 
+def uncertain_assignments(directory):
+    """Keep ambiguous desk writes out of new handouts, even without the local timer log."""
+    paths = set()
+    for log in directory.glob('*-desk.tsv'):
+        with log.open(encoding='utf-8', newline='') as stream:
+            rows = csv.DictReader(stream, delimiter='\t')
+            if rows.fieldnames != ['utc', 'target', 'kind', 'http', 'result', 'cf_ray']:
+                continue
+            for row in rows:
+                # The desk can also return an explicit steps_paused refusal with HTTP 503.
+                if row['http'] == '503' and row['result'] == '1102':
+                    path = f"proofs/{row['target']}.lean"
+                    if PATH.fullmatch(path):
+                        paths.add(path)
+    return paths
+
+
 def excluded(text):
     """Recognize common first-column IDs, without matching incidental references in notes."""
     paths = set()
@@ -903,6 +921,7 @@ def scan(args):
     skip.update(excluded(active))
     skip.update(excluded((ROOT / 'CANDIDATES.md').read_text()))
     skip.update(pace.exclusions(pace.read(pace.JOURNAL), int(time.time())))
+    skip.update(uncertain_assignments(ROOT / 'reviews'))
     if args.live and not args.unreduced:
         wiki = wiki_leads.read_leads(wiki_leads.CACHE_DIRECTORY, 'one-open')
         print('Wiki first page', wiki['source'], wiki.get('observed_utc', ''), 'other pages cached')

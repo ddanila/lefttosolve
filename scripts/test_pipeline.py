@@ -877,6 +877,33 @@ class Scan(unittest.TestCase):
         self.assertCountEqual(roots, ['proofs/mo-123-c2.lean', 'proofs/mo-222.lean'])
         self.assertEqual(steps, ['proofs/mo-222.R1.H2.lean'])
 
+    def test_lost_desk_replies_exclude_only_the_exact_assignment_from_discovery(self):
+        header = 'utc\ttarget\tkind\thttp\tresult\tcf_ray\n'
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertEqual(pipeline.uncertain_assignments(directory), set())
+            (directory / 'old-desk.tsv').write_text(
+                header + 't\tmo-123\troot\t503\t1102\tray\n'
+                't\tmo-123-c2\troot\t503\tsteps_paused\t-\n'
+                't\tmo-222\troot\t200\tassigned\t-\n'
+                't\t../other\troot\t503\t1102\tray\n')
+            (directory / 'new-desk.tsv').write_text(
+                header + 't\tmo-222.R1.H1\tstep\t503\t1102\tray\n'
+                't\tmo-222.R1.H2\tstep\t404\tunknown\t-\n')
+            (directory / 'other-desk.tsv').write_text('target\thttp\tresult\nmo-222\t503\t1102\n')
+            skip = pipeline.uncertain_assignments(directory)
+        self.assertEqual(skip, {'proofs/mo-123.lean', 'proofs/mo-222.R1.H1.lean'})
+        paths = {f'statements/{i}.lean' for i in ('mo-123', 'mo-123-c2', 'mo-222')}
+        leaves = []
+        for node in ('mo-123.R1.H2', 'mo-222.R1.H1', 'mo-222.R1.H1.R2.H1', 'mo-222.R1.H2'):
+            parent = 'reductions/' + node.rsplit('.', 1)[0] + '.lean'
+            paths.add(parent)
+            leaves.append((f'proofs/{node}.lean', parent, True, 10))
+        roots, steps = pipeline.rank(paths, {}, leaves, skip)
+        self.assertCountEqual(roots, ['proofs/mo-123-c2.lean', 'proofs/mo-222.lean'])
+        self.assertCountEqual(steps, ['proofs/mo-123.R1.H2.lean', 'proofs/mo-222.R1.H1.R2.H1.lean',
+                                      'proofs/mo-222.R1.H2.lean'])
+
     def test_only_exact_verified_desk_list_can_pause_handouts(self):
         stops = 'data/settled_elsewhere/not_handed_out/list.json'
         raw = b'{"entries":{"mo-123":{"kind":"doubt"}}}'
