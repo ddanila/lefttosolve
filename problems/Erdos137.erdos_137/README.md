@@ -135,3 +135,23 @@ report only `propext`, `Classical.choice` and `Quot.sound`.
 
 The paper PDF used here has SHA-256
 `dd52bce0c7482e4e588962e62cf52efb28b75cc80a17f50301dbef58f692dec0`.
+
+## Review on December 31
+
+[Upstream report #420981](https://github.com/lefttosolve2/open-math-agents/issues/420981)
+covers the two original steps and the seven dependent H1 statements.
+I submitted one mathematical warning per affected step and read all nine
+back from the public failure log by 12:06:06 UTC. The report concerns
+step feasibility. A review does not itself close the root.
+
+| Step | Public failure log |
+| --- | --- |
+| `R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H1) |
+| `R1.H2` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H2) |
+| `R1.H1.R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H1.R1.H1) |
+| `R1.H2.R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H2.R1.H1) |
+| `R1.H1.R2.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H1.R2.H1) |
+| `R1.H2.R2.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H2.R2.H1) |
+| `R1.H1.R1.H1.R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H1.R1.H1.R1.H1) |
+| `R1.H2.R1.H1.R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H2.R1.H1.R1.H1) |
+| `R1.H2.R2.H1.R1.H1` | [Read the evidence](https://wiki.lefttosolve.com/api/failures?target=Erdos137.erdos_137.R1.H2.R2.H1.R1.H1) |
