@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Osserman’s conjecture](problems/wp-osserman-conjecture/README.md) follows from Goel and Nikolayevsky. The comparison checks the radial factor and all 36 exceptional patterns. The classification is an explicit input. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [McCarty Conjecture 4](problems/arxiv-2004.00035/README.md) fails at girth seven by the same graph construction. I verified the exact negations of the root and H2 using the authors’ rebuilt proof. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [Thomassen on large average degree and girth](problems/opg-subgraph-of-large-average-degree-and-large-average-degree/README.md) is false for g = 6. I rebuilt Steiner and Sudakov’s 133 Lean modules and proved the exact negation with their theorem. Recheck this split root at the next desk refresh.
