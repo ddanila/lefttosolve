@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Thomassen on large average degree and girth](problems/opg-subgraph-of-large-average-degree-and-large-average-degree/README.md) is false for g = 6. I rebuilt Steiner and Sudakov’s 133 Lean modules and proved the exact negation with their theorem. Recheck this split root at the next desk refresh.
+
 [Erdős 366, weaker variant](problems/Erdos366.erdos_366/README.md#two-consecutive-cube-full-integers) follows from the same classification. I checked the separate catalog statement and @xiangyinuo4-droid’s alternative reference. Recheck this entry at the next desk refresh.
 
 [Erdős 366](problems/Erdos366.erdos_366/README.md) has a published negative answer. I verified the implication and reran the 81-bit search in both directions. Recheck the root once the desk’s accepted-proof list refreshes.

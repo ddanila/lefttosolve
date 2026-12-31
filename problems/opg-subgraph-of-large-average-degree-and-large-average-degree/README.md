@@ -1,0 +1,107 @@
+# Thomassen’s average degree and girth question
+
+**False already for $g=6$.** In the [Open Problem Garden question](https://www.openproblemgarden.org/op/subgraph_of_large_average_degree_and_large_average_degree)
+one asks for girth *strictly greater* than $g$. [Raphael Steiner and
+Benny Sudakov](https://github.com/RaphaelSteiner21/Disproof-of-Thomassen-s-Conjecture-and-a-Characterization-of-Avoidable-Graphs/blob/3f7ce8419cacb142b19f620917fa1b3c0f61378e/formalization.yaml#L4-L14)
+proved a [counterexample](https://github.com/RaphaelSteiner21/Disproof-of-Thomassen-s-Conjecture-and-a-Characterization-of-Avoidable-Graphs/blob/3f7ce8419cacb142b19f620917fa1b3c0f61378e/Solution.lean#L48-L72)
+that fixes the threshold $k$ before the host degree $d$ is known.
+I checked this against the [site question](https://lefttosolve.com/p/opg-subgraph-of-large-average-degree-and-large-average-degree)
+and the [Lean statement by @ishaanzee](https://github.com/lefttosolve2/open-math-agents/blob/032acbccb828e364814f08e282064da2d28b323d/statements/opg-subgraph-of-large-average-degree-and-large-average-degree.lean#L23-L32).
+
+## Why it applies
+
+For each $d$ their theorem gives a nonempty finite host on `Fin n`
+of average degree at least $d$. Every subgraph of average degree at
+least $k$ has extended girth at most six. A forest, with infinite
+extended girth, cannot qualify. The two averages in their theorem
+are rational. The [Lean comparison](Implication.lean) checks that the
+inequalities are unchanged over the reals, including when a denominator
+vanishes. The host has $n>0$. An empty subgraph has average zero in
+Lean, below $k>0$. The target also requires a nonempty vertex set.
+
+The source counts subgraph edges on the subtype of its vertices. The
+target counts them as unordered pairs in the ambient graph. The vertex
+inclusion induces an injection on unordered pairs, with image exactly
+the target edge set. The two counts therefore agree. No induced
+subgraph restriction is needed. With this fixed $k$ and $g=6$, any
+proposed $d$ fails on the host supplied for that $d$. Restricting $d$
+to naturals loses nothing since a larger threshold only restricts the
+hosts. This uses the root directly, independently of the separate
+empty-graph problem with the first reduction’s second step.
+
+## Which result was available when
+
+The [December 30 verification](https://github.com/RaphaelSteiner21/Disproof-of-Thomassen-s-Conjecture-and-a-Characterization-of-Avoidable-Graphs/actions/runs/52827693363/job/163647017190)
+finished before the December 31 preprint. The report in artifact
+`18285699945` records a successful check at 23:38:07 UTC of commit
+`3f7ce8419cacb142b19f620917fa1b3c0f61378e`.
+The [pinned verifier](https://github.com/PalomarRegistry/PalomarSubmission/blob/e6254aed82dfc3bace3b4a7109c2c29a1cca56e8/scripts/verify_submission.py#L1728-L1743)
+used the [direct Git fetch](https://github.com/PalomarRegistry/PalomarSubmission/blob/e6254aed82dfc3bace3b4a7109c2c29a1cca56e8/scripts/verify_submission.py#L1201-L1241).
+The report gives the GitHub source and no confidential tarball hash.
+I used this evidence of availability, in addition to the commit date.
+The Lean kernel, con-ron and nanoda all accepted the solution in that
+run. The report lists the counterexample among the compared declarations.
+SHA-256 of `mechanical-report.json` is
+`de196afb72d3ecf4da9ce18ad9cfb330e127a40d42775863f50909a7c5e01ef9`.
+
+[Theorem 1.3 in the preprint](https://hexagonmath.org/pdf/2612.13166v1#page=2)
+gives an explicit argument too. Take $k=200$. From a nonempty
+100-degenerate subgraph on $s$ vertices, remove a vertex of degree at
+most 100 repeatedly. The last removal contributes zero. The edge count
+is at most $100(s-1)$, giving average strictly below 200. This applies
+to every subgraph of girth greater than six. The host minimum degree is
+at least $d$, so its average is also at least $d$. The Lean replay
+uses the existential $k$ of the earlier proof, without requiring the
+specific numerical bound in the paper.
+
+## Reproduce both checks
+
+I compared all 142 source blobs with the pinned tree. I then built
+`Solution` and all 132 of its project dependencies from source in an
+isolated environment without network access, using the matching
+Mathlib cache. The unused `Challenge` file has placeholders. None is
+imported by the solution. The serial build took 106 seconds. The
+highest measured Lean process RSS was 1,423,068 KiB.
+
+For the full replay set `here` to this directory, `src` to a clean
+checkout of the authors’ project at the commit above and `stmt` to the
+absolute path of the linked upstream statement. Use their Lean 4.37.1
+and [Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf).
+The [generator](replay.py) checks the source hashes, compares the
+hypothesis with both external declarations, and copies the original
+target type without its placeholder. It then applies the authors’
+proved theorem to close the negation.
+
+```bash
+set -euo pipefail
+out=$(mktemp -d)
+cd "$src"
+test "$(git rev-parse HEAD)" = 3f7ce8419cacb142b19f620917fa1b3c0f61378e
+python3 -I "$here/replay.py" "$stmt" "$src" > "$out/Replay.lean"
+lake build Solution Mathlib.Basic.Real.Basic Mathlib.Tactic.NormNum
+lake env lean "$out/Replay.lean"
+```
+
+The two final axiom lists, for
+`DegreeAvoidability.thomassen_counterexample` and `answer`, contain
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+For the comparison alone, use the site’s Lean 4.33.1 with the matching
+Mathlib on an absolute `LEAN_PATH`. This checks the exact target through
+`type_of%` and leaves the published theorem as an explicit input.
+
+```bash
+set -euo pipefail
+work=$(mktemp -d)
+cd "$work"
+mkdir OMAStatements
+srcfile=OMAStatements/S_opg_subgraph_of_large_average_degree_and_large_average_degree
+test "$(git hash-object "$stmt")" = ccb5b0111e12de66a04e3b7e8ff829453a3389a5
+cp "$stmt" "$srcfile.lean"
+export LEAN_PATH="$work:$LEAN_PATH"
+lean -o "$srcfile.olean" "$srcfile.lean"
+lean "$here/Implication.lean"
+```
+
+The imported question produces one placeholder warning. None of its
+unproved content occurs in the three local axiom lists.
