@@ -6,6 +6,8 @@ landed at 07:04:53 UTC on December 28. All 23 submitted files and
 The [December 31 credit check](#seven-steps-with-posted-awards)
 found no public solution records yet for these submissions.
 [Seven other proof steps](#seven-steps-with-posted-awards) have earned 30 points.
+[Five of the seven awards](2026-12-31-credit.md) came 84–89 hours after
+their immediate reductions reached 48 hours.
 
 On December 27 at 21:02 UTC, all 23 receipts were queued. The
 [scoring rules](https://lefttosolve.com/join.txt) hold a step's points
