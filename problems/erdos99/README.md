@@ -3,28 +3,29 @@
 The official checker accepted [the finite H2 proof](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H2.lean)
 on December 12. [Receipt #86336](https://lefttosolve.com/r/86336)
 corresponds to [upstream PR #265406](https://github.com/lefttosolve2/open-math-agents/pull/265406),
-which passed CI. The separate H1 normalization and the root problem remain open upstream.
+which merged on December 12. The normalization was solved later that day.
 
 ## H1 normalization
 
 The [checked reduction](../../reductions/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.lean) has
 [receipt #86580](https://lefttosolve.com/r/86580) and
-[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215), which passed CI.
-It uses a compactness bound for small diameters, then turns simultaneous
+[PR #266215](https://github.com/lefttosolve2/open-math-agents/pull/266215), which merged on December 12.
+[A direct proof by @psykoescapes](https://github.com/lefttosolve2/open-math-agents/pull/266593) then settled the enclosing H1.
+We kept the three local child proofs for regression checks and submitted none
+of them. The reduction uses a compactness bound for small diameters, then turns simultaneous
 strict improvement of signed squared distances into a contradiction to
 global optimality. The three steps are
 
 1. [Positive semidefiniteness of every equilibrium stress](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H1.lean)
    (official checker passed locally against the staged parent). The proof
    handles repeated orientations, empty stress support, and isolated vertices.
-   File after the parent merges.
 2. [A motion detected by a positive stress](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H2.lean)
    (official checker passed locally against the staged parent). The proof
    counts unordered rows, pins one active vertex and finds nonzero angular
-   speeds in the image of the row map. File after the parent merges.
+   speeds in the image of the row map.
 3. [Strict feasibility for quadratic systems](../../proofs/Erdos99.erdos_99.R3.H2.R2.H2.R1.H1.R1.H1.R1.H3.lean)
-   (official checker passed locally against the staged parent). Wait for
-   the parent to merge before filing. The proof assembles StrictFarkas,
+   (official checker passed locally against the staged parent).
+   The proof assembles StrictFarkas,
    StressOrders and [Perturbation](Perturbation.lean) into one file.
    The last module constructs a polynomial path, bounds its degree by
    two to the number of constraints and proves simultaneous strictness

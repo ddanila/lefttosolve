@@ -31,8 +31,10 @@ and x occurs at the same index parity as x.** This is theorem `gap`.
 If every composite m > 1 has a prime in (m,2m) at each index parity,
 then x < 2m. Theorem `growth` proves exactly R1.H2 under this sufficient
 condition. Theorem `conditional` combines it with R1.H1 to obtain the
-original claim. Both inputs remain explicit. Receipt
-[#89482](https://lefttosolve.com/r/89482) is pending for R1.H1.
+original claim. Both inputs remain explicit in this local comparison.
+[The site credits @damred for R1.H1](https://lefttosolve.com/p/oeis-a360633.R1.H1).
+[Receipt #89482](https://lefttosolve.com/r/89482) belonged to @fallen-blossom
+and was rejected because R1.H1 already had a proof on main.
 
 In the first 10,000 [published terms](https://oeis.org/A360613/b360613.txt),
 the two prime lists end at 27241 and 27239. Both lists supply witnesses

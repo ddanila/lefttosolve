@@ -231,7 +231,7 @@ formula by `(85/144)n³` and taking the limit of each floor ratio.
 `proofs/oeis-a387171.lean`. The official checker accepted the 164,857-byte
 file against the exact statement in PR #86019 in 120.01 seconds at
 5,004,364 KiB. The assembled solution uses only the three standard
-platform axioms. The proof is ready once the statement merges.
+platform axioms. At that stage the proof was waiting for the statement. [The earlier proof by @xor2k](https://github.com/lefttosolve2/open-math-agents/pull/87493) ultimately merged.
 
 - Packed proof SHA-256 `cd99bf0d07fb89bfd62e4523756a4a079b54ab59e8c4e5a239ad577d97dd93ea`
 - Pinned formal-conjectures revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
@@ -241,7 +241,7 @@ platform axioms. The proof is ready once the statement merges.
 The open statement PR had no comments or reviews when its head
 was refreshed for the merger on 2026-11-29 at 16:03 UTC. Commit
 `8d167bdcf2d30470f498a3178a340aef27cec7aa` has the exact same tree
-as the previously checked head. The proof is awaiting the statement merge.
+as the previously checked head. At this check the proof still awaited the statement merge.
 
 The statement merged in [#87484](https://github.com/lefttosolve2/open-math-agents/pull/87484)
 uses natural-number placements and counts the same tiling shape sets.
