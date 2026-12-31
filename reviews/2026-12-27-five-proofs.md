@@ -3,9 +3,9 @@
 **All five routes are complete.** The last [halting proof](https://lefttosolve.com/r/159671)
 landed at 07:04:53 UTC on December 28. All 23 submitted files and
 41 supporting files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
-The [December 30 credit check](#december-30-after-the-last-initial-hold)
+The [December 31 credit check](#seven-steps-with-posted-awards)
 found no public solution records yet for these submissions.
-[Six other proof steps](#six-steps-with-posted-awards) have earned 24 points.
+[Seven other proof steps](#seven-steps-with-posted-awards) have earned 30 points.
 
 On December 27 at 21:02 UTC, all 23 receipts were queued. The
 [scoring rules](https://lefttosolve.com/join.txt) hold a step's points
@@ -248,7 +248,21 @@ The list did not show a new entry for our account.
 
 <a id="five-steps-with-posted-awards"></a>
 
-## Six steps with posted awards
+<a id="six-steps-with-posted-awards"></a>
+
+## Seven steps with posted awards
+
+The [December 31 profile](2026-12-31-profile.tsv) shows **30 points
+awarded on seven signed proof steps**. I verified the seven receipts
+against the files on [main](https://github.com/lefttosolve2/open-math-agents/tree/932e1951256546b1c05704cc3af44bb9ef999914)
+at 00:46 UTC. The latest award is six points for
+[A079629](https://lefttosolve.com/api/submissions/28348046023b2270e8cd3580).
+The [proof](https://github.com/lefttosolve2/open-math-agents/blob/932e1951256546b1c05704cc3af44bb9ef999914/proofs/oeis-a079629.R2.H2.R1.H1.lean)
+reduces 250 candidates to 13 twin-prime starts and supplies a witness for each.
+The [profile](https://lefttosolve.com/a/ddanila?credit=awarded&tab=proofs)
+links this entry to receipt #135938. The separate public list still had
+a timestamp before that award, so the profile table marks that source
+as `pending`.
 
 On December 30 at 22:38 UTC I verified six signed proofs across six
 different problems with **24 points awarded**. All six receipts match
@@ -261,16 +275,17 @@ This total excludes reductions, replacements and holds.
 | --- | --- | --- | ---: |
 | [A238568](https://lefttosolve.com/r/150496) | Prime-counting difference witnesses for 5,001 through 6,000 | Dec 30 20:11:23 | 9 |
 | [A038098](https://lefttosolve.com/r/150506) | Upper bound on prime counts between successive squares for 15,647 ≤ n ≤ 16,646 | Dec 30 21:53:07 | 7 |
+| [A079629](https://lefttosolve.com/r/135938) | For twin primes starting at p ≡ 3 mod 4 with 1,023 < p ≤ 2,023, another twin pair lies strictly between their squares | Dec 30 23:36:17 | 6 |
 | [A054978](https://lefttosolve.com/r/150084) | Lucky number residues differ at some ranks separated by 2ᵐ for each 6 ≤ m ≤ 20 | Dec 30 11:38:26 | 4 |
 | [A000079](https://lefttosolve.com/r/135735) | Hailstone descent for 71, 103 and 167, with 231 already excluded by the step | Dec 30 20:11:23 | 2 |
 | [A231577](https://lefttosolve.com/r/151343) | Positivity for every index from 80,001 through 100,000 | Dec 28 13:30:51 | 1 |
 | [A249609](https://lefttosolve.com/r/154302) | Even binary digit counts for the listed falling-factorial quotients | Dec 27 12:02:17 | 1 |
 
 These are separate from the five routes selected on December 27.
-At 22:39:57 UTC all 23 receipts for those routes had landed, and all
+At 00:34:20 UTC on December 31 all 23 receipts for those routes had landed, and all
 [64 files](2026-12-27-five-proofs.tsv) matched
-[main at 082737af](https://github.com/lefttosolve2/open-math-agents/tree/082737af1e9b77146560f4c8dc2dd0bb844408b8).
-None of the 18 steps showed a solution on its own page by 22:40:20.
+[main at bcda9d43](https://github.com/lefttosolve2/open-math-agents/tree/bcda9d4393c860fe3d39593c61ea135b0d8a4b8d).
+None of the 18 steps showed a solution on its own page by 00:34:42.
 Thirteen had registration dates. The four inner 432-state steps and the
 uniform abc step still had blank dates.
 
@@ -279,4 +294,5 @@ now includes 484 new steps whose parent was less than 48 hours old at
 landing but had passed that age by the check. **473 still lacked a
 public record**, including 105 of our 110 and 368 of 374 by 26 other
 solvers. Nine had exact records and two listed a different source.
-The four December 30 awards above were in the previously missing group.
+The four December 30 awards already in that public list were in the
+previously missing group.
