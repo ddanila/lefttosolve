@@ -105,3 +105,83 @@ lean "$here/Implication.lean"
 
 The imported question produces one placeholder warning. None of its
 unproved content occurs in the three local axiom lists.
+
+## Three false girth steps
+
+The six-cycle obstruction also refutes the
+[second step of the second reduction](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/reductions/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.lean#L25-L29).
+It requires the conclusion for all $g>3$, so the same choice $g=6$
+works. [GirthTail.lean](GirthTail.lean) checks this directly against
+@bigdegenenergy’s declaration in [#253225](https://github.com/lefttosolve2/open-math-agents/pull/253225).
+This is independent of [the empty-graph issue in R1](https://github.com/lefttosolve2/open-math-agents/issues/172881).
+
+There are two further reductions of that step on main. Each proves
+that its own H1 and H2 together would give the impossible conclusion.
+In both cases H1 is already proved. Thus H2 is false in each, even
+though the implications and the first steps remain valid.
+
+| Subproblem of R2.H2 | Accepted H1 | Why H2 fails |
+| --- | --- | --- |
+| [R2 by @bravehon8690](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/reductions/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R2.lean#L113-L121) | [@ordinarybob, receipt 137820](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/proofs/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R2.H1.lean#L1415) | [FalsityR2.lean](FalsityR2.lean) applies the [girth increase argument](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/reductions/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R2.lean#L186) to the proved bipartite base case. |
+| [R3 by @MonMothma1ABY](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/reductions/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R3.lean#L329-L339) | [@amp2600, PR 389684](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/proofs/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R3.H1.lean#L237) | [FalsityR3.lean](FalsityR3.lean) applies the [incidence reduction](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/reductions/opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R3.lean#L339) to the proved bounded-degree case. |
+
+These deductions do not assume that the host in the paper itself
+has an edge partition into six-cycles or the special incidence
+structure. The respective reduction handles that implication.
+
+### Replay the steps
+
+For Lean 4.37.1 use the `Replay.lean` generated above in the authors’
+checkout. Set `oma` to an absolute path to the
+[upstream tree](https://github.com/lefttosolve2/open-math-agents/tree/60a08f82f791d31d3f7a47642d5080d692824713).
+[steps.py](steps.py) pins five upstream blobs and emits separate
+files because both H1 proofs declare `OMA.solution`. It replaces the
+reference to the root type with the same proposition from
+`Replay.lean`, and changes only the name of the induction alternative
+from `h` to `ind` in the R2 child proof for the newer Lean version.
+The imports, line endings and file boundaries also change.
+
+```bash
+set -euo pipefail
+cd "$src"
+lake build Mathlib.Combinatorics.SimpleGraph.Matching Mathlib.Combinatorics.SimpleGraph.DegreeSum Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp
+lake env lean --root="$out" -o "$out/Replay.olean" "$out/Replay.lean"
+for branch in R2 R3; do
+  python3 -I "$here/steps.py" "$oma" "$branch" > "$out/Check$branch.lean"
+  LEAN_PATH="$out" lake env lean "$out/Check$branch.lean"
+done
+```
+
+I also compiled the five upstream files unchanged on Lean 4.33.1 in
+the module layout below, with the original statement and the
+conditional comparison. Use the same variables as in the 4.33.1 check
+and the `oma` checkout above.
+
+```bash
+set -euo pipefail
+cd "$work"
+mkdir -p OMAReductions
+name=opg-subgraph-of-large-average-degree-and-large-average-degree
+base=OMAReductions/R_opg_subgraph_of_large_average_degree_and_large_average_degree_R2
+cp "$here/Implication.lean" .
+cp "$here/GirthTail.lean" .
+cp "$oma/reductions/$name.R2.lean" "$base.lean"
+lean -o Implication.olean Implication.lean
+lean -o "$base.olean" "$base.lean"
+lean -o GirthTail.olean GirthTail.lean
+for branch in R2 R3; do
+  child="${base}_H2_$branch"
+  cp "$oma/reductions/$name.R2.H2.$branch.lean" "$child.lean"
+  cp "$oma/proofs/$name.R2.H2.$branch.H1.lean" "Proof$branch.lean"
+  lean -o "$child.olean" "$child.lean"
+  lean -o "Proof$branch.olean" "Proof$branch.lean"
+  lean "$here/Falsity$branch.lean"
+done
+```
+
+The published proof closes all three negations on 4.37.1. The
+upstream files give deprecation warnings there. Each branch prints
+six axiom checks including the tail and step negations. All show
+only the three standard axioms. The 4.33.1 runs checked the
+conditional deductions against the actual upstream H2 declarations,
+also with only standard axioms.
