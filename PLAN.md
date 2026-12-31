@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A399970](problems/a399970/README.md) matches Dujella, Kazalicki and Slijepčević’s Theorem 1.1. All 1,984 block records passed verification. Lean separates all 24 exceptional comparisons modulo 17. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [A323381](problems/a323381/README.md) matches Pham's Theorem 1.3(a). The Lean check covers the rounding gap in Rouse's bound. Recheck the root once the desk's accepted-proof list refreshes.
 
 [A075127](problems/a075127/README.md) follows from the December 25 draft and independently from Liu's Theorem 1.1 with the merged results. Recheck only the root after the desk's accepted-proof list refreshes. Both remaining branches already have reports.
