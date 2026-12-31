@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A373867](problems/a373867/README.md) follows from Pham’s classification. Lean checks the quantifiers, both exterior bounds and the exceptional triples. GMP checked all 80,901 pairs. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [MO 432432](problems/mo-432432/README.md) follows from the published cube-full gap bound. Lean’s kernel checked both signs over the entire remaining range. The spectral estimate is an external input. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [A109095](problems/a109095/README.md) follows from either Mahajan or Banthia. The two-factor classification excludes 1 and 2. Recheck the root once the desk’s accepted-proof list refreshes.
