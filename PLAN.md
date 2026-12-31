@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A274043](problems/a274043/README.md) matches Gao’s verified residue theorem and separately Tunnell’s criterion. Recheck the root once the desk’s solved list refreshes. Avoid a duplicate report on R1.H2.
+
 [A282342 R2.H2](problems/a282342/README.md) follows from Lehmann’s explicit bound after checking the August correction and exact ceiling. Check the desk after its solved list refreshes. Report only H2 if still available and unopposed.
 
 [Seven OEIS parity reviews](reviews/2026-12-31-parity.md#review-filings) each have a Lean disproof, an upstream issue and a verified failure log entry. The seven root questions remain open.
