@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Fatou’s conjecture](problems/wp-fatou-conjecture/README.md) follows from Jaswal’s interior assertion and the merged openness proof. Recheck the full-plane root when the desk refreshes.
+
 [BBMXZ Conjecture 1.1](problems/Arxiv.2501.03234.conjecture_1_1/README.md) follows from the same theorem. Lean checks the extra odd primes 3 and 5. Recheck this separate root before reporting.
 
 [Theta sum R1.H1](problems/theta-sum-odd-part-positive-for-every-modulus/README.md) matches Renneson’s theorem. Recheck the prime step after the solved list refreshes. The composite step remains open.
