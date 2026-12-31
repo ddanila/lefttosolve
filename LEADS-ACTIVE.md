@@ -1,7 +1,5 @@
 # Leads with active work by others
 
-- **MO 486510, corrected edition, December 31.** [The corrected statement](https://github.com/lefttosolve2/open-math-agents/blob/a78ad1d40993279ea3cdd77e80843aa8c8711384/statements/mo-486510-c2.lean) adds the support bound. Main had the statement but both the wiki claim and site lookup returned 404 at 06:13 UTC. Revisit only once listed.
-
 - **MO 515349, Landau–Gonek input, December 31.** [A direct proof](https://lefttosolve.com/r/189044) by @mjkang-estrella is queued. Leave the parent and R1.H1 free of new filings. If it does not land, compare [Milinovich Lemma 4.1](https://arxiv.org/pdf/0806.0786#page=10) at the ratio of two distinct primes with the remaining kernel estimate.
 
 - **A286680, December 31.** [PR #112319](https://github.com/lefttosolve2/open-math-agents/pull/112319) from @petecurran is still open. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a286680) records the checked counterexample at n = 32,898,737,633. Leave the disproof with that PR.
