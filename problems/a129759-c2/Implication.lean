@@ -1,19 +1,6 @@
-import Mathlib
-
-/-!
-OEIS A129759, the sharp bound conjectured by Massias, Nicolas and Robin.
-Source: https://oeis.org/A129759
-Credit: @max-otc
--/
+import OMAStatements.S_oeis_a129759_c2
 
 namespace OMA.S_oeis_a129759_c2
-
-/-- Landau's function: the largest lcm of the parts of a partition of n. -/
-def landau (n : ℕ) : ℕ := Finset.univ.sup (fun p : Nat.Partition n => p.parts.lcm)
-
-/-- Largest prime factor of Landau's function (with value 1 when g(n) = 1). -/
-def a (n : ℕ) : ℕ :=
-  if landau n = 1 then 1 else (Nat.primeFactors (landau n)).sup id
 
 /-! Theorem 5.1 is an explicit hypothesis below. The proof here checks
 the translation between the two definitions of Landau's function. -/
@@ -66,15 +53,37 @@ theorem identification (α : Type) [Fintype α] [DecidableEq α] :
 theorem max_order_fin (n : ℕ) : landau n = maxOrder (Fin n) := by
   simpa only [Fintype.card_fin] using identification (Fin n)
 
-lemma nontrivial {n : ℕ} (hn : 2 ≤ n) : 1 < landau n := by
-  have hm : ({2} : Multiset ℕ).sum ≤ Fintype.card (Fin n) ∧
-      ∀ x ∈ ({2} : Multiset ℕ), 2 ≤ x := by simp [hn]
-  obtain ⟨σ, hσ⟩ := (Equiv.Perm.exists_with_cycleType_iff (Fin n)).mpr hm
-  have he : orderOf σ = 2 := by rw [← Equiv.Perm.lcm_cycleType, hσ]; simp
+theorem permutation_max (n : ℕ) :
+    IsGreatest {m : ℕ | ∃ σ : Equiv.Perm (Fin n), orderOf σ = m} (landau n) := by
   rw [max_order_fin]
-  have h : orderOf σ ≤ maxOrder (Fin n) :=
-    le_sup (f := fun τ : Equiv.Perm (Fin n) => orderOf τ) (mem_univ σ)
-  omega
+  constructor
+  · obtain ⟨σ, _, he⟩ := Finset.univ.exists_mem_eq_sup
+      (Finset.univ_nonempty : (Finset.univ : Finset (Equiv.Perm (Fin n))).Nonempty) orderOf
+    exact ⟨σ, he.symm⟩
+  · rintro m ⟨σ, rfl⟩
+    exact le_sup (f := fun τ : Equiv.Perm (Fin n) => orderOf τ) (mem_univ σ)
+
+theorem n_le {n : ℕ} (h : 0 < n) : n ≤ landau n := by
+  let p : Nat.Partition n := ⟨{n}, by simpa using h, by simp⟩
+  have e : p.parts.lcm = n := by simp [p]
+  exact e.ge.trans (show p.parts.lcm ≤ landau n from
+    Finset.le_sup (f := fun p : Nat.Partition n => p.parts.lcm) (Finset.mem_univ p))
+
+theorem prime_max {n : ℕ} (hn : 1 < n) :
+    IsGreatest {p : ℕ | p.Prime ∧ p ∣ landau n} (a n) := by
+  have h : 1 < landau n := hn.trans_le (n_le (by omega))
+  have hz : landau n ≠ 0 := by omega
+  rw [a, if_neg (by omega : landau n ≠ 1)]
+  constructor
+  · obtain ⟨p, hp, he⟩ := (landau n).primeFactors.exists_mem_eq_sup
+      (Nat.nonempty_primeFactors.mpr h) id
+    rw [he]
+    exact ⟨(Nat.mem_primeFactors.mp hp).1, (Nat.mem_primeFactors.mp hp).2.1⟩
+  · rintro p ⟨hp, hd⟩
+    exact Finset.le_sup (f := id) (Nat.mem_primeFactors.mpr ⟨hp, hd, hz⟩)
+
+lemma nontrivial {n : ℕ} (hn : 2 ≤ n) : 1 < landau n :=
+  lt_of_lt_of_le hn (n_le (by omega))
 
 /-- The normalized estimate (5.1) and the stated largest prime at 215. -/
 def Published : Prop :=
@@ -94,9 +103,83 @@ theorem from_paper (h : Published) :
   rw [a, if_neg (nontrivial (n := n) (by omega)).ne', max_order_fin]
   exact (div_le_iff₀ hpos).mp (h n hn.le)
 
+/-- Deléglise and Nicolas, Theorem 5.1, with the value at 215 inserted. -/
+def RatioBound : Prop := ∀ n : ℕ, 4 ≤ n → ∀ g p : ℕ,
+    IsGreatest {m : ℕ | ∃ σ : Equiv.Perm (Fin n), orderOf σ = m} g →
+    IsGreatest {q : ℕ | q.Prime ∧ q ∣ g} p →
+    (p : ℝ) / Real.sqrt ((n : ℝ) * Real.log n) ≤
+      43 / Real.sqrt (215 * Real.log 215)
+
+theorem transfer (h : RatioBound) : type_of% @OMA.S_oeis_a129759_c2.main := by
+  intro n hn
+  have h1 : (1 : ℝ) < n := by exact_mod_cast (show 1 < n by omega)
+  have pos : 0 < Real.sqrt ((n : ℝ) * Real.log n) :=
+    Real.sqrt_pos.mpr (mul_pos (by linarith) (Real.log_pos h1))
+  exact (div_le_iff₀ pos).mp
+    (h n (by omega) _ _ (permutation_max n) (prime_max (by omega)))
+
+
+/-- The window test in landau.cpp. B is a nondecreasing restricted maximum. -/
+structure Window (B : ℕ → ℕ) (k N : ℕ) : Prop where
+  positive : ∀ i, i ≤ N → 0 < B i
+  mono : ∀ i j, i ≤ j → j ≤ N → B i ≤ B j
+  growth : ∀ i, i + k ≤ N → 2 * k * B i ≤ B (i + k)
+
+namespace Window
+
+variable {B : ℕ → ℕ} {k N : ℕ}
+
+theorem one_factor (h : Window B k N) (hk : 0 < k)
+    (q : ℕ) (hq : k ≤ q) (i : ℕ) (hi : i + q ≤ N) :
+    q * B i < B (i + q) := by
+  by_cases small : q < 2 * k
+  · have step := h.growth i (by omega)
+    exact lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right small (h.positive i (by omega)))
+      (step.trans (h.mono _ _ (by omega) hi))
+  · have ih := one_factor h hk (q - k) (by omega) i (by omega)
+    have hq' : q ≤ 2 * k * (q - k) := by
+      have := Nat.mul_le_mul_right (q - k) (show 2 ≤ 2 * k by omega)
+      omega
+    calc
+      q * B i ≤ (2 * k * (q - k)) * B i := Nat.mul_le_mul_right _ hq'
+      _ = 2 * k * ((q - k) * B i) := Nat.mul_assoc _ _ _
+      _ < 2 * k * B (i + (q - k)) := Nat.mul_lt_mul_of_pos_left ih (by omega)
+      _ ≤ B (i + q) := by
+        have e : i + (q - k) + k = i + q := by omega
+        simpa only [e] using h.growth (i + (q - k)) (by omega)
+termination_by q
+
+/-- Adding any nonempty list of omitted prime powers is strictly suboptimal.
+    The input m may include unused capacity. -/
+theorem omitted (h : Window B k N) (hk : 0 < k) (l : List ℕ)
+    (large : ∀ q ∈ l, k ≤ q) (ne : l ≠ []) (m r : ℕ)
+    (cap : m + l.sum ≤ N) (bound : r ≤ B m) :
+    r * l.prod < B (m + l.sum) := by
+  induction l with
+  | nil => exact (ne rfl).elim
+  | cons q t ih =>
+    have hq := large q List.mem_cons_self
+    rw [List.sum_cons] at cap
+    have low : r * t.prod ≤ B (m + t.sum) := by
+      by_cases ht : t = []
+      · simpa [ht] using bound
+      · exact (ih (fun u hu => large u (List.mem_cons_of_mem _ hu)) ht (by omega)).le
+    rw [List.sum_cons, List.prod_cons, show m + (q + t.sum) = m + t.sum + q by omega,
+      mul_left_comm]
+    exact lt_of_le_of_lt (Nat.mul_le_mul_left q low) (h.one_factor hk q hq _ (by omega))
+
+end Window
+
+#print axioms Window.one_factor
+#print axioms Window.omitted
 #print axioms remove_ones
 #print axioms identification
 #print axioms max_order_fin
+#print axioms permutation_max
+#print axioms n_le
+#print axioms prime_max
 #print axioms nontrivial
 #print axioms from_paper
+#print axioms transfer
+
 end OMA.S_oeis_a129759_c2
