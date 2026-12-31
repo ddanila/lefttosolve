@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A282342 R2.H2](problems/a282342/README.md) follows from Lehmann’s explicit bound after checking the August correction and exact ceiling. Check the desk after its solved list refreshes. Report only H2 if still available and unopposed.
+
 [Seven OEIS parity reviews](reviews/2026-12-31-parity.md#review-filings) each have a Lean disproof, an upstream issue and a verified failure log entry. The seven root questions remain open.
 
 [Wijaya’s A061220 theorem](problems/a061220/README.md) passed all seven replays and a Lean comparison in both directions. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
