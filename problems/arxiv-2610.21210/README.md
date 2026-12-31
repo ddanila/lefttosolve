@@ -99,6 +99,6 @@ All twelve counts matched. Both the optimized build and a second run with
 relies on plantri for coverage. The publication comparison stands
 independently of the computation.
 
-On December 31 the desk's solved list was stale. Recheck the step and
-competition after the list refreshes. Report only the published cubic
-result. A publication report carries no proof points.
+On December 31 at 10:12 UTC, the desk saved [report 3410032](https://lefttosolve.com/api/desk/board?problem=arxiv-2610.21210.R1.H2.R1.H1)
+for [this claim](https://lefttosolve.com/p/arxiv-2610.21210.R1.H2.R1.H1). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

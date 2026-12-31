@@ -128,3 +128,7 @@ export LEAN_PATH="$work:$LEAN_PATH" LEAN_NUM_THREADS=1 MIMALLOC_PURGE_DELAY=0
 "$top/scripts/capped.sh" timeout 1800 lean -o OMAStatements/S_oeis_a061220.olean OMAStatements/S_oeis_a061220.lean
 "$top/scripts/capped.sh" timeout 1800 lean "$top/problems/a061220/Implication.lean"
 ```
+
+On December 31 at 10:10 UTC, the desk saved [report 3409952](https://lefttosolve.com/api/desk/board?problem=oeis-a061220)
+for [this claim](https://lefttosolve.com/p/oeis-a061220). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

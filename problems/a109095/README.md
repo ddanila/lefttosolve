@@ -85,3 +85,7 @@ export LEAN_PATH="$work:$LEAN_PATH" LEAN_NUM_THREADS=1 MIMALLOC_PURGE_DELAY=0
 "$top/scripts/capped.sh" timeout 1800 lean -o "$m.olean" "$m.lean"
 "$top/scripts/capped.sh" timeout 1800 lean "$w/Implication.lean"
 ```
+
+On December 31 at 10:13 UTC, the desk saved [report 3410091](https://lefttosolve.com/api/desk/board?problem=oeis-a109095)
+for [this claim](https://lefttosolve.com/p/oeis-a109095). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

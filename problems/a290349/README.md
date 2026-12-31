@@ -82,3 +82,7 @@ lean -j1 /tmp/A290349Replay.lean
 [check.py](check.py) rejected 15 altered inputs. The generated replay
 keeps the third-party proof local. See the [MIT license](https://github.com/markprizmic1-source/a290349-congruent-lean/blob/15f6ef99963dbb73b9288da5a091aac6bd7a2bdb/LICENSE)
 and the Formal Conjectures attribution in the original sources.
+
+On December 31 at 10:09 UTC, the desk saved [report 3409935](https://lefttosolve.com/api/desk/board?problem=oeis-a290349)
+for [this claim](https://lefttosolve.com/p/oeis-a290349). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

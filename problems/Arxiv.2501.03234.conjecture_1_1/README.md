@@ -25,3 +25,7 @@ proposed route. This comparison uses neither that step nor the implication
 from that reduction. Compile the catalogue module at the linked pin
 (blob `8c51e54f06022f856ef5ef41168cde8afa3b625c`) and the two modules
 in the companion instructions before checking `Implication.lean`.
+
+On December 31 at 10:13 UTC, the desk saved [report 3410045](https://lefttosolve.com/api/desk/board?problem=Arxiv.2501.03234.conjecture_1_1)
+for [this claim](https://lefttosolve.com/p/Arxiv.2501.03234.conjecture_1_1). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

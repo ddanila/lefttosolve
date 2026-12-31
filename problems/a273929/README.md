@@ -17,4 +17,6 @@ cp "$UPSTREAM/statements/oeis-a273929.lean" "$m.lean"
 "$top/scripts/capped.sh" timeout 1800 lean "$top/problems/a273929/Implication.lean"
 ```
 
-At 01:29 UTC on December 31 the five related pull requests, 11,519 queued batches and current desk checks showed no competing root proof. The solved list still dated to 22:05 UTC on December 30. Recheck this ID separately after the refresh. A publication report carries no proof award.
+On December 31 at 10:10 UTC, the desk saved [report 3409967](https://lefttosolve.com/api/desk/board?problem=oeis-a273929)
+for [this claim](https://lefttosolve.com/p/oeis-a273929). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

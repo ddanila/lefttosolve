@@ -12,47 +12,13 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 [Erdős 366](problems/Erdos366.erdos_366/README.md) has a published negative answer. I verified the implication and reran the 81-bit search in both directions. Recheck the root once the desk’s accepted-proof list refreshes.
 
-[A373867](problems/a373867/README.md) follows from Pham’s classification. Lean checks the quantifiers, both exterior bounds and the exceptional triples. GMP checked all 80,901 pairs. Recheck the root once the desk’s accepted-proof list refreshes.
-
 [MO 432432](problems/mo-432432/README.md) follows from the published cube-full gap bound. Lean’s kernel checked both signs over the entire remaining range. The spectral estimate is an external input. Recheck the root once the desk’s accepted-proof list refreshes.
-
-[A109095](problems/a109095/README.md) follows from either Mahajan or Banthia. The two-factor classification excludes 1 and 2. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [A001013](problems/a001013/README.md) is equivalent to A034878 by a separate unconditional Lean proof. Check the desk for both forms after refresh, respecting any new cross-link or review hold.
 
 [A034878](problems/a034878/README.md) follows from Banthia's classification. Lean checks the repeated-index equivalence and all three exceptions. Recheck the root once the desk’s accepted-proof list refreshes.
 
-[A399970](problems/a399970/README.md) matches Dujella, Kazalicki and Slijepčević’s Theorem 1.1. All 1,984 block records passed verification. Lean separates all 24 exceptional comparisons modulo 17. Recheck the root once the desk’s accepted-proof list refreshes.
-
-[A323381](problems/a323381/README.md) matches Pham's Theorem 1.3(a). The Lean check covers the rounding gap in Rouse's bound. Recheck the root once the desk's accepted-proof list refreshes.
-
-[A075127](problems/a075127/README.md) follows from the December 25 draft and independently from Liu's Theorem 1.1 with the merged results. Recheck only the root after the desk's accepted-proof list refreshes. Both remaining branches already have reports.
-
-[Fatou’s conjecture](problems/wp-fatou-conjecture/README.md) follows from Jaswal’s interior assertion and the merged openness proof. Recheck the full-plane root when the desk refreshes.
-
-[BBMXZ Conjecture 1.1](problems/Arxiv.2501.03234.conjecture_1_1/README.md) follows from the same theorem. Lean checks the extra odd primes 3 and 5. Recheck this separate root before reporting.
-
-[Theta sum R1.H1](problems/theta-sum-odd-part-positive-for-every-modulus/README.md) matches Renneson’s theorem. Recheck the prime step after the solved list refreshes. The composite step remains open.
-
-[A272575 R1.H1](problems/a272575/README.md) follows from Luca and Patel’s Theorem 1. Check for an unopposed report once the desk catches up. The full problem still depends on H3.
-
-[A272575 R1.H2](problems/a272575/README.md) follows from Bugeaud, Mignotte and Siksek’s Theorem 1. Check this step separately after refresh.
-
-[A003273](problems/a003273/README.md) matches Tariolle’s two unconditional converses. Recheck the desk after refresh for the root only. The asymptotic question is outside the formal target.
-
-[A273929](problems/a273929/README.md) is equivalent to A274043, with explicit positivity. Recheck the separate root for a publication report after the same desk refresh.
-
-[A274043](problems/a274043/README.md) matches Gao’s verified residue theorem and separately Tunnell’s criterion. Recheck the root once the desk’s solved list refreshes. Avoid a duplicate report on R1.H2.
-
-[A282342 R2.H2](problems/a282342/README.md) follows from Lehmann’s explicit bound after checking the August correction and exact ceiling. Check the desk after its solved list refreshes. Report only H2 if still available and unopposed.
-
 [Seven OEIS parity reviews](reviews/2026-12-31-parity.md#review-filings) each have a Lean disproof, an upstream issue and a verified failure log entry. The seven root questions remain open.
-
-[Wijaya’s A061220 theorem](problems/a061220/README.md) passed all seven replays and a Lean comparison in both directions. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
-
-[A290349](problems/a290349/README.md) follows from Prizmic’s two conclusions and Tariolle’s verified Tunnell converses. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
-
-[Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Rechecked the source, root and queue at 00:05 UTC on December 31. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
 [32 distinct assignments](reviews/2026-12-30-desk.md) failed with Cloudflare error 1102. The checked [A381616](problems/a381616/README.md#prime-runs-from-344-through-752) and [A218656](problems/a218656/README.md#a-faster-check-for-190000-through-199999) proofs both landed. Other failures cover [A129759 correction 2](problems/a129759-c2/README.md), [A365740](problems/a365740/README.md), [A345647 R1.H1](problems/a345647/README.md), [Erdős 887 (ii) R2.H2](problems/erdos887/README.md), [fractional Sobolev stability R1.H2](problems/arxiv-2308.16794/README.md), [Green 41 R2.H2](problems/green41/README.md), the conditional result for [MO 222646 R1.H2](problems/mo-222646/README.md), [MO 337031 R1.H2](problems/mo-337031-c2/README.md), [Erdős 789 R2.H2](problems/erdos789/README.md), [Sun’s corrected LCM question and R1.H1](problems/mo-507228-c2/README.md) and [Erdős 373, R2.H2](problems/erdos373/README.md). Keep the verified comparisons for these and [A145606](problems/a145606-c2/README.md) and [A181471](problems/a181471-c2/README.md). No desk reports were sent for the affected IDs. Do not repeat the assignment requests.
 
@@ -115,7 +81,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 72 publication reports](reviews/2026-12-28-reports.md) at 07:15 UTC on December 31, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 90 publication reports](reviews/2026-12-28-reports.md) at 10:16 UTC on December 31, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
 
 [A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
 
@@ -200,8 +166,6 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 [A095259](problems/a095259/README.md) has a merged growth reduction under [receipt 95150](https://lefttosolve.com/r/95150). Both estimates remain open. A missing value forces arbitrarily late exceptional pairs evading three cofactor tests.
 
 ## In progress
-
-[Cubic planar graphs below order 34](problems/arxiv-2610.21210/README.md) match Holton and McKay’s Theorem 1.1. Recheck R1.H2.R1.H1 after the desk’s solved list refreshes. Leave the noncubic step open.
 
 [Erdős 322 R2.H2.R1.H2](https://github.com/lefttosolve2/open-math-agents/issues/409019), [Erdős 789 R2.H2](https://github.com/lefttosolve2/open-math-agents/issues/408565) and [A048820](problems/a048820/README.md) are in false-step review. Screen newly available roots and complete routes with one proof left.
 

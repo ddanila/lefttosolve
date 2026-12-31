@@ -82,3 +82,11 @@ done
 
 This finite check reproduces the ten distinct values. The [OEIS entry](https://oeis.org/A272575)
 already records a much larger search. No finite search here resolves H3.
+
+On December 31 at 10:11 UTC, the desk saved [report 3409992](https://lefttosolve.com/api/desk/board?problem=oeis-a272575.R1.H1)
+for [this claim](https://lefttosolve.com/p/oeis-a272575.R1.H1). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).
+
+On December 31 at 10:11 UTC, the desk saved [report 3409997](https://lefttosolve.com/api/desk/board?problem=oeis-a272575.R1.H2)
+for [this claim](https://lefttosolve.com/p/oeis-a272575.R1.H2). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

@@ -85,7 +85,6 @@ theorem takes the interior assertion as a hypothesis. The comparison
 took 4.85 seconds at 6,967,612 KiB peak RSS. The original source
 theorems with placeholder proofs supply types only.
 
-On December 31 the desk's solved list was stale. Recheck availability,
-competition, the sources and the merged openness file before requesting
-a publication report. A report credits the published result and earns
-no proof points.
+On December 31 at 10:12 UTC, the desk saved [report 3410017](https://lefttosolve.com/api/desk/board?problem=wp-fatou-conjecture)
+for [this claim](https://lefttosolve.com/p/wp-fatou-conjecture). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

@@ -13,8 +13,6 @@ I compared the 53 files under [verification/a1](https://github.com/JonahGao786/e
 
 I reran the author's **record** checker offline. It matched both statement checks, five interchange records, 14 proof parts, 19 selected proof edges and 438,803 additions. I did not rebuild the Windows archive or repeat the large external kernel runs. [check.py](check.py) independently checks the source mapping, records, hashes, 1,152 modular cases and exact triangles for 5, 6 and 7. The local comparison compiled in Lean 4.33.1 in 5.27 seconds at 6,701,496 KiB peak RSS. All four printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The external mathematical hypotheses remain visible in the theorem types.
 
-The December 31 check at 01:11 UTC found no opposing root filing. The desk’s public solved count was still dated December 30 at 22:05 UTC. Recheck availability after refresh and report only the root. This is a comparison with published work and earns no proof points.
-
 ## Reproduction
 
 Use the repository root, an absolute `UPSTREAM` directory at the linked site revision, an absolute `GAO` directory at the pinned verification revision, the site's Lean 4.33.1 environment with Mathlib on `LEAN_PATH`, and optionally `RELEASE` pointing to the GitHub release JSON for v0.5.1. Run external code in isolation.
@@ -40,3 +38,7 @@ do
 done
 "$top/scripts/capped.sh" timeout 1800 lean "$top/problems/a274043/Implication.lean"
 ```
+
+On December 31 at 10:10 UTC, the desk saved [report 3409958](https://lefttosolve.com/api/desk/board?problem=oeis-a274043)
+for [this claim](https://lefttosolve.com/p/oeis-a274043). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

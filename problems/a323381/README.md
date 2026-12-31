@@ -153,6 +153,6 @@ use standard axioms only. No theorem uses the proof of the upstream
 statement stub. The unbounded conclusion still takes an external
 result as input.
 
-The desk's accepted-proof list was stale on December 31. Recheck
-the root after it refreshes. This is a literature report for review
-and carries no proof points.
+On December 31 at 10:13 UTC, the desk saved [report 3410053](https://lefttosolve.com/api/desk/board?problem=oeis-a323381)
+for [this claim](https://lefttosolve.com/p/oeis-a323381). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

@@ -122,3 +122,7 @@ do
   python3 -B verify.py --full --replay "$block"
 done
 ```
+
+On December 31 at 10:13 UTC, the desk saved [report 3410065](https://lefttosolve.com/api/desk/board?problem=oeis-a399970)
+for [this claim](https://lefttosolve.com/p/oeis-a399970). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

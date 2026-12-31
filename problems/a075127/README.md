@@ -230,6 +230,6 @@ The local and implication files passed under 7 GiB in 4.62 and
 6.61 seconds at 6,597,052 and 6,975,060 KiB. Every checked theorem
 used only standard axioms. The finite certificate used only propext.
 
-The desk's accepted-proof list was stale on December 31. Recheck
-eligibility after it refreshes. The intended report is for the root
-and carries no proof points.
+On December 31 at 10:12 UTC, the desk saved [report 3410039](https://lefttosolve.com/api/desk/board?problem=oeis-a075127)
+for [this claim](https://lefttosolve.com/p/oeis-a075127). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

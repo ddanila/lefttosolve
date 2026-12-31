@@ -101,3 +101,7 @@ done
 The unchanged reduction took 93.32 seconds and peaked at 7,972,768 KiB.
 The new comparison took 3.97 seconds and peaked at 6,568,432 KiB.
 Its axiom check lists only `propext`, `Classical.choice` and `Quot.sound`.
+
+On December 31 at 10:11 UTC, the desk saved [report 3409985](https://lefttosolve.com/api/desk/board?problem=oeis-a282342.R2.H2)
+for [this claim](https://lefttosolve.com/p/oeis-a282342.R2.H2). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

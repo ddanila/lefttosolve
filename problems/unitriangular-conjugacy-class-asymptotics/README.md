@@ -37,3 +37,7 @@ These tests check the arithmetic and small examples. They leave the general geom
 | [Zenodo PDF](https://zenodo.org/records/25773738/files/S04-unitriangular.pdf) | `46f3d5c31b7ab237781b24d4f87ca5b98458df19b0bba218ac384e2c09744cdb` |
 | [Zenodo sources](https://zenodo.org/records/25773738/files/S04-unitriangular-source.zip) | `c2c51acfc61f9311e5685474a43ec81465c1acc308c91fba42e670941d763eeb` |
 | [Hexagon PDF](https://hexagonmath.org/pdf/2612.11741v1) | `7b684333829f1c2ae116a81905225ebbf5245deed22823be95c9440ba909971c` |
+
+On December 31 at 10:10 UTC, the desk saved [report 3409946](https://lefttosolve.com/api/desk/board?problem=unitriangular-conjugacy-class-asymptotics)
+for [this claim](https://lefttosolve.com/p/unitriangular-conjugacy-class-asymptotics). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

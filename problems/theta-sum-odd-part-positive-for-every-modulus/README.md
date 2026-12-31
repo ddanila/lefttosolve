@@ -79,3 +79,7 @@ the linked R1 as `OMAReductions.R_theta_sum_odd_part_positive_for_every_modulus_
 Their Git blobs are `534f5a316e21ad9f67f4bf3692dc893f739a6ae5` and
 `039193d00b1bf44b8ac61a1833a2bdd086127912`. Both declarations in
 `Implication.lean` reported only the three standard axioms.
+
+On December 31 at 10:11 UTC, the desk saved [report 3410002](https://lefttosolve.com/api/desk/board?problem=theta-sum-odd-part-positive-for-every-modulus.R1.H1)
+for [this claim](https://lefttosolve.com/p/theta-sum-odd-part-positive-for-every-modulus.R1.H1). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

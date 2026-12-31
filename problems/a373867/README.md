@@ -141,3 +141,7 @@ The SHA-256 digests are
 for the PDF and
 `c1ece591fc2ee4e9f668e23dcb6a734d4f59d5183b35cae6c8c998bf81042b5a`
 for the source archive.
+
+On December 31 at 10:13 UTC, the desk saved [report 3410086](https://lefttosolve.com/api/desk/board?problem=oeis-a373867)
+for [this claim](https://lefttosolve.com/p/oeis-a373867). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).

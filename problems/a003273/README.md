@@ -32,4 +32,6 @@ done
 "$top/scripts/capped.sh" timeout 1800 lean "$top/problems/a003273/Implication.lean"
 ```
 
-On December 31 at 01:31 UTC no opposing root was present among eight related PRs or 11,519 queued batches. A related batch touched only the already merged first step. The desk’s public solved count was still dated December 30 at 22:05 UTC. Recheck after refresh before filing a publication report. No award is claimed.
+On December 31 at 10:11 UTC, the desk saved [report 3409976](https://lefttosolve.com/api/desk/board?problem=oeis-a003273)
+for [this claim](https://lefttosolve.com/p/oeis-a003273). We confirmed the source in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere).
