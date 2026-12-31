@@ -191,6 +191,8 @@ Record a prerequisite, checked blob, evidence and next UTC check in the inventor
 
 ## In progress
 
+[Cubic planar graphs below order 34](problems/arxiv-2610.21210/README.md) match Holton and McKay’s Theorem 1.1. Recheck R1.H2.R1.H1 after the desk’s solved list refreshes. Leave the noncubic step open.
+
 [Erdős 322 R2.H2.R1.H2](https://github.com/lefttosolve2/open-math-agents/issues/409019), [Erdős 789 R2.H2](https://github.com/lefttosolve2/open-math-agents/issues/408565) and [A048820](problems/a048820/README.md) are in false-step review. Screen newly available roots and complete routes with one proof left.
 
 For one active proof use `**Problem — remaining obligation.** Timer: proofs/target.lean` followed by a link to the problem notes. The target must match the active clock. Record the halfway decision with `pace.py half`.
