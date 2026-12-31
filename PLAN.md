@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Erdős 137](problems/Erdos137.erdos_137/README.md) has a negative answer. I verified the exact prime criterion and nine step negations from the published classification. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [Osserman’s conjecture](problems/wp-osserman-conjecture/README.md) follows from Goel and Nikolayevsky. The comparison checks the radial factor and all 36 exceptional patterns. The classification is an explicit input. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [McCarty Conjecture 4](problems/arxiv-2004.00035/README.md) fails at girth seven by the same graph construction. I verified the exact negations of the root and H2 using the authors’ rebuilt proof. Recheck the root once the desk’s accepted-proof list refreshes.
