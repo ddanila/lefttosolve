@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Erdős 366, weaker variant](problems/Erdos366.erdos_366/README.md#two-consecutive-cube-full-integers) follows from the same classification. I checked the separate catalog statement and @xiangyinuo4-droid’s alternative reference. Recheck this entry at the next desk refresh.
+
 [Erdős 366](problems/Erdos366.erdos_366/README.md) has a published negative answer. I verified the implication and reran the 81-bit search in both directions. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [MO 432432](problems/mo-432432/README.md) follows from the published cube-full gap bound. Lean’s kernel checked both signs over the entire remaining range. The spectral estimate is an external input. Recheck the root once the desk’s accepted-proof list refreshes.

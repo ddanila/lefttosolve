@@ -61,6 +61,22 @@ integers in the interval. I did not repeat the extra range up to
 $2^{88}$ or the GPU search. This is a replay of the published CPU
 method. The finite computation is an explicit hypothesis in Lean.
 
+## Two consecutive cube-full integers
+
+The [weaker question](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker)
+has its own entry. The argument above uses only the mixed case and
+works for that entry even if a proposed intermediate step in its
+existing reduction fails.
+
+In [desk note 2993344](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker)
+@xiangyinuo4-droid pointed to another route.
+[Yinuo Xiang, Theorem 1](https://hexagonmath.org/pdf/2612.11268v1#page=1)
+treats consecutive 3-full integers directly.
+The [Lean endpoint](https://github.com/xiangyinuo4-droid/consecutive-3-full/blob/1b18c7a94110a23dc8a4ae7fe2768af8eb3ff387/Cubefull/lean/Twelve/WithNative.lean#L15-L18)
+takes `PointwiseInput` and uses `nativeCert54`. I checked its statement
+and dependencies. My numerical replay and Lean comparison above use
+Pineda Montoya’s mixed classification independently of this route.
+
 ## Recheck
 
 From this repository set `FC` to an absolute path to the pinned Formal
