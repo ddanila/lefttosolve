@@ -6,10 +6,14 @@ Every fixed value in fact has density zero, so 4 is a counterexample
 to this formalization. The finite-prefix reading in [OEIS](https://oeis.org/A182167)
 is a different question.
 
+On December 31 the [community review](https://github.com/lefttosolve2/open-math-agents/issues/259362#issuecomment-8244091056)
+flagged the statement for this distinction. The [merged disproof](https://github.com/lefttosolve2/open-math-agents/pull/236858)
+applies only to the limsup interpretation.
+
 ## Density argument
 
 Fix a value `k` and let `A` be the Fibonacci matrix with rows
-`(0,1)` and `(1,1)`. For each prime `p), let `U_p` be the order
+`(0,1)` and `(1,1)`. For each prime `p`, let `U_p` be the order
 of `A^p` modulo `p`. This exists because the matrix is invertible
 and the group is finite.
 

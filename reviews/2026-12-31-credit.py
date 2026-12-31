@@ -83,7 +83,7 @@ def awards(good):
     selected = []
     for n, p in by_id.items():
         t = stamp(p['profile_utc'])
-        if p['view'] != 'awarded' or not stamp('2026-12-30T00:00:00Z') <= t < stamp('2026-12-31T04:05:06Z'):
+        if p['view'] != 'awarded' or not stamp('2026-12-30T00:00:00Z') <= t < stamp('2026-12-31T05:24:32Z'):
             continue
         r = receipts[n]
         c = cohort[n]
@@ -92,9 +92,12 @@ def awards(good):
         landed = stamp(c['landed_at'])
         threshold = stamp(c['reduction_added']) + timedelta(hours=48)
         require(landed < threshold < t, n)
-        require(timedelta(hours=84) < t - threshold < timedelta(hours=89), n)
+        require(timedelta(hours=84) < t - threshold < timedelta(hours=90), n)
         if n in {'135740', '135773'}:
             require((t - threshold) // timedelta(minutes=1) == 88 * 60 + 20, n)
+        if n == '150255':
+            require((t - threshold) // timedelta(minutes=1) == 89 * 60 + 43, n)
+            require((t - landed) // timedelta(minutes=1) == 104 * 60 + 48, n)
         intervals = [(start, end) for start, end in good if start <= t <= end]
         require(len(intervals) == 1, n)
         start, end = intervals[0]
@@ -103,8 +106,8 @@ def awards(good):
         selected.append((n, start, end, seconds))
         print(n, p['awarded'], 'points, since landing', t - landed,
               'since reduction reached 48 h', t - threshold, 'until log', end - t)
-    require(len(selected) == 7 and paid == 31 and len({s[1] for s in selected}) == 5, selected)
-    require(sorted(s[-1] for s in selected) == [10, 11, 14, 18, 18, 23, 29], selected)
+    require(len(selected) == 8 and paid == 36 and len({s[1] for s in selected}) == 6, selected)
+    require(sorted(s[-1] for s in selected) == [10, 11, 14, 15, 18, 18, 23, 29], selected)
     for n, seconds in [('151343', 125), ('154302', 59)]:
         p = by_id[n]
         c = cohort[n]
