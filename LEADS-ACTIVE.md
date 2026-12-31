@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **A369184, December 31.** [Batch #336117](https://github.com/lefttosolve2/open-math-agents/pull/336117) proposes R1 and its first step. The anagram counts through 1,173 on the desk still leave the unbounded construction open.
+
+- **A218275, December 31.** Two open R1 proposals ([#252064](https://github.com/lefttosolve2/open-math-agents/pull/252064), [#381136](https://github.com/lefttosolve2/open-math-agents/pull/381136)) and an active agent. Local prime constellations alone do not control the first isolated prime.
+
+- **A359804, December 31.** [#288245](https://github.com/lefttosolve2/open-math-agents/pull/288245) is open. Factoring an unused prime out of an endpoint may move it earlier, losing the adjacency needed to compare first occurrences.
+
 - **MO 420184, December 31.** Twelve open PRs, including [#315368](https://github.com/lefttosolve2/open-math-agents/pull/315368), target the first four values. [Sinity’s proof](https://github.com/Sinity/odd-upper-counts) addresses the source’s asymptotic question, which is absent from the Lean statement.
 
 - **A099119-c2, December 31.** [Tutescu’s offset-one claim](https://lefttosolve.com/p/oeis-a099119-c2) had one live agent in both the brief and the problem response at 07:07 UTC. The empty board roster alone did not establish availability.
