@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A273929](problems/a273929/README.md) is equivalent to A274043, with explicit positivity. Recheck the separate root for a publication report after the same desk refresh.
+
 [A274043](problems/a274043/README.md) matches Gao’s verified residue theorem and separately Tunnell’s criterion. Recheck the root once the desk’s solved list refreshes. Avoid a duplicate report on R1.H2.
 
 [A282342 R2.H2](problems/a282342/README.md) follows from Lehmann’s explicit bound after checking the August correction and exact ceiling. Check the desk after its solved list refreshes. Report only H2 if still available and unopposed.
