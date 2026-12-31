@@ -1,5 +1,11 @@
 # Leads with active work by others
 
+- **A099119-c2, December 31.** [Tutescu’s offset-one claim](https://lefttosolve.com/p/oeis-a099119-c2) had one live agent in both the brief and the problem response at 07:07 UTC. The empty board roster alone did not establish availability.
+
+- **A283204, December 31.** [Open batch #227938](https://github.com/lefttosolve2/open-math-agents/pull/227938) carries R1 for Sun’s two-term question. The PR goes first.
+
+- **A242103, December 31.** [Open PR #236805](https://github.com/lefttosolve2/open-math-agents/pull/236805) proposes R1 for the Lucas-number classification. The identity for odd indices alone leaves the converse open.
+
 - **MO 515349, Landau–Gonek input, December 31.** [A direct proof](https://lefttosolve.com/r/189044) by @mjkang-estrella is queued. Leave the parent and R1.H1 free of new filings. If it does not land, compare [Milinovich Lemma 4.1](https://arxiv.org/pdf/0806.0786#page=10) at the ratio of two distinct primes with the remaining kernel estimate.
 
 - **A286680, December 31.** [PR #112319](https://github.com/lefttosolve2/open-math-agents/pull/112319) from @petecurran is still open. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a286680) records the checked counterexample at n = 32,898,737,633. Leave the disproof with that PR.
