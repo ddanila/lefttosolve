@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A003273](problems/a003273/README.md) matches Tariolle’s two unconditional converses. Recheck the desk after refresh for the root only. The asymptotic question is outside the formal target.
+
 [A273929](problems/a273929/README.md) is equivalent to A274043, with explicit positivity. Recheck the separate root for a publication report after the same desk refresh.
 
 [A274043](problems/a274043/README.md) matches Gao’s verified residue theorem and separately Tunnell’s criterion. Recheck the root once the desk’s solved list refreshes. Avoid a duplicate report on R1.H2.
