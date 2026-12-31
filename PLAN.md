@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A075127](problems/a075127/README.md) follows from the December 25 draft and independently from Liu's Theorem 1.1 with the merged results. Recheck only the root after the desk's accepted-proof list refreshes. Both remaining branches already have reports.
+
 [Fatou’s conjecture](problems/wp-fatou-conjecture/README.md) follows from Jaswal’s interior assertion and the merged openness proof. Recheck the full-plane root when the desk refreshes.
 
 [BBMXZ Conjecture 1.1](problems/Arxiv.2501.03234.conjecture_1_1/README.md) follows from the same theorem. Lean checks the extra odd primes 3 and 5. Recheck this separate root before reporting.
