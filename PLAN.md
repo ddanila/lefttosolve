@@ -10,19 +10,17 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[A290349](problems/a290349/README.md) follows from Prizmic’s two conclusions and Tariolle’s verified Tunnell converses. Recheck the solved list by 00:02 UTC on December 31. Report the published result when the desk permits and the root is unopposed.
+[A290349](problems/a290349/README.md) follows from Prizmic’s two conclusions and Tariolle’s verified Tunnell converses. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
-[The A088060 argument](problems/a088060/README.md) checks under the two hypotheses verified for the published library. Recheck the solved list by 00:02 UTC on December 31. Report the exact result by Kevinzhou123160 when the desk permits and the root is unopposed.
+[The A088060 argument](problems/a088060/README.md) checks under the two hypotheses verified for the published library. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
-[Zubkov’s proof of A273003](problems/a273003/README.md) was published [December 30](https://doi.org/10.5281/zenodo.25798733). After the date changes, recheck the full statement, queue and solved list at 00:04 UTC on December 31. Report the external proof only if still eligible.
+[Zubkov’s proof of A273003](problems/a273003/README.md) was published [December 30](https://doi.org/10.5281/zenodo.25798733). Rechecked the source, root and queue at 00:05 UTC on December 31. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
-The [Mandelbrot boundary comparison](problems/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero/README.md) checks the area argument from the two dynamical inputs in Jaswal v3 with the audit corrections. At 23:53 UTC the list was still at 22:05 UTC on December 30. Check again by 00:02 UTC on December 31. Report the published result after the solved list refreshes if still unopposed.
+The [Mandelbrot boundary comparison](problems/Mandelbrot.volume_frontier_mandelbrotSet_eq_zero/README.md) checks the area argument from the two dynamical inputs in Jaswal v3 with the audit corrections. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
-The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. At 23:53 UTC the list was still at 22:05 UTC on December 30. Check again by 00:02 UTC on December 31. Report the published result when the solved list refreshes if still unopposed.
+The [quadratic hyperbolicity comparison](problems/Mandelbrot.density_of_hyperbolicity/README.md) combines the MLC result with separate checks of interior components and boundary cycles. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
-[Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Recheck the live root, prior reports and desk at 00:01 UTC on December 31. Report the external proof only if still eligible.
-
-[Kmita and Lizama’s Theorem 2.1](https://hexagonmath.org/pdf/2612.12523v1#page=3) of December 30 implies [MO 346877](problems/mo-346877/README.md), with the zero space handled locally. Recheck the root, competing work, publication and desk at 00:15 UTC on December 31. Report the external proof only if still eligible.
+[Lim’s class-number conjecture](problems/unitriangular-conjugacy-class-asymptotics/README.md) matches [Ercan’s Theorem C](https://hexagonmath.org/pdf/2612.11741v1#page=9) dated December 30. Rechecked the source, root and queue at 00:05 UTC on December 31. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
 [32 distinct assignments](reviews/2026-12-30-desk.md) failed with Cloudflare error 1102. The checked [A381616](problems/a381616/README.md#prime-runs-from-344-through-752) and [A218656](problems/a218656/README.md#a-faster-check-for-190000-through-199999) proofs both landed. Other failures cover [A129759 correction 2](problems/a129759-c2/README.md), [A365740](problems/a365740/README.md), [A345647 R1.H1](problems/a345647/README.md), [Erdős 887 (ii) R2.H2](problems/erdos887/README.md), [fractional Sobolev stability R1.H2](problems/arxiv-2308.16794/README.md), [Green 41 R2.H2](problems/green41/README.md), the conditional result for [MO 222646 R1.H2](problems/mo-222646/README.md), [MO 337031 R1.H2](problems/mo-337031-c2/README.md), [Erdős 789 R2.H2](problems/erdos789/README.md), [Sun’s corrected LCM question and R1.H1](problems/mo-507228-c2/README.md) and [Erdős 373, R2.H2](problems/erdos373/README.md). Keep the verified comparisons for these and [A145606](problems/a145606-c2/README.md) and [A181471](problems/a181471-c2/README.md). No desk reports were sent for the affected IDs. Do not repeat the assignment requests.
 
@@ -85,7 +83,7 @@ Staged submissions whose watchers file them at the merge.
 
 [Ari’s published proof](problems/a272615/README.md#published-proof-of-the-shifted-case) covers A272615 R1.H2. The desk returned an unreadable assignment, so no report was sent. The [diagonal error](https://github.com/lefttosolve2/open-math-agents/issues/384994) affects the later split.
 
-The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 64 publication reports](reviews/2026-12-28-reports.md) at 22:10 UTC on December 30, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
+The [review register](https://lefttosolve.com/api/solved-elsewhere) matched [all 65 publication reports](reviews/2026-12-28-reports.md) at 00:06 UTC on December 31, including [A389335](problems/a389335/README.md) and [MO 437008](problems/mo-437008/README.md). Count these separately from Lean submissions.
 
 [A321883](problems/a321883/README.md) has a published proof of the obstruction in R1.H1.R1.H1. The assignment returned 404 with no lease at 21:12 UTC on December 28. No new report was sent. The original root report remains separate.
 

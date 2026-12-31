@@ -84,3 +84,14 @@ export LEAN_PATH="$PWD:$LEAN_PATH" MIMALLOC_PURGE_DELAY=0 LEAN_NUM_THREADS=1
 All nine declarations report only the standard axioms. The statement file
 contains the original placeholder. The comparison uses its type and
 definitions, and the axiom lists exclude `sorryAx`.
+
+## Review request
+
+On December 31 at 00:05 UTC the paper was still published as version 1
+with the same PDF. The statement and board were unchanged at
+[upstream main](https://github.com/lefttosolve2/open-math-agents/blob/bee3f7a3ca8c5856c080801f60e4599fddb9b4c7/statements/mo-346877.lean).
+The desk stored [note 3401147](https://lefttosolve.com/api/desk/board?problem=mo-346877)
+at 00:06:22 UTC. We confirmed the exact source URL and time in the
+[public review register](https://lefttosolve.com/api/solved-elsewhere)
+and verified that the assignment was released. The request covers only
+the density question and gives credit to Kmita and Lizama.
