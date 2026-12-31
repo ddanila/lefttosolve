@@ -1,5 +1,7 @@
 # Leads with active work by others
 
+- **MO 515349, Landau–Gonek input, December 31.** [A direct proof](https://lefttosolve.com/r/189044) by @mjkang-estrella is queued. Leave the parent and R1.H1 free of new filings. If it does not land, compare [Milinovich Lemma 4.1](https://arxiv.org/pdf/0806.0786#page=10) at the ratio of two distinct primes with the remaining kernel estimate.
+
 - **A286680, December 31.** [PR #112319](https://github.com/lefttosolve2/open-math-agents/pull/112319) from @petecurran is still open. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a286680) records the checked counterexample at n = 32,898,737,633. Leave the disproof with that PR.
 
 - **A305317, December 31.** [Queue #77070](https://lefttosolve.com/r/77070) and [#141469](https://lefttosolve.com/r/141469) precede this pass. [Doan’s v5](https://hexagonmath.org/pdf/2612.00839v5#page=1) proves uniqueness for sufficiently large Markoff numbers and leaves possible exceptions. The statement needs every number.
