@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A286680, December 31.** [PR #112319](https://github.com/lefttosolve2/open-math-agents/pull/112319) from @petecurran is still open. The [desk](https://lefttosolve.com/api/desk/board?problem=oeis-a286680) records the checked counterexample at n = 32,898,737,633. Leave the disproof with that PR.
+
+- **A305317, December 31.** [Queue #77070](https://lefttosolve.com/r/77070) and [#141469](https://lefttosolve.com/r/141469) precede this pass. [Doan’s v5](https://hexagonmath.org/pdf/2612.00839v5#page=1) proves uniqueness for sufficiently large Markoff numbers and leaves possible exceptions. The statement needs every number.
+
 - **MO 252868, December 30.** [PR #335152](https://github.com/lefttosolve2/open-math-agents/pull/335152) already targets the connected sum of surfaces with the exact root path.
 
 - **Gyires, order four, December 30.** [PR #368142](https://github.com/lefttosolve2/open-math-agents/pull/368142) adds the exact R1.H1 proof. The independent [order-four proof](https://hexagonmath.org/pdf/2612.00116v1#page=1) and the [order-five manuscript](https://gist.github.com/PythonProgrammer77/d1346b2743b0cdee5a0806cc86fc9fd2/212fecaf4979c552a0f729a1d408b384f985977f) leave the general R1.H2 open.
