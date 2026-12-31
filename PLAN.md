@@ -10,6 +10,10 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[BBMXZ Conjecture 1.1](problems/Arxiv.2501.03234.conjecture_1_1/README.md) follows from the same theorem. Lean checks the extra odd primes 3 and 5. Recheck this separate root before reporting.
+
+[Theta sum R1.H1](problems/theta-sum-odd-part-positive-for-every-modulus/README.md) matches Renneson’s theorem. Recheck the prime step after the solved list refreshes. The composite step remains open.
+
 [A272575 R1.H1](problems/a272575/README.md) follows from Luca and Patel’s Theorem 1. Check for an unopposed report once the desk catches up. The full problem still depends on H3.
 
 [A272575 R1.H2](problems/a272575/README.md) follows from Bugeaud, Mignotte and Siksek’s Theorem 1. Check this step separately after refresh.
