@@ -185,3 +185,20 @@ six axiom checks including the tail and step negations. All show
 only the three standard axioms. The 4.33.1 runs checked the
 conditional deductions against the actual upstream H2 declarations,
 also with only standard axioms.
+
+## Step reviews
+
+On December 31 I opened [review #420797](https://github.com/lefttosolve2/open-math-agents/issues/420797)
+at 11:09 UTC. It includes the three disproofs above. The
+[checker](https://github.com/lefttosolve2/open-math-agents/blob/60a08f82f791d31d3f7a47642d5080d692824713/tools/lint.py#L1240-L1241)
+still disabled direct step disproofs. All three separate failure
+entries were visible after posting.
+
+| Step | Wiki confirmation |
+| --- | --- |
+| R2.H2 | [95ba0809547783de165fc98a](https://wiki.lefttosolve.com/api/failures?target=opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2) |
+| R2.H2.R2.H2 | [fc03de8601a612f83853fc33](https://wiki.lefttosolve.com/api/failures?target=opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R2.H2) |
+| R2.H2.R3.H2 | [14d7a0206dd673fa68d799ad](https://wiki.lefttosolve.com/api/failures?target=opg-subgraph-of-large-average-degree-and-large-average-degree.R2.H2.R3.H2) |
+
+These reports ask for review of the hypotheses. They are separate
+from the award and proof submission processes.
