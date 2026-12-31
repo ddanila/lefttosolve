@@ -10,6 +10,10 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A272575 R1.H1](problems/a272575/README.md) follows from Luca and Patel’s Theorem 1. Check for an unopposed report once the desk catches up. The full problem still depends on H3.
+
+[A272575 R1.H2](problems/a272575/README.md) follows from Bugeaud, Mignotte and Siksek’s Theorem 1. Check this step separately after refresh.
+
 [A003273](problems/a003273/README.md) matches Tariolle’s two unconditional converses. Recheck the desk after refresh for the root only. The asymptotic question is outside the formal target.
 
 [A273929](problems/a273929/README.md) is equivalent to A274043, with explicit positivity. Recheck the separate root for a publication report after the same desk refresh.
