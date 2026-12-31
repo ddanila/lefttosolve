@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A109095](problems/a109095/README.md) follows from either Mahajan or Banthia. The two-factor classification excludes 1 and 2. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [A001013](problems/a001013/README.md) is equivalent to A034878 by a separate unconditional Lean proof. Check the desk for both forms after refresh, respecting any new cross-link or review hold.
 
 [A034878](problems/a034878/README.md) follows from Banthia's classification. Lean checks the repeated-index equivalence and all three exceptions. Recheck the root once the desk’s accepted-proof list refreshes.
