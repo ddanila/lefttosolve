@@ -3,10 +3,10 @@
 **All five routes are complete.** The last [halting proof](https://lefttosolve.com/r/159671)
 landed at 07:04:53 UTC on December 28. All 23 submitted files and
 41 supporting files matched [main](https://github.com/lefttosolve2/open-math-agents/tree/29ba012653490190ea8b0500689ea2e86c7cc4ae).
-The [December 31 credit check](#seven-steps-with-posted-awards)
+The [December 31 credit check](#nine-steps-with-posted-awards)
 found no public solution records yet for these submissions.
-[Seven other proof steps](#seven-steps-with-posted-awards) have earned 30 points.
-[Five of the seven awards](2026-12-31-credit.md) came 84–89 hours after
+[Nine other proof steps](#nine-steps-with-posted-awards) have earned 33 points.
+[Seven of the nine awards](2026-12-31-credit.md) came 84–89 hours after
 their immediate reductions reached 48 hours.
 
 On December 27 at 21:02 UTC, all 23 receipts were queued. The
@@ -268,7 +268,9 @@ needs only six possible first primes for the fifty cases.
 possible first primes for 150 even numbers. Both receipts
 [landed together](https://github.com/lefttosolve2/open-math-agents/commit/8eb98b8ce998d3031513abd2cf2e5b123c2c61b6)
 on December 25 at 14:37:59 UTC. Their parents reached 48 hours on
-December 27 at 10:49:01 UTC. The awards came over 112 hours after that.
+December 27 at 10:49:01 UTC. The awards came about 88 hours and 21 minutes later.
+The [aggregate pass log](https://github.com/lefttosolve2/open-math-agents/actions/runs/52876199711/job/163711167236)
+followed 11 to 12 seconds after the awards.
 
 The [A079629 proof](../proofs/oeis-a079629.R2.H2.R1.H1.lean) reduces
 250 candidates to 13 twin-prime starts and supplies a witness for each.
