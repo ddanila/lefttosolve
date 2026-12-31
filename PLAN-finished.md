@@ -1,12 +1,14 @@
 # Finished
 
-## December 31, seven paid proof steps
+## December 31, nine paid proof steps
 
-[Seven signed step proofs](reviews/2026-12-27-five-proofs.md#seven-steps-with-posted-awards)
-earned 30 points. The newest award was six points on [A079629](https://lefttosolve.com/r/135938)
-at 23:36:17 UTC on December 30. All seven receipts match the merged files
-and [awarded profile entries](reviews/2026-12-31-profile.tsv).
-The separate five routes selected on December 27 still lack public records.
+[Nine signed steps](reviews/2026-12-27-five-proofs.md#nine-steps-with-posted-awards)
+earned 33 points. The newest awards were one point on
+[A083339](https://lefttosolve.com/r/135740) and two on
+[A100593](https://lefttosolve.com/r/135773) at 03:09 UTC.
+All nine receipts match the merged files, the public solution list
+and [profile entries](reviews/2026-12-31-profile.tsv).
+The five routes selected on December 27 still lack public records.
 
 ## December 30, the full-orbit design conjecture
 

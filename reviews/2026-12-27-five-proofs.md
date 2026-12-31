@@ -252,26 +252,28 @@ The list did not show a new entry for our account.
 
 <a id="six-steps-with-posted-awards"></a>
 
-## Seven steps with posted awards
+<a id="seven-steps-with-posted-awards"></a>
 
-The [December 31 profile](2026-12-31-profile.tsv) shows **30 points
-awarded on seven signed proof steps**. I verified the seven receipts
-against the files on [main](https://github.com/lefttosolve2/open-math-agents/tree/932e1951256546b1c05704cc3af44bb9ef999914)
-at 00:46 UTC. The latest award is six points for
-[A079629](https://lefttosolve.com/api/submissions/28348046023b2270e8cd3580).
-The [proof](https://github.com/lefttosolve2/open-math-agents/blob/932e1951256546b1c05704cc3af44bb9ef999914/proofs/oeis-a079629.R2.H2.R1.H1.lean)
-reduces 250 candidates to 13 twin-prime starts and supplies a witness for each.
-The [profile](https://lefttosolve.com/a/ddanila?credit=awarded&tab=proofs)
-links this entry to receipt #135938. The separate public list still had
-a timestamp before that award, so the profile table marks that source
-as `pending`.
+## Nine steps with posted awards
 
-On December 30 at 22:38 UTC I verified six signed proofs across six
-different problems with **24 points awarded**. All six receipts match
-the local proofs, [the upstream files](https://github.com/lefttosolve2/open-math-agents/tree/082737af1e9b77146560f4c8dc2dd0bb844408b8)
-and the [public records](https://lefttosolve.com/api/solved). Each entry
-also appears under [awarded points](2026-12-30-profile.tsv).
-This total excludes reductions, replacements and holds.
+On December 31 I matched **nine paid proofs worth 33 points** to the
+[profile](2026-12-31-profile.tsv), the [public solution list](https://lefttosolve.com/api/solved)
+at 04:05 UTC and the [merged files](https://github.com/lefttosolve2/open-math-agents/tree/b82e5b9715c2d51f9ebba89b29c7f16364343c5b)
+at 04:32 UTC. These are signed steps on nine different problems.
+The total excludes reductions, replacements and holds.
+
+Two awards appeared at 03:09 UTC. [A083339](../proofs/oeis-a083339.R1.H2.R1.H1.R1.H2.R1.H1.lean)
+needs only six possible first primes for the fifty cases.
+[A100593](../proofs/oeis-a100593.R3.H1.R1.H2.R1.H1.lean) checks ten
+possible first primes for 150 even numbers. Both receipts
+[landed together](https://github.com/lefttosolve2/open-math-agents/commit/8eb98b8ce998d3031513abd2cf2e5b123c2c61b6)
+on December 25 at 14:37:59 UTC. Their parents reached 48 hours on
+December 27 at 10:49:01 UTC. The awards came over 112 hours after that.
+
+The [A079629 proof](../proofs/oeis-a079629.R2.H2.R1.H1.lean) reduces
+250 candidates to 13 twin-prime starts and supplies a witness for each.
+The profile showed [its six-point award](https://lefttosolve.com/r/135938)
+before the public list caught up. Both now agree.
 
 | Problem | What this step establishes | Award UTC | Points |
 | --- | --- | --- | ---: |
@@ -280,21 +282,25 @@ This total excludes reductions, replacements and holds.
 | [A079629](https://lefttosolve.com/r/135938) | For twin primes starting at p ≡ 3 mod 4 with 1,023 < p ≤ 2,023, another twin pair lies strictly between their squares | Dec 30 23:36:17 | 6 |
 | [A054978](https://lefttosolve.com/r/150084) | Lucky number residues differ at some ranks separated by 2ᵐ for each 6 ≤ m ≤ 20 | Dec 30 11:38:26 | 4 |
 | [A000079](https://lefttosolve.com/r/135735) | Hailstone descent for 71, 103 and 167, with 231 already excluded by the step | Dec 30 20:11:23 | 2 |
+| [A100593](https://lefttosolve.com/r/135773) | Two primes summing to each even number from 168 to 466 | Dec 31 03:09:59 | 2 |
+| [A083339](https://lefttosolve.com/r/135740) | For k ≡ 3 mod 6 with 158 < k ≤ 458, write 2k as a sum of primes ≡ 1 and 5 mod 6 | Dec 31 03:09:58 | 1 |
 | [A231577](https://lefttosolve.com/r/151343) | Positivity for every index from 80,001 through 100,000 | Dec 28 13:30:51 | 1 |
 | [A249609](https://lefttosolve.com/r/154302) | Even binary digit counts for the listed falling-factorial quotients | Dec 27 12:02:17 | 1 |
 
-These are separate from the five routes selected on December 27.
-At 00:34:20 UTC on December 31 all 23 receipts for those routes had landed, and all
+### Status of the five December 27 routes
+
+These five are separate from the nine paid proofs. At 04:32 UTC on
+December 31 all 23 receipts for those routes had landed, and all
 [64 files](2026-12-27-five-proofs.tsv) matched
-[main at bcda9d43](https://github.com/lefttosolve2/open-math-agents/tree/bcda9d4393c860fe3d39593c61ea135b0d8a4b8d).
-None of the 18 steps showed a solution on its own page by 00:34:42.
+[main at 6edf31a8](https://github.com/lefttosolve2/open-math-agents/tree/6edf31a8dd2e072672eefcaba05c9fcc1f2fff16).
+I checked each of the 18 steps on its own page. None showed a solution.
 Thirteen had registration dates. The four inner 432-state steps and the
 uniform abc step still had blank dates.
 
 The [comparison of the same 55 landing commits](2026-12-29-cohort.md)
-now includes 484 new steps whose parent was less than 48 hours old at
-landing but had passed that age by the check. **473 still lacked a
-public record**, including 105 of our 110 and 368 of 374 by 26 other
-solvers. Nine had exact records and two listed a different source.
-The four December 30 awards already in that public list were in the
-previously missing group.
+includes 484 new steps whose parent was less than 48 hours old at
+landing but had passed that age by the check. **460 still lacked a
+public record**, including 102 of our 110 and 358 of 374 by 26 other
+solvers. Twenty-two had exact records and two listed a different source.
+At the previous check at 00:34 UTC, 473 lacked a record. Three of
+the thirteen new records name our account.
