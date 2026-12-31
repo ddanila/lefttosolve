@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[A034878](problems/a034878/README.md) follows from Banthia's classification. Lean checks the repeated-index equivalence and all three exceptions. Recheck the root once the desk’s accepted-proof list refreshes.
+
 [A399970](problems/a399970/README.md) matches Dujella, Kazalicki and Slijepčević’s Theorem 1.1. All 1,984 block records passed verification. Lean separates all 24 exceptional comparisons modulo 17. Recheck the root once the desk’s accepted-proof list refreshes.
 
 [A323381](problems/a323381/README.md) matches Pham's Theorem 1.3(a). The Lean check covers the rounding gap in Rouse's bound. Recheck the root once the desk's accepted-proof list refreshes.
