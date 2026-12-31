@@ -10,6 +10,8 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
+[Wijaya’s A061220 theorem](problems/a061220/README.md) passed all seven replays and a Lean comparison in both directions. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
+
 [A290349](problems/a290349/README.md) follows from Prizmic’s two conclusions and Tariolle’s verified Tunnell converses. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
 
 [The A088060 argument](problems/a088060/README.md) checks under the two hypotheses verified for the published library. Check again once the desk’s solved list refreshes. Report only if still available and unopposed.
