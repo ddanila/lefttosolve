@@ -10,9 +10,9 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[A213525](problems/a213525/README.md) has exactly 5,282 exceptions below 7,886,232. The five largest search delays are 68, 48, 44, 44 and 43 in the new interval. [Receipt #214864](https://lefttosolve.com/r/214864) matched the checked obstruction proof on January 1 at 18:17 UTC. The unbounded tail remains open. Check the site with the next group.
+[A381003](problems/a381003/README.md) admits a finite test for extending arbitrary prescribed sites. [Receipt #216105](https://lefttosolve.com/r/216105) matched the checked H1 proof on January 1 at 19:50 UTC. The gap bound H2 and the lexicographic conjecture remain open. Check the site with the next group.
 
-[A284027](problems/a284027/README.md) has a kernel proof for cell (2,1) throughout times 19–658. [Receipt #211656](https://lefttosolve.com/r/211656) matched the checked file on January 1 at 16:48 UTC. Its 326 comparisons leave the infinite tail open. Check the site with the next group.
+[A213525](problems/a213525/README.md) has exactly 5,282 exceptions below 7,886,232. The five largest search delays are 68, 48, 44, 44 and 43 in the new interval. [Receipt #214864](https://lefttosolve.com/r/214864) matched the checked obstruction proof on January 1 at 18:17 UTC. The unbounded tail remains open. Check the site with the next group.
 
 [Nine checked publication reports](reviews/2026-12-31-ready.md) await a fresh accepted-proof list. Next check at 2026-12-31 16:05 UTC. The [Erdős 137 review](https://github.com/lefttosolve2/open-math-agents/issues/420981) and all nine failure logs are already filed.
 

@@ -1,5 +1,13 @@
 # Finished
 
+## January 1, Rule 782
+
+[The checked A284027 step](problems/a284027/README.md) for cell (2,1) throughout
+times 19–658 [landed](https://github.com/lefttosolve2/open-math-agents/commit/390829b1cebe3ee8f9a81f1951d33b8e78b664a4)
+at 19:34:37 UTC under [receipt #211656](https://lefttosolve.com/r/211656).
+Its 326 comparisons leave the infinite tail open. The site had no public
+credit record at 19:50 UTC.
+
 ## December 31, ten paid proof steps
 
 [Ten signed steps](reviews/2026-12-27-five-proofs.md#ten-steps-with-posted-awards)

@@ -72,9 +72,9 @@ memory peak. The axiom audit reported only `propext`, `Classical.choice`
 and `Quot.sound`.
 
 [Receipt #211656](https://lefttosolve.com/r/211656) matched both hashes
-at 16:48 UTC on January 1. The initial state was queued. The site listed
-one point for this step. This receipt alone establishes neither a merge
-nor a points award.
+at 16:48 UTC on January 1. The [exact proof landed](https://github.com/lefttosolve2/open-math-agents/blob/390829b1cebe3ee8f9a81f1951d33b8e78b664a4/proofs/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean)
+at 19:34:37 UTC. The signed receipt and main matched the same file.
+The step listed one point. No solution record was visible at 19:50 UTC.
 
 | Identifier | Value |
 | --- | --- |
