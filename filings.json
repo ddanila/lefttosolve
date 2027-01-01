@@ -435,5 +435,20 @@
     "proof": "[Checked file](proofs/oeis-a327977.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
+  },
+  "proofs/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 4311 bytes in 11.38 seconds at a 1.4 GiB peak. Lean and a separate simulation verify that Rule 782 lights (2,1) for every time from 19 through 658. All 12 inputs and 5 reductions matched b2b98461991a. No rival in 69 PRs, 10534 batches, the desk or live queue at 16:47 UTC on January 1. Next check via site receipts. Signed receipt #211656 verified in the live queue at 16:48 UTC. Do not duplicate.",
+    "head": "`5d775a9277be144a74bfb533fc4bb6abbc705449` (checked Git blob)",
+    "label": "[oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1](proofs/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": 211656,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-01 17:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.lean"
   }
 }
