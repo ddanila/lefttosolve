@@ -176,7 +176,9 @@ def audit_heads(numbers, paths, *, holds=False):
         group = numbers[start:start+3]
         pulls, files = [], []
         if holds:
-            files.extend(f'review{i}:file(path:{json.dumps(p)}) {{ oid }}' for i, p in enumerate(REVIEW_PATHS))
+            # Commit.file rejects individual files above 10 MB, even for an oid.
+            # Read the small content directory at the same commit as the proofs.
+            files.append('content:file(path:"content") { object { ... on Tree { entries { name oid } } } }')
         for n in group:
             path = json.dumps(paths[n])
             pulls.append(f'''pr{n}:pullRequest(number:{n}) {{
@@ -196,6 +198,13 @@ def audit_heads(numbers, paths, *, holds=False):
         response = gh_json('graphql', fields=('-f', 'query=' + query), label='PR AUDIT') or {}
         repo_data = (response.get('data') or {}).get('repository') or {}
         main = (repo_data.get('ref') or {}).get('target') or {}
+        if holds:
+            directory = (main.get('content') or {}).get('object') or {}
+            entries = directory.get('entries') or []
+            for i, path in enumerate(REVIEW_PATHS):
+                matches = [item for item in entries if isinstance(item, dict)
+                           and 'content/' + str(item.get('name')) == path]
+                main[f'review{i}'] = matches[0] if len(matches) == 1 else None
         for row in observations(response, group):
             n = row['number']
             path = paths[n]

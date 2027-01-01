@@ -271,7 +271,10 @@ class FlagAuditTests(unittest.TestCase):
         head = dict(oid='4'*40, file=dict(oid=heads.blob_id(b'proof')), statusCheckRollup=dict(state='SUCCESS'))
         pr = dict(self.pull, number=9, headRefOid=head['oid'], state='OPEN',
                   commits=dict(nodes=[dict(commit=head)]))
-        response = dict(data=dict(repository=dict(pr9=pr, ref=dict(target=dict(self.main, f9=None)))),
+        entries = [dict(name=p.split('/')[1], oid=self.main[f'review{i}']['oid'])
+                   for i, p in enumerate(heads.REVIEW_PATHS)]
+        target = dict(oid=self.main['oid'], f9=None, content=dict(object=dict(entries=entries)))
+        response = dict(data=dict(repository=dict(pr9=pr, ref=dict(target=target))),
                         errors=[dict(type='NOT_FOUND', path=['repository', 'ref', 'target', 'f9'])])
         first, second = heads.REVIEW_PATHS
         flags = {first: {'flagged': {'mo-42': {}}}, second: {'flagged': {}}}
@@ -282,8 +285,12 @@ class FlagAuditTests(unittest.TestCase):
             self.assertEqual((row['ci'], row['flag_hold']), ('SUCCESS', 'held'))
             query = get.call_args.kwargs['fields'][1]
             self.assertIn('changeType', query)
-            self.assertIn('review0:file', query.split('refs/heads/main')[1])
-            self.assertNotIn(first, query.split('refs/heads/main')[0])
+            self.assertIn('content:file(path:"content")', query.split('refs/heads/main')[1])
+            self.assertIn('entries { name oid }', query)
+            self.assertNotIn(second, query)
+            entries.pop()
+            row, = heads.audit_heads([9], {9: self.row['path']}, holds=True)
+            self.assertEqual((row['ci'], row['flag_hold']), ('SUCCESS', 'unknown'))
 
     def test_cli_fails_incomplete_review_without_losing_file_results(self):
         from io import StringIO
