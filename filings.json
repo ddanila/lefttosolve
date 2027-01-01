@@ -450,5 +450,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a284027.R2.H1.R1.H2.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a213525.R1.H2.R1.H4.R1.H3.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 12159 bytes in 20.04 seconds at a 4.2 GiB peak. Lean and an independent sieve isolate (2371,9550) among 3710141 eligible pairs. All 12 inputs and 4 reductions matched 058e63869e96. No rival in 6 PRs, 10587 batches, the desk or live queue at 18:16 UTC on January 1. Next check via site receipts. Signed receipt #214864 verified in the live queue at 18:17 UTC. Do not duplicate.",
+    "head": "`4c12c411e65068285f460e6ed479b4a614c2e393` (checked Git blob)",
+    "label": "[oeis-a213525.R1.H2.R1.H4.R1.H3.R1.H1](proofs/oeis-a213525.R1.H2.R1.H4.R1.H3.R1.H1.lean)",
+    "receipt": 214864,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-01 19:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a213525.R1.H2.R1.H4.R1.H3.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a213525.R1.H2.R1.H4.R1.H3.R1.lean"
   }
 }
