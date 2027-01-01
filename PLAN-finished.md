@@ -1,5 +1,13 @@
 # Finished
 
+## January 1, nonagonal numbers
+
+[The checked A213525 classification](problems/a213525/README.md)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/16d10a7ed1735c923b20c9d3c8c65d461f860f3d)
+at 20:30:11 UTC under [receipt #214864](https://lefttosolve.com/r/214864).
+The companion proofs give exactly 5,282 exceptions below 7,886,232.
+The infinite tail remains open. No credit record was visible at 21:02 UTC.
+
 ## January 1, Rule 782
 
 [The checked A284027 step](problems/a284027/README.md) for cell (2,1) throughout
