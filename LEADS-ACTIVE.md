@@ -1,5 +1,9 @@
 # Leads with active work by others
 
+- **A054906 R2.H3.R1.H2, January 1.** The unbounded proper-divisor sum inequality already has [#204257](https://lefttosolve.com/r/204257) from @ordinarybob, received at 08:55 UTC.
+
+- **A284025, Rule 782, January 1.** The [step for times 327–652](https://lefttosolve.com/p/oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1) had one live agent in both the brief and API at 16:39 UTC.
+
 - **Practical numbers plus two polygonal numbers, January 1.** The three pages list no Lean statement on main. [#360975](https://github.com/lefttosolve2/open-math-agents/pull/360975) supplies a statement for A373687. [#361987](https://github.com/lefttosolve2/open-math-agents/pull/361987) supplies statements and proofs for A373688 and A375582. Wait for these files before considering A373687.
 
 - **A369184, December 31.** [Batch #336117](https://github.com/lefttosolve2/open-math-agents/pull/336117) proposes R1 and its first step. The anagram counts through 1,173 on the desk still leave the unbounded construction open.

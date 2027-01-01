@@ -1,5 +1,11 @@
 ## Parked
 
+### January 1 closure review
+
+[A284025 R1.H1](problems/a284027/README.md#why-testing-one-input-at-a-time-does-not-suffice)
+needs an invariant of the joint inputs on a diagonal from the true seed.
+The two-site test at time 128 defeats independent perturbation checks.
+
 ### December 20 closure review
 
 | Problem | Latest result, December 20 | What would reopen the proof |

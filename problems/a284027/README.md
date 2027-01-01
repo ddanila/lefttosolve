@@ -80,3 +80,32 @@ nor a points award.
 | --- | --- |
 | Git blob | `5d775a9277be144a74bfb533fc4bb6abbc705449` |
 | SHA-256 | `9251a8817717f09d42e7a347bbf891e3a75ee90b2e475efee2b1fcaac9cb604a` |
+
+## Why testing one input at a time does not suffice
+
+[The missing R1 step of A284025](https://lefttosolve.com/p/oeis-a284025.R1.H1)
+requires the same cell to stay on at every time from 22 onward. A test of
+sensitivity to single diagonal inputs overlooks an interaction.
+
+At time 128, sites A = (22,12) and B = (23,13) have values 1 and 0.
+Both lie on x−y = 10. Run the automaton four times. In each modified run
+flip the indicated sites at 128, including their images under reflections
+and interchange of coordinates. Keep the changed values at 129 for the
+paired update. Use the ordinary update everywhere else and resume it at
+all sites at 130.
+
+| Changed inputs | First time (2,1) is off in 19–316 |
+| --- | --- |
+| None | Never |
+| A only | Never |
+| B only | Never |
+| A and B | 183 |
+
+The two changes together preserve the number of live sites on the
+diagonal at 128. Even that number and the two separate tests cannot
+certify this interval against the joint change. Only the first row starts
+from the seed and follows the ordinary rule throughout. The result leaves
+the OEIS conjecture open.
+
+Run `python3 problems/a284027/diagonal.py` to reproduce the experiment.
+A separate simulation in rotated coordinates gave the same first loss.
