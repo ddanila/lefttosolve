@@ -1,4 +1,4 @@
-# A381003 has a finite extension test
+# A381003 has a finite extension test and a computable least solution
 
 Can a proposed finite list of terms be continued forever? [Our Lean theorem](../../proofs/oeis-a381003.R1.H1.R1.H1.lean#L540-L569)
 answers this for **any finite set of prescribed indices including zero**.
@@ -17,6 +17,72 @@ subtraction in the Lean recurrence gives the same convention. For example,
 if $b(2)=4$, the equation forces $b(6)=4$. At $b(i)=i$ the left endpoint
 is exactly zero. The [remaining conjecture](https://lefttosolve.com/p/oeis-a381003)
 is $b(i)<i$ for every $i>1$ in the lexicographically first sequence.
+
+## What follows from finite extension
+
+The [signed site proof](../../proofs/oeis-a381003.R1.H1.R1.H1.lean) gives
+the observation window. These further Lean results are in this repository.
+
+* [`propagate_iff`](Saturate.lean#L286) decides consistency of any finite
+  map with index 0 included. It keeps adding the other endpoint of an
+  unfinished equation. Even if the input is contradictory the procedure
+  terminates. A compatible input admits a finite diagram of radius $L$.
+  Each step is forced inside that same diagram, so more than $L+1$
+  assignments are impossible. A closed output preserves **all** the
+  infinite continuations, by [`run_forced`](Saturate.lean).
+* [`first_eq`](Compute.lean#L264) proves the [executable](Engine.lean)
+  returns the exact least sequence through any requested length. At a
+  gap $i$, try values in order. With $L$ computed from the current map,
+  the first success is at most $7\max(L,i)+1+\lfloor i/2\rfloor$ by
+  [`bound_digit`](Compute.lean#L198). The bound is usually very loose.
+  [`Seed.characterize`](Compute.lean#L132) proves the result with
+  arbitrary compatible observations. At each finite depth the chosen
+  terms occur in an actual solution. Taking a depth that includes both
+  endpoints proves the recurrence for the resulting infinite sequence.
+* [`forced_iff` and `cofinite`](Values.lean#L180-L206) classify the set
+  of possible values at **every** index of a compatible input.
+  It is a singleton exactly at the positions in the propagated map.
+  Else it contains every integer from an explicit cutoff onward.
+* [`Seed.coding`](Coding.lean#L285-L294) exhibits a homeomorphism
+  between Baire space $\mathbb N^{\mathbb N}$ and **all** continuations
+  of any compatible finite prescription, with their product and subspace
+  topologies. The map [preserves lexicographic order](Coding.lean#L225-L232).
+  At each stage take the first blank and enumerate its possible values in
+  increasing order. The next input digit gives the rank, counting from zero.
+  Each rank exists by cofiniteness. The first blank strictly increases,
+  so this rule determines every position. The inverse reads the ranks
+  from the chosen entries. Each output coordinate in either direction
+  needs only finitely many input coordinates. The [all-zero code](Coding.lean#L295-L320)
+  gives the least continuation and, with only the origin prescribed, A381003.
+
+## The first free position after choosing 1
+
+With $b(1)=1$ the first genuine choice is at 4. In Lean we obtain
+
+```math
+\{b(4): b\ \text{valid},\ b(1)=1\}=\mathbb N_{>0}\setminus\{8,12\}.
+```
+
+The recurrence forces $(b(2),b(3),b(5),b(8))=(1,2,3,4)$ and
+$b(12)=4+b(4)$. If $b(4)=8$ then $b(12)$ would be both 8 and 12.
+If $b(4)=12$, then $b(16)=12$ and $b(12)=16$. The two centers
+force $b(28)$ to be both 24 and 16.
+[The proof](Fourth.lean#L187) checks 78 finite diagrams for the
+allowed values up to 80 using kernel reduction. A single construction
+covers every $d\ge 81$. In particular two free positions need not be
+independent.
+
+For the general tail, let $R$ be the maximum right endpoint in the
+propagated map. Put $B=\max(R,i)$ at any blank $i$. Modify
+[@thehalvo’s filling argument](https://github.com/lefttosolve2/open-math-agents/blob/672bb61b9b7aaf84169307998ef0ad935687dbdb/reductions/oeis-a381003.R1.H1.R1.lean#L46-L163)
+to fill every hole $j\le B$ with $M+\lfloor j/2\rfloor$ for any
+$2M>13B$. The new positions have the form
+$j+k(M+\lfloor j/2\rfloor)$ with $0\le k\le 11$.
+The remainder $j+k\lfloor j/2\rfloor$ is less than $M$, so the quotient
+recovers $k$, and the position then determines $j$ by strict monotonicity.
+Thus any $d\ge\lfloor13B/2\rfloor+1+\lfloor i/2\rfloor$ is possible.
+For $i=4$ and $R=12$ this gives 81. The argument concerns possible
+values and leaves open the strict upper bound on the **least** choice.
 
 ## The observation window
 
@@ -78,6 +144,30 @@ The replay supplies examples. The theorem is proved separately in Lean.
 curl -fsS https://oeis.org/A381003/b381003.txt -o /tmp/b381003.txt
 python3 problems/a381003/audit.py /tmp/b381003.txt
 ```
+
+## Reproduce the Lean results
+
+In a built [Mathlib v4.33.1](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474)
+environment with Lean v4.33.1, Python 3 and GNU timeout, start at
+this repository’s root and use the same reference file as above.
+
+```sh
+script="$PWD/problems/a381003/check.py"
+(cd /path/to/mathlib4 && lake env python3 "$script" --table /tmp/b381003.txt)
+```
+
+[The replay](check.py) checks Git blob hashes for three upstream files,
+turns the conjecture into a proposition definition, and verifies the signed
+proof digest. It builds 12 modules in a temporary directory and checks 17
+axiom reports under the 7 GiB cap. The only dependencies reported are
+`propext`, `Classical.choice` and `Quot.sound`. Use `--source DIR`
+for local copies of the pinned upstream inputs. Omit `--table` to skip
+the numerical comparison. The table is never used in a proof.
+
+With `--table`, the replay also compiles [Engine](Engine.lean) and
+[Driver](Driver.lean) using `leanc`. The resulting program reproduced all
+10,001 entries byte for byte. One run took 47.64 seconds. This timing is
+for generating the table after compilation.
 
 ## Verification and filing
 
