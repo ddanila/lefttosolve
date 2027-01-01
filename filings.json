@@ -435,20 +435,5 @@
     "proof": "[Checked file](proofs/oeis-a327977.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
-  },
-  "proofs/oeis-a381003.R1.H1.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. The official checker accepted 28504 bytes in 11.75 seconds at a 1 GiB peak. Lean proves an exact finite extension test for sparse seeds. Independent endpoint propagation matched 10001 OEIS values. All 12 inputs and 2 reductions matched 672bb61b9b7a. No rival in 9 PRs, 10531 batches, the desk or live queue at 19:49 UTC on January 1. Next check via site receipts. Signed receipt #216105 verified in the live queue at 19:50 UTC. Do not duplicate.",
-    "head": "`655e1f7e5d3a79d15105fe4095264c847a737f8c` (checked Git blob)",
-    "label": "[oeis-a381003.R1.H1.R1.H1](proofs/oeis-a381003.R1.H1.R1.H1.lean)",
-    "receipt": 216105,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2027-01-01 23:45",
-    "competition": "clear",
-    "authorization": "granted",
-    "platform": "site",
-    "proof": "[Checked file](proofs/oeis-a381003.R1.H1.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a381003.R1.H1.R1.lean"
   }
 }

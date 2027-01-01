@@ -1,5 +1,14 @@
 # Finished
 
+## January 1, the least sequence A381003
+
+[The finite extension theorem](problems/a381003/README.md)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/8d6dc34a187effa83f69d976482cfcc870bcae62)
+at 21:55:44 UTC under [receipt #216105](https://lefttosolve.com/r/216105).
+The companion proofs give a terminating algorithm for the least continuation
+of any compatible finite prescription. The bound at free positions remains open.
+The site showed all three January 1 proofs on main at 22:02 UTC with no points recorded.
+
 ## January 1, nonagonal numbers
 
 [The checked A213525 classification](problems/a213525/README.md)

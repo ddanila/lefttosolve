@@ -181,8 +181,9 @@ in 11.75 seconds with a 1 GiB peak. Lean reported only `propext`,
 `Chains.window_iff`. The two reductions and twelve checker inputs matched
 [upstream main](https://github.com/lefttosolve2/open-math-agents/tree/672bb61b9b7aaf84169307998ef0ad935687dbdb).
 [Receipt #216105](https://lefttosolve.com/r/216105) matched the checked
-file at 19:50 UTC. The initial state was queued. The step listed seven
-points, with no award recorded at submission.
+file at 19:50 UTC. [The same file landed](https://github.com/lefttosolve2/open-math-agents/blob/8d6dc34a187effa83f69d976482cfcc870bcae62/proofs/oeis-a381003.R1.H1.R1.H1.lean)
+at 21:55:44 UTC on January 1. The step listed seven points. The site
+confirmed the merge at the 22:02 UTC check, with no points recorded.
 
 | Identifier | Value |
 | --- | --- |

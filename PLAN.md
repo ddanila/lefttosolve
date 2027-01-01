@@ -10,8 +10,6 @@ On 2026-12-12 the user authorized single-file PRs against `lefttosolve2/open-mat
 
 ## Waiting on the platform
 
-[A381003](problems/a381003/README.md) admits a finite test for extending arbitrary prescribed sites. [Receipt #216105](https://lefttosolve.com/r/216105) matched the checked H1 proof on January 1 at 19:50 UTC. The gap bound H2 and the lexicographic conjecture remain open. Check the site with the next group.
-
 [Nine checked publication reports](reviews/2026-12-31-ready.md) await a fresh accepted-proof list. Next check at 2026-12-31 16:05 UTC. The [Erdős 137 review](https://github.com/lefttosolve2/open-math-agents/issues/420981) and all nine failure logs are already filed.
 
 [Erdős 137](problems/Erdos137.erdos_137/README.md) has a negative answer. I verified the exact prime criterion and nine step negations from the published classification. Recheck the root once the desk’s accepted-proof list refreshes.
