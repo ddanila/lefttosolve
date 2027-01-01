@@ -1,4 +1,4 @@
-"""Replay the A381003 extension test under Lean and Mathlib v4.33.1.
+"""Replay the A381003 extension test and prefix certificate under Lean and Mathlib v4.33.1.
 
 Use --source DIR to provide a local OMA checkout or a directory with just
 the listed pinned inputs. The default fetches each pinned blob from GitHub.
@@ -7,12 +7,11 @@ No checkout or upstream statement is modified.
 import argparse
 import hashlib
 import os
-from pathlib import Path
 import re
 import subprocess
 import tempfile
+from pathlib import Path
 from urllib.request import urlopen
-
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
@@ -29,7 +28,12 @@ INPUTS = {
     "OMAReductions/R_oeis_a381003_R1_H1_R1": (
         "reductions/oeis-a381003.R1.H1.R1.lean", "8efc7042fe44d282a15ae3acf37b9abef42153e0"),
 }
-COMPANIONS = ("Engine", "Saturate", "Compute", "Values", "Coding", "Fourth", "Driver")
+COMPANIONS = ("Engine", "Saturate", "Compute", "Values", "Coding", "Fourth", "Driver",
+              "Prefix", "Proposed", "Packed", "Batches", "Verified", "Reject")
+GENERATED = {
+    "Packed": "0ebe3683ef2a4f45ec03125ae1d83ac8c9d32057092452a217c369776cd5a544",
+    "Batches": "90b89e7fc1ac7913bbdf29fac1fbab6e68d338560c3ef99b3177d5bf42fb7778",
+}
 AXIOMS = "[propext, Classical.choice, Quot.sound]"
 
 
@@ -74,8 +78,19 @@ def replay(work, source, table):
         raise ValueError("Signed proof differs from receipt 216105")
     modules = {name: dependency(name, source) for name in INPUTS}
     modules["Window"] = proof.decode()
+    # The generator supplies data and decidable statements. Every check
+    # runs in the Lean kernel, including the comparison to Proposed.
+    capped = [str(PROJECT / "scripts/capped.sh"), "timeout", "1800"]
+    subprocess.run(capped + ["python3", str(HERE / "generate.py"), "--out", str(work)],
+                   cwd=work, env=env, check=True)
+    if (work / "Proposed.lean").read_bytes() != (HERE / "Proposed.lean").read_bytes():
+        raise ValueError("Generator did not reproduce the proposed digits")
     for name in COMPANIONS:
-        modules[name] = (HERE / f"{name}.lean").read_text()
+        base = work if name in GENERATED else HERE
+        data = (base / f"{name}.lean").read_bytes()
+        if name in GENERATED and hashlib.sha256(data).hexdigest() != GENERATED[name]:
+            raise ValueError(f"Different generated proof data in {name}")
+        modules[name] = data.decode()
     modules["Recheck"] = "import Window\n#print axioms OMA.solution\n#print axioms Chains.window_iff\n"
     checked = set()
     for name, src in modules.items():
@@ -89,7 +104,7 @@ def replay(work, source, table):
         proc = subprocess.run(
             [str(PROJECT / "scripts/capped.sh"), "timeout", "1800", "lean",
              *emit, "-o", f"{name}.olean", f"{name}.lean"],
-            cwd=work, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            cwd=work, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
         )
         print(proc.stdout, end="", flush=True)
         proc.check_returncode()
@@ -102,7 +117,11 @@ def replay(work, source, table):
                 "A381003.bound_digit", "A381003.visit_eq", "A381003.first_eq",
                 "A381003.simultaneous", "A381003.cofinite", "A381003.forced_iff",
                 "A381003.Seed.coding", "A381003.Node.first_difference",
-                "A381003.Seed.coding_zero", "A381003.all_zero", "A381003.fourth"}
+                "A381003.Seed.coding_zero", "A381003.all_zero", "A381003.fourth",
+                "A381003.Prefix.Cert.least", "A381003.Prefix.Cert.envelope",
+                "A381003.Prefix.exact_prefix", "A381003.Prefix.sharp",
+                "A381003.Prefix.half", "A381003.Prefix.strict",
+                "A381003.Prefix.examples", "A381003.Prefix.table"}
     if checked != required:
         raise ValueError(f"Unexpected axiom audit differences {checked ^ required}")
     print(f"Checked {len(modules)} modules and {len(checked)} axiom reports.")
@@ -110,7 +129,8 @@ def replay(work, source, table):
         data = table.read_bytes()
         if hashlib.sha256(data).hexdigest() != TABLE:
             raise ValueError("The reference file is different from the one tested")
-        capped = [str(PROJECT / "scripts/capped.sh"), "timeout", "1800"]
+        subprocess.run(capped + ["python3", str(HERE / "generate.py"),
+                                 "--table", str(table.resolve())], cwd=work, env=env, check=True)
         subprocess.run(capped + ["leanc", "-O3", "Engine.c", "Driver.c", "-o", "series"],
                        cwd=work, env=env, check=True)
         result = subprocess.run(capped + ["./series", "10001"], cwd=work, env=env,

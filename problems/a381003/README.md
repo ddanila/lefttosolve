@@ -17,6 +17,8 @@ subtraction in the Lean recurrence gives the same convention. For example,
 if $b(2)=4$, the equation forces $b(6)=4$. At $b(i)=i$ the left endpoint
 is exactly zero. The [remaining conjecture](https://lefttosolve.com/p/oeis-a381003)
 is $b(i)<i$ for every $i>1$ in the lexicographically first sequence.
+[We prove it through 10,000](Verified.lean) and certify each of the 10,001
+published digits as an exact minimum among infinite continuations.
 
 ## What follows from finite extension
 
@@ -125,6 +127,46 @@ cutoff $1+\max(n,C+\lfloor(C+B)/2\rfloor)$. The proof covers all $n$.
 asks for a small choice at the next gap or an improvement earlier in a prefix.
 It remains separate.
 
+## A kernel proof of all the published terms
+
+[The Lean theorems](Verified.lean) prove that at each index through 10,000,
+the [proposed entry](Proposed.lean) is the **minimum over infinite solutions**
+with all earlier entries fixed. They also prove $2b(i)\le i+1$ throughout
+that range. Thus $b(i)<i$ for every $2\le i\le 10000$. For instance,
+$b(36)=5$, $b(2916)=452$, $b(5853)=581$ and $b(10000)=3343$.
+
+On the [research board](https://lefttosolve.com/api/desk/board?problem=oeis-a381003),
+@DTitovAI certified the first 35 positive entries in note 1834016.
+@markbentzjr described the first obstruction in note 2458686. To see it,
+try $b(36)=1$. This gives $b(37)=1+b(35)=19$, so $b(56)=19+b(18)=20$.
+But $b(25)=13$ already forces $b(38)=13+b(12)=18$, hence
+$b(56)=18+b(20)=28$. Both calculations use the same earlier digits.
+This rules out 1 even though it produces no conflict at index 36 itself.
+
+[The certificate checker](Prefix.lean) handles two different requirements.
+
+* One closed diagram with 16,482 entries admits a genuine infinite
+  extension. This supplies every upper bound at once.
+* Each forced entry has a derivation from earlier choices. The checker
+  orders the derivations by rank and checks that every premise has
+  smaller rank. At the other sites it replays a contradiction for each
+  smaller positive trial. These derivations take 26,375 instructions
+  across 17,865 trials, with at most 13 instructions in any one trial.
+
+[The generator](generate.py) rebuilds the data without the OEIS file.
+Lean checks 52 ranges by `decide +kernel`, including a comparison with
+the proposed digits. The theorem `table` connects the proved list to the
+executable. [Three negative tests](Reject.lean) check that erasing
+contradictions at 36, making 2 its own justification, or changing the
+digit at 5853 to 580 fails verification.
+
+To inspect the generated data and separately compare the proposed digits
+with the public text file, run this after downloading the table below.
+
+```sh
+python3 problems/a381003/generate.py --out /tmp/verify381003 --table /tmp/b381003.txt
+```
+
 ## Independent check
 
 [The Python replay](audit.py) starts at zero. At an unassigned position
@@ -148,7 +190,7 @@ python3 problems/a381003/audit.py /tmp/b381003.txt
 ## Reproduce the Lean results
 
 In a built [Mathlib v4.33.1](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474)
-environment with Lean v4.33.1, Python 3 and GNU timeout, start at
+environment with Lean v4.33.1, Python 3.10 or later and GNU timeout, start at
 this repository’s root and use the same reference file as above.
 
 ```sh
@@ -158,7 +200,7 @@ script="$PWD/problems/a381003/check.py"
 
 [The replay](check.py) checks Git blob hashes for three upstream files,
 turns the conjecture into a proposition definition, and verifies the signed
-proof digest. It builds 12 modules in a temporary directory and checks 17
+proof digest. It builds 18 modules in a temporary directory and checks 25
 axiom reports under the 7 GiB cap. The only dependencies reported are
 `propext`, `Classical.choice` and `Quot.sound`. Use `--source DIR`
 for local copies of the pinned upstream inputs. Omit `--table` to skip
@@ -167,7 +209,8 @@ the numerical comparison. The table is never used in a proof.
 With `--table`, the replay also compiles [Engine](Engine.lean) and
 [Driver](Driver.lean) using `leanc`. The resulting program reproduced all
 10,001 entries byte for byte. One run took 47.64 seconds. This timing is
-for generating the table after compilation.
+for generating the table after compilation. A separate clean replay of all
+18 modules with the numerical comparison took 351 seconds.
 
 ## Verification and filing
 
