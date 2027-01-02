@@ -465,5 +465,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a161847.R1.H1.R1.H3.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 28196 bytes in 14.03 seconds at a 1 GiB peak. Lean proves the logarithmic asymptotic and the leading square scale constant 2 over every fixed multiple of the prime window. Sieve samples checked both endpoints at ranks 10, 100, 1000. All 12 inputs and two reductions matched 150982ad4ee8. No rival in four PRs, 10307 batches, the desk or live queue at 03:17 UTC on January 2. Next check via site receipts. Signed receipt #219522 verified in the live queue at 03:18 UTC. Do not duplicate.",
+    "head": "`812ddcc984de418f2f938085ef819cd7d821f48b` (checked Git blob)",
+    "label": "[oeis-a161847.R1.H1.R1.H3](proofs/oeis-a161847.R1.H1.R1.H3.lean)",
+    "receipt": 219522,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 03:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H3.lean)",
+    "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
   }
 }

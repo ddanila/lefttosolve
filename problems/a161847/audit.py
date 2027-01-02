@@ -1,5 +1,5 @@
-"""Cross-check the prime window using only a sieve and integer arithmetic."""
-from math import isqrt
+"""Cross-check the prime window with a sieve and one-based prime ranks."""
+from math import isqrt, log
 
 
 def main():
@@ -20,6 +20,20 @@ def main():
         if not (p*p <= 320*x*k and y*(k+1) <= 4000*p*p):
             raise ValueError((n, x, p))
     print("Both endpoint bounds verified for 2 <= n <= 1000")
+
+    # Diagnostic samples for H3 and the sharper log and square estimates.
+    # A finite prefix cannot certify any of the limits.
+    print("n    n log(x)/(2p_n)     log(x/(2n² log n))    x log(n)/p_n²")
+    for n in (10, 100, 1000):
+        p = prime[n]
+        x = prime[n*n]
+        for z in (x, x + 4*p):
+            a = n * log(z) / (2*p)
+            b = log(z) - 2*log(n) - log(log(n)) - log(2)
+            c = z * log(n) / p**2
+            if abs(b - log(z / (2*n*n*log(n)))) > 1e-12:
+                raise ValueError((n, z, b))
+            print(f"{n:4} {a:12.8f} {b:19.8f} {c:20.8f}")
 
 
 if __name__ == "__main__":

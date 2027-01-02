@@ -42,3 +42,34 @@ record the plan and result. The official checker accepted 5,840 bytes in
 The [independent check](audit.py) sieves the first million primes and tests
 both inequalities for $2\le n\le 1000$ using rational bounds on $\log n$.
 Run `python3 problems/a161847/audit.py` from the repository root.
+
+## H3. Exact constants via the prime number theorem
+
+Take any fixed real $C$ and any sequence $x_n$ eventually satisfying
+$X_n\le x_n\le X_n+C p_n$. We proved
+$$
+\log x_n=2\log n+\log\log n+\log 2+o(1),
+\qquad \frac{x_n\log n}{p_n^2}\longrightarrow 2.
+$$
+This identifies the leading constant in H2. It also gives
+$n\log x_n/(2p_n)\to1$. The endpoints of the original window give the two
+[requested limits](https://lefttosolve.com/p/oeis-a161847.R1.H1.R1.H3).
+
+The [Lean file](../../proofs/oeis-a161847.R1.H1.R1.H3.lean#L463-L589)
+credits [@Zihanbubu's prime number theorem proof](https://github.com/lefttosolve2/open-math-agents/blob/1f3ea62e64aadb0e2d795dc2b8343ae032304bbf/proofs/oeis-a214018.R1.H1.lean#L4-L473)
+through `PrimePosition.pnt`. We adapted the inversion at one-based ranks
+using $\pi(p_n)=n$ for $n\ge1$. With $p_n\sim n\log n$, the width is
+negligible compared with $X_n\sim2n^2\log n$. Divide by that equivalent
+before taking logarithms to retain an additive error tending to zero.
+
+H3 also had no recorded attempts, teammates or notes when assigned.
+[Desk notes 3460147 and 3460237](https://lefttosolve.com/api/desk/board?problem=oeis-a161847.R1.H1.R1.H3)
+record the plan and result. The official checker accepted 28,196 bytes in
+14.03 seconds with a 1 GiB peak. Lean 4.33.1 reports only the same three
+axioms for `PrimeSquare.logShift`, `PrimeSquare.squareScale` and
+`OMA.solution`. The sieve script prints samples at both endpoints for ranks
+10, 100 and 1000. The limits follow from the Lean proof.
+[Receipt #219522](https://lefttosolve.com/r/219522) was queued at 03:18:14.461 UTC.
+
+* Git blob `812ddcc984de418f2f938085ef819cd7d821f48b`
+* SHA-256 `24458fc159c4d5134aa1e9aeed066ef6e0729b9f214b4287aa3dde88e44472f5`
