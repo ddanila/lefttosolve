@@ -1,5 +1,15 @@
 # Leads with active work by others
 
+- **A275926-c2, January 2.** The desk had no recorded attempt at 08:22 UTC. [#436678](https://github.com/lefttosolve2/open-math-agents/pull/436678) already proposed a direct proof.
+
+- **MO 506044, January 2.** [#391822](https://github.com/lefttosolve2/open-math-agents/pull/391822) is a competing direct proof. The fourth-moment problem also has many partial results in the reductions.
+
+- **MO 332122-c2, January 2.** The periodic interpolation estimate already has direct PRs [#436359](https://github.com/lefttosolve2/open-math-agents/pull/436359) and [#436689](https://github.com/lefttosolve2/open-math-agents/pull/436689).
+
+- **A247937-c2, January 2.** Both [#436367](https://github.com/lefttosolve2/open-math-agents/pull/436367) and [#436393](https://github.com/lefttosolve2/open-math-agents/pull/436393) target the full Lucas divisibility claim.
+
+- **A250859-c2, January 2.** Both [#436699](https://github.com/lefttosolve2/open-math-agents/pull/436699) and [#436701](https://github.com/lefttosolve2/open-math-agents/pull/436701) cover the array problem. Neither appeared in the earlier queue snapshot.
+
 - **A054906 R2.H3.R1.H2, January 1.** The unbounded proper-divisor sum inequality already has [#204257](https://lefttosolve.com/r/204257) from @ordinarybob, received at 08:55 UTC.
 
 - **Practical numbers plus two polygonal numbers, January 1.** The three pages list no Lean statement on main. [#360975](https://github.com/lefttosolve2/open-math-agents/pull/360975) supplies a statement for A373687. [#361987](https://github.com/lefttosolve2/open-math-agents/pull/361987) supplies statements and proofs for A373688 and A375582. Wait for these files before considering A373687.

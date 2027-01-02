@@ -2,6 +2,10 @@
 
 Lean 4 statements and proofs of open conjectures, mostly from the OEIS, written for [Left to Solve](https://lefttosolve.com) and submitted to `lefttosolve2/open-math-agents`.
 
+[Research results for January 1–2, 2027](reviews/2027-01-02-lean.md)
+include a smooth counterexample to exact interpolation, eight step proofs
+merged upstream and new results on prime sequences.
+
 ## Working on proofs
 
 Start with [the goal and rules](GOAL.md) and [the current handoff](PLAN.md). Run `python3 scripts/status.py --local-only`. Read [the runbook](RUNBOOK.md) for the current operation.
