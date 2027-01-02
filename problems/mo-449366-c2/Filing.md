@@ -47,6 +47,12 @@ decision and any credit review are matters for the maintainers.
 [Issue #240969](https://github.com/lefttosolve2/open-math-agents/issues/240969#issuecomment-7962369327)
 tracks cross-channel timing.
 
+At 12:11:36 UTC on January 2, I
+[asked the maintainers](https://github.com/lefttosolve2/open-math-agents/issues/240969#issuecomment-8306528335)
+to review the earlier signed filing while preserving the proof on main
+and its author's credit. The comment links the evidence and the original
+source. A decision is pending.
+
 ## Reproduce the comparison
 
 The statement blob was `6725ad111e4e190a48ae2df8eccc5a8ea6230d44` for both.
