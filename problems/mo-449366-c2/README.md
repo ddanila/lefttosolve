@@ -27,6 +27,12 @@ input. One positive function with convex logarithm interpolates all
 orders at once. These stronger results and the sharp $L^1$ threshold
 below are public Lean companions to the signed proof.
 
+**[The plane is different](Plane.md)**. The Euclidean plane alone gives
+a counterexample for each finite $p\ge1$, including 2. At 2 we use the
+fact that the site takes the operator norm of the Hessian. An explicit
+product of tapered cosines loses enough curvature in this norm to
+reverse the midpoint inequality.
+
 ## Why this answers both versions
 
 Take $n=1$, $j=1$, $m=2$, $q=p=r=1$ and $\theta=1/2$. This satisfies
@@ -175,8 +181,8 @@ an upstream checkout containing the pinned statement. It verifies both
 file digests, replaces the unproved declaration by a proposition, and
 replaces the corresponding `type_of%` expression by that proposition.
 It checks the resulting theorem directly against the original disjunction.
-Both online and offline replays succeeded. Each compiled 14 modules,
-including the four sharp-constant modules and seven equal-exponent
-modules. All 24 axiom reports, from the signed disproof through the
-[sharp upper bound at exponent two](Tight.lean#L129-L142), listed
-only `propext`, `Classical.choice` and `Quot.sound`.
+Both online and offline replays succeeded. Each compiled 22 modules,
+including the four sharp-constant modules, seven on equal exponents
+on the line and eight on the Euclidean plane. All 36 axiom reports,
+from the signed disproof through the [fixed plane theorem](Fixed.lean#L67-L104),
+listed only `propext`, `Classical.choice` and `Quot.sound`.

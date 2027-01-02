@@ -58,7 +58,7 @@ def replay(work, source):
     if src.count(goal) != 1:
         raise ValueError("Unexpected goal in proof")
     clean = src.replace(goal, "OMA.S_mo_449366_c2.claim")
-    check = """import Tight
+    check = """import Fixed
 example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
     OMA.S_mo_449366_c2.JensenProfile (fun p => 1 / p)) := OMA.disproof
 #print axioms TwoPeaks.strict_gap
@@ -85,11 +85,25 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
 #print axioms ExactMidpoint.strict_orders
 #print axioms ExactMidpoint.ratio_limit
 #print axioms ExactMidpoint.sharp_two
+#print axioms Plane.hessian
+#print axioms Plane.op_bound
+#print axioms Plane.second
+#print axioms Plane.curvature
+#print axioms Plane.gap_eventually
+#print axioms Plane.plane_witness
+#print axioms Plane.impossible_at_two
+#print axioms Plane.strip_limit
+#print axioms Plane.transport
+#print axioms Plane.plane_orders
+#print axioms Plane.every_p
+#print axioms Plane.all_coordinates
 """
     modules = {"OMAStatements/S_mo_449366_c2": statement(source),
                "Peaks": clean}
     for name in ("Upper", "Tent", "Row", "Threshold", "Variation", "Passage",
-                 "Midpoint", "Orders", "Envelope", "Waves", "Tight"):
+                 "Midpoint", "Orders", "Envelope", "Waves", "Tight",
+                 "Plane", "Margin", "Integrate", "Grid", "Dimensions", "Cylinder",
+                 "Strip", "Fixed"):
         modules[name] = (HERE / f"{name}.lean").read_text()
     modules["Audit"] = check
     for name, text in modules.items():

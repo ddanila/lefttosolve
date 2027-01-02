@@ -34,7 +34,8 @@ This is [every_order](Orders.lean#L262-L271). Three refinements are useful.
   lets $v=a(p)$ for an arbitrary coordinate function $a$, the
   [same equivalence holds](Midpoint.lean#L235-L248).
 
-Mixed exponents and higher dimensions are outside this classification.
+For the [corresponding plane problem](Plane.md), even $p=2$ fails.
+Mixed exponents are outside this classification.
 The disproof of the universal question needs just one dimension. The
 results here concern the factor **one**. At $p=1$, $j=1$, $m=2$, the
 [best squared factor is 2](README.md#exactly-how-large-a-constant-is-needed).
