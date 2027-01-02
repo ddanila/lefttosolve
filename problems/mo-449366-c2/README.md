@@ -2,6 +2,10 @@
 
 **[Lean disproof](../../proofs/mo-449366-c2.lean) · [Left to Solve root](https://lefttosolve.com/p/mo-449366-c2) · [Receipt #219972](https://lefttosolve.com/r/219972)**
 
+Read the [four-page illustrated note](../../output/pdf/exact-interpolation.pdf)
+for the construction, the role of the operator norm and a numerical
+example with three different exponents.
+
 **[Filing order and attribution](Filing.md)**. The signed two-peak proof
 arrived at 04:32 UTC on January 2. A separate [Gaussian disproof by
 @CosmicCrusader23](https://github.com/lefttosolve2/open-math-agents/pull/435599)

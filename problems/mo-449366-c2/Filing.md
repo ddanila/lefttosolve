@@ -47,6 +47,8 @@ The [length checker used at the merge](https://github.com/lefttosolve2/open-math
 reports 12,106 for the two peaks and 10,334 for the Gaussian.
 The original file does not qualify as a shorter replacement.
 We have made no duplicate filing.
+By 07:50 UTC on January 2 the [site record](https://lefttosolve.com/api/problems/mo-449366-c2)
+listed the Gaussian proof under @CosmicCrusader23 for 47 points.
 
 Run [the replay](README.md#verification) to check the original disproof,
 the sharp squared constant, the all-orders classification and the
