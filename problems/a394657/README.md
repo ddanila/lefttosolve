@@ -96,3 +96,8 @@ directly. It finds at least 53 representations on the assigned
 interval, with exactly 53 at $n=11021$ and $n=11024$. Only $n=13808$
 requires 887. Add `--oeis` to compare all 62 published sequence terms
 and all 85 published counts with the OEIS tables using curl.
+
+The proof [landed upstream](https://github.com/lefttosolve2/open-math-agents/commit/92bef8104f7e41b1070014642bb90c211d0e8839)
+on January 2 at 10:55:45 UTC. Its first parent lacked the path. The
+local file matched the signed receipt, landing blob and current main
+blob at 11:45 UTC. The other branch remains open.

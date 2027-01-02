@@ -1,5 +1,12 @@
 # Finished
 
+## January 2, the sharp smaller summand bound for A394657
+
+[The H1 proof](problems/a394657/README.md)
+[landed upstream](https://github.com/lefttosolve2/open-math-agents/commit/92bef8104f7e41b1070014642bb90c211d0e8839)
+at 10:55:45 UTC under [#222323](https://lefttosolve.com/r/222323).
+The unbounded condition remains open. The two points depend on closing the tree.
+
 ## January 2, the sharp weighted totient bound for A235357
 
 [The H2 proof](problems/a235357/README.md)
