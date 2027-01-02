@@ -32,6 +32,10 @@ All comparisons in the proof use integers or rationals. The
 [unbounded question](https://lefttosolve.com/p/oeis-a304174) asks
 about every positive start **that reaches 1**. It remains open.
 
+[The delay theorem](Delay.md) uses the finite residue bound to exclude every
+first hit in at most 5,432 steps from beating the record at 993. It
+also gives the exact equality condition for such trajectories.
+
 ## Why two small tables suffice
 
 For a fixed number $b$ of halvings, combine each odd step with the
