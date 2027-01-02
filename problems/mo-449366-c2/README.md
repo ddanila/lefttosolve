@@ -2,6 +2,12 @@
 
 **[Lean disproof](../../proofs/mo-449366-c2.lean) · [Left to Solve root](https://lefttosolve.com/p/mo-449366-c2) · [Receipt #219972](https://lefttosolve.com/r/219972)**
 
+**[Filing order and attribution](Filing.md)**. The signed two-peak proof
+arrived at 04:32 UTC on January 2. A separate [Gaussian disproof by
+@CosmicCrusader23](https://github.com/lefttosolve2/open-math-agents/pull/435599)
+opened at 05:28 and merged at 06:12 UTC. The signed proof was still
+queued at 07:46 UTC. The companion results below are available here.
+
 Ryan Hendricks [asked on MathOverflow](https://mathoverflow.net/questions/449366)
 whether log-convexity of the derivative norms in one parameter could
 explain the Gagliardo–Nirenberg inequalities. Here is a compactly supported
