@@ -495,5 +495,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H4.lean)",
     "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
+  },
+  "proofs/mo-449366-c2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted the 19297-byte root disproof in 13.01 seconds with a 1 GiB peak. Two opposite smooth peaks violate the L1 midpoint inequality for either coordinate. Independent numerical integration agrees. All 12 inputs matched 6fd7981c20ff. No rival in nine PRs, 10258 batches, the desk or live queue at 04:32 UTC on January 2. Next check via site receipts. Signed receipt #219972 verified in the live queue at 04:32 UTC. Do not duplicate.",
+    "head": "`a4d381612ce3cbe8a889d6e8c62eb8d461aec03b` (checked Git blob)",
+    "label": "[mo-449366-c2](proofs/mo-449366-c2.lean)",
+    "receipt": 219972,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 05:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/mo-449366-c2.lean)",
+    "prerequisite": "statements/mo-449366-c2.lean"
   }
 }
