@@ -109,6 +109,13 @@ three axioms for `HalfOpen.sharp`, `HalfOpen.left` and `OMA.solution`.
 * Git blob `ec36e0b4dd0052bf0d253a9a038e6baea0bfdb17`
 * SHA-256 `40a5069b91b3309b097b7daff58324f9b2f6f999b0d998cc92e3ea074e09201d`
 
+## Merge verification
+
+All three [landed in one upstream commit](https://github.com/lefttosolve2/open-math-agents/commit/370fda6e65aaf7ee9d345952ae6e3fb7864fd5ad)
+on January 2 at 05:52:12 UTC. Its first parent contained none of these
+paths. Each signed receipt, local file, landing blob and current main
+blob agreed at the 06:00 UTC check. Public solution records were pending.
+
 ## Remaining obligations
 
 The other child [H1](https://lefttosolve.com/p/oeis-a161847.R1.H1.R1.H1)

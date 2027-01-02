@@ -1,5 +1,14 @@
 # Finished
 
+## January 2, three estimates for A161847
+
+[The prime window, logarithm and half-open sum bounds](problems/a161847/README.md)
+[landed together](https://github.com/lefttosolve2/open-math-agents/commit/370fda6e65aaf7ee9d345952ae6e3fb7864fd5ad)
+at 05:52:12 UTC under receipts [#219510](https://lefttosolve.com/r/219510),
+[#219522](https://lefttosolve.com/r/219522) and
+[#219552](https://lefttosolve.com/r/219552). The pointwise limit remains
+open. Credit was pending at 06:00 UTC.
+
 ## January 2, the cell at (3, 2) in A284025
 
 [The finite interval proof](problems/a284025/README.md)
