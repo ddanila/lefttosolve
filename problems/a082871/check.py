@@ -1,10 +1,12 @@
 """Replay the classification in a built, pinned Brocard–Ramanujan checkout.
 
 From the external project root use lake env python3 /path/to/this/check.py.
-Supply --kernel for a replay of every local module, and --export PATH to
-export the dependencies of the new interior argument for con-ron.
+Supply --kernel for a replay of every local module, and --nanoda for
+independent checking of the full theorem and the weighted estimates.
+Supply --export PATH to retain the complete export in a new file.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -32,7 +34,7 @@ def verify():
     print("Matched 861 Lean sources in the pinned dependency", flush=True)
 
 
-def check(work, kernel, export):
+def check(work, kernel, export, nanoda):
     env = os.environ.copy()
     # Resolve relative Lake paths in the original working directory.
     paths = [str(Path(p).resolve()) for p in env["LEAN_PATH"].split(os.pathsep) if p]
@@ -66,19 +68,40 @@ def check(work, kernel, export):
         for name in MODULES:
             if f"replaying {name}" not in run("leanchecker", "-v", name):
                 raise RuntimeError(f"No kernel replay for {name}")
-    if export:
+    if export or nanoda:
+        export = export.resolve() if export else work / 'complete.ndjson'
         names = ["long_gap", "weighted", "large_prime", "interior"]
-        cmd = ["leanexport", "Interior", "--", *("FactorialSquares." + n for n in names)]
+        cmd = [
+            "leanexport", "Classification", "--", "OMA.S_oeis_a082871.main",
+            *("FactorialSquares." + n for n in names),
+        ]
         with export.open("xb") as sink:
             subprocess.run([*cap, *cmd], cwd=work, env=env, check=True, stdout=sink)
         print(f"Exported {export.stat().st_size} bytes", flush=True)
+    if nanoda:
+        opts = {
+            "export_file_path": str(export),
+            "use_stdin": False,
+            "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+            "unpermitted_axiom_hard_error": True,
+            "nat_extension": True,
+            "string_extension": True,
+            "pp_to_stdout": True,
+            "print_success_message": True,
+        }
+        cfg = work / "nanoda.json"
+        cfg.write_text(json.dumps(opts))
+        log = run("nanoda_bin", str(cfg))
+        if not any(re.fullmatch(r"Checked [1-9][0-9]* declarations with no errors", line) for line in log):
+            raise RuntimeError("No nanoda acceptance message")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kernel", action="store_true")
+    parser.add_argument("--nanoda", action="store_true")
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
     verify()
     with tempfile.TemporaryDirectory(prefix="a082871-") as tmp:
-        check(Path(tmp), args.kernel, args.export)
+        check(Path(tmp), args.kernel, args.export, args.nanoda)

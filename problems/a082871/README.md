@@ -106,7 +106,7 @@ lake exe cache get
 lake build Challenge Solution
 python3 provenance/check_certificates.py
 python3 provenance/check_oai_port.py
-lake env python3 "$here/check.py" --kernel
+lake env python3 "$here/check.py" --kernel --nanoda
 ```
 
 [The independent integer audit](audit.py) sieves primes through 300,000,
@@ -114,6 +114,21 @@ checks 79,745 modular obstructions, tests the entire finite prime-product
 range, and samples the two large cases. The Lean proof handles every
 integer. The six main axiom reports contain only `propext`,
 `Classical.choice` and `Quot.sound`.
+
+### Independent verification
+
+[The Lean and Nanoda output](Replay.log) records the six main theorem
+checks and **124,197 declarations checked without errors** by Nanoda
+0.4.17. The optional `--nanoda` run exports the full classification,
+the interior, the weighted theorem and both main binomial consequences.
+The checker rejects any axiom outside the three listed above. Two
+separate exports here were byte-identical. The exported file had
+1,222,801,042 bytes and SHA-256
+`557bffc318c1828d1a087b8f24a4c553c03a8de1affdedd20a7a38afd35fe2d1`.
+Use `--export /new/path/full.ndjson` to retain the file. The temporary
+path in the log is abbreviated. Separate `leanchecker -v` replays passed
+for each module. An additional Con-Ron run reached the local 7 GiB cap,
+so we have no verdict from that checker.
 
 ## Attribution and scope
 

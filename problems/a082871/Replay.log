@@ -1,0 +1,27 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Matched 861 Lean sources in the pinned dependency
+lean -o Binomial.olean Binomial.lean
+lean -o Long.olean Long.lean
+lean -o Short.olean Short.lean
+lean -o Basics.olean Basics.lean
+lean -o Finite.olean Finite.lean
+lean -o Product.olean Product.lean
+lean -o Interior.olean Interior.lean
+lean -o Edge.olean Edge.lean
+'FactorialSquares.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -o Classification.olean Classification.lean
+'FactorialSquares.large_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialSquares.long_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialSquares.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialSquares.interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FactorialSquares.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a082871.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exported 1222801042 bytes
+nanoda_bin <temporary directory>/nanoda.json
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 124197 declarations with no errors
