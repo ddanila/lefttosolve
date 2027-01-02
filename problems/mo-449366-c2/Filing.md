@@ -26,6 +26,15 @@ filings and the PR merge. The only entry for this exact proof path was
 I checked all 4,636 consecutive entries and their links through the
 reported head `a585524e48cdcbb189bc7469ec70cbd287529cb53ac9434e47374c8e410f0001`.
 
+At 09:44 UTC on January 2 the signed receipt showed **rejected**.
+The site treated the earlier submission as a proposed replacement
+because the Gaussian proof was already on main. The receipt gives
+12,106 against 10,334, agreeing with the independent measurement below.
+The [upstream file](https://github.com/lefttosolve2/open-math-agents/blob/8aeb1ecf55166716037f445d5f9bb3df1ecc1f61/proofs/mo-449366-c2.lean)
+still matched the Gaussian proof byte for byte. We are keeping our
+original disproof and the stronger companion results here. We have
+made no duplicate submission.
+
 ## What explains the order?
 
 The [site instructions](https://lefttosolve.com/join.txt) describe the

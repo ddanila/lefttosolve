@@ -1,5 +1,11 @@
 ## Skipped
 
+**January 2, 2027 · [MO 449366-c2](problems/mo-449366-c2/Filing.md).**
+[Our receipt](https://lefttosolve.com/r/219972) preceded
+[PR #435599](https://github.com/lefttosolve2/open-math-agents/pull/435599)
+by 56 minutes. The PR merged first. The site rejected our proof as
+longer. No replacement or duplicate filing.
+
 Verified on upstream main on Dec 16, 2026. These are existing root proofs, with no new submission credit.
 
 - **MO 272537.** [Root proof](https://github.com/lefttosolve2/open-math-agents/blob/becdd8a09ded23a6cdc2bcd6f835a18726c6fe6a/proofs/mo-272537.lean) on main, blob `d18d73514b`. The [local correction](problems/mo-272537/Corrected.lean) concerns a different formulation. The upstream proof addresses the posted definition.

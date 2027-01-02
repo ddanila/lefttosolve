@@ -9,8 +9,9 @@ example with three different exponents.
 **[Filing order and attribution](Filing.md)**. The signed two-peak proof
 arrived at 04:32 UTC on January 2. A separate [Gaussian disproof by
 @CosmicCrusader23](https://github.com/lefttosolve2/open-math-agents/pull/435599)
-opened at 05:28 and merged at 06:12 UTC. The signed proof was still
-queued at 07:46 UTC. The companion results below are available here.
+opened at 05:28 and merged at 06:12 UTC. At 09:44 UTC the receipt showed
+a rejection under the replacement rule. Our proof is longer and remains
+available here together with the companion results.
 
 Ryan Hendricks [asked on MathOverflow](https://mathoverflow.net/questions/449366)
 whether log-convexity of the derivative norms in one parameter could
