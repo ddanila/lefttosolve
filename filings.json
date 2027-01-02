@@ -450,5 +450,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a235357.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a235357.R1.lean"
+  },
+  "proofs/oeis-a161847.R1.H1.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 5840 bytes in 13.11 seconds at a 1 GiB peak. Lean proves uniform two-sided estimates for the entire prime window. A separate integer sieve checked both endpoint bounds for 2 through 1000. All 12 inputs and two reductions matched 96c729b0cde3. No rival in four PRs, 10307 batches, the desk or live queue at 03:12 UTC on January 2. Next check via site receipts. Signed receipt #219510 verified in the live queue at 03:12 UTC. Do not duplicate.",
+    "head": "`3053e5984210e72383a741303b9defc1a896769c` (checked Git blob)",
+    "label": "[oeis-a161847.R1.H1.R1.H2](proofs/oeis-a161847.R1.H1.R1.H2.lean)",
+    "receipt": 219510,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 03:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
   }
 }

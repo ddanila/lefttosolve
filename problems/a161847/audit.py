@@ -1,0 +1,26 @@
+"""Cross-check the prime window using only a sieve and integer arithmetic."""
+from math import isqrt
+
+
+def main():
+    limit = 16_000_000
+    flags = bytearray(b"\1") * (limit + 1)
+    flags[:2] = b"\0\0"
+    for p in range(2, isqrt(limit) + 1):
+        if flags[p]:
+            flags[p*p::p] = b"\0" * ((limit-p*p)//p + 1)
+    prime = [2] + [n for n, flag in enumerate(flags) if flag]
+    if prime[:6] != [2, 2, 3, 5, 7, 11] or prime[10**6] != 15_485_863:
+        raise ValueError("Check sieve/rank convention")
+    # For 2^k <= n < 2^(k+1), use k/2 <= log n <= k+1.
+    for n in range(2, 1001):
+        k = n.bit_length() - 1
+        x, p = prime[n*n], prime[n]
+        y = x + 4*p
+        if not (p*p <= 320*x*k and y*(k+1) <= 4000*p*p):
+            raise ValueError((n, x, p))
+    print("Both endpoint bounds verified for 2 <= n <= 1000")
+
+
+if __name__ == "__main__":
+    main()
