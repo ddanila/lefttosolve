@@ -1,4 +1,4 @@
-"""Replay the signed disproof and its sharp-constant companion.
+"""Replay the signed disproof and the interpolation results.
 
 Run under lake env with Lean and Mathlib v4.33.1. Supply --source DIR to
 use the pinned OMA statement from a local checkout instead of GitHub.
@@ -58,7 +58,7 @@ def replay(work, source):
     if src.count(goal) != 1:
         raise ValueError("Unexpected goal in proof")
     clean = src.replace(goal, "OMA.S_mo_449366_c2.claim")
-    check = """import Threshold
+    check = """import Tight
 example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
     OMA.S_mo_449366_c2.JensenProfile (fun p => 1 / p)) := OMA.disproof
 #print axioms TwoPeaks.strict_gap
@@ -69,10 +69,27 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
 #print axioms SharpL1.near
 #print axioms SharpL1.iff_bound
 #print axioms SharpL1.exact_threshold
+#print axioms ExactMidpoint.obstruction
+#print axioms ExactMidpoint.test_periodic
+#print axioms ExactMidpoint.classification
+#print axioms ExactMidpoint.witness
+#print axioms ExactMidpoint.profiles
+#print axioms ExactMidpoint.every_order
+#print axioms ExactMidpoint.violates
+#print axioms ExactMidpoint.simultaneous_iff
+#print axioms ExactMidpoint.signed_gap
+#print axioms ExactMidpoint.directional
+#print axioms ExactMidpoint.all_orders
+#print axioms ExactMidpoint.one_input
+#print axioms ExactMidpoint.strict_two
+#print axioms ExactMidpoint.strict_orders
+#print axioms ExactMidpoint.ratio_limit
+#print axioms ExactMidpoint.sharp_two
 """
     modules = {"OMAStatements/S_mo_449366_c2": statement(source),
                "Peaks": clean}
-    for name in ("Upper", "Tent", "Row", "Threshold"):
+    for name in ("Upper", "Tent", "Row", "Threshold", "Variation", "Passage",
+                 "Midpoint", "Orders", "Envelope", "Waves", "Tight"):
         modules[name] = (HERE / f"{name}.lean").read_text()
     modules["Audit"] = check
     for name, text in modules.items():

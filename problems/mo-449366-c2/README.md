@@ -16,6 +16,17 @@ positive function is chosen for every interpolation triple. It does
 not exclude other applications of Jensen's inequality, or any of the
 usual estimates with a suitable multiplicative constant.
 
+**[Which exponents work?](EqualExponents.md)** With all three exponents
+equal to $p$, the factor one works for all smooth compact inputs on the
+line if and only if $p=2$. This holds separately at every pair of
+integer orders $0<j<m$. One explicit family gives counterexamples for
+every other finite $p\ge1$.
+
+At $p=2$ the factor one is sharp and never attained by a nonzero compact
+input. One positive function with convex logarithm interpolates all
+orders at once. These stronger results and the sharp $L^1$ threshold
+below are public Lean companions to the signed proof.
+
 ## Why this answers both versions
 
 Take $n=1$, $j=1$, $m=2$, $q=p=r=1$ and $\theta=1/2$. This satisfies
@@ -76,7 +87,7 @@ $$
 $$
 
 holds for every such $f$ **if and only if $C\ge2$**. We formalized this
-classical sharp bound in [Threshold.lean](Threshold.lean#L21-L35)
+classical sharp bound in [Threshold.lean](Threshold.lean#L21-L34)
 with exactly the derivative norms from the corrected problem. This is
 the order-two case of the Kolmogorov–Stein inequality. For historical
 context see [Stein (1957)](https://doi.org/10.2307/1970066) and
@@ -164,8 +175,8 @@ an upstream checkout containing the pinned statement. It verifies both
 file digests, replaces the unproved declaration by a proposition, and
 replaces the corresponding `type_of%` expression by that proposition.
 It checks the resulting theorem directly against the original disjunction.
-The online and offline replays both succeeded, including the four
-additional sharp-constant modules and all eight axiom checks. The submitted proof, the
-independent replay of `OMA.disproof`, the strict gap and the theorem for
-arbitrary coordinates all use only `propext`, `Classical.choice` and
-`Quot.sound`.
+Both online and offline replays succeeded. Each compiled 14 modules,
+including the four sharp-constant modules and seven equal-exponent
+modules. All 24 axiom reports, from the signed disproof through the
+[sharp upper bound at exponent two](Tight.lean#L129-L142), listed
+only `propext`, `Classical.choice` and `Quot.sound`.
