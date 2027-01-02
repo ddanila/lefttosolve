@@ -58,7 +58,7 @@ def replay(work, source):
     if src.count(goal) != 1:
         raise ValueError("Unexpected goal in proof")
     clean = src.replace(goal, "OMA.S_mo_449366_c2.claim")
-    check = """import Fixed
+    check = """import EveryProfile
 example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
     OMA.S_mo_449366_c2.JensenProfile (fun p => 1 / p)) := OMA.disproof
 #print axioms TwoPeaks.strict_gap
@@ -97,13 +97,28 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
 #print axioms Plane.plane_orders
 #print axioms Plane.every_p
 #print axioms Plane.all_coordinates
+#print axioms Tilt.tensor_bound
+#print axioms Tilt.tensor_lower
+#print axioms Tilt.combined
+#print axioms Tilt.tensors
+#print axioms Tilt.exceptional
+#print axioms Tilt.mass_lo
+#print axioms Tilt.eventual_hi
+#print axioms Tilt.core
+#print axioms Tilt.axis_limit
+#print axioms Tilt.boxes
+#print axioms Tilt.two_orders
+#print axioms Tilt.every_chord
+#print axioms Tilt.every_profile
 """
     modules = {"OMAStatements/S_mo_449366_c2": statement(source),
                "Peaks": clean}
     for name in ("Upper", "Tent", "Row", "Threshold", "Variation", "Passage",
                  "Midpoint", "Orders", "Envelope", "Waves", "Tight",
                  "Plane", "Margin", "Integrate", "Grid", "Dimensions", "Cylinder",
-                 "Strip", "Fixed"):
+                 "Strip", "Fixed", "Tensor", "Expansion", "Projection",
+                 "Modes", "Frequency", "Mass", "Choose", "Edges", "Rectangles",
+                 "Box", "AllOrders", "EveryProfile"):
         modules[name] = (HERE / f"{name}.lean").read_text()
     modules["Audit"] = check
     for name, text in modules.items():

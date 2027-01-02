@@ -86,6 +86,8 @@ flat cutoff live on the two ends and have bounded $L^p$ norms as $n$
 grows. The [limit and strict transfer](Strip.lean#L47-L99) follow by
 induction. This proves [failure at every order when $p\ne2$](Fixed.lean#L50-L65).
 At $p=2$ the product above proves the midpoint case directly.
+A [second construction](AllOrders.md) uses two waves to cover all
+$0<j<m$ simultaneously at any fixed $m$, including at $p=2$.
 
 ## Independent numerical check
 

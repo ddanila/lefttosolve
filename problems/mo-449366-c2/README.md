@@ -33,6 +33,13 @@ fact that the site takes the operator norm of the Hessian. An explicit
 product of tapered cosines loses enough curvature in this norm to
 reverse the midpoint inequality.
 
+**[All intermediate orders in dimension two](AllOrders.md)**. For each
+finite $p\ge1$ and fixed $m\ge2$, a single smooth compact input reverses
+all the inequalities $Q_j^m\le Q_0^{m-j}Q_m^j$ with $0<j<m$, where
+$Q_k$ denotes the $L^p$ norm of the pointwise operator norm of $D^k f$.
+At $p=2$ two waves in different directions suffice. This holds for
+[every choice of the interpolation coordinate](EveryProfile.lean#L44).
+
 ## Why this answers both versions
 
 Take $n=1$, $j=1$, $m=2$, $q=p=r=1$ and $\theta=1/2$. This satisfies
@@ -181,8 +188,8 @@ an upstream checkout containing the pinned statement. It verifies both
 file digests, replaces the unproved declaration by a proposition, and
 replaces the corresponding `type_of%` expression by that proposition.
 It checks the resulting theorem directly against the original disjunction.
-Both online and offline replays succeeded. Each compiled 22 modules,
+Both online and offline replays succeeded. Each compiled 34 modules,
 including the four sharp-constant modules, seven on equal exponents
-on the line and eight on the Euclidean plane. All 36 axiom reports,
-from the signed disproof through the [fixed plane theorem](Fixed.lean#L67-L104),
+on the line and twenty on the Euclidean plane. All 49 axiom reports,
+from the signed disproof through the [all-orders theorem](EveryProfile.lean#L44),
 listed only `propext`, `Classical.choice` and `Quot.sound`.
