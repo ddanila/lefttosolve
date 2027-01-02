@@ -26,6 +26,11 @@ $a,b$. A gap of 1 is allowed. After 113 the sequence skips 127 because
 records exactly finite histories of these choices. It makes no
 assumption that a next term always exists.
 
+[The counting proof](Counts.md) gives the exact range of 53 to 435 pairs
+on the assigned interval. It also proves any 52 terms can be removed
+while retaining coverage. A separate certificate extends the sum result
+through $n=1000000$, where the best bound becomes 11,681.
+
 ## How Lean checks 2,800 greedy primes
 
 1. **Sieve.** The binary expansion of $(2^{dL}-1)/(2^d-1)$ marks

@@ -1,0 +1,52 @@
+import Signed
+
+namespace Beyond
+open SmoothJumps OMA.S_oeis_a394657
+
+set_option maxRecDepth 32768
+set_option maxHeartbeats 9000000
+
+def chain : ℕ := __G__
+
+def small : List ℕ := __C__
+
+theorem certificate : valid (sieve 2000001 1414) chain 14 := by
+  unfold valid
+  decide +kernel
+
+theorem small_ok : ∀ p ∈ small, p ≤ 11681 ∧ chain.testBit p = true := by
+  have hh : small.all (fun p => decide (p ≤ 11681) && chain.testBit p) = true := by
+    decide +kernel
+  simpa only [List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using hh
+
+theorem allEven : evens 2000001 &&& sums chain small = evens 2000001 := by
+  decide +kernel
+
+theorem bound (n : ℕ) (lo : 3 ≤ n) (hi : n ≤ 1000000) :
+    ∃ p q : ℕ, InGrimm p ∧ InGrimm q ∧ p + q = 2*n ∧ p ≤ 11681 :=
+  reach (by decide : 2000001 < (1414+2)*(1414+2)) certificate small_ok allEven n lo (by omega)
+
+theorem exact_at (r : ℕ) (hr : r ≤ 1999733) : chain.testBit r = true ↔ InGrimm r :=
+  ⟨marked (by decide : 2000001 < (1414+2)*(1414+2)) rfl certificate r (by omega),
+   initialSegment (by decide : 2000001 < (1414+2)*(1414+2)) rfl certificate 1999733 (by decide) (by decide +kernel) r hr⟩
+
+theorem sharp (p q : ℕ) (hp : InGrimm p) (hq : InGrimm q)
+    (h : p+q = 2*621821) : 11681 ≤ p := by
+  have none : (sums chain ((List.range 11681).filter chain.testBit)).testBit (2*621821) ≠ true := by
+    decide +kernel
+  apply le_of_not_gt
+  intro hlt
+  apply none
+  apply (sum_bit _).mpr
+  exact ⟨p, List.mem_filter.mpr ⟨List.mem_range.mpr hlt, (exact_at _ (by omega)).mpr hp⟩,
+    by omega, by rw [show 2*621821-p = q by omega]; exact (exact_at _ (by omega)).mpr hq⟩
+
+theorem least : IsLeast {B : ℕ | ∀ n : ℕ, 3 ≤ n → n ≤ 1000000 →
+    ∃ p q : ℕ, InGrimm p ∧ InGrimm q ∧ p + q = 2*n ∧ p ≤ B} 11681 := by
+  constructor
+  · exact bound
+  · intro B hB
+    obtain ⟨p, q, hp, hq, hv, hl⟩ := hB 621821 (by decide) (by decide)
+    exact (sharp p q hp hq hv).trans hl
+
+end Beyond
