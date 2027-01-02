@@ -1,5 +1,12 @@
 # Finished
 
+## January 2, the sharp weighted totient bound for A235357
+
+[The H2 proof](problems/a235357/README.md)
+[landed upstream](https://github.com/lefttosolve2/open-math-agents/commit/14713e4b70d82d9945e76e050d91ca845391fbed)
+at 06:34:48 UTC under [#219239](https://lefttosolve.com/r/219239).
+The unbounded prime condition remains open. Credit was pending at 07:06 UTC.
+
 ## January 2, three estimates for A161847
 
 [The prime window, logarithm and half-open sum bounds](problems/a161847/README.md)

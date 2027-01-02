@@ -63,3 +63,8 @@ record the plan and proof. The listed step value of 19 points depends on the ful
 
 * Git blob `c25d8d125ab27b108689dc3f9fdb7655f34396f1`
 * SHA-256 `4f1de3f54b07de0196f1921ec18935962b528466f463f65c656a95e6b38190db`
+
+The proof [landed upstream](https://github.com/lefttosolve2/open-math-agents/commit/14713e4b70d82d9945e76e050d91ca845391fbed)
+on January 2 at 06:34:48 UTC. Its first parent lacked the path. The
+local file matched the signed receipt, landing blob and current main
+blob at 07:06 UTC. The public solution record was still pending.
