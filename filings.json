@@ -435,5 +435,20 @@
     "proof": "[Checked file](proofs/oeis-a327977.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
+  },
+  "proofs/oeis-a235357.R1.H2.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 5999 bytes in 13.06 seconds at a 1 GiB peak. Lean proves the sharp bound n ≤ 2 + 30(m−1)² with equality only at (32,2,2). An independent test checked all 658354 integral triples through n = 1500. All 12 inputs and one reduction matched a0a4839d3bdd. No rival in one PR, 10307 batches, the desk or live queue at 02:49 UTC on January 2. Next check via site receipts. Signed receipt #219239 verified in the live queue at 02:50 UTC. Do not duplicate.",
+    "head": "`c25d8d125ab27b108689dc3f9fdb7655f34396f1` (checked Git blob)",
+    "label": "[oeis-a235357.R1.H2](proofs/oeis-a235357.R1.H2.lean)",
+    "receipt": 219239,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 03:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a235357.R1.H2.lean)",
+    "prerequisite": "reductions/oeis-a235357.R1.lean"
   }
 }
