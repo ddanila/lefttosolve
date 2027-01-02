@@ -1,0 +1,13 @@
+open FactorialSquares
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a082871.main := by
+  ext ⟨x,y⟩
+  change (x ≤ y ∧ IsSquare (x.factorial+y.factorial)) ↔ _
+  constructor
+  · rintro ⟨le,sq⟩
+    by_cases hx : x ≤ 1
+    · interval_cases x <;> simp only [Nat.factorial_zero,Nat.factorial_one] at sq <;>
+        rcases edge y sq with rfl|rfl|rfl <;> decide
+    rcases (interior x y (by omega) le).mp sq with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide
+  · simp only [Set.mem_insert_iff,Set.mem_singleton_iff,Prod.mk.injEq]
+    rintro (⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩) <;> decide +kernel

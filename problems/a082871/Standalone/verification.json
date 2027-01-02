@@ -1,0 +1,72 @@
+{
+  "tool_pin": "d77f5e8e650a80262e158d932f2cb90333304e76",
+  "tool_blobs": {
+    "tools/check.sh": "d399e72ec239fd59ca92b7bc720d42580d471c12",
+    "tools/lint.py": "0b4b429aaa70dccf629d6c7b668659c8b2b2b995",
+    "tools/oma_stage.lean": "e0e6064c6c70e6e184a9186571a4a4131bfc128b",
+    "tools/oma_audit.lean": "9015b86e89b0de2725b18088f46a3bdc330b3a7b",
+    "tools/oma_guard.lean": "b706f59bb5a3532a0bbff16dc0ca4003d4095aa2",
+    "tools/prooflen.py": "9831b8e4970754a481762df718d2477f6720abf1",
+    "tools/large_proofs.txt": "8ba1c855e92726c9a788158d2571b5ad2ac40a51"
+  },
+  "candidate": {
+    "bytes": 4160836,
+    "lines": 108015,
+    "git": "0d36734219251bfdd8330156bd003e5cd157f57c",
+    "sha256": "9daa5faefa717042df18c1a64a651a01f2f42a80d9361de3b6a49abf0cc3ff05",
+    "canonical": 3228869,
+    "canonical_bytes": 3381296
+  },
+  "date_utc": "2027-01-02",
+  "statement_sha256": "5ae1f725be6d4016c202002ffbfc19aac6fb9f69ec90607977e78444c2bf5ccb",
+  "lean": "4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "original_source_sha256": "9e548672bb87975504a57963aeb221d8ffa14a1a9bb0dc689cf055e0a16af6e3",
+  "default_lint": {
+    "file": "proofs/oeis-a082871.lean",
+    "type": "proof",
+    "problem": "oeis-a082871",
+    "ok": false,
+    "errors": [
+      "file larger than 1850 KiB: ask for an allowance in an issue, with the exact size"
+    ]
+  },
+  "local_test": {
+    "scope": "Local simulation of a problem-specific size allowance. No platform decision or receipt.",
+    "only_change": {
+      "tools/large_proofs.txt": "+ oeis-a082871 4064"
+    },
+    "command": "taskset --cpu-list 0-3 scripts/capped.sh timeout 1800 /usr/bin/time -v tools/check.sh proofs/oeis-a082871.lean verdict.json",
+    "environment": {
+      "LEAN_IMPORT_WORKERS": 1,
+      "LEAN_NUM_THREADS": 2,
+      "OMA_LINT_MERGED": 1,
+      "MIMALLOC_PURGE_DELAY": 0,
+      "CAP_GB": 13
+    },
+    "wall_time_s": 817.55,
+    "phases": "check times: lint=7.32 prepare=0.14 stage=0.65 build=6.81 lean=802.55 audit=0.07 total=817.54",
+    "max_rss_KiB": 15250392,
+    "cgroup_limit_bytes": 13958643712,
+    "largest_observed_cgroup_peak_bytes": 12759928832,
+    "exit_code": 0,
+    "verdict": {
+      "file": "proofs/oeis-a082871.lean",
+      "type": "proof",
+      "problem": "oeis-a082871",
+      "ok": true,
+      "kind": "open",
+      "polarity": "proof",
+      "theorem": "OMA.solution",
+      "imports": "OMAStatements.S_oeis_a082871",
+      "errors": [],
+      "target": "type_of% @OMA.S_oeis_a082871.main",
+      "decl": "OMA.S_oeis_a082871.main",
+      "prerequisite": "statements/oeis-a082871.lean",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "log": "OMASubmission_3559427.lean:19018:5: warning: Ambiguous namespace `ac`: it is interpreted as `_root_.OAI.ah.aQ.Internal.ac` because this `open` occurs inside `namespace OAI.ah.aQ.Internal.an`, while `_root_.OAI.ah.aQ.ac` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.OAI.ah.aQ.Internal.ac`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.\n\nNote: This linter can be disabled with `set_option linter.ambiguousOpen false`\nOMASubmission_3559427.lean:19108:5: warning: Ambiguous namespace `ai`: it is interpreted as `_root_.OAI.ah.aQ.Internal.ai` because this `open` occurs inside `namespace OAI.ah.aQ.Internal.Ctx`, while `_root_.OAI.ah.aQ.ai` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.OAI.ah.aQ.Internal.ai`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.\n\nNote: This linter can be disabled with `set_option linter.ambiguousOpen false`\nOMASubmission_3559427.lean:19165:5: warning: Ambiguous namespace `an`: it is interpreted as `_root_.OAI.ah.aQ.Internal.an` because this `open` occurs inside `namespace OAI.ah.aQ.Internal`, while `_root_.OAI.ah.aQ.an` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.OAI.ah.aQ.Internal.an`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.\n\nNote: This linter can be disabled with `set_option linter.ambiguousOpen false`\nOMASubmission_3559427.lean:48872:7: warning: exponent 1000 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold\nOMASubmission_3559427.lean:103889:5: warning: Ambiguous namespace `e9`: it is interpreted as `_root_.OAI.ah.Degree.e9` because this `open` occurs inside `namespace OAI.ah.Degree`, while `_root_.OAI.ah.e9` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.OAI.ah.Degree.e9`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.\n\nNote: This linter can be disabled with `set_option linter.ambiguousOpen false`\nOMA guard: ok\nOMA_AUDIT_4bd422a6c78bad3e6caefb4aa96313b0\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  }
+}

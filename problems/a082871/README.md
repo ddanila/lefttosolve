@@ -153,6 +153,9 @@ The source links in the Lean files pin the original versions.
 
 This is a full mathematical proof of the [site question](https://lefttosolve.com/p/oeis-a082871).
 The site currently [accepts single-file submissions](https://github.com/lefttosolve2/open-math-agents/issues/407895#issuecomment-8263809570).
-Its checker cannot import the external Brocard project. A local
-verification carries no site credit. The stronger prime condition in
+[The Lean 4.33.1 version](Standalone/README.md) incorporates a second
+proof of the boundary, with the original statement and Mathlib as its
+only imports. It passed the full local checker with a proposed 4,064 KiB
+file allowance. The ordinary size limit still prevents filing. There is
+no receipt for this classification. The stronger prime condition in
 the existing R1.H2 step remains distinct from our conclusion.
