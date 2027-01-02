@@ -67,6 +67,67 @@ regions numerically and the intervening affine pieces exactly up to
 floating point error. It gives norms about $19999.9731$, $399.4489$ and
 $6$, respectively. The proof does not depend on these samples.
 
+## Exactly how large a constant is needed
+
+For smooth compactly supported real functions on the line, the inequality
+
+$$
+\|f'\|_1^2\le C\,\|f\|_1\,\|f''\|_1
+$$
+
+holds for every such $f$ **if and only if $C\ge2$**. We formalized this
+classical sharp bound in [Threshold.lean](Threshold.lean#L21-L35)
+with exactly the derivative norms from the corrected problem. This is
+the order-two case of the Kolmogorov–Stein inequality. For historical
+context see [Stein (1957)](https://doi.org/10.2307/1970066) and
+[the survey on sharp derivative inequalities](https://www.mathnet.ru/links/69ded6e7301dd2f0e3f7bf3faf73517f/sm274_eng.pdf#page=33).
+The contribution here is a direct Lean proof and an explicit family
+containing the submitted example.
+
+### The upper bound
+
+For every $h\ge0$, compare $2hf'(x)$ with $f(x+h)-f(x-h)$.
+The error is at most
+$\int_0^h(h-t)(|f''(x+t)|+|f''(x-t)|)\,dt$.
+Integrating in $x$ and translating inside each remainder integral gives
+
+$$
+2h\|f'\|_1\le 2\|f\|_1+h^2\|f''\|_1.
+$$
+
+When the last norm is positive take $h=\|f'\|_1/\|f''\|_1$.
+Otherwise let $h$ grow. [Upper.lean](Upper.lean) handles both cases,
+including the Fubini hypotheses. It needs only two ordinary derivatives,
+continuity of the second, and integrability of the three functions.
+
+### Approaching the bound
+
+Use the same rounded positive part $R$ as above. Make a
+[tent](Tent.lean) $T_L(x)=R(x)-2R(x-L)+R(x-2L)$ for $L\ge1$.
+Starting with $f_0=0$, define $f_{j+1}(x)=T_L(x)-f_j(x-2L)$.
+For $L=100$, [two tents give exactly the submitted function](Row.lean#L198-L203).
+
+Each overlap has length at most one. A new tent increases the variation
+by at least $2L-5$. At each join the two endpoint bumps in the second
+derivative cancel. [The bounds proved by induction](Row.lean#L66-L177)
+are
+
+$$
+\|f_j\|_1\le jL(L+10),\quad
+\|f'_j\|_1\ge j(2L-5),\quad
+\|f''_j\|_1\le2j+2.
+$$
+
+Setting $j=L=n\ge16$ gives the explicit strict inequality
+
+$$
+\|f_n'\|_1^2>(2-32/n)\|f_n\|_1\|f_n''\|_1.
+$$
+
+Thus any proposed $C<2$ fails already for any integer
+$n>\max(16,32/(2-C))$. See [the final argument](Row.lean#L180-L234).
+The constant in the unsquared inequality is $\sqrt{2}$.
+
 ## Verification
 
 The corrected root was registered by @kent234535 on January 2, 2027 at
@@ -103,7 +164,8 @@ an upstream checkout containing the pinned statement. It verifies both
 file digests, replaces the unproved declaration by a proposition, and
 replaces the corresponding `type_of%` expression by that proposition.
 It checks the resulting theorem directly against the original disjunction.
-The online and offline replays both succeeded. The submitted proof, the
+The online and offline replays both succeeded, including the four
+additional sharp-constant modules and all eight axiom checks. The submitted proof, the
 independent replay of `OMA.disproof`, the strict gap and the theorem for
 arbitrary coordinates all use only `propext`, `Classical.choice` and
 `Quot.sound`.

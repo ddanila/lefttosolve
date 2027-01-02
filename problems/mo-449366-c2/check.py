@@ -1,4 +1,4 @@
-"""Replay the signed disproof and the stronger coordinate-independent result.
+"""Replay the signed disproof and its sharp-constant companion.
 
 Run under lake env with Lean and Mathlib v4.33.1. Supply --source DIR to
 use the pinned OMA statement from a local checkout instead of GitHub.
@@ -58,15 +58,23 @@ def replay(work, source):
     if src.count(goal) != 1:
         raise ValueError("Unexpected goal in proof")
     clean = src.replace(goal, "OMA.S_mo_449366_c2.claim")
-    check = """import Peaks
+    check = """import Threshold
 example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
     OMA.S_mo_449366_c2.JensenProfile (fun p => 1 / p)) := OMA.disproof
 #print axioms TwoPeaks.strict_gap
 #print axioms TwoPeaks.impossible
 #print axioms OMA.disproof
+#print axioms SharpL1.upper
+#print axioms SharpL1.row_two
+#print axioms SharpL1.near
+#print axioms SharpL1.iff_bound
+#print axioms SharpL1.exact_threshold
 """
     modules = {"OMAStatements/S_mo_449366_c2": statement(source),
-               "Peaks": clean, "Audit": check}
+               "Peaks": clean}
+    for name in ("Upper", "Tent", "Row", "Threshold"):
+        modules[name] = (HERE / f"{name}.lean").read_text()
+    modules["Audit"] = check
     for name, text in modules.items():
         if re.search(r"\b(?:sorry|admit|axiom|native_decide)\b", text):
             raise ValueError(f"Unexpected declaration or tactic in {name}")
