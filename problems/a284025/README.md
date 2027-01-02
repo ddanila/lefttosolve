@@ -55,6 +55,9 @@ at `6d96ba00de0408a028315fe544f5d8cb8e9ffe7d`. We found no competing
 proof in the 30 related PRs, 10,510 pending batches, desk or live queue.
 [Receipt #217732](https://lefttosolve.com/r/217732) matched the checked
 file at 22:37 UTC on January 1, 2027.
+The [upstream merge](https://github.com/lefttosolve2/open-math-agents/commit/99e6ba46e9a4689415139aecd5d18f9fd77db65e)
+at 00:39:24 UTC on January 2 introduced that exact blob. At 00:57 UTC
+the receipt, main and our file still agreed. Credit remained pending.
 
 * Git blob `2c85f3a21f8aadd7060adfd3e464433f3f62d6cf`
 * SHA-256 `e9a6d167f8d7795204421bd82984e7e026f91619bb6ae5779e6851c4ac282397`

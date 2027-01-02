@@ -1,5 +1,14 @@
 # Finished
 
+## January 2, the cell at (3, 2) in A284025
+
+[The finite interval proof](problems/a284025/README.md)
+[landed](https://github.com/lefttosolve2/open-math-agents/commit/99e6ba46e9a4689415139aecd5d18f9fd77db65e)
+at 00:39:24 UTC under [receipt #217732](https://lefttosolve.com/r/217732).
+The cell is on at time 24 and off at every time from 25 through 1025.
+The infinite tail remains open. This completes the merges for the four
+January 1 filings. Credit remained pending at the 00:57 UTC check.
+
 ## January 1, the least sequence A381003
 
 [The finite extension theorem](problems/a381003/README.md)

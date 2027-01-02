@@ -435,20 +435,5 @@
     "proof": "[Checked file](proofs/oeis-a327977.R1.H2.lean)",
     "prerequisite": "reductions/oeis-a327977.R1.lean",
     "parent_pr": 255439
-  },
-  "proofs/oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.lean": {
-    "stage": "waiting",
-    "evidence": "Owner @ddanila. The official checker accepted 4560 bytes in 12.37 seconds at a 2.9 GiB peak. Lean and a square-grid check show cell (3,2) on at time 24 and off throughout 25 to 1025. All 12 inputs and 5 reductions matched 6d96ba00de04. No rival in 30 PRs, 10510 batches, the desk or live queue at 22:37 UTC on January 1. Next check via site receipts. Signed receipt #217732 verified in the live queue at 22:38 UTC. Do not duplicate.",
-    "head": "`2c85f3a21f8aadd7060adfd3e464433f3f62d6cf` (checked Git blob)",
-    "label": "[oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1](proofs/oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
-    "receipt": 217732,
-    "pr": null,
-    "refreshes": 0,
-    "next_utc": "2027-01-02 01:45",
-    "competition": "clear",
-    "authorization": "granted",
-    "platform": "site",
-    "proof": "[Checked file](proofs/oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.lean)",
-    "prerequisite": "reductions/oeis-a284025.R1.H1.R1.H3.R1.H2.R1.H2.R1.lean"
   }
 }
