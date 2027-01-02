@@ -450,5 +450,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/mo-449366-c2.lean)",
     "prerequisite": "statements/mo-449366-c2.lean"
+  },
+  "proofs/oeis-a394657.R1.H2.R1.H2.R1.H1.lean": {
+    "stage": "waiting",
+    "evidence": "January 2. Official checker accepted in 11.86 s at 1.1 GiB. Three reductions and statement verified against 9f29308c4178ec7712380c99e404611d91746384. No matching earlier proof, PR or receipt. Sole desk lead ddanila. Sharp smaller summand bound 887 at n = 13808. Signed receipt #222323 was queued January 2 at 08:59:00 UTC. Next check via site receipts.",
+    "head": "`8497447aea2531fff47bd4614ab9f1beeba1d1ba` (checked Git blob)",
+    "label": "[oeis-a394657.R1.H2.R1.H2.R1.H1](proofs/oeis-a394657.R1.H2.R1.H2.R1.H1.lean)",
+    "receipt": 222323,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 09:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a394657.R1.H2.R1.H2.R1.H1.lean)",
+    "prerequisite": "reductions/oeis-a394657.R1.H2.R1.H2.R1.lean"
   }
 }
