@@ -450,5 +450,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a394657.R1.H2.R1.H2.R1.H1.lean)",
     "prerequisite": "reductions/oeis-a394657.R1.H2.R1.H2.R1.lean"
+  },
+  "proofs/oeis-a304174.R1.H2.R1.H2.R2.H1.lean": {
+    "stage": "waiting",
+    "evidence": "January 2. Official checker accepted in 553.20 s at 5.8 GiB. Three reductions and statement verified against b2295596273515e32662b5fb237d08d7ab6a0989. No matching earlier proof, PR or receipt. Sole desk lead ddanila. Sharp Collatz residue at 2505337 and sharp 583-step bound at 3542887 for nonmultiples of three below 2^22. Signed receipt #222854 was queued January 2 at 10:09:51 UTC. Next check via site receipts.",
+    "head": "`5b90f39a0567766d1d59fb24fe0004a0214c8621` (checked Git blob)",
+    "label": "[oeis-a304174.R1.H2.R1.H2.R2.H1](proofs/oeis-a304174.R1.H2.R1.H2.R2.H1.lean)",
+    "receipt": 222854,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 11:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a304174.R1.H2.R1.H2.R2.H1.lean)",
+    "prerequisite": "reductions/oeis-a304174.R1.H2.R1.H2.R2.lean"
   }
 }
