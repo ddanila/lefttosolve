@@ -8,6 +8,11 @@ $(X_{n+1}-X_n)/p_n$ tends to 4. We treat auxiliary estimates in the
 by @Zihanbubu and [its refinement](https://github.com/lefttosolve2/open-math-agents/blob/96c729b0cde304c146a7f5f21c3d31681dcc344f/reductions/oeis-a161847.R1.H1.R1.lean#L20-L50)
 by @thatoneguy006.
 
+In a [separate unconditional theorem](Mean.md) we prove that the ratio
+is strictly below 4 infinitely often and determine the second term for
+both moving and ordinary arithmetic means. This uses a newer public Lean
+library and leaves the pointwise conjecture open.
+
 ## H2. A two-sided estimate with elementary inputs
 
 For all sufficiently large $n$, **simultaneously for all real**

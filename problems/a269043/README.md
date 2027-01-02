@@ -7,6 +7,10 @@ attained at least twice. For example, at $n=13$ there are three such
 integers, 80, 82 and 84. The last occurs three times, so these give five
 unordered pairs of different offsets.
 
+The [square-index ratio project](../a161847/Mean.md) uses the same
+prime-rank and Chebyshev estimates to prove a second-order formula for
+averages in A161846 and A161847.
+
 ## Quantitative results without extra hypotheses
 
 The [Lean project](Asymptotic/ReflectedPrimes.lean) proves both statements below.
