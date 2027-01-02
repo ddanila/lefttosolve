@@ -130,7 +130,7 @@ $At^2$. This explicit scale is an auxiliary calculation. Lean proves
 the result for all sufficiently small positive $t$ and chooses the two
 cutoff lengths by convergence.
 
-The example may depend on $p$ and $m$. The endpoint orders are $0,m$
-and all three exponents coincide. No claim is made here about arbitrary
-mixed exponents, the best constants on the plane, or tensor norms other
-than the one in the statement.
+The example may depend on $p$ and $m$. The endpoint orders are $0,m$.
+The [next argument](Mixed.md) turns these strict gaps into counterexamples
+with three distinct exponents. The best constants on the plane and
+other tensor norms are outside the scope of this argument.

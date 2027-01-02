@@ -16,6 +16,12 @@ positive function is chosen for every interpolation triple. It does
 not exclude other applications of Jensen's inequality, or any of the
 usual estimates with a suitable multiplicative constant.
 
+**[Can strict parameters rescue the proposal?](Mixed.md)** Even with
+$1<q<r<p$ and $j/m<\theta<1$, both proposed coordinates fail on an open
+set of exponents. Near any chosen exponent, one function on the plane
+works for every $0<j<m$ at fixed $m$. A stronger form handles any finite
+list of coordinate functions, including discontinuous ones.
+
 **[Which exponents work?](EqualExponents.md)** With all three exponents
 equal to $p$, the factor one works for all smooth compact inputs on the
 line if and only if $p=2$. This holds separately at every pair of
@@ -188,8 +194,15 @@ an upstream checkout containing the pinned statement. It verifies both
 file digests, replaces the unproved declaration by a proposition, and
 replaces the corresponding `type_of%` expression by that proposition.
 It checks the resulting theorem directly against the original disjunction.
-Both online and offline replays succeeded. Each compiled 34 modules,
+Both online and offline replays succeeded. Each compiled 40 modules,
 including the four sharp-constant modules, seven on equal exponents
-on the line and twenty on the Euclidean plane. All 49 axiom reports,
-from the signed disproof through the [all-orders theorem](EveryProfile.lean#L44),
-listed only `propext`, `Classical.choice` and `Quot.sound`.
+on the line, twenty on the Euclidean plane and six on mixed exponents.
+All 60 axiom reports, from the signed disproof through the
+[second disproof](OpenRange.lean#L51), listed only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+Add `--kernel` to replay the generated objects with Lean's
+`leanchecker`, one module at a time against its imports. The offline run
+replayed all 40 modules. We resumed at module 21 after verifying the
+saved files when the first replay process stopped. This additional check reuses
+the installed Lean and Mathlib dependencies.

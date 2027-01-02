@@ -2,6 +2,7 @@
 
 Run under lake env with Lean and Mathlib v4.33.1. Supply --source DIR to
 use the pinned OMA statement from a local checkout instead of GitHub.
+Use --kernel to run leanchecker on each module against its imports.
 """
 import argparse
 import hashlib
@@ -41,7 +42,7 @@ def statement(source):
     return text.replace(old, f"def claim : Prop := {claim}\n")
 
 
-def replay(work, source):
+def replay(work, source, kernel=False):
     version = subprocess.check_output(["lean", "--version"], text=True).strip()
     if not version.startswith("Lean (version 4.33.1,"):
         raise ValueError(f"Wrong toolchain: {version}")
@@ -58,7 +59,7 @@ def replay(work, source):
     if src.count(goal) != 1:
         raise ValueError("Unexpected goal in proof")
     clean = src.replace(goal, "OMA.S_mo_449366_c2.claim")
-    check = """import EveryProfile
+    check = """import OpenRange
 example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
     OMA.S_mo_449366_c2.JensenProfile (fun p => 1 / p)) := OMA.disproof
 #print axioms TwoPeaks.strict_gap
@@ -110,6 +111,17 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
 #print axioms Tilt.two_orders
 #print axioms Tilt.every_chord
 #print axioms Tilt.every_profile
+#print axioms Mixed.varies
+#print axioms Mixed.neighborhood
+#print axioms Mixed.reject
+#print axioms Mixed.strict_scale
+#print axioms Mixed.mixed
+#print axioms Mixed.thin
+#print axioms Mixed.uncountable
+#print axioms Mixed.interior
+#print axioms Mixed.open_range
+#print axioms Mixed.no_profile
+#print axioms Mixed.neither
 """
     modules = {"OMAStatements/S_mo_449366_c2": statement(source),
                "Peaks": clean}
@@ -118,7 +130,8 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
                  "Plane", "Margin", "Integrate", "Grid", "Dimensions", "Cylinder",
                  "Strip", "Fixed", "Tensor", "Expansion", "Projection",
                  "Modes", "Frequency", "Mass", "Choose", "Edges", "Rectangles",
-                 "Box", "AllOrders", "EveryProfile"):
+                 "Box", "AllOrders", "EveryProfile",
+                 "Varies", "Gap", "Scaling", "Cells", "Interior", "OpenRange"):
         modules[name] = (HERE / f"{name}.lean").read_text()
     modules["Audit"] = check
     for name, text in modules.items():
@@ -138,11 +151,25 @@ example : ¬ (OMA.S_mo_449366_c2.JensenProfile id ∨
         for decl in re.findall(r"^#print axioms (\S+)$", text, re.MULTILINE):
             if f"'{decl}' depends on axioms: {AXIOMS}" not in proc.stdout.splitlines():
                 raise RuntimeError(f"Missing or unexpected axiom report for {decl}")
+    if kernel:
+        # Keep the working set bounded by replaying one module at a time.
+        for name in modules:
+            target = name.replace("/", ".")
+            proc = subprocess.run(
+                [str(PROJECT / "scripts/capped.sh"), "timeout", "1800",
+                 "leanchecker", "-v", target],
+                cwd=work, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            )
+            print(proc.stdout, end="", flush=True)
+            proc.check_returncode()
+            if f"replaying {target}" not in proc.stdout.splitlines():
+                raise RuntimeError(f"No kernel replay for {target}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, help="directory with the pinned OMA statement")
+    parser.add_argument("--kernel", action="store_true", help="replay each module with leanchecker")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="mo449366-") as tmp:
-        replay(Path(tmp), args.source)
+        replay(Path(tmp), args.source, args.kernel)
