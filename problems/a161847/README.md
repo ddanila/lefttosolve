@@ -73,3 +73,41 @@ axioms for `PrimeSquare.logShift`, `PrimeSquare.squareScale` and
 
 * Git blob `812ddcc984de418f2f938085ef819cd7d821f48b`
 * SHA-256 `24458fc159c4d5134aa1e9aeed066ef6e0729b9f214b4287aa3dde88e44472f5`
+
+## H4. Endpoint conventions and equality cases
+
+Write $d$ for the number of primes in $[x,y)$ and let
+$w=\theta(y-1)-\theta(x-1)$. For all integers $1\le x\le y$,
+[HalfOpen.sharp](../../proofs/oeis-a161847.R1.H1.R1.H4.lean#L19-L73)
+proves
+$$
+d\log x\le w\le d\log y.
+$$
+The lower bound is an equality precisely when the open interval $(x,y)$
+has no prime. The upper bound is an equality precisely when the half-open
+interval $[x,y)$ has no prime. Both allow $x=y$.
+
+As in our [earlier work on reflected primes](../a269043/Asymptotic/ReflectedPrimes/Basic.lean),
+subtract the sums first. Here the exact set difference keeps the prime $x$
+when $x<y$ and excludes $y$. Apply strict monotonicity of the logarithm
+term by term. The audit exponentiates the bounds for an exact integer check
+of all 32,896 intervals with $1\le x\le y\le256$.
+
+The [H4 step](https://lefttosolve.com/p/oeis-a161847.R1.H1.R1.H4) had
+no recorded attempts, teammates or notes at assignment.
+[Desk notes 3460270 and 3460294](https://lefttosolve.com/api/desk/board?problem=oeis-a161847.R1.H1.R1.H4)
+record the plan and proof. The official checker accepted 3,623 bytes in
+11.80 seconds with a 1,015.6 MiB peak. Lean 4.33.1 reports only the same
+three axioms for `HalfOpen.sharp`, `HalfOpen.left` and `OMA.solution`.
+[Receipt #219552](https://lefttosolve.com/r/219552) was queued at 03:21:40.876 UTC.
+
+* Git blob `ec36e0b4dd0052bf0d253a9a038e6baea0bfdb17`
+* SHA-256 `40a5069b91b3309b097b7daff58324f9b2f6f999b0d998cc92e3ea074e09201d`
+
+## Remaining obligations
+
+The other child [H1](https://lefttosolve.com/p/oeis-a161847.R1.H1.R1.H1)
+asks for the mean von Mangoldt weight in $[X_n,Y_n)$ to tend to 1.
+The original [R1.H2](https://lefttosolve.com/p/oeis-a161847.R1.H2)
+also needs a lower bound for changes in the count near $Y_n$.
+The three proofs above leave both short-interval estimates open.

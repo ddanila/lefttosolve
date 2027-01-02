@@ -480,5 +480,20 @@
     "platform": "site",
     "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H3.lean)",
     "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
+  },
+  "proofs/oeis-a161847.R1.H1.R1.H4.lean": {
+    "stage": "waiting",
+    "evidence": "Owner @ddanila. The official checker accepted 3623 bytes in 11.80 seconds at a 1015.6 MiB peak. Lean proves the half-open theta comparison with both equality criteria. Verified independently on 32896 intervals. All 12 inputs and two reductions matched 3252a920858f. No rival in four PRs, 10307 batches, the desk or live queue at 03:21 UTC on January 2. Next check via site receipts. Signed receipt #219552 verified in the live queue at 03:21 UTC. Do not duplicate.",
+    "head": "`ec36e0b4dd0052bf0d253a9a038e6baea0bfdb17` (checked Git blob)",
+    "label": "[oeis-a161847.R1.H1.R1.H4](proofs/oeis-a161847.R1.H1.R1.H4.lean)",
+    "receipt": 219552,
+    "pr": null,
+    "refreshes": 0,
+    "next_utc": "2027-01-02 03:45",
+    "competition": "clear",
+    "authorization": "granted",
+    "platform": "site",
+    "proof": "[Checked file](proofs/oeis-a161847.R1.H1.R1.H4.lean)",
+    "prerequisite": "reductions/oeis-a161847.R1.H1.R1.lean"
   }
 }

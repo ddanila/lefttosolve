@@ -12,6 +12,23 @@ def main():
     prime = [2] + [n for n, flag in enumerate(flags) if flag]
     if prime[:6] != [2, 2, 3, 5, 7, 11] or prime[10**6] != 15_485_863:
         raise ValueError("Check sieve/rank convention")
+    # Exponentiate the theta differences, so both comparisons use integers.
+    count = 0
+    for x in range(1, 257):
+        prod, d = 1, 0
+        for y in range(x, 257):
+            if y > x and flags[y-1]:
+                d += 1
+                prod *= y-1
+            if not x**d <= prod <= y**d:
+                raise ValueError((x, y))
+            if (prod == x**d) != (not any(flags[x+1:y])):
+                raise ValueError(("left", x, y))
+            if (prod == y**d) != (d == 0):
+                raise ValueError(("right", x, y))
+            count += 1
+    print(f"Both equality tests on {count} intervals up to 256")
+
     # For 2^k <= n < 2^(k+1), use k/2 <= log n <= k+1.
     for n in range(2, 1001):
         k = n.bit_length() - 1
